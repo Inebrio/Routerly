@@ -399,8 +399,6 @@
         "semanticIntent": "سیمانٹک مقصد",
         "modelPreference": "ماڈل ترجیح"
       },
-      "rawDetails": "خام تفصیلات",
-      "technicalDetails": "تکنیکی تفصیلات",
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
       "capturedText": "قابو پایا گیا متن",
@@ -418,7 +416,6 @@
       "similarity": "مماثلت",
       "embedding": "ایمبیڈنگ",
       "cacheMiss": "کیچ مس",
-      "details": "تفصیلات",
       "excludedByLimits": "حدود کے ذریعے خارج",
       "finalRanking": "حتمی درجہ بندی",
       "noRankingData": "کوئی درجہ بندی کا ڈیٹا نہیں (ریکارڈ خراب ہو سکتا ہے یا پرانے ورژن سے)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "اسٹریمنگ",
+        "messages": "پیغامات",
+        "maxTokens": "زیادہ سے زیادہ ٹوکن",
+        "temperature": "درجہ حرارت",
+        "cachedTokens": "کیش شدہ ٹوکن",
+        "inputCost": "ان پٹ لاگت",
+        "outputCost": "آؤٹ پٹ لاگت",
+        "inputPerMillion": "ان پٹ قیمت فی ملین",
+        "outputPerMillion": "آؤٹ پٹ قیمت فی ملین"
+      },
+      "noChange": "پچھلے مرحلے سے کوئی تبدیلی نہیں",
+      "changesFromPrevious": "پچھلے مرحلے سے تبدیلیاں"
     },
     "rankingAlgorithm": {
       "title": "درجہ بندی الگورتھم",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} ان / {{out}} آؤٹ",
-      "blockedBy": "{{rule}} کی جانب سے بلاک کیا گیا",
-      "openRecord": "استعمال کی ریکارڈ کھولیں"
+      "blockedBy": "{{rule}} کی جانب سے بلاک کیا گیا"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

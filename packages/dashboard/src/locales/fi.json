@@ -399,8 +399,6 @@
         "semanticIntent": "Semanttinen aikomus",
         "modelPreference": "Mallimieltymys"
       },
-      "rawDetails": "raakatiedot",
-      "technicalDetails": "tekniset tiedot",
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
       "capturedText": "Kaapattu teksti",
@@ -418,7 +416,6 @@
       "similarity": "Samankaltaisuus",
       "embedding": "Upotus",
       "cacheMiss": "VÄLIMUISTIHUTI",
-      "details": "tiedot",
       "excludedByLimits": "SULJETTU POIS RAJOJEN VUOKSI",
       "finalRanking": "LOPULLINEN SIJOITUS",
       "noRankingData": "Ei sijoitustietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Suoratoisto",
+        "messages": "Viestit",
+        "maxTokens": "Enimmäistokenit",
+        "temperature": "Lämpötila",
+        "cachedTokens": "Välimuistissa olevat tokenit",
+        "inputCost": "Syötteen kustannus",
+        "outputCost": "Tulosteen kustannus",
+        "inputPerMillion": "Syötteen hinta miljoonalta",
+        "outputPerMillion": "Tulosteen hinta miljoonalta"
+      },
+      "noChange": "Ei muutosta edelliseen vaiheeseen",
+      "changesFromPrevious": "Muutokset edelliseen vaiheeseen"
     },
     "rankingAlgorithm": {
       "title": "Sijoitusalgoritmi",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} sisään / {{out}} ulos",
-      "blockedBy": "Estetty toimesta {{rule}}",
-      "openRecord": "Avaa käyttötietue"
+      "blockedBy": "Estetty toimesta {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -399,8 +399,6 @@
         "semanticIntent": "Intention sémantique",
         "modelPreference": "Préférence de modèle"
       },
-      "rawDetails": "détails bruts",
-      "technicalDetails": "détails techniques",
       "systemPrompt": "prompt système",
       "responseText": "texte de réponse",
       "capturedText": "Texte capturé",
@@ -418,7 +416,6 @@
       "similarity": "Similitude",
       "embedding": "Incorporation",
       "cacheMiss": "ÉCHEC EN CACHE",
-      "details": "détails",
       "excludedByLimits": "EXCLU PAR LES LIMITES",
       "finalRanking": "CLASSEMENT FINAL",
       "noRankingData": "Aucune donnée de classement (l'enregistrement peut être corrompu ou provenir d'une version plus ancienne)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Messages",
+        "maxTokens": "Jetons max.",
+        "temperature": "Température",
+        "cachedTokens": "Jetons en cache",
+        "inputCost": "Coût d'entrée",
+        "outputCost": "Coût de sortie",
+        "inputPerMillion": "Prix d'entrée par million",
+        "outputPerMillion": "Prix de sortie par million"
+      },
+      "noChange": "Aucun changement depuis l'étape précédente",
+      "changesFromPrevious": "Modifications depuis l'étape précédente"
     },
     "rankingAlgorithm": {
       "title": "Algorithme de classement",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} dans / {{out}} hors",
-      "blockedBy": "Bloqué par {{rule}}",
-      "openRecord": "Ouvrir l’enregistrement d’utilisation"
+      "blockedBy": "Bloqué par {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

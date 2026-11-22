@@ -399,8 +399,6 @@
         "semanticIntent": "Sémantický zámer",
         "modelPreference": "Uprednostňovanie modelu"
       },
-      "rawDetails": "surové podrobnosti",
-      "technicalDetails": "technické podrobnosti",
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
       "capturedText": "Zachytený text",
@@ -418,7 +416,6 @@
       "similarity": "Podobnosť",
       "embedding": "Vkladanie",
       "cacheMiss": "NEÚSPECH V KEŠI",
-      "details": "podrobnosti",
       "excludedByLimits": "VYLÚČENÉ LIMITMI",
       "finalRanking": "FINÁLNE PORADIE",
       "noRankingData": "Žiadne údaje o poradí (záznam môže byť poškodený alebo zo staršej verzie)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streamovanie",
+        "messages": "Správy",
+        "maxTokens": "Max. tokenov",
+        "temperature": "Teplota",
+        "cachedTokens": "Tokeny vo vyrovnávacej pamäti",
+        "inputCost": "Náklady na vstup",
+        "outputCost": "Náklady na výstup",
+        "inputPerMillion": "Cena vstupu za milión",
+        "outputPerMillion": "Cena výstupu za milión"
+      },
+      "noChange": "Bez zmeny oproti predchádzajúcemu kroku",
+      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku"
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} dovnútra / {{out}} von",
-      "blockedBy": "Blokované pravidlom {{rule}}",
-      "openRecord": "Otvoriť záznam použitia"
+      "blockedBy": "Blokované pravidlom {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

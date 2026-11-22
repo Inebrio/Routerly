@@ -399,8 +399,6 @@
         "semanticIntent": "Семантичний намір",
         "modelPreference": "Переважу моделі"
       },
-      "rawDetails": "деталі сирої версії",
-      "technicalDetails": "технічні деталі",
       "systemPrompt": "системна підказка",
       "responseText": "текст відповіді",
       "capturedText": "Захоплений текст",
@@ -418,7 +416,6 @@
       "similarity": "Схожість",
       "embedding": "Вбудовування",
       "cacheMiss": "ПРОМАХ КЕШУ",
-      "details": "деталі",
       "excludedByLimits": "ВИКЛЮЧЕНО ЗА ОБМЕЖЕННЯМИ",
       "finalRanking": "ОСТАТОЧНИЙ РЕЙТИНГ",
       "noRankingData": "Немає даних рейтингу (запис може бути пошкоджений або з старої версії)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Потокова передача",
+        "messages": "Повідомлення",
+        "maxTokens": "Макс. токенів",
+        "temperature": "Температура",
+        "cachedTokens": "Токени в кеші",
+        "inputCost": "Вартість входу",
+        "outputCost": "Вартість виходу",
+        "inputPerMillion": "Ціна входу за мільйон",
+        "outputPerMillion": "Ціна виходу за мільйон"
+      },
+      "noChange": "Без змін порівняно з попереднім кроком",
+      "changesFromPrevious": "Зміни порівняно з попереднім кроком"
     },
     "rankingAlgorithm": {
       "title": "Алгоритм ранжування",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} вхід / {{out}} вихід",
-      "blockedBy": "Заблоковано правилом {{rule}}",
-      "openRecord": "Відкрити запис використання"
+      "blockedBy": "Заблоковано правилом {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -136,7 +136,7 @@ The standalone Timeline page was merged into the [Calls list](#calls). `/dashboa
 
 **Calls** is the one list of what went through your routers, newest first. Each row is a client request: the routing call, guardrail and judge calls, every upstream attempt (fallbacks included), plus MCP tool calls and proxied routes that are not model calls. It needs `report:read`.
 
-Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. The events of every request are always visible under its header: kind, model or tool name, outcome, duration and time to first token, tokens and cost, with a **Details** button (the full record of the call, in the page) and an **Open usage record** button on each event. Nothing needs to be opened to read the list.
+Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. The events of every request are always visible under its header: kind, model or tool name, outcome, duration and time to first token, tokens and cost, with a **Details** link on each event (the page of that call). Nothing needs to be opened to read the list; the page of the list is in the address (`?page=N`), so **Back** from a call returns to the same page.
 
 ### Live
 
@@ -144,12 +144,14 @@ While **Live** is on (the switch in the page header) the list follows the traffi
 
 - A request being served appears at once at the top, marked **In progress**, with the step it is at: routing, attempt *n* sent, attempt *n* answering, trying the next model, completing. Its cost and outcome are not known yet and show **—**; the elapsed time counts up.
 - Every step updates the row without reloading the page. When the request ends the row becomes a normal one with its outcome and cost.
-- Updates are grouped: a burst of steps produces one refresh per second at most, so a router handling many calls per second stays readable. A detail you opened stays open and the scroll position does not jump; a detail opened on a request in progress stays open when it ends, on its last call.
+- Updates are grouped: a burst of steps produces one refresh per second at most, so a router handling many calls per second stays readable. The scroll position does not jump.
 - Only the first page is live. On later pages, and with Live off, use **Refresh now**. The list does not show in-progress requests when an Outcome or Event kind filter is set (a request in progress has neither yet), nor with a Type or Tag filter.
 
 ### Detail of one call
 
-Open a request, then **Details** on one of its events: the full record opens in the same page, under the event (summary, identity, tokens and cost, performance, call settings, trace log). This is the one place of the dashboard where detail opens inline. Open an **In progress** request to read its trace so far; the trace grows while you look. When the request finishes it stays open in its place in the list, with the full record of its last call opened, so you follow the same call to the end. **Open in its own page** (`/dashboard/usage/<record id>`) stays available for sharing a link.
+**Details** on an event opens the page of that call (`/dashboard/usage/<record id>`): summary, identity, tokens and cost, performance, call settings and the trace log, one section after the other, all visible. Nothing in the page folds: every phase of the trace shows its entries, and prompts, model thinking, judge answers and injected text are shown in full in a block that scrolls when it is long. The values an event reported (provider, stream, token counts, prices per million, and so on) are listed with their labels, not as raw JSON. **Back** returns to the list where you left it.
+
+A request still in progress has **Details** too: it opens the request's own page (`/dashboard/usage/<trace id>`), marked **In progress**, with the steps so far, which grow while you look. When the request ends the page moves by itself to the call that answered it (the final one, otherwise the last one with a record), so you follow the request to the end. An address with a trace id that already ended goes to the same call.
 
 A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
 

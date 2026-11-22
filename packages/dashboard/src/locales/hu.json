@@ -399,8 +399,6 @@
         "semanticIntent": "Szemantikai Szándék",
         "modelPreference": "Modell Preferencia"
       },
-      "rawDetails": "nyers részletek",
-      "technicalDetails": "technikai részletek",
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
       "capturedText": "Rögzített szöveg",
@@ -418,7 +416,6 @@
       "similarity": "Hasonlóság",
       "embedding": "Beágyazás",
       "cacheMiss": "GYORSÍTÓTÁR HIÁNYZÁS",
-      "details": "részletek",
       "excludedByLimits": "KIZÁRT KORLÁTOK MIATT",
       "finalRanking": "VÉGSŐ RANGSOR",
       "noRankingData": "Nincs rangsorerdeti adat (a rekord megsérült vagy régebbi verzióból származhat)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streamelés",
+        "messages": "Üzenetek",
+        "maxTokens": "Max. token",
+        "temperature": "Hőmérséklet",
+        "cachedTokens": "Gyorsítótárazott tokenek",
+        "inputCost": "Bemeneti költség",
+        "outputCost": "Kimeneti költség",
+        "inputPerMillion": "Bemeneti ár millióként",
+        "outputPerMillion": "Kimeneti ár millióként"
+      },
+      "noChange": "Nincs változás az előző lépéshez képest",
+      "changesFromPrevious": "Változások az előző lépéshez képest"
     },
     "rankingAlgorithm": {
       "title": "Rangsorolási algoritmus",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} be / {{out}} ki",
-      "blockedBy": "Blokkolta: {{rule}}",
-      "openRecord": "Használati rekord megnyitása"
+      "blockedBy": "Blokkolta: {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

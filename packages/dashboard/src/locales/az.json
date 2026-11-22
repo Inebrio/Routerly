@@ -399,8 +399,6 @@
         "semanticIntent": "Semantik Niyyət",
         "modelPreference": "Model Üstünlüyü"
       },
-      "rawDetails": "xam detallar",
-      "technicalDetails": "texniki detallar",
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
       "responseJson": "cavab JSON",
@@ -417,7 +415,6 @@
       "similarity": "Oxşarlıq",
       "embedding": "Embedding",
       "cacheMiss": "KEŞ UĞURSUZ",
-      "details": "detallar",
       "excludedByLimits": "LİMİTLƏRLƏ İSTİSNA EDİLDİ",
       "finalRanking": "YEKUN SIRALAMA",
       "noRankingData": "Sıralama məlumatı yoxdur (qeyd zədələnib və ya köhnə versiyadan ola bilər)",
@@ -488,7 +485,20 @@
         "cost": "Əlavə xərc",
         "verification": "Su nişanı doğrulaması",
         "unavailable": "mövcud deyil (rəsmi detektor yoxdur)"
-      }
+      },
+      "fact": {
+        "stream": "Axın",
+        "messages": "Mesajlar",
+        "maxTokens": "Maks. token",
+        "temperature": "Temperatur",
+        "cachedTokens": "Keşlənmiş tokenlər",
+        "inputCost": "Giriş xərci",
+        "outputCost": "Çıxış xərci",
+        "inputPerMillion": "Milyon üçün giriş qiyməti",
+        "outputPerMillion": "Milyon üçün çıxış qiyməti"
+      },
+      "noChange": "Əvvəlki addımdan dəyişiklik yoxdur",
+      "changesFromPrevious": "Əvvəlki addımdan dəyişikliklər"
     },
     "rankingAlgorithm": {
       "title": "Sıralama alqoritmi",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} daxil / {{out}} çıxar",
-      "blockedBy": "{{rule}} tərəfindən bloklanıb",
-      "openRecord": "İstifadə qeydini aç"
+      "blockedBy": "{{rule}} tərəfindən bloklanıb"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

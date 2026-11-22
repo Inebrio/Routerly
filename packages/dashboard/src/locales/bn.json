@@ -399,8 +399,6 @@
         "semanticIntent": "সিমান্টিক অভিপ্রায়",
         "modelPreference": "মডেল পছন্দ"
       },
-      "rawDetails": "কাঁচা বিবরণ",
-      "technicalDetails": "প্রযুক্তিগত বিবরণ",
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
       "capturedText": "গ্রহন করা পাঠ্য",
@@ -418,7 +416,6 @@
       "similarity": "সাদৃশ্য",
       "embedding": "এম্বেডিং",
       "cacheMiss": "ক্যাশ মিস",
-      "details": "বিবরণ",
       "excludedByLimits": "সীমা দ্বারা বাদ দেওয়া",
       "finalRanking": "চূড়ান্ত র‍্যাঙ্কিং",
       "noRankingData": "কোন র‍্যাঙ্কিং ডেটা নেই (রেকর্ড দুর্নীত হতে পারে বা পুরানো সংস্করণ থেকে হতে পারে)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "স্ট্রিমিং",
+        "messages": "বার্তা",
+        "maxTokens": "সর্বোচ্চ টোকেন",
+        "temperature": "তাপমাত্রা",
+        "cachedTokens": "ক্যাশ করা টোকেন",
+        "inputCost": "ইনপুট খরচ",
+        "outputCost": "আউটপুট খরচ",
+        "inputPerMillion": "প্রতি মিলিয়নে ইনপুট মূল্য",
+        "outputPerMillion": "প্রতি মিলিয়নে আউটপুট মূল্য"
+      },
+      "noChange": "আগের ধাপ থেকে কোনো পরিবর্তন নেই",
+      "changesFromPrevious": "আগের ধাপ থেকে পরিবর্তন"
     },
     "rankingAlgorithm": {
       "title": "র্যাঙ্কিং অ্যালগরিদম",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} ইন / {{out}} আউট",
-      "blockedBy": "বাঁধা দিয়েছে {{rule}}",
-      "openRecord": "ব্যবহারের রেকর্ড খুলুন"
+      "blockedBy": "বাঁধা দিয়েছে {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

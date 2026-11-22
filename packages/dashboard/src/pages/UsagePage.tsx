@@ -715,7 +715,7 @@ export function UsagePage() {
               dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} sessionId={sessionId} endUserId={endUserId}
               requestType={requestTypeFilter} tag={tagFilter}
               kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter}
-              routerNames={routerNames} routers={routers} live={liveMode} refreshKey={listRefresh} />
+              routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
           </>
         )}
       </div>

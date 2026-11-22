@@ -399,8 +399,6 @@
         "semanticIntent": "Intent semantico",
         "modelPreference": "Preferenza modello"
       },
-      "rawDetails": "Dettagli grezzi",
-      "technicalDetails": "dettagli tecnici",
       "systemPrompt": "System prompt",
       "responseText": "Testo risposta",
       "responseJson": "JSON risposta",
@@ -417,7 +415,6 @@
       "similarity": "Similarità",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MANCATA",
-      "details": "Dettagli",
       "excludedByLimits": "ESCLUSO DAI LIMITI",
       "finalRanking": "CLASSIFICA FINALE",
       "noRankingData": "Nessun dato di classifica (il record potrebbe essere danneggiato o provenire da una versione precedente)",
@@ -488,7 +485,20 @@
         "cost": "Costo aggiuntivo",
         "verification": "Verifica filigrana",
         "unavailable": "non disponibile (nessun detector ufficiale)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Messaggi",
+        "maxTokens": "Token massimi",
+        "temperature": "Temperatura",
+        "cachedTokens": "Token in cache",
+        "inputCost": "Costo input",
+        "outputCost": "Costo output",
+        "inputPerMillion": "Prezzo input per milione",
+        "outputPerMillion": "Prezzo output per milione"
+      },
+      "noChange": "Nessuna modifica dal passo precedente",
+      "changesFromPrevious": "Modifiche rispetto al passo precedente"
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Bloccato da {{rule}}",
-      "openRecord": "Apri record di utilizzo"
+      "blockedBy": "Bloccato da {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Le richieste in corso compaiono in cima e si aggiornano a ogni passo.",
       "inProgress": "In corso",
       "detail": "Dettaglio",
-      "hideDetail": "Nascondi dettaglio",
       "noSteps": "Nessun passo registrato.",
       "stage": {
         "routing": "Instradamento",

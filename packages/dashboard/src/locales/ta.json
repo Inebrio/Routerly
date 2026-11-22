@@ -399,8 +399,6 @@
         "semanticIntent": "சொற்பொருள் உதிரம்",
         "modelPreference": "மாதிரி முன்னுரிமை"
       },
-      "rawDetails": "கொட்ட விவரங்கள்",
-      "technicalDetails": "தொழில்நுட்ப விவரங்கள்",
       "systemPrompt": "கணினி தூண்டல்",
       "responseText": "பதிலுக்கும் உரை",
       "capturedText": "பிடிக்கப்பட்ட உரை",
@@ -418,7 +416,6 @@
       "similarity": "ஒற்றுமை",
       "embedding": "உள்பொதிப்பு",
       "cacheMiss": "கேச் மிஸ்",
-      "details": "விவரங்கள்",
       "excludedByLimits": "வரம்புகளுக்கு விலக்கினிலுள்ளன",
       "finalRanking": "இறுதி தரவரிசை",
       "noRankingData": "தரவரிசை தரவு இல்லை (பதிவு சேதமுக்கையை அல்லது பুரான பதிப்பில் இருக்கலாம்)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "ஸ்ட்ரீமிங்",
+        "messages": "செய்திகள்",
+        "maxTokens": "அதிகபட்ச டோக்கன்கள்",
+        "temperature": "வெப்பநிலை",
+        "cachedTokens": "தற்காலிகமாக சேமித்த டோக்கன்கள்",
+        "inputCost": "உள்ளீட்டு செலவு",
+        "outputCost": "வெளியீட்டு செலவு",
+        "inputPerMillion": "மில்லியனுக்கு உள்ளீட்டு விலை",
+        "outputPerMillion": "மில்லியனுக்கு வெளியீட்டு விலை"
+      },
+      "noChange": "முந்தைய படியிலிருந்து மாற்றம் இல்லை",
+      "changesFromPrevious": "முந்தைய படியிலிருந்து மாற்றங்கள்"
     },
     "rankingAlgorithm": {
       "title": "தரவரிசை மூலப்பொருள்",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} உள்ளீடு / {{out}} வெளீடு",
-      "blockedBy": "{{rule}} மூலம் தடுக்கப்பட்டது",
-      "openRecord": "பயன்பாடு பதிவை திறக்கவும்"
+      "blockedBy": "{{rule}} மூலம் தடுக்கப்பட்டது"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

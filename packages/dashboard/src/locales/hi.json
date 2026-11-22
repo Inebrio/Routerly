@@ -399,8 +399,6 @@
         "semanticIntent": "सिमेंटिक इरादा",
         "modelPreference": "मॉडल प्राथमिकता"
       },
-      "rawDetails": "कच्चे विवरण",
-      "technicalDetails": "तकनीकी विवरण",
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया पाठ",
       "capturedText": "कैप्चर किया गया पाठ",
@@ -418,7 +416,6 @@
       "similarity": "समानता",
       "embedding": "एम्बेडिंग",
       "cacheMiss": "कैश मिस",
-      "details": "विवरण",
       "excludedByLimits": "सीमाओं द्वारा बहिष्कृत",
       "finalRanking": "अंतिम रैंकिंग",
       "noRankingData": "कोई रैंकिंग डेटा नहीं (रिकॉर्ड भ्रष्ट हो सकता है या पुराने संस्करण से हो सकता है)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "स्ट्रीमिंग",
+        "messages": "संदेश",
+        "maxTokens": "अधिकतम टोकन",
+        "temperature": "तापमान",
+        "cachedTokens": "कैश किए गए टोकन",
+        "inputCost": "इनपुट लागत",
+        "outputCost": "आउटपुट लागत",
+        "inputPerMillion": "इनपुट मूल्य प्रति मिलियन",
+        "outputPerMillion": "आउटपुट मूल्य प्रति मिलियन"
+      },
+      "noChange": "पिछले चरण से कोई बदलाव नहीं",
+      "changesFromPrevious": "पिछले चरण से बदलाव"
     },
     "rankingAlgorithm": {
       "title": "रैंकिंग एल्गोरिथ्म",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} इन / {{out}} आउट",
-      "blockedBy": "प्रतिबंधित {{rule}} द्वारा",
-      "openRecord": "उपयोग रिकॉर्ड खोलें"
+      "blockedBy": "प्रतिबंधित {{rule}} द्वारा"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

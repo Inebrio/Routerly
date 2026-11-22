@@ -399,8 +399,6 @@
         "semanticIntent": "Semantisk intensjon",
         "modelPreference": "Modellpreferanse"
       },
-      "rawDetails": "rådetaljver",
-      "technicalDetails": "tekniske detaljer",
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
       "capturedText": "Opptatt tekst",
@@ -418,7 +416,6 @@
       "similarity": "Likhet",
       "embedding": "Innbygging",
       "cacheMiss": "HURTIGLAGRINGSBRIST",
-      "details": "detaljer",
       "excludedByLimits": "EKSKLUDERT AV GRENSER",
       "finalRanking": "SLUTTRANGERING",
       "noRankingData": "Ingen rangeringsdata (posten kan være ødelagt eller fra eldre versjon)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Strømming",
+        "messages": "Meldinger",
+        "maxTokens": "Maks tokens",
+        "temperature": "Temperatur",
+        "cachedTokens": "Bufrede tokens",
+        "inputCost": "Inndatakostnad",
+        "outputCost": "Utdatakostnad",
+        "inputPerMillion": "Inndatapris per million",
+        "outputPerMillion": "Utdatapris per million"
+      },
+      "noChange": "Ingen endring fra forrige trinn",
+      "changesFromPrevious": "Endringer fra forrige trinn"
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} inn / {{out}} ut",
-      "blockedBy": "Blokkert av {{rule}}",
-      "openRecord": "Åpne bruksregistrering"
+      "blockedBy": "Blokkert av {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

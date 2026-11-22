@@ -399,8 +399,6 @@
         "semanticIntent": "セマンティックインテント",
         "modelPreference": "モデル設定"
       },
-      "rawDetails": "詳細(未処理)",
-      "technicalDetails": "技術的詳細",
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
       "capturedText": "取得済みテキスト",
@@ -418,7 +416,6 @@
       "similarity": "類似度",
       "embedding": "埋め込み",
       "cacheMiss": "キャッシュミス",
-      "details": "詳細",
       "excludedByLimits": "制限により除外",
       "finalRanking": "最終ランキング",
       "noRankingData": "ランキングデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "ストリーミング",
+        "messages": "メッセージ",
+        "maxTokens": "最大トークン",
+        "temperature": "温度",
+        "cachedTokens": "キャッシュ済みトークン",
+        "inputCost": "入力コスト",
+        "outputCost": "出力コスト",
+        "inputPerMillion": "100万あたりの入力価格",
+        "outputPerMillion": "100万あたりの出力価格"
+      },
+      "noChange": "前のステップから変更なし",
+      "changesFromPrevious": "前のステップからの変更"
     },
     "rankingAlgorithm": {
       "title": "ランキングアルゴリズム",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "入力{{in}} / 出力{{out}}",
-      "blockedBy": "{{rule}} によりブロックされました",
-      "openRecord": "使用記録を開く"
+      "blockedBy": "{{rule}} によりブロックされました"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

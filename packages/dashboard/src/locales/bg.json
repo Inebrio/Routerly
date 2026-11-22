@@ -399,8 +399,6 @@
         "semanticIntent": "Семантично намерение",
         "modelPreference": "Предпочитан модел"
       },
-      "rawDetails": "необработени данни",
-      "technicalDetails": "технически данни",
       "systemPrompt": "системен промпт",
       "responseText": "текст на отговора",
       "responseJson": "JSON на отговора",
@@ -417,7 +415,6 @@
       "similarity": "Сходство",
       "embedding": "Вграждане",
       "cacheMiss": "НЕПОПАДЕНИЕ В КЕША",
-      "details": "детайли",
       "excludedByLimits": "ИЗКЛЮЧЕН ОТ ЛИМИТИ",
       "finalRanking": "КРАЙНО КЛАСИРАНЕ",
       "noRankingData": "Няма данни за класирането (записът може да е повреден или от по-стара версия)",
@@ -488,7 +485,20 @@
         "cost": "Допълнителна цена",
         "verification": "Проверка на воден знак",
         "unavailable": "недостъпно (няма официален детектор)"
-      }
+      },
+      "fact": {
+        "stream": "Стрийминг",
+        "messages": "Съобщения",
+        "maxTokens": "Макс. токени",
+        "temperature": "Температура",
+        "cachedTokens": "Токени в кеша",
+        "inputCost": "Цена на входа",
+        "outputCost": "Цена на изхода",
+        "inputPerMillion": "Входна цена на милион",
+        "outputPerMillion": "Изходна цена на милион"
+      },
+      "noChange": "Без промяна спрямо предишната стъпка",
+      "changesFromPrevious": "Промени спрямо предишната стъпка"
     },
     "rankingAlgorithm": {
       "title": "Алгоритъм за класиране",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} в / {{out}} извън",
-      "blockedBy": "Блокирано от {{rule}}",
-      "openRecord": "Отвори запис за използване"
+      "blockedBy": "Блокирано от {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -399,8 +399,6 @@
         "semanticIntent": "सिमांटिक उद्देश",
         "modelPreference": "मॉडेल प्राधान्य"
       },
-      "rawDetails": "कच्चा तपशील",
-      "technicalDetails": "तांत्रिक तपशील",
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया मजकूर",
       "capturedText": "कैद केलेला मजकूर",
@@ -418,7 +416,6 @@
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "कॅश मिस",
-      "details": "details",
       "excludedByLimits": "मर्यादांद्वारे वगळले",
       "finalRanking": "अंतिम रँकिंग",
       "noRankingData": "कोणताही रँकिंग डेटा नाही (रेकॉर्ड दूषित असू शकतो किंवा पुरानी आवृत्तीपासून)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "स्ट्रीमिंग",
+        "messages": "संदेश",
+        "maxTokens": "कमाल टोकन",
+        "temperature": "तापमान",
+        "cachedTokens": "कॅश केलेले टोकन",
+        "inputCost": "इनपुट खर्च",
+        "outputCost": "आउटपुट खर्च",
+        "inputPerMillion": "प्रति दशलक्ष इनपुट किंमत",
+        "outputPerMillion": "प्रति दशलक्ष आउटपुट किंमत"
+      },
+      "noChange": "मागील पायरीपासून कोणताही बदल नाही",
+      "changesFromPrevious": "मागील पायरीपासूनचे बदल"
     },
     "rankingAlgorithm": {
       "title": "क्रमवारी अल्गोरिदम",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} इन / {{out}} आउट",
-      "blockedBy": "{{rule}} द्वारा अडवलेले",
-      "openRecord": "वापर वापर नोंद उघडा"
+      "blockedBy": "{{rule}} द्वारा अडवलेले"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

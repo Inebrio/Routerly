@@ -399,8 +399,6 @@
         "semanticIntent": "قصد معنایی",
         "modelPreference": "ترجیح مدل"
       },
-      "rawDetails": "جزئیات خام",
-      "technicalDetails": "جزئیات فنی",
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
       "capturedText": "متن ضبط شده",
@@ -418,7 +416,6 @@
       "similarity": "شباهت",
       "embedding": "امبدینگ",
       "cacheMiss": "عدم برخورد با کش",
-      "details": "جزئیات",
       "excludedByLimits": "حذف‌شده توسط محدودیت‌ها",
       "finalRanking": "رتبه‌بندی نهایی",
       "noRankingData": "داده رتبه‌بندی موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "پخش جریانی",
+        "messages": "پیام‌ها",
+        "maxTokens": "حداکثر توکن",
+        "temperature": "دما",
+        "cachedTokens": "توکن‌های ذخیره‌شده",
+        "inputCost": "هزینه ورودی",
+        "outputCost": "هزینه خروجی",
+        "inputPerMillion": "قیمت ورودی در هر میلیون",
+        "outputPerMillion": "قیمت خروجی در هر میلیون"
+      },
+      "noChange": "بدون تغییر نسبت به مرحله قبل",
+      "changesFromPrevious": "تغییرات نسبت به مرحله قبل"
     },
     "rankingAlgorithm": {
       "title": "الگوریتم رتبه‌بندی",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} ورودی / {{out}} خروجی",
-      "blockedBy": "مسدود شده توسط {{rule}}",
-      "openRecord": "باز کردن رکورد استفاده"
+      "blockedBy": "مسدود شده توسط {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

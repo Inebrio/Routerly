@@ -399,8 +399,6 @@
         "semanticIntent": "సెమాంటిక్ ఉద్దేశ్యం",
         "modelPreference": "మోడల్ ఇష్టపరిచిన"
       },
-      "rawDetails": "ముడిపూర్తి వివరాలు",
-      "technicalDetails": "సాంకేతిక వివరాలు",
       "systemPrompt": "సిస్టమ్ ప్రాంప్ట్",
       "responseText": "ప్రతిస్పందన కూర్పు",
       "capturedText": "పట్టుకున్న పాఠ్యం",
@@ -418,7 +416,6 @@
       "similarity": "సారూప్యత",
       "embedding": "ఎంబెడింగ్",
       "cacheMiss": "CACHE మిస్",
-      "details": "వివరాలు",
       "excludedByLimits": "పరిమితుల ద్వారా తోలుకు పెట్టారు",
       "finalRanking": "చివరిచ ర్యాంకింగ్",
       "noRankingData": "ర్యాంకింగ్ డేటా లేదు (రికార్డ్ చెడిపోయి ఉండవచ్చు లేదా పాత సంస్కరణ నుండి)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "స్ట్రీమింగ్",
+        "messages": "సందేశాలు",
+        "maxTokens": "గరిష్ట టోకెన్లు",
+        "temperature": "ఉష్ణోగ్రత",
+        "cachedTokens": "కాష్ చేసిన టోకెన్లు",
+        "inputCost": "ఇన్‌పుట్ ఖర్చు",
+        "outputCost": "అవుట్‌పుట్ ఖర్చు",
+        "inputPerMillion": "మిలియన్‌కు ఇన్‌పుట్ ధర",
+        "outputPerMillion": "మిలియన్‌కు అవుట్‌పుట్ ధర"
+      },
+      "noChange": "మునుపటి దశ నుండి మార్పు లేదు",
+      "changesFromPrevious": "మునుపటి దశ నుండి మార్పులు"
     },
     "rankingAlgorithm": {
       "title": "ర్యాంకింగ్ అల్గోరిథమ్",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} లో / {{out}} బయట",
-      "blockedBy": "{{rule}} ద్వారా అడ్డుకున్నది",
-      "openRecord": "వినియోగ రికార్డ్ తెరవండి"
+      "blockedBy": "{{rule}} ద్వారా అడ్డుకున్నది"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -399,8 +399,6 @@
         "semanticIntent": "Semantic Intent",
         "modelPreference": "Model Preference"
       },
-      "rawDetails": "raw details",
-      "technicalDetails": "technical details",
       "systemPrompt": "system prompt",
       "responseText": "response text",
       "responseJson": "response JSON",
@@ -417,7 +415,6 @@
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
-      "details": "details",
       "excludedByLimits": "EXCLUDED BY LIMITS",
       "finalRanking": "FINAL RANKING",
       "noRankingData": "No ranking data (record may be corrupted or from older version)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Stream",
+        "messages": "Messages",
+        "maxTokens": "Max tokens",
+        "temperature": "Temperature",
+        "cachedTokens": "Cached tokens",
+        "inputCost": "Input cost",
+        "outputCost": "Output cost",
+        "inputPerMillion": "Input price per million",
+        "outputPerMillion": "Output price per million"
+      },
+      "noChange": "No change from the previous step",
+      "changesFromPrevious": "Changes from the previous step"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "blockedBy": "Blocked by {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -4,10 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { CallsList, stageOf, type CallsListProps } from './CallsList';
 
-vi.mock('../api', () => ({ getTimeline: vi.fn(), getTrace: vi.fn(), getUsageRecord: vi.fn(), streamTraces: vi.fn() }));
-vi.mock('./UsageRecordDetail', () => ({ UsageRecordDetail: ({ record }: { record: { id: string } }) => <div>detail of {record.id}</div> }));
+vi.mock('../api', () => ({ getTimeline: vi.fn(), streamTraces: vi.fn() }));
 vi.mock('./DateRangePicker', () => ({ RECENT_PRESETS: [] }));
-import { getTimeline, getTrace, getUsageRecord, streamTraces } from '../api';
+import { getTimeline, streamTraces } from '../api';
 
 const ev = (o: Record<string, unknown>) => ({
   id: 'e', timestamp: '2024-06-02T10:00:00Z', kind: 'attempt', outcome: 'success', durationMs: 120, cost: 0.002, ...o,
@@ -69,11 +68,12 @@ describe('CallsList', () => {
     expect(screen.getByTestId('group-aborted').textContent).toBe('Client disconnected');
   });
 
-  it('shows every request with its events, Details and Open record without opening anything (ROUT-855)', async () => {
+  it('shows every request with its events and a Details link to the call page, nothing to open (ROUT-855)', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();
     await waitFor(() => screen.getAllByTestId('timeline-group'));
-    expect(document.querySelector('[aria-expanded]')?.getAttribute('data-testid')).toBe('event-detail-toggle');
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
+    expect(document.querySelector('details, [data-testid="record-detail"]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Show events' })).toBeNull();
     const groups = screen.getAllByTestId('timeline-group');
     const events = screen.getAllByTestId('timeline-event');
@@ -82,8 +82,10 @@ describe('CallsList', () => {
     expect(within(events[0]!).getByTestId('event-cost').textContent).toBe('—');
     expect(within(events[1]!).getByTestId('event-cost').textContent).toBe('$0.002');
     expect(within(events[1]!).getByText(/TTFT 80 ms/)).toBeTruthy();
-    expect(within(events[1]!).getByRole('link', { name: /Open usage record/ }).getAttribute('href')).toBe('/dashboard/usage/rec2');
-    expect(within(events[1]!).getByRole('link', { name: /Open usage record/ })).toBeTruthy();
+    expect(within(events[0]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/dashboard/usage/rec1');
+    expect(within(events[1]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/dashboard/usage/rec2');
+    expect(within(events[2]!).queryByRole('link', { name: 'Details' })).toBeNull();
+    expect(screen.queryByText('Open usage record')).toBeNull();
     expect(screen.getByText(/Blocked by perm/)).toBeTruthy();
     expect(within(groups[1]!).getAllByTestId('timeline-event').length).toBeGreaterThan(0);
   });
@@ -133,23 +135,21 @@ describe('CallsList', () => {
     expect(screen.getAllByTestId('timeline-group')).toHaveLength(2);
   });
 
-  it('opening an in-progress request reads its trace so far', async () => {
+  it('a request in progress links to its own page by trace id, without reading the trace here', async () => {
     vi.mocked(getTimeline).mockResolvedValue({ ...makeData(), inFlight: [pending()] } as never);
-    vi.mocked(getTrace).mockResolvedValue({ trace: [] });
     renderPage();
-    await userEvent.click(within(await screen.findByTestId('timeline-inflight')).getByTestId('event-detail-toggle'));
-    await waitFor(() => expect(vi.mocked(getTrace)).toHaveBeenCalledWith('live1'));
-    expect(await screen.findByText('No steps recorded yet.')).toBeTruthy();
+    const card = await screen.findByTestId('timeline-inflight');
+    expect(within(card).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/dashboard/usage/live1');
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
   });
 
-  it('opens the detail of one call in the same page', async () => {
+  it('the list page is in the URL, and a filter change returns to page 1', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
-    vi.mocked(getUsageRecord).mockResolvedValue({ id: 'rec1' } as never);
-    renderPage();
+    const r = render(<MemoryRouter initialEntries={['/dashboard/usage?page=3']}><CallsList {...baseProps} /></MemoryRouter>);
     await screen.findAllByTestId('timeline-group');
-    await userEvent.click(screen.getAllByTestId('event-detail-toggle')[0]!);
-    expect(await screen.findByText('detail of rec1')).toBeTruthy();
-    expect(vi.mocked(getUsageRecord)).toHaveBeenCalledWith('rec1');
+    expect(vi.mocked(getTimeline).mock.calls[0]![0]).toMatchObject({ page: 3 });
+    r.rerender(<MemoryRouter initialEntries={['/dashboard/usage?page=3']}><CallsList {...baseProps} outcome="error" /></MemoryRouter>);
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.calls.at(-1)![0]).toMatchObject({ page: 1, outcome: 'error' }));
   });
 
   it('live: a burst of trace steps is served by one refresh; no spinner, no remount', async () => {
@@ -168,35 +168,22 @@ describe('CallsList', () => {
     } finally { vi.useRealTimers(); }
   });
 
-  it('a request opened while in progress stays open when it finishes, on the detail of its last call (ROUT-846 return 1)', async () => {
+  it('live: the in-progress card becomes the finished request in place', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       let push: () => void = () => {};
       vi.mocked(streamTraces).mockImplementation(async (_q, onEvent) => { push = () => onEvent({} as never); return () => {}; });
-      vi.mocked(getTrace).mockResolvedValue({ trace: [] });
-      vi.mocked(getUsageRecord).mockResolvedValue({ id: 'rec2' } as never);
       const finished = { ...defaultGroups()[0]!, id: 'live1' };
       vi.mocked(getTimeline).mockResolvedValue({ ...makeData([]), inFlight: [pending()] } as never);
       renderPage({ live: true });
-      await userEvent.click(within(await screen.findByTestId('timeline-inflight')).getByTestId('event-detail-toggle'));
-      await screen.findByTestId('inflight-detail');
+      await screen.findByTestId('timeline-inflight');
       vi.mocked(getTimeline).mockResolvedValue(makeData([finished]) as never);
       push();
       await vi.advanceTimersByTimeAsync(1000);
       const group = await screen.findByTestId('timeline-group');
       expect(screen.queryByTestId('timeline-inflight')).toBeNull();
-      expect(await within(group).findByText('detail of rec2')).toBeTruthy();
-      expect(vi.mocked(getUsageRecord)).toHaveBeenCalledWith('rec2');
+      expect(within(group).getAllByRole('link', { name: 'Details' })).toHaveLength(2);
     } finally { vi.useRealTimers(); }
-  });
-
-  it('a finished request does not open a call detail by itself', async () => {
-    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
-    vi.mocked(getUsageRecord).mockClear();
-    renderPage();
-    await screen.findAllByTestId('timeline-group');
-    expect(screen.queryByText(/detail of/)).toBeNull();
-    expect(vi.mocked(getUsageRecord)).not.toHaveBeenCalled();
   });
 
   it('live: the same in-progress card moves through routing, attempt, first token (ROUT-846)', async () => {

@@ -399,8 +399,6 @@
         "semanticIntent": "Sémantický záměr",
         "modelPreference": "Preference modelu"
       },
-      "rawDetails": "surová data",
-      "technicalDetails": "technické podrobnosti",
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
       "capturedText": "Zachycený text",
@@ -418,7 +416,6 @@
       "similarity": "Podobnost",
       "embedding": "Embedding",
       "cacheMiss": "MIMO MEZIPAMĚŤ",
-      "details": "podrobnosti",
       "excludedByLimits": "VYLOUČENO LIMITY",
       "finalRanking": "FINÁLNÍ POŘADÍ",
       "noRankingData": "Žádná data o pořadí (záznam může být poškozený nebo ze starší verze)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streamování",
+        "messages": "Zprávy",
+        "maxTokens": "Max. tokenů",
+        "temperature": "Teplota",
+        "cachedTokens": "Tokeny v mezipaměti",
+        "inputCost": "Náklady na vstup",
+        "outputCost": "Náklady na výstup",
+        "inputPerMillion": "Cena vstupu za milion",
+        "outputPerMillion": "Cena výstupu za milion"
+      },
+      "noChange": "Beze změny oproti předchozímu kroku",
+      "changesFromPrevious": "Změny oproti předchozímu kroku"
     },
     "rankingAlgorithm": {
       "title": "Algoritmus řazení",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} dovnitř / {{out}} ven",
-      "blockedBy": "Zablokováno pravidlem {{rule}}",
-      "openRecord": "Otevřít záznam využití"
+      "blockedBy": "Zablokováno pravidlem {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

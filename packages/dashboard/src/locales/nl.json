@@ -399,8 +399,6 @@
         "semanticIntent": "Semantische intentie",
         "modelPreference": "Modelvoorkeur"
       },
-      "rawDetails": "onbewerkte details",
-      "technicalDetails": "technische details",
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
       "capturedText": "Vastgelegde tekst",
@@ -418,7 +416,6 @@
       "similarity": "Gelijkenis",
       "embedding": "Insluiting",
       "cacheMiss": "CACHE MISS",
-      "details": "details",
       "excludedByLimits": "UITGESLOTEN DOOR LIMIETEN",
       "finalRanking": "UITEINDELIJKE RANGSCHIKKING",
       "noRankingData": "Geen rangschikkingsgegevens (record kan beschadigd zijn of van oudere versie)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Berichten",
+        "maxTokens": "Max. tokens",
+        "temperature": "Temperatuur",
+        "cachedTokens": "Gecachete tokens",
+        "inputCost": "Invoerkosten",
+        "outputCost": "Uitvoerkosten",
+        "inputPerMillion": "Invoerprijs per miljoen",
+        "outputPerMillion": "Uitvoerprijs per miljoen"
+      },
+      "noChange": "Geen wijziging ten opzichte van de vorige stap",
+      "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap"
     },
     "rankingAlgorithm": {
       "title": "Ranking-algoritme",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} in / {{out}} uit",
-      "blockedBy": "Geblokkeerd door {{rule}}",
-      "openRecord": "Open gebruiksrecord"
+      "blockedBy": "Geblokkeerd door {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

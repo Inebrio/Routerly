@@ -399,8 +399,6 @@
         "semanticIntent": "Intenție semantică",
         "modelPreference": "Preferință model"
       },
-      "rawDetails": "detalii brute",
-      "technicalDetails": "detalii tehnice",
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
       "capturedText": "Text capturat",
@@ -418,7 +416,6 @@
       "similarity": "Similitudine",
       "embedding": "Încorporare",
       "cacheMiss": "LIPSĂ CACHE",
-      "details": "detalii",
       "excludedByLimits": "EXCLUS DE LIMITE",
       "finalRanking": "CLASARE FINALĂ",
       "noRankingData": "Niciun date de clasare (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Mesaje",
+        "maxTokens": "Token maximi",
+        "temperature": "Temperatură",
+        "cachedTokens": "Token în cache",
+        "inputCost": "Cost de intrare",
+        "outputCost": "Cost de ieșire",
+        "inputPerMillion": "Preț de intrare per milion",
+        "outputPerMillion": "Preț de ieșire per milion"
+      },
+      "noChange": "Nicio modificare față de pasul anterior",
+      "changesFromPrevious": "Modificări față de pasul anterior"
     },
     "rankingAlgorithm": {
       "title": "Algoritmul de clasificare",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} intrări / {{out}} ieșiri",
-      "blockedBy": "Blocată de {{rule}}",
-      "openRecord": "Deschide înregistrare de utilizare"
+      "blockedBy": "Blocată de {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

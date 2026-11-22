@@ -399,8 +399,6 @@
         "semanticIntent": "ความตั้งใจเชิงความหมาย",
         "modelPreference": "การตั้งค่ารุ่น"
       },
-      "rawDetails": "รายละเอียดดิบ",
-      "technicalDetails": "รายละเอียดทางเทคนิค",
       "systemPrompt": "พรอมต์ระบบ",
       "responseText": "ข้อความตอบกลับ",
       "capturedText": "ข้อความที่จับได้",
@@ -418,7 +416,6 @@
       "similarity": "ความคล้ายคลึง",
       "embedding": "การฝังตัว",
       "cacheMiss": "แคชพลาด",
-      "details": "รายละเอียด",
       "excludedByLimits": "ยกเว้นตามขีดจำกัด",
       "finalRanking": "การจัดอันดับสุดท้าย",
       "noRankingData": "ไม่มีข้อมูลการจัดอันดับ (เรกคอร์ดอาจเสียหายหรือมาจากเวอร์ชันเก่า)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "สตรีมมิง",
+        "messages": "ข้อความ",
+        "maxTokens": "โทเค็นสูงสุด",
+        "temperature": "อุณหภูมิ",
+        "cachedTokens": "โทเค็นในแคช",
+        "inputCost": "ต้นทุนอินพุต",
+        "outputCost": "ต้นทุนเอาต์พุต",
+        "inputPerMillion": "ราคาอินพุตต่อล้าน",
+        "outputPerMillion": "ราคาเอาต์พุตต่อล้าน"
+      },
+      "noChange": "ไม่มีการเปลี่ยนแปลงจากขั้นตอนก่อนหน้า",
+      "changesFromPrevious": "การเปลี่ยนแปลงจากขั้นตอนก่อนหน้า"
     },
     "rankingAlgorithm": {
       "title": "อัลกอริทึมการจัดอันดับ",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} เข้า / {{out}} ออก",
-      "blockedBy": "ถูกบล็อกจาก {{rule}}",
-      "openRecord": "เปิดบันทึกการใช้งาน"
+      "blockedBy": "ถูกบล็อกจาก {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

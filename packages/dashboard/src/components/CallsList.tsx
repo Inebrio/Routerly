@@ -1,20 +1,14 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
-import { type TimelineGroup, type TimelineEvent, type InFlightRequest, type TraceEntry } from '@routerly/shared';
-import { getTimeline, getTrace, getUsageRecord, streamTraces, type TimelineResponse, type Router, type UsageRecord } from '../api';
+import { Link, useSearchParams } from 'react-router-dom';
+import { type TimelineGroup, type TimelineEvent, type InFlightRequest } from '@routerly/shared';
+import { getTimeline, type TimelineResponse } from '../api';
+import { useLiveTraces } from '../hooks/useLiveTraces';
 import { formatCallCost } from '../utils/traceUtils';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
 import { Pagination } from './Pagination';
-import { TraceLog } from './TraceLog';
-import { UsageRecordDetail } from './UsageRecordDetail';
 
 const PAGE_SIZE = 25;
-/** Live updates arrive as a burst: one refresh per window, however many trace steps landed in it. */
-const LIVE_COALESCE_MS = 800;
-/** Safety net when the live channel is unavailable. */
-const LIVE_POLL_MS = 5000;
 
 function outcomeBadge(outcome: string): string {
   if (outcome === 'success') return 'badge-success';
@@ -29,21 +23,8 @@ const KIND_BADGE: Record<string, string> = {
 
 const mutedStyle: React.CSSProperties = { color: 'var(--text-muted)' };
 
-/** The full record of one call, in the page (the declared exception to "no inline panels", ROUT-846). */
-function RecordDetail({ recordId, routers }: { recordId: string; routers: Router[] }) {
-  const [record, setRecord] = useState<UsageRecord | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    getUsageRecord(recordId).then(setRecord).catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [recordId]);
-  if (error) return <p style={{ color: 'var(--danger)', margin: '8px 0' }} data-testid="record-detail-error">{error}</p>;
-  if (!record) return <div className="loading-center"><div className="spinner" /></div>;
-  return <div data-testid="record-detail" style={{ marginTop: 8 }}><UsageRecordDetail record={record} routers={routers} /></div>;
-}
-
-function EventRow({ ev, routers, defaultOpen = false }: { ev: TimelineEvent; routers: Router[]; defaultOpen?: boolean }) {
+function EventRow({ ev }: { ev: TimelineEvent }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(defaultOpen);
   const label = ev.kind === 'attempt'
     ? t('timeline.event.attemptN', { n: ev.attempt ?? 1 })
     : t(`timeline.kinds.${ev.kind}`);
@@ -67,13 +48,8 @@ function EventRow({ ev, routers, defaultOpen = false }: { ev: TimelineEvent; rou
       )}
       <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost">{formatCallCost(ev.cost)}</span>
       {ev.recordId && (
-        <button type="button" className="btn btn-sm btn-secondary" aria-expanded={open} onClick={() => setOpen(o => !o)} data-testid="event-detail-toggle">
-          {open ? t('timeline.live.hideDetail') : t('timeline.live.detail')}
-        </button>
-      )}
-      {ev.recordId && (
-        <Link to={`/dashboard/usage/${ev.recordId}`} className="btn btn-sm btn-secondary" data-testid="event-open-record" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <ExternalLink size={13} />{t('timeline.event.openRecord')}
+        <Link to={`/dashboard/usage/${ev.recordId}`} className="btn btn-sm btn-secondary" data-testid="event-detail">
+          {t('timeline.live.detail')}
         </Link>
       )}
       {(ev.blockedBy || ev.errorMessage) && (
@@ -83,18 +59,13 @@ function EventRow({ ev, routers, defaultOpen = false }: { ev: TimelineEvent; rou
           {ev.errorMessage}
         </div>
       )}
-      {open && ev.recordId && <div style={{ flexBasis: '100%' }}><RecordDetail recordId={ev.recordId} routers={routers} /></div>}
     </div>
   );
 }
 
-/**
- * A request is always open: its calls are the content, not something to dig for. `followed` is set when the
- * request's detail was opened while it was still in progress, so the detail stays on the same call (its last).
- */
-function GroupCard({ g, routerName, routers, followed }: { g: TimelineGroup; routerName: string | undefined; routers: Router[]; followed: boolean }) {
+/** A request is always open: its calls are the content, not something to dig for. Each call links to its own page. */
+function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | undefined }) {
   const { t } = useTranslation();
-  const lastWithRecord = [...g.events].reverse().find(ev => ev.recordId)?.id;
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
@@ -109,7 +80,7 @@ function GroupCard({ g, routerName, routers, followed }: { g: TimelineGroup; rou
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{formatCallCost(g.cost)}</span>
       </div>
       <div style={{ marginTop: 10 }}>
-        {g.events.map(ev => <EventRow key={ev.id} ev={ev} routers={routers} defaultOpen={followed && ev.id === lastWithRecord} />)}
+        {g.events.map(ev => <EventRow key={ev.id} ev={ev} />)}
       </div>
     </div>
   );
@@ -126,16 +97,11 @@ export function stageOf(f: InFlightRequest): { key: string; n?: number } {
   return { key: 'working' };
 }
 
-/** A call being composed: the steps so far, refreshed with every trace step that arrives. */
-function InFlightCard({ f, routerName, tick, open, onToggle }: { f: InFlightRequest; routerName: string | undefined; tick: number; open: boolean; onToggle: () => void }) {
+/** A request being served: its steps live on the request's own page (the same page as a finished call). */
+function InFlightCard({ f, routerName }: { f: InFlightRequest; routerName: string | undefined }) {
   const { t } = useTranslation();
-  const [trace, setTrace] = useState<TraceEntry[] | null>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
-  useEffect(() => {
-    if (!open) return;
-    getTrace(f.traceId).then(r => setTrace(r.trace)).catch(() => setTrace(null));
-  }, [open, f.traceId, tick]);
   const stage = stageOf(f);
   const elapsed = Math.max(f.elapsedMs, now - new Date(f.timestamp).getTime());
   return (
@@ -150,15 +116,8 @@ function InFlightCard({ f, routerName, tick, open, onToggle }: { f: InFlightRequ
         {f.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: f.attempts })}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{elapsed} ms</span>
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right', ...mutedStyle }}>—</span>
-        <button type="button" className="btn btn-sm btn-secondary" aria-expanded={open} onClick={onToggle} data-testid="event-detail-toggle">
-          {open ? t('timeline.live.hideDetail') : t('timeline.live.detail')}
-        </button>
+        <Link to={`/dashboard/usage/${f.traceId}`} className="btn btn-sm btn-secondary" data-testid="event-detail">{t('timeline.live.detail')}</Link>
       </div>
-      {open && (
-        <div style={{ marginTop: 10 }} data-testid="inflight-detail">
-          {trace && trace.length > 0 ? <TraceLog entries={trace} /> : <p style={{ ...mutedStyle, margin: 0, fontStyle: 'italic' }}>{t('timeline.live.noSteps')}</p>}
-        </div>
-      )}
     </div>
   );
 }
@@ -176,28 +135,23 @@ export interface CallsListProps {
   kind: string;
   outcome: string;
   routerNames: Record<string, string>;
-  routers: Router[];
   /** Bumped by the page header's refresh button. */
   /** Follow the traffic as it happens (the page's Live switch). */
   live: boolean;
   refreshKey: number;
 }
 
-export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome, routerNames, routers, live, refreshKey }: CallsListProps) {
+export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome, routerNames, live, refreshKey }: CallsListProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<TimelineResponse | null>(null);
-  const [page, setPage] = useState(1);
+  // The page is in the URL: "Back" from a call's page returns to the page of the list it left.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+  const setPage = useCallback((n: number): void => {
+    setSearchParams(prev => { if (n > 1) prev.set('page', String(n)); else prev.delete('page'); return prev; }, { replace: true });
+  }, [setSearchParams]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  /** Bumped on every live refresh: open in-progress details re-read their trace. */
-  const [tick, setTick] = useState(0);
-  /** Requests whose detail was opened while in progress, by traceId (a finished request shares it): the detail follows to the last call. */
-  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
-  const toggle = (id: string): void => setOpenIds(prev => {
-    const next = new Set(prev);
-    if (!next.delete(id)) next.add(id);
-    return next;
-  });
 
   const load = useCallback((): Promise<void> => {
     let from = dateRange.from || undefined;
@@ -218,24 +172,15 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
     load().finally(() => setLoading(false));
   }, [load, refreshKey]);
 
-  useEffect(() => { setPage(1); }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome]);
-
-  // Live (page 1 only: older pages do not move). Every trace step asks for a refresh; a burst of steps
-  // is served by one, so a busy router costs one request per window, not one per step. The poll covers a
-  // missing or dropped live channel. Refreshing never shows the spinner and never remounts a card.
-  const loadRef = useRef(load);
-  loadRef.current = load;
+  // A changed filter starts from page 1; the first run keeps the page the URL came with.
+  const firstRun = useRef(true);
   useEffect(() => {
-    if (page !== 1 || !live) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let stopped = false;
-    let stopStream: (() => void) | undefined;
-    const refresh = (): void => { timer = undefined; void loadRef.current().then(() => { if (!stopped) setTick(n => n + 1); }); };
-    const schedule = (): void => { if (!timer && !stopped) timer = setTimeout(refresh, LIVE_COALESCE_MS); };
-    void streamTraces({}, schedule).then(stop => { if (stopped) stop(); else stopStream = stop; });
-    const poll = setInterval(schedule, LIVE_POLL_MS);
-    return () => { stopped = true; clearInterval(poll); if (timer) clearTimeout(timer); stopStream?.(); };
-  }, [page, live]);
+    if (firstRun.current) { firstRun.current = false; return; }
+    setPage(1);
+  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome, setPage]);
+
+  // Live (page 1 only: older pages do not move). Refreshing never shows the spinner and never remounts a card.
+  useLiveTraces(page === 1 && live, load);
 
   if (loading && !data) return <div className="loading-center"><div className="spinner" /></div>;
   if (error) {
@@ -254,12 +199,12 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
         <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('timeline.live.hint')}</span>
       </div>
 
-      {data.inFlight.map(f => <InFlightCard key={f.traceId} f={f} routerName={f.routerId ? routerNames[f.routerId] : undefined} tick={tick} open={openIds.has(f.traceId)} onToggle={() => toggle(f.traceId)} />)}
+      {data.inFlight.map(f => <InFlightCard key={f.traceId} f={f} routerName={f.routerId ? routerNames[f.routerId] : undefined} />)}
       {data.groups.length === 0 ? (
         data.inFlight.length === 0 && <div className="empty-state"><p>{t('timeline.list.empty')}</p></div>
       ) : (
         <>
-          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} routers={routers} followed={openIds.has(g.id)} />)}
+          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} />)}
           <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} onPage={setPage} total={t('timeline.pagination.total', { count: data.pagination.totalRecords })} />
         </>
       )}

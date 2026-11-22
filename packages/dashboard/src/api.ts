@@ -766,8 +766,12 @@ export const getTimeline = (f: TimelineFilters = {}) => {
 export const getUsageRecord = (id: string) =>
   request<UsageRecord>(`/usage/${id}`);
 
+/** One client request (all its calls) by trace id; its events say which call was the final one (ROUT-563). */
+export const getTimelineGroup = (traceId: string) =>
+  request<TimelineGroup>(`/timeline/${traceId}`);
+
 export const getTrace = (id: string) =>
-  request<{ trace: TraceEntry[] }>(`/traces/${id}`);
+  request<{ trace: TraceEntry[]; open?: boolean }>(`/traces/${id}`);
 
 /** Deletes captured prompt/response text from stored traces (needs trace:capture). */
 export const deleteTraceContent = (filter: { routerId?: string; traceId?: string } = {}) => {

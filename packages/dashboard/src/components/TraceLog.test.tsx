@@ -23,15 +23,16 @@ describe('TraceLog', () => {
     ];
     render(<TraceLog entries={entries} />);
 
-    const headers = screen.getAllByRole('button').map(b => b.textContent);
-    expect(headers[0]).toContain('Request · Preprocess');
-    expect(headers[1]).toContain('Routing · Prepare');
-    expect(headers[2]).toContain('Routing · Execute');
+    // Phase headers are plain text, never a control (ROUT-855), in the order the phases ran.
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    const headers = ['Request · Preprocess', 'Routing · Prepare', 'Routing · Execute'].map(l => screen.getByText(l).parentElement!);
+    expect(headers[0]!.compareDocumentPosition(headers[1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(headers[1]!.compareDocumentPosition(headers[2]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The recap was the only entry of finalize, so that phase has nothing left.
-    expect(headers).toHaveLength(3);
-    // The module that spoke is on the header, so a phase is identifiable folded.
-    expect(headers[0]).toContain('pii');
-    expect(headers[1]).toContain('router');
+    expect(screen.queryByText('Finalize')).toBeNull();
+    // The module that spoke is on the header.
+    expect(headers[0]!.textContent).toContain('pii');
+    expect(headers[1]!.textContent).toContain('router');
   });
 
   it('stamps every entry with its offset from the start of the request', () => {
@@ -43,7 +44,7 @@ describe('TraceLog', () => {
     expect(screen.getByText('+0 ms')).toBeTruthy();
     expect(screen.getByText('+83 ms')).toBeTruthy();
     // The header carries how long the phase took.
-    expect(screen.getByRole('button').textContent).toContain('2 events · 83 ms');
+    expect(screen.getByText(/2 events · 83 ms/)).toBeTruthy();
   });
 
   it('folds every phase when collapsed, and opens the one that is clicked', () => {

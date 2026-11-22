@@ -37,7 +37,7 @@ vi.mock('../auth/jwt.js', () => ({
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []) }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []), isTraceOpen: vi.fn(() => false) }))
 const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
 vi.mock('../embeddings/dispatch.js', () => ({
@@ -103,7 +103,7 @@ import { loadCredentialKey } from '../../lib/crypto-cred.js'
 import { resolveOpenAIWebCredential } from '../provider/openai-web.js'
 import { createSessionToken, verifyToken } from '../auth/jwt.js'
 import { sendTestNotification } from '../notifications/sender.js'
-import { getTrace, listOpenTraces } from '../trace/store.js'
+import { getTrace, listOpenTraces, isTraceOpen } from '../trace/store.js'
 import bcrypt from 'bcrypt'
 import { resolveCodexToken } from '../reverse-proxy/lanes/openaiOAuthForward.js'
 import { verifyTotp, generateTotpSecret, generateBackupCodes, hashBackupCode } from '../auth/totp.js'
@@ -3471,6 +3471,18 @@ describe('GET /api/traces/:id', () => {
     await app.close()
     expect(res.statusCode).toBe(200)
     expect(JSON.parse(res.body).trace).toHaveLength(1)
+    expect(JSON.parse(res.body).open).toBe(false)
+  })
+
+  it('says whether the trace is still open (ROUT-855)', async () => {
+    setupAdminAuth()
+    mockGetTrace.mockReturnValue([{ panel: 'router-request', message: 'test', details: {} }] as any)
+    vi.mocked(isTraceOpen).mockReturnValueOnce(true)
+
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/traces/trace-abc', headers: adminAuthHeaders() })
+    await app.close()
+    expect(JSON.parse(res.body).open).toBe(true)
   })
 
   it('returns 404 for unknown trace', async () => {

@@ -399,8 +399,6 @@
         "semanticIntent": "Ý định ngữ nghĩa",
         "modelPreference": "Ưa thích mô hình"
       },
-      "rawDetails": "chi tiết thô",
-      "technicalDetails": "chi tiết kỹ thuật",
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
       "capturedText": "Văn bản đã chụp",
@@ -418,7 +416,6 @@
       "similarity": "Tương tự",
       "embedding": "Nhúng",
       "cacheMiss": "BỎ LỠ CACHE",
-      "details": "chi tiết",
       "excludedByLimits": "ĐƯỢC LOẠI TRỪ BẰNG GIỚI HẠN",
       "finalRanking": "XẾP HẠNG CUỐI CÙNG",
       "noRankingData": "Không có dữ liệu xếp hạng (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
@@ -488,7 +485,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Tin nhắn",
+        "maxTokens": "Token tối đa",
+        "temperature": "Nhiệt độ",
+        "cachedTokens": "Token trong bộ nhớ đệm",
+        "inputCost": "Chi phí đầu vào",
+        "outputCost": "Chi phí đầu ra",
+        "inputPerMillion": "Giá đầu vào mỗi triệu",
+        "outputPerMillion": "Giá đầu ra mỗi triệu"
+      },
+      "noChange": "Không thay đổi so với bước trước",
+      "changesFromPrevious": "Thay đổi so với bước trước"
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",
@@ -3053,8 +3063,7 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} vào / {{out}} ra",
-      "blockedBy": "Bị chặn bởi {{rule}}",
-      "openRecord": "Mở bản ghi sử dụng"
+      "blockedBy": "Bị chặn bởi {{rule}}"
     },
     "pagination": {
       "total": "{{count}} requests"
@@ -3065,7 +3074,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",
