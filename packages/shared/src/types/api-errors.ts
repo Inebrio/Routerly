@@ -12,6 +12,11 @@ export const API_ERROR_CODES = [
   'optimizer_runtime_unavailable',
   'timeline_entry_not_found',
   'connection_without_catalog',
+  'mcp_server_not_found',
+  'mcp_server_exists',
+  'mcp_server_unreachable',
+  'mcp_server_url_blocked',
+  'router_has_no_token',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { runCandidateLoop, takeAttemptFailure, MAX_COOLDOWN_RETRIES, type AttemptOutcome } from './candidate-loop.js'
+import { runCandidateLoop, takeAttemptFailure, describeAttemptFailure, MAX_COOLDOWN_RETRIES, type AttemptOutcome } from './candidate-loop.js'
 import { COOLDOWN_MS } from '../routing/fallback/index.js'
 import type { ProxyContext } from './context.js'
 
@@ -87,5 +87,15 @@ describe('takeAttemptFailure', () => {
     const net = { attemptError: new TypeError('fetch failed sk-secret') } as unknown as ProxyContext
     const out = takeAttemptFailure(net)
     expect(out).toEqual({ reason: 'TypeError', retryable: true })
+  })
+})
+
+describe('describeAttemptFailure (ROUT-477)', () => {
+  it('status, error code or name, never the message', () => {
+    expect(describeAttemptFailure({} as ProxyContext)).toBeUndefined()
+    expect(describeAttemptFailure({ attemptError: new Error('x'), attemptResponse: { status: 401 } } as unknown as ProxyContext)).toBe('upstream HTTP 401')
+    const e = Object.assign(new Error('/home/u/.codex/auth.json sk-secret'), { code: 'auth_file_unreadable' })
+    expect(describeAttemptFailure({ attemptError: e } as unknown as ProxyContext)).toBe('auth_file_unreadable')
+    expect(describeAttemptFailure({ attemptError: new TypeError('sk-secret') } as unknown as ProxyContext)).toBe('TypeError')
   })
 })

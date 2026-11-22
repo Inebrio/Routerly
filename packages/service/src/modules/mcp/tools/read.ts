@@ -11,6 +11,9 @@ import { isModelRoutable } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { routeRequest } from '../../routing/router.js'
+import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
+import { resolveRankingAlgorithm } from '../../routing/ranking/index.js'
+import { readConfig } from '../../config/loader.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
 import { previewCompactorDecision } from '../../compactor/preview.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
@@ -98,7 +101,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. Does not call any provider. No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. Does not call any provider. No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -119,6 +122,28 @@ export const routePreviewTool: McpToolEntry = {
     }
     const resolved = resolveRouter(authCtx, inp.routerId)
     if ('error' in resolved) return resolved.error
+
+    if (resolved.router.kind === 'orchestrator') {
+      // Same ranking as forwardToRouter (single source of truth for the order); pure, no upstream call.
+      const orch = resolved.router
+      const liveRouters = await readConfig('routers')
+      const byId = new Map(liveRouters.map((r) => [r.id, r]))
+      const rankingAlgorithm = resolveRankingAlgorithm(orch.rankingAlgorithm)
+      const refs = orch.candidates ?? []
+      const scores = new Map<string, number>()
+      const ordered = await scoreOrchestratorCandidates(orch.id, refs, liveRouters, orch.policies, rankingAlgorithm, (ranked) =>
+        ranked.forEach((r) => scores.set(r.candidate.routerId, +r.quality.toFixed(4))),
+      )
+      const kept = new Set(ordered.map((c) => c.routerId))
+      return jsonResult({
+        kind: 'orchestrator',
+        rankingAlgorithm,
+        candidates: ordered.map((c, i) => ({ rank: i + 1, routerId: c.routerId, name: byId.get(c.routerId)?.name ?? c.routerId, score: scores.get(c.routerId) ?? null })),
+        skipped: refs
+          .filter((c) => !kept.has(c.routerId))
+          .map((c) => ({ routerId: c.routerId, reason: byId.has(c.routerId) ? 'not a router' : 'router not found' })),
+      })
+    }
 
     const request: ChatCompletionRequest = { model: inp.model ?? '', messages: inp.messages ?? [] }
     const result = await routeRequest(request, resolved.router)

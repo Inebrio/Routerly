@@ -128,17 +128,26 @@ export async function warnExpiringTokens(log: Pick<FastifyBaseLogger, 'warn'>): 
 }
 
 /**
- * Routers a token may act on.
+ * The one router-scope rule (ROUT-781), shared by API, trace, MCP and inbox.
  *
- * A user is scoped by `routerIds` or by router membership. An unscoped user
- * (no routerIds, no membership anywhere) reaches every router, which is what
- * the dashboard already does today: `GET /api/routers` returns the full list to
- * any authenticated user. Permissions, not this list, are the real gate.
+ * Returns the router ids the user may reach, or `null` for every router.
+ * A user is limited when they have `routerIds` or an *assigned* membership.
+ * A creator membership (added when the user created the router) never limits:
+ * an unrestricted admin who creates a router stays unrestricted. A limited
+ * user reaches routerIds plus every router they are a member of, so a router
+ * they create is reachable. Permissions remain the real gate.
  */
+export function routerScope(user: Pick<UserConfig, 'id' | 'routerIds'>, routers: RouterConfig[]): Set<string> | null {
+  const ids = user.routerIds ?? []
+  const mine = routers.filter((p) => p.members?.some((m) => m.userId === user.id))
+  const assigned = mine.some((p) => p.members.some((m) => m.userId === user.id && m.origin !== 'creator'))
+  if (ids.length === 0 && !assigned) return null
+  return new Set([...ids, ...mine.map((p) => p.id)])
+}
+
+/** Routers a token may act on: `routerScope` applied to the stored routers. */
 export async function accessibleRouters(user: UserConfig): Promise<RouterConfig[]> {
   const routers = await readConfig('routers')
-  const scoped = routers.filter(
-    (p) => (user.routerIds ?? []).includes(p.id) || p.members?.some((m) => m.userId === user.id),
-  )
-  return scoped.length > 0 ? scoped : routers
+  const scope = routerScope(user, routers)
+  return scope ? routers.filter((p) => scope.has(p.id)) : routers
 }

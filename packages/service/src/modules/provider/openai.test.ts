@@ -375,4 +375,3 @@ describe('OpenAIAdapter tools on gpt-5.6 / gpt-6 (ROUT-669)', () => {
     }
   });
 });
-function base0(): ChatCompletionRequest { return { model: 'auto', messages: [{ role: 'user', content: 'Hi' }] }; }

@@ -29,6 +29,8 @@ export type ProviderCatalog = Record<string, {
     capabilities?: ModelCapabilities;
     /** Body parameters the model rejects (catalog SCHEMA.md); removed before forwarding. */
     stripParams?: string[];
+    /** URL of the page documenting each capability value. */
+    capabilitySources?: Partial<Record<string, string>>;
     pricingTiers?: Array<{
       metric: string;
       above: number;

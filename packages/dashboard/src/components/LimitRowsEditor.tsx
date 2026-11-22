@@ -56,9 +56,9 @@ export function rowKey(r: LimitRow): string {
   return `${r.metric}|period|${r.period}`;
 }
 
-export function findFreeCombo(rows: LimitRow[]): LimitRow | null {
+export function findFreeCombo(rows: LimitRow[], metrics?: LimitMetric[]): LimitRow | null {
   const used = new Set(rows.map(rowKey));
-  for (const m of LIMIT_METRIC_OPTIONS.map(o => o.value as LimitMetric)) {
+  for (const m of metrics ?? LIMIT_METRIC_OPTIONS.map(o => o.value as LimitMetric)) {
     for (const p of PERIOD_OPTIONS.map(o => o.value as LimitPeriod)) {
       const candidate: LimitRow = { ...EMPTY_LIMIT_ROW, metric: m, windowType: 'period', period: p };
       if (!used.has(rowKey(candidate))) return candidate;
@@ -112,10 +112,11 @@ export function fmtLimit(t: TFunction, l: Limit): string {
   return t('common.limitRows.fmt.perPeriod', { metric: metricLabel, period });
 }
 
-/** Editable grid of `LimitRow`s plus an "Add limit" affordance. */
-export function LimitRowsEditor({ rows, onChange }: { rows: LimitRow[]; onChange: (rows: LimitRow[]) => void }) {
+/** Editable grid of `LimitRow`s plus an "Add limit" affordance. `metrics` narrows the choosable metrics (e.g. an MCP server only has `calls`). */
+export function LimitRowsEditor({ rows, onChange, metrics }: { rows: LimitRow[]; onChange: (rows: LimitRow[]) => void; metrics?: LimitMetric[] }) {
   const { t } = useTranslation();
-  const freeCombo = findFreeCombo(rows);
+  const allowedMetrics = metrics ?? LIMIT_METRIC_VALUES;
+  const freeCombo = findFreeCombo(rows, metrics);
 
   function updateRow(idx: number, patch: Partial<LimitRow>) {
     onChange(rows.map((r, i) => i === idx ? { ...r, ...patch } : r));
@@ -146,7 +147,7 @@ export function LimitRowsEditor({ rows, onChange }: { rows: LimitRow[]; onChange
               <SearchableSelect
                 value={lim.metric}
                 onChange={v => upd({ metric: v as LimitMetric })}
-                options={LIMIT_METRIC_VALUES
+                options={allowedMetrics
                   .filter(v => !otherKeys.has(rowKey({ ...lim, metric: v })))
                   .map(v => ({ value: v, label: limitMetricLabel(t, v) }))}
               />

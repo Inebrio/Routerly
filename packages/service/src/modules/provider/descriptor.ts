@@ -174,6 +174,19 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'zerogpu',
+  value: {
+    id: 'zerogpu',
+    label: 'ZeroGPU',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {
+      tools: true,
+    },
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'ollama',
   value: {
     id: 'ollama',

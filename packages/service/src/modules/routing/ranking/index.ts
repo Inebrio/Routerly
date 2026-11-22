@@ -20,36 +20,31 @@ export interface RankingOutput {
 
 export type RankingFn = (input: RankingInput) => RankingOutput;
 
+export interface PolicyPoints { type: string; weight: number; routing: { model: string; point: number }[] }
+
 /**
- * Current behaviour: weighted mean of the raw policy points (Phase 2), then the profile's selector.
+ * Weighted mean of raw policy points (no normalisation) with abstention: a policy whose eligible
+ * candidates all share one score cannot discriminate and is ignored, otherwise it would only dilute
+ * the ones that do. Shared by the model ranking and by the call-configuration tier decision (ROUT-841).
  */
-const defaultRanking: RankingFn = ({ scoringCandidates, successfulResults, selector, selectorCtx }) => {
-  // ── Fase 2: media pesata dei punteggi raw (senza normalizzazione) ─────────
-  //
-  // Le policy restituiscono già punteggi 0–1 con semantica propria.
-  // Una policy in cui tutti i candidati hanno lo stesso punteggio non ha
-  // potere discriminante: viene ignorata (astensione). Se conteggiata,
-  // diluirebbe le policy che differenziano senza aggiungere informazione.
-  const scoringIds = new Set(scoringCandidates.map(c => c.model.id));
+export function weightedPolicyMean(ids: string[], results: PolicyPoints[]): { scores: Map<string, number>; abstained: string[]; allAbstained: boolean } {
+  const scoringIds = new Set(ids);
   const scoreAccumulator = new Map<string, number>();
   const weightAccumulator = new Map<string, number>();
-  for (const c of scoringCandidates) {
-    scoreAccumulator.set(c.model.id, 0);
-    weightAccumulator.set(c.model.id, 0);
+  for (const id of ids) {
+    scoreAccumulator.set(id, 0);
+    weightAccumulator.set(id, 0);
   }
 
-  const abstainedPolicies: string[] = [];
+  const abstained: string[] = [];
 
-  for (const { type, weight: policyWeight, routing } of successfulResults) {
+  for (const { type, weight: policyWeight, routing } of results) {
     const eligible = routing.filter(r => scoringIds.has(r.model));
-
-    // Astensione: se tutti i validi hanno lo stesso punteggio (±0.0001),
-    // la policy non contribuisce alla media pesata.
     const points = eligible.map(r => (typeof r.point === 'number' && !isNaN(r.point) ? r.point : 0.5));
     const min = Math.min(...points);
     const max = Math.max(...points);
     if (eligible.length === 0 || max - min < 0.0001) {
-      abstainedPolicies.push(type);
+      abstained.push(type);
       continue;
     }
 
@@ -60,15 +55,26 @@ const defaultRanking: RankingFn = ({ scoringCandidates, successfulResults, selec
     }
   }
 
-  // When every active policy abstained (or none were configured), no policy has a
-  // preference. Use random weights so the router distributes traffic uniformly over
-  // time instead of always picking the first model in the router config.
-  const allPoliciesAbstained = abstainedPolicies.length === successfulResults.length;
+  const scores = new Map<string, number>();
+  for (const id of ids) {
+    const w = weightAccumulator.get(id) ?? 0;
+    scores.set(id, w > 0 ? (scoreAccumulator.get(id) ?? 0) / w : 0.5);
+  }
+  // When every active policy abstained (or none were configured), no policy has a preference.
+  return { scores, abstained, allAbstained: abstained.length === results.length };
+}
+
+/**
+ * Current behaviour: weighted mean of the raw policy points (Phase 2), then the profile's selector.
+ */
+const defaultRanking: RankingFn = ({ scoringCandidates, successfulResults, selector, selectorCtx }) => {
+  const { scores, abstained: abstainedPolicies, allAbstained: allPoliciesAbstained } = weightedPolicyMean(
+    scoringCandidates.map(c => c.model.id),
+    successfulResults,
+  );
 
   const scored: ScoredCandidate[] = scoringCandidates.map(c => {
-    const totalScore = scoreAccumulator.get(c.model.id) ?? 0;
-    const totalWeight = weightAccumulator.get(c.model.id) ?? 0;
-    const score = totalWeight > 0 ? totalScore / totalWeight : 0.5;
+    const score = scores.get(c.model.id) ?? 0.5;
     return {
       model: c.model.id,
       score: +score.toFixed(4),
