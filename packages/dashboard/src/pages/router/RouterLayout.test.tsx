@@ -292,6 +292,19 @@ describe('RouterLayout — compactor tab (ROUT-755)', () => {
   });
 });
 
+describe('RouterLayout — call settings tab (ROUT-841)', () => {
+  it('shows Call settings for kind router only', async () => {
+    mockGetRouters.mockResolvedValue([{ ...mockRouter, kind: 'router' }] as never);
+    const { unmount } = renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('Call settings')).toBeTruthy());
+    unmount();
+    mockGetRouters.mockResolvedValue([{ ...mockRouter, kind: 'passthrough' }] as never);
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+    expect(screen.queryByText('Call settings')).toBeNull();
+  });
+});
+
 describe('RouterLayout — rewrite tab (ROUT-562)', () => {
   it('shows the Rewrite tab for a router with optimizers:read, hides it otherwise', async () => {
     mockGetRouters.mockResolvedValue([{ ...mockRouter, kind: 'router' }] as never);

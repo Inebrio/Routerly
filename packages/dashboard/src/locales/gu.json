@@ -1374,6 +1374,7 @@
       "tokenCount": "1 ટોકન",
       "tokenCount_other": "{{count}} ટોકન્સ",
       "editRouter": "રાઉટર સંપાદિત કરો",
+      "connectRouter": "How to connect",
       "deleteRouter": "રાઉટર દૂર કરો",
       "deleteConfirm": "આ રાઉટર દૂર કરો?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "રાઉટર મળી નથી",
       "tabs": {
         "dashboard": "ડેશબોર્ડ",
+        "connect": "Connect",
         "general": "સામાન્ય",
         "orchestrator": "ઓર્કેસ્ટ્રેટર",
         "routing": "રૂટિંગ",
@@ -1392,7 +1394,8 @@
         "token": "ટોકન",
         "users": "વપરાશકર્તાઓ",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "રાઉટર્સ પર પાછલું",
       "backToRoutersTitle": "રાઉટર્સ પર પાછલું",
@@ -1888,10 +1891,8 @@
       "title": "Compactor",
       "description": "પ્રત્યેક પ્રયાસ માટે પસંદ કરેલા મોડેલની સંદર્ભ વિન્ડોમાં વિનંતિ ફીટ કરે છે. રાઉટિંગ બાદ ચાલે છે, ઓપ્ટિમાઇઝર્સથી અલગ.",
       "noPermission": "તમે કમ્પેક્ટર જોવા માટે પરવાનગી ندارો.",
-      "off": "કમ્પેક્ટર બંધ",
       "offHint": "વિનંતિઓ અવિનય જેવી જ મોકલવામાં આવે છે. તેને સક્રિય કરો જેથી અંતર્ગત વિન્ડો માટે ફિટ ન થતી વિનંતિઓ સંકુચિત થાય.",
       "enable": "કમ્પેક્ટર સક્રિય કરો",
-      "turnOff": "બંધ કરો",
       "contextCheck": {
         "label": "પ્રસંગી ચકાસણી",
         "hint": "એવા ઉમેદવારને સ્કિપ કરો જેના વિન્ડોમાં વિનંતી માટે જગ્યા નથી (પ્રોવાઇડર કૉલ નહીં)"
@@ -1920,7 +1921,10 @@
         "keep": "છેલ્લું રાખો",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ નીતિ ઉમેરો"
+        "add": "+ નીતિ ઉમેરો",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1930,6 +1934,48 @@
         "saveFailed": "કમ્પેક્ટર સાચવવામાં ભૂલ",
         "targetRange": "લક્ષ્ય 10 થી 100 વચ્ચેનું પૂર્ણાંક હોવું જોઈએ.",
         "summaryModelRequired": "સારાંશ મોડેલ પસંદ કરો: LLM સારાંશ નીતિ સક્રિય છે."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1974,6 +2020,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2273,7 +2325,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "હા",
         "no": "ના",
-        "declaredHint": "જાહેર નથી = અજ્ઞાત: મોડેલ પાત્ર રહે છે. મોડેલ ન કરી શકે ત્યારે જ ના પસંદ કરો: તેની જરૂર હોય તેવી વિનંતીઓ આ મોડેલ છોડી દેશે."
+        "catalog": "કેટલોગ",
+        "legendUnset": "અજ્ઞાત, મોડેલ પાત્ર રહે છે",
+        "legendYes": "મોડેલ આ કરી શકે છે",
+        "legendNo": "જે વિનંતીઓને આની જરૂર હોય તે આ મોડેલને છોડી દે છે",
+        "items": {
+          "tools": {
+            "label": "ટૂલ કોલિંગ",
+            "hint": "ફંક્શન અને ટૂલ કોલ"
+          },
+          "thinking": {
+            "label": "વિચારણા",
+            "hint": "વિસ્તૃત તર્ક આઉટપુટ"
+          },
+          "vision": {
+            "label": "વિઝન",
+            "hint": "છબી ઇનપુટ"
+          },
+          "json": {
+            "label": "JSON આઉટપુટ",
+            "hint": "સંરચિત JSON જવાબો"
+          },
+          "embedding": {
+            "label": "એમ્બેડિંગ",
+            "hint": "ચેટને બદલે વેક્ટર એમ્બેડિંગ"
+          },
+          "streaming": {
+            "label": "સ્ટ્રીમિંગ",
+            "hint": "ટોકન સ્ટ્રીમિંગ"
+          },
+          "audio": {
+            "label": "ઑડિયો",
+            "hint": "ઑડિયો ઇનપુટ અને આઉટપુટ"
+          },
+          "reasoningEffort": {
+            "label": "તર્ક પ્રયાસ",
+            "hint": "તર્ક પ્રયાસ સેટિંગ સ્વીકારે છે"
+          },
+          "verbosity": {
+            "label": "શબ્દાળુતા",
+            "hint": "શબ્દાળુતા સેટિંગ સ્વીકારે છે"
+          }
+        }
       },
       "pricing": {
         "title": "ભાવ અને સંદર્ભ",
@@ -2337,7 +2430,7 @@
     },
     "page": {
       "title": "મોડલ્સ",
-      "subtitle": "Routerly સાથે નોધણી LLM પ્રદાતાઓ",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "તમારા પાસે મોડેલો જોવા માટે અનુમતિ નથી.",
       "tabs": {
         "models": "મોડલ્સ",
@@ -3429,7 +3522,33 @@
     "error": {
       "invalid_max_output_tokens": "મહત્તમ આઉટપુટ ટોકન્સ {{min}} અને {{max}} વચ્ચેની પૂર્ણાંક સંખ્યા હોવી જોઈએ.",
       "invalid_thresholds": "મધ્યમ થ્રેશોલ્ડ ઉચ્ચ થ્રેશોલ્ડ કરતાં ઓછી હોવી જોઈએ."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "નિજતા",
@@ -3462,13 +3581,20 @@
       "reference": "સંદર્ભ",
       "regionPlaceholder": "ઉદા. eu, us, eu-west-1",
       "referencePlaceholder": "URL કે ટિપ્પણી (ક્યારેય ગુપ્ત નહી)",
-      "expiresPlaceholder": "મૂળભૂત: પરીક્ષણ પછી 365 દિવસ"
+      "expiresPlaceholder": "મૂળભૂત: પરીક્ષણ પછી 365 દિવસ",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "આ કનેક્શન માટે પ્રદાતા જે બાંધેણો આપે છે તે. અનસેટ પ્રોપર્ટી અજાણી માનવામાં આવે છે અને જરૂરીયાતો પૂરી ન પાડે.",
       "inherited": "કનેક્શનમાંથી વારસાગત: {{value}}",
       "inheritedNone": "કનેક્શનમાં જાહેર થઈ નથી (અજ્ઞાત)",
-      "ownHint": "અહીં મૂલ્ય જાહેર કરવાથી આ મોડલ માટે કનેક્શન ઉપર.override થાય છે."
+      "ownHint": "અહીં મૂલ્ય જાહેર કરવાથી આ મોડલ માટે કનેક્શન ઉપર.override થાય છે.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "સાચવતા પહેલા privacy મેટાડેટા ત્રુટિઓકેટ કરો.",
@@ -3497,7 +3623,8 @@
       "none": "કોઇ જરૂરિયાત નથી: દરેક સ્થળ લાયક છે.",
       "fromProfile": "પ્રોફાઇલ પરથી",
       "fromProfileHint": "બંધાયેલ પ્રોફાઇલ \"{{label}}\" આ જરૂરિયાતો ઉમેરે છે. આ રૌટરનું પોતાનું સાથે વિલય થાય: સૌથી કડક સંયોજન લાગુ પડે.",
-      "mergeNote": "રૌટર અને તેનો બંધાયેલ પ્રોફાઇલ ની જરૂરિયાતો મિસ્રિત થાય; સૌથી કડક લાગુ પડે."
+      "mergeNote": "રૌટર અને તેનો બંધાયેલ પ્રોફાઇલ ની જરૂરિયાતો મિસ્રિત થાય; સૌથી કડક લાગુ પડે.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "સ્થાન લાયકાત",
@@ -3521,7 +3648,14 @@
         "guardrail": "ગાર્ડરેલ",
         "semantic-intent": "સેમેન્ટિક ઇરાદો"
       },
-      "passthrough": "પ્રાઈવસી જરૂરીયાતો સક્રિય હોઈ ત્યારે Passthrough ફોરવર્ડ ક્યારેય પાત્ર નથી: તે ક્લાઈન્ટનું પોતાનું પ્રમાણપત્ર વપરાવે છે, તેથી Routerly તેની યોજના, વિસ્તાર અથવા રિટેન્શન વિશે જાણ નહીં શકે. ફક્ત આ રાઉટરના પોતાના મોડેલો પાત્ર છે."
+      "passthrough": "પ્રાઈવસી જરૂરીયાતો સક્રિય હોઈ ત્યારે Passthrough ફોરવર્ડ ક્યારેય પાત્ર નથી: તે ક્લાઈન્ટનું પોતાનું પ્રમાણપત્ર વપરાવે છે, તેથી Routerly તેની યોજના, વિસ્તાર અથવા રિટેન્શન વિશે જાણ નહીં શકે. ફક્ત આ રાઉટરના પોતાના મોડેલો પાત્ર છે.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "રિટેન્શન અજ્ઞાત",
@@ -3547,6 +3681,16 @@
       "excluded": "બહાર પાડેલ",
       "none": "કોઈ પણ નહીં",
       "call": "કૉલ"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

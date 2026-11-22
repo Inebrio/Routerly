@@ -1374,6 +1374,7 @@
       "tokenCount": "1个令牌",
       "tokenCount_other": "{{count}} 个令牌",
       "editRouter": "编辑路由器",
+      "connectRouter": "How to connect",
       "deleteRouter": "删除路由器",
       "deleteConfirm": "删除此路由器？",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "未找到路由器",
       "tabs": {
         "dashboard": "仪表板",
+        "connect": "Connect",
         "general": "常规",
         "orchestrator": "协调器",
         "routing": "路由",
@@ -1392,7 +1394,8 @@
         "token": "令牌",
         "users": "用户",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "返回路由器",
       "backToRoutersTitle": "返回路由器",
@@ -1888,10 +1891,8 @@
       "title": "Compactor",
       "description": "将请求调整为每次尝试所选模型的上下文窗口大小。在路由后运行，独立于优化器。",
       "noPermission": "您无权查看压缩器。",
-      "off": "压缩器关闭",
       "offHint": "请求将按原样发送。启用该功能以压缩不适合所选模型上下文窗口的请求。",
       "enable": "启用压缩器",
-      "turnOff": "关闭",
       "contextCheck": {
         "label": "上下文检查",
         "hint": "跳过窗口无法容纳请求的候选（不调用提供者）"
@@ -1920,7 +1921,10 @@
         "keep": "保留最后一个",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ 添加策略"
+        "add": "+ 添加策略",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1930,6 +1934,48 @@
         "saveFailed": "保存压缩器时出错",
         "targetRange": "目标必须是10到100之间的整数。",
         "summaryModelRequired": "请选择摘要模型：已启用LLM摘要策略。"
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1974,6 +2020,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2273,7 +2325,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "是",
         "no": "否",
-        "declaredHint": "未声明 = 未知：模型仍可被选用。仅当模型确实不支持时才选“否”：需要该能力的请求将跳过此模型。"
+        "catalog": "目录",
+        "legendUnset": "未知，模型仍可被选用",
+        "legendYes": "模型支持",
+        "legendNo": "需要该能力的请求会跳过此模型",
+        "items": {
+          "tools": {
+            "label": "工具调用",
+            "hint": "函数和工具调用"
+          },
+          "thinking": {
+            "label": "思考",
+            "hint": "扩展推理输出"
+          },
+          "vision": {
+            "label": "视觉",
+            "hint": "图像输入"
+          },
+          "json": {
+            "label": "JSON 输出",
+            "hint": "结构化 JSON 响应"
+          },
+          "embedding": {
+            "label": "嵌入",
+            "hint": "向量嵌入，而非聊天"
+          },
+          "streaming": {
+            "label": "流式传输",
+            "hint": "Token 流式输出"
+          },
+          "audio": {
+            "label": "音频",
+            "hint": "音频输入和输出"
+          },
+          "reasoningEffort": {
+            "label": "推理强度",
+            "hint": "接受推理强度设置"
+          },
+          "verbosity": {
+            "label": "详细程度",
+            "hint": "接受详细程度设置"
+          }
+        }
       },
       "pricing": {
         "title": "定价和上下文",
@@ -2337,7 +2430,7 @@
     },
     "page": {
       "title": "模型",
-      "subtitle": "注册到Routerly的LLM提供商",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "您没有查看模型的权限。",
       "tabs": {
         "models": "模型",
@@ -3429,7 +3522,33 @@
     "error": {
       "invalid_max_output_tokens": "最大输出 token 数必须是 {{min}} 到 {{max}} 之间的整数。",
       "invalid_thresholds": "中等阈值必须低于高阈值。"
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "隐私",
@@ -3462,13 +3581,20 @@
       "reference": "参考",
       "regionPlaceholder": "例如 eu, us, eu-west-1",
       "referencePlaceholder": "URL 或注释（绝不包含秘密）",
-      "expiresPlaceholder": "默认：验证后 365 天"
+      "expiresPlaceholder": "默认：验证后 365 天",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "提供者对该连接的承诺。未设置属性为未知，且永不满足需求。",
       "inherited": "从连接继承：{{value}}",
       "inheritedNone": "连接未声明（未知）",
-      "ownHint": "此处声明将覆盖此模型的连接设置。"
+      "ownHint": "此处声明将覆盖此模型的连接设置。",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "保存前请修复隐私元数据错误。",
@@ -3497,7 +3623,8 @@
       "none": "无要求：所有目标均符合条件。",
       "fromProfile": "来自配置文件",
       "fromProfileHint": "绑定的配置文件“{{label}}”添加了这些要求。它们会与路由器自身的要求合并；以最严格者为准。",
-      "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。"
+      "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "目的地资格",
@@ -3521,7 +3648,14 @@
         "guardrail": "安全阈值",
         "semantic-intent": "语义意图"
       },
-      "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。"
+      "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "保存期限未知",
@@ -3547,6 +3681,16 @@
       "excluded": "排除",
       "none": "无",
       "call": "调用"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Edit router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Delete router",
       "deleteConfirm": "Delete this router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router not found",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "General",
         "orchestrator": "Orchestrator",
         "routing": "Routing",
@@ -1392,7 +1394,8 @@
         "token": "Token",
         "users": "Users",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Back to Routers",
       "backToRoutersTitle": "Back to routers",
@@ -1888,10 +1891,8 @@
       "title": "Compactor",
       "description": "Fits the request into the context window of the model chosen for each attempt. Runs after routing, separate from optimizers.",
       "noPermission": "You don't have permission to view the compactor.",
-      "off": "Compactor off",
-      "offHint": "Requests are sent as they are. Enable it to compact requests that do not fit the context window of the chosen model.",
+      "offHint": "Off: requests are sent as they are and only the context check runs. Turn it on to compact requests that do not fit the context window of the chosen model.",
       "enable": "Enable compactor",
-      "turnOff": "Turn off",
       "contextCheck": {
         "label": "Context check",
         "hint": "Skip a candidate whose window cannot hold the request (no provider call)"
@@ -1914,13 +1915,16 @@
       },
       "policies": {
         "title": "Policies",
-        "subtitle": "Drag to reorder, toggle to enable. They run top to bottom, least to most destructive, and stop once the request is under the target.",
+        "subtitle": "Toggle to enable, drag to reorder. They run top to bottom, least to most destructive, and stop once the request is under the target.",
         "empty": "No policies. Add one below.",
         "enableAria": "Enable {{label}}",
         "keep": "Keep last",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Add policy"
+        "add": "+ Add policy",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1930,6 +1934,48 @@
         "saveFailed": "Error saving compactor",
         "targetRange": "Target must be a whole number from 10 to 100.",
         "summaryModelRequired": "Pick a summary model: the LLM summary policy is enabled."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1974,6 +2020,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2273,7 +2325,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Yes",
         "no": "No",
-        "declaredHint": "Not declared = unknown: the model stays eligible. Choose No only if the model cannot do it: requests that need it will skip this model."
+        "catalog": "Catalog",
+        "legendUnset": "unknown, the model stays eligible",
+        "legendYes": "the model can do it",
+        "legendNo": "requests that need it skip this model",
+        "items": {
+          "tools": {
+            "label": "Tool calling",
+            "hint": "Function and tool calls"
+          },
+          "thinking": {
+            "label": "Thinking",
+            "hint": "Extended reasoning output"
+          },
+          "vision": {
+            "label": "Vision",
+            "hint": "Image inputs"
+          },
+          "json": {
+            "label": "JSON output",
+            "hint": "Structured JSON responses"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vector embeddings instead of chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token streaming"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Audio inputs and outputs"
+          },
+          "reasoningEffort": {
+            "label": "Reasoning effort",
+            "hint": "Accepts the reasoning effort setting"
+          },
+          "verbosity": {
+            "label": "Verbosity",
+            "hint": "Accepts the verbosity setting"
+          }
+        }
       },
       "pricing": {
         "title": "Pricing & context",
@@ -2336,8 +2429,8 @@
       "createModel": "Create Model"
     },
     "page": {
-      "title": "Models",
-      "subtitle": "LLM providers registered with Routerly",
+      "title": "Models: bulk edit",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "You don't have permission to view models.",
       "tabs": {
         "models": "Models",
@@ -3376,7 +3469,6 @@
   },
   "callConfig": {
     "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
     "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
     "enable": "Enable call configuration",
     "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
@@ -3429,11 +3521,37 @@
     "error": {
       "invalid_max_output_tokens": "Max output tokens must be an integer between {{min}} and {{max}}.",
       "invalid_thresholds": "The medium threshold must be lower than the high threshold."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Privacy",
-    "disclaimer": "Eligibility is a selection on the metadata declared here. It is not a legal certification, and Routerly does not verify it against the provider.",
+    "disclaimer": "This is your declaration, not a verification. Routerly does not read provider contracts and does not query the provider: a wrong claim gives a wrong result.",
     "property": {
       "retention": "Retention",
       "training": "Training",
@@ -3462,13 +3580,20 @@
       "reference": "Reference",
       "regionPlaceholder": "e.g. eu, us, eu-west-1",
       "referencePlaceholder": "URL or note (never a secret)",
-      "expiresPlaceholder": "default: 365 days after verification"
+      "expiresPlaceholder": "default: 365 days after verification",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
-      "hint": "What the provider commits to for this connection. An unset property is unknown and never satisfies a requirement.",
+      "hint": "Declare what you know about this provider's data handling: retention, training use, region. A router (or routing profile) with privacy requirements sends requests only to destinations whose declaration satisfies them. An undeclared property is unknown and never satisfies a requirement.",
       "inherited": "Inherited from the connection: {{value}}",
       "inheritedNone": "Not declared on the connection (unknown)",
-      "ownHint": "Declaring a value here overrides the connection for this model."
+      "ownHint": "Declaring a value here overrides the connection for this model.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Fix the privacy metadata errors before saving.",
@@ -3497,7 +3622,8 @@
       "none": "No requirements: every destination is eligible.",
       "fromProfile": "From profile",
       "fromProfileHint": "The bound profile \"{{label}}\" adds these requirements. They are merged with the router's own: the strictest combination applies.",
-      "mergeNote": "Requirements of the router and of its bound profile are merged; the strictest applies."
+      "mergeNote": "Requirements of the router and of its bound profile are merged; the strictest applies.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Destination eligibility",
@@ -3521,7 +3647,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Semantic intent"
       },
-      "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible."
+      "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Retention unknown",
@@ -3547,6 +3680,16 @@
       "excluded": "Excluded",
       "none": "none",
       "call": "Call"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
