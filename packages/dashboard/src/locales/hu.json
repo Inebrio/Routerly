@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} kimeneti token",
         "totalTokens": "{{value}} összes token",
         "everyRolling": "{{metric}} minden {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} per {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -965,7 +965,10 @@
         "experimentsRead": "Kísérletek – Olvasás",
         "experimentsManage": "Kísérletek – Kezelés",
         "traceCapture": "Trace tartalom – Engedélyezés és törlés",
-        "traceRead": "Trace tartalom – Megtekintés"
+        "traceRead": "Trace tartalom – Megtekintés",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "Ennél a csatornatípusnál a célok nem befolyásolják az szállítást (a végpont rögzített). Az auditnaplóban szűrik az eseményeket címzenként.",
@@ -1351,7 +1354,8 @@
       "users": "Felhasználók",
       "roles": "Szerepkörök",
       "audit": "Auditnaplózás",
-      "about": "Névjegy"
+      "about": "Névjegy",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -3317,7 +3321,10 @@
       "experimentsRead": "Kísérletek – Olvasás",
       "experimentsManage": "Kísérletek – Kezelés",
       "traceCapture": "Nyomkövetés tartalma – Engedélyezés és törlés",
-      "traceRead": "Nyomkövetés tartalma – Megtekintés"
+      "traceRead": "Nyomkövetés tartalma – Megtekintés",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "Az szerepkörök betöltése sikertelen",
@@ -3790,5 +3797,74 @@
   },
   "decision": {
     "egressNotice": "Ez a szolgáltató a tartalommal kapcsolatos kérdésekre válaszol, így a hozzá küldött kérések és válaszok szövege megosztásra kerül ezzel a harmadik féllel. Csak akkor használd, ha az adatkezelési szabályzatod ezt engedélyezi."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "Megtekintés",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "Vissza az MCP-szerverekhez"
+    }
   }
 }

@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} வெளியீடு டோகன்கள்",
         "totalTokens": "{{value}} மொத்த டோகன்கள்",
         "everyRolling": "{{metric}} ஒவ்வொரு {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} ஒவ்வொரு {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -965,7 +965,10 @@
         "experimentsRead": "சோதனைகள் – படிக்க",
         "experimentsManage": "சோதனைகள் – நிர்வகம்",
         "traceCapture": "தடய உள்ளடக்கம் – இயக்கவும் மற்றும் நீக்கவும்",
-        "traceRead": "தடய உள்ளடக்கம் – பார்வையிடவும்"
+        "traceRead": "தடய உள்ளடக்கம் – பார்வையிடவும்",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "இந்த சிறை வகை, இலக்கங்கள் வழங்கல் மாற்றாக (endpoint நிலைநிறுத்தப்பட்ட). அவை பற்று என்ற நிகழ்வுகளை அள்ள சொல்ல ஒவ்வொரு பெறுநர் மாற்ற.",
@@ -1351,7 +1354,8 @@
       "users": "பயனர்கள்",
       "roles": "பாத்திரங்கள்",
       "audit": "அள்ள சொல்ல",
-      "about": "அறிய"
+      "about": "அறிய",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -3317,7 +3321,10 @@
       "experimentsRead": "प्रयोग — पढ़ें",
       "experimentsManage": "प्रयोग — प्रबंधित करें",
       "traceCapture": "தொடர் உள்ளடக்கம் – செயல்படுத்து மற்றும் அழி",
-      "traceRead": "தொடர் உள்ளடக்கம் – காண்க"
+      "traceRead": "தொடர் உள்ளடக்கம் – காண்க",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "भूमिकाओं को लोड करने में विफल",
@@ -3790,5 +3797,74 @@
   },
   "decision": {
     "egressNotice": "இந்த வழங்குநர் உள்ளடக்கத்துக்கு தொடர்புடைய கேள்விகளுக்கு பதிலளிக்கிறது, ஆகவே இந்த பயன்பாடு அனுப்பும் கோரிக்கைகள் மற்றும் பதில்களின் உரை அந்த மூன்றாம் தரப்புடன் பகிரப்படுகிறது. உங்கள் தரவு கொள்கை அனுமதித்தால் மட்டுமே இதைப் பயன்படுத்தவும்."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "காண்க",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "MCP சேவையகங்களுக்குத் திரும்பு"
+    }
   }
 }

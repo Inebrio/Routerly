@@ -7,7 +7,7 @@ import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
-export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras'] as const;
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu'] as const;
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -871,7 +871,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
   'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
-  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity',
+  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity', 'zerogpu',
 ])
 
 /** Built-in knowledge of what the provider API accepts; used when the model does not declare it. */
@@ -1420,6 +1420,12 @@ export type Permission =
   | 'optimizers:manage'
   | 'experiments:read'
   | 'experiments:manage'
+  /** See the MCP servers reached through the gateway. */
+  | 'mcpgw:read'
+  /** Add, edit, remove upstream MCP servers and choose which of their tools are offered. */
+  | 'mcpgw:manage'
+  /** Call upstream MCP tools through the gateway (listed tools only). */
+  | 'mcpgw:use'
   /** Enable/disable prompt+response capture per system and delete captured text. */
   | 'trace:capture'
   /** See captured prompt/response text. Without it the text is never returned. */

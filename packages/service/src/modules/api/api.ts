@@ -57,6 +57,7 @@ import { connectionsRoutes, buildConnectionCredentials, validateLimits } from '.
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
+import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
 import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
@@ -655,6 +656,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(playgroundProxyRoutes);
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
+  await fastify.register(mcpServersRoutes);
   await fastify.register(mcpApiRoutes);
   await fastify.register(accessTokenRoutes);
 
