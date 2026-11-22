@@ -40,9 +40,9 @@ function RecordDetail({ recordId, routers }: { recordId: string; routers: Router
   return <div data-testid="record-detail" style={{ marginTop: 8 }}><UsageRecordDetail record={record} routers={routers} /></div>;
 }
 
-function EventRow({ ev, routers }: { ev: TimelineEvent; routers: Router[] }) {
+function EventRow({ ev, routers, defaultOpen = false }: { ev: TimelineEvent; routers: Router[]; defaultOpen?: boolean }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const label = ev.kind === 'attempt'
     ? t('timeline.event.attemptN', { n: ev.attempt ?? 1 })
     : t(`timeline.kinds.${ev.kind}`);
@@ -87,14 +87,18 @@ function EventRow({ ev, routers }: { ev: TimelineEvent; routers: Router[] }) {
   );
 }
 
-function GroupCard({ g, routerName, routers }: { g: TimelineGroup; routerName: string | undefined; routers: Router[] }) {
+/**
+ * `open` is owned by the list, keyed by traceId: a request opened while in progress stays open when it
+ * finishes (`followed`), and its last call's detail opens by itself, so the detail follows the same call.
+ */
+function GroupCard({ g, routerName, routers, open, followed, onToggle }: { g: TimelineGroup; routerName: string | undefined; routers: Router[]; open: boolean; followed: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const lastWithRecord = [...g.events].reverse().find(ev => ev.recordId)?.id;
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
       <button
         type="button"
-        onClick={() => setOpen(o => !o)}
+        onClick={onToggle}
         aria-expanded={open}
         aria-label={open ? t('timeline.list.collapse') : t('timeline.list.expand')}
         style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
@@ -112,7 +116,7 @@ function GroupCard({ g, routerName, routers }: { g: TimelineGroup; routerName: s
       </button>
       {open && (
         <div style={{ marginTop: 10 }}>
-          {g.events.map(ev => <EventRow key={ev.id} ev={ev} routers={routers} />)}
+          {g.events.map(ev => <EventRow key={ev.id} ev={ev} routers={routers} defaultOpen={followed && ev.id === lastWithRecord} />)}
         </div>
       )}
     </div>
@@ -131,9 +135,8 @@ export function stageOf(f: InFlightRequest): { key: string; n?: number } {
 }
 
 /** A call being composed: the steps so far, refreshed with every trace step that arrives. */
-function InFlightCard({ f, routerName, tick }: { f: InFlightRequest; routerName: string | undefined; tick: number }) {
+function InFlightCard({ f, routerName, tick, open, onToggle }: { f: InFlightRequest; routerName: string | undefined; tick: number; open: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const [trace, setTrace] = useState<TraceEntry[] | null>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
@@ -147,7 +150,7 @@ function InFlightCard({ f, routerName, tick }: { f: InFlightRequest; routerName:
     <div className="card" data-testid="timeline-inflight" style={{ padding: '12px 16px', marginBottom: 10, borderLeft: '3px solid var(--warning)' }}>
       <button
         type="button"
-        onClick={() => setOpen(o => !o)}
+        onClick={onToggle}
         aria-expanded={open}
         aria-label={open ? t('timeline.list.collapse') : t('timeline.list.expand')}
         style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
@@ -200,6 +203,13 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
   const [error, setError] = useState<string | null>(null);
   /** Bumped on every live refresh: open in-progress details re-read their trace. */
   const [tick, setTick] = useState(0);
+  /** Open requests by traceId (in progress and finished share it). `true` = opened while in progress. */
+  const [openIds, setOpenIds] = useState<Map<string, boolean>>(() => new Map());
+  const toggle = (id: string, inFlight: boolean): void => setOpenIds(prev => {
+    const next = new Map(prev);
+    if (next.has(id)) next.delete(id); else next.set(id, inFlight);
+    return next;
+  });
 
   const load = useCallback((): Promise<void> => {
     let from = dateRange.from || undefined;
@@ -256,12 +266,12 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
         <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('timeline.live.hint')}</span>
       </div>
 
-      {data.inFlight.map(f => <InFlightCard key={f.traceId} f={f} routerName={f.routerId ? routerNames[f.routerId] : undefined} tick={tick} />)}
+      {data.inFlight.map(f => <InFlightCard key={f.traceId} f={f} routerName={f.routerId ? routerNames[f.routerId] : undefined} tick={tick} open={openIds.has(f.traceId)} onToggle={() => toggle(f.traceId, true)} />)}
       {data.groups.length === 0 ? (
         data.inFlight.length === 0 && <div className="empty-state"><p>{t('timeline.list.empty')}</p></div>
       ) : (
         <>
-          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} routers={routers} />)}
+          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} routers={routers} open={openIds.has(g.id)} followed={openIds.get(g.id) === true} onToggle={() => toggle(g.id, false)} />)}
           {data.pagination.totalPages > 1 && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 12, marginTop: 16, padding: '10px 0' }}>
               <button className="btn btn-sm btn-secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>{t('timeline.pagination.previous')}</button>

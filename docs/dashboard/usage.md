@@ -148,7 +148,7 @@ While **Live** is on (the switch in the page header) the list follows the traffi
 
 ### Detail of one call
 
-Open a request, then **Details** on one of its events: the full record opens in the same page, under the event (summary, identity, tokens and cost, performance, call settings, trace log). This is the one place of the dashboard where detail opens inline. Open an **In progress** request to read its trace so far; the trace grows while you look. **Open in its own page** (`/dashboard/usage/<record id>`) stays available for sharing a link.
+Open a request, then **Details** on one of its events: the full record opens in the same page, under the event (summary, identity, tokens and cost, performance, call settings, trace log). This is the one place of the dashboard where detail opens inline. Open an **In progress** request to read its trace so far; the trace grows while you look. When the request finishes it stays open in its place in the list, with the full record of its last call opened, so you follow the same call to the end. **Open in its own page** (`/dashboard/usage/<record id>`) stays available for sharing a link.
 
 A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
 

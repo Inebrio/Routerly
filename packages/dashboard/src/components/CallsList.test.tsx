@@ -167,6 +167,58 @@ describe('CallsList', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('a request opened while in progress stays open when it finishes, on the detail of its last call (ROUT-846 return 1)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let push: () => void = () => {};
+      vi.mocked(streamTraces).mockImplementation(async (_q, onEvent) => { push = () => onEvent({} as never); return () => {}; });
+      vi.mocked(getTrace).mockResolvedValue({ trace: [] });
+      vi.mocked(getUsageRecord).mockResolvedValue({ id: 'rec2' } as never);
+      const finished = { ...defaultGroups()[0]!, id: 'live1' };
+      vi.mocked(getTimeline).mockResolvedValue({ ...makeData([]), inFlight: [pending()] } as never);
+      renderPage({ live: true });
+      await userEvent.click(within(await screen.findByTestId('timeline-inflight')).getByRole('button', { name: 'Show events' }));
+      await screen.findByTestId('inflight-detail');
+      vi.mocked(getTimeline).mockResolvedValue(makeData([finished]) as never);
+      push();
+      await vi.advanceTimersByTimeAsync(1000);
+      const group = await screen.findByTestId('timeline-group');
+      expect(screen.queryByTestId('timeline-inflight')).toBeNull();
+      expect(within(group).getByRole('button', { name: 'Hide events' })).toBeTruthy();
+      expect(await within(group).findByText('detail of rec2')).toBeTruthy();
+      expect(vi.mocked(getUsageRecord)).toHaveBeenCalledWith('rec2');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('a request opened only after it finished does not open a call detail by itself', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    vi.mocked(getUsageRecord).mockClear();
+    renderPage();
+    await userEvent.click(within((await screen.findAllByTestId('timeline-group'))[0]!).getByRole('button', { name: 'Show events' }));
+    expect(screen.queryByText(/detail of/)).toBeNull();
+    expect(vi.mocked(getUsageRecord)).not.toHaveBeenCalled();
+  });
+
+  it('live: the same in-progress card moves through routing, attempt, first token (ROUT-846)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let push: () => void = () => {};
+      vi.mocked(streamTraces).mockImplementation(async (_q, onEvent) => { push = () => onEvent({} as never); return () => {}; });
+      vi.mocked(getTimeline).mockResolvedValue({ ...makeData([]), inFlight: [pending({ stage: 'router:intake', attempts: 0 })] } as never);
+      renderPage({ live: true });
+      const card = await screen.findByTestId('timeline-inflight');
+      const seen = [within(card).getByTestId('inflight-stage').textContent];
+      for (const step of [{ stage: 'model:request', attempts: 1 }, { stage: 'content:received', attempts: 1 }]) {
+        vi.mocked(getTimeline).mockResolvedValue({ ...makeData([]), inFlight: [pending(step)] } as never);
+        push();
+        await vi.advanceTimersByTimeAsync(1000);
+        seen.push(within(card).getByTestId('inflight-stage').textContent);
+      }
+      expect(screen.getByTestId('timeline-inflight')).toBe(card);
+      expect(new Set(seen).size).toBe(3);
+    } finally { vi.useRealTimers(); }
+  });
+
   it('not live: no stream is opened', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage({ live: false });
