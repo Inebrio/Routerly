@@ -375,7 +375,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyThinkingAndEffort(params, model, opts, request);
     this.applyPromptCaching(params);
 
-    const { data, response: raw } = await (client.messages.create(params) as unknown as { withResponse(): Promise<{ data: unknown; response: Response }> }).withResponse();
+    const { data, response: raw } = await (client.messages.create(params, opts?.signal ? { signal: opts.signal } : undefined) as unknown as { withResponse(): Promise<{ data: unknown; response: Response }> }).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers));
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const stream = data as AsyncIterable<any>;

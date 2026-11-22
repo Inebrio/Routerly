@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} выходных токенов",
         "totalTokens": "{{value}} всего токенов",
         "everyRolling": "{{metric}} каждый {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} в {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -426,6 +426,7 @@
       "weight": "вес {{value}}",
       "allScores": "все оценки",
       "noPolicyData": "Нет данных политики (запись может быть повреждена или из более старой версии)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "БЛОКИРОВКА ЗАЩИТЫ ЗАПРОСА",
       "requestGuardrailTriggered": "ТРИГГЕР ЗАЩИТЫ ЗАПРОСА",
       "responseGuardrailBlocked": "БЛОКИРОВКА ЗАЩИТЫ ОТВЕТА",
@@ -479,7 +480,15 @@
         "summaryCost": "стоимость сводки",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Алгоритм ранжирования",
@@ -945,7 +954,6 @@
         "roleWrite": "Роли – Запись",
         "auditRead": "Журнал аудита – Чтение",
         "modulesRead": "Модули – Чтение",
-        "modulesManage": "Модули – Управление",
         "connectionsRead": "Соединения – Чтение",
         "connectionsManage": "Соединения – Управление",
         "resilienceRead": "Устойчивость – Чтение",
@@ -957,7 +965,10 @@
         "experimentsRead": "Эксперименты – Чтение",
         "experimentsManage": "Эксперименты – Управление",
         "traceCapture": "Содержание трасс – Включать и удалять",
-        "traceRead": "Содержание трасс – Просмотр"
+        "traceRead": "Содержание трасс – Просмотр",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "Для этого типа канала цели не влияют на доставку (конечная точка фиксирована). Они фильтруют, какие события регистрируются в журнале аудита для каждого получателя.",
@@ -1343,7 +1354,8 @@
       "users": "Пользователи",
       "roles": "Роли",
       "audit": "Журнал аудита",
-      "about": "О программе"
+      "about": "О программе",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -1366,6 +1378,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токенов",
       "editRouter": "Редактировать маршрутизатор",
+      "connectRouter": "How to connect",
       "deleteRouter": "Удалить маршрутизатор",
       "deleteConfirm": "Удалить этот маршрутизатор?",
       "errors": {
@@ -1376,6 +1389,7 @@
       "notFound": "Маршрутизатор не найден",
       "tabs": {
         "dashboard": "Панель",
+        "connect": "Connect",
         "general": "Общие",
         "orchestrator": "Оркестратор",
         "routing": "Маршрутизация",
@@ -1383,9 +1397,9 @@
         "security": "Безопасность",
         "token": "Токен",
         "users": "Пользователи",
-        "usage": "Использование",
-        "test": "Тест",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "Конфигурация вызова"
       },
       "backToRouters": "Вернуться к маршрутизаторам",
       "backToRoutersTitle": "Вернуться к маршрутизаторам",
@@ -1620,6 +1634,14 @@
         "kindPattern": "Pattern",
         "rank": "Правило {{n}} из {{total}}",
         "readOnly": "Вы можете просматривать эти правила, но не изменять их: для этого требуется разрешение router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1835,18 @@
       "columns": {
         "user": "Пользователь",
         "role": "Роль",
-        "actions": "Действия"
+        "actions": "Действия",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Не удалось загрузить пользователей",
         "addFailed": "Ошибка добавления члена",
         "updateFailed": "Ошибка обновления члена",
         "removeFailed": "Ошибка удаления члена"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1853,35 +1880,6 @@
         "noProfileAvailable": "Нет доступного профиля безопасности. Создайте один на странице профилей."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Вы полезный ИИ помощник.",
-      "errors": {
-        "unknown": "Произошла неизвестная ошибка",
-        "onlyImages": "Только вложения изображений поддерживаются для моделей видения в настоящее время."
-      },
-      "title": "Тестовый чат",
-      "subtitle": "Отправляйте тестовые запросы через шлюз маршрутизации.",
-      "routerToken": "Токен маршрутизатора:",
-      "hideToken": "Скрыть токен",
-      "showToken": "Показать токен",
-      "recognizedToken": "Распознанный токен",
-      "unrecognizedToken": "Нераспознанный токен",
-      "noMessages": "Нет сообщений.",
-      "enterTokenHint": "Пожалуйста, введите токен маршрутизатора выше для отправки сообщения.",
-      "typeMessageHint": "Введите сообщение ниже, чтобы начать тестирование.",
-      "reasoning": "Рассуждение",
-      "attachedAlt": "Прикреплено",
-      "attachmentAlt": "Вложение",
-      "attachImage": "Прикрепить изображение",
-      "typeMessagePlaceholder": "Введите сообщение...",
-      "stopGeneration": "Остановить генерацию",
-      "sendEnter": "Отправить (Enter)",
-      "debugLog": "Лог отладки",
-      "clear": "Очистить",
-      "noRequestSent": "Запрос ещё не отправлен.",
-      "turnTraceLog": "Лог трассировки поворота #{{turn}} · {{count}} событие",
-      "turnTraceLog_other": "Лог трассировки поворота #{{turn}} · {{count}} событий"
-    },
     "profileDraft": {
       "pendingCustom": "Несохранённое изменение: этот маршрутизатор будет использовать собственные настройки. Ничего не применяется, пока вы не сохраните.",
       "pendingNone": "Несохранённые изменения: этот роутер будет использоваться без профиля. Ничего не применяется до сохранения.",
@@ -1897,10 +1895,8 @@
       "title": "Compactor",
       "description": "Умещает запрос в окно контекста выбранной модели для каждой попытки. Запускается после маршрутизации, отдельно от оптимизаторов.",
       "noPermission": "У вас нет прав для просмотра компактора.",
-      "off": "Компактор выключен",
       "offHint": "Запросы отправляются как есть. Включите его, чтобы сжимать запросы, не помещающиеся в окно контекста выбранной модели.",
       "enable": "Включить компактор",
-      "turnOff": "Выключить",
       "contextCheck": {
         "label": "Проверка контекста",
         "hint": "Пропустить кандидата с окном, не вмещающим запрос (без вызова провайдера)"
@@ -1929,7 +1925,10 @@
         "keep": "Сохранить последние",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Добавить политику"
+        "add": "+ Добавить политику",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1939,6 +1938,48 @@
         "saveFailed": "Ошибка при сохранении компактора",
         "targetRange": "Цель должна быть целым числом от 10 до 100.",
         "summaryModelRequired": "Выберите модель для резюме: включена политика свёртывания LLM."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1946,6 +1987,75 @@
       "optimizerProfile": "Профиль оптимайзера",
       "unresolved": "{{id}} (не найден, действуют политики по умолчанию)",
       "noPolicies": "Нет политик"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
+      }
+    },
+    "callConfig": {
+      "save": "Сохранить конфигурацию вызова",
+      "saving": "Сохранение...",
+      "saved": "Сохранено",
+      "saveFailed": "Не удалось сохранить конфигурацию вызова"
     }
   },
   "connections": {
@@ -2038,10 +2148,30 @@
       "catalogSync": {
         "label": "Загрузить модели из каталога",
         "hint": "Добавляет модели каталога провайдера к этому подключению, отключено. Включите нужные для маршрутизации."
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
     },
     "tree": {
-      "toggle": "Показать или скрыть модели {{label}}",
       "modelCount": "{{count}} модель",
       "modelCount_other": "{{count}} моделей",
       "noModels": "На этом подключении пока нет моделей.",
@@ -2053,9 +2183,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2221,9 +2352,52 @@
         "decisionModel": "Модель принятия решений",
         "decisionModelHint": "Эта модель отвечает на вопросы с заранее определёнными вариантами (не генерирует текст). Она не может обслуживать чат-запросы и исключена из списка чат-моделей.",
         "notDeclared": "Не заявлено",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Нет",
-        "declaredHint": "Не заявлено = неизвестно: модель остаётся доступной. Выбирайте «Нет», только если модель этого не умеет: запросы, которым это нужно, пропустят эту модель."
+        "catalog": "Каталог",
+        "legendUnset": "неизвестно, модель остаётся подходящей",
+        "legendYes": "модель это умеет",
+        "legendNo": "запросы, которым это нужно, пропускают эту модель",
+        "items": {
+          "tools": {
+            "label": "Вызов инструментов",
+            "hint": "Вызовы функций и инструментов"
+          },
+          "thinking": {
+            "label": "Рассуждение",
+            "hint": "Расширенный вывод рассуждений"
+          },
+          "vision": {
+            "label": "Зрение",
+            "hint": "Входные изображения"
+          },
+          "json": {
+            "label": "Вывод JSON",
+            "hint": "Структурированные ответы JSON"
+          },
+          "embedding": {
+            "label": "Эмбеддинги",
+            "hint": "Векторные эмбеддинги вместо чата"
+          },
+          "streaming": {
+            "label": "Стриминг",
+            "hint": "Потоковая передача токенов"
+          },
+          "audio": {
+            "label": "Аудио",
+            "hint": "Аудиовход и аудиовыход"
+          },
+          "reasoningEffort": {
+            "label": "Усилие рассуждения",
+            "hint": "Принимает параметр усилия рассуждения"
+          },
+          "verbosity": {
+            "label": "Подробность",
+            "hint": "Принимает параметр подробности"
+          }
+        }
       },
       "pricing": {
         "title": "Цены и контекст",
@@ -2287,7 +2461,7 @@
     },
     "page": {
       "title": "Модели",
-      "subtitle": "Провайдеры LLM, зарегистрированные в Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "У вас нет разрешения на просмотр моделей.",
       "tabs": {
         "models": "Модели",
@@ -2724,14 +2898,16 @@
         "routing": "Маршрутизатор",
         "guardrail": "Защита",
         "judge": "Судья",
-        "compaction": "Уплотнение"
+        "compaction": "Уплотнение",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "завершение",
         "routing": "маршрутизатор",
         "guardrail": "защита",
         "judge": "судья",
-        "compaction": "уплотнение"
+        "compaction": "уплотнение",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "Не удалось загрузить данные об использовании:",
@@ -2767,32 +2943,15 @@
       "showFewerModels": "Показать меньше моделей",
       "recentCalls": {
         "title": "Недавние вызовы",
-        "empty": "Нет записей об использовании за этот период.",
-        "columns": {
-          "time": "Время",
-          "router": "Маршрутизатор",
-          "model": "Модель",
-          "type": "Тип",
-          "caller": "Вызывающая сторона",
-          "in": "Вход",
-          "out": "Выход",
-          "cost": "Стоимость",
-          "latency": "Задержка",
-          "ttft": "TTFT",
-          "tokensPerSec": "Тек/с",
-          "status": "Статус",
-          "callConfig": "Конфигурация вызова"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Предыдущая",
         "next": "Следующая",
         "pageOf": "Страница {{page}} из {{totalPages}}",
         "totalRecords": "({{count}} всего записей)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2866,7 +3025,8 @@
       "judge": "Judge",
       "compaction": "Уплотнение",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -2874,11 +3034,6 @@
       "blocked": "Blocked",
       "timeout": "Timeout",
       "budget_exceeded": "Превышен бюджет"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
     },
     "list": {
       "title": "Requests",
@@ -2911,6 +3066,24 @@
       "next": "Next",
       "pageOf": "Страница {{page}} из {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2991,6 +3164,10 @@
       "guardrailTokensTitle": "Токены судьи защиты",
       "stop": "Остановить",
       "inputPlaceholder": "Отправьте одно и то же сообщение обеим моделям..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Вставьте токен"
     }
   },
   "help": {
@@ -3134,7 +3311,6 @@
       "roleWrite": "Роли – Запись",
       "auditRead": "Журнал аудита – Чтение",
       "modulesRead": "Модули – Чтение",
-      "modulesManage": "Модули – Управление",
       "connectionsRead": "Соединения – Чтение",
       "connectionsManage": "Соединения – Управление",
       "resilienceRead": "Устойчивость – Чтение",
@@ -3146,7 +3322,10 @@
       "experimentsRead": "Эксперименты – Чтение",
       "experimentsManage": "Эксперименты – Управление",
       "traceCapture": "Содержание трассировки – Включение и удаление",
-      "traceRead": "Содержание трассировки – Просмотр"
+      "traceRead": "Содержание трассировки – Просмотр",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "Не удалось загрузить роли",
@@ -3321,30 +3500,30 @@
   "callConfig": {
     "title": "Конфигурация вызова",
     "hint": "Позвольте Routerly установить уровень усилий, максимальное количество выходных токенов и подробность для каждого запроса, основываясь на ожидаемой сложности. По умолчанию отключено: когда выключено, параметры upstream вызова не меняются.",
-    "fromProfileHint": "Показана конфигурация назначенного маршрутизирующего профиля. Отредактируйте её на странице профиля.",
+    "fromProfileHint": "Показана конфигурация назначенного профиля маршрутизации. Отредактируйте её на странице профиля.",
     "enable": "Включить конфигурацию вызова",
-    "disabled": "Конфигурация вызова отключена. Запросы пересылаются с параметрами, которые отправил клиент.",
+    "disabled": "Конфигурация вызова отключена. Запросы пересылаются с параметрами, отправленными клиентом.",
     "fromProfile": "Из профиля",
-    "tierColumn": "Complexity",
+    "tierColumn": "Сложность",
     "unset": "Не задано",
     "clientPolicy": "Заменять значение клиента для",
-    "keep": "Оставить значение клиента",
-    "override": "Переопределить значением Routerly",
+    "keep": "Сохранить клиентское значение",
+    "override": "Заменить значением маршрутизатора",
     "mediumFromTokens": "Средний от (входных токенов)",
     "highFromTokens": "Высокий от (входных токенов)",
-    "thresholdsHint": "Оценка входных токенов ниже среднего порога означает низкую сложность; от высокого порога — высокую. Оставьте пустым для значений по умолчанию (2000 и 16000).",
-    "hardCapWarning": "Максимум выходных токенов — жёсткий лимит: более длинные ответы обрезаются (finish_reason length / stop_reason max_tokens). В Anthropic он также ограничивает thinking.",
-    "invalidMax": "Максимальное количество выходных токенов должно быть целым числом от {{min}} до {{max}}.",
-    "invalidThresholds": "Средний порог должен быть меньше высокого порога.",
+    "thresholdsHint": "Предполагаемое количество входных токенов ниже порога Средний считается низкой сложностью; от порога Высокий — высокой. Оставьте пустыми для значений по умолчанию (2000 и 16000).",
+    "hardCapWarning": "Максимальное количество выходных токенов — жёсткое ограничение: ответы, длиннее максимума, обрезаются (finish_reason length / stop_reason max_tokens). На Anthropic оно также ограничивает thinking.",
+    "invalidMax": "Максимальное количество выходных токенов должно быть целым числом между {{min}} и {{max}}.",
+    "invalidThresholds": "Порог Средний должен быть меньше порога Высокий.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Низкий",
+      "medium": "Средний",
+      "high": "Высокий"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Усилие",
       "maxOutputTokens": "Максимальное количество выходных токенов",
-      "verbosity": "Verbosity"
+      "verbosity": "Подробность"
     },
     "reason": {
       "client_kept": "значение клиента сохранено",
@@ -3353,27 +3532,114 @@
     },
     "trace": {
       "title": "КОНФИГУРАЦИЯ ВЫЗОВА",
-      "tier": "tier",
+      "tier": "уровень",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "профиль"
       },
-      "inputTokens": "Входные токены (оценка)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "настройки отсутствуют",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Входные токены (оценочно)",
+      "tools": "Инструменты",
+      "messages": "Сообщения",
+      "thresholds": "Пороги",
+      "desired": "Настроено",
+      "skipped": "пропущено",
+      "none": "нет настроек",
+      "yes": "да",
+      "no": "нет",
+      "policyStatus": {
+        "failed": "не удалось",
+        "timeout": "превышено время ожидания"
+      },
+      "policyWeight": "вес {{weight}}",
+      "fallback": "Ни одна политика не ответила: использован уровень, определённый по входным токенам.",
+      "outputTokens": "Запрошенные выходные токены",
+      "outputThresholds": "Пороги по выходным токенам",
+      "modeValues": "расширенный режим",
+      "proposal": "Предложение",
+      "adjusted": {
+        "clamped": "приведено в диапазон",
+        "rejected": "отклонено",
+        "not_managed": "игнорировано (не управляется)"
+      },
+      "valuesCombined": "Объединено из политик",
+      "warning": {
+        "low_tier_high_effort": "Уровень Низкий с Усилием Высокий: применено, не заблокировано. Проверьте предложения в расширенном режиме или столбцы уровней."
+      }
     },
-    "editProfile": "Изменить профиль",
-    "clientPolicyHint": "Выкл.: значение, которое клиент уже отправляет, сохраняется. Вкл.: его заменяет значение маршрутизатора.",
+    "editProfile": "Редактировать профиль",
+    "clientPolicyHint": "Отключено: сохраняется значение, которое уже прислал клиент. Включено: оно заменяется значением маршрутизатора.",
     "error": {
-      "invalid_max_output_tokens": "Максимум выходных токенов должен быть целым числом от {{min}} до {{max}}.",
-      "invalid_thresholds": "Порог средней сложности должен быть ниже порога высокой."
-    }
+      "invalid_max_output_tokens": "Максимальное количество выходных токенов должно быть целым числом между {{min}} и {{max}}.",
+      "invalid_thresholds": "Порог Средний должен быть меньше порога Высокий.",
+      "duplicate_policy": "Каждая политика может встречаться только один раз.",
+      "policy_model_required": "Выберите модель для каждой включённой политики, основанной на модели.",
+      "invalid_policy_timeout": "Время ожидания должно быть между 500 и 60000 мс.",
+      "invalid_policy_mode": "Расширенный режим доступен только для политик, основанных на модели."
+    },
+    "intro": {
+      "what": "Конфигурация вызова определяет, КАК вызывается выбранная модель: Усилие, Максимальное количество выходных токенов и Подробность, в соответствии с оценённым размером каждого запроса.",
+      "notPolicy": "Это не политика маршрутизации (политики выбирают, КАКАЯ модель отвечает) и это не автоматически: ничего не произойдёт, пока вы не включите её и не заполните хотя бы одну настройку ниже. По умолчанию отключено.",
+      "when": "Используйте это, чтобы короткие запросы оставались дешёвыми и быстрыми, а длинным или использующим инструменты запросам давалось больше ресурсов."
+    },
+    "howTier": "Каждый запрос помещается в уровень по оценочным входным токенам: Низкий — ниже {{mediumFromTokens}}, Средний — от {{mediumFromTokens}} (или любой запрос с инструментами), Высокий — от {{highFromTokens}}. Настройки этого уровня применяются при вызове.",
+    "tierRange": {
+      "low": "Меньше {{mediumFromTokens}} токенов, без инструментов",
+      "medium": "От {{mediumFromTokens}} токенов, или с инструментами",
+      "high": "От {{highFromTokens}} токенов"
+    },
+    "clientPolicyExample": "Пример: клиент отправляет параметр максимального количества токенов 1000, а уровень говорит 512. Отключено: отправляется 1000 (побеждает клиент). Включено: отправляется 512 (побеждает маршрутизатор).",
+    "preview": {
+      "title": "Предварительный просмотр",
+      "tokens": "Входные токены примера запроса",
+      "tokensUnit": "входные токены",
+      "tools": "с инструментами",
+      "invalid": "Введите число токенов, 0 или больше.",
+      "result": "Запрос на {{tokens}} токенов относится к уровню {{tier}}. Он вызывается с:",
+      "mechanicalOnly": "Предварительный просмотр использует только пороги по токенам: политики, основанные на модели (в обоих режимах), читают реальный запрос и здесь не моделируются. Попробуйте их в Песочнице и проверьте в Использовании.",
+      "outputTokens": "Запрошенные выходные токены в примере запроса",
+      "outputTokensPlaceholder": "необязательно",
+      "outputTokensUnit": "запрошенные выходные токены"
+    },
+    "warning": {
+      "low_tier_high_effort": "Уровень Низкий запрашивает Усилие Высокое, что противоречит назначению Низкого уровня. Убедитесь, что это намеренно.",
+      "tier_inverted": "{{setting}}: {{lower}} установлено выше, чем {{higher}}. Меньшие запросы получают больше, чем большие. Убедитесь, что это намеренно.",
+      "values_nothing_to_propose": "{{policy}} находится в расширенном режиме, но в столбцах уровней нет ни одного значения: нечего предлагать, поэтому выбирается только уровень.",
+      "values_single_cap": "{{policy}} находится в расширенном режиме, но только один уровень задаёт Максимальное количество выходных токенов ({{value}}): модель не может его изменить."
+    },
+    "evidence": "Чтобы убедиться, что это работает, откройте вызовы в Использовании: подробности вызова показывают уровень, источник (маршрутизатор или профиль) и применённые или пропущенные настройки, а запись трассы \"router:call-config\" показывает, как был определён уровень.",
+    "evidenceLink": "Открыть вызовы этого маршрутизатора в Использовании",
+    "policies": {
+      "title": "Политики, определяющие сложность",
+      "intro": "Как и политики маршрутизации, они образуют упорядоченный список: первый имеет наибольший вес, последний — наименьший. Все включённые выполняются параллельно, затем их ответы объединяются с тем же взвешенным подсчётом, который использует маршрутизация.",
+      "type": {
+        "tokens": "Входные токены",
+        "llm": "Небольшая чат-модель",
+        "decision": "Модель принятия решений"
+      },
+      "hint": {
+        "tokens": "Механическое: считает оценочные входные токены относительно двух порогов ниже. Мгновенно, бесплатно и всегда безопасная основа.",
+        "llm": "Небольшая быстрая чат-модель читает запрос и рекомендует сложность. Это стоит дополнительного вызова (видно в Использовании и в трассе). Короткий вопрос всё ещё может требовать много рассуждений — эта политика это заметит.",
+        "decision": "Модель принятия решений (не чат-модель) классифицирует запрос. Дешевле и быстрее, чем чат-модель."
+      },
+      "model": "Модель",
+      "modelPlaceholder": "Выберите модель",
+      "timeout": "Ждать не более (мс)",
+      "moveUp": "Переместить {{name}} вверх",
+      "moveDown": "Переместить {{name}} вниз",
+      "combine": "Политика, которая завершается с ошибкой или отвечает слишком поздно, исключается: запрос никогда не будет отклонён, а при отсутствии пригодного ответа используется уровень по входным токенам.",
+      "mode": "Расширенный режим: модель предлагает значения",
+      "modeHint": {
+        "tier": "Отключено: модель выбирает уровень, а значения берутся из столбцов уровней ниже.",
+        "values": "Включено: модель также предлагает Усилие, Максимальное количество выходных токенов и Подробность в пределах диапазона значений, которые вы заполнили в столбцах уровней. Предложения комбинируются с предложениями других политик по позиции, как и для уровня."
+      },
+      "modeRange": "Максимальное количество выходных токенов в пределах от {{min}} до {{max}}."
+    },
+    "mediumFromOutputTokens": "Средний от (запрошенных выходных токенов)",
+    "highFromOutputTokens": "Высокий от (запрошенных выходных токенов)",
+    "outputThresholdUnused": "Не используется",
+    "outputThresholdsHint": "Необязательно. Они учитывают выходные токены, которые запрашивает клиент (максимальное количество токенов): побеждает более высокий уровень между входными и выходными. Оставьте пустыми, чтобы учитывать только входные токены.",
+    "howTierOutput": "Запрашиваемые клиентом выходные токены тоже учитываются ({{rules}} выходных токенов). Используется более высокий из двух уровней.",
+    "valuesCombined": "значения, объединённые из политик"
   },
   "privacy": {
     "title": "Конфиденциальность",
@@ -3406,13 +3672,20 @@
       "reference": "Ссылка",
       "regionPlaceholder": "например, eu, us, eu-west-1",
       "referencePlaceholder": "URL или заметка (никогда не секрет)",
-      "expiresPlaceholder": "по умолчанию: 365 дней после проверки"
+      "expiresPlaceholder": "по умолчанию: 365 дней после проверки",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Что провайдер гарантирует для этого соединения. Неустановленное свойство неизвестно и никогда не соответствует требованию.",
       "inherited": "Наследуется из соединения: {{value}}",
       "inheritedNone": "Не указано в соединении (неизвестно)",
-      "ownHint": "Объявление значения здесь переопределяет соединение для этой модели."
+      "ownHint": "Объявление значения здесь переопределяет соединение для этой модели.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Исправьте ошибки метаданных конфиденциальности перед сохранением.",
@@ -3441,7 +3714,8 @@
       "none": "Без требований: каждый пункт назначения подходит.",
       "fromProfile": "Из профиля",
       "fromProfileHint": "Привязанный профиль \"{{label}}\" добавляет эти требования. Они объединяются с требованиями роутера: применяется самый строгий вариант.",
-      "mergeNote": "Требования роутера и привязанного профиля объединены; применяется самый строгий вариант."
+      "mergeNote": "Требования роутера и привязанного профиля объединены; применяется самый строгий вариант.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Доступность назначения",
@@ -3465,7 +3739,14 @@
         "guardrail": "Ограничитель",
         "semantic-intent": "Семантический интент"
       },
-      "passthrough": "Passthrough никогда не доступен при активных требованиях к конфиденциальности: используется собственная учётная запись клиента, поэтому Routerly не может знать его план, регион или период хранения. Доступны только модели самого роутера."
+      "passthrough": "Passthrough никогда не доступен при активных требованиях к конфиденциальности: используется собственная учётная запись клиента, поэтому Routerly не может знать его план, регион или период хранения. Доступны только модели самого роутера.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Период хранения неизвестен",
@@ -3491,6 +3772,16 @@
       "excluded": "Исключено",
       "none": "нет",
       "call": "Вызов"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
@@ -3507,5 +3798,74 @@
   },
   "decision": {
     "egressNotice": "Этот провайдер отвечает на вопросы о содержимом, поэтому текст запросов и ответов, которые функция отправляет ему, передаётся третьей стороне. Используйте его только если ваша политика данных это допускает."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "Просмотр",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "Назад к серверам MCP"
+    }
   }
 }

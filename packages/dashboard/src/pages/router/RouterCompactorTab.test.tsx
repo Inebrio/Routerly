@@ -83,7 +83,7 @@ describe('RouterCompactorTab', () => {
     const target = await screen.findByDisplayValue('70');
     await user.clear(target);
     await user.type(target, '60');
-    await user.click(screen.getByRole('checkbox', { name: 'Lossy' }));
+    await user.click(screen.getByRole('switch', { name: /^Lossy/ }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const [id, payload] = mockUpdate.mock.calls[0] as [string, { compactor: { targetPercent: number; allowedClasses: string[]; mode: string; policies: { id: string }[] } }];
@@ -98,19 +98,31 @@ describe('RouterCompactorTab', () => {
   it('turning it off saves compactor: null', async () => {
     const user = userEvent.setup();
     renderTab(withCompactor);
-    await user.click(await screen.findByRole('button', { name: 'Turn off' }));
-    expect(screen.getByText('Compactor off')).toBeInTheDocument();
+    await user.click(await screen.findByRole('switch', { name: /Enable compactor/ }));
+    expect(screen.getByText(/Off: requests are sent as they are/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     expect((mockUpdate.mock.calls[0] as [string, { compactor: unknown }])[1].compactor).toBeNull();
   });
 
+  it('no router-level Enable/Turn off buttons: master is the shared Toggle, config sections grouped', async () => {
+    renderTab(withCompactor);
+    await screen.findByDisplayValue('70');
+    expect(screen.queryByRole('button', { name: /Enable compactor|Turn off/ })).toBeNull();
+    expect(screen.getByRole('switch', { name: /Enable compactor/ })).toBeChecked();
+    for (const s of ['check', 'when', 'classes', 'policies']) expect(screen.getByTestId(`compactor-section-${s}`)).toBeInTheDocument();
+    // defaults visible, policy descriptions and class badge in the row
+    expect(screen.getByText(/Default 80/)).toBeInTheDocument();
+    expect(screen.getByTestId('compactor-policy-condense')).toHaveTextContent(/Condenses old turns/);
+    expect(screen.getByTestId('compactor-policy-llm-summary')).toHaveTextContent('Lossy');
+  });
+
   it('empty state offers Enable and no Save until enabled', async () => {
     const user = userEvent.setup();
     renderTab(base);
-    expect(await screen.findByText('Compactor off')).toBeInTheDocument();
+    expect(await screen.findByText(/Off: requests are sent as they are/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Enable compactor' }));
+    await user.click(screen.getByRole('switch', { name: /Enable compactor/ }));
     expect(screen.getByDisplayValue('80')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
@@ -123,7 +135,7 @@ describe('RouterCompactorTab', () => {
     renderTab(withCompactor);
     expect(await screen.findByDisplayValue('70')).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Turn off' })).toBeNull();
+    expect(screen.getByRole('switch', { name: /Enable compactor/ })).toBeDisabled();
     // Shared sortable list in read-only: order buttons disabled, no remove.
     expect(screen.getByRole('list', { name: 'Policies' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Move item 2 up' })).toBeDisabled();
@@ -149,7 +161,7 @@ describe('RouterCompactorTab', () => {
     renderTab(withCompactor);
     await screen.findByDisplayValue('70');
     expect(screen.getByLabelText('Summary model')).toBeDisabled();
-    await user.click(screen.getByRole('checkbox', { name: 'Enable LLM summary' }));
+    await user.click(screen.getByRole('switch', { name: 'LLM summary' }));
     expect(screen.getByLabelText('Summary model')).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(mockUpdate).not.toHaveBeenCalled();

@@ -93,7 +93,6 @@ const PERM_KEYS: Record<Permission, string> = {
   'role:write':        'roleWrite',
   'audit:read':        'auditRead',
   'modules:read':      'modulesRead',
-  'modules:manage':    'modulesManage',
   'connections:read':  'connectionsRead',
   'connections:manage': 'connectionsManage',
   'resilience:read':   'resilienceRead',
@@ -104,6 +103,9 @@ const PERM_KEYS: Record<Permission, string> = {
   'optimizers:manage': 'optimizersManage',
   'experiments:read':  'experimentsRead',
   'experiments:manage': 'experimentsManage',
+  'mcpgw:read':        'mcpgwRead',
+  'mcpgw:manage':      'mcpgwManage',
+  'mcpgw:use':         'mcpgwUse',
   'trace:capture': 'traceCapture',
   'trace:read': 'traceRead',
 };

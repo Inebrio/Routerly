@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} توکن خروجی",
         "totalTokens": "{{value}} توکن کل",
         "everyRolling": "{{metric}} هر {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} در هر {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -426,6 +426,7 @@
       "weight": "وزن {{value}}",
       "allScores": "همه امتیازها",
       "noPolicyData": "داده سیاست موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "محافظ درخواست مسدود کرد",
       "requestGuardrailTriggered": "محافظ درخواست فعال شد",
       "responseGuardrailBlocked": "محافظ پاسخ مسدود کرد",
@@ -479,7 +480,15 @@
         "summaryCost": "هزینه خلاصه‌سازی",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
       "title": "الگوریتم رتبه‌بندی",
@@ -945,7 +954,6 @@
         "roleWrite": "نقش‌ها – نوشتن",
         "auditRead": "گزارش رسیدگی – خوانده",
         "modulesRead": "ماژول‌ها – خوانده",
-        "modulesManage": "ماژول‌ها – مدیریت",
         "connectionsRead": "اتصالات – خوانده",
         "connectionsManage": "اتصالات – مدیریت",
         "resilienceRead": "تاب‌آوری – خوانده",
@@ -957,7 +965,10 @@
         "experimentsRead": "آزمایش‌ها – خوانده",
         "experimentsManage": "آزمایش‌ها – مدیریت",
         "traceCapture": "محتوای ردپا – فعال‌سازی و حذف",
-        "traceRead": "محتوای ردپا – مشاهده"
+        "traceRead": "محتوای ردپا – مشاهده",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "برای این نوع کانال، هدف‌ها تحویل را تغییر نمی‌دهند (نقطه پایانی ثابت است). آن‌ها فقط تعیین می‌کنند کدام رویدادها در دنباله رسیدگی برای هر گیرنده ثبت شوند.",
@@ -1343,7 +1354,8 @@
       "users": "کاربران",
       "roles": "نقش‌ها",
       "audit": "گزارش رسیدگی",
-      "about": "درباره"
+      "about": "درباره",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -1366,6 +1378,7 @@
       "tokenCount": "۱ توکن",
       "tokenCount_other": "{{count}} توکن",
       "editRouter": "ویرایش روتر",
+      "connectRouter": "How to connect",
       "deleteRouter": "حذف روتر",
       "deleteConfirm": "این روتر حذف شود؟",
       "errors": {
@@ -1376,6 +1389,7 @@
       "notFound": "روتر یافت نشد",
       "tabs": {
         "dashboard": "داشبورد",
+        "connect": "Connect",
         "general": "عمومی",
         "orchestrator": "ارکستریتور",
         "routing": "مسیریابی",
@@ -1383,9 +1397,9 @@
         "security": "امنیت",
         "token": "توکن",
         "users": "کاربران",
-        "usage": "مصرف",
-        "test": "تست",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "تنظیمات تماس"
       },
       "backToRouters": "بازگشت به روترها",
       "backToRoutersTitle": "بازگشت به روترها",
@@ -1620,6 +1634,14 @@
         "kindPattern": "Pattern",
         "rank": "قاعده {{n}} از {{total}}",
         "readOnly": "شما می‌توانید این قواعد را مشاهده کنید اما تغییر ندهید: این نیاز به مجوز router:write دارد."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1835,18 @@
       "columns": {
         "user": "کاربر",
         "role": "نقش",
-        "actions": "عملیات"
+        "actions": "عملیات",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "بارگذاری کاربران ناموفق بود",
         "addFailed": "خطا در افزودن عضو",
         "updateFailed": "خطا در به‌روزرسانی عضو",
         "removeFailed": "خطا در حذف عضو"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1853,35 +1880,6 @@
         "noProfileAvailable": "پروفایل امنیتی موجود نیست. یکی از صفحه پروفایل‌ها بسازید."
       }
     },
-    "test": {
-      "defaultSystemMessage": "شما یک دستیار هوش مصنوعی مفید هستید.",
-      "errors": {
-        "unknown": "خطای ناشناخته رخ داد",
-        "onlyImages": "در حال حاضر فقط ضمیمه‌های تصویری برای مدل‌های بینایی پشتیبانی می‌شوند."
-      },
-      "title": "گفتگوی آزمایشی",
-      "subtitle": "پرسش‌های آزمایشی را از طریق درگاه مسیریابی ارسال کنید.",
-      "routerToken": "توکن روتر:",
-      "hideToken": "پنهان‌کردن توکن",
-      "showToken": "نمایش توکن",
-      "recognizedToken": "توکن شناسایی‌شده",
-      "unrecognizedToken": "توکن ناشناخته",
-      "noMessages": "هنوز پیامی وجود ندارد.",
-      "enterTokenHint": "لطفاً برای ارسال پیام، یک توکن روتر در بالا وارد کنید.",
-      "typeMessageHint": "برای شروع آزمایش، پیامی در پایین تایپ کنید.",
-      "reasoning": "استدلال",
-      "attachedAlt": "ضمیمه‌شده",
-      "attachmentAlt": "ضمیمه",
-      "attachImage": "ضمیمه تصویر",
-      "typeMessagePlaceholder": "پیامی تایپ کنید…",
-      "stopGeneration": "توقف تولید",
-      "sendEnter": "ارسال (Enter)",
-      "debugLog": "گزارش اشکال‌زدایی",
-      "clear": "پاک‌سازی",
-      "noRequestSent": "هنوز درخواستی ارسال نشده است.",
-      "turnTraceLog": "گزارش ردیابی نوبت #{{turn}} · {{count}} رویداد",
-      "turnTraceLog_other": "گزارش ردیابی نوبت #{{turn}} · {{count}} رویداد"
-    },
     "profileDraft": {
       "pendingCustom": "تغییر ذخیره نشده: این روتور از تنظیمات سفارشی خود استفاده خواهد کرد. هیچ تغییری تا زمان ذخیره اعمال نمی‌شود.",
       "pendingNone": "تغییر ذخیره‌نشده: این Router از هیچ پروفایلی استفاده نخواهد کرد. تا زمانی که ذخیره نکنید، هیچ تغییری اعمال نمی‌شود.",
@@ -1897,10 +1895,8 @@
       "title": "Compactor",
       "description": "درخواست را در پنجره متن مدل انتخاب‌شده جا می‌دهد. پس از مسیریابی اجرا می‌شود و جدا از بهینه‌سازها است.",
       "noPermission": "شما اجازه مشاهده کمپاکتور را ندارید.",
-      "off": "کمپاکتور خاموش",
       "offHint": "درخواست‌ها به همان صورت ارسال می‌شوند. آن را فعال کنید تا درخواست‌هایی که در پنجره متن مدل جا نمی‌شوند، کوچک شوند.",
       "enable": "فعال‌سازی compactor",
-      "turnOff": "خاموش کردن",
       "contextCheck": {
         "label": "بررسی زمینه",
         "hint": "رد کردن کاندیدی که پنجره‌اش نمی‌تواند درخواست را نگه دارد (بدون فراخوانی provider)"
@@ -1929,7 +1925,10 @@
         "keep": "نگهداری آخرین",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ افزودن سیاست"
+        "add": "+ افزودن سیاست",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1939,6 +1938,48 @@
         "saveFailed": "خطا در ذخیره compactor",
         "targetRange": "هدف باید عدد صحیحی از ۱۰ تا ۱۰۰ باشد.",
         "summaryModelRequired": "یک مدل خلاصه‌ساز انتخاب کنید: سیاست خلاصه‌سازی LLM فعال است."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1946,6 +1987,75 @@
       "optimizerProfile": "پروفایل بهینه‌ساز",
       "unresolved": "{{id}} (یافت نشد، سیاست‌های پیش‌فرض اعمال می‌شوند)",
       "noPolicies": "هیچ سیاستی وجود ندارد"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
+      }
+    },
+    "callConfig": {
+      "save": "ذخیره تنظیمات تماس",
+      "saving": "در حال ذخیره...",
+      "saved": "ذخیره شد",
+      "saveFailed": "ذخیره تنظیمات تماس ناموفق بود"
     }
   },
   "connections": {
@@ -2038,10 +2148,30 @@
       "catalogSync": {
         "label": "بارگذاری مدل‌ها از کاتالوگ",
         "hint": "مدل‌های کاتالوگ این provider را به این اتصال اضافه می‌کند، غیرفعال است. مدل‌های مورد نظر برای ارسال را فعال کنید."
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
     },
     "tree": {
-      "toggle": "نمایش یا پنهان کردن مدل‌های {{label}}",
       "modelCount": "{{count}} مدل",
       "modelCount_other": "{{count}} مدل",
       "noModels": "هنوز مدلی روی این اتصال وجود ندارد.",
@@ -2053,9 +2183,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2221,9 +2352,52 @@
         "decisionModel": "مدل تصمیم‌گیر",
         "decisionModelHint": "این مدل به سوالات با گزینه‌های از پیش تعریف شده پاسخ می‌دهد (متن تولید نمی‌کند). نمی‌تواند درخواست‌های چت را دریافت کند و از لیست مدل‌های چت حذف شده است.",
         "notDeclared": "اعلام نشده",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "بله",
         "no": "خیر",
-        "declaredHint": "اعلام نشده = ناشناخته: مدل همچنان واجد شرایط است. فقط اگر مدل نمی‌تواند، خیر را انتخاب کنید: درخواست‌هایی که به آن نیاز دارند این مدل را رد می‌کنند."
+        "catalog": "کاتالوگ",
+        "legendUnset": "نامشخص، مدل همچنان واجد شرایط است",
+        "legendYes": "مدل می‌تواند انجامش دهد",
+        "legendNo": "درخواست‌هایی که به آن نیاز دارند از این مدل می‌گذرند",
+        "items": {
+          "tools": {
+            "label": "فراخوانی ابزار",
+            "hint": "فراخوانی توابع و ابزارها"
+          },
+          "thinking": {
+            "label": "تفکر",
+            "hint": "خروجی استدلال گسترده"
+          },
+          "vision": {
+            "label": "بینایی",
+            "hint": "ورودی‌های تصویری"
+          },
+          "json": {
+            "label": "خروجی JSON",
+            "hint": "پاسخ‌های ساختاریافته JSON"
+          },
+          "embedding": {
+            "label": "امبدینگ",
+            "hint": "امبدینگ برداری به‌جای گفتگو"
+          },
+          "streaming": {
+            "label": "استریم",
+            "hint": "استریم توکن‌ها"
+          },
+          "audio": {
+            "label": "صوت",
+            "hint": "ورودی و خروجی صوتی"
+          },
+          "reasoningEffort": {
+            "label": "تلاش استدلال",
+            "hint": "تنظیم تلاش استدلال را می‌پذیرد"
+          },
+          "verbosity": {
+            "label": "اطناب",
+            "hint": "تنظیم اطناب را می‌پذیرد"
+          }
+        }
       },
       "pricing": {
         "title": "قیمت‌گذاری و زمینه",
@@ -2287,7 +2461,7 @@
     },
     "page": {
       "title": "مدل‌ها",
-      "subtitle": "ارائه‌دهندگان LLM ثبت‌شده در روترلی",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "شما اجازه مشاهده مدل‌ها را ندارید.",
       "tabs": {
         "models": "مدل‌ها",
@@ -2724,14 +2898,16 @@
         "routing": "روتر",
         "guardrail": "محافظ",
         "judge": "داور",
-        "compaction": "فشرده‌سازی"
+        "compaction": "فشرده‌سازی",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "تکمیل",
         "routing": "روتر",
         "guardrail": "محافظ",
         "judge": "داور",
-        "compaction": "فشرده‌سازی"
+        "compaction": "فشرده‌سازی",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "بارگذاری داده‌های مصرف ناموفق بود:",
@@ -2767,32 +2943,15 @@
       "showFewerModels": "نمایش مدل‌های کمتر",
       "recentCalls": {
         "title": "فراخوانی‌های اخیر",
-        "empty": "رکورد مصرفی برای این دوره وجود ندارد.",
-        "columns": {
-          "time": "زمان",
-          "router": "روتر",
-          "model": "مدل",
-          "type": "نوع",
-          "caller": "فراخوان",
-          "in": "ورودی",
-          "out": "خروجی",
-          "cost": "هزینه",
-          "latency": "تأخیر",
-          "ttft": "TTFT",
-          "tokensPerSec": "توکن/ثانیه",
-          "status": "وضعیت",
-          "callConfig": "پیکربندی فراخوانی"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "قبلی",
         "next": "بعدی",
         "pageOf": "صفحه {{page}} از {{totalPages}}",
         "totalRecords": "({{count}} رکورد)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2866,7 +3025,8 @@
       "judge": "Judge",
       "compaction": "فشرده‌سازی",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -2874,11 +3034,6 @@
       "blocked": "Blocked",
       "timeout": "Timeout",
       "budget_exceeded": "بودجه تمام شده"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
     },
     "list": {
       "title": "Requests",
@@ -2911,6 +3066,24 @@
       "next": "Next",
       "pageOf": "صفحه {{page}} از {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2991,6 +3164,10 @@
       "guardrailTokensTitle": "توکن‌های داور محافظ",
       "stop": "توقف",
       "inputPlaceholder": "همان پیام را به هر دو مدل ارسال کنید…"
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "یک توکن جای‌گذاری کنید"
     }
   },
   "help": {
@@ -3134,7 +3311,6 @@
       "roleWrite": "نقش‌ها – نوشتن",
       "auditRead": "گزارش رسیدگی – خوانده",
       "modulesRead": "ماژول‌ها – خوانده",
-      "modulesManage": "ماژول‌ها – مدیریت",
       "connectionsRead": "اتصالات – خوانده",
       "connectionsManage": "اتصالات – مدیریت",
       "resilienceRead": "تاب‌آوری – خوانده",
@@ -3146,7 +3322,10 @@
       "experimentsRead": "آزمایش‌ها – خوانده",
       "experimentsManage": "آزمایش‌ها – مدیریت",
       "traceCapture": "محتوای ردگیری – فعال‌سازی و حذف",
-      "traceRead": "محتوای ردگیری – مشاهده"
+      "traceRead": "محتوای ردگیری – مشاهده",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "بارگذاری نقش‌ها ناموفق بود",
@@ -3321,59 +3500,146 @@
   "callConfig": {
     "title": "پیکربندی تماس",
     "hint": "بگذارید Routerly تلاش، حداکثر توکن‌های خروجی و سطح تفصیل را برای هر درخواست بر اساس برآورد پیچیدگی تنظیم کند. به طور پیش‌فرض خاموش است: وقتی خاموش است، تماس بالا‌دستی تغییر نمی‌کند.",
-    "fromProfileHint": "نمایش پیکربندی پروفایل مسیریابی اختصاص داده شده. آن را در صفحه پروفایل ویرایش کنید.",
-    "enable": "فعال‌کردن پیکربندی تماس",
-    "disabled": "پیکربندی تماس خاموش است. درخواست‌ها با پارامترهای ارسال‌شده توسط کلاینت ارسال می‌شوند.",
+    "fromProfileHint": "پیکربندی پروفایل مسیریابی اختصاص‌یافته نمایش داده می‌شود. آن را در صفحه پروفایل ویرایش کنید.",
+    "enable": "پیکربندی تماس را فعال کنید",
+    "disabled": "پیکربندی تماس غیرفعال است. درخواست‌ها با همان پارامترهایی که مشتری ارسال کرده، فرستاده می‌شوند.",
     "fromProfile": "از پروفایل",
-    "tierColumn": "Complexity",
+    "tierColumn": "پیچیدگی",
     "unset": "تنظیم نشده",
-    "clientPolicy": "جایگزینی مقدار کلاینت برای",
-    "keep": "نگه داشتن مقدار کلاینت",
-    "override": "جایگزینی با مقدار Routerly",
-    "mediumFromTokens": "میانه از (توکن‌های ورودی)",
+    "clientPolicy": "جایگزین مقدار مشتری برای",
+    "keep": "حفظ مقدار مشتری",
+    "override": "جایگزینی با مقدار روتر",
+    "mediumFromTokens": "متوسط از (توکن‌های ورودی)",
     "highFromTokens": "بالا از (توکن‌های ورودی)",
-    "thresholdsHint": "توکن‌های ورودی برآورد شده پایین‌تر از آستانه میانه، پیچیدگی کم؛ از آستانه بالا، پیچیدگی بالا است. برای مقادیر پیش‌فرض (۲۰۰۰ و ۱۶۰۰۰) خالی بگذارید.",
-    "hardCapWarning": "حداکثر توکن خروجی یک سقف سخت است: پاسخ‌های بلندتر از آن بریده می‌شوند (finish_reason length / stop_reason max_tokens). در Anthropic تفکر را هم محدود می‌کند.",
-    "invalidMax": "حداکثر توکن‌های خروجی باید عدد صحیحی بین {{min}} و {{max}} باشد.",
-    "invalidThresholds": "آستانه میانه باید کمتر از آستانه بالا باشد.",
+    "thresholdsHint": "توکن‌های ورودی تخمینی پایین‌تر از آستانه متوسط پیچیدگی پایین محسوب می‌شوند؛ از آستانه بالا به بعد پیچیدگی بالا است. برای مقادیر پیش‌فرض (2000 و 16000) خالی بگذارید.",
+    "hardCapWarning": "حداکثر توکن‌های خروجی یک محدودیت سخت است: پاسخ‌هایی طولانی‌تر از حد قطع می‌شوند (finish_reason length / stop_reason max_tokens). در Anthropic همچنین thinking را محدود می‌کند.",
+    "invalidMax": "حداکثر توکن‌های خروجی باید یک عدد صحیح بین {{min}} و {{max}} باشد.",
+    "invalidThresholds": "آستانه متوسط باید کمتر از آستانه بالا باشد.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "پایین",
+      "medium": "متوسط",
+      "high": "بالا"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "تلاش",
       "maxOutputTokens": "حداکثر توکن‌های خروجی",
-      "verbosity": "Verbosity"
+      "verbosity": "تفصیل"
     },
     "reason": {
-      "client_kept": "مقدار کلاینت نگه داشته شد",
+      "client_kept": "مقدار مشتری حفظ شد",
       "unsupported": "توسط مدل پشتیبانی نمی‌شود",
       "invalid": "مقدار نامعتبر"
     },
     "trace": {
       "title": "پیکربندی تماس",
-      "tier": "tier",
+      "tier": "رده",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "پروفایل"
       },
-      "inputTokens": "توکن‌های ورودی (برآورد)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "هیچ تنظیمی",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "توکن‌های ورودی (تخمینی)",
+      "tools": "ابزارها",
+      "messages": "پیام‌ها",
+      "thresholds": "آستانه‌ها",
+      "desired": "پیکربندی‌شده",
+      "skipped": "رد شد",
+      "none": "بدون تنظیمات",
+      "yes": "بله",
+      "no": "خیر",
+      "policyStatus": {
+        "failed": "ناموفق",
+        "timeout": "مهلت تمام شد"
+      },
+      "policyWeight": "وزن {{weight}}",
+      "fallback": "هیچ سیاستی پاسخ نداد: رده براساس توکن‌های ورودی استفاده شد.",
+      "outputTokens": "توکن‌های خروجی درخواستی",
+      "outputThresholds": "آستانه‌های خروجی",
+      "modeValues": "حالت پیشرفته",
+      "proposal": "پیشنهاد",
+      "adjusted": {
+        "clamped": "در محدوده قرار گرفت",
+        "rejected": "رد شد",
+        "not_managed": "نادیده گرفته شد (مدیریت نمی‌شود)"
+      },
+      "valuesCombined": "از سیاست‌ها ترکیب‌شده",
+      "warning": {
+        "low_tier_high_effort": "رده پایین با تلاش بالا: اعمال شد، مسدود نشده است. پیشنهادهای حالت پیشرفته یا ستون‌های رده را بررسی کنید."
+      }
     },
     "editProfile": "ویرایش پروفایل",
-    "clientPolicyHint": "خاموش: مقداری که کلاینت از قبل می‌فرستد حفظ می‌شود. روشن: مقدار روتر جایگزین آن می‌شود.",
+    "clientPolicyHint": "خاموش: مقداری که مشتری قبلاً ارسال کرده حفظ می‌شود. روشن: مقدار روتر آن را جایگزین می‌کند.",
     "error": {
-      "invalid_max_output_tokens": "حداکثر توکن خروجی باید عدد صحیحی بین {{min}} و {{max}} باشد.",
-      "invalid_thresholds": "آستانهٔ متوسط باید کمتر از آستانهٔ بالا باشد."
-    }
+      "invalid_max_output_tokens": "حداکثر توکن‌های خروجی باید یک عدد صحیح بین {{min}} و {{max}} باشد.",
+      "invalid_thresholds": "آستانه متوسط باید کمتر از آستانه بالا باشد.",
+      "duplicate_policy": "هر سیاست تنها یک بار می‌تواند ظاهر شود.",
+      "policy_model_required": "برای هر سیاست مبتنی بر مدل فعال، یک مدل انتخاب کنید.",
+      "invalid_policy_timeout": "زمان انتظار باید بین 500 و 60000 میلی‌ثانیه باشد.",
+      "invalid_policy_mode": "حالت پیشرفته فقط برای سیاست‌های مبتنی بر مدل در دسترس است."
+    },
+    "intro": {
+      "what": "پیکربندی تماس تعیین می‌کند چگونه مدل انتخاب‌شده فراخوانی می‌شود: تلاش، حداکثر توکن‌های خروجی و تفصیل، بر اساس اندازه تخمینی هر درخواست.",
+      "notPolicy": "این یک سیاست مسیریابی نیست (سیاست‌ها انتخاب می‌کنند کدام مدل پاسخ دهد) و خودکار هم نیست: تا وقتی آن را فعال نکنید و حداقل یک تنظیم پایین را پر نکنید کاری انجام نمی‌دهد. به طور پیش‌فرض خاموش است.",
+      "when": "برای ارزان و سریع نگه‌داشتن درخواست‌های کوتاه و اختصاص فضای بیشتر به درخواست‌های طولانی یا آن‌هایی که از ابزار استفاده می‌کنند، از آن بهره ببرید."
+    },
+    "howTier": "هر درخواست بر اساس توکن‌های ورودی تخمینی در یک رده قرار می‌گیرد: پایین زیر {{mediumFromTokens}}، متوسط از {{mediumFromTokens}} (یا هر درخواستی که ابزار دارد)، بالا از {{highFromTokens}}. تنظیمات آن رده برای تماس اعمال می‌شود.",
+    "tierRange": {
+      "low": "زیر {{mediumFromTokens}} توکن، بدون ابزار",
+      "medium": "از {{mediumFromTokens}} توکن، یا با ابزار",
+      "high": "از {{highFromTokens}} توکن"
+    },
+    "clientPolicyExample": "مثال: مشتری مقدار حداکثر توکن‌ها را 1000 می‌فرستد و رده می‌گوید 512. خاموش: 1000 ارسال می‌شود (مشتری برنده است). روشن: 512 ارسال می‌شود (روتر برنده است).",
+    "preview": {
+      "title": "پیش‌نمایش",
+      "tokens": "توکن‌های ورودی درخواست نمونه",
+      "tokensUnit": "توکن‌های ورودی",
+      "tools": "با ابزار",
+      "invalid": "تعداد توکن‌ها را وارد کنید، 0 یا بیشتر.",
+      "result": "درخواستی با {{tokens}} توکن در رده {{tier}} قرار می‌گیرد. فراخوانی با:",
+      "mechanicalOnly": "پیش‌نمایش تنها از آستانه‌های توکن استفاده می‌کند: سیاست‌های مبتنی بر مدل (در هر دو حالت) درخواست واقعی را می‌خوانند و اینجا شبیه‌سازی نمی‌شوند. آن‌ها را در محیط آزمایش امتحان کنید و در مصرف بررسی کنید.",
+      "outputTokens": "توکن‌های خروجی درخواستی توسط درخواست نمونه",
+      "outputTokensPlaceholder": "اختیاری",
+      "outputTokensUnit": "توکن‌های خروجی درخواستی"
+    },
+    "warning": {
+      "low_tier_high_effort": "رده پایین تلاش بالا درخواست می‌کند؛ این برخلاف منظورِ رده پایین است. بررسی کنید که این کار عمدی باشد.",
+      "tier_inverted": "{{setting}}: {{lower}} بالاتر از {{higher}} تنظیم شده است. درخواست‌های کوچک‌تر بیشتر از درخواست‌های بزرگ‌تر دریافت می‌کنند. بررسی کنید که این مورد عمدی باشد.",
+      "values_nothing_to_propose": "{{policy}} در حالت پیشرفته است، اما هیچ ستونی از رده‌ها مقداری ندارد: چیزی برای پیشنهاد نیست، بنابراین فقط رده را انتخاب می‌کند.",
+      "values_single_cap": "{{policy}} در حالت پیشرفته است، اما فقط یک رده مقدار حداکثر توکن‌های خروجی را تنظیم کرده ({{value}}): مدل نمی‌تواند آن را تغییر دهد."
+    },
+    "evidence": "برای دیدن اینکه کار می‌کند، تماس‌ها را در مصرف باز کنید: جزئیات تماس رده، منبع (روتر یا پروفایل) و تنظیمات اعمال‌شده یا ردشده را نشان می‌دهد، و ورودی ردیابی \"router:call-config\" نشان می‌دهد رده چگونه تعیین شد.",
+    "evidenceLink": "تماس‌های این روتر را در مصرف باز کنید",
+    "policies": {
+      "title": "سیاست‌هایی که پیچیدگی را تعیین می‌کنند",
+      "intro": "مانند سیاست‌های مسیریابی، این‌ها یک فهرست مرتب شده را تشکیل می‌دهند: اولی بیشترین وزن را دارد، آخری کمترین. همه سیاست‌های فعال به‌صورت موازی اجرا می‌شوند، سپس پاسخ‌هایشان با همان امتیازدهی وزنی که مسیریابی استفاده می‌کند ترکیب می‌شوند.",
+      "type": {
+        "tokens": "توکن‌های ورودی",
+        "llm": "مدل چت کوچک",
+        "decision": "مدل تصمیم‌گیر"
+      },
+      "hint": {
+        "tokens": "مکانیکی: توکن‌های ورودی تخمینی را نسبت به دو آستانه زیر می‌شمارد. فوری، رایگان و همیشه پایه‌ای امن است.",
+        "llm": "یک مدل چت کوچک و سریع درخواست را می‌خواند و پیچیدگی را پیشنهاد می‌دهد. این هزینه یک فراخوان اضافی دارد (در مصرف و در ورودی ردیابی قابل مشاهده است). یک سؤال کوتاه ممکن است هنوز نیاز به استدلال زیادی داشته باشد: این سیاست آن را می‌بیند.",
+        "decision": "یک مدل تصمیم‌گیر (نه مدل چت) درخواست را طبقه‌بندی می‌کند. ارزان‌تر و سریع‌تر از مدل چت است."
+      },
+      "model": "مدل",
+      "modelPlaceholder": "یک مدل انتخاب کنید",
+      "timeout": "حداکثر زمان انتظار (میلی‌ثانیه)",
+      "moveUp": "انتقال {{name}} به بالا",
+      "moveDown": "انتقال {{name}} به پایین",
+      "combine": "سیاستی که شکست می‌خورد یا دیر پاسخ می‌دهد کنار گذاشته می‌شود: درخواست هرگز رد نمی‌شود، و در صورت نداشتن پاسخ قابل استفاده، رده توکن‌های ورودی استفاده می‌شود.",
+      "mode": "حالت پیشرفته: مدل مقادیر را پیشنهاد می‌دهد",
+      "modeHint": {
+        "tier": "خاموش: مدل رده را انتخاب می‌کند، و مقادیر همان ستون‌های رده در پایین هستند.",
+        "values": "روشن: مدل همچنین تلاش، حداکثر توکن‌های خروجی و تفصیل را پیشنهاد می‌دهد، در گسترهٔ مقادیری که در ستون‌های رده پر کرده‌اید. پیشنهادها با دیگر سیاست‌ها بر اساس موقعیت، مانند رده، ترکیب می‌شوند."
+      },
+      "modeRange": "حداکثر توکن‌های خروجی بین {{min}} و {{max}}."
+    },
+    "mediumFromOutputTokens": "متوسط از (توکن‌های خروجی درخواستی)",
+    "highFromOutputTokens": "بالا از (توکن‌های خروجی درخواستی)",
+    "outputThresholdUnused": "استفاده نمی‌شود",
+    "outputThresholdsHint": "اختیاری. آن‌ها توکن‌های خروجی را که مشتری درخواست می‌کند (حداکثر توکن‌ها) می‌شمارند: رده بالاتر بین ورودی و خروجی برنده است. برای شمارش فقط توکن‌های ورودی، خالی بگذارید.",
+    "howTierOutput": "توکن‌های خروجی که مشتری درخواست می‌کند نیز شمرده می‌شوند ({{rules}} توکن‌های خروجی). از بین دو رده، رده بالاتر استفاده می‌شود.",
+    "valuesCombined": "مقادیر ترکیب‌شده از سیاست‌ها"
   },
   "privacy": {
     "title": "حریم خصوصی",
@@ -3406,13 +3672,20 @@
       "reference": "مرجع",
       "regionPlaceholder": "مثلاً eu، us، eu-west-1",
       "referencePlaceholder": "URL یا یادداشت (هرگز یک راز نیست)",
-      "expiresPlaceholder": "پیش‌فرض: ۳۶۵ روز بعد از تأیید"
+      "expiresPlaceholder": "پیش‌فرض: ۳۶۵ روز بعد از تأیید",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "متعهدات ارائه‌دهنده برای این اتصال. خصوصیتی که تنظیم نشده باشد ناشناخته است و هرگز نیازمندی را برآورده نمی‌کند.",
       "inherited": "به ارث رسیده از اتصال: {{value}}",
       "inheritedNone": "اعلام نشده در اتصال (ناشناخته)",
-      "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند."
+      "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "قبل از ذخیره خطاهای متادیتای حریم خصوصی را اصلاح کنید.",
@@ -3441,7 +3714,8 @@
       "none": "بدون نیازمندی: همه مقصدها واجد شرایط هستند.",
       "fromProfile": "از پروفایل",
       "fromProfileHint": "پروفایل مرتبط \"{{label}}\" این نیازمندی‌ها را اضافه می‌کند. آنها با نیازمندی‌های خود Router ادغام می‌شوند: سخت‌گیرانه‌ترین ترکیب اعمال می‌شود.",
-      "mergeNote": "نیازمندی‌های Router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود."
+      "mergeNote": "نیازمندی‌های Router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "شایستگی مقصد",
@@ -3465,7 +3739,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "نیت معنایی"
       },
-      "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند."
+      "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "نگهداری نامشخص",
@@ -3491,6 +3772,16 @@
       "excluded": "مستثنی",
       "none": "هیچ",
       "call": "تماس"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
@@ -3507,5 +3798,74 @@
   },
   "decision": {
     "egressNotice": "این تأمین‌کننده به سوالات مربوط به محتوا پاسخ می‌دهد، بنابراین متن درخواست‌ها و پاسخ‌هایی که یک ویژگی برای آن ارسال می‌کند با آن شخص ثالث به اشتراک گذاشته می‌شود. فقط در صورتی استفاده کنید که سیاست داده شما اجازه دهد."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "مشاهده",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "بازگشت به سرورهای MCP"
+    }
   }
 }

@@ -48,7 +48,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Можете да го видите, но не можете да го променяте: изисква разрешението {{permission}}.",
     "time": {
       "secondsAgo": "преди {{count}} секунда",
       "secondsAgo_other": "преди {{count}} секунди",
@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} изходни токени",
         "totalTokens": "{{value}} общо токени",
         "everyRolling": "{{metric}} на всеки {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} за {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -154,9 +154,9 @@
       "routed": "Маршрутизирано: {{value}}",
       "saved": "Спестено: {{value}}",
       "usdThisPeriod": "USD за този период",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
-      "unknownCost": "No price known for these calls",
+      "unpriced_one": "{{count}} повикване без цена не е включено",
+      "unpriced_other": "{{count}} повиквания без цена не са включени",
+      "unknownCost": "За тези повиквания не е известна цена.",
       "savedVsAlways": "{{value}} спестени ({{percent}}%) спрямо винаги {{model}}",
       "tokens": "Токени",
       "in": "Вход: {{value}}",
@@ -172,8 +172,8 @@
       "thisStepRunsOn": "Тази стъпка се изпълнява на",
       "defaultCheckpoint": "Стандартна контролна точка",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Опционалната зависимост @huggingface/transformers не е инсталирана на хоста на услугата. Тази стъпка е недостъпна, докато не бъде инсталирана и услугата не се рестартира.",
+        "loadFailed": "Опционалната зависимост е инсталирана, но нейната нативна библиотека не може да се зареди на хоста на услугата (например бинарник, зависим от glibc, на Alpine image). Тази стъпка е недостъпна на този хост."
       }
     },
     "routingPolicies": {
@@ -237,8 +237,8 @@
         "scoreInvalid": "Степента на компресиране трябва да е между 0 и 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Близо до лимита (използван дял 0–1)",
+        "penalty": "Глоба близо до лимита (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Резервни модели",
@@ -296,8 +296,8 @@
       "piiMode": "Mode",
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeRedactHint": "Съвпаденията се заменят с фиксиран етикет и не могат да бъдат възстановени.",
+      "piiModeReversibleHint": "Съвпаденията се заменят с маркери като [EMAIL_1]; получавате обратно оригиналните стойности. Препратката се съхранява в памет за една заявка. Изображения, аудио и файлове не се сканират, а verbatim pass-through маршрути отказват заявката (422)."
     },
     "connectionFields": {
       "azureResourceName": "Име на Azure ресурс",
@@ -403,7 +403,6 @@
       "technicalDetails": "технически данни",
       "systemPrompt": "системен промпт",
       "responseText": "текст на отговора",
-      "capturedText": "Заснет текст",
       "responseJson": "JSON на отговора",
       "cacheEmbeddingCall": "ЗАЯВКА ЗА КЕШИРАНО ВГРАЖДАНЕ",
       "fallbackAttempt": "резервен опит №{{attempt}}",
@@ -426,6 +425,7 @@
       "weight": "тежест {{value}}",
       "allScores": "всички оценки",
       "noPolicyData": "Няма данни за политики (записът може да е повреден или от по-стара версия)",
+      "noPolicyScores": "Няма политики, които да са дали оценки",
       "requestGuardrailBlocked": "ОГРАНИЧИТЕЛ НА ЗАЯВКАТА БЛОКИРА",
       "requestGuardrailTriggered": "ОГРАНИЧИТЕЛ НА ЗАЯВКАТА СЕ АКТИВИРА",
       "responseGuardrailBlocked": "ОГРАНИЧИТЕЛ НА ОТГОВОРА БЛОКИРА",
@@ -467,6 +467,7 @@
       "policiesFailed": "Политиките се провалиха и не са включени в класирането.",
       "rankingAlgorithm": "Алгоритъм за класиране",
       "orchestratorRecap": "ОРКЕСТРАТОРСКО КЛАСИРАНЕ",
+      "capturedText": "Заснет текст",
       "compactor": {
         "check": "ПРОВЕРКА НА КОМПАКТОРА",
         "step": "COMPACTOR {{id}}",
@@ -479,7 +480,15 @@
         "summaryCost": "резюмираща цена",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII МАСКИРАНО (обратно)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Преобразуване на модела",
+        "version": "Версия на преобразуването",
+        "cost": "Допълнителна цена",
+        "verification": "Проверка на воден знак",
+        "unavailable": "недостъпно (няма официален детектор)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Алгоритъм за класиране",
@@ -830,9 +839,9 @@
         "noLimit": "Без ограничение",
         "maxAgeDays": "Макс. възраст (дни)",
         "maxSizeMb": "Макс. размер (МБ)",
+        "retentionHint": "Историята на използване/фактуриране, по-стара от този брой дни, или надвишаваща този размер, се премахва от активния лог. Оставете двете полета празни за без ограничение на съхранението.",
         "traceContentRetention": "Задържане на записания текст (часове)",
-        "traceContentRetentionHint": "Колко дълго записаният текст на подканата и отговора се запазва в трасетата, преди да бъде изтрит автоматично. По подразбиране 24. 0 = никога не се съхранява. При намаляване, по-стар текст се изтрива в рамките на минута.",
-        "retentionHint": "Историята на използване/фактуриране, по-стара от този брой дни, или надвишаваща този размер, се премахва от активния лог. Оставете двете полета празни за без ограничение на съхранението."
+        "traceContentRetentionHint": "Колко дълго записаният текст на подканата и отговора се запазва в трасетата, преди да бъде изтрит автоматично. По подразбиране 24. 0 = никога не се съхранява. При намаляване, по-стар текст се изтрива в рамките на минута."
       },
       "internationalization": {
         "heading": "Интернационализация",
@@ -945,7 +954,6 @@
         "roleWrite": "Роли – Промяна",
         "auditRead": "Одитен лог – Преглед",
         "modulesRead": "Модули – Преглед",
-        "modulesManage": "Модули – Управление",
         "connectionsRead": "Връзки – Преглед",
         "connectionsManage": "Връзки – Управление",
         "resilienceRead": "Устойчивост – Преглед",
@@ -957,7 +965,10 @@
         "experimentsRead": "Експерименти – Преглед",
         "experimentsManage": "Експерименти – Управление",
         "traceCapture": "Съдържание на трасето – Позволи и изтрий",
-        "traceRead": "Съдържание на трасето – Преглед"
+        "traceRead": "Съдържание на трасето – Преглед",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "За този тип канал целите не влияят на доставката (крайната точка е фиксирана). Те филтрират кои събития се записват в одитния дневник за получателя.",
@@ -1343,7 +1354,8 @@
       "users": "Потребители",
       "roles": "Роли",
       "audit": "Одитен лог",
-      "about": "За приложението"
+      "about": "За приложението",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -1366,6 +1378,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токена",
       "editRouter": "Редактиране на рутер",
+      "connectRouter": "How to connect",
       "deleteRouter": "Изтриване на рутер",
       "deleteConfirm": "Изтриване на този рутер?",
       "errors": {
@@ -1376,6 +1389,7 @@
       "notFound": "Рутерът не е намерен",
       "tabs": {
         "dashboard": "Табло",
+        "connect": "Connect",
         "general": "Общи",
         "orchestrator": "Оркестратор",
         "routing": "Маршрутизиране",
@@ -1383,9 +1397,9 @@
         "security": "Сигурност",
         "token": "Токен",
         "users": "Потребители",
-        "usage": "Използване",
-        "test": "Тест",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "Настройки на повикване"
       },
       "backToRouters": "Назад към Рутери",
       "backToRoutersTitle": "Назад към рутерите",
@@ -1527,10 +1541,10 @@
         "moderationFallbackHint": "Когато доставчик откаже заявка поради правила за съдържанието (с грешка или маркер за отказ в отговора), се опитва друг модел на този рутер при различен доставчик (най-много два). Изключено: клиентът получава оригиналния отказ. Отказаният prompt се изпраща на заместващия модел.",
         "moderationFallbackToggle": "Смяна на модела при отказ от модерация",
         "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
+        "honorRequestedModelHint": "Моделът, наименован от клиента (например този, избран в избирача Claude Desktop Cowork), се сервира точно както е назован, само за моделите на този маршрутизатор; име, което не е едно от моделите на този маршрутизатор, дава 404 грешка. Изключено: правилата за маршрутизиране избират модела и поисканото име е само предпочитание. \"routerly/ada\" винаги използва автоматично маршрутизиране.",
+        "honorRequestedModelToggle": "Сервирайте модела, който клиентът назовава",
+        "keepModelInToolLoop": "Цикли на повикване на инструменти",
+        "keepModelInToolLoopHint": "Докато клиентът изпълнява цикъл на повиквания към инструменти (той връща резултати от инструментите), запазете модела, избран в първия кръг на цикъла, и пропуснете повторното маршрутизиране: няма допълнително повикване на модел за маршрутизиране и няма превключване на модела по време на цикъла. Ако този модел вече не е допустим, се прилага нормалното маршрутизиране. Off: всяко запитване се маршрутизира независимо.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
         "notificationChannels": "Канали за уведомления",
         "notificationChannelsHint": "Също изпращайте събитията на този Router към тези канали, освен към глобално съответстващите канали.",
@@ -1620,6 +1634,14 @@
         "kindPattern": "Pattern",
         "rank": "Правило {{n}} от {{total}}",
         "readOnly": "Можеш само да преглеждаш тези правила, не и да ги променяш: необходимо е разрешение router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding модели за клиенти",
+        "hint": "Ембединг модели, които вашите клиенти извикват през този маршрутизатор на /v1/embeddings (напр. за изграждане на векторна база данни). Те никога не се използват за отговор на чат запитвания. Вътрешните политики избираят свой собствен ембединг модел в настройките на политиката.",
+        "badge": "Embedding",
+        "empty": "Няма ембединг модели за клиентите.",
+        "add": "Добави ембединг модел",
+        "remove": "Премахни ембединг модел"
       }
     },
     "optimizer": {
@@ -1634,10 +1656,10 @@
         "ariaLabel": "Профил на оптимизатора",
         "builtinLabel": "{{label}} (вграден)",
         "hint": "Стъпките идват от профила и следват промените му. Редактирайте ги в страницата Профили, или превключете на Персонализирано, за да започнете от копие на тях.",
-        "none": "Без профил",
-        "noneHint": "Няма оптимизаторски изпълнения на този Routerly. Запазените стъпки под Персонализирани се пазят, но не се използват.",
         "disabledSuffix": "(деактивиран)",
-        "thresholdSuffix": ", праг {{threshold}}"
+        "thresholdSuffix": ", праг {{threshold}}",
+        "none": "Без профил",
+        "noneHint": "Няма оптимизаторски изпълнения на този Routerly. Запазените стъпки под Персонализирани се пазят, но не се използват."
       },
       "customHint": "Плъзнете за пренареждане, превключете за активиране. Някои оптимизатори използват праг, който контролира колко агресивно съкращават.",
       "saveButton": "Запазване на оптимизаторите",
@@ -1813,13 +1835,18 @@
       "columns": {
         "user": "Потребител",
         "role": "Роля",
-        "actions": "Действия"
+        "actions": "Действия",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Зареждането на потребители е неуспешно",
         "addFailed": "Грешка при добавяне на член",
         "updateFailed": "Грешка при актуализиране на член",
         "removeFailed": "Грешка при премахване на член"
+      },
+      "access": {
+        "creator": "Създател (не ограничава)",
+        "assigned": "Назначен (ограничава до собствените му маршрутизатори)"
       }
     },
     "security": {
@@ -1833,17 +1860,17 @@
         "ariaLabel": "Профил за сигурност",
         "builtinLabel": "{{label}} (вграден)",
         "hint": "Ограничителите и политиките за лични данни идват от профила и следват промените му. Редактирайте ги в страницата Профили, или превключете на Персонализирано, за да започнете от копие на тях.",
-        "none": "Без профил",
-        "noneHint": "Няма активни правила за защита и политика за лични данни на този рутер. Правилата, запазени под Потребителски, се пазят, но не се използват.",
         "blockingSuffix": ", блокиране",
         "disabledSuffix": ", деактивирано",
-        "piiRedaction": "Редактиране на лични данни ({{target}})"
+        "piiRedaction": "Редактиране на лични данни ({{target}})",
+        "none": "Без профил",
+        "noneHint": "Няма активни правила за защита и политика за лични данни на този рутер. Правилата, запазени под Потребителски, се пазят, но не се използват."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Приложимо за този маршрутизатор.",
+        "empty": "Нищо: няма ограничителна мярка и няма премахване на PII.",
+        "loading": "Зареждане на приложимото",
+        "failed": "Не може да се зареди приложимото за този маршрутизатор."
       },
       "saveButton": "Запазване на настройките за сигурност",
       "saved": "Запазено!",
@@ -1853,54 +1880,23 @@
         "noProfileAvailable": "Няма наличен профил за сигурност. Създайте един от страницата Профили."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Вие сте полезен AI асистент.",
-      "errors": {
-        "unknown": "Възникна неизвестна грешка",
-        "onlyImages": "В момента се поддържат само прикачени изображения за визуални модели."
-      },
-      "title": "Тестов чат",
-      "subtitle": "Изпращане на тестови заявки през маршрутизиращия портал.",
-      "routerToken": "Токен на рутера:",
-      "hideToken": "Скриване на токена",
-      "showToken": "Показване на токена",
-      "recognizedToken": "Разпознат токен",
-      "unrecognizedToken": "Неразпознат токен",
-      "noMessages": "Все още няма съобщения.",
-      "enterTokenHint": "Моля, въведете токен на рутера по-горе, за да изпратите съобщение.",
-      "typeMessageHint": "Напишете съобщение по-долу, за да започнете тестването.",
-      "reasoning": "Разсъждение",
-      "attachedAlt": "Прикачено",
-      "attachmentAlt": "Прикачен файл",
-      "attachImage": "Прикачване на изображение",
-      "typeMessagePlaceholder": "Напишете съобщение...",
-      "stopGeneration": "Спиране на генерирането",
-      "sendEnter": "Изпращане (Enter)",
-      "debugLog": "Дневник за отстраняване на грешки",
-      "clear": "Изчистване",
-      "noRequestSent": "Все още не е изпратена заявка.",
-      "turnTraceLog": "Дневник на трасето на реда №{{turn}} · {{count}} събитие",
-      "turnTraceLog_other": "Дневник на трасето на реда №{{turn}} · {{count}} събития"
-    },
     "profileDraft": {
       "pendingCustom": "Незапазена промяна: този Router ще използва собствените си персонализирани настройки. Нищо няма да се приложи, докато не запазите.",
-      "pendingNone": "Незапазена промяна: този рутер няма да използва профил. Нищо не се прилага докато не запазите.",
       "pendingProfile": "Незапазена промяна: този Router ще използва профила “{{label}}”. Нищо няма да се приложи, докато не запазите.",
       "discard": "Премахни промяната",
       "startFromAria": "Започни персонализирани настройки от профил",
       "startFromPlaceholder": "Започни от профил…",
       "startFromButton": "Копирай в персонализирани настройки",
       "replaceConfirm": "Това заменя текущите персонализирани настройки в редактора с копие на профила. Запазените настройки се променят само когато запазите.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Незапазена промяна: този рутер няма да използва профил. Нищо не се прилага докато не запазите."
     },
     "compactor": {
       "title": "Compactor",
       "description": "Подрежда заявката в контекстния прозорец на избрания модел при всяка опитна заявка. Стартира след маршрутизирането, отделно от оптимизаторите.",
       "noPermission": "Нямате разрешение да виждате компресора.",
-      "off": "Компресор изключен",
       "offHint": "Заявките се изпращат такива, каквито са. Включете го, за да компресирате заявки, които не се побират в контекстния прозорец на избрания модел.",
       "enable": "Включи компресора",
-      "turnOff": "Изключи",
       "contextCheck": {
         "label": "Проверка на контекста",
         "hint": "Пропускане на кандидат, чието прозорец не може да побере заявката (без повикване към доставчика)"
@@ -1929,7 +1925,10 @@
         "keep": "Запази последното",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Добави правило"
+        "add": "+ Добави правило",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Последните елементи остават непроменени. По подразбиране: автоматично."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1939,6 +1938,48 @@
         "saveFailed": "Грешка при запазване на компресора",
         "targetRange": "Целта трябва да бъде цяло число от 10 до 100.",
         "summaryModelRequired": "Изберете модел за обобщение: активирана е политика за обобщение от LLM."
+      },
+      "sections": {
+        "check": {
+          "title": "Проверка на заявката",
+          "note": "Изпълнява се преди всяко компактиране, при всеки опит."
+        },
+        "when": {
+          "title": "Кога и колко",
+          "note": "Определя кога политиките по-долу се изпълняват и колко малка трябва да бъде заявката."
+        }
+      },
+      "modeHints": {
+        "never": "Политиките никога не се изпълняват.",
+        "if-needed": "Политиките се изпълняват само когато заявката не пасва на прозореца.",
+        "over-threshold": "Политиките се изпълняват, когато заявката надвиши целта.",
+        "always": "Политиките се изпълняват на всяка заявка."
+      },
+      "modeDefault": "По подразбиране: само ако е нужно.",
+      "targetHint": "По подразбиране {{value}}. Компацията спира, когато заявката е под този дял от прозореца.",
+      "classesNote": "Какви промени може да направи една политика. Политика от клас, който е изключен, се пропуска. По подразбиране: Без загуба и възстановимо.",
+      "classHints": {
+        "lossless": "Няма загуба на информация.",
+        "recoverable": "Информацията се премахва, но агентът може да я възстанови, например като изпълни отново инструмент.",
+        "lossy": "Информацията се губи завинаги."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Изчисти резултатите от инструментите",
+          "description": "Замества съдържанието на старите резултати от инструмента с кратък фрагмент. Агентът може да стартира инструмента отново."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Свива старите реплики в компактна форма и запазва последните актуални."
+        },
+        "llm-summary": {
+          "label": "Резюме на LLM",
+          "description": "Обобщава най-старите реплики с модел. Изисква един допълнителен повик към модела, кеширан за сесията."
+        },
+        "truncate-oldest": {
+          "label": "Изрежи най-старите",
+          "description": "Премахва най-старите реплики, докато заявката пасва на целта."
+        }
       }
     },
     "effective": {
@@ -1946,6 +1987,75 @@
       "optimizerProfile": "Профил на оптимизатора",
       "unresolved": "{{id}} (не е намерен, прилагат се политиките по подразбиране)",
       "noPolicies": "Няма политики"
+    },
+    "rewrite": {
+      "title": "Преформулиране на отговора",
+      "description": "Преформулира финалния текст на отговора с модел по ваш избор, за да намали статистическите водни знаци. По подразбиране е изключено. Работи веднъж, след останалите проверки на отговора, и никога не доказва, че водния знак е изчезнал: няма официален детектор, така че следата казва \"verification unavailable\".",
+      "noPermission": "Нямате разрешение да прегледате преписването на отговора.",
+      "model": "Модел за преписване на отговора",
+      "noModel": "Избери модел",
+      "modelHint": "Използвайте модел, чиято обработка не добавя воден знак, например локален Ollama модел. Текстът на отговора се изпраща към него.",
+      "privacy": "Поверителност: текстът на отговора (вече почистен според правилата за PII) се изпраща към модела за преписване. При използване на отдалечен модел данните остават извън вашата инфраструктура. Проверете условията за ползване на доставчика и вашите задължения за прозрачност (EU AI Act) преди публикуване на преписания текст.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Таймаут (мс)",
+      "maxInput": "Най-дългият отговор за пренаписване (символи)",
+      "maxOutput": "Най-дългото приемано пренаписване (символи)",
+      "maxCost": "Граница на допълнителната цена за пренаписване (USD)",
+      "maxCostHint": "Празно: няма граница. Пренаписването, което може да струва повече, се пропуска.",
+      "streamMaxChars": "Стрийминг: символи, задържани преди пренаписването",
+      "streamTimeout": "Стрийминг: време за събиране на отговора (ms)",
+      "streamHint": "При включен стрийминг отговорът се задържа, докато не бъде пренаписан, така че първият байт пристига по-късно. Ако превиши лимита, се доставя оригиналът.",
+      "excluded": "Не е пренаписано: грешки, откази, повиквания на инструменти, JSON изход, изображения и аудио, код, цитати и Anthropic native passthrough. Причината е в трасето.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Не успях да заредя моделите",
+        "saveFailed": "Грешка при запазване на пренаписването",
+        "modelRequired": "Изберете модел за пренаписване.",
+        "invalidNumber": "Въведете положително число."
+      },
+      "defaultValue": "По подразбиране: {{value}}.",
+      "intensityHint": "Колко силно се променя формулировката.",
+      "timeoutHint": "Времето за едно пренаписване; над него се доставя оригиналът.",
+      "maxInputHint": "По-дълги отговори се доставят както са.",
+      "maxOutputHint": "По-дългото пренаписване се отхвърля и оригиналът се доставя.",
+      "streamMaxCharsHint": "Текстът на отговора се задържа преди стартирането на пренаписването.",
+      "streamTimeoutHint": "Над времето, оригиналът се доставя.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Пренаписване на отговора",
+          "description": "Пренаписва финалния текстов отговор с модела по-долу. Изключено: отговорите се доставят както са, без допълнителни повиквания и без допълнителни разходи."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "Какво се пренаписва и за колко дълго."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "Как се задържат отговорите, когато клиентът поиска стрийминг."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Лимит на разходите за извикване на пренаписване."
+        }
+      }
+    },
+    "callConfig": {
+      "save": "Запази настройките на повикване",
+      "saving": "Записване...",
+      "saved": "Запазено",
+      "saveFailed": "Неуспешно записване на настройките на повикване"
     }
   },
   "connections": {
@@ -2038,10 +2148,30 @@
       "catalogSync": {
         "label": "Зареди модели от каталога",
         "hint": "Добавя моделите от каталога на доставчика към тази връзка, изключени. Включете желаните за маршрутизиране."
+      },
+      "quota": {
+        "title": "Реална квота",
+        "desc": "Къде Routerly чете оставащата квота за този акаунт, в реда: заглавки за лимити на доставчика, след това посочената стойност, след това мярката на Routerly. Неразпределените източници не променят нищо.",
+        "header": "Четене на заглавките за лимита на доставчика",
+        "headerHint": "Вземани от всеки отговор, независимо дали е стрийминг. Няма допълнителни повиквания към доставчика.",
+        "headerMaxAge": "Заглавките са валидни за (секунди)",
+        "headerMaxAgePlaceholder": "До нулирането на доставчика",
+        "declared": "Декларирани прозорци",
+        "declaredEmpty": "Няма обявен прозорец.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Използван процент",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "Лимитът е задължителен за единици.",
+        "resetsAt": "Нулира се в (UTC, по избор)",
+        "declaredAt": "Прочетено в {{at}} UTC",
+        "remove": "Remove",
+        "add": "Добави прозорец"
       }
     },
     "tree": {
-      "toggle": "Показване или скриване на моделите на {{label}}",
       "modelCount": "{{count}} модел",
       "modelCount_other": "{{count}} модела",
       "noModels": "Все още няма модели за тази връзка.",
@@ -2049,13 +2179,14 @@
       "addModel": "Добавяне на модел",
       "discover": "Откриване на модели",
       "orphans": "Модели без връзка ({{count}})",
-      "search": "Filter connections and models…",
+      "search": "Филтриране на връзките и моделите…",
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2221,9 +2352,52 @@
         "decisionModel": "Модел за решение",
         "decisionModelHint": "Този модел отговаря на въпроси с предварително зададени опции (не генерира текст). Не може да обслужва чат заявки и е изключен от списъците с чат модели.",
         "notDeclared": "Не е декларирано",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Не",
-        "declaredHint": "Не е декларирано = неизвестно: моделът остава подходящ. Изберете Не само ако моделът не може: заявките, които го изискват, ще пропуснат този модел."
+        "catalog": "Каталог",
+        "legendUnset": "неизвестно, моделът остава допустим",
+        "legendYes": "моделът може да го прави",
+        "legendNo": "заявките, които го изискват, прескачат този модел",
+        "items": {
+          "tools": {
+            "label": "Извикване на инструменти",
+            "hint": "Извиквания на функции и инструменти"
+          },
+          "thinking": {
+            "label": "Разсъждение",
+            "hint": "Разширен изход на разсъждение"
+          },
+          "vision": {
+            "label": "Зрение",
+            "hint": "Входни изображения"
+          },
+          "json": {
+            "label": "JSON изход",
+            "hint": "Структурирани JSON отговори"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Векторни вграждания вместо чат"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Поточно предаване на токени"
+          },
+          "audio": {
+            "label": "Аудио",
+            "hint": "Аудио вход и изход"
+          },
+          "reasoningEffort": {
+            "label": "Усилие за разсъждение",
+            "hint": "Приема настройката за усилие за разсъждение"
+          },
+          "verbosity": {
+            "label": "Многословие",
+            "hint": "Приема настройката за многословие"
+          }
+        }
       },
       "pricing": {
         "title": "Цени и контекст",
@@ -2287,7 +2461,7 @@
     },
     "page": {
       "title": "Модели",
-      "subtitle": "LLM доставчици, регистрирани в Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Нямате разрешение да преглеждате модели.",
       "tabs": {
         "models": "Модели",
@@ -2394,9 +2568,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Използван от: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Използван от: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2724,14 +2898,16 @@
         "routing": "Рутер",
         "guardrail": "Ограничител",
         "judge": "Съдия",
-        "compaction": "Компактиране"
+        "compaction": "Компактиране",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "завършване",
         "routing": "рутер",
         "guardrail": "ограничител",
         "judge": "съдия",
-        "compaction": "компактиране"
+        "compaction": "компактиране",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "Зареждането на данните за използване е неуспешно:",
@@ -2767,32 +2943,15 @@
       "showFewerModels": "Показване на по-малко модели",
       "recentCalls": {
         "title": "Скорошни заявки",
-        "empty": "Няма записи за използване за този период.",
-        "columns": {
-          "time": "Час",
-          "router": "Рутер",
-          "model": "Модел",
-          "type": "Тип",
-          "caller": "Извикващ",
-          "in": "Вход",
-          "out": "Изход",
-          "cost": "Разход",
-          "latency": "Латентност",
-          "ttft": "TTFT",
-          "tokensPerSec": "Токени/сек",
-          "status": "Статус",
-          "callConfig": "Конфигурация на заявката"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Предишна",
         "next": "Следваща",
         "pageOf": "Страница {{page}} от {{totalPages}}",
         "totalRecords": "({{count}} общо записа)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2866,7 +3025,8 @@
       "judge": "Judge",
       "compaction": "Компресиране",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -2874,11 +3034,6 @@
       "blocked": "Blocked",
       "timeout": "Timeout",
       "budget_exceeded": "Бюджетът е надвишен"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
     },
     "list": {
       "title": "Requests",
@@ -2911,6 +3066,24 @@
       "next": "Next",
       "pageOf": "Страница {{page}} от {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2991,6 +3164,10 @@
       "guardrailTokensTitle": "Токени на съдията на ограничителя",
       "stop": "Стоп",
       "inputPlaceholder": "Изпратете същото съобщение до двата модела..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Поставете токен"
     }
   },
   "help": {
@@ -3134,7 +3311,6 @@
       "roleWrite": "Роли – Промяна",
       "auditRead": "Одитен лог – Преглед",
       "modulesRead": "Модули – Преглед",
-      "modulesManage": "Модули – Управление",
       "connectionsRead": "Връзки – Преглед",
       "connectionsManage": "Връзки – Управление",
       "resilienceRead": "Устойчивост – Преглед",
@@ -3146,7 +3322,10 @@
       "experimentsRead": "Експерименти – Преглед",
       "experimentsManage": "Експерименти – Управление",
       "traceCapture": "Съдържание на проследяването – Активиране и изтриване",
-      "traceRead": "Съдържание на проследяването – Преглед"
+      "traceRead": "Съдържание на проследяването – Преглед",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "Зареждането на ролите е неуспешно",
@@ -3320,60 +3499,146 @@
   },
   "callConfig": {
     "title": "Конфигурация на повикване",
-    "hint": "Позволете на Router да задава усилието, максималните изходни токени и детайлността за всяка заявка според очакваната й сложност. По подразбиране е изключено: когато е изключено, горното повикване не се променя.",
-    "fromProfileHint": "Показва конфигурацията на назначения маршрутиращ профил. Редактирайте я на страницата с профила.",
-    "enable": "Включване на конфигурацията за повикване",
-    "disabled": "Конфигурацията за повикване е изключена. Заявките се препращат с параметрите, изпратени от клиента.",
+    "fromProfileHint": "Показва конфигурацията на присвоения профил за маршрутизиране. Редактирайте го на страницата на профила.",
+    "enable": "Активирай конфигурацията на повикване",
+    "disabled": "Конфигурацията на повикване е изключена. Заявките се препращат с параметрите, които клиентът е изпратил.",
     "fromProfile": "От профил",
-    "tierColumn": "Complexity",
+    "tierColumn": "Сложност",
     "unset": "Не е зададено",
-    "clientPolicy": "Замени стойността на клиента за",
-    "keep": "Запази стойността на клиента.",
-    "override": "Замени със стойността на Router.",
-    "mediumFromTokens": "Средно от входни токени",
-    "highFromTokens": "Високо от входни токени",
-    "thresholdsHint": "Оценените входни токени под средния праг са с ниска сложност; над високия праг са високи. Оставете празно за стойностите по подразбиране (2000 и 16000).",
-    "hardCapWarning": "Максималният изход е твърд лимит: по-дългите отговори се отрязват (finish_reason length / stop_reason max_tokens). При Anthropic ограничава и разсъжденията.",
-    "invalidMax": "Максималният брой изходни токени трябва да бъде цяло число между {{min}} и {{max}}.",
-    "invalidThresholds": "Средният праг трябва да бъде по-нисък от високия праг.",
+    "clientPolicy": "Заменете стойността на клиента за",
+    "keep": "Запази клиентската стойност",
+    "override": "Замени със стойността на маршрутизатора",
+    "mediumFromTokens": "Средно от (входни токени)",
+    "highFromTokens": "Високо от (входни токени)",
+    "thresholdsHint": "Оценените входни токени под средния праг са с ниска сложност; от високия праг са с висока сложност. Оставете празни за подразбиращите се стойности (2000 и 16000).",
+    "hardCapWarning": "Максималният брой изходни токени е твърд лимит: отговорите, по-дълги от този лимит, се отрязват (finish_reason length / stop_reason max_tokens). При Anthropic това също ограничава thinking.",
+    "invalidMax": "Максимален брой изходни токени трябва да бъде цяло число между {{min}} и {{max}}.",
+    "invalidThresholds": "Средният праг трябва да е по-нисък от високия праг.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Ниско",
+      "medium": "Средно",
+      "high": "Високо"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Усилие",
       "maxOutputTokens": "Максимален брой изходни токени",
-      "verbosity": "Verbosity"
+      "verbosity": "Детайлност"
     },
     "reason": {
-      "client_kept": "Стойността на клиента е запазена.",
-      "unsupported": "Не се поддържа от модела",
-      "invalid": "Невалидна стойност"
+      "client_kept": "клиентската стойност е запазена",
+      "unsupported": "не се поддържа от модела",
+      "invalid": "невалидна стойност"
     },
     "trace": {
       "title": "КОНФИГУРАЦИЯ НА ПОВИКВАНЕ",
-      "tier": "tier",
+      "tier": "ниво",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "профил"
       },
-      "inputTokens": "Входни токени (приб.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "Няма настройки",
-      "yes": "yes",
-      "no": "no"
+      "inputTokens": "Входни токени (оценка)",
+      "tools": "Инструменти",
+      "messages": "Съобщения",
+      "thresholds": "Прагове",
+      "desired": "Конфигурирано",
+      "skipped": "пропуснато",
+      "none": "няма настройки",
+      "yes": "да",
+      "no": "не",
+      "policyStatus": {
+        "failed": "неуспешно",
+        "timeout": "времето изтече"
+      },
+      "policyWeight": "тегло {{weight}}",
+      "fallback": "Нито една политика не отговори: използва се нивото по входни токени.",
+      "outputTokens": "Поискан брой изходни токени",
+      "outputThresholds": "Прагoве за изходни токени",
+      "modeValues": "разширен режим",
+      "proposal": "Предложение",
+      "adjusted": {
+        "clamped": "коригиран в допустимия диапазон",
+        "rejected": "отхвърлено",
+        "not_managed": "игнорирано (не се управлява)"
+      },
+      "valuesCombined": "Комбинирани от политиките",
+      "warning": {
+        "low_tier_high_effort": "Ниво Ниско с Усилие Високо: приложено, не блокирано. Проверете предложенията в разширен режим или колоните за нивата."
+      }
     },
-    "editProfile": "Редактирай профила",
-    "clientPolicyHint": "Изкл.: стойността, която клиентът вече изпраща, се запазва. Вкл.: стойността на рутера я замества.",
+    "editProfile": "Редактирайте профила",
+    "clientPolicyHint": "Изключено: стойността, която клиентът вече изпраща, се запазва. Включено: стойността на маршрутизатора я заменя.",
     "error": {
-      "invalid_max_output_tokens": "Максималният изход трябва да е цяло число между {{min}} и {{max}}.",
-      "invalid_thresholds": "Прагът за средна сложност трябва да е по-нисък от прага за висока."
-    }
+      "invalid_max_output_tokens": "Максимален брой изходни токени трябва да бъде цяло число между {{min}} и {{max}}.",
+      "invalid_thresholds": "Средният праг трябва да е по-нисък от високия праг.",
+      "duplicate_policy": "Всяка политика може да се появи само веднъж.",
+      "policy_model_required": "Изберете модел за всяка активирана политика, базирана на модел.",
+      "invalid_policy_timeout": "Времето за изчакване трябва да бъде между 500 и 60000 ms.",
+      "invalid_policy_mode": "Разширен режим е наличен само за политиките, базирани на модел."
+    },
+    "intro": {
+      "what": "Конфигурацията на повикване решава КАК се извиква избраният модел: Усилие, Максимален брой изходни токени и Детайлност, според оценения размер на всяка заявка.",
+      "notPolicy": "Това не е политика за маршрутизиране (политиките избират КОЙ модел да отговори) и не е автоматична: не прави нищо, докато не я активирате и не попълните поне една настройка по-долу. По подразбиране е изключена.",
+      "when": "Използвайте я, за да запазите кратките заявки евтини и бързи, и да дадете повече пространство на дългите заявки или тези, които използват инструменти."
+    },
+    "howTier": "Всяка заявка се поставя в ниво според оценените входни токени: Ниско под {{mediumFromTokens}}, Средно от {{mediumFromTokens}} (или всяка заявка с инструменти), Високо от {{highFromTokens}}. Настройките на това ниво се прилагат към повикването.",
+    "tierRange": {
+      "low": "Под {{mediumFromTokens}} токена, без инструменти",
+      "medium": "От {{mediumFromTokens}} токена, или с инструменти",
+      "high": "От {{highFromTokens}} токена"
+    },
+    "clientPolicyExample": "Пример: клиентът изпраща максимален брой токени 1000, а нивото казва 512. Изключено: изпраща се 1000 (клиентът печели). Включено: изпраща се 512 (маршрутизаторът печели).",
+    "preview": {
+      "title": "Преглед",
+      "tokens": "Входни токени на примерната заявка",
+      "tokensUnit": "входни токени",
+      "tools": "с инструменти",
+      "invalid": "Въведете брой токени, 0 или повече.",
+      "result": "Заявка от {{tokens}} токена е ниво {{tier}}. Тя се извиква с:",
+      "mechanicalOnly": "Прегледът използва само прагoвете за токени: политиките, базирани на модел (в двата режима), четат реалната заявка и тук не са симулирани. Опитайте ги в Тестова среда и проверете в Използване.",
+      "outputTokens": "Изходни токени, поискани от примерната заявка",
+      "outputTokensPlaceholder": "по избор",
+      "outputTokensUnit": "поискан брой изходни токени"
+    },
+    "warning": {
+      "low_tier_high_effort": "Ниво Ниско изисква Усилие Високо, което противоречи на целта на Ниското ниво. Проверете дали това е желано.",
+      "tier_inverted": "{{setting}}: {{lower}} е зададено по-високо от {{higher}}. По-малките заявки получават повече от по-големите. Проверете дали това е желано.",
+      "values_nothing_to_propose": "{{policy}} е в разширен режим, но в нито една колона за ниво няма стойност: няма какво да предложи, така че само избира нивото.",
+      "values_single_cap": "{{policy}} е в разширен режим, но само едно ниво задава Максимален брой изходни токени ({{value}}): моделът не може да го промени."
+    },
+    "evidence": "За да видите, че работи, отворете повикванията в Използване: детайлът на повикването показва нивото, източника (маршрутизатор или профил) и настройките, приложени или пропуснати, а записът в трасето \"router:call-config\" показва как е решено нивото.",
+    "evidenceLink": "Отворете повикванията на този маршрутизатор в Използване",
+    "policies": {
+      "title": "Политики, които решават сложността",
+      "intro": "Подобно на политиките за маршрутизиране, тези образуват подреден списък: първата има най-голяма тежест, последната — най-малка. Всички активирани работят паралелно, след което отговорите им се комбинират със същото претеглено оценяване, което използва маршрутизирането.",
+      "type": {
+        "tokens": "Входни токени",
+        "llm": "Малък чат модел",
+        "decision": "Модел за решения"
+      },
+      "hint": {
+        "tokens": "Механична: брои оценените входни токени спрямо двата прага по-долу. Моментално, безплатно и винаги безопасната основа.",
+        "llm": "Малък, бърз чат модел чете заявката и препоръчва сложността. Струва едно допълнително повикване (видимо в Използване и в трасето). Кратък въпрос все още може да се нуждае от много разсъждение: тази политика го вижда.",
+        "decision": "Модел за решения (не чат модел) класифицира заявката. По-евтин и по-бърз от чат модел."
+      },
+      "model": "Модел",
+      "modelPlaceholder": "Изберете модел",
+      "timeout": "Максимално време за изчакване (ms)",
+      "moveUp": "Премести {{name}} нагоре",
+      "moveDown": "Премести {{name}} надолу",
+      "combine": "Политика, която се провали или отговори твърде късно, се пропуска: заявката никога не се проваля, и при липса на използваем отговор се използва нивото по входни токени.",
+      "mode": "Разширен режим: моделът предлага стойностите",
+      "modeHint": {
+        "tier": "Изключено: моделът избира нивото, а стойностите са тези от колоните за нивата по-долу.",
+        "values": "Включено: моделът също предлага Усилие, Максимален брой изходни токени и Детайлност, в рамките на диапазона на стойностите, които попълнихте в колоните за нивата. Предложенията се комбинират с другите политики по позиция, както при нивото."
+      },
+      "modeRange": "Максимален брой изходни токени между {{min}} и {{max}}."
+    },
+    "mediumFromOutputTokens": "Средно от (поисканите изходни токени)",
+    "highFromOutputTokens": "Високо от (поисканите изходни токени)",
+    "outputThresholdUnused": "Не се използва",
+    "outputThresholdsHint": "По избор. Те броят изходните токени, които клиентът иска (максимален брой токени): печели по-високото ниво между входни и изходни. Оставете празно, за да се броят само входните токени.",
+    "howTierOutput": "Поисканите от клиента изходни токени също се броят ({{rules}} изходни токени). Използва се по-високото от двете нива.",
+    "valuesCombined": "стойности, комбинирани от политиките"
   },
   "privacy": {
     "title": "Поверителност",
@@ -3406,13 +3671,20 @@
       "reference": "Препратка",
       "regionPlaceholder": "напр. eu, us, eu-west-1",
       "referencePlaceholder": "URL или бележка (никога не е тайна)",
-      "expiresPlaceholder": "по подразбиране: 365 дни след верификация"
+      "expiresPlaceholder": "по подразбиране: 365 дни след верификация",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Какво се ангажира доставчикът за това свързване. Неустановено свойство е неизвестно и никога не удовлетворява изискване.",
       "inherited": "Наследено от връзката: {{value}}",
       "inheritedNone": "Не е декларирано във връзката (неизвестно)",
-      "ownHint": "Декларирането на стойност тук презаписва връзката за този модел."
+      "ownHint": "Декларирането на стойност тук презаписва връзката за този модел.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Поправете грешките в поверителните метаданни, преди да запазите.",
@@ -3441,7 +3713,8 @@
       "none": "Без изисквания: всички дестинации са допустими.",
       "fromProfile": "От профил",
       "fromProfileHint": "Свързаният профил \"{{label}}\" добавя тези изисквания. Те се сливат със собствени на Routerly: прилага се най-строгото.",
-      "mergeNote": "Изискванията на Routerly и свързания му профил се сливат; прилага се най-строгото."
+      "mergeNote": "Изискванията на Routerly и свързания му профил се сливат; прилага се най-строгото.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Право за използване на дестинация",
@@ -3465,7 +3738,14 @@
         "guardrail": "Ограничител",
         "semantic-intent": "Семантичен замисъл"
       },
-      "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими."
+      "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Задържането е неизвестно",
@@ -3491,6 +3771,16 @@
       "excluded": "Изключено",
       "none": "няма",
       "call": "Обаждане"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
@@ -3507,5 +3797,74 @@
   },
   "decision": {
     "egressNotice": "Този доставчик отговаря на въпроси относно съдържание, затова текстът на заявките и отговорите, които функция изпраща към него, се споделя с тази трета страна. Използвайте го само ако политиката ви за данни го позволява."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "Преглед",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "Назад към MCP сървърите"
+    }
   }
 }
