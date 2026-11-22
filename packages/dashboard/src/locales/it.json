@@ -1983,7 +1983,7 @@
         "medium": "Media",
         "strong": "Forte"
       },
-      "timeout": "Timeout (ms)",
+      "timeout": "Tempo massimo (ms)",
       "maxInput": "Risposta piu' lunga da riscrivere (caratteri)",
       "maxOutput": "Riscrittura piu' lunga accettata (caratteri)",
       "maxCost": "Tetto di costo aggiuntivo per riscrittura (USD)",
@@ -2001,35 +2001,35 @@
         "modelRequired": "Scegli un modello di riscrittura.",
         "invalidNumber": "Inserisci un numero positivo."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "Predefinito: {{value}}.",
+      "intensityHint": "Quanto cambia la formulazione.",
+      "timeoutHint": "Tempo concesso a una riscrittura; oltre, viene consegnato l'originale.",
+      "maxInputHint": "Le risposte più lunghe vengono consegnate così come sono.",
+      "maxOutputHint": "Una riscrittura più lunga viene scartata e viene consegnato l'originale.",
+      "streamMaxCharsHint": "Testo della risposta trattenuto prima che parta la riscrittura.",
+      "streamTimeoutHint": "Oltre, viene consegnato l'originale.",
       "policies": {
-        "title": "Policies",
-        "enableAria": "Enable response rewrite",
-        "on": "on",
-        "off": "off",
+        "title": "Policy",
+        "enableAria": "Attiva la riscrittura della risposta",
+        "on": "attiva",
+        "off": "disattiva",
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Riscrivi la risposta",
+          "description": "Riscrive la risposta testuale finale con il modello indicato sotto. Disattivata: le risposte vengono consegnate così come sono, senza chiamate né costi aggiuntivi."
         }
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limiti",
+          "subtitle": "Cosa viene riscritto e per quanto tempo."
         },
         "streaming": {
           "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "subtitle": "Come vengono trattenute le risposte quando il client chiede lo streaming."
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Costo",
+          "subtitle": "Limite di spesa per la chiamata di riscrittura."
         }
       }
     }
