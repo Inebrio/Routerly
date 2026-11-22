@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "טוקני שופט מעקה",
       "stop": "עצור",
       "inputPlaceholder": "שלח את אותה הודעה לשני המודלים..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "הדבק טוקן"
     }
   },
   "help": {

@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "ガードレール判定トークン",
       "stop": "停止",
       "inputPlaceholder": "同じメッセージを両方のモデルに送信..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "トークンを貼り付け"
     }
   },
   "help": {

@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Jetons du juge de garde-fou",
       "stop": "Arrêter",
       "inputPlaceholder": "Envoyez le même message aux deux modèles..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Coller un jeton"
     }
   },
   "help": {

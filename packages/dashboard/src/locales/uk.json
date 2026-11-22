@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Токени судді охоронної системи",
       "stop": "Зупинити",
       "inputPlaceholder": "Надішліть те саме повідомлення обом моделям..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Вставте токен"
     }
   },
   "help": {

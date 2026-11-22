@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "गार्डरेल न्यायाधीश टोकन",
       "stop": "रोकें",
       "inputPlaceholder": "दोनों मॉडल को एक ही संदेश भेजें..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "टोकन पेस्ट करें"
     }
   },
   "help": {

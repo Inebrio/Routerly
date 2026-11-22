@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Barriere-bedømmer-tokens",
       "stop": "Stop",
       "inputPlaceholder": "Send den samme besked til begge modeller..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Indsæt et token"
     }
   },
   "help": {

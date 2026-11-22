@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Tokens ya wadhamini wa ngiti",
       "stop": "Acha",
       "inputPlaceholder": "Tuma ujumbe sawa kwa modeli zote..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Bandika ishara"
     }
   },
   "help": {

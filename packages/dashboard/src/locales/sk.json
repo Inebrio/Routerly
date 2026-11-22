@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Tokeny chránidla rozhodcu",
       "stop": "Zastaviť",
       "inputPlaceholder": "Poslať rovnakú správu obom modelom..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Vložte token"
     }
   },
   "help": {

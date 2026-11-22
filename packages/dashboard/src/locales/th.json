@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "โทเค็นผู้พิพากษาป้องกัน",
       "stop": "หยุด",
       "inputPlaceholder": "ส่งข้อความเดียวกันไปยังรุ่นทั้งสอง..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "วางโทเค็น"
     }
   },
   "help": {
