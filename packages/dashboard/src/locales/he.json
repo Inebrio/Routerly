@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "מודלים",
-      "subtitle": "ספקי LLM הרשומים ב-Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "אין לך הרשאה לצפות בדגמים.",
       "tabs": {
         "models": "מודלים",

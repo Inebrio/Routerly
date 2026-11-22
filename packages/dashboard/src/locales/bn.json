@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "মডেল",
-      "subtitle": "Routerly সঙ্গে নিবন্ধিত LLM প্রদানকারী",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "আপনার মডেলগুলো দেখতে অনুমতি নেই।",
       "tabs": {
         "models": "মডেল",

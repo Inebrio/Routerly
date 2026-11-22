@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "Modely",
-      "subtitle": "Modely poskytovania LLM registrovaní s Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nemáte oprávnenie na zobrazenie modelov.",
       "tabs": {
         "models": "Modely",

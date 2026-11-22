@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "モデル",
-      "subtitle": "Routerlyに登録されたLLMプロバイダー",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "モデルを見る権限がありません。",
       "tabs": {
         "models": "モデル",

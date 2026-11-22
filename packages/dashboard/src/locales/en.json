@@ -2410,8 +2410,8 @@
       "createModel": "Create Model"
     },
     "page": {
-      "title": "Models",
-      "subtitle": "LLM providers registered with Routerly",
+      "title": "Models: bulk edit",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "You don't have permission to view models.",
       "tabs": {
         "models": "Models",

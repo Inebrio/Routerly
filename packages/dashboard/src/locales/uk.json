@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "Моделі",
-      "subtitle": "Постачальники LLM, зареєстровані з Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "У вас немає дозволу на перегляд моделей.",
       "tabs": {
         "models": "Моделі",

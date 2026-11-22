@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "모델",
-      "subtitle": "Routerly에 등록된 LLM 제공업체",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "모델을 볼 권한이 없습니다.",
       "tabs": {
         "models": "모델",

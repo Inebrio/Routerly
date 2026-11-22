@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "النماذج",
-      "subtitle": "مزوّدو LLM المسجّلون في Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "ليس لديك إذن لعرض النماذج.",
       "tabs": {
         "models": "النماذج",

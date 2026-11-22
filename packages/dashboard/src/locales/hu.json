@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "Modellek",
-      "subtitle": "Az Routerly-vel regisztrált LLM szolgáltatók",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nincs jogosultságod a modellek megtekintéséhez.",
       "tabs": {
         "models": "Modellek",

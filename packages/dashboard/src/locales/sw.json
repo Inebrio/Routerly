@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "Modeli",
-      "subtitle": "Mtoa huduma wa LLM ajiifu kwenye Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Huna ruhusa ya kuona modeli.",
       "tabs": {
         "models": "Modeli",

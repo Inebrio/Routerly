@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "Models",
-      "subtitle": "Routerly सह नोंदणीकृत LLM प्रदाते",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "तुमच्याकडे मॉडेल्स पाहण्याची परवानगी नाही.",
       "tabs": {
         "models": "Models",

@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "Modeller",
-      "subtitle": "Routerly ile kayıtlı LLM sağlayıcıları",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Modelleri görüntüleme izniniz yok.",
       "tabs": {
         "models": "Modeller",

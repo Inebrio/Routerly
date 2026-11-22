@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "Modelos",
-      "subtitle": "Proveedores LLM registrados en Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "No tienes permiso para ver modelos.",
       "tabs": {
         "models": "Modelos",

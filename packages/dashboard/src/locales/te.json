@@ -2411,7 +2411,7 @@
     },
     "page": {
       "title": "మోడల్‌లు",
-      "subtitle": "Routerly తో నమోదు చేసిన LLM ప్రదాతలు",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "మీకు మోడల్స్ ని చూడడానికి అనుమతి లేదు.",
       "tabs": {
         "models": "మోడల్‌లు",

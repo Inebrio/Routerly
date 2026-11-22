@@ -149,22 +149,17 @@ describe('ModelsPage — models list', () => {
     expect(screen.getAllByText('openai').length).toBeGreaterThan(0);
   });
 
-  it('opens the model edit page on row click', async () => {
+  it('links the model id to its own page and has no row click or per-row actions (ROUT-839)', async () => {
     mockGetModels.mockResolvedValue([makeModel()]);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
-    await userEvent.click(screen.getByText('gpt-4o'));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models/gpt-4o');
-  });
-
-  it('leaves the row inert without model:write', async () => {
-    mockCanWriteModels = false;
-    mockGetModels.mockResolvedValue([makeModel()]);
-    renderPage();
-    await waitFor(() => screen.getByText('gpt-4o'));
-    await userEvent.click(screen.getByText('gpt-4o'));
+    expect(screen.getByRole('link', { name: 'gpt-4o' }).getAttribute('href')).toBe('/dashboard/models/gpt-4o');
+    await userEvent.click(screen.getByText('gpt-4o').closest('tr')!);
     expect(mockNavigate).not.toHaveBeenCalled();
-    mockCanWriteModels = true;
+    for (const t of ['Edit', 'Clone', 'Remove', 'Test', 'Run conformance check']) expect(screen.queryByTitle(t)).toBeNull();
+    expect(screen.queryByRole('link', { name: /Add Model|Discover/i })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Models: bulk edit');
+    expect(screen.getByText(/from its provider page/)).toBeTruthy();
   });
 
   it('filter does not crash on models without endpoint (ROUT-281)', async () => {
@@ -353,25 +348,6 @@ describe('ModelsPage — conformance (ROUT-713)', () => {
     expect(badge.getAttribute('title')).toContain('tool-call');
   });
 
-  it('runs the check from the row action and updates the badge', async () => {
-    mockGetModels.mockResolvedValue([makeModel()]);
-    mockRunConformance.mockResolvedValue(result('conformant'));
-    renderPage();
-    await waitFor(() => screen.getByText('gpt-4o'));
-    await userEvent.click(screen.getByTitle('Run conformance check'));
-    await waitFor(() => expect(mockRunConformance).toHaveBeenCalledWith('gpt-4o'));
-    await waitFor(() => expect(screen.getByText(/^Conformant /)).toBeTruthy());
-  });
-
-  it('shows the error when the run is rejected', async () => {
-    mockGetModels.mockResolvedValue([makeModel()]);
-    mockRunConformance.mockRejectedValue(new Error('boom'));
-    renderPage();
-    await waitFor(() => screen.getByText('gpt-4o'));
-    await userEvent.click(screen.getByTitle('Run conformance check'));
-    await waitFor(() => expect(screen.getByText(/Conformance check failed: boom/)).toBeTruthy());
-  });
-
   it('hides the action without model:write but still shows the status', async () => {
     mockCanWriteModels = false;
     mockGetModels.mockResolvedValue([makeModel({ conformance: result('conformant') })]);
@@ -383,44 +359,44 @@ describe('ModelsPage — conformance (ROUT-713)', () => {
   });
 });
 
-describe('ModelsPage — delete with ConfirmDialog', () => {
+describe('ModelsPage — delete with ConfirmDialog (orphans only)', () => {
   it('shows confirm dialog when delete button clicked', async () => {
-    mockGetModels.mockResolvedValue([makeModel()]);
+    mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
-    const deleteBtn = screen.getByTitle('Remove');
+    const deleteBtn = screen.getByLabelText('Remove gpt-4o');
     await userEvent.click(deleteBtn);
     expect(screen.getByTestId('confirm-dialog')).toBeTruthy();
     expect(screen.getByText(/Remove model "gpt-4o"/)).toBeTruthy();
   });
 
   it('cancels dialog without deleting', async () => {
-    mockGetModels.mockResolvedValue([makeModel()]);
+    mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
-    await userEvent.click(screen.getByTitle('Remove'));
+    await userEvent.click(screen.getByLabelText('Remove gpt-4o'));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByTestId('confirm-dialog')).toBeNull();
     expect(mockDeleteModel).not.toHaveBeenCalled();
   });
 
   it('confirms dialog calls deleteModel and removes row', async () => {
-    mockGetModels.mockResolvedValue([makeModel()]);
+    mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
     mockDeleteModel.mockResolvedValue(undefined);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
-    await userEvent.click(screen.getByTitle('Remove'));
+    await userEvent.click(screen.getByLabelText('Remove gpt-4o'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith('gpt-4o'));
     await waitFor(() => expect(screen.queryByText('gpt-4o')).toBeNull());
   });
 
   it('shows the error and keeps the row when deleteModel is rejected', async () => {
-    mockGetModels.mockResolvedValue([makeModel()]);
+    mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
     mockDeleteModel.mockRejectedValue(new Error('Model "gpt-4o" is used by router(s): r1.'));
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
-    await userEvent.click(screen.getByTitle('Remove'));
+    await userEvent.click(screen.getByLabelText('Remove gpt-4o'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => screen.getByText(/is used by router\(s\)/));
     expect(screen.getByText('gpt-4o')).toBeTruthy();
@@ -714,30 +690,6 @@ describe('ModelsPage — sortable health and endpoint columns', () => {
 });
 
 // ── Test button (handleTest) ───────────────────────────────────────────────────
-
-describe('ModelsPage — test button', () => {
-  it('shows loading indicator while test is running then ok result', async () => {
-    let resolveTest!: (v: unknown) => void;
-    mockTestModel.mockReturnValueOnce(new Promise(r => { resolveTest = r; }));
-    mockGetModels.mockResolvedValue([makeModel()]);
-    renderPage();
-    await waitFor(() => screen.getByTitle('Test'));
-    await userEvent.click(screen.getByTitle('Test'));
-    // loading indicator appears
-    await waitFor(() => expect(document.querySelector('[style*="text-muted"]')).toBeTruthy());
-    resolveTest({ ok: true, latencyMs: 99 });
-    await waitFor(() => expect(screen.getByText(/✓ 99ms/)).toBeTruthy());
-  });
-
-  it('shows error result when test fails', async () => {
-    mockTestModel.mockResolvedValueOnce({ ok: false, latencyMs: 0, error: 'connection refused' });
-    mockGetModels.mockResolvedValue([makeModel()]);
-    renderPage();
-    await waitFor(() => screen.getByTitle('Test'));
-    await userEvent.click(screen.getByTitle('Test'));
-    await waitFor(() => expect(screen.getByText(/✗/)).toBeTruthy());
-  });
-});
 
 // ── Models tab: sort by input/output/cache/context ────────────────────────────
 
@@ -1216,7 +1168,7 @@ describe('ModelsPage — branch coverage', () => {
     // 21 models → 2 pages. Navigate to page 2. Delete the last model (on page 2).
     // After delete: 20 models → 1 page. page(2) > totalPages(1) → resets to page 1.
     const many = Array.from({ length: 21 }, (_, i) =>
-      makeModel({ id: `del-${String(i).padStart(2, '0')}`, provider: 'openai' })
+      makeModel({ id: `del-${String(i).padStart(2, '0')}`, provider: 'openai', orphan: true })
     );
     mockGetModels.mockResolvedValue(many);
     mockDeleteModel.mockResolvedValue(undefined);
@@ -1225,7 +1177,7 @@ describe('ModelsPage — branch coverage', () => {
     await userEvent.click(screen.getByRole('button', { name: /Next/ }));
     await waitFor(() => screen.getByText(/Page 2 of 2/));
     // model-20 is on page 2; delete it
-    const deleteBtn = screen.getByTitle('Remove');
+    const deleteBtn = screen.getByLabelText('Remove del-20');
     await userEvent.click(deleteBtn);
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     // Now 20 models → 1 page; page was 2 → effect fires → resets to 1
@@ -1404,7 +1356,7 @@ describe('ModelsPage — branch coverage', () => {
     // 21 models: health tab → page 2. Switch to models tab, delete one model (now 20 → 1 hPage).
     // Switch back to health tab: hPage(2) > hTotalPages(1) → effect fires → setHPage(1).
     const manyModels = Array.from({ length: 21 }, (_, i) =>
-      makeModel({ id: `hm-${String(i).padStart(2, '0')}`, provider: 'openai' })
+      makeModel({ id: `hm-${String(i).padStart(2, '0')}`, provider: 'openai', orphan: true })
     );
     mockGetModels.mockResolvedValue(manyModels);
     mockGetProviderHealth.mockResolvedValue({ providers: [] });
@@ -1420,7 +1372,7 @@ describe('ModelsPage — branch coverage', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Models' }));
     await waitFor(() => screen.getByText('hm-00'));
     // Delete a model (now 20 models → hTotalPages=1)
-    const allDeleteBtns = screen.getAllByTitle('Remove');
+    const allDeleteBtns = screen.getAllByLabelText(/^Remove hm-/);
     await userEvent.click(allDeleteBtns[0]!);
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.queryByText('hm-00')).toBeNull());
@@ -1443,7 +1395,6 @@ describe('ModelsPage — permissions', () => {
     expect(screen.queryByTitle('Remove')).toBeNull();
     expect(screen.queryByTitle('Clone')).toBeNull();
     expect(screen.queryByTitle('Edit')).toBeNull();
-    expect(screen.getByTitle('Test')).toBeTruthy();
     mockCanWriteModels = true;
   });
 });
@@ -1500,7 +1451,7 @@ describe('ModelsPage — catalog status', () => {
     mockGetModels.mockResolvedValue(fleet());
     renderPage();
     await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
-    expect(screen.getByRole('link', { name: /Add Model/ }).closest('.toolbar-actions')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Enable all new/ }).closest('.toolbar-actions')).toBeTruthy();
   });
 
   it('filters by status from the URL', async () => {
@@ -1528,7 +1479,7 @@ describe('ModelsPage — catalog status', () => {
     expect(badge.getAttribute('title')).toMatch(/no longer exists/);
     const row = document.querySelector('tbody tr')!;
     expect(within(row as HTMLElement).queryByTitle('Edit')).toBeNull();
-    expect(within(row as HTMLElement).getByTitle('Remove')).toBeTruthy();
+    expect(within(row as HTMLElement).getByLabelText('Remove ghost')).toBeTruthy();
   });
 
   it('operator selects rows, uses the bulk bar and Enable all new', async () => {
@@ -1578,7 +1529,6 @@ describe('ModelsPage — accessibilità', () => {
     await waitFor(() => screen.getByText('gpt-4o'));
     expect(screen.getByRole('tab', { name: 'Models' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: 'Health' }).getAttribute('aria-selected')).toBe('false');
-    expect(screen.getByText('gpt-4o').closest('tr')!.getAttribute('tabindex')).toBe('0');
-    expect(screen.getByLabelText('Edit gpt-4o')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'gpt-4o' })).toBeTruthy();
   });
 });
