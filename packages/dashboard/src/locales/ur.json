@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "سنگل سائن آن (OIDC)",
+      "intro": "لوگوں کو اپنے شناختی فراہم کنندہ کے ذریعے سائن اِن کرنے دیں۔ پہلی لاگ اِن پر اکاؤنٹ بن جاتے ہیں؛ کردار اور راؤٹرز فراہم کنندہ کے بھیجے ہوئے گروپس سے آتے ہیں۔ مقامی اکاؤنٹس کام کرتے رہتے ہیں۔",
+      "enabled": "سنگل سائن آن فعال کریں",
+      "enabledHint": "لاگ اِن صفحے پر “سنگل سائن آن کے ساتھ سائن اِن کریں” کا بٹن شامل کرتا ہے۔",
+      "issuer": "جاری کنندہ (Issuer) URL",
+      "clientId": "کلائنٹ ID",
+      "clientSecret": "کلائنٹ سیکریٹ",
+      "secretKept": "محفوظ ہے — برقرار رکھنے کے لیے خالی چھوڑ دیں",
+      "secretNone": "کوئی نہیں (پبلک کلائنٹ، PKCE)",
+      "removeSecret": "محفوظ شدہ سیکریٹ ہٹائیں",
+      "redirectUri": "ری ڈائریکٹ URI",
+      "redirectUriHint": "اس پتے کو شناختی فراہم کنندہ کے پاس مجاز ری ڈائریکٹ کے طور پر رجسٹر کریں۔",
+      "groupsClaim": "گروپس کلیم",
+      "groupsClaimHint": "ID ٹوکن کا وہ کلیم جو صارف کے گروپس کی فہرست دیتا ہے۔",
+      "defaultRole": "کوئی گروپ مماثل نہ ہونے پر کردار",
+      "defaultRoleNone": "کوئی نہیں — لاگ اِن مسترد کریں",
+      "defaultRoleHint": "کردار مقرر ہو تو جن صارفین کا کوئی میپ شدہ گروپ نہ ہو انہیں ہر راؤٹر پر یہی کردار ملتا ہے۔",
+      "mappings": "گروپ میپنگ",
+      "mappingsHint": "پہلا مماثل اصول کردار دیتا ہے؛ تمام مماثل اصول مل کر راؤٹرز دیتے ہیں۔ جس اصول میں کوئی راؤٹر نہ ہو وہ تمام راؤٹرز دیتا ہے۔ کردار اور راؤٹرز ہر لاگ اِن پر اپ ڈیٹ ہوتے ہیں۔",
+      "noMappings": "ابھی کوئی اصول نہیں: ڈیفالٹ کردار مقرر کیے بغیر کوئی سائن اِن نہیں کر سکتا۔",
+      "group": "شناختی فراہم کنندہ کا گروپ",
+      "role": "کردار",
+      "allRouters": "تمام راؤٹرز",
+      "addRule": "اصول شامل کریں",
+      "removeRule": "{{group}} کا اصول ہٹائیں",
+      "save": "محفوظ کریں",
+      "test": "کنکشن ٹیسٹ کریں",
+      "saved": "سنگل سائن آن کی سیٹنگز محفوظ ہو گئیں۔",
+      "testOk": "{{issuer}} جواب دیتا ہے اور درست ڈسکوری دستاویز شائع کرتا ہے۔",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "سنگل سائن آن کی سیٹنگز لوڈ نہیں ہو سکیں",
+        "saveFailed": "سنگل سائن آن کی سیٹنگز محفوظ نہیں ہو سکیں",
+        "testFailed": "شناختی فراہم کنندہ تک رسائی نہیں ہو سکی"
+      },
+      "sessionMaxHours": "سیشن کا دورانیہ (گھنٹے)",
+      "sessionMaxHoursHint": "شناختی فراہم کنندہ پر لاگ اِن کے اتنے گھنٹوں بعد لوگوں کو وہاں دوبارہ سائن اِن کرنا ہوگا۔ فراہم کنندہ پر گروپس میں تبدیلیاں اور ہٹانا اسی وقت نافذ ہوتے ہیں (پہلے سے کھلا سیشن مزید ایک گھنٹہ تک چل سکتا ہے)۔ 1 سے 720 تک۔",
+      "publicUrlWarning": "ری ڈائریکٹ URI میں localhost استعمال ہو رہا ہے، لیکن آپ اس مشین پر نہیں ہیں۔ پہلے سیٹنگز › عام میں پبلک URL مقرر کریں (CLI: routerly service configure --public-url)، پھر یہاں دکھایا گیا ری ڈائریکٹ URI شناختی فراہم کنندہ کے پاس رجسٹر کریں۔"
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "بجائے اس کے بیک اپ کوڈ استعمال کریں"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "سنگل سائن آن کے ساتھ سائن اِن کریں",
+      "or": "یا",
+      "failed": "سنگل سائن آن ناکام ہو گیا",
+      "errors": {
+        "sso_unreachable": "شناختی فراہم کنندہ جواب نہیں دے رہا۔ چند منٹ بعد دوبارہ کوشش کریں یا اپنے ایڈمنسٹریٹر سے رابطہ کریں۔",
+        "sso_no_group": "آپ کے شناختی فراہم کنندہ کے گروپس کسی کردار سے میپ نہیں ہیں۔ اپنے ایڈمنسٹریٹر سے رسائی دینے کو کہیں۔",
+        "sso_disabled": "سنگل سائن آن فعال نہیں ہے۔",
+        "sso_reauth_required": "آپ کا سنگل سائن آن سیشن ختم ہو گیا ہے۔ اپنے شناختی فراہم کنندہ کے ذریعے دوبارہ سائن اِن کریں۔",
+        "account_suspended": "یہ اکاؤنٹ معطل ہے: اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ اپنے ایڈمنسٹریٹر سے پوچھیں۔"
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "صارفین لوڈ کرنے میں ناکام",
       "addFailed": "خرابی"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "سنگل سائن آن",
+    "ssoBadgeHint": "سنگل سائن آن سے بنایا گیا: یہ پاس ورڈ سے سائن اِن نہیں کر سکتا۔",
+    "suspendedBadge": "معطل",
+    "suspendedHint": "اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ جب تک یہ میپ شدہ گروپ کے ساتھ دوبارہ سائن اِن نہ کرے، Routerly استعمال نہیں کر سکتا۔"
   },
   "userEdit": {
     "title": "صارف ترمیم کریں",
@@ -3320,7 +3332,8 @@
       "loadFailed": "صارف لوڈ کرنے میں ناکام",
       "saveFailed": "محفوظ کرنے میں ناکام"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "یہ اکاؤنٹ سنگل سائن آن کے ذریعے منظم ہے۔ ای میل، کردار اور راؤٹرز ہر لاگ اِن پر شناختی فراہم کنندہ کے گروپس کے مطابق ہوتے ہیں؛ گروپ میپنگ سیٹنگز › سیکیورٹی میں تبدیل کریں۔",
+    "suspended": "یہ اکاؤنٹ معطل ہے: آخری سنگل سائن آن لاگ اِن اس لیے مسترد ہوا کہ اس کے گروپس کسی کردار سے مماثل نہیں۔ دکھائے گئے کردار اور راؤٹرز آخری معلوم ہیں۔ اگلے کامیاب سنگل سائن آن لاگ اِن کے بعد یہ دوبارہ کام کرے گا۔"
   },
   "roles": {
     "toolbarTitle": "کرداروں اور اجازتوں کو منظم کریں۔ بنایا ہوا کردار تبدیل نہیں کیے جا سکتے۔",

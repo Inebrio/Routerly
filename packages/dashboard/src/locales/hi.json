@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "सिंगल साइन-ऑन (OIDC)",
+      "intro": "लोगों को अपने आइडेंटिटी प्रोवाइडर से साइन इन करने दें। खाते पहले लॉगिन पर बनते हैं; भूमिका और राउटर प्रोवाइडर द्वारा भेजे गए समूहों से आते हैं। स्थानीय खाते पहले की तरह काम करते रहेंगे।",
+      "enabled": "सिंगल साइन-ऑन चालू करें",
+      "enabledHint": "लॉगिन पेज पर “सिंगल साइन-ऑन से साइन इन करें” बटन जोड़ता है।",
+      "issuer": "Issuer का URL",
+      "clientId": "क्लाइंट ID",
+      "clientSecret": "क्लाइंट सीक्रेट",
+      "secretKept": "सहेजा गया है — रखने के लिए खाली छोड़ें",
+      "secretNone": "कोई नहीं (पब्लिक क्लाइंट, PKCE)",
+      "removeSecret": "सहेजा गया सीक्रेट हटाएं",
+      "redirectUri": "रीडायरेक्ट URI",
+      "redirectUriHint": "इस पते को आइडेंटिटी प्रोवाइडर पर अनुमत रीडायरेक्ट के रूप में पंजीकृत करें।",
+      "groupsClaim": "समूह क्लेम",
+      "groupsClaimHint": "ID टोकन का वह क्लेम जिसमें उपयोगकर्ता के समूहों की सूची होती है।",
+      "defaultRole": "कोई समूह मेल न खाने पर भूमिका",
+      "defaultRoleNone": "कोई नहीं — लॉगिन अस्वीकार करें",
+      "defaultRoleHint": "भूमिका सेट होने पर, किसी मैप किए गए समूह के बिना उपयोगकर्ताओं को वह हर राउटर पर मिलती है।",
+      "mappings": "समूह मैपिंग",
+      "mappingsHint": "मेल खाने वाला पहला नियम भूमिका देता है; मेल खाने वाले सभी नियम मिलकर राउटर देते हैं। बिना राउटर वाला नियम हर राउटर देता है। भूमिका और राउटर हर लॉगिन पर अपडेट होते हैं।",
+      "noMappings": "अभी कोई नियम नहीं है: डिफ़ॉल्ट भूमिका सेट न होने पर कोई साइन इन नहीं कर सकता।",
+      "group": "आइडेंटिटी प्रोवाइडर समूह",
+      "role": "भूमिका",
+      "allRouters": "सभी राउटर",
+      "addRule": "नियम जोड़ें",
+      "removeRule": "{{group}} का नियम हटाएं",
+      "save": "सहेजें",
+      "test": "कनेक्शन जांचें",
+      "saved": "सिंगल साइन-ऑन सेटिंग्स सहेजी गईं।",
+      "testOk": "{{issuer}} उत्तर देता है और एक मान्य डिस्कवरी दस्तावेज़ प्रकाशित करता है।",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "सिंगल साइन-ऑन सेटिंग्स लोड नहीं हो सकीं",
+        "saveFailed": "सिंगल साइन-ऑन सेटिंग्स सहेजी नहीं जा सकीं",
+        "testFailed": "आइडेंटिटी प्रोवाइडर तक पहुंचा नहीं जा सका"
+      },
+      "sessionMaxHours": "सत्र की अवधि (घंटे)",
+      "sessionMaxHoursHint": "आइडेंटिटी प्रोवाइडर पर लॉगिन के इतने घंटे बाद लोगों को वहां दोबारा साइन इन करना होगा। प्रोवाइडर पर समूह में किए गए बदलाव और हटाए गए समूह तभी लागू होते हैं (पहले से खुला सत्र एक घंटा और चल सकता है)। 1 से 720 तक।",
+      "publicUrlWarning": "Redirect URI में localhost है, लेकिन आप इस मशीन पर नहीं हैं। पहले सेटिंग्स › सामान्य में Public URL सेट करें (CLI: routerly service configure --public-url), फिर यहां दिखाई गई Redirect URI को आइडेंटिटी प्रोवाइडर पर पंजीकृत करें।"
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "इसके बजाय एक बैकअप कोड का उपयोग करें"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "सिंगल साइन-ऑन से साइन इन करें",
+      "or": "या",
+      "failed": "सिंगल साइन-ऑन विफल रहा",
+      "errors": {
+        "sso_unreachable": "आइडेंटिटी प्रोवाइडर उत्तर नहीं दे रहा है। कुछ मिनट बाद दोबारा प्रयास करें या अपने एडमिनिस्ट्रेटर से संपर्क करें।",
+        "sso_no_group": "आपके आइडेंटिटी प्रोवाइडर के समूह किसी भूमिका से मैप नहीं हैं। अपने एडमिनिस्ट्रेटर से पहुंच देने के लिए कहें।",
+        "sso_disabled": "सिंगल साइन-ऑन चालू नहीं है।",
+        "sso_reauth_required": "आपका सिंगल साइन-ऑन सत्र समाप्त हो गया है। अपने आइडेंटिटी प्रोवाइडर से दोबारा साइन इन करें।",
+        "account_suspended": "यह खाता निलंबित है: इसके आइडेंटिटी प्रोवाइडर समूह अब किसी भूमिका से मेल नहीं खाते। अपने एडमिनिस्ट्रेटर से पूछें।"
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "उपयोगकर्ता लोड करने में विफल",
       "addFailed": "त्रुटि"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "सिंगल साइन-ऑन",
+    "ssoBadgeHint": "सिंगल साइन-ऑन से बनाया गया: यह पासवर्ड से साइन इन नहीं कर सकता।",
+    "suspendedBadge": "निलंबित",
+    "suspendedHint": "इसके आइडेंटिटी प्रोवाइडर समूह अब किसी भूमिका से मेल नहीं खाते। जब तक यह किसी मैप किए गए समूह के साथ दोबारा साइन इन नहीं करता, तब तक यह Routerly का उपयोग नहीं कर सकता।"
   },
   "userEdit": {
     "title": "उपयोगकर्ता संपादित करें",
@@ -3320,7 +3332,8 @@
       "loadFailed": "उपयोगकर्ता लोड करने में विफल",
       "saveFailed": "सहेजने में विफल"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "यह खाता सिंगल साइन-ऑन द्वारा प्रबंधित है। ईमेल, भूमिका और राउटर हर लॉगिन पर आइडेंटिटी प्रोवाइडर के समूहों के अनुसार बदलते हैं; समूह मैपिंग सेटिंग्स › सुरक्षा में बदलें।",
+    "suspended": "यह खाता निलंबित है: पिछला सिंगल साइन-ऑन लॉगिन अस्वीकार कर दिया गया क्योंकि इसके समूह किसी भूमिका से मेल नहीं खाते। दिखाई गई भूमिका और राउटर आखिरी ज्ञात हैं। अगले सफल सिंगल साइन-ऑन लॉगिन के बाद यह फिर काम करेगा।"
   },
   "roles": {
     "toolbarTitle": "भूमिकाओं और अनुमतियों को प्रबंधित करें। बिल्ट-इन भूमिकाओं को संशोधित नहीं किया जा सकता।",

@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "ورود یکپارچه (OIDC)",
+      "intro": "به کاربران اجازه دهید از طریق ارائه‌دهنده هویت شما وارد شوند. حساب‌ها در نخستین ورود ساخته می‌شوند؛ نقش و روترها از گروه‌هایی که ارائه‌دهنده می‌فرستد تعیین می‌شوند. حساب‌های محلی همچنان کار می‌کنند.",
+      "enabled": "فعال‌سازی ورود یکپارچه",
+      "enabledHint": "دکمه “ورود با ورود یکپارچه” را به صفحه ورود اضافه می‌کند.",
+      "issuer": "نشانی صادرکننده (Issuer)",
+      "clientId": "شناسه کلاینت",
+      "clientSecret": "رمز کلاینت",
+      "secretKept": "ذخیره شده — برای حفظ آن خالی بگذارید",
+      "secretNone": "هیچ (کلاینت عمومی، PKCE)",
+      "removeSecret": "حذف رمز ذخیره‌شده",
+      "redirectUri": "نشانی بازهدایت (Redirect URI)",
+      "redirectUriHint": "این نشانی را در ارائه‌دهنده هویت به‌عنوان نشانی بازهدایت مجاز ثبت کنید.",
+      "groupsClaim": "Claim گروه‌ها",
+      "groupsClaimHint": "Claim توکن ID که گروه‌های کاربر را فهرست می‌کند.",
+      "defaultRole": "نقش در صورت نبود گروه منطبق",
+      "defaultRoleNone": "هیچ — ورود رد شود",
+      "defaultRoleHint": "با تعیین نقش، کاربرانی که گروه نگاشت‌شده ندارند آن را روی همه روترها می‌گیرند.",
+      "mappings": "نگاشت گروه",
+      "mappingsHint": "نخستین قاعده منطبق نقش را می‌دهد؛ همه قواعد منطبق با هم روترها را می‌دهند. قاعده‌ای بدون روتر، همه روترها را می‌دهد. نقش و روترها در هر ورود به‌روزرسانی می‌شوند.",
+      "noMappings": "هنوز قاعده‌ای وجود ندارد: تا زمانی که نقش پیش‌فرض تعیین نشود هیچ‌کس نمی‌تواند وارد شود.",
+      "group": "گروه ارائه‌دهنده هویت",
+      "role": "نقش",
+      "allRouters": "همه روترها",
+      "addRule": "افزودن قاعده",
+      "removeRule": "حذف قاعده مربوط به {{group}}",
+      "save": "ذخیره",
+      "test": "آزمایش اتصال",
+      "saved": "تنظیمات ورود یکپارچه ذخیره شد.",
+      "testOk": "{{issuer}} پاسخ می‌دهد و یک سند کشف معتبر منتشر می‌کند.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "بارگذاری تنظیمات ورود یکپارچه ممکن نبود",
+        "saveFailed": "ذخیره تنظیمات ورود یکپارچه ممکن نبود",
+        "testFailed": "دسترسی به ارائه‌دهنده هویت ممکن نبود"
+      },
+      "sessionMaxHours": "مدت نشست (ساعت)",
+      "sessionMaxHoursHint": "پس از گذشت این تعداد ساعت از ورود در ارائه‌دهنده هویت، کاربران باید دوباره در آنجا وارد شوند. تغییرات و حذف گروه‌ها در ارائه‌دهنده در آن زمان اعمال می‌شود (نشست از قبل باز می‌تواند تا یک ساعت بیشتر ادامه یابد). از ۱ تا ۷۲۰.",
+      "publicUrlWarning": "نشانی بازهدایت از localhost استفاده می‌کند، اما شما روی این دستگاه نیستید. ابتدا نشانی عمومی را در تنظیمات › عمومی تعیین کنید (CLI: routerly service configure --public-url)، سپس نشانی بازهدایت نمایش‌داده‌شده در اینجا را در ارائه‌دهنده هویت ثبت کنید."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "به‌جای آن از کد پشتیبان استفاده کنید"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "ورود با ورود یکپارچه",
+      "or": "یا",
+      "failed": "ورود یکپارچه ناموفق بود",
+      "errors": {
+        "sso_unreachable": "ارائه‌دهنده هویت پاسخ نمی‌دهد. چند دقیقه دیگر دوباره تلاش کنید یا با مدیر خود تماس بگیرید.",
+        "sso_no_group": "گروه‌های شما در ارائه‌دهنده هویت به هیچ نقشی نگاشت نشده‌اند. از مدیر خود بخواهید به شما دسترسی بدهد.",
+        "sso_disabled": "ورود یکپارچه فعال نیست.",
+        "sso_reauth_required": "نشست ورود یکپارچه شما پایان یافته است. دوباره از طریق ارائه‌دهنده هویت خود وارد شوید.",
+        "account_suspended": "این حساب معلق است: گروه‌های آن در ارائه‌دهنده هویت دیگر با هیچ نقشی مطابقت ندارند. با مدیر خود تماس بگیرید."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "بارگذاری کاربران ناموفق بود",
       "addFailed": "خطا"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "ورود یکپارچه",
+    "ssoBadgeHint": "با ورود یکپارچه ساخته شده: نمی‌تواند با گذرواژه وارد شود.",
+    "suspendedBadge": "معلق",
+    "suspendedHint": "گروه‌های آن در ارائه‌دهنده هویت دیگر با هیچ نقشی مطابقت ندارند. تا زمانی که دوباره با یک گروه نگاشت‌شده وارد نشود، نمی‌تواند از Routerly استفاده کند."
   },
   "userEdit": {
     "title": "ویرایش کاربر",
@@ -3320,7 +3332,8 @@
       "loadFailed": "بارگذاری کاربر ناموفق بود",
       "saveFailed": "ذخیره ناموفق بود"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "این حساب با ورود یکپارچه مدیریت می‌شود. ایمیل، نقش و روترها در هر ورود از گروه‌های ارائه‌دهنده هویت پیروی می‌کنند؛ نگاشت گروه را در تنظیمات › امنیت تغییر دهید.",
+    "suspended": "این حساب معلق است: آخرین ورود یکپارچه رد شد چون گروه‌های آن با هیچ نقشی مطابقت ندارند. نقش و روترهای نمایش‌داده‌شده آخرین موارد شناخته‌شده‌اند. پس از ورود یکپارچه موفق بعدی دوباره کار می‌کند."
   },
   "roles": {
     "toolbarTitle": "نقش‌ها و مجوزها را مدیریت کنید. نقش‌های داخلی نمی‌توانند تغییر کنند.",

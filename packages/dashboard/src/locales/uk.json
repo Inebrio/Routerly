@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "Єдиний вхід (OIDC)",
+      "intro": "Дозвольте користувачам входити через вашого постачальника ідентифікації. Облікові записи створюються під час першого входу; роль і роутери визначаються групами, які надсилає постачальник. Локальні облікові записи продовжують працювати.",
+      "enabled": "Увімкнути єдиний вхід",
+      "enabledHint": "Додає кнопку “Увійти через єдиний вхід” на сторінку входу.",
+      "issuer": "URL емітента (Issuer)",
+      "clientId": "ID клієнта",
+      "clientSecret": "Секрет клієнта",
+      "secretKept": "Збережено — залиште порожнім, щоб зберегти",
+      "secretNone": "Немає (публічний клієнт, PKCE)",
+      "removeSecret": "Видалити збережений секрет",
+      "redirectUri": "URI перенаправлення",
+      "redirectUriHint": "Зареєструйте цю адресу в постачальника ідентифікації як дозволену адресу перенаправлення.",
+      "groupsClaim": "Claim груп",
+      "groupsClaimHint": "Claim ID-токена, що містить список груп користувача.",
+      "defaultRole": "Роль, якщо жодна група не збігається",
+      "defaultRoleNone": "Немає — відмовити у вході",
+      "defaultRoleHint": "Якщо роль задано, користувачі без зіставленої групи отримують її на кожному роутері.",
+      "mappings": "Зіставлення груп",
+      "mappingsHint": "Перше правило, що збігається, визначає роль; усі правила, що збігаються, разом визначають роутери. Правило без роутера дає доступ до всіх роутерів. Роль і роутери оновлюються під час кожного входу.",
+      "noMappings": "Правил поки немає: ніхто не зможе увійти, доки не задано роль за замовчуванням.",
+      "group": "Група постачальника ідентифікації",
+      "role": "Роль",
+      "allRouters": "Усі роутери",
+      "addRule": "Додати правило",
+      "removeRule": "Видалити правило для {{group}}",
+      "save": "Зберегти",
+      "test": "Перевірити з’єднання",
+      "saved": "Налаштування єдиного входу збережено.",
+      "testOk": "{{issuer}} відповідає та публікує дійсний discovery-документ.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "Не вдалося завантажити налаштування єдиного входу",
+        "saveFailed": "Не вдалося зберегти налаштування єдиного входу",
+        "testFailed": "Не вдалося зв’язатися з постачальником ідентифікації"
+      },
+      "sessionMaxHours": "Тривалість сеансу (години)",
+      "sessionMaxHoursHint": "Через стільки годин після входу в постачальника ідентифікації користувачі мають увійти там знову. Зміни груп і видалення в постачальника набувають чинності саме тоді (уже відкритий сеанс може тривати ще до однієї години). Від 1 до 720.",
+      "publicUrlWarning": "URI перенаправлення використовує localhost, але ви працюєте не на цій машині. Спершу задайте публічний URL у розділі Налаштування › Загальне (CLI: routerly service configure --public-url), а потім зареєструйте показаний тут URI перенаправлення в постачальника ідентифікації."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "Замість цього використовуйте код резервного копіювання"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "Увійти через єдиний вхід",
+      "or": "або",
+      "failed": "Не вдалося виконати єдиний вхід",
+      "errors": {
+        "sso_unreachable": "Постачальник ідентифікації не відповідає. Спробуйте ще раз за кілька хвилин або зверніться до адміністратора.",
+        "sso_no_group": "Групи вашого постачальника ідентифікації не зіставлено з жодною роллю. Попросіть адміністратора надати вам доступ.",
+        "sso_disabled": "Єдиний вхід не ввімкнено.",
+        "sso_reauth_required": "Ваш сеанс єдиного входу завершено. Увійдіть знову через вашого постачальника ідентифікації.",
+        "account_suspended": "Цей обліковий запис призупинено: групи його постачальника ідентифікації більше не відповідають жодній ролі. Зверніться до адміністратора."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "Не вдалось завантажити користувачів",
       "addFailed": "Помилка"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "Єдиний вхід",
+    "ssoBadgeHint": "Створено через єдиний вхід: увійти за паролем неможливо.",
+    "suspendedBadge": "Призупинено",
+    "suspendedHint": "Групи його постачальника ідентифікації більше не відповідають жодній ролі. Він не може користуватися Routerly, доки знову не увійде із зіставленою групою."
   },
   "userEdit": {
     "title": "Редагувати користувача",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Не вдалось завантажити користувача",
       "saveFailed": "Не вдалось зберегти"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "Цим обліковим записом керує єдиний вхід. Електронна пошта, роль і роутери відповідають групам постачальника ідентифікації під час кожного входу; змініть зіставлення груп у розділі Налаштування › Безпека.",
+    "suspended": "Цей обліковий запис призупинено: останній вхід через єдиний вхід відхилено, бо його групи не відповідають жодній ролі. Показані роль і роутери — останні відомі. Він знову запрацює після наступного успішного входу через єдиний вхід."
   },
   "roles": {
     "toolbarTitle": "Керуйте ролями та дозволами. Вбудовані ролі неможливо змінювати.",

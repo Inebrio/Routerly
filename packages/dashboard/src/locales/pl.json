@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "Logowanie jednokrotne (OIDC)",
+      "intro": "Pozwól użytkownikom logować się przez dostawcę tożsamości. Konta są tworzone przy pierwszym logowaniu; rola i routery wynikają z grup przesyłanych przez dostawcę. Konta lokalne nadal działają.",
+      "enabled": "Włącz logowanie jednokrotne",
+      "enabledHint": "Dodaje przycisk „Zaloguj się przez logowanie jednokrotne” na stronie logowania.",
+      "issuer": "URL wystawcy (Issuer)",
+      "clientId": "ID klienta",
+      "clientSecret": "Sekret klienta",
+      "secretKept": "Zapisany — zostaw puste, aby go zachować",
+      "secretNone": "Brak (klient publiczny, PKCE)",
+      "removeSecret": "Usuń zapisany sekret",
+      "redirectUri": "URI przekierowania",
+      "redirectUriHint": "Zarejestruj ten adres u dostawcy tożsamości jako dozwolony adres przekierowania.",
+      "groupsClaim": "Claim grup",
+      "groupsClaimHint": "Claim tokenu ID, który zawiera listę grup użytkownika.",
+      "defaultRole": "Rola, gdy żadna grupa nie pasuje",
+      "defaultRoleNone": "Brak — odrzuć logowanie",
+      "defaultRoleHint": "Gdy rola jest ustawiona, użytkownicy bez zmapowanej grupy otrzymują ją na każdym routerze.",
+      "mappings": "Mapowanie grup",
+      "mappingsHint": "Pierwsza pasująca reguła nadaje rolę; wszystkie pasujące reguły razem nadają routery. Reguła bez routera nadaje wszystkie routery. Rola i routery są aktualizowane przy każdym logowaniu.",
+      "noMappings": "Brak reguł: nikt nie może się zalogować, dopóki nie ustawiono roli domyślnej.",
+      "group": "Grupa dostawcy tożsamości",
+      "role": "Rola",
+      "allRouters": "Wszystkie routery",
+      "addRule": "Dodaj regułę",
+      "removeRule": "Usuń regułę dla {{group}}",
+      "save": "Zapisz",
+      "test": "Testuj połączenie",
+      "saved": "Zapisano ustawienia logowania jednokrotnego.",
+      "testOk": "{{issuer}} odpowiada i publikuje prawidłowy dokument discovery.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "Nie udało się wczytać ustawień logowania jednokrotnego",
+        "saveFailed": "Nie udało się zapisać ustawień logowania jednokrotnego",
+        "testFailed": "Nie udało się połączyć z dostawcą tożsamości"
+      },
+      "sessionMaxHours": "Czas trwania sesji (godziny)",
+      "sessionMaxHoursHint": "Po upływie tylu godzin od zalogowania u dostawcy tożsamości użytkownicy muszą zalogować się tam ponownie. Zmiany grup i usunięcia u dostawcy zaczynają wtedy obowiązywać (już otwarta sesja może potrwać do godziny dłużej). Od 1 do 720.",
+      "publicUrlWarning": "URI przekierowania używa localhost, ale nie jesteś na tym komputerze. Najpierw ustaw publiczny adres URL w Ustawienia › Ogólne (CLI: routerly service configure --public-url), a następnie zarejestruj widoczny tutaj URI przekierowania u dostawcy tożsamości."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "Zamiast tego użyj kodu zapasowego"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "Zaloguj się przez logowanie jednokrotne",
+      "or": "lub",
+      "failed": "Logowanie jednokrotne nie powiodło się",
+      "errors": {
+        "sso_unreachable": "Dostawca tożsamości nie odpowiada. Spróbuj ponownie za kilka minut lub skontaktuj się z administratorem.",
+        "sso_no_group": "Grupy Twojego dostawcy tożsamości nie są przypisane do żadnej roli. Poproś administratora o nadanie dostępu.",
+        "sso_disabled": "Logowanie jednokrotne nie jest włączone.",
+        "sso_reauth_required": "Twoja sesja logowania jednokrotnego zakończyła się. Zaloguj się ponownie u swojego dostawcy tożsamości.",
+        "account_suspended": "To konto jest zawieszone: grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Skontaktuj się z administratorem."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "Nie udało się załadować użytkowników",
       "addFailed": "Błąd"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "Logowanie jednokrotne",
+    "ssoBadgeHint": "Utworzone przez logowanie jednokrotne: nie może logować się hasłem.",
+    "suspendedBadge": "Zawieszone",
+    "suspendedHint": "Grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Nie może korzystać z Routerly, dopóki nie zaloguje się ponownie z użyciem zmapowanej grupy."
   },
   "userEdit": {
     "title": "Edytuj użytkownika",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Nie udało się załadować użytkownika",
       "saveFailed": "Nie udało się zapisać"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "To konto jest zarządzane przez logowanie jednokrotne. E-mail, rola i routery wynikają z grup dostawcy tożsamości przy każdym logowaniu; mapowanie grup zmienisz w Ustawienia › Bezpieczeństwo.",
+    "suspended": "To konto jest zawieszone: ostatnie logowanie jednokrotne zostało odrzucone, ponieważ jego grupy nie pasują do żadnej roli. Wyświetlana rola i routery są ostatnio znanymi. Konto znów zadziała po kolejnym udanym logowaniu jednokrotnym."
   },
   "roles": {
     "toolbarTitle": "Zarządzaj rolami i uprawnieniami. Wbudowane role nie mogą być modyfikowane.",

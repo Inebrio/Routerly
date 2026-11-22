@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "单点登录 (OIDC)",
+      "intro": "允许用户通过您的身份提供商登录。账户在首次登录时创建；角色和路由由提供商发送的组决定。本地账户仍可正常使用。",
+      "enabled": "启用单点登录",
+      "enabledHint": "在登录页面添加“通过单点登录登录”按钮。",
+      "issuer": "颁发者 URL",
+      "clientId": "客户端 ID",
+      "clientSecret": "客户端密钥",
+      "secretKept": "已保存 — 留空则保持不变",
+      "secretNone": "无（公共客户端，PKCE）",
+      "removeSecret": "移除已保存的密钥",
+      "redirectUri": "重定向 URI",
+      "redirectUriHint": "请在身份提供商处将此地址注册为允许的重定向地址。",
+      "groupsClaim": "组声明",
+      "groupsClaimHint": "ID 令牌中列出用户所属组的声明。",
+      "defaultRole": "无组匹配时的角色",
+      "defaultRoleNone": "无 — 拒绝登录",
+      "defaultRoleHint": "设置角色后，没有映射组的用户将在每个路由上获得该角色。",
+      "mappings": "组映射",
+      "mappingsHint": "第一条匹配的规则决定角色；所有匹配的规则共同决定路由。未指定路由的规则授予所有路由。角色和路由在每次登录时更新。",
+      "noMappings": "尚无规则：除非设置了默认角色，否则任何人都无法登录。",
+      "group": "身份提供商组",
+      "role": "角色",
+      "allRouters": "所有路由",
+      "addRule": "添加规则",
+      "removeRule": "移除 {{group}} 的规则",
+      "save": "保存",
+      "test": "测试连接",
+      "saved": "单点登录设置已保存。",
+      "testOk": "{{issuer}} 有响应，并发布了有效的 discovery 文档。",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "无法加载单点登录设置",
+        "saveFailed": "无法保存单点登录设置",
+        "testFailed": "无法连接到身份提供商"
+      },
+      "sessionMaxHours": "会话时长（小时）",
+      "sessionMaxHoursHint": "自身份提供商登录起超过此小时数后，用户必须在该处重新登录。提供商处的组变更和移除届时生效（已打开的会话最多可再持续一小时）。范围为 1 至 720。",
+      "publicUrlWarning": "重定向 URI 使用的是 localhost，但您并不在这台机器上。请先在 设置 › 常规 中设置公共 URL（CLI：routerly service configure --public-url），然后在身份提供商处注册此处显示的重定向 URI。"
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "改用备用代码"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "通过单点登录登录",
+      "or": "或",
+      "failed": "单点登录失败",
+      "errors": {
+        "sso_unreachable": "身份提供商没有响应。请几分钟后重试，或联系管理员。",
+        "sso_no_group": "您的身份提供商组未映射到任何角色。请联系管理员为您授予访问权限。",
+        "sso_disabled": "未启用单点登录。",
+        "sso_reauth_required": "您的单点登录会话已结束。请通过身份提供商重新登录。",
+        "account_suspended": "此账户已被暂停：其身份提供商组不再匹配任何角色。请联系管理员。"
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "未能加载用户",
       "addFailed": "错误"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "单点登录",
+    "ssoBadgeHint": "通过单点登录创建：无法使用密码登录。",
+    "suspendedBadge": "已暂停",
+    "suspendedHint": "其身份提供商组不再匹配任何角色。在使用已映射的组重新登录之前，它无法使用 Routerly。"
   },
   "userEdit": {
     "title": "编辑用户",
@@ -3320,7 +3332,8 @@
       "loadFailed": "未能加载用户",
       "saveFailed": "未能保存"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "此账户由单点登录管理。电子邮件、角色和路由在每次登录时跟随身份提供商组；请在 设置 › 安全 中更改组映射。",
+    "suspended": "此账户已被暂停：上次单点登录被拒绝，因为其组不匹配任何角色。显示的角色和路由为最后已知的值。下次单点登录成功后即可恢复使用。"
   },
   "roles": {
     "toolbarTitle": "管理角色和权限。内置角色无法修改。",

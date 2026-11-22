@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "Tek oturum açma (OIDC)",
+      "intro": "Kullanıcıların kimlik sağlayıcınızla oturum açmasına izin verin. Hesaplar ilk girişte oluşturulur; rol ve router'lar sağlayıcının gönderdiği gruplardan gelir. Yerel hesaplar çalışmaya devam eder.",
+      "enabled": "Tek oturum açmayı etkinleştir",
+      "enabledHint": "Giriş sayfasına “Tek oturum açma ile giriş yap” düğmesi ekler.",
+      "issuer": "Veren (Issuer) URL'si",
+      "clientId": "İstemci ID'si",
+      "clientSecret": "İstemci gizli anahtarı",
+      "secretKept": "Kaydedildi — korumak için boş bırakın",
+      "secretNone": "Yok (genel istemci, PKCE)",
+      "removeSecret": "Kayıtlı gizli anahtarı kaldır",
+      "redirectUri": "Yönlendirme URI'si",
+      "redirectUriHint": "Bu adresi kimlik sağlayıcıda izin verilen bir yönlendirme olarak kaydedin.",
+      "groupsClaim": "Gruplar claim'i",
+      "groupsClaimHint": "Kullanıcının gruplarını listeleyen ID token claim'i.",
+      "defaultRole": "Hiçbir grup eşleşmediğinde rol",
+      "defaultRoleNone": "Yok — girişi reddet",
+      "defaultRoleHint": "Bir rol ayarlanırsa, eşlenmiş grubu olmayan kullanıcılar bu rolü her router'da alır.",
+      "mappings": "Grup eşleme",
+      "mappingsHint": "Eşleşen ilk kural rolü verir; eşleşen tüm kurallar birlikte router'ları verir. Router belirtilmeyen kural tüm router'ları verir. Rol ve router'lar her girişte güncellenir.",
+      "noMappings": "Henüz kural yok: varsayılan rol ayarlanmadıkça kimse oturum açamaz.",
+      "group": "Kimlik sağlayıcı grubu",
+      "role": "Rol",
+      "allRouters": "Tüm router'lar",
+      "addRule": "Kural ekle",
+      "removeRule": "{{group}} kuralını kaldır",
+      "save": "Kaydet",
+      "test": "Bağlantıyı test et",
+      "saved": "Tek oturum açma ayarları kaydedildi.",
+      "testOk": "{{issuer}} yanıt veriyor ve geçerli bir discovery belgesi yayınlıyor.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "Tek oturum açma ayarları yüklenemedi",
+        "saveFailed": "Tek oturum açma ayarları kaydedilemedi",
+        "testFailed": "Kimlik sağlayıcıya ulaşılamadı"
+      },
+      "sessionMaxHours": "Oturum süresi (saat)",
+      "sessionMaxHoursHint": "Kimlik sağlayıcıda oturum açtıktan bu kadar saat sonra kullanıcıların orada yeniden oturum açması gerekir. Sağlayıcıdaki grup değişiklikleri ve kaldırmalar o zaman geçerli olur (zaten açık olan oturum bir saate kadar daha sürebilir). 1 ile 720 arasında.",
+      "publicUrlWarning": "Yönlendirme URI'si localhost kullanıyor, ancak bu makinede değilsiniz. Önce Ayarlar › Genel bölümünde Genel URL'yi belirleyin (CLI: routerly service configure --public-url), ardından burada gösterilen yönlendirme URI'sini kimlik sağlayıcıda kaydedin."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "Bunun yerine yedek kodu kullan"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "Tek oturum açma ile giriş yap",
+      "or": "veya",
+      "failed": "Tek oturum açma başarısız oldu",
+      "errors": {
+        "sso_unreachable": "Kimlik sağlayıcı yanıt vermiyor. Birkaç dakika sonra tekrar deneyin veya yöneticinizle iletişime geçin.",
+        "sso_no_group": "Kimlik sağlayıcı gruplarınız hiçbir role eşlenmemiş. Yöneticinizden size erişim vermesini isteyin.",
+        "sso_disabled": "Tek oturum açma etkin değil.",
+        "sso_reauth_required": "Tek oturum açma oturumunuz sona erdi. Kimlik sağlayıcınızla yeniden oturum açın.",
+        "account_suspended": "Bu hesap askıya alındı: kimlik sağlayıcı grupları artık hiçbir role uymuyor. Yöneticinize danışın."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "Kullanıcıları yüklemek başarısız oldu",
       "addFailed": "Hata"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "Tek oturum açma",
+    "ssoBadgeHint": "Tek oturum açma ile oluşturuldu: parola ile oturum açamaz.",
+    "suspendedBadge": "Askıya alındı",
+    "suspendedHint": "Kimlik sağlayıcı grupları artık hiçbir role uymuyor. Eşlenmiş bir grupla yeniden oturum açana kadar Routerly'yi kullanamaz."
   },
   "userEdit": {
     "title": "Kullanıcıyı Düzenle",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Kullanıcıyı yüklemek başarısız oldu",
       "saveFailed": "Kaydetmek başarısız oldu"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "Bu hesap tek oturum açma ile yönetiliyor. E-posta, rol ve router'lar her girişte kimlik sağlayıcı gruplarını izler; grup eşlemesini Ayarlar › Güvenlik bölümünde değiştirin.",
+    "suspended": "Bu hesap askıya alındı: grupları hiçbir role uymadığı için son tek oturum açma girişi reddedildi. Gösterilen rol ve router'lar bilinen son değerlerdir. Bir sonraki başarılı tek oturum açma girişinden sonra yeniden çalışır."
   },
   "roles": {
     "toolbarTitle": "Rolleri ve izinleri yönetin. Yerleşik roller değiştirilemez.",

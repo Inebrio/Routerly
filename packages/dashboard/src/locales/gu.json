@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "સિંગલ સાઇન-ઓન (OIDC)",
+      "intro": "લોકોને તમારા આઇડેન્ટિટી પ્રોવાઇડરથી સાઇન ઇન કરવા દો. એકાઉન્ટ પહેલા લૉગિન વખતે બને છે; રોલ અને રાઉટર્સ પ્રોવાઇડર મોકલે તે ગ્રુપ પરથી આવે છે. સ્થાનિક એકાઉન્ટ પહેલાંની જેમ કામ કરતા રહેશે.",
+      "enabled": "સિંગલ સાઇન-ઓન ચાલુ કરો",
+      "enabledHint": "લૉગિન પેજ પર “સિંગલ સાઇન-ઓન સાથે સાઇન ઇન કરો” બટન ઉમેરે છે.",
+      "issuer": "Issuer ની URL",
+      "clientId": "ક્લાયંટ ID",
+      "clientSecret": "ક્લાયંટ સિક્રેટ",
+      "secretKept": "સાચવેલું છે — રાખવા માટે ખાલી છોડો",
+      "secretNone": "કોઈ નહીં (પબ્લિક ક્લાયંટ, PKCE)",
+      "removeSecret": "સાચવેલું સિક્રેટ દૂર કરો",
+      "redirectUri": "રીડાયરેક્ટ URI",
+      "redirectUriHint": "આ સરનામું આઇડેન્ટિટી પ્રોવાઇડર પર માન્ય રીડાયરેક્ટ તરીકે નોંધાવો.",
+      "groupsClaim": "ગ્રુપ ક્લેમ",
+      "groupsClaimHint": "ID ટોકનનો ક્લેમ જેમાં વપરાશકર્તાના ગ્રુપની યાદી હોય છે.",
+      "defaultRole": "કોઈ ગ્રુપ મેળ ન ખાય ત્યારે રોલ",
+      "defaultRoleNone": "કોઈ નહીં — લૉગિન નકારો",
+      "defaultRoleHint": "રોલ સેટ હોય તો, મેપ કરેલું ગ્રુપ ન ધરાવતા વપરાશકર્તાઓને તે દરેક રાઉટર પર મળે છે.",
+      "mappings": "ગ્રુપ મેપિંગ",
+      "mappingsHint": "પહેલો મેળ ખાતો નિયમ રોલ આપે છે; મેળ ખાતા બધા નિયમ સાથે મળીને રાઉટર્સ આપે છે. રાઉટર વગરનો નિયમ દરેક રાઉટર આપે છે. રોલ અને રાઉટર્સ દરેક લૉગિન વખતે અપડેટ થાય છે.",
+      "noMappings": "હજી કોઈ નિયમ નથી: ડિફૉલ્ટ રોલ સેટ ન હોય તો કોઈ સાઇન ઇન કરી શકશે નહીં.",
+      "group": "આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ",
+      "role": "રોલ",
+      "allRouters": "બધા રાઉટર્સ",
+      "addRule": "નિયમ ઉમેરો",
+      "removeRule": "{{group}} માટેનો નિયમ દૂર કરો",
+      "save": "સાચવો",
+      "test": "કનેક્શન ચકાસો",
+      "saved": "સિંગલ સાઇન-ઓન સેટિંગ્સ સાચવાઈ.",
+      "testOk": "{{issuer}} જવાબ આપે છે અને માન્ય ડિસ્કવરી દસ્તાવેજ પ્રકાશિત કરે છે.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "સિંગલ સાઇન-ઓન સેટિંગ્સ લોડ થઈ શક્યા નહીં",
+        "saveFailed": "સિંગલ સાઇન-ઓન સેટિંગ્સ સાચવી શકાયા નહીં",
+        "testFailed": "આઇડેન્ટિટી પ્રોવાઇડર સુધી પહોંચી શકાયું નહીં"
+      },
+      "sessionMaxHours": "સેશનની લંબાઈ (કલાક)",
+      "sessionMaxHoursHint": "આઇડેન્ટિટી પ્રોવાઇડર પર લૉગિન કર્યા પછી આટલા કલાકે લોકોએ ત્યાં ફરીથી સાઇન ઇન કરવું પડશે. પ્રોવાઇડર પર ગ્રુપમાં થયેલા ફેરફાર અને દૂર કરવાની અસર ત્યારે લાગુ થાય છે (પહેલેથી ખુલ્લું સેશન વધુમાં વધુ એક કલાક વધારે ચાલી શકે છે). 1 થી 720.",
+      "publicUrlWarning": "Redirect URI localhost વાપરે છે, પરંતુ તમે આ મશીન પર નથી. પહેલા સેટિંગ્સ › સામાન્ય માં Public URL સેટ કરો (CLI: routerly service configure --public-url), પછી અહીં બતાવેલી Redirect URI આઇડેન્ટિટી પ્રોવાઇડર પર નોંધાવો."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "બદલે બેકઅપ કોડ વાપર"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "સિંગલ સાઇન-ઓન સાથે સાઇન ઇન કરો",
+      "or": "અથવા",
+      "failed": "સિંગલ સાઇન-ઓન નિષ્ફળ ગયું",
+      "errors": {
+        "sso_unreachable": "આઇડેન્ટિટી પ્રોવાઇડર જવાબ આપતું નથી. થોડી મિનિટ પછી ફરી પ્રયાસ કરો અથવા તમારા એડમિનિસ્ટ્રેટરનો સંપર્ક કરો.",
+        "sso_no_group": "તમારા આઇડેન્ટિટી પ્રોવાઇડરના ગ્રુપ કોઈ રોલ સાથે મેપ થયેલા નથી. તમારા એડમિનિસ્ટ્રેટર પાસે ઍક્સેસ માગો.",
+        "sso_disabled": "સિંગલ સાઇન-ઓન ચાલુ નથી.",
+        "sso_reauth_required": "તમારું સિંગલ સાઇન-ઓન સેશન પૂરું થઈ ગયું છે. તમારા આઇડેન્ટિટી પ્રોવાઇડરથી ફરીથી સાઇન ઇન કરો.",
+        "account_suspended": "આ એકાઉન્ટ સસ્પેન્ડ છે: તેના આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ હવે કોઈ રોલ સાથે મેળ ખાતા નથી. તમારા એડમિનિસ્ટ્રેટરને પૂછો."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "વપરાશકર્તાઓ લોડ નિષ્ફળ",
       "addFailed": "ભૂલ"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "સિંગલ સાઇન-ઓન",
+    "ssoBadgeHint": "સિંગલ સાઇન-ઓનથી બનાવેલું: તે પાસવર્ડથી સાઇન ઇન કરી શકતું નથી.",
+    "suspendedBadge": "સસ્પેન્ડ",
+    "suspendedHint": "તેના આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ હવે કોઈ રોલ સાથે મેળ ખાતા નથી. મેપ કરેલા ગ્રુપ સાથે ફરી સાઇન ઇન ન કરે ત્યાં સુધી તે Routerly વાપરી શકતું નથી."
   },
   "userEdit": {
     "title": "વપરાશકર્તા સંપાદિત કરો",
@@ -3320,7 +3332,8 @@
       "loadFailed": "વપરાશકર્તા લોડ નિષ્ફળ",
       "saveFailed": "સાચવવું નિષ્ફળ"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "આ એકાઉન્ટ સિંગલ સાઇન-ઓન દ્વારા સંચાલિત છે. ઇમેઇલ, રોલ અને રાઉટર્સ દરેક લૉગિન વખતે આઇડેન્ટિટી પ્રોવાઇડરના ગ્રુપને અનુસરે છે; ગ્રુપ મેપિંગ સેટિંગ્સ › સુરક્ષા માં બદલો.",
+    "suspended": "આ એકાઉન્ટ સસ્પેન્ડ છે: છેલ્લું સિંગલ સાઇન-ઓન લૉગિન નકારવામાં આવ્યું કારણ કે તેના ગ્રુપ કોઈ રોલ સાથે મેળ ખાતા નથી. બતાવેલા રોલ અને રાઉટર્સ છેલ્લા જાણીતા છે. આગલા સફળ સિંગલ સાઇન-ઓન લૉગિન પછી તે ફરી કામ કરશે."
   },
   "roles": {
     "toolbarTitle": "ભૂમિકાઓ અને પરવાનગીઓ સંચાલિત કરો. અંતર્નિર્મિત ભૂમિકાઓ સંશોધિત કરી શકાય નહીં.",

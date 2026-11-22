@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "כניסה יחידה (OIDC)",
+      "intro": "אפשרו למשתמשים להתחבר באמצעות ספק הזהויות שלכם. חשבונות נוצרים בהתחברות הראשונה; התפקיד והראוטרים נקבעים לפי הקבוצות שהספק שולח. חשבונות מקומיים ממשיכים לפעול.",
+      "enabled": "הפעלת כניסה יחידה",
+      "enabledHint": "מוסיף ללוח ההתחברות כפתור “התחברות באמצעות כניסה יחידה”.",
+      "issuer": "כתובת Issuer",
+      "clientId": "מזהה לקוח (Client ID)",
+      "clientSecret": "סוד לקוח",
+      "secretKept": "שמור — השאירו ריק כדי לשמור אותו",
+      "secretNone": "ללא (לקוח ציבורי, PKCE)",
+      "removeSecret": "הסרת הסוד השמור",
+      "redirectUri": "כתובת הפניה (Redirect URI)",
+      "redirectUriHint": "רשמו כתובת זו אצל ספק הזהויות כהפניה מותרת.",
+      "groupsClaim": "Claim הקבוצות",
+      "groupsClaimHint": "ה-Claim בטוקן ה-ID שמפרט את קבוצות המשתמש.",
+      "defaultRole": "תפקיד כשאין קבוצה תואמת",
+      "defaultRoleNone": "ללא — דחיית ההתחברות",
+      "defaultRoleHint": "כשמוגדר תפקיד, משתמשים ללא קבוצה ממופה מקבלים אותו בכל ראוטר.",
+      "mappings": "מיפוי קבוצות",
+      "mappingsHint": "הכלל התואם הראשון קובע את התפקיד; כל הכללים התואמים יחד קובעים את הראוטרים. כלל ללא ראוטר נותן גישה לכל הראוטרים. התפקיד והראוטרים מתעדכנים בכל התחברות.",
+      "noMappings": "אין עדיין כללים: אף אחד לא יוכל להתחבר אלא אם הוגדר תפקיד ברירת מחדל.",
+      "group": "קבוצה בספק הזהויות",
+      "role": "תפקיד",
+      "allRouters": "כל הראוטרים",
+      "addRule": "הוספת כלל",
+      "removeRule": "הסרת הכלל של {{group}}",
+      "save": "שמירה",
+      "test": "בדיקת חיבור",
+      "saved": "הגדרות הכניסה היחידה נשמרו.",
+      "testOk": "{{issuer}} מגיב ומפרסם מסמך גילוי תקין.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "לא ניתן לטעון את הגדרות הכניסה היחידה",
+        "saveFailed": "לא ניתן לשמור את הגדרות הכניסה היחידה",
+        "testFailed": "לא ניתן היה להגיע אל ספק הזהויות"
+      },
+      "sessionMaxHours": "משך הפעלה (שעות)",
+      "sessionMaxHoursHint": "לאחר מספר השעות הזה מההתחברות אצל ספק הזהויות, המשתמשים צריכים להתחבר שם מחדש. שינויים והסרות של קבוצות אצל הספק נכנסים לתוקף אז (ההפעלה הפתוחה כבר עשויה להימשך עד שעה נוספת). מ-1 עד 720.",
+      "publicUrlWarning": "כתובת ההפניה משתמשת ב-localhost, אך אינכם נמצאים במחשב הזה. הגדירו תחילה את הכתובת הציבורית (Public URL) בהגדרות › כללי (CLI: routerly service configure --public-url), ואז רשמו אצל ספק הזהויות את כתובת ההפניה שמוצגת כאן."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "השתמש בקוד גיבוי במקום"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "התחברות באמצעות כניסה יחידה",
+      "or": "או",
+      "failed": "הכניסה היחידה נכשלה",
+      "errors": {
+        "sso_unreachable": "ספק הזהויות אינו מגיב. נסו שוב בעוד כמה דקות או פנו למנהל המערכת.",
+        "sso_no_group": "קבוצות ספק הזהויות שלכם אינן ממופות לאף תפקיד. בקשו ממנהל המערכת לתת לכם גישה.",
+        "sso_disabled": "הכניסה היחידה אינה מופעלת.",
+        "sso_reauth_required": "ההפעלה של הכניסה היחידה הסתיימה. התחברו שוב באמצעות ספק הזהויות שלכם.",
+        "account_suspended": "החשבון הזה מושעה: קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. פנו למנהל המערכת."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "טעינת המשתמשים נכשלה",
       "addFailed": "שגיאה"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "כניסה יחידה",
+    "ssoBadgeHint": "נוצר באמצעות כניסה יחידה: אי אפשר להתחבר איתו בסיסמה.",
+    "suspendedBadge": "מושעה",
+    "suspendedHint": "קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. הוא לא יכול להשתמש ב-Routerly עד שיתחבר שוב עם קבוצה ממופה."
   },
   "userEdit": {
     "title": "ערוך משתמש",
@@ -3320,7 +3332,8 @@
       "loadFailed": "טעינת המשתמש נכשלה",
       "saveFailed": "השמירה נכשלה"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "החשבון הזה מנוהל באמצעות כניסה יחידה. האימייל, התפקיד והראוטרים עוקבים אחר קבוצות ספק הזהויות בכל התחברות; את מיפוי הקבוצות משנים בהגדרות › אבטחה.",
+    "suspended": "החשבון הזה מושעה: ההתחברות האחרונה בכניסה יחידה נדחתה כי הקבוצות שלו לא תואמות לאף תפקיד. התפקיד והראוטרים המוצגים הם האחרונים הידועים. החשבון יפעל שוב לאחר ההתחברות המוצלחת הבאה בכניסה יחידה."
   },
   "roles": {
     "toolbarTitle": "ניהול תפקידים והרשאות. תפקידים מובנים לא ניתנים לשינוי.",

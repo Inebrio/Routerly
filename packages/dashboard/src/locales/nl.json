@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "Eenmalige aanmelding (OIDC)",
+      "intro": "Laat mensen inloggen met uw identiteitsprovider. Accounts worden bij de eerste aanmelding aangemaakt; rol en routers komen uit de groepen die de provider doorgeeft. Lokale accounts blijven werken.",
+      "enabled": "Eenmalige aanmelding inschakelen",
+      "enabledHint": "Voegt een knop “Aanmelden met eenmalige aanmelding” toe aan de aanmeldpagina.",
+      "issuer": "Issuer-URL",
+      "clientId": "Client-ID",
+      "clientSecret": "Clientgeheim",
+      "secretKept": "Opgeslagen — laat leeg om het te behouden",
+      "secretNone": "Geen (publieke client, PKCE)",
+      "removeSecret": "Het opgeslagen geheim verwijderen",
+      "redirectUri": "Redirect-URI",
+      "redirectUriHint": "Registreer dit adres bij de identiteitsprovider als toegestane redirect.",
+      "groupsClaim": "Groepenclaim",
+      "groupsClaimHint": "Claim van het ID-token die de groepen van de gebruiker vermeldt.",
+      "defaultRole": "Rol als geen groep overeenkomt",
+      "defaultRoleNone": "Geen — aanmelding weigeren",
+      "defaultRoleHint": "Als er een rol is ingesteld, krijgen gebruikers zonder gekoppelde groep die op elke router.",
+      "mappings": "Groepskoppeling",
+      "mappingsHint": "De eerste overeenkomende regel geeft de rol; alle overeenkomende regels samen geven de routers. Een regel zonder router geeft alle routers. Rol en routers worden bij elke aanmelding bijgewerkt.",
+      "noMappings": "Nog geen regel: niemand kan inloggen tenzij er een standaardrol is ingesteld.",
+      "group": "Groep van de identiteitsprovider",
+      "role": "Rol",
+      "allRouters": "Alle routers",
+      "addRule": "Regel toevoegen",
+      "removeRule": "De regel voor {{group}} verwijderen",
+      "save": "Opslaan",
+      "test": "Verbinding testen",
+      "saved": "Instellingen voor eenmalige aanmelding opgeslagen.",
+      "testOk": "{{issuer}} reageert en publiceert een geldig discovery-document.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "Kan de instellingen voor eenmalige aanmelding niet laden",
+        "saveFailed": "Kan de instellingen voor eenmalige aanmelding niet opslaan",
+        "testFailed": "De identiteitsprovider kon niet worden bereikt"
+      },
+      "sessionMaxHours": "Sessieduur (uren)",
+      "sessionMaxHoursHint": "Na dit aantal uren sinds de aanmelding bij de identiteitsprovider moeten mensen daar opnieuw inloggen. Groepswijzigingen en verwijderingen bij de provider gelden dan (de reeds geopende sessie kan nog maximaal een uur langer duren). Van 1 tot 720.",
+      "publicUrlWarning": "De redirect-URI gebruikt localhost, maar u bevindt zich niet op deze machine. Stel eerst de publieke URL in via Instellingen › Algemeen (CLI: routerly service configure --public-url) en registreer daarna de hier getoonde redirect-URI bij de identiteitsprovider."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "In plaats daarvan een back-upcode gebruiken"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "Aanmelden met eenmalige aanmelding",
+      "or": "of",
+      "failed": "Eenmalige aanmelding mislukt",
+      "errors": {
+        "sso_unreachable": "De identiteitsprovider reageert niet. Probeer het over een paar minuten opnieuw of neem contact op met uw beheerder.",
+        "sso_no_group": "De groepen van uw identiteitsprovider zijn aan geen enkele rol gekoppeld. Vraag uw beheerder om u toegang te geven.",
+        "sso_disabled": "Eenmalige aanmelding is niet ingeschakeld.",
+        "sso_reauth_required": "Uw sessie voor eenmalige aanmelding is beëindigd. Meld u opnieuw aan bij uw identiteitsprovider.",
+        "account_suspended": "Dit account is geblokkeerd: de groepen van de identiteitsprovider komen niet meer overeen met een rol. Neem contact op met uw beheerder."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "Kan gebruikers niet laden",
       "addFailed": "Fout"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "Eenmalige aanmelding",
+    "ssoBadgeHint": "Aangemaakt via eenmalige aanmelding: kan niet inloggen met een wachtwoord.",
+    "suspendedBadge": "Geblokkeerd",
+    "suspendedHint": "De groepen van de identiteitsprovider komen niet meer overeen met een rol. Het account kan Routerly niet gebruiken totdat het opnieuw inlogt met een gekoppelde groep."
   },
   "userEdit": {
     "title": "Gebruiker bewerken",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Kan gebruiker niet laden",
       "saveFailed": "Kan niet opslaan"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "Dit account wordt beheerd via eenmalige aanmelding. E-mail, rol en routers volgen bij elke aanmelding de groepen van de identiteitsprovider; wijzig de groepskoppeling in Instellingen › Beveiliging.",
+    "suspended": "Dit account is geblokkeerd: de laatste aanmelding via eenmalige aanmelding is geweigerd omdat de groepen met geen enkele rol overeenkomen. De getoonde rol en routers zijn de laatst bekende. Het account werkt weer na de volgende geslaagde aanmelding via eenmalige aanmelding."
   },
   "roles": {
     "toolbarTitle": "Rollen en machtigingen beheren. Ingebouwde rollen kunnen niet worden gewijzigd.",

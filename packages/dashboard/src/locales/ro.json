@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "Autentificare unică (OIDC)",
+      "intro": "Permiteți utilizatorilor să se conecteze prin furnizorul dumneavoastră de identitate. Conturile sunt create la prima conectare; rolul și routerele provin din grupurile trimise de furnizor. Conturile locale continuă să funcționeze.",
+      "enabled": "Activează autentificarea unică",
+      "enabledHint": "Adaugă un buton „Conectare prin autentificare unică” pe pagina de conectare.",
+      "issuer": "URL emitent (Issuer)",
+      "clientId": "ID client",
+      "clientSecret": "Secretul clientului",
+      "secretKept": "Salvat — lăsați gol pentru a-l păstra",
+      "secretNone": "Niciunul (client public, PKCE)",
+      "removeSecret": "Elimină secretul salvat",
+      "redirectUri": "URI de redirecționare",
+      "redirectUriHint": "Înregistrați această adresă la furnizorul de identitate ca redirecționare permisă.",
+      "groupsClaim": "Claim de grupuri",
+      "groupsClaimHint": "Claim-ul din tokenul ID care listează grupurile utilizatorului.",
+      "defaultRole": "Rol când niciun grup nu se potrivește",
+      "defaultRoleNone": "Niciunul — refuză conectarea",
+      "defaultRoleHint": "Cu un rol setat, utilizatorii fără grup mapat îl primesc pe fiecare router.",
+      "mappings": "Mapare grupuri",
+      "mappingsHint": "Prima regulă care se potrivește acordă rolul; toate regulile care se potrivesc împreună acordă routerele. O regulă fără router acordă toate routerele. Rolul și routerele sunt actualizate la fiecare conectare.",
+      "noMappings": "Nicio regulă încă: nimeni nu se poate conecta decât dacă este setat un rol implicit.",
+      "group": "Grup al furnizorului de identitate",
+      "role": "Rol",
+      "allRouters": "Toate routerele",
+      "addRule": "Adaugă regulă",
+      "removeRule": "Elimină regula pentru {{group}}",
+      "save": "Salvează",
+      "test": "Testează conexiunea",
+      "saved": "Setările autentificării unice au fost salvate.",
+      "testOk": "{{issuer}} răspunde și publică un document de descoperire valid.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "Nu s-au putut încărca setările autentificării unice",
+        "saveFailed": "Nu s-au putut salva setările autentificării unice",
+        "testFailed": "Furnizorul de identitate nu a putut fi contactat"
+      },
+      "sessionMaxHours": "Durata sesiunii (ore)",
+      "sessionMaxHoursHint": "După acest număr de ore de la conectarea la furnizorul de identitate, utilizatorii trebuie să se conecteze din nou acolo. Modificările și eliminările de grupuri de la furnizor se aplică atunci (sesiunea deja deschisă poate dura încă o oră). De la 1 la 720.",
+      "publicUrlWarning": "URI-ul de redirecționare folosește localhost, dar nu vă aflați pe acest calculator. Setați mai întâi URL-ul public în Setări › General (CLI: routerly service configure --public-url), apoi înregistrați la furnizorul de identitate URI-ul de redirecționare afișat aici."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "Utilizează un cod de backup în schimb"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "Conectare prin autentificare unică",
+      "or": "sau",
+      "failed": "Autentificarea unică a eșuat",
+      "errors": {
+        "sso_unreachable": "Furnizorul de identitate nu răspunde. Încercați din nou peste câteva minute sau contactați administratorul.",
+        "sso_no_group": "Grupurile furnizorului dumneavoastră de identitate nu sunt mapate la niciun rol. Cereți administratorului să vă acorde acces.",
+        "sso_disabled": "Autentificarea unică nu este activată.",
+        "sso_reauth_required": "Sesiunea dumneavoastră de autentificare unică s-a încheiat. Conectați-vă din nou prin furnizorul de identitate.",
+        "account_suspended": "Acest cont este suspendat: grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Contactați administratorul."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "Nu s-a putut încărca utilizatori",
       "addFailed": "Eroare"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "Autentificare unică",
+    "ssoBadgeHint": "Creat prin autentificare unică: nu se poate conecta cu parolă.",
+    "suspendedBadge": "Suspendat",
+    "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat."
   },
   "userEdit": {
     "title": "Editează utilizator",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Nu s-a putut încărca utilizator",
       "saveFailed": "Nu s-a putut salva"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "Acest cont este gestionat prin autentificare unică. E-mailul, rolul și routerele urmează grupurile furnizorului de identitate la fiecare conectare; schimbați maparea grupurilor în Setări › Securitate.",
+    "suspended": "Acest cont este suspendat: ultima conectare prin autentificare unică a fost refuzată deoarece grupurile sale nu se potrivesc cu niciun rol. Rolul și routerele afișate sunt ultimele cunoscute. Contul funcționează din nou după următoarea conectare reușită prin autentificare unică."
   },
   "roles": {
     "toolbarTitle": "Gestionează roluri și permisiuni. Rolurile built-in nu pot fi modificate.",

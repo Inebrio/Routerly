@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "Egyszeri bejelentkezés (OIDC)",
+      "intro": "Engedje, hogy a felhasználók az Ön identitásszolgáltatójával jelentkezzenek be. A fiókok az első bejelentkezéskor jönnek létre; a szerepkört és a routereket a szolgáltató által küldött csoportok határozzák meg. A helyi fiókok továbbra is működnek.",
+      "enabled": "Egyszeri bejelentkezés engedélyezése",
+      "enabledHint": "Hozzáad egy “Bejelentkezés egyszeri bejelentkezéssel” gombot a bejelentkezési oldalhoz.",
+      "issuer": "Kiállító (issuer) URL-je",
+      "clientId": "Kliensazonosító (Client ID)",
+      "clientSecret": "Kliens-secret",
+      "secretKept": "Mentve — hagyja üresen a megtartásához",
+      "secretNone": "Nincs (nyilvános kliens, PKCE)",
+      "removeSecret": "A mentett secret eltávolítása",
+      "redirectUri": "Átirányítási URI",
+      "redirectUriHint": "Regisztrálja ezt a címet az identitásszolgáltatónál engedélyezett átirányításként.",
+      "groupsClaim": "Csoportok claim",
+      "groupsClaimHint": "Az ID token azon claimje, amely a felhasználó csoportjait sorolja fel.",
+      "defaultRole": "Szerepkör, ha egyetlen csoport sem egyezik",
+      "defaultRoleNone": "Nincs — a bejelentkezés elutasítása",
+      "defaultRoleHint": "Beállított szerepkör esetén a hozzárendelt csoport nélküli felhasználók minden routeren megkapják.",
+      "mappings": "Csoport-hozzárendelés",
+      "mappingsHint": "Az első egyező szabály adja a szerepkört; az összes egyező szabály együtt adja a routereket. A router nélküli szabály minden routert megad. A szerepkör és a routerek minden bejelentkezéskor frissülnek.",
+      "noMappings": "Még nincs szabály: senki sem tud bejelentkezni, ha nincs alapértelmezett szerepkör beállítva.",
+      "group": "Identitásszolgáltatói csoport",
+      "role": "Szerepkör",
+      "allRouters": "Minden router",
+      "addRule": "Szabály hozzáadása",
+      "removeRule": "A(z) {{group}} szabályának eltávolítása",
+      "save": "Mentés",
+      "test": "Kapcsolat tesztelése",
+      "saved": "Az egyszeri bejelentkezés beállításai mentve.",
+      "testOk": "A(z) {{issuer}} válaszol, és érvényes discovery dokumentumot tesz közzé.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "Az egyszeri bejelentkezés beállításait nem sikerült betölteni",
+        "saveFailed": "Az egyszeri bejelentkezés beállításait nem sikerült menteni",
+        "testFailed": "Az identitásszolgáltató nem érhető el"
+      },
+      "sessionMaxHours": "Munkamenet hossza (óra)",
+      "sessionMaxHoursHint": "Az identitásszolgáltatónál történt bejelentkezés után ennyi órával a felhasználóknak újra be kell jelentkezniük ott. A szolgáltatónál végzett csoportmódosítások és eltávolítások ekkor lépnek életbe (a már megnyitott munkamenet legfeljebb egy órával tovább tarthat). 1 és 720 között.",
+      "publicUrlWarning": "A redirect URI localhostot használ, de Ön nem ezen a gépen van. Először állítsa be a Public URL-t a Beállítások › Általános oldalon (CLI: routerly service configure --public-url), majd regisztrálja az itt látható redirect URI-t az identitásszolgáltatónál."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "Helyette biztonsági kódot használ"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "Bejelentkezés egyszeri bejelentkezéssel",
+      "or": "vagy",
+      "failed": "Az egyszeri bejelentkezés sikertelen",
+      "errors": {
+        "sso_unreachable": "Az identitásszolgáltató nem válaszol. Próbálja újra néhány perc múlva, vagy forduljon a rendszergazdához.",
+        "sso_no_group": "Az Ön identitásszolgáltatói csoportjai egyetlen szerepkörhöz sincsenek hozzárendelve. Kérjen hozzáférést a rendszergazdától.",
+        "sso_disabled": "Az egyszeri bejelentkezés nincs engedélyezve.",
+        "sso_reauth_required": "Az egyszeri bejelentkezési munkamenet véget ért. Jelentkezzen be újra az identitásszolgáltatójával.",
+        "account_suspended": "Ez a fiók fel van függesztve: az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Forduljon a rendszergazdához."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "Az felhasználók betöltése sikertelen",
       "addFailed": "Hiba"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "Egyszeri bejelentkezés",
+    "ssoBadgeHint": "Egyszeri bejelentkezéssel jött létre: jelszóval nem tud bejelentkezni.",
+    "suspendedBadge": "Felfüggesztve",
+    "suspendedHint": "Az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Amíg újra be nem jelentkezik egy hozzárendelt csoporttal, nem használhatja a Routerlyt."
   },
   "userEdit": {
     "title": "Felhasználó Szerkesztése",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Az felhasználó betöltése sikertelen",
       "saveFailed": "A mentés sikertelen"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "Ezt a fiókot az egyszeri bejelentkezés kezeli. Az e-mail-cím, a szerepkör és a routerek minden bejelentkezéskor követik az identitásszolgáltató csoportjait; a csoport-hozzárendelést a Beállítások › Biztonság oldalon módosíthatja.",
+    "suspended": "Ez a fiók fel van függesztve: az utolsó egyszeri bejelentkezést elutasították, mert a csoportjai egyetlen szerepkörrel sem egyeznek. A megjelenített szerepkör és routerek az utolsó ismertek. A következő sikeres egyszeri bejelentkezés után újra működik."
   },
   "roles": {
     "toolbarTitle": "Kezelje az szerepköröket és az engedélyeket. A beépített szerepkörök nem módosíthatók.",

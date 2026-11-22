@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "การลงชื่อเข้าใช้ครั้งเดียว (OIDC)",
+      "intro": "ให้ผู้ใช้ลงชื่อเข้าใช้ผ่านผู้ให้บริการระบุตัวตนของคุณ บัญชีจะถูกสร้างเมื่อเข้าสู่ระบบครั้งแรก ส่วนบทบาทและเราเตอร์จะมาจากกลุ่มที่ผู้ให้บริการส่งมา บัญชีภายในยังคงใช้งานได้ตามปกติ",
+      "enabled": "เปิดใช้งานการลงชื่อเข้าใช้ครั้งเดียว",
+      "enabledHint": "เพิ่มปุ่ม “ลงชื่อเข้าใช้ด้วย SSO” ในหน้าเข้าสู่ระบบ",
+      "issuer": "URL ผู้ออกโทเค็น (Issuer)",
+      "clientId": "ID ไคลเอนต์",
+      "clientSecret": "ความลับของไคลเอนต์",
+      "secretKept": "บันทึกแล้ว — เว้นว่างไว้เพื่อคงค่าเดิม",
+      "secretNone": "ไม่มี (ไคลเอนต์สาธารณะ, PKCE)",
+      "removeSecret": "ลบความลับที่บันทึกไว้",
+      "redirectUri": "URI เปลี่ยนเส้นทาง",
+      "redirectUriHint": "ลงทะเบียนที่อยู่นี้กับผู้ให้บริการระบุตัวตนเป็นที่อยู่เปลี่ยนเส้นทางที่อนุญาต",
+      "groupsClaim": "Claim ของกลุ่ม",
+      "groupsClaimHint": "Claim ใน ID token ที่ระบุรายชื่อกลุ่มของผู้ใช้",
+      "defaultRole": "บทบาทเมื่อไม่มีกลุ่มที่ตรงกัน",
+      "defaultRoleNone": "ไม่มี — ปฏิเสธการเข้าสู่ระบบ",
+      "defaultRoleHint": "เมื่อกำหนดบทบาทไว้ ผู้ใช้ที่ไม่มีกลุ่มที่แมปไว้จะได้รับบทบาทนั้นในทุกเราเตอร์",
+      "mappings": "การแมปกลุ่ม",
+      "mappingsHint": "กฎแรกที่ตรงกันจะกำหนดบทบาท ส่วนกฎทั้งหมดที่ตรงกันรวมกันจะกำหนดเราเตอร์ กฎที่ไม่ระบุเราเตอร์จะให้ทุกเราเตอร์ บทบาทและเราเตอร์จะอัปเดตทุกครั้งที่เข้าสู่ระบบ",
+      "noMappings": "ยังไม่มีกฎ: จะไม่มีใครเข้าสู่ระบบได้ เว้นแต่จะกำหนดบทบาทเริ่มต้นไว้",
+      "group": "กลุ่มของผู้ให้บริการระบุตัวตน",
+      "role": "บทบาท",
+      "allRouters": "ทุกเราเตอร์",
+      "addRule": "เพิ่มกฎ",
+      "removeRule": "ลบกฎของ {{group}}",
+      "save": "บันทึก",
+      "test": "ทดสอบการเชื่อมต่อ",
+      "saved": "บันทึกการตั้งค่าการลงชื่อเข้าใช้ครั้งเดียวแล้ว",
+      "testOk": "{{issuer}} ตอบสนองและเผยแพร่เอกสาร discovery ที่ถูกต้อง",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "ไม่สามารถโหลดการตั้งค่าการลงชื่อเข้าใช้ครั้งเดียวได้",
+        "saveFailed": "ไม่สามารถบันทึกการตั้งค่าการลงชื่อเข้าใช้ครั้งเดียวได้",
+        "testFailed": "ไม่สามารถเชื่อมต่อกับผู้ให้บริการระบุตัวตนได้"
+      },
+      "sessionMaxHours": "ระยะเวลาเซสชัน (ชั่วโมง)",
+      "sessionMaxHoursHint": "เมื่อครบจำนวนชั่วโมงนี้นับจากการเข้าสู่ระบบกับผู้ให้บริการระบุตัวตน ผู้ใช้ต้องลงชื่อเข้าใช้ที่นั่นอีกครั้ง การเปลี่ยนแปลงและการลบกลุ่มที่ผู้ให้บริการจะมีผลในตอนนั้น (เซสชันที่เปิดอยู่แล้วอาจอยู่ต่อได้อีกสูงสุดหนึ่งชั่วโมง) ตั้งแต่ 1 ถึง 720",
+      "publicUrlWarning": "URI เปลี่ยนเส้นทางใช้ localhost แต่คุณไม่ได้อยู่บนเครื่องนี้ ให้ตั้งค่า URL สาธารณะก่อนที่ การตั้งค่า › ทั่วไป (CLI: routerly service configure --public-url) จากนั้นลงทะเบียน URI เปลี่ยนเส้นทางที่แสดงที่นี่กับผู้ให้บริการระบุตัวตน"
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "ใช้รหัสสำรองแทน"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "ลงชื่อเข้าใช้ด้วย SSO",
+      "or": "หรือ",
+      "failed": "การลงชื่อเข้าใช้ครั้งเดียวล้มเหลว",
+      "errors": {
+        "sso_unreachable": "ผู้ให้บริการระบุตัวตนไม่ตอบสนอง ลองใหม่อีกครั้งในอีกไม่กี่นาที หรือติดต่อผู้ดูแลระบบของคุณ",
+        "sso_no_group": "กลุ่มของผู้ให้บริการระบุตัวตนของคุณไม่ได้ถูกแมปกับบทบาทใดเลย โปรดขอให้ผู้ดูแลระบบให้สิทธิ์การเข้าถึงแก่คุณ",
+        "sso_disabled": "ไม่ได้เปิดใช้งานการลงชื่อเข้าใช้ครั้งเดียว",
+        "sso_reauth_required": "เซสชันการลงชื่อเข้าใช้ครั้งเดียวของคุณสิ้นสุดแล้ว โปรดลงชื่อเข้าใช้อีกครั้งผ่านผู้ให้บริการระบุตัวตนของคุณ",
+        "account_suspended": "บัญชีนี้ถูกระงับ: กลุ่มของผู้ให้บริการระบุตัวตนไม่ตรงกับบทบาทใดอีกต่อไป โปรดสอบถามผู้ดูแลระบบของคุณ"
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "ไม่สามารถโหลดผู้ใช้",
       "addFailed": "ข้อผิดพลาด"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "การลงชื่อเข้าใช้ครั้งเดียว",
+    "ssoBadgeHint": "สร้างโดยการลงชื่อเข้าใช้ครั้งเดียว: ไม่สามารถลงชื่อเข้าใช้ด้วยรหัสผ่านได้",
+    "suspendedBadge": "ถูกระงับ",
+    "suspendedHint": "กลุ่มของผู้ให้บริการระบุตัวตนไม่ตรงกับบทบาทใดอีกต่อไป จะใช้ Routerly ไม่ได้จนกว่าจะลงชื่อเข้าใช้อีกครั้งด้วยกลุ่มที่แมปไว้"
   },
   "userEdit": {
     "title": "แก้ไขผู้ใช้",
@@ -3320,7 +3332,8 @@
       "loadFailed": "ไม่สามารถโหลดผู้ใช้",
       "saveFailed": "ไม่สามารถบันทึก"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "บัญชีนี้จัดการโดยการลงชื่อเข้าใช้ครั้งเดียว อีเมล บทบาท และเราเตอร์จะเป็นไปตามกลุ่มของผู้ให้บริการระบุตัวตนทุกครั้งที่เข้าสู่ระบบ หากต้องการเปลี่ยนการแมปกลุ่ม ไปที่ การตั้งค่า › ความปลอดภัย",
+    "suspended": "บัญชีนี้ถูกระงับ: การลงชื่อเข้าใช้ครั้งเดียวครั้งล่าสุดถูกปฏิเสธเพราะกลุ่มไม่ตรงกับบทบาทใด บทบาทและเราเตอร์ที่แสดงเป็นค่าล่าสุดที่ทราบ บัญชีจะใช้งานได้อีกครั้งหลังลงชื่อเข้าใช้ครั้งเดียวสำเร็จ"
   },
   "roles": {
     "toolbarTitle": "จัดการบทบาทและสิทธิอนุญาต บทบาทในตัวไม่สามารถแก้ไขได้",

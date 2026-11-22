@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "Single sign-on (SSO, OIDC)",
+      "intro": "Hayaang mag-sign in ang mga tao gamit ang inyong identity provider. Nagagawa ang mga account sa unang login; ang role at mga router ay galing sa mga grupong ipinapadala ng provider. Patuloy na gumagana ang mga lokal na account.",
+      "enabled": "I-enable ang single sign-on",
+      "enabledHint": "Nagdaragdag ng button na “Mag-sign in gamit ang single sign-on” sa login page.",
+      "issuer": "URL ng issuer",
+      "clientId": "ID ng client",
+      "clientSecret": "Secret ng client",
+      "secretKept": "Naka-save — iwanang blangko para panatilihin",
+      "secretNone": "Wala (public client, PKCE)",
+      "removeSecret": "Alisin ang naka-save na secret",
+      "redirectUri": "URI ng redirect",
+      "redirectUriHint": "I-register ang address na ito sa identity provider bilang pinapayagang redirect.",
+      "groupsClaim": "Claim ng mga grupo",
+      "groupsClaimHint": "Claim ng ID token na naglilista ng mga grupo ng user.",
+      "defaultRole": "Role kapag walang tumutugmang grupo",
+      "defaultRoleNone": "Wala — tanggihan ang login",
+      "defaultRoleHint": "Kapag may nakatakdang role, makukuha ito ng mga user na walang naka-map na grupo sa bawat router.",
+      "mappings": "Pag-map ng grupo",
+      "mappingsHint": "Ang unang tumutugmang panuntunan ang nagbibigay ng role; ang lahat ng tumutugmang panuntunan nang magkakasama ang nagbibigay ng mga router. Ang panuntunang walang router ay nagbibigay ng lahat ng router. Ina-update ang role at mga router sa bawat login.",
+      "noMappings": "Wala pang panuntunan: walang makakapag-sign in maliban kung may default na role.",
+      "group": "Grupo ng identity provider",
+      "role": "Tungkulin",
+      "allRouters": "Lahat ng router",
+      "addRule": "Magdagdag ng panuntunan",
+      "removeRule": "Alisin ang panuntunan para sa {{group}}",
+      "save": "I-save",
+      "test": "Subukan ang koneksyon",
+      "saved": "Na-save ang mga setting ng single sign-on.",
+      "testOk": "Sumasagot ang {{issuer}} at naglalathala ng wastong discovery document.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "Hindi ma-load ang mga setting ng single sign-on",
+        "saveFailed": "Hindi ma-save ang mga setting ng single sign-on",
+        "testFailed": "Hindi maabot ang identity provider"
+      },
+      "sessionMaxHours": "Haba ng session (oras)",
+      "sessionMaxHoursHint": "Pagkalipas ng ganitong karaming oras mula sa login sa identity provider, kailangang mag-sign in muli roon ang mga tao. Ipapatupad na noon ang mga pagbabago at pagtanggal ng grupo sa provider (ang session na bukas na ay maaaring tumagal nang hanggang isang oras pa). Mula 1 hanggang 720.",
+      "publicUrlWarning": "Gumagamit ng localhost ang redirect URI, pero wala kayo sa makinang ito. Itakda muna ang Public URL sa Mga Setting › Pangkalahatan (CLI: routerly service configure --public-url), pagkatapos ay i-register sa identity provider ang redirect URI na ipinapakita rito."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "Gamitin ang backup code sa halip"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "Mag-sign in gamit ang single sign-on",
+      "or": "o",
+      "failed": "Nabigo ang single sign-on",
+      "errors": {
+        "sso_unreachable": "Hindi sumasagot ang identity provider. Subukan muli pagkalipas ng ilang minuto o makipag-ugnayan sa inyong administrator.",
+        "sso_no_group": "Hindi naka-map sa anumang role ang mga grupo ng inyong identity provider. Hilingin sa inyong administrator na bigyan kayo ng access.",
+        "sso_disabled": "Hindi naka-enable ang single sign-on.",
+        "sso_reauth_required": "Tapos na ang inyong single sign-on session. Mag-sign in muli gamit ang inyong identity provider.",
+        "account_suspended": "Naka-suspend ang account na ito: hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Magtanong sa inyong administrator."
+      }
     }
   },
   "setup": {
@@ -3304,7 +3314,9 @@
       "addFailed": "Error"
     },
     "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadgeHint": "Ginawa ng single sign-on: hindi ito makakapag-sign in gamit ang password.",
+    "suspendedBadge": "Naka-suspend",
+    "suspendedHint": "Hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Hindi nito magagamit ang Routerly hanggang sa mag-sign in itong muli gamit ang naka-map na grupo."
   },
   "userEdit": {
     "title": "I-edit ang User",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Nabigong i-load ang user",
       "saveFailed": "Nabigong i-save"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "Pinamamahalaan ng single sign-on ang account na ito. Ang email, role at mga router ay sumusunod sa mga grupo ng identity provider sa bawat login; baguhin ang pag-map ng grupo sa Mga Setting › Seguridad.",
+    "suspended": "Naka-suspend ang account na ito: tinanggihan ang huling single sign-on login dahil walang role na tumutugma sa mga grupo nito. Ang ipinapakitang role at mga router ay ang huling alam. Gagana itong muli pagkatapos ng susunod na matagumpay na single sign-on login."
   },
   "roles": {
     "toolbarTitle": "Pamahalaan ang mga role at permiso. Hindi maaaring baguhin ang mga built-in na role.",

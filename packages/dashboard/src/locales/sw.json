@@ -1358,40 +1358,43 @@
       "mcpServers": "MCP servers"
     },
     "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
+      "title": "Kuingia mara moja (OIDC)",
+      "intro": "Waruhusu watu waingie kwa mtoa huduma wako wa utambulisho. Akaunti huundwa wakati wa kuingia kwa mara ya kwanza; jukumu na ruta hutoka kwenye vikundi vinavyotumwa na mtoa huduma. Akaunti za ndani zinaendelea kufanya kazi.",
+      "enabled": "Washa kuingia mara moja",
+      "enabledHint": "Huongeza kitufe cha “Ingia kwa kuingia mara moja” kwenye ukurasa wa kuingia.",
+      "issuer": "URL ya Issuer",
+      "clientId": "ID ya mteja",
+      "clientSecret": "Siri ya mteja",
+      "secretKept": "Imehifadhiwa — iache wazi ili kuiweka",
+      "secretNone": "Hakuna (mteja wa umma, PKCE)",
+      "removeSecret": "Ondoa siri iliyohifadhiwa",
+      "redirectUri": "URI ya uelekezaji",
+      "redirectUriHint": "Sajili anwani hii kwa mtoa huduma wa utambulisho kama anwani ya uelekezaji iliyoruhusiwa.",
+      "groupsClaim": "Dai la vikundi",
+      "groupsClaimHint": "Dai la ID token linaloorodhesha vikundi vya mtumiaji.",
+      "defaultRole": "Jukumu endapo hakuna kikundi kinacholingana",
+      "defaultRoleNone": "Hakuna — kataa kuingia",
+      "defaultRoleHint": "Ikiwa jukumu limewekwa, watumiaji wasio na kikundi kilichopangiwa hulipata kwenye kila ruta.",
+      "mappings": "Ramani ya vikundi",
+      "mappingsHint": "Kanuni ya kwanza inayolingana hutoa jukumu; kanuni zote zinazolingana kwa pamoja hutoa ruta. Kanuni isiyo na ruta hutoa ruta zote. Jukumu na ruta husasishwa kila mtu anapoingia.",
+      "noMappings": "Bado hakuna kanuni: hakuna anayeweza kuingia isipokuwa jukumu chaguomsingi limewekwa.",
+      "group": "Kikundi cha mtoa huduma wa utambulisho",
+      "role": "Jukumu",
+      "allRouters": "Ruta zote",
+      "addRule": "Ongeza kanuni",
+      "removeRule": "Ondoa kanuni ya {{group}}",
+      "save": "Hifadhi",
+      "test": "Jaribu muunganisho",
+      "saved": "Mipangilio ya kuingia mara moja imehifadhiwa.",
+      "testOk": "{{issuer}} inajibu na inachapisha hati halali ya discovery.",
       "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      }
+        "loadFailed": "Imeshindwa kupakia mipangilio ya kuingia mara moja",
+        "saveFailed": "Imeshindwa kuhifadhi mipangilio ya kuingia mara moja",
+        "testFailed": "Mtoa huduma wa utambulisho hakufikiwa"
+      },
+      "sessionMaxHours": "Muda wa kipindi (saa)",
+      "sessionMaxHoursHint": "Baada ya saa hizi tangu kuingia kwa mtoa huduma wa utambulisho, watu lazima waingie huko tena. Mabadiliko ya vikundi na uondoaji kwa mtoa huduma huanza kutumika wakati huo (kipindi kilichofunguliwa tayari kinaweza kudumu hadi saa moja zaidi). Kuanzia 1 hadi 720.",
+      "publicUrlWarning": "URI ya uelekezaji inatumia localhost, lakini hauko kwenye mashine hii. Weka URL ya umma kwanza katika Mipangilio › Jumla (CLI: routerly service configure --public-url), kisha sajili URI ya uelekezaji inayoonyeshwa hapa kwa mtoa huduma wa utambulisho."
     }
   },
   "routers": {
@@ -2827,9 +2830,16 @@
       "useBackupInstead": "Tumia koodi ya msaada badala"
     },
     "sso": {
-      "button": "Sign in with single sign-on",
-      "or": "or",
-      "failed": "Single sign-on failed"
+      "button": "Ingia kwa kuingia mara moja",
+      "or": "au",
+      "failed": "Kuingia mara moja kumeshindwa",
+      "errors": {
+        "sso_unreachable": "Mtoa huduma wa utambulisho hajibu. Jaribu tena baada ya dakika chache au wasiliana na msimamizi wako.",
+        "sso_no_group": "Vikundi vyako vya mtoa huduma wa utambulisho havijapangiwa jukumu lolote. Muulize msimamizi wako akupe ufikiaji.",
+        "sso_disabled": "Kuingia mara moja hakujawashwa.",
+        "sso_reauth_required": "Kipindi chako cha kuingia mara moja kimeisha. Ingia tena kwa mtoa huduma wako wa utambulisho.",
+        "account_suspended": "Akaunti hii imesimamishwa: vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Muulize msimamizi wako."
+      }
     }
   },
   "setup": {
@@ -3303,8 +3313,10 @@
       "loadFailed": "Kushindwa kupakia watumiaji",
       "addFailed": "Hitilafu"
     },
-    "ssoBadge": "SSO",
-    "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password."
+    "ssoBadge": "Kuingia mara moja",
+    "ssoBadgeHint": "Imeundwa kwa kuingia mara moja: haiwezi kuingia kwa nenosiri.",
+    "suspendedBadge": "Imesimamishwa",
+    "suspendedHint": "Vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Haiwezi kutumia Routerly hadi iingie tena na kikundi kilichopangiwa."
   },
   "userEdit": {
     "title": "Hariri Mtumiaji",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Kushindwa kupakia mtumiaji",
       "saveFailed": "Kushindwa kuhifadhi"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in Settings › Security."
+    "ssoManaged": "Akaunti hii inasimamiwa kwa kuingia mara moja. Barua pepe, jukumu na ruta hufuata vikundi vya mtoa huduma wa utambulisho kila mtu anapoingia; badilisha ramani ya vikundi katika Mipangilio › Usalama.",
+    "suspended": "Akaunti hii imesimamishwa: kuingia mara moja kwa mwisho kulikataliwa kwa sababu vikundi vyake havilingani na jukumu lolote. Jukumu na ruta zinazoonyeshwa ni za mwisho zinazojulikana. Itafanya kazi tena baada ya kuingia mara moja kwa mafanikio."
   },
   "roles": {
     "toolbarTitle": "Simamia majukumu na ruhusa. Majukumu iliyojengwa ndani haiwezi kuboreshwa.",
