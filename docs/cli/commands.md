@@ -70,6 +70,30 @@ routerly catalog repos disable <url>
 
 Disable a repository without removing it from the list. Disabled repos are not fetched.
 
+### `routerly catalog repos probe`
+
+```
+routerly catalog repos probe <url> [--json]
+```
+
+Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. Same check as the dashboard "Test" button (`GET /api/catalog/probe`).
+
+### `routerly catalog repos edit`
+
+```
+routerly catalog repos edit <url> [--url <newUrl>] [--channel <channel>] [--clear-channel]
+```
+
+Change the URL or channel of a repository. Its position and enabled state are kept. Requires `settings:write` permission.
+
+### `routerly catalog repos move`
+
+```
+routerly catalog repos move <url> (--to <position> | --up | --down | --first | --last)
+```
+
+Reorder repositories. Order is priority: the first repository is checked first. `--to` is 1-based. Requires `settings:write` permission, also when the position does not change (the command always writes).
+
 ### `routerly catalog refresh`
 
 ```
@@ -104,10 +128,10 @@ List all modules with version and dependencies.
 [
   {
     "id": "guardrails",
-    "version": "0.5.4",
+    "version": "0.6.0",
     "enabled": true,
     "alwaysOn": true,
-    "dependsOn": []
+    "dependsOn": ["reverse-proxy"]
   }
 ]
 ```
@@ -211,6 +235,8 @@ routerly connections sync <idOrLabel> [--json]
 Re-sync one connection with the provider catalog (needs `connections:manage`). Prints the models added (disabled, marked new), flagged unavailable, restored and skipped. Fails with exit code 1 if catalog sync is off for the connection.
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
+
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section. See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections models`
 
@@ -395,6 +421,7 @@ Display all details of a model, including pricing, context window, capabilities,
 - Model configuration (ID, provider, endpoint, API key status, enabled flag)
 - Pricing (input/output/cache rates, pricing tiers, context window)
 - Capabilities (tools, thinking, vision, JSON, embedding, streaming, audio, decision) and, for a decision model, its kind and the third-party data notice
+- For capabilities taken from the catalog (not overridden), one `<capability> source` line per declared value: the official page URL, or `not declared`
 - Catalog tracking section (only if the model is linked to a catalog entry):
   - **Auto-synced fields** - fields currently tracking the catalog
   - **Overridden fields** - locked fields with their catalog defaults shown
@@ -799,6 +826,39 @@ routerly router privacy clear <router> [--json]
 ```
 
 Removes the router's own requirements (a bound profile's stay). Output: `✓ Privacy requirements cleared for "my-api".` Requires `router:write`.
+### Response rewrite - `routerly router rewrite`
+
+Rewrite the final text answer with a model that adds no watermark. Off by default; never proves a watermark is gone. See [Guide: Response rewrite](../guides/response-rewrite.md).
+
+#### `routerly router rewrite show <router>`
+
+Show the rewrite settings. `--json` prints `{ "rewrite": <config> }`, or `{ "rewrite": null }`. Without a config: `Rewrite not configured (off: no extra call, the response is untouched)`.
+
+#### `routerly router rewrite set <router>`
+
+Create or modify the rewrite. Only the options you pass change. At least one option is required; enabling needs a model.
+
+| Option | Description |
+|--------|-------------|
+| `--enable` / `--disable` | Turn it on (needs `--model`) or off; the settings are kept |
+| `--model <id>` | Chat model that rewrites (local/Ollama or OpenAI-compatible, no watermark in its serving) |
+| `--intensity <level>` | `light` (default), `medium`, `strong` |
+| `--timeout <ms>` | Model call timeout (default 30000) |
+| `--max-input <chars>` / `--max-output <chars>` | Longest answer rewritten (20000) / longest rewrite accepted (30000) |
+| `--max-cost <usd>` | Ceiling on the extra cost of one rewrite |
+| `--stream-max-chars <chars>` / `--stream-timeout <ms>` | Streaming hold limits (20000 / 60000) |
+| `--json` | Print the stored rewrite as JSON |
+
+```bash
+routerly router rewrite set my-api --enable --model ollama/llama3 --intensity light
+routerly router rewrite set my-api --max-cost 0.01 --timeout 20000
+routerly router rewrite set my-api --disable
+```
+
+#### `routerly router rewrite clear <router>`
+
+Remove the rewrite settings of a router.
+
 ### Compactor - `routerly router compactor`
 
 Fit the request into the context window of the model of each attempt. Off by default. See [Concepts: Compactor](../concepts/compactor.md).
@@ -927,7 +987,7 @@ removed. Reorder it like any other entry with `model reorder`.
 
 #### `routerly router model list <router>`
 
-List target models configured in the router, with their routing guidance. On a
+List the models configured in the router, with their type (`chat` or `embedding`) and routing guidance. Embedding models are for clients calling `/v1/embeddings` and are never used for chat. On a
 passthrough router, the pass-through entry is shown as `(pass-through)
 __passthrough__`.
 
@@ -1365,7 +1425,7 @@ routerly integrations add --type otel --name "OTEL Collector" \
 
 | Option | Description |
 |--------|-------------|
-| `--endpoint <url>` | Required. Base URL of the OTLP receiver (e.g. `http://localhost:4318`). Routerly appends `/v1/metrics`, and `/v1/traces` when trace export is on. |
+| `--endpoint <url>` | Required. Base URL of the OTLP receiver (e.g. `http://localhost:4318`). Routerly appends `/v1/metrics`, and `/v1/traces` when trace export is on. A trailing `/v1/traces` or `/v1/metrics` pasted by mistake is removed. |
 | `--protocol <proto>` | Required. `http` or `grpc` (default: `http`) |
 | `--header <key=value>` | Optional custom header (repeatable, format: `Key: Value`) |
 
@@ -1570,21 +1630,21 @@ routerly role list [--json]
 ### `routerly role add`
 
 ```
-routerly role add --name <name> --permissions <perm1,perm2,...>
+routerly role add --id <id> --name <name> [--permissions <perm1,perm2,...>]
 ```
 
-Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `role:write`, `report:read`, `audit:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`.
+Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `trace:capture`, `trace:read`.
 
 ### `routerly role edit`
 
 ```
-routerly role edit --name <name> --permissions <perm1,perm2,...>
+routerly role edit <id> [--name <name>] [--permissions <perm1,perm2,...>]
 ```
 
 ### `routerly role remove`
 
 ```
-routerly role remove --name <name>
+routerly role remove <id>
 ```
 
 ---
@@ -3321,6 +3381,8 @@ routerly report calls --type embedding --limit 10
 routerly report calls --caller routing --limit 10
 routerly report calls --token 3f2b1c4d-9a8b-4c7d-8e6f-1a2b3c4d5e6f
 ```
+
+Requests still being served are listed first with the status `pending`. The row shows the token, the model being tried, the models lined up after it (`then: …`) and whether the compactor summary came from the cache (`summary: cached`). Tokens and cost show `-` until the call ends. `--type` and `--caller` hide pending rows, because those values are not known yet. `--json` prints only the finished records. The pending entries are in `inFlight` of `GET /api/usage`.
 
 An unknown `--type` or `--caller` value exits 1 with the list of accepted values, rather than returning an empty report.
 

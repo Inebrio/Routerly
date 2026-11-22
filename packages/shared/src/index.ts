@@ -174,6 +174,8 @@ export {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729)
+export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
+export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
 export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS } from './types/compactor.js';
 export type {
   CompactorMode,
@@ -211,6 +213,8 @@ export {
   isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
 } from './types/config.js';
 export type { CatalogSyncSummary } from './types/config.js';
+export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind } from './types/config.js';
+export { quotaWindowKind } from './types/config.js';
 export { PROVIDERS } from './types/config.js';
 
 // Call configuration (effort / max output tokens / verbosity by request complexity)
@@ -257,7 +261,7 @@ export type {
 // Unified call timeline (ROUT-563)
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
 export type {
-  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup,
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup, InFlightRequest,
 } from './types/timeline.js';
 
 // Experiments: A/B tests that pick a whole router per request (T70)

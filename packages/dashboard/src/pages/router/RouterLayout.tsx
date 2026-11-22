@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, Outlet, NavLink, useLocation } from 'react-router-dom';
-import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, LayoutDashboard, Shuffle, FlaskConical } from 'lucide-react';
+import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, PenLine, LayoutDashboard, Shuffle, FlaskConical } from 'lucide-react';
 import { useAuth } from '../../AuthContext';
 import { getRouters, type Router, type RouterKind } from '../../api';
 import { EffectiveProfiles } from '../../components/EffectivePolicies';
@@ -42,6 +42,7 @@ export function RouterLayout() {
     { id: 'routing', label: t('routers.layout.tabs.routing'), icon: <Route size={16} />, disabled: isNew },
     { id: 'optimizer', label: t('routers.layout.tabs.optimizer'), icon: <Gauge size={16} />, disabled: isNew },
     ...(router?.kind === 'router' && can('optimizers:read') ? [{ id: 'compactor', label: t('routers.layout.tabs.compactor'), icon: <Minimize2 size={16} /> }] : []),
+    ...(router?.kind === 'router' && can('optimizers:read') ? [{ id: 'rewrite', label: t('routers.layout.tabs.rewrite'), icon: <PenLine size={16} /> }] : []),
     { id: 'security', label: t('routers.layout.tabs.security'), icon: <Shield size={16} />, disabled: isNew },
     { id: 'token', label: t('routers.layout.tabs.token'), icon: <Key size={16} />, disabled: isNew },
     { id: 'users', label: t('routers.layout.tabs.users'), icon: <Users size={16} />, disabled: isNew },

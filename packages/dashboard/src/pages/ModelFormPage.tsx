@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
-import { Plus, X, ChevronDown, ArrowLeft, FlaskConical } from 'lucide-react';
+import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
 import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import type { PrivacyMetadata } from '@routerly/shared';
@@ -170,7 +170,7 @@ const EMPTY_TIER: TierRow = {
 const EDITABLE_CAPABILITY_KEYS = CAPABILITY_KEYS.filter(k => k !== 'decision');
 
 /** Declared capabilities as the form edits them: canonical `tools`, no derived `decision`. */
-function editableCapabilities(caps: ModelCapabilities | undefined): ModelCapabilities {
+function editableCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities {
   const { decision: _derived, ...rest } = normalizeCapabilities(caps as Parameters<typeof normalizeCapabilities>[0]) ?? {};
   return rest;
 }
@@ -215,37 +215,38 @@ function generateId(provider: string, modelId: string, existingIds: string[]): s
 }
 
 // ── Component ──────────────────────────────────────────────────────────────────
-interface FormProps {
-  /** Model to edit (raw id); omitted = the route param, or creation. */
-  modelId?: string | undefined;
-  /** Connection preselected when creating; omitted = the `connection` query param. */
-  connectionId?: string | undefined;
-  /** Embedded in a drawer: called instead of navigating after a save. */
-  onSaved?: () => void;
-  onCancel?: () => void;
+/** Hostname of an http(s) URL, null otherwise: a catalog source is shown as a link only when it is a web page. */
+function httpHost(url: string): string | null {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.hostname : null;
+  } catch {
+    return null;
+  }
 }
 
-/** Route page (deep link) and drawer content: same form, `onSaved` marks the embedded use. */
-export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, onCancel }: FormProps = {}) {
+/** Dedicated page: create (`/models/new`) or edit (`/models/:id`). `?from=connection&connection=ID` returns to that connection. */
+export function ModelFormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id: routeId } = useParams<{ id?: string }>();
-  const id = modelId ?? routeId;
-  const embedded = Boolean(onSaved);
+  const id = routeId;
   const [searchParams] = useSearchParams();
   const { state: locationState } = useLocation();
   const catalogEntry = (locationState as { catalogEntry?: CatalogEntry } | null)?.catalogEntry ?? null;
   const cloneSourceId = searchParams.get('clone') ? decodeURIComponent(searchParams.get('clone')!) : null;
   const prefillProvider = searchParams.get('provider');
   const prefillModelId = searchParams.get('modelId');
-  const prefillConnection = connectionProp ?? searchParams.get('connection');
+  const prefillConnection = searchParams.get('connection');
   // Opened from Discovery: saving or cancelling returns there, keeping the connection.
   const backTo = searchParams.get('from') === 'discover'
     ? `/dashboard/models/discover${prefillConnection ? `?connection=${encodeURIComponent(prefillConnection)}` : ''}`
-    : '/dashboard/models';
+    : searchParams.get('from') === 'connection'
+      ? (prefillConnection ? `/dashboard/connections/${encodeURIComponent(prefillConnection)}` : '/dashboard/connections')
+      : '/dashboard/models';
   const isEditing = Boolean(id);
   const isCloning = Boolean(cloneSourceId);
-  const editingModelId = isEditing ? (modelId ?? decodeURIComponent(id!)) : null;
+  const editingModelId = isEditing ? decodeURIComponent(id!) : null;
 
   const [catalog, setCatalog] = useState<ProviderCatalog>({});
   const PROVIDERS = Object.keys(catalog);
@@ -740,7 +741,9 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
         ...(form.provider === 'custom' && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
         inputPerMillion: parseFloat(form.inputPerMillion) || 0,
         outputPerMillion: parseFloat(form.outputPerMillion) || 0,
-        ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) } : {}),
+        // Omitted keeps the stored price on update: a field emptied on a model that had one is sent as null.
+        ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) }
+          : editingModelId && models.find(m => m.id === editingModelId)?.cost.cachePerMillion != null ? { cachePerMillion: null } : {}),
         ...(form.cacheWritePerMillion ? { cacheWritePerMillion: parseFloat(form.cacheWritePerMillion) } : {}),
         ...(form.contextWindow ? { contextWindow: parseInt(form.contextWindow, 10) } : {}),
         // Empty on edit resets to the default (null); empty on create just omits it.
@@ -761,14 +764,14 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
       } else {
         await createModel(payload);
       }
-      if (onSaved) onSaved(); else navigate(backTo);
+      navigate(backTo);
     } catch (e) {
       setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
       setSaving(false);
     }
   }
 
-  const goBack = () => (onCancel ? onCancel() : navigate(backTo));
+  const goBack = () => navigate(backTo);
 
   const providerModels = PROVIDER_MODELS[form.provider] ?? [];
   const selectedPreset = providerModels.find(m => m.id === form.id);
@@ -787,15 +790,15 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
 
   return (
     <>
-      {!embedded && <div className="page-header">
+      <div className="page-header">
         <button className="btn-icon" onClick={goBack} style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
           <ArrowLeft size={16} /><span style={{ marginLeft: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('models.form.backToModels')}</span>
         </button>
         <h1>{editingModelId ? t('models.form.title.edit') : isCloning ? t('models.form.title.clone') : t('models.form.title.add')}</h1>
         <p>{editingModelId ? t('models.form.subtitle.edit', { id: editingModelId }) : isCloning ? t('models.form.subtitle.clone', { id: cloneSourceId }) : t('models.form.subtitle.add')}</p>
-      </div>}
+      </div>
 
-      <div className={embedded ? undefined : 'page-body'}>
+      <div className="page-body">
         <form onSubmit={handleSave} autoComplete="off" style={{ maxWidth: 800 }}>
           {err && <div className="form-error">{err}</div>}
           {!canWrite && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'model:write' })}</div>}
@@ -998,6 +1001,17 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
                       <option value="yes">{t('models.form.capabilities.yes')}</option>
                       <option value="no">{t('models.form.capabilities.no')}</option>
                     </select>
+                    {caps[k] !== undefined && catalogDefaults?.capabilities && !fieldOverrides.capabilities && (() => {
+                      const src = catalogDefaults.capabilitySources?.[k];
+                      const host = src ? httpHost(src) : null;
+                      return (
+                        <div className="capability-source" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
+                          {host
+                            ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{host} <ExternalLink size={11} aria-hidden /></a></>
+                            : t('models.form.capabilities.sourceUndeclared')}
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>

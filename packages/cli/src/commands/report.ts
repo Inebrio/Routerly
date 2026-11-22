@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText } from '../lib/call-config.js';
@@ -30,6 +30,8 @@ interface UsageByModel {
 }
 
 interface UsageResponse {
+  /** Requests still being served (no tokens or cost yet). */
+  inFlight?: InFlightRequest[];
   summary: {
     /** Null when no successful call has a known cost (ROUT-778). */
     totalCost: number | null;
@@ -353,6 +355,20 @@ Examples:
         const table = new Table({
           head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In Tokens', 'Out Tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
+
+        // The service already applies the filters to in-flight requests (type and caller leave them out).
+        for (const f of data.inFlight ?? []) {
+          const then = (f.routing?.models ?? []).filter(m => m !== f.modelId);
+          const model = [
+            `${f.modelId ?? '-'}${f.routedBy === 'exception' ? ' (exception)' : ''}`,
+            ...(then.length > 0 ? [chalk.dim(`then: ${then.join(', ')}`)] : []),
+            ...(f.summaryCached !== undefined ? [chalk.dim(f.summaryCached ? 'summary: cached' : 'summary: computed')] : []),
+          ].join('\n');
+          table.push([
+            new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), f.tokenId ? f.tokenId.slice(0, 8) : '-', model, '-', '-',
+            '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
+          ]);
+        }
 
         for (const r of limited) {
           const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);

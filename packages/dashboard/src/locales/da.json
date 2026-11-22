@@ -426,6 +426,7 @@
       "weight": "vægt {{value}}",
       "allScores": "alle scorer",
       "noPolicyData": "Ingen politikdata (posten kan være korrupt eller fra en ældre version)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "FORESPØRGSELSBARRIERE BLOKERET",
       "requestGuardrailTriggered": "FORESPØRGSELSBARRIERE UDLØST",
       "responseGuardrailBlocked": "SVARBARRIERE BLOKERET",
@@ -479,7 +480,15 @@
         "summaryCost": "resumé pris",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -945,7 +954,6 @@
         "roleWrite": "Roller – Skriv",
         "auditRead": "Revisionslog – Læs",
         "modulesRead": "Moduler – Læs",
-        "modulesManage": "Moduler – Administrer",
         "connectionsRead": "Forbindelser – Læs",
         "connectionsManage": "Forbindelser – Administrer",
         "resilienceRead": "Robusthed – Læs",
@@ -1385,7 +1393,8 @@
         "users": "Brugere",
         "usage": "Forbrug",
         "test": "Test",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite"
       },
       "backToRouters": "Tilbage til routere",
       "backToRoutersTitle": "Tilbage til routere",
@@ -1620,6 +1629,14 @@
         "kindPattern": "Pattern",
         "rank": "Regel {{n}} af {{total}}",
         "readOnly": "Du kan se disse regler men ikke ændre dem: det kræver router:write tilladelsen."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1830,18 @@
       "columns": {
         "user": "Bruger",
         "role": "Rolle",
-        "actions": "Handlinger"
+        "actions": "Handlinger",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Kunne ikke indlæse brugere",
         "addFailed": "Fejl ved tilføjelse af medlem",
         "updateFailed": "Fejl ved opdatering af medlem",
         "removeFailed": "Fejl ved fjernelse af medlem"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1946,6 +1968,43 @@
       "optimizerProfile": "Optimeringsprofil",
       "unresolved": "{{id}} (ikke fundet, standardpolitikker gælder)",
       "noPolicies": "Ingen politikker"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "off": "Rewrite off",
+      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
+      "enable": "Enable rewrite",
+      "turnOff": "Turn off",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      }
     }
   },
   "connections": {
@@ -2037,10 +2096,30 @@
       "catalogSync": {
         "label": "Indlæs modeller fra kataloget",
         "hint": "Tilføjer providerens katalogmodeller til denne forbindelse, deaktiveret. Aktivér dem, du ønsker at lede til."
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
     },
     "tree": {
-      "toggle": "Vis eller skjul modeller for {{label}}",
       "modelCount": "{{count}} model",
       "modelCount_other": "{{count}} modeller",
       "noModels": "Ingen modeller på denne forbindelse endnu.",
@@ -2052,9 +2131,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2220,6 +2300,8 @@
         "decisionModel": "Beslutningsmodel",
         "decisionModelHint": "Denne model svarer på spørgsmål med foruddefinerede muligheder (den genererer ikke tekst). Den kan ikke håndtere chat-forespørgsler og er udelukket fra chatmodellister.",
         "notDeclared": "Ikke angivet",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nej",
         "declaredHint": "Ikke angivet = ukendt: modellen forbliver egnet. Vælg Nej kun hvis modellen ikke kan: forespørgsler, der kræver det, springer modellen over."
@@ -2723,14 +2805,16 @@
         "routing": "Router",
         "guardrail": "Barriere",
         "judge": "Bedømmer",
-        "compaction": "Kompaktering"
+        "compaction": "Kompaktering",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "completion",
         "routing": "router",
         "guardrail": "barriere",
         "judge": "bedømmer",
-        "compaction": "kompaktering"
+        "compaction": "kompaktering",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "Kunne ikke indlæse forbrugsdata:",
@@ -2767,6 +2851,7 @@
       "recentCalls": {
         "title": "Seneste opkald",
         "empty": "Ingen forbrugsposter for denne periode.",
+        "pending": "Pending",
         "columns": {
           "time": "Tidspunkt",
           "router": "Router",
@@ -2781,7 +2866,10 @@
           "tokensPerSec": "Tok/s",
           "status": "Status",
           "callConfig": "Kaldskonfig."
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Forrige",
@@ -2865,7 +2953,8 @@
       "judge": "Judge",
       "compaction": "Kompaktering",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -3133,7 +3222,6 @@
       "roleWrite": "Roller – Skriv",
       "auditRead": "Revisionslog – Læs",
       "modulesRead": "Moduler – Læs",
-      "modulesManage": "Moduler – Administrer",
       "connectionsRead": "Forbindelser – Læs",
       "connectionsManage": "Forbindelser – Administrer",
       "resilienceRead": "Robusthed – Læs",

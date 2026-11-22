@@ -1530,6 +1530,18 @@ describe('ModelFormPage — save create', () => {
 // ── Save (edit) ────────────────────────────────────────────────────────────────
 
 describe('ModelFormPage — save edit', () => {
+  it('ROUT-791: cache price emptied on a model that had one is sent as null', async () => {
+    const user = userEvent.setup();
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    const cache = screen.getAllByRole('spinbutton').find(s => (s as HTMLInputElement).value === '0.175') as HTMLInputElement;
+    await user.clear(cache);
+    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
+    expect(((mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>).cachePerMillion).toBeNull();
+  });
+
   it('submitting edit form calls updateModel and navigates', async () => {
     const user = userEvent.setup();
     const model = makeModel({ id: 'openai/gpt-5.2' });
@@ -1550,23 +1562,20 @@ describe('ModelFormPage — save edit', () => {
   it('read-only without model:write: fieldset locked, save hidden, reason shown, Test still available', async () => {
     denied.push('model:write');
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
-    render(<MemoryRouter><ModelFormPage modelId="openai/gpt-5.2" onSaved={vi.fn()} onCancel={vi.fn()} /></MemoryRouter>);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
     expect((await screen.findByRole('note', {}, { timeout: 15000 })).textContent).toContain('model:write');
     expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
     expect(screen.queryByRole('button', { name: /Save Changes/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Test/ })).not.toBeNull();
   }, 30000);
 
-  it('embedded (drawer): edits by prop, onSaved instead of navigate, no page header', async () => {
+  it('opened from a connection: save returns to that connection page', async () => {
     const user = userEvent.setup();
-    const onSaved = vi.fn();
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
-    render(<MemoryRouter><ModelFormPage modelId="openai/gpt-5.2" onSaved={onSaved} onCancel={vi.fn()} /></MemoryRouter>);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2?from=connection&connection=c1');
     await user.click(await screen.findByRole('button', { name: /Save Changes/ }));
-    await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(mockUpdateModel).toHaveBeenCalledWith('openai/gpt-5.2', expect.anything());
-    expect(mockNavigate).not.toHaveBeenCalled();
-    expect(document.querySelector('.page-header')).toBeNull();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
+    expect(document.querySelector('.drawer')).toBeNull();
   });
 
   it('edit form shows "Leave blank to keep existing key" placeholder', async () => {
@@ -1884,6 +1893,64 @@ describe('ModelFormPage — edit provider-specific models', () => {
 
     const checkbox = screen.getByLabelText('embedding') as HTMLSelectElement;
     await waitFor(() => expect(checkbox.value).toBe('yes'));
+  });
+
+  it('ROUT-413: editing a model and choosing "not declared" sends empty capabilities (clears them)', async () => {
+    const user = userEvent.setup();
+    mockGetModels.mockResolvedValue([makeModel({
+      id: 'openai/gpt-5.2', provider: 'openai', capabilities: { vision: true },
+    })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const sel = await screen.findByLabelText('vision') as HTMLSelectElement;
+    await waitFor(() => expect(sel.value).toBe('yes'));
+    await pick(user, sel, '');
+    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
+    expect(payload.capabilities).toEqual({});
+  });
+
+  it('ROUT-413: a model whose API capabilities are null opens with every capability "not declared"', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', provider: 'openai', capabilities: null })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const sel = await screen.findByLabelText('vision') as HTMLSelectElement;
+    expect(sel.value).toBe('');
+  });
+
+  it('shows the catalog source of a capability, or that it is not declared', async () => {
+    const caps = { tools: true, vision: true };
+    mockGetModels.mockResolvedValue([makeModel({
+      id: 'openai/gpt-5.2', capabilities: caps,
+      catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
+    })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const link = await screen.findByRole('link', { name: 'docs.example' });
+    expect(link.getAttribute('href')).toBe('https://docs.example/tools');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(screen.getAllByText('Source not declared')).toHaveLength(1);
+  });
+
+  it('never renders a non-http(s) capability source as a link', async () => {
+    const caps = { vision: true };
+    mockGetModels.mockResolvedValue([makeModel({
+      id: 'openai/gpt-5.2', capabilities: caps,
+      catalogDefaults: { capabilities: caps, capabilitySources: { vision: 'javascript:alert(1)' } },
+    })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await screen.findByText('Source not declared');
+    expect(screen.queryAllByRole('link').some(a => a.getAttribute('href')?.startsWith('javascript:'))).toBe(false);
+  });
+
+  it('hides the catalog source when capabilities are overridden', async () => {
+    const caps = { tools: true };
+    mockGetModels.mockResolvedValue([makeModel({
+      id: 'openai/gpt-5.2', capabilities: caps, fieldOverrides: { capabilities: true },
+      catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
+    })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect((screen.getByLabelText('tools') as HTMLSelectElement).value).toBe('yes'));
+    expect(screen.queryByRole('link', { name: 'docs.example' })).toBeNull();
+    expect(screen.queryByText('Source not declared')).toBeNull();
   });
 
   it('loads model with fieldOverrides and catalogDefaults', async () => {
@@ -2840,6 +2907,19 @@ describe('ModelFormPage — CopyCode button (anthropic-oauth)', () => {
     await user.click(copyBtn);
 
     expect(writeText).toHaveBeenCalledWith('claude setup-token');
+  });
+
+  it('openai-oauth login step has a Copy button for "codex login" (ROUT-477)', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderPage('/dashboard/models/new?provider=openai-oauth');
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      if (all[0]!.value !== 'openai-oauth') throw new Error('not yet');
+    });
+    await user.click(screen.getByTitle('Copy to clipboard'));
+    expect(writeText).toHaveBeenCalledWith('codex login');
   });
 
   it('CopyCode copies via execCommand fallback when navigator.clipboard is missing (HTTP)', async () => {

@@ -265,6 +265,25 @@ describe('pii list', () => {
     expect(out).not.toContain('Name');
   });
 
+  it('reversible shows - for target and buffer; redact/request shows - buffer (ROUT-810)', async () => {
+    const router = { ...baseRouter, pii: { policies: [
+      { enabled: true, mode: 'reversible' as const, target: 'request' as const, entities: ['EMAIL'] },
+      { enabled: true, target: 'request' as const, entities: ['PHONE'] },
+      { enabled: true, target: 'both' as const, entities: ['IBAN'] },
+    ] } };
+    mockApi.mockResolvedValueOnce([router]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'pii', 'list', 'my-api']);
+    const rows = lines.join('\n').split('\n');
+    const row = (e: string) => rows.find(r => r.includes(e))!;
+    expect(row('EMAIL')).not.toContain('request');
+    expect(row('EMAIL')).toMatch(/reversible │ -\s+│.*│\s+-\s+│$/);
+    expect(row('PHONE')).toContain('request');
+    expect(row('PHONE')).not.toContain('30');
+    expect(row('IBAN')).toContain('30');
+  });
+
   it('outputs raw JSON with --json', async () => {
     const pii = { policies: [{ enabled: true, target: 'request' as const }] };
     mockApi.mockResolvedValueOnce([{ ...baseRouter, pii }]);
@@ -724,6 +743,36 @@ describe('router show', () => {
     expect(out).toContain('health');
   });
 
+  it('viewer without user:read: 403 on /api/users degrades to ids, exit 0 (ROUT-801)', async () => {
+    const { ApiError } = await import('../api.js');
+    const router = { ...baseRouter, members: [{ userId: 'u1234567890', role: 'editor' }] };
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'Required permission: user:read'));
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('my-api');
+    expect(out).toContain('u1234567');
+    expect(out).toContain('emails not readable');
+  });
+
+  it('member list: 403 on /api/users degrades to ids (ROUT-801)', async () => {
+    const { ApiError } = await import('../api.js');
+    const router = { ...baseRouter, members: [{ userId: 'u1234567890', role: 'viewer' }] };
+    mockApi.mockResolvedValueOnce([router]).mockRejectedValueOnce(new ApiError(403, 'x'));
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'member', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('emails not readable');
+  });
+
+  it('non-403 error on /api/users stays an error (ROUT-801)', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, members: [{ userId: 'u1', role: 'editor' }] }]).mockRejectedValueOnce(new Error('boom'));
+    await expect(makeCmd().parseAsync(['node', 'router', 'show', 'my-api'])).rejects.toThrow('exit');
+    exit.mockRestore();
+  });
+
   it('warns on a low timeout with a local provider model', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000, models: [{ modelId: 'ollama/llama3' }] }]).mockResolvedValueOnce([]);
     const lines: string[] = [];
@@ -857,7 +906,8 @@ describe('router show', () => {
     const out = lines.join('\n');
     expect(out).toContain('Strict (sec-1)');
     expect(out).toContain('regex (input, blocking), topic (both, disabled)');
-    expect(out).toContain('redaction (input), reversible masking (both)');
+    expect(out).toContain('redaction (input), reversible masking');
+    expect(out).not.toContain('reversible masking (both)');
   });
 
   it('security section says not readable when the preview fails', async () => {
@@ -1861,6 +1911,23 @@ describe('model list status', () => {
   });
 });
 
+describe('model list type', () => {
+  it('marks embedding models (ROUT-834)', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) =>
+      url === '/api/instances'
+        ? [{ id: 'llama/emb', capabilities: { embedding: true } }, { id: 'openai/ok' }]
+        : [{ ...baseRouter, models: [{ modelId: 'llama/emb' }, { modelId: 'openai/ok' }] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('Type');
+    expect(out).toContain('embedding');
+    expect(out).toContain('chat');
+    mockApi.mockReset();
+  });
+});
+
 describe('model list', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -2587,6 +2654,16 @@ describe('member list', () => {
     const out = lines.join('\n');
     expect(out).toContain('alice@example.com');
     expect(out).toContain('editor');
+    expect(out).toContain('assigned');
+  });
+
+  it('shows creator origin (ROUT-781)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, members: [{ userId: 'u1', role: 'admin', origin: 'creator' }] }])
+           .mockResolvedValueOnce([{ id: 'u1', email: 'alice@example.com' }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'member', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('creator');
   });
 
   it('shows empty state when no members', async () => {
@@ -3575,7 +3652,7 @@ describe('branch coverage extras', () => {
       ...baseRouter,
       pii: {
         policies: [
-          { enabled: false, target: 'request' as const, customPatterns: ['\\d+'], outputBufferSize: 100 },
+          { enabled: false, target: 'both' as const, customPatterns: ['\\d+'], outputBufferSize: 100 },
         ],
       },
     };
@@ -3584,7 +3661,7 @@ describe('branch coverage extras', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'pii', 'list', 'my-api']);
     const out = lines.join('\n');
-    expect(out).toContain('request');
+    expect(out).toContain('both');
     expect(out).toContain('1'); // customPatterns.length
     expect(out).toContain('100'); // outputBufferSize
   });
@@ -3994,14 +4071,14 @@ describe('branch coverage extras', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not found'));
   });
 
-  // ROUT-407: ApiError (403 on /api/users without user:read) must not fail silently
-  it.each([['show'], ['member', 'list']])('router %s prints the API error when GET /api/users is 403', async (...sub) => {
+  // ROUT-407: ApiError on /api/users must not fail silently (403 now degrades, ROUT-801; other statuses stay errors)
+  it.each([['show'], ['member', 'list']])('router %s prints the API error when GET /api/users is 500', async (...sub) => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, members: [{ userId: 'u1', role: 'editor' }] }])
-           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'Required permission: user:read'));
+           .mockRejectedValueOnce(new (await import('../api.js')).ApiError(500, 'Internal failure'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', ...sub.flat(), 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Required permission: user:read'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Internal failure'));
   });
 });
 
@@ -4573,5 +4650,84 @@ describe('pii add --mode', () => {
     await expect(makeCmd().parseAsync(['node', 'router', 'pii', 'add', 'my-api', '--mode', 'nope'])).rejects.toThrow('exit');
     expect(mockApi.mock.calls.find((c) => c[0] === 'PATCH')).toBeUndefined();
     exit.mockRestore();
+  });
+});
+
+// ─── router rewrite (ROUT-562) ───────────────────────────────────────────────
+
+describe('router rewrite', () => {
+  const rw = { enabled: true, modelId: 'ollama/llama3', intensity: 'light', maxExtraCostUsd: 0.01 };
+  let out: string[];
+  let exitSpy: ReturnType<typeof vi.spyOn>;
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'rewrite', ...args]);
+  const putBody = () => mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as Record<string, unknown>;
+
+  beforeEach(() => {
+    out = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+  });
+  afterEach(() => exitSpy.mockRestore());
+
+  it('show --json prints the stored rewrite, or null', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    await run('show', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ rewrite: rw });
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await run('show', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ rewrite: null });
+  });
+
+  it('show prints the effective values, defaults included, and the off state when absent', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    await run('show', 'my-api');
+    const text = out.join('\n');
+    expect(text).toContain('ollama/llama3');
+    expect(text).toContain('30000 ms');
+    expect(text).toContain('$0.01 per rewrite');
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toContain('Rewrite not configured');
+  });
+
+  it('set starts from disabled and applies the options', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable', '--model', 'ollama/llama3', '--intensity', 'strong', '--timeout', '20000', '--max-cost', '0.02', '--stream-max-chars', '5000');
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
+    expect(putBody()).toEqual({
+      name: 'my-api', models: [],
+      rewrite: { enabled: true, modelId: 'ollama/llama3', intensity: 'strong', timeoutMs: 20000, maxExtraCostUsd: 0.02, streamBufferMaxChars: 5000 },
+    });
+  });
+
+  it('set merges onto the stored config and --disable keeps the rest', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--disable');
+    expect(putBody().rewrite).toEqual({ ...rw, enabled: false });
+  });
+
+  it('set refuses enabling without a model, bad numbers and a bad intensity before any request', async () => {
+    for (const args of [['--enable'], ['--intensity', 'extreme'], ['--timeout', '0'], ['--max-cost', 'abc'], ['--enable', '--disable']]) {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([baseRouter]);
+      await expect(run('set', 'my-api', ...args)).rejects.toThrow('exit');
+      expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    }
+  });
+
+  it('set with no options fails', async () => {
+    await expect(run('set', 'my-api')).rejects.toThrow('exit');
+  });
+
+  it('clear sends rewrite null', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('clear', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], rewrite: null });
   });
 });

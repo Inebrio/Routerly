@@ -426,6 +426,7 @@
       "weight": "вага {{value}}",
       "allScores": "всі оцінки",
       "noPolicyData": "Немає даних політики (запис може бути пошкоджений або з старої версії)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "ОХОРОННА СИСТЕМА ЗАПИТУ ЗАБЛОКОВАНА",
       "requestGuardrailTriggered": "ОХОРОННА СИСТЕМА ЗАПИТУ АКТИВОВАНА",
       "responseGuardrailBlocked": "ОХОРОННА СИСТЕМА ВІДПОВІДІ ЗАБЛОКОВАНА",
@@ -479,7 +480,15 @@
         "summaryCost": "вартість підсумку",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Алгоритм ранжування",
@@ -945,7 +954,6 @@
         "roleWrite": "Ролі запис",
         "auditRead": "Журнал аудиту читання",
         "modulesRead": "Модулі читання",
-        "modulesManage": "Модулі керування",
         "connectionsRead": "Підключення читання",
         "connectionsManage": "Підключення керування",
         "resilienceRead": "Стійкість читання",
@@ -1385,7 +1393,8 @@
         "users": "Користувачи",
         "usage": "Використання",
         "test": "Тест",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite"
       },
       "backToRouters": "Назад до маршрутизаторів",
       "backToRoutersTitle": "Назад до маршрутизаторів",
@@ -1620,6 +1629,14 @@
         "kindPattern": "Pattern",
         "rank": "Правило {{n}} з {{total}}",
         "readOnly": "Ви можете переглядати ці правила, але не змінювати їх: потрібен дозвіл router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1830,18 @@
       "columns": {
         "user": "Користувач",
         "role": "Роль",
-        "actions": "Дії"
+        "actions": "Дії",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Не вдалося завантажити користувачів",
         "addFailed": "Помилка додавання члена",
         "updateFailed": "Помилка оновлення члена",
         "removeFailed": "Помилка видалення члена"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1946,6 +1968,43 @@
       "optimizerProfile": "Профіль оптимізатора",
       "unresolved": "{{id}} (не знайдено, діють політики за замовчуванням)",
       "noPolicies": "Немає політик"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "off": "Rewrite off",
+      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
+      "enable": "Enable rewrite",
+      "turnOff": "Turn off",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      }
     }
   },
   "connections": {
@@ -2037,10 +2096,30 @@
       "catalogSync": {
         "label": "Завантажити моделі з каталогу",
         "hint": "Додає моделі каталогу провайдера до цього підключення, вимкнено. Увімкніть ті, які хочете використовувати для маршрутизації."
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
     },
     "tree": {
-      "toggle": "Показати або приховати моделі {{label}}",
       "modelCount": "{{count}} модель",
       "modelCount_other": "{{count}} моделей",
       "noModels": "На цьому підключенні ще немає моделей.",
@@ -2052,9 +2131,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2220,6 +2300,8 @@
         "decisionModel": "Модель прийняття рішень",
         "decisionModelHint": "Ця модель відповідає на питання з визначеними варіантами (не генерує текст). Не може обслуговувати запити чату і виключена зі списків чат-моделей.",
         "notDeclared": "Не заявлено",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Так",
         "no": "Ні",
         "declaredHint": "Не заявлено = невідомо: модель залишається придатною. Обирайте «Ні», лише якщо модель цього не вміє: запити, яким це потрібно, пропустять цю модель."
@@ -2723,14 +2805,16 @@
         "routing": "Маршрутизатор",
         "guardrail": "Охоронна система",
         "judge": "Суддя",
-        "compaction": "Компація"
+        "compaction": "Компація",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "завершення",
         "routing": "маршрутизатор",
         "guardrail": "охоронна система",
         "judge": "суддя",
-        "compaction": "компація"
+        "compaction": "компація",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "Не вдалось завантажити дані про використання:",
@@ -2767,6 +2851,7 @@
       "recentCalls": {
         "title": "Недавні виклики",
         "empty": "Немає записів про використання за цей період.",
+        "pending": "Pending",
         "columns": {
           "time": "Час",
           "router": "Маршрутизатор",
@@ -2781,7 +2866,10 @@
           "tokensPerSec": "Токени/с",
           "status": "Статус",
           "callConfig": "Конфіг. виклику"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Попередня",
@@ -2865,7 +2953,8 @@
       "judge": "Judge",
       "compaction": "Упакування",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -3133,7 +3222,6 @@
       "roleWrite": "Ролі запис",
       "auditRead": "Журнал аудиту читання",
       "modulesRead": "Модулі читання",
-      "modulesManage": "Модулі керування",
       "connectionsRead": "Підключення читання",
       "connectionsManage": "Підключення керування",
       "resilienceRead": "Стійкість читання",

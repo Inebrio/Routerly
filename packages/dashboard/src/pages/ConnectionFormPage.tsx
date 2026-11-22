@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, X } from 'lucide-react';
-import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type PrivacyMetadata } from '@routerly/shared';
+import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
   type ProviderDescriptor,
@@ -12,6 +12,7 @@ import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
+import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 
 /**
@@ -45,21 +46,12 @@ function providerGroup(p: ProviderDescriptor): typeof PROVIDER_GROUPS[number] {
   return 'directApi';
 }
 
-interface FormProps {
-  /** Connection to edit; omitted = the route param, or creation. */
-  id?: string | undefined;
-  /** Embedded in a drawer: called with the saved connection id instead of navigating. */
-  onSaved?: (id: string) => void;
-  onCancel?: () => void;
-}
-
-/** Route page (deep link) and drawer content: same form, `onSaved` marks the embedded use. */
-export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps = {}) {
+/** Dedicated page: create (`/connections/new`) or edit (`/connections/:id/edit`). Back goes to the connection, or the list. */
+export function ConnectionFormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams<{ id?: string }>();
-  const id = idProp ?? params.id;
-  const embedded = Boolean(onSaved);
+  const id = params.id;
   const isEditing = Boolean(id);
   const { can } = useAuth();
 
@@ -79,6 +71,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
   const [err, setErr] = useState('');
   // undefined until the operator touches the editor: then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
+  const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
   const canManage = useAuth().can('connections:manage');
 
   useEffect(() => {
@@ -99,6 +92,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
             setLabel(conn.label);
             setEnabled(conn.enabled);
             setPrivacy(conn.privacy);
+            setQuota(conn.quota);
             setCatalogSyncChoice(conn.catalogSync ?? false);
             const c = conn.credentials ?? {};
             setValues({
@@ -147,12 +141,13 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
 
   // Models loaded from the catalog arrive disabled: take the operator to them, filtered to this connection.
   function afterLoad(connectionId: string, loaded: number): boolean {
-    if (embedded || loaded === 0 || !can('model:read')) return false;
+    if (loaded === 0 || !can('model:read')) return false;
     navigate(`/dashboard/models?connection=${encodeURIComponent(connectionId)}&loaded=${loaded}`);
     return true;
   }
 
   async function handleSave() {
+    if (quotaSourcesInvalid(quota)) { setErr(t('connections.form.quota.limitRequired')); return; }
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     setSaving(true);
     setErr('');
@@ -183,12 +178,13 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
           ...(values.endpoint ? { endpoint: values.endpoint } : {}),
           enabled,
           privacy: privacyForSave(privacy),
+          quota: quotaForSave(quota),
           catalogSync,
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
         const updated = await updateConnection(id, patch);
         if (afterLoad(id, updated.sync?.added.length ?? 0)) return;
-        onSaved?.(id);
+        navigate(`/dashboard/connections/${encodeURIComponent(id!)}`);
       } else {
         const created = await createConnection({
           providerId,
@@ -201,18 +197,19 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
           catalogSync,
           credentials,
           ...(privacyForSave(privacy) ? { privacy: privacyForSave(privacy)! } : {}),
+          ...(quotaForSave(quota) ? { quota: quotaForSave(quota)! } : {}),
         });
         if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
-        onSaved?.(created.id);
+        navigate(`/dashboard/connections/${encodeURIComponent(created.id)}`);
       }
-      if (!embedded) navigate('/dashboard/connections');
     } catch (e) {
       setErr(e instanceof Error ? e.message : (isEditing ? t('connections.form.errors.updateFailed') : t('connections.form.errors.createFailed')));
       setSaving(false);
     }
   }
 
-  const goBack = () => (onCancel ? onCancel() : navigate('/dashboard/connections'));
+  const backTo = id ? `/dashboard/connections/${encodeURIComponent(id)}` : '/dashboard/connections';
+  const goBack = () => navigate(backTo);
 
   // The exact name the server would generate, so a blank field is a preview and not a guess.
   const suggestedLabel = suggestConnectionLabel(
@@ -242,7 +239,7 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
 
   return (
     <>
-      {!embedded && <div className="page-header">
+      <div className="page-header">
         <button className="btn-icon" onClick={goBack} style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
           <ArrowLeft size={16} /><span style={{ marginLeft: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('connections.form.backToConnections')}</span>
         </button>
@@ -255,14 +252,13 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
           {enabledToggle}
         </div>
         <p>{isEditing ? t('connections.form.editSubtitle') : t('connections.form.addSubtitle')}</p>
-      </div>}
+      </div>
 
-      <div className={embedded ? undefined : 'page-body'}>
+      <div className="page-body">
         <form onSubmit={e => { e.preventDefault(); handleSave(); }} autoComplete="off" style={{ maxWidth: 800 }}>
           {err && <div className="form-error">{err}</div>}
           {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'connections:manage' })}</div>}
           <fieldset className="form-lock" disabled={!canManage}>
-          {embedded && <div className="form-group">{enabledToggle}</div>}
 
           <div className="form-section">
             <h3 className="section-title">{t('connections.form.sectionTitle')}</h3>
@@ -343,6 +339,10 @@ export function ConnectionFormPage({ id: idProp, onSaved, onCancel }: FormProps 
               </label>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.catalogSync.hint')}</div>
             </div>
+          </div>
+
+          <div className="form-section">
+            <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} />
           </div>
 
           <div className="form-section">

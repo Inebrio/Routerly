@@ -426,6 +426,7 @@
       "weight": "વજન {{value}}",
       "allScores": "બધા સ્કોર્સ",
       "noPolicyData": "કોઈ નીતિ ડેટા નથી (રેકોર્ડ કરપ્ટ અથવા જૂના સંસ્કરણમાંથી હોઈ શકે છે)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "વિનંતી ગાર્ડરેલ બ્લોક કરાયું",
       "requestGuardrailTriggered": "વિનંતી ગાર્ડરેલ ટ્રિગર કરાયું",
       "responseGuardrailBlocked": "પ્રતિક્રિયા ગાર્ડરેલ બ્લોક કરાયું",
@@ -479,7 +480,15 @@
         "summaryCost": "સારાંશ કિંમત",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
       "title": "રેન્કિંગ અલ્ગોરિધમ",
@@ -945,7 +954,6 @@
         "roleWrite": "ભૂમિકાઓ – લખો",
         "auditRead": "અડિટ લોગ – વાંચો",
         "modulesRead": "મોડ્યુલ્સ – વાંચો",
-        "modulesManage": "મોડ્યુલ્સ – સંચાલિત કરો",
         "connectionsRead": "કનેક્શન્સ – વાંચો",
         "connectionsManage": "કનેક્શન્સ – સંચાલિત કરો",
         "resilienceRead": "સ્થિતિસ્થાપકતા – વાંચો",
@@ -1385,7 +1393,8 @@
         "users": "વપરાશકર્તાઓ",
         "usage": "ઉપયોગ",
         "test": "ટેસ્ટ",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite"
       },
       "backToRouters": "રાઉટર્સ પર પાછલું",
       "backToRoutersTitle": "રાઉટર્સ પર પાછલું",
@@ -1620,6 +1629,14 @@
         "kindPattern": "Pattern",
         "rank": "નિયમ {{n}} માંથી {{total}}",
         "readOnly": "તમે આ નિયમો જોઈ શકો છો પરંતુ બદલાઈ શકતાં નથી: તે માટે router:write પરવાનગી જોઈએ."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1830,18 @@
       "columns": {
         "user": "વપરાશકર્તા",
         "role": "ભૂમિકા",
-        "actions": "ક્રિયાઓ"
+        "actions": "ક્રિયાઓ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "વપરાશકર્તાઓ લોડ નિષ્ફળ",
         "addFailed": "સભ્ય ઉમેરવામાં ભૂલ",
         "updateFailed": "સભ્ય અપડેટ નિષ્ફળ",
         "removeFailed": "સભ્ય દૂર કરવું નિષ્ફળ"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1946,6 +1968,43 @@
       "optimizerProfile": "ઑપ્ટિમાઇઝર પ્રોફાઇલ",
       "unresolved": "{{id}} (મળ્યું નથી, ડિફૉલ્ટ નીતિઓ લાગુ થાય છે)",
       "noPolicies": "કોઈ નીતિ નથી"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "off": "Rewrite off",
+      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
+      "enable": "Enable rewrite",
+      "turnOff": "Turn off",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      }
     }
   },
   "connections": {
@@ -2037,10 +2096,30 @@
       "catalogSync": {
         "label": "કૅટલૉગમાંથી મોડલ લોડ કરો",
         "hint": "પ્રદાતા ના કૅટલૉગ મોડલ આ કનેક્શન સાથે ઉમેરાય છે, અયોગ્ય. તમે રાઉટ કરવા માંગતા મોડલો સક્રિય કરો."
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
     },
     "tree": {
-      "toggle": "{{label}} ના મોડેલ બતાવો અથવા છુપાવો",
       "modelCount": "{{count}} મોડેલ",
       "modelCount_other": "{{count}} મોડેલ",
       "noModels": "આ કનેક્શન પર હજી કોઈ મોડેલ નથી.",
@@ -2052,9 +2131,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2220,6 +2300,8 @@
         "decisionModel": "નિર્ણય મોડલ",
         "decisionModelHint": "આ મોડલ અગાઉથી નિર્ધારિત વિકલ્પો સાથે પ્રશ્નોના જવાબ આપે છે (તે ટેક્સ્ટ જનરેટ નથી કરતું). તે ચેટ વિનંતીઓ માટે સેવા આપી શકતું નથી અને ચેટ મોડલ સૂચિમાંથી બહાર છે.",
         "notDeclared": "જાહેર નથી",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "હા",
         "no": "ના",
         "declaredHint": "જાહેર નથી = અજ્ઞાત: મોડેલ પાત્ર રહે છે. મોડેલ ન કરી શકે ત્યારે જ ના પસંદ કરો: તેની જરૂર હોય તેવી વિનંતીઓ આ મોડેલ છોડી દેશે."
@@ -2723,14 +2805,16 @@
         "routing": "રાઉટર",
         "guardrail": "ગાર્ડરેલ",
         "judge": "જજ",
-        "compaction": "સંકોચન"
+        "compaction": "સંકોચન",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "પૂર્ણતા",
         "routing": "રાઉટર",
         "guardrail": "ગાર્ડરેલ",
         "judge": "જજ",
-        "compaction": "સંકોચન"
+        "compaction": "સંકોચન",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "ઉપયોગ ડેટા લોડ નિષ્ફળ:",
@@ -2767,6 +2851,7 @@
       "recentCalls": {
         "title": "તાજેતમ કૉલ્સ",
         "empty": "આ સમયગાળા માટે કોઈ ઉપયોગ રેકોર્ડ્સ નથી.",
+        "pending": "Pending",
         "columns": {
           "time": "સમય",
           "router": "રાઉટર",
@@ -2781,7 +2866,10 @@
           "tokensPerSec": "Tok/s",
           "status": "સ્થિતિ",
           "callConfig": "કૉલ કોન્ફિગ"
-        }
+        },
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "પાછલું",
@@ -2865,7 +2953,8 @@
       "judge": "Judge",
       "compaction": "કોમ્પેક્શન",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -3133,7 +3222,6 @@
       "roleWrite": "ભૂમિકાઓ – લખો",
       "auditRead": "અડિટ લોગ – વાંચો",
       "modulesRead": "મોડ્યુલ્સ – વાંચો",
-      "modulesManage": "મોડ્યુલ્સ – સંચાલિત કરો",
       "connectionsRead": "કનેક્શન્સ – વાંચો",
       "connectionsManage": "કનેક્શન્સ – સંચાલિત કરો",
       "resilienceRead": "સ્થિતિસ્થાપકતા – વાંચો",
