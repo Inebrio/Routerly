@@ -155,3 +155,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-807 (18/11/2026)
 - CLI role help — `--help` examples of `role add/edit` in `packages/cli/src/commands/role.ts` (and `role.test.ts`) use `usage:read`, `models:read`, `routers:read`, which are not valid permissions (valid: `report:read`, `model:read`, `router:read`, ...). Status: open.
+
+## Added by ROUT-542 (Claude Code guide re-run on the 0.6.1 build, 22/11/2026)
+- Token limits — a limit set on a router token measures the spend of the model on the whole router, not only the calls of that token: `getLimitUsageSnapshot` (`modules/budget/budget.ts`) filters usage records by model, outcome and router, never by token. `docs/concepts/budgets-and-limits.md` says "a token limit counts that token's calls". Evidence: a second token without calls was excluded from haiku at `current: 0.066066` (spend of the first token), `/opt/routerly/evidence/ROUT-542/061/17-trace-token-limit-router-wide.log`. The guide documents the real behaviour and advises one router per developer; fix the code (usage records carry the token) or the docs.
+- CLI report — `routerly report calls` does not list blocked requests while the dashboard Usage page does (status BLOCKED): the two surfaces disagree on what a call is.
