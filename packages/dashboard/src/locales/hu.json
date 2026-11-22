@@ -1399,7 +1399,7 @@
         "users": "Felhasználók",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Hívás konfiguráció"
       },
       "backToRouters": "Vissza az Útválasztókhoz",
       "backToRoutersTitle": "Vissza az útválasztókhoz",
@@ -2052,10 +2052,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Hívás konfiguráció mentése",
+      "saving": "Mentés...",
+      "saved": "Mentve",
+      "saveFailed": "A hívás konfiguráció mentése sikertelen"
     }
   },
   "connections": {
@@ -3499,115 +3499,146 @@
   "callConfig": {
     "title": "Hívás konfiguráció",
     "hint": "Engedélyezze, hogy a router a becsült összetettség alapján állítsa be az erőforrásokat, a maximális kimeneti tokeneket és a részletességet minden kéréshez. Alapértelmezésben ki van kapcsolva: kikapcsolt állapotban a felső szintű hívás nem változik.",
-    "fromProfileHint": "A hozzárendelt routing profil konfigurációja látható. Szerkeszthető a profil oldalon.",
+    "fromProfileHint": "A hozzárendelt útválasztási profil konfigurációja látható. Szerkessze a profil oldalán.",
     "enable": "Hívás konfiguráció engedélyezése",
-    "disabled": "A hívás konfiguráció ki van kapcsolva. A kérések az ügyfél által küldött paraméterekkel továbbítódnak.",
+    "disabled": "A hívás konfiguráció ki van kapcsolva. A kérések a kliens által küldött paraméterekkel továbbításra kerülnek.",
     "fromProfile": "Profilból",
-    "tierColumn": "Complexity",
+    "tierColumn": "Összetettség",
     "unset": "Nincs beállítva",
-    "clientPolicy": "A kliens értékének felülírása:",
-    "keep": "Az ügyfél értékének megtartása",
-    "override": "Felülírás router értékkel",
-    "mediumFromTokens": "Közepes kezdőpont (bemeneti tokenek)",
-    "highFromTokens": "Magas kezdőpont (bemeneti tokenek)",
-    "thresholdsHint": "A becsült bemeneti tokenek a közepes küszöb alatt alacsony összetettségűek; a magas küszöb fölött magasak. Hagyd üresen az alapértelmezettekhez (2000 és 16000).",
-    "hardCapWarning": "A maximális kimeneti tokenszám szigorú korlát: a korlátnál hosszabb válaszok megszakadnak (finish_reason length / stop_reason max_tokens). Anthropic esetén a gondolkodást is korlátozza.",
-    "invalidMax": "A maximális kimeneti tokeneknek egész számnak kell lennie {{min}} és {{max}} között.",
-    "invalidThresholds": "A közepes küszöbnek alacsonyabbnak kell lennie, mint a magas küszöb.",
+    "clientPolicy": "A kliens értékének felülírása",
+    "keep": "Kliens érték megtartása",
+    "override": "Felülírás Router értékével",
+    "mediumFromTokens": "Közepes innen (bemeneti tokenek)",
+    "highFromTokens": "Magas innen (bemeneti tokenek)",
+    "thresholdsHint": "A becsült bemeneti tokenek a közepes küszöb alatt alacsony összetettségűnek számítanak; a magas küszöbtől magasnak. Hagyja üresen az alapértelmezett értékekhez (2000 és 16000).",
+    "hardCapWarning": "A Maximális kimeneti tokenek kemény korlát: a korlátnál hosszabb válaszok le lesznek vágva (finish_reason length / stop_reason max_tokens). Az Anthropicnál ez a thinking-et is korlátozza.",
+    "invalidMax": "A Maximális kimeneti tokenek értéke egész szám kell legyen {{min}} és {{max}} között.",
+    "invalidThresholds": "A közepes küszöbnek kisebbnek kell lennie, mint a magas küszöb.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Alacsony",
+      "medium": "Közepes",
+      "high": "Magas"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Erőfeszítés",
       "maxOutputTokens": "Maximális kimeneti tokenek",
-      "verbosity": "Verbosity"
+      "verbosity": "Részletesség"
     },
     "reason": {
-      "client_kept": "az ügyfél értékének megtartása",
+      "client_kept": "kliens érték megtartva",
       "unsupported": "a modell nem támogatja",
       "invalid": "érvénytelen érték"
     },
     "trace": {
       "title": "HÍVÁS KONFIGURÁCIÓ",
-      "tier": "tier",
+      "tier": "szint",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "profil"
       },
       "inputTokens": "Bemeneti tokenek (becs.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "nincsenek beállítások",
-      "yes": "yes",
-      "no": "no",
+      "tools": "Eszközök",
+      "messages": "Üzenetek",
+      "thresholds": "Küszöbértékek",
+      "desired": "Beállított",
+      "skipped": "kihagyva",
+      "none": "nincs beállítás",
+      "yes": "igen",
+      "no": "nem",
       "policyStatus": {
-        "failed": "meghiúsult",
+        "failed": "sikertelen",
         "timeout": "időtúllépés"
       },
       "policyWeight": "súly {{weight}}",
-      "fallback": "Nincs válaszoló irányelv: az input-token réteg került használatra."
+      "fallback": "Egy irányelv sem válaszolt: a bemeneti-token szerinti szintet használtuk.",
+      "outputTokens": "Kért kimeneti tokenek",
+      "outputThresholds": "Kimeneti küszöbértékek",
+      "modeValues": "Haladó mód",
+      "proposal": "Javaslat",
+      "adjusted": {
+        "clamped": "tartományba hozva",
+        "rejected": "elutasítva",
+        "not_managed": "figyelmen kívül hagyva (nem kezelt)"
+      },
+      "valuesCombined": "Irányelvekből kombinálva",
+      "warning": {
+        "low_tier_high_effort": "Alacsony szint Erőfeszítés: Magas — alkalmazva, nem blokkolva. Ellenőrizze a haladó mód javaslatait vagy a szint oszlopait."
+      }
     },
     "editProfile": "Profil szerkesztése",
-    "clientPolicyHint": "Ki: a kliens által már küldött érték megmarad. Be: a router értéke felülírja.",
+    "clientPolicyHint": "Ki: a kliens által már küldött érték megmarad. Be: a Router értéke felülírja.",
     "error": {
-      "invalid_max_output_tokens": "A maximális kimeneti tokenszámnak {{min}} és {{max}} közötti egész számnak kell lennie.",
-      "invalid_thresholds": "A közepes küszöbnek alacsonyabbnak kell lennie a magasnál.",
-      "duplicate_policy": "Minden irányelv csak egyszer jelenhet meg.",
-      "policy_model_required": "Válasszon modellt minden engedélyezett model-alapú irányelvhez.",
-      "invalid_policy_timeout": "A várakozási időnek 500 és 60000 ms között kell lennie."
+      "invalid_max_output_tokens": "A Maximális kimeneti tokenek értéke egész szám kell legyen {{min}} és {{max}} között.",
+      "invalid_thresholds": "A közepes küszöbnek kisebbnek kell lennie, mint a magas küszöb.",
+      "duplicate_policy": "Minden irányelv csak egyszer szerepelhet.",
+      "policy_model_required": "Válasszon modellt minden engedélyezett modell-alapú irányelvhez.",
+      "invalid_policy_timeout": "A várakozási időnek 500 és 60000 ms között kell lennie.",
+      "invalid_policy_mode": "A Haladó mód csak a modell-alapú irányelvekhez érhető el."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "A hívás konfiguráció eldönti, HOGYAN hívják meg a kiválasztott modellt: Erőfeszítés, Maximális kimeneti tokenek és Részletesség a kérés becsült mérete szerint.",
+      "notPolicy": "Ez nem egy útválasztási irányelv (az irányelvek döntik el, MELYIK modell válaszol) és nem automatikus: nem csinál semmit, amíg be nem kapcsolja és legalább egy beállítást meg nem ad a lentiek közül. Alapértelmezésben ki van kapcsolva.",
+      "when": "Használja rövid kérések olcsón és gyorsan tartására, valamint hogy a hosszú vagy eszközöket használó kéréseknek több helyet biztosítson."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Minden kérés egy szintbe kerül a becsült bemeneti tokenek alapján: Alacsony a {{mediumFromTokens}} alatt, Közepes a {{mediumFromTokens}}-től (vagy bármely eszközt használó kérés), Magas a {{highFromTokens}}-től. Az adott szint beállításai kerülnek alkalmazásra a hívásnál.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "{{mediumFromTokens}} token alatt, eszközök nélkül",
+      "medium": "{{mediumFromTokens}} tokentől, vagy eszközökkel",
+      "high": "{{highFromTokens}} tokentől"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Példa: a kliens 1000-et kér a Maximális kimeneti tokenekből, a szint pedig 512-t mond. Ki: 1000 kerül elküldésre (a kliens nyer). Be: 512 kerül elküldésre (a Router nyer).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "A preview csak az input-token irányelvet használja: a model-alapú irányelvek a valós kérést olvassák, és itt nem szimulálódnak."
+      "title": "Előnézet",
+      "tokens": "A példakérés bemeneti tokenjei",
+      "tokensUnit": "bemeneti tokenek",
+      "tools": "eszközökkel",
+      "invalid": "Adjon meg tokenek számát, 0 vagy nagyobb.",
+      "result": "A {{tokens}} tokenes kérés a {{tier}} szintbe tartozik. Hívása a következő paraméterekkel történik:",
+      "mechanicalOnly": "Az előnézet csak a tokenküszöböket használja: a modell-alapú irányelvek (mindkét módban) a valós kérést olvassák és itt nem szimuláljuk őket. Próbálja ki őket a Tesztkörnyezetben és ellenőrizze a Használatban.",
+      "outputTokens": "A példakérés által kért kimeneti tokenek",
+      "outputTokensPlaceholder": "opcionális",
+      "outputTokensUnit": "kért kimeneti tokenek"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Az Alacsony szint Erőfeszítésként Magast kér, ami ellentétes azzal, amire az Alacsony szint való. Ellenőrizze, hogy ez szándékos-e.",
+      "tier_inverted": "{{setting}}: a(z) {{lower}} magasabbra van állítva, mint a(z) {{higher}}. A kisebb kérések többet kapnak, mint a nagyobbak. Ellenőrizze, hogy ez szándékos-e.",
+      "values_nothing_to_propose": "{{policy}} irányelv haladó módban van, de egyetlen szint oszlopban sincs érték: nincs mit javasolni, így csak a szintet választja.",
+      "values_single_cap": "{{policy}} irányelv haladó módban van, de csak egy szint állít be Maximális kimeneti tokeneket ({{value}}): a modell nem tudja megváltoztatni."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Annak megtekintéséhez, hogy működik, nyissa meg a hívásokat a Használatban: a hívás részlete megmutatja a szintet, a forrást (Router vagy profil) és az alkalmazott vagy kihagyott beállításokat, és a nyomkövetési bejegyzés \"router:call-config\" megmutatja, hogyan döntötték el a szintet.",
+    "evidenceLink": "Nyissa meg ennek a Routernek a hívásait a Használatban",
     "policies": {
-      "title": "Az összetettséget eldöntő irányelvek",
-      "intro": "Hasonlóan az útválasztási irányelvekhez, ezek is rendezett listát alkotnak: az első a legnagyobb súlyt képviseli, a legutolsó a legkisebbet. Minden engedélyezett párhuzamosan fut, majd válaszaikat ugyanazzal a súlyozott pontozással kombinálják, amit az útválasztás használ.",
+      "title": "Az összetettséget meghatározó irányelvek",
+      "intro": "Az útválasztási irányelvekhez hasonlóan ezek is rendezett listát alkotnak: az elsőnek van a legnagyobb súlya, az utolsónak a legkisebb. Minden engedélyezett párhuzamosan fut, majd válaszaikat az útválasztásnál használt súlyozott pontozással egyesítik.",
       "type": {
-        "tokens": "Bemeneti tokenok",
-        "llm": "Kis chat modell",
+        "tokens": "Bemeneti tokenek",
+        "llm": "Kis csevegő modell",
         "decision": "Döntési modell"
       },
       "hint": {
-        "tokens": "Mechanikus: a becsült bemeneti tokeneket az alábbi két küszöbérték ellenében számolja. Azonnali, ingyenes, és mindig a biztonságos alap.",
-        "llm": "Egy kis, gyors chat modell olvassa be a kérést, és javasolja a komplexitást. Ez egy plusz hívást jelent (látható a Usage-ben és a trace-ben). Még egy rövid kérdés is sok okoskodást igényelhet: ezt az irányelvet látja.",
-        "decision": "A döntési modell (nem chat modell) osztályozza a kérést. Olcsóbb és gyorsabb, mint egy chat modell."
+        "tokens": "Mechanikus: összehasonlítja a becsült bemeneti tokeneket az alábbi két küszöbértékkel. Azonnali, ingyenes és mindig biztonságos alap.",
+        "llm": "Egy kis, gyors csevegő modell elolvassa a kérést és ajánlja az összetettséget. Ez egy extra hívást jelent (látható a Használatban és a nyomkövetésben). Egy rövid kérdésnek mégis sok gondolkodásra lehet szüksége: ezt ez az irányelv érzékeli.",
+        "decision": "Egy döntési modell (nem csevegő modell) osztályozza a kérést. Olcsóbb és gyorsabb, mint a csevegő modell."
       },
-      "model": "Model",
-      "modelPlaceholder": "Choose a model",
-      "timeout": "Várjon legfeljebb (ms)",
-      "moveUp": "Emeld fel {{name}}",
-      "moveDown": "Engedd le {{name}}",
-      "combine": "Az a politika, amely hibázik vagy túl későn válaszol, ki van zárva: a kérést soha nem tekintjük sikertelennek, és ha nincs használható válasz, akkor az input-token réteg kerül felhasználásra."
-    }
+      "model": "Modell",
+      "modelPlaceholder": "Válasszon modellt",
+      "timeout": "Maximum várakozás (ms)",
+      "moveUp": "{{name}} feljebb mozgatása",
+      "moveDown": "{{name}} lejjebb mozgatása",
+      "combine": "Egy olyan irányelv, amely hibázik vagy túl későn válaszol, ki lesz hagyva: a kérés soha nem lesz sikertelen, és ha nincs használható válasz, a bemeneti-token szerinti szintet használjuk.",
+      "mode": "Haladó mód: a modell javasolja az értékeket",
+      "modeHint": {
+        "tier": "Ki: a modell kiválasztja a szintet, és az értékek a lentebb lévő szint oszlopai.",
+        "values": "Be: a modell továbbá javasolja az Erőfeszítést, a Maximális kimeneti tokeneket és a Részletességet is, a szintoszlopokban megadott értéktartományon belül. A javaslatokat pozíciónként kombinálják a többi irányelvvel, ahogy a szinteket is."
+      },
+      "modeRange": "Maximális kimeneti tokenek {{min}} és {{max}} között."
+    },
+    "mediumFromOutputTokens": "Közepes innen (kért kimeneti tokenek)",
+    "highFromOutputTokens": "Magas innen (kért kimeneti tokenek)",
+    "outputThresholdUnused": "Nem használva",
+    "outputThresholdsHint": "Opcionális. Számolják a kliens által kért kimeneti tokeneket (maximális tokenek): a bemenet és kimenet közül a magasabb szint érvényesül. Hagyja üresen, ha csak a bemeneti tokeneket akarja számolni.",
+    "howTierOutput": "A kliens által kért kimeneti tokenek is számítanak ({{rules}} kimeneti tokenek). A két szint közül a magasabbat használjuk.",
+    "valuesCombined": "Irányelvekből kombinált értékek"
   },
   "privacy": {
     "title": "Adatvédelem",

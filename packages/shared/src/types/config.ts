@@ -631,11 +631,19 @@ export interface CallSettings {
 export const CALL_POLICY_TYPES = ['tokens', 'llm', 'decision'] as const
 export type CallPolicyType = typeof CALL_POLICY_TYPES[number]
 export const CALL_POLICY_DEFAULT_TIMEOUT_MS = 8000
+/**
+ * How a model policy (`llm`, `decision`) contributes: `tier` (default) picks the tier and the tier's columns
+ * are used; `values` also proposes effort, output cap and verbosity inside the range of the columns.
+ */
+export const CALL_POLICY_MODES = ['tier', 'values'] as const
+export type CallPolicyMode = typeof CALL_POLICY_MODES[number]
+/** Policy types that ask a model and may run in `values` mode. */
+export const CALL_MODEL_POLICY_TYPES: readonly CallPolicyType[] = ['llm', 'decision']
 export interface CallPolicy {
   type: CallPolicyType
   enabled: boolean
-  /** `llm` and `decision`: the model to ask and how long to wait for it (a late answer is ignored). */
-  config?: { model?: string; timeoutMs?: number }
+  /** `llm` and `decision`: the model to ask, how long to wait for it (a late answer is ignored) and the mode. */
+  config?: { model?: string; timeoutMs?: number; mode?: CallPolicyMode }
 }
 /** Absent `policies` = the mechanical policy alone: configurations stored before ROUT-841 keep their behavior. */
 export const DEFAULT_CALL_POLICIES: readonly CallPolicy[] = [{ type: 'tokens', enabled: true }]
@@ -654,7 +662,8 @@ export interface CallConfig {
   policies?: CallPolicy[]
   clientValues?: Partial<Record<CallSettingId, CallClientPolicy>>   // missing = 'keep'
   tiers: Partial<Record<CallTier, CallSettings>>
-  thresholds?: { mediumFromTokens?: number; highFromTokens?: number } // defaults 2000 / 16000
+  /** Input thresholds default to 2000 / 16000; output thresholds (tokens the client asks for) are unused when absent. */
+  thresholds?: { mediumFromTokens?: number; highFromTokens?: number; mediumFromOutputTokens?: number; highFromOutputTokens?: number }
 }
 export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid'
 export interface CallSettingSkip { setting: CallSettingId; reason: CallSkipReason }
@@ -663,11 +672,13 @@ export interface AppliedCallConfig {
   source: 'router' | 'profile'
   applied: CallSettings               // what reached the provider
   skipped?: CallSettingSkip[]
+  /** A policy in `values` mode contributed: the settings are the policies' combination, not the tier's column (ROUT-841). */
+  valuesCombined?: true
 }
 
 // ── Validation (one source for service, CLI and dashboard) ──
 
-export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds' | 'duplicate_policy' | 'policy_model_required' | 'invalid_policy_timeout'
+export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds' | 'duplicate_policy' | 'policy_model_required' | 'invalid_policy_timeout' | 'invalid_policy_mode'
 export interface CallConfigIssue { code: CallConfigIssueCode; path: string; message: string }
 
 export function effectiveCallThresholds(cfg: { thresholds?: CallConfig['thresholds'] | undefined }): { mediumFromTokens: number; highFromTokens: number } {
@@ -694,23 +705,57 @@ export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue
     if (p.type !== 'tokens' && p.enabled && !p.config?.model) issues.push({ code: 'policy_model_required', path: `policies.${i}.config.model`, message: `policy "${p.type}" needs a model` })
     const t = p.config?.timeoutMs
     if (t !== undefined && (!Number.isInteger(t) || t < 500 || t > 60_000)) issues.push({ code: 'invalid_policy_timeout', path: `policies.${i}.config.timeoutMs`, message: 'timeoutMs must be an integer between 500 and 60000' })
+    const mode = p.config?.mode
+    if (mode !== undefined && (!(CALL_POLICY_MODES as readonly string[]).includes(mode) || !CALL_MODEL_POLICY_TYPES.includes(p.type))) {
+      issues.push({ code: 'invalid_policy_mode', path: `policies.${i}.config.mode`, message: `mode must be one of ${CALL_POLICY_MODES.join(', ')} and is allowed only on ${CALL_MODEL_POLICY_TYPES.join(', ')}` })
+    }
   })
   const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
   if (!Number.isInteger(mediumFromTokens) || !Number.isInteger(highFromTokens) || mediumFromTokens < 1 || highFromTokens < 1 || mediumFromTokens >= highFromTokens) {
     issues.push({ code: 'invalid_thresholds', path: 'thresholds', message: `mediumFromTokens (${mediumFromTokens}) must be lower than highFromTokens (${highFromTokens})` })
   }
+  const { mediumFromOutputTokens: mo, highFromOutputTokens: ho } = cfg.thresholds ?? {}
+  for (const [key, v] of [['mediumFromOutputTokens', mo], ['highFromOutputTokens', ho]] as const) {
+    if (v !== undefined && (!Number.isInteger(v) || v < 1)) issues.push({ code: 'invalid_thresholds', path: `thresholds.${key}`, message: `${key} must be a positive integer` })
+  }
+  if (mo !== undefined && ho !== undefined && mo >= ho) {
+    issues.push({ code: 'invalid_thresholds', path: 'thresholds.highFromOutputTokens', message: `mediumFromOutputTokens (${mo}) must be lower than highFromOutputTokens (${ho})` })
+  }
   return issues
 }
 
-/** Complexity tier of a request: high from `highFromTokens`; medium from `mediumFromTokens` or when tools are present; low otherwise. One source for service, CLI and dashboard preview. */
-export function callTierFor(estimatedInputTokens: number, hasTools: boolean, cfg: { thresholds?: CallConfig['thresholds'] | undefined }): CallTier {
-  const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
-  if (estimatedInputTokens >= highFromTokens) return 'high'
-  return estimatedInputTokens >= mediumFromTokens || hasTools ? 'medium' : 'low'
+/** Output tokens the client asked for (`max_tokens`, `max_completion_tokens`, Responses `max_output_tokens`), or undefined. */
+export function requestedOutputTokens(request: unknown): number | undefined {
+  const b = (request ?? {}) as Record<string, unknown>
+  for (const key of ['max_tokens', 'max_completion_tokens', 'max_output_tokens']) {
+    const v = b[key]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) return v
+  }
+  return undefined
 }
 
-/** Non-blocking advice on a configuration that is valid but probably not what the operator meant. */
-export interface CallConfigWarning { code: 'low_tier_high_effort' | 'tier_inverted'; setting: CallSettingId; lower: CallTier; higher: CallTier }
+/**
+ * Complexity tier of a request: high from `highFromTokens`; medium from `mediumFromTokens` or when tools are present; low otherwise.
+ * When output thresholds are set and the client asked for an output cap, the higher of the input and output tiers wins.
+ * One source for service, CLI and dashboard preview.
+ */
+export function callTierFor(estimatedInputTokens: number, hasTools: boolean, cfg: { thresholds?: CallConfig['thresholds'] | undefined }, requestedOutput?: number): CallTier {
+  const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
+  const input: CallTier = estimatedInputTokens >= highFromTokens ? 'high' : estimatedInputTokens >= mediumFromTokens || hasTools ? 'medium' : 'low'
+  const { mediumFromOutputTokens: mo, highFromOutputTokens: ho } = cfg.thresholds ?? {}
+  if (requestedOutput === undefined || (mo === undefined && ho === undefined)) return input
+  const output: CallTier = ho !== undefined && requestedOutput >= ho ? 'high' : mo !== undefined && requestedOutput >= mo ? 'medium' : 'low'
+  return CALL_TIERS[Math.max(CALL_TIERS.indexOf(input), CALL_TIERS.indexOf(output))]!
+}
+
+/**
+ * Non-blocking advice on a configuration that is valid but probably not what the operator meant.
+ * `values_nothing_to_propose` / `values_single_cap` concern a model policy in `values` mode (`policy`).
+ */
+export type CallConfigWarning =
+  | { code: 'low_tier_high_effort' | 'tier_inverted'; setting: CallSettingId; lower: CallTier; higher: CallTier }
+  | { code: 'values_nothing_to_propose'; policy: CallPolicyType }
+  | { code: 'values_single_cap'; policy: CallPolicyType; value: number }
 
 const LEVEL_RANK: Record<CallLevel, number> = { low: 1, medium: 2, high: 3 }
 function settingRank(s: CallSettings | undefined, key: CallSettingId): number | undefined {
@@ -732,7 +777,80 @@ export function callConfigWarnings(cfg: CallConfig | undefined): CallConfigWarni
       if (settingRank(cfg.tiers?.[lower], setting)! > settingRank(cfg.tiers?.[higher], setting)!) out.push({ code: 'tier_inverted', setting, lower, higher })
     }
   }
+  const ranges = callValueRanges(cfg)
+  for (const p of cfg.policies ?? []) {
+    if (!p.enabled || p.config?.mode !== 'values') continue
+    if (Object.keys(ranges).length === 0) out.push({ code: 'values_nothing_to_propose', policy: p.type })
+    else if (ranges.maxOutputTokens && ranges.maxOutputTokens[0] === ranges.maxOutputTokens[1]) out.push({ code: 'values_single_cap', policy: p.type, value: ranges.maxOutputTokens[0] })
+  }
   return out
+}
+
+/** Effort/verbosity as a number (low=1, medium=2, high=3) and back. */
+export const CALL_LEVEL_RANK: Readonly<Record<CallLevel, number>> = LEVEL_RANK
+export function callLevelOf(rank: number): CallLevel {
+  return (['low', 'medium', 'high'] as const)[Math.min(3, Math.max(1, rank)) - 1]!
+}
+
+/**
+ * Range of each setting the operator manages: [min, max] of the values filled in the tier columns
+ * (levels as ranks 1..3). A setting no column fills is not managed and absent from the result.
+ */
+export type CallValueRanges = Partial<Record<CallSettingId, [number, number]>>
+export function callValueRanges(cfg: Pick<CallConfig, 'tiers'> | undefined): CallValueRanges {
+  const out: CallValueRanges = {}
+  for (const setting of CALL_SETTINGS) {
+    const v = CALL_TIERS.map(t => settingRank(cfg?.tiers?.[t], setting)).filter((x): x is number => x !== undefined)
+    if (v.length > 0) out[setting] = [Math.min(...v), Math.max(...v)]
+  }
+  return out
+}
+
+export type CallValueAdjust = 'clamped' | 'rejected' | 'not_managed'
+/**
+ * Validates one value a model proposed for `setting`: integers (also as digit strings) for the cap, known levels for
+ * effort/verbosity. Out of range = brought inside (`clamped`); unusable = `rejected`; setting not managed = `not_managed`.
+ */
+export function normalizeProposedValue(setting: CallSettingId, raw: unknown, ranges: CallValueRanges): { value?: number | CallLevel; adjusted?: CallValueAdjust } {
+  const range = ranges[setting]
+  if (!range) return { adjusted: 'not_managed' }
+  let n: number
+  if (setting === 'maxOutputTokens') {
+    n = typeof raw === 'string' && /^\s*-?\d+\s*$/.test(raw) ? Number(raw) : typeof raw === 'number' ? raw : NaN
+    if (!Number.isInteger(n) || n < 1) return { adjusted: 'rejected' }
+  } else {
+    const level = typeof raw === 'string' ? raw.trim().toLowerCase() : ''
+    if (!(level in LEVEL_RANK)) return { adjusted: 'rejected' }
+    n = LEVEL_RANK[level as CallLevel]
+  }
+  const clamped = Math.min(range[1], Math.max(range[0], n))
+  const value = setting === 'maxOutputTokens' ? clamped : callLevelOf(clamped)
+  return clamped === n ? { value } : { value, adjusted: 'clamped' }
+}
+
+/**
+ * Combines the values of the policies that answered, setting by setting, with their positional weight (ROUT-841):
+ * levels as weighted mean of ranks rounded half up (on a tie quality wins), the cap as weighted mean rounded to an
+ * integer; both brought inside the operator's range. A setting nobody contributes stays unset.
+ */
+export function combineCallValues(contributions: { weight: number; values: CallSettings }[], ranges: CallValueRanges): CallSettings {
+  const out: Record<string, number | CallLevel> = {}
+  for (const setting of CALL_SETTINGS) {
+    const range = ranges[setting]
+    if (!range) continue
+    let sum = 0
+    let weights = 0
+    for (const c of contributions) {
+      const r = settingRank(c.values, setting)
+      if (r === undefined || c.weight <= 0) continue
+      sum += r * c.weight
+      weights += c.weight
+    }
+    if (weights === 0) continue
+    const mean = Math.min(range[1], Math.max(range[0], Math.floor(sum / weights + 0.5 + 1e-9)))
+    out[setting] = setting === 'maxOutputTokens' ? mean : callLevelOf(mean)
+  }
+  return out as CallSettings
 }
 
 // ── Per-model support ──

@@ -1399,7 +1399,7 @@
         "users": "کاربران",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "تنظیمات تماس"
       },
       "backToRouters": "بازگشت به روترها",
       "backToRoutersTitle": "بازگشت به روترها",
@@ -2052,10 +2052,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "ذخیره تنظیمات تماس",
+      "saving": "در حال ذخیره...",
+      "saved": "ذخیره شد",
+      "saveFailed": "ذخیره تنظیمات تماس ناموفق بود"
     }
   },
   "connections": {
@@ -3499,115 +3499,146 @@
   "callConfig": {
     "title": "پیکربندی تماس",
     "hint": "بگذارید Routerly تلاش، حداکثر توکن‌های خروجی و سطح تفصیل را برای هر درخواست بر اساس برآورد پیچیدگی تنظیم کند. به طور پیش‌فرض خاموش است: وقتی خاموش است، تماس بالا‌دستی تغییر نمی‌کند.",
-    "fromProfileHint": "نمایش پیکربندی پروفایل مسیریابی اختصاص داده شده. آن را در صفحه پروفایل ویرایش کنید.",
-    "enable": "فعال‌کردن پیکربندی تماس",
-    "disabled": "پیکربندی تماس خاموش است. درخواست‌ها با پارامترهای ارسال‌شده توسط کلاینت ارسال می‌شوند.",
+    "fromProfileHint": "پیکربندی پروفایل مسیریابی اختصاص‌یافته نمایش داده می‌شود. آن را در صفحه پروفایل ویرایش کنید.",
+    "enable": "پیکربندی تماس را فعال کنید",
+    "disabled": "پیکربندی تماس غیرفعال است. درخواست‌ها با همان پارامترهایی که مشتری ارسال کرده، فرستاده می‌شوند.",
     "fromProfile": "از پروفایل",
-    "tierColumn": "Complexity",
+    "tierColumn": "پیچیدگی",
     "unset": "تنظیم نشده",
-    "clientPolicy": "جایگزینی مقدار کلاینت برای",
-    "keep": "نگه داشتن مقدار کلاینت",
-    "override": "جایگزینی با مقدار Routerly",
-    "mediumFromTokens": "میانه از (توکن‌های ورودی)",
+    "clientPolicy": "جایگزین مقدار مشتری برای",
+    "keep": "حفظ مقدار مشتری",
+    "override": "جایگزینی با مقدار روتر",
+    "mediumFromTokens": "متوسط از (توکن‌های ورودی)",
     "highFromTokens": "بالا از (توکن‌های ورودی)",
-    "thresholdsHint": "توکن‌های ورودی برآورد شده پایین‌تر از آستانه میانه، پیچیدگی کم؛ از آستانه بالا، پیچیدگی بالا است. برای مقادیر پیش‌فرض (۲۰۰۰ و ۱۶۰۰۰) خالی بگذارید.",
-    "hardCapWarning": "حداکثر توکن خروجی یک سقف سخت است: پاسخ‌های بلندتر از آن بریده می‌شوند (finish_reason length / stop_reason max_tokens). در Anthropic تفکر را هم محدود می‌کند.",
-    "invalidMax": "حداکثر توکن‌های خروجی باید عدد صحیحی بین {{min}} و {{max}} باشد.",
-    "invalidThresholds": "آستانه میانه باید کمتر از آستانه بالا باشد.",
+    "thresholdsHint": "توکن‌های ورودی تخمینی پایین‌تر از آستانه متوسط پیچیدگی پایین محسوب می‌شوند؛ از آستانه بالا به بعد پیچیدگی بالا است. برای مقادیر پیش‌فرض (2000 و 16000) خالی بگذارید.",
+    "hardCapWarning": "حداکثر توکن‌های خروجی یک محدودیت سخت است: پاسخ‌هایی طولانی‌تر از حد قطع می‌شوند (finish_reason length / stop_reason max_tokens). در Anthropic همچنین thinking را محدود می‌کند.",
+    "invalidMax": "حداکثر توکن‌های خروجی باید یک عدد صحیح بین {{min}} و {{max}} باشد.",
+    "invalidThresholds": "آستانه متوسط باید کمتر از آستانه بالا باشد.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "پایین",
+      "medium": "متوسط",
+      "high": "بالا"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "تلاش",
       "maxOutputTokens": "حداکثر توکن‌های خروجی",
-      "verbosity": "Verbosity"
+      "verbosity": "تفصیل"
     },
     "reason": {
-      "client_kept": "مقدار کلاینت نگه داشته شد",
+      "client_kept": "مقدار مشتری حفظ شد",
       "unsupported": "توسط مدل پشتیبانی نمی‌شود",
       "invalid": "مقدار نامعتبر"
     },
     "trace": {
       "title": "پیکربندی تماس",
-      "tier": "tier",
+      "tier": "رده",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "پروفایل"
       },
-      "inputTokens": "توکن‌های ورودی (برآورد)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "هیچ تنظیمی",
-      "yes": "yes",
-      "no": "no",
+      "inputTokens": "توکن‌های ورودی (تخمینی)",
+      "tools": "ابزارها",
+      "messages": "پیام‌ها",
+      "thresholds": "آستانه‌ها",
+      "desired": "پیکربندی‌شده",
+      "skipped": "رد شد",
+      "none": "بدون تنظیمات",
+      "yes": "بله",
+      "no": "خیر",
       "policyStatus": {
         "failed": "ناموفق",
-        "timeout": "مهلت پاسخ منقضی شد"
+        "timeout": "مهلت تمام شد"
       },
-      "policyWeight": "weight {{weight}}",
-      "fallback": "هیچ سیاستی پاسخ نداد: از سطح input-token استفاده شد."
+      "policyWeight": "وزن {{weight}}",
+      "fallback": "هیچ سیاستی پاسخ نداد: رده براساس توکن‌های ورودی استفاده شد.",
+      "outputTokens": "توکن‌های خروجی درخواستی",
+      "outputThresholds": "آستانه‌های خروجی",
+      "modeValues": "حالت پیشرفته",
+      "proposal": "پیشنهاد",
+      "adjusted": {
+        "clamped": "در محدوده قرار گرفت",
+        "rejected": "رد شد",
+        "not_managed": "نادیده گرفته شد (مدیریت نمی‌شود)"
+      },
+      "valuesCombined": "از سیاست‌ها ترکیب‌شده",
+      "warning": {
+        "low_tier_high_effort": "رده پایین با تلاش بالا: اعمال شد، مسدود نشده است. پیشنهادهای حالت پیشرفته یا ستون‌های رده را بررسی کنید."
+      }
     },
     "editProfile": "ویرایش پروفایل",
-    "clientPolicyHint": "خاموش: مقداری که کلاینت از قبل می‌فرستد حفظ می‌شود. روشن: مقدار روتر جایگزین آن می‌شود.",
+    "clientPolicyHint": "خاموش: مقداری که مشتری قبلاً ارسال کرده حفظ می‌شود. روشن: مقدار روتر آن را جایگزین می‌کند.",
     "error": {
-      "invalid_max_output_tokens": "حداکثر توکن خروجی باید عدد صحیحی بین {{min}} و {{max}} باشد.",
-      "invalid_thresholds": "آستانهٔ متوسط باید کمتر از آستانهٔ بالا باشد.",
-      "duplicate_policy": "هر سیاست فقط یک بار می‌تواند ظاهر شود.",
-      "policy_model_required": "برای هر سیاست مبتنی بر Model فعال، یک Model انتخاب کنید.",
-      "invalid_policy_timeout": "زمان انتظار باید بین 500 و 60000 ms باشد."
+      "invalid_max_output_tokens": "حداکثر توکن‌های خروجی باید یک عدد صحیح بین {{min}} و {{max}} باشد.",
+      "invalid_thresholds": "آستانه متوسط باید کمتر از آستانه بالا باشد.",
+      "duplicate_policy": "هر سیاست تنها یک بار می‌تواند ظاهر شود.",
+      "policy_model_required": "برای هر سیاست مبتنی بر مدل فعال، یک مدل انتخاب کنید.",
+      "invalid_policy_timeout": "زمان انتظار باید بین 500 و 60000 میلی‌ثانیه باشد.",
+      "invalid_policy_mode": "حالت پیشرفته فقط برای سیاست‌های مبتنی بر مدل در دسترس است."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "پیکربندی تماس تعیین می‌کند چگونه مدل انتخاب‌شده فراخوانی می‌شود: تلاش، حداکثر توکن‌های خروجی و تفصیل، بر اساس اندازه تخمینی هر درخواست.",
+      "notPolicy": "این یک سیاست مسیریابی نیست (سیاست‌ها انتخاب می‌کنند کدام مدل پاسخ دهد) و خودکار هم نیست: تا وقتی آن را فعال نکنید و حداقل یک تنظیم پایین را پر نکنید کاری انجام نمی‌دهد. به طور پیش‌فرض خاموش است.",
+      "when": "برای ارزان و سریع نگه‌داشتن درخواست‌های کوتاه و اختصاص فضای بیشتر به درخواست‌های طولانی یا آن‌هایی که از ابزار استفاده می‌کنند، از آن بهره ببرید."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "هر درخواست بر اساس توکن‌های ورودی تخمینی در یک رده قرار می‌گیرد: پایین زیر {{mediumFromTokens}}، متوسط از {{mediumFromTokens}} (یا هر درخواستی که ابزار دارد)، بالا از {{highFromTokens}}. تنظیمات آن رده برای تماس اعمال می‌شود.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "زیر {{mediumFromTokens}} توکن، بدون ابزار",
+      "medium": "از {{mediumFromTokens}} توکن، یا با ابزار",
+      "high": "از {{highFromTokens}} توکن"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "مثال: مشتری مقدار حداکثر توکن‌ها را 1000 می‌فرستد و رده می‌گوید 512. خاموش: 1000 ارسال می‌شود (مشتری برنده است). روشن: 512 ارسال می‌شود (روتر برنده است).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "پیش‌نمایش از سیاست input-token فقط استفاده می‌کند: سیاست‌های مبتنی بر Model درخواست واقعی را می‌خوانند و در اینجا شبیه‌سازی نمی‌شوند."
+      "title": "پیش‌نمایش",
+      "tokens": "توکن‌های ورودی درخواست نمونه",
+      "tokensUnit": "توکن‌های ورودی",
+      "tools": "با ابزار",
+      "invalid": "تعداد توکن‌ها را وارد کنید، 0 یا بیشتر.",
+      "result": "درخواستی با {{tokens}} توکن در رده {{tier}} قرار می‌گیرد. فراخوانی با:",
+      "mechanicalOnly": "پیش‌نمایش تنها از آستانه‌های توکن استفاده می‌کند: سیاست‌های مبتنی بر مدل (در هر دو حالت) درخواست واقعی را می‌خوانند و اینجا شبیه‌سازی نمی‌شوند. آن‌ها را در محیط آزمایش امتحان کنید و در مصرف بررسی کنید.",
+      "outputTokens": "توکن‌های خروجی درخواستی توسط درخواست نمونه",
+      "outputTokensPlaceholder": "اختیاری",
+      "outputTokensUnit": "توکن‌های خروجی درخواستی"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "رده پایین تلاش بالا درخواست می‌کند؛ این برخلاف منظورِ رده پایین است. بررسی کنید که این کار عمدی باشد.",
+      "tier_inverted": "{{setting}}: {{lower}} بالاتر از {{higher}} تنظیم شده است. درخواست‌های کوچک‌تر بیشتر از درخواست‌های بزرگ‌تر دریافت می‌کنند. بررسی کنید که این مورد عمدی باشد.",
+      "values_nothing_to_propose": "{{policy}} در حالت پیشرفته است، اما هیچ ستونی از رده‌ها مقداری ندارد: چیزی برای پیشنهاد نیست، بنابراین فقط رده را انتخاب می‌کند.",
+      "values_single_cap": "{{policy}} در حالت پیشرفته است، اما فقط یک رده مقدار حداکثر توکن‌های خروجی را تنظیم کرده ({{value}}): مدل نمی‌تواند آن را تغییر دهد."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "برای دیدن اینکه کار می‌کند، تماس‌ها را در مصرف باز کنید: جزئیات تماس رده، منبع (روتر یا پروفایل) و تنظیمات اعمال‌شده یا ردشده را نشان می‌دهد، و ورودی ردیابی \"router:call-config\" نشان می‌دهد رده چگونه تعیین شد.",
+    "evidenceLink": "تماس‌های این روتر را در مصرف باز کنید",
     "policies": {
       "title": "سیاست‌هایی که پیچیدگی را تعیین می‌کنند",
-      "intro": "مانند سیاست‌های مسیریابی، این‌ها یک فهرست مرتب هستند: نخستین مورد بیشترین وزن را دارد و آخرین مورد کمترین وزن. تمامی موارد فعال به صورت هم‌زمان اجرا می‌شوند، سپس پاسخ‌هایشان با همان امتیازدهی وزنی که برای مسیریابی استفاده می‌شود ترکیب می‌شوند.",
+      "intro": "مانند سیاست‌های مسیریابی، این‌ها یک فهرست مرتب شده را تشکیل می‌دهند: اولی بیشترین وزن را دارد، آخری کمترین. همه سیاست‌های فعال به‌صورت موازی اجرا می‌شوند، سپس پاسخ‌هایشان با همان امتیازدهی وزنی که مسیریابی استفاده می‌کند ترکیب می‌شوند.",
       "type": {
-        "tokens": "Input tokens",
-        "llm": "Model چت کوچک",
-        "decision": "Model تصمیم‌گیری"
+        "tokens": "توکن‌های ورودی",
+        "llm": "مدل چت کوچک",
+        "decision": "مدل تصمیم‌گیر"
       },
       "hint": {
-        "tokens": "مکانیکی: تخمین تعداد توکن‌های ورودی را در برابر دو آستانه زیر محاسبه می‌کند. فوری، رایگان، و همیشه پایه امن.",
-        "llm": "یک Model چت کوچک و سریع درخواست را می‌خواند و پیچیدگی را پیشنهاد می‌کند. این کار یک تماس اضافی می‌برد (قابل مشاهده در Usage و در trace). یک پرسش کوتاه هنوز ممکن است به استدلال زیادی نیاز داشته باشد: این سیاست این را می‌بیند.",
-        "decision": "یک Model تصمیم‌گیر (نه Model چت) درخواست را طبقه‌بندی می‌کند. ارزان‌تر و سریع‌تر از یک Model چت."
+        "tokens": "مکانیکی: توکن‌های ورودی تخمینی را نسبت به دو آستانه زیر می‌شمارد. فوری، رایگان و همیشه پایه‌ای امن است.",
+        "llm": "یک مدل چت کوچک و سریع درخواست را می‌خواند و پیچیدگی را پیشنهاد می‌دهد. این هزینه یک فراخوان اضافی دارد (در مصرف و در ورودی ردیابی قابل مشاهده است). یک سؤال کوتاه ممکن است هنوز نیاز به استدلال زیادی داشته باشد: این سیاست آن را می‌بیند.",
+        "decision": "یک مدل تصمیم‌گیر (نه مدل چت) درخواست را طبقه‌بندی می‌کند. ارزان‌تر و سریع‌تر از مدل چت است."
       },
-      "model": "Model",
-      "modelPlaceholder": "یک Model را انتخاب کنید",
-      "timeout": "حداکثر منتظر بمانید (ms)",
-      "moveUp": "{{name}} را بالا ببرید",
-      "moveDown": "{{name}} را پایین ببرید",
-      "combine": "سیاستی که شکست می‌خورد یا خیلی دیر پاسخ می‌دهد کنار گذاشته می‌شود: درخواست هرگز شکست نمی‌خورد، و با نبود پاسخ قابل استفاده از سطح input-token استفاده می‌شود."
-    }
+      "model": "مدل",
+      "modelPlaceholder": "یک مدل انتخاب کنید",
+      "timeout": "حداکثر زمان انتظار (میلی‌ثانیه)",
+      "moveUp": "انتقال {{name}} به بالا",
+      "moveDown": "انتقال {{name}} به پایین",
+      "combine": "سیاستی که شکست می‌خورد یا دیر پاسخ می‌دهد کنار گذاشته می‌شود: درخواست هرگز رد نمی‌شود، و در صورت نداشتن پاسخ قابل استفاده، رده توکن‌های ورودی استفاده می‌شود.",
+      "mode": "حالت پیشرفته: مدل مقادیر را پیشنهاد می‌دهد",
+      "modeHint": {
+        "tier": "خاموش: مدل رده را انتخاب می‌کند، و مقادیر همان ستون‌های رده در پایین هستند.",
+        "values": "روشن: مدل همچنین تلاش، حداکثر توکن‌های خروجی و تفصیل را پیشنهاد می‌دهد، در گسترهٔ مقادیری که در ستون‌های رده پر کرده‌اید. پیشنهادها با دیگر سیاست‌ها بر اساس موقعیت، مانند رده، ترکیب می‌شوند."
+      },
+      "modeRange": "حداکثر توکن‌های خروجی بین {{min}} و {{max}}."
+    },
+    "mediumFromOutputTokens": "متوسط از (توکن‌های خروجی درخواستی)",
+    "highFromOutputTokens": "بالا از (توکن‌های خروجی درخواستی)",
+    "outputThresholdUnused": "استفاده نمی‌شود",
+    "outputThresholdsHint": "اختیاری. آن‌ها توکن‌های خروجی را که مشتری درخواست می‌کند (حداکثر توکن‌ها) می‌شمارند: رده بالاتر بین ورودی و خروجی برنده است. برای شمارش فقط توکن‌های ورودی، خالی بگذارید.",
+    "howTierOutput": "توکن‌های خروجی که مشتری درخواست می‌کند نیز شمرده می‌شوند ({{rules}} توکن‌های خروجی). از بین دو رده، رده بالاتر استفاده می‌شود.",
+    "valuesCombined": "مقادیر ترکیب‌شده از سیاست‌ها"
   },
   "privacy": {
     "title": "حریم خصوصی",
