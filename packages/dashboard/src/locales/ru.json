@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Токены судьи защиты",
       "stop": "Остановить",
       "inputPlaceholder": "Отправьте одно и то же сообщение обеим моделям..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Вставьте токен"
     }
   },
   "help": {

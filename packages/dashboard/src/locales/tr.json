@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Güvenlik Rayı Hakim Jetonları",
       "stop": "Durdur",
       "inputPlaceholder": "Aynı mesajı her iki modele de gönderin..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Bir jeton yapıştırın"
     }
   },
   "help": {

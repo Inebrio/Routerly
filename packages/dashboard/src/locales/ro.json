@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Jetoane judecător protecție",
       "stop": "Oprește",
       "inputPlaceholder": "Trimite același mesaj la ambele modele..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Lipiți un token"
     }
   },
   "help": {

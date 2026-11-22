@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Guardrail judge tokens",
       "stop": "Ihinto",
       "inputPlaceholder": "Ipadala ang parehong mensahe sa dalawang model..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Mag-paste ng token"
     }
   },
   "help": {

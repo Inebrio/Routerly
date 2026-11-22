@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Tokens de juiz de guardrail",
       "stop": "Parar",
       "inputPlaceholder": "Envie a mesma mensagem para ambos os modelos..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Colar um token"
     }
   },
   "help": {

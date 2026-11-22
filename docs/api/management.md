@@ -1940,6 +1940,14 @@ threshold, duplicate step id, unknown checkpoint key, or `model` on a step
 that runs on none) · `403` insufficient permissions (`optimizers:manage`
 required to set/clear)
 
+### Playground Chat
+
+```
+POST /api/routers/{id}/playground/chat/completions
+```
+
+Body and response are those of `POST /v1/chat/completions` (streaming included). The service adds one valid (not expired) token of the router; the token is never returned. Requires `router:read` and `token:read`. Errors: `404 router_not_found`, `422 router_has_no_token`, `502 gateway_unreachable`; an error of the gateway keeps its status and format.
+
 ### Delete Router
 
 ```

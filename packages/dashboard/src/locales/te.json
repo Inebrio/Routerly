@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "గార్డ్‌రెయిల్ జడ్జ్ టోకెన్‌లు",
       "stop": "నిలుపుకోండు",
       "inputPlaceholder": "రెండు మోడల్‌లకు సేమ సందేశం పంపండు..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "టోకెన్‌ను అతికించండి"
     }
   },
   "help": {

@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Garantiebeoordeeltokens",
       "stop": "Stoppen",
       "inputPlaceholder": "Verzend hetzelfde bericht naar beide modellen..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Plak een token"
     }
   },
   "help": {

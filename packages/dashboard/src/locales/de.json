@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Guardrail-Bewertungs-Tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Dieselbe Nachricht an beide Modelle senden..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Token einfügen"
     }
   },
   "help": {

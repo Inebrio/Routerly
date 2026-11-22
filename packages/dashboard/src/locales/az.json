@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Mühafizə qiymətləndirici tokenləri",
       "stop": "Dayandır",
       "inputPlaceholder": "Eyni mesajı hər iki modelə göndərin..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Token yapışdırın"
     }
   },
   "help": {

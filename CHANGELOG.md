@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Playground: router selector that uses the router's token without pasting it; new `POST /api/routers/{id}/playground/chat/completions` (`router:read` + `token:read`, token added server-side, streaming supported, error `router_has_no_token`) and CLI `routerly router chat` (ROUT-589).
+
 ### Changed
 - Call configuration: the tier (low / medium / high) is now decided by an ordered list of policies with the same model as the routing policies (position = weight, all run in parallel, combined by the routing's weighted scoring with abstention): input tokens (the previous behavior, still the default), a small chat model, and a decision model. A policy that fails or is late is left out and the request never fails; its answer, cost and latency show in the trace. Dashboard Call settings tab and CLI `router call-config set --policies`. Stored configurations are unchanged (ROUT-841).
 - Dashboard: the router Rewrite tab is a list of policies like Compactor (row with state switch, description and own settings, same shared `Toggle` as Compactor; settings grouped by purpose with defaults visible); the Enable/Turn off block is gone. Same data, API and CLI (ROUT-844).
@@ -44,6 +47,7 @@ the change itself — never reconstructed after the fact. See
 - Service: a call to a router with no available model (503 or last upstream error) now writes a usage row (outcome `error`, `no_models_available` / `all_models_excluded_by_policies`), so Usage and Reliability count it (ROUT-794).
 - Dashboard: Overview renders without `report:read` (Connect, Models, Routers cards plus a permission line instead of usage cards); Usage links in Connect client and router General tab are plain text without `report:read` (ROUT-800).
 - Dashboard: debug panel recap shows "No policy produced scores" instead of repeating "Policies failed" when every policy failed (ROUT-447).
+- Docs: `telemetry.md` now states the two `installId` formats (32 hex from the installer, UUID from the dashboard/CLI toggle) and documents `ROUTERLY_TELEMETRY_DISABLED` as an opt-out (ROUT-637).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 - Usage log: requests still being served appear as `pending` rows (`inFlight` in `GET /api/usage`, derived from open traces, no tokens/cost until done; a lost request ages out after 5 min). The pending row carries the caller (token, end user, session), the routing decision (models in try order, passthrough exception) and the compactor summary cache. Dashboard Usage page and `routerly report calls` (ROUT-296, GitHub #148).

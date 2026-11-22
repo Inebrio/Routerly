@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "Tokeny sędziego zabezpieczenia",
       "stop": "Zatrzymaj",
       "inputPlaceholder": "Wyślij tę samą wiadomość do obu modeli..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Wklej token"
     }
   },
   "help": {

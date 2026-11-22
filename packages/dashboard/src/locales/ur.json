@@ -3163,6 +3163,10 @@
       "guardrailTokensTitle": "حفاظت جج ٹوکنز",
       "stop": "رکیں",
       "inputPlaceholder": "دونوں ماڈلز کو بھیجنے کے لیے ایک ہی پیغام..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "ٹوکن چسپاں کریں"
     }
   },
   "help": {
