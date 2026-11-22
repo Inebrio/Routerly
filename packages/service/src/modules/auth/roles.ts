@@ -35,3 +35,7 @@ export function getEffectiveRoles(customRoles: RoleConfig[]): RoleConfig[] {
   const builtInIds = new Set(BUILT_IN_ROLES.map(r => r.id));
   return [...BUILT_IN_ROLES, ...customRoles.filter(r => !builtInIds.has(r.id))];
 }
+
+export function resolvePermissions(roleId: string, allRoles: RoleConfig[]): Permission[] {
+  return allRoles.find(r => r.id === roleId)?.permissions ?? [];
+}

@@ -66,6 +66,20 @@ Per-request timeouts are configured per router (see [Routers](./routers.md#gener
 
 Press **Save Settings** to apply.
 
+### Single sign-on (OIDC)
+
+Below the 2FA switch, **Single sign-on (OIDC)** sets up login through your identity provider (Keycloak, Entra ID, Okta, Google…). Readable with `settings:read`, editable with `settings:write`; it has its own **Save** and **Test connection** buttons. Full guide: [Single sign-on](../guides/single-sign-on.md).
+
+| Field | Description |
+|-------|-------------|
+| **Enable single sign-on** | Shows **Sign in with single sign-on** on the login page. Local accounts keep working |
+| **Issuer URL**, **Client ID**, **Client secret** | The provider and the client you registered there. The secret is never shown; leave it empty to keep it, or tick **Remove the saved secret** (public client, PKCE only) |
+| **Redirect URI** | Copy it and register it at the provider. A warning shows when it uses `localhost` and you are on another machine: set **Public URL** in the General tab first |
+| **Groups claim** | ID token claim that lists the groups (default `groups`) |
+| **Session length (hours)** | How long a session can be refreshed after the provider login (1-720, default 12); then the user signs in again at the provider. Group changes and removals at the provider apply at that point |
+| **Role when no group matches** | Optional. Empty: users with no mapped group are refused |
+| **Group mapping** | Ordered rules: provider group, role, routers (empty = all). The first matching rule gives the role; all matching rules together give the routers. Drag or use the arrows to reorder |
+
 ---
 
 ## Notifications Tab {#notifications-tab}

@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
-import { appliedCallConfigText } from '../lib/call-config.js';
+import { appliedCallConfigText, callConfigTraceLines } from '../lib/call-config.js';
 
 /** A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778). */
 const usdTotal = (n: number | null, unpriced = 0) =>
@@ -499,6 +499,32 @@ Examples:
         }
         console.log(table.toString());
         if (res.nextCursor) console.log(chalk.gray('More sessions available; raise --limit to see them.'));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report call-config ── (ROUT-841)
+  cmd.command('call-config <id>')
+    .description('Show how the call configuration decided one call: each policy, its answer and proposal, the values sent')
+    .option('--json', 'Output the trace entry details as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report call-config 3f2b1c4d-...
+  routerly report call-config 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ callConfig?: AppliedCallConfig; trace?: { message: string; details?: unknown }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const entry = (rec.trace ?? []).find(e => e.message === 'router:call-config');
+        if (opts.json) { console.log(JSON.stringify({ applied: rec.callConfig ?? null, decision: entry?.details ?? null }, null, 2)); return; }
+        if (!entry) {
+          console.log(chalk.yellow('No call configuration decision on this call (off for its router, or trace not available).'));
+          return;
+        }
+        for (const line of callConfigTraceLines(entry.details)) console.log(line);
+        if (rec.callConfig) console.log(`Sent to the model: ${appliedCallConfigText(rec.callConfig)}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

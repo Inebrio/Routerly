@@ -106,6 +106,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.85rem' }}>
                   <span>
                     {t('callConfig.trace.tier')} <b>{record.callConfig.tier}</b> · {t(`callConfig.trace.source.${record.callConfig.source}`)}
+                    {record.callConfig.valuesCombined && <> · <span data-testid="usage-call-config-combined">{t('callConfig.valuesCombined')}</span></>}
                   </span>
                   <CallSettingsText settings={record.callConfig.applied} />
                   <CallSkippedText skipped={record.callConfig.skipped} />

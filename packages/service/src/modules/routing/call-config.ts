@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   callSettingSupport,
   callTierFor,
+  requestedOutputTokens,
+  CALL_POLICY_MODES,
   effectiveCallThresholds,
   validateCallConfig,
   CALL_MAX_OUTPUT_TOKENS_MAX,
@@ -73,13 +75,13 @@ export const callConfigSchema = z
           .object({
             type: z.enum(CALL_POLICY_TYPES),
             enabled: z.boolean(),
-            config: z.object({ model: z.string().min(1).optional(), timeoutMs: z.number().int().optional() }).strict().optional(),
+            config: z.object({ model: z.string().min(1).optional(), timeoutMs: z.number().int().optional(), mode: z.enum(CALL_POLICY_MODES).optional() }).strict().optional(),
           })
           .strict(),
       )
       .optional(),
     thresholds: z
-      .object({ mediumFromTokens: thresholdSchema.optional(), highFromTokens: thresholdSchema.optional() })
+      .object({ mediumFromTokens: thresholdSchema.optional(), highFromTokens: thresholdSchema.optional(), mediumFromOutputTokens: thresholdSchema.optional(), highFromOutputTokens: thresholdSchema.optional() })
       .strict()
       .optional(),
   })
@@ -96,8 +98,8 @@ export interface CallDecision {
   config: CallConfig;
   /** The tier's configured settings. */
   desired: CallSettings;
-  signals: { estimatedInputTokens: number; hasTools: boolean; messageCount: number };
-  thresholds: { mediumFromTokens: number; highFromTokens: number };
+  signals: { estimatedInputTokens: number; hasTools: boolean; messageCount: number; requestedOutputTokens?: number };
+  thresholds: { mediumFromTokens: number; highFromTokens: number; mediumFromOutputTokens?: number; highFromOutputTokens?: number };
   /** What each policy answered (ROUT-841); absent when the decision came from the mechanical tier alone. */
   policies?: CallPolicyOutcome[];
   /** Weighted-mean score per tier. */
@@ -105,6 +107,10 @@ export interface CallDecision {
   abstained?: string[];
   /** No policy gave a usable answer: the mechanical tier was used as is. */
   fallback?: true;
+  /** At least one policy in `values` mode answered: `desired` is the weighted combination, not the tier's column. */
+  valuesCombined?: true;
+  /** Non-blocking advice on the final result (same codes as the configuration screen). */
+  warnings?: 'low_tier_high_effort'[];
 }
 
 /**
@@ -124,16 +130,22 @@ export function decideCallTier(
   config: CallConfig,
   source: 'router' | 'profile',
 ): CallDecision {
-  const thresholds = effectiveCallThresholds(config);
+  const { mediumFromOutputTokens, highFromOutputTokens } = config.thresholds ?? {};
+  const thresholds = {
+    ...effectiveCallThresholds(config),
+    ...(mediumFromOutputTokens !== undefined ? { mediumFromOutputTokens } : {}),
+    ...(highFromOutputTokens !== undefined ? { highFromOutputTokens } : {}),
+  };
   const estimatedInputTokens = estimateInputTokens(request);
   const hasTools = Array.isArray(request.tools) && request.tools.length > 0;
-  const tier = callTierFor(estimatedInputTokens, hasTools, config);
+  const requested = requestedOutputTokens(request);
+  const tier = callTierFor(estimatedInputTokens, hasTools, config, requested);
   return {
     tier,
     source,
     config,
     desired: config.tiers[tier] ?? {},
-    signals: { estimatedInputTokens, hasTools, messageCount: request.messages?.length ?? 0 },
+    signals: { estimatedInputTokens, hasTools, messageCount: request.messages?.length ?? 0, ...(requested !== undefined ? { requestedOutputTokens: requested } : {}) },
     thresholds,
   };
 }
@@ -222,6 +234,7 @@ export function resolveAttemptCallConfig(ctx: CallDecisionContext): AppliedCallC
     tier: decision.tier,
     source: decision.source,
     ...resolveForModel(decision, clientSentSettings(ctx.original, shape), ctx.attempt.model),
+    ...(decision.valuesCombined ? { valuesCombined: true as const } : {}),
   };
 }
 
@@ -241,6 +254,8 @@ export function callConfigTraceDetails(
     ...(decision.scores ? { scores: decision.scores } : {}),
     ...(decision.abstained ? { abstained: decision.abstained } : {}),
     ...(decision.fallback ? { fallback: true } : {}),
+    ...(decision.valuesCombined ? { valuesCombined: true } : {}),
+    ...(decision.warnings ? { warnings: decision.warnings } : {}),
     desired: decision.desired,
     perModel: ranked.flatMap(({ id, model }) =>
       model ? [{ model: id, ...resolveForModel(decision, sent, model) }] : [],

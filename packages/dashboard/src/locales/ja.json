@@ -1371,6 +1371,45 @@
       "audit": "監査ログ",
       "about": "について",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "シングルサインオン (OIDC)",
+      "intro": "ユーザーが ID プロバイダーでサインインできるようにします。アカウントは初回ログイン時に作成され、ロールとルーターはプロバイダーが送信するグループから決まります。ローカルアカウントは引き続き使用できます。",
+      "enabled": "シングルサインオンを有効にする",
+      "enabledHint": "ログインページに“シングルサインオンでサインイン”ボタンを追加します。",
+      "issuer": "発行者 URL",
+      "clientId": "クライアント ID",
+      "clientSecret": "クライアントシークレット",
+      "secretKept": "保存済み — 変更しない場合は空のままにしてください",
+      "secretNone": "なし (パブリッククライアント、PKCE)",
+      "removeSecret": "保存済みのシークレットを削除",
+      "redirectUri": "リダイレクト URI",
+      "redirectUriHint": "このアドレスを許可されたリダイレクトとして ID プロバイダーに登録してください。",
+      "groupsClaim": "グループクレーム",
+      "groupsClaimHint": "ユーザーのグループを列挙する ID トークンのクレームです。",
+      "defaultRole": "一致するグループがない場合のロール",
+      "defaultRoleNone": "なし — ログインを拒否",
+      "defaultRoleHint": "ロールを設定すると、マッピングされたグループがないユーザーには、すべてのルーターでそのロールが付与されます。",
+      "mappings": "グループマッピング",
+      "mappingsHint": "最初に一致したルールがロールを決定し、一致したすべてのルールを合わせてルーターが決まります。ルーターを指定しないルールはすべてのルーターを対象にします。ロールとルーターはログインのたびに更新されます。",
+      "noMappings": "ルールがまだありません。デフォルトのロールを設定しない限り、誰もサインインできません。",
+      "group": "ID プロバイダーのグループ",
+      "role": "ロール",
+      "allRouters": "すべてのルーター",
+      "addRule": "ルールを追加",
+      "removeRule": "{{group}} のルールを削除",
+      "save": "保存",
+      "test": "接続をテスト",
+      "saved": "シングルサインオンの設定を保存しました。",
+      "testOk": "{{issuer}} が応答し、有効なディスカバリードキュメントを公開しています。",
+      "errors": {
+        "loadFailed": "シングルサインオンの設定を読み込めませんでした",
+        "saveFailed": "シングルサインオンの設定を保存できませんでした",
+        "testFailed": "ID プロバイダーに接続できませんでした"
+      },
+      "sessionMaxHours": "セッションの長さ (時間)",
+      "sessionMaxHoursHint": "ID プロバイダーでのログインからこの時間が経過すると、再度そこでサインインする必要があります。プロバイダー側でのグループの変更や削除はそのときに反映されます (すでに開いているセッションは最大 1 時間長く続くことがあります)。1 から 720 まで。",
+      "publicUrlWarning": "リダイレクト URI に localhost が使われていますが、このマシンからアクセスしていません。まず 設定 › 一般 で公開 URL (Public URL) を設定し (CLI: routerly service configure --public-url)、ここに表示されるリダイレクト URI を ID プロバイダーに登録してください。"
     }
   },
   "routers": {
@@ -1414,7 +1453,7 @@
         "users": "ユーザー",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "呼び出し設定"
       },
       "backToRouters": "ルーターに戻る",
       "backToRoutersTitle": "ルーターに戻る",
@@ -2067,10 +2106,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "呼び出し設定を保存",
+      "saving": "保存中...",
+      "saved": "保存済み",
+      "saveFailed": "呼び出し設定の保存に失敗しました"
     }
   },
   "connections": {
@@ -2804,6 +2843,18 @@
       "verify": "確認",
       "useAuthenticatorInstead": "代わりに認証アプリを使用",
       "useBackupInstead": "代わりにバックアップコードを使用"
+    },
+    "sso": {
+      "button": "シングルサインオンでサインイン",
+      "or": "または",
+      "failed": "シングルサインオンに失敗しました",
+      "errors": {
+        "sso_unreachable": "ID プロバイダーが応答しません。数分後にもう一度お試しいただくか、管理者にお問い合わせください。",
+        "sso_no_group": "お使いの ID プロバイダーのグループがどのロールにもマッピングされていません。管理者にアクセス権の付与を依頼してください。",
+        "sso_disabled": "シングルサインオンは有効になっていません。",
+        "sso_reauth_required": "シングルサインオンのセッションが終了しました。ID プロバイダーで再度サインインしてください。",
+        "account_suspended": "このアカウントは停止中です。ID プロバイダーのグループがどのロールにも一致しなくなりました。管理者にお問い合わせください。"
+      }
     }
   },
   "setup": {
@@ -3266,7 +3317,11 @@
     "errors": {
       "loadFailed": "ユーザーの読み込みに失敗しました",
       "addFailed": "エラー"
-    }
+    },
+    "ssoBadge": "シングルサインオン",
+    "ssoBadgeHint": "シングルサインオンで作成されたため、パスワードではサインインできません。",
+    "suspendedBadge": "停止中",
+    "suspendedHint": "ID プロバイダーのグループがどのロールにも一致しなくなりました。マッピングされたグループで再度サインインするまで、Routerly を使用できません。"
   },
   "userEdit": {
     "title": "ユーザーを編集",
@@ -3281,7 +3336,9 @@
     "errors": {
       "loadFailed": "ユーザーの読み込みに失敗しました",
       "saveFailed": "保存に失敗しました"
-    }
+    },
+    "ssoManaged": "このアカウントはシングルサインオンで管理されています。メールアドレス、ロール、ルーターはログインのたびに ID プロバイダーのグループに従います。グループマッピングは 設定 › セキュリティ で変更してください。",
+    "suspended": "このアカウントは停止中です。グループがどのロールにも一致しなかったため、前回のシングルサインオンのログインが拒否されました。表示されているロールとルーターは最後に確認された内容です。次回のシングルサインオンのログインが成功すると、再び使用できます。"
   },
   "roles": {
     "toolbarTitle": "ロールと権限を管理します。ビルトインロールは変更できません。",
@@ -3506,113 +3563,144 @@
     "hint": "ルーターが推定した複雑さに基づいて、各リクエストの労力、最大出力トークン数、冗長性を設定します。デフォルトはオフ：オフの場合、上流呼び出しは変更されません。",
     "fromProfileHint": "割り当てられたルーティングプロファイルの設定を表示しています。プロファイルページで編集してください。",
     "enable": "呼び出し設定を有効にする",
-    "disabled": "呼び出し設定はオフです。リクエストはクライアントが送信したパラメータで転送されます。",
+    "disabled": "呼び出し設定はオフです。リクエストはクライアントが送信したパラメータのまま転送されます。",
     "fromProfile": "プロファイルから",
-    "tierColumn": "Complexity",
+    "tierColumn": "複雑さ",
     "unset": "未設定",
-    "clientPolicy": "クライアントの値を置き換える対象",
-    "keep": "クライアント値を保持",
-    "override": "ルーター値で上書き",
-    "mediumFromTokens": "中程度開始（入力トークン）",
-    "highFromTokens": "高開始（入力トークン）",
-    "thresholdsHint": "推定入力トークンが中間閾値未満の場合は低複雑度、高閾値以上は高複雑度です。空欄の場合はデフォルト値(2000と16000)が使われます。",
-    "hardCapWarning": "最大出力トークン数は厳密な上限です。上限を超える応答は途中で切られます(finish_reason length / stop_reason max_tokens)。Anthropic では思考にも上限が適用されます。",
+    "clientPolicy": "クライアントの値を置き換える",
+    "keep": "クライアントの値を維持",
+    "override": "Routerの値で上書き",
+    "mediumFromTokens": "中（入力トークンから）",
+    "highFromTokens": "高（入力トークンから）",
+    "thresholdsHint": "推定入力トークンが中の閾値未満は低と見なされ、中の閾値以上かつ高の閾値未満は中、高の閾値以上は高と見なされます。デフォルト（2000および16000）のままにするには空欄にしてください。",
+    "hardCapWarning": "最大出力トークンは厳格な上限です: 上限を超える応答は切り捨てられます (finish_reason length / stop_reason max_tokens)。Anthropicではthinkingも制限されます。",
     "invalidMax": "最大出力トークンは{{min}}から{{max}}までの整数でなければなりません。",
-    "invalidThresholds": "中間閾値は高閾値より低くなければなりません。",
+    "invalidThresholds": "中の閾値は高の閾値より小さくなければなりません。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "推論強度",
       "maxOutputTokens": "最大出力トークン",
-      "verbosity": "Verbosity"
+      "verbosity": "詳細度"
     },
     "reason": {
-      "client_kept": "クライアント値が保持されました",
-      "unsupported": "モデルがサポートしていません",
-      "invalid": "無効な値です"
+      "client_kept": "クライアントの値を維持",
+      "unsupported": "モデルでサポートされていません",
+      "invalid": "無効な値"
     },
     "trace": {
       "title": "呼び出し設定",
-      "tier": "tier",
+      "tier": "階層",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "プロファイル"
       },
       "inputTokens": "入力トークン（推定）",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "tools": "ツール",
+      "messages": "メッセージ",
+      "thresholds": "閾値",
+      "desired": "設定済み",
+      "skipped": "スキップ済み",
       "none": "設定なし",
-      "yes": "yes",
-      "no": "no",
+      "yes": "はい",
+      "no": "いいえ",
       "policyStatus": {
         "failed": "失敗",
         "timeout": "タイムアウト"
       },
       "policyWeight": "重み {{weight}}",
-      "fallback": "どのポリシーも回答しませんでした: input-token tier が使用されました。"
+      "fallback": "方針からの応答がなかったため、入力トークンに基づく階層が使用されました。",
+      "outputTokens": "要求された出力トークン",
+      "outputThresholds": "出力閾値",
+      "modeValues": "詳細モード",
+      "proposal": "提案",
+      "adjusted": {
+        "clamped": "範囲内に調整",
+        "rejected": "却下された",
+        "not_managed": "無視（管理対象外）"
+      },
+      "valuesCombined": "方針から結合された値",
+      "warning": {
+        "low_tier_high_effort": "階層 低 が推論強度 高 を要求しています。適用されますがブロックはされません。詳細モードの提案や階層列を確認してください。"
+      }
     },
     "editProfile": "プロファイルを編集",
-    "clientPolicyHint": "オフ:クライアントがすでに送信している値を維持します。オン:ルーターの値で置き換えます。",
+    "clientPolicyHint": "オフ: クライアントが既に送信した値が維持されます。オン: Routerの値で置き換えられます。",
     "error": {
-      "invalid_max_output_tokens": "最大出力トークン数は {{min}} から {{max}} の整数にしてください。",
-      "invalid_thresholds": "中のしきい値は高のしきい値より小さくしてください。",
-      "duplicate_policy": "各ポリシーは一度しか表示できません。",
-      "policy_model_required": "有効化された各ポリシーについて、モデルを選択してください。",
-      "invalid_policy_timeout": "待機時間は 500 〜 60000 ms の間でなければなりません。"
+      "invalid_max_output_tokens": "最大出力トークンは{{min}}から{{max}}までの整数でなければなりません。",
+      "invalid_thresholds": "中の閾値は高の閾値より小さくなければなりません。",
+      "duplicate_policy": "各方針は一度だけ使用できます。",
+      "policy_model_required": "モデルベースの方針が有効な場合、各方針にモデルを選択してください。",
+      "invalid_policy_timeout": "待機時間は500〜60000ミリ秒の間でなければなりません。",
+      "invalid_policy_mode": "詳細モードはモデルベースの方針のみ利用可能です。"
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "呼び出し設定は、選択されたモデルがどのように呼び出されるかを決定します：推論強度、最大出力トークン、詳細度を各リクエストの推定サイズに応じて設定します。",
+      "notPolicy": "これはルーティング方針ではありません（方針はどのモデルが応答するかを決めます）。また自動ではありません: 有効化して下の設定を少なくとも1つ入力するまで何もしません。デフォルトでオフです。",
+      "when": "短いリクエストは安価かつ高速にし、長いリクエストやツールを使うリクエストにはより余裕を与えるために使用してください。"
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "各リクエストは推定入力トークン数に基づいて階層に分類されます: 低は{{mediumFromTokens}}未満、 中は{{mediumFromTokens}}以上（またはツールを使用するリクエスト）、 高は{{highFromTokens}}以上。その階層の設定が呼び出しに適用されます。",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "{{mediumFromTokens}}トークン未満、ツールなし",
+      "medium": "{{mediumFromTokens}}トークン以上、またはツールあり",
+      "high": "{{highFromTokens}}トークン以上"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "例: クライアントが max_tokens 1000 を送信し、階層が 512 を指定している場合。オフ: 1000 が送信されます（クライアントが優先）。オン: 512 が送信されます（Routerが優先）。",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "プレビューは input-token policy のみを使用します。モデルベースのポリシーは実際のリクエストを読み取り、ここではシミュレーションされません。"
+      "title": "プレビュー",
+      "tokens": "例のリクエストの入力トークン",
+      "tokensUnit": "入力トークン",
+      "tools": "ツールあり",
+      "invalid": "トークン数を0以上で入力してください。",
+      "result": "{{tokens}}トークンのリクエストは階層 {{tier}} です。呼び出しは次の設定で行われます:",
+      "mechanicalOnly": "プレビューはトークン閾値のみを使用します: モデルベースの方針（両モードとも）は実際のリクエストを読み取り、ここではシミュレートされません。プレイグラウンドで試し、使用状況で確認してください。",
+      "outputTokens": "例のリクエストが要求する出力トークン",
+      "outputTokensPlaceholder": "任意",
+      "outputTokensUnit": "要求された出力トークン"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "階層 低 が推論強度 高 を要求しています。これは低階層の目的と逆です。意図した設定か確認してください。",
+      "tier_inverted": "{{setting}}: {{lower}} が {{higher}} より高く設定されています。小さいリクエストが大きいリクエストより多く受け取ることになります。意図した設定か確認してください。",
+      "values_nothing_to_propose": "{{policy}} は詳細モードですが、どの階層列にも値が設定されていません: 提案できるものがないため、階層のみを選びます。",
+      "values_single_cap": "{{policy}} は詳細モードですが、最大出力トークンを設定している階層が1つだけです（{{value}}）。モデルはこれを変更できません。"
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "動作を確認するには、使用状況でコールを開いてください: コール詳細は階層、ソース（ルーターまたはプロファイル）、適用またはスキップされた設定を表示し、トレースエントリ \"router:call-config\" は階層がどのように決定されたかを示します。",
+    "evidenceLink": "このルーターのコールを使用状況で開く",
     "policies": {
-      "title": "複雑さを決定するポリシー",
-      "intro": "ルーティングポリシーと同様に、これらは順序付けられたリストを形成します。最初のポリシーが最も重みを持ち、最後のポリシーが最も軽くなります。すべて有効化されたポリシーは並列に実行され、ルーティングで用いられる同じ重み付けスコアリングで回答が結合されます。",
+      "title": "複雑さを決定する方針",
+      "intro": "ルーティング方針と同様に、これらは順序付きのリストを形成します: 最初の方が最も重く、最後が最も軽い。すべての有効な方針は並列に実行され、その回答はルーティングで使われるのと同じ重み付きスコアリングで統合されます。",
       "type": {
-        "tokens": "入力 token",
-        "llm": "小型のチャットモデル",
-        "decision": "意思決定モデル"
+        "tokens": "入力トークン",
+        "llm": "小型チャットモデル",
+        "decision": "判定モデル"
       },
       "hint": {
-        "tokens": "Mechanical: 以下の 2 つの閾値に対して推定入力 token をカウントします。即時、無料、そして常に安全なベースです。",
-        "llm": "小型で高速なチャットモデルがリクエストを読み取り、複雑さを推奨します。1 回の追加コールがかかります（Usageとトレースで確認できます）。短い質問でも多くの推論が必要になることがあります。このポリシーはそれを認識します。",
-        "decision": "意思決定モデル（チャットモデルではなく）がリクエストを分類します。チャットモデルより安価で高速です。"
+        "tokens": "機械的: 推定入力トークンを以下の2つの閾値と比較します。即時、無料、常に安全な基本です。",
+        "llm": "小型で高速なチャットモデルがリクエストを読み、複雑さを推奨します。追加の呼び出しが1回発生します（使用状況とトレースで確認できます）。短い質問でも多くの推論を必要とする場合があり、この方針はそれを検出します。",
+        "decision": "判定モデル（チャットモデルではない）がリクエストを分類します。チャットモデルより安価で高速です。"
       },
       "model": "モデル",
       "modelPlaceholder": "モデルを選択",
-      "timeout": "最大待機時間 (ms)",
+      "timeout": "最大待機時間（ms）",
       "moveUp": "{{name}} を上に移動",
       "moveDown": "{{name}} を下に移動",
-      "combine": "失敗するか回答が遅すぎるポリシーは除外されます。リクエストは決して失敗せず、有用な回答が得られない場合は input-token tier が使用されます。"
-    }
+      "combine": "失敗するか回答が遅れた方針は除外されます: リクエストが失敗することはなく、使用可能な回答がなければ入力トークンに基づく階層が使用されます。",
+      "mode": "詳細モード: モデルが値を提案します",
+      "modeHint": {
+        "tier": "オフ: モデルは階層を選び、値は下の階層列のものになります。",
+        "values": "オン: モデルは推論強度、最大出力トークン、詳細度も提案します。提案は階層列に入力した値の範囲内で行われ、階層と同様に他の方針と位置によって結合されます。"
+      },
+      "modeRange": "最大出力トークンは{{min}}～{{max}}の間です。"
+    },
+    "mediumFromOutputTokens": "中（要求された出力トークンから）",
+    "highFromOutputTokens": "高（要求された出力トークンから）",
+    "outputThresholdUnused": "使用されない",
+    "outputThresholdsHint": "任意です。クライアントが要求する出力トークン数（max_tokens）をカウントします: 入力と出力のうち高い方の階層が採用されます。空欄にすると入力トークンのみをカウントします。",
+    "howTierOutput": "クライアントが要求する出力トークンも考慮されます（{{rules}} の出力トークン）。入力と出力のうち高い方の階層が使用されます。",
+    "valuesCombined": "方針から結合された値"
   },
   "privacy": {
     "title": "プライバシー",
