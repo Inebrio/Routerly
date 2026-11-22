@@ -3540,13 +3540,22 @@
       "skipped": "skipped",
       "none": "هیچ تنظیمی",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "ناموفق",
+        "timeout": "مهلت پاسخ منقضی شد"
+      },
+      "policyWeight": "weight {{weight}}",
+      "fallback": "هیچ سیاستی پاسخ نداد: از سطح input-token استفاده شد."
     },
     "editProfile": "ویرایش پروفایل",
     "clientPolicyHint": "خاموش: مقداری که کلاینت از قبل می‌فرستد حفظ می‌شود. روشن: مقدار روتر جایگزین آن می‌شود.",
     "error": {
       "invalid_max_output_tokens": "حداکثر توکن خروجی باید عدد صحیحی بین {{min}} و {{max}} باشد.",
-      "invalid_thresholds": "آستانهٔ متوسط باید کمتر از آستانهٔ بالا باشد."
+      "invalid_thresholds": "آستانهٔ متوسط باید کمتر از آستانهٔ بالا باشد.",
+      "duplicate_policy": "هر سیاست فقط یک بار می‌تواند ظاهر شود.",
+      "policy_model_required": "برای هر سیاست مبتنی بر Model فعال، یک Model انتخاب کنید.",
+      "invalid_policy_timeout": "زمان انتظار باید بین 500 و 60000 ms باشد."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3566,14 +3575,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "پیش‌نمایش از سیاست input-token فقط استفاده می‌کند: سیاست‌های مبتنی بر Model درخواست واقعی را می‌خوانند و در اینجا شبیه‌سازی نمی‌شوند."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "سیاست‌هایی که پیچیدگی را تعیین می‌کنند",
+      "intro": "مانند سیاست‌های مسیریابی، این‌ها یک فهرست مرتب هستند: نخستین مورد بیشترین وزن را دارد و آخرین مورد کمترین وزن. تمامی موارد فعال به صورت هم‌زمان اجرا می‌شوند، سپس پاسخ‌هایشان با همان امتیازدهی وزنی که برای مسیریابی استفاده می‌شود ترکیب می‌شوند.",
+      "type": {
+        "tokens": "Input tokens",
+        "llm": "Model چت کوچک",
+        "decision": "Model تصمیم‌گیری"
+      },
+      "hint": {
+        "tokens": "مکانیکی: تخمین تعداد توکن‌های ورودی را در برابر دو آستانه زیر محاسبه می‌کند. فوری، رایگان، و همیشه پایه امن.",
+        "llm": "یک Model چت کوچک و سریع درخواست را می‌خواند و پیچیدگی را پیشنهاد می‌کند. این کار یک تماس اضافی می‌برد (قابل مشاهده در Usage و در trace). یک پرسش کوتاه هنوز ممکن است به استدلال زیادی نیاز داشته باشد: این سیاست این را می‌بیند.",
+        "decision": "یک Model تصمیم‌گیر (نه Model چت) درخواست را طبقه‌بندی می‌کند. ارزان‌تر و سریع‌تر از یک Model چت."
+      },
+      "model": "Model",
+      "modelPlaceholder": "یک Model را انتخاب کنید",
+      "timeout": "حداکثر منتظر بمانید (ms)",
+      "moveUp": "{{name}} را بالا ببرید",
+      "moveDown": "{{name}} را پایین ببرید",
+      "combine": "سیاستی که شکست می‌خورد یا خیلی دیر پاسخ می‌دهد کنار گذاشته می‌شود: درخواست هرگز شکست نمی‌خورد، و با نبود پاسخ قابل استفاده از سطح input-token استفاده می‌شود."
+    }
   },
   "privacy": {
     "title": "حریم خصوصی",

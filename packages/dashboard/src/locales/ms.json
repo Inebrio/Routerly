@@ -3540,13 +3540,22 @@
       "skipped": "skipped",
       "none": "tiada tetapan",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "gagal",
+        "timeout": "masa tamat"
+      },
+      "policyWeight": "berat {{weight}}",
+      "fallback": "Tiada polisi yang menjawab: tier input-token telah digunakan."
     },
     "editProfile": "Edit profil",
     "clientPolicyHint": "Mati: nilai yang sudah dihantar oleh klien dikekalkan. Hidup: nilai router menggantikannya.",
     "error": {
       "invalid_max_output_tokens": "Token output maksimum mestilah integer antara {{min}} dan {{max}}.",
-      "invalid_thresholds": "Ambang sederhana mestilah lebih rendah daripada ambang tinggi."
+      "invalid_thresholds": "Ambang sederhana mestilah lebih rendah daripada ambang tinggi.",
+      "duplicate_policy": "Setiap polisi hanya boleh muncul sekali.",
+      "policy_model_required": "Pilih model untuk setiap polisi berasaskan model yang diaktifkan.",
+      "invalid_policy_timeout": "Masa menunggu mestilah antara 500 dan 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3566,14 +3575,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Pratonton hanya menggunakan polisi input-token: polisi berasaskan model membaca permintaan sebenar dan tidak disimulasikan di sini."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Polisi yang menentukan kerumitan",
+      "intro": "Seperti polisi routing, ini membentuk senarai berperingkat: yang pertama membawa berat tertinggi, yang terakhir terendah. Semua polisi yang dihidupkan berjalan secara selari, kemudian jawapan mereka digabungkan dengan skor berperingkat yang sama seperti yang digunakan oleh routing.",
+      "type": {
+        "tokens": "Input token",
+        "llm": "Model chat kecil",
+        "decision": "Model keputusan"
+      },
+      "hint": {
+        "tokens": "Mekanikal: mengira anggaran input token berbanding dua had di bawah. Segera, percuma, dan sentiasa asas yang selamat.",
+        "llm": "Sebuah model chat kecil yang pantas membaca permintaan dan mencadangkan kerumitannya. Ia memerlukan satu panggilan tambahan (terlihat dalam Usage dan dalam jejak). Soalan yang pendek masih boleh memerlukan banyak penalaran: polisi ini melihatnya.",
+        "decision": "Satu polisi keputusan (bukan model chat) mengklasifikasikan permintaan. Lebih murah dan lebih pantas daripada model chat."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Pilih model",
+      "timeout": "Tunggu maksimum (ms)",
+      "moveUp": "Gerakkan {{name}} ke atas",
+      "moveDown": "Gerakkan {{name}} ke bawah",
+      "combine": "Satu polisi yang gagal atau menjawab terlalu lewat akan dikecualikan: permintaan tidak pernah gagal, dan tanpa jawapan yang boleh digunakan, tier input-token akan digunakan."
+    }
   },
   "privacy": {
     "title": "Privasi",

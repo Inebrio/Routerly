@@ -3540,13 +3540,22 @@
       "skipped": "skipped",
       "none": "nincsenek beállítások",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "meghiúsult",
+        "timeout": "időtúllépés"
+      },
+      "policyWeight": "súly {{weight}}",
+      "fallback": "Nincs válaszoló irányelv: az input-token réteg került használatra."
     },
     "editProfile": "Profil szerkesztése",
     "clientPolicyHint": "Ki: a kliens által már küldött érték megmarad. Be: a router értéke felülírja.",
     "error": {
       "invalid_max_output_tokens": "A maximális kimeneti tokenszámnak {{min}} és {{max}} közötti egész számnak kell lennie.",
-      "invalid_thresholds": "A közepes küszöbnek alacsonyabbnak kell lennie a magasnál."
+      "invalid_thresholds": "A közepes küszöbnek alacsonyabbnak kell lennie a magasnál.",
+      "duplicate_policy": "Minden irányelv csak egyszer jelenhet meg.",
+      "policy_model_required": "Válasszon modellt minden engedélyezett model-alapú irányelvhez.",
+      "invalid_policy_timeout": "A várakozási időnek 500 és 60000 ms között kell lennie."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3566,14 +3575,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "A preview csak az input-token irányelvet használja: a model-alapú irányelvek a valós kérést olvassák, és itt nem szimulálódnak."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Az összetettséget eldöntő irányelvek",
+      "intro": "Hasonlóan az útválasztási irányelvekhez, ezek is rendezett listát alkotnak: az első a legnagyobb súlyt képviseli, a legutolsó a legkisebbet. Minden engedélyezett párhuzamosan fut, majd válaszaikat ugyanazzal a súlyozott pontozással kombinálják, amit az útválasztás használ.",
+      "type": {
+        "tokens": "Bemeneti tokenok",
+        "llm": "Kis chat modell",
+        "decision": "Döntési modell"
+      },
+      "hint": {
+        "tokens": "Mechanikus: a becsült bemeneti tokeneket az alábbi két küszöbérték ellenében számolja. Azonnali, ingyenes, és mindig a biztonságos alap.",
+        "llm": "Egy kis, gyors chat modell olvassa be a kérést, és javasolja a komplexitást. Ez egy plusz hívást jelent (látható a Usage-ben és a trace-ben). Még egy rövid kérdés is sok okoskodást igényelhet: ezt az irányelvet látja.",
+        "decision": "A döntési modell (nem chat modell) osztályozza a kérést. Olcsóbb és gyorsabb, mint egy chat modell."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Choose a model",
+      "timeout": "Várjon legfeljebb (ms)",
+      "moveUp": "Emeld fel {{name}}",
+      "moveDown": "Engedd le {{name}}",
+      "combine": "Az a politika, amely hibázik vagy túl későn válaszol, ki van zárva: a kérést soha nem tekintjük sikertelennek, és ha nincs használható válasz, akkor az input-token réteg kerül felhasználásra."
+    }
   },
   "privacy": {
     "title": "Adatvédelem",

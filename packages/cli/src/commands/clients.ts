@@ -27,6 +27,10 @@ function colorSupportState(state: SupportState): string {
   }
 }
 
+function errMsg(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
 function resolveIntegration(id: string): ClientIntegration {
   const integration = INTEGRATIONS[id];
   if (!integration) {
@@ -149,7 +153,7 @@ Examples:
         if (err instanceof ApiError && err.status === 404) {
           console.error(chalk.red('Client configurator is not available on this service.'));
         } else {
-          console.error(chalk.red(`Error: ${(err as Error).message}`));
+          console.error(chalk.red(`Error: ${errMsg(err)}`));
         }
         process.exit(1);
       }
@@ -189,7 +193,7 @@ Examples:
         }
         console.log('');
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        console.error(chalk.red(`Error: ${errMsg(err)}`));
         process.exit(1);
       }
     });
@@ -224,7 +228,8 @@ Examples:
             default: true,
           }]) as { proceed: boolean };
           if (!proceed) {
-            console.log(chalk.yellow('Aborted.'));
+            if (opts.json) console.log(JSON.stringify({ aborted: true }));
+            else console.log(chalk.yellow('Aborted.'));
             return;
           }
         }
@@ -274,7 +279,7 @@ Examples:
         }
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red(`Error: ${(err as Error).message}`));
+        else console.error(chalk.red(`Error: ${errMsg(err)}`));
         process.exit(1);
       }
     });
@@ -292,7 +297,7 @@ Examples:
         const info = await api<{ version: string }>('GET', '/api/system/info');
         console.log(chalk.green(`✓ Routerly service reachable (version ${info.version}).`));
       } catch (err) {
-        console.error(chalk.red(`✗ Routerly service unreachable: ${(err as Error).message}`));
+        console.error(chalk.red(`✗ Routerly service unreachable: ${errMsg(err)}`));
         hadError = true;
       }
       try {
@@ -302,7 +307,7 @@ Examples:
         if (err instanceof ApiError && err.status === 404) {
           console.log(chalk.yellow('  Client configurator is not available on this service.'));
         } else {
-          console.error(chalk.red(`✗ Could not check client configurator module: ${(err as Error).message}`));
+          console.error(chalk.red(`✗ Could not check client configurator module: ${errMsg(err)}`));
           hadError = true;
         }
       }
@@ -327,7 +332,7 @@ Examples:
         await restoreBackup(backupId);
         console.log(chalk.green(`✓ Restored ${manifest.originalPath} (client: ${manifest.clientId}).`));
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        console.error(chalk.red(`Error: ${errMsg(err)}`));
         process.exit(1);
       }
     });
@@ -349,7 +354,7 @@ Examples:
         await integration.launch();
         console.log(chalk.green(`✓ ${integration.label} exited.`));
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        console.error(chalk.red(`Error: ${errMsg(err)}`));
         process.exit(1);
       }
     });

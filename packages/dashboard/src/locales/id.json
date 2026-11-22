@@ -3540,13 +3540,22 @@
       "skipped": "skipped",
       "none": "tidak ada pengaturan",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "gagal",
+        "timeout": "habis waktu"
+      },
+      "policyWeight": "berat {{weight}}",
+      "fallback": "Tidak ada kebijakan yang menjawab: tier input-token telah digunakan."
     },
     "editProfile": "Ubah profil",
     "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai router menggantikannya.",
     "error": {
       "invalid_max_output_tokens": "Maks. token output harus berupa bilangan bulat antara {{min}} dan {{max}}.",
-      "invalid_thresholds": "Ambang medium harus lebih rendah dari ambang tinggi."
+      "invalid_thresholds": "Ambang medium harus lebih rendah dari ambang tinggi.",
+      "duplicate_policy": "Setiap kebijakan hanya dapat muncul satu kali.",
+      "policy_model_required": "Pilih model untuk setiap kebijakan berbasis model yang diaktifkan.",
+      "invalid_policy_timeout": "Waktu tunggu harus berada antara 500 dan 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3566,14 +3575,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Pratinjau hanya menggunakan kebijakan input-token: kebijakan berbasis model membaca permintaan asli dan tidak disimulasikan di sini."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Kebijakan yang menentukan kompleksitas",
+      "intro": "Seperti kebijakan routing, ini membentuk daftar berurutan: yang pertama memiliki bobot tertinggi, yang terakhir terendah. Semua kebijakan yang diaktifkan berjalan secara paralel, lalu jawaban mereka digabung dengan penilaian berbobot yang sama seperti yang digunakan routing.",
+      "type": {
+        "tokens": "Masukan token",
+        "llm": "Model chat kecil",
+        "decision": "Model keputusan"
+      },
+      "hint": {
+        "tokens": "Mekanis: menghitung estimasi input tokens terhadap dua ambang batas di bawah. Instan, gratis, dan selalu dasar yang aman.",
+        "llm": "Model chat kecil dan cepat membaca permintaan dan menyarankan kompleksitasnya. Ini memerlukan satu panggilan tambahan (terlihat di Usage dan pada jejak).",
+        "decision": "Model keputusan (bukan model chat) mengklasifikasikan permintaan. Lebih murah dan lebih cepat daripada model chat."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Pilih sebuah model",
+      "timeout": "Tunggu maksimal (ms)",
+      "moveUp": "Pindahkan {{name}} ke atas",
+      "moveDown": "Pindahkan {{name}} ke bawah",
+      "combine": "Kebijakan yang gagal atau menjawab terlalu lama dikecualikan: permintaan tidak pernah gagal, dan jika tidak ada jawaban yang bisa digunakan, tier input-token yang digunakan."
+    }
   },
   "privacy": {
     "title": "Privasi",

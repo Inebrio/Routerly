@@ -3540,13 +3540,22 @@
       "skipped": "skipped",
       "none": "geen instellingen",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "gefaald",
+        "timeout": "time-out"
+      },
+      "policyWeight": "gewicht {{weight}}",
+      "fallback": "Geen beleid heeft antwoord gegeven: de input-token-laag werd gebruikt."
     },
     "editProfile": "Profiel bewerken",
     "clientPolicyHint": "Uit: een waarde die de client al meestuurt blijft behouden. Aan: de waarde van de router vervangt die.",
     "error": {
       "invalid_max_output_tokens": "Maximale uitvoertokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
-      "invalid_thresholds": "De drempel voor gemiddeld moet lager zijn dan de drempel voor hoog."
+      "invalid_thresholds": "De drempel voor gemiddeld moet lager zijn dan de drempel voor hoog.",
+      "duplicate_policy": "Elk beleid kan slechts eenmaal voorkomen.",
+      "policy_model_required": "Kies voor elk ingeschakeld beleid op basis van model een model.",
+      "invalid_policy_timeout": "De wachttijd moet tussen 500 en 60000 ms liggen."
     },
     "intro": {
       "what": "Call-configuratie bepaalt HOE het gekozen model wordt aangeroepen: redeneerniveau (effort), maximale uitvoertokens en uitgebreidheid, op basis van de geschatte grootte van elk verzoek.",
@@ -3566,14 +3575,35 @@
       "tokensUnit": "invoertokens",
       "tools": "met tools",
       "invalid": "Voer een aantal tokens in, 0 of meer.",
-      "result": "Een verzoek van {{tokens}} tokens valt in niveau {{tier}}. Het wordt aangeroepen met:"
+      "result": "Een verzoek van {{tokens}} tokens valt in niveau {{tier}}. Het wordt aangeroepen met:",
+      "mechanicalOnly": "De preview gebruikt uitsluitend het input-tokenbeleid: de op-model gebaseerde beleidsregels lezen het echte verzoek en worden hier niet gesimuleerd."
     },
     "warning": {
       "low_tier_high_effort": "Het niveau Low vraagt effort High, het tegenovergestelde van het doel. Controleer of dit de bedoeling is.",
       "tier_inverted": "{{setting}}: {{lower}} staat hoger dan {{higher}}. Kleine verzoeken krijgen meer dan grote. Controleer of dit de bedoeling is."
     },
     "evidence": "Om te zien dat het werkt, open je de aanroepen in Usage: het detail toont niveau, bron (router of profiel) en toegepaste of overgeslagen instellingen; de trace-regel \"router:call-config\" toont hoe het niveau is bepaald.",
-    "evidenceLink": "Open de aanroepen van deze router in Usage"
+    "evidenceLink": "Open de aanroepen van deze router in Usage",
+    "policies": {
+      "title": "Beleidslijnen die de complexiteit bepalen",
+      "intro": "Net als de routeringsregels vormen deze een geordende lijst: de eerste telt het zwaarst, de laatste het minst. Alle ingeschakelde beleidsregels worden parallel uitgevoerd, waarna hun antwoorden worden samengevoegd met dezelfde gewogen score die bij het routeren wordt gebruikt.",
+      "type": {
+        "tokens": "Invoer tokens",
+        "llm": "Klein chatmodel",
+        "decision": "Beslissingsmodel"
+      },
+      "hint": {
+        "tokens": "Mechanisch: telt de geschatte invoer tokens af tegen de twee onderstaande drempels. Direct, gratis en altijd de veilige basis.",
+        "llm": "Een klein, snel chatmodel leest het verzoek en beveelt de complexiteit aan. Het kost één extra oproep (zichtbaar in Usage en in de trace). Een korte vraag kan nog steeds veel redenering vereisen: dit beleid ziet dat.",
+        "decision": "Een beslissingsmodel (geen chatmodel) classificeert het verzoek. Goedkoper en sneller dan een chatmodel."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Kies een model",
+      "timeout": "Wacht maximaal (ms)",
+      "moveUp": "Verplaats {{name}} omhoog",
+      "moveDown": "Verplaats {{name}} omlaag",
+      "combine": "Een beleid dat faalt of te laat antwoordt, wordt buiten beschouwing gelaten: het verzoek faalt nooit, en bij geen bruikbaar antwoord wordt de input-token-laag gebruikt."
+    }
   },
   "privacy": {
     "title": "Privacy",

@@ -22,7 +22,8 @@ import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
 import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
 import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
-import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
+import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
+import { decideCallConfig } from './call-config-policies.js';
 
 function te(panel: TracePanel, message: string, details: Record<string, unknown>): TraceEntry {
   return { panel, message, details };
@@ -471,10 +472,15 @@ export async function routeRequest(
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   const picked = pickCallConfig(profile);
-  const callDecision = picked ? decideCallTier(request, picked.config, picked.source) : undefined;
+  // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
+  // each with its own deadline; the decision never throws.
+  const callDecisionPromise = picked
+    ? decideCallConfig(request, picked.config, picked.source, { router, log, emit, token, traceId, privacy: privacyExtra })
+    : undefined;
   // Adds the call decision and its trace entry to a finished route (bypass and scored alike).
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
     result = { ...result, fallbackStrategy: profile.fallbackStrategy };
+    const callDecision = await callDecisionPromise;
     if (!callDecision) return result;
     const all = await listEffectiveModels();
     const entry = te('router-response', 'router:call-config', callConfigTraceDetails(

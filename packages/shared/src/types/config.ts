@@ -620,8 +620,36 @@ export interface CallSettings {
   maxOutputTokens?: number            // integer 16..1_000_000
   verbosity?: CallLevel
 }
+/**
+ * Call-configuration policies (ROUT-841): the tier (low/medium/high) is decided by an ordered list of
+ * policies, combined like the routing policies (positional weight, weighted mean, abstention).
+ * `tokens` is the mechanical base (thresholds in `CallConfig.thresholds`), `llm` asks a small chat model,
+ * `decision` asks a decision model (`capabilities.decision`).
+ */
+export const CALL_POLICY_TYPES = ['tokens', 'llm', 'decision'] as const
+export type CallPolicyType = typeof CALL_POLICY_TYPES[number]
+export const CALL_POLICY_DEFAULT_TIMEOUT_MS = 8000
+export interface CallPolicy {
+  type: CallPolicyType
+  enabled: boolean
+  /** `llm` and `decision`: the model to ask and how long to wait for it (a late answer is ignored). */
+  config?: { model?: string; timeoutMs?: number }
+}
+/** Absent `policies` = the mechanical policy alone: configurations stored before ROUT-841 keep their behavior. */
+export const DEFAULT_CALL_POLICIES: readonly CallPolicy[] = [{ type: 'tokens', enabled: true }]
+export function effectiveCallPolicies(cfg: { policies?: CallPolicy[] | undefined }): CallPolicy[] {
+  return cfg.policies ?? DEFAULT_CALL_POLICIES.map(p => ({ ...p }))
+}
+/** Positional weight, as in routing: the first enabled policy weighs N, the last 1. */
+export function callPolicyWeights(policies: CallPolicy[]): { policy: CallPolicy; weight: number }[] {
+  const enabled = policies.filter(p => p.enabled)
+  return enabled.map((policy, i) => ({ policy, weight: enabled.length - i }))
+}
+
 export interface CallConfig {
   enabled: boolean
+  /** Ordered, one per type. First = most relevant. Absent = `[tokens]`. */
+  policies?: CallPolicy[]
   clientValues?: Partial<Record<CallSettingId, CallClientPolicy>>   // missing = 'keep'
   tiers: Partial<Record<CallTier, CallSettings>>
   thresholds?: { mediumFromTokens?: number; highFromTokens?: number } // defaults 2000 / 16000
@@ -637,7 +665,7 @@ export interface AppliedCallConfig {
 
 // ── Validation (one source for service, CLI and dashboard) ──
 
-export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds'
+export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds' | 'duplicate_policy' | 'policy_model_required' | 'invalid_policy_timeout'
 export interface CallConfigIssue { code: CallConfigIssueCode; path: string; message: string }
 
 export function effectiveCallThresholds(cfg: { thresholds?: CallConfig['thresholds'] | undefined }): { mediumFromTokens: number; highFromTokens: number } {
@@ -657,6 +685,14 @@ export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue
       issues.push({ code: 'invalid_max_output_tokens', path: `tiers.${tier}.maxOutputTokens`, message: `maxOutputTokens must be an integer between ${CALL_MAX_OUTPUT_TOKENS_MIN} and ${CALL_MAX_OUTPUT_TOKENS_MAX}` })
     }
   }
+  const seen = new Set<string>()
+  ;(cfg.policies ?? []).forEach((p, i) => {
+    if (seen.has(p.type)) issues.push({ code: 'duplicate_policy', path: `policies.${i}.type`, message: `policy "${p.type}" appears more than once` })
+    seen.add(p.type)
+    if (p.type !== 'tokens' && p.enabled && !p.config?.model) issues.push({ code: 'policy_model_required', path: `policies.${i}.config.model`, message: `policy "${p.type}" needs a model` })
+    const t = p.config?.timeoutMs
+    if (t !== undefined && (!Number.isInteger(t) || t < 500 || t > 60_000)) issues.push({ code: 'invalid_policy_timeout', path: `policies.${i}.config.timeoutMs`, message: 'timeoutMs must be an integer between 500 and 60000' })
+  })
   const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
   if (!Number.isInteger(mediumFromTokens) || !Number.isInteger(highFromTokens) || mediumFromTokens < 1 || highFromTokens < 1 || mediumFromTokens >= highFromTokens) {
     issues.push({ code: 'invalid_thresholds', path: 'thresholds', message: `mediumFromTokens (${mediumFromTokens}) must be lower than highFromTokens (${highFromTokens})` })
