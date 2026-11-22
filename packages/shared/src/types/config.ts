@@ -1266,6 +1266,10 @@ export interface UserConfig {
   source?: 'local' | 'oidc';
   /** OIDC `sub` claim: the intrinsic identity of an SSO account (the email is display only and may change at the IdP). */
   externalId?: string;
+  /** SSO accounts: when the last IdP login succeeded (ISO). The session cannot be refreshed past `sso.sessionMaxHours` from here. */
+  ssoLoginAt?: string;
+  /** SSO accounts: set when the IdP login was refused (no mapped group). Every session and token answers 401 `account_suspended` until the next successful SSO login. */
+  suspendedAt?: string;
 }
 
 /** One rule: members of the IdP group get this role and these routers (empty = every router). */
@@ -1289,6 +1293,8 @@ export interface SsoConfig {
   mappings: SsoGroupMapping[];
   /** Role for a user whose groups match no rule. Absent = login refused (`sso_no_group`). */
   defaultRoleId?: string;
+  /** Hours an SSO session can be refreshed after the IdP login; then a new IdP login is required. Default 12, 1-720. */
+  sessionMaxHours?: number;
 }
 
 export interface RoleConfig {

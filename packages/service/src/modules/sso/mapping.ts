@@ -20,3 +20,12 @@ export function resolveAccess(groups: string[], cfg: Pick<SsoConfig, 'mappings' 
   const routerIds = hit.some((m) => m.routerIds.length === 0) ? [] : [...new Set(hit.flatMap((m) => m.routerIds))]
   return { roleId: hit[0]!.roleId, routerIds }
 }
+
+export const SSO_SESSION_MAX_HOURS_DEFAULT = 12
+
+/** An SSO account can no longer refresh its session: SSO is off, or the IdP login is older than `sessionMaxHours` (or unknown). */
+export function ssoSessionExpired(user: { ssoLoginAt?: string }, cfg: Pick<SsoConfig, 'enabled' | 'sessionMaxHours'> | undefined, now = Date.now()): boolean {
+  if (!cfg?.enabled) return true
+  const at = user.ssoLoginAt ? Date.parse(user.ssoLoginAt) : NaN
+  return Number.isNaN(at) || now > at + (cfg.sessionMaxHours ?? SSO_SESSION_MAX_HOURS_DEFAULT) * 3_600_000
+}

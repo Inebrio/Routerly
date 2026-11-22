@@ -25,12 +25,14 @@ vi.mock('../telemetry/telemetry.js', () => ({ pingTelemetry: vi.fn() }))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn(async () => {}) }))
 
 import { apiRoutes } from '../api/api.js'
-import { validReturnTo } from './routes.js'
+import { validReturnTo, resetRateLimit, rateLimited, _pendingForTests } from './routes.js'
+import { createHash } from 'node:crypto'
 
 // ─── a real, local IdP (discovery, JWKS, token endpoint signing RS256 id_tokens) ─────────────
 let idp: Server, issuer: string, privateKey: KeyObject
 let nextClaims: Record<string, unknown> = {}
 let lastNonce = ''
+let tokenFail: { status: number; body: unknown } | undefined
 const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url')
 function idToken(claims: Record<string, unknown>, key = privateKey) {
   const data = `${b64({ alg: 'RS256', kid: 'k1' })}.${b64(claims)}`
@@ -44,7 +46,7 @@ beforeAll(async () => {
     const send = (o: unknown) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)) }
     if (req.url === '/.well-known/openid-configuration') return send({ issuer, authorization_endpoint: `${issuer}/auth`, token_endpoint: `${issuer}/token`, jwks_uri: `${issuer}/jwks` })
     if (req.url === '/jwks') return send({ keys: [jwk] })
-    if (req.url === '/token') { req.resume(); return req.on('end', () => send({ id_token: idToken({ iss: issuer, aud: 'rtr', exp: Math.floor(Date.now() / 1000) + 300, nonce: lastNonce, ...nextClaims }) })) }
+    if (req.url === '/token') { req.resume(); return req.on('end', () => tokenFail ? (res.statusCode = tokenFail.status, send(tokenFail.body)) : send({ id_token: idToken({ iss: issuer, aud: 'rtr', exp: Math.floor(Date.now() / 1000) + 300, nonce: lastNonce, ...nextClaims }) })) }
     res.statusCode = 404; res.end()
   })
   await new Promise<void>((r) => idp.listen(0, '127.0.0.1', r))
@@ -64,6 +66,9 @@ async function app() {
   return a
 }
 beforeEach(() => {
+  resetRateLimit()
+  _pendingForTests.clear()
+  tokenFail = undefined
   for (const k of Object.keys(store)) delete store[k]
   store['users'] = [admin, viewerUser]
   store['routers'] = routers
@@ -218,5 +223,174 @@ describe('config routes and permissions (AC3)', () => {
     const a = await app()
     expect((await a.inject({ method: 'POST', url: '/api/sso/test', headers: adm, payload: { issuer } })).json()).toMatchObject({ ok: true, issuer })
     expect((await a.inject({ method: 'POST', url: '/api/sso/test', headers: adm, payload: { issuer: `${issuer}/nowhere` } })).statusCode).toBe(502)
+  })
+})
+
+const sha = (t: string) => createHash('sha256').update(t).digest('hex')
+const exchange = async (a: Awaited<ReturnType<typeof app>>, back: URL) =>
+  (await a.inject({ method: 'POST', url: '/api/auth/sso/exchange', payload: { ticket: back.searchParams.get('sso_ticket') } })).json()
+const refresh = (a: Awaited<ReturnType<typeof app>>) => a.inject({ method: 'POST', url: '/api/auth/refresh', payload: { refreshToken: 'raw' } })
+const ssoUser = () => store['users'].find((x: any) => x.externalId === 'u-1')
+
+describe('revocation: suspension and session lifetime (ROUT-626)', () => {
+  it('login refused for an existing account suspends it: sessions and refresh answer 401 account_suspended, role and routers stay as history', async () => {
+    const a = await app()
+    const ex = await exchange(a, await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] }))
+    expect((await a.inject({ method: 'GET', url: '/api/routers', headers: { authorization: `Bearer ${ex.token}` } })).statusCode).toBe(200)
+    // alice is taken out of every mapped group at the IdP
+    const back = await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['nothing-mapped'] })
+    expect(back.searchParams.get('sso_error')).toBe('sso_no_group')
+    expect(ssoUser()).toMatchObject({ roleId: 'viewer', routerIds: ['support'] })
+    expect(ssoUser().suspendedAt).toBeTruthy()
+    const r = await a.inject({ method: 'GET', url: '/api/routers', headers: { authorization: `Bearer ${ex.token}` } })
+    expect(r.statusCode).toBe(401)
+    expect(r.json().error).toBe('account_suspended')
+    const rf = await refresh(a)
+    expect(rf.statusCode).toBe(401)
+    expect(rf.json().error).toBe('account_suspended')
+  })
+  it('suspension never empties routerIds (that would mean every router)', async () => {
+    const a = await app()
+    await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] })
+    await login(a, { sub: 'u-1', email: 'ann@corp', groups: [] })
+    expect(ssoUser().routerIds).toEqual(['support'])
+  })
+  it('a mapped role that no longer exists also suspends', async () => {
+    const a = await app()
+    await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] })
+    store['settings'].sso.mappings = [{ group: 'eng', roleId: 'deleted-role', routerIds: ['support'] }]
+    expect((await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] })).searchParams.get('sso_error')).toBe('sso_failed')
+    expect(ssoUser().suspendedAt).toBeTruthy()
+  })
+  it('the next login with a mapped group lifts the suspension and applies the new scope', async () => {
+    const a = await app()
+    await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] })
+    await login(a, { sub: 'u-1', email: 'ann@corp', groups: [] })
+    const ex = await exchange(a, await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['root'] }))
+    expect(ssoUser().suspendedAt).toBeUndefined()
+    expect(ssoUser()).toMatchObject({ roleId: 'admin', routerIds: [] })
+    expect((await a.inject({ method: 'GET', url: '/api/routers', headers: { authorization: `Bearer ${ex.token}` } })).statusCode).toBe(200)
+  })
+  it('a ticket of an account suspended in the meantime is refused', async () => {
+    const a = await app()
+    const back = await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] })
+    store['users'] = store['users'].map((u: any) => (u.externalId === 'u-1' ? { ...u, suspendedAt: new Date().toISOString() } : u))
+    const ex = await a.inject({ method: 'POST', url: '/api/auth/sso/exchange', payload: { ticket: back.searchParams.get('sso_ticket') } })
+    expect(ex.statusCode).toBe(401)
+    expect(ex.json().error).toBe('account_suspended')
+  })
+  it('refresh works inside sessionMaxHours and rotates the token', async () => {
+    const a = await app()
+    await exchange(a, await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] }))
+    expect((await refresh(a)).statusCode).toBe(200)
+  })
+  it('refresh after sessionMaxHours (default 12) answers 401 sso_reauth_required and drops the refresh token', async () => {
+    const a = await app()
+    await exchange(a, await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] }))
+    store['users'] = store['users'].map((u: any) => (u.externalId === 'u-1' ? { ...u, ssoLoginAt: new Date(Date.now() - 13 * 3_600_000).toISOString() } : u))
+    const r = await refresh(a)
+    expect(r.statusCode).toBe(401)
+    expect(r.json().error).toBe('sso_reauth_required')
+    expect(ssoUser().refreshTokenHash).toBeUndefined()
+    expect((await refresh(a)).statusCode).toBe(401)
+  })
+  it('the limit is configurable: sessionMaxHours 1 and a login 2 h old', async () => {
+    const a = await app()
+    store['settings'].sso.sessionMaxHours = 1
+    await exchange(a, await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] }))
+    expect(store['users'].find((x: any) => x.externalId === 'u-1').refreshTokenHash).toBe(sha('raw'))
+    store['users'] = store['users'].map((u: any) => (u.externalId === 'u-1' ? { ...u, ssoLoginAt: new Date(Date.now() - 2 * 3_600_000).toISOString() } : u))
+    expect((await refresh(a)).json().error).toBe('sso_reauth_required')
+  })
+  it('refresh with SSO switched off answers 401 sso_reauth_required; local accounts are unaffected', async () => {
+    const a = await app()
+    await exchange(a, await login(a, { sub: 'u-1', email: 'ann@corp', groups: ['eng'] }))
+    store['settings'].sso.enabled = false
+    expect((await refresh(a)).json().error).toBe('sso_reauth_required')
+    store['users'] = [{ ...admin, refreshTokenHash: sha('raw') }]
+    expect((await refresh(a)).statusCode).toBe(200)
+  })
+  it('sessionMaxHours is validated 1-720 and shown with its default', async () => {
+    const a = await app()
+    const adm = { authorization: 'Bearer jwt-adm' }
+    for (const bad of [0, 721, 1.5]) expect((await a.inject({ method: 'PUT', url: '/api/sso/config', headers: adm, payload: { ...ssoCfg, issuer, sessionMaxHours: bad } })).statusCode).toBe(400)
+    expect((await a.inject({ method: 'GET', url: '/api/sso/config', headers: adm })).json().sessionMaxHours).toBe(12)
+    const ok = await a.inject({ method: 'PUT', url: '/api/sso/config', headers: adm, payload: { ...ssoCfg, issuer, sessionMaxHours: 48 } })
+    expect(ok.json().sessionMaxHours).toBe(48)
+    expect(store['settings'].sso.sessionMaxHours).toBe(48)
+  })
+})
+
+describe('identity provider down or wrong (ROUT-626, L3)', () => {
+  it('start sends the user back to the login screen with sso_unreachable, not to a dead IdP', async () => {
+    const a = await app()
+    store['settings'].sso.issuer = 'http://127.0.0.1:1'
+    const r = await a.inject({ method: 'GET', url: '/api/auth/sso/start?return=/dashboard/login' })
+    expect(r.statusCode).toBe(302)
+    const back = new URL(r.headers.location as string, 'http://x')
+    expect(back.pathname).toBe('/dashboard/login')
+    expect(back.searchParams.get('sso_error')).toBe('sso_unreachable')
+    expect(back.searchParams.get('sso_message')).toMatch(/unreachable/)
+    expect(_pendingForTests.size).toBe(0)
+  })
+  it('the CLI loopback return gets the same error', async () => {
+    const a = await app()
+    store['settings'].sso.issuer = 'http://127.0.0.1:1'
+    const r = await a.inject({ method: 'GET', url: `/api/auth/sso/start?return=${encodeURIComponent('http://127.0.0.1:5555/cb')}` })
+    expect(r.headers.location).toMatch(/^http:\/\/127\.0\.0\.1:5555\/cb\?sso_error=sso_unreachable/)
+  })
+  it('sso test answers a readable sso_unreachable', async () => {
+    const r = await (await app()).inject({ method: 'POST', url: '/api/sso/test', headers: { authorization: 'Bearer jwt-adm' }, payload: { issuer: 'http://127.0.0.1:1' } })
+    expect(r.statusCode).toBe(502)
+    expect(r.json()).toMatchObject({ error: 'sso_unreachable', message: expect.stringMatching(/unreachable/) })
+  })
+  it('a wrong client secret shows what the token endpoint said', async () => {
+    const a = await app()
+    tokenFail = { status: 401, body: { error: 'unauthorized_client', error_description: 'Invalid client secret' } }
+    const back = await login(a, { sub: 'u-9', email: 'z@corp', groups: ['root'] })
+    expect(back.searchParams.get('sso_error')).toBe('sso_failed')
+    expect(back.searchParams.get('sso_message')).toMatch(/HTTP 401: Invalid client secret/)
+    expect(store['users']).toHaveLength(2)
+  })
+})
+
+describe('flood protection (ROUT-626)', () => {
+  it('31st request in a minute from one IP is 429 rate_limited with Retry-After', async () => {
+    const a = await app()
+    for (let i = 0; i < 30; i++) expect((await a.inject({ method: 'GET', url: '/api/auth/sso/start?return=/dashboard/login' })).statusCode).toBe(302)
+    const r = await a.inject({ method: 'GET', url: '/api/auth/sso/start?return=/dashboard/login' })
+    expect(r.statusCode).toBe(429)
+    expect(r.json().error).toBe('rate_limited')
+    expect(Number(r.headers['retry-after'])).toBeGreaterThan(0)
+    // callback and exchange share the same counter
+    expect((await a.inject({ method: 'POST', url: '/api/auth/sso/exchange', payload: {} })).statusCode).toBe(429)
+    // another IP is not affected
+    expect((await a.inject({ method: 'GET', url: '/api/auth/sso/start?return=/dashboard/login', remoteAddress: '10.9.9.9' })).statusCode).toBe(302)
+  })
+  it('the window resets', () => {
+    const t = 1_000_000
+    for (let i = 0; i < 30; i++) expect(rateLimited('1.1.1.1', t)).toBe(0)
+    expect(rateLimited('1.1.1.1', t)).toBeGreaterThan(0)
+    expect(rateLimited('1.1.1.1', t + 61_000)).toBe(0)
+  })
+  it('at 10,000 logins in progress start answers 503 sso_busy', async () => {
+    const a = await app()
+    for (let i = 0; i < 10_000; i++) _pendingForTests.set(`s${i}`, { verifier: 'v', nonce: 'n', returnTo: '/dashboard/login', exp: Date.now() + 600_000 })
+    const r = await a.inject({ method: 'GET', url: '/api/auth/sso/start?return=/dashboard/login' })
+    expect(r.statusCode).toBe(503)
+    expect(r.json().error).toBe('sso_busy')
+  })
+})
+
+describe('Public URL warning (ROUT-626)', () => {
+  const adm = { authorization: 'Bearer jwt-adm' }
+  it('warns when the redirect URI uses localhost and the admin is not on this machine', async () => {
+    const a = await app()
+    delete store['settings'].publicUrl
+    const remote = await a.inject({ method: 'GET', url: '/api/sso/config', headers: adm, remoteAddress: '192.168.1.50' })
+    expect(remote.json()).toMatchObject({ publicUrlWarning: true, redirectUri: 'http://localhost:3000/api/auth/sso/callback' })
+    expect((await a.inject({ method: 'GET', url: '/api/sso/config', headers: adm })).json().publicUrlWarning).toBe(false)
+    store['settings'].publicUrl = 'http://192.168.1.32:3000'
+    expect((await a.inject({ method: 'GET', url: '/api/sso/config', headers: adm, remoteAddress: '192.168.1.50' })).json().publicUrlWarning).toBe(false)
   })
 })

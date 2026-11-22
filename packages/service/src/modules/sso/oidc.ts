@@ -11,17 +11,34 @@ export interface OidcMetadata {
 
 const b64u = (b: Buffer) => b.toString('base64url')
 
-export class OidcError extends Error {}
-
-async function getJson(url: string, init?: RequestInit): Promise<Record<string, unknown>> {
-  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(10_000) })
-  if (!res.ok) throw new OidcError(`${new URL(url).pathname} answered HTTP ${res.status}`)
-  return (await res.json()) as Record<string, unknown>
+/** `code` = `sso_unreachable` when the IdP did not answer (network error, timeout); absent for an answer that is wrong. */
+export class OidcError extends Error {
+  constructor(message: string, readonly code?: 'sso_unreachable') { super(message) }
 }
 
-export async function discover(issuer: string): Promise<OidcMetadata> {
+export const DISCOVERY_TIMEOUT_MS = 3_000
+const IDP_TIMEOUT_MS = 5_000
+
+async function getJson(url: string, init?: RequestInit, timeoutMs = IDP_TIMEOUT_MS): Promise<Record<string, unknown>> {
+  let res: Response
+  try {
+    res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) })
+  } catch (err) {
+    const e = err as Error & { cause?: { code?: string } }
+    const why = e.name === 'TimeoutError' ? `no answer in ${timeoutMs / 1000} s` : (e.cause?.code ?? e.message)
+    throw new OidcError(`Identity provider unreachable (${new URL(url).host}): ${why}`, 'sso_unreachable')
+  }
+  if (!res.ok) {
+    // The token endpoint says why in `error_description` (wrong client secret, code already used...): show it.
+    const why = await (res.json() as Promise<{ error_description?: string; error?: string }>).then((b) => b.error_description ?? b.error, () => undefined)
+    throw new OidcError(`${new URL(url).pathname} answered HTTP ${res.status}${why ? `: ${why}` : ''}`)
+  }
+  return (await res.json().catch(() => { throw new OidcError(`${new URL(url).pathname} did not return JSON`) })) as Record<string, unknown>
+}
+
+export async function discover(issuer: string, timeoutMs = DISCOVERY_TIMEOUT_MS): Promise<OidcMetadata> {
   const url = `${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`
-  const m = await getJson(url)
+  const m = await getJson(url, undefined, timeoutMs)
   for (const k of ['issuer', 'authorization_endpoint', 'token_endpoint', 'jwks_uri']) {
     if (typeof m[k] !== 'string') throw new OidcError(`discovery document has no ${k}`)
   }

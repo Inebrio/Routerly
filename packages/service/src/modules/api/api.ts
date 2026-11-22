@@ -61,6 +61,7 @@ import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
+import { ssoSessionExpired } from '../sso/mapping.js';
 import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
@@ -764,6 +765,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (userIndex === -1) return reply.status(401).send({ error: 'Invalid refresh token' });
 
     const user = users[userIndex]!;
+    if (user.suspendedAt) return reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended' });
+    // SSO accounts go back to the IdP when SSO is off or the last IdP login is older than sessionMaxHours (ROUT-626).
+    if (user.source === 'oidc' && ssoSessionExpired(user, (await readConfig('settings')).sso)) {
+      const { refreshTokenHash: _gone, ...rest } = user;
+      users[userIndex] = rest;
+      await writeConfig('users', users);
+      return reply.status(401).send({ error: 'sso_reauth_required', message: 'Single sign-on session expired: sign in again with your identity provider' });
+    }
     const allRoles = getEffectiveRoles(customRoles);
     const permissions = resolvePermissions(user.roleId, allRoles);
     const token = createSessionToken(user.id, user.roleId);
@@ -904,6 +913,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // System info is public but reduced; a valid session gets the full payload, a stale/invalid token is treated as anonymous (ROUT-408).
     const isInfo = req.url.split('?')[0] === '/api/system/info';
     const unauth = () => (isInfo ? undefined : reply.status(401).send({ error: 'Unauthorized' }));
+    const suspended = () => reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended: its identity provider groups no longer match any role' });
 
     const authHeader = req.headers.authorization;
     if (!authHeader?.startsWith('Bearer ')) {
@@ -914,7 +924,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (audienceOf(jwtToken) === 'api') {
       // Automation token: scope ∩ owner's role. It may not mint tokens, change credentials or touch 2FA.
       const auth = await authenticateToken(jwtToken, 'api');
-      if (!auth.ok) return unauth();
+      if (!auth.ok) return auth.reason === 'suspended' ? suspended() : unauth();
       const path = req.url.split('?')[0]!;
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         return reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
@@ -936,6 +946,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const user = users.find(u => u.id === userId);
     if (!user) return unauth();
+    if (user.suspendedAt) return suspended(); // SSO login refused (ROUT-626)
 
     const allRoles = getEffectiveRoles(customRoles);
     req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: routerScope(user, await readConfig('routers')) };
