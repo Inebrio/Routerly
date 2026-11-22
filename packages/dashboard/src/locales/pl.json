@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokenów",
       "editRouter": "Edytuj router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Usuń router",
       "deleteConfirm": "Usunąć ten router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router nie znaleziony",
       "tabs": {
         "dashboard": "Deska rozdzielcza",
+        "connect": "Connect",
         "general": "Ogólne",
         "orchestrator": "Orkiestrator",
         "routing": "Routing",
@@ -2127,7 +2129,6 @@
       }
     },
     "tree": {
-      "toggle": "Pokaż lub ukryj modele {{label}}",
       "modelCount": "{{count}} model",
       "modelCount_other": "{{count}} modeli",
       "noModels": "Brak modeli w tym połączeniu.",
@@ -2139,9 +2140,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2311,7 +2313,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Tak",
         "no": "Nie",
-        "declaredHint": "Nie zadeklarowano = nieznane: model pozostaje dostępny. Wybierz Nie tylko wtedy, gdy model tego nie potrafi: żądania, które tego wymagają, pominą ten model."
+        "catalog": "Katalog",
+        "legendUnset": "nieznane, model nadal się kwalifikuje",
+        "legendYes": "model to potrafi",
+        "legendNo": "żądania wymagające tego pomijają ten model",
+        "items": {
+          "tools": {
+            "label": "Wywołania narzędzi",
+            "hint": "Wywołania funkcji i narzędzi"
+          },
+          "thinking": {
+            "label": "Rozumowanie",
+            "hint": "Rozszerzone dane wyjściowe rozumowania"
+          },
+          "vision": {
+            "label": "Wizja",
+            "hint": "Wejścia obrazowe"
+          },
+          "json": {
+            "label": "Wyjście JSON",
+            "hint": "Ustrukturyzowane odpowiedzi JSON"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Osadzenia wektorowe zamiast czatu"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Strumieniowanie tokenów"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Wejścia i wyjścia audio"
+          },
+          "reasoningEffort": {
+            "label": "Wysiłek rozumowania",
+            "hint": "Akceptuje ustawienie wysiłku rozumowania"
+          },
+          "verbosity": {
+            "label": "Szczegółowość",
+            "hint": "Akceptuje ustawienie szczegółowości"
+          }
+        }
       },
       "pricing": {
         "title": "Ceny i kontekst",
@@ -3526,13 +3569,19 @@
       "reference": "Odniesienie",
       "regionPlaceholder": "np. eu, us, eu-west-1",
       "referencePlaceholder": "URL lub notatka (nigdy sekret)",
-      "expiresPlaceholder": "domyślnie: 365 dni od weryfikacji"
+      "expiresPlaceholder": "domyślnie: 365 dni od weryfikacji",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Co dostawca zobowiązuje się dla tego połączenia. Niezdefiniowana właściwość jest nieznana i nigdy nie spełnia wymagań.",
       "inherited": "Dziedziczone z połączenia: {{value}}",
       "inheritedNone": "Nie zadeklarowano w połączeniu (nieznane)",
-      "ownHint": "Deklaracja wartości tutaj nadpisuje połączenie dla tego modelu."
+      "ownHint": "Deklaracja wartości tutaj nadpisuje połączenie dla tego modelu.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Napraw błędy prywatności przed zapisaniem.",
@@ -3611,6 +3660,16 @@
       "excluded": "Wykluczone",
       "none": "brak",
       "call": "Wywołanie"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

@@ -28,6 +28,7 @@ import { RouterOptimizerTab } from './pages/router/RouterOptimizerTab';
 import { RouterCompactorTab } from './pages/router/RouterCompactorTab';
 import { RouterRewriteTab } from './pages/router/RouterRewriteTab';
 import { RouterCallConfigTab } from './pages/router/RouterCallConfigTab';
+import { RouterConnectTab } from './pages/router/RouterConnectTab';
 import { RouterTokenTab } from './pages/router/RouterTokenTab';
 import { RouterUsersTab } from './pages/router/RouterUsersTab';
 import { RouterSecurityTab } from './pages/router/RouterSecurityTab';
@@ -52,6 +53,7 @@ import { ModelDiscoveryPage } from './pages/ModelDiscoveryPage';
 import { AuditPage } from './pages/AuditPage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
 import { ConnectionFormPage } from './pages/ConnectionFormPage';
+import { ConnectionDetailPage } from './pages/ConnectionDetailPage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { ProfileFormPage } from './pages/ProfileFormPage';
 import { ConnectPage, useClientsEnabled } from './pages/ConnectPage';
@@ -593,6 +595,7 @@ const router = createBrowserRouter([
           { path: 'models/:id', element: <ModelFormPage /> },
           { path: 'connections', element: <ConnectionsPage /> },
           { path: 'connections/new', element: <ConnectionFormPage /> },
+          { path: 'connections/:id', element: <ConnectionDetailPage /> },
           { path: 'connections/:id/edit', element: <ConnectionFormPage /> },
           { path: 'profiles', element: <ProfilesPage /> },
           { path: 'profiles/new', element: <ProfileFormPage /> },
@@ -646,6 +649,7 @@ const router = createBrowserRouter([
               { index: true, element: <RouterDashboardTab /> },
               { path: 'dashboard', element: <RouterDashboardTab /> },
               { path: 'general', element: <RouterGeneralTab /> },
+              { path: 'connect', element: <RouterConnectTab /> },
               { path: 'test', element: <RouterTestTab /> },
               { path: 'routing', element: <RouterRoutingTab /> },
               { path: 'optimizer', element: <RouterOptimizerTab /> },

@@ -1374,6 +1374,7 @@
       "tokenCount": "رمز واحد",
       "tokenCount_other": "{{count}} رموز",
       "editRouter": "تعديل الموجّه",
+      "connectRouter": "How to connect",
       "deleteRouter": "حذف الموجّه",
       "deleteConfirm": "هل تريد حذف هذا الموجّه؟",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "الموجّه غير موجود",
       "tabs": {
         "dashboard": "لوحة التحكم",
+        "connect": "Connect",
         "general": "عام",
         "orchestrator": "المنسّق",
         "routing": "التوجيه",
@@ -2127,7 +2129,6 @@
       }
     },
     "tree": {
-      "toggle": "إظهار أو إخفاء نماذج {{label}}",
       "modelCount": "{{count}} نموذج",
       "modelCount_other": "{{count}} نماذج",
       "noModels": "لا توجد نماذج على هذا الاتصال بعد.",
@@ -2139,9 +2140,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2311,7 +2313,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "نعم",
         "no": "لا",
-        "declaredHint": "غير معلن = غير معروف: يبقى النموذج مؤهلاً. اختر لا فقط إذا كان النموذج لا يدعمها: ستتجاوز الطلبات التي تحتاجها هذا النموذج."
+        "catalog": "الكتالوج",
+        "legendUnset": "غير معروف، يبقى النموذج مؤهلاً",
+        "legendYes": "النموذج يدعمها",
+        "legendNo": "الطلبات التي تحتاجها تتجاوز هذا النموذج",
+        "items": {
+          "tools": {
+            "label": "استدعاء الأدوات",
+            "hint": "استدعاءات الدوال والأدوات"
+          },
+          "thinking": {
+            "label": "التفكير",
+            "hint": "مخرجات استدلال موسّعة"
+          },
+          "vision": {
+            "label": "الرؤية",
+            "hint": "مدخلات الصور"
+          },
+          "json": {
+            "label": "مخرجات JSON",
+            "hint": "ردود JSON منظمة"
+          },
+          "embedding": {
+            "label": "التضمين",
+            "hint": "متجهات تضمين بدلاً من المحادثة"
+          },
+          "streaming": {
+            "label": "البث",
+            "hint": "بث الرموز تدريجياً"
+          },
+          "audio": {
+            "label": "الصوت",
+            "hint": "مدخلات ومخرجات صوتية"
+          },
+          "reasoningEffort": {
+            "label": "جهد الاستدلال",
+            "hint": "يقبل إعداد جهد الاستدلال"
+          },
+          "verbosity": {
+            "label": "الإسهاب",
+            "hint": "يقبل إعداد الإسهاب"
+          }
+        }
       },
       "pricing": {
         "title": "التسعير والسياق",
@@ -3526,13 +3569,19 @@
       "reference": "المرجع",
       "regionPlaceholder": "مثال: eu, us, eu-west-1",
       "referencePlaceholder": "URL أو ملاحظة (ليس سريًا أبدًا)",
-      "expiresPlaceholder": "افتراضي: 365 يومًا بعد التحقق"
+      "expiresPlaceholder": "افتراضي: 365 يومًا بعد التحقق",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "ما يلتزم به المزود لهذا الاتصال. الخاصية غير المحددة غير معروفة ولا تُلبي أي متطلب.",
       "inherited": "موروث من الاتصال: {{value}}",
       "inheritedNone": "غير مُعلَن عن الاتصال (غير معروف)",
-      "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج."
+      "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "صحّح أخطاء بيانات الخصوصية قبل الحفظ.",
@@ -3611,6 +3660,16 @@
       "excluded": "مستبعد",
       "none": "لا شيء",
       "call": "استدعاء"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

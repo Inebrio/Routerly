@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Router bewerken",
+      "connectRouter": "How to connect",
       "deleteRouter": "Router verwijderen",
       "deleteConfirm": "Deze router verwijderen?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router niet gevonden",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Algemeen",
         "orchestrator": "Orchestrator",
         "routing": "Routering",
@@ -2127,7 +2129,6 @@
       }
     },
     "tree": {
-      "toggle": "Modellen van {{label}} tonen of verbergen",
       "modelCount": "{{count}} model",
       "modelCount_other": "{{count}} modellen",
       "noModels": "Nog geen modellen op deze verbinding.",
@@ -2139,9 +2140,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2311,7 +2313,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nee",
-        "declaredHint": "Niet opgegeven = onbekend: het model blijft geschikt. Kies alleen Nee als het model het niet kan: verzoeken die het nodig hebben slaan dit model over."
+        "catalog": "Catalogus",
+        "legendUnset": "onbekend, het model blijft in aanmerking komen",
+        "legendYes": "het model kan het",
+        "legendNo": "verzoeken die het nodig hebben slaan dit model over",
+        "items": {
+          "tools": {
+            "label": "Tool-aanroepen",
+            "hint": "Functie- en tool-aanroepen"
+          },
+          "thinking": {
+            "label": "Denken",
+            "hint": "Uitgebreide redeneeruitvoer"
+          },
+          "vision": {
+            "label": "Visie",
+            "hint": "Afbeeldingsinvoer"
+          },
+          "json": {
+            "label": "JSON-uitvoer",
+            "hint": "Gestructureerde JSON-antwoorden"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vector-embeddings in plaats van chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token-streaming"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Audio-invoer en -uitvoer"
+          },
+          "reasoningEffort": {
+            "label": "Redeneerinspanning",
+            "hint": "Accepteert de instelling voor redeneerinspanning"
+          },
+          "verbosity": {
+            "label": "Uitgebreidheid",
+            "hint": "Accepteert de instelling voor uitgebreidheid"
+          }
+        }
       },
       "pricing": {
         "title": "Prijsstelling & context",
@@ -3526,13 +3569,19 @@
       "reference": "Referentie",
       "regionPlaceholder": "bijv. eu, us, eu-west-1",
       "referencePlaceholder": "URL of notitie (nooit een geheim)",
-      "expiresPlaceholder": "standaard: 365 dagen na verificatie"
+      "expiresPlaceholder": "standaard: 365 dagen na verificatie",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Wat de provider voor deze verbinding toezegt. Een niet ingestelde eigenschap is onbekend en voldoet nooit aan een eis.",
       "inherited": "Overgeërfd van de verbinding: {{value}}",
       "inheritedNone": "Niet gedeclareerd op de verbinding (onbekend)",
-      "ownHint": "Hier een waarde opgeven overschrijft de verbinding voor dit model."
+      "ownHint": "Hier een waarde opgeven overschrijft de verbinding voor dit model.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Los de fouten in de privacymetadata op voordat u opslaat.",
@@ -3611,6 +3660,16 @@
       "excluded": "Uitgesloten",
       "none": "geen",
       "call": "Oproep"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

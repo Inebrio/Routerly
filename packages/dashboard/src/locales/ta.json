@@ -1374,6 +1374,7 @@
       "tokenCount": "1 டோகன்",
       "tokenCount_other": "{{count}} டோகன்கள்",
       "editRouter": "திசையாக்குபவர் தொகு",
+      "connectRouter": "How to connect",
       "deleteRouter": "திசையாக்குபவர் நீக்க",
       "deleteConfirm": "இந்த திசையாக்குபவர் நீக்க?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "திசையாக்குபவர் கண்டுபிடிக்கப்படவில்லை",
       "tabs": {
         "dashboard": "பாணி",
+        "connect": "Connect",
         "general": "பொதுவை",
         "orchestrator": "அயஸ்கரணி",
         "routing": "திசையாக்கல்",
@@ -2127,7 +2129,6 @@
       }
     },
     "tree": {
-      "toggle": "{{label}} இன் மாடல்களைக் காட்டு அல்லது மறை",
       "modelCount": "{{count}} மாடல்",
       "modelCount_other": "{{count}} மாடல்கள்",
       "noModels": "இந்த இணைப்பில் இன்னும் மாடல்கள் இல்லை.",
@@ -2139,9 +2140,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2311,7 +2313,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "ஆம்",
         "no": "இல்லை",
-        "declaredHint": "அறிவிக்கப்படவில்லை = தெரியாது: மாடல் தகுதியுடன் இருக்கும். மாடலால் முடியாதபோது மட்டும் இல்லை என்பதைத் தேர்ந்தெடுங்கள்: இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்."
+        "catalog": "பட்டியல்",
+        "legendUnset": "தெரியாது, மாடல் தகுதியுடையதாகவே இருக்கும்",
+        "legendYes": "மாடலால் இதைச் செய்ய முடியும்",
+        "legendNo": "இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்",
+        "items": {
+          "tools": {
+            "label": "கருவி அழைப்பு",
+            "hint": "செயல்பாடு மற்றும் கருவி அழைப்புகள்"
+          },
+          "thinking": {
+            "label": "சிந்தனை",
+            "hint": "விரிவான காரணமறிதல் வெளியீடு"
+          },
+          "vision": {
+            "label": "பார்வை",
+            "hint": "படம் உள்ளீடுகள்"
+          },
+          "json": {
+            "label": "JSON வெளியீடு",
+            "hint": "கட்டமைக்கப்பட்ட JSON பதில்கள்"
+          },
+          "embedding": {
+            "label": "எம்பெடிங்",
+            "hint": "அரட்டைக்குப் பதிலாக வெக்டர் எம்பெடிங்"
+          },
+          "streaming": {
+            "label": "ஸ்ட்ரீமிங்",
+            "hint": "டோக்கன் ஸ்ட்ரீமிங்"
+          },
+          "audio": {
+            "label": "ஆடியோ",
+            "hint": "ஆடியோ உள்ளீடு மற்றும் வெளியீடு"
+          },
+          "reasoningEffort": {
+            "label": "காரணமறிதல் முயற்சி",
+            "hint": "காரணமறிதல் முயற்சி அமைப்பை ஏற்கிறது"
+          },
+          "verbosity": {
+            "label": "விரிவுத்தன்மை",
+            "hint": "விரிவுத்தன்மை அமைப்பை ஏற்கிறது"
+          }
+        }
       },
       "pricing": {
         "title": "விலை & சூழல்",
@@ -3526,13 +3569,19 @@
       "reference": "குறிப்பு",
       "regionPlaceholder": "எ.கா. eu, us, eu-west-1",
       "referencePlaceholder": "URL அல்லது குறிப்பு (ஒருபோதும் ரகசியம் இல்லை)",
-      "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்"
+      "expiresPlaceholder": "இயல்புநிலை: சரிபார்த்த பிறகு 365 நாட்கள்",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "இந்த இணைப்பிற்கான வழங்குனர் உறுதிப்படுத்தும் தகவல். அமைக்கப்படாத சொத்து அறியப்படாததாகும் மற்றும் தேவையை பூர்த்தி செய்யாது.",
       "inherited": "இணைப்பிலிருந்து பெற்றவை: {{value}}",
       "inheritedNone": "இணைப்பில் உறுதிப்படுத்தப்படவில்லை (அறியப்படாதது)",
-      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது."
+      "ownHint": "இங்கு மதிப்பு அறிவிப்பு இந்த மாதிரிக்கு இணைப்பை மீறுகிறது.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "சேமிப்பதற்கு முன் உரிய தனியுரிமை தகவல் பிழைகளை சரி செய்யவும்.",
@@ -3611,6 +3660,16 @@
       "excluded": "விலக்கு",
       "none": "எதுவும் இல்லை",
       "call": "அழைப்பு"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

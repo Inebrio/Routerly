@@ -1374,6 +1374,7 @@
       "tokenCount": "1 टोकन",
       "tokenCount_other": "{{count}} टोकन",
       "editRouter": "राउटर संपादित करें",
+      "connectRouter": "How to connect",
       "deleteRouter": "राउटर हटाएं",
       "deleteConfirm": "इस राउटर को हटाएं?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "राउटर नहीं मिला",
       "tabs": {
         "dashboard": "डैशबोर्ड",
+        "connect": "Connect",
         "general": "सामान्य",
         "orchestrator": "ऑर्केस्ट्रेटर",
         "routing": "राउटिंग",
@@ -2127,7 +2129,6 @@
       }
     },
     "tree": {
-      "toggle": "{{label}} के मॉडल दिखाएँ या छिपाएँ",
       "modelCount": "{{count}} मॉडल",
       "modelCount_other": "{{count}} मॉडल",
       "noModels": "इस कनेक्शन पर अभी कोई मॉडल नहीं है।",
@@ -2139,9 +2140,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2311,7 +2313,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "हाँ",
         "no": "नहीं",
-        "declaredHint": "घोषित नहीं = अज्ञात: मॉडल पात्र रहता है। नहीं तभी चुनें जब मॉडल यह न कर सके: जिन अनुरोधों को यह चाहिए वे इस मॉडल को छोड़ देंगे।"
+        "catalog": "कैटलॉग",
+        "legendUnset": "अज्ञात, मॉडल पात्र बना रहता है",
+        "legendYes": "मॉडल यह कर सकता है",
+        "legendNo": "जिन अनुरोधों को इसकी ज़रूरत है वे इस मॉडल को छोड़ देते हैं",
+        "items": {
+          "tools": {
+            "label": "टूल कॉलिंग",
+            "hint": "फ़ंक्शन और टूल कॉल"
+          },
+          "thinking": {
+            "label": "थिंकिंग",
+            "hint": "विस्तृत तर्क आउटपुट"
+          },
+          "vision": {
+            "label": "विज़न",
+            "hint": "इमेज इनपुट"
+          },
+          "json": {
+            "label": "JSON आउटपुट",
+            "hint": "संरचित JSON उत्तर"
+          },
+          "embedding": {
+            "label": "एम्बेडिंग",
+            "hint": "चैट की जगह वेक्टर एम्बेडिंग"
+          },
+          "streaming": {
+            "label": "स्ट्रीमिंग",
+            "hint": "टोकन स्ट्रीमिंग"
+          },
+          "audio": {
+            "label": "ऑडियो",
+            "hint": "ऑडियो इनपुट और आउटपुट"
+          },
+          "reasoningEffort": {
+            "label": "तर्क प्रयास",
+            "hint": "तर्क प्रयास सेटिंग स्वीकार करता है"
+          },
+          "verbosity": {
+            "label": "विस्तार स्तर",
+            "hint": "विस्तार स्तर सेटिंग स्वीकार करता है"
+          }
+        }
       },
       "pricing": {
         "title": "मूल्य निर्धारण और संदर्भ",
@@ -3526,13 +3569,19 @@
       "reference": "संदर्भ",
       "regionPlaceholder": "जैसे eu, us, eu-west-1",
       "referencePlaceholder": "URL या नोट (कभी भी एक गुप्त नहीं)",
-      "expiresPlaceholder": "डिफ़ॉल्ट: सत्यापन के 365 दिन बाद"
+      "expiresPlaceholder": "डिफ़ॉल्ट: सत्यापन के 365 दिन बाद",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "इस कनेक्शन के लिए प्रदाता जो प्रतिबद्ध है। एक अनसेट प्रॉपर्टी अज्ञात होती है और कभी भी आवश्यकता पूरी नहीं करती।",
       "inherited": "कनेक्शन से विरासत में मिला: {{value}}",
       "inheritedNone": "कनेक्शन पर घोषित नहीं (अज्ञात)",
-      "ownHint": "यहाँ मान घोषित करना इस मॉडल के लिए कनेक्शन को ओवरराइड करता है।"
+      "ownHint": "यहाँ मान घोषित करना इस मॉडल के लिए कनेक्शन को ओवरराइड करता है।",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "सहेजने से पहले गोपनीयता मेटाडेटा त्रुटियों को ठीक करें।",
@@ -3611,6 +3660,16 @@
       "excluded": "आउट",
       "none": "कोई नहीं",
       "call": "कॉल"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

@@ -4,10 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../api', () => ({
   getClients: vi.fn(),
+  getRouters: vi.fn(),
 }));
 
 import { ConnectPage } from './ConnectPage';
-import { getClients } from '../api';
+import { getClients, getRouters } from '../api';
 import { makeClients, apiError } from './connectFixtures';
 
 const mockGetClients = vi.mocked(getClients);
@@ -18,6 +19,7 @@ function renderPage() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(getRouters).mockResolvedValue([]);
 });
 
 describe('ConnectPage', () => {
@@ -35,6 +37,14 @@ describe('ConnectPage', () => {
     expect(screen.getByText('Cline')).toBeTruthy();
     expect(screen.getAllByText('CLI setup').length).toBe(2);
     expect(screen.getByText('Manual setup')).toBeTruthy();
+  });
+
+  it('links each router to its Connect tab (ROUT-840)', async () => {
+    mockGetClients.mockResolvedValue(makeClients());
+    vi.mocked(getRouters).mockResolvedValue([{ id: 'r1', name: 'Prod' }] as never);
+    renderPage();
+    const link = await screen.findByRole('link', { name: 'Prod' });
+    expect(link.getAttribute('href')).toBe('/dashboard/routers/r1/connect');
   });
 
   it('links each tile to the client detail page', async () => {

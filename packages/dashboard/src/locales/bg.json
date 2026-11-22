@@ -1374,6 +1374,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токена",
       "editRouter": "Редактиране на рутер",
+      "connectRouter": "How to connect",
       "deleteRouter": "Изтриване на рутер",
       "deleteConfirm": "Изтриване на този рутер?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Рутерът не е намерен",
       "tabs": {
         "dashboard": "Табло",
+        "connect": "Connect",
         "general": "Общи",
         "orchestrator": "Оркестратор",
         "routing": "Маршрутизиране",
@@ -2127,7 +2129,6 @@
       }
     },
     "tree": {
-      "toggle": "Показване или скриване на моделите на {{label}}",
       "modelCount": "{{count}} модел",
       "modelCount_other": "{{count}} модела",
       "noModels": "Все още няма модели за тази връзка.",
@@ -2139,9 +2140,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2311,7 +2313,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Не",
-        "declaredHint": "Не е декларирано = неизвестно: моделът остава подходящ. Изберете Не само ако моделът не може: заявките, които го изискват, ще пропуснат този модел."
+        "catalog": "Каталог",
+        "legendUnset": "неизвестно, моделът остава допустим",
+        "legendYes": "моделът може да го прави",
+        "legendNo": "заявките, които го изискват, прескачат този модел",
+        "items": {
+          "tools": {
+            "label": "Извикване на инструменти",
+            "hint": "Извиквания на функции и инструменти"
+          },
+          "thinking": {
+            "label": "Разсъждение",
+            "hint": "Разширен изход на разсъждение"
+          },
+          "vision": {
+            "label": "Зрение",
+            "hint": "Входни изображения"
+          },
+          "json": {
+            "label": "JSON изход",
+            "hint": "Структурирани JSON отговори"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Векторни вграждания вместо чат"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Поточно предаване на токени"
+          },
+          "audio": {
+            "label": "Аудио",
+            "hint": "Аудио вход и изход"
+          },
+          "reasoningEffort": {
+            "label": "Усилие за разсъждение",
+            "hint": "Приема настройката за усилие за разсъждение"
+          },
+          "verbosity": {
+            "label": "Многословие",
+            "hint": "Приема настройката за многословие"
+          }
+        }
       },
       "pricing": {
         "title": "Цени и контекст",
@@ -3526,13 +3569,19 @@
       "reference": "Препратка",
       "regionPlaceholder": "напр. eu, us, eu-west-1",
       "referencePlaceholder": "URL или бележка (никога не е тайна)",
-      "expiresPlaceholder": "по подразбиране: 365 дни след верификация"
+      "expiresPlaceholder": "по подразбиране: 365 дни след верификация",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Какво се ангажира доставчикът за това свързване. Неустановено свойство е неизвестно и никога не удовлетворява изискване.",
       "inherited": "Наследено от връзката: {{value}}",
       "inheritedNone": "Не е декларирано във връзката (неизвестно)",
-      "ownHint": "Декларирането на стойност тук презаписва връзката за този модел."
+      "ownHint": "Декларирането на стойност тук презаписва връзката за този модел.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Поправете грешките в поверителните метаданни, преди да запазите.",
@@ -3611,6 +3660,16 @@
       "excluded": "Изключено",
       "none": "няма",
       "call": "Обаждане"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
