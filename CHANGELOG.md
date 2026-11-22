@@ -47,6 +47,7 @@ the change itself — never reconstructed after the fact. See
 - Dashboard: Overview renders without `report:read` (Connect, Models, Routers cards plus a permission line instead of usage cards); Usage links in Connect client and router General tab are plain text without `report:read` (ROUT-800).
 - Dashboard: debug panel recap shows "No policy produced scores" instead of repeating "Policies failed" when every policy failed (ROUT-447).
 - Docs: `telemetry.md` now states the two `installId` formats (32 hex from the installer, UUID from the dashboard/CLI toggle) and documents `ROUTERLY_TELEMETRY_DISABLED` as an opt-out (ROUT-637).
+- Docs: semantic-intent explains how it influences model choice (last message only, hard veto before scoring, fallbacks) with a worked example (ROUT-592).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
 - Usage log: requests still being served appear as `pending` rows (`inFlight` in `GET /api/usage`, derived from open traces, no tokens/cost until done; a lost request ages out after 5 min). The pending row carries the caller (token, end user, session), the routing decision (models in try order, passthrough exception) and the compactor summary cache. Dashboard Usage page and `routerly report calls` (ROUT-296, GitHub #148).
