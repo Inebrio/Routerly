@@ -3774,16 +3774,16 @@
       "newGroup": "مجموعة إنفاق جديدة",
       "empty": "لا توجد مجموعات إنفاق بعد. أنشئ واحدة لتحديد سقف إنفاق عدة Routers معًا.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "المجموعة",
+        "routers": "الراوترات",
+        "limits": "الحدود"
       },
       "noRouters": "لا توجد Routers",
       "noLimits": "بدون حدود: هذه المجموعة لا تحجب أي شيء",
-      "used": "used: {{used}}",
+      "used": "المستخدم: {{used}}",
       "reached": "تم بلوغ الحد",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "تعديل",
+      "delete": "حذف",
       "deleteConfirm": "حذف مجموعة الإنفاق \"{{name}}\"؟ Routers التابعة لها لن تكون محددة بسقفها بعد الآن.",
       "deleteConfirmChildren": "حذف مجموعة الإنفاق \"{{name}}\"؟ Routers التابعة لها لن تكون محددة بسقفها بعد الآن، وستنتقل مجموعاتها الفرعية إلى المجموعة الأم مباشرة."
     },
@@ -3791,20 +3791,20 @@
       "newTitle": "مجموعة إنفاق جديدة",
       "editTitle": "تعديل مجموعة الإنفاق",
       "back": "العودة إلى مجموعات الإنفاق",
-      "name": "Name",
+      "name": "الاسم",
       "nameRequired": "الاسم مطلوب",
       "notFound": "مجموعة الإنفاق غير موجودة. ربما تم حذفها.",
       "noManage": "ليس لديك إذن لإنشاء مجموعات الإنفاق.",
-      "description": "Description",
+      "description": "الوصف",
       "parent": "المجموعة الأم",
       "parentNone": "لا يوجد (مستوى أعلى)",
       "parentHint": "حدود المجموعة الأم تُطبّق أيضًا على Routers هذه المجموعة.",
-      "routers": "Routers",
+      "routers": "الراوترات",
       "routersPlaceholder": "اختر Routers…",
       "routersHint": "كل Router ينتمي لمجموعة واحدة فقط. لا يمكن لل Orchestrators وPassthrough Routers الانضمام.",
-      "limits": "Limits",
+      "limits": "الحدود",
       "limitsHint": "ضع سقفًا لإجمالي الإنفاق (جميع النماذج) لRouters هذه المجموعة ومجموعاتها الفرعية. عند بلوغ الحد، تُرفض الطلبات حتى يُعاد تعيين الفترة.",
-      "save": "Save"
+      "save": "حفظ"
     },
     "errors": {
       "loadFailed": "فشل في تحميل مجموعات الإنفاق",

@@ -3775,16 +3775,16 @@
       "newGroup": "Kumpulan perbelanjaan baru",
       "empty": "Tiada kumpulan perbelanjaan lagi. Cipta satu untuk menghadkan perbelanjaan beberapa Router bersama-sama.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Kumpulan",
+        "routers": "Router",
+        "limits": "Had"
       },
       "noRouters": "Tiada Router",
       "noLimits": "Tiada had: kumpulan ini tidak menghalang apa-apa",
-      "used": "used: {{used}}",
+      "used": "digunakan: {{used}}",
       "reached": "Had telah dicapai",
       "edit": "Edit",
-      "delete": "Delete",
+      "delete": "Padam",
       "deleteConfirm": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan oleh kumpulan ini.",
       "deleteConfirmChildren": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan, dan kumpulan anak akan naik ke kumpulan induknya."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Kumpulan perbelanjaan baru",
       "editTitle": "Edit kumpulan perbelanjaan",
       "back": "Kembali ke kumpulan perbelanjaan",
-      "name": "Name",
+      "name": "Nama",
       "nameRequired": "Nama diperlukan",
       "notFound": "Kumpulan perbelanjaan tidak ditemui. Ia mungkin telah dipadam.",
       "noManage": "Anda tidak mempunyai kebenaran untuk membuat kumpulan perbelanjaan.",
-      "description": "Description",
+      "description": "Penerangan",
       "parent": "Kumpulan induk",
       "parentNone": "Tiada (tahap atas)",
       "parentHint": "Had kumpulan induk juga terpakai untuk Router dalam kumpulan ini.",
-      "routers": "Routers",
+      "routers": "Router",
       "routersPlaceholder": "Pilih Router…",
       "routersHint": "Satu Router hanya boleh berada dalam satu kumpulan sahaja. Orchestrators dan Router Passthrough tidak boleh menyertai.",
-      "limits": "Limits",
+      "limits": "Had",
       "limitsHint": "Hadkan perbelanjaan keseluruhan (semua model) bagi Router dalam kumpulan ini dan kumpulan anaknya. Apabila satu had dicapai, Router berkenaan akan disekat sehingga tempoh ditetapkan semula.",
-      "save": "Save"
+      "save": "Simpan"
     },
     "errors": {
       "loadFailed": "Gagal memuatkan kumpulan perbelanjaan",

@@ -3774,16 +3774,16 @@
       "newGroup": "Yeni xərc qrupu",
       "empty": "Hələ xərc qrupu yoxdur. Bir neçəsini birlikdə məhdudlaşdırmaq üçün yaradın.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Qrup",
+        "routers": "Routerlər",
+        "limits": "Limitlər"
       },
       "noRouters": "Qrupda Router yoxdur",
       "noLimits": "Limit yoxdur: bu qrup heç nəyi bloklamır",
-      "used": "used: {{used}}",
+      "used": "istifadə olunub: {{used}}",
       "reached": "Limit çatılıb",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Redaktə et",
+      "delete": "Sil",
       "deleteConfirm": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər artıq qüvvədə olmayacaq.",
       "deleteConfirmChildren": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər qüvvədə olmayacaq, alt qrupları isə hərəkət edərək yuxarı səviyyəyə keçəcək."
     },
@@ -3791,20 +3791,20 @@
       "newTitle": "Yeni xərc qrupu",
       "editTitle": "Xərc qrupunu redaktə et",
       "back": "Xərcləmə qruplarına qayıt",
-      "name": "Name",
+      "name": "Ad",
       "nameRequired": "Ad mütləqdir",
       "notFound": "Xərcləmə qrupu tapılmadı. Ola bilər ki, silinib.",
       "noManage": "Xərcləmə qrupları yaratmağa icazəniz yoxdur.",
-      "description": "Description",
+      "description": "Təsvir",
       "parent": "Üst qrup",
       "parentNone": "Yox (əsas səviyyə)",
       "parentHint": "Üst qrupun limitləri həmçinin bu qrupun Routerlərinə də aiddir.",
-      "routers": "Routers",
+      "routers": "Routerlər",
       "routersPlaceholder": "Router seçin…",
       "routersHint": "Bir Router yalnız bir qrupa aid ola bilər. Orchestrator və Passthrough Routerləri əlavə oluna bilməz.",
-      "limits": "Limits",
+      "limits": "Limitlər",
       "limitsHint": "Qrupun və onun alt qruplarının Routerləri üzrə ümumi xərci (bütün modellər üzrə) məhdudlaşdırın. Limit çatanda bu Routerlər pəncərə yenilənənə qədər bloklanacaq.",
-      "save": "Save"
+      "save": "Yadda saxla"
     },
     "errors": {
       "loadFailed": "Xərc qruplarını yükləmək mümkün olmadı",

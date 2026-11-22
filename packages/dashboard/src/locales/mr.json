@@ -3775,16 +3775,16 @@
       "newGroup": "नवीन खर्च गट",
       "empty": "अद्याप कोणताही खर्च गट नाही. अनेक routers साठी एकत्र मर्यादा सेट करण्यासाठी नवीन गट तयार करा.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "गट",
+        "routers": "Router",
+        "limits": "मर्यादा"
       },
       "noRouters": "कोणतेही routers नाहीत",
       "noLimits": "कोणतीही मर्यादा नाही: हा गट काहीही अडवत नाही",
-      "used": "used: {{used}}",
+      "used": "वापरले: {{used}}",
       "reached": "मर्यादा गाठली आहे",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "संपादित करा",
+      "delete": "हटवा",
       "deleteConfirm": "खर्च गट \"{{name}}\" हटवायचा? त्याचे routers यापुढे या गटाच्या मर्यादेत राहणार नाहीत.",
       "deleteConfirmChildren": "खर्च गट \"{{name}}\" हटवायचा? त्याचे routers यापुढे या गटाच्या मर्यादेत राहणार नाहीत आणि त्याचे उपगट मुख्य गटात जायचे."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "नवीन खर्च गट",
       "editTitle": "खर्च गट संपादित करा",
       "back": "खर्च गटांवर परत जा",
-      "name": "Name",
+      "name": "नाव",
       "nameRequired": "नाव आवश्यक आहे",
       "notFound": "खर्च गट सापडला नाही. तो कदाचित हटवण्यात आला आहे.",
       "noManage": "तुम्हाला खर्च गट तयार करण्याची परवानगी नाही.",
-      "description": "Description",
+      "description": "वर्णन",
       "parent": "मुख्य गट",
       "parentNone": "कुठलाही नाही (शीर्ष पातळी)",
       "parentHint": "मुख्य गटाची मर्यादाही या गटातील routers साठी लागू होते.",
-      "routers": "Routers",
+      "routers": "Router",
       "routersPlaceholder": "Routers निवडा…",
       "routersHint": "एक router फक्त एका गटाचे सदस्य राहू शकतो. Orchestrators आणि passthrough routers सामील होऊ शकत नाहीत.",
-      "limits": "Limits",
+      "limits": "मर्यादा",
       "limitsHint": "या गटाच्या routers आणि उपगटांचा एकत्र खर्च मर्यादित करा (सर्व मॉडेल साठी). मर्यादा गाठली गेल्यास, संबंधित routers नकारले जातील जोपर्यंत विंडो रीसेट होत नाही.",
-      "save": "Save"
+      "save": "जतन करा"
     },
     "errors": {
       "loadFailed": "खर्च गट लोड करण्यात अयशस्वी",

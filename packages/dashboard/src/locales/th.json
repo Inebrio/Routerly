@@ -3775,16 +3775,16 @@
       "newGroup": "สร้างกลุ่มการใช้จ่ายใหม่",
       "empty": "ยังไม่มีกลุ่มการใช้จ่าย สร้างเพื่อตั้งขีดจำกัดรวมสำหรับหลาย router ด้วยกัน",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "กลุ่ม",
+        "routers": "Router",
+        "limits": "ขีดจำกัด"
       },
       "noRouters": "ไม่มี router",
       "noLimits": "ไม่มีขีดจำกัด: กลุ่มนี้ไม่บล็อกอะไร",
-      "used": "used: {{used}}",
+      "used": "ใช้งานแล้ว: {{used}}",
       "reached": "ถึงขีดจำกัดแล้ว",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
       "deleteConfirm": "ลบกลุ่มการใช้จ่าย \"{{name}}\"? router ในกลุ่มนี้จะไม่ถูกจำกัดโดยมันอีกต่อไป",
       "deleteConfirmChildren": "ลบกลุ่มการใช้จ่าย \"{{name}}\"? router ในกลุ่มนี้จะไม่ถูกจำกัดโดยมัน และกลุ่มลูกจะถูกย้ายขึ้นไปที่กลุ่มแม่"
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "สร้างกลุ่มการใช้จ่ายใหม่",
       "editTitle": "แก้ไขกลุ่มการใช้จ่าย",
       "back": "กลับไปที่กลุ่มการใช้จ่าย",
-      "name": "Name",
+      "name": "ชื่อ",
       "nameRequired": "จำเป็นต้องกรอกชื่อ",
       "notFound": "ไม่พบกลุ่มการใช้จ่าย อาจถูกลบไปแล้ว",
       "noManage": "คุณไม่มีสิทธิ์ในการสร้างกลุ่มการใช้จ่าย",
-      "description": "Description",
+      "description": "คำอธิบาย",
       "parent": "กลุ่มแม่",
       "parentNone": "ไม่มี (ระดับสูงสุด)",
       "parentHint": "ขีดจำกัดของกลุ่มแม่จะใช้กับ router ในกลุ่มนี้ด้วย",
-      "routers": "Routers",
+      "routers": "Router",
       "routersPlaceholder": "เลือก router…",
       "routersHint": "router 1 ตัวอยู่ได้ใน 1 กลุ่มเท่านั้น Orchestrators และ Passthrough Router เข้าร่วมไม่ได้",
-      "limits": "Limits",
+      "limits": "ขีดจำกัด",
       "limitsHint": "จำกัดการใช้จ่ายรวม (ทุกรุ่น) ของ router ในกลุ่มและกลุ่มลูก เมื่อถึงขีดจำกัด router เหล่านั้นจะถูกปฏิเสธจนกว่าจะรีเซ็ตรอบใหม่",
-      "save": "Save"
+      "save": "บันทึก"
     },
     "errors": {
       "loadFailed": "โหลดกลุ่มการใช้จ่ายไม่สำเร็จ",

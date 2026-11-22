@@ -3775,16 +3775,16 @@
       "newGroup": "Ny utgiftsgrupp",
       "empty": "Inga utgiftsgrupper ännu. Skapa en för att sätta tak på flera routers gemensamt.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Grupp",
+        "routers": "Routrar",
+        "limits": "Gränser"
       },
       "noRouters": "Inga routers",
       "noLimits": "Inga begränsningar: denna grupp blockerar inget",
-      "used": "used: {{used}}",
+      "used": "använt: {{used}}",
       "reached": "Tak uppnått",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Redigera",
+      "delete": "Ta bort",
       "deleteConfirm": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen.",
       "deleteConfirmChildren": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen, och dess undergrupper flyttas upp till dess förälder."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Ny utgiftsgrupp",
       "editTitle": "Redigera utgiftsgrupp",
       "back": "Tillbaka till utgiftsgrupper",
-      "name": "Name",
+      "name": "Namn",
       "nameRequired": "Namn krävs",
       "notFound": "Utgiftsgruppen hittades inte. Den kan ha tagits bort.",
       "noManage": "Du har inte behörighet att skapa utgiftsgrupper.",
-      "description": "Description",
+      "description": "Beskrivning",
       "parent": "Föräldragrupp",
       "parentNone": "Ingen (översta nivån)",
       "parentHint": "Förälderns begränsningar gäller också för denna grupps routers.",
-      "routers": "Routers",
+      "routers": "Routrar",
       "routersPlaceholder": "Välj routers…",
       "routersHint": "En router tillhör bara en grupp. Orchestrators och passthrough routers kan inte läggas till.",
-      "limits": "Limits",
+      "limits": "Gränser",
       "limitsHint": "Sätt ett gemensamt tak (alla modeller) för gruppens och dess undergruppers routers. När ett tak nås nekas dessa routers tills perioden återställs.",
-      "save": "Save"
+      "save": "Spara"
     },
     "errors": {
       "loadFailed": "Misslyckades att ladda utgiftsgrupper",

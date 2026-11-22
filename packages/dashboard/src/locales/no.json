@@ -3775,16 +3775,16 @@
       "newGroup": "Ny utgiftsgruppe",
       "empty": "Ingen utgiftsgrupper ennå. Opprett en for å sette tak for flere Router sammen.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Gruppe",
+        "routers": "Routere",
+        "limits": "Grenser"
       },
       "noRouters": "Ingen Router",
       "noLimits": "Ingen grenser: denne gruppen blokkerer ingenting",
-      "used": "used: {{used}}",
+      "used": "brukt: {{used}}",
       "reached": "Grense nådd",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Rediger",
+      "delete": "Slett",
       "deleteConfirm": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak.",
       "deleteConfirmChildren": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak, og undergrupper flyttes opp til forelderen."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Ny utgiftsgruppe",
       "editTitle": "Rediger utgiftsgruppe",
       "back": "Tilbake til forbruksgrupper",
-      "name": "Name",
+      "name": "Navn",
       "nameRequired": "Navn er påkrevd",
       "notFound": "Forbruksgruppen ble ikke funnet. Den kan ha blitt slettet.",
       "noManage": "Du har ikke tillatelse til å opprette forbruksgrupper.",
-      "description": "Description",
+      "description": "Beskrivelse",
       "parent": "Foreldregruppe",
       "parentNone": "Ingen (øverste nivå)",
       "parentHint": "Foreldrens grenser gjelder også Router i denne gruppen.",
-      "routers": "Routers",
+      "routers": "Routere",
       "routersPlaceholder": "Velg Router…",
       "routersHint": "En Router kan kun tilhøre én gruppe. Orkestratorer og passthrough Router kan ikke bli med.",
-      "limits": "Limits",
+      "limits": "Grenser",
       "limitsHint": "Sett tak på det totale forbruket (alle modeller) til gruppens Router og eventuelle undergrupper. Når taket er nådd, blir disse Router nektet tilgang til vinduet tilbakestilles.",
-      "save": "Save"
+      "save": "Lagre"
     },
     "errors": {
       "loadFailed": "Kunne ikke laste utgiftsgrupper",

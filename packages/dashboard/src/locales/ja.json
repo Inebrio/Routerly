@@ -3775,16 +3775,16 @@
       "newGroup": "新しい支出グループ",
       "empty": "まだ支出グループがありません。複数のルーターの支出上限を設定するには作成してください。",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "グループ",
+        "routers": "Router",
+        "limits": "制限"
       },
       "noRouters": "ルーターなし",
       "noLimits": "上限なし：このグループは制限を設けていません",
-      "used": "used: {{used}}",
+      "used": "使用済み: {{used}}",
       "reached": "上限に達しました",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "編集",
+      "delete": "削除",
       "deleteConfirm": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除されます。",
       "deleteConfirmChildren": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除され、子グループは親グループへ移動します。"
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "新しい支出グループ",
       "editTitle": "支出グループの編集",
       "back": "支出グループに戻る",
-      "name": "Name",
+      "name": "名前",
       "nameRequired": "名前は必須です",
       "notFound": "支出グループが見つかりません。削除された可能性があります。",
       "noManage": "支出グループを作成する権限がありません。",
-      "description": "Description",
+      "description": "説明",
       "parent": "親グループ",
       "parentNone": "なし（最上位）",
       "parentHint": "親グループの上限もこのグループのルーターに適用されます。",
-      "routers": "Routers",
+      "routers": "Router",
       "routersPlaceholder": "ルーターを選択…",
       "routersHint": "ルーターは1つのグループにのみ所属します。オーケストレータやパススルールーターは追加できません。",
-      "limits": "Limits",
+      "limits": "制限",
       "limitsHint": "このグループとその子グループに所属するルーター全体の支出（全モデル）の上限を設定します。いずれかが上限に達すると、ウィンドウがリセットされるまで該当ルーターは拒否されます。",
-      "save": "Save"
+      "save": "保存"
     },
     "errors": {
       "loadFailed": "支出グループの読み込みに失敗しました",

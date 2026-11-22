@@ -3775,16 +3775,16 @@
       "newGroup": "گروه هزینه جدید",
       "empty": "هنوز هیچ گروه هزینه‌ای وجود ندارد. یکی بسازید تا سقف هزینه‌ی چند Router را با هم محدود کنید.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "گروه",
+        "routers": "روترها",
+        "limits": "محدودیت‌ها"
       },
       "noRouters": "بدون Router",
       "noLimits": "بدون محدودیت: این گروه هیچ چیزی را مسدود نمی‌کند",
-      "used": "used: {{used}}",
+      "used": "استفاده شده: {{used}}",
       "reached": "سقف رسید",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "ویرایش",
+      "delete": "حذف",
       "deleteConfirm": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد.",
       "deleteConfirmChildren": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد و گروه‌های فرزندش به والد منتقل می‌شوند."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "گروه هزینه جدید",
       "editTitle": "ویرایش گروه هزینه",
       "back": "بازگشت به گروه‌های هزینه",
-      "name": "Name",
+      "name": "نام",
       "nameRequired": "نام الزامی است",
       "notFound": "گروه هزینه پیدا نشد. ممکن است حذف شده باشد.",
       "noManage": "شما مجوز ایجاد گروه‌های هزینه را ندارید.",
-      "description": "Description",
+      "description": "توضیحات",
       "parent": "گروه والد",
       "parentNone": "ندارد (بالا‌ترین سطح)",
       "parentHint": "محدودیت‌های والد روی Routerهای این گروه هم اعمال می‌شود.",
-      "routers": "Routers",
+      "routers": "روترها",
       "routersPlaceholder": "انتخاب Router…",
       "routersHint": "یک Router فقط می‌تواند عضو یک گروه باشد. Orchestratorها و Passthrough Routerها نمی‌توانند عضو شوند.",
-      "limits": "Limits",
+      "limits": "محدودیت‌ها",
       "limitsHint": "کل هزینه (همه مدل‌ها) برای Routerهای این گروه و گروه‌های فرزندش را محدود کنید. اگر یکی به سقف برسد، آن Routerها تا بازنشانی پنجره رد می‌شوند.",
-      "save": "Save"
+      "save": "ذخیره"
     },
     "errors": {
       "loadFailed": "بارگذاری گروه‌های هزینه ناموفق بود",

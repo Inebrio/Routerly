@@ -3775,16 +3775,16 @@
       "newGroup": "קבוצת הוצאה חדשה",
       "empty": "עדיין אין קבוצות הוצאה. צור אחת כדי להגביל הוצאה של מספר Routers יחד.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "קבוצה",
+        "routers": "נתבים",
+        "limits": "הגבלות"
       },
       "noRouters": "אין Routers",
       "noLimits": "אין הגבלות: קבוצה זו לא חוסמת דבר",
-      "used": "used: {{used}}",
+      "used": "בשימוש: {{used}}",
       "reached": "הגעה למגבלה",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "ערוך",
+      "delete": "מחק",
       "deleteConfirm": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-Routers שלה לא יוגבלו יותר על ידה.",
       "deleteConfirmChildren": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-Routers שלה לא יוגבלו יותר על ידה, וקבוצות המשנה שלה יעברו לקבוצה האם שלה."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "קבוצת הוצאה חדשה",
       "editTitle": "עריכת קבוצת הוצאה",
       "back": "חזרה לקבוצות הוצאה",
-      "name": "Name",
+      "name": "שם",
       "nameRequired": "יש להזין שם",
       "notFound": "קבוצת הוצאה לא נמצאה. ייתכן שנמחקה.",
       "noManage": "אין לך הרשאה ליצור קבוצות הוצאה.",
-      "description": "Description",
+      "description": "תיאור",
       "parent": "קבוצת אב",
       "parentNone": "ללא (רמה עליונה)",
       "parentHint": "המגבלות של הקבוצה האב יחולו גם על ה-Routers של קבוצה זו.",
-      "routers": "Routers",
+      "routers": "נתבים",
       "routersPlaceholder": "בחר Routers…",
       "routersHint": "Router שייך לקבוצה אחת בלבד. Orchestrators ו-Passthrough Routers לא יכולים להצטרף.",
-      "limits": "Limits",
+      "limits": "הגבלות",
       "limitsHint": "הגבל את ההוצאה הכוללת (כל המודלים) של Routers בקבוצה הזו ושל קבוצות המשנה שלה. כאשר אחת מהמגבלות מגיעה, אותם Routers יידחו עד לאיפוס החלון.",
-      "save": "Save"
+      "save": "שמור"
     },
     "errors": {
       "loadFailed": "נכשלה הטעינה של קבוצות ההוצאה",

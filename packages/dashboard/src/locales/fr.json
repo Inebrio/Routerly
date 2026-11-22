@@ -3775,16 +3775,16 @@
       "newGroup": "Nouveau groupe de dépense",
       "empty": "Aucun groupe de dépense pour l’instant. Créez-en un pour limiter la dépense de plusieurs routers ensemble.",
       "columns": {
-        "name": "Group",
+        "name": "Groupe",
         "routers": "Routers",
-        "limits": "Limits"
+        "limits": "Limites"
       },
       "noRouters": "Aucun router",
       "noLimits": "Aucune limite : ce groupe ne bloque rien",
-      "used": "used: {{used}}",
+      "used": "utilisé : {{used}}",
       "reached": "Limite atteinte",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Modifier",
+      "delete": "Supprimer",
       "deleteConfirm": "Supprimer le groupe de dépense « {{name}} » ? Ses routers ne seront plus limités par celui-ci.",
       "deleteConfirmChildren": "Supprimer le groupe de dépense « {{name}} » ? Ses routers ne seront plus limités par celui-ci, et ses sous-groupes remonteront à son parent."
     },
@@ -3792,7 +3792,7 @@
       "newTitle": "Nouveau groupe de dépense",
       "editTitle": "Modifier le groupe de dépense",
       "back": "Retour aux groupes de dépenses",
-      "name": "Name",
+      "name": "Nom",
       "nameRequired": "Le nom est requis",
       "notFound": "Groupe de dépenses introuvable. Il a peut-être été supprimé.",
       "noManage": "Vous n'avez pas la permission de créer des groupes de dépenses.",
@@ -3803,9 +3803,9 @@
       "routers": "Routers",
       "routersPlaceholder": "Sélectionnez les routers…",
       "routersHint": "Un router n'appartient qu'à un seul groupe. Les orchestrateurs et les routers passthrough ne peuvent pas rejoindre.",
-      "limits": "Limits",
+      "limits": "Limites",
       "limitsHint": "Limitez la dépense totale (tous modèles) des routers du groupe et de ses sous-groupes. Lorsqu’une limite est atteinte, ces routers sont refusés jusqu’à la réinitialisation de la période.",
-      "save": "Save"
+      "save": "Enregistrer"
     },
     "errors": {
       "loadFailed": "Échec du chargement des groupes de dépense",

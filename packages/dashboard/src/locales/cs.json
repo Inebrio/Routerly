@@ -3775,16 +3775,16 @@
       "newGroup": "Nová výdajová skupina",
       "empty": "Žádné výdajové skupiny. Vytvořte jednu pro omezení výdajů několika routerů najednou.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Skupina",
+        "routers": "Routery",
+        "limits": "Limity"
       },
       "noRouters": "Žádné routery",
       "noLimits": "Bez limitů: tato skupina nic neblokuje",
-      "used": "used: {{used}}",
+      "used": "použito: {{used}}",
       "reached": "Limit dosažen",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Upravit",
+      "delete": "Smazat",
       "deleteConfirm": "Smazat výdajovou skupinu \"{{name}}\"? Její routery již nebudou touto skupinou omezeny.",
       "deleteConfirmChildren": "Smazat výdajovou skupinu \"{{name}}\"? Její routery již nebudou touto skupinou omezeny a její podskupiny budou přesunuty do nadřazené skupiny."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Nová výdajová skupina",
       "editTitle": "Upravit výdajovou skupinu",
       "back": "Zpět na skupiny útrat",
-      "name": "Name",
+      "name": "Název",
       "nameRequired": "Název je povinný",
       "notFound": "Skupina útrat nebyla nalezena. Mohla být smazána.",
       "noManage": "Nemáte oprávnění vytvářet skupiny útrat.",
-      "description": "Description",
+      "description": "Popis",
       "parent": "Nadřazená skupina",
       "parentNone": "Žádná (hlavní úroveň)",
       "parentHint": "Limity nadřazené skupiny platí také pro routery této skupiny.",
-      "routers": "Routers",
+      "routers": "Routery",
       "routersPlaceholder": "Vyberte routery…",
       "routersHint": "Router může patřit pouze do jedné skupiny. Orchestrátory a passthrough routery nelze přidat.",
-      "limits": "Limits",
+      "limits": "Limity",
       "limitsHint": "Omezte celkové výdaje (všechny modely) routerů této skupiny i jejich podskupin. Když je některý z limitů dosažen, tyto routery budou odmítnuty do obnovení časového okna.",
-      "save": "Save"
+      "save": "Uložit"
     },
     "errors": {
       "loadFailed": "Nepodařilo se načíst výdajové skupiny",

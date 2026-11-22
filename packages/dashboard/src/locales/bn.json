@@ -3775,16 +3775,16 @@
       "newGroup": "নতুন খরচ গ্রুপ",
       "empty": "এখনও কোনো খরচ গ্রুপ নেই। একাধিক Router-এর খরচ সীমাবদ্ধ করতে একটি তৈরি করুন।",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "গ্রুপ",
+        "routers": "রাউটার",
+        "limits": "সীমা"
       },
       "noRouters": "কোনো Router নেই",
       "noLimits": "কোনো সীমা নেই: এই গ্রুপ কিছুই ব্লক করছে না",
-      "used": "used: {{used}}",
+      "used": "ব্যবহৃত: {{used}}",
       "reached": "সীমা অতিক্রম হয়েছে",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "সম্পাদনা করুন",
+      "delete": "মুছে ফেলুন",
       "deleteConfirm": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর Router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না।",
       "deleteConfirmChildren": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর Router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না, এবং এর চাইল্ড গ্রুপসমূহ পেরেন্ট গ্রুপে চলে যাবে।"
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "নতুন খরচ গ্রুপ",
       "editTitle": "খরচ গ্রুপ সম্পাদনা",
       "back": "ব্যয় গ্রুপে ফেরত যান",
-      "name": "Name",
+      "name": "নাম",
       "nameRequired": "নাম আবশ্যক",
       "notFound": "ব্যয় গ্রুপ খুঁজে পাওয়া যায়নি। এটি মুছে ফেলা হয়েছে হতে পারে।",
       "noManage": "আপনার ব্যয় গ্রুপ তৈরি করার অনুমতি নেই।",
-      "description": "Description",
+      "description": "বিবরণ",
       "parent": "পেরেন্ট গ্রুপ",
       "parentNone": "কোনোটি না (শীর্ষ স্তর)",
       "parentHint": "পেরেন্টের সীমাসমূহ এই গ্রুপের Router-সমূহের ওপরও প্রযোজ্য।",
-      "routers": "Routers",
+      "routers": "রাউটার",
       "routersPlaceholder": "Router নির্বাচন করুন…",
       "routersHint": "একটি Router শুধুমাত্র একটিই গ্রুপে থাকতে পারে। Orchestrators ও Passthrough Router যোগ করা যাবে না।",
-      "limits": "Limits",
+      "limits": "সীমা",
       "limitsHint": "গ্রুপের Router-সমূহ ও এর চাইল্ড গ্রুপসমূহের সম্মিলিত খরচ সীমাবদ্ধ করুন (সব মডেল মিলিয়ে)। যেকোনো একটিতে সীমা অতিক্রম হলে ঐসব Router-কে জানালা রিসেট না হওয়া পর্যন্ত অস্বীকার করা হবে।",
-      "save": "Save"
+      "save": "সংরক্ষণ করুন"
     },
     "errors": {
       "loadFailed": "খরচ গ্রুপ লোড করতে ব্যর্থ",

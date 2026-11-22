@@ -3775,16 +3775,16 @@
       "newGroup": "Neue Ausgabegruppe",
       "empty": "Noch keine Ausgabegruppen. Erstellen Sie eine, um die Ausgaben mehrerer Router gemeinsam zu begrenzen.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
+        "name": "Gruppe",
+        "routers": "Router",
         "limits": "Limits"
       },
       "noRouters": "Keine Router",
       "noLimits": "Keine Limits: Diese Gruppe blockiert nichts",
-      "used": "used: {{used}}",
+      "used": "verwendet: {{used}}",
       "reached": "Limit erreicht",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
       "deleteConfirm": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt.",
       "deleteConfirmChildren": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt und untergeordnete Gruppen werden zur übergeordneten Gruppe verschoben."
     },
@@ -3796,16 +3796,16 @@
       "nameRequired": "Name ist erforderlich",
       "notFound": "Ausgabegruppe nicht gefunden. Sie wurde möglicherweise gelöscht.",
       "noManage": "Sie haben keine Berechtigung, Ausgabegruppen zu erstellen.",
-      "description": "Description",
+      "description": "Beschreibung",
       "parent": "Übergeordnete Gruppe",
       "parentNone": "Keine (oberste Ebene)",
       "parentHint": "Die Limits der übergeordneten Gruppe gelten auch für die Router dieser Gruppe.",
-      "routers": "Routers",
+      "routers": "Router",
       "routersPlaceholder": "Router auswählen…",
       "routersHint": "Ein Router kann nur zu einer Gruppe gehören. Orchestratoren und Passthrough-Router können nicht beitreten.",
       "limits": "Limits",
       "limitsHint": "Begrenzen Sie die gesamten Ausgaben (alle Modelle) der Router dieser Gruppe und ihrer Untergruppen. Wird ein Limit erreicht, werden diese Router bis zur Rücksetzung der Periode abgelehnt.",
-      "save": "Save"
+      "save": "Speichern"
     },
     "errors": {
       "loadFailed": "Ausgabegruppen konnten nicht geladen werden",

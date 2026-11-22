@@ -3775,16 +3775,16 @@
       "newGroup": "Grup de cheltuieli nou",
       "empty": "Niciun grup de cheltuieli încă. Creează unul pentru a limita cheltuielile mai multor routeri împreună.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Grup",
+        "routers": "Routere",
+        "limits": "Limite"
       },
       "noRouters": "Fără routeri",
       "noLimits": "Fără limite: acest grup nu blochează nimic",
-      "used": "used: {{used}}",
+      "used": "utilizat: {{used}}",
       "reached": "Limită atinsă",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Editează",
+      "delete": "Șterge",
       "deleteConfirm": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el.",
       "deleteConfirmChildren": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el, iar grupurile copil urcă la părintele său."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Grup de cheltuieli nou",
       "editTitle": "Editează grupul de cheltuieli",
       "back": "Înapoi la grupurile de cheltuieli",
-      "name": "Name",
+      "name": "Nume",
       "nameRequired": "Numele este obligatoriu",
       "notFound": "Grupul de cheltuieli nu a fost găsit. Este posibil să fi fost șters.",
       "noManage": "Nu ai permisiunea să creezi grupuri de cheltuieli.",
-      "description": "Description",
+      "description": "Descriere",
       "parent": "Grup părinte",
       "parentNone": "Niciunul (nivel superior)",
       "parentHint": "Limitele părintelui se aplică și routerilor acestui grup.",
-      "routers": "Routers",
+      "routers": "Routere",
       "routersPlaceholder": "Selectează routeri…",
       "routersHint": "Un router aparține doar unui singur grup. Orchestratorii și routerii Passthrough nu pot fi adăugați.",
-      "limits": "Limits",
+      "limits": "Limite",
       "limitsHint": "Limitează cheltuiala totală (toate modelele) a routerilor din grup și a grupurilor copil. Când una este atinsă, routerii aceia nu mai pot fi folosiți până la resetarea ferestrei.",
-      "save": "Save"
+      "save": "Salvează"
     },
     "errors": {
       "loadFailed": "Nu s-au putut încărca grupurile de cheltuieli",

@@ -3775,16 +3775,16 @@
       "newGroup": "Bagong pangkat sa paggastos",
       "empty": "Wala pang pangkat sa paggastos. Gumawa ng isa upang sabay-sabay maitakda ang limitasyon ng ilang Router.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Grupo",
+        "routers": "Mga Router",
+        "limits": "Mga Limitasyon"
       },
       "noRouters": "Walang Router",
       "noLimits": "Walang limitasyon: hindi nito hinaharangan ang anuman",
-      "used": "used: {{used}}",
+      "used": "nagamit: {{used}}",
       "reached": "Naabot na ang limitasyon",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "I-edit",
+      "delete": "Tanggalin",
       "deleteConfirm": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito.",
       "deleteConfirmChildren": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito, at ang mga anak nitong pangkat ay mapapasa sa magulang."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Bagong pangkat sa paggastos",
       "editTitle": "I-edit ang pangkat sa paggastos",
       "back": "Bumalik sa mga spend group",
-      "name": "Name",
+      "name": "Pangalan",
       "nameRequired": "Kailangan ang pangalan",
       "notFound": "Hindi nakita ang spend group. Maaaring ito ay nabura na.",
       "noManage": "Wala kang pahintulot na lumikha ng mga spend group.",
-      "description": "Description",
+      "description": "Deskripsyon",
       "parent": "Magulang na pangkat",
       "parentNone": "Wala (nasa itaas na antas)",
       "parentHint": "Ang limitasyon ng magulang ay kasama rin para sa mga Router ng grupong ito.",
-      "routers": "Routers",
+      "routers": "Mga Router",
       "routersPlaceholder": "Pumili ng mga Router…",
       "routersHint": "Isang pangkat lang pwedeng salihan ng isang Router. Hindi pwedeng isama ang orchestrators at passthrough routers.",
-      "limits": "Limits",
+      "limits": "Mga Limitasyon",
       "limitsHint": "Limitahan ang kabuuang paggastos (lahat ng modelo) ng mga Router ng grupong ito at ng mga anak nitong grupo. Kapag naabot na ang isa, tatanggihan ang mga Router na iyon hanggang mag-reset ang window.",
-      "save": "Save"
+      "save": "I-save"
     },
     "errors": {
       "loadFailed": "Nabigong i-load ang mga pangkat sa paggastos",

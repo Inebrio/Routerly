@@ -3775,16 +3775,16 @@
       "newGroup": "Nowa grupa wydatków",
       "empty": "Brak grup wydatków. Utwórz jedną, aby ograniczyć wydatki kilku Routerów jednocześnie.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Grupa",
+        "routers": "Routery",
+        "limits": "Limity"
       },
       "noRouters": "Brak Routerów",
       "noLimits": "Brak limitów: ta grupa niczego nie blokuje",
-      "used": "used: {{used}}",
+      "used": "wykorzystano: {{used}}",
       "reached": "Limit osiągnięty",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Edytuj",
+      "delete": "Usuń",
       "deleteConfirm": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem.",
       "deleteConfirmChildren": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem, a grupy podrzędne zostaną przeniesione wyżej."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Nowa grupa wydatków",
       "editTitle": "Edytuj grupę wydatków",
       "back": "Wróć do grup wydatkowych",
-      "name": "Name",
+      "name": "Nazwa",
       "nameRequired": "Nazwa jest wymagana",
       "notFound": "Grupa wydatkowa nie została znaleziona. Mogła zostać usunięta.",
       "noManage": "Nie masz uprawnień do tworzenia grup wydatkowych.",
-      "description": "Description",
+      "description": "Opis",
       "parent": "Grupa nadrzędna",
       "parentNone": "Brak (główny poziom)",
       "parentHint": "Limity grupy nadrzędnej także obowiązują Routery tej grupy.",
-      "routers": "Routers",
+      "routers": "Routery",
       "routersPlaceholder": "Wybierz Routery…",
       "routersHint": "Router może należeć tylko do jednej grupy. Orkiestratory i Routery Passthrough nie mogą dołączyć.",
-      "limits": "Limits",
+      "limits": "Limity",
       "limitsHint": "Ustal limit całkowity dla wszystkich modeli Routerów tej grupy i jej grup podrzędnych. Po osiągnięciu limitu Routery będą odrzucane do resetowania okna.",
-      "save": "Save"
+      "save": "Zapisz"
     },
     "errors": {
       "loadFailed": "Nie udało się wczytać grup wydatków",

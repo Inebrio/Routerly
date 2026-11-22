@@ -3775,16 +3775,16 @@
       "newGroup": "Uusi kulutusryhmä",
       "empty": "Ei kulutusryhmiä vielä. Luo sellainen rajoittaaksesi usean routerin kokonaiskulutusta.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Ryhmä",
+        "routers": "Routerit",
+        "limits": "Rajaukset"
       },
       "noRouters": "Ei routereita",
       "noLimits": "Ei rajoja: tämä ryhmä ei estä mitään",
-      "used": "used: {{used}}",
+      "used": "käytetty: {{used}}",
       "reached": "Raja saavutettu",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Muokkaa",
+      "delete": "Poista",
       "deleteConfirm": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia.",
       "deleteConfirmChildren": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia, ja sen alaryhmät siirtyvät ylemmälle tasolle."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Uusi kulutusryhmä",
       "editTitle": "Muokkaa kulutusryhmää",
       "back": "Takaisin kulutusryhmiin",
-      "name": "Name",
+      "name": "Nimi",
       "nameRequired": "Nimi on pakollinen",
       "notFound": "Kulutusryhmää ei löytynyt. Se on voitu poistaa.",
       "noManage": "Sinulla ei ole oikeuksia luoda kulutusryhmiä.",
-      "description": "Description",
+      "description": "Kuvaus",
       "parent": "Ylätason ryhmä",
       "parentNone": "Ei (ylätaso)",
       "parentHint": "Ylätason ryhmän rajat koskevat myös tämän ryhmän routereita.",
-      "routers": "Routers",
+      "routers": "Routerit",
       "routersPlaceholder": "Valitse routerit…",
       "routersHint": "Router voi kuulua vain yhteen ryhmään. Orkestroijat ja passthrough-routerit eivät voi liittyä.",
-      "limits": "Limits",
+      "limits": "Rajaukset",
       "limitsHint": "Rajoita ryhmän routereiden ja alaryhmien kokonaiskulutus (kaikki mallit). Kun jokin raja saavutetaan, kyseiset routerit estetään kunnes jakso nollautuu.",
-      "save": "Save"
+      "save": "Tallenna"
     },
     "errors": {
       "loadFailed": "Kulutusryhmien lataus epäonnistui",

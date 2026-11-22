@@ -3775,16 +3775,16 @@
       "newGroup": "Nieuwe uitgaven groep",
       "empty": "Nog geen uitgaven groepen. Maak er één aan om de uitgaven van meerdere routers samen te beperken.",
       "columns": {
-        "name": "Group",
+        "name": "Groep",
         "routers": "Routers",
-        "limits": "Limits"
+        "limits": "Limieten"
       },
       "noRouters": "Geen routers",
       "noLimits": "Geen limieten: deze groep blokkeert niets",
-      "used": "used: {{used}}",
+      "used": "gebruikt: {{used}}",
       "reached": "Limiet bereikt",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Bewerken",
+      "delete": "Verwijderen",
       "deleteConfirm": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt.",
       "deleteConfirmChildren": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt en de subgroepen gaan omhoog naar de bovenliggende groep."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Nieuwe uitgaven groep",
       "editTitle": "Uitgaven groep bewerken",
       "back": "Terug naar bestedingsgroepen",
-      "name": "Name",
+      "name": "Naam",
       "nameRequired": "Naam is verplicht",
       "notFound": "Bestedingsgroep niet gevonden. Mogelijk is deze verwijderd.",
       "noManage": "Je hebt geen toestemming om bestedingsgroepen aan te maken.",
-      "description": "Description",
+      "description": "Beschrijving",
       "parent": "Bovenliggende groep",
       "parentNone": "Geen (bovenste niveau)",
       "parentHint": "De limieten van de bovenliggende groep gelden ook voor de routers van deze groep.",
       "routers": "Routers",
       "routersPlaceholder": "Selecteer routers…",
       "routersHint": "Een router kan maar tot één groep behoren. Orchestrators en passthrough routers kunnen niet deelnemen.",
-      "limits": "Limits",
+      "limits": "Limieten",
       "limitsHint": "Beperk de totale uitgaven (alle modellen) van de routers in deze groep en de onderliggende groepen. Zodra een limiet bereikt is, worden deze routers geweigerd tot het venster opnieuw start.",
-      "save": "Save"
+      "save": "Opslaan"
     },
     "errors": {
       "loadFailed": "Uitgaven groepen laden mislukt",

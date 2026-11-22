@@ -3775,16 +3775,16 @@
       "newGroup": "Grup pengeluaran baru",
       "empty": "Belum ada grup pengeluaran. Buat satu untuk membatasi pengeluaran beberapa router secara bersamaan.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Grup",
+        "routers": "Router",
+        "limits": "Batas"
       },
       "noRouters": "Tidak ada router",
       "noLimits": "Tidak ada batas: grup ini tidak memblokir apa pun",
-      "used": "used: {{used}}",
+      "used": "terpakai: {{used}}",
       "reached": "Batas tercapai",
       "edit": "Edit",
-      "delete": "Delete",
+      "delete": "Hapus",
       "deleteConfirm": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi oleh grup ini.",
       "deleteConfirmChildren": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi, dan grup anak pindah ke induknya."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Grup pengeluaran baru",
       "editTitle": "Edit grup pengeluaran",
       "back": "Kembali ke grup pengeluaran",
-      "name": "Name",
+      "name": "Nama",
       "nameRequired": "Nama wajib diisi",
       "notFound": "Grup pengeluaran tidak ditemukan. Mungkin sudah dihapus.",
       "noManage": "Anda tidak memiliki izin untuk membuat grup pengeluaran.",
-      "description": "Description",
+      "description": "Deskripsi",
       "parent": "Grup induk",
       "parentNone": "Tidak ada (tingkat atas)",
       "parentHint": "Batas milik induk juga berlaku untuk router grup ini.",
-      "routers": "Routers",
+      "routers": "Router",
       "routersPlaceholder": "Pilih router…",
       "routersHint": "Satu router hanya boleh dalam satu grup. Orchestrator dan router passthrough tidak dapat bergabung.",
-      "limits": "Limits",
+      "limits": "Batas",
       "limitsHint": "Batasi seluruh pengeluaran (semua model) dari router grup dan grup anaknya. Ketika batas tercapai, router tersebut akan ditolak sampai periode berakhir.",
-      "save": "Save"
+      "save": "Simpan"
     },
     "errors": {
       "loadFailed": "Gagal memuat grup pengeluaran",

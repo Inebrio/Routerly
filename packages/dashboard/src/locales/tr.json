@@ -3775,16 +3775,16 @@
       "newGroup": "Yeni harcama grubu",
       "empty": "Henüz harcama grubu yok. Birkaç Router'ın harcamasını birlikte sınırlamak için bir tane oluşturun.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Grup",
+        "routers": "Router'lar",
+        "limits": "Limitler"
       },
       "noRouters": "Router yok",
       "noLimits": "Sınır yok: bu grup hiçbir şeyi engellemiyor",
-      "used": "used: {{used}}",
+      "used": "kullanıldı: {{used}}",
       "reached": "Sınır aşıldı",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Düzenle",
+      "delete": "Sil",
       "deleteConfirm": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak.",
       "deleteConfirmChildren": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak ve alt gruplar üst gruba taşınacak."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Yeni harcama grubu",
       "editTitle": "Harcama grubunu düzenle",
       "back": "Harcama gruplarına geri dön",
-      "name": "Name",
+      "name": "Ad",
       "nameRequired": "İsim gerekli",
       "notFound": "Harcama grubu bulunamadı. Silinmiş olabilir.",
       "noManage": "Harcama grubu oluşturma izniniz yok.",
-      "description": "Description",
+      "description": "Açıklama",
       "parent": "Üst grup",
       "parentNone": "Yok (en üst seviye)",
       "parentHint": "Üst grubun sınırları bu grubun Router’ları için de geçerlidir.",
-      "routers": "Routers",
+      "routers": "Router'lar",
       "routersPlaceholder": "Router seçin…",
       "routersHint": "Bir Router yalnızca bir gruba dahil olabilir. Orchestrator ve Passthrough Router gruba dahil edilemez.",
-      "limits": "Limits",
+      "limits": "Limitler",
       "limitsHint": "Grubun Router’larının ve alt gruplarının toplam harcamasını (tüm modeller) sınırlayın. Sınır aşıldığında bu Router’lar pencere sıfırlanana kadar reddedilir.",
-      "save": "Save"
+      "save": "Kaydet"
     },
     "errors": {
       "loadFailed": "Harcama grupları yüklenemedi",

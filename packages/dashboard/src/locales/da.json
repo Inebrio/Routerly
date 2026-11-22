@@ -3775,16 +3775,16 @@
       "newGroup": "Ny forbrugsgruppe",
       "empty": "Ingen forbrugsgrupper endnu. Opret én for at sætte loft for flere Routers på én gang.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Gruppe",
+        "routers": "Routere",
+        "limits": "Grænser"
       },
       "noRouters": "Ingen Routers",
       "noLimits": "Ingen grænser: denne gruppe blokerer intet",
-      "used": "used: {{used}}",
+      "used": "brugt: {{used}}",
       "reached": "Loft nået",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Rediger",
+      "delete": "Slet",
       "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den.",
       "deleteConfirmChildren": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den, og de underliggende grupper flyttes op til dens overgruppe."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Ny forbrugsgruppe",
       "editTitle": "Redigér forbrugsgruppe",
       "back": "Tilbage til forbrugsgrupper",
-      "name": "Name",
+      "name": "Navn",
       "nameRequired": "Navn er påkrævet",
       "notFound": "Forbrugsgruppe blev ikke fundet. Den kan være blevet slettet.",
       "noManage": "Du har ikke tilladelse til at oprette forbrugsgrupper.",
-      "description": "Description",
+      "description": "Beskrivelse",
       "parent": "Overgruppe",
       "parentNone": "Ingen (øverste niveau)",
       "parentHint": "Overgruppens grænser gælder også for denne gruppes Routers.",
-      "routers": "Routers",
+      "routers": "Routere",
       "routersPlaceholder": "Vælg Routers…",
       "routersHint": "En Router tilhører kun én gruppe. Orchestrators og passthrough Routers kan ikke deltage.",
-      "limits": "Limits",
+      "limits": "Grænser",
       "limitsHint": "Sæt loft over det samlede forbrug (alle modeller) for denne gruppes Routers og dens undergrupper. Når et loft nås, nægtes disse Routers indtil perioden nulstilles.",
-      "save": "Save"
+      "save": "Gem"
     },
     "errors": {
       "loadFailed": "Kunne ikke indlæse forbrugsgrupper",

@@ -3775,16 +3775,16 @@
       "newGroup": "Nová skupina výdavkov",
       "empty": "Zatiaľ žiadne skupiny výdavkov. Vytvorte jednu a obmedzte výdavky viacerých routerov spolu.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "Skupina",
+        "routers": "Routery",
+        "limits": "Limity"
       },
       "noRouters": "Žiadne routery",
       "noLimits": "Bez limitov: táto skupina nič neblokuje",
-      "used": "used: {{used}}",
+      "used": "použité: {{used}}",
       "reached": "Limit dosiahnutý",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Upraviť",
+      "delete": "Odstrániť",
       "deleteConfirm": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené.",
       "deleteConfirmChildren": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené a jej podskupiny sa presunú k nadradenej skupine."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Nová skupina výdavkov",
       "editTitle": "Upraviť skupinu výdavkov",
       "back": "Späť na skupiny výdavkov",
-      "name": "Name",
+      "name": "Názov",
       "nameRequired": "Názov je povinný",
       "notFound": "Skupina výdavkov nebola nájdená. Možno bola odstránená.",
       "noManage": "Nemáte oprávnenie vytvárať skupiny výdavkov.",
-      "description": "Description",
+      "description": "Popis",
       "parent": "Nadradená skupina",
       "parentNone": "Žiadna (najvyššia úroveň)",
       "parentHint": "Limity nadradenej skupiny platia aj pre routery tejto skupiny.",
-      "routers": "Routers",
+      "routers": "Routery",
       "routersPlaceholder": "Vyberte routery…",
       "routersHint": "Router môže patriť iba do jednej skupiny. Orchestrátory a passthrough routery nemožno pridať.",
-      "limits": "Limits",
+      "limits": "Limity",
       "limitsHint": "Obmedzte celkové náklady (všetky modely) routerov tejto skupiny a jej podskupín. Ak sa niektorý z limitov dosiahne, tieto routery budú odmietnuté až do obnovenia okna.",
-      "save": "Save"
+      "save": "Uložiť"
     },
     "errors": {
       "loadFailed": "Nepodarilo sa načítať skupiny výdavkov",

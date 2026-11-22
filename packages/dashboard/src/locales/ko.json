@@ -3775,16 +3775,16 @@
       "newGroup": "새 지출 그룹",
       "empty": "아직 지출 그룹이 없습니다. 여러 Router의 지출을 함께 제한하려면 생성하세요.",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "그룹",
+        "routers": "Router",
+        "limits": "제한"
       },
       "noRouters": "Router 없음",
       "noLimits": "한도 없음: 이 그룹은 아무 것도 차단하지 않습니다",
-      "used": "used: {{used}}",
+      "used": "사용됨: {{used}}",
       "reached": "한도 도달",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "편집",
+      "delete": "삭제",
       "deleteConfirm": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않습니다.",
       "deleteConfirmChildren": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않으며, 하위 그룹은 상위 그룹으로 이동합니다."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "새 지출 그룹",
       "editTitle": "지출 그룹 수정",
       "back": "지출 그룹으로 돌아가기",
-      "name": "Name",
+      "name": "이름",
       "nameRequired": "이름은 필수입니다",
       "notFound": "지출 그룹을 찾을 수 없습니다. 삭제되었을 수 있습니다.",
       "noManage": "지출 그룹을 생성할 권한이 없습니다.",
-      "description": "Description",
+      "description": "설명",
       "parent": "상위 그룹",
       "parentNone": "없음 (최상위)",
       "parentHint": "상위 그룹의 한도가 이 그룹의 Router에도 적용됩니다.",
-      "routers": "Routers",
+      "routers": "Router",
       "routersPlaceholder": "Router 선택…",
       "routersHint": "하나의 Router는 하나의 그룹에만 속할 수 있습니다. Orchestrator 및 Passthrough Router는 추가할 수 없습니다.",
-      "limits": "Limits",
+      "limits": "제한",
       "limitsHint": "이 그룹의 Router 및 하위 그룹의 총 지출을 제한합니다(모든 모델 포함). 한도에 도달하면 해당 Router의 요청은 윈도우가 초기화될 때까지 거부됩니다.",
-      "save": "Save"
+      "save": "저장"
     },
     "errors": {
       "loadFailed": "지출 그룹 불러오기 실패",

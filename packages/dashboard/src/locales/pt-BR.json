@@ -3775,16 +3775,16 @@
       "newGroup": "Novo grupo de gastos",
       "empty": "Nenhum grupo de gastos ainda. Crie um para limitar o gasto de vários routers juntos.",
       "columns": {
-        "name": "Group",
+        "name": "Grupo",
         "routers": "Routers",
-        "limits": "Limits"
+        "limits": "Limites"
       },
       "noRouters": "Nenhum router",
       "noLimits": "Sem limites: este grupo não bloqueia nada",
-      "used": "used: {{used}}",
+      "used": "usado: {{used}}",
       "reached": "Limite atingido",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "Editar",
+      "delete": "Excluir",
       "deleteConfirm": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele.",
       "deleteConfirmChildren": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele, e seus grupos filhos passarão para o pai."
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "Novo grupo de gastos",
       "editTitle": "Editar grupo de gastos",
       "back": "Voltar para grupos de gastos",
-      "name": "Name",
+      "name": "Nome",
       "nameRequired": "O nome é obrigatório",
       "notFound": "Grupo de gastos não encontrado. Ele pode ter sido excluído.",
       "noManage": "Você não tem permissão para criar grupos de gastos.",
-      "description": "Description",
+      "description": "Descrição",
       "parent": "Grupo pai",
       "parentNone": "Nenhum (nível superior)",
       "parentHint": "Os limites do pai também se aplicam aos routers deste grupo.",
       "routers": "Routers",
       "routersPlaceholder": "Selecione routers…",
       "routersHint": "Um router pertence apenas a um grupo. Orquestradores e routers passthrough não podem participar.",
-      "limits": "Limits",
+      "limits": "Limites",
       "limitsHint": "Limite o gasto total (todos os modelos) dos routers do grupo e de seus grupos filhos. Ao alcançar um limite, esses routers serão bloqueados até que a janela seja reiniciada.",
-      "save": "Save"
+      "save": "Salvar"
     },
     "errors": {
       "loadFailed": "Falha ao carregar grupos de gastos",

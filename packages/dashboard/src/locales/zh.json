@@ -3775,16 +3775,16 @@
       "newGroup": "新建消费组",
       "empty": "尚无消费组。创建一个即可为多个 Router 设置共同的支出上限。",
       "columns": {
-        "name": "Group",
-        "routers": "Routers",
-        "limits": "Limits"
+        "name": "分组",
+        "routers": "Router",
+        "limits": "限额"
       },
       "noRouters": "无 Router",
       "noLimits": "无上限：此组不做阻断",
-      "used": "used: {{used}}",
+      "used": "已用：{{used}}",
       "reached": "已达上限",
-      "edit": "Edit",
-      "delete": "Delete",
+      "edit": "编辑",
+      "delete": "删除",
       "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",
       "deleteConfirmChildren": "删除消费组“{{name}}”？其 Router 将不再受其上限制约，子组将上移到其父级。"
     },
@@ -3792,20 +3792,20 @@
       "newTitle": "新建消费组",
       "editTitle": "编辑消费组",
       "back": "返回消费组",
-      "name": "Name",
+      "name": "名称",
       "nameRequired": "名称不能为空",
       "notFound": "未找到消费组。它可能已被删除。",
       "noManage": "您没有权限创建消费组。",
-      "description": "Description",
+      "description": "描述",
       "parent": "父组",
       "parentNone": "无（顶级）",
       "parentHint": "父组的限制同样适用于本组下的 Router。",
-      "routers": "Routers",
+      "routers": "Router",
       "routersPlaceholder": "选择 Router…",
       "routersHint": "一个 Router 只能属于一个组。Orchestrator 和 Passthrough Router 无法加入。",
-      "limits": "Limits",
+      "limits": "限额",
       "limitsHint": "为本组及其子组下的 Router 设定总支出上限（覆盖所有模型）。任一上限达到后，这些 Router 会被拒绝，直至窗口重置。",
-      "save": "Save"
+      "save": "保存"
     },
     "errors": {
       "loadFailed": "加载消费组失败",
