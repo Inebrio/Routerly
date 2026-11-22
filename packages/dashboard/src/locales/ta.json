@@ -3530,13 +3530,22 @@
       "skipped": "skipped",
       "none": "எந்த அமைப்பும் இல்லை",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "தோல்வியடைந்தது",
+        "timeout": "நேரம் முடிந்தது"
+      },
+      "policyWeight": "எடை {{weight}}",
+      "fallback": "எந்த கொள்கையும் பதில் அளிக்கவில்லை: உள்ளீடு-token நிலை பயன்படுத்தப்பட்டது."
     },
     "editProfile": "சுயவிவரத்தைத் திருத்து",
     "clientPolicyHint": "அணை: கிளையன்ட் ஏற்கெனவே அனுப்பும் மதிப்பு வைக்கப்படும். இயக்கு: திசையாக்குபவரின் மதிப்பு அதை மாற்றும்.",
     "error": {
       "invalid_max_output_tokens": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் {{min}} முதல் {{max}} வரையிலான முழு எண்ணாக இருக்க வேண்டும்.",
-      "invalid_thresholds": "நடுத்தர வரம்பு உயர் வரம்பை விடக் குறைவாக இருக்க வேண்டும்."
+      "invalid_thresholds": "நடுத்தர வரம்பு உயர் வரம்பை விடக் குறைவாக இருக்க வேண்டும்.",
+      "duplicate_policy": "ஒவ்வொரு கொள்கையும் ஒருமுறை மட்டுமே தோன்றும்.",
+      "policy_model_required": "செயல்படுத்தப்பட்ட ஒவ்வொரு model-based கொள்கைக்கும் ஒரு model-ஐத் தேர்வு செய்யவும்.",
+      "invalid_policy_timeout": "காத்திரப்படும் நேரம் 500 ms–60000 ms இடையே இருக்க வேண்டும்."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3556,14 +3565,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Preview-இல் உள்ளீடு-token policy மட்டும் பயன்படுத்தப்படுகிறது: model-based கொள்கைகள் உண்மையான கோரிக்கையை வாசிக்கின்றன; இங்கே சிமுலேட் செய்யப்படவில்லை."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "சிக்கலை தீர்மானிக்கும் கொள்கைகள்",
+      "intro": "வழிமுறை கொள்கைகளைப்போல், இவை ஒழுங்குபடுத்தப்பட்ட பட்டியலாக உருவாகின்றன: முதலாவது கொள்கை அதிகமான எடையை உலுக்கியது, கடைசிக் கொள்கை குறைவான எடையை கொண்டு உள்ளது. செயல்படுத்தப்பட்ட அனைத்து கொள்கைகளும் ஒரே நேரத்தில் இயங்குகின்றன, பின்னர் அவற்றின் பதில்கள் வழிமுறை பயன்படுத்தும் அதே எடை மதிப்பீடு மூலம் சேர்க்கப்படுகிறது.",
+      "type": {
+        "tokens": "உள்ளீடு token கள்",
+        "llm": "சிறிய chat Model",
+        "decision": "தீர்வு model"
+      },
+      "hint": {
+        "tokens": "யந்திரம்: கீழே குறிப்பிடப்பட்ட இரண்டு எல்லைகளுக்கு எதிராக மதிப்பிடப்பட்ட உள்ளீடு token களை எண்ணுகிறது. உடனடி, இலவச, மற்றும் எப்போதும் பாதுகாப்பான அடிப்படை.",
+        "llm": "சிறிய, விரைவு chat Model கோரிக்கையை வாசித்து சிக்கலை பரிந்துரைக்கிறது. இது Usage மற்றும் trace-இல் தெரியப்படும் ஒரு கூடுதல் call செலவாகும். குறுகிய கேள்வி இன்னும் நிறைய காரணங்களை தேவைப்படுத்தக்கூடும்: இந்த கொள்கை அதை பார்க்கிறது.",
+        "decision": "தீர்வு model (not a chat Model) கோரிக்கையை வகைப்படுத்துகிறது. chat Model-க்கappaவிட மலிவாகவும் விரைவாகவும் உள்ளது."
+      },
+      "model": "Model",
+      "modelPlaceholder": "ஒரு model தேர்வு செய்க",
+      "timeout": "அதிகபட்சம் காத்திருங்கள் (ms)",
+      "moveUp": "{{name}} ஐ மேலே நகர்த்து",
+      "moveDown": "{{name}} ஐ கீழே நகர்த்து",
+      "combine": "தோல்வியடைந்தோ அல்லது பதில் மிகவும் தாமதமாக வரும் கொள்கை வெளியேற்றப்படுகிறது: கோரிக்கை ஒருபோதும் தோல்வியடையாது, பயனுள்ள பதில் இல்லாதபோது உள்ளீடு-token நிலை பயன்படுத்தப்படுகிறது."
+    }
   },
   "privacy": {
     "title": "தனியுரிமை",

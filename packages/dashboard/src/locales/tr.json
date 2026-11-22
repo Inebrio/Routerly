@@ -3530,13 +3530,22 @@
       "skipped": "skipped",
       "none": "ayar yok",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "başarısız",
+        "timeout": "zaman aşımı"
+      },
+      "policyWeight": "ağırlık {{weight}}",
+      "fallback": "Hiçbir politika yanıt vermedi: input-token katmanı kullanıldı."
     },
     "editProfile": "Profili düzenle",
     "clientPolicyHint": "Kapalı: istemcinin zaten gönderdiği değer korunur. Açık: yönlendiricinin değeri onun yerine geçer.",
     "error": {
       "invalid_max_output_tokens": "Maksimum çıktı token'ı {{min}} ile {{max}} arasında bir tam sayı olmalıdır.",
-      "invalid_thresholds": "Orta eşik, yüksek eşikten düşük olmalıdır."
+      "invalid_thresholds": "Orta eşik, yüksek eşikten düşük olmalıdır.",
+      "duplicate_policy": "Her politika yalnızca bir kez görünebilir.",
+      "policy_model_required": "Etkinleştirilen her model tabanlı politika için bir model seçin.",
+      "invalid_policy_timeout": "Bekleme süresi 500 ile 60000 ms arasında olmalıdır."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3556,14 +3565,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Önizleme yalnızca input-token politikasını kullanır: model tabanlı politikalar gerçek isteği okur ve burada simüle edilmez."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Karmaşıklığı belirleyen politikalar",
+      "intro": "Yönlendirme politikaları gibi bunlar da sıralı bir liste oluşturur: ilk olan en çok, son olan en az etkiye sahiptir. Etkin olan tüm politikalar paralel olarak çalışır ve ardından yanıtları yönlendirme için kullanılan aynı ağırlıklı puanlama ile birleştirilir.",
+      "type": {
+        "tokens": "Giriş tokenları",
+        "llm": "Küçük sohbet Modeli",
+        "decision": "Karar modeli"
+      },
+      "hint": {
+        "tokens": "Mekanik: tahmin edilen giriş tokenlarını aşağıdaki iki eşiğe karşı sayar. Anında, ücretsiz ve her zaman güvenli temel.",
+        "llm": "Küçük, hızlı bir sohbet Modeli isteği okur ve karmaşıklığı önerir. Bu ek bir çağrı maliyetine yol açar (Usage ve trace'de görünür). Kısa bir soru hâlâ çok muhakeme gerektirebilir: bu politika bunu görür.",
+        "decision": "Bir karar modeli (sohbet modeli değildir) isteği sınıflandırır. Bir sohbet modelinden daha ucuz ve daha hızlıdır."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Bir model seçin",
+      "timeout": "En fazla bekle (ms)",
+      "moveUp": "{{name}}'ı yukarı taşı",
+      "moveDown": "{{name}}'ı aşağı taşı",
+      "combine": "Bir politika başarısız olur veya çok geç yanıt verirse dışarıda bırakılır: istek asla başarısız sayılmaz ve kullanışlı bir yanıt yoksa input-token katmanı kullanılır."
+    }
   },
   "privacy": {
     "title": "Gizlilik",

@@ -4,6 +4,13 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CallConfigEditor, callConfigError } from './CallConfigEditor';
 
+vi.mock('../api', () => ({
+  getModels: () => Promise.resolve([
+    { id: 'openai/gpt-5-nano', provider: 'openai', enabled: true },
+    { id: 'local/decider', provider: 'local', enabled: true, capabilities: { decision: true } },
+  ]),
+}));
+
 const on = { enabled: true, tiers: { low: { effort: 'low' as const } } };
 
 describe('callConfigError', () => {
@@ -104,5 +111,50 @@ describe('CallConfigEditor', () => {
   it('warns about the hard cap', () => {
     render(<CallConfigEditor value={on} onChange={vi.fn()} />);
     expect(screen.getByRole('note')).toHaveTextContent(/hard cap/i);
+  });
+});
+
+describe('CallConfigEditor — policies (ROUT-841)', () => {
+  it('lists the three policies, mechanical first and the others off, with the default stored as absence', () => {
+    render(<CallConfigEditor value={on} onChange={vi.fn()} />);
+    const ids = screen.getAllByTestId(/^call-config-policy-/).map(e => e.getAttribute('data-testid'));
+    expect(ids).toEqual(['call-config-policy-tokens', 'call-config-policy-llm', 'call-config-policy-decision']);
+    expect(screen.getByRole('switch', { name: 'Input tokens' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Small chat model' })).not.toBeChecked();
+  });
+
+  it('enabling a policy emits the whole ordered list', () => {
+    const onChange = vi.fn();
+    render(<CallConfigEditor value={on} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'Small chat model' }));
+    expect(onChange.mock.calls[0]![0].policies).toEqual([
+      { type: 'tokens', enabled: true }, { type: 'llm', enabled: true }, { type: 'decision', enabled: false },
+    ]);
+  });
+
+  it('moving a policy up changes the order (and so the weight)', () => {
+    const onChange = vi.fn();
+    render(<CallConfigEditor value={on} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Move Small chat model up' }));
+    expect(onChange.mock.calls[0]![0].policies.map((p: { type: string }) => p.type)).toEqual(['llm', 'tokens', 'decision']);
+  });
+
+  it('a model-based policy asks for a model and blocks saving until chosen', async () => {
+    const cfg = { ...on, policies: [{ type: 'llm' as const, enabled: true }, { type: 'tokens' as const, enabled: true }] };
+    render(<CallConfigEditor value={cfg} onChange={vi.fn()} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a model');
+    expect(callConfigError(cfg)).toBe('policy_model_required');
+  });
+
+  it('says the preview is mechanical only when a model-based policy is on', () => {
+    const cfg = { ...on, policies: [{ type: 'llm' as const, enabled: true, config: { model: 'openai/gpt-5-nano' } }, { type: 'tokens' as const, enabled: true }] };
+    render(<CallConfigEditor value={cfg} onChange={vi.fn()} />);
+    expect(screen.getByTestId('call-config-preview-mechanical')).toBeInTheDocument();
+  });
+
+  it('read-only disables the policy switches and hides the order buttons', () => {
+    render(<CallConfigEditor value={on} onChange={vi.fn()} readOnly />);
+    expect(screen.getByRole('switch', { name: 'Small chat model' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Move/ })).toBeNull();
   });
 });

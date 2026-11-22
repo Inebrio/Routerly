@@ -4144,6 +4144,40 @@ describe('router call-config', () => {
     expect(out.join('\n')).toContain('Warning:');
   });
 
+  it('set --policies saves the ordered list (llm model ids with ":" and "/", timeout, switched-off entry)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--policies', 'llm=ollama/qwen3:4b@5000,-decision=ts/dec,tokens');
+    expect((putBody().callConfig as { policies: unknown }).policies).toEqual([
+      { type: 'llm', enabled: true, config: { model: 'ollama/qwen3:4b', timeoutMs: 5000 } },
+      { type: 'decision', enabled: false, config: { model: 'ts/dec' } },
+      { type: 'tokens', enabled: true },
+    ]);
+  });
+
+  it('set --policies default removes the list (back to the mechanical policy)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: [{ type: 'tokens', enabled: true }] } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--policies', 'default');
+    expect(putBody().callConfig).not.toHaveProperty('policies');
+  });
+
+  it('set --policies rejects an unknown policy without calling the service', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await expect(run('set', 'my-api', '--policies', 'magic')).rejects.toThrow();
+    expect(mockApi).not.toHaveBeenCalledWith('PUT', expect.anything(), expect.anything());
+  });
+
+  it('show prints the policies in order, marking the default and the switched-off ones', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/Policies:\s+tokens.*\(default\)/);
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: [{ type: 'llm', enabled: false, config: { model: 'a/b' } }, { type: 'tokens', enabled: true }] } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/llm=a\/b.*\(off\).*>.*tokens/);
+  });
+
   it('preview says which tier a request of N tokens falls in and how it is called', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { enabled: true, tiers: { low: { effort: 'low' }, medium: { effort: 'medium', maxOutputTokens: 2048 } } } }]);
     await run('preview', 'my-api', '--tokens', '100', '--tools');

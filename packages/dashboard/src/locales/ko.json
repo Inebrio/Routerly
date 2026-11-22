@@ -3530,13 +3530,22 @@
       "skipped": "skipped",
       "none": "설정 없음",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "실패",
+        "timeout": "타임아웃"
+      },
+      "policyWeight": "가중치 {{weight}}",
+      "fallback": "정책에 응답이 없었습니다: 입력-token 계층이 사용되었습니다."
     },
     "editProfile": "프로필 편집",
     "clientPolicyHint": "꺼짐: 클라이언트가 이미 보낸 값을 유지합니다. 켜짐: 라우터의 값으로 대체합니다.",
     "error": {
       "invalid_max_output_tokens": "최대 출력 토큰은 {{min}}에서 {{max}} 사이의 정수여야 합니다.",
-      "invalid_thresholds": "중간 임계값은 높음 임계값보다 낮아야 합니다."
+      "invalid_thresholds": "중간 임계값은 높음 임계값보다 낮아야 합니다.",
+      "duplicate_policy": "각 정책은 한 번만 나타날 수 있습니다.",
+      "policy_model_required": "활성화된 모든 모델 기반 정책에 대해 모델을 선택하세요.",
+      "invalid_policy_timeout": "대기 시간은 500에서 60000 ms 사이여야 합니다."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3556,14 +3565,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "미리보기는 입력-token 정책만 사용합니다: 모델 기반 정책은 실제 요청을 읽고 여기서는 시뮬레이션되지 않습니다."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "복잡성을 결정하는 정책",
+      "intro": "라우팅 정책과 마찬가지로 이 역시 정렬된 목록을 형성합니다: 처음 것이 가장 큰 가중치를 가지며, 마지막 것이 가장 작습니다. 활성화된 모든 정책은 병렬로 실행되며, 그런 다음 그들의 답변이 라우팅에서 사용하는 동일한 가중 점수로 결합됩니다.",
+      "type": {
+        "tokens": "입력 tokens",
+        "llm": "소형 채팅 모델",
+        "decision": "의사결정 모델"
+      },
+      "hint": {
+        "tokens": "기계적: 아래 두 임계값에 대해 추정 입력 token 수를 계산합니다. 즉시, 무료이며 항상 안전한 기본값.",
+        "llm": "작고 빠른 채팅 모델이 요청을 읽고 복잡성을 권장합니다. 이는 한 번의 추가 호출이 필요합니다(Usage 및 추적에서 확인 가능). 짧은 질문도 여전히 많은 추론이 필요할 수 있습니다: 이 정책은 그것을 봅니다.",
+        "decision": "의사결정 모델(채팅 모델이 아님)이 요청을 분류합니다. 채팅 모델보다 더 저렴하고 빠릅니다."
+      },
+      "model": "Model",
+      "modelPlaceholder": "모델 선택",
+      "timeout": "최대 대기 시간 (ms)",
+      "moveUp": "{{name}}를 위로 이동",
+      "moveDown": "{{name}}를 아래로 이동",
+      "combine": "실패하거나 응답이 너무 늦은 정책은 제외됩니다: 요청은 결코 실패하지 않으며, 유용한 응답이 없으면 입력-token 계층이 사용됩니다."
+    }
   },
   "privacy": {
     "title": "개인정보 보호",

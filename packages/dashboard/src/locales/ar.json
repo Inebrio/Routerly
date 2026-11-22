@@ -48,7 +48,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "يمكنك عرض هذا ولكن لا يمكنك تغييره: يتطلب إذن {{permission}}.",
     "time": {
       "secondsAgo": "منذ {{count}} ثانية",
       "secondsAgo_other": "منذ {{count}} ثوانٍ",
@@ -154,9 +154,9 @@
       "routed": "تم توجيهه: {{value}}",
       "saved": "تم توفيره: {{value}}",
       "usdThisPeriod": "دولار في هذه الفترة",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
-      "unknownCost": "No price known for these calls",
+      "unpriced_one": "{{count}} استدعاء بدون سعر غير مدرج",
+      "unpriced_other": "{{count}} استدعاءات بدون سعر غير مدرجة",
+      "unknownCost": "لا سعر معروف لهذه الاستدعاءات",
       "savedVsAlways": "تم توفير {{value}} ({{percent}}%) مقابل استخدام {{model}} دائمًا",
       "tokens": "الرموز",
       "in": "إدخال: {{value}}",
@@ -172,8 +172,8 @@
       "thisStepRunsOn": "تعمل هذه الخطوة على",
       "defaultCheckpoint": "نقطة التحقق الافتراضية",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "اعتماد @huggingface/transformers الاختياري غير مثبت على مضيف الخدمة. هذه الخطوة غير متاحة حتى يتم تثبيته وإعادة تشغيل الخدمة.",
+        "loadFailed": "تم تثبيت الاعتماد الاختياري، لكن مكتبتها الأصلية لا يمكن تحميلها على مضيف الخدمة (على سبيل المثال ملف ثنائي يعتمد على glibc فقط على صورة Alpine). هذه الخطوة غير متاحة على هذا المضيف."
       }
     },
     "routingPolicies": {
@@ -237,8 +237,8 @@
         "scoreInvalid": "يجب أن تكون درجة الضغط بين 0 و 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "قريب من الحد من النسبة المستخدمة (0–1)",
+        "penalty": "عقوبة قرب الحد (0–1)"
       },
       "settings": {
         "fallbackModelIds": "النماذج الاحتياطية",
@@ -296,8 +296,8 @@
       "piiMode": "Mode",
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeRedactHint": "يتم استبدال التطابقات بعلامة ثابتة ولا يمكن استردادها.",
+      "piiModeReversibleHint": "يتم استبدال التطابقات بعلامات موضعية مثل [EMAIL_1]; الإجابة التي تتلقاها تحتوي على القيم الأصلية مرة أخرى. التخطيط مخز في الذاكرة لطلب واحد فقط. لا يتم فحص الصور والصوت والملفات، ومسارات Passthrough الحرفية ترفض الطلب (422)."
     },
     "connectionFields": {
       "azureResourceName": "اسم مورد Azure",
@@ -403,7 +403,6 @@
       "technicalDetails": "تفاصيل تقنية",
       "systemPrompt": "مطالبة النظام",
       "responseText": "نص الاستجابة",
-      "capturedText": "النص الملتقط",
       "responseJson": "JSON الاستجابة",
       "cacheEmbeddingCall": "طلب تضمين من الذاكرة المؤقتة",
       "fallbackAttempt": "احتياطي رقم {{attempt}}",
@@ -426,7 +425,7 @@
       "weight": "الوزن {{value}}",
       "allScores": "كل الدرجات",
       "noPolicyData": "لا توجد بيانات سياسة (قد يكون السجل تالفًا أو من إصدار أقدم)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "لم تُنتج السياسة درجات.",
       "requestGuardrailBlocked": "تم حظر الطلب بواسطة الحاجز الأمني",
       "requestGuardrailTriggered": "تم تفعيل الحاجز الأمني للطلب",
       "responseGuardrailBlocked": "تم حظر الاستجابة بواسطة الحاجز الأمني",
@@ -468,6 +467,7 @@
       "policiesFailed": "فشلت السياسات وتم استبعادها من الترتيب.",
       "rankingAlgorithm": "خوارزمية الترتيب",
       "orchestratorRecap": "تصنيف المنسّق",
+      "capturedText": "النص الملتقط",
       "compactor": {
         "check": "فحص المكبس",
         "step": "COMPACTOR {{id}}",
@@ -480,14 +480,14 @@
         "summaryCost": "تكلفة الملخص",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII مُقَنَّاة (قابلة للاسترجاع)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "نموذج إعادة الكتابة",
+        "version": "إصدار التحويل",
+        "cost": "تكلفة إضافية",
+        "verification": "التحقق من العلامة المائية",
+        "unavailable": "غير متاح (لا يوجد كاشف رسمي)"
       }
     },
     "rankingAlgorithm": {
@@ -844,9 +844,9 @@
         "noLimit": "بلا حد",
         "maxAgeDays": "أقصى عمر (أيام)",
         "maxSizeMb": "أقصى حجم (ميغابايت)",
+        "retentionHint": "يُحذف سجل الاستخدام/الفوترة الأقدم من هذا العدد من الأيام، أو الذي يتجاوز هذا الحجم، من السجل النشط. اترك الحقلين فارغين لعدم تطبيق أي حد للاحتفاظ.",
         "traceContentRetention": "مدة احتفاظ بالنص الملتقط (ساعات)",
-        "traceContentRetentionHint": "مدة احتفاظ النص الملتقط من الموجه والاستجابة في التتبع قبل حذفه تلقائيًا. الافتراضي 24. 0 = لا يتم التخزين أبدًا. عند التخفيض، يتم حذف النص الأقدم خلال دقيقة.",
-        "retentionHint": "يُحذف سجل الاستخدام/الفوترة الأقدم من هذا العدد من الأيام، أو الذي يتجاوز هذا الحجم، من السجل النشط. اترك الحقلين فارغين لعدم تطبيق أي حد للاحتفاظ."
+        "traceContentRetentionHint": "مدة احتفاظ النص الملتقط من الموجه والاستجابة في التتبع قبل حذفه تلقائيًا. الافتراضي 24. 0 = لا يتم التخزين أبدًا. عند التخفيض، يتم حذف النص الأقدم خلال دقيقة."
       },
       "internationalization": {
         "heading": "التدويل",
@@ -935,9 +935,9 @@
         "systemShutdown": "النظام – إيقاف التشغيل",
         "systemUpdateAvailable": "النظام – تحديث متاح",
         "systemPermissionsUnsafe": "النظام – أذونات الملفات غير الآمنة",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "الميزانية – قرب حد حصة النموذج",
+        "quotaExhausted": "الميزانية – استنفاد حصة النموذج",
+        "quotaReset": "الميزانية – إعادة ضبط حصة النموذج"
       },
       "removeChannelTooltip": "إزالة القناة",
       "removeChannelConfirm": "إزالة القناة؟",
@@ -1379,7 +1379,7 @@
       "tokenCount": "رمز واحد",
       "tokenCount_other": "{{count}} رموز",
       "editRouter": "تعديل الموجّه",
-      "connectRouter": "How to connect",
+      "connectRouter": "كيفية الاتصال بـ Router",
       "deleteRouter": "حذف الموجّه",
       "deleteConfirm": "هل تريد حذف هذا الموجّه؟",
       "errors": {
@@ -1400,7 +1400,7 @@
         "users": "المستخدمون",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "إعدادات الاتصال"
       },
       "backToRouters": "العودة إلى الموجّهات",
       "backToRoutersTitle": "العودة إلى الموجّهات",
@@ -1541,12 +1541,12 @@
         "moderationFallback": "البديل عند رفض الإشراف",
         "moderationFallbackHint": "عندما يرفض مزوّد طلبًا لأسباب تتعلق بسياسة المحتوى (بخطأ أو بعلامة رفض في إجابته)، تتم تجربة نموذج آخر من هذا الموجّه لدى مزوّد مختلف (اثنان على الأكثر). متوقف: يتلقى العميل الرفض الأصلي. تُرسَل المطالبة المرفوضة إلى النموذج البديل.",
         "moderationFallbackToggle": "التبديل إلى نموذج آخر عند رفض الإشراف",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "النموذج المطلوب",
+        "honorRequestedModelHint": "النموذج الذي يحدده العميل (على سبيل المثال النموذج المختار في أداة Claude Desktop Cowork) يُقدَّم كما هو مُسمّى، فقط ضمن نماذج هذا الـ Router. الاسم الذي ليس ضمن نماذج هذا الـ Router سيؤدي إلى خطأ 404. Off: تختار سياسات التوجيه النموذج والاسم المطلوب مجرد تفضيل. \\\"routerly/ada\\\" دائماً يستخدم التوجيه التلقائي.",
+        "honorRequestedModelToggle": "توفير النموذج كما يسميه العميل",
+        "keepModelInToolLoop": "دوائر استدعاء الأدوات",
+        "keepModelInToolLoopHint": "أثناء تشغيل عميل لحلقة استدعاء أداة (يرسل نتائج الأدوات مرة أخرى)، احتفظ بالنموذج الذي تم اختياره في الجولة الأولى من الدور وتجنب التوجيه مرة أخرى: لا توجد مكالمة نموذج توجيه إضافية ولا تبديل للنموذج داخل الجولة. إذا لم يعد ذلك النموذج مؤهلاً، ينطبق التوجيه العادي. Off: يتم توجيه كل طلب بمفرده.",
+        "keepModelInToolLoopToggle": "الحفاظ على النموذج أثناء حلقات استدعاء الأدوات",
         "notificationChannels": "قنوات الإشعارات",
         "notificationChannelsHint": "أرسل أحداث هذا الموجّه أيضاً إلى هذه القنوات، إضافة إلى القنوات التي تتطابق مع الإعدادات العامة.",
         "saveChanges": "حفظ التغييرات",
@@ -1637,12 +1637,12 @@
         "readOnly": "يمكنك عرض هذه القواعد ولكن لا يمكن تغييرها: يتطلب إذن router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "نماذج التضمين للعملاء",
+        "hint": "نماذج التضمين التي يطلبها عملاؤك عبر هذا الـ Router على /v1/embeddings (مثلاً لبناء قاعدة بيانات المتجهات). لا تُستخدم أبداً للإجابة على طلبات المحادثة. تختار السياسات الداخلية نموذج التضمين الخاص بها ضمن إعدادات السياسة.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "لا توجد نماذج تضمين للعملاء.",
+        "add": "إضافة نموذج تضمين",
+        "remove": "إزالة نموذج التضمين"
       }
     },
     "optimizer": {
@@ -1657,10 +1657,10 @@
         "ariaLabel": "ملف المحسّن التعريفي",
         "builtinLabel": "{{label}} (مدمج)",
         "hint": "تأتي الخطوات من الملف التعريفي وتتبع تغييراته. عدّلها من صفحة الملفات التعريفية، أو انتقل إلى مخصص للبدء من نسخة منها.",
-        "none": "لا يوجد ملف تعريف",
-        "noneHint": "لا توجد عمليات تحسين تعمل على هذا Routerly. الخطوات المحفوظة ضمن مخصص يتم الاحتفاظ بها ولكن لا تُستخدم.",
         "disabledSuffix": "(معطّل)",
-        "thresholdSuffix": "، العتبة {{threshold}}"
+        "thresholdSuffix": "، العتبة {{threshold}}",
+        "none": "لا يوجد ملف تعريف",
+        "noneHint": "لا توجد عمليات تحسين تعمل على هذا Routerly. الخطوات المحفوظة ضمن مخصص يتم الاحتفاظ بها ولكن لا تُستخدم."
       },
       "customHint": "اسحب لإعادة الترتيب، وبدّل للتفعيل أو التعطيل. تستخدم بعض المحسّنات عتبة للتحكم في مدى قوة التقليم.",
       "saveButton": "حفظ المحسّنات",
@@ -1846,8 +1846,8 @@
         "removeFailed": "خطأ في إزالة العضو"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "المنشئ (لا يقيّد)",
+        "assigned": "مُعيَّن (يقتصر على أجهزته من أجهزة التوجيه الخاصة به)"
       }
     },
     "security": {
@@ -1861,17 +1861,17 @@
         "ariaLabel": "الملف الأمني التعريفي",
         "builtinLabel": "{{label}} (مدمج)",
         "hint": "تأتي الحواجز الأمنية وسياسات PII من الملف التعريفي وتتبع تغييراته. عدّلها من صفحة الملفات التعريفية، أو انتقل إلى مخصص للبدء من نسخة منها.",
-        "none": "لا يوجد ملف تعريف",
-        "noneHint": "لا تنطبق أي سياسة حماية أو سياسة PII على هذا Routerly. القواعد المحفوظة تحت مخصص محفوظة ولكن لا تُستخدم.",
         "blockingSuffix": "، حاجب",
         "disabledSuffix": "، معطّل",
-        "piiRedaction": "إخفاء PII ({{target}})"
+        "piiRedaction": "إخفاء PII ({{target}})",
+        "none": "لا يوجد ملف تعريف",
+        "noneHint": "لا تنطبق أي سياسة حماية أو سياسة PII على هذا Routerly. القواعد المحفوظة تحت مخصص محفوظة ولكن لا تُستخدم."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "ينطبق على هذا Router",
+        "empty": "لا شيء: لا وجود لحواجز ولا إخفاء لـPII",
+        "loading": "جارٍ تحميل ما ينطبق",
+        "failed": "تعذّر تحميل ما ينطبق على هذا Router"
       },
       "saveButton": "حفظ إعدادات الأمان",
       "saved": "تم الحفظ!",
@@ -1883,14 +1883,14 @@
     },
     "profileDraft": {
       "pendingCustom": "تغيير غير محفوظ: سيستخدم هذا الموجّه إعداداته المخصصة الخاصة به. لن يُطبق شيء حتى تحفظه.",
-      "pendingNone": "تغيير غير محفوظ: هذا Routerly لن يستخدم أي ملف تعريف. لا شيء يُطبق حتى تحفظ.",
       "pendingProfile": "تغيير غير محفوظ: سيستخدم هذا الموجّه الملف التعريفي \"{{label}}\". لن يتم تطبيق أي شيء حتى تحفظه.",
       "discard": "إلغاء التغيير",
       "startFromAria": "ابدأ الإعدادات المخصصة من الملف التعريفي",
       "startFromPlaceholder": "ابدأ من ملف تعريفي…",
       "startFromButton": "انسخ إلى الإعدادات المخصصة",
       "replaceConfirm": "سيحل هذا محل الإعدادات المخصصة الموجودة في المحرر بنسخة من الملف التعريفي. وتتغير الإعدادات المخزنة فقط عند الحفظ.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "تغيير غير محفوظ: هذا Routerly لن يستخدم أي ملف تعريف. لا شيء يُطبق حتى تحفظ."
     },
     "compactor": {
       "title": "Compactor",
@@ -1929,7 +1929,7 @@
         "add": "+ أضف سياسة",
         "on": "On",
         "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepHint": "العناصر الأخيرة لم تُمس. الافتراضي: تلقائي."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1942,44 +1942,44 @@
       },
       "sections": {
         "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
+          "title": "فحص الطلب",
+          "note": "يُشغَّل قبل أي تكثيف، في كل محاولة."
         },
         "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
+          "title": "متى وبأي مقدار",
+          "note": "يقرِّر متى تعمل السياسات أدناه ومقدار تقليص الطلب اللازم."
         }
       },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "السياسات لا تعمل أبدًا.",
+        "if-needed": "تعمل السياسات فقط عندما لا يتوافق الطلب مع النافذة.",
+        "over-threshold": "تعمل السياسات عندما يتجاوز الطلب الهدف.",
+        "always": "تعمل السياسات في كل طلب."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "modeDefault": "افتراضي: فقط إذا لزم الأمر.",
+      "targetHint": "الافتراضي {{value}}. يتوقف التكثيف حالما يكون الطلب تحت هذه النسبة من النافذة.",
+      "classesNote": "أنواع التغيّرات التي قد تُجريها السياسة. سياسة من فئة معطلة يتم تخطيها. الافتراضي: Lossless و Recoverable.",
       "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
+        "lossless": "لا تُفقد معلومات.",
+        "recoverable": "تُزال المعلومات لكن يمكن للوكيل استعادتها، على سبيل المثال بإعادة تشغيل أداة مرة أخرى.",
+        "lossy": "المعلومات مفقودة إلى الأبد."
       },
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "مسح نتائج الأداة",
+          "description": "يستبدل محتوى نتائج الأداة القديمة بقالب مختصر. يمكن للوكيل تشغيل الأداة مرة أخرى."
         },
         "condense": {
           "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "description": "يُكثّف الجولات القديمة إلى شكل مضغوط ويحافظ على الجولات الأخيرة كما هي."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "ملخص LLM",
+          "description": "يلخّص أقدم الجولات باستخدام نموذج. يكلف مكالمة إضافية واحدة، وتُخزَّن مؤقتاً للجلسة."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "اقتطع الأقدم",
+          "description": "يُزيل الأقدم من الجولات حتى يتوافق الطلب مع الهدف."
         }
       }
     },
@@ -1990,73 +1990,73 @@
       "noPolicies": "لا توجد سياسات"
     },
     "rewrite": {
-      "title": "Response rewrite",
-      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
-      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "title": "إعادة كتابة الرد",
+      "description": "إعادة كتابة الرد النهائي باستخدام نموذج تختاره، لتخفيف آثار العلامات المائية الإحصائية. غير مفعّل افتراضيًا. يعمل مرة واحدة، بعد فحص الاستجابات الأخرى، ولا يثبت أن علامة مائية اختفت: لا يوجد كاشف رسمي، لذا يُشير السجل إلى \"التحقق غير متاح\".",
+      "noPermission": "ليس لديك إذن لعرض إعادة كتابة الرد.",
+      "model": "نموذج إعادة كتابة",
+      "noModel": "اختر نموذجاً",
+      "modelHint": "استخدم نموذجًا لا يضيف علامة مائية أثناء خدمته، مثل نموذج Ollama محلي. يتم إرسال نص الإجابة إليه.",
+      "privacy": "الخصوصية: نص الإجابة (تم تنظيفه بالفعل وفق قواعد PII) يُرسل إلى نموذج إعادة الكتابة. مع نموذج بعيد، يغادر بنيتك التحتية. راجع شروط استخدام المزود والتزاماتك بالشفافية (EU AI Act) قبل نشر النص المعاد كتابته.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
-      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
-      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "timeout": "مهلة الانتهاء (ms)",
+      "maxInput": "أطول إجابة لإعادة الكتابة (أحرف)",
+      "maxOutput": "أطول إعادة كتابة مقبولة (أحرف)",
+      "maxCost": "الحد الأقصى لتكلفة إعادة كتابة إضافية (USD)",
+      "maxCostHint": "فارغ: لا يوجد حد. سيتم تخطي إعادة كتابة قد تكلف أكثر.",
+      "streamMaxChars": "البث المتدفق: حروف محتجزة قبل إعادة الكتابة",
+      "streamTimeout": "التدفق: الوقت المسموح بجمع الإجابة (ms)",
+      "streamHint": "مع تشغيل التدفق، تُحتفظ الإجابة حتى تُعاد كتابتها، لذلك يصل أول بايت لاحقًا. عند تجاوز الحد، يتم تسليم الأصل.",
+      "excluded": "غير معاد كتابته: الأخطاء، الرفض، استدعاءات الأدوات، إخراج JSON، الصور والصوت، الشفرة، الاقتباسات، و passthrough الأصلي من Anthropic. السبب مذكور في التتبع.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "فشل في تحميل النماذج",
+        "saveFailed": "خطأ حفظ إعادة الكتابة",
+        "modelRequired": "اختر نموذج إعادة الكتابة.",
+        "invalidNumber": "أدخل عددًا صحيحًا موجَبًا."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "الافتراضي: {{value}}.",
+      "intensityHint": "مدى تغير الصياغة.",
+      "timeoutHint": "الوقت المسموح لإعادة الكتابة الواحدة؛ عند تجاوزه يتم تسليم الأصل.",
+      "maxInputHint": "سيتم تسليم الإجابات الأطول كما هي.",
+      "maxOutputHint": "يتم تجاهل إعادة الكتابة الأطول وتسليم الأصل.",
+      "streamMaxCharsHint": "نص الإجابة محتجز قبل بدء إعادة الكتابة.",
+      "streamTimeoutHint": "عند تجاوز الحد، يتم تسليم الأصل.",
       "policies": {
         "title": "Policies",
         "on": "on",
         "off": "off",
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "إعادة كتابة الإجابة",
+          "description": "يعيد كتابة الإجابة النهائية باستخدام النموذج أدناه. الوضع: إيقاف؛ تُسلَّم الإجابة كما هي، بدون استدعاء إضافي وبدون تكلفة إضافية."
         }
       },
       "groups": {
         "limits": {
           "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "subtitle": "ما الذي يُعاد كتابته ولأي مدة."
         },
         "streaming": {
           "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "subtitle": "كيفية احتجاز الإجابات عند طلب العميل التدفق."
         },
         "cost": {
           "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "subtitle": "حد الإنفاق لاستدعاء إعادة الكتابة."
         }
       }
     },
     "callConfig": {
-      "save": "Save call settings",
+      "save": "حفظ إعدادات النداء",
       "saving": "Saving...",
       "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "saveFailed": "فشل حفظ إعدادات النداء"
     }
   },
   "connections": {
@@ -2150,25 +2150,25 @@
         "hint": "يضيف نماذج كتالوج المزود إلى هذا الاتصال، معطلة. قم بتمكين النماذج التي تريد توجيهها."
       },
       "quota": {
-        "title": "Real quota",
-        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
-        "header": "Read the provider's limit headers",
-        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
-        "headerMaxAge": "Header reading valid for (seconds)",
-        "headerMaxAgePlaceholder": "Until the provider's reset",
-        "declared": "Declared windows",
-        "declaredEmpty": "No window declared.",
+        "title": "الحصة الفعلية",
+        "desc": "من أين يقرأ Routerly الحصة المتبقية لهذا الحساب، بالتسلسل: عناوين حدود المزود (provider limit headers)، ثم القيمة التي تعلنها، ثم قياس Routerly الخاص. المصادر غير المستخدمة لا تغيّر شيئاً.",
+        "header": "قراءة عناوين حدود المزود",
+        "headerHint": "مأخوذ من كل استجابة، سواء كان ذلك بالبث أم لا. لا استدعاءات إضافية إلى المزود.",
+        "headerMaxAge": "مدة صلاحية قراءة العناوين (ثوانٍ)",
+        "headerMaxAgePlaceholder": "حتى إعادة تعيين المزود",
+        "declared": "الفترات المعلنة",
+        "declaredEmpty": "لا توجد نافذة معلنة.",
         "window": "Window",
         "unit": "Unit",
-        "unit_percent": "Percent used",
+        "unit_percent": "النسبة المئوية المستخدمة",
         "unit_units": "Units",
         "used": "Used",
         "limit": "Limit",
-        "limitRequired": "The limit is required for units.",
-        "resetsAt": "Resets at (UTC, optional)",
-        "declaredAt": "Read at {{at}} UTC",
+        "limitRequired": "الحد مطلوب للوحدات.",
+        "resetsAt": "يتجدد في (UTC، اختياري)",
+        "declaredAt": "تمت القراءة في {{at}} UTC",
         "remove": "Remove",
-        "add": "Add a window"
+        "add": "إضافة نافذة"
       }
     },
     "tree": {
@@ -2179,14 +2179,14 @@
       "addModel": "إضافة نموذج",
       "discover": "اكتشاف النماذج",
       "orphans": "نماذج بدون اتصال ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog"
+      "search": "تصفية الاتصالات والنماذج…",
+      "searchClear": "مسح التصفية",
+      "noMatch": "لا يوجد اتصال أو نموذج يطابق التصفية.",
+      "loadFailed": "فشلت عملية تحميل النماذج أو الصحة؛ قد تكون الشجرة غير مكتملة.",
+      "importFromCatalog": "استيراد من الكتالوج"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "الاتصال غير موجود."
     }
   },
   "models": {
@@ -2248,29 +2248,29 @@
         "range": "{{start}}–{{end}} من {{count}}"
       },
       "import": {
-        "importTitle": "Import into {{label}}",
-        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
-        "backToConnections": "Back to Connections",
+        "importTitle": "استيراد إلى {{label}}",
+        "importSubtitle": "اختر نماذج {{provider}} لإضافتها إلى هذا الاتصال. ستبقى هنا بعد الاستيراد.",
+        "backToConnections": "العودة إلى الاتصالات",
         "selected": "{{count}} selected",
-        "importSelected": "Import selected",
+        "importSelected": "استيراد المُحدد",
         "clearSelection": "Clear",
-        "selectPage": "Select the models of this page",
+        "selectPage": "اختر نماذج هذه الصفحة",
         "selectRow": "Select {{id}}",
         "importing": "Importing…",
-        "imported": "{{count}} models imported into {{label}}.",
-        "importedNone": "No model imported.",
+        "imported": "{{count}} نموذج/نماذج تم استيرادها إلى {{label}}.",
+        "importedNone": "لم يتم استيراد أي نموذج.",
         "skipped": "Skipped: {{list}}",
-        "importFailed": "Import failed: {{error}}",
+        "importFailed": "فشل الاستيراد: {{error}}",
         "skipReason": {
-          "not_in_catalog": "not in the catalog",
-          "id_taken": "id already used",
-          "already_present": "already on this connection"
+          "not_in_catalog": "غير موجود في الكتالوج",
+          "id_taken": "المعرّف مستخدم بالفعل",
+          "already_present": "موجود بالفعل على هذا الاتصال"
         },
-        "connectionNotFound": "Connection not found.",
-        "present": "Already imported",
-        "enableNow": "Enable right away",
-        "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "connectionNotFound": "الاتصال غير موجود.",
+        "present": "تم الاستيراد بالفعل",
+        "enableNow": "فعّل الآن",
+        "goToModels": "اذهب إلى نماذج هذا الاتصال",
+        "readOnly": "قراءة فقط: يلزم إذن لإدارة الاتصالات وكتابة النماذج."
       }
     },
     "form": {
@@ -2353,7 +2353,7 @@
         "decisionModelHint": "هذا النموذج يجيب عن الأسئلة بخيارات محددة مسبقًا (لا يولد نصًا). لا يمكنه خدمة طلبات الدردشة ويتم استبعاده من قوائم نماذج الدردشة.",
         "notDeclared": "غير معلن",
         "source": "Source",
-        "sourceUndeclared": "Source not declared",
+        "sourceUndeclared": "المصدر غير مُعلن",
         "yes": "نعم",
         "no": "لا",
         "catalog": "الكتالوج",
@@ -2430,25 +2430,25 @@
         "metric": "المقياس",
         "type": "النوع",
         "addLimit": "إضافة حد",
-        "windowSession": "Session (hours from first use)",
-        "windowDays": "N days from a start date",
-        "sessionHours": "Session length (hours)",
-        "periodDays": "Days / start date",
-        "anchorDate": "First period starts",
+        "windowSession": "الجلسة (ساعات من أول استخدام)",
+        "windowDays": "N أيام من تاريخ البدء",
+        "sessionHours": "مدة الجلسة (ساعات)",
+        "periodDays": "أيام / تاريخ البدء",
+        "anchorDate": "تبدأ الفترة الأولى",
         "status": {
           "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
-          "resetsAt": "Resets at",
+          "resetsAt": "تُعاد عند",
           "source": "Source",
-          "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_estimated": "مقدّر بواسطة Routerly",
+          "source_provider": "قراءة من المزود"
         },
-        "providerUnits": "Provider units",
-        "unitsPerCall": "Units per call",
-        "globalScope": "Shared by all routers (provider quota)",
-        "global": "all routers",
-        "providerWindow": "Provider window (real data)",
+        "providerUnits": "وحدات المزود",
+        "unitsPerCall": "الوحدات لكل استدعاء",
+        "globalScope": "مشترك من قبل جميع أجهزة التوجيه (حصة المزود)",
+        "global": "جميع أجهزة التوجيه",
+        "providerWindow": "نافذة المزود (بيانات حقيقية)",
         "reference": "Source"
       },
       "providerLabels": {
@@ -2461,7 +2461,7 @@
     },
     "page": {
       "title": "النماذج",
-      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
+      "subtitle": "حدد نماذج من أي مزود وتغيرها معًا. أضف، حرّر، استنسخ واحذف نموذجًا واحدًا من صفحة المزود.",
       "noPermission": "ليس لديك إذن لعرض النماذج.",
       "tabs": {
         "models": "النماذج",
@@ -2568,9 +2568,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "يستخدمه: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "الاتصال المرتبط بهذا النموذج لم يعد موجودًا. لا يمكنه التوجيه: قم بإزالته.",
+        "usedBy": "يستخدمه: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2917,7 +2917,7 @@
         "totalCalls": "إجمالي الطلبات",
         "completionCalls": "طلبات الإكمال",
         "routerCalls": "طلبات الموجّه",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "دعوات قرارات سياسة التوجيه (llm، النوايا الدلالية)، وليست الطلبات الموجهة",
         "guardrailCalls": "طلبات الحاجز الأمني",
         "blockedCalls": "الطلبات المحظورة",
         "errors": "الأخطاء"
@@ -2941,8 +2941,8 @@
       "recentCalls": {
         "title": "الطلبات الأخيرة",
         "pendingFallbacks": "Then: {{models}}",
-        "pendingSummaryCached": "Compactor summary from cache",
-        "pendingSummaryComputed": "Compactor summary computed"
+        "pendingSummaryCached": "ملخص Compactor من التخزين المؤقت",
+        "pendingSummaryComputed": "ملخص Compactor محسوب"
       },
       "pagination": {
         "previous": "السابق",
@@ -3040,8 +3040,8 @@
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "clientAborted": "Client disconnected",
-      "clientAbortedHint": "The client dropped the connection before the stream ended. The provider call completed and is billed.",
+      "clientAborted": "تم فصل الاتصال من قبل العميل",
+      "clientAbortedHint": "قام العميل بإسقاط الاتصال قبل انتهاء التدفق. تم اكتمال مكالمة المزود وتُحتسب.",
       "uncorrelated": "غير مرتبط",
       "uncorrelatedHint": "يحمل هذا الحدث معرف تتبع فارغًا، لذا يتم عرضه بمفرده ولا يدمج أبدًا مع طلب آخر.",
       "unknownCost": "التكلفة غير معروفة",
@@ -3484,7 +3484,6 @@
   },
   "callConfig": {
     "title": "تكوين الاستدعاء",
-    "hint": "دع Router يضبط الجهد وعدد الرموز الإخراج القصوى ودرجة التفصيل لكل طلب، بناءً على تعقيده المقدّر. الوضع الافتراضي: إيقاف. عند الإيقاف، لا يتم تغيير الاستدعاء العلوي.",
     "fromProfileHint": "عرض إعدادات ملف التوجيه المعين. عدِّلها في صفحة الملف التعريفي.",
     "enable": "تمكين تكوين الاستدعاء",
     "disabled": "تكوين الاستدعاء مُعطّل. يتم تمرير الطلبات بالمعلمات التي أرسلها العميل.",
@@ -3530,40 +3529,70 @@
       "skipped": "skipped",
       "none": "لا إعدادات",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "فشل",
+        "timeout": "انتهت المهلة"
+      },
+      "policyWeight": "الوزن {{weight}}",
+      "fallback": "لم تجِب أي سياسة: تم استخدام طبقة input-token."
     },
     "editProfile": "تعديل الملف",
     "clientPolicyHint": "معطّل: تُحفظ القيمة التي يرسلها العميل بالفعل. مفعّل: تحل قيمة الموجّه محلها.",
     "error": {
       "invalid_max_output_tokens": "يجب أن يكون الحد الأقصى لرموز الإخراج عددًا صحيحًا بين {{min}} و{{max}}.",
-      "invalid_thresholds": "يجب أن يكون حد المتوسط أقل من حد المرتفع."
+      "invalid_thresholds": "يجب أن يكون حد المتوسط أقل من حد المرتفع.",
+      "duplicate_policy": "لا يمكن أن تظهر كل سياسة سوى مرة واحدة.",
+      "policy_model_required": "اختر نموذجًا لكل سياسة تعتمد على النموذج وتكون مفعّلة.",
+      "invalid_policy_timeout": "يجب أن تكون مدة الانتظار بين 500 و 60000 ms."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "تحدد إعدادات الاستدعاء طريقة استدعاء النموذج المختار: جهد الاستدلال، الحد الأقصى لتوكنات الإخراج ودرجة الإفاضة، وفقاً لحجم كل طلب مقدّر.",
+      "notPolicy": "هذه ليست سياسة توجيه (السياسات تختار أي نموذج يجيب) وليست تلقائية: لا تفعل شيئاً حتى تمكّنها وتملأ إعداداً واحداً على الأقل أدناه. إنها معطلة افتراضياً.",
+      "when": "استخدمها للحفاظ على أن تكون الطلبات القصيرة رخيصة وسريعة، ولإعطاء الطلبات الطويلة أو التي تستخدم أدوات مساحة أكبر."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "يُوضع كل طلب في فئة بناءً على عدد التوكنات المدخلة المقدّرة: منخفضة (أقل من {{mediumFromTokens}} توكنات)، متوسطة (من {{mediumFromTokens}} توكنات) (أو أي طلب يحتوي على أدوات)، عالية (من {{highFromTokens}} توكنات). تُطبق إعدادات تلك الفئة على الاستدعاء.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "أقل من {{mediumFromTokens}} توكنات، بدون أدوات",
+      "medium": "من {{mediumFromTokens}} توكنات، أو مع أدوات",
+      "high": "من {{highFromTokens}} توكنات"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "مثال: يرسل العميل أقصى عدد من التوكنات 1000 وتقول الفئة 512. Off: يُرسل 1000 (يفوز العميل). On: يُرسل 512 (يفوز Router).",
     "preview": {
       "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "tokens": "توكنات الإدخال لطلب المثال",
+      "tokensUnit": "توكنات الإدخال",
+      "tools": "مع أدوات",
+      "invalid": "أدخل عدداً من التوكنات، 0 أو أكثر.",
+      "result": "طلب من {{tokens}} توكنات من الفئة {{tier}}. يتم استدعاؤه بـ:",
+      "mechanicalOnly": "المعاينة تستخدم سياسة input-token فقط: السياسات المعتمَدة على النموذج تقرأ الطلب الحقيقي وليست مُحاكاة هنا."
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "المستوى المنخفض يطلب جهداً عاليًا، وهو عكس ما الهدف من المستوى المنخفض. تأكد من أن ذلك مقصود.",
+      "tier_inverted": "{{setting}}: {{lower}} مُحدّد أعلى من {{higher}}. الطلبات الأصغر تحصل على أكثر من الأكبر. تحقق من أن ذلك مقصود."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidence": "للتأكد من أنه يعمل، افتح Usage: تُظهر تفاصيل الاستدعاء الفئة والمصدر (Router أو الملف الشخصي) والإعدادات المطبّقة أو المتروكة، ويظهر مدخل التتبع \\\"router:call-config\\\" كيف تم اختيار الفئة.",
+    "evidenceLink": "افتح استدعاءات هذا Router في Usage",
+    "policies": {
+      "title": "سياسات تحدد مستوى التعقيد",
+      "intro": "مثل سياسات التوجيه، تشكل هذه قائمة مرتبة: الأول هو الأكثر وزنًا، والأخير الأقل وزنًا. جميع السياسات النشطة تعمل بالتوازي، ثم تُدمَج إجاباتها باستخدام نفس التقييم الوزني الذي يستخدمه التوجيه.",
+      "type": {
+        "tokens": "رموز الإدخال",
+        "llm": "نموذج دردشة صغير",
+        "decision": "نموذج القرار"
+      },
+      "hint": {
+        "tokens": "ميكانيكي: يحسب عدد الرموز المدخلة المقدّرة مقابل العتبتين أدناه. فوري، ومجاني، وقاعدة آمنة دائماً.",
+        "llm": "نموذج دردشة صغير وسريع يقرأ الطلب ويقترح التعقيد. يكلف مكالمة إضافية واحدة (مرئية في Usage وفي التتبع). قد يحتاج سؤال قصير إلى قدر كبير من التفكير: هذه السياسة تدرك ذلك.",
+        "decision": "نموذج قرار (ليس نموذج دردشة) يصنّف الطلب. أرخص وأسرع من نموذج دردشة."
+      },
+      "model": "Model",
+      "modelPlaceholder": "اختر نموذج",
+      "timeout": "انتظر حتى الحد الأقصى (ms)",
+      "moveUp": "ارفع {{name}} للأعلى",
+      "moveDown": "انقل {{name}} للأسفل",
+      "combine": "يُستبعد سياسة تفشل أو تجيب متأخرة جدًا: الطلب لا يفشل، وبغياب إجابة قابلة للاستخدام يتم استخدام طبقة input-token."
+    }
   },
   "privacy": {
     "title": "الخصوصية",
@@ -3597,19 +3626,19 @@
       "regionPlaceholder": "مثال: eu, us, eu-west-1",
       "referencePlaceholder": "URL أو ملاحظة (ليس سريًا أبدًا)",
       "expiresPlaceholder": "افتراضي: 365 يومًا بعد التحقق",
-      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
-      "verifiedAtHint": "The day you checked this claim.",
-      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
-      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
-      "expiresDefault": "Default: 365 days after verification."
+      "sourceHint": "موثَّقة: لقد تحققت منها وفق شروط المزود أو عقدك. المشغّل: إعدادك أو تأكيدك الخاص.",
+      "verifiedAtHint": "اليوم الذي تحققت فيه من هذا الادعاء.",
+      "expiresHint": "اتركه فارغاً للنمط الافتراضي: صالح 365 يوماً بعد تاريخ التحقق. بعد ذلك تعتبر المطالبة مجهولة.",
+      "referenceHint": "مصدر الادعاء: عنوان URL أو ملاحظة موجزة. ليس سرياً أبداً.",
+      "expiresDefault": "افتراضي: 365 يوماً بعد التحقق."
     },
     "metadata": {
       "hint": "ما يلتزم به المزود لهذا الاتصال. الخاصية غير المحددة غير معروفة ولا تُلبي أي متطلب.",
       "inherited": "موروث من الاتصال: {{value}}",
       "inheritedNone": "غير مُعلَن عن الاتصال (غير معروف)",
       "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
-      "inheritedOverride": "Overrides the connection ({{value}})"
+      "usedBy": "هذه الادعاءات يتم التحقق منها وفق متطلبات الخصوصية لكل Router يستخدم هذا النموذج (router، تبويب Routing). بدون ادعاء مُعلن يتم استبعاد النموذج عندما يطلبه Router.",
+      "inheritedOverride": "يتجاوز الاتصال ({{value}})"
     },
     "errors": {
       "invalid": "صحّح أخطاء بيانات الخصوصية قبل الحفظ.",
@@ -3639,7 +3668,7 @@
       "fromProfile": "من الملف الشخصي",
       "fromProfileHint": "الملف المرتبط \"{{label}}\" يضيف هذه المتطلبات. يتم دمجها مع متطلبات Router الخاصة به: تُطبق أقوى المتطلبات.",
       "mergeNote": "متطلبات الـ Router وملفه المرتبط مدمجة؛ تُطبق أقوى المتطلبات.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "وجهة لا تستوفي جميع المتطلبات لا تتلقى أي طلبات. إذا لم تكن هناك وجهة مؤهلة، يرد الراوتر على كل طلب بخطأ (503). تحقق من الأهلية أدناه قبل الحفظ."
     },
     "eligibility": {
       "title": "أهلية الوجهة",
@@ -3664,13 +3693,13 @@
         "semantic-intent": "نية دلالية"
       },
       "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا Router نفسها هي المؤهلة.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "يتم فحص كل وجهة مقابل المتطلبات أعلاه باستخدام ادعاءات الخصوصية المعلنة على اتصالها أو نموذجها. الادعاءات المجهولة لا تلبي شرطاً أبداً.",
+      "blockingTitle": "لا وجهة مؤهلة.",
+      "blocking": "بعد الحفظ هكذا، يرفض الراوتر كل طلب بخطأ (503). أعلن عن الادعاءات المفقودة في الوجهات أدناه، أو خفّض المتطلبات.",
+      "summary": "{{eligible}} من {{total}} الوجهات تتلقى الطلبات.",
+      "otherExcluded": "{{count}} وجهة/وجهات مستبعدة بدور آخر (التوجيه، الحاجز، النية الدلالية) تفقد فقط تلك الوظيفة.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "اعلن عن الادعاءات"
     },
     "reason": {
       "retention_unknown": "الاحتفاظ غير معروف",
@@ -3698,14 +3727,14 @@
       "call": "استدعاء"
     },
     "effects": {
-      "title": "Effect on routers",
-      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
-      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
-      "notUsed": "Not used by any router with requirements.",
-      "eligible": "satisfies the requirements",
-      "excluded": "is excluded",
-      "open": "Open Routing tab",
-      "loadFailed": "Could not load the effect on routers."
+      "title": "الأثر على الراوترات",
+      "hint": "الراوترات التي لديها متطلبات خصوصية وكيف تقيم هذا التصريح (الإصدار المحفوظ).",
+      "none": "لا يوجد راوتر حتى الآن لديه متطلبات خصوصية. ضعها في علامة تبويب التوجيه للراوتر.",
+      "notUsed": "غير مستخدم من قبل أي راوتر لديه متطلبات الخصوصية.",
+      "eligible": "يلبي المتطلبات",
+      "excluded": "مستبعد",
+      "open": "افتح تبويب التوجيه",
+      "loadFailed": "فشل تحميل التأثير على الراوترات."
     }
   },
   "permissionPicker": {

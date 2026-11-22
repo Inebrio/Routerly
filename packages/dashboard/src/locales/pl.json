@@ -3530,13 +3530,22 @@
       "skipped": "skipped",
       "none": "brak ustawień",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "niepowodzenie",
+        "timeout": "przekroczono limit czasu"
+      },
+      "policyWeight": "waga {{weight}}",
+      "fallback": "Żadna polityka nie odpowiedziała: użyto poziomu tokenów wejściowych."
     },
     "editProfile": "Edytuj profil",
     "clientPolicyHint": "Wył.: wartość już wysłana przez klienta jest zachowywana. Wł.: zastępuje ją wartość routera.",
     "error": {
       "invalid_max_output_tokens": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą od {{min}} do {{max}}.",
-      "invalid_thresholds": "Próg średniej złożoności musi być niższy niż próg wysokiej."
+      "invalid_thresholds": "Próg średniej złożoności musi być niższy niż próg wysokiej.",
+      "duplicate_policy": "Każda polityka może pojawić się tylko raz.",
+      "policy_model_required": "Wybierz model dla każdej włączonej polityki opartej na modelu.",
+      "invalid_policy_timeout": "Czas oczekiwania musi mieścić się w zakresie 500–60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3556,14 +3565,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Podgląd używa wyłącznie polityki input-token: polityki oparte na modelach odczytują prawdziwe żądanie i nie są tu symulowane."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Polityki decydujące o złożoności",
+      "intro": "Podobnie jak polityki routingu, tworzą uporządkowaną listę: pierwsza ma największy ciężar, a ostatnia najmniejszy. Wszystkie włączone działają równolegle, a następnie ich odpowiedzi łączone są z tym samym ważonym wynikiem, jakiego używa routing.",
+      "type": {
+        "tokens": "Tokeny wejściowe",
+        "llm": "Mały model czatu",
+        "decision": "Model decyzyjny"
+      },
+      "hint": {
+        "tokens": "Mechanicznie: liczy szacunkowe tokeny wejściowe w odniesieniu do dwóch poniższych progów. Natychmiastowy, darmowy i zawsze bezpieczny fundament.",
+        "llm": "Mały, szybki model czatu odczytuje żądanie i rekomenduje złożoność. Kosztuje to jedno dodatkowe wywołanie (widoczne w Usage i w śledzeniu). Krótkie pytanie może wciąż wymagać dużego rozumowania: ta polityka to uwzględnia.",
+        "decision": "Model decyzyjny (nie model czatu) klasyfikuje żądanie. Tańszy i szybszy niż model czatu."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Wybierz model",
+      "timeout": "Czekaj maksymalnie (ms)",
+      "moveUp": "Przenieś {{name}} do góry",
+      "moveDown": "Przenieś {{name}} w dół",
+      "combine": "Polityka, która zawodzi lub odpowiada zbyt późno, jest pomijana: żądanie nigdy nie zawodzi, a jeśli nie ma użytej odpowiedzi, stosowany jest poziom tokenów wejściowych."
+    }
   },
   "privacy": {
     "title": "Prywatność",
