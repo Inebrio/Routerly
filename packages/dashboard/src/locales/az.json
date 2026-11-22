@@ -1922,10 +1922,8 @@
       "title": "Compactor",
       "description": "Hər cəhd üçün seçilmiş modelin kontekst pəncərəsinə sorğunu sığdırır. Yönləndirmədən sonra işləyir, optimizatorlardan ayrı.",
       "noPermission": "Sıxıcını görmək üçün icazəniz yoxdur.",
-      "off": "Sıxıcı bağlıdır",
       "offHint": "Sorğular olduğu kimi göndərilir. Seçilmiş modelin kontekst pəncərəsinə sığmayan sorğuları sıxmaq üçün aktiv et.",
       "enable": "Sıxıcını aktiv et",
-      "turnOff": "Bağla",
       "contextCheck": {
         "label": "Kontekst yoxlaması",
         "hint": "Pəncərəsi sorğunu saxlaya bilməyən namizədi keç (provayder çağırışı yoxdur)"
@@ -1954,7 +1952,10 @@
         "keep": "Sonuncunu saxla",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Siyasət əlavə et"
+        "add": "+ Siyasət əlavə et",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1964,6 +1965,48 @@
         "saveFailed": "Sıxıcıyı yadda saxlamaq xətası",
         "targetRange": "Hədəf 10-dan 100-ə qədər tam ədəd olmalıdır.",
         "summaryModelRequired": "Xülasə modelini seçin: LLM xülasə siyasəti aktivdir."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -2013,7 +2056,6 @@
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
         "title": "Policies",
-        "enableAria": "Enable response rewrite",
         "on": "on",
         "off": "off",
         "answer": {

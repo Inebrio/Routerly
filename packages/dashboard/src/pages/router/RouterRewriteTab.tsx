@@ -6,7 +6,7 @@ import { updateRouter, getModels, type Model } from '../../api';
 import { modelsOfKind } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
-import { PolicyRow } from '../../components/PolicyRow';
+import { Toggle } from '../../components/Toggle';
 import { SearchableSelect } from '../../components/SearchableSelect';
 
 const fieldLabel = { fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' } as const;
@@ -154,18 +154,19 @@ export function RouterRewriteTab() {
         <ul className="sortable-list" aria-label={t('routers.rewrite.policies.title')}>
           <li className="sortable-row">
             <div className="sortable-body">
-              <PolicyRow
-                testId="rewrite-policy-answer"
-                ariaLabel={t('routers.rewrite.policies.enableAria')}
-                enabled={enabled}
-                disabled={disabled}
-                onToggle={() => setEnabled(v => !v)}
-                title={t('routers.rewrite.policies.answer.title')}
-                badge={<span style={{ fontSize: '0.62rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', color: enabled ? 'var(--success)' : 'var(--text-muted)' }}>
-                  {t(enabled ? 'routers.rewrite.policies.on' : 'routers.rewrite.policies.off')}
-                </span>}
-                description={t('routers.rewrite.policies.answer.description')}
-              >
+              <div data-testid="rewrite-policy-answer">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <Toggle
+                    checked={enabled}
+                    disabled={disabled}
+                    label={t('routers.rewrite.policies.answer.title')}
+                    onChange={setEnabled}
+                  />
+                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                    {t(enabled ? 'routers.rewrite.policies.on' : 'routers.rewrite.policies.off')}
+                  </span>
+                </div>
+                <div style={{ ...hint, marginTop: 2 }}>{t('routers.rewrite.policies.answer.description')}</div>
                 <div style={grid}>
                   <div>
                     <span style={fieldLabel}>{t('routers.rewrite.model')}</span>
@@ -195,7 +196,7 @@ export function RouterRewriteTab() {
                   </div>
                 </div>
                 {enabled && <div className="notice-info" style={{ marginTop: 12 }}>{t('routers.rewrite.privacy')}</div>}
-              </PolicyRow>
+              </div>
             </div>
           </li>
         </ul>
