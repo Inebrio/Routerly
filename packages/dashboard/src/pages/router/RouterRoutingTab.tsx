@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
 import { updateRouter, getModels, getProfiles, assignRouterProfiles, getRouterPrivacy, type Model, type RoutingProfile } from '../../api';
 import { modelsOfKind } from '../../utils/models';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type CallConfig, type RankingAlgorithmId, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -12,7 +12,6 @@ import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type Exc
 import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
-import { CallConfigEditor, callConfigErrorMessage } from '../../components/CallConfigEditor';
 import {
   PrivacyRequirementsEditor, PrivacyEligibilityTable, privacyRequirementsForSave, privacyRequirementsText,
 } from '../../components/PrivacyRequirementsEditor';
@@ -60,7 +59,6 @@ export function RouterRoutingTab() {
   const [serverExceptionErrors, setServerExceptionErrors] = useState<ExceptionRowErrors>({});
   const [profiles, setProfiles] = useState<RoutingProfile[]>([]);
   // undefined until the operator touches the editor: then the save keeps the stored value.
-  const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
 
   const [privacyReq, setPrivacyReq] = useState<PrivacyRequirements | undefined>(undefined);
   const [diag, setDiag] = useState<RouterPrivacyDiagnostics | null>(null);
@@ -101,7 +99,6 @@ export function RouterRoutingTab() {
       }
 
       setRankingAlgorithm(router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
-      setCallConfig(router.callConfig);
       setPrivacyReq(router.privacyRequirements);
       setExceptions((router.exceptions ?? []).map(e => ({ key: e.id, id: e.id, match: e.match, targetModelId: e.targetModelId })));
       setTargetModels(router.models.map(m => ({
@@ -140,7 +137,6 @@ export function RouterRoutingTab() {
       if (JSON.stringify(p1.config || {}) !== JSON.stringify(p2.config || {})) return true;
     }
 
-    if (JSON.stringify(callConfig ?? null) !== JSON.stringify(router.callConfig ?? null)) return true;
     if (JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements))) return true;
 
     if (JSON.stringify(exceptions.map(({ id, match, targetModelId }) => ({ id, match: match.trim(), targetModelId }))) !== JSON.stringify((router.exceptions ?? []).map(({ id, match, targetModelId }) => ({ id, match, targetModelId })))) return true;
@@ -295,12 +291,6 @@ export function RouterRoutingTab() {
       return;
     }
 
-    const callConfigMsg = profileAssigned ? null : callConfigErrorMessage(t, callConfig);
-    if (callConfigMsg) {
-      setErr(callConfigMsg);
-      return;
-    }
-
     const policyErr = profileAssigned ? undefined : policiesConfigError(policies);
     if (policyErr) {
       setErr(t(policyErr));
@@ -322,7 +312,6 @@ export function RouterRoutingTab() {
         })),
         ...(router.timeoutMs !== undefined && { timeoutMs: router.timeoutMs }),
         ...(rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM) && { rankingAlgorithm }),
-        ...(callConfig !== undefined && { callConfig }),
         // null clears the stored requirements; only sent when changed so a stale form never overwrites them.
         ...(JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements)) && { privacyRequirements: privacyRequirementsForSave(privacyReq) }),
         ...(isPassthroughRouter && { exceptions: exceptions.map(e => ({ ...(e.id ? { id: e.id } : {}), match: e.match.trim(), targetModelId: e.targetModelId })) }),
@@ -697,10 +686,6 @@ export function RouterRoutingTab() {
         </>
         )}
 
-        <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
-        {profileAssigned
-          ? <CallConfigEditor value={profiles.find(p => p.id === assignedProfileId)?.callConfig} onChange={() => {}} readOnly source="profile" profileHref={`/dashboard/profiles/${assignedProfileId}`} />
-          : <CallConfigEditor value={callConfig} onChange={setCallConfig} readOnly={!canWrite} />}
         </>
         )}
 

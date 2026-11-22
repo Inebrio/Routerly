@@ -1396,7 +1396,8 @@
         "usage": "பயன்பாடு",
         "test": "சோதனை",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "திசையாக்குபவர்கள் திரும்ப",
       "backToRoutersTitle": "திசையாக்குபவர்கள் திரும்ப",
@@ -2007,6 +2008,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -3503,7 +3510,33 @@
     "error": {
       "invalid_max_output_tokens": "அதிகபட்ச வெளியீட்டு டோக்கன்கள் {{min}} முதல் {{max}} வரையிலான முழு எண்ணாக இருக்க வேண்டும்.",
       "invalid_thresholds": "நடுத்தர வரம்பு உயர் வரம்பை விடக் குறைவாக இருக்க வேண்டும்."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "தனியுரிமை",

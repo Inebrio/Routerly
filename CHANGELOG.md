@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- Router: call configuration moved from the Routing tab to its own **Call settings** tab with an introduction (not a routing policy, not automatic, off by default), how the tier is chosen, a client-value example, a request preview, a non-blocking warning for incoherent tiers and a link to the evidence in Usage; CLI `router call-config preview` and the same warnings in `show` / `set` (ROUT-841).
+
 ### Fixed
 - openai-oauth: non-stream `model` is the upstream id like the stream; the 503 "all candidates failed" names the last failure (HTTP status or error code, never path or message), also on the Anthropic lane; the OpenAI (OAuth) form has a Copy button for `codex login` (ROUT-477).
 

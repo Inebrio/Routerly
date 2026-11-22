@@ -659,6 +659,39 @@ export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue
   return issues
 }
 
+/** Complexity tier of a request: high from `highFromTokens`; medium from `mediumFromTokens` or when tools are present; low otherwise. One source for service, CLI and dashboard preview. */
+export function callTierFor(estimatedInputTokens: number, hasTools: boolean, cfg: { thresholds?: CallConfig['thresholds'] | undefined }): CallTier {
+  const { mediumFromTokens, highFromTokens } = effectiveCallThresholds(cfg)
+  if (estimatedInputTokens >= highFromTokens) return 'high'
+  return estimatedInputTokens >= mediumFromTokens || hasTools ? 'medium' : 'low'
+}
+
+/** Non-blocking advice on a configuration that is valid but probably not what the operator meant. */
+export interface CallConfigWarning { code: 'low_tier_high_effort' | 'tier_inverted'; setting: CallSettingId; lower: CallTier; higher: CallTier }
+
+const LEVEL_RANK: Record<CallLevel, number> = { low: 1, medium: 2, high: 3 }
+function settingRank(s: CallSettings | undefined, key: CallSettingId): number | undefined {
+  const v = s?.[key]
+  return v === undefined ? undefined : typeof v === 'number' ? v : LEVEL_RANK[v]
+}
+
+/** A lower tier asking for more than a higher tier (e.g. low effort=high, medium effort=low). Empty list = coherent. */
+export function callConfigWarnings(cfg: CallConfig | undefined): CallConfigWarning[] {
+  if (!cfg) return []
+  const out: CallConfigWarning[] = []
+  if (cfg.tiers?.low?.effort === 'high') out.push({ code: 'low_tier_high_effort', setting: 'effort', lower: 'low', higher: 'high' })
+  for (const setting of CALL_SETTINGS) {
+    // Compare each tier with the next one that sets the same setting (a gap, e.g. no medium, is skipped).
+    const set = CALL_TIERS.filter(tier => settingRank(cfg.tiers?.[tier], setting) !== undefined)
+    for (let i = 0; i < set.length - 1; i++) {
+      const lower = set[i]!
+      const higher = set[i + 1]!
+      if (settingRank(cfg.tiers?.[lower], setting)! > settingRank(cfg.tiers?.[higher], setting)!) out.push({ code: 'tier_inverted', setting, lower, higher })
+    }
+  }
+  return out
+}
+
 // ── Per-model support ──
 
 type SupportModel = Pick<ModelConfig, 'id' | 'provider' | 'upstreamModelId' | 'capabilities'>

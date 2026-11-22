@@ -1396,7 +1396,8 @@
         "usage": "Gebruik",
         "test": "Testen",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Terug naar Routers",
       "backToRoutersTitle": "Terug naar routers",
@@ -2007,6 +2008,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -3503,7 +3510,33 @@
     "error": {
       "invalid_max_output_tokens": "Maximale uitvoertokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
       "invalid_thresholds": "De drempel voor gemiddeld moet lager zijn dan de drempel voor hoog."
-    }
+    },
+    "intro": {
+      "what": "Call-configuratie bepaalt HOE het gekozen model wordt aangeroepen: redeneerniveau (effort), maximale uitvoertokens en uitgebreidheid, op basis van de geschatte grootte van elk verzoek.",
+      "notPolicy": "Het is geen routeringsbeleid (beleid kiest WELK model antwoordt) en het is niet automatisch: het doet niets tot je het inschakelt en minstens één instelling hieronder invult. Standaard staat het uit.",
+      "when": "Gebruik het om korte verzoeken goedkoop en snel te houden en lange verzoeken of verzoeken met tools meer ruimte te geven."
+    },
+    "howTier": "Elk verzoek komt in een niveau op basis van de geschatte invoertokens: Laag onder {{mediumFromTokens}}, Gemiddeld vanaf {{mediumFromTokens}} (of elk verzoek met tools), Hoog vanaf {{highFromTokens}}. De instellingen van dat niveau worden op de aanroep toegepast.",
+    "tierRange": {
+      "low": "Onder {{mediumFromTokens}} tokens, geen tools",
+      "medium": "Vanaf {{mediumFromTokens}} tokens, of met tools",
+      "high": "Vanaf {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Voorbeeld: de client stuurt max tokens 1000 en het niveau zegt 512. Uit: 1000 wordt verstuurd (de client wint). Aan: 512 wordt verstuurd (de router wint).",
+    "preview": {
+      "title": "Voorbeeld",
+      "tokens": "Invoertokens van het voorbeeldverzoek",
+      "tokensUnit": "invoertokens",
+      "tools": "met tools",
+      "invalid": "Voer een aantal tokens in, 0 of meer.",
+      "result": "Een verzoek van {{tokens}} tokens valt in niveau {{tier}}. Het wordt aangeroepen met:"
+    },
+    "warning": {
+      "low_tier_high_effort": "Het niveau Low vraagt effort High, het tegenovergestelde van het doel. Controleer of dit de bedoeling is.",
+      "tier_inverted": "{{setting}}: {{lower}} staat hoger dan {{higher}}. Kleine verzoeken krijgen meer dan grote. Controleer of dit de bedoeling is."
+    },
+    "evidence": "Om te zien dat het werkt, open je de aanroepen in Usage: het detail toont niveau, bron (router of profiel) en toegepaste of overgeslagen instellingen; de trace-regel \"router:call-config\" toont hoe het niveau is bepaald.",
+    "evidenceLink": "Open de aanroepen van deze router in Usage"
   },
   "privacy": {
     "title": "Privacy",

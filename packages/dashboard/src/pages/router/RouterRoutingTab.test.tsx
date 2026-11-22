@@ -2396,30 +2396,11 @@ describe('RouterRoutingTab — without router:write', () => {
   });
 });
 
-describe('RouterRoutingTab — call configuration', () => {
-  const withCfg = { ...mockRouter, callConfig: { enabled: true, tiers: { low: { effort: 'low' } } } };
-
-  it('is editable with router:write', async () => {
-    renderTab(withCfg);
-    await waitFor(() => expect(screen.getAllByRole('spinbutton')[0]!).not.toBeDisabled());
-  });
-
-  it('is read-only without router:write', async () => {
-    mockCanWrite = false;
-    renderTab(withCfg);
-    await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
-    screen.getAllByRole('spinbutton').forEach(i => expect(i).toBeDisabled());
-    expect(screen.getByRole('switch', { name: /enable call configuration/i })).toBeDisabled();
-  });
-
-  it('save sends callConfig only after the editor was touched', async () => {
-    mockUpdateRouter.mockResolvedValue({ ...withCfg });
-    renderTab(withCfg);
-    await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
-    fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '2048' } });
-    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
-    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
-    expect(mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1]).toMatchObject({ callConfig: { enabled: true, tiers: { low: { effort: 'low', maxOutputTokens: 2048 } } } });
+describe('RouterRoutingTab — call configuration moved to its own tab (ROUT-841)', () => {
+  it('no longer renders the call configuration editor', async () => {
+    renderTab({ ...mockRouter, callConfig: { enabled: true, tiers: {} } });
+    await screen.findByText('Routing Policies');
+    expect(screen.queryByTestId('call-config-editor')).not.toBeInTheDocument();
   });
 });
 
