@@ -176,8 +176,8 @@ and remove the models of that connection. The **Models** page
 for selecting and changing several models together; it has no per-model actions.
 Use the **Connection** filter there to narrow it to one connection.
 
-From that filtered list, **+ Add Model** carries the filter into the form
-(`/dashboard/models/new?connection=<id>`), so the new model is bound to the
+On the connection page, **+ Add model** opens the form
+(`/dashboard/models/new?connection=<id>&from=connection`), so the new model is bound to the
 same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
 

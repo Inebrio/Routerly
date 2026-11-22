@@ -52,7 +52,7 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
 
 ### Adding a Model
 
-1. Click **+ Add Model**
+1. On the provider page (**Providers**, then the connection), click **+ Add model**
 2. Fill in the form:
    - **Model ID** -- the identifier sent to the provider (e.g. `gpt-5-mini`)
    - **Provider** -- select from the dropdown
