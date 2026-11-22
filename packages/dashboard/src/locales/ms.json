@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Sunting penghala",
+      "connectRouter": "How to connect",
       "deleteRouter": "Hapus router",
       "deleteConfirm": "Hapus router ini?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router tidak ditemukan",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Umum",
         "orchestrator": "Orkestrator",
         "routing": "Routing",
@@ -1394,7 +1396,8 @@
         "usage": "Penggunaan",
         "test": "Ujian",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Kembali ke Router",
       "backToRoutersTitle": "Kembali ke router",
@@ -1919,10 +1922,8 @@
       "title": "Compactor",
       "description": "Menyesuaikan permintaan agar muat dalam tetingkap konteks model yang dipilih untuk setiap percubaan. Dijalankan selepas routing, berasingan dari pengoptimasi.",
       "noPermission": "Anda tidak mempunyai kebenaran untuk melihat compactor.",
-      "off": "Compactor dimatikan",
       "offHint": "Permintaan dihantar seperti asal. Aktifkan untuk memampatkan permintaan yang tidak muat dalam tetingkap konteks model pilihan.",
       "enable": "Aktifkan compactor",
-      "turnOff": "Matikan",
       "contextCheck": {
         "label": "Semak konteks",
         "hint": "Langkau calon yang tetingkapnya tidak dapat menampung permintaan (tiada panggilan penyedia)"
@@ -1951,7 +1952,10 @@
         "keep": "Simpan terakhir",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Tambah polisi"
+        "add": "+ Tambah polisi",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1965,48 @@
         "saveFailed": "Ralat menyimpan compactor",
         "targetRange": "Sasaran mesti nombor bulat dari 10 hingga 100.",
         "summaryModelRequired": "Pilih model ringkasan: polisi ringkasan LLM diaktifkan."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -2005,6 +2051,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2356,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ya",
         "no": "Tidak",
-        "declaredHint": "Tidak diisytiharkan = tidak diketahui: model kekal layak. Pilih Tidak hanya jika model tidak mampu: permintaan yang memerlukannya akan melangkau model ini."
+        "catalog": "Katalog",
+        "legendUnset": "tidak diketahui, model kekal layak",
+        "legendYes": "model boleh melakukannya",
+        "legendNo": "permintaan yang memerlukannya melangkau model ini",
+        "items": {
+          "tools": {
+            "label": "Panggilan alat",
+            "hint": "Panggilan fungsi dan alat"
+          },
+          "thinking": {
+            "label": "Pemikiran",
+            "hint": "Output penaakulan lanjutan"
+          },
+          "vision": {
+            "label": "Penglihatan",
+            "hint": "Input imej"
+          },
+          "json": {
+            "label": "Output JSON",
+            "hint": "Respons JSON berstruktur"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vektor selain sembang"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Penstriman token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Input dan output audio"
+          },
+          "reasoningEffort": {
+            "label": "Usaha penaakulan",
+            "hint": "Menerima tetapan usaha penaakulan"
+          },
+          "verbosity": {
+            "label": "Keterperincian",
+            "hint": "Menerima tetapan keterperincian"
+          }
+        }
       },
       "pricing": {
         "title": "Harga & konteks",
@@ -2368,7 +2461,7 @@
     },
     "page": {
       "title": "Model",
-      "subtitle": "Penyedia LLM yang terdaftar dengan Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Anda tidak mempunyai kebenaran untuk melihat model.",
       "tabs": {
         "models": "Model",
@@ -3460,7 +3553,33 @@
     "error": {
       "invalid_max_output_tokens": "Token output maksimum mestilah integer antara {{min}} dan {{max}}.",
       "invalid_thresholds": "Ambang sederhana mestilah lebih rendah daripada ambang tinggi."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Privasi",
@@ -3493,13 +3612,20 @@
       "reference": "Rujukan",
       "regionPlaceholder": "contoh: eu, us, eu-west-1",
       "referencePlaceholder": "URL atau nota (tidak pernah rahsia)",
-      "expiresPlaceholder": "lalai: 365 hari selepas pengesahan"
+      "expiresPlaceholder": "lalai: 365 hari selepas pengesahan",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Apa yang penyedia komit untuk sambungan ini. Sifat yang tidak ditetapkan adalah tidak diketahui dan tidak pernah memenuhi keperluan.",
       "inherited": "Diwarisi dari sambungan: {{value}}",
       "inheritedNone": "Tidak diisytiharkan pada sambungan (tidak diketahui)",
-      "ownHint": "Mengisytiharkan nilai di sini menggantikan sambungan untuk model ini."
+      "ownHint": "Mengisytiharkan nilai di sini menggantikan sambungan untuk model ini.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Betulkan ralat metadata privasi sebelum menyimpan.",
@@ -3528,7 +3654,8 @@
       "none": "Tiada keperluan: setiap destinasi layak.",
       "fromProfile": "Dari profil",
       "fromProfileHint": "Profil berikat \"{{label}}\" menambah keperluan ini. Ia digabungkan dengan milik router: gabungan paling ketat yang digunakan.",
-      "mergeNote": "Keperluan router dan profil berikat digabungkan; yang paling ketat digunakan."
+      "mergeNote": "Keperluan router dan profil berikat digabungkan; yang paling ketat digunakan.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Kelayakan destinasi",
@@ -3552,7 +3679,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Niat semantik"
       },
-      "passthrough": "Forward Passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak."
+      "passthrough": "Forward Passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Penyimpanan tidak diketahui",
@@ -3578,6 +3712,16 @@
       "excluded": "Dikecualikan",
       "none": "tiada",
       "call": "Panggilan"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

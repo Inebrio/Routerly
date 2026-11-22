@@ -539,6 +539,8 @@ export const updateRouter = (id: string, data: {
   exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const getRouterPrivacy = (id: string) => request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy`);
+export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyRequirements | null) =>
+  request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
 export const updateRouterToken = (id: string, tokenId: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
@@ -824,7 +826,7 @@ export interface ProviderHealth {
   modelId: string;
   name: string;
   provider: string;
-  status: 'healthy' | 'degraded' | 'unavailable' | 'cooldown';
+  status: 'healthy' | 'degraded' | 'unavailable' | 'cooldown' | 'nodata';
   errorRate: number;
   p95LatencyMs: number | null;
   requestsLastHour: number;

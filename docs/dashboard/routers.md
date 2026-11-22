@@ -61,8 +61,13 @@ Shows and lets you edit:
 - **Tool-call loops** — off by default (router kind only). On: when the client sends tool results back, the model chosen at the first round of the turn is kept and routing is not run again (no extra routing-model call, no model switch inside the turn). CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
-- **Connection Info** — base URL and masked token snippet ready to copy into your SDK configuration
 - **Budget** — router-level cost limit (daily / monthly)
+
+---
+
+## Connect Tab
+
+**How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. When the server has no public URL set, a selector lists the local addresses. It is also one click from the plug button on each row of the Routers list and from the router links on the Connect app page. CLI equivalent: `routerly clients endpoints`.
 
 ---
 
@@ -161,17 +166,24 @@ See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and 
 
 The `context` policy, when enabled, shows an **Allow compaction** toggle. With it on, **Feasibility ratio** (a number above 1, placeholder 2) and **Compaction score** (0 to 1, placeholder 0.8) appear. Empty fields keep the service defaults. A ratio of 1 or less, or a score outside 0 to 1, blocks the save. The toggle only has an effect when the router's [Compactor](#compactor-tab) is active. The same fields appear in the routing profile form. They are hidden for orchestrators.
 
-### Call Configuration
+### Call settings tab
 
-Below the target models, the **Call configuration** editor sets how this router calls its models. It is off by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
+Call configuration has its own tab, **Call settings** (router kind `router` only). It is a different function from the routing policies: policies choose which model answers, call settings choose how that model is called. It is not automatic and it is off by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
 
-- **Enable call configuration** switch. While off, the editor shows "Call configuration is off. Requests are forwarded with the parameters the client sent." and nothing is changed upstream.
-- One card per complexity (**Low**, **Medium**, **High**; they stack on a narrow window) with **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are searchable selects with a clear button: an empty value is simply not set. Max output tokens is a number (16 to 1000000).
-- **Replace the client's value for**: one switch per setting. Off (default) keeps a value the client already sends; on replaces it with the router's value.
+- An introduction at the top says what it does, that it is not a routing policy and not automatic, and when to use it.
+- **Enable call configuration** switch. While off, the tab shows "Call configuration is off. Requests are forwarded with the parameters the client sent." and nothing is changed upstream.
+- A sentence with the effective thresholds says how the tier is chosen: **Low** below the medium threshold, **Medium** from it or with tools, **High** from the high threshold. Each card shows its range.
+- One card per complexity with **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are searchable selects with a clear button: an empty value is simply not set. Max output tokens is a number (16 to 1000000).
+- **Replace the client's value for**: one switch per setting, with an example. Off (default) keeps a value the client already sends; on replaces it with the router's value.
 - **Medium from** and **High from** (input tokens). Empty means the defaults, 2000 and 16000.
+- **Preview**: enter the input tokens of an example request (and whether it has tools) to see its tier and the settings it would be called with.
+- A non-blocking warning when the configuration is incoherent (Low tier with effort High, or a smaller tier set higher than a larger one).
 - A permanent warning that max output tokens is a hard cap and cuts longer answers.
+- A link to the router's calls in Usage: the call detail shows tier, source and applied or skipped settings.
 
-The editor is part of the tab's unsaved changes and is saved with **Save Routing Configuration**. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the editor is read-only, labelled **From profile** with a link to the profile, and shows the profile's configuration. Without `router:write` it is read-only too.
+**Save call settings** saves the tab. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the tab is read-only, labelled **From profile** with a link to the profile. Without `router:write` it is read-only too. The configuration is no longer on the Routing tab.
+
+The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
 
 ### Privacy
 
@@ -180,8 +192,6 @@ The **Privacy requirements** editor sets which destinations may serve this route
 Under it, **Destination eligibility** lists every model the router can send content to: **Destination**, **Role** (Candidate, Routing LLM, Guardrail, Semantic intent), **Status** (**Eligible** or **Excluded**), **Reasons** and **Declared claims** (value, source, `until <date>` or `expired`). Without active requirements it says so and every destination is eligible; while it loads, **Loading eligibility...** shows, and a failure shows **Could not load the privacy diagnostics.** On a passthrough router with active requirements a warning says the raw forward is never eligible. The table is a selection on declared metadata, not a legal certification. Without `router:write` the editor is read-only.
 
 The Test tab and the Playground trace show **Privacy filter**, **Privacy check** and **Privacy blocked** entries.
-
-The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
 
 ---
 
@@ -342,20 +352,19 @@ Fit requests into the context window of the model chosen for each attempt. Shown
 
 **Required permission:** `optimizers:read` to view the tab; `router:write` and `optimizers:manage` to edit. Without both write permissions the form is disabled and there is no Save button.
 
-When the router has no compactor, the tab shows **Compactor off** and an **Enable compactor** button. Requests are sent as they are, and only the context check runs.
+The tab has the same layout as Call configuration: title, a note, and an **Enable compactor** switch. With the switch off the router has no compactor: requests are sent as they are and only the context check runs. There is no separate Enable or Turn off button.
 
-When enabled, the tab has:
+When enabled, settings are grouped by purpose. Each group has a note, and defaults are shown next to the field:
 
-| Field | Meaning |
-|-------|---------|
-| **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
-| **When to compact** | `Never`, `Only if needed`, `Over the target` or `Always` |
-| **Target (% of the chosen model's window)** | Whole number from 10 to 100. Default 80 |
-| **Summary model** | Model for the LLM summary policy. Enabled only when that policy is on |
-| **Allowed loss classes** | Lossless, Recoverable, Lossy. Lossy is off by default |
-| **Policies** | Ordered list, run top to bottom, least to most destructive. Each row has an enable switch, its class badge, a **Keep last** field, move up and down, and remove. **+ Add policy** adds a missing one |
+| Group | Field | Meaning |
+|-------|-------|---------|
+| **Request check** | **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
+| **When and how much** | **When to compact** | `Never`, `Only if needed`, `Over the target` or `Always`. Default: Only if needed |
+| | **Target (% of the chosen model's window)** | Whole number from 10 to 100. Default 80 |
+| **Allowed loss classes** | Lossless, Recoverable, Lossy | One switch each, with what the class means. Lossy is off by default |
+| **Policies** | one row per policy | Run top to bottom, least to most destructive. Each row has a switch, state, class badge, description, a **Keep last** field (default automatic), move up and down, and remove. **LLM summary** also has its **Summary model**, enabled only when the policy is on. **+ Add policy** adds a missing one |
 
-**Save** stores the compactor. **Turn off** removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
+**Save** stores the compactor; switching off and saving removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
 
 The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy.
 

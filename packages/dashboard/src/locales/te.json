@@ -1374,6 +1374,7 @@
       "tokenCount": "1 టోకెన్",
       "tokenCount_other": "{{count}} టోకెన్‌లు",
       "editRouter": "రౌటర్ సవరించండి",
+      "connectRouter": "How to connect",
       "deleteRouter": "రౌటర్ తొలగించండి",
       "deleteConfirm": "ఈ రౌటర్‌ను తొలగించండి?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "రౌటర్ కనుగొనబడలేదు",
       "tabs": {
         "dashboard": "డ్యాష్‌బోర్డ్",
+        "connect": "Connect",
         "general": "సాధారణ",
         "orchestrator": "ఎర్కెస్ట్రేటర్",
         "routing": "రూటింగ్",
@@ -1394,7 +1396,8 @@
         "usage": "ఉపయోగం",
         "test": "పరీక్ష",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "రౌటర్‌లకు వెనుకకు",
       "backToRoutersTitle": "రౌటర్‌లకు వెనుకకు",
@@ -1919,10 +1922,8 @@
       "title": "Compactor",
       "description": "ప్రతి ప్రయత్నం కోసం ఎంచుకున్న మోడల్ యొక్క కాంటెక్స్ విండోలో అభ్యర్థనని సరిపోల్చుతుంది. రౌటింగ్ తర్వాత, ఆప్టిమైజర్ల నుండి వేరుగా నడుస్తుంది.",
       "noPermission": "మీకు కంపాక్టర్ చూడడానికి అనుమతి లేదు.",
-      "off": "కంపాక్టర్ ఆఫ్",
       "offHint": "అభ్యర్థనలు ఇలానే పంపబడుతాయి. ఎంచుకున్న మోడల్ యొక్క కాంటెక్స్ విండోకి సరిపోని అభ్యర్థనలను కంపాక్ట్ చేయడానికి దీనిని ఎనేబుల్ చేయండి.",
       "enable": "కంపాక్టర్ ఎనేబుల్ చేయండి",
-      "turnOff": "ఆఫ్ చేయండి",
       "contextCheck": {
         "label": "కాంటెక్స్ తనిఖీ",
         "hint": "అభ్యర్థన నిలవలేని విండో ఉన్న అభ్యర్థిని దాటి పోవండి (ప్రొవైడర్ కాల్ లేదు)"
@@ -1951,7 +1952,10 @@
         "keep": "చివరిలా ఉంచండి",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ నియమం జోడించండి"
+        "add": "+ నియమం జోడించండి",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1965,48 @@
         "saveFailed": "కంపాక్టర్ సేవ్ చేయడంలో లోపం",
         "targetRange": "లక్ష్యం 10 నుండి 100 మధ్య పూర్తి సంఖ్య కావాలి.",
         "summaryModelRequired": "సారాంశ మోడల్ ఎంచుకోండి: LLM సారాంశ విధానం ఎనేబుల్ అయింది."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -2005,6 +2051,12 @@
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2356,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "అవును",
         "no": "కాదు",
-        "declaredHint": "ప్రకటించలేదు = తెలియదు: మోడల్ అర్హతగానే ఉంటుంది. మోడల్ చేయలేనప్పుడే కాదు ఎంచుకోండి: దీనిని కోరే అభ్యర్థనలు ఈ మోడల్‌ను దాటవేస్తాయి."
+        "catalog": "కేటలాగ్",
+        "legendUnset": "తెలియదు, మోడల్ అర్హతగానే ఉంటుంది",
+        "legendYes": "మోడల్ ఇది చేయగలదు",
+        "legendNo": "ఇది అవసరమైన అభ్యర్థనలు ఈ మోడల్‌ను దాటవేస్తాయి",
+        "items": {
+          "tools": {
+            "label": "టూల్ కాలింగ్",
+            "hint": "ఫంక్షన్ మరియు టూల్ కాల్స్"
+          },
+          "thinking": {
+            "label": "ఆలోచన",
+            "hint": "విస్తృత తార్కిక అవుట్‌పుట్"
+          },
+          "vision": {
+            "label": "విజన్",
+            "hint": "చిత్ర ఇన్‌పుట్‌లు"
+          },
+          "json": {
+            "label": "JSON అవుట్‌పుట్",
+            "hint": "నిర్మాణాత్మక JSON ప్రతిస్పందనలు"
+          },
+          "embedding": {
+            "label": "ఎంబెడ్డింగ్",
+            "hint": "చాట్‌కు బదులుగా వెక్టర్ ఎంబెడ్డింగ్‌లు"
+          },
+          "streaming": {
+            "label": "స్ట్రీమింగ్",
+            "hint": "టోకెన్ స్ట్రీమింగ్"
+          },
+          "audio": {
+            "label": "ఆడియో",
+            "hint": "ఆడియో ఇన్‌పుట్‌లు మరియు అవుట్‌పుట్‌లు"
+          },
+          "reasoningEffort": {
+            "label": "తార్కిక ప్రయత్నం",
+            "hint": "తార్కిక ప్రయత్న సెట్టింగ్‌ను అంగీకరిస్తుంది"
+          },
+          "verbosity": {
+            "label": "వివరణ స్థాయి",
+            "hint": "వివరణ స్థాయి సెట్టింగ్‌ను అంగీకరిస్తుంది"
+          }
+        }
       },
       "pricing": {
         "title": "ధర & సందర్భం",
@@ -2368,7 +2461,7 @@
     },
     "page": {
       "title": "మోడల్‌లు",
-      "subtitle": "Routerly తో నమోదు చేసిన LLM ప్రదాతలు",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "మీకు మోడల్స్ ని చూడడానికి అనుమతి లేదు.",
       "tabs": {
         "models": "మోడల్‌లు",
@@ -3460,7 +3553,33 @@
     "error": {
       "invalid_max_output_tokens": "గరిష్ట అవుట్‌పుట్ టోకెన్లు తప్పనిసరిగా {{min}} మరియు {{max}} మధ్య పూర్ణసంఖ్య అయి ఉండాలి.",
       "invalid_thresholds": "మధ్యస్థ పరిమితి అధిక పరిమితి కంటే తక్కువగా ఉండాలి."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "గోప్యత",
@@ -3493,13 +3612,20 @@
       "reference": "సూచన",
       "regionPlaceholder": "ఉదా: eu, us, eu-west-1",
       "referencePlaceholder": "URL లేదా గమనిక (ఎప్పుడూ రహస్యం కాదు)",
-      "expiresPlaceholder": "డిఫాల్ట్: ధృవీకరించబడిన తర్వాత 365 రోజులు"
+      "expiresPlaceholder": "డిఫాల్ట్: ధృవీకరించబడిన తర్వాత 365 రోజులు",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "ఈ కనెక్షన్ కోసం ప్రొవైడర్ మనోనిబంధన. సెట్ చేయని ప్రాపర్టీ తెలియని మరియు ఏవైనా అవసరాలను తీరుస్తేనని ఉండదు.",
       "inherited": "కనెక్షన్ నుండి వారసత్వం: {{value}}",
       "inheritedNone": "కనెక్షన్ పై ప్రకటించబడలేదు (తెలియదు)",
-      "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది."
+      "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "సేవ్ చేయక ముందు గోప్యత మెటాడేటా దోషాలను సరిచూడండి.",
@@ -3528,7 +3654,8 @@
       "none": "ఏ అవసరాలూ వద్దు: ప్రతి గమ్యం అర్హతను కలిగి ఉంటుంది.",
       "fromProfile": "ప్రొఫైల్ నుండి",
       "fromProfileHint": "బైండ్ చేసిన ప్రొఫైల్ \"{{label}}\" ఈ అవసరాలను జోడిస్తుంది. అవి రౌటర్ని స్వంత అవసరాలతో కలిపి: అత్యంత కఠినమైన కలయిక వర్తిస్తుంది.",
-      "mergeNote": "రౌటరు మరియు దాని బైండ్ చేసిన ప్రొఫైల్ అవసరాలు కలిపి ఉంటాయి; అత్యంత కఠినమైనదే వర్తిస్తుంది."
+      "mergeNote": "రౌటరు మరియు దాని బైండ్ చేసిన ప్రొఫైల్ అవసరాలు కలిపి ఉంటాయి; అత్యంత కఠినమైనదే వర్తిస్తుంది.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "గమ్యస్థానం అర్హత",
@@ -3552,7 +3679,14 @@
         "guardrail": "గార్డ్రెయిల్",
         "semantic-intent": "సెమాంటిక్ ఉద్దేశ్యం"
       },
-      "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి."
+      "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "నిల్వ తెలియదు",
@@ -3578,6 +3712,16 @@
       "excluded": "బహిష్కరించబడింది",
       "none": "ఏమీ లేదు",
       "call": "కాల్"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
