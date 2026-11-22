@@ -26,6 +26,7 @@ import { apiRoutes } from './api.js'
 import { readConfig } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
 import { readActivity } from '../usage/activity.js'
+import { listOpenTraces } from '../trace/store.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockVerifyToken = vi.mocked(verifyToken)
@@ -266,5 +267,34 @@ describe('GET /api/timeline/:id', () => {
     const groups = (await get('/api/timeline?period=all')).json().groups
     expect(groups.find((g: any) => g.id === 'trc')).toMatchObject({ outcome: 'success', clientAborted: true })
     expect(groups.find((g: any) => g.id === 'tro')).not.toHaveProperty('clientAborted')
+  })
+
+  it('lists in-flight requests first, scoped like the records, and drops them on outcome/kind (ROUT-846)', async () => {
+    setupData([makeRecord({ id: 'done', traceId: 'trd' })])
+    vi.mocked(listOpenTraces).mockImplementation(() => [
+      { traceId: 'a', routerId: 'p1', startedAt: Date.now(), entries: [{ panel: 'request', message: 'model:request', details: { modelId: 'm1' } }], caller: { tokenId: 'tok1' } },
+      { traceId: 'b', routerId: 'p2', startedAt: Date.now(), entries: [] },
+    ] as any)
+    const body = (await get('/api/timeline?period=all&routerIds=p1')).json()
+    expect(body.inFlight.map((f: any) => f.traceId)).toEqual(['a'])
+    expect(body.inFlight[0]).toMatchObject({ modelId: 'm1', attempts: 1, stage: 'model:request' })
+    expect(body.totals.groups).toBe(1)
+    expect((await get('/api/timeline?period=all&outcome=success')).json().inFlight).toEqual([])
+    expect((await get('/api/timeline?period=all&kind=attempt')).json().inFlight).toEqual([])
+    expect((await get('/api/timeline?period=all&modelIds=zzz')).json().inFlight).toEqual([])
+    expect((await get('/api/timeline?period=all&tokenIds=tok1')).json().inFlight.map((f: any) => f.traceId)).toEqual(['a'])
+    vi.mocked(listOpenTraces).mockImplementation(() => [])
+  })
+
+  it('filters requests by model, request type and tag (ROUT-846)', async () => {
+    setupData([
+      makeRecord({ id: 'r1', traceId: 't1', modelId: 'm1', tags: { customer: 'acme' } }),
+      makeRecord({ id: 'r2', traceId: 't2', modelId: 'm2', requestType: 'embeddings' }),
+    ])
+    const ids = async (q: string) => (await get(`/api/timeline?period=all&${q}`)).json().groups.map((g: any) => g.id)
+    expect(await ids('modelIds=m2')).toEqual(['t2'])
+    expect(await ids('requestType=embeddings')).toEqual(['t2'])
+    expect(await ids('requestType=chat')).toEqual(['t1'])
+    expect(await ids('tag[customer]=acme')).toEqual(['t1'])
   })
 })

@@ -2938,23 +2938,6 @@
       "showFewerModels": "عرض عدد أقل من النماذج",
       "recentCalls": {
         "title": "الطلبات الأخيرة",
-        "empty": "لا توجد سجلات استخدام لهذه الفترة.",
-        "pending": "Pending",
-        "columns": {
-          "time": "الوقت",
-          "router": "الموجّه",
-          "model": "النموذج",
-          "type": "النوع",
-          "caller": "المستدعي",
-          "in": "الإدخال",
-          "out": "الإخراج",
-          "cost": "التكلفة",
-          "latency": "زمن الاستجابة",
-          "ttft": "TTFT",
-          "tokensPerSec": "رمز/ثانية",
-          "status": "الحالة",
-          "callConfig": "إعداد الاستدعاء"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "ملخص Compactor من التخزين المؤقت",
         "pendingSummaryComputed": "ملخص Compactor محسوب"
@@ -2964,10 +2947,6 @@
         "next": "التالي",
         "pageOf": "صفحة {{page}} من {{totalPages}}",
         "totalRecords": "(الإجمالي {{count}} سجل)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -3051,11 +3030,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "تم تجاوز الميزانية"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "لا توجد طلبات تطابق هذه الفلاتر.",
@@ -3087,6 +3061,24 @@
       "next": "Next",
       "pageOf": "الصفحة {{page}} من {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
