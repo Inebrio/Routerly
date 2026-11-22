@@ -2850,23 +2850,6 @@
       "showFewerModels": "Kevesebbet mutat modellek",
       "recentCalls": {
         "title": "Közelmúlt Hívások",
-        "empty": "Nincsenek használat rekordok az időszakban.",
-        "pending": "Pending",
-        "columns": {
-          "time": "Idő",
-          "router": "Útválasztó",
-          "model": "Modell",
-          "type": "Típus",
-          "caller": "Hívó",
-          "in": "Be",
-          "out": "Ki",
-          "cost": "Költség",
-          "latency": "Latentu",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/mp",
-          "status": "Állapot",
-          "callConfig": "Hívásbeállítás"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2876,10 +2859,6 @@
         "next": "Következő",
         "pageOf": "{{page}}. oldal / {{totalPages}}",
         "totalRecords": "({{count}} összes rekord)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2963,11 +2942,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "Költségvetés túllépve"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "Nincs olyan kérés, ami megfelel ezeknek a szűrőknek.",
@@ -2999,6 +2973,24 @@
       "next": "Next",
       "pageOf": "{{page}}. oldal a {{totalPages}} oldalból",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {

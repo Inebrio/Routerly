@@ -2850,23 +2850,6 @@
       "showFewerModels": "Mostrar menos modelos",
       "recentCalls": {
         "title": "Llamadas recientes",
-        "empty": "No hay registros de uso para este periodo.",
-        "pending": "Pending",
-        "columns": {
-          "time": "Hora",
-          "router": "Enrutador",
-          "model": "Modelo",
-          "type": "Tipo",
-          "caller": "Origen",
-          "in": "Entrada",
-          "out": "Salida",
-          "cost": "Coste",
-          "latency": "Latencia",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "Estado",
-          "callConfig": "Config. de llamada"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2876,10 +2859,6 @@
         "next": "Siguiente",
         "pageOf": "Página {{page}} de {{totalPages}}",
         "totalRecords": "({{count}} registros en total)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2963,11 +2942,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "Presupuesto excedido"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "Ninguna solicitud coincide con estos filtros.",
@@ -2999,6 +2973,24 @@
       "next": "Next",
       "pageOf": "Página {{page}} de {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {

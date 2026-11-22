@@ -2850,23 +2850,6 @@
       "showFewerModels": "แสดงรุ่นน้อยลง",
       "recentCalls": {
         "title": "การโทรล่าสุด",
-        "empty": "ไม่มีเรกคอร์ดการใช้งานสำหรับช่วงนี้",
-        "pending": "Pending",
-        "columns": {
-          "time": "เวลา",
-          "router": "เราเตอร์",
-          "model": "รุ่น",
-          "type": "ประเภท",
-          "caller": "ผู้เรียกใช้",
-          "in": "ใน",
-          "out": "ออก",
-          "cost": "ต้นทุน",
-          "latency": "ความล่าช้า",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "สถานะ",
-          "callConfig": "คอนฟิกการเรียก"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2876,10 +2859,6 @@
         "next": "ถัดไป",
         "pageOf": "หน้า {{page}} ของ {{totalPages}}",
         "totalRecords": "({{count}} เรกคอร์ดทั้งหมด)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2963,11 +2942,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "เกินงบประมาณ"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "ไม่มีคำขอที่ตรงกับตัวกรองเหล่านี้",
@@ -2999,6 +2973,24 @@
       "next": "Next",
       "pageOf": "หน้า {{page}} จาก {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {

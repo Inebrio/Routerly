@@ -2850,23 +2850,6 @@
       "showFewerModels": "显示更少模型",
       "recentCalls": {
         "title": "最近调用",
-        "empty": "此周期无使用记录。",
-        "pending": "Pending",
-        "columns": {
-          "time": "时间",
-          "router": "路由器",
-          "model": "模型",
-          "type": "类型",
-          "caller": "调用者",
-          "in": "进",
-          "out": "出",
-          "cost": "成本",
-          "latency": "延迟",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "状态",
-          "callConfig": "调用配置"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2876,10 +2859,6 @@
         "next": "下一个",
         "pageOf": "第 {{page}} / {{totalPages}} 页",
         "totalRecords": "({{count}} 总记录)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2963,11 +2942,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "预算超支"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "没有请求符合这些筛选条件。",
@@ -2999,6 +2973,24 @@
       "next": "Next",
       "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {

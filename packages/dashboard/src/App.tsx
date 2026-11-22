@@ -679,7 +679,7 @@ const router = createBrowserRouter([
           },
           { path: 'usage', element: <UsagePage /> },
           // Timeline is a tab of Usage (ROUT-778); keep the old path landing there.
-          { path: 'timeline', element: <Navigate to="/dashboard/usage?tab=timeline" replace /> },
+          { path: 'timeline', element: <Navigate to="/dashboard/usage" replace /> },
           { path: 'health', element: <Navigate to="/dashboard/models?tab=health" replace /> },
           // Instances were folded into the Models list; keep the old path landing there
           // instead of the generic overview fallback (mirrors the 'health' redirect above).

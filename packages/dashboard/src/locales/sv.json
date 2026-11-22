@@ -2850,23 +2850,6 @@
       "showFewerModels": "Visa färre modeller",
       "recentCalls": {
         "title": "Senaste samtal",
-        "empty": "Inga användningsposter för denna period.",
-        "pending": "Pending",
-        "columns": {
-          "time": "Tid",
-          "router": "Router",
-          "model": "Modell",
-          "type": "Typ",
-          "caller": "Anropare",
-          "in": "In",
-          "out": "Ut",
-          "cost": "Kostnad",
-          "latency": "Latens",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "Status",
-          "callConfig": "Anropskonfig."
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2876,10 +2859,6 @@
         "next": "Nästa",
         "pageOf": "Sida {{page}} av {{totalPages}}",
         "totalRecords": "({{count}} totalt records)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2963,11 +2942,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "Budget överskriden"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "Inga förfrågningar matchar dessa filter.",
@@ -2999,6 +2973,24 @@
       "next": "Next",
       "pageOf": "Sida {{page}} av {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {

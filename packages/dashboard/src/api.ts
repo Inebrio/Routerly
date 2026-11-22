@@ -732,11 +732,17 @@ export interface TimelineFilters {
   endUserId?: string;
   kind?: string;
   outcome?: string;
+  modelIds?: string[];
+  requestType?: string;
+  /** `key=value`, as the Usage tag filter */
+  tag?: string;
   page?: number;
   pageSize?: number;
 }
 
 export interface TimelineResponse {
+  /** Requests still being served, newest first; empty past page 1 and under outcome/kind filters. */
+  inFlight: InFlightRequest[];
   groups: TimelineGroup[];
   totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
@@ -745,7 +751,10 @@ export interface TimelineResponse {
 /** Unified call timeline (ROUT-563). Empty and `all` filters are left out of the query. */
 export const getTimeline = (f: TimelineFilters = {}) => {
   const params = new URLSearchParams({ period: f.from || f.to ? 'custom' : 'all' });
-  for (const [k, v] of Object.entries(f)) {
+  const { tag, ...rest } = f;
+  const eq = tag?.indexOf('=') ?? -1;
+  if (tag && eq > 0 && eq < tag.length - 1) params.set(`tag[${tag.slice(0, eq)}]`, tag.slice(eq + 1));
+  for (const [k, v] of Object.entries(rest)) {
     if (v == null || v === '' || v === 'all' || (Array.isArray(v) && v.length === 0)) continue;
     params.set(k, Array.isArray(v) ? v.join(',') : String(v));
   }

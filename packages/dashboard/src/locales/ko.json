@@ -2850,23 +2850,6 @@
       "showFewerModels": "더 적은 모델 표시",
       "recentCalls": {
         "title": "최근 호출",
-        "empty": "이 기간의 사용 기록이 없습니다.",
-        "pending": "Pending",
-        "columns": {
-          "time": "시간",
-          "router": "라우터",
-          "model": "모델",
-          "type": "유형",
-          "caller": "호출자",
-          "in": "입력",
-          "out": "출력",
-          "cost": "비용",
-          "latency": "레이턴시",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "상태",
-          "callConfig": "호출 설정"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2876,10 +2859,6 @@
         "next": "다음",
         "pageOf": "페이지 {{page}}/{{totalPages}}",
         "totalRecords": "({{count}}개 총 기록)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2963,11 +2942,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "예산 초과"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "이 필터에 맞는 요청이 없습니다.",
@@ -2999,6 +2973,24 @@
       "next": "Next",
       "pageOf": "{{totalPages}} 페이지 중 {{page}} 페이지",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
