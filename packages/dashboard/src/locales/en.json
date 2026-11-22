@@ -3505,7 +3505,7 @@
   },
   "privacy": {
     "title": "Privacy",
-    "disclaimer": "Eligibility is a selection on the metadata declared here. It is not a legal certification, and Routerly does not verify it against the provider.",
+    "disclaimer": "This is your declaration, not a verification. Routerly does not read provider contracts and does not query the provider: a wrong claim gives a wrong result.",
     "property": {
       "retention": "Retention",
       "training": "Training",
@@ -3534,13 +3534,19 @@
       "reference": "Reference",
       "regionPlaceholder": "e.g. eu, us, eu-west-1",
       "referencePlaceholder": "URL or note (never a secret)",
-      "expiresPlaceholder": "default: 365 days after verification"
+      "expiresPlaceholder": "default: 365 days after verification",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
-      "hint": "What the provider commits to for this connection. An unset property is unknown and never satisfies a requirement.",
+      "hint": "Declare what you know about this provider's data handling: retention, training use, region. A router (or routing profile) with privacy requirements sends requests only to destinations whose declaration satisfies them. An undeclared property is unknown and never satisfies a requirement.",
       "inherited": "Inherited from the connection: {{value}}",
       "inheritedNone": "Not declared on the connection (unknown)",
-      "ownHint": "Declaring a value here overrides the connection for this model."
+      "ownHint": "Declaring a value here overrides the connection for this model.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Fix the privacy metadata errors before saving.",
@@ -3619,6 +3625,16 @@
       "excluded": "Excluded",
       "none": "none",
       "call": "Call"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

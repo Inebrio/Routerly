@@ -3534,13 +3534,19 @@
       "reference": "సూచన",
       "regionPlaceholder": "ఉదా: eu, us, eu-west-1",
       "referencePlaceholder": "URL లేదా గమనిక (ఎప్పుడూ రహస్యం కాదు)",
-      "expiresPlaceholder": "డిఫాల్ట్: ధృవీకరించబడిన తర్వాత 365 రోజులు"
+      "expiresPlaceholder": "డిఫాల్ట్: ధృవీకరించబడిన తర్వాత 365 రోజులు",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "ఈ కనెక్షన్ కోసం ప్రొవైడర్ మనోనిబంధన. సెట్ చేయని ప్రాపర్టీ తెలియని మరియు ఏవైనా అవసరాలను తీరుస్తేనని ఉండదు.",
       "inherited": "కనెక్షన్ నుండి వారసత్వం: {{value}}",
       "inheritedNone": "కనెక్షన్ పై ప్రకటించబడలేదు (తెలియదు)",
-      "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది."
+      "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "సేవ్ చేయక ముందు గోప్యత మెటాడేటా దోషాలను సరిచూడండి.",
@@ -3619,6 +3625,16 @@
       "excluded": "బహిష్కరించబడింది",
       "none": "ఏమీ లేదు",
       "call": "కాల్"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

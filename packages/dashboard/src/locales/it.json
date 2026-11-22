@@ -3505,7 +3505,7 @@
   },
   "privacy": {
     "title": "Privacy",
-    "disclaimer": "L'idoneità è una selezione sui metadati dichiarati qui. Non è una certificazione legale e Routerly non la verifica presso il provider.",
+    "disclaimer": "Questa è una dichiarazione dell'operatore, non una verifica. Routerly non legge i contratti dei provider e non interroga il provider: un claim sbagliato dà un risultato sbagliato.",
     "property": {
       "retention": "Conservazione",
       "training": "Addestramento",
@@ -3534,13 +3534,19 @@
       "reference": "Riferimento",
       "regionPlaceholder": "es. eu, us, eu-west-1",
       "referencePlaceholder": "URL o nota (mai un segreto)",
-      "expiresPlaceholder": "predefinito: 365 giorni dalla verifica"
+      "expiresPlaceholder": "predefinito: 365 giorni dalla verifica",
+      "sourceHint": "Verificato: l'hai controllato sui termini del provider o sul tuo contratto. Operatore: una tua impostazione o affermazione.",
+      "verifiedAtHint": "Il giorno in cui hai controllato questo claim.",
+      "expiresHint": "Lascia vuoto per il default: valido 365 giorni dalla data di verifica. Poi il claim conta come sconosciuto.",
+      "referenceHint": "Da dove viene il claim: un URL o una nota breve. Mai un segreto.",
+      "expiresDefault": "Default: 365 giorni dalla verifica."
     },
     "metadata": {
-      "hint": "Ciò a cui il provider si impegna per questa connessione. Una proprietà non impostata è sconosciuta e non soddisfa mai un requisito.",
+      "hint": "Dichiara cosa sai della gestione dei dati di questo provider: conservazione, uso per l'addestramento, regione. Un router (o profilo di routing) con requisiti di privacy invia richieste solo alle destinazioni la cui dichiarazione li soddisfa. Una proprietà non dichiarata è sconosciuta e non soddisfa mai un requisito.",
       "inherited": "Ereditato dalla connessione: {{value}}",
       "inheritedNone": "Non dichiarato sulla connessione (sconosciuto)",
-      "ownHint": "Dichiarare un valore qui sostituisce quello della connessione per questo modello."
+      "ownHint": "Dichiarare un valore qui sostituisce quello della connessione per questo modello.",
+      "inheritedOverride": "Sovrascrive la connessione ({{value}})"
     },
     "errors": {
       "invalid": "Correggi gli errori nei metadati di privacy prima di salvare.",
@@ -3619,6 +3625,16 @@
       "excluded": "Escluse",
       "none": "nessuna",
       "call": "Chiamata"
+    },
+    "effects": {
+      "title": "Effetto sui router",
+      "hint": "Router con requisiti di privacy e come giudicano questa dichiarazione (versione salvata).",
+      "none": "Nessun router ha requisiti di privacy. Impostali nella scheda Routing del router.",
+      "notUsed": "Non usato da nessun router con requisiti.",
+      "eligible": "soddisfa i requisiti",
+      "excluded": "è escluso",
+      "open": "Apri scheda Routing",
+      "loadFailed": "Impossibile caricare l'effetto sui router."
     }
   },
   "permissionPicker": {

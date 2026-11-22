@@ -5,6 +5,7 @@ import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'luc
 import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import type { PrivacyMetadata } from '@routerly/shared';
+import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { TriStateToggle } from '../components/TriStateToggle';
@@ -801,7 +802,6 @@ export function ModelFormPage() {
 
       <div className="page-body">
         <form onSubmit={handleSave} autoComplete="off" style={{ maxWidth: 800 }}>
-          {err && <div className="form-error">{err}</div>}
           {!canWrite && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'model:write' })}</div>}
           <fieldset className="form-lock" disabled={!canWrite}>
 
@@ -1299,11 +1299,14 @@ export function ModelFormPage() {
               inherited={connections.find(c => c.id === (connMode === 'preconfigured' ? connectionId : `conn-for-${editingModelId ?? ''}`))?.privacy}
               showInherited />
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: -4 }}>{t('privacy.metadata.ownHint')}</p>
+            {editingModelId && <PrivacyEffects modelIds={[editingModelId]} />}
           </div>
 
           </fieldset>
 
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
+          {/* Next to the save button: at the top of a long form a failed save looked like nothing happened. */}
+          {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: err ? 12 : 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={saving}>{t('common.cancel')}</button>
             {canWrite && <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : (editingModelId ? t('models.form.saveChanges') : isCloning ? t('models.form.createClone') : t('models.form.createModel'))}

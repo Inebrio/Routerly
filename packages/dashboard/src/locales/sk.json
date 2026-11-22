@@ -3534,13 +3534,19 @@
       "reference": "Odkaz",
       "regionPlaceholder": "napr. eu, us, eu-west-1",
       "referencePlaceholder": "URL alebo poznámka (nikdy tajné)",
-      "expiresPlaceholder": "predvolené: 365 dní po overení"
+      "expiresPlaceholder": "predvolené: 365 dní po overení",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Čo poskytovateľ pre toto pripojenie zaručuje. Nenastavená vlastnosť je neznáma a nikdy nesplňuje požiadavku.",
       "inherited": "Dedené z pripojenia: {{value}}",
       "inheritedNone": "Nie je deklarované na pripojení (neznáme)",
-      "ownHint": "Deklarovaním hodnoty tu sa prepíše pripojenie pre tento model."
+      "ownHint": "Deklarovaním hodnoty tu sa prepíše pripojenie pre tento model.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Pred uložením opravte chyby v metaúdajoch ochrany súkromia.",
@@ -3619,6 +3625,16 @@
       "excluded": "Vylúčené",
       "none": "žiadne",
       "call": "Volanie"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
