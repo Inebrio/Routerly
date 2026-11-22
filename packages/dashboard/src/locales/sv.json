@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Skyddskontroll domaretoken",
       "stop": "Stopp",
       "inputPlaceholder": "Skicka samma meddelande till båda modellerna..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Klistra in en token"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "skipped",
       "none": "inga inställningar",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "misslyckad",
+        "timeout": "tidsutlöpt"
+      },
+      "policyWeight": "vikt {{weight}}",
+      "fallback": "Ingen policy svarade: input-token-nivån användes."
     },
     "editProfile": "Redigera profil",
     "clientPolicyHint": "Av: ett värde som klienten redan skickar behålls. På: routerns värde ersätter det.",
     "error": {
       "invalid_max_output_tokens": "Max utdatatokens måste vara ett heltal mellan {{min}} och {{max}}.",
-      "invalid_thresholds": "Medelgränsen måste vara lägre än höggränsen."
+      "invalid_thresholds": "Medelgränsen måste vara lägre än höggränsen.",
+      "duplicate_policy": "Varje policy kan förekomma endast en gång.",
+      "policy_model_required": "Välj en modell för varje aktiverad modellbaserad policy.",
+      "invalid_policy_timeout": "Väntetiden måste vara mellan 500 och 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Förhandsgranskningen använder endast input-token-policyn: de modellbaserade policyerna läser den verkliga begäran och simuleras inte här."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Policyer som avgör komplexiteten",
+      "intro": "Precis som routing-policyerna bildar dessa en ordnad lista: den första väger mest, den sista minst. Alla aktiverade körs parallellt, och deras svar kombineras sedan med samma viktade poäng som routing används.",
+      "type": {
+        "tokens": "Indata-tokens",
+        "llm": "Liten chattmodell",
+        "decision": "Beslutsmodell"
+      },
+      "hint": {
+        "tokens": "Maskinell: räknar de uppskattade indata-tokens mot de två nedanstående trösklarna. Omedelbart, gratis och alltid den säkra basen.",
+        "llm": "En liten, snabb chattmodell läser begäran och rekommenderar komplexiteten. Den kostar ett extra anrop (synligt i Usage och i spåret). En kort fråga kan fortfarande kräva mycket resonemang: denna policy ser det.",
+        "decision": "En beslutsmodell (inte en chatmodell) klassificerar begäran. Billigare och snabbare än en chatmodell."
+      },
+      "model": "Modell",
+      "modelPlaceholder": "Välj en modell",
+      "timeout": "Vänta högst (ms)",
+      "moveUp": "Flytta {{name}} upp",
+      "moveDown": "Flytta {{name}} ner",
+      "combine": "En policy som misslyckas eller svarar för sent lämnas utanför: begäran misslyckas aldrig, och utan ett användbart svar används input-token-nivån."
+    }
   },
   "privacy": {
     "title": "Integritet",

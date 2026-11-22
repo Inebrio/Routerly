@@ -12,6 +12,7 @@ export const API_ERROR_CODES = [
   'optimizer_runtime_unavailable',
   'timeline_entry_not_found',
   'connection_without_catalog',
+  'router_has_no_token',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

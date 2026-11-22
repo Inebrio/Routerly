@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Guardrail-Bewertungs-Tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Dieselbe Nachricht an beide Modelle senden..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Token einfügen"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "übersprungen",
       "none": "keine Einstellungen",
       "yes": "ja",
-      "no": "nein"
+      "no": "nein",
+      "policyStatus": {
+        "failed": "fehlgeschlagen",
+        "timeout": "Zeitüberschreitung"
+      },
+      "policyWeight": "Gewicht {{weight}}",
+      "fallback": "Keine Richtlinie hat geantwortet: Die Eingabe-Token-Stufe wurde verwendet."
     },
     "editProfile": "Profil bearbeiten",
     "clientPolicyHint": "Aus: Ein vom Client bereits gesendeter Wert bleibt erhalten. An: Der Wert des Routers ersetzt ihn.",
     "error": {
       "invalid_max_output_tokens": "Die maximalen Ausgabe-Tokens müssen eine ganze Zahl zwischen {{min}} und {{max}} sein.",
-      "invalid_thresholds": "Der Schwellenwert für Mittel muss unter dem Schwellenwert für Hoch liegen."
+      "invalid_thresholds": "Der Schwellenwert für Mittel muss unter dem Schwellenwert für Hoch liegen.",
+      "duplicate_policy": "Jede Richtlinie darf nur einmal erscheinen.",
+      "policy_model_required": "Wähle für jede aktivierte modellbasierte Richtlinie ein Modell.",
+      "invalid_policy_timeout": "Die Wartezeit muss zwischen 500 und 60000 ms liegen."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Die Vorschau verwendet nur die Input-Token-Richtlinie: Die modellbasierten Richtlinien lesen die echte Anfrage und werden hier nicht simuliert."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Richtlinien, die die Komplexität bestimmen.",
+      "intro": "Wie die Routing-Richtlinien bilden diese eine geordnete Liste: Die erste hat das größte Gewicht, die letzte das geringste. Alle aktivierten Richtlinien arbeiten parallel, dann werden ihre Antworten mit derselben gewichteten Bewertung kombiniert, die beim Routing verwendet wird.",
+      "type": {
+        "tokens": "Eingabe-Tokens",
+        "llm": "Kleines Chat-Modell",
+        "decision": "Entscheidungsmodell"
+      },
+      "hint": {
+        "tokens": "Mechanisch: Zählt die geschätzten Eingabe-Tokens gegen die beiden untenstehenden Schwellenwerte. Sofort, kostenlos und immer die sichere Basis.",
+        "llm": "Ein kleines, schnelles Chat-Modell liest die Anfrage und empfiehlt die Komplexität. Es kostet einen zusätzlichen Aufruf (im Usage und in der Nachverfolgung sichtbar). Eine kurze Frage kann dennoch viel Begründung erfordern: Diese Richtlinie erkennt das.",
+        "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell."
+      },
+      "model": "Modell",
+      "modelPlaceholder": "Modell auswählen",
+      "timeout": "Warte höchstens (ms)",
+      "moveUp": "{{name}} nach oben verschieben",
+      "moveDown": "{{name}} nach unten verschieben",
+      "combine": "Eine Richtlinie, die scheitert oder zu lange antwortet, wird ausgeschlossen: Die Anfrage wird nie fehlschlagen, und bei keiner brauchbaren Antwort wird die Eingabe-Token-Stufe verwendet."
+    }
   },
   "privacy": {
     "title": "Datenschutz",

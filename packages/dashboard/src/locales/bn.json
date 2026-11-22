@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "গার্ডরেইল বিচারক টোকেন",
       "stop": "থামুন",
       "inputPlaceholder": "উভয় মডেল একই বার্তা পাঠান..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "একটি টোকেন পেস্ট করুন"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "skipped",
       "none": "কোন সেটিংস নেই",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "ব্যর্থ",
+        "timeout": "টাইমআউট"
+      },
+      "policyWeight": "ওজন {{weight}}",
+      "fallback": "No policy answered: input-token স্তরটি ব্যবহার করা হয়েছিল।"
     },
     "editProfile": "প্রোফাইল সম্পাদনা",
     "clientPolicyHint": "বন্ধ: ক্লায়েন্ট ইতিমধ্যে যে মান পাঠায় তা রাখা হয়। চালু: router-এর মান তা প্রতিস্থাপন করে।",
     "error": {
       "invalid_max_output_tokens": "সর্বোচ্চ আউটপুট টোকেন অবশ্যই {{min}} থেকে {{max}}-এর মধ্যে একটি পূর্ণসংখ্যা হতে হবে।",
-      "invalid_thresholds": "মাঝারি সীমা অবশ্যই উচ্চ সীমার চেয়ে কম হতে হবে।"
+      "invalid_thresholds": "মাঝারি সীমা অবশ্যই উচ্চ সীমার চেয়ে কম হতে হবে।",
+      "duplicate_policy": "প্রতি নীতি কেবল একবার উপস্থিত হতে পারে।",
+      "policy_model_required": "প্রতি সক্রিয় মডেল-ভিত্তিক নীতির জন্য একটি মডেল বেছে নিন।",
+      "invalid_policy_timeout": "অপেক্ষার সময় 500 ms থেকে 60000 ms-এর মধ্যে হতে হবে।"
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "প্রিভিউটি কেবল input-token নীতি ব্যবহার করে: মডেল-ভিত্তিক নীতিগুলো বাস্তব অনুরোধটি পড়ে এবং এখানে সিমুলেট করা হয় না।"
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "জটিলতা নির্ধারণকারী নীতি",
+      "intro": "রাউটিং নীতিগুলোর মতো, এগুলো একটি ক্রমানুসার তালিকা গঠে: প্রথমটি বেশি ওজন পায়, শেষটি কম ওজন পায়। সক্রিয় সব নীতি সমান্তরালভাবে চলেন, এরপর তাদের উত্তরগুলো ঐ একই ওজনভিত্তিক স্কোরিং দ্বারা মিলিত হয়, যা রাউটিং-এ ব্যবহৃত হয়।",
+      "type": {
+        "tokens": "ইনপুট tokens",
+        "llm": "ছোট চ্যাট মডেল",
+        "decision": "সিদ্ধান্ত মডেল"
+      },
+      "hint": {
+        "tokens": "যান্ত্রিক: নিচে থাকা দুইটি থ্রেশহোল্ডের বিরুদ্ধে অনুমানিত ইনপুট tokens গণনা করা হয়। অবিলম্বে, বিনামূল্যে, এবং সর্বদা নিরাপদ বেস।",
+        "llm": "একটি ছোট, দ্রুত চ্যাট মডেল অনুরোধটি পড়ে এবং জটিলতা সুপারিশ করে। এতে একটি অতিরিক্ত কল খরচ হয় (Usage এবং trace-এ দেখা যায়)। একটি সংক্ষিপ্ত প্রশ্নও এখনও বহু যুক্তি প্রয়োজন করতে পারে: এই নীতি তা দেখে।",
+        "decision": "একটি সিদ্ধান্ত মডেল (চ্যাট মডেল নয়) অনুরোধটি শ্রেণিবদ্ধ করে। চ্যাট মডেলের তুলনায় সস্তা ও দ্রুত।"
+      },
+      "model": "মডেল",
+      "modelPlaceholder": "একটি মডেল বেছে নিন",
+      "timeout": "সর্বোচ্চ অপেক্ষা করুন (ms)",
+      "moveUp": "{{name}}-কে উপরে নিন",
+      "moveDown": "{{name}}-কে নীচে নিন",
+      "combine": "যে নীতি ব্যর্থ হয় বা উত্তর দিতে খুব দেরি করে তাকে বাদ দেওয়া হয়: অনুরোধটি কখনও ব্যর্থ হয় না, এবং কোন ব্যবহারযোগ্য উত্তর না থাকলে input-token tier-টি ব্যবহৃত হয়।"
+    }
   },
   "privacy": {
     "title": "গোপনীয়তা",

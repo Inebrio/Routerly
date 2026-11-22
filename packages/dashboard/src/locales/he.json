@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "טוקני שופט מעקה",
       "stop": "עצור",
       "inputPlaceholder": "שלח את אותה הודעה לשני המודלים..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "הדבק טוקן"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "skipped",
       "none": "ללא הגדרות",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "נכשל",
+        "timeout": "הסתיים בזמן"
+      },
+      "policyWeight": "משקל {{weight}}",
+      "fallback": "לא נענתה אף מדיניות: השתמשו בשכבת input-token."
     },
     "editProfile": "עריכת פרופיל",
     "clientPolicyHint": "כבוי: ערך שהלקוח כבר שולח נשמר. פעיל: ערך הנתב מחליף אותו.",
     "error": {
       "invalid_max_output_tokens": "מקסימום טוקני פלט חייב להיות מספר שלם בין {{min}} ל-{{max}}.",
-      "invalid_thresholds": "הסף הבינוני חייב להיות נמוך מהסף הגבוה."
+      "invalid_thresholds": "הסף הבינוני חייב להיות נמוך מהסף הגבוה.",
+      "duplicate_policy": "כל מדיניות יכולה להופיע פעם אחת בלבד.",
+      "policy_model_required": "יש לבחור מודל עבור כל מדיניות שמופעלת על בסיס מודל.",
+      "invalid_policy_timeout": "הזמן ההמתנה חייב להיות בין 500 ל-60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "התצוגה המקדימה משתמשת במדיניות input-token בלבד: מדיניות המבוססות על מודל קוראות את הבקשה האמיתית ואינן מדומות כאן."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "מדיניות שמגדירה את המורכבות",
+      "intro": "כמו מדיניות הניתוב, אלו יוצרים רשימת סדר מובנית: הראשון תופס את המשקל הגדול ביותר, האחרון את המשקל הקטן ביותר. כל המדיניות המופעלות פועלות במקביל, ואז תשובותיהן משולבות באמצעות אותו ניקוד משוקלל שבו משתמשים בניתוב.",
+      "type": {
+        "tokens": "קלטים",
+        "llm": "מודל צ'אט קטן",
+        "decision": "מודל החלטה"
+      },
+      "hint": {
+        "tokens": "מכני: סופר את הטוקנים של הקלט המשוערים מול שני הגבולות למטה. מיידי, ללא עלות, ובסיס בטוח תמיד.",
+        "llm": "ההסבר ל-LLM: מודל צ'אט קטן ומהיר קורא את הבקשה וממליץ על המורכבות. זה מחייב קריאה נוספת אחת (ניתן לראות ב Usage וב-Trace). שאלה קצרה עדיין עלולה לדרוש הרבה היגיון: מדיניות זו מזהה זאת.",
+        "decision": "מדיניות החלטה (לא מודל צ'אט) מסווגת את הבקשה. זולה ומהירה יותר ממודל צ'אט."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Choose a Model",
+      "timeout": "המתן לכל היותר (ms)",
+      "moveUp": "הזז {{name}} למעלה",
+      "moveDown": "הזז {{name}} למטה",
+      "combine": "מדיניות שנכשלה או שנענתה מאוחר מדי אינה נבחרת: הבקשה לעולם לא נכשלת, ואם אין תשובה שימושית משתמשים בשכבת input-token."
+    }
   },
   "privacy": {
     "title": "פרטיות",

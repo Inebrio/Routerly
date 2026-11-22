@@ -48,7 +48,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Можете да го видите, но не можете да го променяте: изисква разрешението {{permission}}.",
     "time": {
       "secondsAgo": "преди {{count}} секунда",
       "secondsAgo_other": "преди {{count}} секунди",
@@ -154,9 +154,9 @@
       "routed": "Маршрутизирано: {{value}}",
       "saved": "Спестено: {{value}}",
       "usdThisPeriod": "USD за този период",
-      "unpriced_one": "{{count}} call without a price not included",
-      "unpriced_other": "{{count}} calls without a price not included",
-      "unknownCost": "No price known for these calls",
+      "unpriced_one": "{{count}} повикване без цена не е включено",
+      "unpriced_other": "{{count}} повиквания без цена не са включени",
+      "unknownCost": "За тези повиквания не е известна цена.",
       "savedVsAlways": "{{value}} спестени ({{percent}}%) спрямо винаги {{model}}",
       "tokens": "Токени",
       "in": "Вход: {{value}}",
@@ -172,8 +172,8 @@
       "thisStepRunsOn": "Тази стъпка се изпълнява на",
       "defaultCheckpoint": "Стандартна контролна точка",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
+        "notInstalled": "Опционалната зависимост @huggingface/transformers не е инсталирана на хоста на услугата. Тази стъпка е недостъпна, докато не бъде инсталирана и услугата не се рестартира.",
+        "loadFailed": "Опционалната зависимост е инсталирана, но нейната нативна библиотека не може да се зареди на хоста на услугата (например бинарник, зависим от glibc, на Alpine image). Тази стъпка е недостъпна на този хост."
       }
     },
     "routingPolicies": {
@@ -237,8 +237,8 @@
         "scoreInvalid": "Степента на компресиране трябва да е между 0 и 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Близо до лимита (използван дял 0–1)",
+        "penalty": "Глоба близо до лимита (0–1)"
       },
       "settings": {
         "fallbackModelIds": "Резервни модели",
@@ -296,8 +296,8 @@
       "piiMode": "Mode",
       "piiModeRedact": "Redact",
       "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiModeRedactHint": "Съвпаденията се заменят с фиксиран етикет и не могат да бъдат възстановени.",
+      "piiModeReversibleHint": "Съвпаденията се заменят с маркери като [EMAIL_1]; получавате обратно оригиналните стойности. Препратката се съхранява в памет за една заявка. Изображения, аудио и файлове не се сканират, а verbatim pass-through маршрути отказват заявката (422)."
     },
     "connectionFields": {
       "azureResourceName": "Име на Azure ресурс",
@@ -403,7 +403,6 @@
       "technicalDetails": "технически данни",
       "systemPrompt": "системен промпт",
       "responseText": "текст на отговора",
-      "capturedText": "Заснет текст",
       "responseJson": "JSON на отговора",
       "cacheEmbeddingCall": "ЗАЯВКА ЗА КЕШИРАНО ВГРАЖДАНЕ",
       "fallbackAttempt": "резервен опит №{{attempt}}",
@@ -426,7 +425,7 @@
       "weight": "тежест {{value}}",
       "allScores": "всички оценки",
       "noPolicyData": "Няма данни за политики (записът може да е повреден или от по-стара версия)",
-      "noPolicyScores": "No policy produced scores",
+      "noPolicyScores": "Няма политики, които да са дали оценки",
       "requestGuardrailBlocked": "ОГРАНИЧИТЕЛ НА ЗАЯВКАТА БЛОКИРА",
       "requestGuardrailTriggered": "ОГРАНИЧИТЕЛ НА ЗАЯВКАТА СЕ АКТИВИРА",
       "responseGuardrailBlocked": "ОГРАНИЧИТЕЛ НА ОТГОВОРА БЛОКИРА",
@@ -468,6 +467,7 @@
       "policiesFailed": "Политиките се провалиха и не са включени в класирането.",
       "rankingAlgorithm": "Алгоритъм за класиране",
       "orchestratorRecap": "ОРКЕСТРАТОРСКО КЛАСИРАНЕ",
+      "capturedText": "Заснет текст",
       "compactor": {
         "check": "ПРОВЕРКА НА КОМПАКТОРА",
         "step": "COMPACTOR {{id}}",
@@ -480,14 +480,14 @@
         "summaryCost": "резюмираща цена",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)",
+      "piiMasked": "PII МАСКИРАНО (обратно)",
       "rewrite": {
         "title": "Rewrite",
-        "model": "Rewrite model",
-        "version": "Transformation version",
-        "cost": "Extra cost",
-        "verification": "Watermark verification",
-        "unavailable": "unavailable (no official detector)"
+        "model": "Преобразуване на модела",
+        "version": "Версия на преобразуването",
+        "cost": "Допълнителна цена",
+        "verification": "Проверка на воден знак",
+        "unavailable": "недостъпно (няма официален детектор)"
       }
     },
     "rankingAlgorithm": {
@@ -839,9 +839,9 @@
         "noLimit": "Без ограничение",
         "maxAgeDays": "Макс. възраст (дни)",
         "maxSizeMb": "Макс. размер (МБ)",
+        "retentionHint": "Историята на използване/фактуриране, по-стара от този брой дни, или надвишаваща този размер, се премахва от активния лог. Оставете двете полета празни за без ограничение на съхранението.",
         "traceContentRetention": "Задържане на записания текст (часове)",
-        "traceContentRetentionHint": "Колко дълго записаният текст на подканата и отговора се запазва в трасетата, преди да бъде изтрит автоматично. По подразбиране 24. 0 = никога не се съхранява. При намаляване, по-стар текст се изтрива в рамките на минута.",
-        "retentionHint": "Историята на използване/фактуриране, по-стара от този брой дни, или надвишаваща този размер, се премахва от активния лог. Оставете двете полета празни за без ограничение на съхранението."
+        "traceContentRetentionHint": "Колко дълго записаният текст на подканата и отговора се запазва в трасетата, преди да бъде изтрит автоматично. По подразбиране 24. 0 = никога не се съхранява. При намаляване, по-стар текст се изтрива в рамките на минута."
       },
       "internationalization": {
         "heading": "Интернационализация",
@@ -1537,10 +1537,10 @@
         "moderationFallbackHint": "Когато доставчик откаже заявка поради правила за съдържанието (с грешка или маркер за отказ в отговора), се опитва друг модел на този рутер при различен доставчик (най-много два). Изключено: клиентът получава оригиналния отказ. Отказаният prompt се изпраща на заместващия модел.",
         "moderationFallbackToggle": "Смяна на модела при отказ от модерация",
         "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
+        "honorRequestedModelHint": "Моделът, наименован от клиента (например този, избран в избирача Claude Desktop Cowork), се сервира точно както е назован, само за моделите на този маршрутизатор; име, което не е едно от моделите на този маршрутизатор, дава 404 грешка. Изключено: правилата за маршрутизиране избират модела и поисканото име е само предпочитание. \"routerly/ada\" винаги използва автоматично маршрутизиране.",
+        "honorRequestedModelToggle": "Сервирайте модела, който клиентът назовава",
+        "keepModelInToolLoop": "Цикли на повикване на инструменти",
+        "keepModelInToolLoopHint": "Докато клиентът изпълнява цикъл на повиквания към инструменти (той връща резултати от инструментите), запазете модела, избран в първия кръг на цикъла, и пропуснете повторното маршрутизиране: няма допълнително повикване на модел за маршрутизиране и няма превключване на модела по време на цикъла. Ако този модел вече не е допустим, се прилага нормалното маршрутизиране. Off: всяко запитване се маршрутизира независимо.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
         "notificationChannels": "Канали за уведомления",
         "notificationChannelsHint": "Също изпращайте събитията на този Router към тези канали, освен към глобално съответстващите канали.",
@@ -1632,12 +1632,12 @@
         "readOnly": "Можеш само да преглеждаш тези правила, не и да ги променяш: необходимо е разрешение router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Embedding модели за клиенти",
+        "hint": "Ембединг модели, които вашите клиенти извикват през този маршрутизатор на /v1/embeddings (напр. за изграждане на векторна база данни). Те никога не се използват за отговор на чат запитвания. Вътрешните политики избираят свой собствен ембединг модел в настройките на политиката.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Няма ембединг модели за клиентите.",
+        "add": "Добави ембединг модел",
+        "remove": "Премахни ембединг модел"
       }
     },
     "optimizer": {
@@ -1652,10 +1652,10 @@
         "ariaLabel": "Профил на оптимизатора",
         "builtinLabel": "{{label}} (вграден)",
         "hint": "Стъпките идват от профила и следват промените му. Редактирайте ги в страницата Профили, или превключете на Персонализирано, за да започнете от копие на тях.",
-        "none": "Без профил",
-        "noneHint": "Няма оптимизаторски изпълнения на този Routerly. Запазените стъпки под Персонализирани се пазят, но не се използват.",
         "disabledSuffix": "(деактивиран)",
-        "thresholdSuffix": ", праг {{threshold}}"
+        "thresholdSuffix": ", праг {{threshold}}",
+        "none": "Без профил",
+        "noneHint": "Няма оптимизаторски изпълнения на този Routerly. Запазените стъпки под Персонализирани се пазят, но не се използват."
       },
       "customHint": "Плъзнете за пренареждане, превключете за активиране. Някои оптимизатори използват праг, който контролира колко агресивно съкращават.",
       "saveButton": "Запазване на оптимизаторите",
@@ -1841,8 +1841,8 @@
         "removeFailed": "Грешка при премахване на член"
       },
       "access": {
-        "creator": "Creator (does not restrict)",
-        "assigned": "Assigned (limits to its routers)"
+        "creator": "Създател (не ограничава)",
+        "assigned": "Назначен (ограничава до собствените му маршрутизатори)"
       }
     },
     "security": {
@@ -1856,17 +1856,17 @@
         "ariaLabel": "Профил за сигурност",
         "builtinLabel": "{{label}} (вграден)",
         "hint": "Ограничителите и политиките за лични данни идват от профила и следват промените му. Редактирайте ги в страницата Профили, или превключете на Персонализирано, за да започнете от копие на тях.",
-        "none": "Без профил",
-        "noneHint": "Няма активни правила за защита и политика за лични данни на този рутер. Правилата, запазени под Потребителски, се пазят, но не се използват.",
         "blockingSuffix": ", блокиране",
         "disabledSuffix": ", деактивирано",
-        "piiRedaction": "Редактиране на лични данни ({{target}})"
+        "piiRedaction": "Редактиране на лични данни ({{target}})",
+        "none": "Без профил",
+        "noneHint": "Няма активни правила за защита и политика за лични данни на този рутер. Правилата, запазени под Потребителски, се пазят, но не се използват."
       },
       "effective": {
-        "title": "Applies on this router",
-        "empty": "Nothing: no guardrail and no PII redaction.",
-        "loading": "Loading what applies",
-        "failed": "Could not load what applies on this router"
+        "title": "Приложимо за този маршрутизатор.",
+        "empty": "Нищо: няма ограничителна мярка и няма премахване на PII.",
+        "loading": "Зареждане на приложимото",
+        "failed": "Не може да се зареди приложимото за този маршрутизатор."
       },
       "saveButton": "Запазване на настройките за сигурност",
       "saved": "Запазено!",
@@ -1878,14 +1878,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Незапазена промяна: този Router ще използва собствените си персонализирани настройки. Нищо няма да се приложи, докато не запазите.",
-      "pendingNone": "Незапазена промяна: този рутер няма да използва профил. Нищо не се прилага докато не запазите.",
       "pendingProfile": "Незапазена промяна: този Router ще използва профила “{{label}}”. Нищо няма да се приложи, докато не запазите.",
       "discard": "Премахни промяната",
       "startFromAria": "Започни персонализирани настройки от профил",
       "startFromPlaceholder": "Започни от профил…",
       "startFromButton": "Копирай в персонализирани настройки",
       "replaceConfirm": "Това заменя текущите персонализирани настройки в редактора с копие на профила. Запазените настройки се променят само когато запазите.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Незапазена промяна: този рутер няма да използва профил. Нищо не се прилага докато не запазите."
     },
     "compactor": {
       "title": "Compactor",
@@ -1924,7 +1924,7 @@
         "add": "+ Добави правило",
         "on": "On",
         "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepHint": "Последните елементи остават непроменени. По подразбиране: автоматично."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1937,44 +1937,44 @@
       },
       "sections": {
         "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
+          "title": "Проверка на заявката",
+          "note": "Изпълнява се преди всяко компактиране, при всеки опит."
         },
         "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
+          "title": "Кога и колко",
+          "note": "Определя кога политиките по-долу се изпълняват и колко малка трябва да бъде заявката."
         }
       },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Политиките никога не се изпълняват.",
+        "if-needed": "Политиките се изпълняват само когато заявката не пасва на прозореца.",
+        "over-threshold": "Политиките се изпълняват, когато заявката надвиши целта.",
+        "always": "Политиките се изпълняват на всяка заявка."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "modeDefault": "По подразбиране: само ако е нужно.",
+      "targetHint": "По подразбиране {{value}}. Компацията спира, когато заявката е под този дял от прозореца.",
+      "classesNote": "Какви промени може да направи една политика. Политика от клас, който е изключен, се пропуска. По подразбиране: Без загуба и възстановимо.",
       "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
+        "lossless": "Няма загуба на информация.",
+        "recoverable": "Информацията се премахва, но агентът може да я възстанови, например като изпълни отново инструмент.",
+        "lossy": "Информацията се губи завинаги."
       },
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Изчисти резултатите от инструментите",
+          "description": "Замества съдържанието на старите резултати от инструмента с кратък фрагмент. Агентът може да стартира инструмента отново."
         },
         "condense": {
           "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "description": "Свива старите реплики в компактна форма и запазва последните актуални."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Резюме на LLM",
+          "description": "Обобщава най-старите реплики с модел. Изисква един допълнителен повик към модела, кеширан за сесията."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Изрежи най-старите",
+          "description": "Премахва най-старите реплики, докато заявката пасва на целта."
         }
       }
     },
@@ -1985,73 +1985,73 @@
       "noPolicies": "Няма политики"
     },
     "rewrite": {
-      "title": "Response rewrite",
-      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
-      "noPermission": "You don't have permission to view the response rewrite.",
-      "model": "Rewrite model",
-      "noModel": "Choose a model",
-      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
-      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "title": "Преформулиране на отговора",
+      "description": "Преформулира финалния текст на отговора с модел по ваш избор, за да намали статистическите водни знаци. По подразбиране е изключено. Работи веднъж, след останалите проверки на отговора, и никога не доказва, че водния знак е изчезнал: няма официален детектор, така че следата казва \"verification unavailable\".",
+      "noPermission": "Нямате разрешение да прегледате преписването на отговора.",
+      "model": "Модел за преписване на отговора",
+      "noModel": "Избери модел",
+      "modelHint": "Използвайте модел, чиято обработка не добавя воден знак, например локален Ollama модел. Текстът на отговора се изпраща към него.",
+      "privacy": "Поверителност: текстът на отговора (вече почистен според правилата за PII) се изпраща към модела за преписване. При използване на отдалечен модел данните остават извън вашата инфраструктура. Проверете условията за ползване на доставчика и вашите задължения за прозрачност (EU AI Act) преди публикуване на преписания текст.",
       "intensity": "Intensity",
       "intensities": {
         "light": "Light",
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
-      "maxInput": "Longest answer to rewrite (characters)",
-      "maxOutput": "Longest rewrite accepted (characters)",
-      "maxCost": "Extra cost cap per rewrite (USD)",
-      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
-      "streamMaxChars": "Streaming: characters held before the rewrite",
-      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
-      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
-      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "timeout": "Таймаут (мс)",
+      "maxInput": "Най-дългият отговор за пренаписване (символи)",
+      "maxOutput": "Най-дългото приемано пренаписване (символи)",
+      "maxCost": "Граница на допълнителната цена за пренаписване (USD)",
+      "maxCostHint": "Празно: няма граница. Пренаписването, което може да струва повече, се пропуска.",
+      "streamMaxChars": "Стрийминг: символи, задържани преди пренаписването",
+      "streamTimeout": "Стрийминг: време за събиране на отговора (ms)",
+      "streamHint": "При включен стрийминг отговорът се задържа, докато не бъде пренаписан, така че първият байт пристига по-късно. Ако превиши лимита, се доставя оригиналът.",
+      "excluded": "Не е пренаписано: грешки, откази, повиквания на инструменти, JSON изход, изображения и аудио, код, цитати и Anthropic native passthrough. Причината е в трасето.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
       "errors": {
-        "loadFailed": "Failed to load models",
-        "saveFailed": "Error saving rewrite",
-        "modelRequired": "Pick a rewrite model.",
-        "invalidNumber": "Enter a positive number."
+        "loadFailed": "Не успях да заредя моделите",
+        "saveFailed": "Грешка при запазване на пренаписването",
+        "modelRequired": "Изберете модел за пренаписване.",
+        "invalidNumber": "Въведете положително число."
       },
-      "defaultValue": "Default: {{value}}.",
-      "intensityHint": "How much the wording changes.",
-      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
-      "maxInputHint": "Longer answers are delivered as they are.",
-      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
-      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
-      "streamTimeoutHint": "Over it, the original is delivered.",
+      "defaultValue": "По подразбиране: {{value}}.",
+      "intensityHint": "Колко силно се променя формулировката.",
+      "timeoutHint": "Времето за едно пренаписване; над него се доставя оригиналът.",
+      "maxInputHint": "По-дълги отговори се доставят както са.",
+      "maxOutputHint": "По-дългото пренаписване се отхвърля и оригиналът се доставя.",
+      "streamMaxCharsHint": "Текстът на отговора се задържа преди стартирането на пренаписването.",
+      "streamTimeoutHint": "Над времето, оригиналът се доставя.",
       "policies": {
         "title": "Policies",
         "on": "on",
         "off": "off",
         "answer": {
-          "title": "Rewrite the answer",
-          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+          "title": "Пренаписване на отговора",
+          "description": "Пренаписва финалния текстов отговор с модела по-долу. Изключено: отговорите се доставят както са, без допълнителни повиквания и без допълнителни разходи."
         }
       },
       "groups": {
         "limits": {
           "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "subtitle": "Какво се пренаписва и за колко дълго."
         },
         "streaming": {
           "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "subtitle": "Как се задържат отговорите, когато клиентът поиска стрийминг."
         },
         "cost": {
           "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "subtitle": "Лимит на разходите за извикване на пренаписване."
         }
       }
     },
     "callConfig": {
-      "save": "Save call settings",
+      "save": "Запазване на настройките за повикване",
       "saving": "Saving...",
       "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "saveFailed": "Грешка при запазване на настройките за повикване"
     }
   },
   "connections": {
@@ -2145,25 +2145,25 @@
         "hint": "Добавя моделите от каталога на доставчика към тази връзка, изключени. Включете желаните за маршрутизиране."
       },
       "quota": {
-        "title": "Real quota",
-        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
-        "header": "Read the provider's limit headers",
-        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
-        "headerMaxAge": "Header reading valid for (seconds)",
-        "headerMaxAgePlaceholder": "Until the provider's reset",
-        "declared": "Declared windows",
-        "declaredEmpty": "No window declared.",
+        "title": "Реална квота",
+        "desc": "Къде Routerly чете оставащата квота за този акаунт, в реда: заглавки за лимити на доставчика, след това посочената стойност, след това мярката на Routerly. Неразпределените източници не променят нищо.",
+        "header": "Четене на заглавките за лимита на доставчика",
+        "headerHint": "Вземани от всеки отговор, независимо дали е стрийминг. Няма допълнителни повиквания към доставчика.",
+        "headerMaxAge": "Заглавките са валидни за (секунди)",
+        "headerMaxAgePlaceholder": "До нулирането на доставчика",
+        "declared": "Декларирани прозорци",
+        "declaredEmpty": "Няма обявен прозорец.",
         "window": "Window",
         "unit": "Unit",
-        "unit_percent": "Percent used",
+        "unit_percent": "Използван процент",
         "unit_units": "Units",
         "used": "Used",
         "limit": "Limit",
-        "limitRequired": "The limit is required for units.",
-        "resetsAt": "Resets at (UTC, optional)",
-        "declaredAt": "Read at {{at}} UTC",
+        "limitRequired": "Лимитът е задължителен за единици.",
+        "resetsAt": "Нулира се в (UTC, по избор)",
+        "declaredAt": "Прочетено в {{at}} UTC",
         "remove": "Remove",
-        "add": "Add a window"
+        "add": "Добави прозорец"
       }
     },
     "tree": {
@@ -2174,7 +2174,7 @@
       "addModel": "Добавяне на модел",
       "discover": "Откриване на модели",
       "orphans": "Модели без връзка ({{count}})",
-      "search": "Filter connections and models…",
+      "search": "Филтриране на връзките и моделите…",
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
@@ -2563,9 +2563,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Използван от: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Използван от: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Токени на съдията на ограничителя",
       "stop": "Стоп",
       "inputPlaceholder": "Изпратете същото съобщение до двата модела..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Поставете токен"
     }
   },
   "help": {
@@ -3487,7 +3491,6 @@
   },
   "callConfig": {
     "title": "Конфигурация на повикване",
-    "hint": "Позволете на Router да задава усилието, максималните изходни токени и детайлността за всяка заявка според очакваната й сложност. По подразбиране е изключено: когато е изключено, горното повикване не се променя.",
     "fromProfileHint": "Показва конфигурацията на назначения маршрутиращ профил. Редактирайте я на страницата с профила.",
     "enable": "Включване на конфигурацията за повикване",
     "disabled": "Конфигурацията за повикване е изключена. Заявките се препращат с параметрите, изпратени от клиента.",
@@ -3533,13 +3536,22 @@
       "skipped": "skipped",
       "none": "Няма настройки",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "неуспешно",
+        "timeout": "изтекло"
+      },
+      "policyWeight": "тегло {{weight}}",
+      "fallback": "Няма отговор от политика: използван беше нивото за входни токени."
     },
     "editProfile": "Редактирай профила",
     "clientPolicyHint": "Изкл.: стойността, която клиентът вече изпраща, се запазва. Вкл.: стойността на рутера я замества.",
     "error": {
       "invalid_max_output_tokens": "Максималният изход трябва да е цяло число между {{min}} и {{max}}.",
-      "invalid_thresholds": "Прагът за средна сложност трябва да е по-нисък от прага за висока."
+      "invalid_thresholds": "Прагът за средна сложност трябва да е по-нисък от прага за висока.",
+      "duplicate_policy": "Всяка политика може да се появи само веднъж.",
+      "policy_model_required": "Изберете модел за всяка активирана политика, базирана на модел.",
+      "invalid_policy_timeout": "Времето за изчакване трябва да е между 500 и 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3571,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Прегледът използва само политиката за входни токени: политиките, базирани на модел, четат реалната заявка и не са симулирани тук."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Политики, които определят сложността",
+      "intro": "Като и политиките за маршрутизиране, те образуват подреден списък: първата тежи най-много, последната най-малко. Всички активирани се изпълняват паралелно, след което техните отговори се комбинират със същото тегловно оценяване, което маршрутирането използва.",
+      "type": {
+        "tokens": "Входни токени",
+        "llm": "Малък чат модел",
+        "decision": "Модел за вземане на решения"
+      },
+      "hint": {
+        "tokens": "Механично: брои приблизителните входни токени спрямо двете долни граници по-долу. Мгновено, безплатно и винаги базова безопасна основа.",
+        "llm": "Малък бърз чат модел чете заявката и препоръчва сложността. Това струва още един повик (видим в Usage и в проследяването). Кратък въпрос все още може да се нуждае от много разсъждения: тази политика вижда това.",
+        "decision": "Политика за вземане на решения (не е чат модел) класифицира заявката. По-евтин и по-бърз от чат модел."
+      },
+      "model": "Модел",
+      "modelPlaceholder": "Избери модел",
+      "timeout": "Изчакай най-много (ms)",
+      "moveUp": "Премести {{name}} нагоре",
+      "moveDown": "Премести {{name}} надолу",
+      "combine": "Политика, която се проваля или отговори твърде бавно, се изключва: заявката никога не се проваля, а при липса на полезен отговор се използва нивото за входни токени."
+    }
   },
   "privacy": {
     "title": "Поверителност",

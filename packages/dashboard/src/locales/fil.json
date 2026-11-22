@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Guardrail judge tokens",
       "stop": "Ihinto",
       "inputPlaceholder": "Ipadala ang parehong mensahe sa dalawang model..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Mag-paste ng token"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "skipped",
       "none": "walang mga setting",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "nabigo",
+        "timeout": "nag-timeout"
+      },
+      "policyWeight": "timbang {{weight}}",
+      "fallback": "Walang sagot mula sa anumang patakaran: ginamit ang antas ng input-token."
     },
     "editProfile": "I-edit ang profile",
     "clientPolicyHint": "Off: pinananatili ang value na ipinapadala na ng client. On: papalitan ito ng value ng router.",
     "error": {
       "invalid_max_output_tokens": "Ang max output tokens ay dapat integer sa pagitan ng {{min}} at {{max}}.",
-      "invalid_thresholds": "Dapat mas mababa ang medium threshold kaysa sa high threshold."
+      "invalid_thresholds": "Dapat mas mababa ang medium threshold kaysa sa high threshold.",
+      "duplicate_policy": "Bawat patakaran ay maaaring lumabas ng isang beses lamang.",
+      "policy_model_required": "Pumili ng Model para sa bawat aktibong patakarang batay sa modelo.",
+      "invalid_policy_timeout": "Ang oras ng paghihintay ay dapat nasa pagitan ng 500 at 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Ang preview ay gumagamit lamang ng input-token na patakaran: binabasa ng mga patakarang batay sa modelo ang totoong kahilingan at hindi ito sinusubukan dito."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Mga polisiya na nagdidikta ng antas ng kumplikado",
+      "intro": "Katulad ng mga patakaran sa routing, bumubuo ang mga ito ng isang nakahanay na listahan: ang una ay may pinakamatimbang, ang huli ang pinakakaunti. Lahat ng mga aktibong patakarang ito ay tumatakbo nang sabay-sabay, pagkatapos ang kanilang mga sagot ay pinagsasama gamit ang parehong timbang na pagsusukat na ginagamit ng routing.",
+      "type": {
+        "tokens": "Mga input tokens",
+        "llm": "Maliit na chat Model",
+        "decision": "Desisyon Model"
+      },
+      "hint": {
+        "tokens": "Mechanical: Binibilang nito ang tinatayang input tokens laban sa dalawang threshold na nasa ibaba. Agad, libre, at laging ligtas na base.",
+        "llm": "Isang Maliit at mabilis na chat Model ang bumabasa ng kahilingan at nagrerekomenda ng antas ng kumplikado. May karagdagang isang tawag (makikita sa Usage at sa trace). Kahit maikling tanong, maaaring kailanganin pa rin ng maraming pangangatwiran: nakikita ng patakarang ito iyon.",
+        "decision": "Isang Desisyon Model (hindi chat Model) ang nag-uuri ng kahilingan. Mas mura at mas mabilis kaysa sa isang chat Model."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Pumili ng Model",
+      "timeout": "Hihintayin ng hindi hihigit sa (ms)",
+      "moveUp": "Ilipat ang {{name}} pataas",
+      "moveDown": "Ilipat ang {{name}} pababa",
+      "combine": "Isang patakaran na nabigo o mahuli ang sagot ay hindi isasama: hindi kailanman nabibigo ang kahilingan, at kung walang maaasahang sagot, ginagamit ang antas ng input-token."
+    }
   },
   "privacy": {
     "title": "Pribado",

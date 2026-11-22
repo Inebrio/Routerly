@@ -729,6 +729,9 @@ td .badge {
   outline: none;
 }
 
+/* Compact control for dense toolbars (Playground token/router bar, ROUT-589). */
+.form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
+
 .form-input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -1431,6 +1434,10 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .call-config-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .call-config-field > .form-label { font-size: 0.75rem; margin: 0; }
 .call-config-policies { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.call-config-policy { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--bg-surface); }
+.call-config-policy-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.call-config-policy-order { display: inline-flex; gap: 2px; }
+.call-config-policy-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .call-config-thresholds { display: flex; flex-wrap: wrap; gap: 12px; }
 .call-config-thresholds > div { width: 170px; max-width: 100%; }
 .call-config-note { font-size: 0.75rem; color: var(--text-muted); margin: 0; line-height: 1.45; }

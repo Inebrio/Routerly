@@ -3096,6 +3096,10 @@
       "placeholderB": "come A",
       "unknownToken": "Token non riconosciuto"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Incolla un token"
+    },
     "presets": {
       "button": "Template",
       "panelTitle": "Template",
@@ -3533,13 +3537,22 @@
       "skipped": "saltati",
       "none": "nessuna impostazione",
       "yes": "sì",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "fallito",
+        "timeout": "scaduto"
+      },
+      "policyWeight": "peso {{weight}}",
+      "fallback": "Nessuna policy ha risposto: è stato utilizzato il livello input-token."
     },
     "editProfile": "Modifica profilo",
     "clientPolicyHint": "Off: un valore già inviato dal client viene mantenuto. On: il valore del router lo sostituisce.",
     "error": {
       "invalid_max_output_tokens": "Il massimo di token in output deve essere un intero compreso tra {{min}} e {{max}}.",
-      "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta."
+      "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta.",
+      "duplicate_policy": "Ogni policy può comparire solo una volta.",
+      "policy_model_required": "Scegli un modello per ogni policy basata su modello abilitata.",
+      "invalid_policy_timeout": "Il tempo di attesa deve essere tra 500 e 60000 ms."
     },
     "intro": {
       "what": "La configurazione delle chiamate decide COME viene chiamato il modello scelto: livello di ragionamento (effort), token massimi in uscita e verbosità, in base alla dimensione stimata di ogni richiesta.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "token in ingresso",
       "tools": "con strumenti",
       "invalid": "Inserisci un numero di token, 0 o più.",
-      "result": "Una richiesta da {{tokens}} token è di fascia {{tier}}. Viene chiamata con:"
+      "result": "Una richiesta da {{tokens}} token è di fascia {{tier}}. Viene chiamata con:",
+      "mechanicalOnly": "L'anteprima utilizza solo la policy input-token: le policy basate sul modello leggono la richiesta reale e non sono simulate qui."
     },
     "warning": {
       "low_tier_high_effort": "La fascia Low chiede effort High, il contrario del suo scopo. Verifica che sia voluto.",
       "tier_inverted": "{{setting}}: {{lower}} è impostato più alto di {{higher}}. Le richieste piccole ottengono più di quelle grandi. Verifica che sia voluto."
     },
     "evidence": "Per vedere che funziona, apri le chiamate in Usage: il dettaglio mostra fascia, origine (router o profilo) e impostazioni applicate o saltate; la voce di trace \"router:call-config\" mostra come è stata decisa la fascia.",
-    "evidenceLink": "Apri le chiamate di questo router in Usage"
+    "evidenceLink": "Apri le chiamate di questo router in Usage",
+    "policies": {
+      "title": "Politiche che determinano la complessità",
+      "intro": "Come le policy di instradamento, queste formano un elenco ordinato: la prima ha il peso maggiore, l'ultima il peso minore. Tutte le policy abilitate vengono eseguite in parallelo e poi le loro risposte vengono combinate con lo stesso punteggio ponderato utilizzato dall'instradamento.",
+      "type": {
+        "tokens": "Token di input",
+        "llm": "Piccolo modello di chat",
+        "decision": "Modello di decisione"
+      },
+      "hint": {
+        "tokens": "Meccanico: conta i token di input stimati rispetto alle due soglie indicate di seguito. Istantaneo, gratuito e sempre la base sicura.",
+        "llm": "Un piccolo modello di chat veloce legge la richiesta e ne consiglia la complessità. Richiede una chiamata extra (visibile in Usage e nel trace). Una domanda breve può comunque richiedere molto ragionamento: questa policy lo rileva.",
+        "decision": "Un modello di decisione (non un modello di chat) classifica la richiesta. Più economico e più veloce di un modello di chat."
+      },
+      "model": "Modello",
+      "modelPlaceholder": "Scegli un modello",
+      "timeout": "Tempo massimo di attesa (ms)",
+      "moveUp": "Sposta {{name}} su",
+      "moveDown": "Sposta {{name}} in basso",
+      "combine": "Una policy che fallisce o risponde troppo tardi viene scartata: la richiesta non fallisce mai e, senza una risposta utilizzabile, viene utilizzato il livello input-token."
+    }
   },
   "privacy": {
     "title": "Privacy",

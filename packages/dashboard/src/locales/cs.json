@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Tokeny hodnotícího ochranného mechanismu",
       "stop": "Zastavit",
       "inputPlaceholder": "Odešlete stejnou zprávu oběma modelům..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Vložte token"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "skipped",
       "none": "žádná nastavení",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "selhalo",
+        "timeout": "vypršelo"
+      },
+      "policyWeight": "váha {{weight}}",
+      "fallback": "Žádná politika neodpověděla: byla použita úroveň vstupních tokenů."
     },
     "editProfile": "Upravit profil",
     "clientPolicyHint": "Vypnuto: hodnota, kterou klient již posílá, se ponechá. Zapnuto: nahradí ji hodnota routeru.",
     "error": {
       "invalid_max_output_tokens": "Maximum výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
-      "invalid_thresholds": "Práh střední složitosti musí být nižší než práh vysoké složitosti."
+      "invalid_thresholds": "Práh střední složitosti musí být nižší než práh vysoké složitosti.",
+      "duplicate_policy": "Každá politika se může objevit pouze jednou.",
+      "policy_model_required": "Vyberte model pro každou povolenou politiku založenou na modelu.",
+      "invalid_policy_timeout": "Doba čekání musí být mezi 500 a 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Náhled používá pouze politiku input-token: politiky založené na modelu čtou skutečný požadavek a zde nejsou simulovány."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Politiky určující složitost",
+      "intro": "Stejně jako routovací politiky tvoří tyto uspořádaný seznam: první má největší váhu, poslední nejmenší. Všechny povolené běží paralelně a poté jsou jejich odpovědi sloučeny se stejným váženým skórováním, které routování používá.",
+      "type": {
+        "tokens": "Vstupní tokeny",
+        "llm": "Malý chatovací model",
+        "decision": "Rozhodovací model"
+      },
+      "hint": {
+        "tokens": "Mechanické: počítá odhadované vstupní tokeny vůči níže uvedeným dvěma prahům. Okamžité, zdarma a vždy bezpečný základ.",
+        "llm": "Malý, rychlý chatovací model přečte požadavek a doporučí složitost. Stojí jeden další hovor (viditelný v Usage a v trace). Krátká otázka může stále vyžadovat hodně uvažování: tato politika to vidí.",
+        "decision": "Rozhodovací model (ne chatovací model) klasifikuje požadavek. Je levnější a rychlejší než chat model."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Vyberte model",
+      "timeout": "Počkejte nejvýše (ms)",
+      "moveUp": "Přesuňte {{name}} nahoru",
+      "moveDown": "Přesuňte {{name}} dolů",
+      "combine": "Politika, která selže nebo odpoví příliš pozdě, je vyřazena: požadavek se nikdy neukončí s chybou a pokud není k dispozici použitelná odpověď, použije se úroveň vstupních tokenů."
+    }
   },
   "privacy": {
     "title": "Ochrana soukromí",

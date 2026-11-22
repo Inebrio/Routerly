@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "ગાર્ડરેલ જજ ટોકન્સ",
       "stop": "બંધ કરો",
       "inputPlaceholder": "બંને મોડલ્સ તર્ફે આપવું આ જ સંદેશ..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "ટોકન પેસ્ટ કરો"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "skipped",
       "none": "કોઈ સેટિંગ્સ નથી",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "નિષ્ફળ",
+        "timeout": "ટાઈમઆઉટ થયું"
+      },
+      "policyWeight": "વજન {{weight}}",
+      "fallback": "કોઈ નીતિએ જવાબ ન આપ્યો: input-token સ્તરનો ઉપયોગ કરવામાં આવ્યો."
     },
     "editProfile": "પ્રોફાઇલ સંપાદિત કરો",
     "clientPolicyHint": "બંધ: ક્લાયન્ટ પહેલેથી મોકલે છે તે કિંમત રહેશે. ચાલુ: રાઉટરની કિંમત તેને બદલશે.",
     "error": {
       "invalid_max_output_tokens": "મહત્તમ આઉટપુટ ટોકન્સ {{min}} અને {{max}} વચ્ચેની પૂર્ણાંક સંખ્યા હોવી જોઈએ.",
-      "invalid_thresholds": "મધ્યમ થ્રેશોલ્ડ ઉચ્ચ થ્રેશોલ્ડ કરતાં ઓછી હોવી જોઈએ."
+      "invalid_thresholds": "મધ્યમ થ્રેશોલ્ડ ઉચ્ચ થ્રેશોલ્ડ કરતાં ઓછી હોવી જોઈએ.",
+      "duplicate_policy": "દરેક નીતિ માત્ર એક વાર દેખાઈ શકે.",
+      "policy_model_required": "દરેક સક્રિય model-based નીતિ માટે એક model પસંદ કરો.",
+      "invalid_policy_timeout": "આ રાહત સમય 500 થી 60000 ms વચ્ચે હોવો જોઈએ."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "પ્રિવ્યુ માત્ર input-token નીતિનો ઉપયોગ કરે છે: model-based નીતિઓ વાસ્તવિક વિનંતી વાંચે છે અને અહીં તેનો અનુકરણ કરવામાં આવતું નથી."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "જટિલતા નક્કી કરતી નીતિઓ",
+      "intro": "રાઉટિંગ નીતિઓની જેમ, આ પણ ક્રમબદ્ધ યાદી બનાવે છે: પહેલો નીતિ સૌથી વધુ ભાર મૂકે છે, છેલ્લો નીતિ સૌથી ઓછી. સક્રિય તમામ નીતિઓ સમાન સમયે ચાલે છે, ત્યારબાદ તેમના જવાબોને તે જ વજનવાળા સ્કોરિંગથી સંયોજિત કરવામાં આવે છે.",
+      "type": {
+        "tokens": "ઇનપુટ tokens",
+        "llm": "Small chat model",
+        "decision": "Decision model"
+      },
+      "hint": {
+        "tokens": "Mechanical: આ અંદાજિત input tokensની ગણતરી નીચેના બે thresholds સામે કરે છે. ઇન્સ્ટન્ટ, મુક્ત, અને હંમેશા સુરક્ષિત આધાર.",
+        "llm": "એક નાનું, ઝડપી ચેટ મોડેલ વિનંતી વાંચે છે અને જટિલતાની ભલામણ કરે છે. આ એક વધારાની કૉલ ખર્ચે (Usage અને traceમાં દેખાય છે). એક સંક્ષિપ્ત પ્રશ્ન હજી પણ ઘણું વિચારવાનું હોઈ શકે: આ નીતિ તેને જુવે છે.",
+        "decision": "એક નિર્ણય મોડેલ (ચેટ મોડેલ નહીં) વિનંતીને વર્ગીકૃત કરે છે. ચેટ મોડેલની તુલનામાં સસ્તું અને ઝડપી."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Choose a model",
+      "timeout": "સર્વોચ્ચ રાહ (ms) સુધી",
+      "moveUp": "{{name}} ને ઉપર મૂકો",
+      "moveDown": "{{name}} ને નીચે મૂકો",
+      "combine": "જે નીતિ નિષ્ફળ થાય અથવા ખૂબ મોડે જવાબ આપે તેને છોડવામાં આવે: વિનંતી ક્યારેય નિષ્ફળ થતી નથી, અને કોઈ ઉપયોગી જવાબ ન મળતા input-token સ્તરનો ઉપયોગ થાય છે."
+    }
   },
   "privacy": {
     "title": "નિજતા",

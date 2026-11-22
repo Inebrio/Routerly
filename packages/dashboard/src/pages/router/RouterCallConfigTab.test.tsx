@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterCallConfigTab } from './RouterCallConfigTab';
 
-vi.mock('../../api', () => ({ updateRouter: vi.fn(), getProfiles: vi.fn() }));
+vi.mock('../../api', () => ({ updateRouter: vi.fn(), getProfiles: vi.fn(), getModels: () => Promise.resolve([]) }));
 vi.mock('../../AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('../../components/SearchableSelect', () => ({
   SearchableSelect: ({ options, value, onChange, ariaLabel, disabled }: {

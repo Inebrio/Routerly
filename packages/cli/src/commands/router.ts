@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
-import { readCallConfigArg, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
+import { readCallConfigArg, parseCallPolicies, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
@@ -1368,7 +1368,7 @@ function parseThresholds(raw: string): { mediumFromTokens: number; highFromToken
 
 interface CallConfigSetOpts {
   enable?: boolean; disable?: boolean; tier?: string; effort?: string; maxOutputTokens?: string;
-  verbosity?: string; clientValues?: string; thresholds?: string; fromFile?: string; json?: boolean;
+  verbosity?: string; clientValues?: string; thresholds?: string; policies?: string; fromFile?: string; json?: boolean;
 }
 
 /** Router PUT needs the identity fields; mirrors `router routing update`. */
@@ -1452,10 +1452,12 @@ Examples:
     .option('--verbosity <level>', 'Verbosity for --tier: low, medium, high or unset')
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
+    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[@ms], decision=<model>[@ms]; "-" before a name switches it off; "default" = tokens only')
     .option('--from-file <path>', 'Replace the whole config from a JSON file (applied before the other options)')
     .option('--json', 'Output the saved router as JSON')
     .addHelpText('after', `
 Examples:
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
   routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
   routerly router call-config set my-api --tier high --effort high --max-output-tokens unset
   routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
@@ -1503,6 +1505,10 @@ Examples:
         }
         if (opts.clientValues) cc.clientValues = { ...cc.clientValues, ...parseClientValues(opts.clientValues) };
         if (opts.thresholds) cc.thresholds = parseThresholds(opts.thresholds);
+        if (opts.policies) {
+          const policies = parseCallPolicies(opts.policies);
+          if (policies) cc.policies = policies; else delete cc.policies;
+        }
 
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));
@@ -2005,6 +2011,34 @@ Examples:
           ]);
         }
         console.log(table.toString());
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── router chat ─────────────────────────────────────────────────────────────
+  // Same capability as the dashboard playground router selector: the service adds the router's token.
+  cmd.command('chat <router> <message>')
+    .description('Send one message to a router through the playground proxy (no token needed; uses your login)')
+    .option('--model <id>', 'Model id (default: the router routing model, else its first model)')
+    .option('--json', 'Output the raw response JSON')
+    .addHelpText('after', `
+Needs router:read and token:read; the router must have a valid token.
+
+Examples:
+  routerly router chat my-api "Say hello"
+  routerly router chat my-api "Say hello" --model openai/gpt-4o --json
+`)
+    .action(async (nameOrId: string, message: string, opts: { model?: string; json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        const model = opts.model ?? router.routingModelId ?? router.models[0]?.modelId ?? '';
+        const res = await api<{ choices?: Array<{ message?: { content?: string } }> }>(
+          'POST', `/api/routers/${encodeURIComponent(router.id)}/playground/chat/completions`,
+          { model, messages: [{ role: 'user', content: message }], stream: false },
+        );
+        console.log(opts.json ? JSON.stringify(res, null, 2) : (res.choices?.[0]?.message?.content ?? ''));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

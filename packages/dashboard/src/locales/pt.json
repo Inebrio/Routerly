@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "Tokens de juiz de proteção",
       "stop": "Parar",
       "inputPlaceholder": "Envie a mesma mensagem para ambos os modelos..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Colar um token"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "ignorados",
       "none": "sem definições",
       "yes": "sim",
-      "no": "não"
+      "no": "não",
+      "policyStatus": {
+        "failed": "falhou",
+        "timeout": "tempo esgotado"
+      },
+      "policyWeight": "peso {{weight}}",
+      "fallback": "Nenhuma política respondeu: utilizou-se o nível input-token."
     },
     "editProfile": "Editar perfil",
     "clientPolicyHint": "Desativado: um valor que o cliente já envia é mantido. Ativado: o valor do router substitui-o.",
     "error": {
       "invalid_max_output_tokens": "O máximo de tokens de saída tem de ser um inteiro entre {{min}} e {{max}}.",
-      "invalid_thresholds": "O limiar médio tem de ser inferior ao limiar alto."
+      "invalid_thresholds": "O limiar médio tem de ser inferior ao limiar alto.",
+      "duplicate_policy": "Cada política pode aparecer apenas uma vez.",
+      "policy_model_required": "Escolha um modelo para cada política baseada em modelo ativada.",
+      "invalid_policy_timeout": "O tempo de espera deve estar entre 500 e 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "A pré-visualização usa apenas a política de input-token: as políticas baseadas em modelo leem a requisição real e não são simuladas aqui."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Políticas que decidem a complexidade",
+      "intro": "Tal como as políticas de roteamento, estas formam uma lista ordenada: a primeira tem mais peso, a última menos. Todas as políticas ativas funcionam em parallel, e as suas respostas são combinadas com a mesma ponderação que o roteamento utiliza.",
+      "type": {
+        "tokens": "Tokens de entrada",
+        "llm": "Modelo de chat pequeno",
+        "decision": "Modelo de decisão"
+      },
+      "hint": {
+        "tokens": "Mecânico: conta os tokens de entrada estimados em relação aos dois limiares abaixo. Instantâneo, gratuito e sempre a base segura.",
+        "llm": "Um modelo de chat pequeno e rápido lê o pedido e recomenda a complexidade. Custa uma chamada extra (visível em Usage e no trace). Uma pergunta curta ainda pode exigir muito raciocínio: esta política vê isso.",
+        "decision": "Um modelo de decisão (não um modelo de chat) classifica o pedido. Mais barato e rápido do que um modelo de chat."
+      },
+      "model": "Modelo",
+      "modelPlaceholder": "Escolha um modelo",
+      "timeout": "Espere no máximo (ms)",
+      "moveUp": "Mover {{name}} para cima",
+      "moveDown": "Mover {{name}} para baixo",
+      "combine": "Uma política que falha ou responde tarde demais fica de fora: a requisição nunca falha, e com nenhuma resposta utilizável utiliza-se o nível input-token."
+    }
   },
   "privacy": {
     "title": "Privacidade",

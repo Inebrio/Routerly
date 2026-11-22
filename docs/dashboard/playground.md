@@ -13,8 +13,8 @@ The Playground lets you send chat requests directly from the browser without wri
 
 ![Playground empty state showing the Token field, chat area, and Debug panel](../assets/screenshot-playground.png)
 
-1. Open **Playground** from the sidebar, or from a router's page (**Playground** button: the router is preselected, you still paste a token to send)
-2. Enter a **Router Token** in the Token field (top right): paste an `sk-rt-...` token from any router you have access to
+1. Open **Playground** from the sidebar, or from a router's page (**Playground** button: the router is preselected in the selector)
+2. Pick a **router** in the selector (top right): the Playground uses one of its tokens for you, nothing to paste. The token stays inside the service: it never reaches the browser, the page or the logs. You need the `router:read` and `token:read` permissions and the router needs a valid (not expired) token; the selector lists routers that have tokens. Or choose **Paste a token** and enter an `sk-rt-...` token yourself, as before (this is also the way to try a router with no token of yours)
 3. Type a message in the input box at the bottom and press **Send** (or `Enter`)
 
 ---

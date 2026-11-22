@@ -3159,6 +3159,10 @@
       "guardrailTokensTitle": "防护栏判断令牌",
       "stop": "停止",
       "inputPlaceholder": "向两个模型发送相同的消息..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "粘贴令牌"
     }
   },
   "help": {
@@ -3533,13 +3537,22 @@
       "skipped": "skipped",
       "none": "无设置",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "失败",
+        "timeout": "超时"
+      },
+      "policyWeight": "权重 {{weight}}",
+      "fallback": "没有策略给出答案：使用了 input-token 层。"
     },
     "editProfile": "编辑配置文件",
     "clientPolicyHint": "关闭：保留客户端已发送的值。开启：以 router 的值替换。",
     "error": {
       "invalid_max_output_tokens": "最大输出 token 数必须是 {{min}} 到 {{max}} 之间的整数。",
-      "invalid_thresholds": "中等阈值必须低于高阈值。"
+      "invalid_thresholds": "中等阈值必须低于高阈值。",
+      "duplicate_policy": "每个策略只能出现一次。",
+      "policy_model_required": "为每个启用的基于模型的策略选择一个模型。",
+      "invalid_policy_timeout": "等待时间必须在 500 和 60000 ms 之间。"
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3559,14 +3572,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "预览仅使用 input-token 策略：基于模型的策略读取真实请求，但此处不进行模拟。"
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "决定复杂性的策略",
+      "intro": "与路由策略类似，这些策略形成一个有序列表：第一个权重最大，最后一个权重最小。所有启用的策略并行运行，然后用与路由使用的加权分数相同的方式对答案进行汇总。",
+      "type": {
+        "tokens": "输入 token",
+        "llm": "小型聊天模型",
+        "decision": "决策模型"
+      },
+      "hint": {
+        "tokens": "机械式：将估算的输入 token 数与以下两个阈值进行对比。即时、免费，且始终是安全的基础。",
+        "llm": "一个小型、快速的聊天模型读取请求并建议复杂度。它需要额外调用一次（在 Usage 与跟踪中可见）。一个简短的问题仍然可能需要大量推理：此策略会看到这一点。",
+        "decision": "一个决策模型（非聊天模型）对请求进行分类。比聊天模型更便宜、更快。"
+      },
+      "model": "模型",
+      "modelPlaceholder": "选择一个模型",
+      "timeout": "最多等待（ms）",
+      "moveUp": "将 {{name}} 向上移动",
+      "moveDown": "将 {{name}} 向下移动",
+      "combine": "若策略在失败或回答太慢时将被排除，请求不会因此失败；在没有可用答案时，将使用 input-token 层。"
+    }
   },
   "privacy": {
     "title": "隐私",

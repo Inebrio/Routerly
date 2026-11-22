@@ -62,11 +62,19 @@ Unknown fields are rejected.
 
 ## How the tier is chosen
 
-The decision is made once per request, with no extra model call:
+The tier is decided by an ordered list of **policies**, built like the routing policies: first in the list weighs most (the first of N enabled policies weighs N, the last 1), every enabled policy runs **in parallel** with the others, and the answers are combined with the same weighted scoring and abstention the routing uses (ROUT-298). There are three policy types, at most one of each:
 
-1. Estimated input tokens (about 4 characters per token of message text) at or above `highFromTokens`: **high**.
-2. Otherwise at or above `mediumFromTokens`, or the request carries tools: **medium**.
-3. Otherwise: **low**.
+| Type | What it does |
+|------|--------------|
+| `tokens` | Mechanical, instant, free. 1. Estimated input tokens (about 4 characters per token) at or above `highFromTokens`: **high**. 2. Otherwise at or above `mediumFromTokens`, or the request carries tools: **medium**. 3. Otherwise: **low**. This is the default and the safe base |
+| `llm` | A small, fast chat model (`config.model`) reads the request and recommends the tier. It sees what token counts cannot: a short question can need deep reasoning. One extra call, cost and latency visible in Usage and in the trace |
+| `decision` | A decision model (`capabilities.decision`, `config.model`) classifies the request through the decision module |
+
+Each policy gives points per tier (1 for the tier it recommends, 0.4 for the next, 0 for the farthest; a decision model gives its probabilities). A policy that does not tell the tiers apart abstains. The tier with the best weighted score wins; a tie goes to the most relevant policy, then to the `tokens` tier.
+
+**It never fails the request.** A model policy has its own deadline (`config.timeoutMs`, default 8000, 500..60000): when it fails, is late or answers nonsense, it is left out and recorded as `failed` or `timeout` in the trace. With no usable answer the `tokens` tier is used (`fallback`). A configuration without `policies` behaves exactly as before (`tokens` alone). The simulator preview (dashboard and `router call-config preview`) shows the mechanical tier only: the model policies read the real request.
+
+Set them in the dashboard (Call settings tab: switch, order buttons, model, wait time) or with `routerly router call-config set <router> --policies llm=openai/gpt-5-nano@5000,tokens` (`-name` switches one off, `default` = `tokens` alone).
 
 The settings of that tier are then applied to whichever candidate model serves the request. On a fallback, the settings are worked out again for the new model, so a setting written for one candidate never reaches another.
 
@@ -119,7 +127,7 @@ Things to know:
 
 ## Seeing what was applied
 
-- **Trace.** The `router:call-config` entry shows the tier, the signals (input tokens, tools, message count), the thresholds, the configured values and, per candidate, what would be applied or skipped. The `model:request` entry shows what the attempt actually sent.
+- **Trace.** The `router:call-config` entry shows the tier, the signals (input tokens, tools, message count), the thresholds, what each policy answered (tier, weight, model, latency, cost, or `failed` / `timeout`), the combined scores, the configured values and, per candidate, what would be applied or skipped. The `model:request` entry shows what the attempt actually sent.
 - **Usage record.** A call that had a configuration applied carries `callConfig` with `tier`, `source`, `applied` and, when something was not sent, `skipped` (`setting` and `reason`: `client_kept`, `unsupported` or `invalid`). Calls without a configuration have no `callConfig` field.
 - **Simulator and MCP.** The Playground and the MCP `route_preview` tool show the decision without calling a provider.
 
