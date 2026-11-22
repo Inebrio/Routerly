@@ -963,12 +963,12 @@ routerly router call-config show my-api
 #### `routerly router call-config preview <router>`
 
 ```
-routerly router call-config preview <router> --tokens <n> [--tools]
+routerly router call-config preview <router> --tokens <n> [--output-tokens <n>] [--tools]
 ```
 
-Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Requires `router:read`.
+Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium; with `--output-tokens` and output thresholds set, the higher of the input and output tiers) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Only the `tokens` policy is simulated: the `llm` and `decision` policies, in both modes, read the real request (see the Test page and Usage). Requires `router:read`.
 
-`show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, or a smaller tier set higher than a larger one). `routerly router call-config --help` explains the feature.
+`show` prints the ordered policies (`llm=openai/gpt-5-nano@5000 (values) > tokens`), the input and output thresholds, client values and tiers. `show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, a smaller tier set higher than a larger one, a policy in values mode with nothing to propose or a single max output tokens value). `routerly router call-config --help` explains the feature.
 
 #### `routerly router call-config set <router>`
 
@@ -986,13 +986,19 @@ Only the options you pass change. At least one option is required.
 | `--max-output-tokens <n>` | Integer 16 to 1000000, or `unset`. A hard cap: longer answers are cut |
 | `--verbosity <level>` | `low`, `medium`, `high` or `unset` |
 | `--client-values <list>` | Per-setting policy, e.g. `effort=override,verbosity=keep` |
-| `--thresholds <medium>,<high>` | Estimated input tokens where each tier starts; medium below high |
+| `--thresholds <medium>,<high>` | Estimated input tokens where each tier starts; medium below high. The output thresholds are kept |
+| `--medium-from-output-tokens <n\|none>` | Output tokens requested by the client (`max_tokens`) from which the tier is at least medium; `none` stops using it |
+| `--high-from-output-tokens <n\|none>` | Output tokens requested by the client from which the tier is high; `none` stops using it |
+| `--policies <list>` | Ordered policies that decide the tier, first = most relevant: `tokens`, `llm=<model>[@ms]`, `decision=<model>[@ms]`; `-` before a name switches it off; `default` = `tokens` alone |
+| `--policy-mode <list>` | Mode of the model policies, e.g. `llm=values,decision=tier`. `values` = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; `tier` = default. Only `llm` and `decision`, and only when listed in the policies |
 | `--from-file <path>` | Replace the whole configuration from a JSON file, before the other options apply |
 | `--json` | Print the saved router as JSON |
 
 ```bash
 routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
 routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
+routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens --policy-mode llm=values
+routerly router call-config set my-api --high-from-output-tokens 16000
 ```
 
 **Output on success:**
@@ -1000,7 +1006,15 @@ routerly router call-config set my-api --client-values effort=override --thresho
 ✓ Call configuration saved for "my-api" (enabled).
 ```
 
-If the router is bound to a routing profile, a warning goes to stderr: the profile's configuration is in force and the router's own is ignored until the profile is unbound. Invalid options print the error to stderr and exit 1. Requires `router:write`.
+If the router is bound to a routing profile, a warning goes to stderr: the profile's configuration is in force and the router's own is ignored until the profile is unbound. Invalid options print the error to stderr and exit 1. Requires `router:write`. Profiles take the same fields as JSON (`routerly profiles update <id> --call-config @file`, with `policies[].config.mode` and the output thresholds).
+
+#### `routerly report call-config <id>`
+
+```
+routerly report call-config <usage-id> [--json]
+```
+
+Shows how the call configuration decided one call: the tier and its source, each policy with its weight, answer (tier, or `failed` / `timeout` with the error) and, in values mode, its proposal with what was clamped, rejected or ignored; then the values combined (or the tier's values) and what reached the model. `--json` prints `{ applied, decision }` (the usage record `callConfig` and the `router:call-config` trace details). `routerly report calls` marks combined values in its Call config column (`low (values combined): ...`).
 
 #### `routerly router call-config clear <router>`
 

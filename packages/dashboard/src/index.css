@@ -1439,6 +1439,7 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .call-config-policy-order { display: inline-flex; gap: 2px; }
 .call-config-policy-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .call-config-thresholds { display: flex; flex-wrap: wrap; gap: 12px; }
+.call-config-policy-mode { grid-column: 1 / -1; }
 .call-config-thresholds > div { width: 170px; max-width: 100%; }
 .call-config-note { font-size: 0.75rem; color: var(--text-muted); margin: 0; line-height: 1.45; }
 .call-config-warning { font-size: 0.78rem; color: var(--warning-text); background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: 6px; padding: 8px 12px; line-height: 1.45; }

@@ -1438,7 +1438,7 @@
         "users": "Användare",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Anropsinställningar"
       },
       "backToRouters": "Tillbaka till routrar",
       "backToRoutersTitle": "Tillbaka till routrar",
@@ -2091,10 +2091,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Spara anropsinställningar",
+      "saving": "Sparar...",
+      "saved": "Sparat",
+      "saveFailed": "Misslyckades med att spara anropsinställningarna"
     }
   },
   "connections": {
@@ -3556,115 +3556,146 @@
   "callConfig": {
     "title": "Anropskonfiguration",
     "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream.",
-    "fromProfileHint": "Visar konfigurationen för den tilldelade routingprofilen. Redigera på profilsidan.",
+    "fromProfileHint": "Visar konfigurationen för den tilldelade routningsprofilen. Redigera den på profilsidan.",
     "enable": "Aktivera anropskonfiguration",
-    "disabled": "Anropskonfiguration är avstängt. Förfrågningar vidarebefordras med de parametrar som klienten skickade.",
+    "disabled": "Anropskonfiguration är avstängd. Förfrågningar vidarebefordras med de parametrar klienten skickade.",
     "fromProfile": "Från profil",
-    "tierColumn": "Complexity",
-    "unset": "Ej angiven",
+    "tierColumn": "Komplexitet",
+    "unset": "Ej inställt",
     "clientPolicy": "Ersätt klientens värde för",
-    "keep": "Behåll klientvärdet",
-    "override": "Överstyr med routervärde",
-    "mediumFromTokens": "Medium från (input tokens)",
-    "highFromTokens": "Hög från (input tokens)",
-    "thresholdsHint": "Uppskattade input tokens under medium-gränsen betyder låg komplexitet; från hög-gränsen är det hög komplexitet. Lämna tomt för standardvärden (2000 och 16000).",
-    "hardCapWarning": "Maximalt antal utdatatokens är en hård gräns: längre svar kapas (finish_reason length / stop_reason max_tokens). Hos Anthropic begränsar den även tänkandet.",
-    "invalidMax": "Max output tokens måste vara ett heltal mellan {{min}} och {{max}}.",
-    "invalidThresholds": "Mediumtröskeln måste vara lägre än hög tröskel.",
+    "keep": "Behåll klientvärde",
+    "override": "Ersätt med Routerns värde",
+    "mediumFromTokens": "Medel från (ingångstokens)",
+    "highFromTokens": "Hög från (ingångstokens)",
+    "thresholdsHint": "Uppskattade ingångstokens under medelgränsen är låg komplexitet; från höggränsen är de hög. Lämna tomt för standardvärdena (2000 och 16000).",
+    "hardCapWarning": "Max antal outputtokens är en strikt gräns: svar som är längre än gränsen klipps (finish_reason length / stop_reason max_tokens). På Anthropic begränsar det också thinking.",
+    "invalidMax": "Max antal outputtokens måste vara ett heltal mellan {{min}} och {{max}}.",
+    "invalidThresholds": "Medelgränsen måste vara lägre än höggränsen.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Låg",
+      "medium": "Medel",
+      "high": "Hög"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Ansträngning",
       "maxOutputTokens": "Max antal outputtokens",
-      "verbosity": "Verbosity"
+      "verbosity": "Detaljnivå"
     },
     "reason": {
-      "client_kept": "klientvärde behållet",
+      "client_kept": "klientvärdet behölls",
       "unsupported": "stöds inte av modellen",
       "invalid": "ogiltigt värde"
     },
     "trace": {
       "title": "ANROPSKONFIGURATION",
-      "tier": "tier",
+      "tier": "nivå",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (uppskattat)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Ingångstokens (uppsk.)",
+      "tools": "Verktyg",
+      "messages": "Meddelanden",
+      "thresholds": "Gränsvärden",
+      "desired": "Konfigurerat",
+      "skipped": "hoppad över",
       "none": "inga inställningar",
-      "yes": "yes",
-      "no": "no",
+      "yes": "ja",
+      "no": "nej",
       "policyStatus": {
-        "failed": "misslyckad",
-        "timeout": "tidsutlöpt"
+        "failed": "misslyckades",
+        "timeout": "tidsgräns överskriden"
       },
       "policyWeight": "vikt {{weight}}",
-      "fallback": "Ingen policy svarade: input-token-nivån användes."
+      "fallback": "Ingen regel svarade: ingångstokensnivån användes.",
+      "outputTokens": "Begärda outputtokens",
+      "outputThresholds": "Utdata-gränsvärden",
+      "modeValues": "avancerat läge",
+      "proposal": "Förslag",
+      "adjusted": {
+        "clamped": "anpassat inom intervallet",
+        "rejected": "avvisat",
+        "not_managed": "ignorerat (inte hanterat)"
+      },
+      "valuesCombined": "Kombinerat från reglerna",
+      "warning": {
+        "low_tier_high_effort": "Nivå Låg med Ansträngning Hög: tillämpad, inte blockerad. Kontrollera förslagen i avancerat läge eller nivåkolumnerna."
+      }
     },
     "editProfile": "Redigera profil",
-    "clientPolicyHint": "Av: ett värde som klienten redan skickar behålls. På: routerns värde ersätter det.",
+    "clientPolicyHint": "Av: ett värde som klienten redan skickar behålls. På: Routerns värde ersätter det.",
     "error": {
-      "invalid_max_output_tokens": "Max utdatatokens måste vara ett heltal mellan {{min}} och {{max}}.",
+      "invalid_max_output_tokens": "Max antal outputtokens måste vara ett heltal mellan {{min}} och {{max}}.",
       "invalid_thresholds": "Medelgränsen måste vara lägre än höggränsen.",
-      "duplicate_policy": "Varje policy kan förekomma endast en gång.",
-      "policy_model_required": "Välj en modell för varje aktiverad modellbaserad policy.",
-      "invalid_policy_timeout": "Väntetiden måste vara mellan 500 och 60000 ms."
+      "duplicate_policy": "Varje regel kan bara förekomma en gång.",
+      "policy_model_required": "Välj en modell för varje aktiverad modellbaserad regel.",
+      "invalid_policy_timeout": "Väntetiden måste vara mellan 500 och 60000 ms.",
+      "invalid_policy_mode": "Avancerat läge är endast tillgängligt för modellbaserade regler."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Anropskonfiguration avgör HUR den valda modellen anropas: Ansträngning, Max antal outputtokens och Detaljnivå, enligt den uppskattade storleken på varje förfrågan.",
+      "notPolicy": "Det är inte en routningsregel (regler väljer VILKEN modell som svarar) och det är inte automatiskt: det gör inget förrän du aktiverar det och fyller i minst en inställning nedan. Det är avstängt som standard.",
+      "when": "Använd det för att hålla korta förfrågningar billiga och snabba, och för att ge långa eller förfrågningar som använder verktyg mer utrymme."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Varje förfrågan placeras i en nivå utifrån uppskattade ingångstokens: Låg under {{mediumFromTokens}}, Medel från {{mediumFromTokens}} (eller varje förfrågan med verktyg), Hög från {{highFromTokens}}. Inställningarna för den nivån tillämpas på anropet.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Under {{mediumFromTokens}} tokens, inga verktyg",
+      "medium": "Från {{mediumFromTokens}} tokens, eller med verktyg",
+      "high": "Från {{highFromTokens}} tokens"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Exempel: klienten skickar max tokens 1000 och nivån säger 512. Av: 1000 skickas (klienten vinner). På: 512 skickas (Routern vinner).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Förhandsgranskningen använder endast input-token-policyn: de modellbaserade policyerna läser den verkliga begäran och simuleras inte här."
+      "title": "Förhandsgranskning",
+      "tokens": "Ingångstokens för exempelbegäran",
+      "tokensUnit": "ingångstokens",
+      "tools": "med verktyg",
+      "invalid": "Ange ett antal tokens, 0 eller fler.",
+      "result": "En förfrågan på {{tokens}} tokens är Nivå {{tier}}. Den anropas med:",
+      "mechanicalOnly": "Förhandsgranskningen använder endast tokentrösklarna: de modellbaserade reglerna (i båda lägena) läser den verkliga förfrågan och simuleras inte här. Testa dem i Lekplatsen och kontrollera i Användning.",
+      "outputTokens": "Begärda outputtokens för exempelbegäran",
+      "outputTokensPlaceholder": "valfritt",
+      "outputTokensUnit": "begärda outputtokens"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Nivå Låg begär Ansträngning Hög, vilket är motsatsen till vad Låg är till för. Kontrollera att detta är avsiktligt.",
+      "tier_inverted": "{{setting}}: {{lower}} är inställt högre än {{higher}}. Mindre förfrågningar får mer än större. Kontrollera att detta är avsiktligt.",
+      "values_nothing_to_propose": "{{policy}} är i avancerat läge, men ingen nivåkolumn har ett värde: det finns inget att föreslå, så den väljer bara nivån.",
+      "values_single_cap": "{{policy}} är i avancerat läge, men bara en nivå sätter Max antal outputtokens ({{value}}): modellen kan inte ändra det."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "För att se att det fungerar, öppna anropen i Användning: anropsdetaljen visar nivån, källan (Router eller profil) och vilka inställningar som tillämpades eller hoppades över, och spårposten \"router:call-config\" visar hur nivån bestämdes.",
+    "evidenceLink": "Öppna denna Routers anrop i Användning",
     "policies": {
-      "title": "Policyer som avgör komplexiteten",
-      "intro": "Precis som routing-policyerna bildar dessa en ordnad lista: den första väger mest, den sista minst. Alla aktiverade körs parallellt, och deras svar kombineras sedan med samma viktade poäng som routing används.",
+      "title": "Regler som avgör komplexiteten",
+      "intro": "Likt routningsreglerna bildar dessa en ordnad lista: den första väger mest, den sista minst. Alla aktiverade körs parallellt, och deras svar kombineras sedan med samma viktade poängsättning som routningen använder.",
       "type": {
-        "tokens": "Indata-tokens",
+        "tokens": "Ingångstokens",
         "llm": "Liten chattmodell",
         "decision": "Beslutsmodell"
       },
       "hint": {
-        "tokens": "Maskinell: räknar de uppskattade indata-tokens mot de två nedanstående trösklarna. Omedelbart, gratis och alltid den säkra basen.",
-        "llm": "En liten, snabb chattmodell läser begäran och rekommenderar komplexiteten. Den kostar ett extra anrop (synligt i Usage och i spåret). En kort fråga kan fortfarande kräva mycket resonemang: denna policy ser det.",
-        "decision": "En beslutsmodell (inte en chatmodell) klassificerar begäran. Billigare och snabbare än en chatmodell."
+        "tokens": "Mekanisk: räknar de uppskattade ingångstokens mot de två gränsvärdena nedan. Omedelbar, gratis och alltid den säkra basen.",
+        "llm": "En liten, snabb chattmodell läser förfrågan och rekommenderar komplexiteten. Den kostar ett extra anrop (synligt i Användning och i spåret). En kort fråga kan fortfarande behöva mycket resonemang: denna regel ser det.",
+        "decision": "En beslutsmodell (inte en chattmodell) klassificerar förfrågan. Billigare och snabbare än en chattmodell."
       },
       "model": "Modell",
       "modelPlaceholder": "Välj en modell",
       "timeout": "Vänta högst (ms)",
-      "moveUp": "Flytta {{name}} upp",
-      "moveDown": "Flytta {{name}} ner",
-      "combine": "En policy som misslyckas eller svarar för sent lämnas utanför: begäran misslyckas aldrig, och utan ett användbart svar används input-token-nivån."
-    }
+      "moveUp": "Flytta upp {{name}}",
+      "moveDown": "Flytta ner {{name}}",
+      "combine": "En regel som misslyckas eller svarar för sent utelämnas: förfrågan misslyckas aldrig, och utan användbart svar används ingångstokensnivån.",
+      "mode": "Avancerat läge: modellen föreslår värdena",
+      "modeHint": {
+        "tier": "Av: modellen väljer nivån, och värdena är de i nivåkolumnerna nedan.",
+        "values": "På: modellen föreslår även Ansträngning, Max antal outputtokens och Detaljnivå, inom intervallet av värden du fyllde i nivåkolumnerna. Förslagen kombineras med de andra reglerna efter position, likt nivån."
+      },
+      "modeRange": "Max antal outputtokens mellan {{min}} och {{max}}."
+    },
+    "mediumFromOutputTokens": "Medel från (begärda outputtokens)",
+    "highFromOutputTokens": "Hög från (begärda outputtokens)",
+    "outputThresholdUnused": "Ej använd",
+    "outputThresholdsHint": "Valfritt. De räknar de outputtokens som klienten begär (max tokens): den högre nivån mellan ingångs- och outputtrösklarna vinner. Lämna tomt för att endast räkna ingångstokens.",
+    "howTierOutput": "De outputtokens som klienten begär räknas också ({{rules}} outputtokens). Den högre av de två nivåerna används.",
+    "valuesCombined": "Värden kombinerade från reglerna"
   },
   "privacy": {
     "title": "Integritet",

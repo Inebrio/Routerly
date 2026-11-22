@@ -1438,7 +1438,7 @@
         "users": "Benutzer",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Aufrufkonfiguration"
       },
       "backToRouters": "Zurück zu Router",
       "backToRoutersTitle": "Zurück zu Router",
@@ -2091,10 +2091,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Aufrufkonfiguration speichern",
+      "saving": "Wird gespeichert...",
+      "saved": "Gespeichert",
+      "saveFailed": "Speichern der Aufrufkonfiguration fehlgeschlagen"
     }
   },
   "connections": {
@@ -3556,21 +3556,21 @@
   "callConfig": {
     "title": "Aufrufkonfiguration",
     "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert.",
-    "fromProfileHint": "Zeigt die Konfiguration des zugewiesenen Routing-Profils. Bearbeite sie auf der Profilseite.",
+    "fromProfileHint": "Zeigt die Konfiguration des zugewiesenen Routing-Profils. Bearbeiten Sie es auf der Profilseite.",
     "enable": "Aufrufkonfiguration aktivieren",
-    "disabled": "Die Aufrufkonfiguration ist aus. Anfragen werden mit den Parametern des Clients weitergeleitet.",
-    "fromProfile": "Aus dem Profil",
+    "disabled": "Aufrufkonfiguration ist deaktiviert. Anfragen werden mit den vom Client gesendeten Parametern weitergeleitet.",
+    "fromProfile": "Vom Profil",
     "tierColumn": "Komplexität",
     "unset": "Nicht gesetzt",
-    "clientPolicy": "Wert des Clients ersetzen für",
-    "keep": "Wert des Clients behalten",
+    "clientPolicy": "Clientwert ersetzen für",
+    "keep": "Clientwert behalten",
     "override": "Mit Router-Wert überschreiben",
     "mediumFromTokens": "Mittel ab (Eingabe-Tokens)",
     "highFromTokens": "Hoch ab (Eingabe-Tokens)",
-    "thresholdsHint": "Geschätzte Eingabe-Tokens unter der mittleren Schwelle gelten als niedrige Komplexität; ab der hohen Schwelle als hoch. Leer lassen für die Standardwerte (2000 und 16000).",
-    "hardCapWarning": "Maximale Ausgabe-Tokens sind eine harte Grenze: längere Antworten werden abgeschnitten (finish_reason length / stop_reason max_tokens). Bei Anthropic begrenzt sie auch das Thinking.",
-    "invalidMax": "Maximale Ausgabe-Tokens müssen eine ganze Zahl zwischen {{min}} und {{max}} sein.",
-    "invalidThresholds": "Die mittlere Schwelle muss unter der hohen liegen.",
+    "thresholdsHint": "Geschätzte Eingabe-Tokens unter der Mittel-Schwelle gelten als Niedrig, ab der Hoch-Schwelle als Hoch. Leer lassen für die Standardwerte (2000 und 16000).",
+    "hardCapWarning": "Max. Ausgabe-Tokens ist eine harte Obergrenze: längere Antworten werden abgeschnitten (finish_reason length / stop_reason max_tokens). Bei Anthropic begrenzt es zusätzlich thinking.",
+    "invalidMax": "Max. Ausgabe-Tokens muss eine ganze Zahl zwischen {{min}} und {{max}} sein.",
+    "invalidThresholds": "Die Mittel-Schwelle muss niedriger sein als die Hoch-Schwelle.",
     "tier": {
       "low": "Niedrig",
       "medium": "Mittel",
@@ -3582,8 +3582,8 @@
       "verbosity": "Ausführlichkeit"
     },
     "reason": {
-      "client_kept": "Wert des Clients behalten",
-      "unsupported": "vom Modell nicht unterstützt",
+      "client_kept": "Clientwert beibehalten",
+      "unsupported": "wird vom Modell nicht unterstützt",
       "invalid": "ungültiger Wert"
     },
     "trace": {
@@ -3593,10 +3593,10 @@
         "router": "Router",
         "profile": "Profil"
       },
-      "inputTokens": "Eingabe-Tokens (gesch.)",
-      "tools": "Tools",
+      "inputTokens": "Eingabe-Tokens (geschätzt)",
+      "tools": "Werkzeuge",
       "messages": "Nachrichten",
-      "thresholds": "Schwellen",
+      "thresholds": "Schwellenwerte",
       "desired": "Konfiguriert",
       "skipped": "übersprungen",
       "none": "keine Einstellungen",
@@ -3607,64 +3607,95 @@
         "timeout": "Zeitüberschreitung"
       },
       "policyWeight": "Gewicht {{weight}}",
-      "fallback": "Keine Richtlinie hat geantwortet: Die Eingabe-Token-Stufe wurde verwendet."
+      "fallback": "Keine Richtlinie antwortete: die auf Eingabe-Tokens basierende Stufe wurde verwendet.",
+      "outputTokens": "Angeforderte Ausgabe-Tokens",
+      "outputThresholds": "Ausgabe-Schwellenwerte",
+      "modeValues": "Erweiterter Modus",
+      "proposal": "Vorschlag",
+      "adjusted": {
+        "clamped": "in den Bereich gebracht",
+        "rejected": "abgelehnt",
+        "not_managed": "ignoriert (nicht verwaltet)"
+      },
+      "valuesCombined": "Kombiniert aus den Richtlinien",
+      "warning": {
+        "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im Erweiterten Modus oder die Spalten der Stufen."
+      }
     },
     "editProfile": "Profil bearbeiten",
-    "clientPolicyHint": "Aus: Ein vom Client bereits gesendeter Wert bleibt erhalten. An: Der Wert des Routers ersetzt ihn.",
+    "clientPolicyHint": "Aus: Ein vom Client bereits gesendeter Wert wird beibehalten. Ein: Der Router-Wert ersetzt ihn.",
     "error": {
-      "invalid_max_output_tokens": "Die maximalen Ausgabe-Tokens müssen eine ganze Zahl zwischen {{min}} und {{max}} sein.",
-      "invalid_thresholds": "Der Schwellenwert für Mittel muss unter dem Schwellenwert für Hoch liegen.",
-      "duplicate_policy": "Jede Richtlinie darf nur einmal erscheinen.",
-      "policy_model_required": "Wähle für jede aktivierte modellbasierte Richtlinie ein Modell.",
-      "invalid_policy_timeout": "Die Wartezeit muss zwischen 500 und 60000 ms liegen."
+      "invalid_max_output_tokens": "Max. Ausgabe-Tokens muss eine ganze Zahl zwischen {{min}} und {{max}} sein.",
+      "invalid_thresholds": "Die Mittel-Schwelle muss niedriger sein als die Hoch-Schwelle.",
+      "duplicate_policy": "Jede Richtlinie darf nur einmal vorkommen.",
+      "policy_model_required": "Wählen Sie für jede aktivierte modellbasierte Richtlinie ein Modell.",
+      "invalid_policy_timeout": "Die Wartezeit muss zwischen 500 und 60000 ms liegen.",
+      "invalid_policy_mode": "Der erweiterte Modus ist nur für modellbasierte Richtlinien verfügbar."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Die Aufrufkonfiguration entscheidet WIE das gewählte Modell aufgerufen wird: Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit, abhängig von der geschätzten Größe jeder Anfrage.",
+      "notPolicy": "Sie ist keine Routing-Richtlinie (Richtlinien wählen WELCHES Modell antwortet) und sie ist nicht automatisch: sie tut nichts, bis Sie sie aktivieren und unten mindestens eine Einstellung ausfüllen. Standardmäßig ist sie deaktiviert.",
+      "when": "Verwenden Sie sie, um kurze Anfragen günstig und schnell zu halten und langen oder Anfragen mit Werkzeugen mehr Raum zu geben."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Jede Anfrage wird anhand der geschätzten Eingabe-Tokens einer Stufe zugeordnet: Niedrig unter {{mediumFromTokens}}, Mittel ab {{mediumFromTokens}} (oder jede Anfrage mit Werkzeugen), Hoch ab {{highFromTokens}}. Die Einstellungen dieser Stufe werden auf den Aufruf angewendet.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Unter {{mediumFromTokens}} Eingabe-Tokens, keine Werkzeuge",
+      "medium": "Ab {{mediumFromTokens}} Eingabe-Tokens oder mit Werkzeugen",
+      "high": "Ab {{highFromTokens}} Eingabe-Tokens"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Beispiel: Der Client sendet Max. Ausgabe-Tokens 1000 und die Stufe sagt 512. Aus: 1000 wird gesendet (der Client gewinnt). Ein: 512 wird gesendet (der Router gewinnt).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Die Vorschau verwendet nur die Input-Token-Richtlinie: Die modellbasierten Richtlinien lesen die echte Anfrage und werden hier nicht simuliert."
+      "title": "Vorschau",
+      "tokens": "Eingabe-Tokens der Beispielanfrage",
+      "tokensUnit": "Eingabe-Tokens",
+      "tools": "mit Werkzeugen",
+      "invalid": "Geben Sie eine Anzahl Eingabe-Tokens ein, 0 oder mehr.",
+      "result": "Eine Anfrage mit {{tokens}} Eingabe-Tokens gehört zur Stufe {{tier}}. Sie wird aufgerufen mit:",
+      "mechanicalOnly": "Die Vorschau nutzt nur die Token-Schwellenwerte: die modellbasierten Richtlinien (in beiden Modi) lesen die echte Anfrage und werden hier nicht simuliert. Probieren Sie sie im Playground aus und prüfen Sie sie in Nutzung.",
+      "outputTokens": "Vom Beispiel angeforderte Ausgabe-Tokens",
+      "outputTokensPlaceholder": "optional",
+      "outputTokensUnit": "angeforderte Ausgabe-Tokens"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Die Stufe Niedrig fordert Aufwand Hoch an, was dem Zweck von Niedrig widerspricht. Prüfen Sie, ob dies beabsichtigt ist.",
+      "tier_inverted": "{{setting}}: {{lower}} ist höher eingestellt als {{higher}}. Kleinere Anfragen erhalten mehr als größere. Prüfen Sie, ob dies beabsichtigt ist.",
+      "values_nothing_to_propose": "{{policy}} ist im erweiterten Modus, aber keine Stufen-Spalte hat einen Wert: es gibt nichts vorzuschlagen, daher wird nur die Stufe gewählt.",
+      "values_single_cap": "{{policy}} ist im erweiterten Modus, aber nur eine Stufe legt Max. Ausgabe-Tokens fest ({{value}}): das Modell kann es nicht ändern."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Um zu sehen, dass es funktioniert, öffnen Sie die Aufrufe in Nutzung: die Aufrufdetails zeigen die Stufe, die Quelle (Router oder Profil) und die angewendeten oder übersprungenen Einstellungen, und der Trace-Eintrag \"router:call-config\" zeigt, wie die Stufe entschieden wurde.",
+    "evidenceLink": "Öffnen Sie die Aufrufe dieses Routers in Nutzung",
     "policies": {
-      "title": "Richtlinien, die die Komplexität bestimmen.",
-      "intro": "Wie die Routing-Richtlinien bilden diese eine geordnete Liste: Die erste hat das größte Gewicht, die letzte das geringste. Alle aktivierten Richtlinien arbeiten parallel, dann werden ihre Antworten mit derselben gewichteten Bewertung kombiniert, die beim Routing verwendet wird.",
+      "title": "Richtlinien, die die Komplexität bestimmen",
+      "intro": "Wie die Routing-Richtlinien bilden diese eine geordnete Liste: die erste wiegt am stärksten, die letzte am wenigsten. Alle aktivierten werden parallel ausgeführt, dann werden ihre Antworten mit derselben gewichteten Bewertung kombiniert, die das Routing verwendet.",
       "type": {
         "tokens": "Eingabe-Tokens",
         "llm": "Kleines Chat-Modell",
         "decision": "Entscheidungsmodell"
       },
       "hint": {
-        "tokens": "Mechanisch: Zählt die geschätzten Eingabe-Tokens gegen die beiden untenstehenden Schwellenwerte. Sofort, kostenlos und immer die sichere Basis.",
-        "llm": "Ein kleines, schnelles Chat-Modell liest die Anfrage und empfiehlt die Komplexität. Es kostet einen zusätzlichen Aufruf (im Usage und in der Nachverfolgung sichtbar). Eine kurze Frage kann dennoch viel Begründung erfordern: Diese Richtlinie erkennt das.",
+        "tokens": "Mechanisch: zählt die geschätzten Eingabe-Tokens gegenüber den beiden unten stehenden Schwellenwerten. Sofort, kostenlos und immer die sichere Basis.",
+        "llm": "Ein kleines, schnelles Chat-Modell liest die Anfrage und empfiehlt die Komplexität. Es kostet einen zusätzlichen Aufruf (sichtbar in Nutzung und im Trace). Eine kurze Frage kann trotzdem viel Denkaufwand benötigen: diese Richtlinie erkennt das.",
         "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell."
       },
       "model": "Modell",
-      "modelPlaceholder": "Modell auswählen",
-      "timeout": "Warte höchstens (ms)",
-      "moveUp": "{{name}} nach oben verschieben",
-      "moveDown": "{{name}} nach unten verschieben",
-      "combine": "Eine Richtlinie, die scheitert oder zu lange antwortet, wird ausgeschlossen: Die Anfrage wird nie fehlschlagen, und bei keiner brauchbaren Antwort wird die Eingabe-Token-Stufe verwendet."
-    }
+      "modelPlaceholder": "Wählen Sie ein Modell",
+      "timeout": "Maximale Wartezeit (ms)",
+      "moveUp": "Verschiebe {{name}} nach oben",
+      "moveDown": "Verschiebe {{name}} nach unten",
+      "combine": "Eine Richtlinie, die fehlschlägt oder zu spät antwortet, bleibt außen vor: die Anfrage wird niemals fehlschlagen, und ohne verwertbare Antwort wird die Stufe anhand der Eingabe-Tokens verwendet.",
+      "mode": "Erweiterter Modus: das Modell schlägt die Werte vor",
+      "modeHint": {
+        "tier": "Aus: das Modell wählt die Stufe, und die Werte sind die der Stufen-Spalten unten.",
+        "values": "Ein: das Modell schlägt zusätzlich Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit vor, innerhalb des Bereichs der Werte, die Sie in den Stufen-Spalten eingetragen haben. Die Vorschläge werden positionsabhängig mit den anderen Richtlinien kombiniert, wie die Stufe."
+      },
+      "modeRange": "Max. Ausgabe-Tokens zwischen {{min}} und {{max}}."
+    },
+    "mediumFromOutputTokens": "Mittel ab (angeforderte Ausgabe-Tokens)",
+    "highFromOutputTokens": "Hoch ab (angeforderte Ausgabe-Tokens)",
+    "outputThresholdUnused": "Nicht verwendet",
+    "outputThresholdsHint": "Optional. Sie zählen die vom Client angefragten Ausgabe-Tokens (maximale Tokens): die höhere Stufe zwischen Eingabe und Ausgabe gewinnt. Leer lassen, um nur die Eingabe-Tokens zu zählen.",
+    "howTierOutput": "Die vom Client angefragten Ausgabe-Tokens zählen ebenfalls ({{rules}} Ausgabe-Tokens). Es wird die höhere der beiden Stufen verwendet.",
+    "valuesCombined": "Werte aus den Richtlinien kombiniert"
   },
   "privacy": {
     "title": "Datenschutz",

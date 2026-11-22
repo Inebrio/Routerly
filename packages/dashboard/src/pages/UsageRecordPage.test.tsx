@@ -533,3 +533,18 @@ describe('UsageRecordPage — compactor block', () => {
     expect(screen.queryByTestId('compactor-block')).toBeNull();
   });
 });
+
+describe('UsageRecordPage — call configuration combined by the policies (ROUT-841)', () => {
+  it('says the values were combined by the policies', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'medium', maxOutputTokens: 1675 }, valuesCombined: true } }));
+    renderPage();
+    expect(await screen.findByTestId('usage-call-config-combined')).toHaveTextContent('values combined from the policies');
+    expect(screen.getByText(/Max output tokens 1675/)).toBeTruthy();
+  });
+  it('tier-only records say nothing about a combination', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' } } }));
+    renderPage();
+    await screen.findByText(/Effort low/);
+    expect(screen.queryByTestId('usage-call-config-combined')).toBeNull();
+  });
+});

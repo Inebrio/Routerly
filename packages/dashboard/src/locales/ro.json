@@ -1438,7 +1438,7 @@
         "users": "Utilizatori",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Setări apel"
       },
       "backToRouters": "Înapoi la rutere",
       "backToRoutersTitle": "Înapoi la rutere",
@@ -2091,10 +2091,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Salvați setările apel",
+      "saving": "Se salvează...",
+      "saved": "Salvat",
+      "saveFailed": "Salvarea setărilor apel a eșuat"
     }
   },
   "connections": {
@@ -3556,115 +3556,146 @@
   "callConfig": {
     "title": "Configurare apel",
     "hint": "Permite routerului să seteze efortul, numărul maxim de tokeni de ieșire și nivelul de detaliu pentru fiecare cerere, bazat pe complexitatea estimată. Implicit oprit: când este oprit, apelul upstream nu este modificat.",
-    "fromProfileHint": "Se afișează configurația profilului de rutare atribuit. Editați-l pe pagina profilului.",
-    "enable": "Activează configurarea apelului",
-    "disabled": "Configurarea apelului este oprită. Cererile sunt redirecționate cu parametrii trimiși de client.",
+    "fromProfileHint": "Se afișează configurarea profilului de rutare atribuit. Editați‑l pe pagina profilului.",
+    "enable": "Activați Configurare apel",
+    "disabled": "Configurare apel este dezactivată. Cererile sunt redirecționate cu parametrii trimiși de client.",
     "fromProfile": "Din profil",
-    "tierColumn": "Complexity",
-    "unset": "Nesetat",
-    "clientPolicy": "Înlocuiește valoarea clientului pentru",
-    "keep": "Păstrează valoarea clientului",
-    "override": "Suprascrie cu valoarea routerului",
+    "tierColumn": "Complexitate",
+    "unset": "Neconfigurat",
+    "clientPolicy": "Înlocuiți valoarea clientului pentru",
+    "keep": "Păstrați valoarea clientului",
+    "override": "Înlocuiți cu valoarea Router",
     "mediumFromTokens": "Mediu de la (tokeni de intrare)",
     "highFromTokens": "Ridicat de la (tokeni de intrare)",
-    "thresholdsHint": "Estimarea tokenilor de intrare sub pragul mediu sunt de complexitate scăzută; de la pragul înalt sunt de complexitate ridicată. Lăsați gol pentru valorile implicite (2000 și 16000).",
-    "hardCapWarning": "Numărul maxim de tokeni de ieșire este o limită strictă: răspunsurile mai lungi sunt tăiate (finish_reason length / stop_reason max_tokens). La Anthropic limitează și raționamentul.",
-    "invalidMax": "Maximul tokenilor de ieșire trebuie să fie un număr întreg între {{min}} și {{max}}.",
-    "invalidThresholds": "Pragul mediu trebuie să fie mai mic decât pragul înalt.",
+    "thresholdsHint": "Tokenii de intrare estimați sub pragul Mediu sunt de complexitate Scăzută; de la pragul Ridicat sunt de complexitate Ridicată. Lăsați gol pentru valorile implicite (2000 și 16000).",
+    "hardCapWarning": "Maxim tokeni ieșire este un plafon strict: răspunsurile mai lungi decât plafonul sunt tăiate (finish_reason length / stop_reason max_tokens). Pe Anthropic limitează și thinking.",
+    "invalidMax": "Maxim tokeni ieșire trebuie să fie un întreg între {{min}} și {{max}}.",
+    "invalidThresholds": "Pragul Mediu trebuie să fie mai mic decât pragul Ridicat.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Scăzut",
+      "medium": "Mediu",
+      "high": "Ridicat"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Efort",
       "maxOutputTokens": "Maxim tokeni ieșire",
-      "verbosity": "Verbosity"
+      "verbosity": "Verbositate"
     },
     "reason": {
-      "client_kept": "valoarea clientului păstrată",
-      "unsupported": "nu este suportată de model",
-      "invalid": "valoare invalidă"
+      "client_kept": "valoare client păstrată",
+      "unsupported": "nu este acceptat de model",
+      "invalid": "valoare nevalidă"
     },
     "trace": {
       "title": "CONFIGURARE APEL",
-      "tier": "tier",
+      "tier": "nivel",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "profil"
       },
-      "inputTokens": "Tokeni intrare (est.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Tokeni intrare (estim.)",
+      "tools": "Instrumente",
+      "messages": "Mesaje",
+      "thresholds": "Praguri",
+      "desired": "Configurat",
+      "skipped": "omise",
       "none": "fără setări",
-      "yes": "yes",
-      "no": "no",
+      "yes": "da",
+      "no": "nu",
       "policyStatus": {
         "failed": "eșuat",
-        "timeout": "expirat"
+        "timeout": "timp epuizat"
       },
       "policyWeight": "greutate {{weight}}",
-      "fallback": "Nicio politică nu a răspuns: s-a folosit nivelul input-token."
+      "fallback": "Nicio politică nu a răspuns: s-a folosit nivelul determinat de tokenii de intrare.",
+      "outputTokens": "Tokeni ieșire solicitați",
+      "outputThresholds": "Praguri ieșire",
+      "modeValues": "Mod avansat",
+      "proposal": "Propunere",
+      "adjusted": {
+        "clamped": "adus în interval",
+        "rejected": "respins",
+        "not_managed": "ignorată (nu este gestionată)"
+      },
+      "valuesCombined": "Combinat din politicile",
+      "warning": {
+        "low_tier_high_effort": "Nivel Scăzut cu Efort Ridicat: aplicat, nu blocat. Verificați propunerile din modul avansat sau coloanele nivelului."
+      }
     },
-    "editProfile": "Editează profilul",
-    "clientPolicyHint": "Dezactivat: o valoare trimisă deja de client este păstrată. Activat: valoarea routerului o înlocuiește.",
+    "editProfile": "Editați profilul",
+    "clientPolicyHint": "Dezactivat: o valoare pe care clientul o trimite este păstrată. Activat: valoarea Router o înlocuiește.",
     "error": {
-      "invalid_max_output_tokens": "Numărul maxim de tokeni de ieșire trebuie să fie un număr întreg între {{min}} și {{max}}.",
-      "invalid_thresholds": "Pragul mediu trebuie să fie mai mic decât pragul ridicat.",
+      "invalid_max_output_tokens": "Maxim tokeni ieșire trebuie să fie un întreg între {{min}} și {{max}}.",
+      "invalid_thresholds": "Pragul Mediu trebuie să fie mai mic decât pragul Ridicat.",
       "duplicate_policy": "Fiecare politică poate apărea o singură dată.",
       "policy_model_required": "Alegeți un model pentru fiecare politică bazată pe model activată.",
-      "invalid_policy_timeout": "Timpul de așteptare trebuie să fie între 500 și 60000 ms."
+      "invalid_policy_timeout": "Timpul de așteptare trebuie să fie între 500 și 60000 ms.",
+      "invalid_policy_mode": "Modul avansat este disponibil doar pentru politicile bazate pe model."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Configurare apel decide CUM este apelat modelul ales: Efort, Maxim tokeni ieșire și Verbositate, în funcție de dimensiunea estimată a fiecărei cereri.",
+      "notPolicy": "Nu este o politică de rutare (politicile aleg CARE model răspunde) și nu este automat: nu face nimic până nu o activați și completați măcar o setare mai jos. Este dezactivată implicit.",
+      "when": "Folosiți‑o pentru a păstra cererile scurte ieftine și rapide și pentru a oferi cererilor lungi sau care folosesc instrumente mai mult spațiu."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Fiecare cerere este încadrată într‑un nivel pe baza tokenilor de intrare estimați: Scăzut sub {{mediumFromTokens}}, Mediu de la {{mediumFromTokens}} (sau orice cerere cu instrumente), Ridicat de la {{highFromTokens}}. Setările acelui nivel se aplică apelului.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Sub {{mediumFromTokens}} tokeni, fără instrumente",
+      "medium": "De la {{mediumFromTokens}} tokeni, sau cu instrumente",
+      "high": "De la {{highFromTokens}} tokeni"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Exemplu: clientul trimite maxim tokeni 1000 iar nivelul spune 512. Dezactivat: se trimite 1000 (clientul câștigă). Activat: se trimite 512 (Router câștigă).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Previzualizarea folosește doar politica de input-token: politicile bazate pe model citesc cererea reală și nu sunt simulate aici."
+      "title": "Previzualizare",
+      "tokens": "Tokeni de intrare ai cererii exemplu",
+      "tokensUnit": "tokeni de intrare",
+      "tools": "cu instrumente",
+      "invalid": "Introduceți un număr de tokeni, 0 sau mai mult.",
+      "result": "O cerere de {{tokens}} tokeni este nivel {{tier}}. Este apelată cu:",
+      "mechanicalOnly": "Previzualizarea folosește doar pragurile de tokeni: politicile bazate pe model (în ambele moduri) citesc cererea reală și nu sunt simulate aici. Încercați‑le în Teren de joacă și verificați‑le în Utilizare.",
+      "outputTokens": "Tokeni de ieșire solicitați de cererea exemplu",
+      "outputTokensPlaceholder": "opțional",
+      "outputTokensUnit": "tokeni de ieșire solicitați"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Nivelul Scăzut solicită Efort Ridicat, ceea ce contrazice rolul nivelului Scăzut. Verificați dacă este intenționat.",
+      "tier_inverted": "{{setting}}: {{lower}} este setat mai mare decât {{higher}}. Cererile mai mici primesc mai mult decât cele mai mari. Verificați că este intenționat.",
+      "values_nothing_to_propose": "{{policy}} este în modul avansat, dar nicio coloană de nivel nu are o valoare: nu este nimic de propus, deci doar alege nivelul.",
+      "values_single_cap": "{{policy}} este în modul avansat, dar doar un nivel setează Maxim tokeni ieșire ({{value}}): modelul nu îl poate modifica."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Pentru a vedea că funcționează, deschideți apelurile din Utilizare: detaliul apelului arată nivelul, sursa (Router sau profil) și setările aplicate sau omise, iar intrarea din traseu \"router:call-config\" arată cum s‑a decis nivelul.",
+    "evidenceLink": "Deschideți apelurile acestui Router în Utilizare",
     "policies": {
-      "title": "Politicile care decid complexitatea",
-      "intro": "La fel ca politicile de rutare, acestea formează o listă ordonată: primul are cea mai mare pondere, ultimul cea mai mică. Toate cele active rulează în paralel, apoi răspunsurile lor sunt combinate cu același scor ponderat pe care îl folosește rutarea.",
+      "title": "Politici care decid complexitatea",
+      "intro": "Ca și politicile de rutare, acestea formează o listă ordonată: primul cântărește cel mai mult, ultimul cel mai puțin. Toate politicile activate rulează în paralel, apoi răspunsurile lor sunt combinate cu aceeași ponderare folosită de rutare.",
       "type": {
-        "tokens": "Tokenuri de intrare",
+        "tokens": "Tokeni intrare",
         "llm": "Model de chat mic",
-        "decision": "Model decizional"
+        "decision": "Model de decizie"
       },
       "hint": {
-        "tokens": "Mecanic: numără token-urile de intrare estimate în raport cu cele două praguri de mai jos. Instant, gratuit și întotdeauna baza sigură.",
-        "llm": "Un model de chat mic și rapid citește cererea și recomandă complexitatea. Costă o chemare în plus (vizibilă în Usage și în trace). O întrebare scurtă poate încă necesita mult raționament: această politică vede asta.",
-        "decision": "Un model decizional (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat."
+        "tokens": "Mecanic: numără tokenii de intrare estimați față de cele două praguri de mai jos. Instant, gratuit și întotdeauna baza sigură.",
+        "llm": "Un model mic și rapid de chat citește cererea și recomandă complexitatea. Costă un apel în plus (vizibil în Utilizare și în traseu). O întrebare scurtă poate necesita totuși mult raționament: această politică vede asta.",
+        "decision": "Un model de decizie (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat."
       },
       "model": "Model",
       "modelPlaceholder": "Alegeți un model",
-      "timeout": "Așteaptă cel mult (ms)",
-      "moveUp": "Mută {{name}} în sus",
-      "moveDown": "Mută {{name}} în jos",
-      "combine": "O politică care eșuează sau răspunde prea târziu este lăsată deoparte: cererea nu este niciodată eșuată, iar în absența unui răspuns utilizabil se folosește nivelul input-token."
-    }
+      "timeout": "Așteptați cel mult (ms)",
+      "moveUp": "Mutați {{name}} în sus",
+      "moveDown": "Mutați {{name}} în jos",
+      "combine": "O politică care eșuează sau răspunde prea târziu este exclusă: cererea nu e niciodată eșuată, iar în lipsa unui răspuns utilizabil se folosește nivelul determinat de tokenii de intrare.",
+      "mode": "Mod avansat: modelul propune valorile",
+      "modeHint": {
+        "tier": "Dezactivat: modelul alege nivelul, iar valorile sunt cele din coloanele nivelurilor de mai jos.",
+        "values": "Activat: modelul propune și Efort, Maxim tokeni ieșire și Verbositate, în limitele valorilor completate în coloanele nivelurilor. Propunerile sunt combinate cu celelalte politici după poziție, ca și nivelul."
+      },
+      "modeRange": "Maxim tokeni ieșire între {{min}} și {{max}}."
+    },
+    "mediumFromOutputTokens": "Mediu de la (tokeni de ieșire solicitați)",
+    "highFromOutputTokens": "Ridicat de la (tokeni de ieșire solicitați)",
+    "outputThresholdUnused": "Neutilizat",
+    "outputThresholdsHint": "Opțional. Contorizează tokenii de ieșire pe care clientul îi cere (maxim tokeni): câștigă nivelul mai înalt dintre intrare și ieșire. Lăsați gol pentru a contoriza doar tokenii de intrare.",
+    "howTierOutput": "Și tokenii de ieșire pe care îi cere clientul contează ({{rules}} tokeni de ieșire). Este folosit nivelul mai înalt dintre cele două.",
+    "valuesCombined": "Valori combinate din politici"
   },
   "privacy": {
     "title": "Confidențialitate",

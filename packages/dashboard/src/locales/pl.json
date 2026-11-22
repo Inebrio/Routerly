@@ -1438,7 +1438,7 @@
         "users": "Użytkownicy",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Konfiguracja wywołania"
       },
       "backToRouters": "Powrót do routerów",
       "backToRoutersTitle": "Powrót do routerów",
@@ -2091,10 +2091,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Zapisz konfigurację wywołania",
+      "saving": "Zapisywanie...",
+      "saved": "Zapisano",
+      "saveFailed": "Nie udało się zapisać konfiguracji wywołania"
     }
   },
   "connections": {
@@ -3556,30 +3556,30 @@
   "callConfig": {
     "title": "Konfiguracja wywołania",
     "hint": "Pozwól Routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane.",
-    "fromProfileHint": "Wyświetlanie konfiguracji przypisanego profilu routingu. Edytuj ją na stronie profilu.",
+    "fromProfileHint": "Pokazywana jest konfiguracja przypisanego profilu routingu. Edytuj ją na stronie profilu.",
     "enable": "Włącz konfigurację wywołania",
-    "disabled": "Konfiguracja wywołania jest wyłączona. Żądania są przekazywane z parametrami przesłanymi przez klienta.",
+    "disabled": "Konfiguracja wywołania jest wyłączona. Żądania są przekazywane z parametrami wysłanymi przez klienta.",
     "fromProfile": "Z profilu",
-    "tierColumn": "Complexity",
+    "tierColumn": "Złożoność",
     "unset": "Nie ustawiono",
     "clientPolicy": "Zastąp wartość klienta dla",
     "keep": "Zachowaj wartość klienta",
-    "override": "Nadpisz wartością Routera",
-    "mediumFromTokens": "Medium od (tokenów wejściowych)",
-    "highFromTokens": "Wysokie od (tokenów wejściowych)",
-    "thresholdsHint": "Szacowana liczba tokenów wejściowych poniżej progu medium oznacza niską złożoność; od progu wysokiego – wysoką. Pozostaw puste, aby użyć domyślnych (2000 i 16000).",
-    "hardCapWarning": "Maksymalna liczba tokenów wyjściowych to twardy limit: dłuższe odpowiedzi są obcinane (finish_reason length / stop_reason max_tokens). W Anthropic limit obejmuje też myślenie.",
+    "override": "Zastąp wartością Routera",
+    "mediumFromTokens": "Średni od (tokeny wejściowe)",
+    "highFromTokens": "Wysoki od (tokeny wejściowe)",
+    "thresholdsHint": "Szacowane tokeny wejściowe poniżej progu Średni oznaczają niską złożoność; od progu Wysoki — wysoką. Pozostaw puste, aby użyć domyślnych wartości (2000 i 16000).",
+    "hardCapWarning": "Maksymalna liczba tokenów wyjściowych to twardy limit: odpowiedzi dłuższe niż limit są obcinane (finish_reason length / stop_reason max_tokens). Na Anthropic ogranicza także thinking.",
     "invalidMax": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą między {{min}} a {{max}}.",
-    "invalidThresholds": "Próg medium musi być niższy niż próg wysoki.",
+    "invalidThresholds": "Próg Średni musi być niższy niż próg Wysoki.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Niski",
+      "medium": "Średni",
+      "high": "Wysoki"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Wysiłek",
       "maxOutputTokens": "Maksymalna liczba tokenów wyjściowych",
-      "verbosity": "Verbosity"
+      "verbosity": "Szczegółowość"
     },
     "reason": {
       "client_kept": "wartość klienta zachowana",
@@ -3588,83 +3588,114 @@
     },
     "trace": {
       "title": "KONFIGURACJA WYWOŁANIA",
-      "tier": "tier",
+      "tier": "poziom",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "profil"
       },
       "inputTokens": "Tokeny wejściowe (szac.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "tools": "Narzędzia",
+      "messages": "Wiadomości",
+      "thresholds": "Progi",
+      "desired": "Skonfigurowane",
+      "skipped": "pominięte",
       "none": "brak ustawień",
-      "yes": "yes",
-      "no": "no",
+      "yes": "tak",
+      "no": "nie",
       "policyStatus": {
-        "failed": "niepowodzenie",
-        "timeout": "przekroczono limit czasu"
+        "failed": "nieudane",
+        "timeout": "przekroczono czas"
       },
       "policyWeight": "waga {{weight}}",
-      "fallback": "Żadna polityka nie odpowiedziała: użyto poziomu tokenów wejściowych."
+      "fallback": "Żadna polityka nie odpowiedziała: użyto poziomu wynikającego z tokenów wejściowych.",
+      "outputTokens": "Żądane tokeny wyjściowe",
+      "outputThresholds": "Progi wyjściowe",
+      "modeValues": "tryb zaawansowany",
+      "proposal": "Propozycja",
+      "adjusted": {
+        "clamped": "dopasowano do zakresu",
+        "rejected": "odrzucono",
+        "not_managed": "zignorowano (niezarządzane)"
+      },
+      "valuesCombined": "Połączone z polityk",
+      "warning": {
+        "low_tier_high_effort": "Poziom Niski z Wysiłek ustawionym na Wysoki: zastosowano, nie zablokowano. Sprawdź propozycje w trybie zaawansowanym lub kolumny poziomów."
+      }
     },
     "editProfile": "Edytuj profil",
-    "clientPolicyHint": "Wył.: wartość już wysłana przez klienta jest zachowywana. Wł.: zastępuje ją wartość routera.",
+    "clientPolicyHint": "Wyłączone: zachowana jest wartość, którą klient już wysyła. Włączone: wartość Routera ją zastępuje.",
     "error": {
-      "invalid_max_output_tokens": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą od {{min}} do {{max}}.",
-      "invalid_thresholds": "Próg średniej złożoności musi być niższy niż próg wysokiej.",
-      "duplicate_policy": "Każda polityka może pojawić się tylko raz.",
+      "invalid_max_output_tokens": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą między {{min}} a {{max}}.",
+      "invalid_thresholds": "Próg Średni musi być niższy niż próg Wysoki.",
+      "duplicate_policy": "Każda polityka może występować tylko raz.",
       "policy_model_required": "Wybierz model dla każdej włączonej polityki opartej na modelu.",
-      "invalid_policy_timeout": "Czas oczekiwania musi mieścić się w zakresie 500–60000 ms."
+      "invalid_policy_timeout": "Czas oczekiwania musi być między 500 a 60000 ms.",
+      "invalid_policy_mode": "Tryb zaawansowany jest dostępny tylko dla polityk opartych na modelu."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Konfiguracja wywołania decyduje, JAK wywoływany jest wybrany model: Wysiłek, Maksymalna liczba tokenów wyjściowych i Szczegółowość, zgodnie z oszacowaną wielkością każdego żądania.",
+      "notPolicy": "Nie jest polityką routingu (polityki wybierają, KTÓRY model odpowiada) i nie jest automatyczna: nic nie robi, dopóki jej nie włączysz i nie wypełnisz co najmniej jednego ustawienia poniżej. Domyślnie jest wyłączona.",
+      "when": "Użyj jej, aby krótkie żądania były tanie i szybkie, a długim lub korzystającym z narzędzi dać więcej przestrzeni."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Każde żądanie jest przypisywane do poziomu na podstawie szacowanych tokenów wejściowych: Niski poniżej {{mediumFromTokens}}, Średni od {{mediumFromTokens}} (lub każde żądanie z narzędziami), Wysoki od {{highFromTokens}}. Ustawienia tego poziomu są stosowane do wywołania.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Poniżej {{mediumFromTokens}} tokenów, bez narzędzi",
+      "medium": "Od {{mediumFromTokens}} tokenów lub z narzędziami",
+      "high": "Od {{highFromTokens}} tokenów"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Przykład: klient wysyła maksymalnie 1000 tokenów, a poziom ustawia 512. Wyłączone: wysyłane jest 1000 (wygrywa klient). Włączone: wysyłane jest 512 (wygrywa Router).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Podgląd używa wyłącznie polityki input-token: polityki oparte na modelach odczytują prawdziwe żądanie i nie są tu symulowane."
+      "title": "Podgląd",
+      "tokens": "Tokeny wejściowe przykładowego żądania",
+      "tokensUnit": "tokeny wejściowe",
+      "tools": "z narzędziami",
+      "invalid": "Wprowadź liczbę tokenów, 0 lub więcej.",
+      "result": "Żądanie o {{tokens}} tokenach należy do poziomu {{tier}}. Wywołane z:",
+      "mechanicalOnly": "Podgląd używa tylko progów tokenów: polityki oparte na modelu (w obu trybach) czytają rzeczywiste żądanie i nie są tutaj symulowane. Wypróbuj je na Plac zabaw i sprawdź w Użycie.",
+      "outputTokens": "Żądane tokeny wyjściowe przykładowego żądania",
+      "outputTokensPlaceholder": "opcjonalne",
+      "outputTokensUnit": "żądane tokeny wyjściowe"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Poziom Niski żąda Wysiłku Wysokiego, co jest sprzeczne z przeznaczeniem poziomu Niski. Sprawdź, czy to zamierzone.",
+      "tier_inverted": "{{setting}}: {{lower}} jest ustawione wyżej niż {{higher}}. Mniejsze żądania otrzymują więcej niż większe. Sprawdź, czy to zamierzone.",
+      "values_nothing_to_propose": "{{policy}} jest w trybie zaawansowanym, ale żadna kolumna poziomu nie ma wartości: nie ma nic do zaproponowania, więc wybiera tylko poziom.",
+      "values_single_cap": "{{policy}} jest w trybie zaawansowanym, ale tylko jeden poziom ustawia Maksymalna liczba tokenów wyjściowych ({{value}}): model nie może jej zmienić."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Aby zobaczyć, że to działa, otwórz wywołania w Użycie: szczegóły wywołania pokazują poziom, źródło (Router lub profil) oraz zastosowane lub pominięte ustawienia, a wpis śledzenia \"router:call-config\" pokazuje, jak zdecydowano o poziomie.",
+    "evidenceLink": "Otwórz wywołania tego Routera na stronie Użycie",
     "policies": {
       "title": "Polityki decydujące o złożoności",
-      "intro": "Podobnie jak polityki routingu, tworzą uporządkowaną listę: pierwsza ma największy ciężar, a ostatnia najmniejszy. Wszystkie włączone działają równolegle, a następnie ich odpowiedzi łączone są z tym samym ważonym wynikiem, jakiego używa routing.",
+      "intro": "Podobnie jak polityki routingu, tworzą uporządkowaną listę: pierwsza ma największą wagę, ostatnia najmniejszą. Wszystkie włączone działają równolegle, a ich odpowiedzi są łączone przy użyciu tej samej ważonej punktacji, której używa routing.",
       "type": {
         "tokens": "Tokeny wejściowe",
         "llm": "Mały model czatu",
         "decision": "Model decyzyjny"
       },
       "hint": {
-        "tokens": "Mechanicznie: liczy szacunkowe tokeny wejściowe w odniesieniu do dwóch poniższych progów. Natychmiastowy, darmowy i zawsze bezpieczny fundament.",
-        "llm": "Mały, szybki model czatu odczytuje żądanie i rekomenduje złożoność. Kosztuje to jedno dodatkowe wywołanie (widoczne w Usage i w śledzeniu). Krótkie pytanie może wciąż wymagać dużego rozumowania: ta polityka to uwzględnia.",
+        "tokens": "Mechaniczna: zlicza szacowane tokeny wejściowe względem dwóch progów poniżej. Natychmiastowa, bezpłatna i zawsze bezpieczna baza.",
+        "llm": "Mały, szybki model czatu czyta żądanie i rekomenduje złożoność. Kosztuje to dodatkowe wywołanie (widoczne w Użycie i w śledzeniu). Krótkie pytanie nadal może wymagać dużo rozumowania: ta polityka to wykrywa.",
         "decision": "Model decyzyjny (nie model czatu) klasyfikuje żądanie. Tańszy i szybszy niż model czatu."
       },
       "model": "Model",
       "modelPlaceholder": "Wybierz model",
       "timeout": "Czekaj maksymalnie (ms)",
-      "moveUp": "Przenieś {{name}} do góry",
+      "moveUp": "Przenieś {{name}} w górę",
       "moveDown": "Przenieś {{name}} w dół",
-      "combine": "Polityka, która zawodzi lub odpowiada zbyt późno, jest pomijana: żądanie nigdy nie zawodzi, a jeśli nie ma użytej odpowiedzi, stosowany jest poziom tokenów wejściowych."
-    }
+      "combine": "Polityka, która zawiedzie lub odpowie za późno, jest pomijana: żądanie nigdy nie zostanie przerwane, a w braku użytecznej odpowiedzi używany jest poziom określony tokenami wejściowymi.",
+      "mode": "Tryb zaawansowany: model proponuje wartości",
+      "modeHint": {
+        "tier": "Wyłączony: model wybiera poziom, a wartości to te z kolumn poziomów poniżej.",
+        "values": "Włączony: model dodatkowo proponuje Wysiłek, Maksymalna liczba tokenów wyjściowych i Szczegółowość, w granicach wartości, które wypełniłeś w kolumnach poziomów. Propozycje są łączone z propozycjami innych polityk według pozycji, tak jak poziom."
+      },
+      "modeRange": "Maksymalna liczba tokenów wyjściowych między {{min}} a {{max}}."
+    },
+    "mediumFromOutputTokens": "Średni od (żądane tokeny wyjściowe)",
+    "highFromOutputTokens": "Wysoki od (żądane tokeny wyjściowe)",
+    "outputThresholdUnused": "Nie używane",
+    "outputThresholdsHint": "Opcjonalne. Liczą tokeny wyjściowe, o które klient prosi (maks. tokeny): wygrywa wyższy poziom między wejściem a wyjściem. Pozostaw puste, aby liczyć tylko tokeny wejściowe.",
+    "howTierOutput": "Liczą się też tokeny wyjściowe, o które prosi klient ({{rules}} żądane tokeny wyjściowe). Używany jest wyższy z dwóch poziomów.",
+    "valuesCombined": "wartości połączone z polityk"
   },
   "privacy": {
     "title": "Prywatność",

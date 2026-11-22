@@ -1438,7 +1438,7 @@
         "users": "Kullanıcılar",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Çağrı yapılandırması"
       },
       "backToRouters": "Yönlendiricilere Geri Dön",
       "backToRoutersTitle": "Yönlendiricilere geri dön",
@@ -2091,10 +2091,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Çağrı yapılandırmasını kaydet",
+      "saving": "Kaydediliyor...",
+      "saved": "Kaydedildi",
+      "saveFailed": "Çağrı yapılandırması kaydedilemedi"
     }
   },
   "connections": {
@@ -3556,30 +3556,30 @@
   "callConfig": {
     "title": "Çağrı yapılandırması",
     "hint": "Router’ın tahmin edilen karmaşıklığına göre her istek için effort, max output tokens ve verbosity’i ayarlamasına izin ver. Varsayılan olarak kapalıdır: kapalıyken, upstream çağrı değiştirilmez.",
-    "fromProfileHint": "Atanmış routing profilinin yapılandırması gösteriliyor. Profiller sayfasında düzenleyin.",
+    "fromProfileHint": "Atanmış yönlendirme profilinin yapılandırması gösteriliyor. Profili profil sayfasında düzenleyin.",
     "enable": "Çağrı yapılandırmasını etkinleştir",
     "disabled": "Çağrı yapılandırması kapalı. İstekler, istemcinin gönderdiği parametrelerle iletilir.",
     "fromProfile": "Profilden",
-    "tierColumn": "Complexity",
-    "unset": "Ayarlanmadı",
-    "clientPolicy": "İstemci değerinin yerine geçecek:",
+    "tierColumn": "Karmaşıklık",
+    "unset": "Belirtilmedi",
+    "clientPolicy": "İstemcinin değerini değiştir",
     "keep": "İstemci değerini koru",
-    "override": "Router değeri ile değiştir",
-    "mediumFromTokens": "Orta başlangıç (girdi tokenleri)",
-    "highFromTokens": "Yüksek başlangıç (girdi tokenleri)",
-    "thresholdsHint": "Orta eşik altındaki tahmini girdi tokenleri düşük karmaşıklık; yüksek eşikten itibaren yüksek. Varsayılanlar için boş bırakın (2000 ve 16000).",
-    "hardCapWarning": "Maksimum çıktı token'ı kesin bir sınırdır: sınırdan uzun yanıtlar kesilir (finish_reason length / stop_reason max_tokens). Anthropic'te thinking'i de sınırlar.",
-    "invalidMax": "Maks çıktı tokenleri {{min}} ile {{max}} arasında bir tam sayı olmalıdır.",
-    "invalidThresholds": "Orta eşik, yüksek eşikten düşük olmalıdır.",
+    "override": "Router değeriyle değiştir",
+    "mediumFromTokens": "Orta eşiği (giriş tokenleri)",
+    "highFromTokens": "Yüksek eşiği (giriş tokenleri)",
+    "thresholdsHint": "Tahmini giriş tokenleri orta eşikten aşağıysa düşük karmaşıklık; yüksek eşikten itibaren yüksek. Varsayılanlar için boş bırakın (2000 ve 16000).",
+    "hardCapWarning": "Maks çıktı tokenleri sert bir sınırdır: sınırdan uzun yanıtlar kesilir (finish_reason length / stop_reason max_tokens). Anthropic'te ayrıca thinking'i de sınırlar.",
+    "invalidMax": "Maks çıktı tokenleri {{min}} ile {{max}} arasında bir tamsayı olmalıdır.",
+    "invalidThresholds": "Orta eşik, yüksek eşikten daha düşük olmalıdır.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Çaba",
       "maxOutputTokens": "Maks çıktı tokenleri",
-      "verbosity": "Verbosity"
+      "verbosity": "Ayrıntı düzeyi"
     },
     "reason": {
       "client_kept": "istemci değeri korundu",
@@ -3588,83 +3588,114 @@
     },
     "trace": {
       "title": "ÇAĞRI YAPILANDIRMASI",
-      "tier": "tier",
+      "tier": "seviye",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Giriş tokenları (tahmini)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Giriş tokenleri (tah.)",
+      "tools": "Araçlar",
+      "messages": "Mesajlar",
+      "thresholds": "Eşikler",
+      "desired": "Yapılandırılmış",
+      "skipped": "atlandı",
       "none": "ayar yok",
-      "yes": "yes",
-      "no": "no",
+      "yes": "evet",
+      "no": "hayır",
       "policyStatus": {
         "failed": "başarısız",
         "timeout": "zaman aşımı"
       },
       "policyWeight": "ağırlık {{weight}}",
-      "fallback": "Hiçbir politika yanıt vermedi: input-token katmanı kullanıldı."
+      "fallback": "Hiçbir kural yanıt vermedi: giriş-token seviyesi kullanıldı.",
+      "outputTokens": "İstenen çıktı tokenleri",
+      "outputThresholds": "Çıktı eşikleri",
+      "modeValues": "gelişmiş mod",
+      "proposal": "Öneri",
+      "adjusted": {
+        "clamped": "aralığa getirildi",
+        "rejected": "reddedildi",
+        "not_managed": "yoksayıldı (yönetilmiyor)"
+      },
+      "valuesCombined": "Kurallardan birleştirildi",
+      "warning": {
+        "low_tier_high_effort": "Düşük seviye için Çaba Yüksek: uygulandı, engellenmedi. Gelişmiş mod önerilerini veya seviye sütunlarını kontrol edin."
+      }
     },
     "editProfile": "Profili düzenle",
-    "clientPolicyHint": "Kapalı: istemcinin zaten gönderdiği değer korunur. Açık: yönlendiricinin değeri onun yerine geçer.",
+    "clientPolicyHint": "Kapalı: istemcinin zaten gönderdiği değer korunur. Açık: Router değeri onun yerine geçer.",
     "error": {
-      "invalid_max_output_tokens": "Maksimum çıktı token'ı {{min}} ile {{max}} arasında bir tam sayı olmalıdır.",
-      "invalid_thresholds": "Orta eşik, yüksek eşikten düşük olmalıdır.",
-      "duplicate_policy": "Her politika yalnızca bir kez görünebilir.",
-      "policy_model_required": "Etkinleştirilen her model tabanlı politika için bir model seçin.",
-      "invalid_policy_timeout": "Bekleme süresi 500 ile 60000 ms arasında olmalıdır."
+      "invalid_max_output_tokens": "Maks çıktı tokenleri {{min}} ile {{max}} arasında bir tamsayı olmalıdır.",
+      "invalid_thresholds": "Orta eşik, yüksek eşikten daha düşük olmalıdır.",
+      "duplicate_policy": "Her kural yalnızca bir kez görünebilir.",
+      "policy_model_required": "Etkin durumdaki her modele dayalı kural için bir model seçin.",
+      "invalid_policy_timeout": "Bekleme süresi 500 ile 60000 ms arasında olmalıdır.",
+      "invalid_policy_mode": "Gelişmiş mod yalnızca modele dayalı kurallar için kullanılabilir."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Çağrı yapılandırması, seçilen modelin NASIL çağrılacağına karar verir: Çaba, Maks çıktı tokenleri ve Ayrıntı düzeyi, her isteğin tahmini boyutuna göre.",
+      "notPolicy": "Bu bir yönlendirme kuralı değildir (kurallar HANGİ modelin cevapladığını seçer) ve otomatik değildir: etkinleştirmeden ve aşağıda en az bir ayar doldurmadan hiçbir şey yapmaz. Varsayılan olarak kapalıdır.",
+      "when": "Kısa istekleri ucuz ve hızlı tutmak, uzun veya araç kullanan isteklere daha fazla alan sağlamak için kullanın."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Her istek tahmini giriş tokenlerine göre bir seviyeye yerleştirilir: Düşük, {{mediumFromTokens}}'in altında; Orta, {{mediumFromTokens}}'ten itibaren (veya araç içeren herhangi bir istek); Yüksek, {{highFromTokens}}'ten itibaren. O seviyenin ayarları çağrıya uygulanır.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "{{mediumFromTokens}} tokeninin altında, araç yok",
+      "medium": "{{mediumFromTokens}} tokeninden itibaren veya araç ile",
+      "high": "{{highFromTokens}} tokeninden itibaren"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Örnek: İstemci max token 1000 gönderiyor ve seviye 512 diyor. Kapalı: 1000 gönderilir (istemci kazanır). Açık: 512 gönderilir (Router kazanır).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Önizleme yalnızca input-token politikasını kullanır: model tabanlı politikalar gerçek isteği okur ve burada simüle edilmez."
+      "title": "Önizleme",
+      "tokens": "Örnek isteğin giriş tokenleri",
+      "tokensUnit": "giriş tokenleri",
+      "tools": "araçlarla",
+      "invalid": "Bir token sayısı girin, 0 veya daha fazla.",
+      "result": "{{tokens}} tokenlik bir istek Seviye {{tier}}. Şu parametrelerle çağrılır:",
+      "mechanicalOnly": "Önizleme yalnızca token eşiklerini kullanır: modele dayalı kurallar (her iki modda da) gerçek isteği okur ve burada simüle edilmez. Bunları Oyun Alanı'nda deneyin ve Kullanım'da kontrol edin.",
+      "outputTokens": "Örnek isteğin istediği çıktı tokenleri",
+      "outputTokensPlaceholder": "isteğe bağlı",
+      "outputTokensUnit": "istenen çıktı tokenleri"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Düşük seviye Çaba Yüksek istiyor; bu Düşük'ün amacına ters. Bunun kasıtlı olduğunu kontrol edin.",
+      "tier_inverted": "{{setting}}: {{lower}} {{higher}}'den daha yüksek ayarlanmış. Daha küçük istekler, daha büyüklerden daha fazla alıyor. Bunun kasıtlı olduğunu kontrol edin.",
+      "values_nothing_to_propose": "{{policy}} gelişmiş modda, fakat hiçbir seviye sütunu değer içermiyor: önerilecek bir şey yok, bu yüzden yalnızca seviyeyi seçer.",
+      "values_single_cap": "{{policy}} gelişmiş modda, fakat yalnızca bir seviye Maks çıktı tokenleri ({{value}}) ayarlıyor: model bunu değiştiremez."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Bunun çalıştığını görmek için çağrıları Kullanım'da açın: çağrı ayrıntısı seviyeyi, kaynağı (Router veya profil) ve uygulanan veya atlanan ayarları gösterir; iz girdisi \"router:call-config\" seviyenin nasıl kararlaştırıldığını gösterir.",
+    "evidenceLink": "Bu Router'ın çağrılarını Kullanım'da aç",
     "policies": {
-      "title": "Karmaşıklığı belirleyen politikalar",
-      "intro": "Yönlendirme politikaları gibi bunlar da sıralı bir liste oluşturur: ilk olan en çok, son olan en az etkiye sahiptir. Etkin olan tüm politikalar paralel olarak çalışır ve ardından yanıtları yönlendirme için kullanılan aynı ağırlıklı puanlama ile birleştirilir.",
+      "title": "Karmaşıklığı belirleyen kurallar",
+      "intro": "Yönlendirme kuralları gibi, bunlar da sıralı bir liste oluşturur: ilk olan en çok ağırlığa sahiptir, son olan en az. Etkin olanların hepsi paralel çalışır, sonra cevapları yönlendirmenin kullandığı aynı ağırlıklı puanlama ile birleştirilir.",
       "type": {
-        "tokens": "Giriş tokenları",
-        "llm": "Küçük sohbet Modeli",
+        "tokens": "Giriş tokenleri",
+        "llm": "Küçük sohbet modeli",
         "decision": "Karar modeli"
       },
       "hint": {
-        "tokens": "Mekanik: tahmin edilen giriş tokenlarını aşağıdaki iki eşiğe karşı sayar. Anında, ücretsiz ve her zaman güvenli temel.",
-        "llm": "Küçük, hızlı bir sohbet Modeli isteği okur ve karmaşıklığı önerir. Bu ek bir çağrı maliyetine yol açar (Usage ve trace'de görünür). Kısa bir soru hâlâ çok muhakeme gerektirebilir: bu politika bunu görür.",
-        "decision": "Bir karar modeli (sohbet modeli değildir) isteği sınıflandırır. Bir sohbet modelinden daha ucuz ve daha hızlıdır."
+        "tokens": "Mekanik: tahmini giriş tokenlerini aşağıdaki iki eşiğe karşı sayar. Anında, ücretsiz ve her zaman güvenli temel.",
+        "llm": "Küçük, hızlı bir sohbet modeli isteği okur ve karmaşıklığı önerir. Bir ekstra çağrı maliyeti vardır (Kullanım'da ve izde görünür). Kısa bir soru yine de çok fazla muhakeme gerektirebilir: bu kural bunu görür.",
+        "decision": "Bir karar modeli (sohbet modeli değil) isteği sınıflandırır. Sohbet modeline göre daha ucuz ve hızlıdır."
       },
       "model": "Model",
       "modelPlaceholder": "Bir model seçin",
       "timeout": "En fazla bekle (ms)",
-      "moveUp": "{{name}}'ı yukarı taşı",
-      "moveDown": "{{name}}'ı aşağı taşı",
-      "combine": "Bir politika başarısız olur veya çok geç yanıt verirse dışarıda bırakılır: istek asla başarısız sayılmaz ve kullanışlı bir yanıt yoksa input-token katmanı kullanılır."
-    }
+      "moveUp": "{{name}} öğesini yukarı taşı",
+      "moveDown": "{{name}} öğesini aşağı taşı",
+      "combine": "Başarısız olan veya çok geç yanıt veren bir kural dışlanır: istek hiçbir zaman başarısız olmaz ve kullanılabilir cevap yoksa giriş-token seviyesi kullanılır.",
+      "mode": "Gelişmiş mod: model değerleri önerir",
+      "modeHint": {
+        "tier": "Kapalı: model seviyeyi seçer ve değerler aşağıdaki seviye sütunlarındakidir.",
+        "values": "Açık: model ayrıca seviye sütunlarına doldurduğunuz değerlerin aralığında Çaba, Maks çıktı tokenleri ve Ayrıntı düzeyini de önerir. Öneriler, seviye gibi pozisyon bazında diğer kurallarla birleştirilir."
+      },
+      "modeRange": "Maks çıktı tokenleri {{min}} ile {{max}} arasında."
+    },
+    "mediumFromOutputTokens": "Orta eşiği (istenen çıktı tokenleri)",
+    "highFromOutputTokens": "Yüksek eşiği (istenen çıktı tokenleri)",
+    "outputThresholdUnused": "Kullanılmıyor",
+    "outputThresholdsHint": "İsteğe bağlı. Bunlar, istemcinin istediği çıktı tokenlerini (max token) sayar: giriş ve çıktı arasında daha yüksek seviye kazanır. Sadece giriş tokenleri sayılacaksa boş bırakın.",
+    "howTierOutput": "İstemcinin istediği çıktı tokenleri de sayılır ({{rules}} çıktı tokenleri). İki seviyeden hangisi daha yüksekse o kullanılır.",
+    "valuesCombined": "Kurallardan birleştirilen değerler"
   },
   "privacy": {
     "title": "Gizlilik",
