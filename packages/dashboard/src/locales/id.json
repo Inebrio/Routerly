@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} token output",
         "totalTokens": "{{value}} total token",
         "everyRolling": "{{metric}} setiap {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} per {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -426,6 +426,7 @@
       "weight": "bobot {{value}}",
       "allScores": "semua skor",
       "noPolicyData": "Tidak ada data kebijakan (record mungkin rusak atau dari versi lama)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "PENJAGA PERMINTAAN DIBLOKIR",
       "requestGuardrailTriggered": "PENJAGA PERMINTAAN DIPICU",
       "responseGuardrailBlocked": "PENJAGA RESPONS DIBLOKIR",
@@ -479,7 +480,15 @@
         "summaryCost": "biaya ringkasan",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritma peringkat",
@@ -945,7 +954,6 @@
         "roleWrite": "Peran – Tulis",
         "auditRead": "Audit Log – Baca",
         "modulesRead": "Modul – Baca",
-        "modulesManage": "Modul – Kelola",
         "connectionsRead": "Koneksi – Baca",
         "connectionsManage": "Koneksi – Kelola",
         "resilienceRead": "Ketahanan – Baca",
@@ -957,7 +965,10 @@
         "experimentsRead": "Eksperimen – Baca",
         "experimentsManage": "Eksperimen – Kelola",
         "traceCapture": "Konten jejak – Aktifkan dan hapus",
-        "traceRead": "Konten jejak – Lihat"
+        "traceRead": "Konten jejak – Lihat",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "Untuk jenis saluran ini, target tidak mengubah pengiriman (endpoint tetap). Mereka memfilter acara mana yang tercatat di jejak audit per penerima.",
@@ -1343,7 +1354,8 @@
       "users": "Pengguna",
       "roles": "Peran",
       "audit": "Log Audit",
-      "about": "Tentang"
+      "about": "Tentang",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -1366,6 +1378,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Sunting router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Hapus router",
       "deleteConfirm": "Hapus router ini?",
       "errors": {
@@ -1376,6 +1389,7 @@
       "notFound": "Router tidak ditemukan",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Umum",
         "orchestrator": "Orchestrator",
         "routing": "Routing",
@@ -1383,9 +1397,9 @@
         "security": "Keamanan",
         "token": "Token",
         "users": "Pengguna",
-        "usage": "Penggunaan",
-        "test": "Tes",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "Konfigurasi panggilan"
       },
       "backToRouters": "Kembali ke Router",
       "backToRoutersTitle": "Kembali ke router",
@@ -1620,6 +1634,14 @@
         "kindPattern": "Pattern",
         "rank": "Aturan {{n}} dari {{total}}",
         "readOnly": "Anda dapat melihat aturan ini tetapi tidak dapat mengubahnya: perlu izin router:write."
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1835,18 @@
       "columns": {
         "user": "Pengguna",
         "role": "Peran",
-        "actions": "Tindakan"
+        "actions": "Tindakan",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "Gagal memuat pengguna",
         "addFailed": "Kesalahan menambah anggota",
         "updateFailed": "Kesalahan memperbarui anggota",
         "removeFailed": "Kesalahan menghapus anggota"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1853,35 +1880,6 @@
         "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Anda adalah asisten AI yang membantu.",
-      "errors": {
-        "unknown": "Kesalahan tidak dikenal terjadi",
-        "onlyImages": "Hanya lampiran gambar yang saat ini didukung untuk model visi."
-      },
-      "title": "Percakapan Test",
-      "subtitle": "Kirim kueri test melalui gateway routing.",
-      "routerToken": "Token Router:",
-      "hideToken": "Sembunyikan Token",
-      "showToken": "Tampilkan Token",
-      "recognizedToken": "Token yang Dikenali",
-      "unrecognizedToken": "Token Tidak Dikenali",
-      "noMessages": "Belum ada pesan.",
-      "enterTokenHint": "Silakan masukkan Token Router di atas untuk mengirim pesan.",
-      "typeMessageHint": "Ketik pesan di bawah untuk mulai test.",
-      "reasoning": "Penalaran",
-      "attachedAlt": "Dilampirkan",
-      "attachmentAlt": "Lampiran",
-      "attachImage": "Lampirkan gambar",
-      "typeMessagePlaceholder": "Ketik pesan...",
-      "stopGeneration": "Hentikan pembuatan",
-      "sendEnter": "Kirim (Enter)",
-      "debugLog": "Log Debug",
-      "clear": "Bersihkan",
-      "noRequestSent": "Belum ada permintaan yang dikirim.",
-      "turnTraceLog": "Putar #{{turn}} log jejak · {{count}} acara",
-      "turnTraceLog_other": "Putar #{{turn}} log jejak · {{count}} acara"
-    },
     "profileDraft": {
       "pendingCustom": "Perubahan belum disimpan: router ini akan menggunakan pengaturan kustomnya sendiri. Tidak ada yang diterapkan sampai Anda menyimpan.",
       "pendingNone": "Perubahan belum disimpan: router ini tidak akan menggunakan profil apapun. Tidak ada yang diterapkan sampai Anda menyimpan.",
@@ -1897,10 +1895,8 @@
       "title": "Compactor",
       "description": "Memampatkan permintaan agar sesuai dengan jendela konteks model yang dipilih untuk setiap percobaan. Berjalan setelah routing, terpisah dari pengoptimal.",
       "noPermission": "Anda tidak memiliki izin untuk melihat compactor.",
-      "off": "Compactor mati",
       "offHint": "Permintaan dikirim apa adanya. Aktifkan untuk memampatkan permintaan yang tidak muat dalam jendela konteks model yang dipilih.",
       "enable": "Aktifkan compactor",
-      "turnOff": "Matikan",
       "contextCheck": {
         "label": "Pemeriksaan konteks",
         "hint": "Lewati kandidat yang jendelanya tidak dapat menampung permintaan (tanpa panggilan penyedia)"
@@ -1929,7 +1925,10 @@
         "keep": "Simpan terakhir",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Tambah kebijakan"
+        "add": "+ Tambah kebijakan",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1939,6 +1938,48 @@
         "saveFailed": "Kesalahan saat menyimpan compactor",
         "targetRange": "Target harus berupa angka bulat dari 10 sampai 100.",
         "summaryModelRequired": "Pilih model ringkasan: kebijakan ringkasan LLM diaktifkan."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1946,6 +1987,75 @@
       "optimizerProfile": "Profil Optimizer",
       "unresolved": "{{id}} (tidak ditemukan, kebijakan bawaan berlaku)",
       "noPolicies": "Tidak ada kebijakan"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
+      }
+    },
+    "callConfig": {
+      "save": "Simpan konfigurasi panggilan",
+      "saving": "Menyimpan...",
+      "saved": "Tersimpan",
+      "saveFailed": "Gagal menyimpan konfigurasi panggilan"
     }
   },
   "connections": {
@@ -2037,10 +2147,30 @@
       "catalogSync": {
         "label": "Muat model dari katalog",
         "hint": "Menambahkan model katalog penyedia ke koneksi ini, dinonaktifkan. Aktifkan yang ingin Anda rutekan."
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
     },
     "tree": {
-      "toggle": "Tampilkan atau sembunyikan model dari {{label}}",
       "modelCount": "{{count}} model",
       "modelCount_other": "{{count}} model",
       "noModels": "Belum ada model pada koneksi ini.",
@@ -2052,9 +2182,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2220,9 +2351,52 @@
         "decisionModel": "Model keputusan",
         "decisionModelHint": "Model ini menjawab pertanyaan dengan opsi yang telah ditentukan (tidak menghasilkan teks). Tidak dapat melayani permintaan obrolan dan dikecualikan dari daftar model obrolan.",
         "notDeclared": "Tidak dinyatakan",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "Ya",
         "no": "Tidak",
-        "declaredHint": "Tidak dinyatakan = tidak diketahui: model tetap memenuhi syarat. Pilih Tidak hanya jika model tidak mampu: permintaan yang membutuhkannya akan melewati model ini."
+        "catalog": "Katalog",
+        "legendUnset": "tidak diketahui, model tetap memenuhi syarat",
+        "legendYes": "model dapat melakukannya",
+        "legendNo": "permintaan yang membutuhkannya melewati model ini",
+        "items": {
+          "tools": {
+            "label": "Pemanggilan tool",
+            "hint": "Panggilan fungsi dan tool"
+          },
+          "thinking": {
+            "label": "Berpikir",
+            "hint": "Keluaran penalaran yang diperluas"
+          },
+          "vision": {
+            "label": "Visi",
+            "hint": "Input gambar"
+          },
+          "json": {
+            "label": "Keluaran JSON",
+            "hint": "Respons JSON terstruktur"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vektor, bukan chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Streaming token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Input dan output audio"
+          },
+          "reasoningEffort": {
+            "label": "Upaya penalaran",
+            "hint": "Menerima pengaturan upaya penalaran"
+          },
+          "verbosity": {
+            "label": "Verbositas",
+            "hint": "Menerima pengaturan verbositas"
+          }
+        }
       },
       "pricing": {
         "title": "Harga & konteks",
@@ -2286,7 +2460,7 @@
     },
     "page": {
       "title": "Model",
-      "subtitle": "Penyedia LLM terdaftar dengan Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Anda tidak memiliki izin untuk melihat model.",
       "tabs": {
         "models": "Model",
@@ -2723,14 +2897,16 @@
         "routing": "Router",
         "guardrail": "Penjaga",
         "judge": "Hakim",
-        "compaction": "Kompaksi"
+        "compaction": "Kompaksi",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "penyelesaian",
         "routing": "router",
         "guardrail": "penjaga",
         "judge": "hakim",
-        "compaction": "kompaksi"
+        "compaction": "kompaksi",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "Gagal memuat data penggunaan:",
@@ -2766,32 +2942,15 @@
       "showFewerModels": "Tampilkan lebih sedikit model",
       "recentCalls": {
         "title": "Panggilan Terbaru",
-        "empty": "Tidak ada catatan penggunaan untuk periode ini.",
-        "columns": {
-          "time": "Waktu",
-          "router": "Router",
-          "model": "Model",
-          "type": "Tipe",
-          "caller": "Pemanggil",
-          "in": "Masuk",
-          "out": "Keluar",
-          "cost": "Biaya",
-          "latency": "Latensi",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "Status",
-          "callConfig": "Konfigurasi panggilan"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "Sebelumnya",
         "next": "Berikutnya",
         "pageOf": "Halaman {{page}} dari {{totalPages}}",
         "totalRecords": "({{count}} total catatan)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2865,7 +3024,8 @@
       "judge": "Judge",
       "compaction": "Pemadatan",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -2873,11 +3033,6 @@
       "blocked": "Blocked",
       "timeout": "Timeout",
       "budget_exceeded": "Anggaran terlampaui"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
     },
     "list": {
       "title": "Requests",
@@ -2910,6 +3065,24 @@
       "next": "Next",
       "pageOf": "Halaman {{page}} dari {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2990,6 +3163,10 @@
       "guardrailTokensTitle": "Token hakim penjaga",
       "stop": "Hentikan",
       "inputPlaceholder": "Kirim pesan yang sama ke kedua model..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Tempel token"
     }
   },
   "help": {
@@ -3133,7 +3310,6 @@
       "roleWrite": "Peran – Tulis",
       "auditRead": "Audit Log – Baca",
       "modulesRead": "Modul – Baca",
-      "modulesManage": "Modul – Kelola",
       "connectionsRead": "Koneksi – Baca",
       "connectionsManage": "Koneksi – Kelola",
       "resilienceRead": "Ketahanan – Baca",
@@ -3145,7 +3321,10 @@
       "experimentsRead": "Eksperimen – Baca",
       "experimentsManage": "Eksperimen – Kelola",
       "traceCapture": "Konten trace – Aktifkan dan hapus",
-      "traceRead": "Konten trace – Lihat"
+      "traceRead": "Konten trace – Lihat",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "Gagal memuat peran",
@@ -3320,30 +3499,30 @@
   "callConfig": {
     "title": "Konfigurasi panggilan",
     "hint": "Biarkan router mengatur effort, max output tokens, dan verbosity untuk setiap permintaan, berdasarkan perkiraan kompleksitasnya. Default nonaktif: saat nonaktif, panggilan upstream tidak diubah.",
-    "fromProfileHint": "Menampilkan konfigurasi profil routing yang ditugaskan. Edit di halaman profil.",
+    "fromProfileHint": "Menampilkan konfigurasi profil Routing yang ditetapkan. Sunting di halaman profil.",
     "enable": "Aktifkan konfigurasi panggilan",
-    "disabled": "Konfigurasi panggilan dimatikan. Permintaan diteruskan dengan parameter yang dikirim klien.",
+    "disabled": "Konfigurasi panggilan nonaktif. Permintaan diteruskan dengan parameter yang dikirim klien.",
     "fromProfile": "Dari profil",
-    "tierColumn": "Complexity",
+    "tierColumn": "Kompleksitas",
     "unset": "Belum diatur",
     "clientPolicy": "Ganti nilai klien untuk",
     "keep": "Pertahankan nilai klien",
-    "override": "Timpa dengan nilai router",
-    "mediumFromTokens": "Medium dari (token input)",
+    "override": "Timpa dengan nilai Router",
+    "mediumFromTokens": "Sedang dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
-    "thresholdsHint": "Token input yang diperkirakan di bawah ambang medium adalah kompleksitas rendah; dari ambang tinggi adalah tinggi. Kosongkan untuk nilai default (2000 dan 16000).",
-    "hardCapWarning": "Maks. token output adalah batas keras: respons yang lebih panjang dari batas akan terpotong (finish_reason length / stop_reason max_tokens). Pada Anthropic, ini juga membatasi thinking.",
-    "invalidMax": "Max output tokens harus berupa integer antara {{min}} dan {{max}}.",
-    "invalidThresholds": "Ambang medium harus lebih rendah dari ambang tinggi.",
+    "thresholdsHint": "Perkiraan token input di bawah ambang Sedang adalah kompleksitas Rendah; dari ambang Tinggi adalah Tinggi. Biarkan kosong untuk nilai default (2000 dan 16000).",
+    "hardCapWarning": "Maks token keluaran adalah batas keras: respons yang lebih panjang dari batas akan dipotong (finish_reason length / stop_reason max_tokens). Pada Anthropic juga membatasi thinking.",
+    "invalidMax": "Maks token keluaran harus bilangan bulat antara {{min}} dan {{max}}.",
+    "invalidThresholds": "Ambang Sedang harus lebih rendah dari ambang Tinggi.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Rendah",
+      "medium": "Sedang",
+      "high": "Tinggi"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Upaya",
       "maxOutputTokens": "Maks token keluaran",
-      "verbosity": "Verbosity"
+      "verbosity": "Keterperincian"
     },
     "reason": {
       "client_kept": "nilai klien dipertahankan",
@@ -3352,27 +3531,114 @@
     },
     "trace": {
       "title": "KONFIGURASI PANGGILAN",
-      "tier": "tier",
+      "tier": "tingkat",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "profil"
       },
-      "inputTokens": "Token input (perk.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Token input (perkiraan)",
+      "tools": "Alat",
+      "messages": "Pesan",
+      "thresholds": "Ambang",
+      "desired": "Dikonfigurasi",
+      "skipped": "dilewati",
       "none": "tidak ada pengaturan",
-      "yes": "yes",
-      "no": "no"
+      "yes": "ya",
+      "no": "tidak",
+      "policyStatus": {
+        "failed": "gagal",
+        "timeout": "waktu habis"
+      },
+      "policyWeight": "bobot {{weight}}",
+      "fallback": "Tidak ada kebijakan yang menjawab: digunakan tingkat token input.",
+      "outputTokens": "Token keluaran yang diminta",
+      "outputThresholds": "Ambang keluaran",
+      "modeValues": "mode lanjutan",
+      "proposal": "Usulan",
+      "adjusted": {
+        "clamped": "dibawa ke rentang",
+        "rejected": "ditolak",
+        "not_managed": "diabaikan (tidak dikelola)"
+      },
+      "valuesCombined": "Digabung dari kebijakan",
+      "warning": {
+        "low_tier_high_effort": "tingkat Rendah dengan Upaya Tinggi: diterapkan, tidak diblokir. Periksa usulan mode lanjutan atau kolom tingkat."
+      }
     },
-    "editProfile": "Ubah profil",
-    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai router menggantikannya.",
+    "editProfile": "Sunting profil",
+    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai Router menggantikannya.",
     "error": {
-      "invalid_max_output_tokens": "Maks. token output harus berupa bilangan bulat antara {{min}} dan {{max}}.",
-      "invalid_thresholds": "Ambang medium harus lebih rendah dari ambang tinggi."
-    }
+      "invalid_max_output_tokens": "Maks token keluaran harus bilangan bulat antara {{min}} dan {{max}}.",
+      "invalid_thresholds": "Ambang Sedang harus lebih rendah dari ambang Tinggi.",
+      "duplicate_policy": "Setiap kebijakan hanya dapat muncul sekali.",
+      "policy_model_required": "Pilih model untuk setiap kebijakan berbasis model yang diaktifkan.",
+      "invalid_policy_timeout": "Waktu tunggu harus antara 500 dan 60000 ms.",
+      "invalid_policy_mode": "Mode lanjutan hanya tersedia untuk kebijakan berbasis model."
+    },
+    "intro": {
+      "what": "Konfigurasi panggilan menentukan BAGAIMANA model yang dipilih dipanggil: Upaya, Maks token keluaran, dan Keterperincian, sesuai dengan perkiraan ukuran setiap permintaan.",
+      "notPolicy": "Ini bukan kebijakan Routing (kebijakan memilih MANA model yang menjawab) dan bukan otomatis: tidak melakukan apa-apa sampai Anda mengaktifkannya dan mengisi setidaknya satu pengaturan di bawah. Secara default nonaktif.",
+      "when": "Gunakan untuk menjaga agar permintaan pendek murah dan cepat, dan memberi permintaan panjang atau yang menggunakan alat lebih banyak ruang."
+    },
+    "howTier": "Setiap permintaan ditempatkan dalam tingkat berdasarkan perkiraan token input: Rendah di bawah {{mediumFromTokens}}, Sedang dari {{mediumFromTokens}} (atau permintaan mana pun dengan alat), Tinggi dari {{highFromTokens}}. Pengaturan tingkat tersebut diterapkan pada panggilan.",
+    "tierRange": {
+      "low": "Di bawah {{mediumFromTokens}} token, tanpa alat",
+      "medium": "Dari {{mediumFromTokens}} token, atau dengan alat",
+      "high": "Dari {{highFromTokens}} token"
+    },
+    "clientPolicyExample": "Contoh: klien mengirim maks token 1000 dan tingkat menyatakan 512. Nonaktif: 1000 dikirim (klien menang). Aktif: 512 dikirim (Router menang).",
+    "preview": {
+      "title": "Pratinjau",
+      "tokens": "Token input dari contoh permintaan",
+      "tokensUnit": "token input",
+      "tools": "dengan alat",
+      "invalid": "Masukkan jumlah token, 0 atau lebih.",
+      "result": "Permintaan {{tokens}} token adalah tingkat {{tier}}. Dipanggil dengan:",
+      "mechanicalOnly": "Pratinjau hanya menggunakan ambang token: kebijakan berbasis model (dalam kedua mode) membaca permintaan nyata dan tidak disimulasikan di sini. Cobalah di Playground dan periksa di Penggunaan.",
+      "outputTokens": "Token keluaran yang diminta oleh contoh permintaan",
+      "outputTokensPlaceholder": "opsional",
+      "outputTokensUnit": "token keluaran yang diminta"
+    },
+    "warning": {
+      "low_tier_high_effort": "Tingkat Rendah meminta Upaya Tinggi, yang berlawanan dengan maksud Tingkat Rendah. Periksa apakah ini memang diinginkan.",
+      "tier_inverted": "{{setting}}: {{lower}} diatur lebih tinggi daripada {{higher}}. Permintaan yang lebih kecil mendapatkan lebih daripada yang lebih besar. Periksa apakah ini dimaksudkan.",
+      "values_nothing_to_propose": "{{policy}} dalam mode lanjutan, tetapi tidak ada kolom tingkat yang memiliki nilai: tidak ada yang dapat diusulkan, jadi hanya memilih tingkat.",
+      "values_single_cap": "{{policy}} dalam mode lanjutan, tetapi hanya satu tingkat yang menetapkan maks token keluaran ({{value}}): model tidak dapat mengubahnya."
+    },
+    "evidence": "Untuk melihat bahwa ini bekerja, buka panggilan di Penggunaan: detail panggilan menunjukkan tingkat, sumber (Router atau profil) dan pengaturan yang diterapkan atau dilewati, dan entri jejak \"router:call-config\" menunjukkan bagaimana tingkat diputuskan.",
+    "evidenceLink": "Buka panggilan Router ini di Penggunaan",
+    "policies": {
+      "title": "Kebijakan yang menentukan kompleksitas",
+      "intro": "Seperti kebijakan Routing, ini membentuk daftar berurutan: yang pertama memiliki bobot terbesar, yang terakhir paling kecil. Semua kebijakan yang diaktifkan berjalan paralel, lalu jawaban mereka digabungkan dengan penilaian berbobot yang sama yang digunakan Routing.",
+      "type": {
+        "tokens": "Token input",
+        "llm": "Model obrolan kecil",
+        "decision": "Model keputusan"
+      },
+      "hint": {
+        "tokens": "Mekanis: menghitung perkiraan token input terhadap dua ambang di bawah. Instan, gratis, dan selalu menjadi dasar aman.",
+        "llm": "Model obrolan kecil dan cepat membaca permintaan dan merekomendasikan kompleksitas. Ini memerlukan satu panggilan tambahan (terlihat di Penggunaan dan di jejak). Pertanyaan singkat masih bisa membutuhkan banyak penalaran: kebijakan ini melihat itu.",
+        "decision": "Model keputusan (bukan model obrolan) mengklasifikasikan permintaan. Lebih murah dan lebih cepat daripada model obrolan."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Pilih model",
+      "timeout": "Tunggu paling lama (ms)",
+      "moveUp": "Pindahkan {{name}} ke atas",
+      "moveDown": "Pindahkan {{name}} ke bawah",
+      "combine": "Kebijakan yang gagal atau menjawab terlambat dikecualikan: permintaan tidak pernah gagal, dan tanpa jawaban yang dapat digunakan, tingkat token input digunakan.",
+      "mode": "Mode lanjutan: model mengusulkan nilai",
+      "modeHint": {
+        "tier": "Nonaktif: model memilih tingkat, dan nilai adalah yang ada di kolom tingkat di bawah.",
+        "values": "Aktif: model juga mengusulkan Upaya, Maks token keluaran, dan Keterperincian, dalam rentang nilai yang Anda isi di kolom tingkat. Usulan digabungkan dengan kebijakan lain berdasarkan posisi, seperti tingkat."
+      },
+      "modeRange": "Maks token keluaran antara {{min}} dan {{max}}."
+    },
+    "mediumFromOutputTokens": "Sedang dari (token keluaran yang diminta)",
+    "highFromOutputTokens": "Tinggi dari (token keluaran yang diminta)",
+    "outputThresholdUnused": "Tidak digunakan",
+    "outputThresholdsHint": "Opsional. Mereka menghitung token keluaran yang diminta klien (maks token): tingkat yang lebih tinggi antara input dan keluaran menang. Biarkan kosong untuk menghitung hanya token input.",
+    "howTierOutput": "Token keluaran yang diminta klien juga dihitung ({{rules}} token keluaran). Tingkat yang lebih tinggi dari kedua sumber digunakan.",
+    "valuesCombined": "nilai digabung dari kebijakan"
   },
   "privacy": {
     "title": "Privasi",
@@ -3405,13 +3671,20 @@
       "reference": "Referensi",
       "regionPlaceholder": "misal eu, us, eu-west-1",
       "referencePlaceholder": "URL atau catatan (jangan rahasia)",
-      "expiresPlaceholder": "default: 365 hari setelah verifikasi"
+      "expiresPlaceholder": "default: 365 hari setelah verifikasi",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Apa yang dijanjikan penyedia untuk koneksi ini. Properti yang tidak diatur tidak diketahui dan tidak pernah memenuhi persyaratan.",
       "inherited": "Diturunkan dari koneksi: {{value}}",
       "inheritedNone": "Tidak dideklarasikan pada koneksi (tidak diketahui)",
-      "ownHint": "Mendeklarasikan nilai di sini menimpa koneksi untuk model ini."
+      "ownHint": "Mendeklarasikan nilai di sini menimpa koneksi untuk model ini.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Perbaiki kesalahan metadata privasi sebelum menyimpan.",
@@ -3440,7 +3713,8 @@
       "none": "Tidak ada persyaratan: semua tujuan memenuhi syarat.",
       "fromProfile": "Dari profil",
       "fromProfileHint": "Profil terkait \"{{label}}\" menambah persyaratan ini. Mereka digabungkan dengan milik router: kombinasi paling ketat diterapkan.",
-      "mergeNote": "Persyaratan router dan profil terkait digabung; yang paling ketat diterapkan."
+      "mergeNote": "Persyaratan router dan profil terkait digabung; yang paling ketat diterapkan.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Kelayakan tujuan",
@@ -3464,7 +3738,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Niat semantik"
       },
-      "passthrough": "Pengalihan Passthrough tidak pernah layak saat persyaratan privasi aktif: ini menggunakan kredensial klien sendiri, jadi Routerly tidak dapat mengetahui rencana, wilayah, atau retensinya. Hanya model router ini sendiri yang layak."
+      "passthrough": "Pengalihan Passthrough tidak pernah layak saat persyaratan privasi aktif: ini menggunakan kredensial klien sendiri, jadi Routerly tidak dapat mengetahui rencana, wilayah, atau retensinya. Hanya model router ini sendiri yang layak.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Retensi tidak diketahui",
@@ -3490,6 +3771,16 @@
       "excluded": "Dikecualikan",
       "none": "tidak ada",
       "call": "Panggilan"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
@@ -3506,5 +3797,74 @@
   },
   "decision": {
     "egressNotice": "Penyedia ini menjawab pertanyaan tentang konten, jadi teks permintaan dan respons yang dikirimkan fitur ke penyedia tersebut dibagikan dengan pihak ketiga itu. Gunakan hanya jika kebijakan data Anda mengizinkan."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "Lihat",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "Kembali ke server MCP"
+    }
   }
 }

@@ -53,7 +53,7 @@ On first launch you will see the **Setup** screen. Enter an email address and pa
 
 ## Step 3: Register a Model
 
-![Models page — add a model by clicking + Add Model or use Discover to pre-fill from the catalog](../assets/screenshot-models.png)
+![Models page — the cross-provider view; add a model from its provider page](../assets/screenshot-models.png)
 
 A **model** is a specific LLM available through a provider. You register it once with its API key; Routerly reuses it across all routers.
 

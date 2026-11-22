@@ -85,7 +85,8 @@ export class CustomAdapter implements ProviderAdapter {
         'Authorization': `Bearer ${model.apiKey ?? 'custom'}`,
       },
       body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), model: upstreamModel, stream: true }),
-      signal: ctl.signal,
+      // The timeout timer is cleared once headers arrive; the caller's signal keeps cancelling the body.
+      signal: opts?.signal ? AbortSignal.any([ctl.signal, opts.signal]) : ctl.signal,
     }).finally(() => clearTimeout(timer));
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
     if (!response.ok) {
