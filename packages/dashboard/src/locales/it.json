@@ -130,12 +130,12 @@
         "rolling": "Scorrevole"
       },
       "fmt": {
-        "requests": "{{value}} richieste",
+        "requests": "{{value}} chiamate",
         "inputTokens": "{{value}} token in ingresso",
         "outputTokens": "{{value}} token in uscita",
         "totalTokens": "{{value}} token totali",
         "everyRolling": "{{metric}} ogni {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} per {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -967,6 +967,9 @@
         "experimentsManage": "Esperimenti – Gestione",
         "traceCapture": "Contenuto tracce – Abilita ed elimina",
         "traceRead": "Contenuto tracce – Visualizza",
+        "mcpgwRead": "Server MCP – Lettura",
+        "mcpgwManage": "Server MCP – Gestione",
+        "mcpgwUse": "Gateway MCP – Uso strumenti",
         "spendGroupsRead": "Gruppi di spesa – Lettura",
         "spendGroupsManage": "Gruppi di spesa – Gestione"
       },
@@ -1354,7 +1357,8 @@
       "users": "Utenti",
       "roles": "Ruoli",
       "audit": "Log di audit",
-      "about": "Informazioni"
+      "about": "Informazioni",
+      "mcpServers": "Server MCP"
     }
   },
   "routers": {
@@ -3321,6 +3325,9 @@
       "experimentsManage": "Esperimenti – Gestione",
       "traceCapture": "Contenuto tracce – Abilita ed elimina",
       "traceRead": "Contenuto tracce – Visualizza",
+      "mcpgwRead": "Server MCP – Lettura",
+      "mcpgwManage": "Server MCP – Gestione",
+      "mcpgwUse": "Gateway MCP – Uso strumenti",
       "spendGroupsRead": "Gruppi di spesa – Lettura",
       "spendGroupsManage": "Gruppi di spesa – Gestione"
     },
@@ -3764,6 +3771,75 @@
   },
   "decision": {
     "egressNotice": "Questo provider risponde a domande sul contenuto, quindi il testo delle richieste e delle risposte che una funzione gli invia viene condiviso con tale terza parte. Usalo solo se la tua policy sui dati lo consente."
+  },
+  "mcpServers": {
+    "title": "Server MCP",
+    "intro": "Server MCP che Routerly raggiunge per conto dei tuoi client. I client usano un solo endpoint; ogni strumento attivato appare come <server>__<strumento> ed è soggetto a permessi, limiti e registro delle chiamate.",
+    "add": "Aggiungi server MCP",
+    "empty": "Nessun server MCP. Aggiungine uno per far usare i suoi strumenti ai client tramite Routerly.",
+    "readOnly": "Puoi vederlo ma non modificarlo: serve il permesso mcpgw:manage.",
+    "noPermission": "Non hai il permesso di vedere i server MCP.",
+    "edit": "Modifica",
+    "view": "Visualizza",
+    "delete": "Elimina",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "close": "Chiudi",
+    "enable": "Attiva",
+    "disable": "Disattiva",
+    "confirmDelete": "Rimuovere il server MCP \"{{name}}\"? I client perdono subito i suoi strumenti.",
+    "toolsOn": "{{on}} di {{total}} attivi",
+    "notDiscovered": "Strumenti non ancora rilevati",
+    "noLimit": "Nessun limite",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "Stato",
+      "tools": "Strumenti",
+      "limit": "Limite chiamate"
+    },
+    "state": {
+      "enabled": "Attivo",
+      "disabled": "Spento"
+    },
+    "scope": {
+      "off": "No",
+      "read": "Lettura",
+      "write": "Scrittura"
+    },
+    "errors": {
+      "loadFailed": "Impossibile caricare i server MCP.",
+      "saveFailed": "Impossibile salvare il server MCP.",
+      "deleteFailed": "Impossibile rimuovere il server MCP.",
+      "discoverFailed": "Il server non è raggiungibile."
+    },
+    "form": {
+      "titleNew": "Aggiungi server MCP",
+      "titleEdit": "Server MCP: {{name}}",
+      "label": "Nome",
+      "id": "Identificativo",
+      "idHint": "Lettere minuscole, cifre e trattini. Non cambia dopo la creazione; fa da prefisso ai nomi degli strumenti.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Consenti rete privata",
+      "allowPrivateHint": "Spento di default: Routerly rifiuta server su loopback, rete locale o indirizzi metadata del cloud. Attivalo solo per un server tuo.",
+      "headers": "Header inviati al server",
+      "headersHint": "Per la sua autenticazione. I valori sono cifrati e non si rivedono più; lascia vuoto un valore per mantenerlo.",
+      "headerName": "Nome header",
+      "headerValue": "Valore header",
+      "headerStored": "Salvato – lascia vuoto per mantenerlo",
+      "addHeader": "Aggiungi header",
+      "timeout": "Timeout (secondi)",
+      "limits": "Limite chiamate",
+      "enabled": "Server attivo",
+      "tools": "Strumenti",
+      "toolsHint": "Gli strumenti sono spenti finché non li attivi. Scrittura indica uno strumento che modifica altri sistemi: le sue chiamate sono registrate nell'audit.",
+      "discover": "Rileva strumenti",
+      "discovering": "Interrogo il server…",
+      "noTools": "Il server non offre strumenti.",
+      "toolAccess": "Accesso a {{name}}",
+      "missingUpstream": "non più offerto dal server",
+      "back": "Torna ai server MCP"
+    }
   },
   "spendGroups": {
     "list": {

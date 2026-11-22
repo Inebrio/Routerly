@@ -94,6 +94,8 @@ function EventRow({ ev, routers, defaultOpen = false }: { ev: TimelineEvent; rou
 function GroupCard({ g, routerName, routers, open, followed, onToggle }: { g: TimelineGroup; routerName: string | undefined; routers: Router[]; open: boolean; followed: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
   const lastWithRecord = [...g.events].reverse().find(ev => ev.recordId)?.id;
+  // An MCP / proxy event is its own group: name it in the header, not only once expanded (ROUT-588).
+  const activity = g.events.length === 1 && (g.events[0]!.kind === 'mcp' || g.events[0]!.kind === 'proxy') ? g.events[0]! : undefined;
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
       <button
@@ -107,6 +109,8 @@ function GroupCard({ g, routerName, routers, open, followed, onToggle }: { g: Ti
         <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.85rem' }}>{new Date(g.startedAt).toLocaleString()}</span>
         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{routerName ?? (g.routerId ? g.routerId : <span style={mutedStyle}>{t('timeline.list.noRouter')}</span>)}</span>
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
+        {activity && <span className={`badge ${KIND_BADGE[activity.kind] ?? 'badge-neutral'}`} data-testid="group-kind">{t(`timeline.kinds.${activity.kind}`)}</span>}
+        {activity?.name && <span className="mono" style={{ fontSize: '0.8rem', wordBreak: 'break-all' }}>{activity.name}</span>}
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
         {g.fallback && <span className="badge badge-warning">{t('timeline.list.fallback')}</span>}
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}

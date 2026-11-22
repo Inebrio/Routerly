@@ -203,3 +203,6 @@ export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
+
+export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView } from './types/mcp-gateway.js';
+export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR } from './types/mcp-gateway.js';

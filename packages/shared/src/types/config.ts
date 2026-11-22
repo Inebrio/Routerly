@@ -1304,6 +1304,12 @@ export type Permission =
   | 'experiments:manage'
   | 'spend-groups:read'
   | 'spend-groups:manage'
+  /** See the MCP servers reached through the gateway. */
+  | 'mcpgw:read'
+  /** Add, edit, remove upstream MCP servers and choose which of their tools are offered. */
+  | 'mcpgw:manage'
+  /** Call upstream MCP tools through the gateway (listed tools only). */
+  | 'mcpgw:use'
   /** Enable/disable prompt+response capture per system and delete captured text. */
   | 'trace:capture'
   /** See captured prompt/response text. Without it the text is never returned. */

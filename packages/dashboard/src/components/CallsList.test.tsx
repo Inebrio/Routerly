@@ -61,6 +61,16 @@ describe('CallsList', () => {
     for (const c of screen.getAllByTestId('group-cost')) expect(c.textContent).toBe('—');
   });
 
+  it('names an MCP call in the collapsed row, not only once expanded (ROUT-588)', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    renderPage();
+    await waitFor(() => screen.getAllByTestId('timeline-group'));
+    const [modelRow, mcpRow] = screen.getAllByTestId('timeline-group');
+    expect(within(modelRow!).queryByTestId('group-kind')).toBeNull();
+    expect(within(mcpRow!).getByTestId('group-kind').textContent).toBe('MCP');
+    expect(within(mcpRow!).getByText('list_models')).toBeTruthy();
+  });
+
   it('flags a request whose client dropped the stream (ROUT-563)', async () => {
     const groups = defaultGroups();
     vi.mocked(getTimeline).mockResolvedValue(makeData([{ ...groups[0], clientAborted: true }]) as never);

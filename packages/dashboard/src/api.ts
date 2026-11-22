@@ -582,6 +582,7 @@ export const ALL_PERMISSIONS = [
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
   'spend-groups:read', 'spend-groups:manage',
+  'mcpgw:read', 'mcpgw:manage', 'mcpgw:use',
   'trace:capture', 'trace:read',
 ] as const;
 export type Permission = typeof ALL_PERMISSIONS[number];
@@ -747,7 +748,7 @@ export interface TimelineResponse {
   /** Requests still being served, newest first; empty past page 1 and under outcome/kind filters. */
   inFlight: InFlightRequest[];
   groups: TimelineGroup[];
-  totals: { groups: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  totals: { groups: number; /** Model requests only: MCP and proxy activity is not a request (ROUT-588). */ requests?: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -1520,3 +1521,31 @@ export function getPlaygroundDebugLayout(): PlaygroundDebugLayout {
 export function setPlaygroundDebugLayout(layout: PlaygroundDebugLayout): void {
   try { localStorage.setItem(PLAYGROUND_DEBUG_KEY, JSON.stringify(layout)); } catch { /* storage unavailable */ }
 }
+
+// ── MCP servers (gateway) ────────────────────────────────────────────────────
+import type { McpServerView } from '@routerly/shared';
+export type { McpServerView };
+
+export interface McpServerBody {
+  id?: string;
+  label?: string;
+  url?: string;
+  enabled?: boolean;
+  /** A null value keeps the stored value of that header; names not listed are removed. */
+  headers?: Record<string, string | null>;
+  tools?: Record<string, { enabled: boolean; scope: 'read' | 'write' }>;
+  limits?: Limit[];
+  timeoutMs?: number;
+  allowPrivateNetwork?: boolean;
+}
+
+export const getMcpServers = () => request<McpServerView[]>('/mcp-servers');
+export const getMcpServer = (id: string) => request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}`);
+export const createMcpServer = (body: McpServerBody) =>
+  request<McpServerView>('/mcp-servers', { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpServer = (id: string, body: McpServerBody) =>
+  request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) });
+export const deleteMcpServer = (id: string) =>
+  request<void>(`/mcp-servers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const discoverMcpServer = (id: string) =>
+  request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}/discover`, { method: 'POST' });

@@ -25,6 +25,8 @@ export interface ActivityRecord {
   routerId?: string;
   tokenId?: string;
   userId?: string;
+  /** MCP gateway: the upstream server the call went through (`name` is then `<serverId>__<tool>`). */
+  serverId?: string;
   /** MCP tool name, or `METHOD /path` without query string for a proxy route. */
   name: string;
   /** HTTP status (proxy) */

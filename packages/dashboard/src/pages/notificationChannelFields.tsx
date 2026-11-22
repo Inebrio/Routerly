@@ -105,6 +105,9 @@ const PERM_KEYS: Record<Permission, string> = {
   'experiments:manage': 'experimentsManage',
   'spend-groups:read': 'spendGroupsRead',
   'spend-groups:manage': 'spendGroupsManage',
+  'mcpgw:read':        'mcpgwRead',
+  'mcpgw:manage':      'mcpgwManage',
+  'mcpgw:use':         'mcpgwUse',
   'trace:capture': 'traceCapture',
   'trace:read': 'traceRead',
 };
