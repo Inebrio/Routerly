@@ -1922,10 +1922,8 @@
       "title": "Compactor",
       "description": "Memampatkan permintaan agar sesuai dengan jendela konteks model yang dipilih untuk setiap percobaan. Berjalan setelah routing, terpisah dari pengoptimal.",
       "noPermission": "Anda tidak memiliki izin untuk melihat compactor.",
-      "off": "Compactor mati",
       "offHint": "Permintaan dikirim apa adanya. Aktifkan untuk memampatkan permintaan yang tidak muat dalam jendela konteks model yang dipilih.",
       "enable": "Aktifkan compactor",
-      "turnOff": "Matikan",
       "contextCheck": {
         "label": "Pemeriksaan konteks",
         "hint": "Lewati kandidat yang jendelanya tidak dapat menampung permintaan (tanpa panggilan penyedia)"
@@ -1954,7 +1952,10 @@
         "keep": "Simpan terakhir",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Tambah kebijakan"
+        "add": "+ Tambah kebijakan",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1964,6 +1965,48 @@
         "saveFailed": "Kesalahan saat menyimpan compactor",
         "targetRange": "Target harus berupa angka bulat dari 10 sampai 100.",
         "summaryModelRequired": "Pilih model ringkasan: kebijakan ringkasan LLM diaktifkan."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
