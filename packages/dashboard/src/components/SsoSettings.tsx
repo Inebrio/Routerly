@@ -76,7 +76,7 @@ export function SsoSettings() {
       <h3 id="sso-title" style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
         <KeyRound size={13} /> {t('settings.sso.title')}
       </h3>
-      <p className="form-hint">{t('settings.sso.intro')}</p>
+      <p className="form-hint" style={{ marginBottom: 14 }}>{t('settings.sso.intro')}</p>
 
       <div className="form-group">
         <Toggle checked={cfg.enabled} onChange={v => patch({ enabled: v })} disabled={!canWrite} label={t('settings.sso.enabled')} hint={t('settings.sso.enabledHint')} />
@@ -125,9 +125,9 @@ export function SsoSettings() {
         </div>
       </div>
 
-      <div className="form-group" style={{ maxWidth: 240 }}>
+      <div className="form-group">
         <label className="form-label" htmlFor="sso-session-hours">{t('settings.sso.sessionMaxHours')}</label>
-        <input id="sso-session-hours" type="number" min={1} max={720} step={1} className="form-input" value={cfg.sessionMaxHours} disabled={!canWrite}
+        <input id="sso-session-hours" type="number" min={1} max={720} step={1} className="form-input" style={{ maxWidth: 160 }} value={cfg.sessionMaxHours} disabled={!canWrite}
           onChange={e => patch({ sessionMaxHours: Number(e.target.value) })} />
         {err('sessionMaxHours')}
         <p className="form-hint">{t('settings.sso.sessionMaxHoursHint')}</p>

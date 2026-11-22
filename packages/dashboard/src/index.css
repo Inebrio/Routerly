@@ -732,7 +732,7 @@ td .badge {
 /* Compact control for dense toolbars (Playground token/router bar, ROUT-589). */
 .form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
 
-.form-input:disabled {
+.form-input:disabled, .form-input.disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -747,6 +747,7 @@ td .badge {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
 
 /* ─── Token Box ──────────────────────────────────────────────────────────── */
 .token-box {
