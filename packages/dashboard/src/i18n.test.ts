@@ -35,3 +35,16 @@ describe('locale key parity', () => {
     });
   }
 });
+
+// ROUT-844: the Italian Rewrite tab must be translated (no value identical to English).
+describe('it.json routers.rewrite translated', () => {
+  const read = (f: string) => JSON.parse(readFileSync(join(__dirname, 'locales', f), 'utf-8')).routers.rewrite;
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p + k + '.'));
+  it('no identical strings', () => {
+    const it = Object.fromEntries(flat(read('it.json')));
+    // "Streaming" is the same word in both languages
+    const same = flat(read('en.json')).filter(([k, v]) => it[k] === v && v !== 'Streaming').map(([k]) => k);
+    expect(same).toEqual([]);
+  });
+});

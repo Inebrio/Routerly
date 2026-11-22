@@ -2019,10 +2019,6 @@
       "title": "Riscrittura delle risposte",
       "description": "Riscrive il testo finale della risposta con un modello a tua scelta, per attenuare le filigrane statistiche. Disattivata di default. Gira una sola volta, dopo gli altri controlli sulla risposta, e non dimostra mai che la filigrana sia sparita: non esiste un detector ufficiale, quindi il trace riporta \"verifica non disponibile\".",
       "noPermission": "Non hai il permesso di vedere la riscrittura delle risposte.",
-      "off": "Riscrittura disattivata",
-      "offHint": "Le risposte sono consegnate com'e': nessuna chiamata aggiuntiva, nessun costo aggiuntivo.",
-      "enable": "Attiva la riscrittura",
-      "turnOff": "Disattiva",
       "model": "Modello di riscrittura",
       "noModel": "Scegli un modello",
       "modelHint": "Usa un modello il cui serving non aggiunge filigrana, ad esempio un modello Ollama locale. Il testo della risposta gli viene inviato.",
@@ -2033,7 +2029,7 @@
         "medium": "Media",
         "strong": "Forte"
       },
-      "timeout": "Timeout (ms)",
+      "timeout": "Tempo massimo (ms)",
       "maxInput": "Risposta piu' lunga da riscrivere (caratteri)",
       "maxOutput": "Riscrittura piu' lunga accettata (caratteri)",
       "maxCost": "Tetto di costo aggiuntivo per riscrittura (USD)",
@@ -2050,6 +2046,36 @@
         "saveFailed": "Errore nel salvataggio della riscrittura",
         "modelRequired": "Scegli un modello di riscrittura.",
         "invalidNumber": "Inserisci un numero positivo."
+      },
+      "defaultValue": "Predefinito: {{value}}.",
+      "intensityHint": "Quanto cambia la formulazione.",
+      "timeoutHint": "Tempo concesso a una riscrittura; oltre, viene consegnato l'originale.",
+      "maxInputHint": "Le risposte più lunghe vengono consegnate così come sono.",
+      "maxOutputHint": "Una riscrittura più lunga viene scartata e viene consegnato l'originale.",
+      "streamMaxCharsHint": "Testo della risposta trattenuto prima che parta la riscrittura.",
+      "streamTimeoutHint": "Oltre, viene consegnato l'originale.",
+      "policies": {
+        "title": "Policy",
+        "on": "attiva",
+        "off": "disattiva",
+        "answer": {
+          "title": "Riscrivi la risposta",
+          "description": "Riscrive la risposta testuale finale con il modello indicato sotto. Disattivata: le risposte vengono consegnate così come sono, senza chiamate né costi aggiuntivi."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limiti",
+          "subtitle": "Cosa viene riscritto e per quanto tempo."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "Come vengono trattenute le risposte quando il client chiede lo streaming."
+        },
+        "cost": {
+          "title": "Costo",
+          "subtitle": "Limite di spesa per la chiamata di riscrittura."
+        }
       }
     },
     "callConfig": {
