@@ -508,6 +508,11 @@
       "drag": "Glisser pour réordonner",
       "moveUp": "Monter l'élément {{n}}",
       "moveDown": "Descendre l'élément {{n}}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} sur {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Meilleur coût-performance",
         "deleted": "deleted"
       },
-      "showMoreModels": "Afficher {{count}} modèle supplémentaire",
-      "showMoreModels_other": "Afficher {{count}} modèles supplémentaires",
-      "showFewerModels": "Afficher moins de modèles",
       "recentCalls": {
         "title": "Appels récents",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Aucune requête ne correspond à ces filtres.",
       "loadFailedPrefix": "Échec de chargement de la timeline :",
       "retry": "Retry",
-      "expand": "Afficher les événements",
-      "collapse": "Masquer les événements",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Ouvrir l’enregistrement d’utilisation"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} sur {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

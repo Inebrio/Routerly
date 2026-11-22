@@ -508,6 +508,11 @@
       "drag": "ドラッグして並べ替え",
       "moveUp": "アイテム{{n}}を上に移動",
       "moveDown": "アイテム{{n}}を下に移動"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "{{page}} / 全{{totalPages}}ページ"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "最高のコスト性能",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}}個の追加モデルを表示",
-      "showMoreModels_other": "{{count}}個の追加モデルを表示",
-      "showFewerModels": "少なく表示",
       "recentCalls": {
         "title": "最近の呼び出し",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "これらのフィルターに該当するリクエストはありません。",
       "loadFailedPrefix": "タイムラインの読み込みに失敗しました：",
       "retry": "Retry",
-      "expand": "イベントを表示",
-      "collapse": "イベントを非表示",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "使用記録を開く"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "{{page}} / 全{{totalPages}}ページ",
       "total": "{{count}} requests"
     },
     "live": {

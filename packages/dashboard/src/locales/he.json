@@ -508,6 +508,11 @@
       "drag": "גרור לסדר מחדש",
       "moveUp": "הזז פריט {{n}} מעלה",
       "moveDown": "הזז פריט {{n}} מטה"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "עמוד {{page}} מתוך {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "יחס עלות-ביצועים הטוב ביותר",
         "deleted": "deleted"
       },
-      "showMoreModels": "הצג {{count}} מודל נוסף",
-      "showMoreModels_other": "הצג {{count}} מודלים נוספים",
-      "showFewerModels": "הצג פחות מודלים",
       "recentCalls": {
         "title": "קריאות אחרונות",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "אין בקשות שתואמות למסננים האלה.",
       "loadFailedPrefix": "הטעינת הלוח זמנים נכשלה:",
       "retry": "Retry",
-      "expand": "הצג אירועים",
-      "collapse": "הסתר אירועים",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "פתח רשומת שימוש"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

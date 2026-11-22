@@ -508,6 +508,11 @@
       "drag": "Vedä järjestyksen muuttamiseksi",
       "moveUp": "Siirrä kohdetta {{n}} ylös",
       "moveDown": "Siirrä kohdetta {{n}} alas"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Sivu {{page}} / {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Paras hinta-suorituskyky",
         "deleted": "deleted"
       },
-      "showMoreModels": "Näytä {{count}} lisää malli",
-      "showMoreModels_other": "Näytä {{count}} lisää mallia",
-      "showFewerModels": "Näytä vähemmän malleja",
       "recentCalls": {
         "title": "Viimeisimmät kutsut",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Ei pyynnöille sopivia suodattimia.",
       "loadFailedPrefix": "Aikajanan lataus epäonnistui:",
       "retry": "Retry",
-      "expand": "Näytä tapahtumat",
-      "collapse": "Piilota tapahtumat",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Avaa käyttötietue"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Sivu {{page}} / {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

@@ -475,8 +475,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                   </div>
                 )}
                 {p.scores?.length > 1 && (
-                  <details>
-                    <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.allScores')}</summary>
+                  <div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('common.trace.allScores')}</div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 4 }}>
                       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
                       {p.scores.map((s: any, j: number) => (
@@ -486,7 +486,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                         </div>
                       ))}
                     </div>
-                  </details>
+                  </div>
                 )}
               </div>
             ))}

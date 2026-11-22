@@ -508,6 +508,11 @@
       "drag": "Pretiahnite na preusporiadanie",
       "moveUp": "Posuňte položku {{n}} hore",
       "moveDown": "Posuňte položku {{n}} dole"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Strana {{page}} z {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Najlepšia cena výkonu",
         "deleted": "deleted"
       },
-      "showMoreModels": "Zobraziť {{count}} viac modelov",
-      "showMoreModels_other": "Zobraziť {{count}} viac modelov",
-      "showFewerModels": "Zobraziť menej modelov",
       "recentCalls": {
         "title": "Nedávne volania",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Žiadne požiadavky nezodpovedajú týmto filtrom.",
       "loadFailedPrefix": "Nepodarilo sa načítať časovú os:",
       "retry": "Retry",
-      "expand": "Zobraziť udalosti",
-      "collapse": "Skryť udalosti",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Otvoriť záznam použitia"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Strana {{page}} z {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

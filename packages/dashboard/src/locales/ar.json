@@ -508,6 +508,11 @@
       "drag": "اسحب لإعادة الترتيب",
       "moveUp": "نقل العنصر {{n}} إلى الأعلى",
       "moveDown": "نقل العنصر {{n}} إلى الأسفل"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "الصفحة {{page}} من {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "أفضل نسبة تكلفة إلى أداء",
         "deleted": "deleted"
       },
-      "showMoreModels": "عرض {{count}} نموذج إضافي",
-      "showMoreModels_other": "عرض {{count}} نماذج إضافية",
-      "showFewerModels": "عرض عدد أقل من النماذج",
       "recentCalls": {
         "title": "الطلبات الأخيرة",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "لا توجد طلبات تطابق هذه الفلاتر.",
       "loadFailedPrefix": "فشل تحميل الجدول الزمني:",
       "retry": "Retry",
-      "expand": "عرض الأحداث",
-      "collapse": "إخفاء الأحداث",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "فتح سجل الاستخدام"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "الصفحة {{page}} من {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

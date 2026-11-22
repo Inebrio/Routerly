@@ -508,6 +508,11 @@
       "drag": "Dra for å omorganisere",
       "moveUp": "Flytt element {{n}} opp",
       "moveDown": "Flytt element {{n}} ned"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Side {{page}} av {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Beste kostnads-ytelse",
         "deleted": "deleted"
       },
-      "showMoreModels": "Vis {{count}} mer modell",
-      "showMoreModels_other": "Vis {{count}} flere modeller",
-      "showFewerModels": "Vis færre modeller",
       "recentCalls": {
         "title": "Nylige anrop",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Ingen forespørsler tilsvarer disse filtrene.",
       "loadFailedPrefix": "Kunne ikke laste tidslinjen:",
       "retry": "Retry",
-      "expand": "Vis hendelser",
-      "collapse": "Skjul hendelser",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Åpne bruksregistrering"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Side {{page}} av {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

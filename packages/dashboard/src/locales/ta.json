@@ -508,6 +508,11 @@
       "drag": "மீள்கட்டமைக்க இழுக்கவும்",
       "moveUp": "பொருள் {{n}} மேலே நகர்த்து",
       "moveDown": "பொருள் {{n}} கீழே நகர்த்து"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "பக்கம் {{page}} / {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "सर्वश्रेष्ठ लागत-प्रदर्शन",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} अधिक मॉडल दिखाएं",
-      "showMoreModels_other": "{{count}} अधिक मॉडल दिखाएं",
-      "showFewerModels": "कम मॉडल दिखाएं",
       "recentCalls": {
         "title": "हाल के कॉल",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "இந்த வடிகடிகளுடன் பொருந்தும் கோரிக்கைகள் எதுவும் இல்லை.",
       "loadFailedPrefix": "காலவரிசை ஏற்றல் தோல்வி:",
       "retry": "Retry",
-      "expand": "நிகழ்வுகளை காட்சியிடுக",
-      "collapse": "நிகழ்வுகளை மறைக்கவும்",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "பயன்பாடு பதிவை திறக்கவும்"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "பக்கம் {{page}} / {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

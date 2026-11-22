@@ -365,7 +365,7 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     expect(rankCell?.textContent).toContain('1');
   });
 
-  it('shows the first 10 models and expands to the rest on demand', async () => {
+  it('pages the model ranking, 10 rows per page, sorting over all rows and back to page 1 (ROUT-855)', async () => {
     const byModel = Object.fromEntries(
       Array.from({ length: 14 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
         calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0,
@@ -376,19 +376,23 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Rank')).toBeTruthy());
     expect(document.querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(screen.getByText(/Page 1 of 2/)).toBeTruthy();
+    expect(screen.getByText('14 models')).toBeTruthy();
 
-    await userEvent.click(screen.getByText('Show 4 more models'));
-    expect(document.querySelectorAll('tbody tr')).toHaveLength(14);
+    await userEvent.click(screen.getByText('Next'));
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
 
-    await userEvent.click(screen.getByText('Show fewer models'));
+    await userEvent.click(screen.getByText('Cost (USD)'));
+    expect(screen.getByText(/Page 1 of 2/)).toBeTruthy();
     expect(document.querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
-  it('leaves the ranking whole when it fits', async () => {
+  it('shows no page bar when the ranking fits one page', async () => {
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel: makeByModel() });
     renderPage();
     await waitFor(() => expect(screen.getByText('Rank')).toBeTruthy());
-    expect(screen.queryByText(/Show \d+ more model/)).toBeNull();
+    expect(screen.queryByTestId('pagination')).toBeNull();
   });
 
   it('model with zero success gets rank — (Infinity, displays as dash)', async () => {

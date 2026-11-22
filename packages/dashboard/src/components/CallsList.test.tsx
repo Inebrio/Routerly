@@ -69,22 +69,23 @@ describe('CallsList', () => {
     expect(screen.getByTestId('group-aborted').textContent).toBe('Client disconnected');
   });
 
-  it('expands a group into events with error, blockedBy, TTFT and usage links; unknown event cost is an em dash', async () => {
+  it('shows every request with its events, Details and Open record without opening anything (ROUT-855)', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();
     await waitFor(() => screen.getAllByTestId('timeline-group'));
-    expect(screen.queryAllByTestId('timeline-event')).toHaveLength(0);
+    expect(document.querySelector('[aria-expanded]')?.getAttribute('data-testid')).toBe('event-detail-toggle');
+    expect(screen.queryByRole('button', { name: 'Show events' })).toBeNull();
     const groups = screen.getAllByTestId('timeline-group');
-    await userEvent.click(within(groups[0]!).getByRole('button', { name: 'Show events' }));
     const events = screen.getAllByTestId('timeline-event');
-    expect(events).toHaveLength(2);
+    expect(events).toHaveLength(3);
     expect(within(events[0]!).getByText('upstream 500')).toBeTruthy();
     expect(within(events[0]!).getByTestId('event-cost').textContent).toBe('—');
     expect(within(events[1]!).getByTestId('event-cost').textContent).toBe('$0.002');
     expect(within(events[1]!).getByText(/TTFT 80 ms/)).toBeTruthy();
-    expect(within(events[1]!).getByRole('link', { name: 'Open usage record' }).getAttribute('href')).toBe('/dashboard/usage/rec2');
-    await userEvent.click(within(groups[1]!).getByRole('button', { name: 'Show events' }));
+    expect(within(events[1]!).getByRole('link', { name: /Open usage record/ }).getAttribute('href')).toBe('/dashboard/usage/rec2');
+    expect(within(events[1]!).getByRole('link', { name: /Open usage record/ })).toBeTruthy();
     expect(screen.getByText(/Blocked by perm/)).toBeTruthy();
+    expect(within(groups[1]!).getAllByTestId('timeline-event').length).toBeGreaterThan(0);
   });
 
   it('sends the shared filters from the page: lists for routers and tokens, trimmed ids, kind and outcome', async () => {
@@ -136,7 +137,7 @@ describe('CallsList', () => {
     vi.mocked(getTimeline).mockResolvedValue({ ...makeData(), inFlight: [pending()] } as never);
     vi.mocked(getTrace).mockResolvedValue({ trace: [] });
     renderPage();
-    await userEvent.click(within(await screen.findByTestId('timeline-inflight')).getByRole('button', { name: 'Show events' }));
+    await userEvent.click(within(await screen.findByTestId('timeline-inflight')).getByTestId('event-detail-toggle'));
     await waitFor(() => expect(vi.mocked(getTrace)).toHaveBeenCalledWith('live1'));
     expect(await screen.findByText('No steps recorded yet.')).toBeTruthy();
   });
@@ -145,7 +146,7 @@ describe('CallsList', () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     vi.mocked(getUsageRecord).mockResolvedValue({ id: 'rec1' } as never);
     renderPage();
-    await userEvent.click(within((await screen.findAllByTestId('timeline-group'))[0]!).getByRole('button', { name: 'Show events' }));
+    await screen.findAllByTestId('timeline-group');
     await userEvent.click(screen.getAllByTestId('event-detail-toggle')[0]!);
     expect(await screen.findByText('detail of rec1')).toBeTruthy();
     expect(vi.mocked(getUsageRecord)).toHaveBeenCalledWith('rec1');
@@ -177,24 +178,23 @@ describe('CallsList', () => {
       const finished = { ...defaultGroups()[0]!, id: 'live1' };
       vi.mocked(getTimeline).mockResolvedValue({ ...makeData([]), inFlight: [pending()] } as never);
       renderPage({ live: true });
-      await userEvent.click(within(await screen.findByTestId('timeline-inflight')).getByRole('button', { name: 'Show events' }));
+      await userEvent.click(within(await screen.findByTestId('timeline-inflight')).getByTestId('event-detail-toggle'));
       await screen.findByTestId('inflight-detail');
       vi.mocked(getTimeline).mockResolvedValue(makeData([finished]) as never);
       push();
       await vi.advanceTimersByTimeAsync(1000);
       const group = await screen.findByTestId('timeline-group');
       expect(screen.queryByTestId('timeline-inflight')).toBeNull();
-      expect(within(group).getByRole('button', { name: 'Hide events' })).toBeTruthy();
       expect(await within(group).findByText('detail of rec2')).toBeTruthy();
       expect(vi.mocked(getUsageRecord)).toHaveBeenCalledWith('rec2');
     } finally { vi.useRealTimers(); }
   });
 
-  it('a request opened only after it finished does not open a call detail by itself', async () => {
+  it('a finished request does not open a call detail by itself', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     vi.mocked(getUsageRecord).mockClear();
     renderPage();
-    await userEvent.click(within((await screen.findAllByTestId('timeline-group'))[0]!).getByRole('button', { name: 'Show events' }));
+    await screen.findAllByTestId('timeline-group');
     expect(screen.queryByText(/detail of/)).toBeNull();
     expect(vi.mocked(getUsageRecord)).not.toHaveBeenCalled();
   });

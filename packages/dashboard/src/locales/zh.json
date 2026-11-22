@@ -508,6 +508,11 @@
       "drag": "拖动以重新排序",
       "moveUp": "将项目 {{n}} 上移",
       "moveDown": "将项目 {{n}} 下移"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "最佳成本效益",
         "deleted": "deleted"
       },
-      "showMoreModels": "显示 {{count}} 个更多模型",
-      "showMoreModels_other": "显示 {{count}} 个更多模型",
-      "showFewerModels": "显示更少模型",
       "recentCalls": {
         "title": "最近调用",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "没有请求符合这些筛选条件。",
       "loadFailedPrefix": "加载时间线失败：",
       "retry": "Retry",
-      "expand": "显示事件",
-      "collapse": "隐藏事件",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "打开使用记录"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页",
       "total": "{{count}} requests"
     },
     "live": {

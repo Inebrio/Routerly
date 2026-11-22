@@ -508,6 +508,11 @@
       "drag": "Træk for at omarrangere",
       "moveUp": "Flyt element {{n}} op",
       "moveDown": "Flyt element {{n}} ned"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Side {{page}} af {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Bedste omkostning-ydelse",
         "deleted": "deleted"
       },
-      "showMoreModels": "Vis {{count}} flere model",
-      "showMoreModels_other": "Vis {{count}} flere modeller",
-      "showFewerModels": "Vis færre modeller",
       "recentCalls": {
         "title": "Seneste opkald",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Ingen anmodninger matcher disse filtre.",
       "loadFailedPrefix": "Indlæsning af tidslinjen mislykkedes:",
       "retry": "Retry",
-      "expand": "Vis hændelser",
-      "collapse": "Skjul hændelser",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Åbn brugslog"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Side {{page}} af {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

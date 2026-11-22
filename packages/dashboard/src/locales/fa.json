@@ -508,6 +508,11 @@
       "drag": "کشیدن برای مرتب‌سازی",
       "moveUp": "جابجایی مورد {{n}} به بالا",
       "moveDown": "جابجایی مورد {{n}} به پایین"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "صفحه {{page}} از {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "بهترین نسبت هزینه به عملکرد",
         "deleted": "deleted"
       },
-      "showMoreModels": "نمایش {{count}} مدل بیشتر",
-      "showMoreModels_other": "نمایش {{count}} مدل بیشتر",
-      "showFewerModels": "نمایش مدل‌های کمتر",
       "recentCalls": {
         "title": "فراخوانی‌های اخیر",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "هیچ درخواستی با این فیلترها تطابق ندارد.",
       "loadFailedPrefix": "بارگذاری جدول زمانی موفق نبود:",
       "retry": "Retry",
-      "expand": "نمایش رویدادها",
-      "collapse": "پنهان کردن رویدادها",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "باز کردن رکورد استفاده"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "صفحه {{page}} از {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

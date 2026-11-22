@@ -508,6 +508,11 @@
       "drag": "Seret untuk susun semula",
       "moveUp": "Gerakkan item {{n}} ke atas",
       "moveDown": "Gerakkan item {{n}} ke bawah"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Halaman {{page}} daripada {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Biaya-kinerja terbaik",
         "deleted": "deleted"
       },
-      "showMoreModels": "Tampilkan {{count}} model lagi",
-      "showMoreModels_other": "Tampilkan {{count}} model lagi",
-      "showFewerModels": "Tampilkan lebih sedikit model",
       "recentCalls": {
         "title": "Panggilan Terbaru",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Tiada permintaan sepadan dengan penapis ini.",
       "loadFailedPrefix": "Gagal memuatkan garis masa:",
       "retry": "Retry",
-      "expand": "Tunjukkan acara",
-      "collapse": "Sembunyi acara",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Buka rekod penggunaan"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Halaman {{page}} daripada {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

@@ -508,6 +508,11 @@
       "drag": "Zum Umordnen ziehen",
       "moveUp": "Element {{n}} nach oben verschieben",
       "moveDown": "Element {{n}} nach unten verschieben"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Seite {{page}} von {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Bestes Preis-Leistungs-Verhältnis",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} weiteres Modell anzeigen",
-      "showMoreModels_other": "{{count}} weitere Modelle anzeigen",
-      "showFewerModels": "Weniger Modelle anzeigen",
       "recentCalls": {
         "title": "Letzte Aufrufe",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Keine Anforderungen entsprechen diesen Filtern.",
       "loadFailedPrefix": "Fehler beim Laden der Zeitleiste:",
       "retry": "Retry",
-      "expand": "Ereignisse anzeigen",
-      "collapse": "Ereignisse verbergen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Nutzungsprotokoll öffnen"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Seite {{page}} von {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

@@ -508,6 +508,11 @@
       "drag": "순서 변경을 위해 끌기",
       "moveUp": "항목 {{n}} 위로 이동",
       "moveDown": "항목 {{n}} 아래로 이동"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "{{totalPages}} 페이지 중 {{page}} 페이지"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "최고 비용-성능",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}}개 더 많은 모델 표시",
-      "showMoreModels_other": "{{count}}개 더 많은 모델 표시",
-      "showFewerModels": "더 적은 모델 표시",
       "recentCalls": {
         "title": "최근 호출",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "이 필터에 맞는 요청이 없습니다.",
       "loadFailedPrefix": "타임라인 로드 실패:",
       "retry": "Retry",
-      "expand": "이벤트 보기",
-      "collapse": "이벤트 숨기기",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "사용 기록 열기"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "{{totalPages}} 페이지 중 {{page}} 페이지",
       "total": "{{count}} requests"
     },
     "live": {

@@ -508,6 +508,11 @@
       "drag": "অর্ডার পরিবর্তনের জন্য টেনে আনুন",
       "moveUp": "আইটেম {{n}} উপরে নিন",
       "moveDown": "আইটেম {{n}} নিচে নিন"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "সেরা খরচ-কর্মক্ষমতা",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} আরও মডেল দেখান",
-      "showMoreModels_other": "{{count}} আরও মডেল দেখান",
-      "showFewerModels": "কম মডেল দেখান",
       "recentCalls": {
         "title": "সম্প্রতি কল",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না।",
       "loadFailedPrefix": "টাইমলাইন লোড করতে ব্যর্থ হয়েছে:",
       "retry": "Retry",
-      "expand": "ইভেন্ট দেখাও",
-      "collapse": "ইভেন্ট লুকাও",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "ব্যবহারের রেকর্ড খুলুন"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

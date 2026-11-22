@@ -508,6 +508,11 @@
       "drag": "I-drag upang baguhin ang ayos",
       "moveUp": "Ilipat pataas ang item {{n}}",
       "moveDown": "Ilipat pababa ang item {{n}}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Pahina {{page}} ng {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Pinakamahusay na cost-performance",
         "deleted": "deleted"
       },
-      "showMoreModels": "Ipakita ang {{count}} pang model",
-      "showMoreModels_other": "Ipakita ang {{count}} pang mga model",
-      "showFewerModels": "Ipakita ang mas kaunting model",
       "recentCalls": {
         "title": "Mga Kamakailang Tawag",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Walang kahilingang tumutugma sa mga filter na ito.",
       "loadFailedPrefix": "Nabigong i-load ang timeline:",
       "retry": "Retry",
-      "expand": "Ipakita ang mga event",
-      "collapse": "Itago ang mga event",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Buksan ang talaan ng paggamit"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Pahina {{page}} ng {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

@@ -508,6 +508,11 @@
       "drag": "Хванете и пренаредете",
       "moveUp": "Премести елемент {{n}} нагоре",
       "moveDown": "Премести елемент {{n}} надолу"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Страница {{page}} от {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Най-добро съотношение цена/производителност",
         "deleted": "deleted"
       },
-      "showMoreModels": "Показване на още {{count}} модел",
-      "showMoreModels_other": "Показване на още {{count}} модела",
-      "showFewerModels": "Показване на по-малко модели",
       "recentCalls": {
         "title": "Скорошни заявки",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Няма заявки, отговарящи на тези филтри.",
       "loadFailedPrefix": "Зареждането на хронологията се провали:",
       "retry": "Retry",
-      "expand": "Покажи събития",
-      "collapse": "Скрий събития",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Отвори запис за използване"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Страница {{page}} от {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

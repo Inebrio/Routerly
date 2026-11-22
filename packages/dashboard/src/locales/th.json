@@ -508,6 +508,11 @@
       "drag": "ลากเพื่อจัดลำดับใหม่",
       "moveUp": "เลื่อนรายการที่ {{n}} ขึ้น",
       "moveDown": "เลื่อนรายการที่ {{n}} ลง"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "หน้า {{page}} จาก {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "ต้นทุน-ประสิทธิภาพที่ดีที่สุด",
         "deleted": "deleted"
       },
-      "showMoreModels": "แสดง {{count}} รุ่นเพิ่มเติม",
-      "showMoreModels_other": "แสดง {{count}} รุ่นเพิ่มเติม",
-      "showFewerModels": "แสดงรุ่นน้อยลง",
       "recentCalls": {
         "title": "การโทรล่าสุด",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "ไม่มีคำขอที่ตรงกับตัวกรองเหล่านี้",
       "loadFailedPrefix": "ไม่สามารถโหลดไทม์ไลน์ได้:",
       "retry": "Retry",
-      "expand": "แสดงเหตุการณ์",
-      "collapse": "ซ่อนเหตุการณ์",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "เปิดบันทึกการใช้งาน"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "หน้า {{page}} จาก {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

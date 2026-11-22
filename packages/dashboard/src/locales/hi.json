@@ -508,6 +508,11 @@
       "drag": "पुन: क्रमबद्ध करने के लिए खींचें",
       "moveUp": "आइटम {{n}} को ऊपर ले जाएं",
       "moveDown": "आइटम {{n}} को नीचे ले जाएं"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "पृष्ठ {{page}} का {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "सर्वश्रेष्ठ लागत-प्रदर्शन",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} और मॉडल दिखाएं",
-      "showMoreModels_other": "{{count}} और मॉडल दिखाएं",
-      "showFewerModels": "कम मॉडल दिखाएं",
       "recentCalls": {
         "title": "हाल के कॉल",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "कोई अनुरोध इन फिल्टरों से मेल नहीं खाता।",
       "loadFailedPrefix": "टाइमलाइन लोड करने में विफल:",
       "retry": "Retry",
-      "expand": "इवेंट दिखाएँ",
-      "collapse": "इवेंट छिपाएँ",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "उपयोग रिकॉर्ड खोलें"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "पृष्ठ {{page}} का {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

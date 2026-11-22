@@ -508,6 +508,11 @@
       "drag": "Перетащите для изменения порядка",
       "moveUp": "Переместить элемент {{n}} вверх",
       "moveDown": "Переместить элемент {{n}} вниз"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Страница {{page}} из {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Лучшее соотношение цены и производительности",
         "deleted": "deleted"
       },
-      "showMoreModels": "Показать {{count}} ещё модель",
-      "showMoreModels_other": "Показать {{count}} ещё моделей",
-      "showFewerModels": "Показать меньше моделей",
       "recentCalls": {
         "title": "Недавние вызовы",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Запросы, соответствующие этим фильтрам, отсутствуют.",
       "loadFailedPrefix": "Не удалось загрузить временную шкалу:",
       "retry": "Retry",
-      "expand": "Показать события",
-      "collapse": "Скрыть события",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Открыть запись использования"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Страница {{page}} из {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

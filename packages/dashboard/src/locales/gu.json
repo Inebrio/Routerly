@@ -508,6 +508,11 @@
       "drag": "પુનઃક્રમ માટે ખેંચો",
       "moveUp": "આઇટમ {{n}} ને ઉપર ખસેડો",
       "moveDown": "આઇટમ {{n}} ને નીચે ખસેડો"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "પૃષ્ઠ {{page}} / {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "સર્વોત્તમ ખર્ચ-કર્મક્ષમતા",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} વધુ મોડલ બતાવો",
-      "showMoreModels_other": "{{count}} વધુ મોડલ્સ બતાવો",
-      "showFewerModels": "ઓછા મોડલ્સ બતાવો",
       "recentCalls": {
         "title": "તાજેતમ કૉલ્સ",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "આ ફિલ્ટરો સાથે કોઈ વિનંતિ જોઈતી નથી.",
       "loadFailedPrefix": "ટાઇમલાઈન લોડ કરવામાં નિષ્ફળ:",
       "retry": "Retry",
-      "expand": "ઘટનાઓ બતાવો",
-      "collapse": "ઘટનાઓ છુપાવો",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "ઉપયોગનો રેકોર્ડ ખોલો"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "પૃષ્ઠ {{page}} / {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

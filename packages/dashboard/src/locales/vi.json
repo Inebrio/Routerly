@@ -508,6 +508,11 @@
       "drag": "Kéo để sắp xếp lại",
       "moveUp": "Di chuyển mục {{n}} lên trên",
       "moveDown": "Di chuyển mục {{n}} xuống dưới"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Trang {{page}} trên {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Hiệu suất chi phí tốt nhất",
         "deleted": "deleted"
       },
-      "showMoreModels": "Hiển thị {{count}} mô hình khác",
-      "showMoreModels_other": "Hiển thị {{count}} mô hình khác",
-      "showFewerModels": "Hiển thị ít mô hình hơn",
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Không có yêu cầu nào phù hợp với bộ lọc này.",
       "loadFailedPrefix": "Không tải được dòng thời gian:",
       "retry": "Retry",
-      "expand": "Hiện sự kiện",
-      "collapse": "Ẩn sự kiện",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Mở bản ghi sử dụng"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Trang {{page}} trên {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

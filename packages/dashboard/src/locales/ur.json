@@ -508,6 +508,11 @@
       "drag": "ترتیب دوبارہ کرنے کے لیے گھسیٹیں",
       "moveUp": "آئٹم {{n}} کو اوپر لے جائیں",
       "moveDown": "آئٹم {{n}} کو نیچے لے جائیں"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "صفحہ {{page}} از {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "بہترین لاگت کارکردگی",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} زیادہ ماڈل دکھائیں",
-      "showMoreModels_other": "{{count}} زیادہ ماڈلز دکھائیں",
-      "showFewerModels": "کم ماڈلز دکھائیں",
       "recentCalls": {
         "title": "حالیہ کالیں",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "کوئی درخواستیں ان فلٹرز سے مطابقت نہیں رکھتیں۔",
       "loadFailedPrefix": "ٹائم لائن لوڈ کرنے میں ناکامی:",
       "retry": "Retry",
-      "expand": "ایونٹس دکھائیں",
-      "collapse": "ایونٹس چھپائیں",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "استعمال کی ریکارڈ کھولیں"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "صفحہ {{page}} از {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

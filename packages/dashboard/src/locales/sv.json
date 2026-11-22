@@ -508,6 +508,11 @@
       "drag": "Dra för att ordna om",
       "moveUp": "Flytta objekt {{n}} uppåt",
       "moveDown": "Flytta objekt {{n}} nedåt"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Sida {{page}} av {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Bästa kostnadsprestanda",
         "deleted": "deleted"
       },
-      "showMoreModels": "Visa {{count}} fler modell",
-      "showMoreModels_other": "Visa {{count}} fler modeller",
-      "showFewerModels": "Visa färre modeller",
       "recentCalls": {
         "title": "Senaste samtal",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Inga förfrågningar matchar dessa filter.",
       "loadFailedPrefix": "Misslyckades med att läsa in tidslinjen:",
       "retry": "Retry",
-      "expand": "Visa händelser",
-      "collapse": "Dölj händelser",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Öppna användningspost"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Sida {{page}} av {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

@@ -508,6 +508,11 @@
       "drag": "Vuta ili kuziweka upya",
       "moveUp": "Hamisha kipengee {{n}} juu",
       "moveDown": "Hamisha kipengee {{n}} chini"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Ukurasa {{page}} ya {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Utendaji wa bei ya nzuri",
         "deleted": "deleted"
       },
-      "showMoreModels": "Onyesha {{count}} zaidi modeli",
-      "showMoreModels_other": "Onyesha {{count}} zaidi modeli",
-      "showFewerModels": "Onyesha modeli chache",
       "recentCalls": {
         "title": "Simu za Karibuni",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Hakuna maombi yanayokubaliana na vigezo hivi.",
       "loadFailedPrefix": "Imeshindikana kupakia mfululizo wa matukio:",
       "retry": "Retry",
-      "expand": "Onyesha matukio",
-      "collapse": "Ficha matukio",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Fungua rekodi ya matumizi"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Ukurasa {{page}} ya {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

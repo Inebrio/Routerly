@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Dashboard, Usage: no accordions that hide content or functions. Every request shows its events with **Details** and a labelled **Open usage record** button without opening anything; the model ranking is paged (10 per page, sorting over all rows) instead of "Show N more models"; the routing "all scores" list is always visible; new shared `Pagination` component. Same data, API and CLI (ROUT-855).
 - Dashboard: the router Rewrite tab is a list of policies like Compactor (row with state switch, description and own settings, same shared `Toggle` as Compactor; settings grouped by purpose with defaults visible); the Enable/Turn off block is gone. Same data, API and CLI (ROUT-844).
 - Router: call configuration moved from the Routing tab to its own **Call settings** tab with an introduction (not a routing policy, not automatic, off by default), how the tier is chosen, a client-value example, a request preview, a non-blocking warning for incoherent tiers and a link to the evidence in Usage; CLI `router call-config preview` and the same warnings in `show` / `set` (ROUT-841).
 - Dashboard, router Compactor tab: same layout as Call configuration (title, note, "Enable compactor" switch); settings grouped by purpose with a line each and visible defaults; each policy is a row with switch, class badge, description, its own "Keep last" and, for LLM summary, its own summary model. Policy names and descriptions are translated. No change in behavior.

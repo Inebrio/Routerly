@@ -508,6 +508,11 @@
       "drag": "Táhnout pro změnu pořadí",
       "moveUp": "Posunout položku {{n}} nahoru",
       "moveDown": "Posunout položku {{n}} dolů"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Stránka {{page}} z {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Nejlepší poměr cena-výkon",
         "deleted": "deleted"
       },
-      "showMoreModels": "Zobrazit {{count}} další model",
-      "showMoreModels_other": "Zobrazit {{count}} dalších modelů",
-      "showFewerModels": "Zobrazit méně modelů",
       "recentCalls": {
         "title": "Nedávná volání",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Žádné požadavky neodpovídají těmto filtrům.",
       "loadFailedPrefix": "Nepodařilo se načíst časovou osu:",
       "retry": "Retry",
-      "expand": "Zobrazit události",
-      "collapse": "Skrýt události",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Otevřít záznam využití"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Stránka {{page}} z {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

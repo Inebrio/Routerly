@@ -508,6 +508,11 @@
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
       "moveDown": "Move item {{n}} down"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Best cost-performance",
         "deleted": "deleted"
       },
-      "showMoreModels": "Show {{count}} more model",
-      "showMoreModels_other": "Show {{count}} more models",
-      "showFewerModels": "Show fewer models",
       "recentCalls": {
         "title": "Recent Calls",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "No requests match these filters.",
       "loadFailedPrefix": "Failed to load the timeline:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Open usage record"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

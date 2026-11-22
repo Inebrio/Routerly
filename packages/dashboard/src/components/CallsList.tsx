@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { type TimelineGroup, type TimelineEvent, type InFlightRequest, type TraceEntry } from '@routerly/shared';
 import { getTimeline, getTrace, getUsageRecord, streamTraces, type TimelineResponse, type Router, type UsageRecord } from '../api';
 import { formatCallCost } from '../utils/traceUtils';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
+import { Pagination } from './Pagination';
 import { TraceLog } from './TraceLog';
 import { UsageRecordDetail } from './UsageRecordDetail';
 
@@ -71,8 +72,8 @@ function EventRow({ ev, routers, defaultOpen = false }: { ev: TimelineEvent; rou
         </button>
       )}
       {ev.recordId && (
-        <Link to={`/dashboard/usage/${ev.recordId}`} title={t('timeline.event.openRecord')} aria-label={t('timeline.event.openRecord')} style={{ display: 'inline-flex', color: 'var(--accent)' }}>
-          <ExternalLink size={14} />
+        <Link to={`/dashboard/usage/${ev.recordId}`} className="btn btn-sm btn-secondary" data-testid="event-open-record" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <ExternalLink size={13} />{t('timeline.event.openRecord')}
         </Link>
       )}
       {(ev.blockedBy || ev.errorMessage) && (
@@ -88,22 +89,15 @@ function EventRow({ ev, routers, defaultOpen = false }: { ev: TimelineEvent; rou
 }
 
 /**
- * `open` is owned by the list, keyed by traceId: a request opened while in progress stays open when it
- * finishes (`followed`), and its last call's detail opens by itself, so the detail follows the same call.
+ * A request is always open: its calls are the content, not something to dig for. `followed` is set when the
+ * request's detail was opened while it was still in progress, so the detail stays on the same call (its last).
  */
-function GroupCard({ g, routerName, routers, open, followed, onToggle }: { g: TimelineGroup; routerName: string | undefined; routers: Router[]; open: boolean; followed: boolean; onToggle: () => void }) {
+function GroupCard({ g, routerName, routers, followed }: { g: TimelineGroup; routerName: string | undefined; routers: Router[]; followed: boolean }) {
   const { t } = useTranslation();
   const lastWithRecord = [...g.events].reverse().find(ev => ev.recordId)?.id;
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-label={open ? t('timeline.list.collapse') : t('timeline.list.expand')}
-        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
-      >
-        <ChevronRight size={15} style={{ flexShrink: 0, transition: 'transform 0.15s ease', transform: open ? 'rotate(90deg)' : 'none', color: 'var(--text-muted)' }} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
         <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.85rem' }}>{new Date(g.startedAt).toLocaleString()}</span>
         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{routerName ?? (g.routerId ? g.routerId : <span style={mutedStyle}>{t('timeline.list.noRouter')}</span>)}</span>
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
@@ -113,12 +107,10 @@ function GroupCard({ g, routerName, routers, open, followed, onToggle }: { g: Ti
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{formatCallCost(g.cost)}</span>
-      </button>
-      {open && (
-        <div style={{ marginTop: 10 }}>
-          {g.events.map(ev => <EventRow key={ev.id} ev={ev} routers={routers} defaultOpen={followed && ev.id === lastWithRecord} />)}
-        </div>
-      )}
+      </div>
+      <div style={{ marginTop: 10 }}>
+        {g.events.map(ev => <EventRow key={ev.id} ev={ev} routers={routers} defaultOpen={followed && ev.id === lastWithRecord} />)}
+      </div>
     </div>
   );
 }
@@ -148,14 +140,7 @@ function InFlightCard({ f, routerName, tick, open, onToggle }: { f: InFlightRequ
   const elapsed = Math.max(f.elapsedMs, now - new Date(f.timestamp).getTime());
   return (
     <div className="card" data-testid="timeline-inflight" style={{ padding: '12px 16px', marginBottom: 10, borderLeft: '3px solid var(--warning)' }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-label={open ? t('timeline.list.collapse') : t('timeline.list.expand')}
-        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
-      >
-        <ChevronRight size={15} style={{ flexShrink: 0, transition: 'transform 0.15s ease', transform: open ? 'rotate(90deg)' : 'none', color: 'var(--text-muted)' }} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
         <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.85rem' }}>{new Date(f.timestamp).toLocaleString()}</span>
         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{routerName ?? (f.routerId ? f.routerId : <span style={mutedStyle}>{t('timeline.list.noRouter')}</span>)}</span>
         <span className="badge badge-warning" data-testid="inflight-badge">{t('timeline.live.inProgress')}</span>
@@ -165,7 +150,10 @@ function InFlightCard({ f, routerName, tick, open, onToggle }: { f: InFlightRequ
         {f.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: f.attempts })}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{elapsed} ms</span>
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right', ...mutedStyle }}>—</span>
-      </button>
+        <button type="button" className="btn btn-sm btn-secondary" aria-expanded={open} onClick={onToggle} data-testid="event-detail-toggle">
+          {open ? t('timeline.live.hideDetail') : t('timeline.live.detail')}
+        </button>
+      </div>
       {open && (
         <div style={{ marginTop: 10 }} data-testid="inflight-detail">
           {trace && trace.length > 0 ? <TraceLog entries={trace} /> : <p style={{ ...mutedStyle, margin: 0, fontStyle: 'italic' }}>{t('timeline.live.noSteps')}</p>}
@@ -203,11 +191,11 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
   const [error, setError] = useState<string | null>(null);
   /** Bumped on every live refresh: open in-progress details re-read their trace. */
   const [tick, setTick] = useState(0);
-  /** Open requests by traceId (in progress and finished share it). `true` = opened while in progress. */
-  const [openIds, setOpenIds] = useState<Map<string, boolean>>(() => new Map());
-  const toggle = (id: string, inFlight: boolean): void => setOpenIds(prev => {
-    const next = new Map(prev);
-    if (next.has(id)) next.delete(id); else next.set(id, inFlight);
+  /** Requests whose detail was opened while in progress, by traceId (a finished request shares it): the detail follows to the last call. */
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
+  const toggle = (id: string): void => setOpenIds(prev => {
+    const next = new Set(prev);
+    if (!next.delete(id)) next.add(id);
     return next;
   });
 
@@ -266,22 +254,13 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
         <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('timeline.live.hint')}</span>
       </div>
 
-      {data.inFlight.map(f => <InFlightCard key={f.traceId} f={f} routerName={f.routerId ? routerNames[f.routerId] : undefined} tick={tick} open={openIds.has(f.traceId)} onToggle={() => toggle(f.traceId, true)} />)}
+      {data.inFlight.map(f => <InFlightCard key={f.traceId} f={f} routerName={f.routerId ? routerNames[f.routerId] : undefined} tick={tick} open={openIds.has(f.traceId)} onToggle={() => toggle(f.traceId)} />)}
       {data.groups.length === 0 ? (
         data.inFlight.length === 0 && <div className="empty-state"><p>{t('timeline.list.empty')}</p></div>
       ) : (
         <>
-          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} routers={routers} open={openIds.has(g.id)} followed={openIds.get(g.id) === true} onToggle={() => toggle(g.id, false)} />)}
-          {data.pagination.totalPages > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 12, marginTop: 16, padding: '10px 0' }}>
-              <button className="btn btn-sm btn-secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>{t('timeline.pagination.previous')}</button>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                {t('timeline.pagination.pageOf', { page: data.pagination.page, totalPages: data.pagination.totalPages })}
-                <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{t('timeline.pagination.total', { count: data.pagination.totalRecords })}</span>
-              </span>
-              <button className="btn btn-sm btn-secondary" disabled={page >= data.pagination.totalPages} onClick={() => setPage(p => p + 1)}>{t('timeline.pagination.next')}</button>
-            </div>
-          )}
+          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} routers={routers} followed={openIds.has(g.id)} />)}
+          <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} onPage={setPage} total={t('timeline.pagination.total', { count: data.pagination.totalRecords })} />
         </>
       )}
     </>

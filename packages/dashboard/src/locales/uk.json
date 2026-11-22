@@ -508,6 +508,11 @@
       "drag": "Перетягніть для зміни порядку",
       "moveUp": "Перемістити елемент {{n}} вверх",
       "moveDown": "Перемістити елемент {{n}} вниз"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Сторінка {{page}} із {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Найкраще коефіцієнт вартості",
         "deleted": "deleted"
       },
-      "showMoreModels": "Показати {{count}} більше моделей",
-      "showMoreModels_other": "Показати {{count}} більше моделей",
-      "showFewerModels": "Показати менше моделей",
       "recentCalls": {
         "title": "Недавні виклики",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Запити, що відповідають цим фільтрам, відсутні.",
       "loadFailedPrefix": "Не вдалося завантажити хронологію:",
       "retry": "Retry",
-      "expand": "Показати події",
-      "collapse": "Приховати події",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Відкрити запис використання"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Сторінка {{page}} із {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

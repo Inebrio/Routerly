@@ -508,6 +508,11 @@
       "drag": "పునఃక్రమీకరణకు తగిలించండి",
       "moveUp": "అంశం {{n}} పైకి మార్చండి",
       "moveDown": "అంశం {{n}} క్రిందికి మార్చండి"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "పేజీ {{page}} లో {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "ఉత్తమ ధర-పనితీరు",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} ఇతర మోడల్ చూపండు",
-      "showMoreModels_other": "{{count}} ఇతర మోడల్‌లు చూపండు",
-      "showFewerModels": "తక్కువ మోడల్‌లు చూపండు",
       "recentCalls": {
         "title": "ఇటీవల కాల్‌లు",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "ఈ ఫిల్టర్లకు సరిపడే అభ్యర్థనలేమీ లేవు.",
       "loadFailedPrefix": "టైమ్‌లైన్‌ని లోడ్ చేయడంలో విఫలం:",
       "retry": "Retry",
-      "expand": "ఈవెంట్స్ చూపించు",
-      "collapse": "ఈవెంట్స్ దాచు",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "వినియోగ రికార్డ్ తెరవండి"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "పేజీ {{page}} లో {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

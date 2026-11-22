@@ -508,6 +508,11 @@
       "drag": "Sıralamayı değiştirmek için sürükle",
       "moveUp": "{{n}}. öğeyi yukarı taşı",
       "moveDown": "{{n}}. öğeyi aşağı taşı"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Sayfa {{page}} / {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "En iyi maliyet-performans",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} daha fazla model göster",
-      "showMoreModels_other": "{{count}} daha fazla modeller göster",
-      "showFewerModels": "Daha az model göster",
       "recentCalls": {
         "title": "Son Çağrılar",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Bu filtrelere uyan istek yok.",
       "loadFailedPrefix": "Zaman çizelgesi yüklenemedi:",
       "retry": "Retry",
-      "expand": "Olayları göster",
-      "collapse": "Olayları gizle",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Kullanım kaydını aç"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Sayfa {{page}} / {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

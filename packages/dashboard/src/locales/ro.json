@@ -508,6 +508,11 @@
       "drag": "Trage pentru a rearanja",
       "moveUp": "Mută elementul {{n}} în sus",
       "moveDown": "Mută elementul {{n}} în jos"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Pagina {{page}} din {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Cea mai bună performanță cost",
         "deleted": "deleted"
       },
-      "showMoreModels": "Arată {{count}} model mai mult",
-      "showMoreModels_other": "Arată {{count}} modele mai mult",
-      "showFewerModels": "Arată mai puține modele",
       "recentCalls": {
         "title": "Apeluri recente",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Nici o cerere nu corespunde acestor filtre.",
       "loadFailedPrefix": "Încărcarea cronologiei a eșuat:",
       "retry": "Retry",
-      "expand": "Arată evenimente",
-      "collapse": "Ascunde evenimente",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Deschide înregistrare de utilizare"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Pagina {{page}} din {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

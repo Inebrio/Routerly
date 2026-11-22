@@ -508,6 +508,11 @@
       "drag": "पुनः क्रमबद्ध करण्यासाठी खेचाः",
       "moveUp": "आयटम {{n}} वर नेा",
       "moveDown": "आयटम {{n}} खाली नेा"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "पृष्ठ {{page}} पैकी {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "सर्वोत्तम खर्च-कार्यक्षमता",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} अधिक मॉडेल दाखवा",
-      "showMoreModels_other": "{{count}} अधिक मॉडेल्स दाखवा",
-      "showFewerModels": "कमी मॉडेल्स दाखवा",
       "recentCalls": {
         "title": "अलीकडील कॉल्स",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "या गाळण्या कोणत्याही विनंत्यांना जुळत नाहीत.",
       "loadFailedPrefix": "टाइमलाइन लोड करण्यात अयशस्वी:",
       "retry": "Retry",
-      "expand": "कार्यक्रम दाखवा",
-      "collapse": "कार्यक्रम लपवा",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "वापर वापर नोंद उघडा"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "पृष्ठ {{page}} पैकी {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

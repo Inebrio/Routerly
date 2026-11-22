@@ -508,6 +508,11 @@
       "drag": "Yerləşdirmə üçün sürükləyin",
       "moveUp": "{{n}} maddəni yuxarı hərəkət etdir",
       "moveDown": "{{n}} maddəni aşağı hərəkət etdir"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "{{page}} səhifə, cəmi {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Ən yaxşı dəyər-performans",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} model daha göstər",
-      "showMoreModels_other": "{{count}} model daha göstər",
-      "showFewerModels": "Daha az model göstər",
       "recentCalls": {
         "title": "Son Çağırışlar",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Bu filtrlərə uyğun heç bir sorğu yoxdu.",
       "loadFailedPrefix": "Zaman cədvəlinin yüklənməsi uğursuz oldu:",
       "retry": "Retry",
-      "expand": "Hadisələri göstər",
-      "collapse": "Hadisələri gizlət",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "İstifadə qeydini aç"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "{{page}} səhifə, cəmi {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {

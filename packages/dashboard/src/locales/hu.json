@@ -508,6 +508,11 @@
       "drag": "Húzd az átrendezéshez",
       "moveUp": "Mozdítsd feljebb a(z) {{n}} elemet",
       "moveDown": "Mozdítsd lejjebb a(z) {{n}} elemet"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "{{page}}. oldal a {{totalPages}} oldalból"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Legjobb költség-teljesítmény",
         "deleted": "deleted"
       },
-      "showMoreModels": "Az {{count}} további modell megjelenítése",
-      "showMoreModels_other": "Az {{count}} további modell megjelenítése",
-      "showFewerModels": "Kevesebbet mutat modellek",
       "recentCalls": {
         "title": "Közelmúlt Hívások",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Nincs olyan kérés, ami megfelel ezeknek a szűrőknek.",
       "loadFailedPrefix": "Nem sikerült betölteni a folyamatot:",
       "retry": "Retry",
-      "expand": "Események megjelenítése",
-      "collapse": "Események elrejtése",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Használati rekord megnyitása"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "{{page}}. oldal a {{totalPages}} oldalból",
       "total": "{{count}} requests"
     },
     "live": {

@@ -508,6 +508,11 @@
       "drag": "Seret untuk mengurutkan ulang",
       "moveUp": "Pindahkan item {{n}} ke atas",
       "moveDown": "Pindahkan item {{n}} ke bawah"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Halaman {{page}} dari {{totalPages}}"
     }
   },
   "profile": {
@@ -2933,9 +2938,6 @@
         "bestCostPerformance": "Performa biaya terbaik",
         "deleted": "deleted"
       },
-      "showMoreModels": "Tampilkan {{count}} model lagi",
-      "showMoreModels_other": "Tampilkan {{count}} model lagi",
-      "showFewerModels": "Tampilkan lebih sedikit model",
       "recentCalls": {
         "title": "Panggilan Terbaru",
         "pendingFallbacks": "Then: {{models}}",
@@ -3035,8 +3037,6 @@
       "empty": "Tidak ada permintaan yang cocok dengan filter ini.",
       "loadFailedPrefix": "Gagal memuat timeline:",
       "retry": "Retry",
-      "expand": "Tampilkan acara",
-      "collapse": "Sembunyikan acara",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3057,9 +3057,6 @@
       "openRecord": "Buka catatan penggunaan"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Halaman {{page}} dari {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {
