@@ -1374,6 +1374,7 @@
       "tokenCount": "رمز واحد",
       "tokenCount_other": "{{count}} رموز",
       "editRouter": "تعديل الموجّه",
+      "connectRouter": "How to connect",
       "deleteRouter": "حذف الموجّه",
       "deleteConfirm": "هل تريد حذف هذا الموجّه؟",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "الموجّه غير موجود",
       "tabs": {
         "dashboard": "لوحة التحكم",
+        "connect": "Connect",
         "general": "عام",
         "orchestrator": "المنسّق",
         "routing": "التوجيه",
@@ -1394,7 +1396,8 @@
         "usage": "الاستخدام",
         "test": "اختبار",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "العودة إلى الموجّهات",
       "backToRoutersTitle": "العودة إلى الموجّهات",
@@ -2032,6 +2035,12 @@
           "subtitle": "Spending limit for the rewrite call."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "نعم",
         "no": "لا",
-        "declaredHint": "غير معلن = غير معروف: يبقى النموذج مؤهلاً. اختر لا فقط إذا كان النموذج لا يدعمها: ستتجاوز الطلبات التي تحتاجها هذا النموذج."
+        "catalog": "الكتالوج",
+        "legendUnset": "غير معروف، يبقى النموذج مؤهلاً",
+        "legendYes": "النموذج يدعمها",
+        "legendNo": "الطلبات التي تحتاجها تتجاوز هذا النموذج",
+        "items": {
+          "tools": {
+            "label": "استدعاء الأدوات",
+            "hint": "استدعاءات الدوال والأدوات"
+          },
+          "thinking": {
+            "label": "التفكير",
+            "hint": "مخرجات استدلال موسّعة"
+          },
+          "vision": {
+            "label": "الرؤية",
+            "hint": "مدخلات الصور"
+          },
+          "json": {
+            "label": "مخرجات JSON",
+            "hint": "ردود JSON منظمة"
+          },
+          "embedding": {
+            "label": "التضمين",
+            "hint": "متجهات تضمين بدلاً من المحادثة"
+          },
+          "streaming": {
+            "label": "البث",
+            "hint": "بث الرموز تدريجياً"
+          },
+          "audio": {
+            "label": "الصوت",
+            "hint": "مدخلات ومخرجات صوتية"
+          },
+          "reasoningEffort": {
+            "label": "جهد الاستدلال",
+            "hint": "يقبل إعداد جهد الاستدلال"
+          },
+          "verbosity": {
+            "label": "الإسهاب",
+            "hint": "يقبل إعداد الإسهاب"
+          }
+        }
       },
       "pricing": {
         "title": "التسعير والسياق",
@@ -2395,7 +2445,7 @@
     },
     "page": {
       "title": "النماذج",
-      "subtitle": "مزوّدو LLM المسجّلون في Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "ليس لديك إذن لعرض النماذج.",
       "tabs": {
         "models": "النماذج",
@@ -3487,7 +3537,33 @@
     "error": {
       "invalid_max_output_tokens": "يجب أن يكون الحد الأقصى لرموز الإخراج عددًا صحيحًا بين {{min}} و{{max}}.",
       "invalid_thresholds": "يجب أن يكون حد المتوسط أقل من حد المرتفع."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "الخصوصية",
@@ -3520,13 +3596,20 @@
       "reference": "المرجع",
       "regionPlaceholder": "مثال: eu, us, eu-west-1",
       "referencePlaceholder": "URL أو ملاحظة (ليس سريًا أبدًا)",
-      "expiresPlaceholder": "افتراضي: 365 يومًا بعد التحقق"
+      "expiresPlaceholder": "افتراضي: 365 يومًا بعد التحقق",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "ما يلتزم به المزود لهذا الاتصال. الخاصية غير المحددة غير معروفة ولا تُلبي أي متطلب.",
       "inherited": "موروث من الاتصال: {{value}}",
       "inheritedNone": "غير مُعلَن عن الاتصال (غير معروف)",
-      "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج."
+      "ownHint": "إعلان قيمة هنا يعوّض الاتصال لهذا النموذج.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "صحّح أخطاء بيانات الخصوصية قبل الحفظ.",
@@ -3555,7 +3638,8 @@
       "none": "لا متطلبات: كل وجهة مؤهلة.",
       "fromProfile": "من الملف الشخصي",
       "fromProfileHint": "الملف المرتبط \"{{label}}\" يضيف هذه المتطلبات. يتم دمجها مع متطلبات Router الخاصة به: تُطبق أقوى المتطلبات.",
-      "mergeNote": "متطلبات الـ Router وملفه المرتبط مدمجة؛ تُطبق أقوى المتطلبات."
+      "mergeNote": "متطلبات الـ Router وملفه المرتبط مدمجة؛ تُطبق أقوى المتطلبات.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "أهلية الوجهة",
@@ -3579,7 +3663,14 @@
         "guardrail": "إطار الحماية",
         "semantic-intent": "نية دلالية"
       },
-      "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا Router نفسها هي المؤهلة."
+      "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا Router نفسها هي المؤهلة.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "الاحتفاظ غير معروف",
@@ -3605,6 +3696,16 @@
       "excluded": "مستبعد",
       "none": "لا شيء",
       "call": "استدعاء"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

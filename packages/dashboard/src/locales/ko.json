@@ -1374,6 +1374,7 @@
       "tokenCount": "1개 토큰",
       "tokenCount_other": "{{count}}개 토큰",
       "editRouter": "라우터 편집",
+      "connectRouter": "How to connect",
       "deleteRouter": "라우터 삭제",
       "deleteConfirm": "이 라우터를 삭제하시겠어요?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "라우터를 찾을 수 없습니다",
       "tabs": {
         "dashboard": "대시보드",
+        "connect": "Connect",
         "general": "일반",
         "orchestrator": "오케스트레이터",
         "routing": "라우팅",
@@ -1394,7 +1396,8 @@
         "usage": "사용량",
         "test": "테스트",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "라우터로 돌아가기",
       "backToRoutersTitle": "라우터로 돌아가기",
@@ -2032,6 +2035,12 @@
           "subtitle": "Spending limit for the rewrite call."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "예",
         "no": "아니요",
-        "declaredHint": "선언 안 함 = 알 수 없음: 모델은 계속 후보로 남습니다. 모델이 지원하지 못할 때만 아니요를 선택하세요. 이를 필요로 하는 요청은 이 모델을 건너뜁니다."
+        "catalog": "카탈로그",
+        "legendUnset": "알 수 없음, 모델은 계속 대상에 포함",
+        "legendYes": "모델이 지원함",
+        "legendNo": "이 기능이 필요한 요청은 이 모델을 건너뜀",
+        "items": {
+          "tools": {
+            "label": "도구 호출",
+            "hint": "함수 및 도구 호출"
+          },
+          "thinking": {
+            "label": "사고",
+            "hint": "확장된 추론 출력"
+          },
+          "vision": {
+            "label": "비전",
+            "hint": "이미지 입력"
+          },
+          "json": {
+            "label": "JSON 출력",
+            "hint": "구조화된 JSON 응답"
+          },
+          "embedding": {
+            "label": "임베딩",
+            "hint": "채팅 대신 벡터 임베딩"
+          },
+          "streaming": {
+            "label": "스트리밍",
+            "hint": "토큰 스트리밍"
+          },
+          "audio": {
+            "label": "오디오",
+            "hint": "오디오 입력 및 출력"
+          },
+          "reasoningEffort": {
+            "label": "추론 강도",
+            "hint": "추론 강도 설정을 지원"
+          },
+          "verbosity": {
+            "label": "상세도",
+            "hint": "상세도 설정을 지원"
+          }
+        }
       },
       "pricing": {
         "title": "가격 & 문맥",
@@ -2395,7 +2445,7 @@
     },
     "page": {
       "title": "모델",
-      "subtitle": "Routerly에 등록된 LLM 제공업체",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "모델을 볼 권한이 없습니다.",
       "tabs": {
         "models": "모델",
@@ -3487,7 +3537,33 @@
     "error": {
       "invalid_max_output_tokens": "최대 출력 토큰은 {{min}}에서 {{max}} 사이의 정수여야 합니다.",
       "invalid_thresholds": "중간 임계값은 높음 임계값보다 낮아야 합니다."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "개인정보 보호",
@@ -3520,13 +3596,20 @@
       "reference": "참고",
       "regionPlaceholder": "예: eu, us, eu-west-1",
       "referencePlaceholder": "URL 또는 메모 (비밀 정보 아님)",
-      "expiresPlaceholder": "기본값: 검증 후 365일"
+      "expiresPlaceholder": "기본값: 검증 후 365일",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "이 연결에 대해 제공자가 약속한 내용입니다. 속성이 설정되지 않으면 알 수 없으며 요구사항을 충족하지 않습니다.",
       "inherited": "연결에서 상속됨: {{value}}",
       "inheritedNone": "연결에 선언되지 않음 (알 수 없음)",
-      "ownHint": "여기에 값을 선언하면 이 모델의 연결 설정을 덮어씁니다."
+      "ownHint": "여기에 값을 선언하면 이 모델의 연결 설정을 덮어씁니다.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "저장하기 전에 개인정보 메타데이터 오류를 수정하세요.",
@@ -3555,7 +3638,8 @@
       "none": "요구 사항 없음: 모든 대상이 유효합니다.",
       "fromProfile": "프로필에서",
       "fromProfileHint": "연결된 프로필 \"{{label}}\"이(가) 이러한 요구 사항을 추가합니다. 이는 라우터의 자체 요구 사항과 병합되며, 가장 엄격한 조합이 적용됩니다.",
-      "mergeNote": "라우터와 연결된 프로필의 요구 사항이 병합되며, 가장 엄격한 요구 사항이 적용됩니다."
+      "mergeNote": "라우터와 연결된 프로필의 요구 사항이 병합되며, 가장 엄격한 요구 사항이 적용됩니다.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "대상 적격성",
@@ -3579,7 +3663,14 @@
         "guardrail": "가드레일",
         "semantic-intent": "의미적 의도"
       },
-      "passthrough": "Passthrough 전달은 프라이버시 요구 사항이 활성화된 동안 절대 적격하지 않습니다: 클라이언트 자신의 자격 증명을 사용하므로 Routerly는 플랜, 리전 또는 보존을 알 수 없습니다. 이 라우터의 자체 모델만 적격합니다."
+      "passthrough": "Passthrough 전달은 프라이버시 요구 사항이 활성화된 동안 절대 적격하지 않습니다: 클라이언트 자신의 자격 증명을 사용하므로 Routerly는 플랜, 리전 또는 보존을 알 수 없습니다. 이 라우터의 자체 모델만 적격합니다.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "보존 정보 알 수 없음",
@@ -3605,6 +3696,16 @@
       "excluded": "제외됨",
       "none": "없음",
       "call": "호출"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

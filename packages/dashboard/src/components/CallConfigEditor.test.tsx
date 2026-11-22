@@ -17,6 +17,29 @@ describe('callConfigError', () => {
   });
 });
 
+describe('CallConfigEditor — comprehension (ROUT-841)', () => {
+  it('explains tiers with the effective thresholds and gives a client-value example', () => {
+    render(<CallConfigEditor value={{ ...on, thresholds: { mediumFromTokens: 3000 } }} onChange={vi.fn()} />);
+    expect(screen.getByTestId('call-config-howtier')).toHaveTextContent('Low below 3000, Medium from 3000');
+    expect(screen.getByTestId('call-config-howtier')).toHaveTextContent('High from 16000');
+    expect(screen.getByText(/Example: the client sends max tokens 1000/)).toBeInTheDocument();
+  });
+  it('preview follows tools: a small request with tools is Medium', () => {
+    render(<CallConfigEditor value={{ enabled: true, tiers: { medium: { effort: 'medium' } } }} onChange={vi.fn()} />);
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier Low');
+    fireEvent.click(screen.getByRole('switch', { name: /with tools/i }));
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier Medium');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Effort medium');
+  });
+  it('no warning when off, warning when inverted', () => {
+    const bad = { enabled: true, tiers: { low: { maxOutputTokens: 4000 }, high: { maxOutputTokens: 500 } } };
+    const { rerender } = render(<CallConfigEditor value={bad} onChange={vi.fn()} />);
+    expect(screen.getByTestId('call-config-incoherent')).toHaveTextContent(/Max output tokens: Low is set higher than High/);
+    rerender(<CallConfigEditor value={{ ...bad, enabled: false }} onChange={vi.fn()} />);
+    expect(screen.queryByTestId('call-config-incoherent')).not.toBeInTheDocument();
+  });
+});
+
 describe('CallConfigEditor', () => {
   it('shows the disabled empty state when untouched and emits enabled:true on toggle', () => {
     const onChange = vi.fn();
@@ -47,7 +70,7 @@ describe('CallConfigEditor', () => {
     const onChange = vi.fn();
     render(<CallConfigEditor value={on} onChange={onChange} readOnly source="profile" />);
     expect(screen.getByRole('switch', { name: /enable call configuration/i })).toBeDisabled();
-    screen.getAllByRole('spinbutton').forEach(i => expect(i).toBeDisabled());
+    screen.getAllByRole('spinbutton').filter(i => !/example request/.test(i.getAttribute('aria-label') ?? '')).forEach(i => expect(i).toBeDisabled());
     screen.getAllByRole('combobox').forEach(c => expect(c).toHaveAttribute('aria-disabled', 'true'));
     fireEvent.click(screen.getAllByRole('combobox')[0]!);
     expect(onChange).not.toHaveBeenCalled();

@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Router bewerken",
+      "connectRouter": "How to connect",
       "deleteRouter": "Router verwijderen",
       "deleteConfirm": "Deze router verwijderen?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router niet gevonden",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Algemeen",
         "orchestrator": "Orchestrator",
         "routing": "Routering",
@@ -1394,7 +1396,8 @@
         "usage": "Gebruik",
         "test": "Testen",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Terug naar Routers",
       "backToRoutersTitle": "Terug naar routers",
@@ -2032,6 +2035,12 @@
           "subtitle": "Spending limit for the rewrite call."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ja",
         "no": "Nee",
-        "declaredHint": "Niet opgegeven = onbekend: het model blijft geschikt. Kies alleen Nee als het model het niet kan: verzoeken die het nodig hebben slaan dit model over."
+        "catalog": "Catalogus",
+        "legendUnset": "onbekend, het model blijft in aanmerking komen",
+        "legendYes": "het model kan het",
+        "legendNo": "verzoeken die het nodig hebben slaan dit model over",
+        "items": {
+          "tools": {
+            "label": "Tool-aanroepen",
+            "hint": "Functie- en tool-aanroepen"
+          },
+          "thinking": {
+            "label": "Denken",
+            "hint": "Uitgebreide redeneeruitvoer"
+          },
+          "vision": {
+            "label": "Visie",
+            "hint": "Afbeeldingsinvoer"
+          },
+          "json": {
+            "label": "JSON-uitvoer",
+            "hint": "Gestructureerde JSON-antwoorden"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vector-embeddings in plaats van chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token-streaming"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Audio-invoer en -uitvoer"
+          },
+          "reasoningEffort": {
+            "label": "Redeneerinspanning",
+            "hint": "Accepteert de instelling voor redeneerinspanning"
+          },
+          "verbosity": {
+            "label": "Uitgebreidheid",
+            "hint": "Accepteert de instelling voor uitgebreidheid"
+          }
+        }
       },
       "pricing": {
         "title": "Prijsstelling & context",
@@ -2395,7 +2445,7 @@
     },
     "page": {
       "title": "Modellen",
-      "subtitle": "LLM-providers geregistreerd bij Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Je hebt geen toestemming om modellen te bekijken.",
       "tabs": {
         "models": "Modellen",
@@ -3487,7 +3537,33 @@
     "error": {
       "invalid_max_output_tokens": "Maximale uitvoertokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
       "invalid_thresholds": "De drempel voor gemiddeld moet lager zijn dan de drempel voor hoog."
-    }
+    },
+    "intro": {
+      "what": "Call-configuratie bepaalt HOE het gekozen model wordt aangeroepen: redeneerniveau (effort), maximale uitvoertokens en uitgebreidheid, op basis van de geschatte grootte van elk verzoek.",
+      "notPolicy": "Het is geen routeringsbeleid (beleid kiest WELK model antwoordt) en het is niet automatisch: het doet niets tot je het inschakelt en minstens één instelling hieronder invult. Standaard staat het uit.",
+      "when": "Gebruik het om korte verzoeken goedkoop en snel te houden en lange verzoeken of verzoeken met tools meer ruimte te geven."
+    },
+    "howTier": "Elk verzoek komt in een niveau op basis van de geschatte invoertokens: Laag onder {{mediumFromTokens}}, Gemiddeld vanaf {{mediumFromTokens}} (of elk verzoek met tools), Hoog vanaf {{highFromTokens}}. De instellingen van dat niveau worden op de aanroep toegepast.",
+    "tierRange": {
+      "low": "Onder {{mediumFromTokens}} tokens, geen tools",
+      "medium": "Vanaf {{mediumFromTokens}} tokens, of met tools",
+      "high": "Vanaf {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Voorbeeld: de client stuurt max tokens 1000 en het niveau zegt 512. Uit: 1000 wordt verstuurd (de client wint). Aan: 512 wordt verstuurd (de router wint).",
+    "preview": {
+      "title": "Voorbeeld",
+      "tokens": "Invoertokens van het voorbeeldverzoek",
+      "tokensUnit": "invoertokens",
+      "tools": "met tools",
+      "invalid": "Voer een aantal tokens in, 0 of meer.",
+      "result": "Een verzoek van {{tokens}} tokens valt in niveau {{tier}}. Het wordt aangeroepen met:"
+    },
+    "warning": {
+      "low_tier_high_effort": "Het niveau Low vraagt effort High, het tegenovergestelde van het doel. Controleer of dit de bedoeling is.",
+      "tier_inverted": "{{setting}}: {{lower}} staat hoger dan {{higher}}. Kleine verzoeken krijgen meer dan grote. Controleer of dit de bedoeling is."
+    },
+    "evidence": "Om te zien dat het werkt, open je de aanroepen in Usage: het detail toont niveau, bron (router of profiel) en toegepaste of overgeslagen instellingen; de trace-regel \"router:call-config\" toont hoe het niveau is bepaald.",
+    "evidenceLink": "Open de aanroepen van deze router in Usage"
   },
   "privacy": {
     "title": "Privacy",
@@ -3520,13 +3596,20 @@
       "reference": "Referentie",
       "regionPlaceholder": "bijv. eu, us, eu-west-1",
       "referencePlaceholder": "URL of notitie (nooit een geheim)",
-      "expiresPlaceholder": "standaard: 365 dagen na verificatie"
+      "expiresPlaceholder": "standaard: 365 dagen na verificatie",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Wat de provider voor deze verbinding toezegt. Een niet ingestelde eigenschap is onbekend en voldoet nooit aan een eis.",
       "inherited": "Overgeërfd van de verbinding: {{value}}",
       "inheritedNone": "Niet gedeclareerd op de verbinding (onbekend)",
-      "ownHint": "Hier een waarde opgeven overschrijft de verbinding voor dit model."
+      "ownHint": "Hier een waarde opgeven overschrijft de verbinding voor dit model.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Los de fouten in de privacymetadata op voordat u opslaat.",
@@ -3555,7 +3638,8 @@
       "none": "Geen eisen: elke bestemming komt in aanmerking.",
       "fromProfile": "Van profiel",
       "fromProfileHint": "Het gebonden profiel \"{{label}}\" voegt deze eisen toe. Ze worden samengevoegd met die van de router: de strengste combinatie geldt.",
-      "mergeNote": "Eisen van de router en het gebonden profiel worden samengevoegd; de strengste geldt."
+      "mergeNote": "Eisen van de router en het gebonden profiel worden samengevoegd; de strengste geldt.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Bestemmingsgeschiktheid",
@@ -3579,7 +3663,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Semantische intentie"
       },
-      "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking."
+      "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Retentie onbekend",
@@ -3605,6 +3696,16 @@
       "excluded": "Uitgesloten",
       "none": "geen",
       "call": "Oproep"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Trash2, Edit2, FlaskConical, Power, PowerOff } from 'lucide-react';
-import { deleteModel, setModelsEnabled, testModel, type Model, type ProviderHealth } from '../api';
+import { Trash2, Edit2, Copy, FlaskConical, ShieldCheck, Power, PowerOff } from 'lucide-react';
+import { deleteModel, runModelConformance, setModelsEnabled, testModel, type Model, type ProviderHealth } from '../api';
 import { ConfirmDialog } from './ConfirmDialog';
 import { modelStatus, MODEL_STATUS_BADGE } from '../utils/models';
 
 export const HEALTH_COLOR: Record<ProviderHealth['status'], string> = {
-  healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)',
+  healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)', nodata: 'var(--text-muted)',
 };
 
 interface Props {
@@ -26,11 +26,26 @@ export function ModelRows({ models, health, canWrite, connectionId, connectionEn
   const { t } = useTranslation();
   const [tests, setTests] = useState<Record<string, 'loading' | { ok: boolean; latencyMs: number; error?: string }>>({});
   const [confirm, setConfirm] = useState<Model | null>(null);
+  const [checking, setChecking] = useState<Record<string, boolean>>({});
+  const [conformanceError, setConformanceError] = useState<Record<string, string>>({});
 
   async function handleTest(id: string) {
     setTests(r => ({ ...r, [id]: 'loading' }));
     const result = await testModel(id);
     setTests(r => ({ ...r, [id]: result }));
+  }
+
+  async function handleConformance(id: string) {
+    setChecking(r => ({ ...r, [id]: true }));
+    setConformanceError(e => ({ ...e, [id]: '' }));
+    try {
+      const result = await runModelConformance(id);
+      onModelsChange(ms => ms.map(x => (x.id === id ? { ...x, conformance: result } : x)));
+    } catch (e) {
+      setConformanceError(er => ({ ...er, [id]: e instanceof Error ? e.message : String(e) }));
+    } finally {
+      setChecking(r => ({ ...r, [id]: false }));
+    }
   }
 
   async function toggleModel(m: Model) {
@@ -55,7 +70,9 @@ export function ModelRows({ models, health, canWrite, connectionId, connectionEn
     }
   }
 
-  const editTo = (m: Model) => `/dashboard/models/${encodeURIComponent(m.id)}?from=connection${connectionId ? `&connection=${encodeURIComponent(connectionId)}` : ''}`;
+  const conn = connectionId ? `&connection=${encodeURIComponent(connectionId)}` : '';
+  const editTo = (m: Model) => `/dashboard/models/${encodeURIComponent(m.id)}?from=connection${conn}`;
+  const cloneTo = (m: Model) => `/dashboard/models/new?clone=${encodeURIComponent(m.id)}&from=connection${conn}`;
 
   return (
     <div className="tree-models">
@@ -88,11 +105,27 @@ export function ModelRows({ models, health, canWrite, connectionId, connectionEn
                 {tr.ok ? `✓ ${tr.latencyMs}ms` : `✗ ${tr.error?.slice(0, 30)}`}
               </span>
             )}
+            {(() => {
+              const c = m.conformance;
+              const err = conformanceError[m.id];
+              if (checking[m.id]) return <span className="tree-model-info">{t('models.page.conformance.running')}</span>;
+              if (err) return <span className="tree-model-info" style={{ color: 'var(--danger)' }} title={err}>{t('models.page.conformance.error', { error: err.slice(0, 40) })}</span>;
+              if (!c) return <span className="tree-model-info" title={t('models.page.conformance.notRun')}>{t('models.page.conformance.unverified')}</span>;
+              const failed = c.cases.filter(x => x.status === 'fail').map(x => x.id).join(', ');
+              return (
+                <span className="tree-model-info" style={{ color: c.status === 'conformant' ? 'var(--success)' : 'var(--warning)' }}
+                  title={failed ? t('models.page.conformance.failedCases', { cases: failed }) : undefined}>
+                  {t(`models.page.conformance.${c.status}`, { date: new Date(c.verifiedAt).toLocaleDateString() })}
+                </span>
+              );
+            })()}
             <div className="tree-actions" aria-label={m.id}>
               <button type="button" className="btn btn-sm btn-secondary" onClick={() => void handleTest(m.id)} aria-label={`${t('models.page.actions.test')} ${m.id}`}><FlaskConical size={14} /> {t('models.page.actions.test')}</button>
               {canWrite && (
                 <>
                   <Link to={editTo(m)} className="btn btn-sm btn-secondary" aria-label={`${t('models.page.actions.edit')} ${m.id}`}><Edit2 size={14} /> {t('models.page.actions.edit')}</Link>
+                  <button type="button" className="btn btn-sm btn-secondary" disabled={checking[m.id]} onClick={() => void handleConformance(m.id)} aria-label={`${t('models.page.actions.verify')} ${m.id}`}><ShieldCheck size={14} /> {t('models.page.actions.verify')}</button>
+                  <Link to={cloneTo(m)} className="btn btn-sm btn-secondary" aria-label={`${t('models.page.actions.clone')} ${m.id}`}><Copy size={14} /> {t('models.page.actions.clone')}</Link>
                   {!m.orphan && (
                     <button type="button" className="btn btn-sm btn-secondary" onClick={() => void toggleModel(m)} aria-label={`${m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')} ${m.id}`}>
                       {m.enabled === false ? <Power size={14} /> : <PowerOff size={14} />} {m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')}

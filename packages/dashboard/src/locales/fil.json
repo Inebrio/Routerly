@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} na token",
       "editRouter": "I-edit ang router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Burahin ang router",
       "deleteConfirm": "Burahin ang router na ito?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Hindi natagpuan ang router",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Pangkalahatan",
         "orchestrator": "Orchestrator",
         "routing": "Routing",
@@ -1394,7 +1396,8 @@
         "usage": "Paggamit",
         "test": "Subukan",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Bumalik sa Mga Router",
       "backToRoutersTitle": "Bumalik sa mga router",
@@ -2032,6 +2035,12 @@
           "subtitle": "Spending limit for the rewrite call."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Oo",
         "no": "Hindi",
-        "declaredHint": "Hindi idineklara = hindi alam: kwalipikado pa rin ang model. Piliin ang Hindi kung hindi talaga kaya ng model: lalaktawan ito ng mga request na nangangailangan nito."
+        "catalog": "Catalog",
+        "legendUnset": "hindi alam, nananatiling kwalipikado ang modelo",
+        "legendYes": "kaya ito ng modelo",
+        "legendNo": "nilalaktawan ng mga request na nangangailangan nito ang modelong ito",
+        "items": {
+          "tools": {
+            "label": "Pag-tawag ng tool",
+            "hint": "Mga tawag sa function at tool"
+          },
+          "thinking": {
+            "label": "Pag-iisip",
+            "hint": "Pinalawig na output ng pangangatwiran"
+          },
+          "vision": {
+            "label": "Paningin",
+            "hint": "Mga input na larawan"
+          },
+          "json": {
+            "label": "JSON output",
+            "hint": "Mga nakabalangkas na tugon sa JSON"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Mga vector embedding sa halip na chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Pag-stream ng token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Mga input at output na audio"
+          },
+          "reasoningEffort": {
+            "label": "Pagsisikap sa pangangatwiran",
+            "hint": "Tumatanggap ng setting ng pagsisikap sa pangangatwiran"
+          },
+          "verbosity": {
+            "label": "Pagkamasalita",
+            "hint": "Tumatanggap ng setting ng pagkamasalita"
+          }
+        }
       },
       "pricing": {
         "title": "Presyo at context",
@@ -2395,7 +2445,7 @@
     },
     "page": {
       "title": "Mga Model",
-      "subtitle": "Mga LLM provider na naka-rehistro sa Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Wala kang pahintulot na tingnan ang mga modelo.",
       "tabs": {
         "models": "Mga Model",
@@ -3487,7 +3537,33 @@
     "error": {
       "invalid_max_output_tokens": "Ang max output tokens ay dapat integer sa pagitan ng {{min}} at {{max}}.",
       "invalid_thresholds": "Dapat mas mababa ang medium threshold kaysa sa high threshold."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Pribado",
@@ -3520,13 +3596,20 @@
       "reference": "Sanggunian",
       "regionPlaceholder": "hal. eu, us, eu-west-1",
       "referencePlaceholder": "URL o tala (huwag kailanman sekreto)",
-      "expiresPlaceholder": "default: 365 araw pagkatapos ng pagpapatunay"
+      "expiresPlaceholder": "default: 365 araw pagkatapos ng pagpapatunay",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Ang ipinangako ng provider para sa koneksyong ito. Ang hindi itinalagang katangian ay hindi kilala at hindi kailanman pumapasa sa pangangailangan.",
       "inherited": "Namana mula sa koneksyon: {{value}}",
       "inheritedNone": "Hindi ipinahayag sa koneksyon (hindi kilala)",
-      "ownHint": "Ang pagdeklara ng halaga dito ay papalitan ang koneksyon para sa modelong ito."
+      "ownHint": "Ang pagdeklara ng halaga dito ay papalitan ang koneksyon para sa modelong ito.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Ayusin ang mga error sa privacy metadata bago mag-save.",
@@ -3555,7 +3638,8 @@
       "none": "Walang mga pangangailangan: lahat ng destinasyon ay karapat-dapat.",
       "fromProfile": "Mula sa profile",
       "fromProfileHint": "Idinadagdag ng naka-bind na profile na \"{{label}}\" ang mga pangangailangan na ito. Pinagsasama ito sa router mismo: ang pinakamahigpit na kumbinasyon ang umiiral.",
-      "mergeNote": "Pinagsasama ang mga pangangailangan ng router at ng naka-bind na profile nito; ang pinakamahigpit ang umiiral."
+      "mergeNote": "Pinagsasama ang mga pangangailangan ng router at ng naka-bind na profile nito; ang pinakamahigpit ang umiiral.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Karapat-dapat na destinasyon",
@@ -3579,7 +3663,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Semantikong layunin"
       },
-      "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat."
+      "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Hindi alam ang pagpapanatili",
@@ -3605,6 +3696,16 @@
       "excluded": "Hindi kabilang",
       "none": "wala",
       "call": "Tawag"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

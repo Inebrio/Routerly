@@ -1374,6 +1374,7 @@
       "tokenCount": "۱ توکن",
       "tokenCount_other": "{{count}} توکن",
       "editRouter": "ویرایش روتر",
+      "connectRouter": "How to connect",
       "deleteRouter": "حذف روتر",
       "deleteConfirm": "این روتر حذف شود؟",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "روتر یافت نشد",
       "tabs": {
         "dashboard": "داشبورد",
+        "connect": "Connect",
         "general": "عمومی",
         "orchestrator": "ارکستریتور",
         "routing": "مسیریابی",
@@ -1394,7 +1396,8 @@
         "usage": "مصرف",
         "test": "تست",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "بازگشت به روترها",
       "backToRoutersTitle": "بازگشت به روترها",
@@ -2032,6 +2035,12 @@
           "subtitle": "Spending limit for the rewrite call."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "بله",
         "no": "خیر",
-        "declaredHint": "اعلام نشده = ناشناخته: مدل همچنان واجد شرایط است. فقط اگر مدل نمی‌تواند، خیر را انتخاب کنید: درخواست‌هایی که به آن نیاز دارند این مدل را رد می‌کنند."
+        "catalog": "کاتالوگ",
+        "legendUnset": "نامشخص، مدل همچنان واجد شرایط است",
+        "legendYes": "مدل می‌تواند انجامش دهد",
+        "legendNo": "درخواست‌هایی که به آن نیاز دارند از این مدل می‌گذرند",
+        "items": {
+          "tools": {
+            "label": "فراخوانی ابزار",
+            "hint": "فراخوانی توابع و ابزارها"
+          },
+          "thinking": {
+            "label": "تفکر",
+            "hint": "خروجی استدلال گسترده"
+          },
+          "vision": {
+            "label": "بینایی",
+            "hint": "ورودی‌های تصویری"
+          },
+          "json": {
+            "label": "خروجی JSON",
+            "hint": "پاسخ‌های ساختاریافته JSON"
+          },
+          "embedding": {
+            "label": "امبدینگ",
+            "hint": "امبدینگ برداری به‌جای گفتگو"
+          },
+          "streaming": {
+            "label": "استریم",
+            "hint": "استریم توکن‌ها"
+          },
+          "audio": {
+            "label": "صوت",
+            "hint": "ورودی و خروجی صوتی"
+          },
+          "reasoningEffort": {
+            "label": "تلاش استدلال",
+            "hint": "تنظیم تلاش استدلال را می‌پذیرد"
+          },
+          "verbosity": {
+            "label": "اطناب",
+            "hint": "تنظیم اطناب را می‌پذیرد"
+          }
+        }
       },
       "pricing": {
         "title": "قیمت‌گذاری و زمینه",
@@ -2395,7 +2445,7 @@
     },
     "page": {
       "title": "مدل‌ها",
-      "subtitle": "ارائه‌دهندگان LLM ثبت‌شده در روترلی",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "شما اجازه مشاهده مدل‌ها را ندارید.",
       "tabs": {
         "models": "مدل‌ها",
@@ -3487,7 +3537,33 @@
     "error": {
       "invalid_max_output_tokens": "حداکثر توکن خروجی باید عدد صحیحی بین {{min}} و {{max}} باشد.",
       "invalid_thresholds": "آستانهٔ متوسط باید کمتر از آستانهٔ بالا باشد."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "حریم خصوصی",
@@ -3520,13 +3596,20 @@
       "reference": "مرجع",
       "regionPlaceholder": "مثلاً eu، us، eu-west-1",
       "referencePlaceholder": "URL یا یادداشت (هرگز یک راز نیست)",
-      "expiresPlaceholder": "پیش‌فرض: ۳۶۵ روز بعد از تأیید"
+      "expiresPlaceholder": "پیش‌فرض: ۳۶۵ روز بعد از تأیید",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "متعهدات ارائه‌دهنده برای این اتصال. خصوصیتی که تنظیم نشده باشد ناشناخته است و هرگز نیازمندی را برآورده نمی‌کند.",
       "inherited": "به ارث رسیده از اتصال: {{value}}",
       "inheritedNone": "اعلام نشده در اتصال (ناشناخته)",
-      "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند."
+      "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "قبل از ذخیره خطاهای متادیتای حریم خصوصی را اصلاح کنید.",
@@ -3555,7 +3638,8 @@
       "none": "بدون نیازمندی: همه مقصدها واجد شرایط هستند.",
       "fromProfile": "از پروفایل",
       "fromProfileHint": "پروفایل مرتبط \"{{label}}\" این نیازمندی‌ها را اضافه می‌کند. آنها با نیازمندی‌های خود Router ادغام می‌شوند: سخت‌گیرانه‌ترین ترکیب اعمال می‌شود.",
-      "mergeNote": "نیازمندی‌های Router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود."
+      "mergeNote": "نیازمندی‌های Router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "شایستگی مقصد",
@@ -3579,7 +3663,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "نیت معنایی"
       },
-      "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند."
+      "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "نگهداری نامشخص",
@@ -3605,6 +3696,16 @@
       "excluded": "مستثنی",
       "none": "هیچ",
       "call": "تماس"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

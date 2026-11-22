@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Modifica router",
+      "connectRouter": "Come collegarsi",
       "deleteRouter": "Elimina router",
       "deleteConfirm": "Eliminare questo router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router non trovato",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Collega",
         "general": "Generale",
         "orchestrator": "Orchestrator",
         "routing": "Routing",
@@ -1394,7 +1396,8 @@
         "usage": "Utilizzo",
         "test": "Test",
         "compactor": "Compactor",
-        "rewrite": "Riscrittura"
+        "rewrite": "Riscrittura",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Torna ai router",
       "backToRoutersTitle": "Torna ai router",
@@ -2032,6 +2035,12 @@
           "subtitle": "Limite di spesa per la chiamata di riscrittura."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Fonte non dichiarata",
         "yes": "Sì",
         "no": "No",
-        "declaredHint": "Non dichiarata = sconosciuta: il modello resta idoneo. Scegli No solo se il modello non ne è capace: le richieste che la richiedono salteranno questo modello."
+        "catalog": "Catalogo",
+        "legendUnset": "sconosciuta, il modello resta idoneo",
+        "legendYes": "il modello ne è capace",
+        "legendNo": "le richieste che la richiedono saltano questo modello",
+        "items": {
+          "tools": {
+            "label": "Chiamata a strumenti",
+            "hint": "Chiamate a funzioni e strumenti"
+          },
+          "thinking": {
+            "label": "Ragionamento",
+            "hint": "Output di ragionamento esteso"
+          },
+          "vision": {
+            "label": "Visione",
+            "hint": "Input di immagini"
+          },
+          "json": {
+            "label": "Output JSON",
+            "hint": "Risposte JSON strutturate"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vettoriali invece della chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Streaming dei token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Input e output audio"
+          },
+          "reasoningEffort": {
+            "label": "Sforzo di ragionamento",
+            "hint": "Accetta l'impostazione di sforzo di ragionamento"
+          },
+          "verbosity": {
+            "label": "Verbosità",
+            "hint": "Accetta l'impostazione di verbosità"
+          }
+        }
       },
       "pricing": {
         "title": "Prezzi e contesto",
@@ -2394,8 +2444,8 @@
       "createModel": "Crea modello"
     },
     "page": {
-      "title": "Modelli",
-      "subtitle": "Provider LLM registrati in Routerly",
+      "title": "Models: modifica multipla",
+      "subtitle": "Seleziona modelli di qualsiasi provider e modificali insieme. Aggiungi, modifica, clona ed elimina un singolo modello dalla pagina del suo provider.",
       "noPermission": "Non hai il permesso di visualizzare i modelli.",
       "tabs": {
         "models": "Modelli",
@@ -3487,11 +3537,37 @@
     "error": {
       "invalid_max_output_tokens": "Il massimo di token in output deve essere un intero compreso tra {{min}} e {{max}}.",
       "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta."
-    }
+    },
+    "intro": {
+      "what": "La configurazione delle chiamate decide COME viene chiamato il modello scelto: livello di ragionamento (effort), token massimi in uscita e verbosità, in base alla dimensione stimata di ogni richiesta.",
+      "notPolicy": "Non è una policy di routing (le policy scelgono QUALE modello risponde) e non è automatica: non fa nulla finché non la abiliti e non compili almeno un'impostazione qui sotto. È spenta di default.",
+      "when": "Usala per mantenere economiche e veloci le richieste brevi e dare più margine a quelle lunghe o con strumenti."
+    },
+    "howTier": "Ogni richiesta finisce in una fascia in base ai token in ingresso stimati: Bassa sotto {{mediumFromTokens}}, Media da {{mediumFromTokens}} (o qualsiasi richiesta con strumenti), Alta da {{highFromTokens}}. Alla chiamata si applicano le impostazioni di quella fascia.",
+    "tierRange": {
+      "low": "Sotto {{mediumFromTokens}} token, senza strumenti",
+      "medium": "Da {{mediumFromTokens}} token, o con strumenti",
+      "high": "Da {{highFromTokens}} token"
+    },
+    "clientPolicyExample": "Esempio: il client invia max token 1000 e la fascia dice 512. Spento: viene inviato 1000 (vince il client). Acceso: viene inviato 512 (vince il router).",
+    "preview": {
+      "title": "Anteprima",
+      "tokens": "Token in ingresso della richiesta di esempio",
+      "tokensUnit": "token in ingresso",
+      "tools": "con strumenti",
+      "invalid": "Inserisci un numero di token, 0 o più.",
+      "result": "Una richiesta da {{tokens}} token è di fascia {{tier}}. Viene chiamata con:"
+    },
+    "warning": {
+      "low_tier_high_effort": "La fascia Low chiede effort High, il contrario del suo scopo. Verifica che sia voluto.",
+      "tier_inverted": "{{setting}}: {{lower}} è impostato più alto di {{higher}}. Le richieste piccole ottengono più di quelle grandi. Verifica che sia voluto."
+    },
+    "evidence": "Per vedere che funziona, apri le chiamate in Usage: il dettaglio mostra fascia, origine (router o profilo) e impostazioni applicate o saltate; la voce di trace \"router:call-config\" mostra come è stata decisa la fascia.",
+    "evidenceLink": "Apri le chiamate di questo router in Usage"
   },
   "privacy": {
     "title": "Privacy",
-    "disclaimer": "L'idoneità è una selezione sui metadati dichiarati qui. Non è una certificazione legale e Routerly non la verifica presso il provider.",
+    "disclaimer": "Questa è una dichiarazione dell'operatore, non una verifica. Routerly non legge i contratti dei provider e non interroga il provider: un claim sbagliato dà un risultato sbagliato.",
     "property": {
       "retention": "Conservazione",
       "training": "Addestramento",
@@ -3520,13 +3596,20 @@
       "reference": "Riferimento",
       "regionPlaceholder": "es. eu, us, eu-west-1",
       "referencePlaceholder": "URL o nota (mai un segreto)",
-      "expiresPlaceholder": "predefinito: 365 giorni dalla verifica"
+      "expiresPlaceholder": "predefinito: 365 giorni dalla verifica",
+      "sourceHint": "Verificato: l'hai controllato sui termini del provider o sul tuo contratto. Operatore: una tua impostazione o affermazione.",
+      "verifiedAtHint": "Il giorno in cui hai controllato questo claim.",
+      "expiresHint": "Lascia vuoto per il default: valido 365 giorni dalla data di verifica. Poi il claim conta come sconosciuto.",
+      "referenceHint": "Da dove viene il claim: un URL o una nota breve. Mai un segreto.",
+      "expiresDefault": "Default: 365 giorni dalla verifica."
     },
     "metadata": {
-      "hint": "Ciò a cui il provider si impegna per questa connessione. Una proprietà non impostata è sconosciuta e non soddisfa mai un requisito.",
+      "hint": "Dichiara cosa sai della gestione dei dati di questo provider: conservazione, uso per l'addestramento, regione. Un router (o profilo di routing) con requisiti di privacy invia richieste solo alle destinazioni la cui dichiarazione li soddisfa. Una proprietà non dichiarata è sconosciuta e non soddisfa mai un requisito.",
       "inherited": "Ereditato dalla connessione: {{value}}",
       "inheritedNone": "Non dichiarato sulla connessione (sconosciuto)",
-      "ownHint": "Dichiarare un valore qui sostituisce quello della connessione per questo modello."
+      "ownHint": "Dichiarare un valore qui sostituisce quello della connessione per questo modello.",
+      "usedBy": "Questi claim sono verificati sui requisiti privacy di ogni router che usa questo modello (router, scheda Routing). Senza un claim dichiarato il modello è escluso ogni volta che un router lo richiede.",
+      "inheritedOverride": "Sovrascrive la connessione ({{value}})"
     },
     "errors": {
       "invalid": "Correggi gli errori nei metadati di privacy prima di salvare.",
@@ -3555,7 +3638,8 @@
       "none": "Nessun requisito: ogni destinazione è idonea.",
       "fromProfile": "Dal profilo",
       "fromProfileHint": "Il profilo associato \"{{label}}\" aggiunge questi requisiti. Vengono uniti a quelli del router: vale la combinazione più restrittiva.",
-      "mergeNote": "I requisiti del router e del profilo associato vengono uniti; vale il più restrittivo."
+      "mergeNote": "I requisiti del router e del profilo associato vengono uniti; vale il più restrittivo.",
+      "impact": "Una destinazione che non soddisfa tutti i requisiti non riceve richieste. Se nessuna destinazione è idonea, il router risponde a ogni richiesta con un errore (503). Controlla l'idoneità qui sotto prima di salvare."
     },
     "eligibility": {
       "title": "Idoneità delle destinazioni",
@@ -3579,7 +3663,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Intento semantico"
       },
-      "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router."
+      "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router.",
+      "intro": "Ogni destinazione è verificata sui requisiti qui sopra con i claim privacy dichiarati sulla sua connessione o sul suo modello. Un claim sconosciuto non soddisfa mai un requisito.",
+      "blockingTitle": "Nessuna destinazione è idonea.",
+      "blocking": "Salvato così, il router rifiuta ogni richiesta con un errore (503). Dichiara i claim mancanti sulle destinazioni qui sotto oppure allenta i requisiti.",
+      "summary": "{{eligible}} destinazioni su {{total}} ricevono richieste.",
+      "otherExcluded": "{{count}} destinazioni escluse con un altro ruolo (routing, guardrail, intento semantico) perdono solo quella funzione.",
+      "fix": "Rimedio",
+      "declare": "Dichiara i claim"
     },
     "reason": {
       "retention_unknown": "Conservazione sconosciuta",
@@ -3605,6 +3696,16 @@
       "excluded": "Escluse",
       "none": "nessuna",
       "call": "Chiamata"
+    },
+    "effects": {
+      "title": "Effetto sui router",
+      "hint": "Router con requisiti di privacy e come giudicano questa dichiarazione (versione salvata).",
+      "none": "Nessun router ha requisiti di privacy. Impostali nella scheda Routing del router.",
+      "notUsed": "Non usato da nessun router con requisiti.",
+      "eligible": "soddisfa i requisiti",
+      "excluded": "è escluso",
+      "open": "Apri scheda Routing",
+      "loadFailed": "Impossibile caricare l'effetto sui router."
     }
   },
   "permissionPicker": {

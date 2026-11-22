@@ -1374,6 +1374,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токена",
       "editRouter": "Редактиране на рутер",
+      "connectRouter": "How to connect",
       "deleteRouter": "Изтриване на рутер",
       "deleteConfirm": "Изтриване на този рутер?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Рутерът не е намерен",
       "tabs": {
         "dashboard": "Табло",
+        "connect": "Connect",
         "general": "Общи",
         "orchestrator": "Оркестратор",
         "routing": "Маршрутизиране",
@@ -1394,7 +1396,8 @@
         "usage": "Използване",
         "test": "Тест",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Назад към Рутери",
       "backToRoutersTitle": "Назад към рутерите",
@@ -2032,6 +2035,12 @@
           "subtitle": "Spending limit for the rewrite call."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Не",
-        "declaredHint": "Не е декларирано = неизвестно: моделът остава подходящ. Изберете Не само ако моделът не може: заявките, които го изискват, ще пропуснат този модел."
+        "catalog": "Каталог",
+        "legendUnset": "неизвестно, моделът остава допустим",
+        "legendYes": "моделът може да го прави",
+        "legendNo": "заявките, които го изискват, прескачат този модел",
+        "items": {
+          "tools": {
+            "label": "Извикване на инструменти",
+            "hint": "Извиквания на функции и инструменти"
+          },
+          "thinking": {
+            "label": "Разсъждение",
+            "hint": "Разширен изход на разсъждение"
+          },
+          "vision": {
+            "label": "Зрение",
+            "hint": "Входни изображения"
+          },
+          "json": {
+            "label": "JSON изход",
+            "hint": "Структурирани JSON отговори"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Векторни вграждания вместо чат"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Поточно предаване на токени"
+          },
+          "audio": {
+            "label": "Аудио",
+            "hint": "Аудио вход и изход"
+          },
+          "reasoningEffort": {
+            "label": "Усилие за разсъждение",
+            "hint": "Приема настройката за усилие за разсъждение"
+          },
+          "verbosity": {
+            "label": "Многословие",
+            "hint": "Приема настройката за многословие"
+          }
+        }
       },
       "pricing": {
         "title": "Цени и контекст",
@@ -2395,7 +2445,7 @@
     },
     "page": {
       "title": "Модели",
-      "subtitle": "LLM доставчици, регистрирани в Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Нямате разрешение да преглеждате модели.",
       "tabs": {
         "models": "Модели",
@@ -3487,7 +3537,33 @@
     "error": {
       "invalid_max_output_tokens": "Максималният изход трябва да е цяло число между {{min}} и {{max}}.",
       "invalid_thresholds": "Прагът за средна сложност трябва да е по-нисък от прага за висока."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Поверителност",
@@ -3520,13 +3596,20 @@
       "reference": "Препратка",
       "regionPlaceholder": "напр. eu, us, eu-west-1",
       "referencePlaceholder": "URL или бележка (никога не е тайна)",
-      "expiresPlaceholder": "по подразбиране: 365 дни след верификация"
+      "expiresPlaceholder": "по подразбиране: 365 дни след верификация",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Какво се ангажира доставчикът за това свързване. Неустановено свойство е неизвестно и никога не удовлетворява изискване.",
       "inherited": "Наследено от връзката: {{value}}",
       "inheritedNone": "Не е декларирано във връзката (неизвестно)",
-      "ownHint": "Декларирането на стойност тук презаписва връзката за този модел."
+      "ownHint": "Декларирането на стойност тук презаписва връзката за този модел.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Поправете грешките в поверителните метаданни, преди да запазите.",
@@ -3555,7 +3638,8 @@
       "none": "Без изисквания: всички дестинации са допустими.",
       "fromProfile": "От профил",
       "fromProfileHint": "Свързаният профил \"{{label}}\" добавя тези изисквания. Те се сливат със собствени на Routerly: прилага се най-строгото.",
-      "mergeNote": "Изискванията на Routerly и свързания му профил се сливат; прилага се най-строгото."
+      "mergeNote": "Изискванията на Routerly и свързания му профил се сливат; прилага се най-строгото.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Право за използване на дестинация",
@@ -3579,7 +3663,14 @@
         "guardrail": "Ограничител",
         "semantic-intent": "Семантичен замисъл"
       },
-      "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими."
+      "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Задържането е неизвестно",
@@ -3605,6 +3696,16 @@
       "excluded": "Изключено",
       "none": "няма",
       "call": "Обаждане"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

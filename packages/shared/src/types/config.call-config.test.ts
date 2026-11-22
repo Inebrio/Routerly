@@ -44,3 +44,31 @@ describe('callSettingSupport', () => {
     expect(callSettingSupport('maxOutputTokens', m())).toEqual({ supported: true, source: 'default' });
   });
 });
+
+import { callTierFor, callConfigWarnings } from './config.js';
+describe('callTierFor', () => {
+  it('uses the thresholds (defaults 2000/16000) and tools force at least medium', () => {
+    expect(callTierFor(1999, false, {})).toBe('low');
+    expect(callTierFor(2000, false, {})).toBe('medium');
+    expect(callTierFor(16000, false, {})).toBe('high');
+    expect(callTierFor(10, true, {})).toBe('medium');
+    expect(callTierFor(20000, true, {})).toBe('high');
+    expect(callTierFor(500, false, { thresholds: { mediumFromTokens: 100 } })).toBe('medium');
+  });
+});
+describe('callConfigWarnings', () => {
+  it('coherent or empty: none', () => {
+    expect(callConfigWarnings(undefined)).toEqual([]);
+    expect(callConfigWarnings(cfg({ tiers: { low: { effort: 'low' }, high: { effort: 'high', maxOutputTokens: 4000 } } }))).toEqual([]);
+  });
+  it('low tier with effort high', () => {
+    expect(callConfigWarnings(cfg({ tiers: { low: { effort: 'high' } } })).map(w => w.code)).toEqual(['low_tier_high_effort']);
+  });
+  it('lower tier above a higher one, also for max output tokens', () => {
+    const w = callConfigWarnings(cfg({ tiers: { medium: { verbosity: 'high', maxOutputTokens: 9000 }, high: { verbosity: 'low', maxOutputTokens: 100 } } }));
+    expect(w.map(x => [x.code, x.setting, x.lower, x.higher])).toEqual([
+      ['tier_inverted', 'maxOutputTokens', 'medium', 'high'],
+      ['tier_inverted', 'verbosity', 'medium', 'high'],
+    ]);
+  });
+});

@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokenov",
       "editRouter": "Upraviť smerovací modul",
+      "connectRouter": "How to connect",
       "deleteRouter": "Odstrániť smerovací modul",
       "deleteConfirm": "Odstrániť tento smerovací modul?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Smerovací modul sa nenašiel",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Všeobecné",
         "orchestrator": "Orchestrátor",
         "routing": "Smerovanie",
@@ -1394,7 +1396,8 @@
         "usage": "Používanie",
         "test": "Test",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Späť na Smerovacie moduly",
       "backToRoutersTitle": "Späť na smerovacie moduly",
@@ -2032,6 +2035,12 @@
           "subtitle": "Spending limit for the rewrite call."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Áno",
         "no": "Nie",
-        "declaredHint": "Neuvedené = neznáme: model zostáva vhodný. Nie zvoľte iba vtedy, keď to model nevie: požiadavky, ktoré to vyžadujú, tento model preskočia."
+        "catalog": "Katalóg",
+        "legendUnset": "neznáme, model zostáva spôsobilý",
+        "legendYes": "model to vie",
+        "legendNo": "požiadavky, ktoré to vyžadujú, tento model preskočia",
+        "items": {
+          "tools": {
+            "label": "Volanie nástrojov",
+            "hint": "Volania funkcií a nástrojov"
+          },
+          "thinking": {
+            "label": "Uvažovanie",
+            "hint": "Rozšírený výstup uvažovania"
+          },
+          "vision": {
+            "label": "Videnie",
+            "hint": "Obrazové vstupy"
+          },
+          "json": {
+            "label": "Výstup JSON",
+            "hint": "Štruktúrované odpovede JSON"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektorové embeddingy namiesto chatu"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Streamovanie tokenov"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Zvukové vstupy a výstupy"
+          },
+          "reasoningEffort": {
+            "label": "Úsilie uvažovania",
+            "hint": "Prijíma nastavenie úsilia uvažovania"
+          },
+          "verbosity": {
+            "label": "Podrobnosť",
+            "hint": "Prijíma nastavenie podrobnosti"
+          }
+        }
       },
       "pricing": {
         "title": "Ceny a kontext",
@@ -2395,7 +2445,7 @@
     },
     "page": {
       "title": "Modely",
-      "subtitle": "Modely poskytovania LLM registrovaní s Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nemáte oprávnenie na zobrazenie modelov.",
       "tabs": {
         "models": "Modely",
@@ -3487,7 +3537,33 @@
     "error": {
       "invalid_max_output_tokens": "Maximum výstupných tokenov musí byť celé číslo medzi {{min}} a {{max}}.",
       "invalid_thresholds": "Stredná hranica musí byť nižšia ako vysoká hranica."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Súkromie",
@@ -3520,13 +3596,20 @@
       "reference": "Odkaz",
       "regionPlaceholder": "napr. eu, us, eu-west-1",
       "referencePlaceholder": "URL alebo poznámka (nikdy tajné)",
-      "expiresPlaceholder": "predvolené: 365 dní po overení"
+      "expiresPlaceholder": "predvolené: 365 dní po overení",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Čo poskytovateľ pre toto pripojenie zaručuje. Nenastavená vlastnosť je neznáma a nikdy nesplňuje požiadavku.",
       "inherited": "Dedené z pripojenia: {{value}}",
       "inheritedNone": "Nie je deklarované na pripojení (neznáme)",
-      "ownHint": "Deklarovaním hodnoty tu sa prepíše pripojenie pre tento model."
+      "ownHint": "Deklarovaním hodnoty tu sa prepíše pripojenie pre tento model.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Pred uložením opravte chyby v metaúdajoch ochrany súkromia.",
@@ -3555,7 +3638,8 @@
       "none": "Žiadne požiadavky: každý cieľ je oprávnený.",
       "fromProfile": "Z profilu",
       "fromProfileHint": "Priradený profil \"{{label}}\" pridáva tieto požiadavky. Sú zlúčené so samotným routerom: platí prísnejšia kombinácia.",
-      "mergeNote": "Požiadavky routera a priradeného profilu sú zlúčené; platí prísnejšia."
+      "mergeNote": "Požiadavky routera a priradeného profilu sú zlúčené; platí prísnejšia.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Spôsobilosť cieľa",
@@ -3579,7 +3663,14 @@
         "guardrail": "Ochranná brzda",
         "semantic-intent": "Sémantický zámer"
       },
-      "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené."
+      "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Neznáme uchovávanie",
@@ -3605,6 +3696,16 @@
       "excluded": "Vylúčené",
       "none": "žiadne",
       "call": "Volanie"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

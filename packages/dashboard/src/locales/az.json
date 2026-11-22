@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Router-i redaktə et",
+      "connectRouter": "How to connect",
       "deleteRouter": "Router-i sil",
       "deleteConfirm": "Bu router silinsin?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router tapılmadı",
       "tabs": {
         "dashboard": "İdarə paneli",
+        "connect": "Connect",
         "general": "Ümumi",
         "orchestrator": "Orkestrator",
         "routing": "Yönləndirmə",
@@ -1394,7 +1396,8 @@
         "usage": "İstifadə",
         "test": "Sınaq",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Routerlərə qayıt",
       "backToRoutersTitle": "Routerlərə qayıt",
@@ -2032,6 +2035,12 @@
           "subtitle": "Spending limit for the rewrite call."
         }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2331,7 +2340,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Bəli",
         "no": "Xeyr",
-        "declaredHint": "Bəyan edilməyib = naməlum: model uyğun qalır. Yalnız model bunu bacarmırsa Xeyr seçin: buna ehtiyacı olan sorğular bu modeli keçəcək."
+        "catalog": "Kataloq",
+        "legendUnset": "məlum deyil, model uyğun qalır",
+        "legendYes": "model bunu edə bilir",
+        "legendNo": "bunu tələb edən sorğular bu modeli keçir",
+        "items": {
+          "tools": {
+            "label": "Alət çağırışı",
+            "hint": "Funksiya və alət çağırışları"
+          },
+          "thinking": {
+            "label": "Düşünmə",
+            "hint": "Genişləndirilmiş əsaslandırma çıxışı"
+          },
+          "vision": {
+            "label": "Görmə",
+            "hint": "Şəkil girişləri"
+          },
+          "json": {
+            "label": "JSON çıxışı",
+            "hint": "Strukturlaşdırılmış JSON cavabları"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Çat əvəzinə vektor embedding-ləri"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Tokenlərin axınla ötürülməsi"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Audio giriş və çıxışları"
+          },
+          "reasoningEffort": {
+            "label": "Əsaslandırma səyi",
+            "hint": "Əsaslandırma səyi parametrini qəbul edir"
+          },
+          "verbosity": {
+            "label": "Ətraflılıq",
+            "hint": "Ətraflılıq parametrini qəbul edir"
+          }
+        }
       },
       "pricing": {
         "title": "Qiymət və kontekst",
@@ -2395,7 +2445,7 @@
     },
     "page": {
       "title": "Modellər",
-      "subtitle": "Routerly-yə qeydiyyatdan keçmiş LLM provayderləri",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Modelləri görmək üçün icazəniz yoxdur.",
       "tabs": {
         "models": "Modellər",
@@ -3487,7 +3537,33 @@
     "error": {
       "invalid_max_output_tokens": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında tam ədəd olmalıdır.",
       "invalid_thresholds": "Orta hədd yüksək haddən aşağı olmalıdır."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Məxfilik",
@@ -3520,13 +3596,20 @@
       "reference": "İstinad",
       "regionPlaceholder": "məsələn: eu, us, eu-west-1",
       "referencePlaceholder": "URL və ya qeyd (heç vaxt sirr deyil)",
-      "expiresPlaceholder": "standart: təsdiqdən sonra 365 gün"
+      "expiresPlaceholder": "standart: təsdiqdən sonra 365 gün",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Bu əlaqə üçün təminatçının öhdəlikləri nədir. Təyin edilməmiş xüsusiyyətlər məlum deyil və heç vaxt tələbləri ödəməz.",
       "inherited": "Bağlantıdan mirasdır: {{value}}",
       "inheritedNone": "Bağlantıda bildirilmir (məlum deyil)",
-      "ownHint": "Burada dəyər bildirmə bu model üçün bağlantını üstün tutur."
+      "ownHint": "Burada dəyər bildirmə bu model üçün bağlantını üstün tutur.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Saxlamadan əvvəl gizlilik metadatalarını düzəldin.",
@@ -3555,7 +3638,8 @@
       "none": "Tələblər yoxdur: hər bir hədəf uyğun sayılır.",
       "fromProfile": "Profildən",
       "fromProfileHint": "Bağlı profil \"{{label}}\" bu tələbləri əlavə edir. Onlar Router-ın öz tələbləri ilə birləşdirilir: ən sərt kombinasiyaya tətbiq olunur.",
-      "mergeNote": "Router-ın öz tələbləri ilə bağlı profilin tələbləri birləşdirilir; ən sərtinə tətbiq olunur."
+      "mergeNote": "Router-ın öz tələbləri ilə bağlı profilin tələbləri birləşdirilir; ən sərtinə tətbiq olunur.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Hədəf uyğunluğu",
@@ -3579,7 +3663,14 @@
         "guardrail": "Qoruyucu çəpər",
         "semantic-intent": "Semantik niyyət"
       },
-      "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir."
+      "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Saxlama bilinmir",
@@ -3605,6 +3696,16 @@
       "excluded": "Dışlandı",
       "none": "heç biri",
       "call": "Çağırış"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
