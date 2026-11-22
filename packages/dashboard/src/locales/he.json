@@ -1374,6 +1374,7 @@
       "tokenCount": "טוקן אחד",
       "tokenCount_other": "{{count}} טוקנים",
       "editRouter": "ערוך נתב",
+      "connectRouter": "How to connect",
       "deleteRouter": "מחק נתב",
       "deleteConfirm": "למחוק נתב זה?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "הנתב לא נמצא",
       "tabs": {
         "dashboard": "דשבורד",
+        "connect": "Connect",
         "general": "כללי",
         "orchestrator": "תיאום",
         "routing": "ניתוב",
@@ -1391,10 +1393,9 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "usage": "שימוש",
-        "test": "בדיקה",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "חזרה לנתבים",
       "backToRoutersTitle": "חזרה לנתבים",
@@ -1875,35 +1876,6 @@
         "noProfileAvailable": "אין פרופיל אבטחה זמין. צור אחד בעמוד הפרופילים."
       }
     },
-    "test": {
-      "defaultSystemMessage": "אתה עוזר AI מועיל.",
-      "errors": {
-        "unknown": "אירעה שגיאה לא ידועה",
-        "onlyImages": "רק קבצי תמונה מצורפים נתמכים כרגע במודלי ראייה."
-      },
-      "title": "צ׳אט בדיקה",
-      "subtitle": "שלח שאילתות בדיקה בעד שער הניתוב.",
-      "routerToken": "טוקן נתב:",
-      "hideToken": "הסתר טוקן",
-      "showToken": "הצג טוקן",
-      "recognizedToken": "טוקן מוכר",
-      "unrecognizedToken": "טוקן לא מוכר",
-      "noMessages": "עדיין אין הודעות.",
-      "enterTokenHint": "אנא הזן טוקן נתב מעל לשליחת הודעה.",
-      "typeMessageHint": "הקלד הודעה להלן להתחלת הבדיקה.",
-      "reasoning": "חשיבה",
-      "attachedAlt": "מצורף",
-      "attachmentAlt": "קובץ מצורף",
-      "attachImage": "צרף תמונה",
-      "typeMessagePlaceholder": "הקלד הודעה...",
-      "stopGeneration": "עצור יצירה",
-      "sendEnter": "שלח (Enter)",
-      "debugLog": "יומן ניפוי באגים",
-      "clear": "נקה",
-      "noRequestSent": "עדיין לא נשלחה בקשה.",
-      "turnTraceLog": "יומן עקבה תור #{{turn}} · {{count}} אירוע",
-      "turnTraceLog_other": "יומן עקבה תור #{{turn}} · {{count}} אירועים"
-    },
     "profileDraft": {
       "pendingCustom": "שינוי לא שמור: נתב זה ישתמש בהגדרות מותאמות אישית משלו. לא ייושם דבר עד שתשמור.",
       "pendingNone": "שינוי שלא נשמר: רוטר זה ישתמש בלי פרופיל. לא יחול כלום עד שמירה.",
@@ -1919,10 +1891,8 @@
       "title": "Compactor",
       "description": "מתאים את הבקשה לחלון ההקשר של הדגם שנבחר לכל ניסיון. מופעל לאחר ניתוב, בנפרד מהמטבים.",
       "noPermission": "אין לך הרשאה לצפות במכווץ.",
-      "off": "מכווץ כבוי",
       "offHint": "הבקשות נשלחות כפי שהן. הפעל כדי לכווץ בקשות שאינן נכנסות לחלון ההקשר של הדגם הנבחר.",
       "enable": "הפעל מכווץ",
-      "turnOff": "כבה",
       "contextCheck": {
         "label": "בדיקת הקשר",
         "hint": "דלג על מועמד שהחלון שלו אינו יכול להכיל את הבקשה (ללא קריאת ספק)"
@@ -1951,7 +1921,10 @@
         "keep": "השאר אחרון",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ הוסף מדיניות"
+        "add": "+ הוסף מדיניות",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1934,48 @@
         "saveFailed": "שגיאה בשמירת המכווץ",
         "targetRange": "המטרה חייבת להיות מספר שלם בין 10 ל-100.",
         "summaryModelRequired": "בחר דגם סיכום: מדיניות סיכום LLM מופעלת."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1973,10 +1988,6 @@
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "You don't have permission to view the response rewrite.",
-      "off": "Rewrite off",
-      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
-      "enable": "Enable rewrite",
-      "turnOff": "Turn off",
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
@@ -2004,7 +2015,43 @@
         "saveFailed": "Error saving rewrite",
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2351,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "כן",
         "no": "לא",
-        "declaredHint": "לא הוצהר = לא ידוע: המודל נשאר זכאי. בחרו לא רק אם המודל אינו מסוגל: בקשות שדורשות זאת ידלגו על מודל זה."
+        "catalog": "קטלוג",
+        "legendUnset": "לא ידוע, המודל נשאר כשיר",
+        "legendYes": "המודל יכול לעשות זאת",
+        "legendNo": "בקשות שצריכות זאת מדלגות על מודל זה",
+        "items": {
+          "tools": {
+            "label": "קריאה לכלים",
+            "hint": "קריאות לפונקציות ולכלים"
+          },
+          "thinking": {
+            "label": "חשיבה",
+            "hint": "פלט הנמקה מורחב"
+          },
+          "vision": {
+            "label": "ראייה",
+            "hint": "קלט תמונות"
+          },
+          "json": {
+            "label": "פלט JSON",
+            "hint": "תשובות JSON מובנות"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "הטמעות וקטוריות במקום צ'אט"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "הזרמת טוקנים"
+          },
+          "audio": {
+            "label": "שמע",
+            "hint": "קלט ופלט שמע"
+          },
+          "reasoningEffort": {
+            "label": "מאמץ הנמקה",
+            "hint": "מקבל את הגדרת מאמץ ההנמקה"
+          },
+          "verbosity": {
+            "label": "מילוליות",
+            "hint": "מקבל את הגדרת המילוליות"
+          }
+        }
       },
       "pricing": {
         "title": "תמחור והקשר",
@@ -2368,7 +2456,7 @@
     },
     "page": {
       "title": "מודלים",
-      "subtitle": "ספקי LLM הרשומים ב-Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "אין לך הרשאה לצפות בדגמים.",
       "tabs": {
         "models": "מודלים",
@@ -2850,23 +2938,6 @@
       "showFewerModels": "הצג פחות מודלים",
       "recentCalls": {
         "title": "קריאות אחרונות",
-        "empty": "אין רשומות שימוש לתקופה זו.",
-        "pending": "Pending",
-        "columns": {
-          "time": "זמן",
-          "router": "נתב",
-          "model": "מודל",
-          "type": "סוג",
-          "caller": "קורא",
-          "in": "קלט",
-          "out": "פלט",
-          "cost": "עלות",
-          "latency": "זמן תגובה",
-          "ttft": "TTFT",
-          "tokensPerSec": "טוק/ש",
-          "status": "סטטוס",
-          "callConfig": "הגדרות קריאה"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2876,10 +2947,6 @@
         "next": "הבא",
         "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
         "totalRecords": "(סה״כ {{count}} רשומות)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2963,11 +3030,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "התקציב חרג"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "אין בקשות שתואמות למסננים האלה.",
@@ -2999,6 +3061,24 @@
       "next": "Next",
       "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -3460,7 +3540,33 @@
     "error": {
       "invalid_max_output_tokens": "מקסימום טוקני פלט חייב להיות מספר שלם בין {{min}} ל-{{max}}.",
       "invalid_thresholds": "הסף הבינוני חייב להיות נמוך מהסף הגבוה."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "פרטיות",
@@ -3493,13 +3599,20 @@
       "reference": "הפניה",
       "regionPlaceholder": "למשל eu, us, eu-west-1",
       "referencePlaceholder": "URL או הערה (לעולם לא סוד)",
-      "expiresPlaceholder": "ברירת מחדל: 365 ימים לאחר האימות"
+      "expiresPlaceholder": "ברירת מחדל: 365 ימים לאחר האימות",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "מה שספק מתחייב אליו עבור חיבור זה. מאפיין לא מוגדר הוא לא ידוע ולעולם לא מקיים דרישה.",
       "inherited": "יורש מהחיבור: {{value}}",
       "inheritedNone": "לא הוצהר בחיבור (לא ידוע)",
-      "ownHint": "הצהרת ערך כאן מחליפה את החיבור עבור דגם זה."
+      "ownHint": "הצהרת ערך כאן מחליפה את החיבור עבור דגם זה.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "תקן את שגיאות המטא-נתונים לפני השמירה.",
@@ -3528,7 +3641,8 @@
       "none": "אין דרישות: כל יעד מתאים.",
       "fromProfile": "מהפרופיל",
       "fromProfileHint": "הפרופיל המקושר \"{{label}}\" מוסיף דרישות אלה. הן מתמזגות עם דרישות ה-Router עצמו: מתקבלת השילוב המחמיר ביותר.",
-      "mergeNote": "דרישות ה-Router והפרופיל המקושר מתמזגות; מתקבלת הדרישה המחמירה ביותר."
+      "mergeNote": "דרישות ה-Router והפרופיל המקושר מתמזגות; מתקבלת הדרישה המחמירה ביותר.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "התאמת יעד",
@@ -3552,7 +3666,14 @@
         "guardrail": "מיגון",
         "semantic-intent": "כוונה סמנטית"
       },
-      "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים."
+      "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "שמירה לא ידועה",
@@ -3578,6 +3699,16 @@
       "excluded": "מנותק",
       "none": "אין",
       "call": "שיחה"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

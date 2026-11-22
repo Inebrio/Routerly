@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokenů",
       "editRouter": "Upravit router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Smazat router",
       "deleteConfirm": "Smazat tento router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router nenalezen",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Obecné",
         "orchestrator": "Orchestrátor",
         "routing": "Směrování",
@@ -1391,10 +1393,9 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "usage": "Využití",
-        "test": "Test",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "Zpět na Routery",
       "backToRoutersTitle": "Zpět na routery",
@@ -1875,35 +1876,6 @@
         "noProfileAvailable": "Není k dispozici žádný bezpečnostní profil. Vytvořte jeden na stránce Profily."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Jste nápomocný AI asistent.",
-      "errors": {
-        "unknown": "Došlo k neznámé chybě",
-        "onlyImages": "Pro modely s podporou vidění jsou momentálně podporovány pouze obrazové přílohy."
-      },
-      "title": "Testovací chat",
-      "subtitle": "Odesílejte testovací dotazy přes směrovací bránu.",
-      "routerToken": "Token routeru:",
-      "hideToken": "Skrýt token",
-      "showToken": "Zobrazit token",
-      "recognizedToken": "Rozpoznaný token",
-      "unrecognizedToken": "Nerozpoznaný token",
-      "noMessages": "Zatím žádné zprávy.",
-      "enterTokenHint": "Pro odeslání zprávy zadejte výše token routeru.",
-      "typeMessageHint": "Napište zprávu níže pro zahájení testování.",
-      "reasoning": "Uvažování",
-      "attachedAlt": "Přiloženo",
-      "attachmentAlt": "Příloha",
-      "attachImage": "Přiložit obrázek",
-      "typeMessagePlaceholder": "Napište zprávu...",
-      "stopGeneration": "Zastavit generování",
-      "sendEnter": "Odeslat (Enter)",
-      "debugLog": "Debug log",
-      "clear": "Vymazat",
-      "noRequestSent": "Zatím nebyl odeslán žádný požadavek.",
-      "turnTraceLog": "Log trasování kola #{{turn}} · {{count}} událost",
-      "turnTraceLog_other": "Log trasování kola #{{turn}} · {{count}} událostí"
-    },
     "profileDraft": {
       "pendingCustom": "Uložena změna: tento router bude používat vlastní nastavení. Nic není aplikováno, dokud neuložíte.",
       "pendingNone": "Neuložená změna: tento router nebude používat žádný profil. Nic se nepoužije, dokud neuložíte.",
@@ -1919,10 +1891,8 @@
       "title": "Compactor",
       "description": "Vejde požadavek do kontextového okna modelu zvoleného pro každý pokus. Spouští se po směrování, samostatně od optimalizátorů.",
       "noPermission": "Nemáte oprávnění zobrazit kompaktér.",
-      "off": "Kompaktér vypnut",
       "offHint": "Požadavky se posílají tak, jak jsou. Zapněte ho pro zmenšení požadavků, které se nevejdou do kontextového okna zvoleného modelu.",
       "enable": "Zapnout kompaktér",
-      "turnOff": "Vypnout",
       "contextCheck": {
         "label": "Kontrola kontextu",
         "hint": "Přeskočit kandidáta, jehož okno nemůže pojmout požadavek (žádný hovor poskytovateli)"
@@ -1951,7 +1921,10 @@
         "keep": "Ponechat poslední",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ Přidat zásadu"
+        "add": "+ Přidat zásadu",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +1934,48 @@
         "saveFailed": "Chyba při ukládání kompaktoru",
         "targetRange": "Cíl musí být celé číslo od 10 do 100.",
         "summaryModelRequired": "Vyberte model shrnutí: je povolena zásada LLM shrnutí."
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1973,10 +1988,6 @@
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "You don't have permission to view the response rewrite.",
-      "off": "Rewrite off",
-      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
-      "enable": "Enable rewrite",
-      "turnOff": "Turn off",
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
@@ -2004,7 +2015,43 @@
         "saveFailed": "Error saving rewrite",
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2304,7 +2351,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ano",
         "no": "Ne",
-        "declaredHint": "Neuvedeno = neznámé: model zůstává způsobilý. Ne zvolte jen tehdy, když to model neumí: požadavky, které to vyžadují, tento model přeskočí."
+        "catalog": "Katalog",
+        "legendUnset": "neznámé, model zůstává způsobilý",
+        "legendYes": "model to umí",
+        "legendNo": "požadavky, které to vyžadují, tento model přeskočí",
+        "items": {
+          "tools": {
+            "label": "Volání nástrojů",
+            "hint": "Volání funkcí a nástrojů"
+          },
+          "thinking": {
+            "label": "Uvažování",
+            "hint": "Rozšířený výstup uvažování"
+          },
+          "vision": {
+            "label": "Vidění",
+            "hint": "Obrazové vstupy"
+          },
+          "json": {
+            "label": "Výstup JSON",
+            "hint": "Strukturované odpovědi JSON"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektorové embeddingy místo chatu"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Streamování tokenů"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Zvukové vstupy a výstupy"
+          },
+          "reasoningEffort": {
+            "label": "Úsilí uvažování",
+            "hint": "Přijímá nastavení úsilí uvažování"
+          },
+          "verbosity": {
+            "label": "Podrobnost",
+            "hint": "Přijímá nastavení podrobnosti"
+          }
+        }
       },
       "pricing": {
         "title": "Ceny a kontext",
@@ -2368,7 +2456,7 @@
     },
     "page": {
       "title": "Modely",
-      "subtitle": "Poskytovatelé LLM registrovaní u Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nemáte oprávnění zobrazit modely.",
       "tabs": {
         "models": "Modely",
@@ -2850,23 +2938,6 @@
       "showFewerModels": "Zobrazit méně modelů",
       "recentCalls": {
         "title": "Nedávná volání",
-        "empty": "Za toto období nejsou žádné záznamy o využití.",
-        "pending": "Pending",
-        "columns": {
-          "time": "Čas",
-          "router": "Router",
-          "model": "Model",
-          "type": "Typ",
-          "caller": "Volající",
-          "in": "Vstup",
-          "out": "Výstup",
-          "cost": "Náklady",
-          "latency": "Latence",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "Stav",
-          "callConfig": "Konfigurace volání"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2876,10 +2947,6 @@
         "next": "Další",
         "pageOf": "Stránka {{page}} z {{totalPages}}",
         "totalRecords": "(celkem {{count}} záznamů)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2963,11 +3030,6 @@
       "timeout": "Timeout",
       "budget_exceeded": "Překročen rozpočet"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "Žádné požadavky neodpovídají těmto filtrům.",
@@ -2999,6 +3061,24 @@
       "next": "Next",
       "pageOf": "Stránka {{page}} z {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -3460,7 +3540,33 @@
     "error": {
       "invalid_max_output_tokens": "Maximum výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
       "invalid_thresholds": "Práh střední složitosti musí být nižší než práh vysoké složitosti."
-    }
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage"
   },
   "privacy": {
     "title": "Ochrana soukromí",
@@ -3493,13 +3599,20 @@
       "reference": "Reference",
       "regionPlaceholder": "např. eu, us, eu-west-1",
       "referencePlaceholder": "URL nebo poznámka (nikdy žádné tajemství)",
-      "expiresPlaceholder": "výchozí: 365 dní po ověření"
+      "expiresPlaceholder": "výchozí: 365 dní po ověření",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Co poskytovatel pro toto připojení zaručuje. Nenastavená vlastnost je neznámá a nikdy nesplňuje požadavek.",
       "inherited": "Zděděno z připojení: {{value}}",
       "inheritedNone": "Není deklarováno v připojení (neznámo)",
-      "ownHint": "Deklarace hodnoty zde přepíše hodnotu z připojení pro tento model."
+      "ownHint": "Deklarace hodnoty zde přepíše hodnotu z připojení pro tento model.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Opravte chyby v metadatech ochrany soukromí před uložením.",
@@ -3528,7 +3641,8 @@
       "none": "Žádné požadavky: každý cíl je způsobilý.",
       "fromProfile": "Z profilu",
       "fromProfileHint": "Vázaný profil „{{label}}“ přidává tyto požadavky. Jsou sloučeny s požadavky routeru; platí nejpřísnější kombinace.",
-      "mergeNote": "Požadavky routeru a jeho vázaného profilu jsou sloučeny; platí nejpřísnější."
+      "mergeNote": "Požadavky routeru a jeho vázaného profilu jsou sloučeny; platí nejpřísnější.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Způsobilost cíle",
@@ -3552,7 +3666,14 @@
         "guardrail": "Ochranný prvek",
         "semantic-intent": "Sémantický záměr"
       },
-      "passthrough": "Passthrough přesměrování není nikdy způsobilé, dokud jsou aktivní požadavky na ochranu soukromí: používá klientovy vlastní přihlašovací údaje, takže Routerly nemůže znát jeho plán, region ani uchovávání. Způsobilé jsou pouze modely tohoto routeru."
+      "passthrough": "Passthrough přesměrování není nikdy způsobilé, dokud jsou aktivní požadavky na ochranu soukromí: používá klientovy vlastní přihlašovací údaje, takže Routerly nemůže znát jeho plán, region ani uchovávání. Způsobilé jsou pouze modely tohoto routeru.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Uchovávání neznámé",
@@ -3578,6 +3699,16 @@
       "excluded": "Vyloučený",
       "none": "žádný",
       "call": "Volání"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

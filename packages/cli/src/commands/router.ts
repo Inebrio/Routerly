@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
-import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
+import { readCallConfigArg, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
@@ -1377,7 +1377,8 @@ function callConfigBody(router: RouterConfig, callConfig: CallConfig | null): Re
 }
 
 function makeCallConfigCommand(): Command {
-  const cmd = new Command('call-config').description('Manage how models are called (effort, max output tokens, verbosity) by request complexity');
+  const cmd = new Command('call-config').description('Manage how models are called (effort, max output tokens, verbosity) by request complexity')
+    .addHelpText('after', `\n${CALL_CONFIG_EXPLANATION}\n`);
 
   cmd.command('show <router>')
     .description('Show the call configuration in force for a router and where it comes from')
@@ -1408,7 +1409,34 @@ Examples:
         console.log(chalk.bold(`\nCall configuration — ${router.name}`));
         console.log(chalk.gray('  Source:        ') + (source === 'profile' ? `routing profile "${router.routingProfileId}"` : 'router'));
         printCallConfig(callConfig);
+        for (const w of callConfigWarningLines(callConfig)) console.log(chalk.yellow(`  Warning: ${w}`));
         console.log('');
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('preview <router>')
+    .description('Show how a request of a given size would be called with the configuration in force')
+    .requiredOption('--tokens <n>', 'Estimated input tokens of the example request')
+    .option('--tools', 'The example request carries tools (at least medium)')
+    .addHelpText('after', `
+Examples:
+  routerly router call-config preview my-api --tokens 500
+  routerly router call-config preview my-api --tokens 3000 --tools
+`)
+    .action(async (nameOrId: string, opts: { tokens: string; tools?: boolean }) => {
+      try {
+        const tokens = Number(opts.tokens);
+        if (!Number.isInteger(tokens) || tokens < 0) throw new Error('--tokens must be an integer of 0 or more');
+        const router = await resolveRouter(nameOrId);
+        let callConfig = router.callConfig;
+        if (router.routingProfileId) {
+          const profiles = await api<Profile[]>('GET', '/api/profiles?kind=routing');
+          const profile = profiles.find(p => p.id === router.routingProfileId);
+          if (profile?.kind === 'routing') callConfig = profile.callConfig;
+        }
+        console.log(callConfig ? previewCallConfigText(callConfig, tokens, opts.tools === true) : 'Call configuration is not configured: nothing is changed on the call.');
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
@@ -1485,6 +1513,7 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Call configuration saved for "${router.name}" (${cc.enabled ? 'enabled' : 'disabled'}).`));
+        for (const w of callConfigWarningLines(cc)) console.log(chalk.yellow(`Warning: ${w}`));
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
