@@ -134,7 +134,7 @@
         "outputTokens": "{{value}}出力トークン",
         "totalTokens": "{{value}}合計トークン",
         "everyRolling": "{{metric}}毎{{amount}}{{unit}}",
-        "perPeriod": "{{metric}}毎{{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -980,7 +980,10 @@
         "experimentsRead": "実験 – 読み取り",
         "experimentsManage": "実験 – 管理",
         "traceCapture": "トレース内容 – 有効化および削除",
-        "traceRead": "トレース内容 – 閲覧"
+        "traceRead": "トレース内容 – 閲覧",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "このチャネルタイプの場合、ターゲットは配信を変更しません(エンドポイントは固定です)。受信者ごとに監査証跡に記録されるイベントをフィルターします。",
@@ -1366,7 +1369,8 @@
       "users": "ユーザー",
       "roles": "ロール",
       "audit": "監査ログ",
-      "about": "について"
+      "about": "について",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -3164,6 +3168,10 @@
       "guardrailTokensTitle": "ガードレール判定トークン",
       "stop": "停止",
       "inputPlaceholder": "同じメッセージを両方のモデルに送信..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "トークンを貼り付け"
     }
   },
   "help": {
@@ -3318,7 +3326,10 @@
       "experimentsRead": "実験 – 読み取り",
       "experimentsManage": "実験 – 管理",
       "traceCapture": "トレース内容 – 有効化・削除",
-      "traceRead": "トレース内容 – 閲覧"
+      "traceRead": "トレース内容 – 閲覧",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "ロールの読み込みに失敗しました",
@@ -3760,5 +3771,74 @@
   },
   "decision": {
     "egressNotice": "このプロバイダーはコンテンツに関する質問に回答するため、機能が送信するリクエストおよび応答のテキストが第三者と共有されます。データポリシーが許可している場合のみご利用ください。"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "表示",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "MCP サーバーに戻る"
+    }
   }
 }

@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} изходни токени",
         "totalTokens": "{{value}} общо токени",
         "everyRolling": "{{metric}} на всеки {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} за {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -980,7 +980,10 @@
         "experimentsRead": "Експерименти – Преглед",
         "experimentsManage": "Експерименти – Управление",
         "traceCapture": "Съдържание на трасето – Позволи и изтрий",
-        "traceRead": "Съдържание на трасето – Преглед"
+        "traceRead": "Съдържание на трасето – Преглед",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "За този тип канал целите не влияят на доставката (крайната точка е фиксирана). Те филтрират кои събития се записват в одитния дневник за получателя.",
@@ -1366,7 +1369,8 @@
       "users": "Потребители",
       "roles": "Роли",
       "audit": "Одитен лог",
-      "about": "За приложението"
+      "about": "За приложението",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -3164,6 +3168,10 @@
       "guardrailTokensTitle": "Токени на съдията на ограничителя",
       "stop": "Стоп",
       "inputPlaceholder": "Изпратете същото съобщение до двата модела..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Поставете токен"
     }
   },
   "help": {
@@ -3318,7 +3326,10 @@
       "experimentsRead": "Експерименти – Преглед",
       "experimentsManage": "Експерименти – Управление",
       "traceCapture": "Съдържание на проследяването – Активиране и изтриване",
-      "traceRead": "Съдържание на проследяването – Преглед"
+      "traceRead": "Съдържание на проследяването – Преглед",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "Зареждането на ролите е неуспешно",
@@ -3759,5 +3770,74 @@
   },
   "decision": {
     "egressNotice": "Този доставчик отговаря на въпроси относно съдържание, затова текстът на заявките и отговорите, които функция изпраща към него, се споделя с тази трета страна. Използвайте го само ако политиката ви за данни го позволява."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "Преглед",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "Назад към MCP сървърите"
+    }
   }
 }

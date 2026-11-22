@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} utskrevne tokens",
         "totalTokens": "{{value}} totalt antall tokens",
         "everyRolling": "{{metric}} hver {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} per {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -980,7 +980,10 @@
         "experimentsRead": "Eksperimenter - Les",
         "experimentsManage": "Eksperimenter - Administrere",
         "traceCapture": "Sporinnhold – Slå på og slett",
-        "traceRead": "Sporinnhold – Vis"
+        "traceRead": "Sporinnhold – Vis",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "For denne kanaltypen endrer ikke mål leveranse (sluttpunktet er fast). De filtrerer hvilke hendelser som er logget i revisjonsloggen per mottaker.",
@@ -1366,7 +1369,8 @@
       "users": "Brukere",
       "roles": "Roller",
       "audit": "Revisjonslogg",
-      "about": "Om"
+      "about": "Om",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -3164,6 +3168,10 @@
       "guardrailTokensTitle": "Sikrings dommer-tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Send samme melding til begge modellene..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Lim inn et token"
     }
   },
   "help": {
@@ -3318,7 +3326,10 @@
       "experimentsRead": "Eksperimenter - Les",
       "experimentsManage": "Eksperimenter - Administrere",
       "traceCapture": "Sporingsinnhold – Aktiver og slett",
-      "traceRead": "Sporingsinnhold – Vis"
+      "traceRead": "Sporingsinnhold – Vis",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "Kunne ikke laste roller",
@@ -3760,5 +3771,74 @@
   },
   "decision": {
     "egressNotice": "Denne leverandøren svarer på spørsmål om innhold, så teksten i forespørsler og svar som en funksjon sender til den, deles med tredjeparten. Bruk den kun hvis dataprivacy-policyen din tillater det."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "Vis",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "Tilbake til MCP-servere"
+    }
   }
 }

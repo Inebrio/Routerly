@@ -729,6 +729,9 @@ td .badge {
   outline: none;
 }
 
+/* Compact control for dense toolbars (Playground token/router bar, ROUT-589). */
+.form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
+
 .form-input:disabled {
   opacity: 0.6;
   cursor: not-allowed;

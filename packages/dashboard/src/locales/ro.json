@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} jetoane de ieșire",
         "totalTokens": "{{value}} jetoane totale",
         "everyRolling": "{{metric}} fiecare {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} per {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -980,7 +980,10 @@
         "experimentsRead": "Experimente – Citire",
         "experimentsManage": "Experimente – Gestionare",
         "traceCapture": "Conținut trasări – Permite și șterge",
-        "traceRead": "Conținut trasări – Vizualizează"
+        "traceRead": "Conținut trasări – Vizualizează",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "Pentru acest tip de canal, țintele nu schimbă livrarea (punct terminal este fix). Filtrează care evenimente sunt înregistrate în pista de audit per destinatar.",
@@ -1366,7 +1369,8 @@
       "users": "Utilizatori",
       "roles": "Roluri",
       "audit": "Jurnal audit",
-      "about": "Despre"
+      "about": "Despre",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -3164,6 +3168,10 @@
       "guardrailTokensTitle": "Jetoane judecător protecție",
       "stop": "Oprește",
       "inputPlaceholder": "Trimite același mesaj la ambele modele..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Lipiți un token"
     }
   },
   "help": {
@@ -3318,7 +3326,10 @@
       "experimentsRead": "Experimente – Citire",
       "experimentsManage": "Experimente – Gestionare",
       "traceCapture": "Capturare conținut trace – Activare și ștergere",
-      "traceRead": "Conținut trace – Vizualizare"
+      "traceRead": "Conținut trace – Vizualizare",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "Nu s-a putut încărca roluri",
@@ -3760,5 +3771,74 @@
   },
   "decision": {
     "egressNotice": "Acest furnizor răspunde la întrebări despre conținut, deci textul solicitărilor și răspunsurilor pe care o caracteristică îl trimite către acesta este partajat cu această terță parte. Folosește-l doar dacă politica ta de date permite acest lucru."
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "Vizualizare",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "Înapoi la serverele MCP"
+    }
   }
 }

@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} आउटपुट टोकन",
         "totalTokens": "{{value}} कुल टोकन",
         "everyRolling": "{{metric}} हर {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} प्रति {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -980,7 +980,10 @@
         "experimentsRead": "प्रयोग — पढ़ें",
         "experimentsManage": "प्रयोग — प्रबंधन",
         "traceCapture": "ट्रेस कंटेंट – सक्षम करें और हटाएं",
-        "traceRead": "ट्रेस कंटेंट – देखें"
+        "traceRead": "ट्रेस कंटेंट – देखें",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "इस चैनल प्रकार के लिए, लक्ष्य डिलीवरी को नहीं बदलते (एंडपॉइंट तय है)। वे प्रति प्राप्तकर्ता ऑडिट ट्रेल में कौन से इवेंट लॉग किए जाते हैं यह फ़िल्टर करते हैं।",
@@ -1366,7 +1369,8 @@
       "users": "उपयोगकर्ता",
       "roles": "भूमिकाएं",
       "audit": "ऑडिट लॉग",
-      "about": "के बारे में"
+      "about": "के बारे में",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -3164,6 +3168,10 @@
       "guardrailTokensTitle": "गार्डरेल न्यायाधीश टोकन",
       "stop": "रोकें",
       "inputPlaceholder": "दोनों मॉडल को एक ही संदेश भेजें..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "टोकन पेस्ट करें"
     }
   },
   "help": {
@@ -3318,7 +3326,10 @@
       "experimentsRead": "प्रयोग — पढ़ें",
       "experimentsManage": "प्रयोग — प्रबंधन",
       "traceCapture": "ट्रेस सामग्री – सक्षम करें और हटाएं",
-      "traceRead": "ट्रेस सामग्री – देखें"
+      "traceRead": "ट्रेस सामग्री – देखें",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "भूमिकाएं लोड करने में विफल",
@@ -3760,5 +3771,74 @@
   },
   "decision": {
     "egressNotice": "यह प्रदाता सामग्री के बारे में प्रश्नों के उत्तर देता है, इसलिए इस सेवा को भेजे गए अनुरोधों और प्रतिक्रियाओं का पाठ उस तृतीय पक्ष के साथ साझा किया जाता है। इसका उपयोग केवल तब करें जब आपकी डेटा नीति इसे अनुमति देती हो।"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "देखें",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "MCP सर्वर पर वापस जाएँ"
+    }
   }
 }

@@ -151,6 +151,15 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
 
+## Added by ROUT-588 (MCP gateway, 20/11/2026)
+- MCP gateway limits are per server only; a limit per token (as models have) is not built. Good looks like: `limits` on the token's gateway scope, same `snapshotLimits`. Status: open.
+- MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket (DNS rebind between check and connect is not covered); `ponytail:` note in `modules/mcp/gateway/ssrf.ts`. Good looks like: a custom agent/`lookup` that refuses non-public addresses at connect. Status: open.
+- MCP gateway calls limit reads the whole activity file per call and counts successes after the fact: a burst can overshoot by the in-flight calls. Good looks like: an indexed counter or a reservation. Status: open.
+- Dashboard permission labels exist twice (`utils/permissionLabels.ts` and `PERM_KEYS` in `notificationChannelFields.tsx`, two locale blocks); ROUT-588 had to add `mcpgw:*` in both. Good looks like: one source. Status: open.
+- i18n — the `mcpServers.*`, `settings.tabs.mcpServers`, `*.perms.mcpgw*` and `common.limitRows.fmt.*` keys of ROUT-588 were translated only in `en` and `it`. Status: resolved 22/11/2026 (ROUT-588, `scripts/i18n-translate.mjs` on those keys only; `timeline.summary.*` no longer exists).
+- MCP gateway: a server's tool list is a snapshot from the last **Discover**; upstream changes are not picked up automatically. Status: open.
+- Usage Calls list — no dashboard filter for MCP or proxy rows: the Timeline *Event kind* filter went away with the merge of Timeline into Calls (ROUT-846), and the **Caller** filter only offers usage-record call types (`CALL_TYPES`, from `byCallType` of `/api/usage`), which MCP and proxy are not. MCP rows are still listed and marked **MCP** with the tool name (ROUT-588); filtering is only via `routerly report timeline --kind mcp` / `GET /api/timeline?kind=mcp`. Where: `packages/dashboard/src/pages/UsagePage.tsx` (`callerOptions`). Good looks like: Caller offering MCP/proxy when the timeline has such events. Status: open.
+
 ## Added by ROUT-788 (capability source, 21/11/2026)
 - Dashboard tests — `ConnectionFormPage.test.tsx` › "read-only without connections:manage (ROUT-767)": both tests failed once in the full suite and once in `npm test -w packages/dashboard -- ConnectionFormPage` at load 8 on 3 CPUs (`Unable to find an accessible element with the role "note"`, i.e. the page rendered with `can()` true), then passed 5 runs in a row, and pass on clean `release/0.6.1`. The file is not touched by ROUT-788. Likely order/timing dependence of the module-level `denied` array shared with the `vi.mock('../AuthContext')` factory. Good looks like: per-test `vi.mocked(useAuth).mockReturnValue(...)` instead of shared mutable state. Where: `packages/dashboard/src/pages/ConnectionFormPage.test.tsx`. Status: open.
 
@@ -173,3 +182,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Trace components — the panel names of `TraceLog` for traces without phases ("Router Request", "Model Response", ...) are fixed English text, not translated. Status: open.
 - Usage list — `timeline.pagination.total` ("N requests") is English text in locales other than `en` (found by ROUT-855). Status: open.
 - CLI — no live view of requests in progress (the dashboard has it: `GET /api/traces/:id` now says `open`, `GET /api/traces/stream`). Status: open (parity follow-up of ROUT-855).
+
+## Added by ROUT-589 (Playground router selector, 22/11/2026)
+- i18n — `locales/ta.json` (Tamil) contains Hindi (Devanagari) text in many keys, e.g. `playground.token.unknownToken` = "अज्ञात टोकन"; about 7,500 Devanagari characters in the file. Good looks like: Tamil script throughout. Where: `packages/dashboard/src/locales/ta.json`. Status: open.
+- Playground toolbar — the token inputs and match badges in `TestPage.tsx` still use inline layout styles and literal colours (`#10b981`, `#f59e0b`); only the router select moved to the shared `.form-input--compact`. Good looks like: the token inputs adopt `.form-input--compact` and the badges use status variables. Status: open.
