@@ -3581,6 +3581,7 @@
       "inherited": "కనెక్షన్ నుండి వారసత్వం: {{value}}",
       "inheritedNone": "కనెక్షన్ పై ప్రకటించబడలేదు (తెలియదు)",
       "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "ఏ అవసరాలూ వద్దు: ప్రతి గమ్యం అర్హతను కలిగి ఉంటుంది.",
       "fromProfile": "ప్రొఫైల్ నుండి",
       "fromProfileHint": "బైండ్ చేసిన ప్రొఫైల్ \"{{label}}\" ఈ అవసరాలను జోడిస్తుంది. అవి రౌటర్ని స్వంత అవసరాలతో కలిపి: అత్యంత కఠినమైన కలయిక వర్తిస్తుంది.",
-      "mergeNote": "రౌటరు మరియు దాని బైండ్ చేసిన ప్రొఫైల్ అవసరాలు కలిపి ఉంటాయి; అత్యంత కఠినమైనదే వర్తిస్తుంది."
+      "mergeNote": "రౌటరు మరియు దాని బైండ్ చేసిన ప్రొఫైల్ అవసరాలు కలిపి ఉంటాయి; అత్యంత కఠినమైనదే వర్తిస్తుంది.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "గమ్యస్థానం అర్హత",
@@ -3634,7 +3636,14 @@
         "guardrail": "గార్డ్రెయిల్",
         "semantic-intent": "సెమాంటిక్ ఉద్దేశ్యం"
       },
-      "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి."
+      "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "నిల్వ తెలియదు",

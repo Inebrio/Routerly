@@ -3581,6 +3581,7 @@
       "inherited": "从连接继承：{{value}}",
       "inheritedNone": "连接未声明（未知）",
       "ownHint": "此处声明将覆盖此模型的连接设置。",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "无要求：所有目标均符合条件。",
       "fromProfile": "来自配置文件",
       "fromProfileHint": "绑定的配置文件“{{label}}”添加了这些要求。它们会与路由器自身的要求合并；以最严格者为准。",
-      "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。"
+      "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "目的地资格",
@@ -3634,7 +3636,14 @@
         "guardrail": "安全阈值",
         "semantic-intent": "语义意图"
       },
-      "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。"
+      "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "保存期限未知",

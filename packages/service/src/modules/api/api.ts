@@ -2414,6 +2414,17 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(await buildPrivacyDiagnostics(router));
   });
 
+  /** Eligibility under unsaved requirements (the editor draft): same computation as GET, nothing is stored. */
+  fastify.post<{ Params: { id: string }; Body: { privacyRequirements?: PrivacyRequirements | null } }>('/api/routers/:id/privacy/preview', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
+    const router = (await readConfig('routers')).find(p => p.id === req.params.id);
+    if (!router) return reply.status(404).send({ error: 'Router not found' });
+    const parsed = privacyRequirementsSchema.nullable().optional().safeParse(req.body?.privacyRequirements);
+    if (!parsed.success) return reply.status(400).send({ error: 'Invalid privacyRequirements', details: parsed.error.flatten() });
+    const { privacyRequirements: _own, ...rest } = router;
+    return reply.send(await buildPrivacyDiagnostics(parsed.data ? { ...rest, privacyRequirements: parsed.data as PrivacyRequirements } : rest));
+  });
+
   // ── Playground presets (#99) ──────────────────────────────────────────────
 
   fastify.get<{ Params: { id: string } }>('/api/routers/:id/playground-presets', async (req, reply) => {

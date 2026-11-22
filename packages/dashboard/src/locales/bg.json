@@ -3581,6 +3581,7 @@
       "inherited": "Наследено от връзката: {{value}}",
       "inheritedNone": "Не е декларирано във връзката (неизвестно)",
       "ownHint": "Декларирането на стойност тук презаписва връзката за този модел.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "Без изисквания: всички дестинации са допустими.",
       "fromProfile": "От профил",
       "fromProfileHint": "Свързаният профил \"{{label}}\" добавя тези изисквания. Те се сливат със собствени на Routerly: прилага се най-строгото.",
-      "mergeNote": "Изискванията на Routerly и свързания му профил се сливат; прилага се най-строгото."
+      "mergeNote": "Изискванията на Routerly и свързания му профил се сливат; прилага се най-строгото.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Право за използване на дестинация",
@@ -3634,7 +3636,14 @@
         "guardrail": "Ограничител",
         "semantic-intent": "Семантичен замисъл"
       },
-      "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими."
+      "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Задържането е неизвестно",

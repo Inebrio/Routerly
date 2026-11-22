@@ -3581,6 +3581,7 @@
       "inherited": "接続から継承: {{value}}",
       "inheritedNone": "接続で宣言されていません（不明）",
       "ownHint": "ここで値を宣言すると、このモデルの接続設定を上書きします。",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "要件なし: すべての宛先が対象です。",
       "fromProfile": "プロファイルから",
       "fromProfileHint": "紐づいたプロファイル「{{label}}」がこれらの要件を追加します。ルーター自身の要件と統合され、より厳しい方が適用されます。",
-      "mergeNote": "ルーターの要件と紐付けられたプロファイルの要件は統合され、最も厳しいものが適用されます。"
+      "mergeNote": "ルーターの要件と紐付けられたプロファイルの要件は統合され、最も厳しいものが適用されます。",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "行き先の適格性",
@@ -3634,7 +3636,14 @@
         "guardrail": "ガードレール",
         "semantic-intent": "セマンティックインテント"
       },
-      "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。"
+      "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "保持期間不明",

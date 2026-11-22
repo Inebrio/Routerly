@@ -3581,6 +3581,7 @@
       "inherited": "สืบทอดมาจากการเชื่อมต่อ: {{value}}",
       "inheritedNone": "ไม่ได้ประกาศบนการเชื่อมต่อ (ไม่ทราบ)",
       "ownHint": "การประกาศค่าที่นี่จะเขียนทับการเชื่อมต่อสำหรับโมเดลนี้",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "ไม่มีข้อกำหนด: ปลายทางทุกแห่งมีสิทธิ์",
       "fromProfile": "จากโปรไฟล์",
       "fromProfileHint": "โปรไฟล์ที่ผูก \"{{label}}\" เพิ่มข้อกำหนดเหล่านี้ ซึ่งจะถูกรวมกับข้อกำหนดของ Router โดยใช้เงื่อนไขที่เข้มงวดที่สุด",
-      "mergeNote": "ข้อกำหนดของ Router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด"
+      "mergeNote": "ข้อกำหนดของ Router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "ความเหมาะสมของปลายทาง",
@@ -3634,7 +3636,14 @@
         "guardrail": "ระบบป้องกัน",
         "semantic-intent": "ความหมายตามเจตนา"
       },
-      "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์"
+      "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "ไม่ทราบระยะเวลาการเก็บข้อมูล",

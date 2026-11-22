@@ -3581,6 +3581,7 @@
       "inherited": "કનેક્શનમાંથી વારસાગત: {{value}}",
       "inheritedNone": "કનેક્શનમાં જાહેર થઈ નથી (અજ્ઞાત)",
       "ownHint": "અહીં મૂલ્ય જાહેર કરવાથી આ મોડલ માટે કનેક્શન ઉપર.override થાય છે.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "કોઇ જરૂરિયાત નથી: દરેક સ્થળ લાયક છે.",
       "fromProfile": "પ્રોફાઇલ પરથી",
       "fromProfileHint": "બંધાયેલ પ્રોફાઇલ \"{{label}}\" આ જરૂરિયાતો ઉમેરે છે. આ રૌટરનું પોતાનું સાથે વિલય થાય: સૌથી કડક સંયોજન લાગુ પડે.",
-      "mergeNote": "રૌટર અને તેનો બંધાયેલ પ્રોફાઇલ ની જરૂરિયાતો મિસ્રિત થાય; સૌથી કડક લાગુ પડે."
+      "mergeNote": "રૌટર અને તેનો બંધાયેલ પ્રોફાઇલ ની જરૂરિયાતો મિસ્રિત થાય; સૌથી કડક લાગુ પડે.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "સ્થાન લાયકાત",
@@ -3634,7 +3636,14 @@
         "guardrail": "ગાર્ડરેલ",
         "semantic-intent": "સેમેન્ટિક ઇરાદો"
       },
-      "passthrough": "પ્રાઈવસી જરૂરીયાતો સક્રિય હોઈ ત્યારે Passthrough ફોરવર્ડ ક્યારેય પાત્ર નથી: તે ક્લાઈન્ટનું પોતાનું પ્રમાણપત્ર વપરાવે છે, તેથી Routerly તેની યોજના, વિસ્તાર અથવા રિટેન્શન વિશે જાણ નહીં શકે. ફક્ત આ રાઉટરના પોતાના મોડેલો પાત્ર છે."
+      "passthrough": "પ્રાઈવસી જરૂરીયાતો સક્રિય હોઈ ત્યારે Passthrough ફોરવર્ડ ક્યારેય પાત્ર નથી: તે ક્લાઈન્ટનું પોતાનું પ્રમાણપત્ર વપરાવે છે, તેથી Routerly તેની યોજના, વિસ્તાર અથવા રિટેન્શન વિશે જાણ નહીં શકે. ફક્ત આ રાઉટરના પોતાના મોડેલો પાત્ર છે.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "રિટેન્શન અજ્ઞાત",

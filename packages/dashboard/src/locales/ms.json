@@ -3581,6 +3581,7 @@
       "inherited": "Diwarisi dari sambungan: {{value}}",
       "inheritedNone": "Tidak diisytiharkan pada sambungan (tidak diketahui)",
       "ownHint": "Mengisytiharkan nilai di sini menggantikan sambungan untuk model ini.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "Tiada keperluan: setiap destinasi layak.",
       "fromProfile": "Dari profil",
       "fromProfileHint": "Profil berikat \"{{label}}\" menambah keperluan ini. Ia digabungkan dengan milik router: gabungan paling ketat yang digunakan.",
-      "mergeNote": "Keperluan router dan profil berikat digabungkan; yang paling ketat digunakan."
+      "mergeNote": "Keperluan router dan profil berikat digabungkan; yang paling ketat digunakan.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Kelayakan destinasi",
@@ -3634,7 +3636,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "Niat semantik"
       },
-      "passthrough": "Forward Passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak."
+      "passthrough": "Forward Passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Penyimpanan tidak diketahui",

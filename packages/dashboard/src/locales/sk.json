@@ -3581,6 +3581,7 @@
       "inherited": "Dedené z pripojenia: {{value}}",
       "inheritedNone": "Nie je deklarované na pripojení (neznáme)",
       "ownHint": "Deklarovaním hodnoty tu sa prepíše pripojenie pre tento model.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "Žiadne požiadavky: každý cieľ je oprávnený.",
       "fromProfile": "Z profilu",
       "fromProfileHint": "Priradený profil \"{{label}}\" pridáva tieto požiadavky. Sú zlúčené so samotným routerom: platí prísnejšia kombinácia.",
-      "mergeNote": "Požiadavky routera a priradeného profilu sú zlúčené; platí prísnejšia."
+      "mergeNote": "Požiadavky routera a priradeného profilu sú zlúčené; platí prísnejšia.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Spôsobilosť cieľa",
@@ -3634,7 +3636,14 @@
         "guardrail": "Ochranná brzda",
         "semantic-intent": "Sémantický zámer"
       },
-      "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené."
+      "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Neznáme uchovávanie",

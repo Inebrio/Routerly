@@ -77,6 +77,11 @@ export interface RouterPrivacyDiagnostics {
   }>;
   /** Only for a passthrough-kind router with active requirements. */
   passthrough?: { eligible: false; reason: 'passthrough_unverifiable' };
+  /**
+   * How many request destinations (role candidate) are eligible. `blocking` = requirements active, candidates
+   * exist, none eligible: the router answers every request with a refusal. Other roles only lose their feature.
+   */
+  summary?: { candidates: number; eligibleCandidates: number; otherExcluded: number; blocking: boolean };
 }
 
 export interface ProviderConnection {

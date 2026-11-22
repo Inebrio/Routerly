@@ -3581,6 +3581,7 @@
       "inherited": "به ارث رسیده از اتصال: {{value}}",
       "inheritedNone": "اعلام نشده در اتصال (ناشناخته)",
       "ownHint": "اعلام یک مقدار اینجا اتصال برای این مدل را بازنویسی می‌کند.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "بدون نیازمندی: همه مقصدها واجد شرایط هستند.",
       "fromProfile": "از پروفایل",
       "fromProfileHint": "پروفایل مرتبط \"{{label}}\" این نیازمندی‌ها را اضافه می‌کند. آنها با نیازمندی‌های خود Router ادغام می‌شوند: سخت‌گیرانه‌ترین ترکیب اعمال می‌شود.",
-      "mergeNote": "نیازمندی‌های Router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود."
+      "mergeNote": "نیازمندی‌های Router و پروفایل مرتبط آن ادغام می‌شوند؛ سخت‌گیرانه‌ترین اعمال می‌شود.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "شایستگی مقصد",
@@ -3634,7 +3636,14 @@
         "guardrail": "Guardrail",
         "semantic-intent": "نیت معنایی"
       },
-      "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند."
+      "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "نگهداری نامشخص",

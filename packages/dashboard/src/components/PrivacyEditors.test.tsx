@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { render as rtlRender, screen, fireEvent, within } from '@testing-library/react';
 import type { PrivacyMetadata, RouterPrivacyDiagnostics } from '@routerly/shared';
 import i18n from '../i18n';
 import {
@@ -11,6 +12,7 @@ import {
 } from './PrivacyRequirementsEditor';
 
 const t = i18n.t.bind(i18n);
+const render = (ui: React.ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 const claim = { value: 'zero', source: 'verified' as const, verifiedAt: '2026-05-01' };
 
 describe('privacyForSave', () => {
@@ -209,6 +211,21 @@ describe('PrivacyEligibilityTable', () => {
     expect(within(rows[2]!).getByText(t('privacy.eligibility.excluded'))).toBeInTheDocument();
     expect(within(rows[2]!).getByText(t('privacy.reason.retention_expired'))).toBeInTheDocument();
     expect(within(rows[2]!).getByText(`· ${t('privacy.eligibility.expired')}`)).toBeInTheDocument();
+  });
+  it('warns before saving when no candidate is eligible, and links each excluded row to the model', () => {
+    render(<PrivacyEligibilityTable loading={false} error="" diag={diag({
+      summary: { candidates: 1, eligibleCandidates: 0, otherExcluded: 0, blocking: true },
+      destinations: [dest({ modelId: 'm2', eligible: false, reasons: ['retention_unknown'] })],
+    })} />);
+    expect(screen.getByTestId('privacy-blocking')).toHaveTextContent(t('privacy.eligibility.blockingTitle'));
+    expect(screen.getByRole('link', { name: t('privacy.eligibility.declare') })).toHaveAttribute('href', '/dashboard/models/m2');
+  });
+  it('shows how many destinations stay eligible when at least one does', () => {
+    render(<PrivacyEligibilityTable loading={false} error="" diag={diag({
+      summary: { candidates: 2, eligibleCandidates: 1, otherExcluded: 0, blocking: false },
+    })} />);
+    expect(screen.queryByTestId('privacy-blocking')).toBeNull();
+    expect(screen.getByTestId('privacy-summary')).toHaveTextContent('1');
   });
   it('shows the passthrough warning', () => {
     render(<PrivacyEligibilityTable diag={diag({ passthrough: true })} loading={false} error="" />);

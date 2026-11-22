@@ -3581,6 +3581,7 @@
       "inherited": "A kapcsolattól örökölt: {{value}}",
       "inheritedNone": "A kapcsolaton nincs megadva (ismeretlen)",
       "ownHint": "Itt megadott érték felülírja a kapcsolatot ennél a modellnél.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "Nincs követelmény: minden célhely megfelel.",
       "fromProfile": "Profilból",
       "fromProfileHint": "A kötött profil \"{{label}}\" ezeket a követelményeket adja hozzá. Ezek összeolvadnak a router saját követelményeivel: a legszigorúbb kombináció érvényesül.",
-      "mergeNote": "A router és a hozzá kötött profil követelményei összeolvadnak; a legszigorúbb érvényesül."
+      "mergeNote": "A router és a hozzá kötött profil követelményei összeolvadnak; a legszigorúbb érvényesül.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Célhely jogosultság",
@@ -3634,7 +3636,14 @@
         "guardrail": "Védősín",
         "semantic-intent": "Szemantikai szándék"
       },
-      "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak."
+      "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Megtartás ismeretlen",

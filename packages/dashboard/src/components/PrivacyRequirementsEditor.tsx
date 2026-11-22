@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { PrivacyRequirements, RouterPrivacyDiagnostics } from '@routerly/shared';
 import { claimText } from './PrivacyMetadataEditor';
 
@@ -68,6 +69,7 @@ export function PrivacyRequirementsEditor({ value, onChange, readOnly = false }:
     <div className="form-group" data-testid="privacy-requirements-editor">
       <label className="form-label" style={{ marginBottom: 6 }}>{t('privacy.requirements.title')}</label>
       <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 4 }}>{t('privacy.requirements.hint')}</p>
+      <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 4 }}>{t('privacy.requirements.impact')}</p>
       <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12 }}>{t('privacy.disclaimer')}</p>
       <div style={{ background: 'var(--surface-active)', border: '1px solid var(--border)', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {check('zeroRetention')}
@@ -118,10 +120,23 @@ export function PrivacyEligibilityTable({ diag, loading, error }: { diag: Router
   if (loading) return <div className="loading-center" style={{ padding: 16 }}><div className="spinner" /></div>;
   if (error) return <div className="form-error" role="alert">{error}</div>;
   if (!diag) return null;
-  const { requirements, destinations, passthrough } = diag;
+  const { requirements, destinations, passthrough, summary } = diag;
   return (
     <div data-testid="privacy-eligibility">
       <div style={{ fontSize: '0.8rem', fontWeight: 600, marginBottom: 6 }}>{t('privacy.eligibility.title')}</div>
+      <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 8 }}>{t('privacy.eligibility.intro')}</p>
+      {requirements.active && summary && summary.candidates > 0 && (
+        summary.blocking ? (
+          <div className="form-error" role="alert" data-testid="privacy-blocking" style={{ marginBottom: 8 }}>
+            <strong>{t('privacy.eligibility.blockingTitle')}</strong> {t('privacy.eligibility.blocking')}
+          </div>
+        ) : (
+          <div className="notice-info" data-testid="privacy-summary" style={{ marginBottom: 8, fontSize: '0.82rem' }}>
+            {t('privacy.eligibility.summary', { eligible: summary.eligibleCandidates, total: summary.candidates })}
+            {summary.otherExcluded > 0 && <> {t('privacy.eligibility.otherExcluded', { count: summary.otherExcluded })}</>}
+          </div>
+        )
+      )}
       {!requirements.active ? (
         <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', padding: '10px 14px', background: 'var(--surface-active)', border: '1px dashed var(--border)', borderRadius: 8 }}>
           {t('privacy.eligibility.inactive')}
@@ -148,6 +163,7 @@ export function PrivacyEligibilityTable({ diag, loading, error }: { diag: Router
                     <th style={TH}>{t('privacy.eligibility.status')}</th>
                     <th style={TH}>{t('privacy.eligibility.reasons')}</th>
                     <th style={TH}>{t('privacy.eligibility.claims')}</th>
+                    <th style={TH}>{t('privacy.eligibility.fix')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -167,6 +183,11 @@ export function PrivacyEligibilityTable({ diag, loading, error }: { diag: Router
                             </div>
                           );
                         })}
+                      </td>
+                      <td style={TD}>
+                        {d.eligible ? '—' : (
+                          <Link to={`/dashboard/models/${encodeURIComponent(d.modelId)}`}>{t('privacy.eligibility.declare')}</Link>
+                        )}
                       </td>
                     </tr>
                   ))}

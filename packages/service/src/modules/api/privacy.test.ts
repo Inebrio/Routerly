@@ -335,6 +335,33 @@ describe('GET /api/routers/:id/privacy', () => {
   })
 })
 
+describe('POST /api/routers/:id/privacy/preview', () => {
+  const router = { id: 'r1', name: 'R', slug: 'r', tokens: [], members: [], models: [{ modelId: 'i1' }] }
+  const world = { routers: [router], instances: [instance], connections: [connection] }
+  const post = async (perm: string, url: string, payload: unknown) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url, headers: authWith(perm, world), payload: payload as any })
+    await app.close()
+    return res
+  }
+
+  it('evaluates the draft, not the stored router: blocking when no candidate is eligible', async () => {
+    const res = await post('router:read', '/api/routers/r1/privacy/preview', { privacyRequirements: { zeroRetention: true } })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().summary).toEqual({ candidates: 1, eligibleCandidates: 0, otherExcluded: 0, blocking: true })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+  it('null draft = no requirements = not blocking', async () => {
+    const res = await post('router:read', '/api/routers/r1/privacy/preview', { privacyRequirements: null })
+    expect(res.json().summary).toMatchObject({ eligibleCandidates: 1, blocking: false })
+  })
+  it('rejects an invalid draft, 403 without router:read, 404 unknown router', async () => {
+    expect((await post('router:read', '/api/routers/r1/privacy/preview', { privacyRequirements: { regions: ['BAD REGION'] } })).statusCode).toBe(400)
+    expect((await post('model:read', '/api/routers/r1/privacy/preview', {})).statusCode).toBe(403)
+    expect((await post('router:read', '/api/routers/nope/privacy/preview', {})).statusCode).toBe(404)
+  })
+})
+
 // ─── profiles ────────────────────────────────────────────────────────────────
 
 describe('privacyRequirements on /api/profiles', () => {

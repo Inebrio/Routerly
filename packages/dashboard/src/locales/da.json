@@ -3581,6 +3581,7 @@
       "inherited": "Arvet fra forbindelsen: {{value}}",
       "inheritedNone": "Ikke angivet på forbindelsen (ukendt)",
       "ownHint": "At angive en værdi her tilsidesætter forbindelsen for denne model.",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
       "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
@@ -3610,7 +3611,8 @@
       "none": "Ingen krav: alle destinationer er gyldige.",
       "fromProfile": "Fra profil",
       "fromProfileHint": "Den tilknyttede profil \"{{label}}\" tilføjer disse krav. De kombineres med routerens egne: den strengeste kombination gælder.",
-      "mergeNote": "Kravene fra routeren og dens tilknyttede profil kombineres; den strengeste gælder."
+      "mergeNote": "Kravene fra routeren og dens tilknyttede profil kombineres; den strengeste gælder.",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "Destinationens berettigelse",
@@ -3634,7 +3636,14 @@
         "guardrail": "Sikkerhedslinje",
         "semantic-intent": "Semantisk intention"
       },
-      "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede."
+      "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "Opbevaring ukendt",
