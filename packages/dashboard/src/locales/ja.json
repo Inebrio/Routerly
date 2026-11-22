@@ -1374,6 +1374,7 @@
       "tokenCount": "1トークン",
       "tokenCount_other": "{{count}}トークン",
       "editRouter": "ルーターを編集",
+      "connectRouter": "How to connect",
       "deleteRouter": "ルーターを削除",
       "deleteConfirm": "このルーターを削除しますか?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "ルーターが見つかりません",
       "tabs": {
         "dashboard": "ダッシュボード",
+        "connect": "Connect",
         "general": "一般",
         "orchestrator": "オーケストレーター",
         "routing": "ルーティング",

@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Chỉnh sửa bộ định tuyến",
+      "connectRouter": "How to connect",
       "deleteRouter": "Xóa bộ định tuyến",
       "deleteConfirm": "Xóa bộ định tuyến này?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Không tìm thấy bộ định tuyến",
       "tabs": {
         "dashboard": "Bảng điều khiển",
+        "connect": "Connect",
         "general": "Chung",
         "orchestrator": "Nhạc trưởng",
         "routing": "Định tuyến",

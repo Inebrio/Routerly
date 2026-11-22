@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Rediger router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Slet router",
       "deleteConfirm": "Slet denne router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router ikke fundet",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Generelt",
         "orchestrator": "Orkestrator",
         "routing": "Routing",

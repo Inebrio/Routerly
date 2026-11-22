@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Editar enrutador",
+      "connectRouter": "Cómo conectar",
       "deleteRouter": "Eliminar enrutador",
       "deleteConfirm": "¿Eliminar este enrutador?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Enrutador no encontrado",
       "tabs": {
         "dashboard": "Panel",
+        "connect": "Conectar",
         "general": "General",
         "orchestrator": "Orquestador",
         "routing": "Enrutamiento",

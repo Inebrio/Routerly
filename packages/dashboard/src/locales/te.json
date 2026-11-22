@@ -1374,6 +1374,7 @@
       "tokenCount": "1 టోకెన్",
       "tokenCount_other": "{{count}} టోకెన్‌లు",
       "editRouter": "రౌటర్ సవరించండి",
+      "connectRouter": "How to connect",
       "deleteRouter": "రౌటర్ తొలగించండి",
       "deleteConfirm": "ఈ రౌటర్‌ను తొలగించండి?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "రౌటర్ కనుగొనబడలేదు",
       "tabs": {
         "dashboard": "డ్యాష్‌బోర్డ్",
+        "connect": "Connect",
         "general": "సాధారణ",
         "orchestrator": "ఎర్కెస్ట్రేటర్",
         "routing": "రూటింగ్",

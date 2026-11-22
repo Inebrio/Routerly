@@ -1374,6 +1374,7 @@
       "tokenCount": "1개 토큰",
       "tokenCount_other": "{{count}}개 토큰",
       "editRouter": "라우터 편집",
+      "connectRouter": "How to connect",
       "deleteRouter": "라우터 삭제",
       "deleteConfirm": "이 라우터를 삭제하시겠어요?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "라우터를 찾을 수 없습니다",
       "tabs": {
         "dashboard": "대시보드",
+        "connect": "Connect",
         "general": "일반",
         "orchestrator": "오케스트레이터",
         "routing": "라우팅",

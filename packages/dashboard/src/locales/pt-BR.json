@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Editar roteador",
+      "connectRouter": "Como conectar",
       "deleteRouter": "Excluir roteador",
       "deleteConfirm": "Excluir este roteador?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Roteador não encontrado",
       "tabs": {
         "dashboard": "Painel",
+        "connect": "Conectar",
         "general": "Geral",
         "orchestrator": "Orquestrador",
         "routing": "Roteamento",
