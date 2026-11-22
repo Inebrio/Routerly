@@ -40,6 +40,7 @@ import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { McpServersPage } from './pages/McpServersPage';
+import { McpServerFormPage } from './pages/McpServerFormPage';
 import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsIntegrationsTab, SettingsCatalogTab } from './pages/SettingsPage';
 import { NotificationChannelListPage } from './pages/NotificationChannelListPage';
 import { NotificationChannelEditPage } from './pages/NotificationChannelEditPage';
@@ -707,6 +708,8 @@ const router = createBrowserRouter([
               { path: 'notifications/:id', element: <NotificationChannelEditPage /> },
               { path: 'integrations', element: <SettingsIntegrationsTab /> },
               { path: 'mcp-servers', element: <McpServersPage /> },
+              { path: 'mcp-servers/new', element: <McpServerFormPage /> },
+              { path: 'mcp-servers/:id', element: <McpServerFormPage /> },
               { path: 'catalog', element: <SettingsCatalogTab /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'users/:userId', element: <UserEditPage /> },

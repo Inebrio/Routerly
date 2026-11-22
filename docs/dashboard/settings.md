@@ -185,7 +185,7 @@ See [Concepts: Notifications — Cooldowns](../concepts/notifications.md#cooldow
 
 Route: `/dashboard/settings/mcp-servers`. Needs `mcpgw:read`; adding, editing, turning on/off and removing needs `mcpgw:manage` (without it the page is read-only and says so). Concept: [MCP Gateway](../concepts/mcp-gateway.md).
 
-The table lists each upstream MCP server: name and identifier, URL, state, how many of its tools are on, and its calls limit. **Add MCP server** and the row **⋯** menu (Edit, Turn on/off, Delete) open a side panel:
+The table lists each upstream MCP server: name and identifier, URL, state, how many of its tools are on, and its calls limit. Each row has visible **Edit**, **Turn on/off** and **Delete** buttons (**View** only, without `mcpgw:manage`). **Add MCP server** opens `/dashboard/settings/mcp-servers/new`; **Edit** opens the server's own page `/dashboard/settings/mcp-servers/<id>`. After **Save** a new server opens on its page, where you discover its tools; leaving with unsaved changes asks first.
 
 | Field | Meaning |
 |---|---|
@@ -196,7 +196,7 @@ The table lists each upstream MCP server: name and identifier, URL, state, how m
 | Timeout, Calls limit | Per call; the limit uses the same editor as model limits, `calls` only |
 | Tools | **Discover tools** lists what the upstream offers; each tool is Off / Read / Write. Off until you choose |
 
-An unreachable upstream shows an error under Tools, distinct from "the server offers no tools". Calls appear in [Usage › Timeline](usage.md) as MCP events.
+An unreachable upstream shows an error under Tools, distinct from "the server offers no tools". Calls appear in the [Usage › Calls list](usage.md#calls) as their own rows, marked **MCP** with the `<server>__<tool>` name.
 
 ## Provider Catalog Tab {#catalog-tab}
 

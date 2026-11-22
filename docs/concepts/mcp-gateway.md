@@ -44,7 +44,8 @@ are per server in this version, not per token.
 ## Log
 
 Each call is one event with server, tool, outcome (`success`, `error`, `blocked`) and
-duration, shown in **Usage › Timeline** as an MCP event (filter *Event kind: MCP*). The log
+duration, shown in the **Usage › Calls** list as its own row marked **MCP** with the tool name
+(to list MCP calls only: `routerly report timeline --kind mcp` or `GET /api/timeline?kind=mcp`). The log
 never contains arguments, results or upstream headers. MCP calls are not model calls: they
 have no tokens and no cost, and do not enter Usage totals.
 

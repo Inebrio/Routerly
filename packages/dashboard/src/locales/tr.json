@@ -3741,13 +3741,13 @@
     "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
     "noPermission": "You do not have permission to see MCP servers.",
     "edit": "Edit",
+    "view": "Görüntüle",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
     "enable": "Turn on",
     "disable": "Turn off",
-    "actions": "Actions for {{name}}",
     "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
     "toolsOn": "{{on}} of {{total}} on",
     "notDiscovered": "Tools not discovered yet",
@@ -3799,8 +3799,7 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "discardChanges": "Discard your changes to this server?",
-      "discard": "Discard"
+      "back": "MCP sunucularına dön"
     }
   }
 }

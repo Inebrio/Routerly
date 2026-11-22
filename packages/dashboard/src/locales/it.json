@@ -3741,13 +3741,13 @@
     "readOnly": "Puoi vederlo ma non modificarlo: serve il permesso mcpgw:manage.",
     "noPermission": "Non hai il permesso di vedere i server MCP.",
     "edit": "Modifica",
+    "view": "Visualizza",
     "delete": "Elimina",
     "save": "Salva",
     "saving": "Salvataggio…",
     "close": "Chiudi",
     "enable": "Attiva",
     "disable": "Disattiva",
-    "actions": "Azioni per {{name}}",
     "confirmDelete": "Rimuovere il server MCP \"{{name}}\"? I client perdono subito i suoi strumenti.",
     "toolsOn": "{{on}} di {{total}} attivi",
     "notDiscovered": "Strumenti non ancora rilevati",
@@ -3799,8 +3799,7 @@
       "noTools": "Il server non offre strumenti.",
       "toolAccess": "Accesso a {{name}}",
       "missingUpstream": "non più offerto dal server",
-      "discardChanges": "Scartare le modifiche a questo server?",
-      "discard": "Scarta"
+      "back": "Torna ai server MCP"
     }
   }
 }

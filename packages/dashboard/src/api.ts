@@ -1525,6 +1525,7 @@ export interface McpServerBody {
 }
 
 export const getMcpServers = () => request<McpServerView[]>('/mcp-servers');
+export const getMcpServer = (id: string) => request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}`);
 export const createMcpServer = (body: McpServerBody) =>
   request<McpServerView>('/mcp-servers', { method: 'POST', body: JSON.stringify(body) });
 export const updateMcpServer = (id: string, body: McpServerBody) =>
