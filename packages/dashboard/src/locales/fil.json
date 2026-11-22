@@ -1391,8 +1391,6 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "usage": "Paggamit",
-        "test": "Subukan",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

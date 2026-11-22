@@ -1391,8 +1391,6 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "usage": "使用",
-        "test": "测试",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

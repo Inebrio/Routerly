@@ -1391,8 +1391,6 @@
         "security": "Beveiliging",
         "token": "Token",
         "users": "Gebruikers",
-        "usage": "Gebruik",
-        "test": "Testen",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

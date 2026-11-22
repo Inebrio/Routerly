@@ -179,9 +179,9 @@ The **Privacy requirements** editor sets which destinations may serve this route
 
 Under it, **Destination eligibility** lists every model the router can send content to: **Destination**, **Role** (Candidate, Routing LLM, Guardrail, Semantic intent), **Status** (**Eligible** or **Excluded**), **Reasons** and **Declared claims** (value, source, `until <date>` or `expired`). Without active requirements it says so and every destination is eligible; while it loads, **Loading eligibility...** shows, and a failure shows **Could not load the privacy diagnostics.** On a passthrough router with active requirements a warning says the raw forward is never eligible. The table is a selection on declared metadata, not a legal certification. Without `router:write` the editor is read-only.
 
-The Test tab and the Playground trace show **Privacy filter**, **Privacy check** and **Privacy blocked** entries.
+The Playground trace show **Privacy filter**, **Privacy check** and **Privacy blocked** entries.
 
-The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
+The Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
 
 ---
 
@@ -443,7 +443,7 @@ Events are recorded in the in-app inbox regardless of channel scope, so narrowin
 
 ## Usage
 
-The **Usage** entry in the router's tab bar is a link, not a tab of its own: it opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The entry appears only to users with the `report:read` permission and is disabled while a router is still being created.
+The router page header has two buttons instead of tabs: **Usage** and **Playground**. **Usage** opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The button appears only to users with the `report:read` permission. **Playground** opens the [Playground](./playground.md) with this router preselected (`/dashboard/test?router=<id>`): its name, models and presets are loaded; paste one of its tokens to send. Neither button appears while a router is being created.
 
 The router filter is applied once and then kept with the other Usage filters in the browser; clear it from the **Router** filter to see every router again. Old links to `/dashboard/routers/<id>/logs` redirect to the same filtered page.
 

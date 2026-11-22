@@ -1391,8 +1391,6 @@
         "security": "Keamanan",
         "token": "Token",
         "users": "Pengguna",
-        "usage": "Penggunaan",
-        "test": "Ujian",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

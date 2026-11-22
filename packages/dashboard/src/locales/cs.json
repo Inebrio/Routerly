@@ -1391,8 +1391,6 @@
         "security": "Zabezpečení",
         "token": "Token",
         "users": "Uživatelé",
-        "usage": "Využití",
-        "test": "Test",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

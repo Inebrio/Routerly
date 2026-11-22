@@ -1391,8 +1391,6 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "usage": "שימוש",
-        "test": "בדיקה",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

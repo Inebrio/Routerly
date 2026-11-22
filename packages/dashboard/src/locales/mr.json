@@ -1391,8 +1391,6 @@
         "security": "Security",
         "token": "Token",
         "users": "Users",
-        "usage": "Usage",
-        "test": " चाचणी",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

@@ -1391,8 +1391,6 @@
         "security": "सुरक्षा",
         "token": "टोकन",
         "users": "उपयोगकर्ता",
-        "usage": "उपयोग",
-        "test": "परीक्षण",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

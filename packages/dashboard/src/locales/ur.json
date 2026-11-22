@@ -1391,8 +1391,6 @@
         "security": "سیکیورٹی",
         "token": "ٹوکن",
         "users": "صارفین",
-        "usage": "استعمال",
-        "test": "ٹیسٹ",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

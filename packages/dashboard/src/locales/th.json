@@ -1391,8 +1391,6 @@
         "security": "ความปลอดภัย",
         "token": "โทเค็น",
         "users": "ผู้ใช้",
-        "usage": "การใช้งาน",
-        "test": "ทดสอบ",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

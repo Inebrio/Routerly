@@ -1391,8 +1391,6 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "usage": "Utilisation",
-        "test": "Test",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

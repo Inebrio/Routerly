@@ -1391,8 +1391,6 @@
         "security": "భద్రత",
         "token": "టోకెన్",
         "users": "ఆర్డర",
-        "usage": "ఉపయోగం",
-        "test": "పరీక్ష",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

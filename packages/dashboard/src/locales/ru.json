@@ -1391,8 +1391,6 @@
         "security": "Безопасность",
         "token": "Токен",
         "users": "Пользователи",
-        "usage": "Использование",
-        "test": "Тест",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },

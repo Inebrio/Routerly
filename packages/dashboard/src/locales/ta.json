@@ -1391,8 +1391,6 @@
         "security": "பாதுகாப்பு",
         "token": "டோகன்",
         "users": "பயனர்கள்",
-        "usage": "பயன்பாடு",
-        "test": "சோதனை",
         "compactor": "Compactor",
         "rewrite": "Rewrite"
       },
