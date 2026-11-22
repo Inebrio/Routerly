@@ -155,3 +155,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-807 (18/11/2026)
 - CLI role help — `--help` examples of `role add/edit` in `packages/cli/src/commands/role.ts` (and `role.test.ts`) use `usage:read`, `models:read`, `routers:read`, which are not valid permissions (valid: `report:read`, `model:read`, `router:read`, ...). Status: open.
+
+## Added by ROUT-545 (22/11/2026)
+- Budgets — a limit on a token counts the usage of the whole router for that model (`isAllowed` in `modules/budget/budget.ts` filters records by model and router, never by token). A fresh token with `calls:daily:2` on a router that already served 2 calls is refused on its first request; the dashboard token editor and the old docs present it as a per-token budget. Good looks like: either count per token (token id in the scope) or name the control honestly in the editor and CLI. Evidence: `/opt/routerly/evidence/ROUT-545/0.6.1/session.log` ("token limits count the whole router"). Docs aligned in ROUT-545. Status: open (behaviour).
