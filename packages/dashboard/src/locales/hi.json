@@ -3541,13 +3541,22 @@
       "skipped": "skipped",
       "none": "कोई सेटिंग नहीं",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "असफल",
+        "timeout": "समय समाप्त"
+      },
+      "policyWeight": "वजन {{weight}}",
+      "fallback": "कोई नीति उत्तर नहीं दिया: input-token tier का इस्तेमाल किया गया।"
     },
     "editProfile": "प्रोफ़ाइल संपादित करें",
     "clientPolicyHint": "बंद: क्लाइंट जो मान पहले से भेजता है वह रखा जाता है। चालू: राउटर का मान उसे बदल देता है।",
     "error": {
       "invalid_max_output_tokens": "अधिकतम आउटपुट टोकन {{min}} और {{max}} के बीच का पूर्णांक होना चाहिए।",
-      "invalid_thresholds": "मध्यम सीमा उच्च सीमा से कम होनी चाहिए।"
+      "invalid_thresholds": "मध्यम सीमा उच्च सीमा से कम होनी चाहिए।",
+      "duplicate_policy": "हर नीति केवल एक बार दिखाई दे सकती है।",
+      "policy_model_required": "हर सक्षम model-based policy के लिए एक Model चुनें।",
+      "invalid_policy_timeout": "प्रतीक्षा समय 500 से 60000 ms के बीच होना चाहिए।"
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3567,14 +3576,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "पूर्वावलोकन में केवल input-token नीति का उपयोग किया गया है: model-based नीति वास्तविक अनुरोध पढ़ती हैं और यहाँ उनका अनुकरण नहीं किया गया है।"
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "जटिलता निर्धारित करने वाली नीतियाँ",
+      "intro": "राउटिंग नीतियों के समान, ये एक क्रमबद्ध सूची बनाती हैं: पहला सबसे अधिक वजन डालता है, आख़िरी सबसे कम. सभी सक्षम नीतियाँ समानांतर चलती हैं, फिर उनके उत्तर उसी वजनदार स्कोरिंग के साथ मिलाए जाते हैं जिसे राउटिंग उपयोग करता है।",
+      "type": {
+        "tokens": "इनपुट tokens",
+        "llm": "छोटा चैट मॉडल",
+        "decision": "निर्णय मॉडल"
+      },
+      "hint": {
+        "tokens": "यांत्रिक: नीचे दिए गए दो सीमा-मानों के विरुद्ध अनुमानित input tokens की गिनती करता है। तत्काल, मुफ़्त, और हमेशा सुरक्षित आधार।",
+        "llm": "एक छोटा, तेज़ चैट मॉडल अनुरोध पढ़कर जटिलता की सिफारिश करता है। यह एक अतिरिक्त कॉल (Usage और trace में दिखता है) लेता है। एक छोटा प्रश्न भी अभी भी बहुत अधिक तर्क मांग सकता है: यही नीति यह देखती है।",
+        "decision": "एक निर्णय मॉडल (चैट मॉडल नहीं) अनुरोध को वर्गीकृत करता है। चैट मॉडल से सस्ता और तेज है।"
+      },
+      "model": "Model",
+      "modelPlaceholder": "एक Model चुनें",
+      "timeout": "अधिकतम (ms) तक प्रतीक्षा करें",
+      "moveUp": "{{name}} को ऊपर ले जाएँ",
+      "moveDown": "{{name}} को नीचे ले जाएँ",
+      "combine": "जो नीति विफल हो जाती है या बहुत देर से उत्तर देती है, उसे बाहर रखा जाता है: अनुरोध कभी विफल नहीं होता, और कोई उपयोगी उत्तर न मिलने पर input-token tier का इस्तेमाल किया जाता है।"
+    }
   },
   "privacy": {
     "title": "गोपनीयता",

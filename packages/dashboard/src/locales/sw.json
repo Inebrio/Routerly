@@ -3541,13 +3541,22 @@
       "skipped": "skipped",
       "none": "hakuna mipangilio",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "imefeli",
+        "timeout": "imepita muda"
+      },
+      "policyWeight": "uzito {{weight}}",
+      "fallback": "Hakuna sera iliyojibu: kiwango cha input-token kilitumika."
     },
     "editProfile": "Hariri wasifu",
     "clientPolicyHint": "Imezimwa: thamani ambayo mteja tayari anatuma huhifadhiwa. Imewashwa: thamani ya router huichukua nafasi.",
     "error": {
       "invalid_max_output_tokens": "Tokeni za juu za pato lazima ziwe nambari kamili kati ya {{min}} na {{max}}.",
-      "invalid_thresholds": "Kizingiti cha wastani lazima kiwe chini ya kizingiti cha juu."
+      "invalid_thresholds": "Kizingiti cha wastani lazima kiwe chini ya kizingiti cha juu.",
+      "duplicate_policy": "Kila sera inaweza kuonekana mara moja pekee.",
+      "policy_model_required": "Chagua Mfano kwa kila sera inayotumia model iliyowezeshwa.",
+      "invalid_policy_timeout": "Muda wa kusubiri lazima uwe kati ya 500 na 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3567,14 +3576,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Maonyesho ya awali yanatumia sera ya input-token pekee: sera zenye msingi wa model zinakusoma ombi halisi na hazijadhibitiwi hapa."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Miongozo inayoamua ugumu",
+      "intro": "Kama sera za routing, hizi zinaunda orodha iliyo na mpangilio: ya mwanzo ina uzito mkubwa zaidi, ya mwisho ndogo zaidi. Zote zilizowezeshwa hufanya kazi kwa pamoja, kisha majibu yao yanachanganywa kwa alama zenye uzito sawa na ile inayotumiwa na routing.",
+      "type": {
+        "tokens": "Tokens za ingizo",
+        "llm": "Mfano mdogo wa chat",
+        "decision": "Mfano wa uamuzi"
+      },
+      "hint": {
+        "tokens": "Kiufundi: Inahesabu tokens za ingizo zinazokadiriwa dhidi ya viwango viwili vilivyo hapa chini. Mara moja, bila malipo, na daima msingi salama.",
+        "llm": "Mfano mdogo na wa haraka wa chat husoma ombi na kupendekeza ugumu. Inagharimu wito wa ziada mmoja (unaonekana katika Usage na katika trace). Swali fupi linaweza bado kuhitaji ufahamu mkubwa: sera hii inaona hilo.",
+        "decision": "Sera ya uamuzi (si mfano wa chat) inachagua ombi. Inagharama nafuu na haraka zaidi kuliko mfano wa chat."
+      },
+      "model": "Mfano",
+      "modelPlaceholder": "Chagua Mfano",
+      "timeout": "Subiri hadi (ms)",
+      "moveUp": "Sogeza {{name}} juu",
+      "moveDown": "Sogeza {{name}} chini",
+      "combine": "Sera inayoshindwa au kujibu kwa kuchelewa sana haitachukuliwa: ombi halitachunguzwa, na bila jibu linalofaa, kiwango cha input-token kinatumika."
+    }
   },
   "privacy": {
     "title": "Faragha",

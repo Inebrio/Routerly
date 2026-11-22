@@ -3541,13 +3541,22 @@
       "skipped": "skipped",
       "none": "ingen indstillinger",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "fejlet",
+        "timeout": "tidsudløbet"
+      },
+      "policyWeight": "vægt {{weight}}",
+      "fallback": "Ingen politik svarede: input-token-niveauet blev brugt."
     },
     "editProfile": "Rediger profil",
     "clientPolicyHint": "Fra: en værdi, som klienten allerede sender, beholdes. Til: routerens værdi erstatter den.",
     "error": {
       "invalid_max_output_tokens": "Maks. outputtokens skal være et heltal mellem {{min}} og {{max}}.",
-      "invalid_thresholds": "Mellemgrænsen skal være lavere end højgrænsen."
+      "invalid_thresholds": "Mellemgrænsen skal være lavere end højgrænsen.",
+      "duplicate_policy": "Hver politik kan kun forekomme én gang.",
+      "policy_model_required": "Vælg en model for hver aktiveret model-baseret politik.",
+      "invalid_policy_timeout": "Ventetiden skal være mellem 500 og 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3567,14 +3576,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Forhåndsvisningen bruger kun input-token-politikken: de modelbaserede politikker læser den virkelige anmodning og simuleres ikke her."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Politikker der bestemmer kompleksiteten",
+      "intro": "Ligesom routingpolitikkerne danner disse en ordnet liste: den første vejer mest, den sidste mindst. Alle de aktiverede køres parallelt, og deres svar kombineres derefter med den samme vægtede score, som routing bruger.",
+      "type": {
+        "tokens": "Indgangstokens",
+        "llm": "Lille chat-model",
+        "decision": "Beslutningsmodel"
+      },
+      "hint": {
+        "tokens": "Mekanisk: tæller de estimerede input-tokenene imod de to tærskler nedenfor. Øjeblikkelig, gratis og altid den sikre base.",
+        "llm": "En lille, hurtig chat-model læser anmodningen og anbefaler kompleksiteten. Den koster et ekstra kald (synligt i Usage og i sporet). Et kort spørgsmål kan stadig kræve meget ræsonnement: denne politik ser det.",
+        "decision": "En beslutningsmodel (ikke en chat-model) klassificerer anmodningen. Billigere og hurtigere end en chat-model."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Vælg en model",
+      "timeout": "Vent højst (ms)",
+      "moveUp": "Flyt {{name}} op",
+      "moveDown": "Flyt {{name}} ned",
+      "combine": "En politik, der fejler eller svarer for sent, udelades: anmodningen fejles ikke, og uden et brugbart svar anvendes input-token-niveauet."
+    }
   },
   "privacy": {
     "title": "Privatliv",

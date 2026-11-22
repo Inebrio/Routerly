@@ -3541,13 +3541,22 @@
       "skipped": "skipped",
       "none": "žiadne nastavenia",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "zlyhalo",
+        "timeout": "vypršalo"
+      },
+      "policyWeight": "váha {{weight}}",
+      "fallback": " Žiadna politika neodpovedala: bola použitá úroveň vstupných tokenov."
     },
     "editProfile": "Upraviť profil",
     "clientPolicyHint": "Vypnuté: hodnota, ktorú klient už posiela, sa zachová. Zapnuté: nahradí ju hodnota smerovača.",
     "error": {
       "invalid_max_output_tokens": "Maximum výstupných tokenov musí byť celé číslo medzi {{min}} a {{max}}.",
-      "invalid_thresholds": "Stredná hranica musí byť nižšia ako vysoká hranica."
+      "invalid_thresholds": "Stredná hranica musí byť nižšia ako vysoká hranica.",
+      "duplicate_policy": "Každá politika sa môže zobraziť iba raz.",
+      "policy_model_required": "Vyberte model pre každú povolenú politiku založenú na modeli.",
+      "invalid_policy_timeout": "Čas čakania musí byť medzi 500 a 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3567,14 +3576,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Náhľad používa iba input-token politiku: politiky založené na modeli čítajú skutočnú požiadavku a tu nie sú simulované."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Politiky určujúce zložitosť",
+      "intro": "Podobne ako routingové politiky, tieto tvoria zoradený zoznam: prvý má najväčšiu váhu, posledný najmenej. Všetky zapnuté bežia paralelne a ich odpovede sú potom skombinované rovnakým váženým skóre, ktoré sa používa pri routingu.",
+      "type": {
+        "tokens": "Vstupné tokeny",
+        "llm": "Malý chatovací model",
+        "decision": "Rozhodovací model"
+      },
+      "hint": {
+        "tokens": "Mechanické: počíta odhadované vstupné tokeny voči dvom nižšie uvedeným prahom. Okamžité, zadarmo a vždy bezpečný základ.",
+        "llm": "Malý, rýchly chatovací model prečíta požiadavku a odporučí zložitosť. Vyžaduje jedno ďalšie volanie (viditeľné v Usage a v trace). Krátka otázka ešte môže vyžadovať veľa uvažovania: táto politika to vidí.",
+        "decision": "Rozhodovací model (nie chatovací model) klasifikuje požiadavku. Lacnejší a rýchlejší ako chatovací model."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Vyberte model",
+      "timeout": "Počkajte najviac (ms)",
+      "moveUp": "Presuň {{name}} hore",
+      "moveDown": "Presuň {{name}} dole",
+      "combine": "Politika, ktorá zlyhá alebo odpovie príliš neskoro, je vynechaná: požiadavka sa nikdy nezlyhá a ak nie je použiteľná odpoveď, použije sa úroveň vstupných tokenov."
+    }
   },
   "privacy": {
     "title": "Súkromie",

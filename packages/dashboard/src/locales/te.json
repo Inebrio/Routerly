@@ -3541,13 +3541,22 @@
       "skipped": "skipped",
       "none": "సెట్టింగ్స్ లేవు",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "failed",
+        "timeout": "timed out"
+      },
+      "policyWeight": "weight {{weight}}",
+      "fallback": "No policy answered: the input-token tier was used."
     },
     "editProfile": "ప్రొఫైల్‌ను సవరించండి",
     "clientPolicyHint": "ఆఫ్: క్లయింట్ ఇప్పటికే పంపే విలువ ఉంచబడుతుంది. ఆన్: router విలువ దాన్ని భర్తీ చేస్తుంది.",
     "error": {
       "invalid_max_output_tokens": "గరిష్ట అవుట్‌పుట్ టోకెన్లు తప్పనిసరిగా {{min}} మరియు {{max}} మధ్య పూర్ణసంఖ్య అయి ఉండాలి.",
-      "invalid_thresholds": "మధ్యస్థ పరిమితి అధిక పరిమితి కంటే తక్కువగా ఉండాలి."
+      "invalid_thresholds": "మధ్యస్థ పరిమితి అధిక పరిమితి కంటే తక్కువగా ఉండాలి.",
+      "duplicate_policy": "Each policy can appear only once.",
+      "policy_model_required": "Choose a model for every enabled model-based policy.",
+      "invalid_policy_timeout": "The wait time must be between 500 and 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3567,14 +3576,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "The preview uses the input-token policy only: the model-based policies read the real request and are not simulated here."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "సంకీర్ణతను నిర్ణయించే విధానాలు",
+      "intro": "రౌటింగ్ విధానాల వంటిది, ఇవి కూడా క్రమపద్ధతిలో ఉన్న జాబితా రూపం: మొదటిది ఎక్కువ బరువును కలిగి ఉంటుంది, చివరిది కనిష్ట బరువు. ఎనేబుల్ అయిన అన్ని విధానాలు సమాంతరంగా పనిచేస్తాయి, వాటి సమాధానాలు రూటింగ్ కుదించిన వెయిట్-ఒత్తిడితో కలిపి సమ్మిళితంగా భేదపరచబడతాయి.",
+      "type": {
+        "tokens": "ఇన్‌పుట్ tokens",
+        "llm": "Small chat model",
+        "decision": "Decision model"
+      },
+      "hint": {
+        "tokens": "యాంత్రిక: క్రింద రెండు హద్దులకు వ్యతిరేకంగా అంచనాinput tokens ను లెక్కిస్తుంది. తక్షణం, ఉచితం, మరియు ఎప్పుడూ సురక్షిత బేస్.",
+        "llm": "చిన్న, వేగవంతమైన chat model అభ్యర్థనను చదివి సంకీర్ణతను సిఫారసు చేస్తుంది. ఇది ఒక అదనపు call ఖర్చును చూపించు (Usage మరియు trace‌లో కనిపిస్తాయి). చిన్న ప్రశ్న కూడా చాలా వుద్ధి అవసరమయ్యే అవకాశం ఉంటుంది: ఈ విధానం అది చూస్తుంది.",
+        "decision": "A decision model (not a chat model) classifies the request. Cheaper and faster than a chat model."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Choose a model",
+      "timeout": "Wait at most (ms)",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "combine": "A policy that fails or answers too late is left out: the request is never failed, and with no usable answer the input-token tier is used."
+    }
   },
   "privacy": {
     "title": "గోప్యత",

@@ -3541,13 +3541,22 @@
       "skipped": "skipped",
       "none": "không có cài đặt",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "failed",
+        "timeout": "timed out"
+      },
+      "policyWeight": "weight {{weight}}",
+      "fallback": "Không có policy trả lời: tầng input-token được sử dụng."
     },
     "editProfile": "Sửa hồ sơ",
     "clientPolicyHint": "Tắt: giá trị client đã gửi được giữ lại. Bật: giá trị của bộ định tuyến sẽ thay thế.",
     "error": {
       "invalid_max_output_tokens": "Số token đầu ra tối đa phải là số nguyên từ {{min}} đến {{max}}.",
-      "invalid_thresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao."
+      "invalid_thresholds": "Ngưỡng trung bình phải thấp hơn ngưỡng cao.",
+      "duplicate_policy": "Mỗi policy chỉ có thể xuất hiện một lần.",
+      "policy_model_required": "Chọn một Model cho mọi policy dựa trên Model được bật.",
+      "invalid_policy_timeout": "Thời gian chờ phải nằm trong khoảng 500 đến 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3567,14 +3576,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Xem trước chỉ dùng chính sách input-token: các policy dựa trên model đọc yêu cầu thật và không được mô phỏng ở đây."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Các chính sách quyết định độ phức tạp",
+      "intro": "Tương tự như các chính sách định tuyến, những chính sách này tạo thành một danh sách có thứ tự: cái đầu tiên được cân nhắc nhiều nhất, cái cuối cùng ít nhất. Tất cả các chính sách được bật sẽ chạy song song, sau đó câu trả lời của chúng được kết hợp bằng cùng hệ số trọng số mà việc định tuyến sử dụng.",
+      "type": {
+        "tokens": "token đầu vào",
+        "llm": "Mô hình chat nhỏ",
+        "decision": "Mô hình quyết định"
+      },
+      "hint": {
+        "tokens": "Cơ chế: đếm các token đầu vào ước lượng so với hai ngưỡng dưới đây. Nhanh chóng, miễn phí, và luôn là nền tảng an toàn.",
+        "llm": "Một mô hình chat nhỏ và nhanh đọc yêu cầu và đề xuất độ phức tạp. Nó tốn thêm một cuộc gọi (hiển thị trong Usage và trong trace). Một câu hỏi ngắn có thể vẫn cần nhiều lý luận: policy này nhận thấy điều đó.",
+        "decision": "Một mô hình quyết định (không phải là một mô hình chat) phân loại yêu cầu. Rẻ hơn và nhanh hơn so với một mô hình chat."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Chọn một Model",
+      "timeout": "Chờ tối đa (ms)",
+      "moveUp": "Di chuyển {{name}} lên trên",
+      "moveDown": "Di chuyển {{name}} xuống",
+      "combine": "Một chính sách thất bại hoặc trả lời quá chậm sẽ bị bỏ qua: yêu cầu không bao giờ bị thất bại, và khi không có câu trả lời hữu ích thì tầng input-token được dùng."
+    }
   },
   "privacy": {
     "title": "Quyền riêng tư",

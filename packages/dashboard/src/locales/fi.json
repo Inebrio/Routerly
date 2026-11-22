@@ -3541,13 +3541,22 @@
       "skipped": "skipped",
       "none": "ei asetuksia",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "epäonnistui",
+        "timeout": "aikakatkaistu"
+      },
+      "policyWeight": "paino {{weight}}",
+      "fallback": "Yhtään politiikkaa ei vastannut: käytettiin input-token-tasoa."
     },
     "editProfile": "Muokkaa profiilia",
     "clientPolicyHint": "Pois: asiakkaan jo lähettämä arvo säilytetään. Päällä: routerin arvo korvaa sen.",
     "error": {
       "invalid_max_output_tokens": "Tulosteen enimmäispituuden on oltava kokonaisluku väliltä {{min}}–{{max}}.",
-      "invalid_thresholds": "Keskitason rajan on oltava pienempi kuin korkean rajan."
+      "invalid_thresholds": "Keskitason rajan on oltava pienempi kuin korkean rajan.",
+      "duplicate_policy": "Jokainen politiikka voi esiintyä vain kerran.",
+      "policy_model_required": "Valitse malli jokaiselle käytössä olevalle mallipohjaiselle politiikalle.",
+      "invalid_policy_timeout": "Odotusaika on oltava välillä 500 ja 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3567,14 +3576,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "Esikatselu käyttää ainoastaan input-token-politiikkaa: mallipohjaiset politiikat lukevat todellisen pyynnön eivätkä ole simuloitu täällä."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Monimutkaisuuden määrittävät politiikat",
+      "intro": "Kuten reitityspolitiikat, nämä muodostavat järjestetyn listan: ensimmäisellä on suurin paino, viimeisellä pienin. Kaikki käytössä olevat toimivat rinnakkain, ja niiden vastaukset yhdistetään samalla painotetulla pisteytyksellä, jota reititys käyttää.",
+      "type": {
+        "tokens": "Syötteen tokenit",
+        "llm": "Pieni chat-malli",
+        "decision": "Päätösmalli"
+      },
+      "hint": {
+        "tokens": "Mekaaninen: laskee arvioidut syötteen tokenit kahden seuraavan kynnyksen mukaan. Välitön, ilmainen ja aina turvallinen perusta.",
+        "llm": "Pieni, nopea chat-malli lukee pyynnön ja suosittelee monimutkaisuutta. Se maksaa yhden lisäkutsun (näkyy Usage ja trace:ssa). Lyhyt kysymys voi silti vaatia paljon päättelyä: tämä politiikka näkee sen.",
+        "decision": "Päätösmalli (ei chat-malli) luokittelee pyynnön. Halvempi ja nopeampi kuin chat-malli."
+      },
+      "model": "Malli",
+      "modelPlaceholder": "Valitse malli",
+      "timeout": "Odotetaan enintään (ms)",
+      "moveUp": "Siirrä {{name}} ylös",
+      "moveDown": "Siirrä {{name}} alas",
+      "combine": "Politiikka, joka epäonnistuu tai vastaa liian myöhään, jätetään pois: pyyntöä ei koskaan epäonnisteta, ja ilman käyttökelpoista vastausta käytetään input-token-tasoa."
+    }
   },
   "privacy": {
     "title": "Tietosuoja",

@@ -3540,13 +3540,22 @@
       "skipped": "skipped",
       "none": "no settings",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "failed",
+        "timeout": "timed out"
+      },
+      "policyWeight": "weight {{weight}}",
+      "fallback": "No policy answered: the input-token tier was used."
     },
     "editProfile": "Edit profile",
     "clientPolicyHint": "Off: a value the client already sends is kept. On: the router's value replaces it.",
     "error": {
       "invalid_max_output_tokens": "Max output tokens must be an integer between {{min}} and {{max}}.",
-      "invalid_thresholds": "The medium threshold must be lower than the high threshold."
+      "invalid_thresholds": "The medium threshold must be lower than the high threshold.",
+      "duplicate_policy": "Each policy can appear only once.",
+      "policy_model_required": "Choose a model for every enabled model-based policy.",
+      "invalid_policy_timeout": "The wait time must be between 500 and 60000 ms."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3566,14 +3575,35 @@
       "tokensUnit": "input tokens",
       "tools": "with tools",
       "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:"
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "The preview uses the input-token policy only: the model-based policies read the real request and are not simulated here."
     },
     "warning": {
       "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
       "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage"
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "Policies that decide the complexity",
+      "intro": "Like the routing policies, these form an ordered list: the first one weighs most, the last one least. All the enabled ones run in parallel, then their answers are combined with the same weighted scoring the routing uses.",
+      "type": {
+        "tokens": "Input tokens",
+        "llm": "Small chat model",
+        "decision": "Decision model"
+      },
+      "hint": {
+        "tokens": "Mechanical: counts the estimated input tokens against the two thresholds below. Instant, free, and always the safe base.",
+        "llm": "A small, fast chat model reads the request and recommends the complexity. It costs one extra call (visible in Usage and in the trace). A short question can still need a lot of reasoning: this policy sees that.",
+        "decision": "A decision model (not a chat model) classifies the request. Cheaper and faster than a chat model."
+      },
+      "model": "Model",
+      "modelPlaceholder": "Choose a model",
+      "timeout": "Wait at most (ms)",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "combine": "A policy that fails or answers too late is left out: the request is never failed, and with no usable answer the input-token tier is used."
+    }
   },
   "privacy": {
     "title": "Privacy",
