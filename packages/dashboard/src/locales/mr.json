@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "होय",
         "no": "नाही",
-        "declaredHint": "घोषित नाही = अज्ञात: मॉडेल पात्र राहते. मॉडेल हे करू शकत नसेल तरच नाही निवडा: ज्या विनंत्यांना हे हवे ते हे मॉडेल वगळतील."
+        "catalog": "कॅटलॉग",
+        "legendUnset": "अज्ञात, मॉडेल पात्र राहते",
+        "legendYes": "मॉडेल हे करू शकते",
+        "legendNo": "ज्या विनंत्यांना हे हवे ते हे मॉडेल वगळतात",
+        "items": {
+          "tools": {
+            "label": "टूल कॉलिंग",
+            "hint": "फंक्शन आणि टूल कॉल"
+          },
+          "thinking": {
+            "label": "विचार",
+            "hint": "विस्तारित तर्क आउटपुट"
+          },
+          "vision": {
+            "label": "व्हिजन",
+            "hint": "इमेज इनपुट"
+          },
+          "json": {
+            "label": "JSON आउटपुट",
+            "hint": "संरचित JSON प्रतिसाद"
+          },
+          "embedding": {
+            "label": "एम्बेडिंग",
+            "hint": "चॅटऐवजी व्हेक्टर एम्बेडिंग"
+          },
+          "streaming": {
+            "label": "स्ट्रीमिंग",
+            "hint": "टोकन स्ट्रीमिंग"
+          },
+          "audio": {
+            "label": "ऑडिओ",
+            "hint": "ऑडिओ इनपुट आणि आउटपुट"
+          },
+          "reasoningEffort": {
+            "label": "तर्क प्रयत्न",
+            "hint": "तर्क प्रयत्न सेटिंग स्वीकारते"
+          },
+          "verbosity": {
+            "label": "शब्दबहुलता",
+            "hint": "शब्दबहुलता सेटिंग स्वीकारते"
+          }
+        }
       },
       "pricing": {
         "title": "किंमत आणि संदर्भ",
@@ -3493,13 +3534,19 @@
       "reference": "संदर्भ",
       "regionPlaceholder": "उदा. eu, us, eu-west-1",
       "referencePlaceholder": "URL किंवा नोंद (कधीही गुपित नाही)",
-      "expiresPlaceholder": "मूल्य: चाचणीपासून 365 दिवस"
+      "expiresPlaceholder": "मूल्य: चाचणीपासून 365 दिवस",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "या कनेक्शनसाठी प्रदाता काय आश्वासन देतो. सेट केलेला नसेल तर मालमत्ता अज्ञात आहे आणि कधीही अटी पूर्ण करत नाही.",
       "inherited": "कनेक्शनमधून मिळालेले: {{value}}",
       "inheritedNone": "कनेक्शनवर घोषित केलेले नाही (अज्ञात)",
-      "ownHint": "इथे किंमत घोषित केल्याने या मॉडेलसाठी कनेक्शन ओव्हरराईड होईल."
+      "ownHint": "इथे किंमत घोषित केल्याने या मॉडेलसाठी कनेक्शन ओव्हरराईड होईल.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "साठवण्यापूर्वी गोपनीयता मेटाडेटा त्रुटी दुरूस्त करा.",
@@ -3578,6 +3625,16 @@
       "excluded": "वगळलेले",
       "none": "काहीही नाही",
       "call": "मागणी"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

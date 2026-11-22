@@ -7,7 +7,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { modelStatus, MODEL_STATUS_BADGE } from '../utils/models';
 
 export const HEALTH_COLOR: Record<ProviderHealth['status'], string> = {
-  healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)',
+  healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)', nodata: 'var(--text-muted)',
 };
 
 interface Props {

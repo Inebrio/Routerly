@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Oui",
         "no": "Non",
-        "declaredHint": "Non déclarée = inconnue : le modèle reste éligible. Choisissez Non seulement si le modèle en est incapable : les requêtes qui en ont besoin ignoreront ce modèle."
+        "catalog": "Catalogue",
+        "legendUnset": "inconnu, le modèle reste éligible",
+        "legendYes": "le modèle en est capable",
+        "legendNo": "les requêtes qui en ont besoin ignorent ce modèle",
+        "items": {
+          "tools": {
+            "label": "Appel d'outils",
+            "hint": "Appels de fonctions et d'outils"
+          },
+          "thinking": {
+            "label": "Réflexion",
+            "hint": "Sortie de raisonnement étendu"
+          },
+          "vision": {
+            "label": "Vision",
+            "hint": "Entrées d'images"
+          },
+          "json": {
+            "label": "Sortie JSON",
+            "hint": "Réponses JSON structurées"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embeddings vectoriels au lieu du chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Diffusion des tokens"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Entrées et sorties audio"
+          },
+          "reasoningEffort": {
+            "label": "Effort de raisonnement",
+            "hint": "Accepte le réglage de l'effort de raisonnement"
+          },
+          "verbosity": {
+            "label": "Verbosité",
+            "hint": "Accepte le réglage de verbosité"
+          }
+        }
       },
       "pricing": {
         "title": "Tarification & contexte",
@@ -3493,13 +3534,19 @@
       "reference": "Référence",
       "regionPlaceholder": "ex. eu, us, eu-west-1",
       "referencePlaceholder": "URL ou note (jamais un secret)",
-      "expiresPlaceholder": "par défaut : 365 jours après la vérification"
+      "expiresPlaceholder": "par défaut : 365 jours après la vérification",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Ce que le fournisseur s'engage pour cette connexion. Une propriété non définie est inconnue et ne satisfait jamais une exigence.",
       "inherited": "Hérité de la connexion : {{value}}",
       "inheritedNone": "Non déclaré sur la connexion (inconnu)",
-      "ownHint": "Déclarer une valeur ici remplace la connexion pour ce modèle."
+      "ownHint": "Déclarer une valeur ici remplace la connexion pour ce modèle.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Corrigez les erreurs des métadonnées de confidentialité avant d'enregistrer.",
@@ -3578,6 +3625,16 @@
       "excluded": "Exclu",
       "none": "aucun",
       "call": "Appel"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

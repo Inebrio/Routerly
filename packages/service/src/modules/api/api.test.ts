@@ -1395,6 +1395,8 @@ describe('POST /api/models', () => {
     const connectionsCall = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
     const conn = connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-custom-1')
     expect(conn).toBeTruthy()
+    // ROUT-838: label is the provider name, never the model id
+    expect(conn.label).toBe('openai')
     const instancesCall = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')
     expect(instancesCall?.[1].find((i: { id: string }) => i.id === 'custom-1')?.connectionId).toBe('conn-for-custom-1')
   })
@@ -1422,7 +1424,7 @@ describe('POST /api/models', () => {
     expect(res.statusCode).toBe(201)
     const written = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')?.[1] as { id: string; label: string }[]
     expect(written.filter(c => c.id === 'conn-for-custom-1')).toHaveLength(1)
-    expect(written.find(c => c.id === 'conn-for-custom-1')?.label).toBe('custom-1')
+    expect(written.find(c => c.id === 'conn-for-custom-1')?.label).toBe('openai')
   })
 
   it('custom branch persists bedrock cloud credential fields on the dedicated connection (regression)', async () => {
@@ -9370,6 +9372,25 @@ describe('GET /api/health/providers', () => {
     expect(providers[0].cooldownUntil).toBeNull()
   })
 
+  it('reports nodata, not healthy, for a model never called (ROUT-838)', async () => {
+    setupHealth([{ id: 'ghost', name: 'Ghost', provider: 'ollama' }], [])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.json().providers[0].status).toBe('nodata')
+  })
+
+  it('reports nodata when the only records are older than the 5m window (ROUT-838)', async () => {
+    // Old 404 record (outside the 5m error window): zero recent requests must not read as healthy.
+    setupHealth([{ id: 'ghost', name: 'Ghost', provider: 'ollama' }], [rec('ghost', 'error', 100, 10 * 60_000)])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
+    await app.close()
+    const p = res.json().providers[0]
+    expect(p.status).toBe('nodata')
+    expect(p.requestsLastHour).toBe(1)
+  })
+
   it('excludes guardrail-blocked records from health error rate (#77 C3)', async () => {
     // 1 success + 2 blocked: blocked must not count as error nor dilute the rate → healthy, 0% error.
     setupHealth(
@@ -9438,7 +9459,7 @@ describe('GET /api/health/providers', () => {
     const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
     await app.close()
     const { providers } = res.json()
-    expect(providers[0].status).toBe('healthy')
+    expect(providers[0].status).toBe('nodata')
     expect(providers[0].errorRate).toBe(0)
     expect(providers[0].p95LatencyMs).toBeNull()
     expect(providers[0].lastSuccessAt).toBeNull()

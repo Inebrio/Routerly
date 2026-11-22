@@ -824,7 +824,7 @@ export interface ProviderHealth {
   modelId: string;
   name: string;
   provider: string;
-  status: 'healthy' | 'degraded' | 'unavailable' | 'cooldown';
+  status: 'healthy' | 'degraded' | 'unavailable' | 'cooldown' | 'nodata';
   errorRate: number;
   p95LatencyMs: number | null;
   requestsLastHour: number;

@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ya",
         "no": "Tidak",
-        "declaredHint": "Tidak dinyatakan = tidak diketahui: model tetap memenuhi syarat. Pilih Tidak hanya jika model tidak mampu: permintaan yang membutuhkannya akan melewati model ini."
+        "catalog": "Katalog",
+        "legendUnset": "tidak diketahui, model tetap memenuhi syarat",
+        "legendYes": "model dapat melakukannya",
+        "legendNo": "permintaan yang membutuhkannya melewati model ini",
+        "items": {
+          "tools": {
+            "label": "Pemanggilan tool",
+            "hint": "Panggilan fungsi dan tool"
+          },
+          "thinking": {
+            "label": "Berpikir",
+            "hint": "Keluaran penalaran yang diperluas"
+          },
+          "vision": {
+            "label": "Visi",
+            "hint": "Input gambar"
+          },
+          "json": {
+            "label": "Keluaran JSON",
+            "hint": "Respons JSON terstruktur"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vektor, bukan chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Streaming token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Input dan output audio"
+          },
+          "reasoningEffort": {
+            "label": "Upaya penalaran",
+            "hint": "Menerima pengaturan upaya penalaran"
+          },
+          "verbosity": {
+            "label": "Verbositas",
+            "hint": "Menerima pengaturan verbositas"
+          }
+        }
       },
       "pricing": {
         "title": "Harga & konteks",
@@ -3493,13 +3534,19 @@
       "reference": "Referensi",
       "regionPlaceholder": "misal eu, us, eu-west-1",
       "referencePlaceholder": "URL atau catatan (jangan rahasia)",
-      "expiresPlaceholder": "default: 365 hari setelah verifikasi"
+      "expiresPlaceholder": "default: 365 hari setelah verifikasi",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Apa yang dijanjikan penyedia untuk koneksi ini. Properti yang tidak diatur tidak diketahui dan tidak pernah memenuhi persyaratan.",
       "inherited": "Diturunkan dari koneksi: {{value}}",
       "inheritedNone": "Tidak dideklarasikan pada koneksi (tidak diketahui)",
-      "ownHint": "Mendeklarasikan nilai di sini menimpa koneksi untuk model ini."
+      "ownHint": "Mendeklarasikan nilai di sini menimpa koneksi untuk model ini.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Perbaiki kesalahan metadata privasi sebelum menyimpan.",
@@ -3578,6 +3625,16 @@
       "excluded": "Dikecualikan",
       "none": "tidak ada",
       "call": "Panggilan"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "হ্যাঁ",
         "no": "না",
-        "declaredHint": "ঘোষিত নয় = অজানা: মডেলটি যোগ্য থাকে। মডেলটি না পারলেই শুধু না বেছে নিন: যে অনুরোধে এটি দরকার তা এই মডেল এড়িয়ে যাবে।"
+        "catalog": "ক্যাটালগ",
+        "legendUnset": "অজানা, মডেলটি যোগ্য থাকে",
+        "legendYes": "মডেলটি এটি করতে পারে",
+        "legendNo": "যে অনুরোধে এটি লাগে তা এই মডেল এড়িয়ে যায়",
+        "items": {
+          "tools": {
+            "label": "টুল কলিং",
+            "hint": "ফাংশন ও টুল কল"
+          },
+          "thinking": {
+            "label": "চিন্তাভাবনা",
+            "hint": "বর্ধিত যুক্তির আউটপুট"
+          },
+          "vision": {
+            "label": "ভিশন",
+            "hint": "ছবির ইনপুট"
+          },
+          "json": {
+            "label": "JSON আউটপুট",
+            "hint": "কাঠামোবদ্ধ JSON উত্তর"
+          },
+          "embedding": {
+            "label": "এমবেডিং",
+            "hint": "চ্যাটের বদলে ভেক্টর এমবেডিং"
+          },
+          "streaming": {
+            "label": "স্ট্রিমিং",
+            "hint": "টোকেন স্ট্রিমিং"
+          },
+          "audio": {
+            "label": "অডিও",
+            "hint": "অডিও ইনপুট ও আউটপুট"
+          },
+          "reasoningEffort": {
+            "label": "যুক্তির প্রচেষ্টা",
+            "hint": "যুক্তির প্রচেষ্টা সেটিং গ্রহণ করে"
+          },
+          "verbosity": {
+            "label": "বাচালতা",
+            "hint": "বাচালতা সেটিং গ্রহণ করে"
+          }
+        }
       },
       "pricing": {
         "title": "মূল্য নির্ধারণ এবং প্রসঙ্গ",
@@ -3493,13 +3534,19 @@
       "reference": "রেফারেন্স",
       "regionPlaceholder": "যেমন eu, us, eu-west-1",
       "referencePlaceholder": "URL বা নোট (কখনও গোপন নয়)",
-      "expiresPlaceholder": "ডিফল্ট: যাচাইকরণের ৩৬৫ দিন পরে"
+      "expiresPlaceholder": "ডিফল্ট: যাচাইকরণের ৩৬৫ দিন পরে",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "এই সংযোগের জন্য প্রদানকারী যা প্রতিশ্রুতি দেয়। একটি সেট না করা বৈশিষ্ট্য অজানা এবং কখনও একটি প্রয়োজন পূরণ করে না।",
       "inherited": "সংযোগ থেকে উত্তরাধিকারসূত্রে পাওয়া: {{value}}",
       "inheritedNone": "সংযোগে ঘোষণা করা হয়নি (অজানা)",
-      "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।"
+      "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "সংরক্ষণের আগে গোপনীয়তা মেটাডেটা এররগুলি সংশোধন করুন।",
@@ -3578,6 +3625,16 @@
       "excluded": "বর্জিত",
       "none": "কিছু নেই",
       "call": "কল"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

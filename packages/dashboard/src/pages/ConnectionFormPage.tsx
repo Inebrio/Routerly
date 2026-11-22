@@ -13,6 +13,7 @@ import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
 import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 
 /**
@@ -256,7 +257,6 @@ export function ConnectionFormPage() {
 
       <div className="page-body">
         <form onSubmit={e => { e.preventDefault(); handleSave(); }} autoComplete="off" style={{ maxWidth: 800 }}>
-          {err && <div className="form-error">{err}</div>}
           {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'connections:manage' })}</div>}
           <fieldset className="form-lock" disabled={!canManage}>
 
@@ -347,10 +347,13 @@ export function ConnectionFormPage() {
 
           <div className="form-section">
             <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canManage} />
+            {isEditing && id && <PrivacyEffects connectionId={id} />}
           </div>
 
           </fieldset>
 
+          {/* Next to the save button: at the top of a long form a failed save looked like nothing happened. */}
+          {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
             {canManage && <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}

@@ -2304,7 +2304,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Evet",
         "no": "Hayır",
-        "declaredHint": "Beyan edilmedi = bilinmiyor: model uygun kalır. Hayır'ı yalnızca model yapamıyorsa seçin: buna ihtiyaç duyan istekler bu modeli atlar."
+        "catalog": "Katalog",
+        "legendUnset": "bilinmiyor, model uygun kalır",
+        "legendYes": "model bunu yapabilir",
+        "legendNo": "bunu gerektiren istekler bu modeli atlar",
+        "items": {
+          "tools": {
+            "label": "Araç çağırma",
+            "hint": "Fonksiyon ve araç çağrıları"
+          },
+          "thinking": {
+            "label": "Düşünme",
+            "hint": "Genişletilmiş akıl yürütme çıktısı"
+          },
+          "vision": {
+            "label": "Görü",
+            "hint": "Görsel girdileri"
+          },
+          "json": {
+            "label": "JSON çıktısı",
+            "hint": "Yapılandırılmış JSON yanıtları"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Sohbet yerine vektör embedding'leri"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Token akışı"
+          },
+          "audio": {
+            "label": "Ses",
+            "hint": "Ses girdileri ve çıktıları"
+          },
+          "reasoningEffort": {
+            "label": "Akıl yürütme eforu",
+            "hint": "Akıl yürütme eforu ayarını kabul eder"
+          },
+          "verbosity": {
+            "label": "Ayrıntı düzeyi",
+            "hint": "Ayrıntı düzeyi ayarını kabul eder"
+          }
+        }
       },
       "pricing": {
         "title": "Fiyatlandırma ve Bağlam",
@@ -3493,13 +3534,19 @@
       "reference": "Referans",
       "regionPlaceholder": "ör. eu, us, eu-west-1",
       "referencePlaceholder": "URL veya not (asla gizli bilgi değil)",
-      "expiresPlaceholder": "varsayılan: doğrulamadan sonra 365 gün"
+      "expiresPlaceholder": "varsayılan: doğrulamadan sonra 365 gün",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Sağlayıcının bu bağlantı için taahhüt ettiği şey. Ayarlanmamış bir özellik bilinmiyor ve asla bir gereksinimi karşılamaz.",
       "inherited": "Bağlantıdan miras alındı: {{value}}",
       "inheritedNone": "Bağlantı üzerinde beyan edilmemiş (bilinmiyor)",
-      "ownHint": "Burada bir değer beyan etmek, bu model için bağlantıyı geçersiz kılar."
+      "ownHint": "Burada bir değer beyan etmek, bu model için bağlantıyı geçersiz kılar.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Kaydetmeden önce gizlilik meta verisi hatalarını düzeltin.",
@@ -3578,6 +3625,16 @@
       "excluded": "Dışlandı",
       "none": "hiçbiri",
       "call": "Çağrı"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
