@@ -59,7 +59,13 @@ export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config, toke
         return Math.min(min, headroom);
       }, 1.0);
 
-      return { modelId: c.model.id, minHeadroom, snapshotCount: snapshots.length };
+      // Origin of the quota value behind the bottleneck, for the trace (ROUT-570).
+      const tight = snapshots.reduce((a, b) => (b.remaining / b.value < a.remaining / a.value ? b : a));
+      return {
+        modelId: c.model.id, minHeadroom, snapshotCount: snapshots.length,
+        ...(tight.quotaSource ? { quota_source: tight.quotaSource } : {}),
+        ...(tight.stale ? { stale: true } : {}),
+      };
     }),
   );
 
@@ -69,11 +75,13 @@ export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config, toke
   // Usarlo direttamente preserva l'informazione assoluta (un modello al 70%
   // di budget rimane 0.7, non diventa 0.0 perché un altro ha il 90%).
 
-  const routing = headrooms.map(({ modelId, minHeadroom: mh, snapshotCount }) => ({
+  const routing = headrooms.map(({ modelId, minHeadroom: mh, snapshotCount, ...q }) => ({
     model:          modelId,
     point:          nearLimitScore(mh, config),
     minHeadroom:    +mh.toFixed(4),
     snapshotCount,
+    ...('quota_source' in q ? { quota_source: q.quota_source } : {}),
+    ...('stale' in q ? { stale: q.stale } : {}),
   }));
 
   return { routing };

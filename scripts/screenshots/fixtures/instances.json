@@ -5,7 +5,14 @@
     "upstreamModelId": "gpt-4o",
     "cost": { "inputPerMillion": 2.5, "outputPerMillion": 10 },
     "contextWindow": 128000,
-    "capabilities": { "vision": true, "functionCalling": true, "json": true }
+    "capabilities": { "vision": true, "functionCalling": true, "json": true },
+    "catalogDefaults": {
+      "capabilities": { "vision": true, "tools": true, "json": true },
+      "capabilitySources": {
+        "tools": "https://platform.openai.com/docs/guides/function-calling",
+        "vision": "https://platform.openai.com/docs/guides/images-vision"
+      }
+    }
   },
   {
     "id": "gpt-4o-mini-demo",

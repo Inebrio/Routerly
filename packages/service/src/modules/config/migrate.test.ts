@@ -34,6 +34,7 @@ import {
   migrateOrchestratorCandidateOrder,
   migratePassthroughPseudoModel,
   migrateUserRouterIds,
+  migrateMemberOrigin,
 } from './migrate.js';
 import { PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { readConfig, writeConfig } from './loader.js';
@@ -1176,6 +1177,22 @@ describe('migrateUserRouterIds', () => {
     const count = await migrateUserRouterIds();
 
     expect(count).toBe(0);
+    expect(mockWriteConfig).not.toHaveBeenCalled();
+  });
+});
+
+describe('migrateMemberOrigin (ROUT-781)', () => {
+  it('marks first admin as creator, the rest as assigned, and is idempotent', async () => {
+    mockReadConfig.mockResolvedValue([
+      { id: 'r1', members: [{ userId: 'a', role: 'admin' }, { userId: 'b', role: 'admin' }] },
+      { id: 'r2', members: [{ userId: 'a', role: 'viewer', origin: 'assigned' }] },
+    ] as any);
+    expect(await migrateMemberOrigin()).toBe(1);
+    const saved = mockWriteConfig.mock.calls[0]![1] as any[];
+    expect(saved[0].members.map((m: any) => m.origin)).toEqual(['creator', 'assigned']);
+    mockWriteConfig.mockClear();
+    mockReadConfig.mockResolvedValue(saved as any);
+    expect(await migrateMemberOrigin()).toBe(0);
     expect(mockWriteConfig).not.toHaveBeenCalled();
   });
 });

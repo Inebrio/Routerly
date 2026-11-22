@@ -134,7 +134,7 @@
         "outputTokens": "{{value}} আউটপুট টোকেন",
         "totalTokens": "{{value}} মোট টোকেন",
         "everyRolling": "{{metric}} প্রতি {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} প্রতি {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -426,6 +426,7 @@
       "weight": "ওজন {{value}}",
       "allScores": "সমস্ত স্কোর",
       "noPolicyData": "কোন নীতি ডেটা নেই (রেকর্ড দুর্নীত হতে পারে বা পুরানো সংস্করণ থেকে হতে পারে)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "অনুরোধ গার্ডরেইল ব্লক করা",
       "requestGuardrailTriggered": "অনুরোধ গার্ডরেইল ট্রিগার করা",
       "responseGuardrailBlocked": "প্রতিক্রিয়া গার্ডরেইল ব্লক করা",
@@ -479,7 +480,15 @@
         "summaryCost": "সারসংক্ষেপ খরচ",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      }
     },
     "rankingAlgorithm": {
       "title": "র্যাঙ্কিং অ্যালগরিদম",
@@ -945,7 +954,6 @@
         "roleWrite": "ভূমিকা - লেখা",
         "auditRead": "অডিট লগ - পড়া",
         "modulesRead": "মডিউল - পড়া",
-        "modulesManage": "মডিউল - পরিচালনা",
         "connectionsRead": "সংযোগ - পড়া",
         "connectionsManage": "সংযোগ - পরিচালনা",
         "resilienceRead": "স্থিতিস্থাপকতা - পড়া",
@@ -957,7 +965,10 @@
         "experimentsRead": "পরীক্ষা - পড়া",
         "experimentsManage": "পরীক্ষা - পরিচালনা",
         "traceCapture": "ট্রেস বিষয়বস্তু – সক্রিয় করুন এবং মুছুন",
-        "traceRead": "ট্রেস বিষয়বস্তু – দেখুন"
+        "traceRead": "ট্রেস বিষয়বস্তু – দেখুন",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools"
       },
       "targetsHint": {
         "fixedEndpoint": "এই চ্যানেল প্রকারের জন্য, লক্ষ্যগুলি সরবরাহ পরিবর্তন করে না (শেষ পয়েন্ট স্থির)। তারা প্রতিটি প্রাপকের অডিট ট্রেইল এ লগ করা হয় কোন ইভেন্ট ফিল্টার করে।",
@@ -1343,7 +1354,8 @@
       "users": "ব্যবহারকারী",
       "roles": "ভূমিকা",
       "audit": "অডিট লগ",
-      "about": "সম্পর্কে"
+      "about": "সম্পর্কে",
+      "mcpServers": "MCP servers"
     }
   },
   "routers": {
@@ -1366,6 +1378,7 @@
       "tokenCount": "1 টোকেন",
       "tokenCount_other": "{{count}} টোকেন",
       "editRouter": "রাউটার সম্পাদনা করুন",
+      "connectRouter": "How to connect",
       "deleteRouter": "রাউটার মুছুন",
       "deleteConfirm": "এই রাউটার মুছুন?",
       "errors": {
@@ -1376,6 +1389,7 @@
       "notFound": "রাউটার পাওয়া যায় না",
       "tabs": {
         "dashboard": "ড্যাশবোর্ড",
+        "connect": "Connect",
         "general": "সাধারণ",
         "orchestrator": "অর্কেস্ট্রেটর",
         "routing": "রাউটিং",
@@ -1383,9 +1397,9 @@
         "security": "নিরাপত্তা",
         "token": "টোকেন",
         "users": "ব্যবহারকারী",
-        "usage": "ব্যবহার",
-        "test": "পরীক্ষা",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "Call settings"
       },
       "backToRouters": "রাউটারে ফিরুন",
       "backToRoutersTitle": "রাউটারে ফিরুন",
@@ -1620,6 +1634,14 @@
         "kindPattern": "Pattern",
         "rank": "নিয়ম {{n}} এর মধ্যে {{total}}",
         "readOnly": "আপনি এই নিয়মগুলি দেখতে পারেন কিন্তু পরিবর্তন করতে পারবেন না: এর জন্য router:write অনুমতি লাগে।"
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1813,13 +1835,18 @@
       "columns": {
         "user": "ব্যবহারকারী",
         "role": "ভূমিকা",
-        "actions": "পদক্ষেপ"
+        "actions": "পদক্ষেপ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ব্যবহারকারী লোড করতে ব্যর্থ",
         "addFailed": "সদস্য যোগ করতে ত্রুটি",
         "updateFailed": "সদস্য আপডেট করতে ত্রুটি",
         "removeFailed": "সদস্য সরাতে ত্রুটি"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1853,35 +1880,6 @@
         "noProfileAvailable": "কোন নিরাপত্তা প্রোফাইল উপলব্ধ নেই। প্রোফাইল পৃষ্ঠা থেকে একটি তৈরি করুন।"
       }
     },
-    "test": {
-      "defaultSystemMessage": "আপনি একটি সহায়ক এআই সহায়ক।",
-      "errors": {
-        "unknown": "অজানা ত্রুটি ঘটেছে",
-        "onlyImages": "শুধুমাত্র ইমেজ সংযুক্তি বর্তমানে দৃষ্টি মডেলের জন্য সমর্থিত।"
-      },
-      "title": "পরীক্ষা চ্যাট",
-      "subtitle": "রাউটিং গেটওয়ের মাধ্যমে পরীক্ষা প্রশ্ন পাঠান।",
-      "routerToken": "রাউটার টোকেন:",
-      "hideToken": "টোকেন লুকান",
-      "showToken": "টোকেন দেখান",
-      "recognizedToken": "স্বীকৃত টোকেন",
-      "unrecognizedToken": "অপরিচিত টোকেন",
-      "noMessages": "এখনও কোন বার্তা নেই।",
-      "enterTokenHint": "একটি বার্তা পাঠাতে উপরে একটি রাউটার টোকেন প্রবেশ করুন।",
-      "typeMessageHint": "পরীক্ষা শুরু করতে নিম্নে একটি বার্তা টাইপ করুন।",
-      "reasoning": "যুক্তি",
-      "attachedAlt": "সংযুক্ত",
-      "attachmentAlt": "সংযুক্তি",
-      "attachImage": "ছবি সংযুক্ত করুন",
-      "typeMessagePlaceholder": "একটি বার্তা টাইপ করুন...",
-      "stopGeneration": "প্রজন্ম বন্ধ করুন",
-      "sendEnter": "পাঠান (এন্টার)",
-      "debugLog": "ডিবাগ লগ",
-      "clear": "মুছুন",
-      "noRequestSent": "এখনও কোন অনুরোধ পাঠানো হয়নি।",
-      "turnTraceLog": "পরিণত #{{turn}} ট্রেস লগ · {{count}} ইভেন্ট",
-      "turnTraceLog_other": "পরিণত #{{turn}} ট্রেস লগ · {{count}} ইভেন্ট"
-    },
     "profileDraft": {
       "pendingCustom": "নতুন পরিবর্তন সংরক্ষিত হয়নি: এই রাউটার তার নিজস্ব কাস্টম সেটিংস ব্যবহার করবে। সংরক্ষণ না করা পর্যন্ত কিছু প্রয়োগ করা হয়নি।",
       "pendingNone": "সংরক্ষিত নয় এমন পরিবর্তন: এই Routerly কোনো প্রোফাইল ব্যবহার করবে না। আপনি সংরক্ষণ না করা পর্যন্ত কিছুই প্রয়োগ হয় না।",
@@ -1897,10 +1895,8 @@
       "title": "Compactor",
       "description": "প্রত্যেক চেষ্টা জন্য নির্বাচিত মডেলের প্রসঙ্গ উইন্ডোতে অনুরোধকে মানানসই করে। routing এর পরে চলে, optimizer থেকে আলাদা।",
       "noPermission": "আপনার কাছে কমপ্যাক্টর দেখার অনুমতি নেই।",
-      "off": "কমপ্যাক্টর বন্ধ",
       "offHint": "অনুরোধগুলি যেভাবে আছে সেভাবেই পাঠানো হয়। নির্বাচিত মডেলের প্রসঙ্গ উইন্ডোতে ফিট না হওয়া অনুরোধগুলি কমপ্যাক্ট করতে এটি সক্রিয় করুন।",
       "enable": "কোম্প্যাক্টর সক্রিয় করুন",
-      "turnOff": "বন্ধ করুন",
       "contextCheck": {
         "label": "প্রেক্ষাপট পরীক্ষা",
         "hint": "যাঁর উইন্ডো অনুরোধ ধারণ করতে পারে না এমন প্রার্থী বাদ দিন (কোনও প্রদানকারী কল নয়)"
@@ -1929,7 +1925,10 @@
         "keep": "শেষটি রাখুন",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ নীতি যোগ করুন"
+        "add": "+ নীতি যোগ করুন",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1939,6 +1938,48 @@
         "saveFailed": "কোম্প্যাক্টর সংরক্ষণে ত্রুটি",
         "targetRange": "লক্ষ্য হতে হবে ১০ থেকে ১০০ এর মধ্যে একটি পূর্ণসংখ্যা।",
         "summaryModelRequired": "একটি সারাংশ মডেল নির্বাচন করুন: LLM সারাংশ নীতি সক্রিয় হয়েছে।"
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1946,6 +1987,75 @@
       "optimizerProfile": "অপ্টিমাইজার প্রোফাইল",
       "unresolved": "{{id}} (পাওয়া যায়নি, ডিফল্ট নীতি প্রযোজ্য)",
       "noPolicies": "কোনো নীতি নেই"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
+      }
+    },
+    "callConfig": {
+      "save": "Save call settings",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "saveFailed": "Failed to save call settings"
     }
   },
   "connections": {
@@ -2037,10 +2147,30 @@
       "catalogSync": {
         "label": "ক্যাটালগ থেকে মডেল লোড করুন",
         "hint": "প্রদানকারীর ক্যাটালগ মডেলগুলো এই সংযোগে যোগ করে, নিষ্ক্রিয়। যেগুলো আপনি রাউট করতে চান সেগুলো চালু করুন।"
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
     },
     "tree": {
-      "toggle": "{{label}}-এর মডেলগুলো দেখান বা লুকান",
       "modelCount": "{{count}}টি মডেল",
       "modelCount_other": "{{count}}টি মডেল",
       "noModels": "এই সংযোগে এখনো কোনো মডেল নেই।",
@@ -2052,9 +2182,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2220,9 +2351,52 @@
         "decisionModel": "সিদ্ধান্তমূলক মডেল",
         "decisionModelHint": "এই মডেল পূর্ব নির্ধারিত বিকল্প দিয়ে প্রশ্নের উত্তর দেয় (এটি টেক্সট তৈরি করে না)। এটি চ্যাট অনুরোধ সরবরাহ করতে পারে না এবং চ্যাট মডেল তালিকা থেকে বাদ দেওয়া হয়।",
         "notDeclared": "ঘোষিত নয়",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "হ্যাঁ",
         "no": "না",
-        "declaredHint": "ঘোষিত নয় = অজানা: মডেলটি যোগ্য থাকে। মডেলটি না পারলেই শুধু না বেছে নিন: যে অনুরোধে এটি দরকার তা এই মডেল এড়িয়ে যাবে।"
+        "catalog": "ক্যাটালগ",
+        "legendUnset": "অজানা, মডেলটি যোগ্য থাকে",
+        "legendYes": "মডেলটি এটি করতে পারে",
+        "legendNo": "যে অনুরোধে এটি লাগে তা এই মডেল এড়িয়ে যায়",
+        "items": {
+          "tools": {
+            "label": "টুল কলিং",
+            "hint": "ফাংশন ও টুল কল"
+          },
+          "thinking": {
+            "label": "চিন্তাভাবনা",
+            "hint": "বর্ধিত যুক্তির আউটপুট"
+          },
+          "vision": {
+            "label": "ভিশন",
+            "hint": "ছবির ইনপুট"
+          },
+          "json": {
+            "label": "JSON আউটপুট",
+            "hint": "কাঠামোবদ্ধ JSON উত্তর"
+          },
+          "embedding": {
+            "label": "এমবেডিং",
+            "hint": "চ্যাটের বদলে ভেক্টর এমবেডিং"
+          },
+          "streaming": {
+            "label": "স্ট্রিমিং",
+            "hint": "টোকেন স্ট্রিমিং"
+          },
+          "audio": {
+            "label": "অডিও",
+            "hint": "অডিও ইনপুট ও আউটপুট"
+          },
+          "reasoningEffort": {
+            "label": "যুক্তির প্রচেষ্টা",
+            "hint": "যুক্তির প্রচেষ্টা সেটিং গ্রহণ করে"
+          },
+          "verbosity": {
+            "label": "বাচালতা",
+            "hint": "বাচালতা সেটিং গ্রহণ করে"
+          }
+        }
       },
       "pricing": {
         "title": "মূল্য নির্ধারণ এবং প্রসঙ্গ",
@@ -2286,7 +2460,7 @@
     },
     "page": {
       "title": "মডেল",
-      "subtitle": "Routerly সঙ্গে নিবন্ধিত LLM প্রদানকারী",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "আপনার মডেলগুলো দেখতে অনুমতি নেই।",
       "tabs": {
         "models": "মডেল",
@@ -2723,14 +2897,16 @@
         "routing": "রাউটার",
         "guardrail": "গার্ডরেইল",
         "judge": "বিচারক",
-        "compaction": "সংকোচন"
+        "compaction": "সংকোচন",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "সমাপ্তি",
         "routing": "রাউটার",
         "guardrail": "গার্ডরেইল",
         "judge": "বিচারক",
-        "compaction": "সংকোচন"
+        "compaction": "সংকোচন",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "ব্যবহার ডেটা লোড করতে ব্যর্থ:",
@@ -2766,32 +2942,15 @@
       "showFewerModels": "কম মডেল দেখান",
       "recentCalls": {
         "title": "সম্প্রতি কল",
-        "empty": "এই সময়কালে কোন ব্যবহার রেকর্ড নেই।",
-        "columns": {
-          "time": "সময়",
-          "router": "রাউটার",
-          "model": "মডেল",
-          "type": "প্রকার",
-          "caller": "কলার",
-          "in": "ইনপুট",
-          "out": "আউটপুট",
-          "cost": "খরচ",
-          "latency": "বিলম্ব",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "অবস্থা",
-          "callConfig": "কল কনফিগ"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "আগেরটি",
         "next": "পরবর্তী",
         "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
         "totalRecords": "({{count}} মোট রেকর্ড)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2865,7 +3024,8 @@
       "judge": "Judge",
       "compaction": "সংকোচন",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -2873,11 +3033,6 @@
       "blocked": "Blocked",
       "timeout": "Timeout",
       "budget_exceeded": "বাজেট অতিক্রম করেছে"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
     },
     "list": {
       "title": "Requests",
@@ -2910,6 +3065,24 @@
       "next": "Next",
       "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
       "total": "{{count}} requests"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "hideDetail": "Hide details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2990,6 +3163,10 @@
       "guardrailTokensTitle": "গার্ডরেইল বিচারক টোকেন",
       "stop": "থামুন",
       "inputPlaceholder": "উভয় মডেল একই বার্তা পাঠান..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "একটি টোকেন পেস্ট করুন"
     }
   },
   "help": {
@@ -3133,7 +3310,6 @@
       "roleWrite": "ভূমিকা - লেখা",
       "auditRead": "অডিট লগ - পড়া",
       "modulesRead": "মডিউল - পড়া",
-      "modulesManage": "মডিউল - পরিচালনা",
       "connectionsRead": "সংযোগ - পড়া",
       "connectionsManage": "সংযোগ - পরিচালনা",
       "resilienceRead": "স্থিতিস্থাপকতা - পড়া",
@@ -3145,7 +3321,10 @@
       "experimentsRead": "পরীক্ষা - পড়া",
       "experimentsManage": "পরীক্ষা - পরিচালনা",
       "traceCapture": "ট্রেস সামগ্রী – সক্ষম করুন এবং মুছুন",
-      "traceRead": "ট্রেস সামগ্রী – দেখুন"
+      "traceRead": "ট্রেস সামগ্রী – দেখুন",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools"
     },
     "errors": {
       "loadFailed": "ভূমিকা লোড করতে ব্যর্থ",
@@ -3365,13 +3544,69 @@
       "skipped": "skipped",
       "none": "কোন সেটিংস নেই",
       "yes": "yes",
-      "no": "no"
+      "no": "no",
+      "policyStatus": {
+        "failed": "ব্যর্থ",
+        "timeout": "টাইমআউট"
+      },
+      "policyWeight": "ওজন {{weight}}",
+      "fallback": "No policy answered: input-token স্তরটি ব্যবহার করা হয়েছিল।"
     },
     "editProfile": "প্রোফাইল সম্পাদনা",
     "clientPolicyHint": "বন্ধ: ক্লায়েন্ট ইতিমধ্যে যে মান পাঠায় তা রাখা হয়। চালু: router-এর মান তা প্রতিস্থাপন করে।",
     "error": {
       "invalid_max_output_tokens": "সর্বোচ্চ আউটপুট টোকেন অবশ্যই {{min}} থেকে {{max}}-এর মধ্যে একটি পূর্ণসংখ্যা হতে হবে।",
-      "invalid_thresholds": "মাঝারি সীমা অবশ্যই উচ্চ সীমার চেয়ে কম হতে হবে।"
+      "invalid_thresholds": "মাঝারি সীমা অবশ্যই উচ্চ সীমার চেয়ে কম হতে হবে।",
+      "duplicate_policy": "প্রতি নীতি কেবল একবার উপস্থিত হতে পারে।",
+      "policy_model_required": "প্রতি সক্রিয় মডেল-ভিত্তিক নীতির জন্য একটি মডেল বেছে নিন।",
+      "invalid_policy_timeout": "অপেক্ষার সময় 500 ms থেকে 60000 ms-এর মধ্যে হতে হবে।"
+    },
+    "intro": {
+      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
+      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
+      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+    },
+    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "tierRange": {
+      "low": "Below {{mediumFromTokens}} tokens, no tools",
+      "medium": "From {{mediumFromTokens}} tokens, or with tools",
+      "high": "From {{highFromTokens}} tokens"
+    },
+    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "preview": {
+      "title": "Preview",
+      "tokens": "Input tokens of the example request",
+      "tokensUnit": "input tokens",
+      "tools": "with tools",
+      "invalid": "Enter a number of tokens, 0 or more.",
+      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
+      "mechanicalOnly": "প্রিভিউটি কেবল input-token নীতি ব্যবহার করে: মডেল-ভিত্তিক নীতিগুলো বাস্তব অনুরোধটি পড়ে এবং এখানে সিমুলেট করা হয় না।"
+    },
+    "warning": {
+      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
+      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+    },
+    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
+    "evidenceLink": "Open this router's calls in Usage",
+    "policies": {
+      "title": "জটিলতা নির্ধারণকারী নীতি",
+      "intro": "রাউটিং নীতিগুলোর মতো, এগুলো একটি ক্রমানুসার তালিকা গঠে: প্রথমটি বেশি ওজন পায়, শেষটি কম ওজন পায়। সক্রিয় সব নীতি সমান্তরালভাবে চলেন, এরপর তাদের উত্তরগুলো ঐ একই ওজনভিত্তিক স্কোরিং দ্বারা মিলিত হয়, যা রাউটিং-এ ব্যবহৃত হয়।",
+      "type": {
+        "tokens": "ইনপুট tokens",
+        "llm": "ছোট চ্যাট মডেল",
+        "decision": "সিদ্ধান্ত মডেল"
+      },
+      "hint": {
+        "tokens": "যান্ত্রিক: নিচে থাকা দুইটি থ্রেশহোল্ডের বিরুদ্ধে অনুমানিত ইনপুট tokens গণনা করা হয়। অবিলম্বে, বিনামূল্যে, এবং সর্বদা নিরাপদ বেস।",
+        "llm": "একটি ছোট, দ্রুত চ্যাট মডেল অনুরোধটি পড়ে এবং জটিলতা সুপারিশ করে। এতে একটি অতিরিক্ত কল খরচ হয় (Usage এবং trace-এ দেখা যায়)। একটি সংক্ষিপ্ত প্রশ্নও এখনও বহু যুক্তি প্রয়োজন করতে পারে: এই নীতি তা দেখে।",
+        "decision": "একটি সিদ্ধান্ত মডেল (চ্যাট মডেল নয়) অনুরোধটি শ্রেণিবদ্ধ করে। চ্যাট মডেলের তুলনায় সস্তা ও দ্রুত।"
+      },
+      "model": "মডেল",
+      "modelPlaceholder": "একটি মডেল বেছে নিন",
+      "timeout": "সর্বোচ্চ অপেক্ষা করুন (ms)",
+      "moveUp": "{{name}}-কে উপরে নিন",
+      "moveDown": "{{name}}-কে নীচে নিন",
+      "combine": "যে নীতি ব্যর্থ হয় বা উত্তর দিতে খুব দেরি করে তাকে বাদ দেওয়া হয়: অনুরোধটি কখনও ব্যর্থ হয় না, এবং কোন ব্যবহারযোগ্য উত্তর না থাকলে input-token tier-টি ব্যবহৃত হয়।"
     }
   },
   "privacy": {
@@ -3405,13 +3640,20 @@
       "reference": "রেফারেন্স",
       "regionPlaceholder": "যেমন eu, us, eu-west-1",
       "referencePlaceholder": "URL বা নোট (কখনও গোপন নয়)",
-      "expiresPlaceholder": "ডিফল্ট: যাচাইকরণের ৩৬৫ দিন পরে"
+      "expiresPlaceholder": "ডিফল্ট: যাচাইকরণের ৩৬৫ দিন পরে",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "এই সংযোগের জন্য প্রদানকারী যা প্রতিশ্রুতি দেয়। একটি সেট না করা বৈশিষ্ট্য অজানা এবং কখনও একটি প্রয়োজন পূরণ করে না।",
       "inherited": "সংযোগ থেকে উত্তরাধিকারসূত্রে পাওয়া: {{value}}",
       "inheritedNone": "সংযোগে ঘোষণা করা হয়নি (অজানা)",
-      "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।"
+      "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "সংরক্ষণের আগে গোপনীয়তা মেটাডেটা এররগুলি সংশোধন করুন।",
@@ -3440,7 +3682,8 @@
       "none": "কোনও প্রয়োজন নেই: প্রতিটি গন্তব্য যোগ্য।",
       "fromProfile": "প্রোফাইল থেকে",
       "fromProfileHint": "সংযুক্ত প্রোফাইল \"{{label}}\" এই প্রয়োজনীয়তাগুলো যোগ করে। সেগুলো রাউটারের নিজস্ব প্রয়োজনীয়তার সাথে মিশ্রিত হয়: সবচেয়ে কঠোর সংমিশ্রণ প্রযোজ্য হয়।",
-      "mergeNote": "রাউটার এবং এর সংযুক্ত প্রোফাইলের প্রয়োজনীয়তাসমূহ মিশ্রিত হয়; সবচেয়ে কঠোরটি প্রযোজ্য।"
+      "mergeNote": "রাউটার এবং এর সংযুক্ত প্রোফাইলের প্রয়োজনীয়তাসমূহ মিশ্রিত হয়; সবচেয়ে কঠোরটি প্রযোজ্য।",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "গন্তব্য যোগ্যতা",
@@ -3464,7 +3707,14 @@
         "guardrail": "গার্ড্রেল",
         "semantic-intent": "সেমানটিক ইন্টেন্ট"
       },
-      "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন Passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই Router-এর নিজস্ব মডেলগুলি উপযুক্ত।"
+      "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন Passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই Router-এর নিজস্ব মডেলগুলি উপযুক্ত।",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "রিটেনশন অজানা",
@@ -3490,6 +3740,16 @@
       "excluded": "বর্জিত",
       "none": "কিছু নেই",
       "call": "কল"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
@@ -3506,5 +3766,74 @@
   },
   "decision": {
     "egressNotice": "এই প্রদানকারী বিষয়বস্তু সম্পর্কিত প্রশ্নের উত্তর দেয়, তাই এটি যে অনুরোধ এবং প্রতিক্রিয়া পাঠায় তার টেক্সট তৃতীয় পক্ষের সাথে শেয়ার করা হয়। আপনার ডেটা নীতি অনুমোদন করলে এটি ব্যবহার করুন।"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "দেখুন",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "MCP সার্ভারে ফিরে যান"
+    }
   }
 }

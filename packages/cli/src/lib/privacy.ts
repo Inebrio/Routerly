@@ -88,6 +88,11 @@ export function printPrivacyDiagnostics(name: string, d: RouterPrivacyDiagnostic
   if (r.profile) console.log(chalk.gray('  Profile:    ') + `${r.profile.label} (${r.profile.id}): ${formatRequirements(r.profile.value)}`);
   console.log(chalk.gray('  Effective:  ') + formatRequirements(r.effective) + (r.active ? '' : chalk.gray('  [inactive: every destination is eligible]')));
   if (d.passthrough) console.log(chalk.red(`  Passthrough: raw-forward refused (${d.passthrough.reason})`));
+  const sm = d.summary;
+  if (r.active && sm && sm.candidates > 0) {
+    if (sm.blocking) console.log(chalk.red.bold('  No destination is eligible: the router refuses every request (503). Declare the missing claims (routerly model set <id> --privacy ...) or relax the requirements.'));
+    else console.log(chalk.gray(`  Eligible: ${sm.eligibleCandidates} of ${sm.candidates} destinations receive requests.`) + (sm.otherExcluded ? chalk.gray(` ${sm.otherExcluded} excluded with another role lose only that function.`) : ''));
+  }
   if (d.destinations.length === 0) {
     console.log(chalk.gray('\n  (no destinations)\n'));
     return;

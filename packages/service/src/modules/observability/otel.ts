@@ -5,6 +5,15 @@ import { SERVICE_VERSION } from '../telemetry/telemetry.js';
 
 type Snapshot = Awaited<ReturnType<typeof getMetricsSnapshot>>;
 
+/**
+ * Endpoint = base URL OTLP/HTTP. Toglie slash finali e un eventuale suffisso di segnale
+ * (/v1/traces|metrics|logs) incollato per errore, poi aggiunge il percorso del segnale.
+ */
+export function otlpSignalUrl(endpoint: string, signal: 'metrics' | 'traces'): string {
+  const base = endpoint.trim().replace(/\/+$/, '').replace(/\/v1\/(traces|metrics|logs)$/, '');
+  return `${base}/v1/${signal}`;
+}
+
 export function toAttrs(labels: Record<string, string>): { key: string; value: { stringValue: string } }[] {
   return Object.entries(labels).map(([key, value]) => ({ key, value: { stringValue: value } }));
 }
@@ -81,7 +90,7 @@ export async function pushOtel(integration: OtelIntegration, snapshot: Snapshot)
     }],
   });
 
-  await fetch(`${integration.endpoint}/v1/metrics`, {
+  await fetch(otlpSignalUrl(integration.endpoint, 'metrics'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

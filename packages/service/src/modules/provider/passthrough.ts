@@ -17,6 +17,8 @@ export interface CallOptions {
    * verbosity in its own wire form; the output token cap arrives as the request's `max_tokens`.
    */
   callSettings?: CallSettings;
+  /** Aborted when the caller no longer wants the answer (client gone); adapters cancel the upstream request. */
+  signal?: AbortSignal;
 }
 
 /**

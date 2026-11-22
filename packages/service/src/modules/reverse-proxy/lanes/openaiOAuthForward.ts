@@ -75,6 +75,7 @@ async function refreshTokens(tokens: CodexTokens): Promise<CodexTokens> {
 
 /** User-facing: the auth file path stays in the service log, never in the response. */
 export class OpenAIOAuthCredentialError extends Error {
+  readonly code = 'auth_file_unreadable';
   constructor() {
     super('openai-oauth: credenziali OAuth non disponibili (file di autenticazione assente o illeggibile). Ricollega la connessione.');
     this.name = 'OpenAIOAuthCredentialError';
@@ -296,7 +297,7 @@ export async function* streamOpenAIOAuthChunks(
   body: Record<string, unknown>,
   model: ModelConfig,
   log: FastifyBaseLogger,
-  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; tokenId?: string | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined },
+  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; tokenId?: string | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined; clientGone?: (() => boolean) | undefined },
 ): AsyncGenerator<StreamChunk> {
   const startMs = Date.now();
   const modelId = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
@@ -444,6 +445,8 @@ export async function* streamOpenAIOAuthChunks(
       }
       if (buffer.trim()) yield* handle(buffer);
     } finally {
+      // No-op after a full read; when the consumer stopped early (client gone) it closes the upstream (ROUT-809).
+      reader.cancel().catch(() => {});
       reader.releaseLock();
     }
 
@@ -459,6 +462,9 @@ export async function* streamOpenAIOAuthChunks(
     throw err;
   } finally {
     const latencyMs = Date.now() - startMs;
+    // Consumer stopped because the client left: the call itself went fine (ROUT-809).
+    const clientAborted = outcome === 'error' && failure === undefined && opts.clientGone?.() === true;
+    if (clientAborted) outcome = 'success';
     // Same breaker/event bookkeeping as the adapter lane: success closes it, a fault feeds it.
     handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.routerId, log);
     if (outcome === 'success') {
@@ -478,6 +484,7 @@ export async function* streamOpenAIOAuthChunks(
       void trackUsage({
         routerId: opts.routerId, model, inputTokens, outputTokens,
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
+        ...(clientAborted ? { clientAborted: true as const } : {}),
         ...(opts.tokenId ? { tokenId: opts.tokenId } : {}),
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
         ...(opts.routedBy ? { routedBy: opts.routedBy } : {}),
@@ -492,6 +499,7 @@ export async function chunksToChatResponse(
   modelId: string,
 ): Promise<ChatCompletionResponse> {
   let id = '';
+  let upstreamModel = '';
   let content = '';
   let finish: string | null = null;
   let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
@@ -499,6 +507,7 @@ export async function chunksToChatResponse(
 
   for await (const c of chunks) {
     id ||= c.id;
+    upstreamModel ||= c.model;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const u = (c as any).usage;
     if (u) usage = { prompt_tokens: u.prompt_tokens ?? 0, completion_tokens: u.completion_tokens ?? 0, total_tokens: (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0) };
@@ -517,7 +526,8 @@ export async function chunksToChatResponse(
     id: id || `chatcmpl-${Date.now()}`,
     object: 'chat.completion',
     created: Math.floor(Date.now() / 1000),
-    model: modelId,
+    // Same value the stream reports (upstream id), the given id only when no chunk carried one.
+    model: upstreamModel || modelId,
     choices: [{
       index: 0,
       message: { role: 'assistant', content: content || null, ...(calls.length ? { tool_calls: calls } : {}) },

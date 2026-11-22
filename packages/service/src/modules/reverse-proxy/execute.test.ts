@@ -347,6 +347,21 @@ describe('llmStream', () => {
     expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('clientAborted')
   })
 
+  it('aborts the upstream signal when the client dropped mid-stream (ROUT-809)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    const sc = vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'x' } }] }))
+    mockGetProvider.mockReturnValue({ streamCompletion: sc } as any)
+    const gone = await llmStream({ messages: [] } as any, makeModel(), makeCtx({ clientGone: () => true }))
+    for await (const _ of gone.chunks) { /* consume */ }
+    expect(sc.mock.calls[0]![2].signal.aborted).toBe(true)
+
+    const sc2 = vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'x' } }] }))
+    mockGetProvider.mockReturnValue({ streamCompletion: sc2 } as any)
+    const kept = await llmStream({ messages: [] } as any, makeModel(), makeCtx({ clientGone: () => false }))
+    for await (const _ of kept.chunks) { /* consume */ }
+    expect(sc2.mock.calls[0]![2].signal.aborted).toBe(false)
+  })
+
   it('injects stream_options by default', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const sc = vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'x' } }] }))
@@ -1574,7 +1589,7 @@ describe('llmStream — callType routing (lines 387+407 branches)', () => {
     await expect(llmStream({ messages: [] } as any, makeModel(), ctx)).rejects.toThrow('provider refused')
     // warn called with the non-timeout log message
     expect(log.warn).toHaveBeenCalledWith(
-      expect.objectContaining({ err: expect.any(Error) }),
+      expect.objectContaining({ error: 'provider refused' }),
       'llm executor: stream failed before first chunk',
     )
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error' }))
