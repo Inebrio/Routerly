@@ -30,7 +30,7 @@
       "connectApp": "Koble til app",
       "help": "Hjelp",
       "signOut": "Logg ut",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Utgiftsgrupper"
     },
     "banner": {
       "permissionWarning": "Noen konfigurasjonsfiler har tillatende tilgang ({{files}}). Oppstart og forespørsler fungerer fortsatt. Fiks det fra Innstillinger → Sikkerhet, eller fra vertsfilsystemet når det passer.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Eksperimenter - Administrere",
         "traceCapture": "Sporinnhold – Slå på og slett",
         "traceRead": "Sporinnhold – Vis",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Utgiftsgrupper – Les",
+        "spendGroupsManage": "Utgiftsgrupper – Administrer"
       },
       "targetsHint": {
         "fixedEndpoint": "For denne kanaltypen endrer ikke mål leveranse (sluttpunktet er fast). De filtrerer hvilke hendelser som er logget i revisjonsloggen per mottaker.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Eksperimenter - Administrere",
       "traceCapture": "Sporingsinnhold – Aktiver og slett",
       "traceRead": "Sporingsinnhold – Vis",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Utgiftsgrupper – Les",
+      "spendGroupsManage": "Utgiftsgrupper – Administrer"
     },
     "errors": {
       "loadFailed": "Kunne ikke laste roller",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Utgiftsgrupper",
+      "subtitle": "Ett tak delt av flere Router: organisasjon > team",
+      "noPermission": "Du har ikke tillatelse til å se utgiftsgrupper.",
+      "count": "{{count}} utgiftsgruppe",
+      "count_other": "{{count}} utgiftsgrupper",
+      "newGroup": "Ny utgiftsgruppe",
+      "empty": "Ingen utgiftsgrupper ennå. Opprett en for å sette tak for flere Router sammen.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Ingen Router",
+      "noLimits": "Ingen grenser: denne gruppen blokkerer ingenting",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Grense nådd",
+      "actions": "Handlinger for",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak.",
+      "deleteConfirmChildren": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak, og undergrupper flyttes opp til forelderen."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Ny utgiftsgruppe",
+      "editTitle": "Rediger utgiftsgruppe",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "Navn er påkrevd",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Foreldregruppe",
+      "parentNone": "Ingen (øverste nivå)",
+      "parentHint": "Foreldrens grenser gjelder også Router i denne gruppen.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Velg Router…",
+      "routersHint": "En Router kan kun tilhøre én gruppe. Orkestratorer og passthrough Router kan ikke bli med.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Sett tak på det totale forbruket (alle modeller) til gruppens Router og eventuelle undergrupper. Når taket er nådd, blir disse Router nektet tilgang til vinduet tilbakestilles.",
+      "discardConfirm": "Forkaste endringene dine?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Kunne ikke laste utgiftsgrupper",
+      "saveFailed": "Kunne ikke lagre utgiftsgruppen",
+      "deleteFailed": "Kunne ikke slette utgiftsgruppen"
     }
   }
 }

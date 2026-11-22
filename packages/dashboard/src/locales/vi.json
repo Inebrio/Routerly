@@ -30,7 +30,7 @@
       "connectApp": "Kết nối ứng dụng",
       "help": "Trợ giúp",
       "signOut": "Đăng xuất",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Nhóm chi tiêu"
     },
     "banner": {
       "permissionWarning": "Một số tệp cấu hình có quyền truy cập cho phép ({{files}})। Khởi động và yêu cầu vẫn hoạt động. Sửa nó từ Cài đặt → Bảo mật, hoặc từ hệ thống tệp máy chủ khi thuận tiện.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Thí nghiệm - Quản lý",
         "traceCapture": "Nội dung truy vết – Bật và xóa",
         "traceRead": "Nội dung truy vết – Xem",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Nhóm chi tiêu – Xem",
+        "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
       },
       "targetsHint": {
         "fixedEndpoint": "Đối với loại kênh này, các mục tiêu không thay đổi phân phối (điểm cuối được sửa). Chúng lọc các sự kiện nào được ghi trong dấu vết kiểm toán cho mỗi người nhận.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Thí nghiệm - Quản lý",
       "traceCapture": "Nội dung theo dõi – Bật và xóa",
       "traceRead": "Nội dung theo dõi – Xem",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Nhóm chi tiêu – Xem",
+      "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
     },
     "errors": {
       "loadFailed": "Không thể tải vai trò",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Nhóm chi tiêu",
+      "subtitle": "Một giới hạn chung cho nhiều Router: tổ chức > nhóm",
+      "noPermission": "Bạn không có quyền xem nhóm chi tiêu.",
+      "count": "{{count}} nhóm chi tiêu",
+      "count_other": "{{count}} nhóm chi tiêu",
+      "newGroup": "Tạo nhóm chi tiêu mới",
+      "empty": "Chưa có nhóm chi tiêu nào. Tạo nhóm để đặt giới hạn chi tiêu cho nhiều Router cùng lúc.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Không có Router nào",
+      "noLimits": "Không giới hạn: nhóm này không chặn gì cả",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Đã đạt giới hạn",
+      "actions": "Hành động cho",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Xóa nhóm chi tiêu \"{{name}}\"? Các Router của nhóm này sẽ không còn bị giới hạn nữa.",
+      "deleteConfirmChildren": "Xóa nhóm chi tiêu \"{{name}}\"? Các Router của nhóm này sẽ không còn bị giới hạn nữa, các nhóm con sẽ chuyển lên nhóm cha."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Tạo nhóm chi tiêu mới",
+      "editTitle": "Chỉnh sửa nhóm chi tiêu",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "Tên là bắt buộc",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Nhóm cha",
+      "parentNone": "Không có (cấp cao nhất)",
+      "parentHint": "Giới hạn của nhóm cha cũng áp dụng cho các Router của nhóm này.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Chọn Router…",
+      "routersHint": "Một Router chỉ thuộc một nhóm. Orchestrators và router passthrough không thể tham gia.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Giới hạn tổng chi tiêu (tất cả model) của các Router trong nhóm và các nhóm con. Khi đạt đến, các Router đó sẽ bị từ chối cho đến khi cửa sổ được làm mới.",
+      "discardConfirm": "Hủy các thay đổi của bạn?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Tải nhóm chi tiêu thất bại",
+      "saveFailed": "Lưu nhóm chi tiêu thất bại",
+      "deleteFailed": "Xóa nhóm chi tiêu thất bại"
     }
   }
 }

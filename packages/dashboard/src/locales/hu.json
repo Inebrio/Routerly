@@ -30,7 +30,7 @@
       "connectApp": "Alkalmazás csatlakoztatása",
       "help": "Segítség",
       "signOut": "Kijelentkezés",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Kiadási csoportok"
     },
     "banner": {
       "permissionWarning": "Néhány konfigurációs fájlnak megengedő hozzáférése van ({{files}}). Az indítás és a kérések még mindig működnek. Javítsa ki a Beállítások → Biztonság menüből, vagy amikor kényelmes, a gazda fájlrendszeréből.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Kísérletek – Kezelés",
         "traceCapture": "Trace tartalom – Engedélyezés és törlés",
         "traceRead": "Trace tartalom – Megtekintés",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Kiadási csoportok – Olvasás",
+        "spendGroupsManage": "Kiadási csoportok – Kezelés"
       },
       "targetsHint": {
         "fixedEndpoint": "Ennél a csatornatípusnál a célok nem befolyásolják az szállítást (a végpont rögzített). Az auditnaplóban szűrik az eseményeket címzenként.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Kísérletek – Kezelés",
       "traceCapture": "Nyomkövetés tartalma – Engedélyezés és törlés",
       "traceRead": "Nyomkövetés tartalma – Megtekintés",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Kiadási csoportok – Olvasás",
+      "spendGroupsManage": "Kiadási csoportok – Kezelés"
     },
     "errors": {
       "loadFailed": "Az szerepkörök betöltése sikertelen",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Kiadási csoportok",
+      "subtitle": "Egy plafon több Router számára: szervezet > csapat",
+      "noPermission": "Nincs jogosultságod a kiadási csoportok megtekintéséhez.",
+      "count": "{{count}} kiadási csoport",
+      "count_other": "{{count}} kiadási csoport",
+      "newGroup": "Új kiadási csoport",
+      "empty": "Még nincs kiadási csoport. Hozz létre egyet, hogy több Router költését együtt szabályozhasd.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Nincsenek routerek",
+      "noLimits": "Nincsenek limitek: ez a csoport semmit sem korlátoz",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Limit elérve",
+      "actions": "Műveletek ehhez:",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva.",
+      "deleteConfirmChildren": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva, a gyermekcsoportok pedig a szülőhöz kerülnek feljebb."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Új kiadási csoport",
+      "editTitle": "Kiadási csoport szerkesztése",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "A név megadása kötelező",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Szülő csoport",
+      "parentNone": "Nincs (legfelső szint)",
+      "parentHint": "A szülő limitjei erre a csoport routereire is érvényesek.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Routerek kiválasztása…",
+      "routersHint": "Egy router csak egy csoporthoz tartozhat. Orchestrator és Passthrough routerek nem csatlakozhatnak.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Korlátozza a csoport routereinek és gyermekeinek teljes költését (összes modell). Amikor a limit elérve, az érintett routerek el lesznek utasítva az időablak újraindulásáig.",
+      "discardConfirm": "Elveted a módosításokat?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Nem sikerült betölteni a kiadási csoportokat",
+      "saveFailed": "Nem sikerült elmenteni a kiadási csoportot",
+      "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
     }
   }
 }

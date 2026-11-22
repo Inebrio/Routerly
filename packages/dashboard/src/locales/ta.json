@@ -30,7 +30,7 @@
       "connectApp": "பயன்பாட்டை இணைக்கவும்",
       "help": "உதவி",
       "signOut": "வெளியேறு",
-      "spendGroups": "Spend groups"
+      "spendGroups": "செலவு குழுக்கள்"
     },
     "banner": {
       "permissionWarning": "சில கட்டமைப்பு கோப்புகளுக்கு அனுமதிக்க கூடிய அணுகல் உள்ளது ({{files}})। தொடக்கம் மற்றும் கோரிக்கைகள் இன்னும் சரியாக வேலை செய்கின்றன. அமைப்புகள் → பாதுகாப்பு இலிருந்து சரிசெய்யவும், அல்லது வசதியான போது ஹோஸ்ட் கோப்பு முறைமையிலிருந்து சரிசெய்யவும்.",
@@ -959,8 +959,8 @@
         "experimentsManage": "சோதனைகள் – நிர்வகம்",
         "traceCapture": "தடய உள்ளடக்கம் – இயக்கவும் மற்றும் நீக்கவும்",
         "traceRead": "தடய உள்ளடக்கம் – பார்வையிடவும்",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "செலவு குழுக்கள் – படிக்க",
+        "spendGroupsManage": "செலவு குழுக்கள் – மேலாண்மை"
       },
       "targetsHint": {
         "fixedEndpoint": "இந்த சிறை வகை, இலக்கங்கள் வழங்கல் மாற்றாக (endpoint நிலைநிறுத்தப்பட்ட). அவை பற்று என்ற நிகழ்வுகளை அள்ள சொல்ல ஒவ்வொரு பெறுநர் மாற்ற.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "प्रयोग — प्रबंधित करें",
       "traceCapture": "தொடர் உள்ளடக்கம் – செயல்படுத்து மற்றும் அழி",
       "traceRead": "தொடர் உள்ளடக்கம் – காண்க",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "செலவு குழுக்கள் – படிக்க",
+      "spendGroupsManage": "செலவு குழுக்கள் – மேலாண்மை"
     },
     "errors": {
       "loadFailed": "भूमिकाओं को लोड करने में विफल",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "செலவு குழுக்கள்",
+      "subtitle": "ஒற்றை வரம்பு பல Routerகளால் பகிரப்பட்டுள்ளன: அமைப்பு > குழு",
+      "noPermission": "செலவு குழுக்களைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.",
+      "count": "{{count}} செலவுக் குழு",
+      "count_other": "{{count}} செலவு குழுக்கள்",
+      "newGroup": "புதிய செலவு குழு",
+      "empty": "இன்னும் செலவு குழுக்கள் இல்லை. பல Routerகளின் செலவை ஒன்றாக கட்டுப்படுத்த உருவாக்கவும்.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Routerக்கள் இல்லை",
+      "noLimits": "வரம்புகள் இல்லை: இந்த குழு எதையும் தடுக்காது",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "வரம்பு சென்றடைந்தது",
+      "actions": "செயல்கள்",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "“{{name}}” செலவு குழுவை அழிக்கவா? அதன் Routerகள் இனி இது மூலம் கட்டுப்படுத்தப்படாது.",
+      "deleteConfirmChildren": "“{{name}}” செலவு குழுவை அழிக்கவா? அதன் Routerகள் இனி இது மூலம் கட்டுப்படுத்தப்படாது, அதன் உட்பிரிவு குழுக்கள் அதன் பெற்றோருக்குச் செல்லும்."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "புதிய செலவு குழு",
+      "editTitle": "செலவு குழுவைத் திருத்து",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "பெயர் அவசியம் தேவை",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "பெற்றோர் குழு",
+      "parentNone": "இல்லை (சிறந்த நிலை)",
+      "parentHint": "பெற்றோர் குழுவின் வரம்புகள் இந்த குழுவின் Routerகளிலும் பயன்படுத்தப்படும்.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Routerக்களைத் தேர்வு செய்யவும்…",
+      "routersHint": "ஒரு Router ஒரு குழுவில் மட்டுமே சேர முடியும். Orchestrators மற்றும் Passthrough Routerக்கள் சேர முடியாது.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "இந்த குழுவின் Routerகளும் அதன் உட்பிரிவு குழுக்களும் மொத்த செலவை (அனைத்து மாதிரிகள்) கட்டுப்படுத்தவும். ஒரு வரம்பை அடைந்தால், அந்த Routerகள் சாளரத்தின் மீண்டும் அமைப்பு வரை நிராகரிக்கப்படும்.",
+      "discardConfirm": "உங்கள் மாற்றங்களை கைவிடவா?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "செலவு குழுக்களை ஏற்ற முடியவில்லை",
+      "saveFailed": "செலவு குழுவை சேமிக்க முடியவில்லை",
+      "deleteFailed": "செலவு குழுவை அழிக்க முடியவில்லை"
     }
   }
 }

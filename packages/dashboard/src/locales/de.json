@@ -30,7 +30,7 @@
       "connectApp": "App verbinden",
       "help": "Hilfe",
       "signOut": "Abmelden",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Ausgabegruppen"
     },
     "banner": {
       "permissionWarning": "Einige Konfigurationsdateien haben permissive Zugriffsrechte ({{files}}). Start und Anfragen funktionieren weiterhin. Behebe dies in Einstellungen → Sicherheit oder im Dateisystem des Hosts, wenn es passt.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Experimente – Verwalten",
         "traceCapture": "Trace-Inhalt – Aktivieren und Löschen",
         "traceRead": "Trace-Inhalt – Anzeigen",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Ausgabegruppen – Lesen",
+        "spendGroupsManage": "Ausgabegruppen – Verwalten"
       },
       "targetsHint": {
         "fixedEndpoint": "Für diesen Kanaltyp ändern Ziele die Zustellung nicht (der Endpunkt ist fest). Sie filtern, welche Ereignisse pro Empfänger im Audit-Trail protokolliert werden.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Experimente – Verwalten",
       "traceCapture": "Trace-Inhalt – Aktivieren und löschen",
       "traceRead": "Trace-Inhalt – Anzeigen",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Ausgabegruppen – Lesen",
+      "spendGroupsManage": "Ausgabegruppen – Verwalten"
     },
     "errors": {
       "loadFailed": "Rollen konnten nicht geladen werden",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Ausgabegruppen",
+      "subtitle": "Eine Obergrenze für mehrere Router: Organisation > Team",
+      "noPermission": "Sie haben keine Berechtigung, Ausgabegruppen anzusehen.",
+      "count": "{{count}} Ausgabegruppe",
+      "count_other": "{{count}} Ausgabegruppen",
+      "newGroup": "Neue Ausgabegruppe",
+      "empty": "Noch keine Ausgabegruppen. Erstellen Sie eine, um die Ausgaben mehrerer Router gemeinsam zu begrenzen.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Keine Router",
+      "noLimits": "Keine Limits: Diese Gruppe blockiert nichts",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Limit erreicht",
+      "actions": "Aktionen für",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt.",
+      "deleteConfirmChildren": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt und untergeordnete Gruppen werden zur übergeordneten Gruppe verschoben."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Neue Ausgabegruppe",
+      "editTitle": "Ausgabegruppe bearbeiten",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "Name ist erforderlich",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Übergeordnete Gruppe",
+      "parentNone": "Keine (oberste Ebene)",
+      "parentHint": "Die Limits der übergeordneten Gruppe gelten auch für die Router dieser Gruppe.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Router auswählen…",
+      "routersHint": "Ein Router kann nur zu einer Gruppe gehören. Orchestratoren und Passthrough-Router können nicht beitreten.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Begrenzen Sie die gesamten Ausgaben (alle Modelle) der Router dieser Gruppe und ihrer Untergruppen. Wird ein Limit erreicht, werden diese Router bis zur Rücksetzung der Periode abgelehnt.",
+      "discardConfirm": "Änderungen verwerfen?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Ausgabegruppen konnten nicht geladen werden",
+      "saveFailed": "Ausgabegruppe konnte nicht gespeichert werden",
+      "deleteFailed": "Ausgabegruppe konnte nicht gelöscht werden"
     }
   }
 }

@@ -30,7 +30,7 @@
       "connectApp": "Conectar app",
       "help": "Ajuda",
       "signOut": "Sair",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Grupos de gastos"
     },
     "banner": {
       "permissionWarning": "Alguns arquivos de configuração têm acesso permissivo ({{files}}). Inicialização e solicitações ainda funcionam. Corrija isso em Configurações → Segurança, ou do sistema de arquivos do host quando for conveniente.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Experimentos - Gerenciar",
         "traceCapture": "Conteúdo do rastro – Permitir e excluir",
         "traceRead": "Conteúdo do rastro – Visualizar",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Grupos de gastos – Leitura",
+        "spendGroupsManage": "Grupos de gastos – Gerenciar"
       },
       "targetsHint": {
         "fixedEndpoint": "Para este tipo de canal, os destinos não alteram a entrega (o endpoint é fixo). Eles filtram quais eventos são registrados no trilho de auditoria por destinatário.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Experimentos - Gerenciar",
       "traceCapture": "Conteúdo do trace – Ativar e excluir",
       "traceRead": "Conteúdo do trace – Visualizar",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Grupos de gastos – Leitura",
+      "spendGroupsManage": "Grupos de gastos – Gerenciar"
     },
     "errors": {
       "loadFailed": "Falha ao carregar funções",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Grupos de gastos",
+      "subtitle": "Um limite compartilhado por vários routers: organização > equipe",
+      "noPermission": "Você não tem permissão para ver grupos de gastos.",
+      "count": "{{count}} grupo de gastos",
+      "count_other": "{{count}} grupos de gastos",
+      "newGroup": "Novo grupo de gastos",
+      "empty": "Nenhum grupo de gastos ainda. Crie um para limitar o gasto de vários routers juntos.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Nenhum router",
+      "noLimits": "Sem limites: este grupo não bloqueia nada",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Limite atingido",
+      "actions": "Ações para",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele.",
+      "deleteConfirmChildren": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele, e seus grupos filhos passarão para o pai."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Novo grupo de gastos",
+      "editTitle": "Editar grupo de gastos",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "O nome é obrigatório",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Grupo pai",
+      "parentNone": "Nenhum (nível superior)",
+      "parentHint": "Os limites do pai também se aplicam aos routers deste grupo.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Selecione routers…",
+      "routersHint": "Um router pertence apenas a um grupo. Orquestradores e routers passthrough não podem participar.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Limite o gasto total (todos os modelos) dos routers do grupo e de seus grupos filhos. Ao alcançar um limite, esses routers serão bloqueados até que a janela seja reiniciada.",
+      "discardConfirm": "Descartar suas alterações?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Falha ao carregar grupos de gastos",
+      "saveFailed": "Falha ao salvar o grupo de gastos",
+      "deleteFailed": "Falha ao excluir o grupo de gastos"
     }
   }
 }

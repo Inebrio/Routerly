@@ -30,7 +30,7 @@
       "connectApp": "Pripojiť aplikáciu",
       "help": "Pomoc",
       "signOut": "Odhlásiť sa",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Skupiny výdavkov"
     },
     "banner": {
       "permissionWarning": "Niektoré konfiguračné súbory majú prístupné oprávnenia ({{files}}). Spustenie a požiadavky stále fungujú. Opravte to z Nastavenia → Bezpečnosť, alebo zo súborového systému hostiteľa, keď je to vhodné.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Experimenty – Spravovať",
         "traceCapture": "Obsah trás – Povoliť a vymazať",
         "traceRead": "Obsah trás – Zobraziť",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Skupiny výdavkov – čítanie",
+        "spendGroupsManage": "Skupiny výdavkov – správa"
       },
       "targetsHint": {
         "fixedEndpoint": "Pre tento typ kanála sa ciele nezmenia na doručovanie (koncový bod je pevný). Filtrujú, ktoré udalosti sú zaznamenané v auditnom zázname na príjemcu.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Experimenty – Spravovať",
       "traceCapture": "Zachytávanie záznamu – Povoliť a zmazať",
       "traceRead": "Záznam – Zobraziť",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Skupiny výdavkov – čítanie",
+      "spendGroupsManage": "Skupiny výdavkov – správa"
     },
     "errors": {
       "loadFailed": "Nepodarilo sa načítať role",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Skupiny výdavkov",
+      "subtitle": "Jeden strop, ktorý zdieľa viacero routerov: organizácia > tím",
+      "noPermission": "Nemáte oprávnenie na zobrazenie skupín výdavkov.",
+      "count": "{{count}} skupina výdavkov",
+      "count_other": "{{count}} skupín výdavkov",
+      "newGroup": "Nová skupina výdavkov",
+      "empty": "Zatiaľ žiadne skupiny výdavkov. Vytvorte jednu a obmedzte výdavky viacerých routerov spolu.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Žiadne routery",
+      "noLimits": "Bez limitov: táto skupina nič neblokuje",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Limit dosiahnutý",
+      "actions": "Akcie pre",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené.",
+      "deleteConfirmChildren": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené a jej podskupiny sa presunú k nadradenej skupine."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Nová skupina výdavkov",
+      "editTitle": "Upraviť skupinu výdavkov",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "Názov je povinný",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Nadradená skupina",
+      "parentNone": "Žiadna (najvyššia úroveň)",
+      "parentHint": "Limity nadradenej skupiny platia aj pre routery tejto skupiny.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Vyberte routery…",
+      "routersHint": "Router môže patriť iba do jednej skupiny. Orchestrátory a passthrough routery nemožno pridať.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Obmedzte celkové náklady (všetky modely) routerov tejto skupiny a jej podskupín. Ak sa niektorý z limitov dosiahne, tieto routery budú odmietnuté až do obnovenia okna.",
+      "discardConfirm": "Zahodiť vaše zmeny?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Nepodarilo sa načítať skupiny výdavkov",
+      "saveFailed": "Nepodarilo sa uložiť skupinu výdavkov",
+      "deleteFailed": "Nepodarilo sa zmazať skupinu výdavkov"
     }
   }
 }

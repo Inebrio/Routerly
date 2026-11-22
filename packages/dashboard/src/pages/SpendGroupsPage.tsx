@@ -209,11 +209,13 @@ export function SpendGroupsPage() {
                         </td>
                         <td>
                           {canManage && (
-                            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, alignItems: 'center' }}>
+                              <button type="button" className="btn btn-sm btn-secondary" onClick={() => open(g)} aria-label={`${t('spendGroups.list.edit')} ${g.name}`}>
+                                <Pencil size={14} /> {t('spendGroups.list.edit')}
+                              </button>
                               <ActionMenu
                                 ariaLabel={`${t('spendGroups.list.actions')} ${g.name}`}
                                 items={[
-                                  { key: 'edit', label: t('spendGroups.list.edit'), icon: <Pencil size={14} />, onSelect: () => open(g) },
                                   { key: 'delete', label: t('spendGroups.list.delete'), icon: <Trash2 size={14} />, danger: true, onSelect: () => remove(g) },
                                 ]}
                               />

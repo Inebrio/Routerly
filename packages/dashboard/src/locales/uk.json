@@ -30,7 +30,7 @@
       "connectApp": "Підключити програму",
       "help": "Довідка",
       "signOut": "Вийти",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Групи витрат"
     },
     "banner": {
       "permissionWarning": "Деякі файли конфігурації мають дозвільний доступ ({{files}}). Запуск і запити все ще працюють. Виправте це в розділі Налаштування → Безпека, або в файловій системі хоста, коли це зручно.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Експерименти керування",
         "traceCapture": "Вміст трас – Увімкнення та видалення",
         "traceRead": "Вміст трас – Перегляд",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Групи витрат – Перегляд",
+        "spendGroupsManage": "Групи витрат – Управління"
       },
       "targetsHint": {
         "fixedEndpoint": "Для цього типу каналу цілі не змінюють доставку (кінцева точка закріплена). Вони фільтрують, які підії записуються у журнал аудиту на отримувача.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Експерименти керування",
       "traceCapture": "Захоплення трасування – Увімкнути та видалити",
       "traceRead": "Трасування – Перегляд",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Групи витрат – Перегляд",
+      "spendGroupsManage": "Групи витрат – Управління"
     },
     "errors": {
       "loadFailed": "Не вдалось завантажити ролі",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Групи витрат",
+      "subtitle": "Один ліміт для кількох роутерів: організація > команда",
+      "noPermission": "Ви не маєте дозволу переглядати групи витрат.",
+      "count": "{{count}} група витрат",
+      "count_other": "{{count}} груп витрат",
+      "newGroup": "Нова група витрат",
+      "empty": "Груп ще немає. Створіть одну, щоб обмежити витрати кількох роутерів разом.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Немає роутерів",
+      "noLimits": "Без лімітів: ця група нічого не блокує",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Ліміт досягнуто",
+      "actions": "Дії для",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Видалити групу витрат \"{{name}}\"? Її роутери більше не матимуть обмеження.",
+      "deleteConfirmChildren": "Видалити групу витрат \"{{name}}\"? Її роутери більше не матимуть обмеження, а дочірні групи перейдуть до батьківської."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Нова група витрат",
+      "editTitle": "Редагування групи витрат",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "Потрібна назва",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Батьківська група",
+      "parentNone": "Немає (верхній рівень)",
+      "parentHint": "Ліміти батьківської групи також діють для роутерів цієї групи.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Оберіть роутери…",
+      "routersHint": "Роутер може бути лише в одній групі. Оркестратори й пасстуру роутери не можуть бути додані.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Обмежте загальні витрати (всі моделі) роутерів цієї групи та її дочірніх груп. Якщо один з лімітів досягнуто — ці роутери блокуються до оновлення періоду.",
+      "discardConfirm": "Відхилити зміни?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Не вдалося завантажити групи витрат",
+      "saveFailed": "Не вдалося зберегти групу витрат",
+      "deleteFailed": "Не вдалося видалити групу витрат"
     }
   }
 }

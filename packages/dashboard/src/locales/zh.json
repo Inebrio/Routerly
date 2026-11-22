@@ -30,7 +30,7 @@
       "connectApp": "连接应用",
       "help": "帮助",
       "signOut": "登出",
-      "spendGroups": "Spend groups"
+      "spendGroups": "消费组"
     },
     "banner": {
       "permissionWarning": "某些配置文件具有宽松的访问权限 ({{files}})。启动和请求仍然有效。从设置 → 安全中进行修复，或在方便时从主机文件系统中进行修复.",
@@ -959,8 +959,8 @@
         "experimentsManage": "实验 - 管理",
         "traceCapture": "跟踪内容 – 启用并删除",
         "traceRead": "跟踪内容 – 查看",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "消费组 - 读取",
+        "spendGroupsManage": "消费组 - 管理"
       },
       "targetsHint": {
         "fixedEndpoint": "对于此频道类型，目标不改变传递(端点是固定的)。它们按接收者过滤在审计跟踪中记录的事件。",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "实验 - 管理",
       "traceCapture": "跟踪内容 – 启用和删除",
       "traceRead": "跟踪内容 – 查看",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "消费组 - 读取",
+      "spendGroupsManage": "消费组 - 管理"
     },
     "errors": {
       "loadFailed": "未能加载角色",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "消费组",
+      "subtitle": "多个 Router 共用一个上限：组织 > 团队",
+      "noPermission": "你没有查看消费组的权限。",
+      "count": "{{count}} 个消费组",
+      "count_other": "{{count}} 个消费组",
+      "newGroup": "新建消费组",
+      "empty": "尚无消费组。创建一个即可为多个 Router 设置共同的支出上限。",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "无 Router",
+      "noLimits": "无上限：此组不做阻断",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "已达上限",
+      "actions": "操作",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",
+      "deleteConfirmChildren": "删除消费组“{{name}}”？其 Router 将不再受其上限制约，子组将上移到其父级。"
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "新建消费组",
+      "editTitle": "编辑消费组",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "名称不能为空",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "父组",
+      "parentNone": "无（顶级）",
+      "parentHint": "父组的限制同样适用于本组下的 Router。",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "选择 Router…",
+      "routersHint": "一个 Router 只能属于一个组。Orchestrator 和 Passthrough Router 无法加入。",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "为本组及其子组下的 Router 设定总支出上限（覆盖所有模型）。任一上限达到后，这些 Router 会被拒绝，直至窗口重置。",
+      "discardConfirm": "放弃更改？",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "加载消费组失败",
+      "saveFailed": "保存消费组失败",
+      "deleteFailed": "删除消费组失败"
     }
   }
 }

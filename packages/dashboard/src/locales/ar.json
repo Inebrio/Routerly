@@ -30,7 +30,7 @@
       "connectApp": "ربط تطبيق",
       "help": "المساعدة",
       "signOut": "تسجيل الخروج",
-      "spendGroups": "Spend groups"
+      "spendGroups": "مجموعات الإنفاق"
     },
     "banner": {
       "permissionWarning": "بعض ملفات الإعدادات لها صلاحيات سماحة ({{files}}). يعمل بدء التشغيل والطلبات بشكل طبيعي. إصلاحه من الإعدادات → الأمان، أو من نظام الملفات على المضيف عند الحاجة.",
@@ -959,8 +959,8 @@
         "experimentsManage": "التجارب – إدارة",
         "traceCapture": "محتوى التتبع – التمكين والحذف",
         "traceRead": "محتوى التتبع – العرض",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "مجموعات الإنفاق – قراءة",
+        "spendGroupsManage": "مجموعات الإنفاق – إدارة"
       },
       "targetsHint": {
         "fixedEndpoint": "بالنسبة لهذا النوع من القنوات، لا تغيّر الوجهات آلية التسليم (النقطة النهائية ثابتة). إنها تُصفّي الأحداث التي تُسجَّل في سجل التدقيق لكل مستلم.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "التجارب – إدارة",
       "traceCapture": "محتوى التتبع – تفعيل وحذف",
       "traceRead": "محتوى التتبع – عرض",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "مجموعات الإنفاق – قراءة",
+      "spendGroupsManage": "مجموعات الإنفاق – إدارة"
     },
     "errors": {
       "loadFailed": "تعذّر تحميل الأدوار",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "مجموعات الإنفاق",
+      "subtitle": "سقف واحد مشترك بين عدة Routers: المؤسسة > الفريق",
+      "noPermission": "ليست لديك صلاحية لعرض مجموعات الإنفاق.",
+      "count": "مجموعة إنفاق {{count}}",
+      "count_other": "{{count}} مجموعات إنفاق",
+      "newGroup": "مجموعة إنفاق جديدة",
+      "empty": "لا توجد مجموعات إنفاق بعد. أنشئ واحدة لتحديد سقف إنفاق عدة Routers معًا.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "لا توجد Routers",
+      "noLimits": "بدون حدود: هذه المجموعة لا تحجب أي شيء",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "تم بلوغ الحد",
+      "actions": "إجراءات لـ",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "حذف مجموعة الإنفاق \"{{name}}\"؟ Routers التابعة لها لن تكون محددة بسقفها بعد الآن.",
+      "deleteConfirmChildren": "حذف مجموعة الإنفاق \"{{name}}\"؟ Routers التابعة لها لن تكون محددة بسقفها بعد الآن، وستنتقل مجموعاتها الفرعية إلى المجموعة الأم مباشرة."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "مجموعة إنفاق جديدة",
+      "editTitle": "تعديل مجموعة الإنفاق",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "الاسم مطلوب",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "المجموعة الأم",
+      "parentNone": "لا يوجد (مستوى أعلى)",
+      "parentHint": "حدود المجموعة الأم تُطبّق أيضًا على Routers هذه المجموعة.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "اختر Routers…",
+      "routersHint": "كل Router ينتمي لمجموعة واحدة فقط. لا يمكن لل Orchestrators وPassthrough Routers الانضمام.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "ضع سقفًا لإجمالي الإنفاق (جميع النماذج) لRouters هذه المجموعة ومجموعاتها الفرعية. عند بلوغ الحد، تُرفض الطلبات حتى يُعاد تعيين الفترة.",
+      "discardConfirm": "هل تريد تجاهل التغييرات؟",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "فشل في تحميل مجموعات الإنفاق",
+      "saveFailed": "فشل في حفظ مجموعة الإنفاق",
+      "deleteFailed": "فشل في حذف مجموعة الإنفاق"
     }
   }
 }

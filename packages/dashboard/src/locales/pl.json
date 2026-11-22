@@ -30,7 +30,7 @@
       "connectApp": "Podłącz aplikację",
       "help": "Pomoc",
       "signOut": "Wyloguj się",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Grupy wydatków"
     },
     "banner": {
       "permissionWarning": "Kilka plików konfiguracyjnych ma permisywny dostęp ({{files}}). Uruchamianie i żądania nadal działają. Napraw to z Ustawienia → Bezpieczeństwo, lub z systemu plików hosta, gdy jest to wygodne.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Eksperymenty – Zarządzaj",
         "traceCapture": "Zawartość śladów – Włączanie i usuwanie",
         "traceRead": "Zawartość śladów – Podgląd",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Grupy wydatków – odczyt",
+        "spendGroupsManage": "Grupy wydatków – zarządzanie"
       },
       "targetsHint": {
         "fixedEndpoint": "Dla tego typu kanału docelowe nie zmieniają dostarczania (punkt końcowy jest ustalony). Filtrują, które zdarzenia są rejestrowane w dzienniku audytu na odbiornika.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Eksperymenty – Zarządzaj",
       "traceCapture": "Przechwytywanie śladu – Włącz i usuń",
       "traceRead": "Przeglądanie zawartości śladu",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Grupy wydatków – odczyt",
+      "spendGroupsManage": "Grupy wydatków – zarządzanie"
     },
     "errors": {
       "loadFailed": "Nie udało się załadować role",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Grupy wydatków",
+      "subtitle": "Jeden limit dzielony przez kilka Routerów: organizacja > zespół",
+      "noPermission": "Nie masz uprawnień do przeglądania grup wydatków.",
+      "count": "{{count}} grupa wydatków",
+      "count_other": "{{count}} grupy wydatków",
+      "newGroup": "Nowa grupa wydatków",
+      "empty": "Brak grup wydatków. Utwórz jedną, aby ograniczyć wydatki kilku Routerów jednocześnie.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Brak Routerów",
+      "noLimits": "Brak limitów: ta grupa niczego nie blokuje",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Limit osiągnięty",
+      "actions": "Akcje dla",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem.",
+      "deleteConfirmChildren": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem, a grupy podrzędne zostaną przeniesione wyżej."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Nowa grupa wydatków",
+      "editTitle": "Edytuj grupę wydatków",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "Nazwa jest wymagana",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Grupa nadrzędna",
+      "parentNone": "Brak (główny poziom)",
+      "parentHint": "Limity grupy nadrzędnej także obowiązują Routery tej grupy.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Wybierz Routery…",
+      "routersHint": "Router może należeć tylko do jednej grupy. Orkiestratory i Routery Passthrough nie mogą dołączyć.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Ustal limit całkowity dla wszystkich modeli Routerów tej grupy i jej grup podrzędnych. Po osiągnięciu limitu Routery będą odrzucane do resetowania okna.",
+      "discardConfirm": "Odrzucić zmiany?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Nie udało się wczytać grup wydatków",
+      "saveFailed": "Nie udało się zapisać grupy wydatków",
+      "deleteFailed": "Nie udało się usunąć grupy wydatków"
     }
   }
 }

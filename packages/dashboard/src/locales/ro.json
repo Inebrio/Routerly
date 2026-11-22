@@ -30,7 +30,7 @@
       "connectApp": "Conectează aplicație",
       "help": "Ajutor",
       "signOut": "Ieșire",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Grupuri de cheltuieli"
     },
     "banner": {
       "permissionWarning": "Unele fișiere de configurare au acces permisiv ({{files}}). Pornirea și cererile continuă să funcționeze. Remediați din Setări → Securitate, sau din sistemul de fișiere al gazdei când este convenabil.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Experimente – Gestionare",
         "traceCapture": "Conținut trasări – Permite și șterge",
         "traceRead": "Conținut trasări – Vizualizează",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Grupuri de cheltuieli – Citire",
+        "spendGroupsManage": "Grupuri de cheltuieli – Administrare"
       },
       "targetsHint": {
         "fixedEndpoint": "Pentru acest tip de canal, țintele nu schimbă livrarea (punct terminal este fix). Filtrează care evenimente sunt înregistrate în pista de audit per destinatar.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Experimente – Gestionare",
       "traceCapture": "Capturare conținut trace – Activare și ștergere",
       "traceRead": "Conținut trace – Vizualizare",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Grupuri de cheltuieli – Citire",
+      "spendGroupsManage": "Grupuri de cheltuieli – Administrare"
     },
     "errors": {
       "loadFailed": "Nu s-a putut încărca roluri",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Grupuri de cheltuieli",
+      "subtitle": "Un plafon partajat de mai mulți routeri: organizație > echipă",
+      "noPermission": "Nu aveți permisiunea de a vedea grupurile de cheltuieli.",
+      "count": "{{count}} grup de cheltuieli",
+      "count_other": "{{count}} grupuri de cheltuieli",
+      "newGroup": "Grup de cheltuieli nou",
+      "empty": "Niciun grup de cheltuieli încă. Creează unul pentru a limita cheltuielile mai multor routeri împreună.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Fără routeri",
+      "noLimits": "Fără limite: acest grup nu blochează nimic",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Limită atinsă",
+      "actions": "Acțiuni pentru",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el.",
+      "deleteConfirmChildren": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el, iar grupurile copil urcă la părintele său."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Grup de cheltuieli nou",
+      "editTitle": "Editează grupul de cheltuieli",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "Numele este obligatoriu",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Grup părinte",
+      "parentNone": "Niciunul (nivel superior)",
+      "parentHint": "Limitele părintelui se aplică și routerilor acestui grup.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Selectează routeri…",
+      "routersHint": "Un router aparține doar unui singur grup. Orchestratorii și routerii Passthrough nu pot fi adăugați.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Limitează cheltuiala totală (toate modelele) a routerilor din grup și a grupurilor copil. Când una este atinsă, routerii aceia nu mai pot fi folosiți până la resetarea ferestrei.",
+      "discardConfirm": "Renunți la modificări?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Nu s-au putut încărca grupurile de cheltuieli",
+      "saveFailed": "Nu s-a putut salva grupul de cheltuieli",
+      "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
     }
   }
 }

@@ -60,6 +60,7 @@ describe('SpendGroupsPage', () => {
     await waitFor(() => expect(screen.getByText('Acme')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /New spend group/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Edit / })).toBeNull();
   });
 
   it('without read permission it shows the notice and makes no request', async () => {
@@ -98,5 +99,16 @@ describe('SpendGroupsPage', () => {
     await user.click(screen.getByRole('menuitem', { name: /Delete/ }));
     await user.click(screen.getByRole('button', { name: /Confirm|Delete/, hidden: false }));
     await waitFor(() => expect(mockDelete).toHaveBeenCalledWith('g-team'));
+  });
+
+  it('edit is a visible row action, not in the ⋯ menu, and opens the form filled', async () => {
+    const user = userEvent.setup();
+    render(<SpendGroupsPage />);
+    await user.click(await screen.findByRole('button', { name: 'Actions for Team A' }));
+    expect(screen.queryByRole('menuitem', { name: /Edit/ })).toBeNull();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Edit Team A' }));
+    expect(screen.getByText('Edit spend group')).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Team A');
   });
 });

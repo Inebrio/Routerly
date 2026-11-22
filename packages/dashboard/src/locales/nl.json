@@ -30,7 +30,7 @@
       "connectApp": "App verbinden",
       "help": "Help",
       "signOut": "Afmelden",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Uitgaven groepen"
     },
     "banner": {
       "permissionWarning": "Sommige configuratiebestanden hebben permissieve toegang ({{files}}). Opstarten en aanvragen werken nog steeds. Repareer het vanuit Instellingen → Beveiliging, of vanuit het hostbestandssysteem indien nodig.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Experimenten - Beheren",
         "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
         "traceRead": "Trace-inhoud – Bekijken",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Uitgaven groepen – Lezen",
+        "spendGroupsManage": "Uitgaven groepen – Beheren"
       },
       "targetsHint": {
         "fixedEndpoint": "Voor dit kanaaltype veranderen doelen niet de bezorging (het eindpunt is vast). Ze filteren welke gebeurtenissen in het audit-logboek per ontvanger worden geregistreerd.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Experimenten - Beheren",
       "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
       "traceRead": "Trace-inhoud – Bekijken",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Uitgaven groepen – Lezen",
+      "spendGroupsManage": "Uitgaven groepen – Beheren"
     },
     "errors": {
       "loadFailed": "Kan rollen niet laden",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Uitgaven groepen",
+      "subtitle": "Eén limiet gedeeld door meerdere routers: organisatie > team",
+      "noPermission": "Je hebt geen toestemming om uitgaven groepen te bekijken.",
+      "count": "{{count}} uitgaven groep",
+      "count_other": "{{count}} uitgaven groepen",
+      "newGroup": "Nieuwe uitgaven groep",
+      "empty": "Nog geen uitgaven groepen. Maak er één aan om de uitgaven van meerdere routers samen te beperken.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Geen routers",
+      "noLimits": "Geen limieten: deze groep blokkeert niets",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Limiet bereikt",
+      "actions": "Acties voor",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt.",
+      "deleteConfirmChildren": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt en de subgroepen gaan omhoog naar de bovenliggende groep."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Nieuwe uitgaven groep",
+      "editTitle": "Uitgaven groep bewerken",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "Naam is verplicht",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Bovenliggende groep",
+      "parentNone": "Geen (bovenste niveau)",
+      "parentHint": "De limieten van de bovenliggende groep gelden ook voor de routers van deze groep.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Selecteer routers…",
+      "routersHint": "Een router kan maar tot één groep behoren. Orchestrators en passthrough routers kunnen niet deelnemen.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Beperk de totale uitgaven (alle modellen) van de routers in deze groep en de onderliggende groepen. Zodra een limiet bereikt is, worden deze routers geweigerd tot het venster opnieuw start.",
+      "discardConfirm": "Wijzigingen weggooien?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Uitgaven groepen laden mislukt",
+      "saveFailed": "Uitgaven groep opslaan mislukt",
+      "deleteFailed": "Uitgaven groep verwijderen mislukt"
     }
   }
 }

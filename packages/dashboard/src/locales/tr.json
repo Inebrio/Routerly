@@ -30,7 +30,7 @@
       "connectApp": "Uygulamayı Bağla",
       "help": "Yardım",
       "signOut": "Çıkış Yap",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Harcama grupları"
     },
     "banner": {
       "permissionWarning": "Bazı yapılandırma dosyaları izin verilen erişime sahiptir ({{files}}). Başlatma ve istekler hala çalışıyor. Bunu Ayarlar → Güvenlik bölümünden düzeltin, ya da uygun olduğunda ana bilgisayar dosya sisteminden düzeltin.",
@@ -959,8 +959,8 @@
         "experimentsManage": "Deneyler – Yönet",
         "traceCapture": "İz içeriği – Etkinleştir ve sil",
         "traceRead": "İz içeriği – Görüntüle",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "Harcama grupları – Okuma",
+        "spendGroupsManage": "Harcama grupları – Yönetme"
       },
       "targetsHint": {
         "fixedEndpoint": "Bu kanal türü için, hedefler teslimatı değiştirmez (uç nokta sabitlenmiştir). Bunlar, denetim izini başına alıcı başına yapılan olayları filtreler.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "Deneyler – Yönet",
       "traceCapture": "İz içerik – Etkinleştir ve sil",
       "traceRead": "İz içerik – Görüntüle",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "Harcama grupları – Okuma",
+      "spendGroupsManage": "Harcama grupları – Yönetme"
     },
     "errors": {
       "loadFailed": "Rolleri yüklemek başarısız oldu",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "Harcama grupları",
+      "subtitle": "Birkaç Router tarafından paylaşılan tek bir üst sınır: organizasyon > ekip",
+      "noPermission": "Harcama gruplarını görüntüleme izniniz yok.",
+      "count": "{{count}} harcama grubu",
+      "count_other": "{{count}} harcama grubu",
+      "newGroup": "Yeni harcama grubu",
+      "empty": "Henüz harcama grubu yok. Birkaç Router'ın harcamasını birlikte sınırlamak için bir tane oluşturun.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "Router yok",
+      "noLimits": "Sınır yok: bu grup hiçbir şeyi engellemiyor",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "Sınır aşıldı",
+      "actions": "İşlemler",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak.",
+      "deleteConfirmChildren": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak ve alt gruplar üst gruba taşınacak."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "Yeni harcama grubu",
+      "editTitle": "Harcama grubunu düzenle",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "İsim gerekli",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "Üst grup",
+      "parentNone": "Yok (en üst seviye)",
+      "parentHint": "Üst grubun sınırları bu grubun Router’ları için de geçerlidir.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Router seçin…",
+      "routersHint": "Bir Router yalnızca bir gruba dahil olabilir. Orchestrator ve Passthrough Router gruba dahil edilemez.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "Grubun Router’larının ve alt gruplarının toplam harcamasını (tüm modeller) sınırlayın. Sınır aşıldığında bu Router’lar pencere sıfırlanana kadar reddedilir.",
+      "discardConfirm": "Değişiklikleriniz silinsin mi?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "Harcama grupları yüklenemedi",
+      "saveFailed": "Harcama grubu kaydedilemedi",
+      "deleteFailed": "Harcama grubu silinemedi"
     }
   }
 }

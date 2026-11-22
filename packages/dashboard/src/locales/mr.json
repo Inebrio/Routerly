@@ -30,7 +30,7 @@
       "connectApp": "ऐप कनेक्ट करें",
       "help": "Help",
       "signOut": "साइन आउट",
-      "spendGroups": "Spend groups"
+      "spendGroups": "खर्च गट"
     },
     "banner": {
       "permissionWarning": "काही कॉन्फिगरेशन फाइलांना परवानगीदायक अ‍ॅक्सेस आहे ({{files}})। स्टार्टअप आणि विनंत्या अजूनही कार्य करतात। हे सेटिंग्स → सुरक्षा वरून दुरुस्त करा, किंवा जेव्हा सुविधाजनक असेल तेव्हा होस्ट फाइलसिस्टमवरून दुरुस्त करा.",
@@ -959,8 +959,8 @@
         "experimentsManage": "प्रयोग – व्यवस्थापित करा",
         "traceCapture": "ट्रेस मजकूर – सक्रिय करा आणि हटवा",
         "traceRead": "ट्रेस मजकूर – पाहा",
-        "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsRead": "खर्च गट – वाचन",
+        "spendGroupsManage": "खर्च गट – व्यवस्थापन"
       },
       "targetsHint": {
         "fixedEndpoint": "या चॅनल प्रकारसाठी, लक्ष्य वितरण बदलत नाहीत (एंडपॉइंट निश्चित आहे). ते ऑडिट ट्रेलमध्ये प्रति प्राप्तकर्ता कोण इव्हेंट लॉग केले जातात हे फिल्टर करतात.",
@@ -3149,8 +3149,8 @@
       "experimentsManage": "प्रयोग – व्यवस्थापित करा",
       "traceCapture": "ट्रेस सामग्री – सक्षम करा आणि हटवा",
       "traceRead": "ट्रेस सामग्री – पाहा",
-      "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsRead": "खर्च गट – वाचन",
+      "spendGroupsManage": "खर्च गट – व्यवस्थापन"
     },
     "errors": {
       "loadFailed": "भूमिकांचे लोडिंग अयशस्वी",
@@ -3514,49 +3514,49 @@
   },
   "spendGroups": {
     "list": {
-      "title": "Spend groups",
-      "subtitle": "One ceiling shared by several routers: organization > team",
-      "noPermission": "You don't have permission to view spend groups.",
-      "count": "{{count}} spend group",
-      "count_other": "{{count}} spend groups",
-      "newGroup": "New spend group",
-      "empty": "No spend groups yet. Create one to cap the spend of several routers together.",
+      "title": "खर्च गट",
+      "subtitle": "एकच मर्यादा, अनेक routers साठी: संस्था > टीम",
+      "noPermission": "आपल्याकडे खर्च गट पाहण्याची परवानगी नाही.",
+      "count": "{{count}} खर्च गट",
+      "count_other": "{{count}} खर्च गट",
+      "newGroup": "नवीन खर्च गट",
+      "empty": "अद्याप कोणताही खर्च गट नाही. अनेक routers साठी एकत्र मर्यादा सेट करण्यासाठी नवीन गट तयार करा.",
       "columns": {
         "name": "Group",
         "routers": "Routers",
         "limits": "Limits"
       },
-      "noRouters": "No routers",
-      "noLimits": "No limits: this group blocks nothing",
+      "noRouters": "कोणतेही routers नाहीत",
+      "noLimits": "कोणतीही मर्यादा नाही: हा गट काहीही अडवत नाही",
       "used": "used: {{used}}",
-      "reached": "Limit reached",
-      "actions": "Actions for",
+      "reached": "मर्यादा गाठली आहे",
+      "actions": "कारवाई:",
       "edit": "Edit",
       "delete": "Delete",
-      "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirm": "खर्च गट \"{{name}}\" हटवायचा? त्याचे routers यापुढे या गटाच्या मर्यादेत राहणार नाहीत.",
+      "deleteConfirmChildren": "खर्च गट \"{{name}}\" हटवायचा? त्याचे routers यापुढे या गटाच्या मर्यादेत राहणार नाहीत आणि त्याचे उपगट मुख्य गटात जायचे."
     },
     "form": {
-      "newTitle": "New spend group",
-      "editTitle": "Edit spend group",
+      "newTitle": "नवीन खर्च गट",
+      "editTitle": "खर्च गट संपादित करा",
       "name": "Name",
-      "nameRequired": "Name is required",
+      "nameRequired": "नाव आवश्यक आहे",
       "description": "Description",
-      "parent": "Parent group",
-      "parentNone": "None (top level)",
-      "parentHint": "The parent's limits also apply to this group's routers.",
+      "parent": "मुख्य गट",
+      "parentNone": "कुठलाही नाही (शीर्ष पातळी)",
+      "parentHint": "मुख्य गटाची मर्यादाही या गटातील routers साठी लागू होते.",
       "routers": "Routers",
-      "routersPlaceholder": "Select routers…",
-      "routersHint": "A router belongs to one group only. Orchestrators and passthrough routers cannot join.",
+      "routersPlaceholder": "Routers निवडा…",
+      "routersHint": "एक router फक्त एका गटाचे सदस्य राहू शकतो. Orchestrators आणि passthrough routers सामील होऊ शकत नाहीत.",
       "limits": "Limits",
-      "limitsHint": "Cap the whole spend (all models) of the group's routers and of its child groups. When one is reached, those routers are refused until the window resets.",
-      "discardConfirm": "Discard your changes?",
+      "limitsHint": "या गटाच्या routers आणि उपगटांचा एकत्र खर्च मर्यादित करा (सर्व मॉडेल साठी). मर्यादा गाठली गेल्यास, संबंधित routers नकारले जातील जोपर्यंत विंडो रीसेट होत नाही.",
+      "discardConfirm": "आपल्या बदलांचा त्याग करायचा आहे का?",
       "save": "Save"
     },
     "errors": {
-      "loadFailed": "Failed to load spend groups",
-      "saveFailed": "Failed to save the spend group",
-      "deleteFailed": "Failed to delete the spend group"
+      "loadFailed": "खर्च गट लोड करण्यात अयशस्वी",
+      "saveFailed": "खर्च गट जतन करण्यात अयशस्वी",
+      "deleteFailed": "खर्च गट हटवण्यात अयशस्वी"
     }
   }
 }
