@@ -312,6 +312,8 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Request body parameters the model rejects; the OpenAI adapter removes them before forwarding. */
+  stripParams?: string[];
   /** Where each catalog capability value comes from (URL of the provider page). Absent key = source not declared. */
   capabilitySources?: Partial<Record<CapabilityKey, string>>;
   /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */

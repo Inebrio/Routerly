@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+
+- Catalog: unknown or non-boolean capability flags are dropped with a warning, and `stripParams` is now applied by the OpenAI adapter (e.g. no `temperature` sent to `gpt-5-mini`/`gpt-5-nano`). (ROUT-647)
 ### Added
 - Playground: router selector that uses the router's token without pasting it; new `POST /api/routers/{id}/playground/chat/completions` (`router:read` + `token:read`, token added server-side, streaming supported, error `router_has_no_token`) and CLI `routerly router chat` (ROUT-589).
 
