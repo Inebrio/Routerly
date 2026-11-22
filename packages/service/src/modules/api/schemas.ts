@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COMPACTOR_POLICY_IDS, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -140,6 +140,22 @@ export const compactorConfigSchema = z.object({
   if (cfg.policies.some(p => p.id === 'llm-summary' && p.enabled) && !cfg.summaryModelId) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'summaryModelId is required when llm-summary is enabled', path: ['summaryModelId'] });
   }
+});
+
+// Response rewrite (ROUT-562). That modelId exists among the models is checked by the route: it needs an async registry read.
+export const rewriteConfigSchema = z.object({
+  enabled: z.boolean(),
+  backend: z.enum(REWRITE_BACKENDS).optional(),
+  modelId: z.string().min(1).optional(),
+  intensity: z.enum(REWRITE_INTENSITIES).optional(),
+  timeoutMs: z.number().int().min(1000).max(300_000).optional(),
+  maxInputChars: z.number().int().min(100).max(1_000_000).optional(),
+  maxOutputChars: z.number().int().min(100).max(1_000_000).optional(),
+  maxExtraCostUsd: z.number().min(0).optional(),
+  streamBufferMaxChars: z.number().int().min(100).max(1_000_000).optional(),
+  streamBufferTimeoutMs: z.number().int().min(1000).max(600_000).optional(),
+}).superRefine((cfg, ctx) => {
+  if (cfg.enabled && !cfg.modelId) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelId is required when the rewrite is enabled', path: ['modelId'] });
 });
 
 /** Config of the `context` routing policy (ContextPolicyConfig). Shared by router and profile validation. */

@@ -77,6 +77,8 @@ const OPTIMIZER_COLORS: Record<string, string> = {
   'applied': '#4ade80', 'unchanged': '#94a3b8', 'skipped': '#94a3b8', 'rolled-back': '#f59e0b',
 };
 
+/** Rewrite outcome colours: applied is good, skipped is neutral, fallback means the original was delivered. */
+const REWRITE_COLORS: Record<string, string> = { applied: '#34d399', skipped: '#94a3b8', fallback: '#f59e0b' };
 const COMPACTOR_COLORS: Record<string, string> = {
   'fits': '#94a3b8', 'compacted': '#4ade80', 'applied': '#4ade80', 'noop': '#94a3b8',
   'target-missed': '#f59e0b', 'skipped-class': '#94a3b8', 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
@@ -180,6 +182,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isOptimizerStep = e.message === 'optimizer:step';
   const isCompactorCheck = e.message === 'compactor:check';
   const isCompactorStep = e.message === 'compactor:step';
+  const isRewrite = e.message === 'rewrite:applied' || e.message === 'rewrite:skipped' || e.message === 'rewrite:fallback';
   const isBudgetChecked = e.message === 'budget:checked';
   const isEgressSent   = e.message === 'egress:sent';
   const isPrivacyRouter  = e.message === 'router:privacy';
@@ -188,7 +191,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
-    || isOptimizerStep || isCompactorCheck || isCompactorStep || isBudgetChecked || isEgressSent || isCallConfig
+    || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
@@ -490,7 +493,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             </div>
           ) : (
             <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', padding: '8px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              {(e.details?.failedPolicies ?? []).length > 0 ? t('common.trace.policiesFailed') : t('common.trace.noPolicyData')}
+              {(e.details?.failedPolicies ?? []).length > 0 ? t('common.trace.noPolicyScores') : t('common.trace.noPolicyData')}
             </div>
           )}
 
@@ -742,6 +745,23 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ]} />
         </Box>
 
+      ) : isRewrite ? (
+        <Box
+          color={REWRITE_COLORS[e.message.slice('rewrite:'.length)] ?? '#94a3b8'}
+          title={t('common.trace.rewrite.title')}
+          badge={<Pill text={e.message.slice('rewrite:'.length)} color={REWRITE_COLORS[e.message.slice('rewrite:'.length)] ?? '#94a3b8'} />}
+        >
+          <Facts items={[
+            ...(e.details?.modelId ? [[t('common.trace.rewrite.model'), String(e.details.modelId)] as [string, React.ReactNode]] : []),
+            [t('common.trace.rewrite.version'), String(e.details?.version ?? '')],
+            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.inputTokens != null ? [[t('common.trace.tokens'), `${String(e.details.inputTokens)} → ${String(e.details.outputTokens ?? 0)}`] as [string, React.ReactNode]] : []),
+            ...(e.details?.costUsd != null ? [[t('common.trace.rewrite.cost'), `$${Number(e.details.costUsd).toFixed(6)}`] as [string, React.ReactNode]] : []),
+            ...(e.details?.latencyMs != null ? [[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
+            [t('common.trace.rewrite.verification'), t('common.trace.rewrite.unavailable')],
+          ]} />
+        </Box>
+
       ) : isBudgetChecked ? (
         <Box
           color={e.details?.allowed === false ? '#ef4444' : '#4ade80'}
@@ -773,10 +793,40 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             [t('callConfig.trace.tools'), e.details?.signals?.hasTools ? t('callConfig.trace.yes') : t('callConfig.trace.no')],
             [t('callConfig.trace.messages'), String(e.details?.signals?.messageCount ?? '—')],
             [t('callConfig.trace.thresholds'), `${String(e.details?.thresholds?.mediumFromTokens ?? '—')} / ${String(e.details?.thresholds?.highFromTokens ?? '—')}`],
+            ...(e.details?.signals?.requestedOutputTokens !== undefined
+              ? [[t('callConfig.trace.outputTokens'), String(e.details.signals.requestedOutputTokens)] as [string, string]] : []),
+            ...(e.details?.thresholds?.mediumFromOutputTokens !== undefined || e.details?.thresholds?.highFromOutputTokens !== undefined
+              ? [[t('callConfig.trace.outputThresholds'), `${String(e.details.thresholds.mediumFromOutputTokens ?? '—')} / ${String(e.details.thresholds.highFromOutputTokens ?? '—')}`] as [string, string]] : []),
           ]} />
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {t('callConfig.trace.desired')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}><CallSettingsText settings={e.details?.desired ?? {}} /></span>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(e.details?.policies as any[] | undefined)?.map((p: any, i: number) => (
+            <div key={`p${i}`} data-testid="call-config-trace-policy" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{t(`callConfig.policies.type.${String(p.type)}`)}</span>
+              <span style={{ color: p.status === 'ok' ? 'var(--text-primary)' : 'var(--danger-text, #ef4444)' }}>
+                {p.status === 'ok' ? t(`callConfig.tier.${String(p.tier)}`) : t(`callConfig.trace.policyStatus.${String(p.status)}`)}
+              </span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.policyWeight', { weight: p.weight })}{p.mode === 'values' ? ` · ${t('callConfig.trace.modeValues')}` : ''}{p.model ? ` · ${String(p.model)}` : ''}{p.latencyMs ? ` · ${String(p.latencyMs)} ms` : ''}{typeof p.costUsd === 'number' ? ` · $${p.costUsd.toFixed(5)}` : ''}</span>
+              {p.mode === 'values' && p.status === 'ok' && (
+                <span data-testid="call-config-trace-proposal">
+                  <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.proposal')}:</span>{' '}
+                  <span style={{ color: 'var(--text-primary)' }}><CallSettingsText settings={p.proposed ?? {}} /></span>
+                  {Object.keys(p.adjusted ?? {}).length > 0 && (
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      {' '}({Object.entries(p.adjusted as Record<string, string>).map(([k, v]) => `${t(`callConfig.setting.${k}`)} ${t(`callConfig.trace.adjusted.${v}`)}`).join(', ')})
+                    </span>
+                  )}
+                </span>
+              )}
+              {p.error && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
+            </div>
+          ))}
+          {e.details?.fallback && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('callConfig.trace.fallback')}</div>}
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }} data-testid="call-config-trace-desired">
+            {t(e.details?.valuesCombined ? 'callConfig.trace.valuesCombined' : 'callConfig.trace.desired')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}><CallSettingsText settings={e.details?.desired ?? {}} /></span>
           </div>
+          {(e.details?.warnings as string[] | undefined)?.map(w => (
+            <div key={w} className="call-config-warning" role="note" data-testid="call-config-trace-warning">{t(`callConfig.trace.warning.${w}`)}</div>
+          ))}
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {(e.details?.perModel as any[] | undefined)?.map((m: any, i: number) => (
             <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.8rem' }}>

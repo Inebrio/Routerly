@@ -57,6 +57,8 @@ Each claim carries:
 
 Routerly never fills a claim in for you. There is no default for any provider, and that includes aggregators and proxies such as OpenRouter or OmniRoute: the name of a provider says nothing reliable about where a request ends up or what happens to it. Everything starts unknown.
 
+In the dashboard, the connection and model pages show an **Effect on routers** list: which routers with requirements accept or exclude the saved declaration. From the CLI: `routerly router privacy show <router>`.
+
 ### Sources
 
 - `verified`: you checked it against the provider's published terms, your contract or DPA, for this plan and endpoint.

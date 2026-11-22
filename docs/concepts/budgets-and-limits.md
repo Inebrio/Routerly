@@ -53,6 +53,8 @@ Applies to requests made with a specific router token. Configured in the router'
 
 ### Teams, organisations and SSO groups
 
+With [single sign-on](../guides/single-sign-on.md) an identity provider group can be mapped to a role and to the routers its members may use; that gives access, not a budget.
+
 There are no organisation or team budget objects. A **team** is a convention: one router (or a few) with one token per application. The team cap is the per-token, router or model limit above; nothing sums spend across several routers.
 
 | Capability | Status |

@@ -1170,7 +1170,8 @@ describe('TraceEntryRenderer — router:recap with every policy failed', () => {
       }} />
     );
     expect(screen.queryByText(/No policy data/i)).toBeNull();
-    expect(screen.getAllByText(/Policies failed/i).length).toBe(2);
+    expect(screen.getAllByText(/Policies failed/i).length).toBe(1);
+    expect(screen.getByText('No policy produced scores')).toBeTruthy();
   });
 });
 
@@ -1192,6 +1193,45 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(screen.getByText('openai/gpt-4o')).toBeTruthy();
     expect(screen.getByText(/20000/)).toBeTruthy();
     expect(screen.getByText(/2000 \/ 16000/)).toBeTruthy();
+  });
+
+  it('values mode: proposal column, adjustments, combined values and the warning, always visible (ROUT-841 v3, L10)', () => {
+    const { container } = render(
+      <TraceEntryRenderer entry={{
+        message: 'router:call-config',
+        panel: 'router-response',
+        details: {
+          tier: 'low', source: 'router', valuesCombined: true, warnings: ['low_tier_high_effort'],
+          signals: { estimatedInputTokens: 6, hasTools: false, messageCount: 1, requestedOutputTokens: 20000 },
+          thresholds: { mediumFromTokens: 2000, highFromTokens: 16000, highFromOutputTokens: 16000 },
+          policies: [
+            { type: 'tokens', weight: 2, status: 'ok', tier: 'low', latencyMs: 0 },
+            { type: 'llm', weight: 1, status: 'ok', tier: 'high', mode: 'values', model: 'openai/gpt-5-nano', latencyMs: 900, proposed: { effort: 'high', maxOutputTokens: 4000 }, adjusted: { maxOutputTokens: 'clamped', verbosity: 'not_managed' } },
+          ],
+          desired: { effort: 'high', maxOutputTokens: 1675 },
+          perModel: [],
+        },
+      }} />
+    );
+    const proposal = screen.getByTestId('call-config-trace-proposal');
+    expect(proposal).toHaveTextContent('Proposal: Effort high · Max output tokens 4000');
+    expect(proposal).toHaveTextContent('Max output tokens brought into range, Verbosity ignored (not managed)');
+    expect(screen.getByText(/advanced mode/)).toBeTruthy();
+    expect(screen.getByTestId('call-config-trace-desired')).toHaveTextContent('Combined from the policies Effort high · Max output tokens 1675');
+    expect(screen.getByTestId('call-config-trace-warning')).toHaveTextContent('Tier Low with effort High');
+    expect(screen.getByText('Output tokens requested')).toBeTruthy();
+    expect(screen.getByText('— / 16000')).toBeTruthy();
+    // L10: nothing of this sits inside a collapsible <details>.
+    for (const id of ['call-config-trace-proposal', 'call-config-trace-desired', 'call-config-trace-warning']) {
+      expect(screen.getByTestId(id).closest('details')).toBeNull();
+    }
+    expect(container.querySelectorAll('details').length).toBe(0);
+  });
+
+  it('tier mode keeps the "Configured" label and shows no proposal', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:call-config', details: { tier: 'low', source: 'router', policies: [{ type: 'llm', weight: 1, status: 'ok', tier: 'low' }], desired: { effort: 'low' } } }} />);
+    expect(screen.queryByTestId('call-config-trace-proposal')).toBeNull();
+    expect(screen.getByTestId('call-config-trace-desired')).toHaveTextContent('Configured');
   });
 
   it('renders callSettings on model:request', () => {

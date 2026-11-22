@@ -35,3 +35,47 @@ describe('locale key parity', () => {
     });
   }
 });
+
+// ROUT-844: the Italian Rewrite tab must be translated (no value identical to English).
+describe('it.json routers.rewrite translated', () => {
+  const read = (f: string) => JSON.parse(readFileSync(join(__dirname, 'locales', f), 'utf-8')).routers.rewrite;
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p + k + '.'));
+  it('no identical strings', () => {
+    const it = Object.fromEntries(flat(read('it.json')));
+    // "Streaming" is the same word in both languages
+    const same = flat(read('en.json')).filter(([k, v]) => it[k] === v && v !== 'Streaming').map(([k]) => k);
+    expect(same).toEqual([]);
+  });
+});
+
+// ROUT-841: the Call settings tab must be fully translated. Every key under callConfig., routers.callConfig. and the
+// tab name differs from English in every locale. No single-word exemption (that is what let "Saved" and "Preview"
+// through): a text that is really the same in a language goes in SAME_AS_ENGLISH with its reason.
+describe('Call settings translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const inScope = (k: string) => k.startsWith('callConfig.') || k.startsWith('routers.callConfig.') || k === 'routers.layout.tabs.callConfig';
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  /** Keys identical to English in every locale: "router" is the product term Router (DO_NOT_TRANSLATE in scripts/i18n-translate.mjs). */
+  const PRODUCT_TERMS = ['callConfig.trace.source.router'];
+  /** locale -> keys whose text is the same word in that language. */
+  const SAME_AS_ENGLISH: Record<string, string[]> = {
+    // "Model" is the native word in these languages.
+    ...Object.fromEntries(['az', 'cs', 'da', 'id', 'ms', 'nl', 'pl', 'ro', 'sk', 'tr'].map(c => [c, ['callConfig.policies.model']])),
+    de: ['callConfig.preview.outputTokensPlaceholder'], // "optional"
+    es: ['callConfig.trace.no'], // "no"
+    it: ['callConfig.trace.no'], // "no"
+    fr: ['callConfig.setting.effort', 'callConfig.trace.messages'], // "Effort", "Messages"
+  };
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no Call settings text left in English`, () => {
+      const loc = read(file);
+      const allowed = new Set([...PRODUCT_TERMS, ...(SAME_AS_ENGLISH[code] ?? [])]);
+      expect(en.filter(([k, v]) => loc[k] === v && !allowed.has(k)).map(([k]) => k)).toEqual([]);
+    });
+  }
+});

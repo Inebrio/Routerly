@@ -16,7 +16,7 @@ import * as fsp           from 'node:fs/promises';
 import * as path          from 'node:path';
 import * as os            from 'node:os';
 import * as http          from 'node:http';
-import { readSettings, cliWrapper, argValue, isTestRun, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
+import { readSettings, cliWrapper, argValue, isTestRun, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, installedDirs, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
 
 const exec = promisify(execCb);
 
@@ -1145,21 +1145,18 @@ async function runCmd(cmd, cwd) {
   }
 }
 
-/** Remove what the installer put in dir (manifest files, node_modules, dist), then dir if it is left empty. */
+/** Remove what the installer put in dir (manifest files, node_modules, dist), then the folders it created if left empty. Foreign folders, even empty, stay. */
 async function removeInstalled(dir, useSudo) {
-  for (const f of uninstallPaths(dir, listSourceFiles(SOURCE_DIR))) {
+  const paths = uninstallPaths(dir, listSourceFiles(SOURCE_DIR));
+  for (const f of paths) {
     const p = path.join(dir, f);
     // The installer hands APP_DIR to the current user; sudo only if that fails.
     await fsp.rm(p, { recursive: true, force: true }).catch(() => removeDir(p, useSudo));
   }
-  await removeEmptyDirs(dir, useSudo);
-}
-
-async function removeEmptyDirs(dir, useSudo) {
-  for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
-    if (e.isDirectory()) await removeEmptyDirs(path.join(dir, e.name), useSudo);
+  for (const d of [...installedDirs(paths).map(d => path.join(dir, d)), dir]) {
+    const empty = await fsp.readdir(d).then(e => e.length === 0, () => false);
+    if (empty) await removeDir(d, useSudo);
   }
-  if ((await fsp.readdir(dir)).length === 0) await removeDir(dir, useSudo);
 }
 
 /** Recursively copy a directory, optionally using sudo for system paths. */

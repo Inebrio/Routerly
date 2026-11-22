@@ -116,7 +116,7 @@ on that instance.
 |------|------------|------|
 | `list_models` | `model:read` | Lists the models configured on the gateway (id, provider, context window, `enabled`, `status`: `enabled`, `disabled`, `new` or `unavailable`). No secrets. |
 | `get_model` | `model:read` | Gets one configured model by id. No secrets. |
-| `route_preview` | `router:read` | Previews which model(s) a router would route a request to (ordered candidates + trace), no upstream call. With an enabled [call configuration](./call-configuration.md) the result also has `callConfig` (`tier`, `source`, `signals`, `desired`); the trace entry `router:call-config` lists what each candidate would apply or skip. The preview input has no tools, so tools never raise the tier there. For routers of kind `router`, each entry of `models` also carries `compactor`, a dry decision for that candidate (`decision`: `fits`, `would-compact`, `would-skip`, `unchecked`, `disabled`, plus `fits`, `wouldCompact`, `estimatedTokens`, and `window` and `target` when the candidate has a known context window). Nothing is compacted and no model is called. See [Compactor](./compactor.md#preview). |
+| `route_preview` | `router:read` | Previews which model(s) a router would route a request to (ordered candidates + trace), no upstream call. With an enabled [call configuration](./call-configuration.md) the result also has `callConfig` (`tier`, `source`, `signals`, `desired`); the trace entry `router:call-config` lists what each candidate would apply or skip. The preview input has no tools, so tools never raise the tier there. For routers of kind `router`, each entry of `models` also carries `compactor`, a dry decision for that candidate (`decision`: `fits`, `would-compact`, `would-skip`, `unchecked`, `disabled`, plus `fits`, `wouldCompact`, `estimatedTokens`, and `window` and `target` when the candidate has a known context window). Nothing is compacted and no model is called. See [Compactor](./compactor.md#preview). For routers of kind `orchestrator` the result is `{kind, rankingAlgorithm, candidates, skipped}`: `candidates` lists the candidate routers in the order the runtime would try them (`rank`, `routerId`, `name`, `score`, same as `orchestrator:recap`), `skipped` lists candidates that are deleted or not of kind `router`. The per-candidate budget gate is not evaluated. |
 | `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, tokens. |
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
 | `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
@@ -147,6 +147,7 @@ Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the 
 
 ## Related
 
+- [Concepts: MCP Gateway](./mcp-gateway.md): reach other MCP servers' tools through this same endpoint, with permissions, limits and log
 - [Guides: Connect an MCP Client](../guides/mcp-clients.md): verified setup for Claude Code, Claude Desktop, Codex, OpenCode, OpenClaw, Cursor, Cline, and Zed
 - [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): create, list, and revoke your tokens
 - [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`

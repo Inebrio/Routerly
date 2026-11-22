@@ -9,7 +9,7 @@ vi.mock('../auth/jwt.js', () => ({
   generateRawToken: vi.fn(() => 'raw'),
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []) }))
 vi.mock('../usage/activity.js', () => ({ readActivity: vi.fn(async () => []) }))
 vi.mock('../update-checker/update-checker.js', () => ({
   updateChecker: { getLastResult: vi.fn(() => null), check: vi.fn(), getAvailableReleases: vi.fn(() => []), updateChannel: vi.fn() },
@@ -35,7 +35,7 @@ const usage = [
   { id: 'u1', routerId: 'support', timestamp: new Date().toISOString(), modelId: 'm1', inputTokens: 1, outputTokens: 1, cost: 1, outcome: 'success', callType: 'completion', latencyMs: 1 },
   { id: 'u2', routerId: 'research', timestamp: new Date().toISOString(), modelId: 'm1', inputTokens: 1, outputTokens: 1, cost: 1, outcome: 'success', callType: 'completion', latencyMs: 1 },
 ]
-const roles = [{ id: 'lead', name: 'lead', permissions: ['router:read', 'report:read', 'token:write'] }]
+const roles = [{ id: 'lead', name: 'lead', permissions: ['router:read', 'router:write', 'report:read', 'token:write'] }]
 
 async function app(user: any) {
   mockVerifyToken.mockReturnValue({ sub: user.id } as any)
@@ -50,6 +50,25 @@ async function app(user: any) {
 const h = { authorization: 'Bearer x' }
 const carol = { id: 'carol', email: 'c@x', roleId: 'lead', routerIds: ['support'] }
 const unscoped = { id: 'bob', email: 'b@x', roleId: 'lead', routerIds: [] }
+
+describe('router profile assignment scope (ROUT-626)', () => {
+  const put = (a: Awaited<ReturnType<typeof app>>, id: string) => a.inject({ method: 'PUT', url: `/api/routers/${id}/profiles`, headers: h, payload: { security: null } })
+  it('403 router_not_assigned on a router outside the scope', async () => {
+    const r = await put(await app(carol), 'research')
+    expect(r.statusCode).toBe(403)
+    expect(r.json().error).toBe('router_not_assigned')
+  })
+  it('does not write anything when refused', async () => {
+    await put(await app(carol), 'research')
+    expect(mockUpdateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  })
+  it('allows the assigned router', async () => {
+    expect((await put(await app(carol), 'support')).statusCode).toBe(200)
+  })
+  it('unscoped user reaches every router', async () => {
+    expect((await put(await app(unscoped), 'research')).statusCode).toBe(200)
+  })
+})
 
 describe('router assignment scoping (ROUT-596)', () => {
   it('lists only assigned routers', async () => {
@@ -73,7 +92,7 @@ describe('router assignment scoping (ROUT-596)', () => {
   it('creator membership does not scope an admin without routerIds', async () => {
     const a = await app(unscoped)
     mockReadConfig.mockImplementation(async (t: string) =>
-      t === 'users' ? [unscoped] : t === 'roles' ? roles : t === 'routers' ? [{ ...routers[0], members: [{ userId: 'bob', role: 'admin' }] }, routers[1]] : [])
+      t === 'users' ? [unscoped] : t === 'roles' ? roles : t === 'routers' ? [{ ...routers[0], members: [{ userId: 'bob', role: 'admin', origin: 'creator' }] }, routers[1]] : [])
     expect((await a.inject({ method: 'GET', url: '/api/routers', headers: h })).json()).toHaveLength(2)
   })
   it('unscoped user sees everything', async () => {

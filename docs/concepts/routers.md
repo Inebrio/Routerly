@@ -86,7 +86,7 @@ Assign dashboard users to this Router and control what they can see and do. Avai
 
 ### Usage
 
-Not a tab of its own: the **Usage** entry opens the Usage page filtered on this Router, with its columns, filters, live refresh and trace view. See [Dashboard: Routers](../dashboard/routers.md#usage).
+Not a tab of its own: the **Usage** button in the page header opens the Usage page filtered on this Router, with its columns, filters, live refresh and trace view. See [Dashboard: Routers](../dashboard/routers.md#usage).
 
 ---
 
