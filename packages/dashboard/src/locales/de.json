@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Kein Sicherheitsprofil verfügbar. Erstelle eines auf der Profile-Seite."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Du bist ein hilfreicher KI-Assistent.",
-      "errors": {
-        "unknown": "Unbekannter Fehler aufgetreten",
-        "onlyImages": "Für Vision-Modelle werden derzeit nur Bildanhänge unterstützt."
-      },
-      "title": "Testchat",
-      "subtitle": "Sende Testanfragen über das Routing-Gateway.",
-      "routerToken": "Router-Token:",
-      "hideToken": "Token verbergen",
-      "showToken": "Token anzeigen",
-      "recognizedToken": "Erkannter Token",
-      "unrecognizedToken": "Unbekannter Token",
-      "noMessages": "Noch keine Nachrichten.",
-      "enterTokenHint": "Bitte gib oben einen Router-Token ein, um eine Nachricht zu senden.",
-      "typeMessageHint": "Gib unten eine Nachricht ein, um mit dem Testen zu beginnen.",
-      "reasoning": "Reasoning",
-      "attachedAlt": "Angehängt",
-      "attachmentAlt": "Anhang",
-      "attachImage": "Bild anhängen",
-      "typeMessagePlaceholder": "Nachricht eingeben...",
-      "stopGeneration": "Generierung stoppen",
-      "sendEnter": "Senden (Enter)",
-      "debugLog": "Debug-Protokoll",
-      "clear": "Löschen",
-      "noRequestSent": "Noch keine Anfrage gesendet.",
-      "turnTraceLog": "Runde #{{turn}} Spurprotokoll · {{count}} Ereignis",
-      "turnTraceLog_other": "Runde #{{turn}} Spurprotokoll · {{count}} Ereignisse"
-    },
     "profileDraft": {
       "pendingCustom": "Ungespeicherte Änderung: Dieser Router verwendet eigene benutzerdefinierte Einstellungen. Nichts wird angewendet, bis Sie speichern.",
       "pendingNone": "Ungespeicherte Änderung: Dieser Router verwendet kein Profil. Es wird nichts angewendet, bis Sie speichern.",

@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Təhlükəsizlik profili mövcud deyil. Profillər səhifəsindən bir yaradın."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Siz köməkçi AI assistentisiniz.",
-      "errors": {
-        "unknown": "Naməlum xəta baş verdi",
-        "onlyImages": "Hazırda görmə modelləri üçün yalnız şəkil əlavələri dəstəklənir."
-      },
-      "title": "Test Söhbəti",
-      "subtitle": "Test sorğularını yönləndirmə keçidi üzərindən göndərin.",
-      "routerToken": "Router Tokeni:",
-      "hideToken": "Tokeni Gizlət",
-      "showToken": "Tokeni Göstər",
-      "recognizedToken": "Tanınan Token",
-      "unrecognizedToken": "Tanınmayan Token",
-      "noMessages": "Hələ mesaj yoxdur.",
-      "enterTokenHint": "Mesaj göndərmək üçün yuxarıda bir Router Tokeni daxil edin.",
-      "typeMessageHint": "Sınamağa başlamaq üçün aşağıda bir mesaj yazın.",
-      "reasoning": "Əsaslandırma",
-      "attachedAlt": "Əlavə edilib",
-      "attachmentAlt": "Əlavə",
-      "attachImage": "Şəkil əlavə et",
-      "typeMessagePlaceholder": "Mesaj yazın...",
-      "stopGeneration": "Yaratmağı dayandır",
-      "sendEnter": "Göndər (Enter)",
-      "debugLog": "Sazlama Jurnalı",
-      "clear": "Təmizlə",
-      "noRequestSent": "Hələ sorğu göndərilməyib.",
-      "turnTraceLog": "Növbə #{{turn}} iz jurnalı · {{count}} hadisə",
-      "turnTraceLog_other": "Növbə #{{turn}} iz jurnalı · {{count}} hadisə"
-    },
     "profileDraft": {
       "pendingCustom": "Saxlanılmayan dəyişiklik: bu router özəl ayarlarını istifadə edəcək. Saxlayana qədər heç nə tətbiq olunmur.",
       "pendingNone": "Yadda saxlanılmamış dəyişiklik: bu router heç bir profil istifadə etməyəcək. Heç nə tətbiq olunmur ta ki, yadda saxlayasan.",

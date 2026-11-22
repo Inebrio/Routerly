@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "No security profile available. Create one from the Profiles page."
       }
     },
-    "test": {
-      "defaultSystemMessage": "You are a helpful AI assistant.",
-      "errors": {
-        "unknown": "Unknown error occurred",
-        "onlyImages": "Only image attachments are supported for vision models currently."
-      },
-      "title": "Test Chat",
-      "subtitle": "Send test queries through the routing gateway.",
-      "routerToken": "Router Token:",
-      "hideToken": "Hide Token",
-      "showToken": "Show Token",
-      "recognizedToken": "Recognized Token",
-      "unrecognizedToken": "Unrecognized Token",
-      "noMessages": "No messages yet.",
-      "enterTokenHint": "Please enter a Router Token above to send a message.",
-      "typeMessageHint": "Type a message below to start testing.",
-      "reasoning": "Reasoning",
-      "attachedAlt": "Attached",
-      "attachmentAlt": "Attachment",
-      "attachImage": "Attach image",
-      "typeMessagePlaceholder": "Type a message...",
-      "stopGeneration": "Stop generation",
-      "sendEnter": "Send (Enter)",
-      "debugLog": "Debug Log",
-      "clear": "Clear",
-      "noRequestSent": "No request sent yet.",
-      "turnTraceLog": "Turn #{{turn}} trace log · {{count}} event",
-      "turnTraceLog_other": "Turn #{{turn}} trace log · {{count}} events"
-    },
     "profileDraft": {
       "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
       "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",

@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Anda adalah asisten AI yang membantu.",
-      "errors": {
-        "unknown": "Kesalahan tidak diketahui terjadi",
-        "onlyImages": "Hanya lampiran gambar yang didukung untuk model visi saat ini."
-      },
-      "title": "Obrolan Tes",
-      "subtitle": "Kirim pertanyaan tes melalui gateway routing.",
-      "routerToken": "Token Router:",
-      "hideToken": "Sembunyikan Token",
-      "showToken": "Tampilkan Token",
-      "recognizedToken": "Token yang Dikenali",
-      "unrecognizedToken": "Token Tidak Dikenali",
-      "noMessages": "Tidak ada pesan.",
-      "enterTokenHint": "Silakan masukkan Token Router di atas untuk mengirim pesan.",
-      "typeMessageHint": "Ketik pesan di bawah untuk mulai menguji.",
-      "reasoning": "Penalaran",
-      "attachedAlt": "Terlampir",
-      "attachmentAlt": "Lampiran",
-      "attachImage": "Lampirkan gambar",
-      "typeMessagePlaceholder": "Ketik pesan...",
-      "stopGeneration": "Hentikan generasi",
-      "sendEnter": "Kirim (Enter)",
-      "debugLog": "Log Debug",
-      "clear": "Hapus",
-      "noRequestSent": "Belum ada permintaan yang dikirim.",
-      "turnTraceLog": "Log jejak giliran #{{turn}} · {{count}} acara",
-      "turnTraceLog_other": "Log jejak giliran #{{turn}} · {{count}} acara"
-    },
     "profileDraft": {
       "pendingCustom": "Perubahan belum disimpan: penghala ini akan menggunakan tetapan tersuai sendiri. Tiada perubahan diaplikasikan sehingga anda menyimpan.",
       "pendingNone": "Perubahan belum disimpan: router ini tidak akan menggunakan profil. Tiada yang digunakan sehingga anda simpan.",

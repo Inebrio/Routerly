@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "No hay ningún perfil de seguridad disponible. Crea uno desde la página de Perfiles."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Eres un asistente de IA útil.",
-      "errors": {
-        "unknown": "Se produjo un error desconocido",
-        "onlyImages": "Actualmente solo se admiten adjuntos de imagen para modelos con visión."
-      },
-      "title": "Chat de prueba",
-      "subtitle": "Envía consultas de prueba a través de la puerta de enlace de enrutamiento.",
-      "routerToken": "Token de enrutador:",
-      "hideToken": "Ocultar token",
-      "showToken": "Mostrar token",
-      "recognizedToken": "Token reconocido",
-      "unrecognizedToken": "Token no reconocido",
-      "noMessages": "Aún no hay mensajes.",
-      "enterTokenHint": "Introduce un token de enrutador arriba para enviar un mensaje.",
-      "typeMessageHint": "Escribe un mensaje abajo para empezar a probar.",
-      "reasoning": "Razonamiento",
-      "attachedAlt": "Adjunto",
-      "attachmentAlt": "Adjunto",
-      "attachImage": "Adjuntar imagen",
-      "typeMessagePlaceholder": "Escribe un mensaje...",
-      "stopGeneration": "Detener generación",
-      "sendEnter": "Enviar (Intro)",
-      "debugLog": "Registro de depuración",
-      "clear": "Borrar",
-      "noRequestSent": "Aún no se ha enviado ninguna solicitud.",
-      "turnTraceLog": "Registro de traza del turno #{{turn}} · {{count}} evento",
-      "turnTraceLog_other": "Registro de traza del turno #{{turn}} · {{count}} eventos"
-    },
     "profileDraft": {
       "pendingCustom": "Cambio no guardado: este router usará su propia configuración personalizada. Nada se aplicará hasta que guardes.",
       "pendingNone": "Cambio sin guardar: este router no usará ningún perfil. No se aplica nada hasta que guardes.",

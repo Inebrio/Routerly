@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Không có hồ sơ bảo mật nào có sẵn. Tạo một từ trang Hồ sơ."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Bạn là một trợ lý AI hữu ích.",
-      "errors": {
-        "unknown": "Đã xảy ra lỗi không xác định",
-        "onlyImages": "Hiện tại chỉ hỗ trợ tệp đính kèm hình ảnh cho các mô hình tầm nhìn."
-      },
-      "title": "Trò chuyện thử nghiệm",
-      "subtitle": "Gửi các truy vấn thử nghiệm thông qua cổng định tuyến.",
-      "routerToken": "Token bộ định tuyến:",
-      "hideToken": "Ẩn token",
-      "showToken": "Hiển thị token",
-      "recognizedToken": "Token được công nhận",
-      "unrecognizedToken": "Token không được công nhận",
-      "noMessages": "Chưa có tin nhắn nào.",
-      "enterTokenHint": "Vui lòng nhập token bộ định tuyến ở trên để gửi tin nhắn.",
-      "typeMessageHint": "Nhập tin nhắn bên dưới để bắt đầu thử nghiệm.",
-      "reasoning": "Suy luận",
-      "attachedAlt": "Đính kèm",
-      "attachmentAlt": "Tệp đính kèm",
-      "attachImage": "Đính kèm hình ảnh",
-      "typeMessagePlaceholder": "Nhập tin nhắn...",
-      "stopGeneration": "Dừng tạo",
-      "sendEnter": "Gửi (Enter)",
-      "debugLog": "Nhật ký gỡ lỗi",
-      "clear": "Xóa",
-      "noRequestSent": "Chưa gửi yêu cầu nào.",
-      "turnTraceLog": "Lượt #{{turn}} nhật ký vết · {{count}} sự kiện",
-      "turnTraceLog_other": "Lượt #{{turn}} nhật ký vết · {{count}} sự kiện"
-    },
     "profileDraft": {
       "pendingCustom": "Thay đổi chưa lưu: router này sẽ dùng cài đặt tùy chỉnh riêng. Không áp dụng gì cho đến khi bạn lưu.",
       "pendingNone": "Thay đổi chưa lưu: router này sẽ không sử dụng hồ sơ nào. Không có gì được áp dụng cho đến khi bạn lưu.",

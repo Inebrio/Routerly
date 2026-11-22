@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "کوئی سیکیورٹی پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
       }
     },
-    "test": {
-      "defaultSystemMessage": "آپ ایک مددگار AI دستیاب ہیں۔",
-      "errors": {
-        "unknown": "نامعلوم خرابی واقع ہوئی",
-        "onlyImages": "فی الحال نظر کے ماڈلز کے لیے صرف تصویر کی منسلکیاں سپورٹ شدہ ہیں۔"
-      },
-      "title": "ٹیسٹ چیٹ",
-      "subtitle": "روٹنگ گیٹ وے کے ذریعے ٹیسٹ درخواستیں بھیجیں۔",
-      "routerToken": "روٹر ٹوکن:",
-      "hideToken": "ٹوکن چھپائیں",
-      "showToken": "ٹوکن دکھائیں",
-      "recognizedToken": "شناخت شدہ ٹوکن",
-      "unrecognizedToken": "غیر شناخت شدہ ٹوکن",
-      "noMessages": "ابھی کوئی پیغامات نہیں۔",
-      "enterTokenHint": "پیغام بھیجنے کے لیے براہ کرم اوپر روٹر ٹوکن درج کریں۔",
-      "typeMessageHint": "ٹیسٹ شروع کرنے کے لیے نیچے ایک پیغام درج کریں۔",
-      "reasoning": "استدلال",
-      "attachedAlt": "منسلک",
-      "attachmentAlt": "منسلکی",
-      "attachImage": "تصویر منسلک کریں",
-      "typeMessagePlaceholder": "ایک پیغام درج کریں...",
-      "stopGeneration": "نسل بند کریں",
-      "sendEnter": "بھیجیں (Enter)",
-      "debugLog": "ڈیبگ لاگ",
-      "clear": "صاف کریں",
-      "noRequestSent": "ابھی کوئی درخواست نہیں بھیجی گئی۔",
-      "turnTraceLog": "موڑ #{{turn}} نشان لاگ · {{count}} واقعہ",
-      "turnTraceLog_other": "موڑ #{{turn}} نشان لاگ · {{count}} واقعات"
-    },
     "profileDraft": {
       "pendingCustom": "غیر محفوظ تبدیلی: یہ روٹر اپنی کسٹم ترتیبات استعمال کرے گا۔ کچھ بھی لاگو نہیں ہوتا جب تک کہ آپ اسے محفوظ نہ کریں۔",
       "pendingNone": "غیر محفوظ تبدیلی: یہ روٹر کوئی پروفائل استعمال نہیں کرے گا۔ آپ کے محفوظ کرنے تک کچھ بھی لاگو نہیں ہوتا۔",

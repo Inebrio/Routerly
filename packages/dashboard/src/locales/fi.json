@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Turvallisuusprofiilia ei ole saatavilla. Luo yksi Profiilit-sivulla."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Olet avulias AI-avustaja.",
-      "errors": {
-        "unknown": "Tapahtui tuntematon virhe",
-        "onlyImages": "Vain kuvaliitteet ovat tällä hetkellä tuettuja näkömalleille."
-      },
-      "title": "Testikeskustelu",
-      "subtitle": "Lähetä testikyselyitä reititysyhdyskäytävän läpi.",
-      "routerToken": "Reitittimen token:",
-      "hideToken": "Piilota token",
-      "showToken": "Näytä token",
-      "recognizedToken": "Tunnistettu token",
-      "unrecognizedToken": "Tunnistamaton token",
-      "noMessages": "Ei viestejä vielä.",
-      "enterTokenHint": "Syötä reitittimen token yllä lähettääksesi viestin.",
-      "typeMessageHint": "Kirjoita viesti alle aloittaaksesi testauksen.",
-      "reasoning": "Päättely",
-      "attachedAlt": "Liitetty",
-      "attachmentAlt": "Liite",
-      "attachImage": "Liitä kuva",
-      "typeMessagePlaceholder": "Kirjoita viesti...",
-      "stopGeneration": "Pysäytä generointi",
-      "sendEnter": "Lähetä (Enter)",
-      "debugLog": "Vianjäljitysloki",
-      "clear": "Tyhjennä",
-      "noRequestSent": "Pyyntöä ei ole vielä lähetetty.",
-      "turnTraceLog": "Vuoron #{{turn}} jäljitysloki · {{count}} tapahtuma",
-      "turnTraceLog_other": "Vuoron #{{turn}} jäljitysloki · {{count}} tapahtumaa"
-    },
     "profileDraft": {
       "pendingCustom": "Tallentamaton muutos: tämä reititin käyttää omia mukautettuja asetuksiaan. Mitään ei oteta käyttöön ennen tallennusta.",
       "pendingNone": "Tallentamaton muutos: tämä reititin ei käytä profiilia. Mitään ei sovelleta ennen tallennusta.",

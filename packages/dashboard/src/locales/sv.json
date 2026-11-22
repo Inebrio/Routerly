@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Ingen säkerhetsprofil tillgänglig. Skapa en från profilsidan."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Du är en hjälpsam AI-assistent.",
-      "errors": {
-        "unknown": "Okänt fel uppstod",
-        "onlyImages": "Endast bildbilagor stöds för visionmodeller för närvarande."
-      },
-      "title": "Testchatt",
-      "subtitle": "Skicka testfrågor genom routinggateway:n.",
-      "routerToken": "Routertoken:",
-      "hideToken": "Dölj token",
-      "showToken": "Visa token",
-      "recognizedToken": "Känd token",
-      "unrecognizedToken": "Okänd token",
-      "noMessages": "Inga meddelanden ännu.",
-      "enterTokenHint": "Vänligen ange en routertoken ovan för att skicka ett meddelande.",
-      "typeMessageHint": "Skriv ett meddelande nedan för att börja testa.",
-      "reasoning": "Resonemang",
-      "attachedAlt": "Bifogad",
-      "attachmentAlt": "Bilaga",
-      "attachImage": "Bifoga bild",
-      "typeMessagePlaceholder": "Skriv ett meddelande...",
-      "stopGeneration": "Stoppa generering",
-      "sendEnter": "Skicka (Enter)",
-      "debugLog": "Felsökningslogg",
-      "clear": "Rensa",
-      "noRequestSent": "Ingen förfrågan skickad ännu.",
-      "turnTraceLog": "Svars-#{{turn}} spårlogg · {{count}} händelse",
-      "turnTraceLog_other": "Svars-#{{turn}} spårlogg · {{count}} händelser"
-    },
     "profileDraft": {
       "pendingCustom": "Ospellad ändring: denna router kommer använda egna anpassade inställningar. Ingenting tillämpas förrän du sparar.",
       "pendingNone": "Osparad ändring: denna router kommer att använda ingen profil. Inget tillämpas förrän du sparar.",

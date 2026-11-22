@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Hiçbir güvenlik profili kullanılamaz. Profiller sayfasından bir tane oluşturun."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Siz yararlı bir AI asistanısınız.",
-      "errors": {
-        "unknown": "Bilinmeyen bir hata oluştu",
-        "onlyImages": "Şu anda yalnızca görüntü ekleri vizyon modelleri için desteklenmektedir."
-      },
-      "title": "Test Sohbeti",
-      "subtitle": "Test sorgularını yönlendirme ağ geçidi aracılığıyla gönderin.",
-      "routerToken": "Yönlendirici Jetonu:",
-      "hideToken": "Jetonu Gizle",
-      "showToken": "Jetonu Göster",
-      "recognizedToken": "Tanınan Jeton",
-      "unrecognizedToken": "Tanınmayan Jeton",
-      "noMessages": "Henüz mesaj yok.",
-      "enterTokenHint": "Mesaj göndermek için lütfen yukarıda Yönlendirici Jetonu girin.",
-      "typeMessageHint": "Testi başlatmak için aşağıya bir mesaj yazın.",
-      "reasoning": "Akıl Yürütme",
-      "attachedAlt": "Bağlı",
-      "attachmentAlt": "Ek",
-      "attachImage": "Görüntü Ekle",
-      "typeMessagePlaceholder": "Mesaj yazın...",
-      "stopGeneration": "Oluşturmayı Durdur",
-      "sendEnter": "Gönder (Enter)",
-      "debugLog": "Hata Ayıklama Günlüğü",
-      "clear": "Temizle",
-      "noRequestSent": "Henüz istek gönderilmedi.",
-      "turnTraceLog": "Dönemek #{{turn}} izleme günlüğü · {{count}} olay",
-      "turnTraceLog_other": "Dönemek #{{turn}} izleme günlüğü · {{count}} olaylar"
-    },
     "profileDraft": {
       "pendingCustom": "Kaydedilmemiş değişiklik: bu router kendi özel ayarlarını kullanacak. Kaydedene kadar hiçbir şey uygulanmaz.",
       "pendingNone": "Kaydedilmemiş değişiklik: bu router hiçbir profil kullanmayacak. Kaydedene kadar hiçbir şey uygulanmaz.",

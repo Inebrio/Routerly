@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Není k dispozici žádný bezpečnostní profil. Vytvořte jeden na stránce Profily."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Jste nápomocný AI asistent.",
-      "errors": {
-        "unknown": "Došlo k neznámé chybě",
-        "onlyImages": "Pro modely s podporou vidění jsou momentálně podporovány pouze obrazové přílohy."
-      },
-      "title": "Testovací chat",
-      "subtitle": "Odesílejte testovací dotazy přes směrovací bránu.",
-      "routerToken": "Token routeru:",
-      "hideToken": "Skrýt token",
-      "showToken": "Zobrazit token",
-      "recognizedToken": "Rozpoznaný token",
-      "unrecognizedToken": "Nerozpoznaný token",
-      "noMessages": "Zatím žádné zprávy.",
-      "enterTokenHint": "Pro odeslání zprávy zadejte výše token routeru.",
-      "typeMessageHint": "Napište zprávu níže pro zahájení testování.",
-      "reasoning": "Uvažování",
-      "attachedAlt": "Přiloženo",
-      "attachmentAlt": "Příloha",
-      "attachImage": "Přiložit obrázek",
-      "typeMessagePlaceholder": "Napište zprávu...",
-      "stopGeneration": "Zastavit generování",
-      "sendEnter": "Odeslat (Enter)",
-      "debugLog": "Debug log",
-      "clear": "Vymazat",
-      "noRequestSent": "Zatím nebyl odeslán žádný požadavek.",
-      "turnTraceLog": "Log trasování kola #{{turn}} · {{count}} událost",
-      "turnTraceLog_other": "Log trasování kola #{{turn}} · {{count}} událostí"
-    },
     "profileDraft": {
       "pendingCustom": "Uložena změna: tento router bude používat vlastní nastavení. Nic není aplikováno, dokud neuložíte.",
       "pendingNone": "Neuložená změna: tento router nebude používat žádný profil. Nic se nepoužije, dokud neuložíte.",

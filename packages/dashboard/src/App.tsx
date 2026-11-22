@@ -261,6 +261,12 @@ function LogsRedirect() {
   return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
 }
 
+/** The old router Test tab: the Playground with the router preselected. */
+function TestRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/test?router=${id}`} replace />;
+}
+
 export function __resetPermissionCheckForTests() {
   permissionCheckDone = false;
   permissionWarningFiles = [];
@@ -653,6 +659,7 @@ const router = createBrowserRouter([
               { path: 'token', element: <RouterTokenTab /> },
               { path: 'users', element: <RouterUsersTab /> },
               { path: 'logs', element: <LogsRedirect /> },
+              { path: 'test', element: <TestRedirect /> },
               { path: 'security', element: <RouterSecurityTab /> },
               { path: 'orchestrator', element: <RouterOrchestratorTab /> },
             ],

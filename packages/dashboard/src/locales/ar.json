@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "لا يوجد ملف أمني تعريفي متاح. أنشئ واحدًا من صفحة الملفات التعريفية."
       }
     },
-    "test": {
-      "defaultSystemMessage": "أنت مساعد ذكاء اصطناعي مفيد.",
-      "errors": {
-        "unknown": "حدث خطأ غير معروف",
-        "onlyImages": "حاليًا يُدعم فقط إرفاق الصور للنماذج التي تدعم الرؤية."
-      },
-      "title": "محادثة اختبار",
-      "subtitle": "أرسل استعلامات اختبارية عبر بوابة التوجيه.",
-      "routerToken": "رمز الموجّه:",
-      "hideToken": "إخفاء الرمز",
-      "showToken": "إظهار الرمز",
-      "recognizedToken": "رمز معروف",
-      "unrecognizedToken": "رمز غير معروف",
-      "noMessages": "لا توجد رسائل بعد.",
-      "enterTokenHint": "يرجى إدخال رمز موجّه أعلاه لإرسال رسالة.",
-      "typeMessageHint": "اكتب رسالة أدناه لبدء الاختبار.",
-      "reasoning": "الاستدلال",
-      "attachedAlt": "مرفَق",
-      "attachmentAlt": "مرفق",
-      "attachImage": "إرفاق صورة",
-      "typeMessagePlaceholder": "اكتب رسالة...",
-      "stopGeneration": "إيقاف التوليد",
-      "sendEnter": "إرسال (Enter)",
-      "debugLog": "سجل التصحيح",
-      "clear": "مسح",
-      "noRequestSent": "لم يتم إرسال أي طلب بعد.",
-      "turnTraceLog": "سجل تتبّع الدور رقم {{turn}} · {{count}} حدث",
-      "turnTraceLog_other": "سجل تتبّع الدور رقم {{turn}} · {{count}} أحداث"
-    },
     "profileDraft": {
       "pendingCustom": "تغيير غير محفوظ: سيستخدم هذا الموجّه إعداداته المخصصة الخاصة به. لن يُطبق شيء حتى تحفظه.",
       "pendingNone": "تغيير غير محفوظ: هذا Routerly لن يستخدم أي ملف تعريف. لا شيء يُطبق حتى تحفظ.",

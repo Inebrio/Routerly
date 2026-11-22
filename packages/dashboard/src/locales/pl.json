@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Brak dostępnego profilu bezpieczeństwa. Utwórz jeden ze strony Profili."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Jesteś pomocnym asystentem AI.",
-      "errors": {
-        "unknown": "Nieznany błąd",
-        "onlyImages": "Aktualnie obsługiwane są tylko załączniki obrazów dla modeli wizualizacyjnych."
-      },
-      "title": "Test czatu",
-      "subtitle": "Wyślij testowe zapytania przez bramę routingu.",
-      "routerToken": "Token routera:",
-      "hideToken": "Ukryj token",
-      "showToken": "Pokaż token",
-      "recognizedToken": "Rozpoznany token",
-      "unrecognizedToken": "Nierozpoznany token",
-      "noMessages": "Brak jeszcze wiadomości.",
-      "enterTokenHint": "Proszę wpisać token routera powyżej, aby wysłać wiadomość.",
-      "typeMessageHint": "Wpisz wiadomość poniżej, aby rozpocząć testowanie.",
-      "reasoning": "Rozumowanie",
-      "attachedAlt": "Dołączone",
-      "attachmentAlt": "Załącznik",
-      "attachImage": "Dołącz obraz",
-      "typeMessagePlaceholder": "Wpisz wiadomość...",
-      "stopGeneration": "Zatrzymaj generowanie",
-      "sendEnter": "Wyślij (Enter)",
-      "debugLog": "Dziennik debugowania",
-      "clear": "Wyczyść",
-      "noRequestSent": "Nie wysłano jeszcze żadnego żądania.",
-      "turnTraceLog": "Dziennik śladu tury #{{turn}} · {{count}} zdarzenie",
-      "turnTraceLog_other": "Dziennik śladu tury #{{turn}} · {{count}} zdarzeń"
-    },
     "profileDraft": {
       "pendingCustom": "Niezapisana zmiana: ten router będzie używać własnych ustawień niestandardowych. Nic nie jest zastosowane, dopóki nie zapiszesz.",
       "pendingNone": "Niezapisana zmiana: ten router nie będzie korzystał z żadnego profilu. Nic nie zostanie zastosowane, dopóki nie zapiszesz.",

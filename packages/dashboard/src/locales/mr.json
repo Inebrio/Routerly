@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "कोणतीही सुरक्षा प्रोफाइल उपलब्ध नाही। प्रोफाइल पृष्ठमधून एक तयार करा।"
       }
     },
-    "test": {
-      "defaultSystemMessage": "आप एक उपयोगी AI सहायक आहात।",
-      "errors": {
-        "unknown": "अज्ञात त्रुटी आली",
-        "onlyImages": "दृष्टि मॉडेल्ससाठी सध्या फक्त प्रतिमा संलग्नता समर्थित आहे।"
-      },
-      "title": "चाचणी चॅट",
-      "subtitle": "राउटिंग गेटवे द्वारे चाचणी क्वेरी पाठवा।",
-      "routerToken": "Router Token:",
-      "hideToken": "टोकन लपवा",
-      "showToken": "टोकन दाखवा",
-      "recognizedToken": "ओळखलेले टोकन",
-      "unrecognizedToken": "अज्ञात टोकन",
-      "noMessages": "अद्याप कोणतेही संदेश नाहीत।",
-      "enterTokenHint": "संदेश पाठवण्यासाठी कृपया वर एक Router Token प्रविष्ट करा।",
-      "typeMessageHint": "चाचणी सुरू करण्यासाठी खालीच एक संदेश टाइप करा।",
-      "reasoning": "Reasoning",
-      "attachedAlt": "Attached",
-      "attachmentAlt": "Attachment",
-      "attachImage": "प्रतिमा संलग्न करा",
-      "typeMessagePlaceholder": "संदेश टाइप करा...",
-      "stopGeneration": "निर्मिती थांबवा",
-      "sendEnter": "पाठवा (Enter)",
-      "debugLog": "डीबग लॉग",
-      "clear": "Clear",
-      "noRequestSent": "अद्याप कोणतीही विनंती पाठवलेली नाही।",
-      "turnTraceLog": "Turn #{{turn}} ट्रेस लॉग · {{count}} इव्हेंट",
-      "turnTraceLog_other": "Turn #{{turn}} ट्रेस लॉग · {{count}} इव्हेंट्स"
-    },
     "profileDraft": {
       "pendingCustom": "जतन न केलेले बदल: हा Router त्याचे स्वतःचे सानुकूल सेटिंग्ज वापरेल. जतन केल्याशिवाय काहीही लागू केले जाणार नाही.",
       "pendingNone": "जतन न केलेला बदल: या राउटरसाठी कोणताही प्रोफाइल वापरला जाणार नाही. तुम्ही जतन केल्याशिवाय काहीही लागू होणार नाही.",

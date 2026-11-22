@@ -1873,35 +1873,6 @@
         "noProfileAvailable": "Nessun profilo di sicurezza disponibile. Creane uno nella pagina Profili."
       }
     },
-    "test": {
-      "defaultSystemMessage": "Sei un assistente AI utile.",
-      "errors": {
-        "unknown": "Si è verificato un errore sconosciuto",
-        "onlyImages": "Per i modelli vision sono attualmente supportati solo allegati immagine."
-      },
-      "title": "Chat di test",
-      "subtitle": "Invia richieste di test attraverso il gateway di routing.",
-      "routerToken": "Token router:",
-      "hideToken": "Nascondi token",
-      "showToken": "Mostra token",
-      "recognizedToken": "Token riconosciuto",
-      "unrecognizedToken": "Token non riconosciuto",
-      "noMessages": "Nessun messaggio ancora.",
-      "enterTokenHint": "Inserisci un token router sopra per inviare un messaggio.",
-      "typeMessageHint": "Scrivi un messaggio sotto per iniziare a testare.",
-      "reasoning": "Reasoning",
-      "attachedAlt": "Allegato",
-      "attachmentAlt": "Allegato",
-      "attachImage": "Allega immagine",
-      "typeMessagePlaceholder": "Scrivi un messaggio...",
-      "stopGeneration": "Interrompi generazione",
-      "sendEnter": "Invia (Invio)",
-      "debugLog": "Log di debug",
-      "clear": "Cancella",
-      "noRequestSent": "Nessuna richiesta inviata ancora.",
-      "turnTraceLog": "Turno #{{turn}} log di traccia · {{count}} evento",
-      "turnTraceLog_other": "Turno #{{turn}} log di traccia · {{count}} eventi"
-    },
     "profileDraft": {
       "pendingCustom": "Modifica non salvata: questo router userà impostazioni personalizzate. Niente sarà applicato finché non salvi.",
       "pendingProfile": "Modifica non salvata: questo router userà il profilo “{{label}}”. Niente sarà applicato finché non salvi.",
