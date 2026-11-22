@@ -282,18 +282,6 @@ describe('UsagePage — session, end-user and tag filters (ROUT-280)', () => {
 });
 
 describe('UsagePage — blocked outcome', () => {
-  function makeStatsWithRecord(outcomeVal: string) {
-    return {
-      summary: { totalCost: 1, totalCalls: 1, successCalls: 0, errorCalls: 0, routingCalls: 0, completionCalls: 1, routingCost: 0, completionCost: 1 },
-      byModel: {},
-      timeline: [],
-      records: [{
-        id: 'r1', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'openai/gpt-4o',
-        inputTokens: 10, outputTokens: 5, cost: 0.001, latencyMs: 500, outcome: outcomeVal,
-      }],
-    };
-  }
-
   it('renders Blocked filter button in Status group', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
