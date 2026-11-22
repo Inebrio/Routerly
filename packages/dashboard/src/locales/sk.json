@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokenov",
       "editRouter": "Upraviť smerovací modul",
+      "connectRouter": "How to connect",
       "deleteRouter": "Odstrániť smerovací modul",
       "deleteConfirm": "Odstrániť tento smerovací modul?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Smerovací modul sa nenašiel",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Všeobecné",
         "orchestrator": "Orchestrátor",
         "routing": "Smerovanie",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "Zobraziť alebo skryť modely {{label}}",
       "modelCount": "{{count}} model",
       "modelCount_other": "{{count}} modelov",
       "noModels": "Na tomto pripojení zatiaľ nie sú žiadne modely.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Áno",
         "no": "Nie",
-        "declaredHint": "Neuvedené = neznáme: model zostáva vhodný. Nie zvoľte iba vtedy, keď to model nevie: požiadavky, ktoré to vyžadujú, tento model preskočia."
+        "catalog": "Katalóg",
+        "legendUnset": "neznáme, model zostáva spôsobilý",
+        "legendYes": "model to vie",
+        "legendNo": "požiadavky, ktoré to vyžadujú, tento model preskočia",
+        "items": {
+          "tools": {
+            "label": "Volanie nástrojov",
+            "hint": "Volania funkcií a nástrojov"
+          },
+          "thinking": {
+            "label": "Uvažovanie",
+            "hint": "Rozšírený výstup uvažovania"
+          },
+          "vision": {
+            "label": "Videnie",
+            "hint": "Obrazové vstupy"
+          },
+          "json": {
+            "label": "Výstup JSON",
+            "hint": "Štruktúrované odpovede JSON"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Vektorové embeddingy namiesto chatu"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Streamovanie tokenov"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Zvukové vstupy a výstupy"
+          },
+          "reasoningEffort": {
+            "label": "Úsilie uvažovania",
+            "hint": "Prijíma nastavenie úsilia uvažovania"
+          },
+          "verbosity": {
+            "label": "Podrobnosť",
+            "hint": "Prijíma nastavenie podrobnosti"
+          }
+        }
       },
       "pricing": {
         "title": "Ceny a kontext",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "Modely",
-      "subtitle": "Modely poskytovania LLM registrovaní s Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nemáte oprávnenie na zobrazenie modelov.",
       "tabs": {
         "models": "Modely",
@@ -3493,14 +3536,20 @@
       "reference": "Odkaz",
       "regionPlaceholder": "napr. eu, us, eu-west-1",
       "referencePlaceholder": "URL alebo poznámka (nikdy tajné)",
-      "expiresPlaceholder": "predvolené: 365 dní po overení"
+      "expiresPlaceholder": "predvolené: 365 dní po overení",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Čo poskytovateľ pre toto pripojenie zaručuje. Nenastavená vlastnosť je neznáma a nikdy nesplňuje požiadavku.",
       "inherited": "Dedené z pripojenia: {{value}}",
       "inheritedNone": "Nie je deklarované na pripojení (neznáme)",
       "ownHint": "Deklarovaním hodnoty tu sa prepíše pripojenie pre tento model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Pred uložením opravte chyby v metaúdajoch ochrany súkromia.",
@@ -3587,6 +3636,16 @@
       "excluded": "Vylúčené",
       "none": "žiadne",
       "call": "Volanie"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

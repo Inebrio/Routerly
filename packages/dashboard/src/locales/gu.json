@@ -1374,6 +1374,7 @@
       "tokenCount": "1 ટોકન",
       "tokenCount_other": "{{count}} ટોકન્સ",
       "editRouter": "રાઉટર સંપાદિત કરો",
+      "connectRouter": "How to connect",
       "deleteRouter": "રાઉટર દૂર કરો",
       "deleteConfirm": "આ રાઉટર દૂર કરો?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "રાઉટર મળી નથી",
       "tabs": {
         "dashboard": "ડેશબોર્ડ",
+        "connect": "Connect",
         "general": "સામાન્ય",
         "orchestrator": "ઓર્કેસ્ટ્રેટર",
         "routing": "રૂટિંગ",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "{{label}} ના મોડેલ બતાવો અથવા છુપાવો",
       "modelCount": "{{count}} મોડેલ",
       "modelCount_other": "{{count}} મોડેલ",
       "noModels": "આ કનેક્શન પર હજી કોઈ મોડેલ નથી.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "હા",
         "no": "ના",
-        "declaredHint": "જાહેર નથી = અજ્ઞાત: મોડેલ પાત્ર રહે છે. મોડેલ ન કરી શકે ત્યારે જ ના પસંદ કરો: તેની જરૂર હોય તેવી વિનંતીઓ આ મોડેલ છોડી દેશે."
+        "catalog": "કેટલોગ",
+        "legendUnset": "અજ્ઞાત, મોડેલ પાત્ર રહે છે",
+        "legendYes": "મોડેલ આ કરી શકે છે",
+        "legendNo": "જે વિનંતીઓને આની જરૂર હોય તે આ મોડેલને છોડી દે છે",
+        "items": {
+          "tools": {
+            "label": "ટૂલ કોલિંગ",
+            "hint": "ફંક્શન અને ટૂલ કોલ"
+          },
+          "thinking": {
+            "label": "વિચારણા",
+            "hint": "વિસ્તૃત તર્ક આઉટપુટ"
+          },
+          "vision": {
+            "label": "વિઝન",
+            "hint": "છબી ઇનપુટ"
+          },
+          "json": {
+            "label": "JSON આઉટપુટ",
+            "hint": "સંરચિત JSON જવાબો"
+          },
+          "embedding": {
+            "label": "એમ્બેડિંગ",
+            "hint": "ચેટને બદલે વેક્ટર એમ્બેડિંગ"
+          },
+          "streaming": {
+            "label": "સ્ટ્રીમિંગ",
+            "hint": "ટોકન સ્ટ્રીમિંગ"
+          },
+          "audio": {
+            "label": "ઑડિયો",
+            "hint": "ઑડિયો ઇનપુટ અને આઉટપુટ"
+          },
+          "reasoningEffort": {
+            "label": "તર્ક પ્રયાસ",
+            "hint": "તર્ક પ્રયાસ સેટિંગ સ્વીકારે છે"
+          },
+          "verbosity": {
+            "label": "શબ્દાળુતા",
+            "hint": "શબ્દાળુતા સેટિંગ સ્વીકારે છે"
+          }
+        }
       },
       "pricing": {
         "title": "ભાવ અને સંદર્ભ",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "મોડલ્સ",
-      "subtitle": "Routerly સાથે નોધણી LLM પ્રદાતાઓ",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "તમારા પાસે મોડેલો જોવા માટે અનુમતિ નથી.",
       "tabs": {
         "models": "મોડલ્સ",
@@ -3493,14 +3536,20 @@
       "reference": "સંદર્ભ",
       "regionPlaceholder": "ઉદા. eu, us, eu-west-1",
       "referencePlaceholder": "URL કે ટિપ્પણી (ક્યારેય ગુપ્ત નહી)",
-      "expiresPlaceholder": "મૂળભૂત: પરીક્ષણ પછી 365 દિવસ"
+      "expiresPlaceholder": "મૂળભૂત: પરીક્ષણ પછી 365 દિવસ",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "આ કનેક્શન માટે પ્રદાતા જે બાંધેણો આપે છે તે. અનસેટ પ્રોપર્ટી અજાણી માનવામાં આવે છે અને જરૂરીયાતો પૂરી ન પાડે.",
       "inherited": "કનેક્શનમાંથી વારસાગત: {{value}}",
       "inheritedNone": "કનેક્શનમાં જાહેર થઈ નથી (અજ્ઞાત)",
       "ownHint": "અહીં મૂલ્ય જાહેર કરવાથી આ મોડલ માટે કનેક્શન ઉપર.override થાય છે.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "સાચવતા પહેલા privacy મેટાડેટા ત્રુટિઓકેટ કરો.",
@@ -3587,6 +3636,16 @@
       "excluded": "બહાર પાડેલ",
       "none": "કોઈ પણ નહીં",
       "call": "કૉલ"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

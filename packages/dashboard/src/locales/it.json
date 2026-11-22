@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Modifica router",
+      "connectRouter": "Come collegarsi",
       "deleteRouter": "Elimina router",
       "deleteConfirm": "Eliminare questo router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router non trovato",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Collega",
         "general": "Generale",
         "orchestrator": "Orchestrator",
         "routing": "Routing",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "Mostra o nascondi i modelli di {{label}}",
       "modelCount": "{{count}} modello",
       "modelCount_other": "{{count}} modelli",
       "noModels": "Ancora nessun modello su questa connessione.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Importa dal catalogo",
-      "actions": "Azioni per",
-      "closeDrawer": "Chiudi pannello"
+      "importFromCatalog": "Importa dal catalogo"
+    },
+    "detail": {
+      "notFound": "Connessione non trovata."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Fonte non dichiarata",
         "yes": "Sì",
         "no": "No",
-        "declaredHint": "Non dichiarata = sconosciuta: il modello resta idoneo. Scegli No solo se il modello non ne è capace: le richieste che la richiedono salteranno questo modello."
+        "catalog": "Catalogo",
+        "legendUnset": "sconosciuta, il modello resta idoneo",
+        "legendYes": "il modello ne è capace",
+        "legendNo": "le richieste che la richiedono saltano questo modello",
+        "items": {
+          "tools": {
+            "label": "Chiamata a strumenti",
+            "hint": "Chiamate a funzioni e strumenti"
+          },
+          "thinking": {
+            "label": "Ragionamento",
+            "hint": "Output di ragionamento esteso"
+          },
+          "vision": {
+            "label": "Visione",
+            "hint": "Input di immagini"
+          },
+          "json": {
+            "label": "Output JSON",
+            "hint": "Risposte JSON strutturate"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vettoriali invece della chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Streaming dei token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Input e output audio"
+          },
+          "reasoningEffort": {
+            "label": "Sforzo di ragionamento",
+            "hint": "Accetta l'impostazione di sforzo di ragionamento"
+          },
+          "verbosity": {
+            "label": "Verbosità",
+            "hint": "Accetta l'impostazione di verbosità"
+          }
+        }
       },
       "pricing": {
         "title": "Prezzi e contesto",
@@ -2367,8 +2410,8 @@
       "createModel": "Crea modello"
     },
     "page": {
-      "title": "Modelli",
-      "subtitle": "Provider LLM registrati in Routerly",
+      "title": "Models: modifica multipla",
+      "subtitle": "Seleziona modelli di qualsiasi provider e modificali insieme. Aggiungi, modifica, clona ed elimina un singolo modello dalla pagina del suo provider.",
       "noPermission": "Non hai il permesso di visualizzare i modelli.",
       "tabs": {
         "models": "Modelli",
@@ -3464,7 +3507,7 @@
   },
   "privacy": {
     "title": "Privacy",
-    "disclaimer": "L'idoneità è una selezione sui metadati dichiarati qui. Non è una certificazione legale e Routerly non la verifica presso il provider.",
+    "disclaimer": "Questa è una dichiarazione dell'operatore, non una verifica. Routerly non legge i contratti dei provider e non interroga il provider: un claim sbagliato dà un risultato sbagliato.",
     "property": {
       "retention": "Conservazione",
       "training": "Addestramento",
@@ -3493,14 +3536,20 @@
       "reference": "Riferimento",
       "regionPlaceholder": "es. eu, us, eu-west-1",
       "referencePlaceholder": "URL o nota (mai un segreto)",
-      "expiresPlaceholder": "predefinito: 365 giorni dalla verifica"
+      "expiresPlaceholder": "predefinito: 365 giorni dalla verifica",
+      "sourceHint": "Verificato: l'hai controllato sui termini del provider o sul tuo contratto. Operatore: una tua impostazione o affermazione.",
+      "verifiedAtHint": "Il giorno in cui hai controllato questo claim.",
+      "expiresHint": "Lascia vuoto per il default: valido 365 giorni dalla data di verifica. Poi il claim conta come sconosciuto.",
+      "referenceHint": "Da dove viene il claim: un URL o una nota breve. Mai un segreto.",
+      "expiresDefault": "Default: 365 giorni dalla verifica."
     },
     "metadata": {
-      "hint": "Ciò a cui il provider si impegna per questa connessione. Una proprietà non impostata è sconosciuta e non soddisfa mai un requisito.",
+      "hint": "Dichiara cosa sai della gestione dei dati di questo provider: conservazione, uso per l'addestramento, regione. Un router (o profilo di routing) con requisiti di privacy invia richieste solo alle destinazioni la cui dichiarazione li soddisfa. Una proprietà non dichiarata è sconosciuta e non soddisfa mai un requisito.",
       "inherited": "Ereditato dalla connessione: {{value}}",
       "inheritedNone": "Non dichiarato sulla connessione (sconosciuto)",
       "ownHint": "Dichiarare un valore qui sostituisce quello della connessione per questo modello.",
-      "usedBy": "Questi claim sono verificati sui requisiti privacy di ogni router che usa questo modello (router, scheda Routing). Senza un claim dichiarato il modello è escluso ogni volta che un router lo richiede."
+      "usedBy": "Questi claim sono verificati sui requisiti privacy di ogni router che usa questo modello (router, scheda Routing). Senza un claim dichiarato il modello è escluso ogni volta che un router lo richiede.",
+      "inheritedOverride": "Sovrascrive la connessione ({{value}})"
     },
     "errors": {
       "invalid": "Correggi gli errori nei metadati di privacy prima di salvare.",
@@ -3587,6 +3636,16 @@
       "excluded": "Escluse",
       "none": "nessuna",
       "call": "Chiamata"
+    },
+    "effects": {
+      "title": "Effetto sui router",
+      "hint": "Router con requisiti di privacy e come giudicano questa dichiarazione (versione salvata).",
+      "none": "Nessun router ha requisiti di privacy. Impostali nella scheda Routing del router.",
+      "notUsed": "Non usato da nessun router con requisiti.",
+      "eligible": "soddisfa i requisiti",
+      "excluded": "è escluso",
+      "open": "Apri scheda Routing",
+      "loadFailed": "Impossibile caricare l'effetto sui router."
     }
   },
   "permissionPicker": {

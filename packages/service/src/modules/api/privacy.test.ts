@@ -423,3 +423,33 @@ describe('privacyRequirements on /api/profiles', () => {
     expect(res.json().find((p: any) => p.id === 'u1').privacyRequirements).toEqual(req)
   })
 })
+
+// ─── end to end: claim saved on a model is what the router table reads (ROUT-837) ────
+
+describe('model claim -> router eligibility (same store, no reseeding)', () => {
+  it('a training claim saved with PUT /api/models is read by GET /api/routers/:id/privacy', async () => {
+    const store: Record<string, any[]> = {
+      users: [testUser],
+      roles: [{ id: 'test-role', name: 'Test', permissions: ['model:write', 'router:read'] }],
+      connections: [connection],
+      instances: [instance],
+      routers: [{ id: 'r1', name: 'R', slug: 'r', tokens: [], members: [], models: [{ modelId: 'i1' }], privacyRequirements: { noTraining: true } }],
+    }
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (k: string) => store[k] ?? [])
+    mockWriteConfig.mockImplementation(async (k: string, v: any) => { store[k] = v })
+    const headers = { authorization: 'Bearer valid-jwt-token' }
+    const app = await buildApp()
+
+    const before = await app.inject({ method: 'GET', url: '/api/routers/r1/privacy', headers })
+    expect(before.json().destinations[0]).toMatchObject({ eligible: false, reasons: ['training_unknown'] })
+
+    const claim = { training: { value: 'excluded', source: 'verified', verifiedAt: new Date().toISOString().slice(0, 10) } }
+    const put = await app.inject({ method: 'PUT', url: '/api/models/i1', headers, payload: { privacy: claim } })
+    expect(put.statusCode).toBe(200)
+
+    const after = await app.inject({ method: 'GET', url: '/api/routers/r1/privacy', headers })
+    await app.close()
+    expect(after.json().destinations[0]).toMatchObject({ eligible: true, reasons: [], claims: { training: { value: 'excluded', origin: 'model' } } })
+  })
+})

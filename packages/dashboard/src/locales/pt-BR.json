@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokens",
       "editRouter": "Editar roteador",
+      "connectRouter": "Como conectar",
       "deleteRouter": "Excluir roteador",
       "deleteConfirm": "Excluir este roteador?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Roteador não encontrado",
       "tabs": {
         "dashboard": "Painel",
+        "connect": "Conectar",
         "general": "Geral",
         "orchestrator": "Orquestrador",
         "routing": "Roteamento",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "Mostrar ou ocultar modelos de {{label}}",
       "modelCount": "{{count}} modelo",
       "modelCount_other": "{{count}} modelos",
       "noModels": "Ainda não há modelos nesta conexão.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Sim",
         "no": "Não",
-        "declaredHint": "Não declarada = desconhecida: o modelo continua elegível. Escolha Não apenas se o modelo não for capaz: as requisições que a exigem ignoram este modelo."
+        "catalog": "Catálogo",
+        "legendUnset": "desconhecido, o modelo continua elegível",
+        "legendYes": "o modelo consegue fazer",
+        "legendNo": "requisições que precisam disso pulam este modelo",
+        "items": {
+          "tools": {
+            "label": "Chamada de ferramentas",
+            "hint": "Chamadas de funções e ferramentas"
+          },
+          "thinking": {
+            "label": "Raciocínio",
+            "hint": "Saída de raciocínio estendido"
+          },
+          "vision": {
+            "label": "Visão",
+            "hint": "Entradas de imagem"
+          },
+          "json": {
+            "label": "Saída JSON",
+            "hint": "Respostas JSON estruturadas"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embeddings vetoriais em vez de chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Transmissão de tokens"
+          },
+          "audio": {
+            "label": "Áudio",
+            "hint": "Entradas e saídas de áudio"
+          },
+          "reasoningEffort": {
+            "label": "Esforço de raciocínio",
+            "hint": "Aceita a configuração de esforço de raciocínio"
+          },
+          "verbosity": {
+            "label": "Verbosidade",
+            "hint": "Aceita a configuração de verbosidade"
+          }
+        }
       },
       "pricing": {
         "title": "Preços & contexto",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "Modelos",
-      "subtitle": "Provedores de LLM registrados no Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Você não tem permissão para visualizar modelos.",
       "tabs": {
         "models": "Modelos",
@@ -3493,14 +3536,20 @@
       "reference": "Referência",
       "regionPlaceholder": "ex: eu, us, eu-west-1",
       "referencePlaceholder": "URL ou nota (nunca um segredo)",
-      "expiresPlaceholder": "padrão: 365 dias após verificação"
+      "expiresPlaceholder": "padrão: 365 dias após verificação",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "O que o provedor assume para esta conexão. Uma propriedade não definida é desconhecida e nunca satisfaz um requisito.",
       "inherited": "Herdado da conexão: {{value}}",
       "inheritedNone": "Não declarado na conexão (desconhecido)",
       "ownHint": "Declarar um valor aqui substitui a conexão para este modelo.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Corrija os erros nos metadados de privacidade antes de salvar.",
@@ -3587,6 +3636,16 @@
       "excluded": "Excluído",
       "none": "nenhum",
       "call": "Chamada"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

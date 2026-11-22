@@ -1374,6 +1374,7 @@
       "tokenCount": "1 టోకెన్",
       "tokenCount_other": "{{count}} టోకెన్‌లు",
       "editRouter": "రౌటర్ సవరించండి",
+      "connectRouter": "How to connect",
       "deleteRouter": "రౌటర్ తొలగించండి",
       "deleteConfirm": "ఈ రౌటర్‌ను తొలగించండి?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "రౌటర్ కనుగొనబడలేదు",
       "tabs": {
         "dashboard": "డ్యాష్‌బోర్డ్",
+        "connect": "Connect",
         "general": "సాధారణ",
         "orchestrator": "ఎర్కెస్ట్రేటర్",
         "routing": "రూటింగ్",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "{{label}} యొక్క మోడల్‌లను చూపించు లేదా దాచు",
       "modelCount": "{{count}} మోడల్",
       "modelCount_other": "{{count}} మోడల్‌లు",
       "noModels": "ఈ కనెక్షన్‌పై ఇంకా మోడల్‌లు లేవు.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "అవును",
         "no": "కాదు",
-        "declaredHint": "ప్రకటించలేదు = తెలియదు: మోడల్ అర్హతగానే ఉంటుంది. మోడల్ చేయలేనప్పుడే కాదు ఎంచుకోండి: దీనిని కోరే అభ్యర్థనలు ఈ మోడల్‌ను దాటవేస్తాయి."
+        "catalog": "కేటలాగ్",
+        "legendUnset": "తెలియదు, మోడల్ అర్హతగానే ఉంటుంది",
+        "legendYes": "మోడల్ ఇది చేయగలదు",
+        "legendNo": "ఇది అవసరమైన అభ్యర్థనలు ఈ మోడల్‌ను దాటవేస్తాయి",
+        "items": {
+          "tools": {
+            "label": "టూల్ కాలింగ్",
+            "hint": "ఫంక్షన్ మరియు టూల్ కాల్స్"
+          },
+          "thinking": {
+            "label": "ఆలోచన",
+            "hint": "విస్తృత తార్కిక అవుట్‌పుట్"
+          },
+          "vision": {
+            "label": "విజన్",
+            "hint": "చిత్ర ఇన్‌పుట్‌లు"
+          },
+          "json": {
+            "label": "JSON అవుట్‌పుట్",
+            "hint": "నిర్మాణాత్మక JSON ప్రతిస్పందనలు"
+          },
+          "embedding": {
+            "label": "ఎంబెడ్డింగ్",
+            "hint": "చాట్‌కు బదులుగా వెక్టర్ ఎంబెడ్డింగ్‌లు"
+          },
+          "streaming": {
+            "label": "స్ట్రీమింగ్",
+            "hint": "టోకెన్ స్ట్రీమింగ్"
+          },
+          "audio": {
+            "label": "ఆడియో",
+            "hint": "ఆడియో ఇన్‌పుట్‌లు మరియు అవుట్‌పుట్‌లు"
+          },
+          "reasoningEffort": {
+            "label": "తార్కిక ప్రయత్నం",
+            "hint": "తార్కిక ప్రయత్న సెట్టింగ్‌ను అంగీకరిస్తుంది"
+          },
+          "verbosity": {
+            "label": "వివరణ స్థాయి",
+            "hint": "వివరణ స్థాయి సెట్టింగ్‌ను అంగీకరిస్తుంది"
+          }
+        }
       },
       "pricing": {
         "title": "ధర & సందర్భం",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "మోడల్‌లు",
-      "subtitle": "Routerly తో నమోదు చేసిన LLM ప్రదాతలు",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "మీకు మోడల్స్ ని చూడడానికి అనుమతి లేదు.",
       "tabs": {
         "models": "మోడల్‌లు",
@@ -3493,14 +3536,20 @@
       "reference": "సూచన",
       "regionPlaceholder": "ఉదా: eu, us, eu-west-1",
       "referencePlaceholder": "URL లేదా గమనిక (ఎప్పుడూ రహస్యం కాదు)",
-      "expiresPlaceholder": "డిఫాల్ట్: ధృవీకరించబడిన తర్వాత 365 రోజులు"
+      "expiresPlaceholder": "డిఫాల్ట్: ధృవీకరించబడిన తర్వాత 365 రోజులు",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "ఈ కనెక్షన్ కోసం ప్రొవైడర్ మనోనిబంధన. సెట్ చేయని ప్రాపర్టీ తెలియని మరియు ఏవైనా అవసరాలను తీరుస్తేనని ఉండదు.",
       "inherited": "కనెక్షన్ నుండి వారసత్వం: {{value}}",
       "inheritedNone": "కనెక్షన్ పై ప్రకటించబడలేదు (తెలియదు)",
       "ownHint": "ఇక్కడ విలువ ప్రకటించడం ఈ మోడల్ కోసం కనెక్షన్‌ను ఓవర్‌రైడ్ చేస్తుంది.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "సేవ్ చేయక ముందు గోప్యత మెటాడేటా దోషాలను సరిచూడండి.",
@@ -3587,6 +3636,16 @@
       "excluded": "బహిష్కరించబడింది",
       "none": "ఏమీ లేదు",
       "call": "కాల్"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

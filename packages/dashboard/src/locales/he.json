@@ -1374,6 +1374,7 @@
       "tokenCount": "טוקן אחד",
       "tokenCount_other": "{{count}} טוקנים",
       "editRouter": "ערוך נתב",
+      "connectRouter": "How to connect",
       "deleteRouter": "מחק נתב",
       "deleteConfirm": "למחוק נתב זה?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "הנתב לא נמצא",
       "tabs": {
         "dashboard": "דשבורד",
+        "connect": "Connect",
         "general": "כללי",
         "orchestrator": "תיאום",
         "routing": "ניתוב",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "הצג או הסתר מודלים של {{label}}",
       "modelCount": "מודל {{count}}",
       "modelCount_other": "{{count}} מודלים",
       "noModels": "אין עדיין מודלים בחיבור זה.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "כן",
         "no": "לא",
-        "declaredHint": "לא הוצהר = לא ידוע: המודל נשאר זכאי. בחרו לא רק אם המודל אינו מסוגל: בקשות שדורשות זאת ידלגו על מודל זה."
+        "catalog": "קטלוג",
+        "legendUnset": "לא ידוע, המודל נשאר כשיר",
+        "legendYes": "המודל יכול לעשות זאת",
+        "legendNo": "בקשות שצריכות זאת מדלגות על מודל זה",
+        "items": {
+          "tools": {
+            "label": "קריאה לכלים",
+            "hint": "קריאות לפונקציות ולכלים"
+          },
+          "thinking": {
+            "label": "חשיבה",
+            "hint": "פלט הנמקה מורחב"
+          },
+          "vision": {
+            "label": "ראייה",
+            "hint": "קלט תמונות"
+          },
+          "json": {
+            "label": "פלט JSON",
+            "hint": "תשובות JSON מובנות"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "הטמעות וקטוריות במקום צ'אט"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "הזרמת טוקנים"
+          },
+          "audio": {
+            "label": "שמע",
+            "hint": "קלט ופלט שמע"
+          },
+          "reasoningEffort": {
+            "label": "מאמץ הנמקה",
+            "hint": "מקבל את הגדרת מאמץ ההנמקה"
+          },
+          "verbosity": {
+            "label": "מילוליות",
+            "hint": "מקבל את הגדרת המילוליות"
+          }
+        }
       },
       "pricing": {
         "title": "תמחור והקשר",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "מודלים",
-      "subtitle": "ספקי LLM הרשומים ב-Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "אין לך הרשאה לצפות בדגמים.",
       "tabs": {
         "models": "מודלים",
@@ -3493,14 +3536,20 @@
       "reference": "הפניה",
       "regionPlaceholder": "למשל eu, us, eu-west-1",
       "referencePlaceholder": "URL או הערה (לעולם לא סוד)",
-      "expiresPlaceholder": "ברירת מחדל: 365 ימים לאחר האימות"
+      "expiresPlaceholder": "ברירת מחדל: 365 ימים לאחר האימות",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "מה שספק מתחייב אליו עבור חיבור זה. מאפיין לא מוגדר הוא לא ידוע ולעולם לא מקיים דרישה.",
       "inherited": "יורש מהחיבור: {{value}}",
       "inheritedNone": "לא הוצהר בחיבור (לא ידוע)",
       "ownHint": "הצהרת ערך כאן מחליפה את החיבור עבור דגם זה.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "תקן את שגיאות המטא-נתונים לפני השמירה.",
@@ -3587,6 +3636,16 @@
       "excluded": "מנותק",
       "none": "אין",
       "call": "שיחה"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

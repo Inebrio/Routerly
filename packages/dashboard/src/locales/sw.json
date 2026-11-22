@@ -1374,6 +1374,7 @@
       "tokenCount": "ishara 1",
       "tokenCount_other": "{{count}} ishara",
       "editRouter": "Hariri njia",
+      "connectRouter": "How to connect",
       "deleteRouter": "Futa njia",
       "deleteConfirm": "Futa njia hii?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Njia haijulikani",
       "tabs": {
         "dashboard": "Ubao la kuzuia",
+        "connect": "Connect",
         "general": "Jumla",
         "orchestrator": "Muongeza",
         "routing": "Njia",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "Onyesha au ficha modeli za {{label}}",
       "modelCount": "Modeli {{count}}",
       "modelCount_other": "Modeli {{count}}",
       "noModels": "Bado hakuna modeli kwenye muunganisho huu.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ndiyo",
         "no": "Hapana",
-        "declaredHint": "Haijatangazwa = haijulikani: modeli bado inafaa. Chagua Hapana tu ikiwa modeli haiwezi: maombi yanayoihitaji yataruka modeli hii."
+        "catalog": "Katalogi",
+        "legendUnset": "haijulikani, modeli bado inastahili",
+        "legendYes": "modeli inaweza kufanya hivyo",
+        "legendNo": "maombi yanayoihitaji huruka modeli hii",
+        "items": {
+          "tools": {
+            "label": "Kuita zana",
+            "hint": "Miito ya kazi na zana"
+          },
+          "thinking": {
+            "label": "Kufikiri",
+            "hint": "Matokeo ya hoja ya kina"
+          },
+          "vision": {
+            "label": "Uonaji",
+            "hint": "Ingizo la picha"
+          },
+          "json": {
+            "label": "Matokeo ya JSON",
+            "hint": "Majibu ya JSON yaliyopangwa"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding za vekta badala ya gumzo"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Utiririshaji wa tokeni"
+          },
+          "audio": {
+            "label": "Sauti",
+            "hint": "Ingizo na matokeo ya sauti"
+          },
+          "reasoningEffort": {
+            "label": "Juhudi ya hoja",
+            "hint": "Inakubali mpangilio wa juhudi ya hoja"
+          },
+          "verbosity": {
+            "label": "Wingi wa maneno",
+            "hint": "Inakubali mpangilio wa wingi wa maneno"
+          }
+        }
       },
       "pricing": {
         "title": "Bei & muktadha",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "Modeli",
-      "subtitle": "Mtoa huduma wa LLM ajiifu kwenye Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Huna ruhusa ya kuona modeli.",
       "tabs": {
         "models": "Modeli",
@@ -3493,14 +3536,20 @@
       "reference": "Rejea",
       "regionPlaceholder": "mfano: eu, us, eu-west-1",
       "referencePlaceholder": "URL au maelezo (si siri kamwe)",
-      "expiresPlaceholder": "chaguo-msingi: siku 365 baada ya uthibitisho"
+      "expiresPlaceholder": "chaguo-msingi: siku 365 baada ya uthibitisho",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Kile mtoa huduma anachokiahidi kwa muunganisho huu. Mali isiyoamuliwa haijulikani na haikidhi mahitaji kamwe.",
       "inherited": "Imepokelewa kutoka muunganisho: {{value}}",
       "inheritedNone": "Haijatangazwa kwenye muunganisho (haijulikani)",
       "ownHint": "Kutoa thamani hapa kunazidi muunganisho kwa mfano huu.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Rekebisha makosa ya metadata ya faragha kabla ya kuhifadhi.",
@@ -3587,6 +3636,16 @@
       "excluded": "Imeondolewa",
       "none": "hakuna",
       "call": "Piga"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Sunting penghala",
+      "connectRouter": "How to connect",
       "deleteRouter": "Hapus router",
       "deleteConfirm": "Hapus router ini?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router tidak ditemukan",
       "tabs": {
         "dashboard": "Dashboard",
+        "connect": "Connect",
         "general": "Umum",
         "orchestrator": "Orkestrator",
         "routing": "Routing",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "Tunjuk atau sembunyikan model bagi {{label}}",
       "modelCount": "{{count}} model",
       "modelCount_other": "{{count}} model",
       "noModels": "Belum ada model pada sambungan ini.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Ya",
         "no": "Tidak",
-        "declaredHint": "Tidak diisytiharkan = tidak diketahui: model kekal layak. Pilih Tidak hanya jika model tidak mampu: permintaan yang memerlukannya akan melangkau model ini."
+        "catalog": "Katalog",
+        "legendUnset": "tidak diketahui, model kekal layak",
+        "legendYes": "model boleh melakukannya",
+        "legendNo": "permintaan yang memerlukannya melangkau model ini",
+        "items": {
+          "tools": {
+            "label": "Panggilan alat",
+            "hint": "Panggilan fungsi dan alat"
+          },
+          "thinking": {
+            "label": "Pemikiran",
+            "hint": "Output penaakulan lanjutan"
+          },
+          "vision": {
+            "label": "Penglihatan",
+            "hint": "Input imej"
+          },
+          "json": {
+            "label": "Output JSON",
+            "hint": "Respons JSON berstruktur"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vektor selain sembang"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Penstriman token"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Input dan output audio"
+          },
+          "reasoningEffort": {
+            "label": "Usaha penaakulan",
+            "hint": "Menerima tetapan usaha penaakulan"
+          },
+          "verbosity": {
+            "label": "Keterperincian",
+            "hint": "Menerima tetapan keterperincian"
+          }
+        }
       },
       "pricing": {
         "title": "Harga & konteks",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "Model",
-      "subtitle": "Penyedia LLM yang terdaftar dengan Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Anda tidak mempunyai kebenaran untuk melihat model.",
       "tabs": {
         "models": "Model",
@@ -3493,14 +3536,20 @@
       "reference": "Rujukan",
       "regionPlaceholder": "contoh: eu, us, eu-west-1",
       "referencePlaceholder": "URL atau nota (tidak pernah rahsia)",
-      "expiresPlaceholder": "lalai: 365 hari selepas pengesahan"
+      "expiresPlaceholder": "lalai: 365 hari selepas pengesahan",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Apa yang penyedia komit untuk sambungan ini. Sifat yang tidak ditetapkan adalah tidak diketahui dan tidak pernah memenuhi keperluan.",
       "inherited": "Diwarisi dari sambungan: {{value}}",
       "inheritedNone": "Tidak diisytiharkan pada sambungan (tidak diketahui)",
       "ownHint": "Mengisytiharkan nilai di sini menggantikan sambungan untuk model ini.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Betulkan ralat metadata privasi sebelum menyimpan.",
@@ -3587,6 +3636,16 @@
       "excluded": "Dikecualikan",
       "none": "tiada",
       "call": "Panggilan"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

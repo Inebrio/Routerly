@@ -232,3 +232,16 @@ describe('PrivacyEligibilityTable', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/Passthrough forward is never eligible/);
   });
 });
+
+describe('PrivacyMetadataEditor guidance (ROUT-837)', () => {
+  it('says it is a declaration and shows what to put in Source, Verified on, Expires on, Reference', () => {
+    render(<PrivacyMetadataEditor value={{ retention: claim } as PrivacyMetadata} onChange={vi.fn()} />);
+    const ed = screen.getByTestId('privacy-metadata-editor');
+    for (const k of ['disclaimer', 'metadata.hint', 'field.sourceHint', 'field.verifiedAtHint', 'field.expiresHint', 'field.expiresDefault', 'field.referenceHint'])
+      expect(ed).toHaveTextContent(t(`privacy.${k}`).slice(0, 40));
+  });
+  it('shows what an own claim overrides on the connection', () => {
+    render(<PrivacyMetadataEditor value={{ retention: claim } as PrivacyMetadata} inherited={{ retention: { ...claim, value: 'retained' } } as PrivacyMetadata} showInherited onChange={vi.fn()} />);
+    expect(screen.getByTestId('privacy-metadata-editor')).toHaveTextContent(t('privacy.metadata.inheritedOverride', { value: '' }).slice(0, 10));
+  });
+});

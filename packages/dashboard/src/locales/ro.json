@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} tokenuri",
       "editRouter": "Editează router",
+      "connectRouter": "How to connect",
       "deleteRouter": "Șterge router",
       "deleteConfirm": "Ștergi acest router?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Router nu găsit",
       "tabs": {
         "dashboard": "Panou de bord",
+        "connect": "Connect",
         "general": "General",
         "orchestrator": "Orchestrator",
         "routing": "Rutare",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "Arată sau ascunde modelele pentru {{label}}",
       "modelCount": "{{count}} model",
       "modelCount_other": "{{count}} modele",
       "noModels": "Niciun model pe această conexiune încă.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Da",
         "no": "Nu",
-        "declaredHint": "Nedeclarată = necunoscută: modelul rămâne eligibil. Alege Nu doar dacă modelul nu poate: cererile care o necesită vor sări peste acest model."
+        "catalog": "Catalog",
+        "legendUnset": "necunoscut, modelul rămâne eligibil",
+        "legendYes": "modelul poate face asta",
+        "legendNo": "cererile care au nevoie de asta ocolesc acest model",
+        "items": {
+          "tools": {
+            "label": "Apelarea instrumentelor",
+            "hint": "Apeluri de funcții și instrumente"
+          },
+          "thinking": {
+            "label": "Gândire",
+            "hint": "Ieșire de raționament extins"
+          },
+          "vision": {
+            "label": "Viziune",
+            "hint": "Intrări de imagine"
+          },
+          "json": {
+            "label": "Ieșire JSON",
+            "hint": "Răspunsuri JSON structurate"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embeddinguri vectoriale în loc de chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Transmiterea token-urilor"
+          },
+          "audio": {
+            "label": "Audio",
+            "hint": "Intrări și ieșiri audio"
+          },
+          "reasoningEffort": {
+            "label": "Efort de raționament",
+            "hint": "Acceptă setarea efortului de raționament"
+          },
+          "verbosity": {
+            "label": "Verbozitate",
+            "hint": "Acceptă setarea verbozității"
+          }
+        }
       },
       "pricing": {
         "title": "Prețuri & context",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "Modele",
-      "subtitle": "Furnizori LLM înregistrați cu Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Nu aveți permisiunea de a vizualiza modelele.",
       "tabs": {
         "models": "Modele",
@@ -3493,14 +3536,20 @@
       "reference": "Referință",
       "regionPlaceholder": "ex. eu, us, eu-west-1",
       "referencePlaceholder": "URL sau notă (niciodată un secret)",
-      "expiresPlaceholder": "implicit: 365 zile după verificare"
+      "expiresPlaceholder": "implicit: 365 zile după verificare",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Ce se angajează furnizorul pentru această conexiune. O proprietate nedeclarată este necunoscută și niciodată nu satisface o cerință.",
       "inherited": "Moștenit de la conexiune: {{value}}",
       "inheritedNone": "Nedeclarat pe conexiune (necunoscut)",
       "ownHint": "Declararea unei valori aici suprascrie conexiunea pentru acest model.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Remediați erorile de metadate de confidențialitate înainte de salvare.",
@@ -3587,6 +3636,16 @@
       "excluded": "Exclus",
       "none": "niciunul",
       "call": "Apel"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

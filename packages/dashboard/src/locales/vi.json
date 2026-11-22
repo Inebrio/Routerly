@@ -1374,6 +1374,7 @@
       "tokenCount": "1 token",
       "tokenCount_other": "{{count}} token",
       "editRouter": "Chỉnh sửa bộ định tuyến",
+      "connectRouter": "How to connect",
       "deleteRouter": "Xóa bộ định tuyến",
       "deleteConfirm": "Xóa bộ định tuyến này?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Không tìm thấy bộ định tuyến",
       "tabs": {
         "dashboard": "Bảng điều khiển",
+        "connect": "Connect",
         "general": "Chung",
         "orchestrator": "Nhạc trưởng",
         "routing": "Định tuyến",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "Hiện hoặc ẩn các model của {{label}}",
       "modelCount": "{{count}} model",
       "modelCount_other": "{{count}} model",
       "noModels": "Chưa có model nào trên kết nối này.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Có",
         "no": "Không",
-        "declaredHint": "Chưa khai báo = chưa rõ: mô hình vẫn đủ điều kiện. Chỉ chọn Không nếu mô hình không làm được: các yêu cầu cần khả năng này sẽ bỏ qua mô hình."
+        "catalog": "Danh mục",
+        "legendUnset": "không rõ, mô hình vẫn đủ điều kiện",
+        "legendYes": "mô hình làm được",
+        "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
+        "items": {
+          "tools": {
+            "label": "Gọi công cụ",
+            "hint": "Lệnh gọi hàm và công cụ"
+          },
+          "thinking": {
+            "label": "Suy luận",
+            "hint": "Đầu ra suy luận mở rộng"
+          },
+          "vision": {
+            "label": "Thị giác",
+            "hint": "Đầu vào hình ảnh"
+          },
+          "json": {
+            "label": "Đầu ra JSON",
+            "hint": "Phản hồi JSON có cấu trúc"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "Embedding vector thay vì chat"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "Truyền token theo luồng"
+          },
+          "audio": {
+            "label": "Âm thanh",
+            "hint": "Đầu vào và đầu ra âm thanh"
+          },
+          "reasoningEffort": {
+            "label": "Mức nỗ lực suy luận",
+            "hint": "Chấp nhận cài đặt mức nỗ lực suy luận"
+          },
+          "verbosity": {
+            "label": "Độ chi tiết",
+            "hint": "Chấp nhận cài đặt độ chi tiết"
+          }
+        }
       },
       "pricing": {
         "title": "Định giá & ngữ cảnh",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "Mô hình",
-      "subtitle": "Mô hình nhà cung cấp LLM được đăng ký với Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "Bạn không có quyền xem mô hình.",
       "tabs": {
         "models": "Mô hình",
@@ -3493,14 +3536,20 @@
       "reference": "Tham chiếu",
       "regionPlaceholder": "ví dụ: eu, us, eu-west-1",
       "referencePlaceholder": "URL hoặc ghi chú (không bao giờ là bí mật)",
-      "expiresPlaceholder": "mặc định: 365 ngày sau khi xác minh"
+      "expiresPlaceholder": "mặc định: 365 ngày sau khi xác minh",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Những cam kết của nhà cung cấp cho kết nối này. Thuộc tính không đặt được coi là không rõ và không bao giờ đáp ứng yêu cầu.",
       "inherited": "Kế thừa từ kết nối: {{value}}",
       "inheritedNone": "Chưa khai báo trên kết nối (không rõ)",
       "ownHint": "Khai báo giá trị ở đây sẽ ghi đè kết nối cho mô hình này.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Sửa lỗi metadata quyền riêng tư trước khi lưu.",
@@ -3587,6 +3636,16 @@
       "excluded": "Loại trừ",
       "none": "không có",
       "call": "Gọi"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

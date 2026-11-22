@@ -1374,6 +1374,7 @@
       "tokenCount": "1 токен",
       "tokenCount_other": "{{count}} токенов",
       "editRouter": "Редактировать маршрутизатор",
+      "connectRouter": "How to connect",
       "deleteRouter": "Удалить маршрутизатор",
       "deleteConfirm": "Удалить этот маршрутизатор?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "Маршрутизатор не найден",
       "tabs": {
         "dashboard": "Панель",
+        "connect": "Connect",
         "general": "Общие",
         "orchestrator": "Оркестратор",
         "routing": "Маршрутизация",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "Показать или скрыть модели {{label}}",
       "modelCount": "{{count}} модель",
       "modelCount_other": "{{count}} моделей",
       "noModels": "На этом подключении пока нет моделей.",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "Да",
         "no": "Нет",
-        "declaredHint": "Не заявлено = неизвестно: модель остаётся доступной. Выбирайте «Нет», только если модель этого не умеет: запросы, которым это нужно, пропустят эту модель."
+        "catalog": "Каталог",
+        "legendUnset": "неизвестно, модель остаётся подходящей",
+        "legendYes": "модель это умеет",
+        "legendNo": "запросы, которым это нужно, пропускают эту модель",
+        "items": {
+          "tools": {
+            "label": "Вызов инструментов",
+            "hint": "Вызовы функций и инструментов"
+          },
+          "thinking": {
+            "label": "Рассуждение",
+            "hint": "Расширенный вывод рассуждений"
+          },
+          "vision": {
+            "label": "Зрение",
+            "hint": "Входные изображения"
+          },
+          "json": {
+            "label": "Вывод JSON",
+            "hint": "Структурированные ответы JSON"
+          },
+          "embedding": {
+            "label": "Эмбеддинги",
+            "hint": "Векторные эмбеддинги вместо чата"
+          },
+          "streaming": {
+            "label": "Стриминг",
+            "hint": "Потоковая передача токенов"
+          },
+          "audio": {
+            "label": "Аудио",
+            "hint": "Аудиовход и аудиовыход"
+          },
+          "reasoningEffort": {
+            "label": "Усилие рассуждения",
+            "hint": "Принимает параметр усилия рассуждения"
+          },
+          "verbosity": {
+            "label": "Подробность",
+            "hint": "Принимает параметр подробности"
+          }
+        }
       },
       "pricing": {
         "title": "Цены и контекст",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "Модели",
-      "subtitle": "Провайдеры LLM, зарегистрированные в Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "У вас нет разрешения на просмотр моделей.",
       "tabs": {
         "models": "Модели",
@@ -3493,14 +3536,20 @@
       "reference": "Ссылка",
       "regionPlaceholder": "например, eu, us, eu-west-1",
       "referencePlaceholder": "URL или заметка (никогда не секрет)",
-      "expiresPlaceholder": "по умолчанию: 365 дней после проверки"
+      "expiresPlaceholder": "по умолчанию: 365 дней после проверки",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "Что провайдер гарантирует для этого соединения. Неустановленное свойство неизвестно и никогда не соответствует требованию.",
       "inherited": "Наследуется из соединения: {{value}}",
       "inheritedNone": "Не указано в соединении (неизвестно)",
       "ownHint": "Объявление значения здесь переопределяет соединение для этой модели.",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "Исправьте ошибки метаданных конфиденциальности перед сохранением.",
@@ -3587,6 +3636,16 @@
       "excluded": "Исключено",
       "none": "нет",
       "call": "Вызов"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {

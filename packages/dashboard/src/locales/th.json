@@ -1374,6 +1374,7 @@
       "tokenCount": "1 โทเค็น",
       "tokenCount_other": "{{count}} โทเค็น",
       "editRouter": "แก้ไขเราเตอร์",
+      "connectRouter": "How to connect",
       "deleteRouter": "ลบเราเตอร์",
       "deleteConfirm": "ลบเราเตอร์นี้?",
       "errors": {
@@ -1384,6 +1385,7 @@
       "notFound": "ไม่พบเราเตอร์",
       "tabs": {
         "dashboard": "แดชบอร์ด",
+        "connect": "Connect",
         "general": "ทั่วไป",
         "orchestrator": "ผู้บัญชาการ",
         "routing": "การกำหนดเส้นทาง",
@@ -2120,7 +2122,6 @@
       }
     },
     "tree": {
-      "toggle": "แสดงหรือซ่อนโมเดลของ {{label}}",
       "modelCount": "{{count}} โมเดล",
       "modelCount_other": "{{count}} โมเดล",
       "noModels": "ยังไม่มีโมเดลในการเชื่อมต่อนี้",
@@ -2132,9 +2133,10 @@
       "searchClear": "Clear filter",
       "noMatch": "No connection or model matches the filter.",
       "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
-      "importFromCatalog": "Import from the catalog",
-      "actions": "Actions for",
-      "closeDrawer": "Close panel"
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2304,7 +2306,48 @@
         "sourceUndeclared": "Source not declared",
         "yes": "ใช่",
         "no": "ไม่",
-        "declaredHint": "ไม่ได้ประกาศ = ไม่ทราบ: โมเดลยังคงถูกเลือกได้ เลือก ไม่ เฉพาะเมื่อโมเดลทำไม่ได้: คำขอที่ต้องใช้ความสามารถนี้จะข้ามโมเดลนี้"
+        "catalog": "แคตตาล็อก",
+        "legendUnset": "ไม่ทราบ โมเดลยังคงมีสิทธิ์",
+        "legendYes": "โมเดลทำได้",
+        "legendNo": "คำขอที่ต้องใช้สิ่งนี้จะข้ามโมเดลนี้",
+        "items": {
+          "tools": {
+            "label": "การเรียกใช้เครื่องมือ",
+            "hint": "การเรียกฟังก์ชันและเครื่องมือ"
+          },
+          "thinking": {
+            "label": "การคิด",
+            "hint": "ผลลัพธ์การให้เหตุผลแบบขยาย"
+          },
+          "vision": {
+            "label": "การมองเห็น",
+            "hint": "อินพุตรูปภาพ"
+          },
+          "json": {
+            "label": "เอาต์พุต JSON",
+            "hint": "การตอบกลับ JSON แบบมีโครงสร้าง"
+          },
+          "embedding": {
+            "label": "Embedding",
+            "hint": "เวกเตอร์ embedding แทนการแชต"
+          },
+          "streaming": {
+            "label": "Streaming",
+            "hint": "การสตรีมโทเค็น"
+          },
+          "audio": {
+            "label": "เสียง",
+            "hint": "อินพุตและเอาต์พุตเสียง"
+          },
+          "reasoningEffort": {
+            "label": "ระดับการให้เหตุผล",
+            "hint": "รองรับการตั้งค่าระดับการให้เหตุผล"
+          },
+          "verbosity": {
+            "label": "ความละเอียดของคำตอบ",
+            "hint": "รองรับการตั้งค่าความละเอียดของคำตอบ"
+          }
+        }
       },
       "pricing": {
         "title": "ราคา & บริบท",
@@ -2368,7 +2411,7 @@
     },
     "page": {
       "title": "รุ่น",
-      "subtitle": "ผู้ให้บริการ LLM ลงทะเบียนกับ Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "คุณไม่มีสิทธิ์ดูโมเดล",
       "tabs": {
         "models": "รุ่น",
@@ -3493,14 +3536,20 @@
       "reference": "การอ้างอิง",
       "regionPlaceholder": "เช่น eu, us, eu-west-1",
       "referencePlaceholder": "URL หรือบันทึก (ไม่ใช่ความลับ)",
-      "expiresPlaceholder": "ค่าเริ่มต้น: 365 วันหลังตรวจสอบ"
+      "expiresPlaceholder": "ค่าเริ่มต้น: 365 วันหลังตรวจสอบ",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "สิ่งที่ผู้ให้บริการรับรองสำหรับการเชื่อมต่อนี้ คุณสมบัติที่ไม่ได้ตั้งค่าถือว่าไม่ทราบและไม่เคยเป็นไปตามข้อกำหนด",
       "inherited": "สืบทอดมาจากการเชื่อมต่อ: {{value}}",
       "inheritedNone": "ไม่ได้ประกาศบนการเชื่อมต่อ (ไม่ทราบ)",
       "ownHint": "การประกาศค่าที่นี่จะเขียนทับการเชื่อมต่อสำหรับโมเดลนี้",
-      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it."
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "แก้ไขข้อผิดพลาดเมตาดาต้าความเป็นส่วนตัวก่อนบันทึก",
@@ -3587,6 +3636,16 @@
       "excluded": "ถูกยกเว้น",
       "none": "ไม่มี",
       "call": "เรียก"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
