@@ -6,7 +6,7 @@ import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange } from '../api';
 import { Logo } from '../components/Logo';
 
 export function LoginPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { login, loginDirect, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,7 +20,9 @@ export function LoginPage() {
     try {
       const notice = sessionStorage.getItem('lr_login_notice');
       if (notice) sessionStorage.removeItem('lr_login_notice');
-      return notice ?? '';
+      const sso = sessionStorage.getItem('lr_sso_notice');
+      if (sso) sessionStorage.removeItem('lr_sso_notice');
+      return notice ?? (sso ? t(`login.sso.errors.${sso}`) : '');
     } catch { return ''; }
   });
   const [loading, setLoading] = useState(false);
@@ -32,12 +34,16 @@ export function LoginPage() {
   const [totpCode, setTotpCode] = useState('');
   const [useBackupCode, setUseBackupCode] = useState(false);
 
+  /** Known reasons are translated; anything else shows the service's own message after the generic title. */
+  const ssoMessage = (code: string, detail: string | null) =>
+    i18n.exists(`login.sso.errors.${code}`) ? t(`login.sso.errors.${code}`) : detail ? `${t('login.sso.failed')}: ${detail}` : t('login.sso.failed');
+
   useEffect(() => {
     if (user) { navigate(redirectTo, { replace: true }); return; }
     // Back from the identity provider: the service put a one-time ticket (or the reason it refused) on the address.
     const q = new URLSearchParams(location.search);
     const ticket = q.get('sso_ticket');
-    if (q.get('sso_error')) setError(q.get('sso_message') ?? t('login.sso.failed'));
+    if (q.get('sso_error')) setError(ssoMessage(q.get('sso_error')!, q.get('sso_message')));
     if (ticket) {
       ssoExchange(ticket)
         .then(r => { loginDirect(r.token, r.user, r.refreshToken); navigate(redirectTo, { replace: true }); })

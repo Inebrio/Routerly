@@ -156,7 +156,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 
 ## Known limits
 
-- SSO is OIDC only (authorization code + PKCE): no SAML or LDAP, and no automatic de-provisioning (a user removed at the identity provider keeps the Routerly account and any open session until it expires; remove the account in Users).
+- SSO is OIDC only (authorization code + PKCE): no SAML or LDAP, and no provider callback for removed users (the SSO session can be refreshed for 12 hours by default after the provider login, then the provider decides again; delete the account in Users to close it at once).
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
 - PII scrubbing in `redact` mode is one-way: values are not restored in the response. It covers 5 built-in entities and custom regex on string message content, request and response, streaming and not; array content, tool calls and extra choices are not scanned in that mode ([coverage matrix](docs/concepts/security.md#coverage)). The `reversible` mode (restores values, covers array text parts and tool-call arguments) is on `release/0.6.1`, not in a published release yet.
 - No published measure of the latency Routerly adds.

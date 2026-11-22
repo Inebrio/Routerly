@@ -387,9 +387,9 @@ Single sign-on (OIDC): identity provider and group mapping. Needs `settings:read
 
 | Command | Description |
 |---------|-------------|
-| `sso show` | Status, issuer, client, groups claim, default role, redirect URI to register, and the mapping table. The secret is never printed |
-| `sso set [--issuer <url>] [--client-id <id>] [--client-secret <s>] [--groups-claim <name>] [--default-role <role> \| --no-default-role] [--enable \| --disable]` | Change only the given options |
-| `sso test [--issuer <url>]` | Check that the provider publishes a valid discovery document |
+| `sso show` | Status, issuer, client, groups claim, default role, session length, redirect URI to register (with a warning when it uses localhost: set the public URL first), and the mapping table. The secret is never printed |
+| `sso set [--issuer <url>] [--client-id <id>] [--client-secret <s>] [--groups-claim <name>] [--default-role <role> \| --no-default-role] [--session-max-hours <h>] [--enable \| --disable]` | Change only the given options. `--session-max-hours` (1-720, default 12): how long a session can be refreshed after the provider login |
+| `sso test [--issuer <url>]` | Check that the provider publishes a valid discovery document; a provider that does not answer is reported as unreachable |
 | `sso map add <group> --role <role> [--router <id...>]` | Add or replace the rule of an IdP group (no `--router` = all routers) |
 | `sso map remove <group>` | Remove the rule. Existing accounts change at their next login |
 

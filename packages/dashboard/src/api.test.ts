@@ -202,6 +202,21 @@ describe('Content-Type header', () => {
 
 // ── proactive refresh (token expiring soon) ───────────────────────────────────
 
+describe('SSO session ended (ROUT-626)', () => {
+  it.each(['sso_reauth_required', 'account_suspended'])('a 401 on a call whose refresh answers %s leaves the reason for the login page', async (code) => {
+    const sess: Record<string, string> = {};
+    vi.stubGlobal('sessionStorage', { getItem: (k: string) => sess[k] ?? null, setItem: (k: string, v: string) => { sess[k] = v; }, removeItem: (k: string) => { delete sess[k]; } });
+    storage['lr_token'] = 'old'; storage['lr_refresh_token'] = 'ref';
+    (fetch as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce(mockRes(401, { error: code }))   // the call
+      .mockResolvedValueOnce(mockRes(401, { error: code }));  // the refresh
+    const { getModels } = await api();
+    await expect(getModels()).rejects.toThrow('Unauthorized');
+    expect(sess['lr_sso_notice']).toBe(code);
+    expect(storage['lr_token']).toBeUndefined();
+  });
+});
+
 describe('proactive token refresh', () => {
   it('refreshes when token expires within 5 minutes', async () => {
     const soon = Date.now() + 2 * 60 * 1000; // 2 min from now

@@ -10,7 +10,7 @@ import { getSsoConfig, saveSsoConfig, testSso, getRoles, getRouters } from '../a
 import { useAuth } from '../AuthContext';
 
 const m = <T,>(f: unknown) => vi.mocked(f as (...a: unknown[]) => Promise<T>);
-const cfg = { enabled: true, issuer: 'https://idp', clientId: 'rtr', clientSecretSet: true, groupsClaim: 'groups', redirectUri: 'http://h/api/auth/sso/callback', mappings: [{ group: 'eng', roleId: 'viewer', routerIds: ['support'] }] };
+const cfg = { enabled: true, issuer: 'https://idp', clientId: 'rtr', clientSecretSet: true, groupsClaim: 'groups', redirectUri: 'http://h/api/auth/sso/callback', sessionMaxHours: 12, mappings: [{ group: 'eng', roleId: 'viewer', routerIds: ['support'] }] };
 const as = (perms: string[]) => vi.mocked(useAuth).mockReturnValue({ can: (p: string) => perms.includes(p) } as never);
 
 beforeEach(() => {
@@ -68,5 +68,49 @@ describe('SsoSettings', () => {
     await screen.findByDisplayValue('eng');
     await userEvent.click(screen.getByRole('button', { name: /Test connection/ }));
     expect(await screen.findByText(/answers and publishes/)).toBeTruthy();
+  });
+
+  it('session length: shown, editable, sent on save; read-only without settings:write', async () => {
+    as(['settings:read', 'settings:write']);
+    render(<SsoSettings />);
+    const input = await screen.findByLabelText('Session length (hours)') as HTMLInputElement;
+    expect(input.value).toBe('12');
+    await userEvent.clear(input);
+    await userEvent.type(input, '8');
+    await userEvent.click(screen.getByRole('button', { name: /^Save$/ }));
+    await waitFor(() => expect(saveSsoConfig).toHaveBeenCalled());
+    expect(m(saveSsoConfig).mock.calls[0]![0]).toMatchObject({ sessionMaxHours: 8 });
+    expect(m(saveSsoConfig).mock.calls[0]![0]).not.toHaveProperty('publicUrlWarning');
+  });
+
+  it('read-only user cannot edit the session length', async () => {
+    as(['settings:read']);
+    render(<SsoSettings />);
+    expect(((await screen.findByLabelText('Session length (hours)')) as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('warns when the redirect URI uses localhost and the public URL is not set', async () => {
+    as(['settings:read', 'settings:write']);
+    m(getSsoConfig).mockResolvedValue({ ...cfg, publicUrlWarning: true });
+    render(<SsoSettings />);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/redirect URI uses localhost/);
+  });
+
+  it('no warning when the public URL is set', async () => {
+    as(['settings:read', 'settings:write']);
+    render(<SsoSettings />);
+    await screen.findByDisplayValue('eng');
+    expect(screen.queryByText(/redirect URI uses localhost/)).toBeNull();
+  });
+
+  it('test connection with the identity provider down shows the translated message and the detail', async () => {
+    as(['settings:read', 'settings:write']);
+    m(testSso).mockRejectedValue(Object.assign(new Error('Identity provider unreachable (idp:8080): ECONNREFUSED'), { code: 'sso_unreachable' }));
+    render(<SsoSettings />);
+    await screen.findByDisplayValue('eng');
+    await userEvent.click(screen.getByRole('button', { name: /Test connection/ }));
+    const e = (await screen.findByRole('alert')).textContent!;
+    expect(e).toMatch(/identity provider does not answer/i);
+    expect(e).toContain('ECONNREFUSED');
   });
 });

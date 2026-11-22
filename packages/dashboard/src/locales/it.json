@@ -1391,7 +1391,10 @@
         "loadFailed": "Impossibile caricare le impostazioni del single sign-on",
         "saveFailed": "Impossibile salvare le impostazioni del single sign-on",
         "testFailed": "Impossibile raggiungere l'identity provider"
-      }
+      },
+      "sessionMaxHours": "Durata della sessione (ore)",
+      "sessionMaxHoursHint": "Passate queste ore dal login sul provider di identità, la persona deve rifare l'accesso lì. Le modifiche ai gruppi e le rimozioni sul provider valgono da quel momento (la sessione già aperta può durare fino a un'ora in più). Da 1 a 720.",
+      "publicUrlWarning": "La redirect URI usa localhost, ma non sei su questa macchina. Imposta prima l'URL pubblico in Impostazioni › Generale (CLI: routerly service configure --public-url), poi registra qui sul provider di identità la redirect URI mostrata sopra."
     }
   },
   "routers": {
@@ -2829,7 +2832,14 @@
     "sso": {
       "button": "Accedi con single sign-on",
       "or": "oppure",
-      "failed": "Single sign-on non riuscito"
+      "failed": "Single sign-on non riuscito",
+      "errors": {
+        "sso_unreachable": "Il provider di identità non risponde. Riprova tra qualche minuto o contatta l'amministratore.",
+        "sso_no_group": "I gruppi del tuo provider di identità non sono associati a nessun ruolo. Chiedi all'amministratore di darti l'accesso.",
+        "sso_disabled": "Il single sign-on non è attivo.",
+        "sso_reauth_required": "La sessione di single sign-on è terminata. Accedi di nuovo con il tuo provider di identità.",
+        "account_suspended": "Questo account è sospeso: i gruppi del provider di identità non corrispondono più a nessun ruolo. Chiedi all'amministratore."
+      }
     }
   },
   "setup": {
@@ -3304,7 +3314,9 @@
       "addFailed": "Errore"
     },
     "ssoBadge": "SSO",
-    "ssoBadgeHint": "Creato dal single sign-on: non può accedere con una password."
+    "ssoBadgeHint": "Creato dal single sign-on: non può accedere con una password.",
+    "suspendedBadge": "Sospeso",
+    "suspendedHint": "I suoi gruppi sul provider di identità non corrispondono più a nessun ruolo. Non può usare Routerly finché non rifà l'accesso con un gruppo associato."
   },
   "userEdit": {
     "title": "Modifica utente",
@@ -3320,7 +3332,8 @@
       "loadFailed": "Impossibile caricare l'utente",
       "saveFailed": "Salvataggio non riuscito"
     },
-    "ssoManaged": "Questo account è gestito dal single sign-on. Email, ruolo e router seguono i gruppi dell'identity provider a ogni accesso; modifica la mappatura dei gruppi in Impostazioni › Sicurezza."
+    "ssoManaged": "Questo account è gestito dal single sign-on. Email, ruolo e router seguono i gruppi dell'identity provider a ogni accesso; modifica la mappatura dei gruppi in Impostazioni › Sicurezza.",
+    "suspended": "Questo account è sospeso: l'ultimo login single sign-on è stato rifiutato perché i suoi gruppi non corrispondono a nessun ruolo. Ruolo e router mostrati sono gli ultimi noti. Torna a funzionare al prossimo login single sign-on riuscito."
   },
   "roles": {
     "toolbarTitle": "Gestisci ruoli e permessi. I ruoli integrati non possono essere modificati.",

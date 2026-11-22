@@ -47,7 +47,7 @@ export function SsoSettings() {
   async function save() {
     setBusy(true); setError(''); setNotice(''); setFieldErrors({});
     try {
-      const { clientSecretSet: _s, redirectUri: _r, ...body } = cfg!;
+      const { clientSecretSet: _s, redirectUri: _r, publicUrlWarning: _w, ...body } = cfg!;
       const saved = await saveSsoConfig({
         ...body,
         mappings: rows.map(({ key: _k, ...m }) => m),
@@ -64,7 +64,10 @@ export function SsoSettings() {
   async function test() {
     setBusy(true); setError(''); setNotice('');
     try { const r = await testSso(cfg!.issuer); setNotice(t('settings.sso.testOk', { issuer: r.issuer })); }
-    catch (e) { setError(e instanceof Error ? e.message : t('settings.sso.errors.testFailed')); }
+    catch (e) {
+      const detail = e instanceof Error ? e.message : '';
+      setError((e as { code?: string }).code === 'sso_unreachable' ? `${t('login.sso.errors.sso_unreachable')} (${detail})` : detail || t('settings.sso.errors.testFailed'));
+    }
     finally { setBusy(false); }
   }
 
@@ -105,6 +108,7 @@ export function SsoSettings() {
         <label className="form-label">{t('settings.sso.redirectUri')}</label>
         <CopyBlock text={cfg.redirectUri} />
         <p className="form-hint">{t('settings.sso.redirectUriHint')}</p>
+        {cfg.publicUrlWarning && <div className="notice-warning" role="alert">{t('settings.sso.publicUrlWarning')}</div>}
       </div>
       <div className="form-row">
         <div className="form-group">
@@ -119,6 +123,14 @@ export function SsoSettings() {
           {err('defaultRoleId')}
           <p className="form-hint">{t('settings.sso.defaultRoleHint')}</p>
         </div>
+      </div>
+
+      <div className="form-group" style={{ maxWidth: 240 }}>
+        <label className="form-label" htmlFor="sso-session-hours">{t('settings.sso.sessionMaxHours')}</label>
+        <input id="sso-session-hours" type="number" min={1} max={720} step={1} className="form-input" value={cfg.sessionMaxHours} disabled={!canWrite}
+          onChange={e => patch({ sessionMaxHours: Number(e.target.value) })} />
+        {err('sessionMaxHours')}
+        <p className="form-hint">{t('settings.sso.sessionMaxHoursHint')}</p>
       </div>
 
       <h4 style={{ margin: '20px 0 4px' }}>{t('settings.sso.mappings')}</h4>

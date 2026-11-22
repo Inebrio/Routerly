@@ -350,8 +350,29 @@ describe('single sign-on (ROUT-626)', () => {
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/models', { replace: true });
   });
 
-  it('shows the reason when the service refused the login', async () => {
+  it('shows the translated reason when the service refused the login', async () => {
     renderLogin('?sso_error=sso_no_group&sso_message=Your%20groups%20are%20not%20mapped');
-    expect(await screen.findByText('Your groups are not mapped')).toBeTruthy();
+    expect(await screen.findByText(/groups are not mapped to any role/)).toBeTruthy();
+  });
+
+  it('identity provider down: translated message, login form still usable', async () => {
+    renderLogin('?sso_error=sso_unreachable&sso_message=Identity%20provider%20unreachable%20(idp%3A8080)%3A%20ECONNREFUSED');
+    expect(await screen.findByText(/identity provider does not answer/i)).toBeTruthy();
+    expect(screen.getByLabelText(/email/i)).toBeTruthy();
+  });
+
+  it('an unknown reason keeps the service message after the generic title', async () => {
+    renderLogin('?sso_error=sso_failed&sso_message=id_token%20signature%20is%20not%20valid');
+    expect(await screen.findByText('Single sign-on failed: id_token signature is not valid')).toBeTruthy();
+  });
+
+  it.each([
+    ['sso_reauth_required', /single sign-on session has ended/i],
+    ['account_suspended', /account is suspended/i],
+  ])('says why the session was dropped (%s)', async (code, msg) => {
+    sessionStorage.setItem('lr_sso_notice', code);
+    renderLogin();
+    expect(await screen.findByText(msg)).toBeTruthy();
+    expect(sessionStorage.getItem('lr_sso_notice')).toBeNull();
   });
 });

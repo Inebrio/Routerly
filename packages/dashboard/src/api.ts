@@ -38,7 +38,14 @@ function trySilentRefresh(): Promise<boolean> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+        // A single sign-on session that is over, or a suspended account: the login page says which (ROUT-626).
+        const code = ((await res.json().catch(() => null)) as { error?: string } | null)?.error;
+        if (code === 'sso_reauth_required' || code === 'account_suspended') {
+          try { sessionStorage.setItem('lr_sso_notice', code); } catch { /* storage unavailable */ }
+        }
+        return false;
+      }
       const data = await res.json() as { token: string; refreshToken?: string };
       localStorage.setItem('lr_token', data.token);
       if (data.refreshToken) localStorage.setItem('lr_refresh_token', data.refreshToken);
@@ -179,8 +186,12 @@ export interface SsoMapping { group: string; roleId: string; routerIds: string[]
 export interface SsoConfigView {
   enabled: boolean; issuer: string; clientId: string; clientSecretSet: boolean; groupsClaim: string;
   defaultRoleId?: string; mappings: SsoMapping[]; redirectUri: string;
+  /** Hours a session can be refreshed after the identity provider login (1-720, default 12). */
+  sessionMaxHours: number;
+  /** The redirect URI points at localhost but the admin is on another machine: set the public URL. */
+  publicUrlWarning?: boolean;
 }
-export type SsoConfigInput = Omit<SsoConfigView, 'clientSecretSet' | 'redirectUri'> & { clientSecret?: string };
+export type SsoConfigInput = Omit<SsoConfigView, 'clientSecretSet' | 'redirectUri' | 'publicUrlWarning'> & { clientSecret?: string };
 export const getSsoStatus = () => request<{ enabled: boolean }>('/auth/sso/config');
 export const ssoExchange = (ticket: string) =>
   request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[] } }>(
@@ -574,6 +585,8 @@ export interface User {
   totpEnabled?: boolean;
   /** `oidc` = created and kept in sync by single sign-on (role, routers and email follow the identity provider). */
   source?: 'local' | 'oidc';
+  /** SSO login refused (no mapped group): every session answers 401 until the next successful SSO login. */
+  suspendedAt?: string;
 }
 
 export const getUsers = () => request<User[]>('/users');

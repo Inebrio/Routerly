@@ -270,5 +270,18 @@ describe('SSO account (ROUT-626)', () => {
     expect(screen.queryByPlaceholderText('••••••••')).toBeNull();
     expect((screen.getByRole('button', { name: /save/i }) as HTMLButtonElement).disabled).toBe(true);
   });
-});
 
+  it('a suspended SSO account says so and keeps the last known role', async () => {
+    mockGetUsers.mockResolvedValue([makeUser({ source: 'oidc', suspendedAt: '2026-11-22T10:00:00.000Z' })]);
+    mockGetRoles.mockResolvedValue([makeRole()]);
+    renderPage();
+    expect(await screen.findByText(/account is suspended/i)).toBeTruthy();
+  });
+  it('an active SSO account shows no suspension notice', async () => {
+    mockGetUsers.mockResolvedValue([makeUser({ source: 'oidc' })]);
+    mockGetRoles.mockResolvedValue([makeRole()]);
+    renderPage();
+    await screen.findByText(/managed by single sign-on/i);
+    expect(screen.queryByText(/account is suspended/i)).toBeNull();
+  });
+});

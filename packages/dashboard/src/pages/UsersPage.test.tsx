@@ -123,6 +123,18 @@ describe('UsersPage — loaded state', () => {
     expect(screen.queryByText('admin')).not.toBeNull();
   });
 
+  it('marks SSO accounts and, separately, suspended ones (ROUT-626)', async () => {
+    mockGetUsers.mockResolvedValue([
+      makeUser({ id: 'a', email: 'ann@corp', source: 'oidc' }),
+      makeUser({ id: 'b', email: 'bob@corp', source: 'oidc', suspendedAt: '2026-11-22T10:00:00.000Z' }),
+      makeUser({ id: 'c', email: 'loc@x' }),
+    ]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('ann@corp')).not.toBeNull());
+    expect(screen.getAllByText('Single sign-on')).toHaveLength(2);
+    expect(screen.getAllByText('Suspended')).toHaveLength(1);
+  });
+
   it('shows singular "1 user" in toolbar', async () => {
     mockGetUsers.mockResolvedValue([makeUser()]);
     renderPage();

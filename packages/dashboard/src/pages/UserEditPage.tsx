@@ -75,6 +75,7 @@ export function UserEditPage() {
         <form onSubmit={handleSubmit} style={{ maxWidth: 480 }}>
           {error && <div className="form-error" style={{ marginBottom: 20 }}>{error}</div>}
           {sso && <div className="notice-info" role="note" style={{ marginBottom: 20 }}>{t('userEdit.ssoManaged')}</div>}
+          {user?.suspendedAt && <div className="notice-warning" role="alert" style={{ marginBottom: 20 }}>{t('userEdit.suspended')}</div>}
 
           <div style={{ marginBottom: 28 }}>
             <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12 }}>
