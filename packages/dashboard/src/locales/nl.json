@@ -1393,8 +1393,6 @@
         "security": "Beveiliging",
         "token": "Token",
         "users": "Gebruikers",
-        "usage": "Gebruik",
-        "test": "Testen",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Fout bij het opslaan van veiligheidsinstellingen",
         "noProfileAvailable": "Geen veiligheidsprofiel beschikbaar. Maak een op de profielenpagina."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "U bent een behulpzame AI-assistent.",
-      "errors": {
-        "unknown": "Onbekende fout opgetreden",
-        "onlyImages": "Alleen afbeeldingsbijlagen worden momenteel ondersteund voor visiemodellen."
-      },
-      "title": "Test chatten",
-      "subtitle": "Verstuur testquery's via de routeringgateway.",
-      "routerToken": "Routertoken:",
-      "hideToken": "Token verbergen",
-      "showToken": "Token weergeven",
-      "recognizedToken": "Herkend token",
-      "unrecognizedToken": "Niet-herkend token",
-      "noMessages": "Nog geen berichten.",
-      "enterTokenHint": "Voer hierboven een routertoken in om een bericht te verzenden.",
-      "typeMessageHint": "Typ een bericht hieronder om te beginnen met testen.",
-      "reasoning": "Redenatie",
-      "attachedAlt": "Bijgevoegd",
-      "attachmentAlt": "Bijlage",
-      "attachImage": "Afbeelding bijvoegen",
-      "typeMessagePlaceholder": "Typ een bericht...",
-      "stopGeneration": "Generatie stoppen",
-      "sendEnter": "Verzenden (Enter)",
-      "debugLog": "Debug-logboek",
-      "clear": "Wissen",
-      "noRequestSent": "Nog geen verzoek verzonden.",
-      "turnTraceLog": "Beurt #{{turn}} trace logboek · {{count}} gebeurtenis",
-      "turnTraceLog_other": "Beurt #{{turn}} trace logboek · {{count}} gebeurtenissen"
     },
     "profileDraft": {
       "pendingCustom": "Niet-opgeslagen wijziging: deze router gebruikt eigen aangepaste instellingen. Niets wordt toegepast totdat je opslaat.",

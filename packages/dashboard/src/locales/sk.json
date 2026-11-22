@@ -1393,8 +1393,6 @@
         "security": "Bezpečnosť",
         "token": "Token",
         "users": "Používatelia",
-        "usage": "Používanie",
-        "test": "Test",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Chyba pri ukladaní nastavení bezpečnosti",
         "noProfileAvailable": "Žiadny profil bezpečnosti k dispozícií. Vytvorte jeden zo stránky Profily."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Ste užitočný AI asistent.",
-      "errors": {
-        "unknown": "Vyskytla sa neznáma chyba",
-        "onlyImages": "Momentálne sú pre videné modely podporované len prílohy obrázkov."
-      },
-      "title": "Testovací chat",
-      "subtitle": "Poslať testovacie požiadavky cez bránu smerovaniia.",
-      "routerToken": "Token smerovaciho modulu:",
-      "hideToken": "Skryť token",
-      "showToken": "Zobraziť token",
-      "recognizedToken": "Rozpoznaný token",
-      "unrecognizedToken": "Nerozpoznaný token",
-      "noMessages": "Zatiaľ žiadne správy.",
-      "enterTokenHint": "Prosím zadajte token smerovaciho modulu vyššie na odoslanie správy.",
-      "typeMessageHint": "Nižšie napíšte správu, aby ste začali testovanie.",
-      "reasoning": "Úvahy",
-      "attachedAlt": "Pripojené",
-      "attachmentAlt": "Príloha",
-      "attachImage": "Pripojit obrázok",
-      "typeMessagePlaceholder": "Napíšte správu...",
-      "stopGeneration": "Zastaviť generovanie",
-      "sendEnter": "Poslať (Enter)",
-      "debugLog": "Ladiaci protokol",
-      "clear": "Vyčistiť",
-      "noRequestSent": "Zatiaľ nebola odoslaná žiadna požiadavka.",
-      "turnTraceLog": "Turn #{{turn}} trace log · {{count}} udalosť",
-      "turnTraceLog_other": "Turn #{{turn}} trace log · {{count}} udalostí"
     },
     "profileDraft": {
       "pendingCustom": "Neuložená zmena: tento router bude používať vlastné nastavenia. Nič sa neuplatní, kým neuložíte.",

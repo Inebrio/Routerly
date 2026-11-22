@@ -1393,8 +1393,6 @@
         "security": "பாதுகாப்பு",
         "token": "டோகன்",
         "users": "பயனர்கள்",
-        "usage": "பயன்பாடு",
-        "test": "சோதனை",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "பாதுகாப்பு அமைப்பு சேமிக்க பிழை",
         "noProfileAvailable": "எந்த பாதுகாப்பு சுயவிவரம் கிடைக்கிறது இல்லை. ஒன்று சுயவிவரங்கள் பக்கம் உருவாக்க।"
       }
-    },
-    "test": {
-      "defaultSystemMessage": "நீங்கள் ஒரு உதவிக்குத் தயாரான AI உதவி.",
-      "errors": {
-        "unknown": "எதிர்பாராத பிழை ஏற்பட்டது",
-        "onlyImages": "தொடும் உள்ளீடு வரையப் விளக்கத்தை ஆதரிக்க போது தொடும்."
-      },
-      "title": "பாதுகாப்பு",
-      "subtitle": "குறிப்பு மற்றும் ஒவ்வொரு-माथेल வரम்பு மாற்றுप்पदि இந்த டोকेन்.",
-      "routerToken": "திசையாக்குபவர் டோகன்:",
-      "hideToken": "டோகன் உளை",
-      "showToken": "டோகன் கூறிக்குதி",
-      "recognizedToken": "அறியப்பட்ட டோகன்",
-      "unrecognizedToken": "அறியப்படாத டோகன்",
-      "noMessages": "எந்த செய்திகள் இல்லை.",
-      "enterTokenHint": "செய்தி அனுப்ப ஒரு திசையாக்குபவர் டோகன் மேலே உள்ளிட.",
-      "typeMessageHint": "சோதனை தொடங்க கீழே ஒரு செய்தி வகை.",
-      "reasoning": "தர்க்க",
-      "attachedAlt": "சேர்க்கப்பட்ட",
-      "attachmentAlt": "சேர்க்க",
-      "attachImage": "உருவம் சேர்க்கவும்",
-      "typeMessagePlaceholder": "ஒரு செய்தி வகை...",
-      "stopGeneration": "உபยோக நிறுத்த",
-      "sendEnter": "அனுப்ப (Enter)",
-      "debugLog": "Debug சொல்ல",
-      "clear": "தெளிவு",
-      "noRequestSent": "எந்த கோரிக்கை இல் அனுப்பப்பட்ட.",
-      "turnTraceLog": "பாலி #{{turn}} தடம் சொல்ல · {{count}} ஈவன்",
-      "turnTraceLog_other": "பாலி #{{turn}} தடம் சொல்ல · {{count}} ஈவன்கள்"
     },
     "profileDraft": {
       "pendingCustom": "சேமிக்கப்படாத மாற்றம்: இந்த ரூட்டர் தனது சொந்த விருப்ப அமைப்புகளைப் பயன்படுத்தும். நீங்கள் சேமிக்கும் வரையில் எதுவும் பிரயோகிக்கப்படாது.",

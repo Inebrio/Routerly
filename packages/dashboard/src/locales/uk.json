@@ -1393,8 +1393,6 @@
         "security": "Безпека",
         "token": "Токен",
         "users": "Користувачи",
-        "usage": "Використання",
-        "test": "Тест",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Помилка збереження параметрів безпеки",
         "noProfileAvailable": "Профіль безпеки недоступний. Створіть один на сторінці Profiles."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Ви розумна асистент ШІ.",
-      "errors": {
-        "unknown": "Сталася невідома помилка",
-        "onlyImages": "Наразі видяються лише вкладення зображень для моделей зору."
-      },
-      "title": "Тестова чат",
-      "subtitle": "Наділіть тестові запити через шлюз маршрутизації.",
-      "routerToken": "Токен маршрутизатора:",
-      "hideToken": "Сховати токен",
-      "showToken": "Показати токен",
-      "recognizedToken": "Визнаний токен",
-      "unrecognizedToken": "Невизнаний токен",
-      "noMessages": "Ще немає повідомлень.",
-      "enterTokenHint": "Будь ласка, введіть токен маршрутизатора вище, щоб надіслати повідомлення.",
-      "typeMessageHint": "Введіть повідомлення нижче, щоб почати тестування.",
-      "reasoning": "Міркування",
-      "attachedAlt": "Прикріплено",
-      "attachmentAlt": "Вкладення",
-      "attachImage": "Прикріпити зображення",
-      "typeMessagePlaceholder": "Введіть повідомлення...",
-      "stopGeneration": "Зупинити генерацію",
-      "sendEnter": "Надіслати (Enter)",
-      "debugLog": "Журнал налагодження",
-      "clear": "Очистити",
-      "noRequestSent": "Запит ще не надіслано.",
-      "turnTraceLog": "Обернути #{{turn}} журнал трасування · {{count}} подія",
-      "turnTraceLog_other": "Обернути #{{turn}} журнал трасування · {{count}} подій"
     },
     "profileDraft": {
       "pendingCustom": "Незбережені зміни: цей Router використовуватиме власні налаштування. Ніякі зміни не застосовуються, поки ви не збережете.",

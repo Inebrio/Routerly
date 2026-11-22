@@ -83,23 +83,26 @@ describe('RouterLayout — loaded state', () => {
       expect(screen.getByText('Security')).toBeTruthy();
       expect(screen.getByText('Token')).toBeTruthy();
       expect(screen.getByText('Users')).toBeTruthy();
-      expect(screen.getByText('Usage')).toBeTruthy();
-      const labels = Array.from(document.querySelectorAll('a, [title="Save the router first to unlock this tab"]'))
+      const labels = Array.from(document.querySelectorAll('a:not(.btn), [title="Save the router first to unlock this tab"]'))
         .map(el => el.textContent?.trim());
       expect(labels[0]).toBe('Dashboard');
     });
   });
 
-  it('Usage tab links to the Usage page filtered on the router', async () => {
+  it('has no Usage/Test tabs; header links go to Usage and Playground filtered on the router', async () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => expect(screen.getByText('Usage').closest('a')!.getAttribute('href')).toBe('/dashboard/usage?router=proj-1'));
+    expect(screen.getByText('Playground').closest('a')!.getAttribute('href')).toBe('/dashboard/test?router=proj-1');
+    expect(screen.queryByText('Test')).toBeNull();
+    expect(document.querySelectorAll('a[href$="/test"], a[href$="/usage"]').length).toBe(0);
   });
 
-  it('hides the Usage tab without report:read', async () => {
+  it('hides the Usage link without report:read', async () => {
     setPerms(['optimizers:read']);
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
     expect(screen.queryByText('Usage')).toBeNull();
+    expect(screen.getByText('Playground')).toBeTruthy();
   });
 
   it('marks Dashboard active on the bare router URL', async () => {

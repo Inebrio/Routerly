@@ -1393,8 +1393,6 @@
         "security": "セキュリティ",
         "token": "トークン",
         "users": "ユーザー",
-        "usage": "使用状況",
-        "test": "テスト",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "セキュリティ設定保存エラー",
         "noProfileAvailable": "使用可能なセキュリティプロファイルがありません。プロファイルページから1つを作成してください。"
       }
-    },
-    "test": {
-      "defaultSystemMessage": "あなたは役に立つAIアシスタントです。",
-      "errors": {
-        "unknown": "不明なエラーが発生しました",
-        "onlyImages": "現在、ビジョンモデルではイメージ添付ファイルのみがサポートされています。"
-      },
-      "title": "チャットをテスト",
-      "subtitle": "ルーティングゲートウェイを通すテストクエリを送信します。",
-      "routerToken": "ルーター トークン:",
-      "hideToken": "トークンを非表示",
-      "showToken": "トークンを表示",
-      "recognizedToken": "認識されたトークン",
-      "unrecognizedToken": "認識されないトークン",
-      "noMessages": "メッセージがまだありません。",
-      "enterTokenHint": "メッセージを送信するには、上記にルータートークンを入力してください。",
-      "typeMessageHint": "下記にメッセージを入力してテストを開始します。",
-      "reasoning": "推論",
-      "attachedAlt": "添付",
-      "attachmentAlt": "添付ファイル",
-      "attachImage": "画像を添付",
-      "typeMessagePlaceholder": "メッセージを入力...",
-      "stopGeneration": "生成を停止",
-      "sendEnter": "送信(Enter)",
-      "debugLog": "デバッグログ",
-      "clear": "削除",
-      "noRequestSent": "リクエストはまだ送信されていません。",
-      "turnTraceLog": "ターン#{{turn}}トレースログ・{{count}}イベント",
-      "turnTraceLog_other": "ターン#{{turn}}トレースログ・{{count}}イベント"
     },
     "profileDraft": {
       "pendingCustom": "未保存の変更：このRouterは独自のカスタム設定を使用します。保存するまで反映されません。",

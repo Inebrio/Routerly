@@ -1393,8 +1393,6 @@
         "security": "Keamanan",
         "token": "Token",
         "users": "Pengguna",
-        "usage": "Penggunaan",
-        "test": "Tes",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Kesalahan menyimpan pengaturan keamanan",
         "noProfileAvailable": "Tidak ada profil keamanan yang tersedia. Buat satu dari halaman Profil."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Anda adalah asisten AI yang membantu.",
-      "errors": {
-        "unknown": "Kesalahan tidak dikenal terjadi",
-        "onlyImages": "Hanya lampiran gambar yang saat ini didukung untuk model visi."
-      },
-      "title": "Percakapan Test",
-      "subtitle": "Kirim kueri test melalui gateway routing.",
-      "routerToken": "Token Router:",
-      "hideToken": "Sembunyikan Token",
-      "showToken": "Tampilkan Token",
-      "recognizedToken": "Token yang Dikenali",
-      "unrecognizedToken": "Token Tidak Dikenali",
-      "noMessages": "Belum ada pesan.",
-      "enterTokenHint": "Silakan masukkan Token Router di atas untuk mengirim pesan.",
-      "typeMessageHint": "Ketik pesan di bawah untuk mulai test.",
-      "reasoning": "Penalaran",
-      "attachedAlt": "Dilampirkan",
-      "attachmentAlt": "Lampiran",
-      "attachImage": "Lampirkan gambar",
-      "typeMessagePlaceholder": "Ketik pesan...",
-      "stopGeneration": "Hentikan pembuatan",
-      "sendEnter": "Kirim (Enter)",
-      "debugLog": "Log Debug",
-      "clear": "Bersihkan",
-      "noRequestSent": "Belum ada permintaan yang dikirim.",
-      "turnTraceLog": "Putar #{{turn}} log jejak · {{count}} acara",
-      "turnTraceLog_other": "Putar #{{turn}} log jejak · {{count}} acara"
     },
     "profileDraft": {
       "pendingCustom": "Perubahan belum disimpan: router ini akan menggunakan pengaturan kustomnya sendiri. Tidak ada yang diterapkan sampai Anda menyimpan.",

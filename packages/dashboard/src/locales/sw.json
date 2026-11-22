@@ -1393,8 +1393,6 @@
         "security": "Usalama",
         "token": "Ishara",
         "users": "Watumiaji",
-        "usage": "Matumizi",
-        "test": "Jaribu",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Hitilafu kutengeneza mipangilio ya usalama",
         "noProfileAvailable": "Hakuna wasifu wa usalama linalodumisha. Tengeneza moja kutoka ukurasa wa Wasifu."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Wewe ni kusaidia msaada wa AI.",
-      "errors": {
-        "unknown": "Hitilafu yasiyojulikana iliyotokea",
-        "onlyImages": "Kuambilishwa kwa picha tu kunagumzewa kwa modeli ya macho wakati huu."
-      },
-      "title": "Jaribio la Kezigombea",
-      "subtitle": "Tuma maombi ya jaribio kupitia njia ya njia.",
-      "routerToken": "Ishara ya Njia:",
-      "hideToken": "Pangana Ishara",
-      "showToken": "Onyesha Ishara",
-      "recognizedToken": "Ishara Inayojulikana",
-      "unrecognizedToken": "Ishara Isiyojulikana",
-      "noMessages": "Hakuna ujumbe bado.",
-      "enterTokenHint": "Tafadhali ingiza Ishara ya Njia hapo juu kutuma ujumbe.",
-      "typeMessageHint": "Andika ujumbe hapa chini kuanzisha jaribio.",
-      "reasoning": "Ujinga",
-      "attachedAlt": "Kuambilishwa",
-      "attachmentAlt": "Kuambilishwa",
-      "attachImage": "Kuambilisha picha",
-      "typeMessagePlaceholder": "Andika ujumbe...",
-      "stopGeneration": "Acha uzalishaji",
-      "sendEnter": "Tuma (Enter)",
-      "debugLog": "Goria la Kubaini",
-      "clear": "Safisha",
-      "noRequestSent": "Hakuna ombi lilitumwa bado.",
-      "turnTraceLog": "Goria la kuchukuza la Zamu #{{turn}} · {{count}} tukio",
-      "turnTraceLog_other": "Goria la kuchukuza la Zamu #{{turn}} · {{count}} matukio"
     },
     "profileDraft": {
       "pendingCustom": "Marekebisho yasiyohifadhiwa: router hii itatumia mipangilio yake ya kawaida. Hakuna kinachotumika hadi uhifadhi.",

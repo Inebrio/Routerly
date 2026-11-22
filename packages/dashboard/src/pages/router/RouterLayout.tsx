@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, Outlet, NavLink, useLocation } from 'react-router-dom';
+import { useNavigate, useParams, Outlet, NavLink, Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, PenLine, LayoutDashboard, Shuffle, FlaskConical, SlidersHorizontal, Plug } from 'lucide-react';
 import { useAuth } from '../../AuthContext';
 import { getRouters, type Router, type RouterKind } from '../../api';
@@ -48,9 +48,6 @@ export function RouterLayout() {
     { id: 'security', label: t('routers.layout.tabs.security'), icon: <Shield size={16} />, disabled: isNew },
     { id: 'token', label: t('routers.layout.tabs.token'), icon: <Key size={16} />, disabled: isNew },
     { id: 'users', label: t('routers.layout.tabs.users'), icon: <Users size={16} />, disabled: isNew },
-    // Not a tab of its own: the calls of this router are the Usage page filtered on it.
-    ...(can('report:read') ? [{ id: 'usage', label: t('routers.layout.tabs.usage'), icon: <FileText size={16} />, disabled: isNew, to: `/dashboard/usage?router=${id}` }] : []),
-    { id: 'test', label: t('routers.layout.tabs.test'), icon: <FlaskConical size={16} />, disabled: isNew },
   ];
 
   if (err && !isNew) {
@@ -92,6 +89,14 @@ export function RouterLayout() {
             )}
             {!isNew && router?.effectiveRouting && <EffectiveProfiles eff={router.effectiveRouting} className="text-secondary" />}
           </div>
+          {!isNew && (
+            <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+              {can('report:read') && (
+                <Link className="btn btn-secondary" to={`/dashboard/usage?router=${id}`}><FileText size={16} /> {t('app.nav.usage')}</Link>
+              )}
+              <Link className="btn btn-secondary" to={`/dashboard/test?router=${id}`}><FlaskConical size={16} /> {t('app.nav.playground')}</Link>
+            </div>
+          )}
         </div>
 
         {/* Tab Navigation */}
@@ -124,7 +129,7 @@ export function RouterLayout() {
             return (
               <NavLink
                 key={tab.id}
-                to={isNew ? '#' : ('to' in tab ? tab.to : `/dashboard/routers/${id}/${tab.id}`)}
+                to={isNew ? '#' : `/dashboard/routers/${id}/${tab.id}`}
                 style={{
                   padding: '0 4px 12px',
                   display: 'flex',

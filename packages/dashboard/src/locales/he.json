@@ -1393,8 +1393,6 @@
         "security": "אבטחה",
         "token": "טוקן",
         "users": "משתמשים",
-        "usage": "שימוש",
-        "test": "בדיקה",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "שגיאה בשמירת הגדרות האבטחה",
         "noProfileAvailable": "אין פרופיל אבטחה זמין. צור אחד בעמוד הפרופילים."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "אתה עוזר AI מועיל.",
-      "errors": {
-        "unknown": "אירעה שגיאה לא ידועה",
-        "onlyImages": "רק קבצי תמונה מצורפים נתמכים כרגע במודלי ראייה."
-      },
-      "title": "צ׳אט בדיקה",
-      "subtitle": "שלח שאילתות בדיקה בעד שער הניתוב.",
-      "routerToken": "טוקן נתב:",
-      "hideToken": "הסתר טוקן",
-      "showToken": "הצג טוקן",
-      "recognizedToken": "טוקן מוכר",
-      "unrecognizedToken": "טוקן לא מוכר",
-      "noMessages": "עדיין אין הודעות.",
-      "enterTokenHint": "אנא הזן טוקן נתב מעל לשליחת הודעה.",
-      "typeMessageHint": "הקלד הודעה להלן להתחלת הבדיקה.",
-      "reasoning": "חשיבה",
-      "attachedAlt": "מצורף",
-      "attachmentAlt": "קובץ מצורף",
-      "attachImage": "צרף תמונה",
-      "typeMessagePlaceholder": "הקלד הודעה...",
-      "stopGeneration": "עצור יצירה",
-      "sendEnter": "שלח (Enter)",
-      "debugLog": "יומן ניפוי באגים",
-      "clear": "נקה",
-      "noRequestSent": "עדיין לא נשלחה בקשה.",
-      "turnTraceLog": "יומן עקבה תור #{{turn}} · {{count}} אירוע",
-      "turnTraceLog_other": "יומן עקבה תור #{{turn}} · {{count}} אירועים"
     },
     "profileDraft": {
       "pendingCustom": "שינוי לא שמור: נתב זה ישתמש בהגדרות מותאמות אישית משלו. לא ייושם דבר עד שתשמור.",

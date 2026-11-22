@@ -1393,8 +1393,6 @@
         "security": "सुरक्षा",
         "token": "टोकन",
         "users": "उपयोगकर्ता",
-        "usage": "उपयोग",
-        "test": "परीक्षण",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "सुरक्षा सेटिंग्स सहेजने में त्रुटि",
         "noProfileAvailable": "कोई सुरक्षा प्रोफाइल उपलब्ध नहीं। प्रोफाइल पृष्ठ से एक बनाएं।"
       }
-    },
-    "test": {
-      "defaultSystemMessage": "आप एक सहायक AI सहायक हैं।",
-      "errors": {
-        "unknown": "अज्ञात त्रुटि हुई",
-        "onlyImages": "केवल छवि संलग्नक वर्तमान में दृष्टि मॉडल के लिए समर्थित हैं।"
-      },
-      "title": "परीक्षण चैट",
-      "subtitle": "राउटिंग गेटवे के माध्यम से परीक्षण प्रश्न भेजें।",
-      "routerToken": "राउटर टोकन:",
-      "hideToken": "टोकन छिपाएं",
-      "showToken": "टोकन दिखाएं",
-      "recognizedToken": "स्वीकृत टोकन",
-      "unrecognizedToken": "अस्वीकृत टोकन",
-      "noMessages": "अभी कोई संदेश नहीं।",
-      "enterTokenHint": "एक संदेश भेजने के लिए कृपया ऊपर एक राउटर टोकन दर्ज करें।",
-      "typeMessageHint": "परीक्षण शुरू करने के लिए नीचे एक संदेश टाइप करें।",
-      "reasoning": "तर्क",
-      "attachedAlt": "संलग्न",
-      "attachmentAlt": "संलग्नक",
-      "attachImage": "छवि संलग्न करें",
-      "typeMessagePlaceholder": "एक संदेश टाइप करें...",
-      "stopGeneration": "पीढ़ी रोकें",
-      "sendEnter": "भेजें (Enter)",
-      "debugLog": "डीबग लॉग",
-      "clear": "साफ़ करें",
-      "noRequestSent": "अभी तक कोई अनुरोध नहीं भेजा गया।",
-      "turnTraceLog": "बारी #{{turn}} ट्रेस लॉग · {{count}} इवेंट",
-      "turnTraceLog_other": "बारी #{{turn}} ट्रेस लॉग · {{count}} इवेंट"
     },
     "profileDraft": {
       "pendingCustom": "असंरक्षित परिवर्तन: यह Router अपनी खुद की कस्टम सेटिंग्स का उपयोग करेगा। कुछ भी लागू नहीं होगा जब तक आप इसे सहेज नहीं लेते।",

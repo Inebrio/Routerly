@@ -1393,8 +1393,6 @@
         "security": "భద్రత",
         "token": "టోకెన్",
         "users": "ఆర్డర",
-        "usage": "ఉపయోగం",
-        "test": "పరీక్ష",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "భద్రత సెట్టింగ్‌లను సేవ చేయటంలో ఉద్దాటన",
         "noProfileAvailable": "ఆర్డర ప్రొఫైల్ అందుబాటులో లేదు. ప్రొఫైల్‌లు పేజీ నుండి ఒకటి సృష్టించండి."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "మీరు సహాయక AI సహాయకుడు.",
-      "errors": {
-        "unknown": "తెలియని ఉద్దాటన సంభవించింది",
-        "onlyImages": "చిత్రం జోడింపులు మాత్రమే ప్రస్తుతం దృష్టి మోడల్‌ల కోసం సపోర్టు చేయబడ్డాయి."
-      },
-      "title": "చాట్ పరీక్ష చేయండి",
-      "subtitle": "రూటింగ్ గేట్‌వే ద్వారా పరీక్ష చేయిన అభ్యర్థనలను పంపండి.",
-      "routerToken": "రౌటర్ టోకెన్:",
-      "hideToken": "టోకెన్ లుకించండి",
-      "showToken": "టోకెన్ చూపండి",
-      "recognizedToken": "గుర్తించిన టోకెన్",
-      "unrecognizedToken": "గుర్తించని టోకెన్",
-      "noMessages": "ఇంకా సందేశాలు లేవు.",
-      "enterTokenHint": "సందేశం పంపడానికి ఎక్కువ రౌటర్ టోకెన్‌ను నిర్వచించండి.",
-      "typeMessageHint": "పరీక్ష ప్రారంభించుటకు ఎక్కువ సందేశం వర్ణించండి.",
-      "reasoning": "తర్కం",
-      "attachedAlt": "జతపరిచారు",
-      "attachmentAlt": "జతపరిచారు",
-      "attachImage": "చిత్రం జతపరిచారు",
-      "typeMessagePlaceholder": "సందేశం వర్ణించండి...",
-      "stopGeneration": "చిత్రకరణ నిలుపుకోండి",
-      "sendEnter": "పంపండి (Enter)",
-      "debugLog": "లాగ్ చెప్పుటకు",
-      "clear": "స్పష్టం చేయండి",
-      "noRequestSent": "ఇంకా అభ్యర్థన పంపబడలేదు.",
-      "turnTraceLog": "పరిమితి #{{turn}} ట్రేస్ లాగ్ · {{count}} ఈవెంట్",
-      "turnTraceLog_other": "పరిమితి #{{turn}} ట్రేస్ లాగ్ · {{count}} ఈవెంట్‌లు"
     },
     "profileDraft": {
       "pendingCustom": "సేవ్ చేయని మార్పు: ఈ రౌటర్ తన స్వంత కస్టమ్ సెట్టింగ్స్ ఉపయోగిస్తుంది. మీరు సేవ్ చేయకపోతే ఏమీ సంభవించదు.",

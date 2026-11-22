@@ -1393,8 +1393,6 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "usage": "使用",
-        "test": "测试",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "保存安全设置出错",
         "noProfileAvailable": "无可用的安全配置文件。从配置文件页面创建一个。"
       }
-    },
-    "test": {
-      "defaultSystemMessage": "您是一个有用的AI助手。",
-      "errors": {
-        "unknown": "发生未知错误",
-        "onlyImages": "目前仅视觉模型支持图像附件。"
-      },
-      "title": "测试聊天",
-      "subtitle": "通过路由网关发送测试查询。",
-      "routerToken": "路由器令牌:",
-      "hideToken": "隐藏令牌",
-      "showToken": "显示令牌",
-      "recognizedToken": "识别的令牌",
-      "unrecognizedToken": "无法识别的令牌",
-      "noMessages": "还没有消息。",
-      "enterTokenHint": "请在上面输入路由器令牌以发送消息。",
-      "typeMessageHint": "在下面键入消息以开始测试。",
-      "reasoning": "推理",
-      "attachedAlt": "已附加",
-      "attachmentAlt": "附件",
-      "attachImage": "附加图像",
-      "typeMessagePlaceholder": "键入消息...",
-      "stopGeneration": "停止生成",
-      "sendEnter": "发送(回车)",
-      "debugLog": "调试日志",
-      "clear": "清除",
-      "noRequestSent": "还没有发送请求。",
-      "turnTraceLog": "轮 #{{turn}} 跟踪日志 · {{count}} 个事件",
-      "turnTraceLog_other": "轮 #{{turn}} 跟踪日志 · {{count}} 个事件"
     },
     "profileDraft": {
       "pendingCustom": "未保存更改：此路由器将使用其自定义设置。保存前无效。",

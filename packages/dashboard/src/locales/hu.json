@@ -1393,8 +1393,6 @@
         "security": "Biztonság",
         "token": "Token",
         "users": "Felhasználók",
-        "usage": "Használat",
-        "test": "Teszt",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Hiba a biztonsági beállítások mentésénél",
         "noProfileAvailable": "Nincsenek elérhető biztonsági profilok. Hozzon létre egyet a Profilok oldalon."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Ön egy hasznos AI asszisztens.",
-      "errors": {
-        "unknown": "Ismeretlen hiba történt",
-        "onlyImages": "Csak képcsatolmányok támogatottak jelenleg a látás modelleknél."
-      },
-      "title": "Teszt Chat",
-      "subtitle": "Teszt lekérdezéseket küldjön az útválasztási átjárón keresztül.",
-      "routerToken": "Útválasztó Token:",
-      "hideToken": "Token Elrejtése",
-      "showToken": "Token Megjelenítése",
-      "recognizedToken": "Felismert Token",
-      "unrecognizedToken": "Felismeretlenagyobb Token",
-      "noMessages": "Nincs üzenet.",
-      "enterTokenHint": "Adjon meg egy Útválasztó Token alábbi egy üzenet elküldéséhez.",
-      "typeMessageHint": "Írjon be egy üzenetet alább az tesztelés kezdéséhez.",
-      "reasoning": "Érvelés",
-      "attachedAlt": "Melléklet",
-      "attachmentAlt": "Melléklet",
-      "attachImage": "Kép mellékletése",
-      "typeMessagePlaceholder": "Írjon be egy üzenetet...",
-      "stopGeneration": "Generálás Leállítása",
-      "sendEnter": "Küldés (Enter)",
-      "debugLog": "Hibakereső Napló",
-      "clear": "Törlés",
-      "noRequestSent": "Még nem küldött kérés.",
-      "turnTraceLog": "#{{turn}} fordulat nyom naplójában · {{count}} esemény",
-      "turnTraceLog_other": "#{{turn}} fordulat nyom naplójában · {{count}} esemény"
     },
     "profileDraft": {
       "pendingCustom": "Nem mentett változtatás: ez a router saját egyedi beállításait fogja használni. Semmi sem lép életbe, amíg el nem menti.",

@@ -1393,8 +1393,6 @@
         "security": "Securitate",
         "token": "Token",
         "users": "Utilizatori",
-        "usage": "Utilizare",
-        "test": "Test",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Eroare la salvarea setărilor de securitate",
         "noProfileAvailable": "Niciun profil de securitate disponibil. Crea-l din pagina Profile."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Ești un asistent IA util.",
-      "errors": {
-        "unknown": "Eroare necunoscută",
-        "onlyImages": "Actualmente sunt acceptate doar atașamente imagine pentru modelele vizuale."
-      },
-      "title": "Test chat",
-      "subtitle": "Trimite interogări de test prin poarta de rutare.",
-      "routerToken": "Token router:",
-      "hideToken": "Ascunde token",
-      "showToken": "Arată token",
-      "recognizedToken": "Token recunoscut",
-      "unrecognizedToken": "Token nerecunoscut",
-      "noMessages": "Nicio mesaj încă.",
-      "enterTokenHint": "Vă rugăm să introduceți un token router mai sus pentru a trimite un mesaj.",
-      "typeMessageHint": "Tastează un mesaj mai jos pentru a începe testarea.",
-      "reasoning": "Raționament",
-      "attachedAlt": "Atașat",
-      "attachmentAlt": "Atașament",
-      "attachImage": "Atașează imagine",
-      "typeMessagePlaceholder": "Tastează un mesaj...",
-      "stopGeneration": "Oprește generare",
-      "sendEnter": "Trimite (Enter)",
-      "debugLog": "Jurnal depanare",
-      "clear": "Șterge",
-      "noRequestSent": "Nicio cerere trimisă încă.",
-      "turnTraceLog": "Jurnal trasă rând #{{turn}} · {{count}} eveniment",
-      "turnTraceLog_other": "Jurnal trasă rând #{{turn}} · {{count}} evenimente"
     },
     "profileDraft": {
       "pendingCustom": "Modificare nesalvată: acest router va utiliza setările sale personalizate. Nimic nu este aplicat până nu salvați.",

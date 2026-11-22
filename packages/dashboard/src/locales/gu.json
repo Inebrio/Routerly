@@ -1393,8 +1393,6 @@
         "security": "સુરક્ષા",
         "token": "ટોકન",
         "users": "વપરાશકર્તાઓ",
-        "usage": "ઉપયોગ",
-        "test": "ટેસ્ટ",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "સુરક્ષા સેટિંગ્સ સાચવવામાં ભૂલ",
         "noProfileAvailable": "કોઈ સુરક્ષા પ્રોફાઇલ ઉપલબ્ધ નથી. પ્રોફાઇલ્સ પૃષ્ઠ થી એક બનાવો."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "તમે મદદગાર AI સહાયક છો.",
-      "errors": {
-        "unknown": "અજ્ઞાત ભૂલ આવી",
-        "onlyImages": "હાલમાં માત્ર ઇમેજ જોડણીઓ દૃષ્ટિ મોડલ્સ માટે સમર્થિત છે."
-      },
-      "title": "પરીક્ષણ ચેટ",
-      "subtitle": "રૂટિંગ ગેટવે દ્વારા પરીક્ષણ પ્રશ્નો મોકલો.",
-      "routerToken": "રાઉટર ટોકન:",
-      "hideToken": "ટોકન છુપાવો",
-      "showToken": "ટોકન બતાવો",
-      "recognizedToken": "ઓળખાયેલ ટોકન",
-      "unrecognizedToken": "અનોળખાયેલ ટોકન",
-      "noMessages": "હજુ કોઈ સંદેશાઓ નથી.",
-      "enterTokenHint": "સંદેશ મોકલવા માટે કૃપયા ઉપર રાઉટર ટોકન દાખલ કરો.",
-      "typeMessageHint": "પરીક્ષણ શરૂ કરવા માટે નીચે સંદેશ ટાઈપ કરો.",
-      "reasoning": "તર્ક",
-      "attachedAlt": "જોડાયેલ",
-      "attachmentAlt": "જોડણી",
-      "attachImage": "ઇમેજ જોડો",
-      "typeMessagePlaceholder": "સંદેશ ટાઈપ કરો...",
-      "stopGeneration": "પેઢી બંધ કરો",
-      "sendEnter": "મોકલો (Enter)",
-      "debugLog": "ડીબગ લોગ",
-      "clear": "સાફ કરો",
-      "noRequestSent": "હજુ કોઈ વિનંતી મોકલી નથી.",
-      "turnTraceLog": "ટર્ન #{{turn}} ટ્રેસ લોગ · {{count}} ઇવેન્ટ",
-      "turnTraceLog_other": "ટર્ન #{{turn}} ટ્રેસ લોગ · {{count}} ઇવેન્ટ્સ"
     },
     "profileDraft": {
       "pendingCustom": "અસેવીકૃત ફેરફાર: આ રૂટર તેના પોતાના કસ્ટમ સેટિંગ્સ વાપરશે. ત્યાં સુધી કશું લાગુ નહીં પડે જ્યારે તમે સાચવો.",

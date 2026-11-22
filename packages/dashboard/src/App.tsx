@@ -19,7 +19,6 @@ import { RoutersPage } from './pages/RoutersPage';
 import { RouterLayout } from './pages/router/RouterLayout';
 import { RouterDashboardTab } from './pages/router/RouterDashboardTab';
 import { RouterGeneralTab } from './pages/router/RouterGeneralTab';
-import { RouterTestTab } from './pages/router/RouterTestTab';
 import { RouterFormRouter } from './pages/router/RouterFormRouter';
 import { RouterFormOrchestrator } from './pages/router/RouterFormOrchestrator';
 import { RouterFormPassthrough } from './pages/router/RouterFormPassthrough';
@@ -262,6 +261,12 @@ let permissionWarningFiles: string[] = [];
 function LogsRedirect() {
   const { id } = useParams<{ id: string }>();
   return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
+}
+
+/** The old router Test tab: the Playground with the router preselected. */
+function TestRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/test?router=${id}`} replace />;
 }
 
 export function __resetPermissionCheckForTests() {
@@ -650,7 +655,6 @@ const router = createBrowserRouter([
               { path: 'dashboard', element: <RouterDashboardTab /> },
               { path: 'general', element: <RouterGeneralTab /> },
               { path: 'connect', element: <RouterConnectTab /> },
-              { path: 'test', element: <RouterTestTab /> },
               { path: 'routing', element: <RouterRoutingTab /> },
               { path: 'optimizer', element: <RouterOptimizerTab /> },
               { path: 'compactor', element: <RouterCompactorTab /> },
@@ -659,6 +663,7 @@ const router = createBrowserRouter([
               { path: 'token', element: <RouterTokenTab /> },
               { path: 'users', element: <RouterUsersTab /> },
               { path: 'logs', element: <LogsRedirect /> },
+              { path: 'test', element: <TestRedirect /> },
               { path: 'security', element: <RouterSecurityTab /> },
               { path: 'orchestrator', element: <RouterOrchestratorTab /> },
             ],

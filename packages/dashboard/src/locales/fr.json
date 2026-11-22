@@ -1393,8 +1393,6 @@
         "security": "Sécurité",
         "token": "Jeton",
         "users": "Utilisateurs",
-        "usage": "Utilisation",
-        "test": "Test",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Erreur lors de l'enregistrement des paramètres de sécurité",
         "noProfileAvailable": "Aucun profil de sécurité disponible. Créez-en un à partir de la page Profils."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Vous êtes un assistant IA utile.",
-      "errors": {
-        "unknown": "Erreur inconnue s'est produite",
-        "onlyImages": "Seules les pièces jointes d'image sont actuellement supportées pour les modèles de vision."
-      },
-      "title": "Chat de test",
-      "subtitle": "Envoyez des requêtes de test via la passerelle de routage.",
-      "routerToken": "Jeton du routeur :",
-      "hideToken": "Masquer le jeton",
-      "showToken": "Afficher le jeton",
-      "recognizedToken": "Jeton reconnu",
-      "unrecognizedToken": "Jeton non reconnu",
-      "noMessages": "Aucun message pour l'instant.",
-      "enterTokenHint": "Veuillez entrer un jeton de routeur ci-dessus pour envoyer un message.",
-      "typeMessageHint": "Tapez un message ci-dessous pour commencer les tests.",
-      "reasoning": "Raisonnement",
-      "attachedAlt": "Attaché",
-      "attachmentAlt": "Pièce jointe",
-      "attachImage": "Joindre une image",
-      "typeMessagePlaceholder": "Tapez un message...",
-      "stopGeneration": "Arrêter la génération",
-      "sendEnter": "Envoyer (Entrée)",
-      "debugLog": "Journal de débogage",
-      "clear": "Effacer",
-      "noRequestSent": "Aucune requête envoyée pour l'instant.",
-      "turnTraceLog": "Journal de trace du tour #{{turn}} · {{count}} événement",
-      "turnTraceLog_other": "Journal de trace du tour #{{turn}} · {{count}} événements"
     },
     "profileDraft": {
       "pendingCustom": "Changement non enregistré : ce routeur utilisera ses propres paramètres personnalisés. Rien n'est appliqué tant que vous n'enregistrez pas.",

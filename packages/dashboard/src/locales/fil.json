@@ -1393,8 +1393,6 @@
         "security": "Seguridad",
         "token": "Token",
         "users": "Mga User",
-        "usage": "Paggamit",
-        "test": "Subukan",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Error sa pagsave ng mga setting ng seguridad",
         "noProfileAvailable": "Walang available na security profile. Gumawa ng isa mula sa Profiles page."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Ikaw ay isang matulungin na AI assistant.",
-      "errors": {
-        "unknown": "Nagkaroon ng hindi kilalang error",
-        "onlyImages": "Suportado lamang ang mga attachment na larawan para sa vision models sa kasalukuyan."
-      },
-      "title": "Subukan ang Chat",
-      "subtitle": "Magpadala ng mga test query sa pamamagitan ng routing gateway.",
-      "routerToken": "Router Token:",
-      "hideToken": "Itago ang Token",
-      "showToken": "Ipakita ang Token",
-      "recognizedToken": "Nakilalang Token",
-      "unrecognizedToken": "Hindi Nakilalang Token",
-      "noMessages": "Walang mensahe pa.",
-      "enterTokenHint": "Paki-lagay ang Router Token sa itaas upang magpadala ng mensahe.",
-      "typeMessageHint": "Mag-type ng mensahe sa ibaba upang magsimulang mag-test.",
-      "reasoning": "Reasoning",
-      "attachedAlt": "Naikabit",
-      "attachmentAlt": "Attachment",
-      "attachImage": "Ikabit ang larawan",
-      "typeMessagePlaceholder": "Mag-type ng mensahe...",
-      "stopGeneration": "Ihinto ang generation",
-      "sendEnter": "Ipadala (Enter)",
-      "debugLog": "Debug Log",
-      "clear": "Alisin",
-      "noRequestSent": "Walang request na ipinadala pa.",
-      "turnTraceLog": "Turn #{{turn}} trace log · {{count}} kaganapan",
-      "turnTraceLog_other": "Turn #{{turn}} trace log · {{count}} kaganapan"
     },
     "profileDraft": {
       "pendingCustom": "Hindi na-save na pagbabago: gagamit ang router na ito ng sariling custom na mga setting. Walang mailalapat hangga't hindi mo sine-save.",

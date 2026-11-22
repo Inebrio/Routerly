@@ -1393,8 +1393,6 @@
         "security": "Sikkerhed",
         "token": "Token",
         "users": "Brugere",
-        "usage": "Forbrug",
-        "test": "Test",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Fejl ved lagring af sikkerhedsindstillinger",
         "noProfileAvailable": "Ingen sikkerhedsprofil tilgængelig. Opret en fra siden Profiler."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Du er en hjælpsom AI-assistent.",
-      "errors": {
-        "unknown": "Der opstod en ukendt fejl",
-        "onlyImages": "Kun billedvedhæftninger understøttes for vision-modeller i øjeblikket."
-      },
-      "title": "Testchat",
-      "subtitle": "Send testforespørgsler gennem routing-gatewayen.",
-      "routerToken": "Router-token:",
-      "hideToken": "Skjul token",
-      "showToken": "Vis token",
-      "recognizedToken": "Genkendt token",
-      "unrecognizedToken": "Ukendt token",
-      "noMessages": "Ingen beskeder endnu.",
-      "enterTokenHint": "Indtast et router-token ovenfor for at sende en besked.",
-      "typeMessageHint": "Skriv en besked nedenfor for at begynde at teste.",
-      "reasoning": "Ræsonnement",
-      "attachedAlt": "Vedhæftet",
-      "attachmentAlt": "Vedhæftning",
-      "attachImage": "Vedhæft billede",
-      "typeMessagePlaceholder": "Skriv en besked...",
-      "stopGeneration": "Stop generering",
-      "sendEnter": "Send (Enter)",
-      "debugLog": "Fejlfindingslog",
-      "clear": "Ryd",
-      "noRequestSent": "Ingen forespørgsel sendt endnu.",
-      "turnTraceLog": "Tur #{{turn}} trace-log · {{count}} hændelse",
-      "turnTraceLog_other": "Tur #{{turn}} trace-log · {{count}} hændelser"
     },
     "profileDraft": {
       "pendingCustom": "Ugemt ændring: denne router vil bruge sine egne tilpassede indstillinger. Intet anvendes, før du gemmer.",

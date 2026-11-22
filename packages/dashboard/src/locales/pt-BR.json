@@ -1393,8 +1393,6 @@
         "security": "Segurança",
         "token": "Token",
         "users": "Usuários",
-        "usage": "Uso",
-        "test": "Testar",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
         "callConfig": "Call settings"
@@ -1877,35 +1875,6 @@
         "saveFailed": "Erro ao salvar configurações de segurança",
         "noProfileAvailable": "Nenhum perfil de segurança disponível. Crie um na página Perfis."
       }
-    },
-    "test": {
-      "defaultSystemMessage": "Você é um assistente de IA útil.",
-      "errors": {
-        "unknown": "Erro desconhecido ocorreu",
-        "onlyImages": "Apenas anexos de imagem são suportados para modelos de visão atualmente."
-      },
-      "title": "Teste de Chat",
-      "subtitle": "Envie consultas de teste através do gateway de roteamento.",
-      "routerToken": "Token do Roteador:",
-      "hideToken": "Ocultar Token",
-      "showToken": "Mostrar Token",
-      "recognizedToken": "Token Reconhecido",
-      "unrecognizedToken": "Token Não Reconhecido",
-      "noMessages": "Nenhuma mensagem ainda.",
-      "enterTokenHint": "Digite um Token do Roteador acima para enviar uma mensagem.",
-      "typeMessageHint": "Digite uma mensagem abaixo para começar a testar.",
-      "reasoning": "Raciocínio",
-      "attachedAlt": "Anexado",
-      "attachmentAlt": "Anexo",
-      "attachImage": "Anexar imagem",
-      "typeMessagePlaceholder": "Digite uma mensagem...",
-      "stopGeneration": "Parar geração",
-      "sendEnter": "Enviar (Enter)",
-      "debugLog": "Log de Debug",
-      "clear": "Limpar",
-      "noRequestSent": "Nenhuma solicitação enviada ainda.",
-      "turnTraceLog": "Log de rastreamento da Rodada #{{turn}} · {{count}} evento",
-      "turnTraceLog_other": "Log de rastreamento da Rodada #{{turn}} · {{count}} eventos"
     },
     "profileDraft": {
       "pendingCustom": "Alteração não salva: este router usará suas próprias configurações personalizadas. Nada será aplicado até você salvar.",

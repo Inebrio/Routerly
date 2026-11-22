@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -411,6 +412,9 @@ function ComparePanel({
 export function TestPage() {
   const { t } = useTranslation();
   const [routers, setRouters] = useState<Router[]>([]);
+  // ?router=<id> (link from the router page) preselects it; a pasted token of another router wins.
+  const [searchParams] = useSearchParams();
+  const preselectedId = searchParams.get('router');
   const [apiKey, setApiKey] = useState('');
   const [showKey, setShowKey] = useState(false);
   const [mode, setMode] = useState<Mode>('single');
@@ -491,14 +495,15 @@ export function TestPage() {
   const [showSaveForm, setShowSaveForm] = useState(false);
 
   const { matchedRouter, matchedToken } = useMemo(() => {
-    if (!apiKey || apiKey.length < 10) return { matchedRouter: null, matchedToken: null };
+    const preselected = routers.find(r => r.id === preselectedId) ?? null;
+    if (!apiKey || apiKey.length < 10) return { matchedRouter: preselected, matchedToken: null };
     const snippet = apiKey.trim().substring(0, 10);
     for (const p of routers) {
       const t = p.tokens?.find(tk => tk.tokenSnippet === snippet);
       if (t) return { matchedRouter: p, matchedToken: t };
     }
     return { matchedRouter: null, matchedToken: null };
-  }, [apiKey, routers]);
+  }, [apiKey, routers, preselectedId]);
 
   const availableModels = useMemo(() => matchedRouter?.models ?? [], [matchedRouter]);
 
@@ -851,7 +856,7 @@ export function TestPage() {
                     </div>
                   </div>
                 ))}
-                {apiKey.length >= 10 && (
+                {(apiKey.length >= 10 || matchedRouter) && (
                   matchedRouter ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#10b981' }}>
                       <CheckCircle2 size={12} /> {matchedRouter.name}
@@ -881,7 +886,7 @@ export function TestPage() {
                     {showKey ? <EyeOff size={13} /> : <Eye size={13} />}
                   </button>
                 </div>
-                {apiKey.length >= 10 && (
+                {(apiKey.length >= 10 || matchedRouter) && (
                   matchedRouter ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#10b981' }}>
                       <CheckCircle2 size={12} />
