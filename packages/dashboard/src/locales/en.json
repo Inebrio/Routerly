@@ -41,7 +41,7 @@
       "mfaLink": "Set up 2FA in your Profile",
       "mfaSuffix": "to secure your account.",
       "telemetryTitle": "Routerly never sends data automatically.",
-      "telemetryBody": "Would you like to help by sending anonymous install metrics? Only event type, version, platform, and a random ID — no personal data, no IP.",
+      "telemetryBody": "Would you like to help by sending anonymous install metrics? Only event type, version, platform, and a random ID, with no personal data and no IP.",
       "telemetryLink": "What is sent?",
       "telemetryYes": "Yes, help out",
       "telemetryNo": "No thanks"

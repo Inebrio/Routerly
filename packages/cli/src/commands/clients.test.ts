@@ -331,6 +331,7 @@ describe('clients doctor', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'clients', 'doctor'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Could not check client configurator module: server error'));
   });
 });
 
@@ -358,6 +359,7 @@ describe('clients undo', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'clients', 'undo', 'no-such-backup'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Backup "no-such-backup" not found'));
     expect(mockRestoreBackup).not.toHaveBeenCalled();
   });
 
