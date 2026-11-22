@@ -13,11 +13,14 @@ interface SsoView {
   defaultRoleId?: string;
   mappings: SsoGroupMapping[];
   redirectUri: string;
+  sessionMaxHours: number;
+  /** The redirect URI points at localhost but the caller is not on the service machine. */
+  publicUrlWarning?: boolean;
 }
 
 /** The PUT takes the whole config: read it, change one thing, write it back (the secret is kept when omitted). */
-async function update(change: (c: Omit<SsoView, 'clientSecretSet' | 'redirectUri'>) => object): Promise<SsoView> {
-  const { clientSecretSet: _s, redirectUri: _r, ...base } = await api<SsoView>('GET', '/api/sso/config');
+async function update(change: (c: Omit<SsoView, 'clientSecretSet' | 'redirectUri' | 'publicUrlWarning'>) => object): Promise<SsoView> {
+  const { clientSecretSet: _s, redirectUri: _r, publicUrlWarning: _w, ...base } = await api<SsoView>('GET', '/api/sso/config');
   return api<SsoView>('PUT', '/api/sso/config', change(base));
 }
 
@@ -44,7 +47,9 @@ Examples:
         console.log(`${chalk.cyan('Client secret')} ${c.clientSecretSet ? 'set' : chalk.gray('none (public client, PKCE)')}`);
         console.log(`${chalk.cyan('Groups claim')}  ${c.groupsClaim}`);
         console.log(`${chalk.cyan('Default role')}  ${c.defaultRoleId ?? chalk.gray('none (users with no mapped group are refused)')}`);
+        console.log(`${chalk.cyan('Session')}       ${c.sessionMaxHours} h after the identity provider login, then sign in again`);
         console.log(`${chalk.cyan('Redirect URI')}  ${c.redirectUri}  ${chalk.gray('(register it at the identity provider)')}`);
+        if (c.publicUrlWarning) console.log(chalk.yellow('Warning: the redirect URI uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
         if (c.mappings.length === 0) { console.log(chalk.gray('\nNo group mapping.')); return; }
         const table = new Table({ head: ['IdP group', 'Role', 'Routers'].map(h => chalk.cyan(h)) });
         for (const m of c.mappings) table.push([m.group, m.roleId, m.routerIds.join(', ') || chalk.gray('all routers')]);
@@ -58,6 +63,7 @@ Examples:
 Examples:
   routerly sso set --issuer https://idp.example.com/realms/corp --client-id routerly --client-secret s3cret
   routerly sso set --groups-claim roles --default-role viewer
+  routerly sso set --session-max-hours 8
   routerly sso set --enable
   routerly sso set --no-default-role
 
@@ -69,10 +75,13 @@ Note: the groups must be in the ID token (claim "groups" by default).
     .option('--groups-claim <name>', 'ID token claim that lists the groups')
     .option('--default-role <role>', 'Role for users with no mapped group')
     .option('--no-default-role', 'Refuse users with no mapped group')
+    .option('--session-max-hours <hours>', 'Hours a session can be refreshed after the identity provider login (1-720, default 12)')
     .option('--enable', 'Turn single sign-on on')
     .option('--disable', 'Turn single sign-on off')
-    .action(async (o: { issuer?: string; clientId?: string; clientSecret?: string; groupsClaim?: string; defaultRole?: string | false; enable?: boolean; disable?: boolean }) => {
+    .action(async (o: { issuer?: string; clientId?: string; clientSecret?: string; groupsClaim?: string; defaultRole?: string | false; sessionMaxHours?: string; enable?: boolean; disable?: boolean }) => {
       if (o.enable && o.disable) { console.error(chalk.red('Error: --enable and --disable cannot be used together')); process.exit(1); }
+      const hours = o.sessionMaxHours === undefined ? undefined : Number(o.sessionMaxHours);
+      if (hours !== undefined && !(Number.isInteger(hours) && hours >= 1 && hours <= 720)) { console.error(chalk.red('Error: --session-max-hours must be a whole number from 1 to 720')); process.exit(1); }
       try {
         const saved = await update(c => {
           const { defaultRoleId: oldDefault, ...rest } = c;
@@ -83,12 +92,14 @@ Note: the groups must be in the ID token (claim "groups" by default).
             ...(o.clientId !== undefined ? { clientId: o.clientId } : {}),
             ...(o.clientSecret !== undefined ? { clientSecret: o.clientSecret } : {}),
             ...(o.groupsClaim !== undefined ? { groupsClaim: o.groupsClaim } : {}),
+            ...(hours !== undefined ? { sessionMaxHours: hours } : {}),
             ...(defaultRoleId ? { defaultRoleId } : {}),
             ...(o.enable ? { enabled: true } : o.disable ? { enabled: false } : {}),
           };
         });
         console.log(chalk.green(`✓ Single sign-on ${saved.enabled ? 'enabled' : 'saved (disabled)'}.`));
         console.log(chalk.gray(`  Redirect URI to register at the identity provider: ${saved.redirectUri}`));
+        if (saved.publicUrlWarning) console.log(chalk.yellow('  Warning: this address uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
       } catch (err) { fail(err); }
     });
 

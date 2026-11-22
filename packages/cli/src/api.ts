@@ -182,6 +182,7 @@ export async function trySilentRefresh(account: AccountEntry): Promise<AccountEn
   const FIVE_MIN_MS = 5 * 60 * 1000;
   const needsRefresh = account.expiresAt < Date.now() || (account.expiresAt - Date.now() < FIVE_MIN_MS);
   if (!needsRefresh) return account;
+  let ended: string | undefined;
   try {
     const url = `${account.serverUrl.replace(/\/$/, '')}/api/auth/refresh`;
     const res = await fetch(url, {
@@ -189,17 +190,24 @@ export async function trySilentRefresh(account: AccountEntry): Promise<AccountEn
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken: account.refreshToken }),
     });
-    if (!res.ok) return account;
-    const data = await res.json() as { token: string; refreshToken?: string };
-    let expiresAt = Date.now() + 3600_000;
-    try {
-      const p = JSON.parse(Buffer.from(data.token.split('.')[0]!, 'base64url').toString()) as { exp?: number };
-      if (p.exp) expiresAt = p.exp;
-    } catch { /* keep default */ }
-    const refreshed = { ...account, token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) };
-    await saveAccount(refreshed);
-    return refreshed;
+    if (!res.ok) {
+      // A single sign-on session that is over (or an account suspended) will not come back by itself: say what to do (ROUT-626).
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      if (err.error === 'sso_reauth_required') ended = `Single sign-on session for "${account.alias}" has expired. Run: routerly auth login --sso`;
+      else if (err.error === 'account_suspended') ended = `Account "${account.alias}" is suspended: its identity provider groups no longer match any role.`;
+    } else {
+      const data = await res.json() as { token: string; refreshToken?: string };
+      let expiresAt = Date.now() + 3600_000;
+      try {
+        const p = JSON.parse(Buffer.from(data.token.split('.')[0]!, 'base64url').toString()) as { exp?: number };
+        if (p.exp) expiresAt = p.exp;
+      } catch { /* keep default */ }
+      const refreshed = { ...account, token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) };
+      await saveAccount(refreshed);
+      return refreshed;
+    }
   } catch { /* silent failure — proceed with existing token */ }
+  if (ended) { console.error(ended); process.exit(1); }
   return account;
 }
 
