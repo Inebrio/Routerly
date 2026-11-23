@@ -1627,12 +1627,12 @@
         "moderationFallback": "Repli en cas de modération",
         "moderationFallbackHint": "Lorsqu'un fournisseur refuse une requête pour des raisons de politique de contenu (par une erreur ou un marqueur de refus dans sa réponse), un autre modèle de ce routeur chez un fournisseur différent est essayé (deux au maximum). Désactivé : le client reçoit le refus d'origine. Le prompt refusé est envoyé au modèle de remplacement.",
         "moderationFallbackToggle": "Changer de modèle en cas de refus de modération",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modèle choisi par le client",
+        "honorRequestedModelHint": "Certains clients laissent l'utilisateur choisir le modèle, par exemple le sélecteur dans Claude Desktop Cowork. Activé : la requête est envoyée exactement vers le modèle choisi par le client, si c'est l'un des modèles de ce Router ; sinon, le client reçoit une erreur « modèle non disponible ». Désactivé : le routage choisit le modèle, et le choix du client ne compte que si le profil de routage utilise la 'Politique de préférence de modèle'. routerly/ada laisse toujours le choix au routage.",
+        "honorRequestedModelToggle": "Toujours utiliser le modèle choisi par le client",
+        "keepModelInToolLoop": "Même modèle pendant l'utilisation d'un outil",
+        "keepModelInToolLoopHint": "Quand le modèle utilise un outil (par exemple une recherche web), le client lance l'outil et renvoie le résultat comme une nouvelle requête, donc une réponse peut nécessiter plusieurs tours. Activé : chaque tour est envoyé au modèle choisi lors du premier tour, sans nouveau routage, de sorte que la réponse ne change pas de modèle en cours et que c'est plus rapide. Si ce modèle n'est plus disponible, le routage choisit à nouveau. Désactivé : chaque tour est routé de nouveau et un modèle différent peut répondre.",
+        "keepModelInToolLoopToggle": "Garder le même modèle pour chaque tour",
         "notificationChannels": "Canaux de notification",
         "notificationChannelsHint": "Envoyez également les événements de ce routeur à ces canaux, en plus des canaux globaux correspondants.",
         "saveChanges": "Enregistrer les modifications",
@@ -3469,8 +3469,16 @@
       "title": "Profils",
       "subtitle": "Configurations réutilisables de routage, optimiseur et sécurité",
       "noPermission": "Vous n'avez pas la permission de voir les profils.",
-      "newProfile": "Nouveau profil {{kind}}",
-      "empty": "Aucun profil {{kind}} pour l'instant.",
+      "newProfile": {
+        "routing": "Nouveau profil de routage",
+        "optimizer": "Nouveau profil d'optimiseur",
+        "security": "Nouveau profil de sécurité"
+      },
+      "empty": {
+        "routing": "Aucun profil de routage pour le moment.",
+        "optimizer": "Aucun profil d'optimiseur pour le moment.",
+        "security": "Aucun profil de sécurité pour le moment."
+      },
       "builtin": "Intégré",
       "custom": "Personnalisé",
       "view": "Afficher",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Impossible de charger les profils",
         "deleteFailed": "Impossible de supprimer le profil"
+      },
+      "summary": {
+        "routing": "Politiques actives : {{n}} · {{selector}}",
+        "optimizer": "Étapes actives : {{n}}",
+        "security": "Garde-fous : {{rules}} · Politiques PII : {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatique",
+      "cheap": "Économique",
+      "fast": "Rapide",
+      "coding": "Programmation",
+      "optimizer-safe": "Prudent",
+      "optimizer-balanced": "Équilibré",
+      "optimizer-aggressive": "Agressif",
+      "balanced": "Équilibré",
+      "offline": "Hors ligne"
     },
     "form": {
       "backToProfiles": "Retour aux profils",
-      "newProfileTitle": "Nouveau profil {{kind}}",
+      "newProfileTitle": {
+        "routing": "Nouveau profil de routage",
+        "optimizer": "Nouveau profil d'optimiseur",
+        "security": "Nouveau profil de sécurité"
+      },
       "editProfileTitle": "Modifier {{label}}",
       "builtinHint": "Les profils intégrés ne peuvent pas être modifiés. Clonez-en un pour le personnaliser.",
-      "assignHint": "Un profil {{article}} {{kind}} peut être attribué à n'importe quel nombre de routeurs.",
+      "assignHint": "Ce profil peut être attribué à n'importe quel nombre de routers.",
       "noPermission": "Vous n'avez pas la permission de voir les profils.",
       "label": "Étiquette",
       "optimizers": "Optimiseurs",

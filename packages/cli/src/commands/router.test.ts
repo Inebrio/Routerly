@@ -741,6 +741,10 @@ describe('router show', () => {
     expect(out).toContain('alice@example.com');
     expect(out).toContain('prod');
     expect(out).toContain('health');
+    // ROUT-864: plain wording, off by default
+    expect(out).toContain('Client-chosen model:');
+    expect(out).toContain('Same model during tool use:');
+    expect(out).toContain('off (every round is routed again)');
   });
 
   it('viewer without user:read: 403 on /api/users degrades to ids, exit 0 (ROUT-801)', async () => {

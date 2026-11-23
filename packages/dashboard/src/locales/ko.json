@@ -1627,12 +1627,12 @@
         "moderationFallback": "모더레이션 폴백",
         "moderationFallbackHint": "공급자가 콘텐츠 정책을 이유로 요청을 거부하면(오류 또는 응답 내 거부 표시), 이 라우터의 다른 공급자 모델을 시도합니다(최대 2개). 끔: 클라이언트는 원래 거부를 받습니다. 거부된 프롬프트는 대체 모델로 전송됩니다.",
         "moderationFallbackToggle": "모더레이션 거부 시 모델 전환",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "클라이언트가 선택한 모델",
+        "honorRequestedModelHint": "일부 클라이언트는 사용자가 모델을 선택할 수 있게 합니다(예: Claude Desktop Cowork의 선택기). 켜짐: 요청은 클라이언트가 선택한 정확한 모델로 전달됩니다(해당 모델이 이 라우터의 모델 목록에 있을 경우). 그렇지 않으면 클라이언트는 '모델을 사용할 수 없음' 오류를 받습니다. 꺼짐: 라우팅이 모델을 선택하며, 클라이언트의 선택은 라우팅 프로필이 '모델 기본 설정 정책'을 사용하는 경우에만 적용됩니다. 'routerly/ada'는 항상 라우팅이 선택합니다.",
+        "honorRequestedModelToggle": "클라이언트가 선택한 모델을 항상 사용",
+        "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
+        "keepModelInToolLoopHint": "모델이 도구(예: 웹 검색)를 사용할 때, 클라이언트가 도구를 실행하고 그 결과를 새 요청으로 되돌려 보내므로 하나의 응답이 여러 라운드에 걸쳐 진행될 수 있습니다. 켜짐: 최초에 선택된 모델에게 모든 라운드가 전달되어 다시 라우팅하지 않으므로 응답 도중 모델이 바뀌지 않고 처리 속도가 빠릅니다. 해당 모델을 더 이상 사용할 수 없으면 라우팅이 다시 선택합니다. 꺼짐: 각 라운드마다 다시 라우팅되어 다른 모델이 응답할 수 있습니다.",
+        "keepModelInToolLoopToggle": "각 라운드마다 동일한 모델 유지",
         "notificationChannels": "알림 채널",
         "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 Router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
@@ -3469,8 +3469,16 @@
       "title": "프로필",
       "subtitle": "재사용 가능한 라우팅, 최적화기 및 보안 구성",
       "noPermission": "프로필을 볼 권한이 없습니다.",
-      "newProfile": "새 {{kind}} 프로필",
-      "empty": "아직 {{kind}} 프로필이 없습니다.",
+      "newProfile": {
+        "routing": "새 라우팅 프로필을 생성합니다",
+        "optimizer": "새 최적화기 프로필을 생성합니다",
+        "security": "새 보안 프로필을 생성합니다"
+      },
+      "empty": {
+        "routing": "아직 라우팅 프로필이 없습니다.",
+        "optimizer": "아직 최적화기 프로필이 없습니다.",
+        "security": "아직 보안 프로필이 없습니다."
+      },
       "builtin": "기본 제공",
       "custom": "사용자 정의",
       "view": "보기",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "프로필 로드 실패",
         "deleteFailed": "프로필 삭제 실패"
+      },
+      "summary": {
+        "routing": "활성 정책: {{n}} · {{selector}}",
+        "optimizer": "활성 단계: {{n}}",
+        "security": "가드레일: {{rules}} · PII 정책: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "자동",
+      "cheap": "저비용",
+      "fast": "빠름",
+      "coding": "코딩",
+      "optimizer-safe": "안전",
+      "optimizer-balanced": "균형",
+      "optimizer-aggressive": "공격적",
+      "balanced": "균형",
+      "offline": "오프라인"
     },
     "form": {
       "backToProfiles": "프로필로 돌아가기",
-      "newProfileTitle": "새 {{kind}} 프로필",
+      "newProfileTitle": {
+        "routing": "새 라우팅 프로필을 생성합니다",
+        "optimizer": "새 최적화기 프로필을 생성합니다",
+        "security": "새 보안 프로필을 생성합니다"
+      },
       "editProfileTitle": "{{label}} 편집",
       "builtinHint": "기본 제공 프로필은 편집할 수 없습니다. 하나를 복제하여 사용자 정의하세요.",
-      "assignHint": "{{article}} {{kind}} 프로필은 모든 수의 라우터에 할당할 수 있습니다.",
+      "assignHint": "이 프로필은 임의 개수의 라우터에 할당할 수 있습니다.",
       "noPermission": "프로필을 볼 권한이 없습니다.",
       "label": "레이블",
       "optimizers": "최적화기",

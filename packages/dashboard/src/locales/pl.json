@@ -1627,12 +1627,12 @@
         "moderationFallback": "Zastępstwo przy moderacji",
         "moderationFallbackHint": "Gdy dostawca odrzuca żądanie z powodu zasad dotyczących treści (błędem lub znacznikiem odmowy w odpowiedzi), próbowany jest inny model tego routera u innego dostawcy (najwyżej dwa). Wyłączone: klient otrzymuje pierwotną odmowę. Odrzucony prompt jest wysyłany do modelu zastępczego.",
         "moderationFallbackToggle": "Zmień model przy odmowie moderacji",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Model wybrany przez klienta",
+        "honorRequestedModelHint": "Niektóre aplikacje klienckie pozwalają użytkownikowi wybrać model, na przykład selektor w Claude Desktop Cowork. Włączone: żądanie trafia dokładnie do modelu, który wybrał klient, jeśli jest on jednym z modeli tego Routera; w przeciwnym razie klient otrzyma błąd \"model niedostępny\". Wyłączone: routing wybiera model, a wybór klienta ma znaczenie tylko wtedy, gdy profil routingu używa \"Polityka preferencji modelu\". \"routerly/ada\" zawsze pozwala routingowi wybrać.",
+        "honorRequestedModelToggle": "Zawsze używaj modelu wybranego przez klienta",
+        "keepModelInToolLoop": "Ten sam model podczas korzystania z narzędzia",
+        "keepModelInToolLoopHint": "Gdy model korzysta z narzędzia (na przykład wyszukiwarki internetowej), klient uruchamia je i odsyła wynik jako nowe żądanie, więc jedna odpowiedź może wymagać kilku rund. Włączone: każda runda trafia do modelu wybranego w pierwszej rundzie, bez ponownego routingu, dzięki czemu odpowiedź nie zmienia modelu w trakcie i jest szybsza. Jeśli ten model nie będzie już dostępny, routing wybierze ponownie. Wyłączone: każda runda jest ponownie kierowana przez routing i odpowiedź może pochodzić od innego modelu.",
+        "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdej rundzie",
         "notificationChannels": "Kanały powiadomień",
         "notificationChannelsHint": "Wysyłaj zdarzenia tego routera również do tych kanałów, oprócz kanałów globalnych.",
         "saveChanges": "Zapisz zmiany",
@@ -3469,8 +3469,16 @@
       "title": "Profile",
       "subtitle": "Konfiguracje routingu, optymalizatora i bezpieczeństwa do ponownego użytku",
       "noPermission": "Nie masz uprawnień do wyświetlania profile.",
-      "newProfile": "Nowy profil {{kind}}",
-      "empty": "Brak jeszcze profilów {{kind}}.",
+      "newProfile": {
+        "routing": "Utwórz nowy profil Routing",
+        "optimizer": "Utwórz nowy profil Optymalizator",
+        "security": "Utwórz nowy profil Bezpieczeństwo"
+      },
+      "empty": {
+        "routing": "Brak jeszcze profilów Routing.",
+        "optimizer": "Brak jeszcze profilów Optymalizator.",
+        "security": "Brak jeszcze profilów Bezpieczeństwo."
+      },
       "builtin": "Wbudowany",
       "custom": "Niestandardowy",
       "view": "Widok",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Nie udało się załadować profile",
         "deleteFailed": "Nie udało się usunąć profil"
+      },
+      "summary": {
+        "routing": "Aktywne polityki: {{n}} · {{selector}}",
+        "optimizer": "Aktywne kroki: {{n}}",
+        "security": "Zabezpieczenia: {{rules}} · Zasady PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatyczny",
+      "cheap": "Tani",
+      "fast": "Szybki",
+      "coding": "Kodowanie",
+      "optimizer-safe": "Bezpieczny",
+      "optimizer-balanced": "Zrównoważony",
+      "optimizer-aggressive": "Agresywny",
+      "balanced": "Zrównoważony",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Powrót do profile",
-      "newProfileTitle": "Nowy profil {{kind}}",
+      "newProfileTitle": {
+        "routing": "Utwórz nowy profil Routing",
+        "optimizer": "Utwórz nowy profil Optymalizator",
+        "security": "Utwórz nowy profil Bezpieczeństwo"
+      },
       "editProfileTitle": "Edytuj {{label}}",
       "builtinHint": "Wbudowane profile nie mogą być edytowane. Klonuj jeden, aby go dostosować.",
-      "assignHint": "{{article}} profil {{kind}} może być przypisany do dowolnej liczby routerów.",
+      "assignHint": "Ten profil można przypisać dowolnej liczbie Routerów.",
       "noPermission": "Nie masz uprawnień do wyświetlania profile.",
       "label": "Etykieta",
       "optimizers": "Optymalizatory",

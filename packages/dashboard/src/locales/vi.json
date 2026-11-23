@@ -1627,12 +1627,12 @@
         "moderationFallback": "Dự phòng khi bị kiểm duyệt",
         "moderationFallbackHint": "Khi một nhà cung cấp từ chối yêu cầu vì lý do chính sách nội dung (bằng một lỗi hoặc dấu hiệu từ chối trong câu trả lời), một mô hình khác của router này ở nhà cung cấp khác sẽ được thử (tối đa hai). Tắt: client nhận lời từ chối ban đầu. Prompt bị từ chối sẽ được gửi tới mô hình thay thế.",
         "moderationFallbackToggle": "Đổi mô hình khi bị kiểm duyệt từ chối",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Mô hình do khách hàng chọn",
+        "honorRequestedModelHint": "Một số khách hàng cho phép người dùng chọn mô hình, ví dụ bộ chọn trong Claude Desktop Cowork. Bật: yêu cầu sẽ được gửi đúng đến mô hình mà khách hàng đã chọn, nếu mô hình đó là một trong các mô hình của router này; nếu không, khách hàng sẽ nhận được lỗi \"model not available\". Tắt: định tuyến sẽ chọn mô hình, và lựa chọn của khách hàng chỉ được tính nếu hồ sơ định tuyến sử dụng 'Chính sách ưa thích mô hình'. 'routerly/ada' luôn để định tuyến chọn.",
+        "honorRequestedModelToggle": "Luôn sử dụng mô hình khách hàng đã chọn",
+        "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
+        "keepModelInToolLoopHint": "Khi mô hình sử dụng một công cụ (ví dụ tìm kiếm web), khách hàng chạy công cụ đó và gửi kết quả trở lại như một yêu cầu mới, vì vậy một câu trả lời có thể cần nhiều vòng. Bật: mỗi vòng sẽ được gửi đến mô hình đã được chọn ở vòng đầu, không định tuyến lại, nên câu trả lời không đổi sang mô hình khác giữa chừng và nhanh hơn. Nếu mô hình đó không còn sẵn có, định tuyến sẽ chọn lại. Tắt: mỗi vòng được định tuyến lại và có thể có một mô hình khác trả lời.",
+        "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi vòng",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
@@ -3469,8 +3469,16 @@
       "title": "Hồ sơ",
       "subtitle": "Định tuyến có thể sử dụng lại, trình tối ưu hóa và cấu hình bảo mật",
       "noPermission": "Bạn không có quyền xem hồ sơ.",
-      "newProfile": "Hồ sơ {{kind}} mới",
-      "empty": "Chưa có hồ sơ {{kind}} nào.",
+      "newProfile": {
+        "routing": "Tạo hồ sơ Định tuyến mới",
+        "optimizer": "Tạo hồ sơ Trình tối ưu hóa mới",
+        "security": "Tạo hồ sơ Bảo mật mới"
+      },
+      "empty": {
+        "routing": "Chưa có hồ sơ Định tuyến nào.",
+        "optimizer": "Chưa có hồ sơ Trình tối ưu hóa nào.",
+        "security": "Chưa có hồ sơ Bảo mật nào."
+      },
       "builtin": "Xây dựng sẵn",
       "custom": "Tùy chỉnh",
       "view": "Xem",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Không thể tải hồ sơ",
         "deleteFailed": "Không thể xóa hồ sơ"
+      },
+      "summary": {
+        "routing": "Chính sách đang hoạt động: {{n}} · {{selector}}",
+        "optimizer": "Các bước đang hoạt động: {{n}}",
+        "security": "Rào chắn: {{rules}} · Chính sách PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Tự động",
+      "cheap": "Tiết kiệm",
+      "fast": "Nhanh",
+      "coding": "Lập trình",
+      "optimizer-safe": "An toàn",
+      "optimizer-balanced": "Cân bằng",
+      "optimizer-aggressive": "Mạnh mẽ",
+      "balanced": "Cân bằng",
+      "offline": "Ngoại tuyến"
     },
     "form": {
       "backToProfiles": "Quay lại hồ sơ",
-      "newProfileTitle": "Hồ sơ {{kind}} mới",
+      "newProfileTitle": {
+        "routing": "Tạo hồ sơ Định tuyến mới",
+        "optimizer": "Tạo hồ sơ Trình tối ưu hóa mới",
+        "security": "Tạo hồ sơ Bảo mật mới"
+      },
       "editProfileTitle": "Chỉnh sửa {{label}}",
       "builtinHint": "Các hồ sơ được xây dựng không thể được chỉnh sửa. Sao chép một để tùy chỉnh nó.",
-      "assignHint": "{{article}} hồ sơ {{kind}} có thể được gán cho bất kỳ số lượng bộ định tuyến nào.",
+      "assignHint": "Hồ sơ này có thể được gán cho bất kỳ số lượng router nào.",
       "noPermission": "Bạn không có quyền xem hồ sơ.",
       "label": "Nhãn",
       "optimizers": "Trình tối ưu hóa",

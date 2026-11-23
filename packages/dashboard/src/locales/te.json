@@ -1627,12 +1627,12 @@
         "moderationFallback": "మోడరేషన్‌లో ప్రత్యామ్నాయ మోడల్",
         "moderationFallbackHint": "కంటెంట్ విధానం కారణంగా ఒక ప్రొవైడర్ అభ్యర్థనను తిరస్కరించినప్పుడు (లోపంతో లేదా సమాధానంలో తిరస్కరణ గుర్తుతో), ఈ రూటర్‌లోని మరో మోడల్‌ను వేరే ప్రొవైడర్‌పై ప్రయత్నిస్తారు (గరిష్టంగా రెండు). ఆఫ్: క్లయింట్‌కు అసలు తిరస్కరణ అందుతుంది. తిరస్కరించిన ప్రాంప్ట్ ప్రత్యామ్నాయ మోడల్‌కు పంపబడుతుంది.",
         "moderationFallbackToggle": "మోడరేషన్ తిరస్కరణపై మోడల్ మార్చు",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "క్లయింట్ ఎంచుకున్న మోడల్",
+        "honorRequestedModelHint": "కొన్ని క్లయింట్లు వినియోగదారుడు మోడల్ ఎంచుకునే వీలును ఇస్తాయి, ఉదాహరణకు Claude Desktop Cowork లోని పికర్. On: అభ్యర్థన ఖచ్చితంగా క్లయింట్ ఎంచుకున్న మోడల్‌కు పంపబడుతుంది, అది ఈ Router యొక్క మోడల్స్‌లో ఒకటి అయితే; లేకపోతే క్లయింట్‌కు 'మోడల్ అందుబాటులో లేదు' లోపం వస్తుంది. Off: రూటింగ్ మోడల్‌ను ఎంచుకుంటుంది, మరియు క్లయింట్ ఎంపికను మాత్రమే రూటింగ్ ప్రొఫైల్ 'మోడల్ ఇష్టపరిచిన విధానం' ఉపయోగించినప్పుడు పరిగణలోకి తీసుకుంటారు. \"routerly/ada\" ఎల్లప్పుడూ రూటింగ్‌ను ఎంచుకునేలా ఉంటుంది.",
+        "honorRequestedModelToggle": "ఎప్పుడూ క్లయింట్ ఎంచుకున్న మోడల్‌ను ఉపయోగించండి",
+        "keepModelInToolLoop": "టూల్ వినియోగ సమయంలో అదే మోడల్",
+        "keepModelInToolLoopHint": "మోడల్ ఒక టూల్ ఉపయోగించినప్పుడు (ఉదాహరణకు వెబ్ శోధన), ఆ టూల్ క్లయింట్ ద్వారా నడపబడుతుంది మరియు ఫలితాన్ని కొత్త అభ్యర్థనగా పంపబడుతుంది, అందుచేత ఒక సమాధానం పలు రౌండ్లను తీసుకోవచ్చు. On: ప్రతి రౌండ్ మొదటికి ఎంపిక చేసిన మోడల్‌కు వెళ్తుంది, మళ్లీ రూటింగ్ చేయబడదు, అందువల్ల సమాధానం మధ్యలో మోడల్ మారదు మరియు వేగంగా ఉంటుంది. ఆ మోడల్ ఇక అందుబాటులో లేకపోతే రూటింగ్ మళ్లీ ఎంచుకుంటుంది. Off: ప్రతి రౌండ్ తిరిగి రూటింగ్ చేయబడుతుంది మరియు వేరే మోడల్ సమాధానం ఇవ్వవచ్చు.",
+        "keepModelInToolLoopToggle": "ప్రతి రౌండ్ కోసం అదే మోడల్‌ను ఉంచండి",
         "notificationChannels": "నోటిఫికేషన్ చానల్స్",
         "notificationChannelsHint": "గ్లోబల్‌గా సరిపోలే చానల్స్‌కు అదనంగా, ఈ రౌటర్ ఈ ఈవెంట్స్‌ను కూడా ఈ చానల్స్‌కు పంపండి.",
         "saveChanges": "మార్పులను సేవ చేయండి",
@@ -3469,8 +3469,16 @@
       "title": "ప్రొఫైల్‌లు",
       "subtitle": "పున:ఉపయోగపడు రూటింగ్, ఆప్టిమైజర్ మరియు భద్రత ఆర్డర చేయడం",
       "noPermission": "మీకు ప్రొఫైల్‌లను చూడటానికి అనుమతి లేదు.",
-      "newProfile": "నవీన {{kind}} ప్రొఫైల్",
-      "empty": "ఎటువంటి {{kind}} ప్రొఫైల్‌లు లేవు.",
+      "newProfile": {
+        "routing": "కొత్త రూటింగ్ ప్రొఫైల్",
+        "optimizer": "కొత్త ఆప్టిమైజర్ ప్రొఫైల్",
+        "security": "కొత్త భద్రత ప్రొఫైల్"
+      },
+      "empty": {
+        "routing": "ఇప్పుడివరకు రూటింగ్ ప్రొఫైల్‌లు లేవు.",
+        "optimizer": "ఇప్పుడివరకు ఆప్టిమైజర్ ప్రొఫైల్‌లు లేవు.",
+        "security": "ఇప్పుడివరకు భద్రత ప్రొఫైల్‌లు లేవు."
+      },
       "builtin": "నిర్మితం-ఇన్",
       "custom": "కస్టమ్",
       "view": "చూడండు",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "ప్రొఫైల్‌లను లోడ్ చేయడం విఫలమైంది",
         "deleteFailed": "ప్రొఫైల్‌ను తొలగించడం విఫలమైంది"
+      },
+      "summary": {
+        "routing": "సక్రియ విధానాలు: {{n}} · {{selector}}",
+        "optimizer": "సక్రియ దశలు: {{n}}",
+        "security": "రక్షణ నియమాలు: {{rules}} · PII విధానాలు: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "ఆటో",
+      "cheap": "సస్తా",
+      "fast": "వేగవంతం",
+      "coding": "కోడింగ్",
+      "optimizer-safe": "సురక్షిత",
+      "optimizer-balanced": "సమతుల్య",
+      "optimizer-aggressive": "ఆక్రమణాత్మక",
+      "balanced": "సమతుల్య",
+      "offline": "ఆఫ్‌లైన్"
     },
     "form": {
       "backToProfiles": "ప్రొఫైల్‌లకు వెనుకకు",
-      "newProfileTitle": "నవీన {{kind}} ప్రొఫైల్",
+      "newProfileTitle": {
+        "routing": "కొత్త రూటింగ్ ప్రొఫైల్",
+        "optimizer": "కొత్త ఆప్టిమైజర్ ప్రొఫైల్",
+        "security": "కొత్త భద్రత ప్రొఫైల్"
+      },
       "editProfileTitle": "సవరించండు {{label}}",
       "builtinHint": "నిర్మితం-ఇన్ ప్రొఫైల్‌లు సవరించలేవు. కస్టమ్‌కు నకలు చేయండు.",
-      "assignHint": "{{article}} {{kind}} ప్రొఫైల్ ఎటువంటి సంఖ్యామోడల్ రౌటర్‌లకు కేటాయించవచ్చు.",
+      "assignHint": "ఈ ప్రొఫైల్‌ను ఎన్ని Routerలకు అయినా కేటాయించవచ్చు.",
       "noPermission": "మీకు ప్రొఫైల్‌లను చూడటానికి అనుమతి లేదు.",
       "label": "లేబుల్",
       "optimizers": "ఆప్టిమైజర్‌లు",

@@ -1627,12 +1627,12 @@
         "moderationFallback": "Резервная модель при модерации",
         "moderationFallbackHint": "Когда провайдер отклоняет запрос из-за политики в отношении контента (ошибкой или пометкой об отказе в ответе), пробуется другая модель этого роутера у другого провайдера (не более двух). Выключено: клиент получает исходный отказ. Отклонённый промпт отправляется заменяющей модели.",
         "moderationFallbackToggle": "Переключать модель при отказе модерации",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Модель, выбранная клиентом",
+        "honorRequestedModelHint": "Некоторые клиенты позволяют пользователю выбрать модель, например селектор в Claude Desktop Cowork. Вкл.: запрос отправляется именно на модель, выбранную клиентом, если она есть среди моделей этого Router; в противном случае клиент получает ошибку «модель недоступна». Выкл.: модель выбирает маршрутизация, и выбор клиента учитывается только если профиль маршрутизации использует «Политика предпочтения модели». «routerly/ada» всегда позволяет маршрутизации выбирать.",
+        "honorRequestedModelToggle": "Всегда использовать модель, выбранную клиентом",
+        "keepModelInToolLoop": "Та же модель во время использования инструментов",
+        "keepModelInToolLoopHint": "Когда модель использует инструмент (например веб-поиск), клиент выполняет его и отправляет результат обратно как новый запрос, поэтому один ответ может требовать нескольких раундов. Вкл.: каждый раунд обрабатывается моделью, выбранной в первом раунде, без повторной маршрутизации — ответ не сменит модель на полпути и будет быстрее. Если эта модель станет недоступна, маршрутизация выберет модель заново. Выкл.: каждый раунд снова проходит маршрутизацию, и ответить может другая модель.",
+        "keepModelInToolLoopToggle": "Использовать ту же модель для всех раундов",
         "notificationChannels": "Каналы уведомлений",
         "notificationChannelsHint": "Также отправлять события этого маршрутизатора в эти каналы, кроме каналов, соответствующих глобально.",
         "saveChanges": "Сохранить изменения",
@@ -3469,8 +3469,16 @@
       "title": "Профили",
       "subtitle": "Переиспользуемые конфигурации маршрутизации, оптимайзера и безопасности",
       "noPermission": "У вас нет разрешения просматривать профили.",
-      "newProfile": "Новый {{kind}} профиль",
-      "empty": "{{kind}} профилей ещё не создано.",
+      "newProfile": {
+        "routing": "Новый профиль маршрутизации",
+        "optimizer": "Новый профиль оптимайзера",
+        "security": "Новый профиль безопасности"
+      },
+      "empty": {
+        "routing": "Пока нет профилей маршрутизации.",
+        "optimizer": "Пока нет профилей оптимайзера.",
+        "security": "Пока нет профилей безопасности."
+      },
       "builtin": "Встроенный",
       "custom": "Пользовательский",
       "view": "Просмотр",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Не удалось загрузить профили",
         "deleteFailed": "Не удалось удалить профиль"
+      },
+      "summary": {
+        "routing": "Активные политики: {{n}} · {{selector}}",
+        "optimizer": "Активные шаги: {{n}}",
+        "security": "Ограничения: {{rules}} · Политики PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Авто",
+      "cheap": "Эконом",
+      "fast": "Быстрый",
+      "coding": "Кодирование",
+      "optimizer-safe": "Безопасный",
+      "optimizer-balanced": "Сбалансированный",
+      "optimizer-aggressive": "Агрессивный",
+      "balanced": "Сбалансированный",
+      "offline": "Офлайн"
     },
     "form": {
       "backToProfiles": "Вернуться к профилям",
-      "newProfileTitle": "Новый {{kind}} профиль",
+      "newProfileTitle": {
+        "routing": "Новый профиль маршрутизации",
+        "optimizer": "Новый профиль оптимайзера",
+        "security": "Новый профиль безопасности"
+      },
       "editProfileTitle": "Редактировать {{label}}",
       "builtinHint": "Встроенные профили не могут быть отредактированы. Клонируйте один, чтобы настроить его.",
-      "assignHint": "{{article}} {{kind}} профиль может быть назначен любому количеству маршрутизаторов.",
+      "assignHint": "Этот профиль можно назначить любому количеству Router.",
       "noPermission": "У вас нет разрешения просматривать профили.",
       "label": "Метка",
       "optimizers": "Оптимайзеры",

@@ -1627,12 +1627,12 @@
         "moderationFallback": "Tartalék moderáláskor",
         "moderationFallbackHint": "Ha egy szolgáltató tartalmi irányelvek miatt elutasít egy kérést (hibával vagy elutasítási jelöléssel a válaszban), a router egy másik modelljét próbálja meg egy másik szolgáltatónál (legfeljebb kettőt). Ki: a kliens az eredeti elutasítást kapja. Az elutasított prompt a helyettesítő modellhez kerül.",
         "moderationFallbackToggle": "Modellváltás moderálási elutasításkor",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Az ügyfél által választott modell",
+        "honorRequestedModelHint": "Egyes kliensek a felhasználónak engedik kiválasztani a modellt, például a Claude Desktop Cowork választója. Be: a kérés pontosan ahhoz a modellhez megy, amelyet az ügyfél választott, ha az szerepel ennek a Routernek a modelljei között; különben az ügyfél \"model not available\" hibát kap. Ki: az útválasztás választ modellt, és az ügyfél választása csak akkor számít, ha az útválasztási profil a 'Modell Preferencia Szabályzat'-ot használja. A \"routerly/ada\" esetén az útválasztás mindig választ.",
+        "honorRequestedModelToggle": "Mindig használja az ügyfél által választott modellt",
+        "keepModelInToolLoop": "Ugyanaz a modell eszközhasználat közben",
+        "keepModelInToolLoopHint": "Amikor a modell eszközt használ (például webkeresést), az ügyfél futtatja azt és visszaküldi az eredményt új kérésként, így egy válasz több fordulót is igénybe vehet. Be: minden forduló abba a modellbe megy, amelyet az első fordulóban választottak, az útválasztás nem fut újra, így a válasz nem vált modellt menet közben és gyorsabb. Ha az a modell már nem érhető el, az útválasztás újra dönt. Ki: minden fordulót újra útválasztanak, és esetleg más modell válaszol.",
+        "keepModelInToolLoopToggle": "Ugyanaz a modell minden fordulóban",
         "notificationChannels": "Értesítési csatornák",
         "notificationChannelsHint": "A router eseményeit ezen csatornákra is küldje el, a globálisan megfelelők mellett.",
         "saveChanges": "Módosítások Mentése",
@@ -3469,8 +3469,16 @@
       "title": "Profilok",
       "subtitle": "Az újrafelhasználható útválasztás, optimalizáló és biztonsági konfigurációk",
       "noPermission": "Nincsenek engedélyei az profilok megtekintéséhez.",
-      "newProfile": "Új {{kind}} Profil",
-      "empty": "Nincsenek {{kind}} profilok.",
+      "newProfile": {
+        "routing": "Új Útválasztás-profil létrehozása",
+        "optimizer": "Új Optimalizáló-profil létrehozása",
+        "security": "Új Biztonság-profil létrehozása"
+      },
+      "empty": {
+        "routing": "Még nincsenek Útválasztás-profilok.",
+        "optimizer": "Még nincsenek Optimalizáló-profilok.",
+        "security": "Még nincsenek Biztonság-profilok."
+      },
       "builtin": "Beépített",
       "custom": "Egyéni",
       "view": "Nézet",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Az profilok betöltése sikertelen",
         "deleteFailed": "Az profil törlése sikertelen"
+      },
+      "summary": {
+        "routing": "Aktív szabályzatok: {{n}} · {{selector}}",
+        "optimizer": "Aktív lépések: {{n}}",
+        "security": "Védőkorlátok: {{rules}} · PII szabályzatok: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatikus",
+      "cheap": "Olcsó",
+      "fast": "Gyors",
+      "coding": "Kódolás",
+      "optimizer-safe": "Biztonságos",
+      "optimizer-balanced": "Kiegyensúlyozott",
+      "optimizer-aggressive": "Aggresszív",
+      "balanced": "Kiegyensúlyozott",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Vissza az Profilokhoz",
-      "newProfileTitle": "Új {{kind}} Profil",
+      "newProfileTitle": {
+        "routing": "Új Útválasztás-profil létrehozása",
+        "optimizer": "Új Optimalizáló-profil létrehozása",
+        "security": "Új Biztonság-profil létrehozása"
+      },
       "editProfileTitle": "Az {{label}} Szerkesztése",
       "builtinHint": "Az beépített profilok nem szerkeszthetők. Klónozzon egyet az testreszabásásához.",
-      "assignHint": "Az {{article}} {{kind}} profil tetszőleges számú útválasztóhoz hozzárendelhető.",
+      "assignHint": "Ezt a profilt tetszőleges számú Routerhez lehet hozzárendelni.",
       "noPermission": "Nincsenek engedélyei az profilok megtekintéséhez.",
       "label": "Címke",
       "optimizers": "Optimalizálók",

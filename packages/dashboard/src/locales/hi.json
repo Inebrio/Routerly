@@ -1627,12 +1627,12 @@
         "moderationFallback": "मॉडरेशन पर वैकल्पिक मॉडल",
         "moderationFallbackHint": "जब कोई प्रदाता सामग्री नीति के कारण किसी अनुरोध को अस्वीकार करता है (किसी त्रुटि या उत्तर में अस्वीकृति चिह्न के साथ), तो इस राउटर का कोई दूसरा मॉडल किसी अलग प्रदाता पर आज़माया जाता है (अधिकतम दो)। बंद: क्लाइंट को मूल अस्वीकृति मिलती है। अस्वीकृत प्रॉम्प्ट स्थानापन्न मॉडल को भेजा जाता है।",
         "moderationFallbackToggle": "मॉडरेशन अस्वीकृति पर मॉडल बदलें",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "क्लाइंट द्वारा चुना गया मॉडल",
+        "honorRequestedModelHint": "कुछ क्लाइंट उपयोगकर्ता को मॉडल चुनने देते हैं, उदाहरण के लिए Claude Desktop Cowork में चयनकर्ता। चालू: अनुरोध बिल्कुल उसी मॉडल पर जाएगा जिसे क्लाइंट ने चुना था, यदि वह इस Router के मॉडलों में से एक है; अन्यथा क्लाइंट को \"model not available\" त्रुटि मिलेगी। बंद: राउटिंग मॉडल चुनती है, और क्लाइंट की पसंद केवल तभी मायने रखती है जब राउटिंग प्रोफ़ाइल 'मॉडल प्राथमिकता नीति' का उपयोग करती है। routerly/ada हमेशा राउटिंग को चुनने देता है।",
+        "honorRequestedModelToggle": "हमेशा क्लाइंट द्वारा चुना गया मॉडल ही उपयोग करें",
+        "keepModelInToolLoop": "टूल उपयोग के दौरान एक ही मॉडल",
+        "keepModelInToolLoopHint": "जब मॉडल कोई टूल इस्तेमाल करता है (उदाहरण के लिए वेब सर्च), क्लाइंट उसे चलाता है और परिणाम को नए अनुरोध के रूप में वापस भेजता है, इसलिए एक उत्तर कई राउंड ले सकता है। चालू: हर राउंड पहले राउंड में चुने गए मॉडल पर ही जाता है, फिर से राउटिंग नहीं की जाती, जिससे उत्तर बीच में मॉडल बदलने के बजाय तेज़ होता है। यदि वह मॉडल अब उपलब्ध नहीं है तो राउटिंग फिर से मॉडल चुन लेगा। बंद: हर राउंड को फिर से राउट किया जाता है और अलग मॉडल उत्तर दे सकता है।",
+        "keepModelInToolLoopToggle": "हर राउंड के लिए एक ही मॉडल रखें",
         "notificationChannels": "अधिसूचना चैनल",
         "notificationChannelsHint": "साथ ही इस Router की घटनाएं इन चैनलों को भी भेजें, इसके अलावा जो चैनल वैश्विक रूप से मेल खाते हैं।",
         "saveChanges": "परिवर्तन सहेजें",
@@ -3469,8 +3469,16 @@
       "title": "प्रोफाइल",
       "subtitle": "पुनः प्रयोग करने योग्य राउटिंग, ऑप्टिमाइज़र और सुरक्षा कॉन्फ़िगरेशन",
       "noPermission": "आपके पास प्रोफाइल को देखने की अनुमति नहीं है।",
-      "newProfile": "नई {{kind}} प्रोफाइल",
-      "empty": "अभी कोई {{kind}} प्रोफाइल नहीं।",
+      "newProfile": {
+        "routing": "नई राउटिंग प्रोफ़ाइल बनाएं",
+        "optimizer": "नई ऑप्टिमाइज़र प्रोफ़ाइल बनाएं",
+        "security": "नई सुरक्षा प्रोफ़ाइल बनाएं"
+      },
+      "empty": {
+        "routing": "अभी कोई राउटिंग प्रोफ़ाइल नहीं है।",
+        "optimizer": "अभी कोई ऑप्टिमाइज़र प्रोफ़ाइल नहीं है।",
+        "security": "अभी कोई सुरक्षा प्रोफ़ाइल नहीं है।"
+      },
       "builtin": "बिल्ट-इन",
       "custom": "कस्टम",
       "view": "देखें",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "प्रोफाइल लोड करने में विफल",
         "deleteFailed": "प्रोफाइल हटाने में विफल"
+      },
+      "summary": {
+        "routing": "सक्रिय नीतियाँ: {{n}} · {{selector}}",
+        "optimizer": "सक्रिय चरण: {{n}}",
+        "security": "सुरक्षा नियम: {{rules}} · PII नीतियाँ: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "स्वचालित",
+      "cheap": "सस्ता",
+      "fast": "तेज़",
+      "coding": "कोडिंग",
+      "optimizer-safe": "सुरक्षित",
+      "optimizer-balanced": "संतुलित",
+      "optimizer-aggressive": "आक्रामक",
+      "balanced": "संतुलित",
+      "offline": "ऑफ़लाइन"
     },
     "form": {
       "backToProfiles": "प्रोफाइल पर वापस जाएं",
-      "newProfileTitle": "नई {{kind}} प्रोफाइल",
+      "newProfileTitle": {
+        "routing": "नई राउटिंग प्रोफ़ाइल बनाएं",
+        "optimizer": "नई ऑप्टिमाइज़र प्रोफ़ाइल बनाएं",
+        "security": "नई सुरक्षा प्रोफ़ाइल बनाएं"
+      },
       "editProfileTitle": "{{label}} संपादित करें",
       "builtinHint": "बिल्ट-इन प्रोफाइल संपादित नहीं किए जा सकते। एक को अनुकूलित करने के लिए क्लोन करें।",
-      "assignHint": "{{article}} {{kind}} प्रोफाइल को किसी भी संख्या में राउटर को असाइन किया जा सकता है।",
+      "assignHint": "यह प्रोफ़ाइल किसी भी संख्या के Router पर असाइन की जा सकती है।",
       "noPermission": "आपके पास प्रोफाइल को देखने की अनुमति नहीं है।",
       "label": "लेबल",
       "optimizers": "ऑप्टिमाइज़र",

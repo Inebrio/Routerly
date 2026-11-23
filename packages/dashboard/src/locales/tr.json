@@ -1627,12 +1627,12 @@
         "moderationFallback": "Moderasyonda yedek model",
         "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
         "moderationFallbackToggle": "Moderasyon reddinde model değiştir",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "İstemcinin seçtiği model",
+        "honorRequestedModelHint": "Bazı istemciler kullanıcının modeli seçmesine izin verir; örneğin Claude Desktop Cowork'taki seçim aracı. Açık: istek, istemcinin seçtiği modele tam olarak gönderilir, eğer bu Router'ın modellerinden biri ise; aksi takdirde istemci \"model mevcut değil\" hatası alır. Kapalı: modeli yönlendirme seçer ve istemcinin seçimi yalnızca yönlendirme profili \"Model Tercihi İlkesi\"ni kullanıyorsa dikkate alınır. \"routerly/ada\" her zaman yönlendirmenin seçmesine izin verir.",
+        "honorRequestedModelToggle": "İstemcinin seçtiği modeli her zaman kullan",
+        "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
+        "keepModelInToolLoopHint": "Model bir aracı kullandığında (örneğin bir web araması), istemci aracı çalıştırır ve sonucu yeni bir istek olarak gönderir; bu nedenle bir yanıt birkaç tur sürebilir. Açık: her tur, ilk turda seçilen modele gider, tekrar yönlendirme yapılmaz; böylece yanıt yarıda model değiştirmez ve daha hızlı olur. Eğer o model artık kullanılamıyorsa, yönlendirme tekrar seçer. Kapalı: her tur tekrar yönlendirilir ve farklı bir model yanıtlayabilir.",
+        "keepModelInToolLoopToggle": "Her turda aynı modeli kullan",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",
         "saveChanges": "Değişiklikleri Kaydet",
@@ -3469,8 +3469,16 @@
       "title": "Profiller",
       "subtitle": "Tekrar kullanılabilir yönlendirme, iyileştirici ve güvenlik yapılandırmaları",
       "noPermission": "Profilleri görüntülemek için izniniz yok.",
-      "newProfile": "Yeni {{kind}} Profili",
-      "empty": "Henüz {{kind}} profili yok.",
+      "newProfile": {
+        "routing": "Yeni Yönlendirme profili",
+        "optimizer": "Yeni İyileştirici profili",
+        "security": "Yeni Güvenlik profili"
+      },
+      "empty": {
+        "routing": "Henüz Yönlendirme profilleri yok.",
+        "optimizer": "Henüz İyileştirici profilleri yok.",
+        "security": "Henüz Güvenlik profilleri yok."
+      },
       "builtin": "Yerleşik",
       "custom": "Özel",
       "view": "Görüntüle",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Profilleri yüklemek başarısız oldu",
         "deleteFailed": "Profili silmek başarısız oldu"
+      },
+      "summary": {
+        "routing": "Etkin politikalar: {{n}} · {{selector}}",
+        "optimizer": "Etkin adımlar: {{n}}",
+        "security": "Güvenlik önlemleri: {{rules}} · PII politikaları: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Otomatik",
+      "cheap": "Ekonomik",
+      "fast": "Hızlı",
+      "coding": "Kodlama",
+      "optimizer-safe": "Güvenli",
+      "optimizer-balanced": "Dengeli",
+      "optimizer-aggressive": "Agresif",
+      "balanced": "Dengeli",
+      "offline": "Çevrimdışı"
     },
     "form": {
       "backToProfiles": "Profillere Geri Dön",
-      "newProfileTitle": "Yeni {{kind}} Profili",
+      "newProfileTitle": {
+        "routing": "Yeni Yönlendirme profili",
+        "optimizer": "Yeni İyileştirici profili",
+        "security": "Yeni Güvenlik profili"
+      },
       "editProfileTitle": "{{label}} Düzenle",
       "builtinHint": "Yerleşik profiller düzenlenemez. Özelleştirmek için bir tane klonlayın.",
-      "assignHint": "{{article}} {{kind}} profili herhangi bir yönlendirici sayısına atanabilir.",
+      "assignHint": "Bu profil herhangi sayıda Router'a atanabilir.",
       "noPermission": "Profilleri görüntülemek için izniniz yok.",
       "label": "Etiket",
       "optimizers": "İyileştiriciler",

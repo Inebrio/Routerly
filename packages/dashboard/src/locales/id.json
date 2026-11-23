@@ -1627,12 +1627,12 @@
         "moderationFallback": "Cadangan saat moderasi",
         "moderationFallbackHint": "Saat penyedia menolak permintaan karena kebijakan konten (dengan galat atau penanda penolakan dalam jawabannya), model lain dari router ini pada penyedia berbeda akan dicoba (paling banyak dua). Mati: klien menerima penolakan asli. Prompt yang ditolak dikirim ke model pengganti.",
         "moderationFallbackToggle": "Ganti model saat ditolak moderasi",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Model yang dipilih klien",
+        "honorRequestedModelHint": "Beberapa klien membiarkan pengguna memilih model, misalnya pemilih di Claude Desktop Cowork. Aktif: permintaan dikirim secara persis ke model yang dipilih klien, jika itu adalah salah satu model Router ini; jika tidak, klien menerima kesalahan \"model tidak tersedia\". Nonaktif: routing memilih model, dan pilihan klien hanya dihitung jika profil routing menggunakan 'Kebijakan Preferensi Model'. 'routerly/ada' selalu membiarkan routing yang memilih.",
+        "honorRequestedModelToggle": "Selalu gunakan model yang dipilih klien",
+        "keepModelInToolLoop": "Model yang sama selama penggunaan alat",
+        "keepModelInToolLoopHint": "Saat model menggunakan alat (misalnya pencarian web), klien menjalankan alat tersebut dan mengirim hasilnya kembali sebagai permintaan baru, sehingga satu jawaban bisa memerlukan beberapa putaran. Aktif: setiap putaran dikirim ke model yang dipilih pada putaran pertama, tanpa routing lagi, jadi jawabannya tidak berpindah model di tengah dan proses lebih cepat. Jika model tersebut tidak lagi tersedia, routing akan memilih lagi. Nonaktif: setiap putaran dirutekan lagi dan model yang berbeda mungkin menjawab.",
+        "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap putaran",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Juga kirimkan acara router ini ke saluran ini, selain saluran yang sesuai secara global.",
         "saveChanges": "Simpan Perubahan",
@@ -3469,8 +3469,16 @@
       "title": "Profil",
       "subtitle": "Konfigurasi routing, optimizer, dan keamanan yang dapat digunakan kembali",
       "noPermission": "Anda tidak memiliki izin untuk melihat profil.",
-      "newProfile": "Profil {{kind}} Baru",
-      "empty": "Belum ada profil {{kind}}.",
+      "newProfile": {
+        "routing": "Buat profil Routing baru",
+        "optimizer": "Buat profil Optimizer baru",
+        "security": "Buat profil Keamanan baru"
+      },
+      "empty": {
+        "routing": "Belum ada profil Routing.",
+        "optimizer": "Belum ada profil Optimizer.",
+        "security": "Belum ada profil Keamanan."
+      },
       "builtin": "Bawaan",
       "custom": "Kustom",
       "view": "Lihat",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Gagal memuat profil",
         "deleteFailed": "Gagal menghapus profil"
+      },
+      "summary": {
+        "routing": "Kebijakan aktif: {{n}} · {{selector}}",
+        "optimizer": "Langkah aktif: {{n}}",
+        "security": "Batasan keamanan: {{rules}} · Kebijakan PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Otomatis",
+      "cheap": "Murah",
+      "fast": "Cepat",
+      "coding": "Kode",
+      "optimizer-safe": "Aman",
+      "optimizer-balanced": "Seimbang",
+      "optimizer-aggressive": "Agresif",
+      "balanced": "Seimbang",
+      "offline": "Luring"
     },
     "form": {
       "backToProfiles": "Kembali ke Profil",
-      "newProfileTitle": "Profil {{kind}} Baru",
+      "newProfileTitle": {
+        "routing": "Buat profil Routing baru",
+        "optimizer": "Buat profil Optimizer baru",
+        "security": "Buat profil Keamanan baru"
+      },
       "editProfileTitle": "Edit {{label}}",
       "builtinHint": "Profil bawaan tidak dapat diedit. Klon satu untuk menyesuaikannya.",
-      "assignHint": "{{article}} profil {{kind}} dapat ditugaskan ke router apa pun.",
+      "assignHint": "Profil ini dapat ditetapkan ke sejumlah Router.",
       "noPermission": "Anda tidak memiliki izin untuk melihat profil.",
       "label": "Label",
       "optimizers": "Optimizer",

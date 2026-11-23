@@ -1627,12 +1627,12 @@
         "moderationFallback": "חלופה בדחיית מודרציה",
         "moderationFallbackHint": "כאשר ספק דוחה בקשה מסיבות של מדיניות תוכן (בשגיאה או בסימון דחייה בתשובה), נוסה מודל אחר של הנתב הזה אצל ספק אחר (לכל היותר שניים). כבוי: הלקוח מקבל את הדחייה המקורית. הפרומפט שנדחה נשלח למודל החלופי.",
         "moderationFallbackToggle": "החלפת מודל בדחיית מודרציה",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "המודל שנבחר על ידי הלקוח",
+        "honorRequestedModelHint": "חלק מהקליינטים מאפשרים למשתמש לבחור את המודל, למשל הבחירה ב-Claude Desktop Cowork. מופעל: הבקשה נשלחת בדיוק למודל שהלקוח בחר, אם הוא אחד מהמודלים של ה-Router הזה; אחרת הלקוח יקבל שגיאת 'המודל לא זמין'. כבוי: הניתוב בוחר את המודל, ובחירת הלקוח נחשבת רק אם פרופיל הניתוב משתמש ב'מדיניות עדיפות מודל'. 'routerly/ada' תמיד מאפשר לניתוב לבחור.",
+        "honorRequestedModelToggle": "השתמש תמיד במודל שהלקוח בחר",
+        "keepModelInToolLoop": "אותו מודל בעת השימוש בכלים",
+        "keepModelInToolLoopHint": "כאשר המודל משתמש בכלי (למשל חיפוש באינטרנט), הלקוח מריץ את הכלי ושולח את התוצאה חזרה בבקשה חדשה, כך שתשובה אחת יכולה לקחת מספר סבבים. מופעל: כל סבב נשלח למודל שנבחר בסבב הראשון, ללא ניתוב חוזר, כך שהתשובה לא תשתנה באמצע ותהיה מהירה יותר. אם אותו מודל כבר לא זמין, הניתוב יבחר שוב. כבוי: כל סבב מנותב מחדש ומודל שונה עשוי לענות.",
+        "keepModelInToolLoopToggle": "שמור על אותו מודל בכל סבב",
         "notificationChannels": "ערוצי התראות",
         "notificationChannelsHint": "שלח את אירועי הנתב הזה גם לערוצים אלה, בנוסף לערוצים שמתאימים גלובלית.",
         "saveChanges": "שמור שינויים",
@@ -3469,8 +3469,16 @@
       "title": "פרופילים",
       "subtitle": "תצורות ניתוב, מאופטם ואבטחה לשימוש חוזר",
       "noPermission": "אין לך הרשאה לצפות בפרופילים.",
-      "newProfile": "פרופיל {{kind}} חדש",
-      "empty": "עדיין אין פרופילי {{kind}}.",
+      "newProfile": {
+        "routing": "פרופיל ניתוב חדש",
+        "optimizer": "פרופיל מאופטם חדש",
+        "security": "פרופיל אבטחה חדש"
+      },
+      "empty": {
+        "routing": "עדיין אין פרופילי ניתוב.",
+        "optimizer": "עדיין אין פרופילי מאופטם.",
+        "security": "עדיין אין פרופילי אבטחה."
+      },
       "builtin": "מובנה",
       "custom": "מותאם אישית",
       "view": "הצג",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "טעינת הפרופילים נכשלה",
         "deleteFailed": "מחיקת הפרופיל נכשלה"
+      },
+      "summary": {
+        "routing": "מדיניות פעילות: {{n}} · {{selector}}",
+        "optimizer": "שלבים פעילים: {{n}}",
+        "security": "מגבלות: {{rules}} · מדיניות PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "אוטומטי",
+      "cheap": "זול",
+      "fast": "מהיר",
+      "coding": "קידוד",
+      "optimizer-safe": "בטוח",
+      "optimizer-balanced": "מאוזן",
+      "optimizer-aggressive": "אגרסיבי",
+      "balanced": "מאוזן",
+      "offline": "לא מקוון"
     },
     "form": {
       "backToProfiles": "חזרה לפרופילים",
-      "newProfileTitle": "פרופיל {{kind}} חדש",
+      "newProfileTitle": {
+        "routing": "פרופיל ניתוב חדש",
+        "optimizer": "פרופיל מאופטם חדש",
+        "security": "פרופיל אבטחה חדש"
+      },
       "editProfileTitle": "ערוך {{label}}",
       "builtinHint": "פרופילים מובנים לא ניתנים לעריכה. שכפל אחד להתאמה אישית.",
-      "assignHint": "ניתן להקצות {{article}} פרופיל {{kind}} לכל מספר של נתבים.",
+      "assignHint": "ניתן להקצות פרופיל זה לכל מספר של Router.",
       "noPermission": "אין לך הרשאה לצפות בפרופילים.",
       "label": "תווית",
       "optimizers": "מאופטמים",

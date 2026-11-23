@@ -1627,12 +1627,12 @@
         "moderationFallback": "Náhrada pri moderovaní",
         "moderationFallbackHint": "Keď poskytovateľ odmietne požiadavku z dôvodu zásad obsahu (chybou alebo značkou odmietnutia v odpovedi), skúsi sa iný model tohto routera u iného poskytovateľa (najviac dva). Vypnuté: klient dostane pôvodné odmietnutie. Odmietnutý prompt sa odošle náhradnému modelu.",
         "moderationFallbackToggle": "Pri odmietnutí moderovaním prepnúť model",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Model vybraný klientom",
+        "honorRequestedModelHint": "Niektoré klientské aplikácie umožňujú používateľovi vybrať model, napríklad volič v Claude Desktop Cowork. Zapnuté: požiadavka ide presne na model, ktorý používateľ zvolil, ak je tento model jedným z modelov tohto Routeru; inak klient dostane chybu \"model nie je dostupný\". Vypnuté: model vyberá smerovanie a voľba klienta sa započítava len v prípade, že profil smerovania používa 'Politika uprednostňovania modelu'. routerly/ada vždy necháva výber modelu na smerovaní.",
+        "honorRequestedModelToggle": "Vždy použiť model vybraný klientom",
+        "keepModelInToolLoop": "Rovnaký model počas používania nástroja",
+        "keepModelInToolLoopHint": "Keď model používa nástroj (napríklad webové vyhľadávanie), klient ho spustí a pošle výsledok späť ako novú požiadavku, takže odpoveď môže vyžadovať niekoľko kôl. Zapnuté: každé kolo ide modelu zvolenému v prvom kole bez opätovného smerovania, takže model sa počas odpovede nezmení a proces je rýchlejší. Ak už tento model nie je dostupný, smerovanie vyberie model znova. Vypnuté: každé kolo sa opäť smeruje a odpoveď môže poskytnúť iný model.",
+        "keepModelInToolLoopToggle": "Použiť rovnaký model pre každé kolo",
         "notificationChannels": "Kanály notifikácií",
         "notificationChannelsHint": "Posielať udalosti tohto routera aj do týchto kanálov, okrem kanálov zhodujúcich sa globálne.",
         "saveChanges": "Uložiť zmeny",
@@ -3469,8 +3469,16 @@
       "title": "Profily",
       "subtitle": "Opätovne použiteľné konfigurácie smerovaniia, optimalizátora a bezpečnosti",
       "noPermission": "Nemáte oprávnenie na zobrazenie profilov.",
-      "newProfile": "Nový {{kind}} profil",
-      "empty": "Zatiaľ nie sú žiadne {{kind}} profily.",
+      "newProfile": {
+        "routing": "Vytvorte nový profil Smerovania",
+        "optimizer": "Vytvorte nový profil Optimalizátora",
+        "security": "Vytvorte nový profil Bezpečnosti"
+      },
+      "empty": {
+        "routing": "Zatiaľ nie sú žiadne profily Smerovania.",
+        "optimizer": "Zatiaľ nie sú žiadne profily Optimalizátora.",
+        "security": "Zatiaľ nie sú žiadne profily Bezpečnosti."
+      },
       "builtin": "Zabudované",
       "custom": "Vlastný",
       "view": "Pozrieť",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Nepodarilo sa načítať profily",
         "deleteFailed": "Nepodarilo sa odstrániť profil"
+      },
+      "summary": {
+        "routing": "Aktívne politiky: {{n}} · {{selector}}",
+        "optimizer": "Aktívne kroky: {{n}}",
+        "security": "Ochranné pravidlá: {{rules}} · PII politiky: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatické",
+      "cheap": "Lacné",
+      "fast": "Rýchle",
+      "coding": "Kódovanie",
+      "optimizer-safe": "Bezpečné",
+      "optimizer-balanced": "Vyvážené",
+      "optimizer-aggressive": "Agresívne",
+      "balanced": "Vyvážené",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Späť na Profily",
-      "newProfileTitle": "Nový {{kind}} profil",
+      "newProfileTitle": {
+        "routing": "Vytvorte nový profil Smerovania",
+        "optimizer": "Vytvorte nový profil Optimalizátora",
+        "security": "Vytvorte nový profil Bezpečnosti"
+      },
       "editProfileTitle": "Upraviť {{label}}",
       "builtinHint": "Zabudované profily nie je možné upravovať. Klonovať jedno na prispôsobenie.",
-      "assignHint": "{{article}} {{kind}} profil je možné priradiť ľubovoľnému počtu smerovacie modulov.",
+      "assignHint": "Tento profil možno priradiť ľubovoľnému počtu Routerov.",
       "noPermission": "Nemáte oprávnenie na zobrazenie profilov.",
       "label": "Štítok",
       "optimizers": "Optimalizátory",

@@ -1627,12 +1627,12 @@
         "moderationFallback": "Rezervă la moderare",
         "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
         "moderationFallbackToggle": "Schimbă modelul la refuzul moderării",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Model ales de client",
+        "honorRequestedModelHint": "Unii clienți permit utilizatorului să aleagă modelul, de exemplu selectorul din Claude Desktop Cowork. On: cererea este trimisă exact către modelul ales de client, dacă acesta este unul dintre modelele acestui Router; altfel clientul primește o eroare „model indisponibil”. Off: rutarea alege modelul, iar alegerea clientului contează doar dacă profilul de rutare folosește 'Politică de preferință model'. \"routerly/ada\" lasă întotdeauna rutarea să aleagă.",
+        "honorRequestedModelToggle": "Folosește întotdeauna modelul ales de client",
+        "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
+        "keepModelInToolLoopHint": "Când modelul folosește un instrument (de exemplu o căutare web), clientul execută instrumentul și trimite rezultatul înapoi ca o nouă cerere, astfel încât un răspuns poate necesita mai multe runde. On: fiecare rundă ajunge la modelul ales în prima rundă, fără a trece din nou prin rutare, astfel răspunsul nu își schimbă modelul la jumătate și este mai rapid. Dacă acel model nu mai este disponibil, rutarea alege din nou. Off: fiecare rundă este rutată din nou și un model diferit poate răspunde.",
+        "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare rundă",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
@@ -3469,8 +3469,16 @@
       "title": "Profile",
       "subtitle": "Configurații de rutare, optimizer și securitate reutilizabile",
       "noPermission": "Nu ai permisiunea să vizualizezi profile.",
-      "newProfile": "Profil {{kind}} nou",
-      "empty": "Niciun profil {{kind}} încă.",
+      "newProfile": {
+        "routing": "Profil nou de Rutare",
+        "optimizer": "Profil nou de Optimizer",
+        "security": "Profil nou de Securitate"
+      },
+      "empty": {
+        "routing": "Nu există încă profiluri de Rutare.",
+        "optimizer": "Nu există încă profiluri de Optimizer.",
+        "security": "Nu există încă profiluri de Securitate."
+      },
       "builtin": "Built-in",
       "custom": "Personalizat",
       "view": "Vizualizează",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Nu s-a putut încărca profile",
         "deleteFailed": "Nu s-a putut șterge profil"
+      },
+      "summary": {
+        "routing": "Politici active: {{n}} · {{selector}}",
+        "optimizer": "Pași activi: {{n}}",
+        "security": "Măsuri de protecție: {{rules}} · Politici PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automat",
+      "cheap": "Ieftin",
+      "fast": "Rapid",
+      "coding": "Programare",
+      "optimizer-safe": "Sigur",
+      "optimizer-balanced": "Echilibrat",
+      "optimizer-aggressive": "Agresiv",
+      "balanced": "Echilibrat",
+      "offline": "Deconectat"
     },
     "form": {
       "backToProfiles": "Înapoi la profile",
-      "newProfileTitle": "Profil {{kind}} nou",
+      "newProfileTitle": {
+        "routing": "Profil nou de Rutare",
+        "optimizer": "Profil nou de Optimizer",
+        "security": "Profil nou de Securitate"
+      },
       "editProfileTitle": "Editează {{label}}",
       "builtinHint": "Profilele built-in nu pot fi editate. Clonează unu pentru a-l personaliza.",
-      "assignHint": "{{article}} profil {{kind}} poate fi atribuit la orice număr de rutere.",
+      "assignHint": "Acest profil poate fi atribuit unui număr nelimitat de Router.",
       "noPermission": "Nu ai permisiunea să vizualizezi profile.",
       "label": "Etichetă",
       "optimizers": "Optimizatori",

@@ -1627,12 +1627,12 @@
         "moderationFallback": "Резервна модель при модерації",
         "moderationFallbackHint": "Коли провайдер відхиляє запит через політику щодо вмісту (помилкою або позначкою відмови у відповіді), пробується інша модель цього роутера в іншого провайдера (не більше двох). Вимкнено: клієнт отримує початкову відмову. Відхилений промпт надсилається замінній моделі.",
         "moderationFallbackToggle": "Перемикати модель при відмові модерації",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Модель, обрана клієнтом",
+        "honorRequestedModelHint": "Деякі клієнти дозволяють користувачу вибрати модель, наприклад селектор у Claude Desktop Cowork. Увімкнено: запит надсилається точно на ту модель, яку обрав клієнт, якщо вона входить до набору моделей цього Router; в іншому випадку клієнт отримає помилку «модель недоступна». Вимкнено: модель обирає маршрутизація, і вибір клієнта враховується лише якщо профіль маршрутизації використовує 'Політика переваги моделі'. routerly/ada завжди дозволяє маршрутизації обирати модель.",
+        "honorRequestedModelToggle": "Завжди використовувати модель, обрану клієнтом",
+        "keepModelInToolLoop": "Така сама модель під час використання інструментів",
+        "keepModelInToolLoopHint": "Коли модель використовує інструмент (наприклад веб-пошук), клієнт запускає його й надсилає результат назад як новий запит, тож одна відповідь може займати кілька раундів. Увімкнено: кожен раунд надсилається до моделі, обраної в першому запиті, без повторної маршрутизації — модель не зміниться посеред відповіді і це швидше. Якщо ця модель більше недоступна, маршрутизація обирає знову. Вимкнено: кожен раунд маршрутизується заново і відповідь може надійти від іншої моделі.",
+        "keepModelInToolLoopToggle": "Залишати ту саму модель для кожного раунду",
         "notificationChannels": "Канали сповіщень",
         "notificationChannelsHint": "Надсилайте події цього Router також цим каналам, окрім каналів з глобальним співпадінням.",
         "saveChanges": "Зберегти зміни",
@@ -3469,8 +3469,16 @@
       "title": "Профілі",
       "subtitle": "Повторно використовувані конфігурації маршрутизації, оптимізатора та безпеки",
       "noPermission": "Ви не маєте дозволу переглядати профілі.",
-      "newProfile": "Новий {{kind}} профіль",
-      "empty": "Немає {{kind}} профілів.",
+      "newProfile": {
+        "routing": "Новий профіль: Маршрутизація",
+        "optimizer": "Новий профіль: Оптимізатор",
+        "security": "Новий профіль: Безпека"
+      },
+      "empty": {
+        "routing": "Поки що немає профілів маршрутизації.",
+        "optimizer": "Поки що немає профілів оптимізатора.",
+        "security": "Поки що немає профілів безпеки."
+      },
       "builtin": "Вбудований",
       "custom": "Спеціальний",
       "view": "Переглянути",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Не вдалось завантажити профілі",
         "deleteFailed": "Не вдалось видалити профіль"
+      },
+      "summary": {
+        "routing": "Активні політики: {{n}} · {{selector}}",
+        "optimizer": "Активні кроки: {{n}}",
+        "security": "Запобіжні заходи: {{rules}} · Політики PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Авто",
+      "cheap": "Економ",
+      "fast": "Швидкий",
+      "coding": "Кодування",
+      "optimizer-safe": "Безпечний",
+      "optimizer-balanced": "Збалансований",
+      "optimizer-aggressive": "Агресивний",
+      "balanced": "Збалансований",
+      "offline": "Офлайн"
     },
     "form": {
       "backToProfiles": "Назад до профілів",
-      "newProfileTitle": "Новий {{kind}} профіль",
+      "newProfileTitle": {
+        "routing": "Новий профіль маршрутизації",
+        "optimizer": "Новий профіль оптимізатора",
+        "security": "Новий профіль безпеки"
+      },
       "editProfileTitle": "Редагувати {{label}}",
       "builtinHint": "Вбудовані профілі неможливо редагувати. Клонуйте один, щоб налаштувати його.",
-      "assignHint": "{{article}} {{kind}} профіль можна призначити будь-якій кількості маршрутизаторів.",
+      "assignHint": "Цей профіль можна призначити будь-якій кількості Router.",
       "noPermission": "Ви не маєте дозволу переглядати профілі.",
       "label": "Ярлик",
       "optimizers": "Оптимізатори",

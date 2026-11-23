@@ -1627,12 +1627,12 @@
         "moderationFallback": "Reserve ved moderering",
         "moderationFallbackHint": "Når en leverandør avviser en forespørsel av hensyn til innholdspolicyen (med en feil eller en avvisningsmarkør i svaret), prøves en annen modell i denne routeren hos en annen leverandør (maks. to). Av: klienten mottar den opprinnelige avvisningen. Den avviste prompten sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Bytt modell ved modereringsavvisning",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modell valgt av klienten",
+        "honorRequestedModelHint": "Noen klienter lar brukeren velge modell, for eksempel velgeren i Claude Desktop Cowork. På: forespørselen går til nøyaktig den modellen klienten valgte, hvis det er en av denne Routerens modeller; ellers får klienten en «modell ikke tilgjengelig»-feil. Av: ruting velger modellen, og klientens valg teller bare hvis rutingsprofilen bruker 'Modellpreferansepolicy'. 'routerly/ada' lar alltid ruting velge.",
+        "honorRequestedModelToggle": "Bruk alltid modellen klienten valgte",
+        "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
+        "keepModelInToolLoopHint": "Når modellen bruker et verktøy (for eksempel et nettsøk), kjører klienten dette og sender resultatet tilbake som en ny forespørsel, så et svar kan ta flere runder. På: hver runde går til modellen som ble valgt i første runde, uten ny ruting, så svaret bytter ikke modell halvveis og blir raskere. Hvis den modellen ikke lenger er tilgjengelig, velger rutingen på nytt. Av: hver runde rutes på nytt og en annen modell kan svare.",
+        "keepModelInToolLoopToggle": "Bruk samme modell i alle runder",
         "notificationChannels": "Varslingskanaler",
         "notificationChannelsHint": "Send også denne routerens hendelser til disse kanalene, i tillegg til kanalene som samsvarer globalt.",
         "saveChanges": "Lagre endringer",
@@ -3469,8 +3469,16 @@
       "title": "Profiler",
       "subtitle": "Gjenbrukbare ruting-, optimisator- og sikkerhetskonfigurasjoner",
       "noPermission": "Du har ikke tillatelse til å vise profiler.",
-      "newProfile": "Ny {{kind}} profil",
-      "empty": "Ingen {{kind}} profiler ennå.",
+      "newProfile": {
+        "routing": "Opprett ny Ruting-profil",
+        "optimizer": "Opprett ny Optimisator-profil",
+        "security": "Opprett ny Sikkerhet-profil"
+      },
+      "empty": {
+        "routing": "Det finnes ingen Ruting-profiler ennå.",
+        "optimizer": "Det finnes ingen Optimisator-profiler ennå.",
+        "security": "Det finnes ingen Sikkerhet-profiler ennå."
+      },
       "builtin": "Innebygd",
       "custom": "Egendefinert",
       "view": "Vis",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Kunne ikke laste profiler",
         "deleteFailed": "Kunne ikke slette profil"
+      },
+      "summary": {
+        "routing": "Aktive policyer: {{n}} · {{selector}}",
+        "optimizer": "Aktive trinn: {{n}}",
+        "security": "Sikkerhetsregler: {{rules}} · PII-policyer: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisk",
+      "cheap": "Billig",
+      "fast": "Rask",
+      "coding": "Koding",
+      "optimizer-safe": "Sikker",
+      "optimizer-balanced": "Balansert",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Balansert",
+      "offline": "Frakoblet"
     },
     "form": {
       "backToProfiles": "Tilbake til profiler",
-      "newProfileTitle": "Ny {{kind}} profil",
+      "newProfileTitle": {
+        "routing": "Opprett ny Ruting-profil",
+        "optimizer": "Opprett ny Optimisator-profil",
+        "security": "Opprett ny Sikkerhet-profil"
+      },
       "editProfileTitle": "Rediger {{label}}",
       "builtinHint": "Innebygde profiler kan ikke redigeres. Klon en for å tilpasse den.",
-      "assignHint": "{{article}} {{kind}} profil kan tildeles ethvert antall rutere.",
+      "assignHint": "Denne profilen kan tildeles et vilkårlig antall enheter av typen Router.",
       "noPermission": "Du har ikke tillatelse til å vise profiler.",
       "label": "Etikett",
       "optimizers": "Optimisatorer",

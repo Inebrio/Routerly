@@ -1627,12 +1627,12 @@
         "moderationFallback": "Mbadala wakati wa udhibiti",
         "moderationFallbackHint": "Mtoa huduma anapokataa ombi kwa sababu za sera ya maudhui (kwa hitilafu au alama ya kukataa katika jibu lake), modeli nyingine ya router hii kwa mtoa huduma tofauti hujaribiwa (zisizozidi mbili). Imezimwa: mteja hupokea kukataa kwa awali. Prompt iliyokataliwa hutumwa kwa modeli mbadala.",
         "moderationFallbackToggle": "Badilisha modeli inapokataliwa na udhibiti",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modeli iliyochaguliwa na mteja",
+        "honorRequestedModelHint": "Baadhi ya wateja huwapa mtumiaji chaguo la kuchagua modeli, kwa mfano chaguo la kuchagua katika Claude Desktop Cowork. Imewashwa: ombi linaenda kwa modeli hasa iliyochaguliwa na mteja, ikiwa ni mojawapo ya modeli za Router hii; vinginevyo mteja anapokea kosa la 'modeli haipatikani'. Imezimwa: routing huchagua modeli, na chaguo la mteja linazingatiwa tu ikiwa wasifu wa routing unatumia 'Sera ya Upendeleo wa Modeli'. 'routerly/ada' kila mara huruhusu routing kuchagua.",
+        "honorRequestedModelToggle": "Tumia kila wakati modeli iliyochaguliwa na mteja",
+        "keepModelInToolLoop": "Modeli ile ile wakati wa matumizi ya zana",
+        "keepModelInToolLoopHint": "Wakati modeli inapotumia zana (kwa mfano utafutaji wa wavuti), mteja ndiye anaiendesha na kurudisha matokeo kama ombi jipya, kwa hivyo jibu moja linaweza kuchukua raundi kadhaa. Imewashwa: kila raundi inapelekwa kwa modeli iliyochaguliwa katika raundi ya kwanza, bila routing tena, hivyo jibu halibadilishi modeli katikati na ni haraka zaidi. Ikiwa modeli hiyo haipatikani tena, routing itachagua tena. Imezimwa: kila raundi inapangwa tena na routing na modeli tofauti inaweza kutoa jibu.",
+        "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila raundi",
         "notificationChannels": "Vituo vya taarifa",
         "notificationChannelsHint": "Tuma pia matukio ya router hii kwa vituo hivi, pamoja na vituo vinavyolingana kimataifa.",
         "saveChanges": "Kutengeneza Mabadiliko",
@@ -3469,8 +3469,16 @@
       "title": "Wasifu",
       "subtitle": "Kutengeneza njia, mboreshaji na msanidi wa usalama",
       "noPermission": "Huna ruhusa kuona wasifu.",
-      "newProfile": "Wasifu {{kind}} Jipya",
-      "empty": "Hakuna wasifu wa {{kind}} bado.",
+      "newProfile": {
+        "routing": "Wasifu mpya wa Njia umeundwa",
+        "optimizer": "Wasifu mpya wa Mboreshaji umeundwa",
+        "security": "Wasifu mpya wa Usalama umeundwa"
+      },
+      "empty": {
+        "routing": "Hakuna wasifu za Njia kwa sasa.",
+        "optimizer": "Hakuna wasifu za Mboreshaji kwa sasa.",
+        "security": "Hakuna wasifu za Usalama kwa sasa."
+      },
       "builtin": "Iliyojengwa ndani",
       "custom": "Kawaida",
       "view": "Angalia",
@@ -3492,14 +3500,34 @@
       "errors": {
         "loadFailed": "Kushindwa kupakia wasifu",
         "deleteFailed": "Kushindwa kufuta wasifu"
+      },
+      "summary": {
+        "routing": "Sera zilizo hai: {{n}} · {{selector}}",
+        "optimizer": "Hatua zilizo hai: {{n}}",
+        "security": "Mipaka ya usalama: {{rules}} · Sera za PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Kiotomatiki",
+      "cheap": "Nafuu",
+      "fast": "Haraka",
+      "coding": "Msimbo",
+      "optimizer-safe": "Salama",
+      "optimizer-balanced": "Kiwiano",
+      "optimizer-aggressive": "Kali",
+      "balanced": "Kiwiano",
+      "offline": "Bila Mtandao"
     },
     "form": {
       "backToProfiles": "Kurudi kwenye Wasifu",
-      "newProfileTitle": "Wasifu {{kind}} Jipya",
+      "newProfileTitle": {
+        "routing": "Wasifu mpya wa Njia umeundwa",
+        "optimizer": "Wasifu mpya wa Mboreshaji umeundwa",
+        "security": "Wasifu mpya wa Usalama umeundwa"
+      },
       "editProfileTitle": "Hariri {{label}}",
       "builtinHint": "Wasifu iliyojengwa ndani haiwezi kuboreshwa. Nakala moja kukamatia.",
-      "assignHint": "{{article}} {{kind}} wasifu inaweza kugawia njia yeyote ya mahitaji.",
+      "assignHint": "Wasifu huu unaweza kupewa idadi yoyote ya Router.",
       "noPermission": "Huna ruhusa kuona wasifu.",
       "label": "Lebo",
       "optimizers": "Waboreshaji",
