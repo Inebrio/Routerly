@@ -2687,7 +2687,7 @@
       "kind": {
         "chat": "Chat",
         "embedding": "Embedding",
-        "decision": "Decision",
+        "decision": "నిర్ణయం",
         "unknown": "వర్గీకరించబడలేదు",
         "realtime": "Realtime",
         "audio": "ఆడియో",
