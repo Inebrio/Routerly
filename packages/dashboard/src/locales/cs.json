@@ -50,7 +50,6 @@
     }
   },
   "common": {
-    "advancedSettings": "Pokročilá nastavení",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "před {{count}} sekundou",
@@ -406,7 +405,6 @@
       },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
-      "capturedText": "Zachycený text",
       "responseJson": "JSON odpovědi",
       "cacheEmbeddingCall": "VOLÁNÍ EMBEDDING MEZIPAMĚTI",
       "fallbackAttempt": "záložní pokus #{{attempt}}",
@@ -470,6 +468,7 @@
       "policiesFailed": "Pravidla selhala a byla vynechána v pořadí",
       "rankingAlgorithm": "Algoritmus řazení",
       "orchestratorRecap": "ORCHESTRÁTOR ŘAZENÍ",
+      "capturedText": "Zachycený text",
       "compactor": {
         "check": "KONTROLA KOMPAKTÉRU",
         "step": "COMPACTOR {{id}}",
@@ -529,6 +528,17 @@
       "next": "Další",
       "pageOf": "Stránka {{page}} z {{totalPages}}"
     },
+    "emptyDashboard": {
+      "periodTitle": "Žádné požadavky v tomto období",
+      "periodDescDate": "V jiných obdobích byly požadavky; nejnovější z nich byl {{date}}.",
+      "periodDescGeneric": "Zkuste širší období pro zobrazení dřívějších požadavků.",
+      "showAll": "Zobrazit za celé období",
+      "openUsage": "Otevřít Usage",
+      "sendTest": "Odeslat testovací požadavek",
+      "connectClient": "Připojit klienta",
+      "needsPermission": "Nemáte oprávnění pro tento krok: požádejte administrátora."
+    },
+    "advancedSettings": "Pokročilá nastavení",
     "modelFallback": {
       "hint": "První model je hlavní. Ostatní jsou rezervní a zkouší se za sebou, pokud hlavní selže nebo je příliš pomalý.",
       "primary": "hlavní",
@@ -864,9 +874,9 @@
         "noLimit": "Bez omezení",
         "maxAgeDays": "Max. stáří (dny)",
         "maxSizeMb": "Max. velikost (MB)",
+        "retentionHint": "Historie využití/fakturace starší než tento počet dní, nebo přesahující tuto velikost, se odstraní z aktivního logu. Nechte obě pole prázdná, pokud nechcete žádné omezení uchovávání.",
         "traceContentRetention": "Doba uchování zachyceného textu (hodiny)",
-        "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty.",
-        "retentionHint": "Historie využití/fakturace starší než tento počet dní, nebo přesahující tuto velikost, se odstraní z aktivního logu. Nechte obě pole prázdná, pokud nechcete žádné omezení uchovávání."
+        "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty."
       },
       "internationalization": {
         "heading": "Internacionalizace",
@@ -1477,7 +1487,6 @@
     },
     "dashboard": {
       "period": "Období",
-      "noTraffic": "Pro tento router není za vybrané období žádný provoz.",
       "stats": {
         "savings": "Úspory",
         "vsPrefix": "vs",
@@ -1493,7 +1502,9 @@
         "reliability": "Spolehlivost",
         "errorsAndBlocked": "{{errors}} chyb · {{blocked}} blokováno",
         "errorsAndBlocked_one": "{{errors}} chyba · {{blocked}} blokováno",
-        "errorsAndBlocked_other": "{{errors}} chyb · {{blocked}} blokováno"
+        "errorsAndBlocked_other": "{{errors}} chyb · {{blocked}} blokováno",
+        "notMeasuredValue": "Neměřeno",
+        "passthroughHint": "Passthrough přeposílá odpověď, aniž by četl její tokeny"
       },
       "tokens": {
         "input": "Vstupní tokeny:",
@@ -1531,7 +1542,8 @@
           "cost": "Náklady",
           "p95Latency": "p95 latence",
           "errors": "Chyby"
-        }
+        },
+        "empty": "Žádné volání nedosáhlo modelu: všechna byla zablokována nebo selhala dříve, než byla odeslána."
       },
       "compactor": {
         "heading": "Co provedl kompaktér",
@@ -1542,6 +1554,16 @@
           "summaryCost": "Celkové náklady"
         },
         "hint": "Tokeny odebrané z požadavků, které se nevešly do okna modelu. Celkové náklady jsou náklady za vlastní sumarizační volání kompaktéru; uložené shrnutí nic nestojí."
+      },
+      "emptyState": {
+        "neverTitle": "Tento router zatím neobdržel žádné požadavky",
+        "neverDesc": "Zde uvidíte náklady a úspory při směrování, doby odezvy, spolehlivost a to, na které modely provoz směřuje, jakmile klient začne tomuto routeru posílat požadavky.",
+        "noTargets": "Nejdříve musí router mít modely, na které bude posílat požadavky",
+        "noToken": "Nejdříve vytvořte token, který klienti používají k volání tohoto routeru.",
+        "readyToSend": "Odešlete testovací požadavek nebo připojte klienta, aby se tato stránka naplnila.",
+        "configureRouting": "Nastavit směrování",
+        "configureOrchestrator": "Nastavit orchestrátor",
+        "createToken": "Vytvořit token"
       }
     },
     "general": {
@@ -1721,10 +1743,10 @@
         "ariaLabel": "Optimalizační profil",
         "builtinLabel": "{{label}} (vestavěné)",
         "hint": "Kroky pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na Vlastní pro start z jejich kopie.",
-        "none": "Žádný profil",
-        "noneHint": "Na tomto routeru neběží žádné optimalizace. Kroky uložené pod Vlastní jsou zachovány, ale nepoužívají se.",
         "disabledSuffix": "(zakázáno)",
-        "thresholdSuffix": ", prahová hodnota {{threshold}}"
+        "thresholdSuffix": ", prahová hodnota {{threshold}}",
+        "none": "Žádný profil",
+        "noneHint": "Na tomto routeru neběží žádné optimalizace. Kroky uložené pod Vlastní jsou zachovány, ale nepoužívají se."
       },
       "customHint": "Přetažením změníte pořadí, přepínačem povolíte. Některé optimalizátory používají prahovou hodnotu k ovládání agresivity zkracování.",
       "saveButton": "Uložit optimalizátory",
@@ -1925,11 +1947,11 @@
         "ariaLabel": "Bezpečnostní profil",
         "builtinLabel": "{{label}} (vestavěné)",
         "hint": "Ochranné mechanismy a politiky osobních údajů pocházejí z profilu a řídí se jeho změnami. Upravte je na stránce Profily, nebo přejděte na Vlastní pro start z jejich kopie.",
-        "none": "Žádný profil",
-        "noneHint": "Na tomto routeru neplatí žádné bezpečnostní pravidlo ani politika PII. Pravidla uložená pod Vlastní jsou zachována, ale nepoužívají se.",
         "blockingSuffix": ", blokující",
         "disabledSuffix": ", zakázáno",
-        "piiRedaction": "Redakce osobních údajů ({{target}})"
+        "piiRedaction": "Redakce osobních údajů ({{target}})",
+        "none": "Žádný profil",
+        "noneHint": "Na tomto routeru neplatí žádné bezpečnostní pravidlo ani politika PII. Pravidla uložená pod Vlastní jsou zachována, ale nepoužívají se."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1947,14 +1969,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Uložena změna: tento router bude používat vlastní nastavení. Nic není aplikováno, dokud neuložíte.",
-      "pendingNone": "Neuložená změna: tento router nebude používat žádný profil. Nic se nepoužije, dokud neuložíte.",
       "pendingProfile": "Uložena změna: tento router bude používat profil „{{label}}“. Nic není aplikováno, dokud neuložíte.",
       "discard": "Zahodit změnu",
       "startFromAria": "Začít s vlastním nastavením od profilu",
       "startFromPlaceholder": "Začít od profilu…",
       "startFromButton": "Zkopírovat do vlastního",
       "replaceConfirm": "Tímto nahradíte vlastní nastavení aktuálně v editoru kopií profilu. Uložená nastavení se změní až po uložení.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Neuložená změna: tento router nebude používat žádný profil. Nic se nepoužije, dokud neuložíte."
     },
     "compactor": {
       "title": "Compactor",
@@ -2653,9 +2675,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Používají: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Používají: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2856,6 +2878,17 @@
     "connectCard": {
       "title": "Připojit klienta",
       "desc": "Namiřte Claude Code, Codex, Cursor a {{count}} dalších na tuto brány."
+    },
+    "empty": {
+      "title": "Routerly dosud neobsluhoval žádné požadavky",
+      "desc": "Zde uvidíte náklady, tokeny, úspory, spolehlivost a nejpoužívanější modely, jakmile klient začne posílat požadavky routeru.",
+      "noProvider": "Nejdříve přidejte poskytovatele.",
+      "noModels": "Nejdříve přidejte modely, na které chcete směrovat.",
+      "noRouter": "Nejdříve vytvořte router.",
+      "ready": "Odešlete testovací požadavek pro naplnění této stránky.",
+      "addProvider": "Přidat poskytovatele",
+      "addModels": "Přidat modely",
+      "createRouter": "Vytvořit router"
     }
   },
   "login": {
@@ -3189,6 +3222,10 @@
       "placeholderB": "stejný jako A",
       "unknownToken": "Neznámý token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Vložte token"
+    },
     "presets": {
       "button": "Předvolby",
       "panelTitle": "Předvolby",
@@ -3252,10 +3289,6 @@
       "guardrailTokensTitle": "Tokeny hodnotícího ochranného mechanismu",
       "stop": "Zastavit",
       "inputPlaceholder": "Odešlete stejnou zprávu oběma modelům..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Vložte token"
     }
   },
   "help": {
@@ -3595,7 +3628,6 @@
   },
   "callConfig": {
     "title": "Konfigurace volání",
-    "hint": "Nechte Router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
     "fromProfileHint": "Zobrazena konfigurace přiřazeného směrovacího profilu. Upravte ji na stránce profilu.",
     "enable": "Povolit konfiguraci volání",
     "disabled": "Konfigurace volání je vypnutá. Požadavky jsou přeposílány s parametry, které poslal klient.",
@@ -3656,13 +3688,13 @@
       "warning": {
         "low_tier_high_effort": "Úroveň Nízká s Úsilím Vysoká: uplatněno, neblokováno. Zkontrolujte návrhy v pokročilém režimu nebo sloupce úrovní."
       },
-      "attempts": "Vyzkoušené modely",
       "attemptStatus": {
         "ok": "odpovězeno",
         "failed": "selhalo",
         "timeout": "příliš pomalé",
         "skipped": "přeskočeno"
-      }
+      },
+      "attempts": "Vyzkoušené modely"
     },
     "editProfile": "Upravit profil",
     "error": {
@@ -3704,20 +3736,20 @@
       "intro": "Stejně jako směrovací politiky tvoří tyto seřazený seznam: první má největší váhu, poslední nejmenší. Všechny povolené běží paralelně, potom jsou jejich odpovědi sloučeny stejným váženým skórováním, které používá směrování.",
       "type": {
         "tokens": "Vstupní tokeny",
-        "decision": "Rozhodovací model",
-        "llm": "Hodnocení AI"
+        "llm": "Hodnocení AI",
+        "decision": "Rozhodovací model"
       },
       "hint": {
-        "decision": "Rozhodovací model (ne chatovací) klasifikuje požadavek. Levnější a rychlejší než chatovací model.",
         "tokens": "Mechanický: počítá odhadovaný počet vstupních tokenů vůči dvěma níže uvedeným prahem. Okamžitý, zdarma a vždy dostupný jako bezpečný základ.",
-        "llm": "AI model přečte požadavek a odhadne jeho složitost. Stojí to jedno volání na požadavek, proto zvolte rychlý, levný model; přidejte rezervy pro případ selhání."
+        "llm": "AI model přečte požadavek a odhadne jeho složitost. Stojí to jedno volání na požadavek, proto zvolte rychlý, levný model; přidejte rezervy pro případ selhání.",
+        "decision": "Rozhodovací model (ne chatovací) klasifikuje požadavek. Levnější a rychlejší než chatovací model."
       },
       "timeout": "Čekat maximálně (ms)",
       "combine": "Politika, která selže nebo odpoví příliš pozdě, je vynechána: požadavek nikdy není zamítnut, a při neexistenci použitelné odpovědi se použije úroveň podle vstupních tokenů.",
       "mode": "Pokročilý režim: model navrhuje hodnoty",
       "modeHint": {
-        "values": "Zapnuto: model navrhuje také Úsilí, Maximální počet výstupních tokenů a Podrobnost, v rámci rozsahu hodnot, které jste vyplnili ve sloupcích úrovní. Návrhy jsou kombinovány s ostatními politikami podle pozice, stejně jako úroveň.",
-        "tier": "Vypnuto: model pouze zvolí úroveň a použijí se nastavení zapnutá níže."
+        "tier": "Vypnuto: model pouze zvolí úroveň a použijí se nastavení zapnutá níže.",
+        "values": "Zapnuto: model navrhuje také Úsilí, Maximální počet výstupních tokenů a Podrobnost, v rámci rozsahu hodnot, které jste vyplnili ve sloupcích úrovní. Návrhy jsou kombinovány s ostatními politikami podle pozice, stejně jako úroveň."
       },
       "modeRange": "Maximální počet výstupních tokenů mezi {{min}} a {{max}}.",
       "models": "Modely (hlavní a rezervní)",
@@ -3729,6 +3761,7 @@
     "outputThresholdsHint": "Volitelné. Počítají výstupní tokeny, o které klient žádá (maximální počet tokenů): vybere se vyšší z úrovní podle vstupu a výstupu. Nechte prázdné, pokud chcete počítat pouze vstupní tokeny.",
     "howTierOutput": "Do výpočtu se započítávají také výstupní tokeny, o které klient žádá ({{rules}} požadovaných výstupních tokenů). Použije se vyšší z obou úrovní.",
     "valuesCombined": "hodnoty sloučené z politik",
+    "hint": "Nechte Router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
     "apply": {
       "title": "Co aplikovat",
       "intro": "Vyberte, která nastavení router při každém volání nastaví. Úroveň, kterou pravidla určí (nízká, střední nebo vysoká), určí hodnotu; nastavení vypnutá nebudou měněna.",

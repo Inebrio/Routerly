@@ -3441,6 +3441,8 @@ routerly report usage [options]
 | `--tag <key=value>` | Filter by tag |
 | `--json` | JSON output |
 
+With no call in the period the command prints `No usage records for period: <period>` and, when the period is not `all`, a line suggesting `--period all`; with `--router` it adds how to connect a client (`routerly clients list`). `--json` is unchanged. `report savings` prints the same hints when the period had no call at all.
+
 The footer line below the model table shows a summary and a **callType breakdown**:
 
 ```

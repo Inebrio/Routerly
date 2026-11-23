@@ -50,7 +50,6 @@
     }
   },
   "common": {
-    "advancedSettings": "Setări avansate",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "acum {{count}} secundă",
@@ -406,7 +405,6 @@
       },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
-      "capturedText": "Text capturat",
       "responseJson": "JSON răspuns",
       "cacheEmbeddingCall": "APEL DE ÎNCORPORARE CACHE",
       "fallbackAttempt": "rezervă #{{attempt}}",
@@ -470,6 +468,7 @@
       "policiesFailed": "Politicile au eșuat și au fost excluse din clasament",
       "rankingAlgorithm": "Algoritmul de clasificare",
       "orchestratorRecap": "CLASAMENT ORCHESTRATOR",
+      "capturedText": "Text capturat",
       "compactor": {
         "check": "VERIFICARE COMPACTOR",
         "step": "COMPACTOR {{id}}",
@@ -529,6 +528,17 @@
       "next": "Următor",
       "pageOf": "Pagina {{page}} din {{totalPages}}"
     },
+    "emptyDashboard": {
+      "periodTitle": "Nu există cereri în această perioadă",
+      "periodDescDate": "Au existat cereri în alte perioade; cea mai recentă a fost pe {{date}}.",
+      "periodDescGeneric": "Încearcă o perioadă mai lungă pentru a vedea cereri mai vechi.",
+      "showAll": "Afișează tot timpul",
+      "openUsage": "Deschide Usage",
+      "sendTest": "Trimite o cerere de test",
+      "connectClient": "Conectează un client",
+      "needsPermission": "Nu ai permisiunea pentru acest pas: cere unui administrator."
+    },
+    "advancedSettings": "Setări avansate",
     "modelFallback": {
       "hint": "Primul model este modelul principal. Celelalte sunt rezerve, încercate în ordine dacă principalul eșuează sau este prea lent.",
       "primary": "principal",
@@ -864,9 +874,9 @@
         "noLimit": "Fără limită",
         "maxAgeDays": "Vârstă maximă (zile)",
         "maxSizeMb": "Dimensiune maximă (MB)",
+        "retentionHint": "Istoria utilizării/facturării mai veche decât atâtea zile, sau depășind această dimensiune, este eliminată din jurnalul activ. Lăsați ambele goale pentru fără limită de retenție.",
         "traceContentRetention": "Păstrare text capturat (ore)",
-        "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut.",
-        "retentionHint": "Istoria utilizării/facturării mai veche decât atâtea zile, sau depășind această dimensiune, este eliminată din jurnalul activ. Lăsați ambele goale pentru fără limită de retenție."
+        "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut."
       },
       "internationalization": {
         "heading": "Internaționalizare",
@@ -1477,7 +1487,6 @@
     },
     "dashboard": {
       "period": "Perioadă",
-      "noTraffic": "Niciun trafic pentru acest router în perioada selectată.",
       "stats": {
         "savings": "Economii",
         "vsPrefix": "vs",
@@ -1493,7 +1502,9 @@
         "reliability": "Fiabilitate",
         "errorsAndBlocked": "{{errors}} erori · {{blocked}} blocate",
         "errorsAndBlocked_one": "{{errors}} eroare · {{blocked}} blocate",
-        "errorsAndBlocked_other": "{{errors}} erori · {{blocked}} blocate"
+        "errorsAndBlocked_other": "{{errors}} erori · {{blocked}} blocate",
+        "notMeasuredValue": "Nu a fost măsurat",
+        "passthroughHint": "Passthrough transmite răspunsul fără a-i citi tokenii"
       },
       "tokens": {
         "input": "Jetoane de intrare:",
@@ -1531,7 +1542,8 @@
           "cost": "Cost",
           "p95Latency": "latență p95",
           "errors": "Erori"
-        }
+        },
+        "empty": "Niciun apel nu a ajuns la un model: toate au fost blocate sau au eșuat înainte de a fi trimise."
       },
       "compactor": {
         "heading": "Ce a făcut compactorul",
@@ -1542,6 +1554,16 @@
           "summaryCost": "Cost sumar"
         },
         "hint": "Tokeni eliminați din cereri care nu încăpeau în fereastra modelului. Costul sumar este cel al apelurilor de sumarizare proprii compactorului; un sumar în memorie cache nu costă nimic."
+      },
+      "emptyState": {
+        "neverTitle": "Acest router nu a primit încă nicio cerere",
+        "neverDesc": "Aici vei vedea costurile și economiile rutării, timpii de răspuns, fiabilitatea și către ce modele se duce traficul, imediat ce un client trimite cereri către acest router.",
+        "noTargets": "Mai întâi, routerul are nevoie de modele către care să trimită cereri.",
+        "noToken": "Mai întâi, creează un token pe care clienții îl folosesc pentru a apela acest router.",
+        "readyToSend": "Trimite o cerere de test sau conectează un client pentru a completa această pagină.",
+        "configureRouting": "Configurează rutarea",
+        "configureOrchestrator": "Configurează orchestratorul",
+        "createToken": "Creează un token"
       }
     },
     "general": {
@@ -1721,10 +1743,10 @@
         "ariaLabel": "Profil optimizer",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Pașii vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la Personalizat pentru a începe dintr-o copie.",
-        "none": "Fără profil",
-        "noneHint": "Niciun optimizator nu rulează pe acest router. Pașii salvați sub Custom se păstrează, dar nu sunt utilizați.",
         "disabledSuffix": "(dezactivat)",
-        "thresholdSuffix": ", prag {{threshold}}"
+        "thresholdSuffix": ", prag {{threshold}}",
+        "none": "Fără profil",
+        "noneHint": "Niciun optimizator nu rulează pe acest router. Pașii salvați sub Custom se păstrează, dar nu sunt utilizați."
       },
       "customHint": "Trage pentru a reordona, comută pentru a activa. Unii optimizatori folosesc un prag pentru a controla cum apasă agresiv.",
       "saveButton": "Salvează optimizatori",
@@ -1925,11 +1947,11 @@
         "ariaLabel": "Profil securitate",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Protecții și politici PII vin din profil și urmăresc modificările acestuia. Editează-le pe pagina Profile, sau schimbă la Personalizat pentru a începe dintr-o copie.",
-        "none": "Niciun profil",
-        "noneHint": "Niciun gardă și nicio politică PII nu se aplică pe acest router. Regulile salvate sub Personalizat sunt păstrate, dar nu utilizate.",
         "blockingSuffix": ", blocare",
         "disabledSuffix": ", dezactivat",
-        "piiRedaction": "Redactare PII ({{target}})"
+        "piiRedaction": "Redactare PII ({{target}})",
+        "none": "Niciun profil",
+        "noneHint": "Niciun gardă și nicio politică PII nu se aplică pe acest router. Regulile salvate sub Personalizat sunt păstrate, dar nu utilizate."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1947,14 +1969,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Modificare nesalvată: acest router va utiliza setările sale personalizate. Nimic nu este aplicat până nu salvați.",
-      "pendingNone": "Modificare nesalvată: acest router nu va folosi niciun profil. Nimic nu se aplică până nu salvezi.",
       "pendingProfile": "Modificare nesalvată: acest router va utiliza profilul „{{label}}”. Nimic nu este aplicat până nu salvați.",
       "discard": "Renunță la modificare",
       "startFromAria": "Pornește setările personalizate de la un profil",
       "startFromPlaceholder": "Pornește de la un profil…",
       "startFromButton": "Copiază în personalizat",
       "replaceConfirm": "Aceasta înlocuiește setările personalizate din editor cu o copie a profilului. Setările stocate se schimbă doar când salvați.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Modificare nesalvată: acest router nu va folosi niciun profil. Nimic nu se aplică până nu salvezi."
     },
     "compactor": {
       "title": "Compactor",
@@ -2653,9 +2675,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Folosit de: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Folosit de: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2856,6 +2878,17 @@
     "connectCard": {
       "title": "Conectează un client",
       "desc": "Indică Claude Code, Codex, Cursor și {{count}} mai mulți la această pasarelă."
+    },
+    "empty": {
+      "title": "Routerly nu a procesat încă nicio cerere",
+      "desc": "Aici vei vedea costurile, tokenii, economiile, fiabilitatea și modelele folosite cel mai des, imediat ce un client trimite cereri către un router.",
+      "noProvider": "Mai întâi, adaugă un furnizor.",
+      "noModels": "Mai întâi, adaugă modelele către care vrei să direcționezi traficul.",
+      "noRouter": "Mai întâi, creează un router.",
+      "ready": "Trimite o cerere de test pentru a completa această pagină.",
+      "addProvider": "Adaugă un furnizor",
+      "addModels": "Adaugă modele",
+      "createRouter": "Creează un router"
     }
   },
   "login": {
@@ -3189,6 +3222,10 @@
       "placeholderB": "același ca A",
       "unknownToken": "Token necunoscut"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Lipiți un token"
+    },
     "presets": {
       "button": "Preseturi",
       "panelTitle": "Preseturi",
@@ -3252,10 +3289,6 @@
       "guardrailTokensTitle": "Jetoane judecător protecție",
       "stop": "Oprește",
       "inputPlaceholder": "Trimite același mesaj la ambele modele..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Lipiți un token"
     }
   },
   "help": {
@@ -3595,7 +3628,6 @@
   },
   "callConfig": {
     "title": "Configurare apel",
-    "hint": "Permite routerului să seteze efortul, numărul maxim de tokeni de ieșire și nivelul de detaliu pentru fiecare cerere, bazat pe complexitatea estimată. Implicit oprit: când este oprit, apelul upstream nu este modificat.",
     "fromProfileHint": "Se afișează configurarea profilului de rutare atribuit. Editați‑l pe pagina profilului.",
     "enable": "Activați Configurare apel",
     "disabled": "Configurare apel este dezactivată. Cererile sunt redirecționate cu parametrii trimiși de client.",
@@ -3656,13 +3688,13 @@
       "warning": {
         "low_tier_high_effort": "Nivel Scăzut cu Efort Ridicat: aplicat, nu blocat. Verificați propunerile din modul avansat sau coloanele nivelului."
       },
-      "attempts": "Modele încercate",
       "attemptStatus": {
         "ok": "răspuns",
         "failed": "eșuat",
         "timeout": "prea lent",
         "skipped": "omise"
-      }
+      },
+      "attempts": "Modele încercate"
     },
     "editProfile": "Editați profilul",
     "error": {
@@ -3704,20 +3736,20 @@
       "intro": "Ca și politicile de rutare, acestea formează o listă ordonată: primul cântărește cel mai mult, ultimul cel mai puțin. Toate politicile activate rulează în paralel, apoi răspunsurile lor sunt combinate cu aceeași ponderare folosită de rutare.",
       "type": {
         "tokens": "Tokeni intrare",
-        "decision": "Model de decizie",
-        "llm": "Evaluare AI"
+        "llm": "Evaluare AI",
+        "decision": "Model de decizie"
       },
       "hint": {
-        "decision": "Un model de decizie (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat.",
         "tokens": "Mecanic: numără tokenii estimați de intrare în raport cu cele două praguri de mai jos. Instant, gratuit și întotdeauna disponibil ca bază sigură.",
-        "llm": "Un model AI citește cererea și estimează complexitatea acesteia. Costă un apel per cerere, așa că alege un model rapid și ieftin; adaugă rezerve în caz că eșuează."
+        "llm": "Un model AI citește cererea și estimează complexitatea acesteia. Costă un apel per cerere, așa că alege un model rapid și ieftin; adaugă rezerve în caz că eșuează.",
+        "decision": "Un model de decizie (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat."
       },
       "timeout": "Așteptați cel mult (ms)",
       "combine": "O politică care eșuează sau răspunde prea târziu este exclusă: cererea nu e niciodată eșuată, iar în lipsa unui răspuns utilizabil se folosește nivelul determinat de tokenii de intrare.",
       "mode": "Mod avansat: modelul propune valorile",
       "modeHint": {
-        "values": "Activat: modelul propune și Efort, Maxim tokeni ieșire și Verbositate, în limitele valorilor completate în coloanele nivelurilor. Propunerile sunt combinate cu celelalte politici după poziție, ca și nivelul.",
-        "tier": "Dezactivat: modelul alege doar nivelul, iar setările aplicate sunt cele activate mai jos."
+        "tier": "Dezactivat: modelul alege doar nivelul, iar setările aplicate sunt cele activate mai jos.",
+        "values": "Activat: modelul propune și Efort, Maxim tokeni ieșire și Verbositate, în limitele valorilor completate în coloanele nivelurilor. Propunerile sunt combinate cu celelalte politici după poziție, ca și nivelul."
       },
       "modeRange": "Maxim tokeni ieșire între {{min}} și {{max}}.",
       "models": "Modele (principal și rezerve)",
@@ -3729,6 +3761,7 @@
     "outputThresholdsHint": "Opțional. Contorizează tokenii de ieșire pe care clientul îi cere (maxim tokeni): câștigă nivelul mai înalt dintre intrare și ieșire. Lăsați gol pentru a contoriza doar tokenii de intrare.",
     "howTierOutput": "Și tokenii de ieșire pe care îi cere clientul contează ({{rules}} tokeni de ieșire). Este folosit nivelul mai înalt dintre cele două.",
     "valuesCombined": "Valori combinate din politici",
+    "hint": "Permite routerului să seteze efortul, numărul maxim de tokeni de ieșire și nivelul de detaliu pentru fiecare cerere, bazat pe complexitatea estimată. Implicit oprit: când este oprit, apelul upstream nu este modificat.",
     "apply": {
       "title": "Ce se aplică",
       "intro": "Alege ce setări aplică routerul la fiecare apel. Nivelul decis de reguli (scăzut, mediu sau ridicat) stabilește valoarea; setările dezactivate nu sunt modificate.",

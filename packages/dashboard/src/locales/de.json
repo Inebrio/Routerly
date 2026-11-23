@@ -50,7 +50,6 @@
     }
   },
   "common": {
-    "advancedSettings": "Erweiterte Einstellungen",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "vor {{count}} Sekunde",
@@ -406,7 +405,6 @@
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
-      "capturedText": "Erfasster Text",
       "responseJson": "Antwort-JSON",
       "cacheEmbeddingCall": "CACHE-EMBEDDING-AUFRUF",
       "fallbackAttempt": "Fallback #{{attempt}}",
@@ -470,6 +468,7 @@
       "policiesFailed": "Richtlinien schlugen fehl und wurden aus dem Ranking ausgeschlossen",
       "rankingAlgorithm": "Ranking-Algorithmus",
       "orchestratorRecap": "Orchestrator-Ranking",
+      "capturedText": "Erfasster Text",
       "compactor": {
         "check": "KOMPATKTOR-PRÜFUNG",
         "step": "COMPACTOR {{id}}",
@@ -529,6 +528,17 @@
       "next": "Weiter",
       "pageOf": "Seite {{page}} von {{totalPages}}"
     },
+    "emptyDashboard": {
+      "periodTitle": "Keine Anfragen in diesem Zeitraum",
+      "periodDescDate": "In anderen Zeiträumen gab es Anfragen; die letzte am {{date}}.",
+      "periodDescGeneric": "Wähle einen größeren Zeitraum, um frühere Anfragen zu sehen.",
+      "showAll": "Gesamten Zeitraum anzeigen",
+      "openUsage": "Usage öffnen",
+      "sendTest": "Testanfrage senden",
+      "connectClient": "Client verbinden",
+      "needsPermission": "Sie haben keine Berechtigung für diesen Schritt: Bitten Sie einen Administrator."
+    },
+    "advancedSettings": "Erweiterte Einstellungen",
     "modelFallback": {
       "hint": "Das erste Modell ist das Hauptmodell. Die anderen sind Reserven, die der Reihe nach ausprobiert werden, falls das Hauptmodell ausfällt oder zu langsam ist.",
       "primary": "Hauptmodell",
@@ -864,9 +874,9 @@
         "noLimit": "Kein Limit",
         "maxAgeDays": "Max. Alter (Tage)",
         "maxSizeMb": "Max. Größe (MB)",
+        "retentionHint": "Nutzungs-/Abrechnungsverlauf, der älter als diese Anzahl von Tagen ist oder diese Größe überschreitet, wird aus dem aktiven Protokoll entfernt. Beide Felder leer lassen für kein Aufbewahrungslimit.",
         "traceContentRetention": "Aufbewahrungsdauer erfasster Texte (Stunden)",
-        "traceContentRetentionHint": "Wie lange erfasste Eingabe- und Antworttexte in Traces gespeichert bleiben, bevor sie automatisch gelöscht werden. Standard 24. 0 = niemals gespeichert. Wenn Sie es verringern, werden ältere Texte innerhalb einer Minute gelöscht.",
-        "retentionHint": "Nutzungs-/Abrechnungsverlauf, der älter als diese Anzahl von Tagen ist oder diese Größe überschreitet, wird aus dem aktiven Protokoll entfernt. Beide Felder leer lassen für kein Aufbewahrungslimit."
+        "traceContentRetentionHint": "Wie lange erfasste Eingabe- und Antworttexte in Traces gespeichert bleiben, bevor sie automatisch gelöscht werden. Standard 24. 0 = niemals gespeichert. Wenn Sie es verringern, werden ältere Texte innerhalb einer Minute gelöscht."
       },
       "internationalization": {
         "heading": "Internationalisierung",
@@ -1477,7 +1487,6 @@
     },
     "dashboard": {
       "period": "Zeitraum",
-      "noTraffic": "Kein Traffic für diesen Router im ausgewählten Zeitraum.",
       "stats": {
         "savings": "Einsparungen",
         "vsPrefix": "vs",
@@ -1493,7 +1502,9 @@
         "reliability": "Zuverlässigkeit",
         "errorsAndBlocked": "{{errors}} Fehler · {{blocked}} blockiert",
         "errorsAndBlocked_one": "{{errors}} Fehler · {{blocked}} blockiert",
-        "errorsAndBlocked_other": "{{errors}} Fehler · {{blocked}} blockiert"
+        "errorsAndBlocked_other": "{{errors}} Fehler · {{blocked}} blockiert",
+        "notMeasuredValue": "Nicht gemessen",
+        "passthroughHint": "Passthrough leitet die Antwort weiter, ohne ihre Tokens zu lesen"
       },
       "tokens": {
         "input": "Eingabe-Tokens:",
@@ -1531,7 +1542,8 @@
           "cost": "Kosten",
           "p95Latency": "p95-Latenz",
           "errors": "Fehler"
-        }
+        },
+        "empty": "Kein Aufruf erreichte ein Modell: alle wurden blockiert oder schlugen fehl, bevor sie gesendet wurden."
       },
       "compactor": {
         "heading": "Was der Kompaktierer getan hat",
@@ -1542,6 +1554,16 @@
           "summaryCost": "Zusammenfassungskosten"
         },
         "hint": "Tokens, die aus Anfragen entfernt wurden, welche nicht ins Modellfenster passten. Die Zusammenfassungskosten sind die Kosten der eigenen Zusammenfassungsaufrufe des Kompaktierers; eine zwischengespeicherte Zusammenfassung kostet nichts."
+      },
+      "emptyState": {
+        "neverTitle": "Dieser Router hat noch keine Anfragen erhalten",
+        "neverDesc": "Hier sehen Sie Kosten und Einsparungen durch das Routing, Antwortzeiten, Zuverlässigkeit und auf welche Modelle der Traffic geht, sobald ein Client Anfragen an diesen Router sendet.",
+        "noTargets": "Zuerst braucht der Router Modelle, an die Anfragen gesendet werden können.",
+        "noToken": "Erstellen Sie zuerst ein Token, das Clients verwenden, um diesen Router aufzurufen.",
+        "readyToSend": "Senden Sie eine Testanfrage oder verbinden Sie einen Client, um diese Seite zu füllen.",
+        "configureRouting": "Routing konfigurieren",
+        "configureOrchestrator": "Orchestrator konfigurieren",
+        "createToken": "Token erstellen"
       }
     },
     "general": {
@@ -1721,10 +1743,10 @@
         "ariaLabel": "Optimizer-Profil",
         "builtinLabel": "{{label}} (integriert)",
         "hint": "Schritte stammen aus dem Profil und folgen dessen Änderungen. Bearbeite sie auf der Profile-Seite, oder wechsle zu Benutzerdefiniert, um mit einer Kopie davon zu beginnen.",
-        "none": "Kein Profil",
-        "noneHint": "Auf diesem Router läuft kein Optimierer. Die unter Custom gespeicherten Schritte werden behalten, aber nicht verwendet.",
         "disabledSuffix": "(deaktiviert)",
-        "thresholdSuffix": ", Schwellenwert {{threshold}}"
+        "thresholdSuffix": ", Schwellenwert {{threshold}}",
+        "none": "Kein Profil",
+        "noneHint": "Auf diesem Router läuft kein Optimierer. Die unter Custom gespeicherten Schritte werden behalten, aber nicht verwendet."
       },
       "customHint": "Ziehen zum Neuordnen, umschalten zum Aktivieren. Manche Optimizer verwenden einen Schwellenwert, um zu steuern, wie aggressiv sie kürzen.",
       "saveButton": "Optimizer speichern",
@@ -1925,11 +1947,11 @@
         "ariaLabel": "Sicherheitsprofil",
         "builtinLabel": "{{label}} (integriert)",
         "hint": "Guardrails und PII-Richtlinien stammen aus dem Profil und folgen dessen Änderungen. Bearbeite sie auf der Profile-Seite, oder wechsle zu Benutzerdefiniert, um mit einer Kopie davon zu beginnen.",
-        "none": "Kein Profil",
-        "noneHint": "Keine Guardrail- oder PII-Richtlinie gilt für diesen Router. Die unter Custom gespeicherten Regeln werden behalten, aber nicht verwendet.",
         "blockingSuffix": ", blockierend",
         "disabledSuffix": ", deaktiviert",
-        "piiRedaction": "PII-Schwärzung ({{target}})"
+        "piiRedaction": "PII-Schwärzung ({{target}})",
+        "none": "Kein Profil",
+        "noneHint": "Keine Guardrail- oder PII-Richtlinie gilt für diesen Router. Die unter Custom gespeicherten Regeln werden behalten, aber nicht verwendet."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1947,14 +1969,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Ungespeicherte Änderung: Dieser Router verwendet eigene benutzerdefinierte Einstellungen. Nichts wird angewendet, bis Sie speichern.",
-      "pendingNone": "Ungespeicherte Änderung: Dieser Router verwendet kein Profil. Es wird nichts angewendet, bis Sie speichern.",
       "pendingProfile": "Ungespeicherte Änderung: Dieser Router wird das Profil “{{label}}” verwenden. Nichts wird angewendet, bis Sie speichern.",
       "discard": "Änderung verwerfen",
       "startFromAria": "Aus Profil starten",
       "startFromPlaceholder": "Aus Profil starten…",
       "startFromButton": "In benutzerdefinierte Einstellungen kopieren",
       "replaceConfirm": "Dies ersetzt die aktuell im Editor gespeicherten benutzerdefinierten Einstellungen durch eine Kopie des Profils. Die gespeicherten Einstellungen ändern sich erst beim Speichern.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Ungespeicherte Änderung: Dieser Router verwendet kein Profil. Es wird nichts angewendet, bis Sie speichern."
     },
     "compactor": {
       "title": "Compactor",
@@ -2653,9 +2675,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Verwendet von: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Verwendet von: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2856,6 +2878,17 @@
     "connectCard": {
       "title": "Client verbinden",
       "desc": "Richte Claude Code, Codex, Cursor und {{count}} weitere auf dieses Gateway aus."
+    },
+    "empty": {
+      "title": "Routerly hat noch keine Anfragen verarbeitet",
+      "desc": "Hier sehen Sie Kosten, Tokens, Einsparungen, Zuverlässigkeit und die meistgenutzten Modelle, sobald ein Client Anfragen an einen Router sendet.",
+      "noProvider": "Fügen Sie zuerst einen Anbieter hinzu.",
+      "noModels": "Fügen Sie zuerst die Modelle hinzu, an die Sie weiterleiten möchten.",
+      "noRouter": "Erstellen Sie zuerst einen Router.",
+      "ready": "Senden Sie eine Testanfrage, um diese Seite zu füllen.",
+      "addProvider": "Anbieter hinzufügen",
+      "addModels": "Modelle hinzufügen",
+      "createRouter": "Router erstellen"
     }
   },
   "login": {
@@ -3189,6 +3222,10 @@
       "placeholderB": "wie A",
       "unknownToken": "Unbekannter Token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Token einfügen"
+    },
     "presets": {
       "button": "Vorlagen",
       "panelTitle": "Vorlagen",
@@ -3252,10 +3289,6 @@
       "guardrailTokensTitle": "Guardrail-Bewertungs-Tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Dieselbe Nachricht an beide Modelle senden..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Token einfügen"
     }
   },
   "help": {
@@ -3595,7 +3628,6 @@
   },
   "callConfig": {
     "title": "Aufrufkonfiguration",
-    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert.",
     "fromProfileHint": "Zeigt die Konfiguration des zugewiesenen Routing-Profils. Bearbeiten Sie es auf der Profilseite.",
     "enable": "Aufrufkonfiguration aktivieren",
     "disabled": "Aufrufkonfiguration ist deaktiviert. Anfragen werden mit den vom Client gesendeten Parametern weitergeleitet.",
@@ -3656,13 +3688,13 @@
       "warning": {
         "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im Erweiterten Modus oder die Spalten der Stufen."
       },
-      "attempts": "Versuchte Modelle",
       "attemptStatus": {
         "ok": "beantwortet",
         "failed": "fehlgeschlagen",
         "timeout": "zu langsam",
         "skipped": "übersprungen"
-      }
+      },
+      "attempts": "Versuchte Modelle"
     },
     "editProfile": "Profil bearbeiten",
     "error": {
@@ -3704,20 +3736,20 @@
       "intro": "Wie die Routing-Richtlinien bilden diese eine geordnete Liste: die erste wiegt am stärksten, die letzte am wenigsten. Alle aktivierten werden parallel ausgeführt, dann werden ihre Antworten mit derselben gewichteten Bewertung kombiniert, die das Routing verwendet.",
       "type": {
         "tokens": "Eingabe-Tokens",
-        "decision": "Entscheidungsmodell",
-        "llm": "KI-Einschätzung"
+        "llm": "KI-Einschätzung",
+        "decision": "Entscheidungsmodell"
       },
       "hint": {
-        "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell.",
         "tokens": "Mechanisch: zählt die geschätzten Eingabetokens gegen die beiden untenstehenden Schwellenwerte. Sofort, kostenlos und immer als sichere Basis verfügbar.",
-        "llm": "Ein KI-Modell liest die Anfrage und schätzt ihre Komplexität. Es kostet einen Aufruf pro Anfrage, wähle also ein schnelles, kostengünstiges Modell; füge Reserven hinzu für den Fall, dass es fehlschlägt."
+        "llm": "Ein KI-Modell liest die Anfrage und schätzt ihre Komplexität. Es kostet einen Aufruf pro Anfrage, wähle also ein schnelles, kostengünstiges Modell; füge Reserven hinzu für den Fall, dass es fehlschlägt.",
+        "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell."
       },
       "timeout": "Maximale Wartezeit (ms)",
       "combine": "Eine Richtlinie, die fehlschlägt oder zu spät antwortet, bleibt außen vor: die Anfrage wird niemals fehlschlagen, und ohne verwertbare Antwort wird die Stufe anhand der Eingabe-Tokens verwendet.",
       "mode": "Erweiterter Modus: das Modell schlägt die Werte vor",
       "modeHint": {
-        "values": "Ein: das Modell schlägt zusätzlich Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit vor, innerhalb des Bereichs der Werte, die Sie in den Stufen-Spalten eingetragen haben. Die Vorschläge werden positionsabhängig mit den anderen Richtlinien kombiniert, wie die Stufe.",
-        "tier": "Aus: Das Modell wählt nur die Stufe, und die angewendeten Einstellungen sind die unten aktivierten."
+        "tier": "Aus: Das Modell wählt nur die Stufe, und die angewendeten Einstellungen sind die unten aktivierten.",
+        "values": "Ein: das Modell schlägt zusätzlich Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit vor, innerhalb des Bereichs der Werte, die Sie in den Stufen-Spalten eingetragen haben. Die Vorschläge werden positionsabhängig mit den anderen Richtlinien kombiniert, wie die Stufe."
       },
       "modeRange": "Max. Ausgabe-Tokens zwischen {{min}} und {{max}}.",
       "models": "Modelle (Haupt- und Reservemodelle)",
@@ -3729,6 +3761,7 @@
     "outputThresholdsHint": "Optional. Sie zählen die vom Client angefragten Ausgabe-Tokens (maximale Tokens): die höhere Stufe zwischen Eingabe und Ausgabe gewinnt. Leer lassen, um nur die Eingabe-Tokens zu zählen.",
     "howTierOutput": "Die vom Client angefragten Ausgabe-Tokens zählen ebenfalls ({{rules}} Ausgabe-Tokens). Es wird die höhere der beiden Stufen verwendet.",
     "valuesCombined": "Werte aus den Richtlinien kombiniert",
+    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert.",
     "apply": {
       "title": "Anzuwendende Einstellungen",
       "intro": "Wähle aus, welche Einstellungen der Router bei jedem Aufruf setzt. Die von den Regeln gewählte Stufe (niedrig, mittel oder hoch) bestimmt den Wert; deaktivierte Einstellungen werden nicht verändert.",
