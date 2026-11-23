@@ -70,6 +70,46 @@ describe('SpendGroupsPage', () => {
     await waitFor(() => expect(screen.getByText(/No spend groups yet/)).toBeInTheDocument());
   });
 
+  it('empty state offers "Create the first group" and links to the form', async () => {
+    mockGroups.mockResolvedValue([]);
+    renderAt(LIST);
+    expect(await screen.findByRole('link', { name: /Create the first group/ })).toHaveAttribute('href', '/dashboard/spend-groups/new');
+  });
+
+  it('empty state has no create action without the manage permission', async () => {
+    setAuth(['spend-groups:read']);
+    mockGroups.mockResolvedValue([]);
+    renderAt(LIST);
+    await screen.findByText(/No spend groups yet/);
+    expect(screen.queryByRole('link', { name: /Create the first group/ })).not.toBeInTheDocument();
+  });
+
+  it('explains what spend groups are for, always visible (not an accordion)', async () => {
+    renderAt(LIST);
+    expect(await screen.findByRole('heading', { name: 'What spend groups are for' })).toBeVisible();
+    expect(screen.getByText(/Assign the routers whose requests must count/)).toBeVisible();
+  });
+
+  it('the intro links Usage, where the requests of the group are, only for who can read it', async () => {
+    setAuth(['spend-groups:read', 'report:read']);
+    renderAt(LIST);
+    expect(await screen.findByRole('link', { name: 'Usage' })).toHaveAttribute('href', '/dashboard/usage');
+  });
+
+  it('without report:read the intro names Usage as plain text', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt(LIST);
+    await screen.findByRole('heading', { name: 'What spend groups are for' });
+    expect(screen.queryByRole('link', { name: 'Usage' })).toBeNull();
+    expect(screen.getByText((_, el) => el?.tagName === 'LI' && /open Usage to see the requests/.test(el.textContent ?? ''))).toBeVisible();
+  });
+
+  it('shows cost usage as money, not as a raw float', async () => {
+    mockGroups.mockResolvedValue([{ ...org, limits: [{ metric: 'cost', windowType: 'period', period: 'monthly', value: 500 }], usage: [{ metric: 'cost', window: 'monthly', value: 500, current: 12.345678, remaining: 487.65 }] }]);
+    renderAt(LIST);
+    expect(await screen.findByText('used: $12.3457')).toBeInTheDocument();
+  });
+
   it('row actions are visible buttons, with no ⋯ menu', async () => {
     renderAt(LIST);
     expect(await screen.findByRole('link', { name: 'Edit Team A' })).toHaveAttribute('href', '/dashboard/spend-groups/g-team');

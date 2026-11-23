@@ -36,9 +36,12 @@ export function parseCallPolicies(raw: string): CallPolicy[] | undefined {
     const m = /^(-?)([a-z]+)(?:=([^@]+?)(?:@(\d+))?)?$/.exec(item.trim());
     const type = m?.[2];
     if (!m || !(CALL_POLICY_TYPES as readonly string[]).includes(type!)) {
-      throw new Error(`--policies: "${item.trim()}" is not valid. Use ${CALL_POLICY_TYPES.join(', ')} (llm and decision need =<model>, optional @<timeoutMs>), "-" before a name to switch it off, or "default".`);
+      throw new Error(`--policies: "${item.trim()}" is not valid. Use ${CALL_POLICY_TYPES.join(', ')} (llm and decision need =<model>, reserves after \">\" as in llm=a>b>c, optional @<timeoutMs>), "-" before a name to switch it off, or "default".`);
     }
-    const config = { ...(m[3] ? { model: m[3] } : {}), ...(m[4] ? { timeoutMs: Number(m[4]) } : {}) };
+    // `a>b>c`: a is the main model, b and c the reserves tried in this order.
+    const [model, ...fallbackModelIds] = (m[3] ?? '').split('>').map(x => x.trim());
+    if (m[3] && (!model || fallbackModelIds.some(x => !x))) throw new Error(`--policies: "${item.trim()}" has an empty model between ">".`);
+    const config = { ...(model ? { model } : {}), ...(fallbackModelIds.length ? { fallbackModelIds } : {}), ...(m[4] ? { timeoutMs: Number(m[4]) } : {}) };
     return { type: type as CallPolicyType, enabled: m[1] !== '-', ...(Object.keys(config).length ? { config } : {}) };
   });
 }
@@ -65,7 +68,7 @@ export function applyPolicyModes(cc: CallConfig, raw: string): CallPolicy[] {
 function policiesSummary(cc: CallConfig): string {
   return effectiveCallPolicies(cc)
     .map(p => {
-      const label = `${p.type}${p.config?.model ? `=${p.config.model}` : ''}${p.config?.timeoutMs ? `@${p.config.timeoutMs}` : ''}${p.config?.mode === 'values' ? ' (values)' : ''}`;
+      const label = `${p.type}${p.config?.model ? `=${[p.config.model, ...(p.config.fallbackModelIds ?? [])].join('>')}` : ''}${p.config?.timeoutMs ? `@${p.config.timeoutMs}` : ''}${p.config?.mode === 'values' ? ' (values)' : ''}`;
       return p.enabled ? label : chalk.gray(`${label} (off)`);
     })
     .join(' > ');
@@ -111,6 +114,8 @@ export function callConfigTraceLines(d: any): string[] {
     const answer = p.status === 'ok' ? `tier ${String(p.tier)}` : `${String(p.status)}${p.error ? ` (${String(p.error)})` : ''}`;
     const adjusted = Object.entries(p.adjusted ?? {}).map(([k, v]) => `${k} ${String(v)}`).join(', ');
     const proposal = p.mode === 'values' ? ` proposed: ${settingsSummary(p.proposed)}${adjusted ? ` [${adjusted}]` : ''}` : '';
+    const tried = (p.attempts ?? []) as { model: string; status: string; reason?: string }[];
+    if (tried.length > 1) out.push(`  ${String(p.type)} tried: ${tried.map(a => `${a.model} ${a.status}${a.reason ? ` (${a.reason})` : ''}`).join(' > ')}`);
     out.push(`  ${String(p.type)} (weight ${String(p.weight)}${p.mode === 'values' ? ', values' : ''}): ${answer}${proposal}`);
   }
   out.push(`${d?.valuesCombined ? 'Values combined from the policies' : 'Values of the tier'}: ${settingsSummary(d?.desired)}`);

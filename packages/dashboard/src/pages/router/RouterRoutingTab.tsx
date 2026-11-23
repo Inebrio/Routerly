@@ -19,6 +19,7 @@ import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../compon
 import { policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
+import { profileLabel } from '../../utils/profiles';
 
 type TargetModel = {
   internalId: string; // for React keys
@@ -374,9 +375,10 @@ export function RouterRoutingTab() {
   // Auto is the intended default; fall back to any built-in, then to any profile.
   const defaultProfileId = profiles.find(p => p.id === 'auto')?.id ?? profiles.find(p => p.builtin)?.id ?? profiles[0]?.id ?? '';
 
+  const nameOfProfile = (id: string) => { const p = profiles.find(x => x.id === id); return p ? profileLabel(t, p) : id; };
   const profileOptions = [
-    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: `${p.label} ${t('routers.routing.form.builtinSuffix')}` })),
-    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: p.label })),
+    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: `${profileLabel(t, p)} ${t('routers.routing.form.builtinSuffix')}` })),
+    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: profileLabel(t, p) })),
   ];
 
   function onSelectMode(next: 'profile' | 'custom') {
@@ -406,7 +408,7 @@ export function RouterRoutingTab() {
         {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
         {draft.isPending && (
           <PendingProfileNotice
-            profileLabel={draft.isCustom ? null : (profiles.find(p => p.id === assignedProfileId)?.label ?? assignedProfileId)}
+            profileLabel={draft.isCustom ? null : (nameOfProfile(assignedProfileId))}
             onDiscard={draft.discard}
           />
         )}
@@ -710,7 +712,7 @@ export function RouterRoutingTab() {
             <span className="badge badge-neutral" style={{ marginRight: 8 }}>{t('privacy.requirements.fromProfile')}</span>
             {privacyRequirementsText(t, profiles.find(p => p.id === assignedProfileId)?.privacyRequirements)}
             <div style={{ color: 'var(--text-muted)', marginTop: 4 }}>
-              {t('privacy.requirements.fromProfileHint', { label: profiles.find(p => p.id === assignedProfileId)?.label ?? assignedProfileId })}
+              {t('privacy.requirements.fromProfileHint', { label: nameOfProfile(assignedProfileId) })}
             </div>
           </div>
         )}

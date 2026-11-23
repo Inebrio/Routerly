@@ -259,3 +259,70 @@ describe('call-config policies, values mode (ROUT-841 v3)', () => {
     expect(d.policies![0]!.adjusted).toEqual({ maxOutputTokens: 'rejected' });
   });
 });
+
+describe('call-config policies, fallback models (ROUT-865)', () => {
+  const miniB = { ...chatModel, id: 'oa/mini-b' } as unknown as ModelConfig;
+  const d2 = (over: Partial<CallPolicyDeps> = {}) => ({ models: async () => [chatModel, miniB, decModel], ...over });
+  const go = (policy: CallPolicy, over: Partial<CallPolicyDeps> = {}) => decideCallConfig(short, cfg([policy, tok]), 'router', { router, deps: deps(d2(over)) });
+  const byModel = (map: Record<string, () => Promise<unknown>>): CallPolicyDeps['chat'] => ((_r: unknown, m: ModelConfig) => (map[m.id] ?? map['*']!)()) as never;
+  const ok = async () => ({ choices: [{ message: { content: '{"tier":"high"}' } }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
+
+  it('main model ok: the reserve is never called', async () => {
+    const chat = vi.fn(byModel({ '*': ok }));
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat });
+    expect(chat).toHaveBeenCalledTimes(1);
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini' });
+    expect(d.policies![0]!.attempts).toHaveLength(1);
+  });
+
+  it('main model error: the first reserve answers, attempts say why', async () => {
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat: byModel({ 'oa/mini': async () => { throw new Error('boom'); }, '*': ok }) });
+    expect(d.tier).toBe('high');
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+    expect(d.policies![0]!.attempts!.map(a => [a.model, a.status])).toEqual([['oa/mini', 'failed'], ['oa/mini-b', 'ok']]);
+  });
+
+  it('main model missing: goes to the reserve', async () => {
+    const d = await go({ type: 'llm', enabled: true, config: { model: 'gone', fallbackModelIds: ['oa/mini-b'] } }, { chat: byModel({ '*': ok }) });
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+  });
+
+  it('a slow main model is aborted and the reserve answers inside the policy timeout', async () => {
+    let seen: AbortSignal | undefined;
+    const slow = (async (_r: unknown, _m: unknown, ctx: { signal?: AbortSignal }) => { seen = ctx.signal; return new Promise(() => undefined); }) as never;
+    const chat = ((r: unknown, m: ModelConfig, c: unknown) => (m.id === 'oa/mini' ? (slow as (...a: unknown[]) => unknown)(r, m, c) : ok())) as never;
+    const t0 = Date.now();
+    const d = await go(llm({ timeoutMs: 1000, fallbackModelIds: ['oa/mini-b'] }), { chat });
+    expect(Date.now() - t0).toBeLessThan(1000);
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+    expect(d.policies![0]!.attempts![0]).toMatchObject({ model: 'oa/mini', status: 'timeout' });
+    expect(seen?.aborted).toBe(true);
+  });
+
+  it('all models slow: timeout, abstention, decision within timeoutMs', async () => {
+    const never = (() => new Promise(() => undefined)) as never;
+    const t0 = Date.now();
+    const d = await go(llm({ timeoutMs: 1000, fallbackModelIds: ['oa/mini-b'] }), { chat: never });
+    expect(Date.now() - t0).toBeLessThan(1400);
+    expect(d.policies![0]!.status).toBe('timeout');
+    expect(d.tier).toBe('low');
+  });
+
+  it('a model that fails the privacy requirements is skipped, the reserve is used', async () => {
+    const chat = vi.fn(byModel({ '*': ok }));
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), {
+      chat,
+      requirements: async () => ({ zeroRetention: true }),
+      models: async () => [chatModel, { ...miniB, effectivePrivacy: { retention: { value: 'zero', source: 'declared', verifiedAt: new Date().toISOString() } } } as never],
+    });
+    expect(d.policies![0]!.attempts![0]).toMatchObject({ model: 'oa/mini', status: 'skipped' });
+    expect(chat).toHaveBeenCalledTimes(1);
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+  });
+
+  it('a decision model as reserve of an llm policy is refused with the type reason', async () => {
+    const d = await go(llm({ fallbackModelIds: ['ts/dec'] }), { chat: byModel({ '*': async () => { throw new Error('down'); } }) });
+    expect(d.policies![0]!.status).toBe('failed');
+    expect(d.policies![0]!.attempts![1]!.reason).toMatch(/decision model/);
+  });
+});

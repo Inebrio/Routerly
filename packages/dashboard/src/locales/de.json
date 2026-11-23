@@ -537,6 +537,12 @@
       "sendTest": "Testanfrage senden",
       "connectClient": "Client verbinden",
       "needsPermission": "Sie haben keine Berechtigung für diesen Schritt: Bitten Sie einen Administrator."
+    },
+    "advancedSettings": "Erweiterte Einstellungen",
+    "modelFallback": {
+      "hint": "Das erste Modell ist das Hauptmodell. Die anderen sind Reserven, die der Reihe nach ausprobiert werden, falls das Hauptmodell ausfällt oder zu langsam ist.",
+      "primary": "Hauptmodell",
+      "remove": "Modell entfernen"
     }
   },
   "profile": {
@@ -1612,7 +1618,6 @@
         "routerNamePlaceholder": "Meine App",
         "passthroughPath": "Pfad",
         "passthroughPathHint": "Wird Teil der URL, die Clients aufrufen: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Erweiterte Einstellungen",
         "ttftTimeout": "TTFT-Timeout (ms)",
         "ttftTimeoutHint": "Wenn ein Modell das erste Antwort-Byte nicht innerhalb dieser Zeit sendet, bricht Routerly ab und versucht den nächsten Kandidaten. Mit Streaming begrenzt es die Wartezeit auf den ersten Chunk, ohne Streaming die Wartezeit auf die gesamte Antwort. Auf 0 setzen, um so lange wie nötig zu warten.",
         "ttftTimeoutLocalWarning": "Lokale Modelle (Ollama, custom): Ein Kaltstart kann ein kurzes Timeout überschreiten und mit \"Upstream provider error\" fehlschlagen. Empfohlen: {{recommended}} ms oder mehr.",
@@ -1622,12 +1627,12 @@
         "moderationFallback": "Fallback bei Moderation",
         "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
         "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Vom Client gewähltes Modell",
+        "honorRequestedModelHint": "Einige Clients lassen den Benutzer das Modell auswählen, zum Beispiel der Picker in Claude Desktop Cowork. Ein: Die Anfrage geht genau an das vom Client gewählte Modell, wenn es zu den Modellen dieses Routers gehört; andernfalls erhält der Client einen Fehler \"Modell nicht verfügbar\". Aus: Das Routing wählt das Modell, und die Wahl des Clients zählt nur, wenn das Routing-Profil die 'Modellpräferenz-Richtlinie' verwendet. 'routerly/ada' lässt immer das Routing wählen.",
+        "honorRequestedModelToggle": "Immer das vom Client gewählte Modell verwenden",
+        "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
+        "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
+        "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
@@ -3464,8 +3469,16 @@
       "title": "Profile",
       "subtitle": "Wiederverwendbare Routing-, Optimizer- und Sicherheitskonfigurationen",
       "noPermission": "Du hast keine Berechtigung, Profile anzuzeigen.",
-      "newProfile": "Neues {{kind}}-Profil",
-      "empty": "Noch keine {{kind}}-Profile.",
+      "newProfile": {
+        "routing": "Neues Routing-Profil",
+        "optimizer": "Neues Optimizer-Profil",
+        "security": "Neues Sicherheitsprofil"
+      },
+      "empty": {
+        "routing": "Es gibt noch keine Routing-Profile.",
+        "optimizer": "Es gibt noch keine Optimizer-Profile.",
+        "security": "Es gibt noch keine Sicherheitsprofile."
+      },
       "builtin": "Integriert",
       "custom": "Benutzerdefiniert",
       "view": "Anzeigen",
@@ -3487,14 +3500,34 @@
       "errors": {
         "loadFailed": "Profile konnten nicht geladen werden",
         "deleteFailed": "Profil konnte nicht gelöscht werden"
+      },
+      "summary": {
+        "routing": "Aktive Richtlinien: {{n}} · {{selector}}",
+        "optimizer": "Aktive Schritte: {{n}}",
+        "security": "Schutzmaßnahmen: {{rules}} · PII-Richtlinien: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisch",
+      "cheap": "Günstig",
+      "fast": "Schnell",
+      "coding": "Programmierung",
+      "optimizer-safe": "Sicher",
+      "optimizer-balanced": "Ausgewogen",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Ausgewogen",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Zurück zu Profile",
-      "newProfileTitle": "Neues {{kind}}-Profil",
+      "newProfileTitle": {
+        "routing": "Neues Routing-Profil",
+        "optimizer": "Neues Optimizer-Profil",
+        "security": "Neues Sicherheitsprofil"
+      },
       "editProfileTitle": "{{label}} bearbeiten",
       "builtinHint": "Integrierte Profile können nicht bearbeitet werden. Klone eines, um es anzupassen.",
-      "assignHint": "{{article}} {{kind}}-Profil kann einer beliebigen Anzahl von Routern zugewiesen werden.",
+      "assignHint": "Dieses Profil kann einer beliebigen Anzahl von Routern zugewiesen werden.",
       "noPermission": "Du hast keine Berechtigung, Profile anzuzeigen.",
       "label": "Bezeichnung",
       "optimizers": "Optimizer",
@@ -3627,11 +3660,6 @@
     "enable": "Aufrufkonfiguration aktivieren",
     "disabled": "Aufrufkonfiguration ist deaktiviert. Anfragen werden mit den vom Client gesendeten Parametern weitergeleitet.",
     "fromProfile": "Vom Profil",
-    "tierColumn": "Komplexität",
-    "unset": "Nicht gesetzt",
-    "clientPolicy": "Clientwert ersetzen für",
-    "keep": "Clientwert behalten",
-    "override": "Mit Router-Wert überschreiben",
     "mediumFromTokens": "Mittel ab (Eingabe-Tokens)",
     "highFromTokens": "Hoch ab (Eingabe-Tokens)",
     "thresholdsHint": "Geschätzte Eingabe-Tokens unter der Mittel-Schwelle gelten als Niedrig, ab der Hoch-Schwelle als Hoch. Leer lassen für die Standardwerte (2000 und 16000).",
@@ -3687,17 +3715,24 @@
       "valuesCombined": "Kombiniert aus den Richtlinien",
       "warning": {
         "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im Erweiterten Modus oder die Spalten der Stufen."
-      }
+      },
+      "attemptStatus": {
+        "ok": "beantwortet",
+        "failed": "fehlgeschlagen",
+        "timeout": "zu langsam",
+        "skipped": "übersprungen"
+      },
+      "attempts": "Versuchte Modelle"
     },
     "editProfile": "Profil bearbeiten",
-    "clientPolicyHint": "Aus: Ein vom Client bereits gesendeter Wert wird beibehalten. Ein: Der Router-Wert ersetzt ihn.",
     "error": {
       "invalid_max_output_tokens": "Max. Ausgabe-Tokens muss eine ganze Zahl zwischen {{min}} und {{max}} sein.",
       "invalid_thresholds": "Die Mittel-Schwelle muss niedriger sein als die Hoch-Schwelle.",
       "duplicate_policy": "Jede Richtlinie darf nur einmal vorkommen.",
       "policy_model_required": "Wählen Sie für jede aktivierte modellbasierte Richtlinie ein Modell.",
       "invalid_policy_timeout": "Die Wartezeit muss zwischen 500 und 60000 ms liegen.",
-      "invalid_policy_mode": "Der erweiterte Modus ist nur für modellbasierte Richtlinien verfügbar."
+      "invalid_policy_mode": "Der erweiterte Modus ist nur für modellbasierte Richtlinien verfügbar.",
+      "invalid_policy_fallback": "Reserve-Modelle müssen sich voneinander und vom Hauptmodell unterscheiden."
     },
     "intro": {
       "what": "Die Aufrufkonfiguration entscheidet WIE das gewählte Modell aufgerufen wird: Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit, abhängig von der geschätzten Größe jeder Anfrage.",
@@ -3705,12 +3740,7 @@
       "when": "Verwenden Sie sie, um kurze Anfragen günstig und schnell zu halten und langen oder Anfragen mit Werkzeugen mehr Raum zu geben."
     },
     "howTier": "Jede Anfrage wird anhand der geschätzten Eingabe-Tokens einer Stufe zugeordnet: Niedrig unter {{mediumFromTokens}}, Mittel ab {{mediumFromTokens}} (oder jede Anfrage mit Werkzeugen), Hoch ab {{highFromTokens}}. Die Einstellungen dieser Stufe werden auf den Aufruf angewendet.",
-    "tierRange": {
-      "low": "Unter {{mediumFromTokens}} Eingabe-Tokens, keine Werkzeuge",
-      "medium": "Ab {{mediumFromTokens}} Eingabe-Tokens oder mit Werkzeugen",
-      "high": "Ab {{highFromTokens}} Eingabe-Tokens"
-    },
-    "clientPolicyExample": "Beispiel: Der Client sendet Max. Ausgabe-Tokens 1000 und die Stufe sagt 512. Aus: 1000 wird gesendet (der Client gewinnt). Ein: 512 wird gesendet (der Router gewinnt).",
+    "tierRange": {},
     "preview": {
       "title": "Vorschau",
       "tokens": "Eingabe-Tokens der Beispielanfrage",
@@ -3724,10 +3754,8 @@
       "outputTokensUnit": "angeforderte Ausgabe-Tokens"
     },
     "warning": {
-      "low_tier_high_effort": "Die Stufe Niedrig fordert Aufwand Hoch an, was dem Zweck von Niedrig widerspricht. Prüfen Sie, ob dies beabsichtigt ist.",
-      "tier_inverted": "{{setting}}: {{lower}} ist höher eingestellt als {{higher}}. Kleinere Anfragen erhalten mehr als größere. Prüfen Sie, ob dies beabsichtigt ist.",
-      "values_nothing_to_propose": "{{policy}} ist im erweiterten Modus, aber keine Stufen-Spalte hat einen Wert: es gibt nichts vorzuschlagen, daher wird nur die Stufe gewählt.",
-      "values_single_cap": "{{policy}} ist im erweiterten Modus, aber nur eine Stufe legt Max. Ausgabe-Tokens fest ({{value}}): das Modell kann es nicht ändern."
+      "values_nothing_to_propose": "{{policy}} ist im erweiterten Modus, aber es wurde keine Einstellung angewendet: es hat nichts vorzuschlagen und wählt nur die Stufe.",
+      "values_single_cap": "{{policy}} ist im erweiterten Modus, aber das Ausgabelimit hat denselben Anfangs- und Endwert ({{value}}): das Modell kann es nicht ändern."
     },
     "evidence": "Um zu sehen, dass es funktioniert, öffnen Sie die Aufrufe in Nutzung: die Aufrufdetails zeigen die Stufe, die Quelle (Router oder Profil) und die angewendeten oder übersprungenen Einstellungen, und der Trace-Eintrag \"router:call-config\" zeigt, wie die Stufe entschieden wurde.",
     "evidenceLink": "Öffnen Sie die Aufrufe dieses Routers in Nutzung",
@@ -3736,26 +3764,24 @@
       "intro": "Wie die Routing-Richtlinien bilden diese eine geordnete Liste: die erste wiegt am stärksten, die letzte am wenigsten. Alle aktivierten werden parallel ausgeführt, dann werden ihre Antworten mit derselben gewichteten Bewertung kombiniert, die das Routing verwendet.",
       "type": {
         "tokens": "Eingabe-Tokens",
-        "llm": "Kleines Chat-Modell",
+        "llm": "KI-Einschätzung",
         "decision": "Entscheidungsmodell"
       },
       "hint": {
-        "tokens": "Mechanisch: zählt die geschätzten Eingabe-Tokens gegenüber den beiden unten stehenden Schwellenwerten. Sofort, kostenlos und immer die sichere Basis.",
-        "llm": "Ein kleines, schnelles Chat-Modell liest die Anfrage und empfiehlt die Komplexität. Es kostet einen zusätzlichen Aufruf (sichtbar in Nutzung und im Trace). Eine kurze Frage kann trotzdem viel Denkaufwand benötigen: diese Richtlinie erkennt das.",
+        "tokens": "Mechanisch: zählt die geschätzten Eingabetokens gegen die beiden untenstehenden Schwellenwerte. Sofort, kostenlos und immer als sichere Basis verfügbar.",
+        "llm": "Ein KI-Modell liest die Anfrage und schätzt ihre Komplexität. Es kostet einen Aufruf pro Anfrage, wähle also ein schnelles, kostengünstiges Modell; füge Reserven hinzu für den Fall, dass es fehlschlägt.",
         "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell."
       },
-      "model": "Modell",
-      "modelPlaceholder": "Wählen Sie ein Modell",
       "timeout": "Maximale Wartezeit (ms)",
-      "moveUp": "Verschiebe {{name}} nach oben",
-      "moveDown": "Verschiebe {{name}} nach unten",
       "combine": "Eine Richtlinie, die fehlschlägt oder zu spät antwortet, bleibt außen vor: die Anfrage wird niemals fehlschlagen, und ohne verwertbare Antwort wird die Stufe anhand der Eingabe-Tokens verwendet.",
       "mode": "Erweiterter Modus: das Modell schlägt die Werte vor",
       "modeHint": {
-        "tier": "Aus: das Modell wählt die Stufe, und die Werte sind die der Stufen-Spalten unten.",
+        "tier": "Aus: Das Modell wählt nur die Stufe, und die angewendeten Einstellungen sind die unten aktivierten.",
         "values": "Ein: das Modell schlägt zusätzlich Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit vor, innerhalb des Bereichs der Werte, die Sie in den Stufen-Spalten eingetragen haben. Die Vorschläge werden positionsabhängig mit den anderen Richtlinien kombiniert, wie die Stufe."
       },
-      "modeRange": "Max. Ausgabe-Tokens zwischen {{min}} und {{max}}."
+      "modeRange": "Max. Ausgabe-Tokens zwischen {{min}} und {{max}}.",
+      "models": "Modelle (Haupt- und Reservemodelle)",
+      "timeoutHint": "Gesamtzeit, die diese Regel warten darf. Sie wird zwischen dem Hauptmodell und den Reserven geteilt."
     },
     "mediumFromOutputTokens": "Mittel ab (angeforderte Ausgabe-Tokens)",
     "highFromOutputTokens": "Hoch ab (angeforderte Ausgabe-Tokens)",
@@ -3763,7 +3789,24 @@
     "outputThresholdsHint": "Optional. Sie zählen die vom Client angefragten Ausgabe-Tokens (maximale Tokens): die höhere Stufe zwischen Eingabe und Ausgabe gewinnt. Leer lassen, um nur die Eingabe-Tokens zu zählen.",
     "howTierOutput": "Die vom Client angefragten Ausgabe-Tokens zählen ebenfalls ({{rules}} Ausgabe-Tokens). Es wird die höhere der beiden Stufen verwendet.",
     "valuesCombined": "Werte aus den Richtlinien kombiniert",
-    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert."
+    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert.",
+    "apply": {
+      "title": "Anzuwendende Einstellungen",
+      "intro": "Wähle aus, welche Einstellungen der Router bei jedem Aufruf setzt. Die von den Regeln gewählte Stufe (niedrig, mittel oder hoch) bestimmt den Wert; deaktivierte Einstellungen werden nicht verändert.",
+      "setting": "{{setting}} anwenden",
+      "override": "Den vom Client gesendeten Wert ersetzen",
+      "hint": {
+        "effort": "Geringer, mittlerer oder hoher Aufwand folgt der von den Regeln gewählten Stufe.",
+        "maxOutputTokens": "Das Limit bewegt sich vom unten angegebenen niedrigsten bis zum höchsten Wert, wenn die Stufe von niedrig zu hoch wechselt.",
+        "verbosity": "Kurze, normale oder detaillierte Antworten folgen der von den Regeln gewählten Stufe."
+      },
+      "cap": {
+        "min": "Von (Tokens)",
+        "max": "Bis (Tokens)"
+      },
+      "custom": "Diese Konfiguration verwendet pro Stufe voreingestellte Werte aus früheren Versionen: {{list}}. Beim Speichern im Dashboard werden sie automatisch übernommen.",
+      "makeAuto": "Automatisieren"
+    }
   },
   "privacy": {
     "title": "Datenschutz",
@@ -3861,7 +3904,8 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Schutzregel",
-        "semantic-intent": "Semantische Absicht"
+        "semantic-intent": "Semantische Absicht",
+        "call-config": "Aufrufkonfiguration"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4013,7 +4057,18 @@
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "deleteConfirm": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt.",
-      "deleteConfirmChildren": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt und untergeordnete Gruppen werden zur übergeordneten Gruppe verschoben."
+      "deleteConfirmChildren": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt und untergeordnete Gruppen werden zur übergeordneten Gruppe verschoben.",
+      "intro": {
+        "title": "Wofür Ausgaben-Gruppen gedacht sind",
+        "body": "Eine Ausgaben-Gruppe sammelt die Router eines Teams, eines Projekts oder eines API-Schlüssels unter einer gemeinsamen Obergrenze. Ihre Ausgaben werden zusammen gezählt und, wenn ein Gruppenlimit erreicht wird, wird jeder Router der Gruppe (und ihrer Untergruppen) abgelehnt, bis das Fenster zurückgesetzt wird.",
+        "steps": {
+          "create": "Erstellen Sie eine Gruppe und geben Sie ihr einen Namen; verschachteln Sie sie unter einer Obergruppe, um Organisation > Team abzubilden.",
+          "assign": "Weisen Sie die router zu, deren Anfragen gegen die Gruppe gezählt werden müssen.",
+          "limit": "Legen Sie ein oder mehrere Limits fest (Kosten, Anfragen oder Tokens) über einen Zeitraum oder ein rollierendes Fenster.",
+          "watch": "Beobachten Sie die Ausgaben hier und öffnen Sie <usageLink>Nutzung</usageLink>, um die Anfragen zu sehen; die Spur einer abgelehnten Anfrage benennt die Gruppe, die sie blockiert hat."
+        }
+      },
+      "emptyAction": "Erstellen Sie die erste Gruppe"
     },
     "form": {
       "newTitle": "Neue Ausgabegruppe",

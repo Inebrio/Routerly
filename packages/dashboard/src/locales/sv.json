@@ -537,6 +537,12 @@
       "sendTest": "Skicka ett testanrop",
       "connectClient": "Anslut en klient",
       "needsPermission": "Du har inte behörighet för det här steget: be en administratör."
+    },
+    "advancedSettings": "Avancerade inställningar",
+    "modelFallback": {
+      "hint": "Den första modellen är huvudmodellen. De andra är reservmodeller och prövas i ordning om huvudmodellen misslyckas eller är för långsam.",
+      "primary": "huvud",
+      "remove": "Ta bort modell"
     }
   },
   "profile": {
@@ -1612,7 +1618,6 @@
         "routerNamePlaceholder": "Min app",
         "passthroughPath": "Sökväg",
         "passthroughPathHint": "Blir del av URL:en som klienter anropar: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Avancerade inställningar",
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Om en modell inte skickar den första svarsbyte inom denna tid avbryter Routerly den och försöker nästa kandidat. Med strömning begränsar den väntan på den första delen; utan strömning väntan på hela svaret. Ställ på 0 för att vänta så länge providern tar.",
         "ttftTimeoutLocalWarning": "Lokala modeller (Ollama, custom): en kallstart kan överskrida en kort timeout och misslyckas med \"Upstream provider error\". Rekommenderat: {{recommended}} ms eller mer.",
@@ -1622,12 +1627,12 @@
         "moderationFallback": "Reserv vid moderering",
         "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
         "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modell vald av klienten",
+        "honorRequestedModelHint": "Vissa klienter låter användaren välja modell, till exempel väljaren i Claude Desktop Cowork. På: förfrågan går till exakt den modell som klienten valde, om det är en av den här routerns modeller; annars får klienten ett felmeddelande \"modell inte tillgänglig\". Av: routningen väljer modellen, och klientens val räknas bara om routningsprofilen använder 'Modellpreferensprincip'. \"routerly/ada\" låter alltid routningen välja.",
+        "honorRequestedModelToggle": "Använd alltid klientens valda modell",
+        "keepModelInToolLoop": "Samma modell under verktygsanvändning",
+        "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
+        "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Skicka även denna routers händelser till dessa kanaler, utöver de kanaler som matchar globalt.",
         "saveChanges": "Spara ändringar",
@@ -3464,8 +3469,16 @@
       "title": "Profiler",
       "subtitle": "Återanvändbara routnings-, optimerar- och säkerhetskonfigurationer",
       "noPermission": "Du har inte behörighet att se profiler.",
-      "newProfile": "Ny {{kind}} profil",
-      "empty": "Inga {{kind}} profiler ännu.",
+      "newProfile": {
+        "routing": "Ny profil för Routning",
+        "optimizer": "Ny profil för Optimerare",
+        "security": "Ny profil för Säkerhet"
+      },
+      "empty": {
+        "routing": "Inga profiler för Routning ännu.",
+        "optimizer": "Inga profiler för Optimerare ännu.",
+        "security": "Inga profiler för Säkerhet ännu."
+      },
       "builtin": "Inbyggd",
       "custom": "Anpassad",
       "view": "Visa",
@@ -3487,14 +3500,34 @@
       "errors": {
         "loadFailed": "Misslyckades att ladda profiler",
         "deleteFailed": "Misslyckades att ta bort profil"
+      },
+      "summary": {
+        "routing": "Aktiva principer: {{n}} · {{selector}}",
+        "optimizer": "Aktiva steg: {{n}}",
+        "security": "Skyddsåtgärder: {{rules}} · PII-policyer: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisk",
+      "cheap": "Billig",
+      "fast": "Snabb",
+      "coding": "Kodning",
+      "optimizer-safe": "Säker",
+      "optimizer-balanced": "Balanserad",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Balanserad",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Tillbaka till profiler",
-      "newProfileTitle": "Ny {{kind}} profil",
+      "newProfileTitle": {
+        "routing": "Ny profil för Routning",
+        "optimizer": "Ny profil för Optimerare",
+        "security": "Ny profil för Säkerhet"
+      },
       "editProfileTitle": "Redigera {{label}}",
       "builtinHint": "Inbyggda profiler kan inte redigeras. Klona en för att anpassa den.",
-      "assignHint": "{{article}} {{kind}} profil kan tilldelas till ett valfritt antal routrar.",
+      "assignHint": "Denna profil kan tilldelas valfritt antal routrar.",
       "noPermission": "Du har inte behörighet att se profiler.",
       "label": "Etikett",
       "optimizers": "Optimerare",
@@ -3627,11 +3660,6 @@
     "enable": "Aktivera anropskonfiguration",
     "disabled": "Anropskonfiguration är avstängd. Förfrågningar vidarebefordras med de parametrar klienten skickade.",
     "fromProfile": "Från profil",
-    "tierColumn": "Komplexitet",
-    "unset": "Ej inställt",
-    "clientPolicy": "Ersätt klientens värde för",
-    "keep": "Behåll klientvärde",
-    "override": "Ersätt med Routerns värde",
     "mediumFromTokens": "Medel från (ingångstokens)",
     "highFromTokens": "Hög från (ingångstokens)",
     "thresholdsHint": "Uppskattade ingångstokens under medelgränsen är låg komplexitet; från höggränsen är de hög. Lämna tomt för standardvärdena (2000 och 16000).",
@@ -3687,17 +3715,24 @@
       "valuesCombined": "Kombinerat från reglerna",
       "warning": {
         "low_tier_high_effort": "Nivå Låg med Ansträngning Hög: tillämpad, inte blockerad. Kontrollera förslagen i avancerat läge eller nivåkolumnerna."
-      }
+      },
+      "attemptStatus": {
+        "ok": "besvarad",
+        "failed": "misslyckades",
+        "timeout": "för långsam",
+        "skipped": "hoppades över"
+      },
+      "attempts": "Försökta modeller"
     },
     "editProfile": "Redigera profil",
-    "clientPolicyHint": "Av: ett värde som klienten redan skickar behålls. På: Routerns värde ersätter det.",
     "error": {
       "invalid_max_output_tokens": "Max antal outputtokens måste vara ett heltal mellan {{min}} och {{max}}.",
       "invalid_thresholds": "Medelgränsen måste vara lägre än höggränsen.",
       "duplicate_policy": "Varje regel kan bara förekomma en gång.",
       "policy_model_required": "Välj en modell för varje aktiverad modellbaserad regel.",
       "invalid_policy_timeout": "Väntetiden måste vara mellan 500 och 60000 ms.",
-      "invalid_policy_mode": "Avancerat läge är endast tillgängligt för modellbaserade regler."
+      "invalid_policy_mode": "Avancerat läge är endast tillgängligt för modellbaserade regler.",
+      "invalid_policy_fallback": "Reservmodeller måste skilja sig från varandra och från huvudmodellen."
     },
     "intro": {
       "what": "Anropskonfiguration avgör HUR den valda modellen anropas: Ansträngning, Max antal outputtokens och Detaljnivå, enligt den uppskattade storleken på varje förfrågan.",
@@ -3705,12 +3740,7 @@
       "when": "Använd det för att hålla korta förfrågningar billiga och snabba, och för att ge långa eller förfrågningar som använder verktyg mer utrymme."
     },
     "howTier": "Varje förfrågan placeras i en nivå utifrån uppskattade ingångstokens: Låg under {{mediumFromTokens}}, Medel från {{mediumFromTokens}} (eller varje förfrågan med verktyg), Hög från {{highFromTokens}}. Inställningarna för den nivån tillämpas på anropet.",
-    "tierRange": {
-      "low": "Under {{mediumFromTokens}} tokens, inga verktyg",
-      "medium": "Från {{mediumFromTokens}} tokens, eller med verktyg",
-      "high": "Från {{highFromTokens}} tokens"
-    },
-    "clientPolicyExample": "Exempel: klienten skickar max tokens 1000 och nivån säger 512. Av: 1000 skickas (klienten vinner). På: 512 skickas (Routern vinner).",
+    "tierRange": {},
     "preview": {
       "title": "Förhandsgranskning",
       "tokens": "Ingångstokens för exempelbegäran",
@@ -3724,10 +3754,8 @@
       "outputTokensUnit": "begärda outputtokens"
     },
     "warning": {
-      "low_tier_high_effort": "Nivå Låg begär Ansträngning Hög, vilket är motsatsen till vad Låg är till för. Kontrollera att detta är avsiktligt.",
-      "tier_inverted": "{{setting}}: {{lower}} är inställt högre än {{higher}}. Mindre förfrågningar får mer än större. Kontrollera att detta är avsiktligt.",
-      "values_nothing_to_propose": "{{policy}} är i avancerat läge, men ingen nivåkolumn har ett värde: det finns inget att föreslå, så den väljer bara nivån.",
-      "values_single_cap": "{{policy}} är i avancerat läge, men bara en nivå sätter Max antal outputtokens ({{value}}): modellen kan inte ändra det."
+      "values_nothing_to_propose": "{{policy}} är i avancerat läge men ingen inställning tillämpas: den har inget att föreslå och väljer bara nivå.",
+      "values_single_cap": "{{policy}} är i avancerat läge, men utgångsgränsen har samma start och slut ({{value}}): modellen kan inte ändra den."
     },
     "evidence": "För att se att det fungerar, öppna anropen i Användning: anropsdetaljen visar nivån, källan (Router eller profil) och vilka inställningar som tillämpades eller hoppades över, och spårposten \"router:call-config\" visar hur nivån bestämdes.",
     "evidenceLink": "Öppna denna Routers anrop i Användning",
@@ -3736,26 +3764,24 @@
       "intro": "Likt routningsreglerna bildar dessa en ordnad lista: den första väger mest, den sista minst. Alla aktiverade körs parallellt, och deras svar kombineras sedan med samma viktade poängsättning som routningen använder.",
       "type": {
         "tokens": "Ingångstokens",
-        "llm": "Liten chattmodell",
+        "llm": "AI-bedömning",
         "decision": "Beslutsmodell"
       },
       "hint": {
-        "tokens": "Mekanisk: räknar de uppskattade ingångstokens mot de två gränsvärdena nedan. Omedelbar, gratis och alltid den säkra basen.",
-        "llm": "En liten, snabb chattmodell läser förfrågan och rekommenderar komplexiteten. Den kostar ett extra anrop (synligt i Användning och i spåret). En kort fråga kan fortfarande behöva mycket resonemang: denna regel ser det.",
+        "tokens": "Mekanisk: räknar de uppskattade inmatningstokens mot de två trösklarna nedan. Omedelbar, gratis och alltid tillgänglig som en säker bas.",
+        "llm": "En AI-modell läser förfrågan och uppskattar dess komplexitet. Den kostar ett anrop per förfrågan, så välj en snabb och billig modell; lägg till reserver om den misslyckas.",
         "decision": "En beslutsmodell (inte en chattmodell) klassificerar förfrågan. Billigare och snabbare än en chattmodell."
       },
-      "model": "Modell",
-      "modelPlaceholder": "Välj en modell",
       "timeout": "Vänta högst (ms)",
-      "moveUp": "Flytta upp {{name}}",
-      "moveDown": "Flytta ner {{name}}",
       "combine": "En regel som misslyckas eller svarar för sent utelämnas: förfrågan misslyckas aldrig, och utan användbart svar används ingångstokensnivån.",
       "mode": "Avancerat läge: modellen föreslår värdena",
       "modeHint": {
-        "tier": "Av: modellen väljer nivån, och värdena är de i nivåkolumnerna nedan.",
+        "tier": "Av: modellen väljer endast nivå, och de inställningar som tillämpas är de som är aktiverade nedan.",
         "values": "På: modellen föreslår även Ansträngning, Max antal outputtokens och Detaljnivå, inom intervallet av värden du fyllde i nivåkolumnerna. Förslagen kombineras med de andra reglerna efter position, likt nivån."
       },
-      "modeRange": "Max antal outputtokens mellan {{min}} och {{max}}."
+      "modeRange": "Max antal outputtokens mellan {{min}} och {{max}}.",
+      "models": "Modeller (huvud och reserver)",
+      "timeoutHint": "Total tid denna regel får vänta. Den delas mellan huvudmodellen och reserverna."
     },
     "mediumFromOutputTokens": "Medel från (begärda outputtokens)",
     "highFromOutputTokens": "Hög från (begärda outputtokens)",
@@ -3763,7 +3789,24 @@
     "outputThresholdsHint": "Valfritt. De räknar de outputtokens som klienten begär (max tokens): den högre nivån mellan ingångs- och outputtrösklarna vinner. Lämna tomt för att endast räkna ingångstokens.",
     "howTierOutput": "De outputtokens som klienten begär räknas också ({{rules}} outputtokens). Den högre av de två nivåerna används.",
     "valuesCombined": "Värden kombinerade från reglerna",
-    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream."
+    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream.",
+    "apply": {
+      "title": "Vad som ska tillämpas",
+      "intro": "Välj vilka inställningar routern ska sätta för varje anrop. Nivån som reglerna bestämmer (låg, medel eller hög) väljer värdet; inställningar som är avstängda påverkas inte.",
+      "setting": "Tillämpa {{setting}}",
+      "override": "Ersätt värdet som skickats av klienten",
+      "hint": {
+        "effort": "Låg, medel eller hög ansträngning följer nivån som reglerna bestämmer.",
+        "maxOutputTokens": "Gränsen går från lägsta till högsta värdet nedan när nivån går från låg till hög.",
+        "verbosity": "Korta, normala eller detaljerade svar följer nivån som reglerna bestämmer."
+      },
+      "cap": {
+        "min": "Från (tokens)",
+        "max": "Till (tokens)"
+      },
+      "custom": "Denna konfiguration använder nivåspecifika värden som sattes innan denna version: {{list}}. Att spara från instrumentpanelen gör dem automatiska.",
+      "makeAuto": "Automatisera"
+    }
   },
   "privacy": {
     "title": "Integritet",
@@ -3861,7 +3904,8 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantisk avsikt"
+        "semantic-intent": "Semantisk avsikt",
+        "call-config": "Anropskonfiguration"
       },
       "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4013,7 +4057,18 @@
       "edit": "Redigera",
       "delete": "Ta bort",
       "deleteConfirm": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen.",
-      "deleteConfirmChildren": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen, och dess undergrupper flyttas upp till dess förälder."
+      "deleteConfirmChildren": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen, och dess undergrupper flyttas upp till dess förälder.",
+      "intro": {
+        "title": "Vad kostnadsgrupper är till för",
+        "body": "En kostnadsgrupp samlar routrar från ett team, ett projekt eller en API-nyckel under ett gemensamt tak. Deras kostnader räknas tillsammans och när en gruppgräns uppnås nekas varje router i gruppen (och i dess undergrupper) tills fönstret återställs.",
+        "steps": {
+          "create": "Skapa en grupp och ge den ett namn; placera den under en överordnad grupp för att modellera organisation > team.",
+          "assign": "Tilldela de routrar vars begäranden ska räknas mot gruppen.",
+          "limit": "Ställ in en eller flera begränsningar (kostnad, förfrågningar eller tokener) över en period eller ett rullande fönster.",
+          "watch": "Se förbrukningen här och öppna <usageLink>Användning</usageLink> för att se begärandena; spåret av en nekad begäran anger vilken grupp som blockerade den."
+        }
+      },
+      "emptyAction": "Skapa den första gruppen"
     },
     "form": {
       "newTitle": "Ny utgiftsgrupp",

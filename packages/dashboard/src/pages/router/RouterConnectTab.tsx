@@ -205,7 +205,7 @@ message = client.messages.create(
               <p style={SECTION_TEXT}>
                 <Trans
                   i18nKey="routers.general.connect.curlHint"
-                  components={{ usageLink: can('report:read') ? <Link to="/dashboard/usage" /> : <span /> }}
+                  components={{ usageLink: can('report:read') ? <Link to="/dashboard/usage" className="inline-link" /> : <span /> }}
                 />
               </p>
               <CopyBlock text={`curl ${openaiBase}/chat/completions \\

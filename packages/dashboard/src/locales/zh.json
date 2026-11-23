@@ -537,6 +537,12 @@
       "sendTest": "发送测试请求",
       "connectClient": "连接客户端",
       "needsPermission": "您没有执行此步骤的权限：请联系管理员。"
+    },
+    "advancedSettings": "高级设置",
+    "modelFallback": {
+      "hint": "第一个模型为主模型。其余为备份，会按顺序尝试，当主模型失败或太慢时使用。",
+      "primary": "主",
+      "remove": "移除模型"
     }
   },
   "profile": {
@@ -1612,7 +1618,6 @@
         "routerNamePlaceholder": "我的应用",
         "passthroughPath": "路径",
         "passthroughPathHint": "成为客户端调用的 URL 的一部分: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "高级设置",
         "ttftTimeout": "TTFT超时(毫秒)",
         "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。流式传输时限制等待第一个数据块的时间；非流式时限制等待完整响应的时间。设置为0以等待提供商需要的时间。",
         "ttftTimeoutLocalWarning": "本地模型（Ollama、custom）：冷启动可能超过较短的超时时间，并以 \"Upstream provider error\" 失败。建议：{{recommended}} 毫秒或更高。",
@@ -1622,12 +1627,12 @@
         "moderationFallback": "审核拒绝时的回退",
         "moderationFallbackHint": "当提供商因内容政策拒绝请求时(返回错误或在回答中带有拒绝标记),将尝试此路由器中其他提供商的另一个模型(最多两个)。关闭:客户端收到原始拒绝。被拒绝的提示词会发送给替代模型。",
         "moderationFallbackToggle": "审核拒绝时切换模型",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "客户端选择的模型",
+        "honorRequestedModelHint": "某些客户端允许用户选择模型，例如 Claude Desktop Cowork 中的选择器。开启：如果客户端选择的模型是该 Router 的模型之一，请求将直接发送到该模型；否则客户端会收到“模型不可用”的错误。关闭：由路由决定模型，只有当路由配置文件使用 '模型偏好策略' 时，客户端的选择才会被考虑。routerly/ada 始终由路由选择模型。",
+        "honorRequestedModelToggle": "始终使用客户端所选模型",
+        "keepModelInToolLoop": "工具使用期间使用相同模型",
+        "keepModelInToolLoopHint": "当模型使用工具（例如网络搜索）时，客户端会运行该工具并将结果作为新请求发送回来，所以一个回答可能需要几轮。开启：每一轮都发送到第一轮选择的模型，不再重新路由，因此回答不会中途更换模型且更快。如果该模型不再可用，则重新进行路由。关闭：每一轮都会重新路由，可能由不同模型回答。",
+        "keepModelInToolLoopToggle": "为每一轮保持相同模型",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
@@ -3464,8 +3469,16 @@
       "title": "配置文件",
       "subtitle": "可重用的路由、优化器和安全配置",
       "noPermission": "您没有权限查看配置文件。",
-      "newProfile": "新建 {{kind}} 配置文件",
-      "empty": "还没有 {{kind}} 配置文件。",
+      "newProfile": {
+        "routing": "创建新的路由配置文件",
+        "optimizer": "创建新的优化器配置文件",
+        "security": "创建新的安全配置文件"
+      },
+      "empty": {
+        "routing": "还没有路由配置文件。",
+        "optimizer": "还没有优化器配置文件。",
+        "security": "还没有安全配置文件。"
+      },
       "builtin": "内置",
       "custom": "自定义",
       "view": "查看",
@@ -3487,14 +3500,34 @@
       "errors": {
         "loadFailed": "未能加载配置文件",
         "deleteFailed": "未能删除配置文件"
+      },
+      "summary": {
+        "routing": "已激活的策略：{{n}} · {{selector}}",
+        "optimizer": "已启用的步骤：{{n}}",
+        "security": "防护措施：{{rules}} · PII 策略：{{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "自动",
+      "cheap": "节省",
+      "fast": "快速",
+      "coding": "编程",
+      "optimizer-safe": "安全",
+      "optimizer-balanced": "平衡",
+      "optimizer-aggressive": "激进",
+      "balanced": "平衡",
+      "offline": "离线"
     },
     "form": {
       "backToProfiles": "返回配置文件",
-      "newProfileTitle": "新建 {{kind}} 配置文件",
+      "newProfileTitle": {
+        "routing": "创建新的路由配置文件",
+        "optimizer": "创建新的优化器配置文件",
+        "security": "创建新的安全配置文件"
+      },
       "editProfileTitle": "编辑 {{label}}",
       "builtinHint": "内置配置文件无法编辑。克隆一个以定制它。",
-      "assignHint": "{{article}} {{kind}} 配置文件可以分配给任意数量的路由器。",
+      "assignHint": "此配置文件可以分配给任意数量的 Router。",
       "noPermission": "您没有权限查看配置文件。",
       "label": "标签",
       "optimizers": "优化器",
@@ -3627,11 +3660,6 @@
     "enable": "启用调用配置",
     "disabled": "调用配置已关闭。请求将使用客户端发送的参数转发。",
     "fromProfile": "来自配置文件",
-    "tierColumn": "复杂性",
-    "unset": "未设置",
-    "clientPolicy": "替换客户端的值：",
-    "keep": "保留客户端的值",
-    "override": "用路由器的值覆盖",
     "mediumFromTokens": "中 起始于（输入令牌）",
     "highFromTokens": "高 起始于（输入令牌）",
     "thresholdsHint": "估算的输入令牌数低于中阈值为低复杂性；达到高阈值则为高复杂性。留空以使用默认值（2000 和 16000）。",
@@ -3687,17 +3715,24 @@
       "valuesCombined": "由策略合并",
       "warning": {
         "low_tier_high_effort": "层级 低 且 推理努力 为 高：已应用，未被阻止。检查高级模式提案或层级列。"
-      }
+      },
+      "attemptStatus": {
+        "ok": "已回答",
+        "failed": "失败",
+        "timeout": "超时",
+        "skipped": "已跳过"
+      },
+      "attempts": "已尝试的模型"
     },
     "editProfile": "编辑配置文件",
-    "clientPolicyHint": "关：保留客户端已经发送的值。开：用路由器的值替换它。",
     "error": {
       "invalid_max_output_tokens": "最大输出令牌数必须是介于 {{min}} 与 {{max}} 之间的整数。",
       "invalid_thresholds": "中阈值必须低于高阈值。",
       "duplicate_policy": "每个策略只能出现一次。",
       "policy_model_required": "为每个启用的基于模型的策略选择一个模型。",
       "invalid_policy_timeout": "等待时间必须在 500 到 60000 毫秒之间。",
-      "invalid_policy_mode": "高级模式仅适用于基于模型的策略。"
+      "invalid_policy_mode": "高级模式仅适用于基于模型的策略。",
+      "invalid_policy_fallback": "备份模型必须彼此不同，且与主模型不同。"
     },
     "intro": {
       "what": "调用配置决定如何调用所选模型：根据每个请求的估算大小决定推理努力、最大输出令牌数和详尽程度。",
@@ -3705,12 +3740,7 @@
       "when": "用于让短请求保持低成本和快速，并为长请求或使用工具的请求提供更多空间。"
     },
     "howTier": "每个请求根据估算的输入令牌数被分配到一个层级：低：低于 {{mediumFromTokens}}；中：从 {{mediumFromTokens}} 起（或任何带工具的请求）；高：从 {{highFromTokens}} 起。调用时应用该层级的设置。",
-    "tierRange": {
-      "low": "低：少于 {{mediumFromTokens}} 个令牌，且无工具",
-      "medium": "中：从 {{mediumFromTokens}} 个令牌起，或使用工具",
-      "high": "高：从 {{highFromTokens}} 个令牌起"
-    },
-    "clientPolicyExample": "示例：客户端发送最大输出令牌数 1000，而层级规定 512。关：发送 1000（客户端胜出）。开：发送 512（路由器胜出）。",
+    "tierRange": {},
     "preview": {
       "title": "预览",
       "tokens": "示例请求的输入令牌数",
@@ -3724,10 +3754,8 @@
       "outputTokensUnit": "请求的输出令牌数"
     },
     "warning": {
-      "low_tier_high_effort": "低层级要求推理努力为高，这与低层级的目的相悖。请确认这是有意的。",
-      "tier_inverted": "{{setting}}：{{lower}} 被设置得高于 {{higher}}。较小的请求得到的比更大的请求更多。请确认这是有意的。",
-      "values_nothing_to_propose": "{{policy}} 处于高级模式，但没有任何层级列有值：没有可提议的内容，因此它只选择层级。",
-      "values_single_cap": "{{policy}} 处于高级模式，但只有一个层级设置了最大输出令牌数（{{value}}）：模型无法更改它。"
+      "values_nothing_to_propose": "{{policy}} 处于高级模式，但没有应用任何设置：它无法提出具体值，只会选择等级。",
+      "values_single_cap": "{{policy}} 处于高级模式，但输出上限的起始值与结束值相同（{{value}}）：模型无法修改它。"
     },
     "evidence": "要查看其是否生效，请在 使用 中打开调用：调用详情显示层级、来源（路由器或配置文件）以及已应用或跳过的设置，且跟踪条目 \"router:call-config\" 显示层级是如何决定的。",
     "evidenceLink": "在 使用 中打开此路由器的调用",
@@ -3736,26 +3764,24 @@
       "intro": "与路由策略类似，这些组成一个有序列表：第一个权重最大，最后一个权重最小。所有启用的策略并行运行，然后它们的答案按路由使用的相同加权评分进行合并。",
       "type": {
         "tokens": "输入令牌",
-        "llm": "小型对话模型",
+        "llm": "AI 评估",
         "decision": "决策模型"
       },
       "hint": {
-        "tokens": "机械：将估算的输入令牌数与下面两个阈值比较。即时、免费，始终是安全的基础。",
-        "llm": "一个小型、快速的对话模型会读取请求并建议复杂性。它会产生一次额外调用（在 使用 和 跟踪 中可见）。一个简短的问题仍可能需要大量推理：该策略能识别到这一点。",
+        "tokens": "机械式：根据下方的两个阈值统计估计的输入令牌数。即时、免费且始终可用，作为安全基础。",
+        "llm": "由 AI 模型读取请求并评估其复杂度。每次请求消耗一次调用，因此请选择快速且廉价的模型；并添加备份以防失败。",
         "decision": "决策模型（非对话模型）对请求进行分类。比对话模型更便宜且更快。"
       },
-      "model": "模型",
-      "modelPlaceholder": "选择模型",
       "timeout": "最多等待（毫秒）",
-      "moveUp": "将 {{name}} 上移",
-      "moveDown": "将 {{name}} 下移",
       "combine": "失败或响应过慢的策略将被忽略：请求不会因此失败，若无可用答案则使用基于输入令牌的层级。",
       "mode": "高级模式：模型提议数值",
       "modeHint": {
-        "tier": "关：模型只选择层级，数值取自下方的层级列。",
+        "tier": "关闭：模型仅选择等级，实际应用的设置为下方启用的那些。",
         "values": "开：模型还会在您在层级列中填写的数值范围内提议推理努力、最大输出令牌数和详尽程度。提案按位置与其他策略合并，类似层级的合并方式。"
       },
-      "modeRange": "最大输出令牌数在 {{min}} 到 {{max}} 之间。"
+      "modeRange": "最大输出令牌数在 {{min}} 到 {{max}} 之间。",
+      "models": "模型（主模型与备份）",
+      "timeoutHint": "此规则允许的总等待时间。主模型与备份共享该时间。"
     },
     "mediumFromOutputTokens": "中 起始于（请求的输出令牌数）",
     "highFromOutputTokens": "高 起始于（请求的输出令牌数）",
@@ -3763,7 +3789,24 @@
     "outputThresholdsHint": "可选。它们统计客户端请求的输出令牌数（最大令牌数）：输入与输出中较高的层级生效。留空则仅计输入令牌。",
     "howTierOutput": "客户端请求的输出令牌也会计入（{{rules}} 输出令牌）。使用两者中较高的层级。",
     "valuesCombined": "由策略合并的数值",
-    "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。"
+    "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。",
+    "apply": {
+      "title": "要应用的设置",
+      "intro": "选择 Router 在每次调用时设置的内容。规则决定的等级（低、中或高）会选择具体数值；未启用的设置将保持不变。",
+      "setting": "应用 {{setting}}",
+      "override": "替换客户端发送的值",
+      "hint": {
+        "effort": "低、中或高的努力程度随规则确定的等级而定。",
+        "maxOutputTokens": "随着等级从低到高，上限将从下方的最低值变为最高值。",
+        "verbosity": "简短、正常或详细的回答随规则确定的等级而定。"
+      },
+      "cap": {
+        "min": "起始（令牌）",
+        "max": "结束（令牌）"
+      },
+      "custom": "此配置使用在此版本之前设置的逐级值：{{list}}。从仪表板保存后将使其自动化。",
+      "makeAuto": "设为自动"
+    }
   },
   "privacy": {
     "title": "隐私",
@@ -3861,7 +3904,8 @@
         "candidate": "候选",
         "routing-llm": "路由 LLM",
         "guardrail": "安全阈值",
-        "semantic-intent": "语义意图"
+        "semantic-intent": "语义意图",
+        "call-config": "调用配置"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4013,7 +4057,18 @@
       "edit": "编辑",
       "delete": "删除",
       "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",
-      "deleteConfirmChildren": "删除消费组“{{name}}”？其 Router 将不再受其上限制约，子组将上移到其父级。"
+      "deleteConfirmChildren": "删除消费组“{{name}}”？其 Router 将不再受其上限制约，子组将上移到其父级。",
+      "intro": {
+        "title": "花费分组的用途是什么",
+        "body": "一个花费分组将一个团队、一个项目或一个 API 密钥下的 router 集合在一个共同上限之下。它们的总花费会被一起计入；当分组达到上限时，分组内的每个 router（及其子分组中的 router）都会被拒绝，直到时间窗口重置。",
+        "steps": {
+          "create": "创建一个分组并给它命名；将其嵌套在父分组下以建模组织 > 团队。",
+          "assign": "将需要计入分组请求的 router 分派给该分组。",
+          "limit": "在一个周期或滚动窗口内设置一个或多个限制（成本、请求或令牌）。",
+          "watch": "在此处查看花费，并打开 <usageLink>使用</usageLink> 以查看请求；被拒绝请求的痕迹会标注阻止该请求的分组。"
+        }
+      },
+      "emptyAction": "创建第一个分组"
     },
     "form": {
       "newTitle": "新建消费组",
