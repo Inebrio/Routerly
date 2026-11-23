@@ -162,6 +162,32 @@ const BCRYPT_ROUNDS = 12;
 
 const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
 
+const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'pricingTiers'] as const;
+
+/**
+ * ROUT-661: GET returns pricing as `cost: {...}`; accept the same shape on POST/PUT by hoisting it
+ * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns an error message or null.
+ */
+function hoistNestedCost(body: Record<string, unknown>): string | null {
+  if (body.cost === undefined) return null;
+  const cost = body.cost;
+  if (cost === null || typeof cost !== 'object' || Array.isArray(cost)) return 'cost must be an object';
+  for (const [key, value] of Object.entries(cost as Record<string, unknown>)) {
+    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return `cost.${key} is not supported`;
+    if (key === 'pricingTiers') {
+      if (!Array.isArray(value)) return 'cost.pricingTiers must be an array';
+    } else if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      return `cost.${key} must be a non-negative number`;
+    }
+    if (body[key] !== undefined && JSON.stringify(body[key]) !== JSON.stringify(value)) {
+      return `${key} given both flat and in cost with different values`;
+    }
+    body[key] = value;
+  }
+  delete body.cost;
+  return null;
+}
+
 /**
  * Catalog sync only skips fields pinned in fieldOverrides. A client that sends no `fieldOverrides`
  * (CLI, raw API) has set its explicit values on purpose: pin the ones that are new or differ from
@@ -1060,6 +1086,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const issue = parsedBody.error.issues[0]!;
       return reply.status(400).send({ error: `${issue.path.join('.') || 'body'}: ${issue.message}` });
     }
+    const costError = hoistNestedCost(req.body as Record<string, unknown>);
+    if (costError) return reply.status(400).send({ error: costError });
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -1201,6 +1229,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   }>('/api/models/:id', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
+    const costError = hoistNestedCost(req.body as Record<string, unknown>);
+    if (costError) return reply.status(400).send({ error: costError });
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }

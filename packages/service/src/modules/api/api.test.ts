@@ -4772,6 +4772,50 @@ describe('PUT /api/models/:id', () => {
     expect(res.statusCode).toBe(200)
   })
 
+  describe('nested cost (ROUT-661)', () => {
+    const put = async (payload: unknown) => {
+      setupAdminAuth()
+      const inst = { id: 'gpt4', connectionId: 'conn-for-gpt4', upstreamModelId: 'gpt4', cost: { inputPerMillion: 5, outputPerMillion: 15 }, contextWindow: 0 }
+      const conn = { id: 'conn-for-gpt4', providerId: 'openai', label: 'GPT-4', credentials: {}, endpoint: 'https://api.openai.com/v1', enabled: true }
+      mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'instances' ? [inst] : t === 'connections' ? [conn] : []))
+      mockWriteConfig.mockResolvedValue(undefined)
+      const app = await buildApp()
+      const res = await app.inject({
+        method: 'PUT', url: '/api/models/gpt4',
+        headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+        payload: JSON.stringify(payload),
+      })
+      await app.close()
+      return res
+    }
+
+    it('applies cost.cachePerMillion like the flat field', async () => {
+      const res = await put({ cost: { cachePerMillion: 1.5 } })
+      expect(res.statusCode).toBe(200)
+      const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as Array<{ cost: Record<string, number> }>
+      expect(written[0]!.cost).toMatchObject({ inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 1.5 })
+    })
+
+    it('rejects invalid nested cost with 400 naming the field', async () => {
+      for (const [cost, re] of [
+        ['x', /cost must be an object/],
+        [{ cachePerMillion: -1 }, /cost\.cachePerMillion/],
+        [{ cachePerMillion: 'a' }, /cost\.cachePerMillion/],
+        [{ foo: 1 }, /cost\.foo/],
+      ] as const) {
+        const res = await put({ cost })
+        expect(res.statusCode).toBe(400)
+        expect(res.json().error).toMatch(re)
+      }
+    })
+
+    it('rejects a flat and nested value that disagree', async () => {
+      const res = await put({ cachePerMillion: 2, cost: { cachePerMillion: 1 } })
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error).toMatch(/cachePerMillion/)
+    })
+  })
+
   it('ROUT-791: full pricing body keeps cache prices it omits; null removes cachePerMillion; tiers are replaced', async () => {
     const tier = { metric: 'context_tokens', above: 200000, inputPerMillion: 1, outputPerMillion: 2 }
     const run = async (payload: Record<string, unknown>) => {
