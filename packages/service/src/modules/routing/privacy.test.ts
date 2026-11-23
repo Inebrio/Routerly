@@ -276,6 +276,16 @@ describe('buildPrivacyDiagnostics', () => {
     expect(d.destinations.every((x) => !x.eligible)).toBe(true)
   })
 
+  it('call configuration: main model and reserves are destinations only while enabled; policy off = none', async () => {
+    seed({ a: undefined, m: undefined, r1: undefined, r2: undefined })
+    const callConfig = (over: object = {}, enabled = true) => ({ enabled, tiers: {}, policies: [{ type: 'llm', enabled: true, config: { model: 'm', fallbackModelIds: ['r1', 'r2'] }, ...over }] })
+    const mkc = (cc: object) => mk({ models: [{ modelId: 'a' }], privacyRequirements: { zeroRetention: true }, callConfig: cc as any })
+    const roles = async (r: RouterConfig) => (await buildPrivacyDiagnostics(r)).destinations.filter((x) => x.role === 'call-config').map((x) => x.modelId)
+    expect(await roles(mkc(callConfig()))).toEqual(['m', 'r1', 'r2'])
+    expect(await roles(mkc(callConfig({}, false)))).toEqual([])
+    expect(await roles(mkc(callConfig({ enabled: false })))).toEqual([])
+  })
+
   it('flags a passthrough-kind router with the sentinel as unverifiable under active requirements', async () => {
     seed({})
     const r = mk({ kind: 'passthrough', models: [{ modelId: PASSTHROUGH_MODEL_ID }], privacyRequirements: { noTraining: true } })

@@ -1465,7 +1465,7 @@ Examples:
     .option('--verbosity <level>', 'Verbosity for --tier: low, medium, high or unset')
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
-    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[@ms], decision=<model>[@ms]; "-" before a name switches it off; "default" = tokens only')
+    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[>reserve...][@ms], decision=<model>[>reserve...][@ms]; "-" before a name switches it off; "default" = tokens only')
     .option('--policy-mode <list>', 'Mode of the model policies: llm=values,decision=tier (values = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; tier = default)')
     .option('--medium-from-output-tokens <n|none>', 'Output tokens requested by the client (max_tokens) from which the tier is at least medium; none = not used')
     .option('--high-from-output-tokens <n|none>', 'Output tokens requested by the client from which the tier is high; none = not used')
@@ -1474,6 +1474,7 @@ Examples:
     .addHelpText('after', `
 Examples:
   routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserve after ">", tried in order
   routerly router call-config set my-api --policy-mode llm=values
   routerly router call-config set my-api --high-from-output-tokens 16000
   routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
