@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Aktualizovat seznam poskytovatelů",
+        "failed": "Seznam modelů poskytovatele není dostupný: {{reason}}. Přítomnost u poskytovatele nelze ověřit.",
+        "unsupported": "Tento poskytovatel nemá seznam modelů, který by Routerly mohl číst: přítomnost u poskytovatele nelze ověřit.",
+        "syncSkipped": "Seznam poskytovatele se nepodařilo načíst ({{reason}}): nic nebylo změněno."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Spustit kontrolu shody"
       },
       "pagination": {
-        "previous": "← Předchozí",
-        "next": "Další →",
-        "pageOf": "Stránka {{page}} z {{totalPages}}",
         "total": "({{count}} model)",
         "total_other": "({{count}} modelů)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "není dostupný u poskytovatele"
         },
         "usedBy": "Používají: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Nabízeno, nepřidáno"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Dosud neověřeno: spusťte kontrolu shody pro ověření schopností tohoto modelu.",
         "error": "Kontrola shody selhala: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Rozhodnutí",
+        "unknown": "Nezařazeno",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Řeč (TTS)",
+        "transcription": "Přepis",
+        "image": "Obrázek",
+        "video": "Video",
+        "moderation": "Moderace",
+        "responses_only": "Pouze Responses API"
+      },
+      "unusable": "Nepoužitelné pro routery: {{kind}}",
+      "unusableBadge": "Nepoužitelné",
+      "offeredNote": "V katalogu",
+      "notInCatalog": "Není v katalogu: je třeba zadat cenu",
+      "addFromForm": "Přidat z formuláře",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Poslední test",
+        "actions": "Akce"
+      },
+      "filters": {
+        "allKinds": "Všechny typy"
+      },
+      "test": {
+        "ok": "Funguje ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Poskytovatel nenabízí",
+          "not_chat_model": "Není Chat modelem: funguje pouze přes jiné API",
+          "requires_audio": "Vyžaduje zvukový vstup nebo výstup",
+          "unsupported_parameter": "Model nepřijímá některý parametr požadavku",
+          "auth_failed": "Poskytovatel zamítl klíč",
+          "rate_limited": "Překročen limit požadavků: zkuste to později",
+          "unreachable": "Poskytovatel nedostupný",
+          "not_testable": "Nelze otestovat ({{kind}})",
+          "upstream_error": "Poskytovatel vrátil chybu"
+        }
+      },
+      "bulk": {
+        "test": "Otestovat",
+        "testDone": "Test dokončen: {{ok}} funguje, {{failed}} selhalo, {{skipped}} nelze otestovat.",
+        "verify": "Ověřit shodu",
+        "verifyConfirm": "Kontrola shody pošle každému ze {{count}} Chat modelů několik požadavků a spotřebuje tokeny. Pokračovat?",
+        "verifyDone": "Kontrola shody dokončena: {{ok}} úspěšných, {{failed}} selhalo.",
+        "verifyNone": "Kontrola shody se provádí pouze na Chat modelech: žádný není vybrán.",
+        "removeConfirm": "Odebrat {{count}} vybraných modelů? Routery, které je používají, o ně přijdou.",
+        "removeDone": "Odebráno {{ok}}, selhalo {{failed}}.",
+        "add": "Přidat",
+        "addDone": "Přidáno {{added}}, přeskočeno {{skipped}}.",
+        "addFailed": "Přidání modelů selhalo",
+        "formOnly": "Modely, které nejsou v katalogu, se přidávají přes formulář"
       }
     }
   },

@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "รีเฟรชรายการผู้ให้บริการ",
+        "failed": "รายการโมเดลของผู้ให้บริการไม่พร้อมใช้งาน: {{reason}}. ไม่สามารถยืนยันการมีอยู่ที่ผู้ให้บริการได้.",
+        "unsupported": "ผู้ให้บริการนี้ไม่มีรายการโมเดลที่ Routerly อ่านได้: ไม่สามารถยืนยันการมีอยู่ที่ผู้ให้บริการได้.",
+        "syncSkipped": "ไม่สามารถอ่านรายการผู้ให้บริการได้ ({{reason}}): ไม่มีการเปลี่ยนแปลงใดๆ."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "รันทดสอบความถูกต้อง"
       },
       "pagination": {
-        "previous": "← ก่อนหน้า",
-        "next": "ถัดไป →",
-        "pageOf": "หน้า {{page}} ของ {{totalPages}}",
         "total": "({{count}} รุ่น)",
         "total_other": "({{count}} รุ่น)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ผู้ให้บริการไม่มีให้บริการนี้"
         },
         "usedBy": "ใช้งานโดย: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "มีในผู้ให้บริการ แต่ยังไม่ได้เพิ่ม"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "ยังไม่ได้ตรวจสอบ: รันทดสอบความถูกต้องเพื่อพิสูจน์ความสามารถของโมเดลนี้",
         "error": "การทดสอบความถูกต้องล้มเหลว: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "ตัดสินใจ",
+        "unknown": "ไม่ได้จัดประเภท",
+        "realtime": "Realtime",
+        "audio": "เสียง",
+        "speech": "เสียงพูด (TTS)",
+        "transcription": "ถอดเสียง",
+        "image": "ภาพ",
+        "video": "วิดีโอ",
+        "moderation": "การตรวจสอบเนื้อหา",
+        "responses_only": "เฉพาะ Responses API"
+      },
+      "unusable": "ไม่สามารถใช้กับเราเตอร์ได้: {{kind}}",
+      "unusableBadge": "ไม่สามารถใช้ได้",
+      "offeredNote": "อยู่ในแคตาล็อก",
+      "notInCatalog": "ไม่อยู่ในแคตาล็อก: ต้องใส่ราคา",
+      "addFromForm": "เพิ่มจากแบบฟอร์ม",
+      "columns": {
+        "kind": "ประเภท",
+        "lastTest": "ทดสอบล่าสุด",
+        "actions": "การดำเนินการ"
+      },
+      "filters": {
+        "allKinds": "ทุกประเภท"
+      },
+      "test": {
+        "ok": "ใช้งานได้ ({{ms}} มิลลิวินาที)",
+        "code": {
+          "model_not_offered": "ผู้ให้บริการไม่เสนอโมเดลนี้",
+          "not_chat_model": "ไม่ใช่โมเดล Chat: ใช้งานได้ผ่าน API อื่นเท่านั้น",
+          "requires_audio": "ต้องการอินพุตหรือเอาต์พุตเสียง",
+          "unsupported_parameter": "พารามิเตอร์คำขอไม่รองรับโดยโมเดลนี้",
+          "auth_failed": "ผู้ให้บริการปฏิเสธคีย์",
+          "rate_limited": "ถึงขีดจำกัดคำขอ: โปรดลองใหม่ภายหลัง",
+          "unreachable": "ไม่สามารถติดต่อผู้ให้บริการได้",
+          "not_testable": "ไม่สามารถทดสอบได้ ({{kind}})",
+          "upstream_error": "ผู้ให้บริการตอบกลับด้วยข้อผิดพลาด"
+        }
+      },
+      "bulk": {
+        "test": "ทดสอบ",
+        "testDone": "การทดสอบเสร็จสิ้น: {{ok}} ใช้งานได้, {{failed}} ล้มเหลว, {{skipped}} ไม่สามารถทดสอบได้.",
+        "verify": "ตรวจสอบความสอดคล้อง",
+        "verifyConfirm": "การตรวจสอบความสอดคล้องจะส่งคำขอหลายรายการไปยังโมเดล Chat ทั้ง {{count}} ตัว และจะใช้โทเค็น ดำเนินการต่อหรือไม่?",
+        "verifyDone": "การตรวจสอบความสอดคล้องเสร็จสิ้น: {{ok}} ผ่าน, {{failed}} ล้มเหลว.",
+        "verifyNone": "การตรวจสอบความสอดคล้องทำงานเฉพาะกับโมเดล Chat: ไม่มีโมเดลที่ถูกเลือก.",
+        "removeConfirm": "ลบ {{count}} โมเดลที่เลือกหรือไม่? เราเตอร์ที่ใช้งานจะสูญเสียโมเดลเหล่านี้.",
+        "removeDone": "ลบแล้ว {{ok}}, ล้มเหลว {{failed}}.",
+        "add": "เพิ่ม",
+        "addDone": "เพิ่มแล้ว {{added}}, ข้าม {{skipped}}.",
+        "addFailed": "การเพิ่มโมเดลล้มเหลว",
+        "formOnly": "โมเดลที่ไม่อยู่ในแคตาล็อกจะถูกเพิ่มผ่านแบบฟอร์ม"
       }
     }
   },

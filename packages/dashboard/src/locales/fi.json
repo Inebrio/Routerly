@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Päivitä palveluntarjoajalista",
+        "failed": "Palveluntarjoajan mallilista ei ole saatavilla: {{reason}}. Läsnäoloa palveluntarjoajalla ei ole vahvistettu.",
+        "unsupported": "Tällä palveluntarjoajalla ei ole Routerlyn luettavaa mallilistaa: mallien läsnäoloa ei voi varmistaa.",
+        "syncSkipped": "Palveluntarjoajan lista ei ollut luettavissa ({{reason}}): mitään ei muutettu."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Suorita vaatimustenmukaisuustarkistus"
       },
       "pagination": {
-        "previous": "← Edellinen",
-        "next": "Seuraava →",
-        "pageOf": "Sivu {{page}} / {{totalPages}}",
         "total": "({{count}} malli)",
         "total_other": "({{count}} mallia)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ei saatavilla palveluntarjoajalta"
         },
         "usedBy": "Käyttävät: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Tarjolla, ei lisätty"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ei vielä tarkistettu: suorita vaatimustenmukaisuustarkistus osoittaaksesi tämän mallin ominaisuudet.",
         "error": "Vaatimustenmukaisuustarkistus epäonnistui: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Päätös",
+        "unknown": "Luokittelematon",
+        "realtime": "Realtime",
+        "audio": "Ääni",
+        "speech": "Puhe (TTS)",
+        "transcription": "Transkriptio",
+        "image": "Kuva",
+        "video": "Video",
+        "moderation": "Moderointi",
+        "responses_only": "Vain Responses API"
+      },
+      "unusable": "Ei käytettävissä reitittimille: {{kind}}",
+      "unusableBadge": "Ei käytettävissä",
+      "offeredNote": "Katalogissa",
+      "notInCatalog": "Ei katalogissa: hinta on syötettävä",
+      "addFromForm": "Lisää lomakkeesta",
+      "columns": {
+        "kind": "Tyyppi",
+        "lastTest": "Viimeisin testi",
+        "actions": "Toiminnot"
+      },
+      "filters": {
+        "allKinds": "Kaikki tyypit"
+      },
+      "test": {
+        "ok": "Toimii ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Ei tarjolla palveluntarjoajalta",
+          "not_chat_model": "Ei Chat-malli: toimii vain toisen API:n kautta",
+          "requires_audio": "Tarvitsee äänituloa tai -lähtöä",
+          "unsupported_parameter": "Jotain pyyntöparametria ei tueta tässä mallissa",
+          "auth_failed": "Palveluntarjoaja hylkäsi avaimen",
+          "rate_limited": "Käyttörajoitus saavutettu: yritä myöhemmin",
+          "unreachable": "Palveluntarjoajaa ei tavoiteta",
+          "not_testable": "Ei testattavissa ({{kind}})",
+          "upstream_error": "Palveluntarjoaja palautti virheen"
+        }
+      },
+      "bulk": {
+        "test": "Testaa",
+        "testDone": "Testi valmis: {{ok}} onnistui, {{failed}} epäonnistui, {{skipped}} ei testattavissa.",
+        "verify": "Tarkista vaatimustenmukaisuus",
+        "verifyConfirm": "Vaatimustenmukaisuustarkistus lähettää useita pyyntöjä jokaiselle {{count}} Chat-mallille ja käyttää tokeneita. Jatketaanko?",
+        "verifyDone": "Vaatimustenmukaisuustarkistus valmis: {{ok}} onnistui, {{failed}} epäonnistui.",
+        "verifyNone": "Vaatimustenmukaisuustarkistus ajetaan vain Chat-malleilla: ei yhtään valittu.",
+        "removeConfirm": "Poistetaanko valitut {{count}} mallia? Reitittimet, jotka käyttävät niitä, menettävät ne.",
+        "removeDone": "Poistettu {{ok}}, epäonnistui {{failed}}.",
+        "add": "Lisää",
+        "addDone": "Lisätty {{added}}, ohitettu {{skipped}}.",
+        "addFailed": "Mallien lisääminen epäonnistui",
+        "formOnly": "Katalogin ulkopuoliset mallit lisätään lomakkeelta"
       }
     }
   },

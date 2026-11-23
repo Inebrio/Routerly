@@ -7,7 +7,8 @@ import {
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { ModelRows, HEALTH_COLOR } from '../components/ModelRows';
+import { ModelTable, type StatusFilter } from '../components/ModelTable';
+import { HEALTH_COLOR } from '../utils/models';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
@@ -32,6 +33,7 @@ export function ConnectionsPage() {
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
   const [search, setSearch] = useState('');
   const [confirmDelete, setConfirmDelete] = useState<Connection | null>(null);
+  const [orphanStatus, setOrphanStatus] = useState<StatusFilter | ''>('');
 
   useEffect(() => { if (canRead) void load(); else setLoading(false); }, [canRead]);
 
@@ -211,7 +213,7 @@ export function ConnectionsPage() {
             {canReadModels && visibleOrphans.length > 0 && (
               <div className="tree-orphans">
                 <h3>{t('connections.tree.orphans', { count: orphans.length })}</h3>
-                <ModelRows models={visibleOrphans} health={health} canWrite={canWriteModels} onModelsChange={fn => setModels(fn)} onError={setError} />
+                <ModelTable models={visibleOrphans} statusFilter={orphanStatus} onStatusFilter={setOrphanStatus} canWrite={canWriteModels} from={{}} onModelsChange={fn => setModels(fn)} onError={setError} />
                 {canWriteModels && (
                   <div className="tree-add">
                     <Link to="/dashboard/models/new?from=connection" className="btn btn-sm"><Plus size={14} /> {t('connections.tree.addModel')}</Link>

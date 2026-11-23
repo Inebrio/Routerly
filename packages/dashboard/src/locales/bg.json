@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Обнови списъка на доставчика",
+        "failed": "Списъкът с модели на доставчика не е достъпен: {{reason}}. Наличието при доставчика не е потвърдено.",
+        "unsupported": "Този доставчик няма списък с модели, който Routerly може да прочете: наличието при доставчика не може да бъде проверено.",
+        "syncSkipped": "Списъкът на доставчика не можа да бъде прочетен ({{reason}}): нищо не е променено."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Извърши проверка за съответствие"
       },
       "pagination": {
-        "previous": "← Предишна",
-        "next": "Следваща →",
-        "pageOf": "Страница {{page}} от {{totalPages}}",
         "total": "({{count}} модел)",
         "total_other": "({{count}} модела)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "не е наличен при доставчика"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "usedBy": "Използван от: {{routers}}"
+        "usedBy": "Използван от: {{routers}}",
+        "offered": "Предложен, не е добавен"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Все още не е проверено: стартирайте проверка за съответствие, за да докажете възможностите на този модел.",
         "error": "Проверката за съответствие не успя: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Решение",
+        "unknown": "Некласифициран",
+        "realtime": "Realtime",
+        "audio": "Аудио",
+        "speech": "Говор (TTS)",
+        "transcription": "Транскрипция",
+        "image": "Изображение",
+        "video": "Видео",
+        "moderation": "Модерация",
+        "responses_only": "Само Responses API"
+      },
+      "unusable": "Не е използваемо от роутъри: {{kind}}",
+      "unusableBadge": "Неизползваем",
+      "offeredNote": "В каталога",
+      "notInCatalog": "Не е в каталога: трябва да въведете цена",
+      "addFromForm": "Добави от формата",
+      "columns": {
+        "kind": "Тип",
+        "lastTest": "Последен тест",
+        "actions": "Действия"
+      },
+      "filters": {
+        "allKinds": "Всички типове"
+      },
+      "test": {
+        "ok": "Работи ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Не е предлаган от доставчика",
+          "not_chat_model": "Не е Chat модел: работи само чрез друг API",
+          "requires_audio": "Изисква аудио вход или изход",
+          "unsupported_parameter": "Параметър от заявката не се приема от този модел",
+          "auth_failed": "Доставчикът отхвърли ключа",
+          "rate_limited": "Достигнат е лимитът на заявките: опитайте по-късно",
+          "unreachable": "Доставчикът не е достъпен",
+          "not_testable": "Не може да се тества ({{kind}})",
+          "upstream_error": "Доставчикът върна грешка"
+        }
+      },
+      "bulk": {
+        "test": "Тествай",
+        "testDone": "Тестът приключи: {{ok}} работещи, {{failed}} неуспешни, {{skipped}} не тестируеми.",
+        "verify": "Провери съответствието",
+        "verifyConfirm": "Проверката за съответствие изпраща няколко заявки към всеки от {{count}} Chat моделите и използва токени. Продължавате?",
+        "verifyDone": "Проверката за съответствие приключи: {{ok}} успешни, {{failed}} неуспешни.",
+        "verifyNone": "Проверката за съответствие се изпълнява само върху Chat модели: няма избрани.",
+        "removeConfirm": "Премахване на {{count}} избрани модели? Роутърите, които ги използват, ще ги загубят.",
+        "removeDone": "Премахнати {{ok}}, неуспешни {{failed}}.",
+        "add": "Добави",
+        "addDone": "Добавени {{added}}, пропуснати {{skipped}}.",
+        "addFailed": "Добавянето на моделите се провали",
+        "formOnly": "Моделите, които не са в каталога, се добавят чрез формата"
       }
     }
   },

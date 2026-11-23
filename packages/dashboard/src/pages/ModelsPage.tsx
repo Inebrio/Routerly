@@ -1,42 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Trash2, Server, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, RotateCcw, ShieldOff, Power, PowerOff } from 'lucide-react';
-import { isModelRoutable, listedPrice } from '@routerly/shared';
-import { getModels, deleteModel, getProviderHealth, resetResilience, getConnections, getRouters, setModelsEnabled, routerReferencesModel, type Model, type ProviderHealth, type ResilienceState, type Connection, type Router } from '../api';
-import { useRowSelection } from '../hooks/useRowSelection';
+import { useSearchParams } from 'react-router-dom';
+import { Server, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, RotateCcw, ShieldOff } from 'lucide-react';
+import { getModels, getProviderHealth, resetResilience, getConnections, getRouters, routerReferencesModel, type Model, type ProviderHealth, type ResilienceState, type Connection, type Router } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
-import { modelStatus, MODEL_STATUS_BADGE, type ModelStatus } from '../utils/models';
+import { ModelTable, STATUS_FILTERS, type StatusFilter } from '../components/ModelTable';
+import { Pagination } from '../components/Pagination';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
-type SortKey = 'id' | 'provider' | 'endpoint' | 'input' | 'output' | 'cache' | 'context';
 type HealthSortKey = 'id' | 'provider' | 'status' | 'circuit' | 'errorRate' | 'p95Latency' | 'requests' | 'lastSuccess' | 'cooldown';
 type SortDir = 'asc' | 'desc';
 
-const STATUS_FILTERS: ModelStatus[] = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'];
-
-// Filter semantics differ from the display status: `new` matches every isNew model,
-// `unavailable` any unavailable one, `enabled` the routable ones.
-function matchesStatus(m: Model, f: ModelStatus): boolean {
-  switch (f) {
-    case 'new': return m.isNew === true;
-    case 'unavailable': return !!m.unavailable;
-    case 'orphan': return m.orphan === true;
-    case 'disabled': return m.enabled === false && !m.isNew && !m.unavailable && !m.orphan;
-    case 'enabled': return isModelRoutable(m);
-  }
-}
-
 const PAGE_SIZE = 20;
 const HEALTH_REFRESH_MS = 30_000;
-
-function numOrInfinity(v: number | null | undefined) { return v ?? Infinity; }
-
-// 0 is a valid (free) price; only a missing value gets the dash.
-function price(v: number | null | undefined) { return v != null ? `$${v}` : <span className="text-muted">—</span>; }
 
 function SortIcon({ col, sortKey, sortDir }: { col: string; sortKey: string; sortDir: SortDir }) {
   if (col !== sortKey) return <ChevronsUpDown size={13} style={{ opacity: 0.35, marginLeft: 4, flexShrink: 0 }} />;
@@ -167,23 +146,16 @@ export function ModelsPage() {
   const [healthMap, setHealthMap] = useState<Map<string, ProviderHealth>>(new Map());
   const [loading, setLoading] = useState(true);
   const [_healthUpdatedAt, setHealthUpdatedAt] = useState<Date | null>(null);
-  const [search, setSearch] = useState('');
   const [providerFilter, setProviderFilter] = useState(() => searchParams.get('provider') ?? '');
   const [connectionFilter, setConnectionFilter] = useState(() => searchParams.get('connection') ?? '');
-  const [statusFilter, setStatusFilter] = useState<ModelStatus | ''>(() => {
+  const [statusFilter, setStatusFilter] = useState<StatusFilter | ''>(() => {
     const v = searchParams.get('status');
-    return STATUS_FILTERS.includes(v as ModelStatus) ? (v as ModelStatus) : '';
+    return STATUS_FILTERS.includes(v as StatusFilter) ? (v as StatusFilter) : '';
   });
   // Set by the connection form after the catalog loaded models into a new connection.
   const loadedCount = Number(searchParams.get('loaded')) || 0;
   const [routers, setRouters] = useState<Router[]>([]);
-  const { selected, toggle: toggleSelected, clear: clearSelected, isPageSelected, togglePage } = useRowSelection();
-  const [stateBusy, setStateBusy] = useState(false);
   const [stateError, setStateError] = useState('');
-  const [sortKey, setSortKey] = useState<SortKey>('id');
-  const [sortDir, setSortDir] = useState<SortDir>('asc');
-  const [page, setPage] = useState(1);
-  const [deleteError, setDeleteError] = useState('');
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
   const healthActive = useRef(true);
 
@@ -218,7 +190,7 @@ export function ModelsPage() {
   }
 
   function updateStatusFilter(v: string) {
-    setStatusFilter(v as ModelStatus | '');
+    setStatusFilter(v as StatusFilter | '');
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
       if (v) next.set('status', v); else next.delete('status');
@@ -228,22 +200,6 @@ export function ModelsPage() {
 
   // Which routers use a model is shown on unavailable rows; best-effort, needs router:read.
   useEffect(() => { if (canRead && can('router:read')) getRouters().then(setRouters).catch(() => {}); }, []);
-
-  async function applyEnabled(ids: string[], enabled: boolean) {
-    if (ids.length === 0) return;
-    setStateBusy(true);
-    setStateError('');
-    try {
-      const { models: updated } = await setModelsEnabled(ids, enabled);
-      const byId = new Map(updated.map(u => [u.id, u]));
-      setModels(ms => ms.map(m => byId.get(m.id) ?? m));
-      clearSelected();
-    } catch (e) {
-      setStateError(e instanceof Error ? e.message : t('models.page.state.failed'));
-    } finally {
-      setStateBusy(false);
-    }
-  }
 
   function updateConnectionFilter(v: string) {
     setConnectionFilter(v);
@@ -322,70 +278,14 @@ export function ModelsPage() {
     });
   }
 
-  function handleDelete(id: string) {
-    setConfirmState({
-      message: t('models.page.deleteConfirm', { id }),
-      onConfirm: async () => {
-        setConfirmState(null);
-        try {
-          await deleteModel(id);
-          setModels(m => m.filter(x => x.id !== id));
-          setDeleteError('');
-        } catch (e) {
-          setDeleteError(e instanceof Error ? e.message : String(e));
-        }
-      },
-    });
-  }
-
-  function handleSort(key: SortKey) {
-    if (key === sortKey) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
-    else { setSortKey(key); setSortDir('asc'); }
-  }
-
-  // Reset page when filters change
-  useEffect(() => { setPage(1); clearSelected(); }, [search, providerFilter, connectionFilter, statusFilter]);
-
   const providerOptions = useMemo(
     () => Array.from(new Set(models.map(m => m.provider))).sort(),
     [models],
   );
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return models.filter(m => {
-      if (providerFilter && m.provider !== providerFilter) return false;
-      if (connectionFilter && m.connectionId !== connectionFilter) return false;
-      if (statusFilter && !matchesStatus(m, statusFilter)) return false;
-      if (!q) return true;
-      return m.id.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q) || (m.endpoint ?? '').toLowerCase().includes(q);
-    });
-  }, [models, search, providerFilter, connectionFilter, statusFilter]);
-
-  const sorted = useMemo(() => {
-    return [...filtered].sort((a, b) => {
-      let cmp = 0;
-      switch (sortKey) {
-        case 'id':       cmp = a.id.localeCompare(b.id); break;
-        case 'provider': cmp = a.provider.localeCompare(b.provider); break;
-        case 'endpoint': cmp = (a.endpoint ?? '').localeCompare(b.endpoint ?? ''); break;
-        case 'input':    cmp = numOrInfinity(a.cost.inputPerMillion) - numOrInfinity(b.cost.inputPerMillion); break;
-        case 'output':   cmp = numOrInfinity(a.cost.outputPerMillion) - numOrInfinity(b.cost.outputPerMillion); break;
-        case 'cache':    cmp = numOrInfinity(a.cost.cachePerMillion) - numOrInfinity(b.cost.cachePerMillion); break;
-        case 'context':  cmp = numOrInfinity(a.contextWindow) - numOrInfinity(b.contextWindow); break;
-      }
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-  }, [filtered, sortKey, sortDir]);
-
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
-  useEffect(() => { if (page > totalPages) setPage(Math.max(1, totalPages)); }, [page, totalPages]);
-  const paginated = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-  // "Enable all new" acts on what the active filters show, not on the whole fleet.
-  const newIds = useMemo(() => filtered.filter(m => m.isNew && m.enabled === false).map(m => m.id), [filtered]);
-  const pageIds = paginated.map(m => m.id);
-  const pageAllSelected = isPageSelected(pageIds);
+  // Provider and connection filters narrow what the shared table receives; it does the rest (status, kind, search, sort, paging).
+  const scoped = useMemo(() => models.filter(m =>
+    (!providerFilter || m.provider === providerFilter) && (!connectionFilter || m.connectionId === connectionFilter)), [models, providerFilter, connectionFilter]);
   function usedByTitle(m: Model): string | undefined {
     if (!can('router:read')) return undefined;
     const names = routers.filter(r => routerReferencesModel(r, m.id)).map(r => r.name);
@@ -441,13 +341,6 @@ export function ModelsPage() {
     </th>
   );
 
-  const thStyle: React.CSSProperties = { cursor: 'pointer', userSelect: 'none' };
-  const thInner = (label: string, key: SortKey) => (
-    <span style={{ display: 'inline-flex', alignItems: 'center' }} role="button" tabIndex={0} onClick={() => handleSort(key)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleSort(key); } }}>
-      {label}<SortIcon col={key} sortKey={sortKey} sortDir={sortDir} />
-    </span>
-  );
-
   const tabStyle = (t: 'models' | 'health'): React.CSSProperties => ({
     padding: '0 4px 12px',
     fontSize: '0.9rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer',
@@ -482,58 +375,8 @@ export function ModelsPage() {
         </div>
       </div>
       <div className="page-body" style={{ paddingTop: 24 }}>
-        {deleteError && <div className="form-error" style={{ marginBottom: 20 }}>{deleteError}</div>}
         {tab === 'models' && (
           <>
-            <div className="toolbar">
-              <span className="toolbar-title">
-                {filtered.length !== models.length
-                  ? t('models.page.toolbar.filteredCount', { filtered: filtered.length, count: models.length })
-                  : t('models.page.toolbar.count', { count: models.length })}
-              </span>
-              <div className="toolbar-actions">
-                <SearchableSelect
-                  options={[{ value: '', label: t('models.page.filters.allProviders') }, ...providerOptions.map(p => ({ value: p, label: providerLabel(p) }))]}
-                  value={providerFilter}
-                  onChange={updateProviderFilter}
-                  placeholder={t('models.page.filters.allProviders')}
-                  style={{ width: 160 }}
-                />
-                <SearchableSelect
-                  options={[{ value: '', label: t('models.page.filters.allConnections') }, ...connections.map(c => ({ value: c.id, label: c.label }))]}
-                  value={connectionFilter}
-                  onChange={updateConnectionFilter}
-                  placeholder={t('models.page.filters.allConnections')}
-                  style={{ width: 180 }}
-                />
-                <SearchableSelect
-                  options={[{ value: '', label: t('models.page.filters.allStatuses') }, ...STATUS_FILTERS.map(s => ({ value: s, label: t(`models.page.status.${s}`) }))]}
-                  value={statusFilter}
-                  onChange={updateStatusFilter}
-                  placeholder={t('models.page.filters.allStatuses')}
-                  style={{ width: 150 }}
-                />
-                <div style={{ position: 'relative' }}>
-                  <Search size={14} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-                  <input
-                    value={search}
-                    onChange={e => setSearch(e.target.value)}
-                    placeholder={t('models.page.filters.searchPlaceholder')}
-                    style={{ paddingLeft: 28, paddingRight: search ? 28 : 10, height: 32, fontSize: '0.85rem', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', outline: 'none', width: 200 }}
-                  />
-                  {search && (
-                    <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 7, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
-                      <X size={13} />
-                    </button>
-                  )}
-                </div>
-                {canWriteModels && newIds.length > 0 && (
-                  <button className="btn" disabled={stateBusy} onClick={() => void applyEnabled(newIds, true)}>
-                    <Power size={16} /> {t('models.page.state.enableAllNew', { count: newIds.length })}
-                  </button>
-                )}
-              </div>
-            </div>
             {loadedCount > 0 && (
               <div role="status" className="form-error" style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(16,185,129,0.08)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.2)' }}>
                 <span style={{ flex: 1 }}>{t('models.page.state.loaded', { count: loadedCount })}</span>
@@ -543,129 +386,36 @@ export function ModelsPage() {
               </div>
             )}
             {stateError && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{stateError}</div>}
-            {canWriteModels && selected.size > 0 && (
-              <div role="toolbar" aria-label={t('models.page.state.bulkBar')} style={{
-                display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, padding: '8px 12px',
-                background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8,
-              }}>
-                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginRight: 'auto' }}>
-                  {t('models.page.state.selected', { count: selected.size })}
-                </span>
-                <button className="btn btn-sm" disabled={stateBusy} onClick={() => void applyEnabled([...selected], true)}>
-                  <Power size={14} /> {t('models.page.state.enable')}
-                </button>
-                <button className="btn btn-sm btn-secondary" disabled={stateBusy} onClick={() => void applyEnabled([...selected], false)}>
-                  <PowerOff size={14} /> {t('models.page.state.disable')}
-                </button>
-                <button className="btn btn-sm btn-secondary" disabled={stateBusy} onClick={() => clearSelected()}>
-                  <X size={14} /> {t('models.page.state.clear')}
-                </button>
-              </div>
-            )}
-            {loading ? (
-              <div className="loading-center"><div className="spinner" /></div>
-            ) : models.length === 0 ? (
-              <div className="empty-state"><Server size={40} /><p>{t('models.page.empty.noModels')}</p></div>
-            ) : sorted.length === 0 ? (
-              <div className="empty-state"><Search size={40} /><p>{t('models.page.empty.noMatches')}</p></div>
-            ) : (
-              <>
-                <div className="table-wrap" style={{ overflowX: 'auto' }}>
-                  <table className="table-compact">
-                    <thead>
-                      <tr>
-                        {canWriteModels && (
-                          <th style={{ width: 32 }}>
-                            <input type="checkbox" aria-label={t('models.page.state.selectPage')} checked={pageAllSelected} onChange={() => togglePage(pageIds)} />
-                          </th>
-                        )}
-                        <th style={thStyle}>{thInner(t('models.page.columns.id'), 'id')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.provider'), 'provider')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.endpoint'), 'endpoint')}</th>
-                        <th style={{ whiteSpace: 'nowrap' }}>{t('models.page.columns.status')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.input'), 'input')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.output'), 'output')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.cache'), 'cache')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.context'), 'context')}</th>
-                        <th>{t('models.page.columns.conformance')}</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {paginated.map(m => (
-                          <tr
-                            key={m.id}
-                          >
-                            {canWriteModels && (
-                              <td onClick={e => e.stopPropagation()}>
-                                <input type="checkbox" aria-label={t('models.page.state.selectRow', { id: m.id })} checked={selected.has(m.id)} onChange={() => toggleSelected(m.id)} />
-                              </td>
-                            )}
-                            <td style={{ minWidth: 100 }}>{m.orphan ? <span className="mono">{m.id}</span> : <Link to={`/dashboard/models/${encodeURIComponent(m.id)}`} className="mono">{m.id}</Link>}</td>
-                            <td><span className={`badge badge-${m.provider}`}>{providerLabel(m.provider)}</span></td>
-                            <td><span className="mono" title={m.endpoint} style={{ display: 'inline-block', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', verticalAlign: 'bottom', fontSize: '0.72rem', color: 'var(--text-muted)' }}>{m.endpoint}</span></td>
-                            <td>
-                              <div className="badge-stack">
-                                <span className={`badge ${MODEL_STATUS_BADGE[modelStatus(m)]}`} title={modelStatus(m) === 'unavailable' ? usedByTitle(m) : modelStatus(m) === 'orphan' ? t('models.page.status.orphanHint') : undefined}>
-                                  {t(`models.page.status.${modelStatus(m)}`)}
-                                </span>
-                                {modelStatus(m) === 'unavailable' && m.unavailable && (
-                                  <span className="badge-note">{t(`models.page.status.reason.${m.unavailable}`)}</span>
-                                )}
-                                {m.isNew && m.enabled === false && m.unavailable && (
-                                  <span className="badge badge-completion">{t('models.page.status.new')}</span>
-                                )}
-                              </div>
-                            </td>
-                            <td>{price(listedPrice(m, m.cost.inputPerMillion))}</td>
-                            <td>{price(listedPrice(m, m.cost.outputPerMillion))}</td>
-                            <td>{price(m.cost.cachePerMillion)}</td>
-                            <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
-                            <td onClick={e => e.stopPropagation()}>
-                              {(() => {
-                                const c = m.conformance;
-                                if (!c) return <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }} title={t('models.page.conformance.notRun')}>{t('models.page.conformance.unverified')}</span>;
-                                const failed = c.cases.filter(x => x.status === 'fail').map(x => x.id).join(', ');
-                                const date = new Date(c.verifiedAt).toLocaleDateString();
-                                return (
-                                  <span style={{ fontSize: '0.7rem', color: c.status === 'conformant' ? 'var(--success)' : 'var(--warning)' }}
-                                    title={failed ? t('models.page.conformance.failedCases', { cases: failed }) : undefined}>
-                                    {t(`models.page.conformance.${c.status}`, { date })}
-                                  </span>
-                                );
-                              })()}
-                            </td>
-                            <td style={{ textAlign: 'right' }}>
-                              {canWriteModels && m.orphan && (
-                                <button className="btn btn-sm btn-secondary" onClick={() => handleDelete(m.id)} aria-label={`${t('models.page.actions.remove')} ${m.id}`}>
-                                  <Trash2 size={14} /> {t('models.page.actions.remove')}
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </div>
-                {totalPages > 1 && (
-                  <div style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12,
-                    marginTop: 16, padding: '10px 0',
-                  }}>
-                    <button className="btn btn-sm btn-secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>
-                      {t('models.page.pagination.previous')}
-                    </button>
-                    <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      {t('models.page.pagination.pageOf', { page, totalPages })}
-                      <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{t('models.page.pagination.total', { count: sorted.length })}</span>
-                    </span>
-                    <button className="btn btn-sm btn-secondary" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
-                      {t('models.page.pagination.next')}
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
+            <ModelTable
+              models={scoped}
+              totalCount={models.length}
+              showProvider
+              loading={loading}
+              statusFilter={statusFilter}
+              onStatusFilter={updateStatusFilter}
+              canWrite={canWriteModels}
+              usedBy={usedByTitle}
+              onModelsChange={fn => setModels(fn)}
+              onError={setStateError}
+              toolbarExtra={(
+                <>
+                  <SearchableSelect
+                    options={[{ value: '', label: t('models.page.filters.allProviders') }, ...providerOptions.map(p => ({ value: p, label: providerLabel(p) }))]}
+                    value={providerFilter}
+                    onChange={updateProviderFilter}
+                    placeholder={t('models.page.filters.allProviders')}
+                    style={{ width: 160 }}
+                  />
+                  <SearchableSelect
+                    options={[{ value: '', label: t('models.page.filters.allConnections') }, ...connections.map(c => ({ value: c.id, label: c.label }))]}
+                    value={connectionFilter}
+                    onChange={updateConnectionFilter}
+                    placeholder={t('models.page.filters.allConnections')}
+                    style={{ width: 180 }}
+                  />
+                </>
+              )}
+            />
           </>
         )}
 
@@ -779,20 +529,7 @@ export function ModelsPage() {
                       </tbody>
                     </table>
                   </div>
-                  {hTotalPages > 1 && (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 16, padding: '10px 0' }}>
-                      <button className="btn btn-sm btn-secondary" disabled={hPage <= 1} onClick={() => setHPage(p => Math.max(1, p - 1))}>
-                        {t('models.page.pagination.previous')}
-                      </button>
-                      <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                        {t('models.page.pagination.pageOf', { page: hPage, totalPages: hTotalPages })}
-                        <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{t('models.page.pagination.total', { count: hSorted.length })}</span>
-                      </span>
-                      <button className="btn btn-sm btn-secondary" disabled={hPage >= hTotalPages} onClick={() => setHPage(p => p + 1)}>
-                        {t('models.page.pagination.next')}
-                      </button>
-                    </div>
-                  )}
+                  <Pagination page={hPage} totalPages={hTotalPages} onPage={setHPage} total={t('models.page.pagination.total', { count: hSorted.length })} />
                 </>
               )}
             </>

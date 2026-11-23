@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Sağlayıcı listesini yenile",
+        "failed": "Sağlayıcı model listesi kullanılamıyor: {{reason}}. Sağlayıcıdaki varlık doğrulanamadı.",
+        "unsupported": "Bu sağlayıcının Routerly tarafından okunabilecek bir model listesi yok: sağlayıcıdaki varlık doğrulanamaz.",
+        "syncSkipped": "Sağlayıcı listesi okunamadı ({{reason}}): hiçbir şey değiştirilmedi."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Uygunluk kontrolünü çalıştır"
       },
       "pagination": {
-        "previous": "← Önceki",
-        "next": "Sonraki →",
-        "pageOf": "Sayfa {{page}} / {{totalPages}}",
         "total": "({{count}} model)",
         "total_other": "({{count}} modeller)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "sağlayıcıda mevcut değil"
         },
         "usedBy": "Kullananlar: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Sunuldu, eklenmedi"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Henüz doğrulanmadı: bu modelin yeteneklerini kanıtlamak için uygunluk kontrolünü çalıştırın.",
         "error": "Uygunluk kontrolü başarısız: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Karar",
+        "unknown": "Sınıflandırılmamış",
+        "realtime": "Realtime",
+        "audio": "Ses",
+        "speech": "Konuşma (TTS)",
+        "transcription": "Transkripsiyon",
+        "image": "Görsel",
+        "video": "Video",
+        "moderation": "İçerik denetimi",
+        "responses_only": "Yalnızca Responses API"
+      },
+      "unusable": "Yönlendiriciler tarafından kullanılamaz: {{kind}}",
+      "unusableBadge": "Kullanılamaz",
+      "offeredNote": "Katalogda",
+      "notInCatalog": "Katalogda yok: fiyat girilmeli",
+      "addFromForm": "Formdan ekle",
+      "columns": {
+        "kind": "Tür",
+        "lastTest": "Son test",
+        "actions": "İşlemler"
+      },
+      "filters": {
+        "allKinds": "Tüm türler"
+      },
+      "test": {
+        "ok": "Çalışıyor ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Sağlayıcı tarafından sunulmuyor",
+          "not_chat_model": "Chat modeli değil: yalnızca başka bir API üzerinden çalışır",
+          "requires_audio": "Ses girişi veya çıkışı gerekli",
+          "unsupported_parameter": "Bir istek parametresi bu model tarafından kabul edilmiyor",
+          "auth_failed": "Sağlayıcı anahtarı reddetti",
+          "rate_limited": "Hız limiti aşıldı: daha sonra tekrar deneyin",
+          "unreachable": "Sağlayıcıya ulaşılamıyor",
+          "not_testable": "Test edilemez ({{kind}})",
+          "upstream_error": "Sağlayıcı hata döndürdü"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test tamamlandı: {{ok}} çalışıyor, {{failed}} başarısız, {{skipped}} test edilemedi.",
+        "verify": "Uygunluğu kontrol et",
+        "verifyConfirm": "Uygunluk denetimi, {{count}} Chat modellerinin her birine birkaç istek gönderir ve token kullanır. Devam edilsin mi?",
+        "verifyDone": "Uygunluk denetimi tamamlandı: {{ok}} başarılı, {{failed}} başarısız.",
+        "verifyNone": "Uygunluk denetimi yalnızca Chat modellerinde çalışır: hiçbir model seçilmedi.",
+        "removeConfirm": "Seçili {{count}} model kaldırılsın mı? Kullanan yönlendiriciler bunları kaybeder.",
+        "removeDone": "Kaldırıldı: {{ok}}, başarısız: {{failed}}.",
+        "add": "Ekle",
+        "addDone": "Eklendi: {{added}}, atlandı: {{skipped}}.",
+        "addFailed": "Modellerin eklenmesi başarısız oldu",
+        "formOnly": "Katalogda olmayan modeller form aracılığıyla eklenir"
       }
     }
   },

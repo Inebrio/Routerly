@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "प्रोवाइडर सूची ताज़ा करें",
+        "failed": "प्रोवाइडर मॉडल सूची उपलब्ध नहीं है: {{reason}}. प्रोवाइडर पर मौजूदगी सत्यापित नहीं हुई है।",
+        "unsupported": "इस प्रोवाइडर के पास कोई मॉडल सूची नहीं है जिसे Routerly पढ़ सके: प्रोवाइडर पर मौजूदगी सत्यापित नहीं की जा सकती।",
+        "syncSkipped": "प्रोवाइडर सूची पढ़ी नहीं जा सकी ({{reason}}): कुछ भी नहीं बदला गया।"
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "संगतता जांच चलाएं"
       },
       "pagination": {
-        "previous": "← पिछला",
-        "next": "अगला →",
-        "pageOf": "पृष्ठ {{page}} का {{totalPages}}",
         "total": "({{count}} मॉडल)",
         "total_other": "({{count}} मॉडल)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "प्रोवाइडर पर उपलब्ध नहीं"
         },
         "usedBy": "द्वारा उपयोग किया गया: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "प्रस्तावित, जोड़ा नहीं गया"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "अभी तक सत्यापित नहीं: इस मॉडल की क्षमताओं को प्रमाणित करने के लिए संगतता जांच चलाएं।",
         "error": "संगतता जांच विफल: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "निर्णय",
+        "unknown": "अवर्गीकृत",
+        "realtime": "Realtime",
+        "audio": "ऑडियो",
+        "speech": "वाक् (TTS)",
+        "transcription": "ट्रांसक्रिप्शन",
+        "image": "छवि",
+        "video": "वीडियो",
+        "moderation": "मॉडरेशन",
+        "responses_only": "केवल Responses API"
+      },
+      "unusable": "राउटरों द्वारा उपयोग योग्य नहीं: {{kind}}",
+      "unusableBadge": "उपयोग योग्य नहीं",
+      "offeredNote": "कैटलॉग में",
+      "notInCatalog": "कैटलॉग में नहीं: कीमत दर्ज करनी होगी",
+      "addFromForm": "फॉर्म से जोड़ें",
+      "columns": {
+        "kind": "प्रकार",
+        "lastTest": "पिछला परीक्षण",
+        "actions": "क्रियाएँ"
+      },
+      "filters": {
+        "allKinds": "सभी प्रकार"
+      },
+      "test": {
+        "ok": "काम करता है ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "प्रोवाइडर द्वारा उपलब्ध नहीं",
+          "not_chat_model": "Chat मॉडल नहीं: यह केवल किसी अन्य API के जरिए काम करता है",
+          "requires_audio": "ऑडियो इनपुट या आउटपुट चाहिए",
+          "unsupported_parameter": "अनुरोध का एक पैरामीटर इस मॉडल द्वारा स्वीकार नहीं किया गया",
+          "auth_failed": "प्रोवाइडर ने कुंजी अस्वीकार कर दी",
+          "rate_limited": "रेट लिमिट पार हुई: बाद में पुन: प्रयास करें",
+          "unreachable": "प्रोवाइडर अनुपलब्ध है",
+          "not_testable": "परीक्षण योग्य नहीं ({{kind}})",
+          "upstream_error": "प्रोवाइडर ने त्रुटि लौटाई"
+        }
+      },
+      "bulk": {
+        "test": "परीक्षण",
+        "testDone": "परीक्षण समाप्त: {{ok}} सफल, {{failed}} असफल, {{skipped}} परीक्षण योग्य नहीं।",
+        "verify": "अनुपालन जांचें",
+        "verifyConfirm": "अनुपालन जाँच {{count}} Chat मॉडल में प्रत्येक को कई अनुरोध भेजती है और टोकन का उपयोग करती है। जारी रखें?",
+        "verifyDone": "अनुपालन जाँच समाप्त: {{ok}} सफल, {{failed}} असफल।",
+        "verifyNone": "अनुपालन चेक केवल Chat मॉडल पर चलता है: कोई चयनित नहीं है।",
+        "removeConfirm": "क्या चयनित {{count}} मॉडल हटाएँ? जो राउटर इन्हें उपयोग करते हैं, वे इन्हें खो देंगे।",
+        "removeDone": "हटाए गए {{ok}}, असफल {{failed}}।",
+        "add": "जोड़ें",
+        "addDone": "जोड़े गए {{added}}, छोड़े गए {{skipped}}।",
+        "addFailed": "मॉडल जोड़ना विफल रहा",
+        "formOnly": "कैटलॉग में नहीं होने वाले मॉडल फॉर्म से जोड़े जाते हैं"
       }
     }
   },

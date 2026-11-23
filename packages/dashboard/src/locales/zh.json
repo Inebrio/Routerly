@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "刷新提供方列表",
+        "failed": "提供方模型列表不可用：{{reason}}。因此无法验证其在提供方处的存在。",
+        "unsupported": "该提供方没有 Routerly 可读取的模型列表：无法验证其在提供方处的存在。",
+        "syncSkipped": "无法读取提供方列表（{{reason}}）：未做任何更改。"
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "运行一致性检查"
       },
       "pagination": {
-        "previous": "← 前一个",
-        "next": "下一个 →",
-        "pageOf": "第 {{page}} / {{totalPages}} 页",
         "total": "({{count}} 个模型)",
         "total_other": "({{count}} 个模型)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "提供方未提供"
         },
         "usedBy": "使用者：{{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "已提供，但未添加"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "尚未验证：运行一致性检查以证明该模型的能力。",
         "error": "一致性检查失败：{{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "决策",
+        "unknown": "未分类",
+        "realtime": "Realtime",
+        "audio": "音频",
+        "speech": "语音（TTS）",
+        "transcription": "转录",
+        "image": "图像",
+        "video": "视频",
+        "moderation": "内容审核",
+        "responses_only": "仅 Responses API"
+      },
+      "unusable": "路由器无法使用：{{kind}}",
+      "unusableBadge": "不可用",
+      "offeredNote": "在目录中",
+      "notInCatalog": "不在目录中：需填写价格",
+      "addFromForm": "从表单添加",
+      "columns": {
+        "kind": "类型",
+        "lastTest": "上次测试",
+        "actions": "操作"
+      },
+      "filters": {
+        "allKinds": "全部类型"
+      },
+      "test": {
+        "ok": "可用（{{ms}} 毫秒）",
+        "code": {
+          "model_not_offered": "提供方未提供",
+          "not_chat_model": "不是 Chat 模型：仅能通过其他 API 使用",
+          "requires_audio": "需要音频输入或输出",
+          "unsupported_parameter": "某个请求参数不被此模型接受",
+          "auth_failed": "提供方拒绝了密钥",
+          "rate_limited": "达到速率限制：请稍后重试",
+          "unreachable": "无法连接提供方",
+          "not_testable": "不可测试（{{kind}}）",
+          "upstream_error": "提供方返回了错误"
+        }
+      },
+      "bulk": {
+        "test": "测试",
+        "testDone": "测试完成：{{ok}} 可用，{{failed}} 失败，{{skipped}} 不可测试。",
+        "verify": "一致性检查",
+        "verifyConfirm": "一致性检查会对所选的 {{count}} 个 Chat 模型发送多次请求并消耗令牌。继续吗？",
+        "verifyDone": "一致性检查完成：{{ok}} 成功，{{failed}} 失败。",
+        "verifyNone": "一致性检查仅对 Chat 模型运行：未选择任何模型。",
+        "removeConfirm": "移除所选的 {{count}} 个模型？使用它们的路由器将失去对这些模型的访问。",
+        "removeDone": "已移除 {{ok}}，失败 {{failed}}。",
+        "add": "添加",
+        "addDone": "已添加 {{added}}，已跳过 {{skipped}}。",
+        "addFailed": "添加模型失败",
+        "formOnly": "不在目录中的模型通过表单添加"
       }
     }
   },

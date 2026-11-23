@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Оновити список постачальників",
+        "failed": "Список моделей постачальника недоступний: {{reason}}. Наявність у постачальника не перевірена.",
+        "unsupported": "У цього постачальника немає списку моделей, який Routerly може прочитати: наявність у постачальника не може бути перевірена.",
+        "syncSkipped": "Не вдалося прочитати список постачальника ({{reason}}): нічого не змінено."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Запустити перевірку відповідності"
       },
       "pagination": {
-        "previous": "← Попередня",
-        "next": "Наступна →",
-        "pageOf": "Сторінка {{page}} з {{totalPages}}",
         "total": "({{count}} модель)",
         "total_other": "({{count}} моделей)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "недоступна у постачальника"
         },
         "usedBy": "Використовують: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Доступна, не додана"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ще не перевірено: запустіть перевірку відповідності, щоб підтвердити можливості цієї моделі.",
         "error": "Перевірка відповідності не вдалася: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Рішення",
+        "unknown": "Некласифікований",
+        "realtime": "Realtime",
+        "audio": "Аудіо",
+        "speech": "Мова (TTS)",
+        "transcription": "Транскрипція",
+        "image": "Зображення",
+        "video": "Відео",
+        "moderation": "Модерація",
+        "responses_only": "Тільки Responses API"
+      },
+      "unusable": "Не придатні для роутерів: {{kind}}",
+      "unusableBadge": "Непридатне",
+      "offeredNote": "У каталозі",
+      "notInCatalog": "Немає в каталозі: потрібно ввести ціну",
+      "addFromForm": "Додати через форму",
+      "columns": {
+        "kind": "Тип",
+        "lastTest": "Останній тест",
+        "actions": "Дії"
+      },
+      "filters": {
+        "allKinds": "Усі типи"
+      },
+      "test": {
+        "ok": "Працює ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Не пропонується у постачальника",
+          "not_chat_model": "Не є моделлю Chat: працює лише через інший API",
+          "requires_audio": "Потрібен аудіовхід або аудіовихід",
+          "unsupported_parameter": "Параметр запиту не підтримується цією моделлю",
+          "auth_failed": "Постачальник відхилив ключ",
+          "rate_limited": "Досягнуто ліміт запитів: спробуйте пізніше",
+          "unreachable": "Постачальник недоступний",
+          "not_testable": "Не тестується ({{kind}})",
+          "upstream_error": "Постачальник повернув помилку"
+        }
+      },
+      "bulk": {
+        "test": "Тест",
+        "testDone": "Тест завершено: {{ok}} працює, {{failed}} не вдалося, {{skipped}} не тестовано.",
+        "verify": "Перевірити відповідність",
+        "verifyConfirm": "Перевірка відповідності надсилає кілька запитів до кожної з {{count}} моделей Chat і використовує токени. Продовжити?",
+        "verifyDone": "Перевірка відповідності завершена: {{ok}} успішно, {{failed}} не вдалося.",
+        "verifyNone": "Перевірка відповідності виконується лише на моделях Chat: жодна не вибрана.",
+        "removeConfirm": "Видалити {{count}} вибраних моделей? Роутери, які їх використовують, втратять до них доступ.",
+        "removeDone": "Видалено {{ok}}, не вдалося {{failed}}.",
+        "add": "Додати",
+        "addDone": "Додано {{added}}, пропущено {{skipped}}.",
+        "addFailed": "Не вдалося додати моделі",
+        "formOnly": "Моделі, яких немає в каталозі, додаються через форму"
       }
     }
   },

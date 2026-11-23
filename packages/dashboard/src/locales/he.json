@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "רענן את רשימת הספקים",
+        "failed": "רשימת המודלים של הספק אינה זמינה: {{reason}}. הנוכחות אצל הספק לא אומתה.",
+        "unsupported": "לספק זה אין רשימת מודלים ש-Routerly יכול לקרוא: לא ניתן לאמת את הנוכחות אצל הספק.",
+        "syncSkipped": "לא ניתן לקרוא את רשימת הספק ({{reason}}): לא בוצעו שינויים."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "הרץ בדיקת התאמה"
       },
       "pagination": {
-        "previous": "← הקודם",
-        "next": "הבא →",
-        "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
         "total": "(מודל {{count}})",
         "total_other": "({{count}} מודלים)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "לא זמין אצל הספק"
         },
         "usedBy": "בשימוש על ידי: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "מוצע, לא נוסף"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "טרם אומת: הרץ את בדיקת ההתאמה להוכחת יכולות המודל הזה.",
         "error": "בדיקת ההתאמה נכשלה: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "החלטה",
+        "unknown": "לא מסווג",
+        "realtime": "Realtime",
+        "audio": "אודיו",
+        "speech": "דיבור (TTS)",
+        "transcription": "תמלול",
+        "image": "תמונה",
+        "video": "וידאו",
+        "moderation": "פיקוח תוכן",
+        "responses_only": "Responses API בלבד"
+      },
+      "unusable": "לא ניתן לשימוש בראוטרים: {{kind}}",
+      "unusableBadge": "לא לשימוש",
+      "offeredNote": "בקטלוג",
+      "notInCatalog": "לא בקטלוג: יש להזין מחיר",
+      "addFromForm": "הוסף מהטופס",
+      "columns": {
+        "kind": "סוג",
+        "lastTest": "בדיקה אחרונה",
+        "actions": "פעולות"
+      },
+      "filters": {
+        "allKinds": "כל הסוגים"
+      },
+      "test": {
+        "ok": "עובד ({{ms}} מ״ש)",
+        "code": {
+          "model_not_offered": "לא מוצע על ידי הספק",
+          "not_chat_model": "לא מודל Chat: עובד רק דרך API אחר",
+          "requires_audio": "דורש קלט או פלט אודיו",
+          "unsupported_parameter": "פרמטר בבקשה אינו נתמך על ידי המודל",
+          "auth_failed": "הספק דחה את המפתח",
+          "rate_limited": "הושגה הגבלת קצב: נסה שוב מאוחר יותר",
+          "unreachable": "הספק לא נגיש",
+          "not_testable": "לא ניתן לבדוק ({{kind}})",
+          "upstream_error": "הספק החזיר שגיאה"
+        }
+      },
+      "bulk": {
+        "test": "בדוק",
+        "testDone": "הבדיקה הושלמה: {{ok}} תקינים, {{failed}} נכשלו, {{skipped}} לא נבדקו.",
+        "verify": "בדוק תאימות",
+        "verifyConfirm": "בדיקת התאימות שולחת מספר בקשות לכל אחד מ־{{count}} דגמי Chat ומשתמשת בטוקנים. להמשיך?",
+        "verifyDone": "בדיקת התאימות הושלמה: {{ok}} עברו, {{failed}} נכשלו.",
+        "verifyNone": "בדיקת התאימות פועלת רק על דגמי Chat: לא נבחר אף אחד.",
+        "removeConfirm": "להסיר את {{count}} המודלים הנבחרים? ראוטרים שמשתמשים בהם יאבדו אותם.",
+        "removeDone": "{{ok}} הוסרו, {{failed}} נכשלו.",
+        "add": "הוסף",
+        "addDone": "נוספו {{added}}, דלגו {{skipped}}.",
+        "addFailed": "הוספת המודלים נכשלה",
+        "formOnly": "מודלים שאינם בקטלוג נוספים דרך הטופס"
       }
     }
   },

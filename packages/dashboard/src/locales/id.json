@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Segarkan daftar penyedia",
+        "failed": "Daftar model penyedia tidak tersedia: {{reason}}. Keberadaan di penyedia tidak diverifikasi.",
+        "unsupported": "Penyedia ini tidak memiliki daftar model yang dapat dibaca oleh Routerly: keberadaan di penyedia tidak dapat diverifikasi.",
+        "syncSkipped": "Daftar penyedia tidak dapat dibaca ({{reason}}): tidak ada yang diubah."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Jalankan pemeriksaan konformitas"
       },
       "pagination": {
-        "previous": "← Sebelumnya",
-        "next": "Berikutnya →",
-        "pageOf": "Halaman {{page}} dari {{totalPages}}",
         "total": "({{count}} model)",
         "total_other": "({{count}} model)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "tidak tersedia di penyedia"
         },
         "usedBy": "Digunakan oleh: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Ditawarkan, belum ditambahkan"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Belum diverifikasi: jalankan pemeriksaan konformitas untuk membuktikan kemampuan model ini.",
         "error": "Pemeriksaan konformitas gagal: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Keputusan",
+        "unknown": "Tidak diklasifikasikan",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Ucapan (TTS)",
+        "transcription": "Transkripsi",
+        "image": "Gambar",
+        "video": "Video",
+        "moderation": "Moderasi",
+        "responses_only": "Hanya Responses API"
+      },
+      "unusable": "Tidak dapat digunakan oleh router: {{kind}}",
+      "unusableBadge": "Tidak dapat digunakan",
+      "offeredNote": "Di katalog",
+      "notInCatalog": "Tidak ada di katalog: harga harus diisi",
+      "addFromForm": "Tambahkan dari formulir",
+      "columns": {
+        "kind": "Tipe",
+        "lastTest": "Tes terakhir",
+        "actions": "Aksi"
+      },
+      "filters": {
+        "allKinds": "Semua tipe"
+      },
+      "test": {
+        "ok": "Berfungsi ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Tidak ditawarkan oleh penyedia",
+          "not_chat_model": "Bukan model Chat: hanya berfungsi melalui API lain",
+          "requires_audio": "Memerlukan input atau output audio",
+          "unsupported_parameter": "Parameter permintaan tidak diterima oleh model ini",
+          "auth_failed": "Penyedia menolak kunci",
+          "rate_limited": "Batas permintaan tercapai: coba lagi nanti",
+          "unreachable": "Penyedia tidak dapat dihubungi",
+          "not_testable": "Tidak dapat diuji ({{kind}})",
+          "upstream_error": "Penyedia mengembalikan kesalahan"
+        }
+      },
+      "bulk": {
+        "test": "Tes",
+        "testDone": "Tes selesai: {{ok}} berfungsi, {{failed}} gagal, {{skipped}} tidak dapat diuji.",
+        "verify": "Periksa kesesuaian",
+        "verifyConfirm": "Pemeriksaan kesesuaian mengirim beberapa permintaan ke masing-masing dari {{count}} model Chat dan menggunakan token. Lanjutkan?",
+        "verifyDone": "Pemeriksaan kesesuaian selesai: {{ok}} berhasil, {{failed}} gagal.",
+        "verifyNone": "Pemeriksaan kesesuaian hanya dijalankan pada model Chat: tidak ada yang dipilih.",
+        "removeConfirm": "Hapus {{count}} model terpilih? Router yang menggunakannya akan kehilangan model tersebut.",
+        "removeDone": "Dihapus {{ok}}, gagal {{failed}}.",
+        "add": "Tambahkan",
+        "addDone": "Ditambahkan {{added}}, diabaikan {{skipped}}.",
+        "addFailed": "Gagal menambahkan model",
+        "formOnly": "Model yang tidak ada di katalog ditambahkan dari formulir"
       }
     }
   },

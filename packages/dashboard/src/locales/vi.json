@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Làm mới danh sách nhà cung cấp",
+        "failed": "Danh sách mô hình của nhà cung cấp không khả dụng: {{reason}}. Không xác minh được sự tồn tại tại nhà cung cấp.",
+        "unsupported": "Nhà cung cấp này không có danh sách mô hình mà Routerly có thể đọc: không thể xác minh sự tồn tại tại nhà cung cấp.",
+        "syncSkipped": "Không thể đọc danh sách nhà cung cấp ({{reason}}): không có gì thay đổi."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Chạy kiểm tra phù hợp"
       },
       "pagination": {
-        "previous": "← Trước",
-        "next": "Tiếp theo →",
-        "pageOf": "Trang {{page}} của {{totalPages}}",
         "total": "({{count}} mô hình)",
         "total_other": "({{count}} mô hình)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "không có tại nhà cung cấp"
         },
         "usedBy": "Được sử dụng bởi: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Được cung cấp, chưa được thêm"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Chưa xác minh: chạy kiểm tra phù hợp để chứng minh khả năng của mô hình này.",
         "error": "Kiểm tra phù hợp thất bại: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Quyết định",
+        "unknown": "Chưa phân loại",
+        "realtime": "Realtime",
+        "audio": "Âm thanh",
+        "speech": "Giọng nói (TTS)",
+        "transcription": "Phiên âm",
+        "image": "Hình ảnh",
+        "video": "Video",
+        "moderation": "Kiểm duyệt",
+        "responses_only": "Chỉ Responses API"
+      },
+      "unusable": "Không thể sử dụng cho các router: {{kind}}",
+      "unusableBadge": "Không dùng được",
+      "offeredNote": "Có trong danh mục",
+      "notInCatalog": "Không có trong danh mục: phải nhập giá",
+      "addFromForm": "Thêm từ biểu mẫu",
+      "columns": {
+        "kind": "Loại",
+        "lastTest": "Lần kiểm tra cuối",
+        "actions": "Hành động"
+      },
+      "filters": {
+        "allKinds": "Tất cả loại"
+      },
+      "test": {
+        "ok": "Hoạt động ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nhà cung cấp không hỗ trợ",
+          "not_chat_model": "Không phải mô hình Chat: chỉ hoạt động qua API khác",
+          "requires_audio": "Cần đầu vào hoặc đầu ra âm thanh",
+          "unsupported_parameter": "Một tham số yêu cầu không được mô hình này chấp nhận",
+          "auth_failed": "Nhà cung cấp từ chối khóa",
+          "rate_limited": "Vượt giới hạn tốc độ: thử lại sau",
+          "unreachable": "Không thể liên hệ nhà cung cấp",
+          "not_testable": "Không thể kiểm tra ({{kind}})",
+          "upstream_error": "Nhà cung cấp trả về lỗi"
+        }
+      },
+      "bulk": {
+        "test": "Kiểm tra",
+        "testDone": "Kiểm tra hoàn tất: {{ok}} hoạt động, {{failed}} thất bại, {{skipped}} không thể kiểm tra.",
+        "verify": "Kiểm tra tương thích",
+        "verifyConfirm": "Việc kiểm tra tương thích sẽ gửi nhiều yêu cầu đến mỗi trong số {{count}} mô hình Chat và sẽ tiêu tốn token. Tiếp tục?",
+        "verifyDone": "Kiểm tra tương thích hoàn tất: {{ok}} thành công, {{failed}} thất bại.",
+        "verifyNone": "Kiểm tra tương thích chỉ chạy trên mô hình Chat: không có mô hình nào được chọn.",
+        "removeConfirm": "Xóa {{count}} mô hình được chọn? Các router đang dùng sẽ mất chúng.",
+        "removeDone": "Đã xóa {{ok}}, thất bại {{failed}}.",
+        "add": "Thêm",
+        "addDone": "Đã thêm {{added}}, bỏ qua {{skipped}}.",
+        "addFailed": "Thêm mô hình không thành công",
+        "formOnly": "Các mô hình không có trong danh mục sẽ được thêm từ biểu mẫu"
       }
     }
   },

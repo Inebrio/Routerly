@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "ப்ரொவைடர் பட்டியலை புதுப்பிக்கவும்",
+        "failed": "ப்ரொவைடர் மாடல் பட்டியல் கிடைக்கவில்லை: {{reason}}. ப்ரொவைடரில் இருப்பு சரிபார்க்கப்படவில்லை.",
+        "unsupported": "இந்த ப்ரொவைடரின் எந்தமாலும Routerly வாசிக்கக்கூடிய மாடல் பட்டியல் இல்லை: ப்ரொவைடரில்நிலை சரிபார்க்கப்படமுடியாது.",
+        "syncSkipped": "ப்ரொவைடர் பட்டியலை வாசிக்க முடியவில்லை ({{reason}}): எதுவும மாற்றப்படவில்லை."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "அணுகுமுறை சரிபார்க்கவும்"
       },
       "pagination": {
-        "previous": "← முந்தைய",
-        "next": "அடுத்த →",
-        "pageOf": "பக்கம் {{page}} {{totalPages}} இல்",
         "total": "({{count}} मаदेल)",
         "total_other": "({{count}} माదेल)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ப்ரொவைடரில் கிடைக்கவில்லை"
         },
         "usedBy": "பயன்படுத்தப்படுகிறது: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "வழங்கப்படுகிறது, சேர்க்கப்படவில்லை"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "இன்னும் சரிபார்க்கப்படவில்லை: இந்த மாடலின் திறன்களை நிரூபிக்க அணுகுமுறை சோதனையை இயக்கவும்.",
         "error": "அணுகுமுறை சோதனை தோல்வி: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "தீர்மானம்",
+        "unknown": "வகைப்படுத்தப்படவில்லை",
+        "realtime": "Realtime",
+        "audio": "ஒலி",
+        "speech": "குரல் (TTS)",
+        "transcription": "ஒலி எழுத்தாக்கம்",
+        "image": "படம்",
+        "video": "வீடியோ",
+        "moderation": "உள்ளடக்க பரிசீலனை",
+        "responses_only": "Responses API மட்டும்"
+      },
+      "unusable": "ரூட்டர்களால் பயன்படுத்த இயலாது: {{kind}}",
+      "unusableBadge": "பயன்படுத்த இயலாது",
+      "offeredNote": "கட்டாலாகில் உள்ளது",
+      "notInCatalog": "கட்டாலாகில் இல்லை: விலையை உள்ளிட வேண்டும்",
+      "addFromForm": "படிவத்திலிருந்து சேர்க்கவும்",
+      "columns": {
+        "kind": "வகை",
+        "lastTest": "கடைசி சோதனை",
+        "actions": "செயல்கள்"
+      },
+      "filters": {
+        "allKinds": "அனைத்து வகைகள்"
+      },
+      "test": {
+        "ok": "செயல்படுகிறது ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "ப்ரொவைடர் வழங்கவில்லை",
+          "not_chat_model": "Chat மாடல் இல்லை: இது மற்றொரு API வழியாக மட்டுமே வேலை செய்கிறது",
+          "requires_audio": "ஒலி உள்ளீடு அல்லது வெளியீடு தேவை",
+          "unsupported_parameter": "இந்த மாடல் ஒரு கோரிக்கை பராமீட்டரை ஏற்கவில்லை",
+          "auth_failed": "ப்ரொவைடர் சாவியை நிராகரித்தது",
+          "rate_limited": "விகித வரம்பு எட்டியுள்ளது: பின்னர் மீண்டும் முயற்சிக்கவும்",
+          "unreachable": "ப்ரொவைடரை அணுக முடியவில்லை",
+          "not_testable": "சோதிக்க முடியாது ({{kind}})",
+          "upstream_error": "ப்ரொவைடர் பிழை வழங்கியது"
+        }
+      },
+      "bulk": {
+        "test": "சோதனை",
+        "testDone": "சோதனை முடிந்தது: {{ok}} செயலில், {{failed}} தோல்வி, {{skipped}} சோதிக்க முடியாது.",
+        "verify": "ஒத்திசைவு சரிபார்க்கவும்",
+        "verifyConfirm": "ஒத்திசைவு சோதனை ஒவ்வொரு {{count}} Chat மாடலுக்கும் பல கோரிக்கைகள் அனுப்பி டோக்கன்களை பயன்படுத்தும். தொடரவா?",
+        "verifyDone": "ஒத்திசைவு சோதனை முடிந்தது: {{ok}} முடிந்தது, {{failed}} தோல்வியடைந்தது.",
+        "verifyNone": "ஒத்திசைவு சோதனை Chat மாடல்களில் மட்டும் இயங்கும்: எதுவும் தேர்ந்தெடுக்கப்படவில்லை.",
+        "removeConfirm": "தேர்ந்தெடுக்கப்பட்ட {{count}} மாடல்களை நீக்கவா? அவற்றைப் பயன்படுத்தும் ரூட்டர்கள் அவற்றை இழக்கும்.",
+        "removeDone": "நீக்கப்பட்டது: {{ok}}, தோல்வி: {{failed}}.",
+        "add": "சேர்",
+        "addDone": "சேர்க்கப்பட்டது: {{added}}, தவிர்க்கப்பட்டது: {{skipped}}.",
+        "addFailed": "மாடல்களை சேர்ப்பதில் தோல்வி",
+        "formOnly": "கட்டாலாகில் இல்லாத மாடல்கள் படிவத்திலிருந்து சேர்க்கப்படுகின்றன"
       }
     }
   },

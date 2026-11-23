@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Actualiser la liste des fournisseurs",
+        "failed": "La liste des modèles du fournisseur n'est pas disponible : {{reason}}. La présence chez le fournisseur n'est pas vérifiée.",
+        "unsupported": "Ce fournisseur n'a pas de liste de modèles lisible par Routerly : la présence chez le fournisseur ne peut pas être vérifiée.",
+        "syncSkipped": "La liste du fournisseur n'a pas pu être lue ({{reason}}) : rien n'a été modifié."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Lancer la vérification de conformité"
       },
       "pagination": {
-        "previous": "← Précédent",
-        "next": "Suivant →",
-        "pageOf": "Page {{page}} sur {{totalPages}}",
         "total": "({{count}} modèle)",
         "total_other": "({{count}} modèles)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "non disponible chez le fournisseur"
         },
         "usedBy": "Utilisé par : {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Proposé, non ajouté"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Pas encore vérifié : lancez la vérification de conformité pour prouver les capacités de ce modèle.",
         "error": "Vérification de conformité échouée : {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Décision",
+        "unknown": "Non classé",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Voix (TTS)",
+        "transcription": "Transcription",
+        "image": "Image",
+        "video": "Vidéo",
+        "moderation": "Modération",
+        "responses_only": "Uniquement Responses API"
+      },
+      "unusable": "Inutilisable par les routeurs : {{kind}}",
+      "unusableBadge": "Inutilisable",
+      "offeredNote": "Dans le catalogue",
+      "notInCatalog": "Pas dans le catalogue : le prix doit être saisi",
+      "addFromForm": "Ajouter depuis le formulaire",
+      "columns": {
+        "kind": "Type",
+        "lastTest": "Dernier test",
+        "actions": "Actions"
+      },
+      "filters": {
+        "allKinds": "Tous les types"
+      },
+      "test": {
+        "ok": "Fonctionne ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Non proposé par le fournisseur",
+          "not_chat_model": "Pas un modèle Chat : fonctionne uniquement via une autre API",
+          "requires_audio": "Nécessite une entrée ou sortie audio",
+          "unsupported_parameter": "Un paramètre de requête n'est pas accepté par ce modèle",
+          "auth_failed": "Le fournisseur a rejeté la clé",
+          "rate_limited": "Limite de débit atteinte : réessayez plus tard",
+          "unreachable": "Fournisseur non joignable",
+          "not_testable": "Non testable ({{kind}})",
+          "upstream_error": "Le fournisseur a retourné une erreur"
+        }
+      },
+      "bulk": {
+        "test": "Tester",
+        "testDone": "Tests terminés : {{ok}} fonctionnent, {{failed}} ont échoué, {{skipped}} non testables.",
+        "verify": "Vérifier la conformité",
+        "verifyConfirm": "La vérification de conformité envoie plusieurs requêtes à chacun des {{count}} modèles Chat et consomme des tokens. Continuer ?",
+        "verifyDone": "Vérification de conformité terminée : {{ok}} réussis, {{failed}} échoués.",
+        "verifyNone": "La vérification de conformité ne s'exécute que sur des modèles Chat : aucun sélectionné.",
+        "removeConfirm": "Supprimer les {{count}} modèles sélectionnés ? Les routeurs qui les utilisent les perdront.",
+        "removeDone": "Supprimés : {{ok}}, échoués : {{failed}}.",
+        "add": "Ajouter",
+        "addDone": "Ajoutés : {{added}}, ignorés : {{skipped}}.",
+        "addFailed": "Échec de l'ajout des modèles",
+        "formOnly": "Les modèles non présents dans le catalogue sont ajoutés depuis le formulaire"
       }
     }
   },

@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Anbieterliste aktualisieren",
+        "failed": "Die Modellliste des Anbieters ist nicht verfügbar: {{reason}}. Vorhandensein beim Anbieter nicht verifiziert.",
+        "unsupported": "Dieser Anbieter hat keine Modellliste, die Routerly lesen kann: Vorhandensein beim Anbieter kann nicht verifiziert werden.",
+        "syncSkipped": "Die Anbieterliste konnte nicht gelesen werden ({{reason}}): es wurde nichts geändert."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Konformitätsprüfung durchführen"
       },
       "pagination": {
-        "previous": "← Zurück",
-        "next": "Weiter →",
-        "pageOf": "Seite {{page}} von {{totalPages}}",
         "total": "({{count}} Modell)",
         "total_other": "({{count}} Modelle)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "beim Anbieter nicht verfügbar"
         },
         "usedBy": "Verwendet von: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Angeboten, nicht hinzugefügt"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Noch nicht überprüft: Führen Sie die Konformitätsprüfung durch, um die Fähigkeiten dieses Modells nachzuweisen.",
         "error": "Konformitätsprüfung fehlgeschlagen: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Entscheidung",
+        "unknown": "Unklassifiziert",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Sprache (TTS)",
+        "transcription": "Transkription",
+        "image": "Bild",
+        "video": "Video",
+        "moderation": "Moderation",
+        "responses_only": "Nur Responses API"
+      },
+      "unusable": "Von Routern nicht nutzbar: {{kind}}",
+      "unusableBadge": "Nicht nutzbar",
+      "offeredNote": "Im Katalog",
+      "notInCatalog": "Nicht im Katalog: Preis muss angegeben werden",
+      "addFromForm": "Aus dem Formular hinzufügen",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Letzter Test",
+        "actions": "Aktionen"
+      },
+      "filters": {
+        "allKinds": "Alle Typen"
+      },
+      "test": {
+        "ok": "Funktioniert ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nicht vom Anbieter angeboten",
+          "not_chat_model": "Kein Chat-Modell: funktioniert nur über eine andere API",
+          "requires_audio": "Benötigt Audioeingabe oder -ausgabe",
+          "unsupported_parameter": "Ein Anfrageparameter wird von diesem Modell nicht akzeptiert",
+          "auth_failed": "Der Anbieter hat den Schlüssel abgelehnt",
+          "rate_limited": "Rate-Limit erreicht: später erneut versuchen",
+          "unreachable": "Anbieter nicht erreichbar",
+          "not_testable": "Nicht testbar ({{kind}})",
+          "upstream_error": "Der Anbieter hat einen Fehler zurückgegeben"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test beendet: {{ok}} einwandfrei, {{failed}} fehlgeschlagen, {{skipped}} nicht testbar.",
+        "verify": "Konformität prüfen",
+        "verifyConfirm": "Die Konformitätsprüfung sendet mehrere Anfragen an jedes der {{count}} Chat-Modelle und verbraucht Tokens. Fortfahren?",
+        "verifyDone": "Konformitätsprüfung beendet: {{ok}} bestanden, {{failed}} fehlgeschlagen.",
+        "verifyNone": "Die Konformitätsprüfung läuft nur auf Chat-Modellen: keines ausgewählt.",
+        "removeConfirm": "Die {{count}} ausgewählten Modelle entfernen? Router, die sie nutzen, verlieren sie.",
+        "removeDone": "Entfernt: {{ok}}, fehlgeschlagen: {{failed}}.",
+        "add": "Hinzufügen",
+        "addDone": "Hinzugefügt: {{added}}, übersprungen: {{skipped}}.",
+        "addFailed": "Hinzufügen der Modelle fehlgeschlagen",
+        "formOnly": "Modelle, die nicht im Katalog sind, werden aus dem Formular hinzugefügt"
       }
     }
   },

@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "プロバイダー一覧を更新",
+        "failed": "プロバイダーのモデル一覧を取得できません：{{reason}}。プロバイダー上の存在は確認されていません。",
+        "unsupported": "このプロバイダーにはRouterlyが読み取れるモデル一覧がありません：プロバイダー上の存在は確認できません。",
+        "syncSkipped": "プロバイダー一覧を読み取れませんでした ({{reason}})：何も変更されませんでした。"
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "適合性チェックを実行"
       },
       "pagination": {
-        "previous": "← 前へ",
-        "next": "次へ →",
-        "pageOf": "ページ{{page}}/{{totalPages}}",
         "total": "({{count}}モデル)",
         "total_other": "({{count}}モデル)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "プロバイダーで利用できません"
         },
         "usedBy": "使用元: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "提供中（未追加）"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "未検証: 適合性チェックを実行してこのモデルの能力を確認してください。",
         "error": "適合性チェックに失敗しました: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "意思決定",
+        "unknown": "未分類",
+        "realtime": "Realtime",
+        "audio": "オーディオ",
+        "speech": "音声 (TTS)",
+        "transcription": "文字起こし",
+        "image": "画像",
+        "video": "動画",
+        "moderation": "モデレーション",
+        "responses_only": "Responses APIのみ"
+      },
+      "unusable": "ルーターで使用不可: {{kind}}",
+      "unusableBadge": "使用不可",
+      "offeredNote": "カタログにあり",
+      "notInCatalog": "カタログにありません：価格を入力する必要があります",
+      "addFromForm": "フォームから追加",
+      "columns": {
+        "kind": "種類",
+        "lastTest": "最終テスト",
+        "actions": "操作"
+      },
+      "filters": {
+        "allKinds": "すべての種類"
+      },
+      "test": {
+        "ok": "動作 ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "プロバイダーで提供されていません",
+          "not_chat_model": "Chatモデルではありません：別のAPI経由でのみ動作します",
+          "requires_audio": "音声の入力または出力が必要です",
+          "unsupported_parameter": "リクエストのパラメータがこのモデルで受け付けられません",
+          "auth_failed": "プロバイダーがキーを拒否しました",
+          "rate_limited": "レート制限に達しました：しばらくしてから再試行してください",
+          "unreachable": "プロバイダーに接続できません",
+          "not_testable": "テスト不可 ({{kind}})",
+          "upstream_error": "プロバイダーがエラーを返しました"
+        }
+      },
+      "bulk": {
+        "test": "テスト",
+        "testDone": "テスト完了：{{ok}} 稼働、{{failed}} 失敗、{{skipped}} テスト不可。",
+        "verify": "準拠チェック",
+        "verifyConfirm": "準拠チェックは{{count}}のChatモデルそれぞれに複数のリクエストを送信し、トークンを消費します。続行しますか？",
+        "verifyDone": "準拠チェック完了：{{ok}} 成功、{{failed}} 失敗。",
+        "verifyNone": "準拠チェックはChatモデルのみ実行します：選択されていません。",
+        "removeConfirm": "選択した{{count}}モデルを削除しますか？それらを使用しているルーターは利用できなくなります。",
+        "removeDone": "削除済み：{{ok}}、失敗：{{failed}}。",
+        "add": "追加",
+        "addDone": "追加済み：{{added}}、スキップ：{{skipped}}。",
+        "addFailed": "モデルの追加に失敗しました",
+        "formOnly": "カタログにないモデルはフォームから追加されます"
       }
     }
   },

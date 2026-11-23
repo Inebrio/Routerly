@@ -15,6 +15,9 @@ vi.mock('../api', () => ({
   getProviderDescriptors: vi.fn(),
   getRouters: vi.fn(),
   setModelsEnabled: vi.fn(),
+  testModels: vi.fn(),
+  testConnectionModels: vi.fn(),
+  importCatalogModels: vi.fn(),
   routerReferencesModel: (r: { models: { modelId: string }[] }, id: string) => r.models.some(m => m.modelId === id),
 }));
 
@@ -73,7 +76,7 @@ vi.mock('../components/ConfirmDialog', () => ({
   ),
 }));
 
-import { getModels, deleteModel, getProviderHealth, testModel, runModelConformance, resetResilience, getConnections, getProviderDescriptors, getRouters, setModelsEnabled } from '../api';
+import { getModels, deleteModel, getProviderHealth, testModel, runModelConformance, resetResilience, getConnections, getProviderDescriptors, getRouters, setModelsEnabled, testModels } from '../api';
 
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockDeleteModel = vi.mocked(deleteModel as (id: string) => Promise<unknown>);
@@ -250,8 +253,8 @@ describe('ModelsPage — models list', () => {
     renderPage();
     await waitFor(() => screen.getByText('no-data'));
     const cells = (id: string) => Array.from(screen.getByText(id).closest('tr')!.querySelectorAll('td')).map(td => td.textContent);
-    expect(cells('no-data').slice(5, 9)).toEqual(['—', '—', '—', '—']);
-    expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
+    expect(cells('no-data').slice(6, 10)).toEqual(['—', '—', '—', '—']);
+    expect(cells('free').slice(6, 8)).toEqual(['$0', '$0']);
   });
 
   it('sorts by provider when Provider header clicked', async () => {
@@ -1505,9 +1508,13 @@ describe('ModelsPage — catalog status', () => {
       renderPage();
       await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
       expect(within(document.querySelector('tbody')!).getByText('New')).toBeTruthy();
-      expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+      // A viewer can still select rows to test them, but is offered nothing that writes.
       expect(screen.queryByRole('toolbar')).toBeNull();
       expect(screen.queryByRole('button', { name: /Enable all new/ })).toBeNull();
+      await userEvent.click(screen.getByLabelText('Select off'));
+      const bar = within(screen.getByRole('toolbar'));
+      expect(bar.getByRole('button', { name: 'Test' })).toBeTruthy();
+      expect(bar.queryByRole('button', { name: /Enable|Disable|Remove|conformance/i })).toBeNull();
       expect(screen.queryByTitle('Enable')).toBeNull();
       expect(screen.queryByTitle('Disable')).toBeNull();
     } finally {
@@ -1530,5 +1537,77 @@ describe('ModelsPage — accessibilità', () => {
     expect(screen.getByRole('tab', { name: 'Models' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: 'Health' }).getAttribute('aria-selected')).toBe('false');
     expect(screen.getByRole('link', { name: 'gpt-4o' })).toBeTruthy();
+  });
+});
+
+
+// ─── ROUT-862: the shared model table, bulk actions, kinds ───────────────────
+
+describe('ModelsPage — shared model table (ROUT-862)', () => {
+  const mockTestModels = vi.mocked(testModels as (...a: unknown[]) => Promise<unknown>);
+  const kinds = () => [
+    makeModel({ id: 'chat-ok', upstreamModelId: 'gpt-5' }),
+    makeModel({ id: 'rt', upstreamModelId: 'gpt-realtime-2' }),
+    makeModel({ id: 'gone', upstreamModelId: 'gpt-6-cyber', enabled: false, isNew: true, source: 'catalog', unavailable: 'not_offered' }),
+    makeModel({ id: 'fresh', upstreamModelId: 'gpt-4o', enabled: false, isNew: true, source: 'catalog' }),
+  ];
+
+  it('shows the type of each model and marks an unusable kind and a model the provider does not offer', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    renderPage();
+    await screen.findByText('rt');
+    const row = (id: string) => within(screen.getByText(id).closest('tr') as HTMLElement);
+    expect(row('rt').getByText('Realtime')).toBeTruthy();
+    expect(row('rt').queryByRole('button', { name: /^Test rt/ })).toBeNull(); // no test for a kind the gateway cannot serve
+    expect(row('gone').getByText('not available at the provider')).toBeTruthy();
+    expect(row('gone').getByText('New')).toBeTruthy();
+  });
+
+  it('"Enable all new" skips a model the provider does not offer', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    renderPage();
+    expect(await screen.findByRole('button', { name: /Enable all new \(1\)/ })).toBeTruthy();
+  });
+
+  it('bulk test: one call for the selected models, results with a readable reason, raw text only as detail', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    mockTestModels.mockResolvedValue([
+      { id: 'chat-ok', ok: true, latencyMs: 120 },
+      { id: 'fresh', ok: false, latencyMs: 80, code: 'model_not_offered', detail: '404 The model `x` does not exist' },
+    ]);
+    renderPage();
+    await screen.findByText('chat-ok');
+    await userEvent.click(screen.getByLabelText('Select chat-ok'));
+    await userEvent.click(screen.getByLabelText('Select fresh'));
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Test' }));
+    await waitFor(() => expect(mockTestModels).toHaveBeenCalledWith(['chat-ok', 'fresh']));
+    expect(await screen.findByText(/Works \(120 ms\)/)).toBeTruthy();
+    expect(screen.getByText('Not offered by the provider')).toBeTruthy();
+    expect(screen.getByText(/does not exist/).className).toContain('notice-detail');
+    expect(screen.getByText('Test finished: 1 working, 1 failed, 0 not testable.')).toBeTruthy();
+  });
+
+  it('bulk remove asks for confirmation with the count, then reports per model', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>).mockImplementation(async (id: unknown) => { if (id === 'rt') throw new Error('in use'); });
+    renderPage();
+    await screen.findByText('chat-ok');
+    await userEvent.click(screen.getByLabelText('Select chat-ok'));
+    await userEvent.click(screen.getByLabelText('Select rt'));
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: /Remove/ }));
+    expect(screen.getByText(/Remove the 2 selected models/)).toBeTruthy();
+    await userEvent.click(screen.getByText('Confirm'));
+    expect(await screen.findByText(/Removed 1, failed 1\. rt: in use/)).toBeTruthy();
+    expect(screen.queryByText('chat-ok')).toBeNull();
+    expect(screen.getByText('rt')).toBeTruthy();
+  });
+
+  it('filters by type', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    renderPage();
+    await screen.findByText('rt');
+    await userEvent.selectOptions(screen.getByTestId('searchable-All types'), 'realtime');
+    await waitFor(() => expect(screen.queryByText('chat-ok')).toBeNull());
+    expect(screen.getByText('rt')).toBeTruthy();
   });
 });

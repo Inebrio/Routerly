@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Reîmprospătează lista furnizorilor",
+        "failed": "Lista de modele a furnizorului nu este disponibilă: {{reason}}. Prezența la furnizor nu este verificată.",
+        "unsupported": "Acest furnizor nu are o listă de modele pe care Routerly să o poată citi: prezența la furnizor nu poate fi verificată.",
+        "syncSkipped": "Lista furnizorului nu a putut fi citită ({{reason}}): nu s-a schimbat nimic."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Execută verificarea de conformitate"
       },
       "pagination": {
-        "previous": "← Anterior",
-        "next": "Următor →",
-        "pageOf": "Pagina {{page}} din {{totalPages}}",
         "total": "({{count}} model)",
         "total_other": "({{count}} modele)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "nu este disponibil la furnizor"
         },
         "usedBy": "Folosit de: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferit, neadăugat"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Neverificat încă: rulează verificarea de conformitate pentru a demonstra capabilitățile acestui model.",
         "error": "Verificarea de conformitate a eșuat: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decizie",
+        "unknown": "Neclasificat",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Vorbire (TTS)",
+        "transcription": "Transcriere",
+        "image": "Imagine",
+        "video": "Video",
+        "moderation": "Moderare",
+        "responses_only": "Doar Responses API"
+      },
+      "unusable": "Nu poate fi folosit de routere: {{kind}}",
+      "unusableBadge": "Neutilizabil",
+      "offeredNote": "În catalog",
+      "notInCatalog": "Nu este în catalog: trebuie introdus prețul",
+      "addFromForm": "Adaugă din formular",
+      "columns": {
+        "kind": "Tip",
+        "lastTest": "Ultimul test",
+        "actions": "Acțiuni"
+      },
+      "filters": {
+        "allKinds": "Toate tipurile"
+      },
+      "test": {
+        "ok": "Funcționează ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nu este oferit de furnizor",
+          "not_chat_model": "Nu este un model Chat: funcționează doar printr-o altă API",
+          "requires_audio": "Necesită intrare sau ieșire audio",
+          "unsupported_parameter": "Un parametru de cerere nu este acceptat de acest model",
+          "auth_failed": "Furnizorul a respins cheia",
+          "rate_limited": "Limita de cereri a fost atinsă: încearcă din nou mai târziu",
+          "unreachable": "Furnizorul nu este accesibil",
+          "not_testable": "Nu poate fi testat ({{kind}})",
+          "upstream_error": "Furnizorul a returnat o eroare"
+        }
+      },
+      "bulk": {
+        "test": "Testează",
+        "testDone": "Test finalizat: {{ok}} funcționează, {{failed}} au eșuat, {{skipped}} netestabile.",
+        "verify": "Verifică conformitatea",
+        "verifyConfirm": "Verificarea conformității trimite mai multe cereri fiecăruia dintre cele {{count}} modele Chat și consumă token-uri. Continui?",
+        "verifyDone": "Verificarea conformității s-a încheiat: {{ok}} reușite, {{failed}} eșuate.",
+        "verifyNone": "Verificarea conformității se rulează doar pe modelele Chat: niciunul nu este selectat.",
+        "removeConfirm": "Eliminați cele {{count}} modele selectate? Routerele care le folosesc le vor pierde.",
+        "removeDone": "Eliminate {{ok}}, eșuate {{failed}}.",
+        "add": "Adaugă",
+        "addDone": "Adăugate {{added}}, omise {{skipped}}.",
+        "addFailed": "Adăugarea modelelor a eșuat",
+        "formOnly": "modelele care nu sunt în catalog sunt adăugate din formular"
       }
     }
   },

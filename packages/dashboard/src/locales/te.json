@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "ప్రొవైడర్ జాబితాను నవీకరించండి",
+        "failed": "ప్రొవైడర్ మోడల్ జాబితా అందుబాటులో లేదు: {{reason}}. ప్రొవైడర్ వద్ద ఉనికి నిర్ధారించబడలేదు.",
+        "unsupported": "ఈ ప్రొవైడర్‌కు Routerly చదవగల మోడల్ జాబితా లేదు: ప్రొవైడర్ వద్ద ఉనికి నిర్ధారించలేం.",
+        "syncSkipped": "ప్రొవైడర్ జాబితా చదవలేకపోయాం ({{reason}}): ఎటువంటి మార్పు చేయబడలేదు."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "అనుకూలత తనిఖీ నిర్వహించండి"
       },
       "pagination": {
-        "previous": "← మునుపటి",
-        "next": "తదుపరి →",
-        "pageOf": "{{totalPages}} నుండి {{page}} పేజీ",
         "total": "({{count}} మోడల్)",
         "total_other": "({{count}} మోడల్‌లు)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ప్రొవైడర్ వద్ద అందుబాటులో లేదు"
         },
         "usedBy": "వాడుతుంది: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "అందుబాటులో ఉంది, జోడించబడలేదు"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "ఇప్పటికే ధృవీకరించబడలేదు: ఈ మోడల్ సామర్థ్యాలను నిరూపించేందుకు అనుకూలత తనిఖీను నడిపించండి.",
         "error": "అనుకూలత తనిఖీ విఫలమైంది: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decision",
+        "unknown": "వర్గీకరించబడలేదు",
+        "realtime": "Realtime",
+        "audio": "ఆడియో",
+        "speech": "స్పీచ్ (TTS)",
+        "transcription": "లిప్యంతరం",
+        "image": "చిత్రం",
+        "video": "వీడియో",
+        "moderation": "మోడరేషన్",
+        "responses_only": "Responses API మాత్రమే"
+      },
+      "unusable": "రౌటర్లకు ఉపయోగించలేవు: {{kind}}",
+      "unusableBadge": "ఉపయోగించలేనిది",
+      "offeredNote": "కేటలాగ్‌లో ఉంది",
+      "notInCatalog": "కేటలాగ్‌లో లేదు: ధరను నమోదు చేయాలి",
+      "addFromForm": "ఫారమ్ నుండి జోడించు",
+      "columns": {
+        "kind": "రకం",
+        "lastTest": "చివరి పరీక్ష",
+        "actions": "చర్యలు"
+      },
+      "filters": {
+        "allKinds": "అన్ని రకాలు"
+      },
+      "test": {
+        "ok": "పనిచేసింది ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "ప్రొవైడర్ అందించలేదు",
+          "not_chat_model": "ఇది Chat మోడల్ కాదు: ఇది ఇతర API ద్వారా మాత్రమే పనిచేస్తుంది",
+          "requires_audio": "ఆడియో ఇన్‌పుట్ లేదా ఔట్‌పుట్ అవసరం",
+          "unsupported_parameter": "ఈ మోడల్ అభ్యర్థన పరామితిని అంగీకరించదు",
+          "auth_failed": "ప్రొవైడర్ కీని తిరస్కరించింది",
+          "rate_limited": "రేట్ లిమిట్ చేరింది: తర్వాత మళ్లీ ప్రయత్నించండి",
+          "unreachable": "ప్రొవైడర్‌కి చేరుకోలేకపోయింది",
+          "not_testable": "పరీక్ష చేయలేని ఉంది ({{kind}})",
+          "upstream_error": "ప్రొవైడర్ నుంచి లోపం వచ్చింది"
+        }
+      },
+      "bulk": {
+        "test": "పరీక్షించండి",
+        "testDone": "పరీక్ష ముగిసింది: {{ok}} పనిచేసినవి, {{failed}} విఫలమైనవి, {{skipped}} పరీక్షించలేనివి.",
+        "verify": "అనుకూలత తనిఖీ చేయండి",
+        "verifyConfirm": "అనుకూలత తనిఖీ {{count}} Chat మోడళ్లకు ప్రతి ఒక్కదానికి పలు అభ్యర్థనలు పంపి టోకెన్లు ఉపయోగిస్తుంది. కొనసాగవచ్చా?",
+        "verifyDone": "అనుకూలత తనిఖీ ముగిసింది: {{ok}} విజయవంతం, {{failed}} విఫలమయ్యాయి.",
+        "verifyNone": "అనుకూలత తనిఖీ కేవలం Chat మోడల్స్‌పై నడుస్తుంది: ఎటువంటి ఎంపిక లేదు.",
+        "removeConfirm": "ఎంపిక చేసిన {{count}} మోడళ్లను తొలగించాలా? వాటిని ఉపయోగించే రౌటర్లు అవి కోల్పోతాయి.",
+        "removeDone": "తొలగించబడింది {{ok}}, విఫలమయినవి {{failed}}.",
+        "add": "జోడించు",
+        "addDone": "జోడించబడినవి {{added}}, మినహాయించబడినవి {{skipped}}.",
+        "addFailed": "మోడళ్లను జోడించడం విఫలమైంది",
+        "formOnly": "కేటలాగ్‌లో లేని మోడళ్లు ఫారమ్ నుండి జోడించబడతాయి"
       }
     }
   },

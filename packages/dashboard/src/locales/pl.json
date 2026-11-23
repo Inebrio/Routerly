@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Odśwież listę dostawców",
+        "failed": "Lista modeli dostawcy jest niedostępna: {{reason}}. Obecność u dostawcy nie została zweryfikowana.",
+        "unsupported": "Ten dostawca nie udostępnia listy modeli czytelnej przez Routerly: obecność u dostawcy nie może być zweryfikowana.",
+        "syncSkipped": "Listy dostawcy nie można było odczytać ({{reason}}): nic nie zostało zmienione."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Uruchom kontrolę zgodności"
       },
       "pagination": {
-        "previous": "← Poprzednia",
-        "next": "Następna →",
-        "pageOf": "Strona {{page}} z {{totalPages}}",
         "total": "({{count}} model)",
         "total_other": "({{count}} modeli)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "niedostępny u dostawcy"
         },
         "usedBy": "Używany przez: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferowany, nie dodany"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Jeszcze nie zweryfikowano: uruchom kontrolę zgodności, aby potwierdzić możliwości tego modelu.",
         "error": "Kontrola zgodności nie powiodła się: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decyzja",
+        "unknown": "Niesklasyfikowany",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Mowa (TTS)",
+        "transcription": "Transkrypcja",
+        "image": "Obraz",
+        "video": "Wideo",
+        "moderation": "Moderacja",
+        "responses_only": "Tylko Responses API"
+      },
+      "unusable": "Nieobsługiwany przez routery: {{kind}}",
+      "unusableBadge": "Nieobsługiwany",
+      "offeredNote": "W katalogu",
+      "notInCatalog": "Nie w katalogu: trzeba wprowadzić cenę",
+      "addFromForm": "Dodaj z formularza",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Ostatni test",
+        "actions": "Akcje"
+      },
+      "filters": {
+        "allKinds": "Wszystkie typy"
+      },
+      "test": {
+        "ok": "Działa ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nie oferowany przez dostawcę",
+          "not_chat_model": "Nie jest modelem Chat: działa tylko przez inne API",
+          "requires_audio": "Wymaga wejścia lub wyjścia audio",
+          "unsupported_parameter": "Parametr żądania nieobsługiwany przez model",
+          "auth_failed": "Dostawca odrzucił klucz",
+          "rate_limited": "Osiągnięto limit: spróbuj później",
+          "unreachable": "Dostawca niedostępny",
+          "not_testable": "Nie do przetestowania ({{kind}})",
+          "upstream_error": "Dostawca zwrócił błąd"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test zakończony: {{ok}} działa, {{failed}} nie powiodło się, {{skipped}} nie do przetestowania.",
+        "verify": "Sprawdź zgodność",
+        "verifyConfirm": "Sprawdzenie zgodności wysyła kilka żądań do każdego z {{count}} modeli Chat i zużywa tokeny. Kontynuować?",
+        "verifyDone": "Sprawdzenie zgodności zakończone: {{ok}} pomyślnie, {{failed}} nie powiodło się.",
+        "verifyNone": "Sprawdzenie zgodności działa tylko na modelach Chat: żaden nie jest wybrany.",
+        "removeConfirm": "Usunąć {{count}} zaznaczonych modeli? Routery, które z nich korzystają, je stracą.",
+        "removeDone": "Usunięto {{ok}}, niepowodzeń {{failed}}.",
+        "add": "Dodaj",
+        "addDone": "Dodano {{added}}, pominięto {{skipped}}.",
+        "addFailed": "Dodawanie modeli nie powiodło się",
+        "formOnly": "Modele spoza katalogu są dodawane z formularza"
       }
     }
   },

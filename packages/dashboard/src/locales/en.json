@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Refresh the provider list",
+        "failed": "The provider model list is not available: {{reason}}. Presence at the provider is not verified.",
+        "unsupported": "This provider has no model list Routerly can read: presence at the provider cannot be verified.",
+        "syncSkipped": "The provider list could not be read ({{reason}}): nothing was changed."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Run conformance check"
       },
       "pagination": {
-        "previous": "← Previous",
-        "next": "Next →",
-        "pageOf": "Page {{page}} of {{totalPages}}",
         "total": "({{count}} model)",
         "total_other": "({{count}} models)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "not available at the provider"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "Used by: {{routers}}",
+        "offered": "Offered, not added"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decision",
+        "unknown": "Unclassified",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Speech (TTS)",
+        "transcription": "Transcription",
+        "image": "Image",
+        "video": "Video",
+        "moderation": "Moderation",
+        "responses_only": "Responses API only"
+      },
+      "unusable": "Not usable by routers: {{kind}}",
+      "unusableBadge": "Not usable",
+      "offeredNote": "In the catalog",
+      "notInCatalog": "Not in the catalog: the price must be entered",
+      "addFromForm": "Add from the form",
+      "columns": {
+        "kind": "Type",
+        "lastTest": "Last test",
+        "actions": "Actions"
+      },
+      "filters": {
+        "allKinds": "All types"
+      },
+      "test": {
+        "ok": "Works ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Not offered by the provider",
+          "not_chat_model": "Not a chat model: it works only through another API",
+          "requires_audio": "Needs audio input or output",
+          "unsupported_parameter": "A request parameter is not accepted by this model",
+          "auth_failed": "The provider rejected the key",
+          "rate_limited": "Rate limit reached: try again later",
+          "unreachable": "Provider not reachable",
+          "not_testable": "Not testable ({{kind}})",
+          "upstream_error": "The provider returned an error"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test finished: {{ok}} working, {{failed}} failed, {{skipped}} not testable.",
+        "verify": "Check conformance",
+        "verifyConfirm": "The conformance check sends several requests to each of the {{count}} chat models and uses tokens. Continue?",
+        "verifyDone": "Conformance check finished: {{ok}} done, {{failed}} failed.",
+        "verifyNone": "The conformance check runs only on chat models: none is selected.",
+        "removeConfirm": "Remove the {{count}} selected models? Routers that use them lose them.",
+        "removeDone": "Removed {{ok}}, failed {{failed}}.",
+        "add": "Add",
+        "addDone": "Added {{added}}, skipped {{skipped}}.",
+        "addFailed": "Adding the models failed",
+        "formOnly": "models not in the catalog are added from the form"
       }
     }
   },

@@ -2260,7 +2260,13 @@
       "importFromCatalog": "استيراد من الكتالوج"
     },
     "detail": {
-      "notFound": "الاتصال غير موجود."
+      "notFound": "الاتصال غير موجود.",
+      "listing": {
+        "refresh": "تحديث قائمة المزودين",
+        "failed": "قائمة نماذج المزود غير متاحة: {{reason}}. لم يتم التحقق من وجودها لدى المزود.",
+        "unsupported": "لا تتوفر لدى هذا المزود قائمة نماذج يمكن لـ Routerly قراءتها: لا يمكن التحقق من وجودها لدى المزود.",
+        "syncSkipped": "تعذّر قراءة قائمة المزود ({{reason}}): لم يتم تغيير شيء."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "تشغيل فحص المطابقة"
       },
       "pagination": {
-        "previous": "→ السابق",
-        "next": "التالي ←",
-        "pageOf": "صفحة {{page}} من {{totalPages}}",
         "total": "({{count}} نموذج)",
         "total_other": "({{count}} نماذج)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "غير متوفر من المزود"
         },
         "orphan": "Orphan",
         "orphanHint": "الاتصال المرتبط بهذا النموذج لم يعد موجودًا. لا يمكنه التوجيه: قم بإزالته.",
-        "usedBy": "يستخدمه: {{routers}}"
+        "usedBy": "يستخدمه: {{routers}}",
+        "offered": "معروض، لم يُضف"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "لم يتم التحقق بعد: شغّل فحص المطابقة لإثبات قدرات هذا النموذج.",
         "error": "فشل فحص المطابقة: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "قرار",
+        "unknown": "غير مصنف",
+        "realtime": "Realtime",
+        "audio": "صوتي",
+        "speech": "الكلام (TTS)",
+        "transcription": "نسخ",
+        "image": "صورة",
+        "video": "فيديو",
+        "moderation": "الاعتدال",
+        "responses_only": "Responses API فقط"
+      },
+      "unusable": "غير قابل للاستخدام من قِبل الموجّهات: {{kind}}",
+      "unusableBadge": "غير قابل للاستخدام",
+      "offeredNote": "في الكتالوج",
+      "notInCatalog": "غير موجود في الكتالوج: يجب إدخال السعر",
+      "addFromForm": "أضف من النموذج",
+      "columns": {
+        "kind": "النوع",
+        "lastTest": "آخر اختبار",
+        "actions": "إجراءات"
+      },
+      "filters": {
+        "allKinds": "كل الأنواع"
+      },
+      "test": {
+        "ok": "يعمل ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "غير متوفر من المزود",
+          "not_chat_model": "ليس نموذج Chat: يعمل فقط عبر API آخر",
+          "requires_audio": "يتطلب إدخالاً أو إخراجاً صوتياً",
+          "unsupported_parameter": "أحد معلمات الطلب غير مدعوم من هذا النموذج",
+          "auth_failed": "المزود رفض المفتاح",
+          "rate_limited": "تم تجاوز حد المعدل: حاول مرة أخرى لاحقًا",
+          "unreachable": "لا يمكن الوصول إلى المزود",
+          "not_testable": "لا يمكن اختباره ({{kind}})",
+          "upstream_error": "أعاد المزود خطأً"
+        }
+      },
+      "bulk": {
+        "test": "اختبار",
+        "testDone": "انتهى الاختبار: {{ok}} تعمل، {{failed}} فشلت، {{skipped}} غير قابلة للاختبار.",
+        "verify": "فحص المطابقة",
+        "verifyConfirm": "فحص المطابقة سيرسل عدة طلبات لكل من {{count}} نماذج Chat وسيستهلك توكنات. المتابعة؟",
+        "verifyDone": "انتهى فحص المطابقة: {{ok}} ناجح، {{failed}} فشل.",
+        "verifyNone": "فحص المطابقة يعمل فقط على نماذج Chat: لم يتم اختيار أيٍّ منها.",
+        "removeConfirm": "حذف النماذج {{count}} المحددة؟ الموجّهات التي تستخدمها ستفقدها.",
+        "removeDone": "تمت الإزالة {{ok}}، فشل {{failed}}.",
+        "add": "إضافة",
+        "addDone": "تمت الإضافة {{added}}، تم التخطي {{skipped}}.",
+        "addFailed": "فشل إضافة النماذج",
+        "formOnly": "النماذج غير الموجودة في الكتالوج تُضاف عبر النموذج"
       }
     }
   },

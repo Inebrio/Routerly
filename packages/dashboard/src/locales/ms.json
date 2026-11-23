@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Segarkan senarai penyedia",
+        "failed": "Senarai model penyedia tidak tersedia: {{reason}}. Kehadiran di penyedia tidak disahkan.",
+        "unsupported": "Penyedia ini tiada senarai model yang Routerly boleh baca: kehadiran di penyedia tidak dapat disahkan.",
+        "syncSkipped": "Senarai penyedia tidak dapat dibaca ({{reason}}): tiada perubahan dibuat."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "Jalankan semakan kesesuaian"
       },
       "pagination": {
-        "previous": "← Sebelumnya",
-        "next": "Berikutnya →",
-        "pageOf": "Halaman {{page}} dari {{totalPages}}",
         "total": "({{count}} model)",
         "total_other": "({{count}} model)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "tidak tersedia di penyedia"
         },
         "usedBy": "Digunakan oleh: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Ditawarkan, belum ditambah"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Belum disahkan: jalankan semakan kesesuaian untuk buktikan kebolehan model ini.",
         "error": "Semakan kesesuaian gagal: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Keputusan",
+        "unknown": "Tidak diklasifikasikan",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Ucapan (TTS)",
+        "transcription": "Transkripsi",
+        "image": "Imej",
+        "video": "Video",
+        "moderation": "Moderasi",
+        "responses_only": "Hanya Responses API"
+      },
+      "unusable": "Tidak boleh digunakan oleh router: {{kind}}",
+      "unusableBadge": "Tidak boleh digunakan",
+      "offeredNote": "Dalam katalog",
+      "notInCatalog": "Tidak dalam katalog: harga mesti dimasukkan",
+      "addFromForm": "Tambah dari borang",
+      "columns": {
+        "kind": "Jenis",
+        "lastTest": "Ujian terakhir",
+        "actions": "Tindakan"
+      },
+      "filters": {
+        "allKinds": "Semua jenis"
+      },
+      "test": {
+        "ok": "Berfungsi ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Tidak ditawarkan oleh penyedia",
+          "not_chat_model": "Bukan model Chat: ia berfungsi hanya melalui API lain",
+          "requires_audio": "Memerlukan input atau output audio",
+          "unsupported_parameter": "Parameter permintaan tidak diterima oleh model ini",
+          "auth_failed": "Penyedia menolak kunci",
+          "rate_limited": "Had kadar dicapai: cuba lagi nanti",
+          "unreachable": "Penyedia tidak dapat dihubungi",
+          "not_testable": "Tidak boleh diuji ({{kind}})",
+          "upstream_error": "Penyedia mengembalikan ralat"
+        }
+      },
+      "bulk": {
+        "test": "Uji",
+        "testDone": "Ujian selesai: {{ok}} berfungsi, {{failed}} gagal, {{skipped}} tidak boleh diuji.",
+        "verify": "Periksa pematuhan",
+        "verifyConfirm": "Pemeriksaan pematuhan akan menghantar beberapa permintaan ke setiap {{count}} model Chat dan menggunakan token. Teruskan?",
+        "verifyDone": "Pemeriksaan pematuhan selesai: {{ok}} berjaya, {{failed}} gagal.",
+        "verifyNone": "Pemeriksaan pematuhan hanya dijalankan pada model Chat: tiada yang dipilih.",
+        "removeConfirm": "Buang {{count}} model terpilih? Router yang menggunakannya akan kehilangan akses kepada model tersebut.",
+        "removeDone": "Dikeluarkan {{ok}}, gagal {{failed}}.",
+        "add": "Tambah",
+        "addDone": "Ditambah {{added}}, diabaikan {{skipped}}.",
+        "addFailed": "Gagal menambah model",
+        "formOnly": "model yang tidak dalam katalog ditambah melalui borang"
       }
     }
   },

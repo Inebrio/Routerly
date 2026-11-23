@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "به‌روزرسانی فهرست ارائه‌دهندگان",
+        "failed": "فهرست مدل‌های ارائه‌دهنده در دسترس نیست: {{reason}}. حضور در ارائه‌دهنده تأیید نشده است.",
+        "unsupported": "این ارائه‌دهنده فهرست مدل‌هایی ندارد که Routerly بتواند بخواند: حضور در ارائه‌دهنده قابل تأیید نیست.",
+        "syncSkipped": "فهرست ارائه‌دهنده قابل خواندن نبود ({{reason}}): هیچ تغییری انجام نشد."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "اجرای بررسی انطباق"
       },
       "pagination": {
-        "previous": "← قبلی",
-        "next": "بعدی →",
-        "pageOf": "صفحه {{page}} از {{totalPages}}",
         "total": "({{count}} مدل)",
         "total_other": "({{count}} مدل)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "در ارائه‌دهنده در دسترس نیست"
         },
         "usedBy": "استفاده شده توسط: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "در کاتالوگ، اضافه نشده"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "هنوز تأیید نشده: بررسی انطباق را اجرا کنید تا قابلیت‌های این مدل اثبات شود.",
         "error": "بررسی انطباق ناموفق بود: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "تصمیم‌گیری",
+        "unknown": "رده‌بندی‌نشده",
+        "realtime": "Realtime",
+        "audio": "صوتی",
+        "speech": "گفتار (TTS)",
+        "transcription": "رونوشت",
+        "image": "تصویر",
+        "video": "ویدئو",
+        "moderation": "اعتدال محتوا",
+        "responses_only": "فقط Responses API"
+      },
+      "unusable": "برای روترها قابل استفاده نیست: {{kind}}",
+      "unusableBadge": "غیرقابل استفاده",
+      "offeredNote": "در کاتالوگ",
+      "notInCatalog": "در کاتالوگ نیست: قیمت باید وارد شود",
+      "addFromForm": "افزودن از فرم",
+      "columns": {
+        "kind": "نوع",
+        "lastTest": "آخرین تست",
+        "actions": "عملیات"
+      },
+      "filters": {
+        "allKinds": "تمام انواع"
+      },
+      "test": {
+        "ok": "کار می‌کند ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "توسط ارائه‌دهنده ارائه نشده",
+          "not_chat_model": "مدل Chat نیست: فقط از طریق یک API دیگر کار می‌کند",
+          "requires_audio": "نیاز به ورودی یا خروجی صوتی دارد",
+          "unsupported_parameter": "یک پارامتر درخواست توسط این مدل پذیرفته نمی‌شود",
+          "auth_failed": "ارائه‌دهنده کلید را رد کرد",
+          "rate_limited": "محدودیت نرخ اعمال شد: بعداً دوباره تلاش کنید",
+          "unreachable": "ارائه‌دهنده قابل دسترسی نیست",
+          "not_testable": "قابل تست نیست ({{kind}})",
+          "upstream_error": "ارائه‌دهنده خطا بازگرداند"
+        }
+      },
+      "bulk": {
+        "test": "تست",
+        "testDone": "تست تمام شد: {{ok}} موفق، {{failed}} ناموفق، {{skipped}} قابل تست نبود",
+        "verify": "بررسی سازگاری",
+        "verifyConfirm": "بررسی تطابق چندین درخواست به هر یک از {{count}} مدل‌های Chat ارسال می‌کند و توکن مصرف می‌کند. ادامه می‌دهید؟",
+        "verifyDone": "بررسی تطابق تمام شد: {{ok}} موفق، {{failed}} ناموفق",
+        "verifyNone": "بررسی تطابق تنها روی مدل‌های Chat اجرا می‌شود: هیچ مدلی انتخاب نشده",
+        "removeConfirm": "حذف {{count}} مدل انتخاب‌شده؟ روترهایی که از آن‌ها استفاده می‌کنند، آن‌ها را از دست خواهند داد.",
+        "removeDone": "حذف شد: {{ok}}، ناموفق: {{failed}}",
+        "add": "افزودن",
+        "addDone": "اضافه شد: {{added}}، رد شد: {{skipped}}",
+        "addFailed": "افزودن مدل‌ها ناموفق بود",
+        "formOnly": "مدل‌هایی که در کاتالوگ نیستند از طریق فرم اضافه می‌شوند"
       }
     }
   },

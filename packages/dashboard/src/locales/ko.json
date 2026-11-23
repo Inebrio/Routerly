@@ -2260,7 +2260,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "프로바이더 목록 새로고침",
+        "failed": "프로바이더 모델 목록을 사용할 수 없습니다: {{reason}}. 프로바이더에서의 존재 여부가 확인되지 않았습니다.",
+        "unsupported": "이 프로바이더는 Routerly가 읽을 수 있는 모델 목록이 없습니다: 프로바이더에서의 존재 여부를 확인할 수 없습니다.",
+        "syncSkipped": "프로바이더 목록을 읽을 수 없음 ({{reason}}): 변경된 내용이 없습니다."
+      }
     }
   },
   "models": {
@@ -2579,9 +2585,6 @@
         "verify": "적합성 검사 실행"
       },
       "pagination": {
-        "previous": "← 이전",
-        "next": "다음 →",
-        "pageOf": "페이지 {{page}}/{{totalPages}}",
         "total": "({{count}}개 모델)",
         "total_other": "({{count}}개 모델)"
       },
@@ -2640,11 +2643,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "프로바이더에서 제공되지 않음"
         },
         "usedBy": "사용처: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "제공됨(미추가)"
       },
       "state": {
         "enable": "Enable",
@@ -2671,6 +2676,63 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "아직 검증되지 않았습니다: 이 모델의 기능을 증명하려면 적합성 검사를 실행하세요.",
         "error": "적합성 검사 실패: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "결정",
+        "unknown": "미분류",
+        "realtime": "Realtime",
+        "audio": "오디오",
+        "speech": "음성 (TTS)",
+        "transcription": "전사",
+        "image": "이미지",
+        "video": "비디오",
+        "moderation": "콘텐츠 심사",
+        "responses_only": "Responses API 전용"
+      },
+      "unusable": "라우터에서 사용 불가: {{kind}}",
+      "unusableBadge": "사용 불가",
+      "offeredNote": "카탈로그에 있음",
+      "notInCatalog": "카탈로그에 없음: 가격을 입력해야 함",
+      "addFromForm": "폼에서 추가",
+      "columns": {
+        "kind": "유형",
+        "lastTest": "최근 테스트",
+        "actions": "작업"
+      },
+      "filters": {
+        "allKinds": "모든 유형"
+      },
+      "test": {
+        "ok": "작동함 ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "프로바이더에서 제공되지 않음",
+          "not_chat_model": "Chat 모델이 아님: 다른 API를 통해서만 작동",
+          "requires_audio": "오디오 입력 또는 출력 필요",
+          "unsupported_parameter": "요청 파라미터가 이 모델에서 지원되지 않음",
+          "auth_failed": "프로바이더가 키를 거부함",
+          "rate_limited": "요청 한도 초과: 나중에 다시 시도하세요",
+          "unreachable": "프로바이더에 연결할 수 없음",
+          "not_testable": "테스트 불가 ({{kind}})",
+          "upstream_error": "프로바이더가 오류를 반환함"
+        }
+      },
+      "bulk": {
+        "test": "테스트",
+        "testDone": "테스트 완료: {{ok}} 정상, {{failed}} 실패, {{skipped}} 테스트 불가.",
+        "verify": "적합성 검사",
+        "verifyConfirm": "적합성 검사는 {{count}}개의 Chat 모델에 여러 요청을 보내며 토큰을 사용합니다. 계속할까요?",
+        "verifyDone": "적합성 검사 완료: {{ok}} 성공, {{failed}} 실패.",
+        "verifyNone": "적합성 검사는 Chat 모델에서만 실행됩니다: 선택된 모델이 없습니다.",
+        "removeConfirm": "선택된 {{count}}개의 모델을 제거하시겠습니까? 이를 사용하는 라우터는 더 이상 사용할 수 없습니다.",
+        "removeDone": "제거됨: {{ok}}, 실패: {{failed}}.",
+        "add": "추가",
+        "addDone": "추가됨: {{added}}, 건너뜀: {{skipped}}.",
+        "addFailed": "모델 추가 실패",
+        "formOnly": "카탈로그에 없는 모델은 폼에서 추가됩니다"
       }
     }
   },
