@@ -17,9 +17,6 @@ the change itself — never reconstructed after the fact. See
 ### Changed
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 
-### Fixed
-- Proxy: when every candidate fails with a provider 5xx (e.g. Azure OpenAI or Vertex `mock-500`), the 503 message now carries the provider status and text ("Last failure: 500 ...") on the OpenAI and Anthropic lanes; `model test`, 4xx and 429 already showed it (ROUT-662).
-
 - Call configuration, advanced mode: a model policy (small chat model or decision model) can also propose effort, max output tokens and verbosity inside the range of the tier columns; the proposals are combined with the same positional weights (levels rounded half up, cap as integer mean), out-of-range values are brought into range and unusable ones rejected, all shown in the trace (Proposal column) and in Usage. Optional output thresholds count the output tokens the client asks for. Dashboard Call settings tab, CLI `router call-config set --policy-mode` / `--medium-from-output-tokens` / `--high-from-output-tokens`, `preview --output-tokens`, new `report call-config <id>`. The Call settings tab is now translated in every language, with a test that fails on any English text left (ROUT-841).
 - Call configuration: the tier (low / medium / high) is now decided by an ordered list of policies with the same model as the routing policies (position = weight, all run in parallel, combined by the routing's weighted scoring with abstention): input tokens (the previous behavior, still the default), a small chat model, and a decision model. A policy that fails or is late is left out and the request never fails; its answer, cost and latency show in the trace. Dashboard Call settings tab and CLI `router call-config set --policies`. Stored configurations are unchanged (ROUT-841).
 - Dashboard: the router Rewrite tab is a list of policies like Compactor (row with state switch, description and own settings, same shared `Toggle` as Compactor; settings grouped by purpose with defaults visible); the Enable/Turn off block is gone. Same data, API and CLI (ROUT-844).
@@ -28,6 +25,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Fixed
 - openai-oauth: non-stream `model` is the upstream id like the stream; the 503 "all candidates failed" names the last failure (HTTP status or error code, never path or message), also on the Anthropic lane; the OpenAI (OAuth) form has a Copy button for `codex login` (ROUT-477).
+- Proxy: when every candidate fails with a provider 5xx (e.g. Azure OpenAI or Vertex `mock-500`), the 503 message now carries the provider status and text ("Last failure: 500 ...") on the OpenAI and Anthropic lanes; `model test`, 4xx and 429 already showed it (ROUT-662).
 
 ### Changed
 - Usage timeline totals (ROUT-588): `routerly report timeline` and `GET /api/timeline` `totals.requests` count model requests only; MCP tool calls and proxy routes stay in Events and no longer enter `unpricedCalls` or make the cost unknown. MCP/proxy rows of the Usage Calls list show their kind and name without expanding. Limit summaries read "2 calls, hourly" instead of "2 requests per hourly".

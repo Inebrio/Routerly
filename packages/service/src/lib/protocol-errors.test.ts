@@ -53,6 +53,7 @@ describe('protocol-errors', () => {
 
   it('upstreamErrorText gives status and provider text, even without a body', () => {
     expect(upstreamErrorText(500, { error: { message: 'boom' } })).toBe('500 boom');
+    expect(upstreamErrorText(500, { error: { message: 'boom. ' } })).toBe('500 boom');
     expect(upstreamErrorText(502, undefined)).toBe('502 Upstream provider returned HTTP 502 with no error body');
   });
 });

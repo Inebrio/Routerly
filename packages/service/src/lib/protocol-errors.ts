@@ -78,5 +78,5 @@ export function upstreamErrorBody(protocol: ErrorProtocol, status: number, body:
 /** "<status> <provider text>" of an upstream error, appended to the generic 503 so the client sees why every candidate failed (5xx is not passed through, ROUT-662). */
 export function upstreamErrorText(status: number, body: unknown): string {
   const e = (upstreamErrorBody('openai', status, body) as { error?: { message?: unknown } }).error;
-  return `${status} ${typeof e?.message === 'string' ? e.message : ''}`.trim().slice(0, 300);
+  return `${status} ${typeof e?.message === 'string' ? e.message : ''}`.trim().slice(0, 300).replace(/[.\s]+$/, ''); // callers append their own "."
 }

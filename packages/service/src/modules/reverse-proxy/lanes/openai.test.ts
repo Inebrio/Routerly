@@ -1032,7 +1032,7 @@ describe('openai:attempt', () => {
       candidates: [{ model: 'model-a', weight: 1 }],
     } as unknown as ProxyContext
     await openaiAttempt.run(ctx)
-    expect(ctx.result).toMatchObject({ kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted. Last failure: 500 The server had an error (provider-mock)..' } } })
+    expect(ctx.result).toMatchObject({ kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted. Last failure: 500 The server had an error (provider-mock).' } } })
   })
 
   it('all candidates exhausted, non-streaming: returns a 503 block and emits routing.no_candidates', async () => {
