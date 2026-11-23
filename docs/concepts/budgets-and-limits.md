@@ -49,7 +49,7 @@ Applies to requests a router sends to one of its models (`limits` on the model e
 
 ### Per-token budget
 
-Applies to requests made with a specific router token. Configured in the router's **Tokens** tab. Per-token limits are useful when different applications share a router and you want to isolate their spending.
+Applies to requests made with a specific router token. Configured in the router's **Tokens** tab. A token limit decides *which cap applies* to that token (it replaces the router or model limit), but the usage that fills it is counted over the router for that model, not over the calls of that single token. To keep two teams apart, give each team its own router.
 
 ### Teams, organisations and SSO groups
 
@@ -195,7 +195,7 @@ Routerly skips a model that is over any applicable limit and tries the next one.
 
 **Margin rule.** Routerly compares the spend already recorded in the window with the cap: a model is skipped when `spent >= cap`. It does not estimate the cost of the incoming request (no `max_tokens` projection). A small cap on a token (for example $0.05) is therefore consumed by the usage already recorded in the window: once recorded spend reaches the cap the traffic moves to the next model, even if one more call would cost less than the cap. A single call can still overshoot the cap, because the check happens before the call.
 
-Once the window resets (for example at the start of next month), requests are accepted again. Blocked requests do not appear in usage reports.
+Once the window resets (for example at the start of next month), requests are accepted again. Blocked requests appear in usage reports with outcome `blocked`, zero tokens and zero cost (`routerly report usage` adds `N blocked` to its summary).
 
 ---
 
