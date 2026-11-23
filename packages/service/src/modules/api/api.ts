@@ -1655,12 +1655,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       rewrite?: RewriteConfig | null;
       callConfig?: CallConfig | null;
       privacyRequirements?: PrivacyRequirements | null;
+      quotaPriority?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
     }
   }>('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    if (req.body.quotaPriority !== undefined && typeof req.body.quotaPriority !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid quotaPriority', fields: [{ path: 'quotaPriority', message: 'expected a boolean' }] });
+    }
     let privacyRequirements: PrivacyRequirements | undefined;
     if (req.body.privacyRequirements != null) {
       const parsed = privacyRequirementsSchema.safeParse(req.body.privacyRequirements);
@@ -1778,6 +1782,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(rewrite ? { rewrite } : {}),
       ...(callConfig ? { callConfig } : {}),
       ...(privacyRequirements ? { privacyRequirements } : {}),
+      ...(req.body.quotaPriority !== undefined ? { quotaPriority: req.body.quotaPriority } : {}),
       ...(kind !== 'router' ? { kind } : {}),
       ...(kind === 'orchestrator' && candidates !== undefined ? { candidates } : {}),
     };
@@ -1848,6 +1853,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       traceContent?: boolean;
       moderationFallback?: boolean;
       honorRequestedModel?: boolean;
+      quotaPriority?: boolean;
       keepModelInToolLoop?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
@@ -1906,6 +1912,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     if (req.body.honorRequestedModel !== undefined && typeof req.body.honorRequestedModel !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid honorRequestedModel', fields: [{ path: 'honorRequestedModel', message: 'expected a boolean' }] });
+    }
+    if (req.body.quotaPriority !== undefined && typeof req.body.quotaPriority !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid quotaPriority', fields: [{ path: 'quotaPriority', message: 'expected a boolean' }] });
     }
     if (req.body.keepModelInToolLoop !== undefined && typeof req.body.keepModelInToolLoop !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid keepModelInToolLoop', fields: [{ path: 'keepModelInToolLoop', message: 'expected a boolean' }] });
@@ -2093,6 +2102,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(req.body.traceContent !== undefined ? { traceContent: req.body.traceContent } : {}),
         ...(req.body.moderationFallback !== undefined ? { moderationFallback: req.body.moderationFallback } : {}),
         ...(req.body.honorRequestedModel !== undefined ? { honorRequestedModel: req.body.honorRequestedModel } : {}),
+        ...(req.body.quotaPriority !== undefined ? { quotaPriority: req.body.quotaPriority } : {}),
         ...(req.body.keepModelInToolLoop !== undefined ? { keepModelInToolLoop: req.body.keepModelInToolLoop } : {}),
         ...guardrailsUpdate,
         ...piiUpdate,

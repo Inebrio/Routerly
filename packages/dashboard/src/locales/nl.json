@@ -215,7 +215,8 @@
         "performance": "Prestatiebeleid",
         "fairness": "Billijkheidsbeleid",
         "cheapest": "Goedkoopste beleid",
-        "model-preference": "Model voorkeurbeleid"
+        "model-preference": "Model voorkeurbeleid",
+        "quota-reserve": "Quotareservebeleid"
       },
       "descriptions": {
         "context": "Scores modellen op basis van beschikbare contextvenster. Wijst 0 toe aan modellen waarvan het contextvenster kleiner is dan de geschatte aanvraaglengte, waardoor truncatiefouten worden voorkomen.",
@@ -228,7 +229,8 @@
         "fairness": "Distribueert verkeer gelijkmatig door modellen die onlangs meer succesvolle oproepen hebben ontvangen te bestraffen. Werkt als een soft round-robin om te voorkomen dat belasting zich op een enkel model concentreert.",
         "budget-remaining": "Scores modellen op basis van de resterende budgetruimte voor alle geconfigureerde limieten. Geeft de voorkeur aan modellen met meer speelruimte voordat hun drempels worden bereikt, wat consumptie proactief verspreidt.",
         "semantic-intent": "Classificeert het verzoek op basis van semantische intentie met behulp van insluitingen, beperkt vervolgens de kandidaatpool tot de modellen die aan die intentie zijn gekoppeld. Zekere overeenkomsten hard-filteren de pool; dubbelzinnige overeenkomsten voegen top-2-pools samen; onbekende verzoeken geven alle kandidaten door.",
-        "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid."
+        "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
+        "quota-reserve": "Bevat het laatste deel van een provider-quota voor de prioriteitsrouters. Onder de reserve verplaatsen de andere routers het quota-gebaseerde model naar de pay-per-use-varianten; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd."
       },
       "selectModel": "Model selecteren",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Reden opnemen",
         "windowMinutes": "Venster (minuten)",
         "bonus": "Bonus",
+        "reservePercent": "Reserve (percentage van de quota)",
         "circuitBreaker": "Stroomonderbreker",
         "halfLifeMinutes": "Halfwaardetijd (minuten)",
         "minSamples": "Minimum aantal steekproeven",
@@ -400,7 +403,27 @@
         "rateLimit": "Snelheidsbeperking",
         "budgetRemaining": "Resterende budget",
         "semanticIntent": "Semantische intentie",
-        "modelPreference": "Modelvoorkeur"
+        "modelPreference": "Modelvoorkeur",
+        "quotaReserve": "Quotareserve"
+      },
+      "quota": {
+        "title": "Quotareserve",
+        "noData": "Geen quota-gegevens",
+        "source": "Bron",
+        "sourceHeader": "Provider-koptekst",
+        "sourceDeclared": "Opgegeven",
+        "sourceMeasured": "Gemeten door Routerly",
+        "stale": "verlopen waarde",
+        "window": "Periode",
+        "remaining": "Resterend",
+        "reserve": "Reserve",
+        "priority": "Prioriteitsrouter",
+        "demoted": "als laatste verplaatst",
+        "kept": "behouden",
+        "extraCost": "Extra kosten per 1M tokens",
+        "priceUnknown": "prijs onbekend",
+        "demotesTitle": "Modellen verplaatst als laatste",
+        "demotesBy": "door"
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Quota-prioriteit",
+        "quotaPriorityHint": "Een prioriteitsrouter blijft een quota-gebaseerd model gebruiken, zelfs onder de reserve van het Quota Reserve-beleid; de andere routers schakelen daar over naar een pay-per-use-model. Het maakt alleen uit wanneer de router dat beleid gebruikt.",
+        "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

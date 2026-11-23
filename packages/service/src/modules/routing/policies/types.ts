@@ -56,6 +56,8 @@ export interface PolicyOutput {
   routing: PolicyRoutingEntry[];
   /** Models excluded by this policy (hard filter — removed from candidate pool) */
   excludes?: string[];
+  /** Models moved after all the others in the final order, never removed from the pool (they stay a last resort). Excludes win over demotes. */
+  demotes?: string[];
 }
 
 /** Interfaccia che ogni policy deve implementare */

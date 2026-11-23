@@ -372,13 +372,14 @@ Examples:
   policyCmd.command('enable <router> <type>')
     .description('Enable a routing policy (adds it if not present)')
     .addHelpText('after', `
-Policy types: health, context, capability, budget-remaining, rate-limit, llm, performance, fairness, cheapest, semantic-intent, model-preference
+Policy types: health, context, capability, budget-remaining, rate-limit, llm, performance, fairness, cheapest, semantic-intent, model-preference, quota-reserve
 Orchestrator routers only support: health, rate-limit, fairness, performance, budget-remaining — the others pick among a router's own models, which an orchestrator has none of.
 
 Examples:
   routerly router routing policy enable my-api health
   routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
   routerly router routing policy enable my-api model-preference --config '{"bonus":0.8}'
+  routerly router routing policy enable my-api quota-reserve --config '{"reservePercent":20}'   # priority routers: routerly router edit <router> --quota-priority
   routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
@@ -2002,6 +2003,17 @@ Examples:
 }
 
 
+/** `--quota-priority` with `--no-quota-priority` is a contradiction, not "last one wins". */
+function rejectBothQuotaPriorityFlags(command: Command): void {
+  let root = command;
+  while (root.parent) root = root.parent;
+  const args = (root as unknown as { rawArgs?: string[] }).rawArgs ?? [];
+  if (args.includes('--quota-priority') && args.includes('--no-quota-priority')) {
+    console.error(chalk.red('--quota-priority and --no-quota-priority cannot be used together.'));
+    process.exit(1);
+  }
+}
+
 export function makeRouterCommand(): Command {
   const cmd = new Command('router').description('Manage Routerly routers');
 
@@ -2105,6 +2117,7 @@ Examples:
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Requested model: `) + (router.honorRequestedModel ? 'served as named (404 if not a model of this router)' : 'chosen by routing policies'));
+        console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
         console.log(chalk.gray(`  Tool-call loops: `) + (router.keepModelInToolLoop ? 'model of the first round kept' : 'routed on every request'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
@@ -2225,10 +2238,13 @@ Units:    second | minute | hour | day | week | month
     .option('--auto-routing', 'Enable auto-routing (default: true)')
     .option('--no-auto-routing', 'Disable auto-routing')
     .option('--kind <kind>', 'Router kind: router | orchestrator | passthrough (default: router). Budgets/limits do not apply to passthrough.')
+    .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold')
+    .option('--no-quota-priority', 'Not a priority router (default)')
     .option('--candidate <routerId>', 'Candidate router for an orchestrator (repeatable); order of repetition sets priority', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }) => {
+    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
+        rejectBothQuotaPriorityFlags(command);
         const body: Record<string, unknown> = {
           name: opts.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : DEFAULT_ROUTER_TIMEOUT_MS,
@@ -2236,6 +2252,7 @@ Units:    second | minute | hour | day | week | month
           models: [],
         };
         if (opts.routingModel) body.routingModelId = opts.routingModel;
+        if (opts.quotaPriority !== undefined) body.quotaPriority = opts.quotaPriority;
         if (opts.kind !== undefined) body.kind = parseKindOption(opts.kind);
         if (opts.candidate.length) body.candidates = opts.candidate.map(parseCandidateSpec);
         if (opts.candidateLimit.length) {
@@ -2296,6 +2313,8 @@ Examples:
   routerly router edit my-api --no-moderation-fallback
   routerly router edit my-api --honor-requested-model
   routerly router edit my-api --no-honor-requested-model
+  routerly router edit my-api --quota-priority
+  routerly router edit my-api --no-quota-priority
   routerly router edit my-api --keep-model-in-tool-loop
   routerly router edit my-api --no-keep-model-in-tool-loop
 
@@ -2323,6 +2342,8 @@ Units:    second | minute | hour | day | week | month
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
     .option('--honor-requested-model', 'Serve the model named in the request when it is a model of this router (id provider/model); any other name gets a 404. For clients with a model picker (Claude Desktop Cowork)')
     .option('--no-honor-requested-model', 'Let the routing policies choose the model; the requested name is only a preference (default)')
+    .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold, while the other routers move to a pay-per-use model')
+    .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
     .option('--keep-model-in-tool-loop', 'While a client runs a tool-call loop (sends tool results back), keep the model chosen at the first round and skip routing again')
     .option('--no-keep-model-in-tool-loop', 'Route every request on its own, also inside tool-call loops (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
@@ -2331,14 +2352,16 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; honorRequestedModel?: boolean; keepModelInToolLoop?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; honorRequestedModel?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
+      rejectBothQuotaPriorityFlags(command);
       const honorRequestedModel = opts.honorRequestedModel;
+      const quotaPriority = opts.quotaPriority;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && honorRequestedModel === undefined && keepModelInToolLoop === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --honor-requested-model, --keep-model-in-tool-loop or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && honorRequestedModel === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --honor-requested-model, --quota-priority, --keep-model-in-tool-loop or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2377,6 +2400,7 @@ Units:    second | minute | hour | day | week | month
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
           ...(honorRequestedModel !== undefined ? { honorRequestedModel } : {}),
+          ...(quotaPriority !== undefined ? { quotaPriority } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),

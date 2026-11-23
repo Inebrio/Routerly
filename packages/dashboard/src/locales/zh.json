@@ -215,7 +215,8 @@
         "performance": "性能策略",
         "fairness": "公平性策略",
         "cheapest": "最便宜策略",
-        "model-preference": "模型偏好策略"
+        "model-preference": "模型偏好策略",
+        "quota-reserve": "配额保留策略"
       },
       "descriptions": {
         "context": "根据可用的上下文窗口对模型进行评分。为上下文窗口小于估计请求长度的模型分配0，防止截断错误。",
@@ -228,7 +229,8 @@
         "fairness": "通过惩罚最近成功调用较多的模型来均匀分配流量。充当软轮转以防止负载集中在单个模型上。",
         "budget-remaining": "根据所有配置限制中的剩余预算余量对模型进行评分。优先选择在达到阈值前有更多空间的模型，主动分散消耗。",
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
-        "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。"
+        "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。",
+        "quota-reserve": "为优先路由保留提供商配额的最后一部分。在保留额度以下，其他路由将优先使用按使用付费的模型，随后切换到基于配额的模型；该模型始终可用且不会阻塞请求。"
       },
       "selectModel": "选择模型",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "包含原因",
         "windowMinutes": "时间窗口（分钟）",
         "bonus": "奖励",
+        "reservePercent": "保留（配额百分比）",
         "circuitBreaker": "熔断器",
         "halfLifeMinutes": "半衰期（分钟）",
         "minSamples": "最少样本数",
@@ -400,7 +403,27 @@
         "rateLimit": "速率限制",
         "budgetRemaining": "预算剩余",
         "semanticIntent": "语义意图",
-        "modelPreference": "模型偏好"
+        "modelPreference": "模型偏好",
+        "quotaReserve": "配额保留"
+      },
+      "quota": {
+        "title": "配额保留",
+        "noData": "暂无配额数据",
+        "source": "来源",
+        "sourceHeader": "提供商头部",
+        "sourceDeclared": "已申报",
+        "sourceMeasured": "由 Routerly 测量",
+        "stale": "过期值",
+        "window": "窗口",
+        "remaining": "剩余",
+        "reserve": "保留",
+        "priority": "优先路由",
+        "demoted": "置于末尾",
+        "kept": "已保留",
+        "extraCost": "每 1M 个令牌的额外成本",
+        "priceUnknown": "价格未知",
+        "demotesTitle": "移至末尾的模型",
+        "demotesBy": "由"
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "配额优先级",
+        "quotaPriorityHint": "优先路由在配额保留策略的保留额度以下仍然使用基于配额的模型；其他路由在此处切换为按使用付费模型。仅在该路由使用该策略时才相关。",
+        "quotaPriorityToggle": "配额优先路由",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

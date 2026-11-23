@@ -28,6 +28,7 @@ const SETTING_LABELS: Record<string, string> = {
   maxCallsPerWindow: 'maxCallsPerWindow',
   windowMinutes: 'settings.windowMinutes',
   bonus: 'settings.bonus',
+  reservePercent: 'settings.reservePercent',
   circuitBreaker: 'settings.circuitBreaker',
   halfLifeMinutes: 'settings.halfLifeMinutes',
   minSamples: 'settings.minSamples',

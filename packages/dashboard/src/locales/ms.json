@@ -215,7 +215,8 @@
         "performance": "Kebijakan Performa",
         "fairness": "Kebijakan Keadilan",
         "cheapest": "Kebijakan Termurah",
-        "model-preference": "Kebijakan Preferensi Model"
+        "model-preference": "Kebijakan Preferensi Model",
+        "quota-reserve": "Polisi Rizab Kuota"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari perkiraan panjang permintaan, mencegah kesalahan pemotongan.",
@@ -228,7 +229,8 @@
         "fairness": "Mendistribusikan lalu lintas secara merata dengan menghukum model yang menerima lebih banyak panggilan sukses baru-baru ini. Bertindak sebagai round-robin lunak untuk mencegah beban terkonsentrasi pada satu model.",
         "budget-remaining": "Mencetak model berdasarkan ruang kepala anggaran yang tersisa di seluruh batas yang dikonfigurasi. Lebih suka model dengan lebih banyak ruang sebelum ambang batas mereka tercapai, menyebarkan konsumsi secara proaktif.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
-        "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain."
+        "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
+        "quota-reserve": "Menyimpan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain beralih kepada model berasaskan kuota selepas pay-per-use; model ini tidak pernah dikecualikan dan tiada permintaan disekat."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Sertakan sebab",
         "windowMinutes": "Tetingkap (minit)",
         "bonus": "Bonus",
+        "reservePercent": "Rizab (% daripada kuota)",
         "circuitBreaker": "Pemutus litar",
         "halfLifeMinutes": "Separuh hayat (minit)",
         "minSamples": "Sampel minimum",
@@ -400,7 +403,27 @@
         "rateLimit": "Batas Laju",
         "budgetRemaining": "Anggaran Tersisa",
         "semanticIntent": "Niat Semantik",
-        "modelPreference": "Preferensi Model"
+        "modelPreference": "Preferensi Model",
+        "quotaReserve": "Rizab Kuota"
+      },
+      "quota": {
+        "title": "Rizab Kuota",
+        "noData": "Tiada data kuota",
+        "source": "Sumber",
+        "sourceHeader": "Header Penyedia",
+        "sourceDeclared": "Dinyatakan",
+        "sourceMeasured": "Diukur oleh Routerly",
+        "stale": "nilai kedaluwarsa",
+        "window": "Jendela",
+        "remaining": "Baki",
+        "reserve": "Rizab",
+        "priority": "Router keutamaan",
+        "demoted": "diturunkan terakhir",
+        "kept": "disimpan",
+        "extraCost": "Kos tambahan per 1M token",
+        "priceUnknown": "harga tidak diketahui",
+        "demotesTitle": "Model yang dipindahkan terakhir",
+        "demotesBy": "oleh"
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Keutamaan kuota",
+        "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab Polisi Rizab Kuota; router lain beralih kepada model pay-per-use di sana. Ia hanya relevan apabila router menggunakan polisi itu.",
+        "quotaPriorityToggle": "Router keutamaan untuk kuota",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

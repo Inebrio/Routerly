@@ -215,7 +215,8 @@
         "performance": "Performance Policy",
         "fairness": "Fairness Policy",
         "cheapest": "Cheapest Policy",
-        "model-preference": "Model Preference Policy"
+        "model-preference": "Model Preference Policy",
+        "quota-reserve": "Quota Reserve Policy"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -228,7 +229,8 @@
         "fairness": "Distributes traffic evenly by penalizing models that received more successful calls recently. Acts as a soft round-robin to prevent load from concentrating on a single model.",
         "budget-remaining": "Scores models based on remaining budget headroom across all configured limits. Prefers models with more room before their thresholds are hit, spreading consumption proactively.",
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
-        "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies."
+        "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
+        "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers move the quota-based model after the pay-per-use ones; the model is never excluded and no request is blocked."
       },
       "selectModel": "Select model",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Include reason",
         "windowMinutes": "Window (minutes)",
         "bonus": "Bonus",
+        "reservePercent": "Reserve (% of the quota)",
         "circuitBreaker": "Circuit breaker",
         "halfLifeMinutes": "Half-life (minutes)",
         "minSamples": "Minimum samples",
@@ -400,7 +403,27 @@
         "rateLimit": "Rate Limit",
         "budgetRemaining": "Budget Remaining",
         "semanticIntent": "Semantic Intent",
-        "modelPreference": "Model Preference"
+        "modelPreference": "Model Preference",
+        "quotaReserve": "Quota Reserve"
+      },
+      "quota": {
+        "title": "Quota reserve",
+        "noData": "No quota data",
+        "source": "Source",
+        "sourceHeader": "Provider header",
+        "sourceDeclared": "Declared",
+        "sourceMeasured": "Measured by Routerly",
+        "stale": "expired value",
+        "window": "Window",
+        "remaining": "Remaining",
+        "reserve": "Reserve",
+        "priority": "Priority router",
+        "demoted": "moved last",
+        "kept": "kept",
+        "extraCost": "Extra cost per 1M tokens",
+        "priceUnknown": "price unknown",
+        "demotesTitle": "Models moved last",
+        "demotesBy": "by"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Quota priority",
+        "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of the Quota Reserve policy; the other routers move to a pay-per-use model there. It only matters when the router uses that policy.",
+        "quotaPriorityToggle": "Priority router for the quota",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

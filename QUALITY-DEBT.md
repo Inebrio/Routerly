@@ -214,3 +214,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Single sign-on — login attempts, one-time tickets and the per-IP request counters (30/min on start, callback, exchange; 10,000 logins in progress) are in memory (one service instance); clustered runs need a shared store. Where: `modules/sso/routes.ts`. Status: open.
 - Single sign-on — unit tests use a local OIDC server (real discovery, JWKS, RS256 token); the Test phase runs it against Keycloak 26 on the test box (ROUT-626, AC1-AC3). Group claims are read only from the ID token (no userinfo endpoint, no nested groups). Status: to verify at Test.
 
+
+## Added by ROUT-573 (quota-reserve policy, 23/11/2026)
+- Quota sources editor — the window selector shows raw keys (`unified-5h`, `daily`, `monthly`, `requests`) as labels (DESIGN principle 4); ROUT-573 only added `daily` and `monthly` so a daily or monthly free credit can be declared. Good looks like: translated names ("Session 5 h", "Weekly", "Daily", "Monthly", "Requests per minute") in all locales. Status: open.
+- Router General tab — the `quotaPriority` switch sits next to its twin `honorRequestedModel` inside the "Advanced settings" fold, which hides a function from view (rule L8). Good looks like: the router settings without that fold. Status: open (the fold predates ROUT-573).
+- Routing policies editor — the `quota-reserve` field uses shared form classes, but the other policy blocks around it still use inline layout styles. Status: open.
+- Tests — the `quota-reserve` unit tests feed the policy windows with `kind` already set; a test with recorded real OpenAI/Anthropic rate-limit headers through `recordProviderQuota` and `getConnectionQuotaWindows` is missing (the real-run check is done at Test on the box). Status: open.

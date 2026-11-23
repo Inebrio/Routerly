@@ -215,7 +215,8 @@
         "performance": "কর্মক্ষমতা নীতি",
         "fairness": "ন্যায্যতা নীতি",
         "cheapest": "সবচেয়ে সস্তা নীতি",
-        "model-preference": "মডেল পছন্দ নীতি"
+        "model-preference": "মডেল পছন্দ নীতি",
+        "quota-reserve": "Quota Reserve নীতি"
       },
       "descriptions": {
         "context": "মডেলগুলিকে উপলব্ধ প্রসঙ্গ উইন্ডোর উপর ভিত্তি করে স্কোর করে। যে মডেলগুলির প্রসঙ্গ উইন্ডো অনুমানিত অনুরোধ দৈর্ঘ্যের চেয়ে ছোট তাদের 0 নির্ধারণ করে, ছোটকরণ ত্রুটি প্রতিরোধ করে।",
@@ -228,7 +229,8 @@
         "fairness": "সম্প্রতি সফল কল পাওয়া মডেলগুলিতে জরিমানা দিয়ে ট্রাফিক সমানভাবে বিতরণ করে। একটি মৃদু রাউন্ড-রবিন হিসাবে কাজ করে যা লোডকে একক মডেলে ঘনীভূত হতে প্রতিরোধ করে।",
         "budget-remaining": "সমস্ত কনফিগার করা সীমাগুলি জুড়ে অবশিষ্ট বাজেট প্রান্তিকের উপর ভিত্তি করে মডেলগুলিকে স্কোর করে। তাদের থ্রেশহোল্ডে আঘাত করার আগে আরও বেশি রুম সহ মডেলগুলি পছন্দ করে, সক্রিয়ভাবে খরচ ছড়িয়ে দেয়।",
         "semantic-intent": "এম্বেডিং ব্যবহার করে শব্দার্থিক অভিপ্রায় দ্বারা অনুরোধ শ্রেণীবদ্ধ করে, তারপর প্রার্থী পুলকে সেই অভিপ্রায়ে ম্যাপ করা মডেলগুলিতে সীমাবদ্ধ করে। আত্মবিশ্বাসী ম্যাচগুলি পুলকে কঠিন-ফিল্টার করে; অস্পষ্ট ম্যাচগুলি শীর্ষ-২ পুলগুলি একত্রিত করে; অজানা অনুরোধগুলি সমস্ত প্রার্থীদের অনুমতি দেয়।",
-        "model-preference": "যখন ক্লায়েন্ট একটি নির্দিষ্ট মডেল অনুরোধ করে (routerly/ada নয়), সেই মডেলে একটি কনফিগারযোগ্য বোনাস স্কোর প্রদান করে। যখন কোন পছন্দ প্রকাশ করা হয় না, নীতি বিরত থাকে। তালিকার অবস্থান কীভাবে পছন্দ অন্যান্য নীতির বিরুদ্ধে ওজন করে তা নিয়ন্ত্রণ করে।"
+        "model-preference": "যখন ক্লায়েন্ট একটি নির্দিষ্ট মডেল অনুরোধ করে (routerly/ada নয়), সেই মডেলে একটি কনফিগারযোগ্য বোনাস স্কোর প্রদান করে। যখন কোন পছন্দ প্রকাশ করা হয় না, নীতি বিরত থাকে। তালিকার অবস্থান কীভাবে পছন্দ অন্যান্য নীতির বিরুদ্ধে ওজন করে তা নিয়ন্ত্রণ করে।",
+        "quota-reserve": "একটি প্রদানকারীর কোয়াটার শেষ অংশটি priority routers-দের জন্য সংরক্ষণ করা হয়। রিজার্ভের নীচে, বাকি routers-রা pay-per-use মডেলটির পরে কোয়াটা-ভিত্তিক মডেল গ্রহণ করে; মডেলটি কখনও বাদ দেওয়া হয় না এবং কোনো অনুরোধ ব্লক হয় না।"
       },
       "selectModel": "মডেল নির্বাচন করুন",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "কারণ অন্তর্ভুক্ত করুন",
         "windowMinutes": "উইন্ডো (মিনিট)",
         "bonus": "বোনাস",
+        "reservePercent": "সংরক্ষণ (কোয়াটার শতাংশ)",
         "circuitBreaker": "সার্কিট ব্রেকার",
         "halfLifeMinutes": "অর্ধায়ু (মিনিট)",
         "minSamples": "ন্যূনতম নমুনা",
@@ -400,7 +403,27 @@
         "rateLimit": "হার সীমা",
         "budgetRemaining": "বাকি বাজেট",
         "semanticIntent": "সিমান্টিক অভিপ্রায়",
-        "modelPreference": "মডেল পছন্দ"
+        "modelPreference": "মডেল পছন্দ",
+        "quotaReserve": "কোয়াটা রিজার্ভ"
+      },
+      "quota": {
+        "title": "কোয়াটা রিজার্ভ",
+        "noData": "কোয়াটা তথ্য পাওয়া যায়নি",
+        "source": "উৎস",
+        "sourceHeader": "প্রদানকারী হেডার",
+        "sourceDeclared": "ঘোষিত",
+        "sourceMeasured": "Routerly দ্বারা মাপা",
+        "stale": "মেয়াদোত্তীর্ণ মান",
+        "window": "উইন্ডো",
+        "remaining": "বাকি",
+        "reserve": "সংরক্ষণ",
+        "priority": "প্রাধান্য router",
+        "demoted": "শেষে স্থানান্তরিত",
+        "kept": "রাখা হয়েছে",
+        "extraCost": "1M টোকেন প্রতি অতিরিক্ত খরচ",
+        "priceUnknown": "মূল্য অজানা",
+        "demotesTitle": "শেষে স্থানান্তরিত মডেলগুলো",
+        "demotesBy": "দ্বারা"
       },
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "কোয়াটা অগ্রাধিকার",
+        "quotaPriorityHint": "একটি priority router কোয়াটা-ভিত্তিক মডেল ব্যবহার চালিয়ে যায় Quota Reserve policy-র রিজার্ভ-র নিচে থাকলেও; বাকি routers-রা সেখানেই pay-per-use মডেলে চলে যায় সেখানে। এটি কেবল তখনই গুরুত্বপূর্ণ যখন router সেই নীতি ব্যবহার করে।",
+        "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

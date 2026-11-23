@@ -215,7 +215,8 @@
         "performance": "प्रदर्शन नीति",
         "fairness": "निष्पक्षता नीति",
         "cheapest": "सस्ती नीति",
-        "model-preference": "मॉडल पसंद नीति"
+        "model-preference": "मॉडल पसंद नीति",
+        "quota-reserve": "कोटा राखीव धोरण"
       },
       "descriptions": {
         "context": "उपलब्ध संदर्भ विंडो के आधार पर मॉडल को स्कोर करता है। अनुमानित अनुरोध लंबाई से छोटी संदर्भ विंडो वाले मॉडल को 0 असाइन करता है, काट-छांट त्रुटियों को रोकता है।",
@@ -228,7 +229,8 @@
         "fairness": "हाल ही में अधिक सफल कॉल प्राप्त करने वाले मॉडल को दंडित करके ट्रैफिक को समान रूप से वितरित करता है। नरम राउंड-रॉबिन के रूप में कार्य करता है ताकि भार एकल मॉडल पर केंद्रित न हो।",
         "budget-remaining": "सभी कॉन्फ़िगर की गई सीमाओं में शेष बजट हेडरूम के आधार पर मॉडल को स्कोर करता है। अधिक कमरे वाले मॉडल को प्राथमिकता देता है, खपत को सक्रिय रूप से फैलाता है।",
         "semantic-intent": "एम्बेडिंग का उपयोग करके शब्दार्थ इरादे द्वारा अनुरोध को वर्गीकृत करता है, फिर उम्मीदवार पूल को उस इरादे पर मैप किए गए मॉडल तक सीमित करता है। आत्मविश्वास से मेल खाता है कठोर-फिल्टर पूल; अस्पष्ट मिलान शीर्ष-2 पूल विलय करते हैं; अज्ञात अनुरोध सभी उम्मीदवारों को पारित करते हैं।",
-        "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर देता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति अलग रहती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन रखती है।"
+        "model-preference": "जब क्लाइंट एक विशिष्ट मॉडल का अनुरोध करता है (routerly/ada नहीं), उस मॉडल को एक कॉन्फ़िगर करने योग्य बोनस स्कोर देता है। जब कोई प्राथमिकता व्यक्त नहीं की जाती है, तो नीति अलग रहती है। सूची में स्थिति नियंत्रित करती है कि प्राथमिकता अन्य नीतियों के विरुद्ध कितना वजन रखती है।",
+        "quota-reserve": "प्रोव्हायडरचा कोटा शेवटचा भाग प्राधान्य router साठी राखीव ठेवला जातो. राखीवाच्या खाली, इतर router क्वोटा-आधारित मॉडेल pay-per-use नंतर हलवतात; मॉडेल कधीही वगळला जात नाही आणि कोणतीही विनंती ब्लॉक केली जात नाही."
       },
       "selectModel": "मॉडल चुनें",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "कारण समाविष्ट करा",
         "windowMinutes": "विंडो (मिनिटे)",
         "bonus": "बोनस",
+        "reservePercent": "राखीव (कोटा-चा टक्का)",
         "circuitBreaker": "सर्किट ब्रेकर",
         "halfLifeMinutes": "अर्ध-आयुष्य (मिनिटे)",
         "minSamples": "किमान नमुने",
@@ -400,7 +403,27 @@
         "rateLimit": "दर मर्यादा",
         "budgetRemaining": "बजेट शेष",
         "semanticIntent": "सिमांटिक उद्देश",
-        "modelPreference": "मॉडेल प्राधान्य"
+        "modelPreference": "मॉडेल प्राधान्य",
+        "quotaReserve": "कोटा राखीव"
+      },
+      "quota": {
+        "title": "कोटा राखीव",
+        "noData": "कोटा डेटा उपलब्ध नाही",
+        "source": "स्त्रोत",
+        "sourceHeader": "प्रदाता हेडर",
+        "sourceDeclared": "घोषित",
+        "sourceMeasured": "Routerly द्वारे मोजले",
+        "stale": "समाप्त मूल्य",
+        "window": "विंडो",
+        "remaining": "उरलेले",
+        "reserve": "राखीव",
+        "priority": "प्राधान्य router",
+        "demoted": "शेवटला हलवले",
+        "kept": "ठेवले",
+        "extraCost": "प्रत्येक 1M टोकनसाठी अतिरिक्त खर्च",
+        "priceUnknown": "किंमत अज्ञात",
+        "demotesTitle": "शेवटला हलवलेले मॉडेल्स",
+        "demotesBy": "द्वारे"
       },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया मजकूर",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "कोटा प्राधान्य",
+        "quotaPriorityHint": "एका प्राधान्य router क्वोटा-आधारित मॉडेल राखते; क्वوتा-राखीव धोरणाच्या राखीव भागाच्या खाली इतर router pay-per-use मॉडेलकडे हलतात. ते फक्त तेव्हा महत्त्वाचे असते जेव्हा router त्या धोरणाचा वापर करतो.",
+        "quotaPriorityToggle": "कोटा साठी प्राधान्य router",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

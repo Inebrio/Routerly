@@ -215,7 +215,8 @@
         "performance": "Polityka wydajności",
         "fairness": "Polityka sprawiedliwości",
         "cheapest": "Polityka najtańszego",
-        "model-preference": "Polityka preferencji modelu"
+        "model-preference": "Polityka preferencji modelu",
+        "quota-reserve": "Polityka rezerwy kwotowej"
       },
       "descriptions": {
         "context": "Ocenia modele na podstawie dostępnego okna kontekstu. Przypisuje 0 modelom, których okno kontekstu jest mniejsze niż szacunkowa długość żądania, zapobiegając błędom obcinania.",
@@ -228,7 +229,8 @@
         "fairness": "Rozdzielą ruch równomiernie karząc modele, które niedawno otrzymały więcej pomyślnych wywołań. Działa jako miękkie round-robin, aby zapobiec skupieniu się obciążenia na jednym modelu.",
         "budget-remaining": "Ocenia modele na podstawie pozostałego zakresu budżetu we wszystkich skonfigurowanych limitach. Preferuje modele z większym miejscem przed osiągnięciem ich progów, rozłożenie konsumpcji proaktywnie.",
         "semantic-intent": "Klasyfikuje żądanie według semantycznej intencji za pomocą osadzania, a następnie ogranicza pulę kandydatów do modeli mapowanych na tę intencję. Pewne dopasowania twardy-filtrują pulę; niewyraźne dopasowania łączą pule top-2; nieznane żądania przechodzą wszystkich kandydatów.",
-        "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk."
+        "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk.",
+        "quota-reserve": "Zachowuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy inne routery przechodzą na model oparty na kwotach po modelu pay-per-use; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane."
       },
       "selectModel": "Wybierz model",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Dołącz uzasadnienie",
         "windowMinutes": "Okno (minuty)",
         "bonus": "Premia",
+        "reservePercent": "Rezerwa (% kwoty)",
         "circuitBreaker": "Bezpiecznik",
         "halfLifeMinutes": "Okres półtrwania (minuty)",
         "minSamples": "Minimalna liczba próbek",
@@ -400,7 +403,27 @@
         "rateLimit": "Limit szybkości",
         "budgetRemaining": "Pozostały budżet",
         "semanticIntent": "Intencja semantyczna",
-        "modelPreference": "Preferencja modelu"
+        "modelPreference": "Preferencja modelu",
+        "quotaReserve": "Rezerwa kwotowa"
+      },
+      "quota": {
+        "title": "Rezerwa kwotowa",
+        "noData": "Brak danych dotyczących kwot",
+        "source": "Źródło",
+        "sourceHeader": "Nagłówek dostawcy",
+        "sourceDeclared": "Zadeklarowano",
+        "sourceMeasured": "Mierzone przez Routerly",
+        "stale": "Wygasła wartość",
+        "window": "Okno",
+        "remaining": "Pozostało",
+        "reserve": "Rezerwa",
+        "priority": "Priorytet router",
+        "demoted": "Przesunięty na ostatnie miejsce",
+        "kept": "Zachowany",
+        "extraCost": "Dodatkowy koszt za 1M tokenów",
+        "priceUnknown": "Cena nieznana",
+        "demotesTitle": "Modele przeniesione na koniec",
+        "demotesBy": "przez"
       },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Priorytet kwotowy",
+        "quotaPriorityHint": "Priorytet router utrzymuje model oparty na kwotach nawet poniżej rezerwy polityki Rezerwy kwotowej; inne routery przechodzą na model pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
+        "quotaPriorityToggle": "Priorytet router dla kwot",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

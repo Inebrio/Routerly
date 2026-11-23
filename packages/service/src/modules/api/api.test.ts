@@ -16294,6 +16294,55 @@ describe('PUT /api/routers/:id — honorRequestedModel (ROUT-693)', () => {
   })
 })
 
+describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', () => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser) => {
+    setupAdminAuth()
+    if (user !== adminUser) vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [] }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('POST and PUT persist the boolean; PUT leaves it untouched when omitted', async () => {
+    const created = await call('POST', { name: 'Prio', quotaPriority: true })
+    expect(created.statusCode).toBe(201)
+    expect(created.json().quotaPriority).toBe(true)
+    const on = await call('PUT', { quotaPriority: true })
+    expect(on.json().quotaPriority).toBe(true)
+    expect((await call('PUT', { name: 'R2' })).json().quotaPriority).toBeUndefined()
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', quotaPriority: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid quotaPriority', fields: [{ path: 'quotaPriority', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('returns 403 without router:write', async () => {
+    expect((await call('PUT', { quotaPriority: true }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })).statusCode).toBe(403)
+  })
+
+  it('accepts a quota-reserve policy and rejects a reservePercent outside 0-100 or not an integer', async () => {
+    const ok = await call('PUT', { policies: [{ type: 'quota-reserve', enabled: true, config: { reservePercent: 20 } }] })
+    expect(ok.statusCode).toBe(200)
+    for (const reservePercent of [101, -1, 12.5, 'x']) {
+      const bad = await call('PUT', { policies: [{ type: 'quota-reserve', enabled: true, config: { reservePercent } }] })
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json().error).toContain('quota-reserve')
+    }
+  })
+})
+
 // ─── ROUT-439: captured prompt/response text ──────────────────────────────────
 
 describe('trace content capture (ROUT-439)', () => {

@@ -215,7 +215,8 @@
         "performance": "Политика производительности",
         "fairness": "Политика справедливости",
         "cheapest": "Политика самой дешёвой",
-        "model-preference": "Политика предпочтения модели"
+        "model-preference": "Политика предпочтения модели",
+        "quota-reserve": "Политика резерва квоты"
       },
       "descriptions": {
         "context": "Оценивает модели на основе доступного окна контекста. Присваивает 0 моделям, у которых окно контекста меньше расчётной длины запроса, предотвращая ошибки усечения.",
@@ -228,7 +229,8 @@
         "fairness": "Распределяет трафик равномерно, штрафуя модели, которые недавно получили больше успешных вызовов. Действует как мягкий round-robin, предотвращая концентрацию нагрузки на одну модель.",
         "budget-remaining": "Оценивает модели на основе оставшегося запаса бюджета по всем настроенным лимитам. Предпочитает модели с большим запасом перед тем, как их пороги будут достигнуты, заранее распределяя потребление.",
         "semantic-intent": "Классифицирует запрос по семантическому намерению с использованием внедрений, а затем ограничивает пул кандидатов моделями, сопоставленными с этим намерением. Уверенные совпадения жёстко фильтруют пул; неоднозначные совпадения объединяют лучшие 2 пула; неизвестные запросы пропускают всех кандидатов.",
-        "model-preference": "Когда клиент запрашивает определённую модель (не routerly/ada), присваивает настраиваемый бонус к этой модели. Когда предпочтение не выражено, политика воздерживается. Позиция в списке контролирует, насколько предпочтение имеет вес против других политик."
+        "model-preference": "Когда клиент запрашивает определённую модель (не routerly/ada), присваивает настраиваемый бонус к этой модели. Когда предпочтение не выражено, политика воздерживается. Позиция в списке контролирует, насколько предпочтение имеет вес против других политик.",
+        "quota-reserve": "Сохраняет последнюю часть квоты провайдера для маршрутизаторов с высоким приоритетом. Ниже резерва остальные маршрутизаторы переходят к модели, основанной на квоте, после pay-per-use; модель никогда не исключается и ни один запрос не блокируется."
       },
       "selectModel": "Выбрать модель",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Включать причину",
         "windowMinutes": "Окно (минуты)",
         "bonus": "Бонус",
+        "reservePercent": "Резерв (процент квоты)",
         "circuitBreaker": "Автоматический выключатель",
         "halfLifeMinutes": "Период полураспада (минуты)",
         "minSamples": "Минимум выборок",
@@ -400,7 +403,27 @@
         "rateLimit": "Ограничение скорости",
         "budgetRemaining": "Оставшийся бюджет",
         "semanticIntent": "Семантическое намерение",
-        "modelPreference": "Предпочтение модели"
+        "modelPreference": "Предпочтение модели",
+        "quotaReserve": "Резерв квоты"
+      },
+      "quota": {
+        "title": "Резерв квоты",
+        "noData": "Нет данных по квоте",
+        "source": "Источник",
+        "sourceHeader": "Заголовок провайдера",
+        "sourceDeclared": "Заявлено",
+        "sourceMeasured": "Измерено Routerly",
+        "stale": "истекшее значение",
+        "window": "Окно",
+        "remaining": "Осталось",
+        "reserve": "Резерв",
+        "priority": "Приоритетный маршрутизатор",
+        "demoted": "перемещён в конец",
+        "kept": "оставлено",
+        "extraCost": "Доп. стоимость за 1M токенов",
+        "priceUnknown": "цена неизвестна",
+        "demotesTitle": "Модели, перемещённые последними",
+        "demotesBy": "по"
       },
       "systemPrompt": "системная подсказка",
       "responseText": "текст ответа",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Приоритет квоты",
+        "quotaPriorityHint": "Приоритетный маршрутизатор продолжает использовать модель на основе квоты даже ниже резерва политики Резерв квоты; другие маршрутизаторы переходят на модель pay-per-use там. Это имеет значение только когда маршрутизатор использует эту политику.",
+        "quotaPriorityToggle": "Приоритетный маршрутизатор для квоты",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

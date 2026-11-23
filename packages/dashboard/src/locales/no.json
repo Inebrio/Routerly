@@ -215,7 +215,8 @@
         "performance": "Ytelsespolicy",
         "fairness": "Rettferdighetspolicy",
         "cheapest": "Billigste policy",
-        "model-preference": "Modellpreferansepolicy"
+        "model-preference": "Modellpreferansepolicy",
+        "quota-reserve": "Kvotereserve-policy"
       },
       "descriptions": {
         "context": "Poengsum-modeller basert på tilgjengelig kontekstvindu. Tildeler 0 til modeller hvis kontekstvindu er mindre enn estimert forespørselslengde, for å forhindre avkuttingsfeil.",
@@ -228,7 +229,8 @@
         "fairness": "Distribuerer trafikk jevnt ved å straffe modeller som mottok flere vellykkede anrop nylig. Fungerer som en mykt round-robin for å forhindre at belastningen konsentreres på en enkelt modell.",
         "budget-remaining": "Poengsum-modeller basert på gjværende budsjettrom på tvers av alle konfigurerte grenser. Foretrekker modeller med mer rom før deres terskelkrysser, for å spre forbruket proaktivt.",
         "semantic-intent": "Klassifiserer forespørselen etter semantisk intensjon ved hjelp av innbygginger, og begrenser deretter kandidatpoolen til modellene som er kartlagt til den intensjonen. Trygge kamper hard-filter poolen; tvetydige kamper slår sammen topp-2-pooler; ukjente forespørsler sender alle kandidater gjennom.",
-        "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer."
+        "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer.",
+        "quota-reserve": "Bevarer den siste delen av en tilbyderkvote for prioritets-routers. Under reservatet flytter de andre routers kvotobasert modell etter pay-per-use; modellen blir aldri ekskludert og ingen forespørsel blokkeres."
       },
       "selectModel": "Velg modell",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Ta med begrunnelse",
         "windowMinutes": "Vindu (minutter)",
         "bonus": "Bonus",
+        "reservePercent": "Reserver (% av kvoten)",
         "circuitBreaker": "Kretsbryter",
         "halfLifeMinutes": "Halveringstid (minutter)",
         "minSamples": "Minste antall prøver",
@@ -400,7 +403,27 @@
         "rateLimit": "Anropsbegrensning",
         "budgetRemaining": "Gjværende budsjett",
         "semanticIntent": "Semantisk intensjon",
-        "modelPreference": "Modellpreferanse"
+        "modelPreference": "Modellpreferanse",
+        "quotaReserve": "Kvotereserve"
+      },
+      "quota": {
+        "title": "Kvotereserve",
+        "noData": "Ingen kvotadata",
+        "source": "Kilde",
+        "sourceHeader": "Leverandøroverskrift",
+        "sourceDeclared": "Oppgitt",
+        "sourceMeasured": "Målt av Routerly",
+        "stale": "utløpt verdi",
+        "window": "Tidsvindu",
+        "remaining": "Gjenstående",
+        "reserve": "Reservert andel",
+        "priority": "Prioritets-router",
+        "demoted": "flyttet sist",
+        "kept": "Beholdt",
+        "extraCost": "Ekstra kostnad per 1M tokens",
+        "priceUnknown": "pris ukjent",
+        "demotesTitle": "Modeller flyttet sist",
+        "demotesBy": "av"
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Kvotaprioritet",
+        "quotaPriorityHint": "En prioritets-router fortsetter å bruke en kvotobasert modell selv under reservatet i Kvotereserve-policy; de andre routers går over til pay-per-use-modellen der. Det spiller bare rolle når routeren bruker den policy.",
+        "quotaPriorityToggle": "Prioritets-router for kvoten",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

@@ -215,7 +215,8 @@
         "performance": "Politika výkonu",
         "fairness": "Politika spravedlivosti",
         "cheapest": "Politika nejlevnějšího",
-        "model-preference": "Politika preference modelu"
+        "model-preference": "Politika preference modelu",
+        "quota-reserve": "Politika rezervy kvót"
       },
       "descriptions": {
         "context": "Hodnotí modely na základě dostupného kontextového okna. Přiřadí 0 modelům, jejichž kontextové okno je menší než odhadovaná délka požadavku, čímž se předchází chybám z oříznutí.",
@@ -228,7 +229,8 @@
         "fairness": "Rozděluje provoz rovnoměrně tím, že penalizuje modely, které v poslední době obdržely více úspěšných volání. Funguje jako mírný round-robin, aby se zátěž nekoncentrovala na jeden model.",
         "budget-remaining": "Hodnotí modely na základě zbývající rezervy rozpočtu ve všech nastavených limitech. Preferuje modely s větší rezervou před dosažením prahové hodnoty, čímž proaktivně rozkládá spotřebu.",
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
-        "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám."
+        "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
+        "quota-reserve": "Udržuje poslední část kvóty poskytovatele pro prioritní routery. Pod rezervou se ostatní routery přesouvají na model založený na kvótách po modelech pay-per-use; model není nikdy vyloučen a žádný požadavek není blokován."
       },
       "selectModel": "Vybrat model",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Zahrnout důvod",
         "windowMinutes": "Okno (minuty)",
         "bonus": "Bonus",
+        "reservePercent": "Rezerva (% kvóty)",
         "circuitBreaker": "Jistič",
         "halfLifeMinutes": "Poločas (minuty)",
         "minSamples": "Minimální počet vzorků",
@@ -400,7 +403,27 @@
         "rateLimit": "Omezení rychlosti",
         "budgetRemaining": "Zbývající rozpočet",
         "semanticIntent": "Sémantický záměr",
-        "modelPreference": "Preference modelu"
+        "modelPreference": "Preference modelu",
+        "quotaReserve": "Kvótová rezerva"
+      },
+      "quota": {
+        "title": "Kvótová rezerva",
+        "noData": "Žádná data o kvótách",
+        "source": "Zdroj",
+        "sourceHeader": "Hlavička poskytovatele",
+        "sourceDeclared": "Deklarováno",
+        "sourceMeasured": "Měřeno Routerly",
+        "stale": "Expirovaná hodnota",
+        "window": "Časové okno",
+        "remaining": "Zbývá",
+        "reserve": "Rezerva",
+        "priority": "Prioritní router",
+        "demoted": "Přesunuto na konec",
+        "kept": "Ponecháno",
+        "extraCost": "Další náklady za 1M tokenů",
+        "priceUnknown": "cena neznámá",
+        "demotesTitle": "Modely posunuté na konec",
+        "demotesBy": "podle"
       },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Priorita kvót",
+        "quotaPriorityHint": "Prioritní router nadále používá model založený na kvótách i pod rezervou politiky Quota Reserve; ostatní routery se tam přesouvají na model pay-per-use. Záleží pouze na tom, zda router tuto politiku používá.",
+        "quotaPriorityToggle": "Prioritní router pro kvótu",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

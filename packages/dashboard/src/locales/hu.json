@@ -215,7 +215,8 @@
         "performance": "Teljesítmény Szabályzat",
         "fairness": "Méltányosság Szabályzat",
         "cheapest": "Legolcsóbb Szabályzat",
-        "model-preference": "Modell Preferencia Szabályzat"
+        "model-preference": "Modell Preferencia Szabályzat",
+        "quota-reserve": "Kvóta tartalék politika"
       },
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
@@ -228,7 +229,8 @@
         "fairness": "Egyenletesen osztja el a forgalmat azáltal, hogy büntet azokat a modelleket, amelyek közelmúltban több sikeres hívást kaptak. Puha körforgásként működik a terhelés egyetlen modellre való összpontosulásának megelőzésére.",
         "budget-remaining": "Modellek pontozása a maradék költségvetési tartalék alapján az összes konfigurált korlát között. Azokat a modelleket részesíti előnyben, amelyeknek több hely van az küszöbértékei előtt, proaktívan terítve a fogyasztást.",
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
-        "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben."
+        "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
+        "quota-reserve": "Megőrzi a szolgáltató kvótájának utolsó részét a priority routers számára. A tartalékon túl a többi router a kvóta-alapú modellt a pay-per-use modellek után alkalmazza; a modell soha nem kerül kizárásra, és egyetlen kérés sem kerül blokkolva."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Indoklás belefoglalása",
         "windowMinutes": "Ablak (perc)",
         "bonus": "Bónusz",
+        "reservePercent": "Tartalék (% a kvótából)",
         "circuitBreaker": "Áramkör-megszakító",
         "halfLifeMinutes": "Felezési idő (perc)",
         "minSamples": "Minimális mintaszám",
@@ -400,7 +403,27 @@
         "rateLimit": "Sebességkorlát",
         "budgetRemaining": "Maradék Költségvetés",
         "semanticIntent": "Szemantikai Szándék",
-        "modelPreference": "Modell Preferencia"
+        "modelPreference": "Modell Preferencia",
+        "quotaReserve": "Kvóta tartalék"
+      },
+      "quota": {
+        "title": "Kvóta-tartalék",
+        "noData": "Nincs kvótaadat",
+        "source": "Forrás",
+        "sourceHeader": "Szolgáltató fejléc",
+        "sourceDeclared": "Bejelentett",
+        "sourceMeasured": "Mérve a Routerly által",
+        "stale": "lejárt érték",
+        "window": "ablak",
+        "remaining": "Megmaradt",
+        "reserve": "Tartalék",
+        "priority": "Prioritás router",
+        "demoted": "utolsó helyre került",
+        "kept": "megtartott",
+        "extraCost": "Extra költség 1M tokenenként",
+        "priceUnknown": "ár ismeretlen",
+        "demotesTitle": "Modellek utolsó helyre kerültek",
+        "demotesBy": "által"
       },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Kvóta prioritás",
+        "quotaPriorityHint": "A Prioritás router továbbra is kvóta-alapú modellt használ a Kvóta tartalék politika tartaléka alatt; a többi router ott a pay-per-use modellre vált. Csak akkor számít, ha a router ezt a politikát használja.",
+        "quotaPriorityToggle": "Prioritás router a kvótához",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

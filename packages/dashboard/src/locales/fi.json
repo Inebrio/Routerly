@@ -215,7 +215,8 @@
         "performance": "Suorituskykykäytäntö",
         "fairness": "Reiluuskäytäntö",
         "cheapest": "Halvin-käytäntö",
-        "model-preference": "Mallimieltymyskäytäntö"
+        "model-preference": "Mallimieltymyskäytäntö",
+        "quota-reserve": "Kiintiövarauspolitiikka"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -228,7 +229,8 @@
         "fairness": "Jakaa liikenteen tasaisesti rankaisemalla malleja, jotka ovat saaneet viimeksi enemmän onnistuneita kutsuja. Toimii pehmeänä vuorotteluna estääkseen kuormaa keskittymästä yhteen malliin.",
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
-        "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna."
+        "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
+        "quota-reserve": "Pitää toimittajan kiintiön viimeisen osan etusijajärjestyksen reitittimille. Varaus alapuolella muut reitittimet siirtyvät kiintiöihin perustuvasta mallista pay-per-use -malliin; mallia ei koskaan evätä pois eikä pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Sisällytä perustelu",
         "windowMinutes": "Ikkuna (minuuttia)",
         "bonus": "Bonus",
+        "reservePercent": "Varaus (% kiintiöstä)",
         "circuitBreaker": "Katkaisija",
         "halfLifeMinutes": "Puoliintumisaika (minuuttia)",
         "minSamples": "Näytteiden vähimmäismäärä",
@@ -400,7 +403,27 @@
         "rateLimit": "Nopeusrajoitus",
         "budgetRemaining": "Jäljellä oleva budjetti",
         "semanticIntent": "Semanttinen aikomus",
-        "modelPreference": "Mallimieltymys"
+        "modelPreference": "Mallimieltymys",
+        "quotaReserve": "Kiintiövaraus"
+      },
+      "quota": {
+        "title": "Kiintiövaraus",
+        "noData": "Ei kiintiötietoja",
+        "source": "Lähde",
+        "sourceHeader": "Tarjoajan otsikko",
+        "sourceDeclared": "Ilmoitettu",
+        "sourceMeasured": "Routerly mittaama",
+        "stale": "vanhentunut arvo",
+        "window": "Ikkuna",
+        "remaining": "Jäljellä",
+        "reserve": "Varaus",
+        "priority": "Prioriteettireititin",
+        "demoted": "siirretty viimeiseksi",
+        "kept": "pidetty",
+        "extraCost": "Lisäkustannus per 1M tokenia",
+        "priceUnknown": "Hinta tuntematon",
+        "demotesTitle": "Mallit siirretty viimeiseksi",
+        "demotesBy": "mukaan"
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Kiintiöprioriteetti",
+        "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöperustaista mallia jopa kiintiön varauksen alapuolella; muut reitittimet siirtyvät pay-per-use -malliin siellä. Tämä vaikuttaa ainoastaan silloin, kun reititin käyttää kyseistä politiikkaa.",
+        "quotaPriorityToggle": "Kiintiöprioriteettireititin",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

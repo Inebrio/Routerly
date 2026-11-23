@@ -215,7 +215,8 @@
         "performance": "செயல்திறன் கொள்கை",
         "fairness": "நியாயம் கொள்கை",
         "cheapest": "மிக மலிவான கொள்கை",
-        "model-preference": "மாதிரி முன்னுரிமை கொள்கை"
+        "model-preference": "மாதிரி முன்னுரிமை கொள்கை",
+        "quota-reserve": "குவாடா ரிசர்வ் கொள்கை"
       },
       "descriptions": {
         "context": "கிடைக்கக்கூடிய சூழல் சாளரத்தின் அடிப்படையில் மாதிரிகளை மதிப்பிடும். மதிப்பிடப்பட்ட கோரிக்கை நீளத்தை விட சூழல் சாளரம் சிறிய மாதிரিகளுக்கு 0 ஒதுக்குகிறது, வெட்ட பிழைகளைத் தடுக்கிறது.",
@@ -228,7 +229,8 @@
         "fairness": "சம நியாயம்",
         "budget-remaining": "மீதமுள்ள பட்ஜெட்",
         "semantic-intent": "சொற்பொருள் உதிரம்",
-        "model-preference": "மாதிரி முன்னுரிமை"
+        "model-preference": "மாதிரி முன்னுரிமை",
+        "quota-reserve": "ஒரு வழங்குபவரின் quota-வின் கடைசி பகுதியை முன்னுரிமை Router களுக்காக வைத்திருக்கிறது. ரிசர்வ் கீழே இருக்கும் போது, பிற Router கள் quota-அடிப்படையிலான மாடலை pay-per-use-களுக்கு பின்னர் நகர்த்துகின்றன; இந்த மாடல் எப்போதும் உள்ளது மற்றும் எந்த கோரிக்கையும் தடுக்கப்படவில்லை."
       },
       "selectModel": "மாதிரி தேர்ந்தெடு",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "காரணத்தைச் சேர்",
         "windowMinutes": "சாளரம் (நிமிடங்கள்)",
         "bonus": "போனஸ்",
+        "reservePercent": "ரிசர்வ் (% குவாடா-இன் சதவீதம்)",
         "circuitBreaker": "சர்க்யூட் பிரேக்கர்",
         "halfLifeMinutes": "அரை ஆயுள் (நிமிடங்கள்)",
         "minSamples": "குறைந்தபட்ச மாதிரிகள்",
@@ -400,7 +403,27 @@
         "rateLimit": "வீத வரம்பு",
         "budgetRemaining": "மீதமுள்ள பட்ஜெட்",
         "semanticIntent": "சொற்பொருள் உதிரம்",
-        "modelPreference": "மாதிரி முன்னுரிமை"
+        "modelPreference": "மாதிரி முன்னுரிமை",
+        "quotaReserve": "குவாடா ரிசர்வு"
+      },
+      "quota": {
+        "title": "குவாடா ரிசர்வு",
+        "noData": "குவாடா தரவு இல்லை",
+        "source": "மூலம்",
+        "sourceHeader": "வழங்குபவரின் தலைப்பு",
+        "sourceDeclared": "அறிவிக்கப்பட்ட",
+        "sourceMeasured": "Routerly மூலம் அளவிடப்பட்டது",
+        "stale": "காலாவதியான மதிப்பு",
+        "window": "ஜன்னல்",
+        "remaining": "மீதம்",
+        "reserve": "ரிசர்வ்",
+        "priority": "முன்னுரிமை ரௌட்டர்",
+        "demoted": "கடைசி இடத்திற்கு நகர்த்தப்பட்டது",
+        "kept": "வைக்கப்படுவது",
+        "extraCost": "1M டோக்கன்களுக்கான கூடுதல் செலவு",
+        "priceUnknown": "விலை தெரியவில்லை",
+        "demotesTitle": "கடைசி இடத்திற்கு நகர்த்தப்பட்ட மாடல்கள்",
+        "demotesBy": "வினால்"
       },
       "systemPrompt": "கணினி தூண்டல்",
       "responseText": "பதிலுக்கும் உரை",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Quota முன்னுரிமை",
+        "quotaPriorityHint": "ஒரு முன்னுரிமை router quota-அடிப்படையிலான மாடலை Quota Reserve கொள்கையின் ரிசர்வின் கீழே இருந்தும் தொடர்கிறது; அப்பொழுதும் பிற router கள் pay-per-use மாடலுக்கு நகர்கின்றன. இந்த நிலை அந்த policy-ஐ router பயன்படுத்தும் போது மட்டும் பொருந்தும்.",
+        "quotaPriorityToggle": "Quota க்கான முன்னுரிமை ரௌட்டர்",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

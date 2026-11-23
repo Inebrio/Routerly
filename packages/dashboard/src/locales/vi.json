@@ -215,7 +215,8 @@
         "performance": "Chính sách hiệu suất",
         "fairness": "Chính sách công bằng",
         "cheapest": "Chính sách rẻ nhất",
-        "model-preference": "Chính sách ưa thích mô hình"
+        "model-preference": "Chính sách ưa thích mô hình",
+        "quota-reserve": "Chính sách Dự trữ hạn ngạch"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -228,7 +229,8 @@
         "fairness": "Phân phối lưu lượng đều đặn bằng cách phạt các mô hình nhận được nhiều cuộc gọi thành công hơn gần đây. Hoạt động như một vòng lặp mềm để ngăn chặn tải tập trung vào một mô hình duy nhất.",
         "budget-remaining": "Cho điểm mô hình dựa trên độ sâu ngân sách còn lại trên tất cả các giới hạn được cấu hình. Ưa thích các mô hình có phòng trước khi đạt ngưỡng của chúng, trải rộng tiêu thụ một cách chủ động.",
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
-        "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác."
+        "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
+        "quota-reserve": "Giữ phần cuối cùng của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác chuyển mô hình dựa trên hạn ngạch sang sau các mô hình pay-per-use; mô hình này không bị loại bỏ và không có yêu cầu nào bị chặn."
       },
       "selectModel": "Chọn mô hình",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Bao gồm lý do",
         "windowMinutes": "Cửa sổ (phút)",
         "bonus": "Điểm thưởng",
+        "reservePercent": "Dự trữ (% của hạn ngạch)",
         "circuitBreaker": "Bộ ngắt mạch",
         "halfLifeMinutes": "Chu kỳ bán rã (phút)",
         "minSamples": "Số mẫu tối thiểu",
@@ -400,7 +403,27 @@
         "rateLimit": "Giới hạn tỷ lệ",
         "budgetRemaining": "Ngân sách còn lại",
         "semanticIntent": "Ý định ngữ nghĩa",
-        "modelPreference": "Ưa thích mô hình"
+        "modelPreference": "Ưa thích mô hình",
+        "quotaReserve": "Dự trữ hạn ngạch"
+      },
+      "quota": {
+        "title": "Dự trữ hạn ngạch",
+        "noData": "Không có dữ liệu hạn ngạch",
+        "source": "Nguồn",
+        "sourceHeader": "Tiêu đề nhà cung cấp",
+        "sourceDeclared": "Khai báo",
+        "sourceMeasured": "Đo bằng Routerly",
+        "stale": "Giá trị đã hết hạn",
+        "window": "Khoảng thời gian",
+        "remaining": "Còn lại",
+        "reserve": "Dự trữ",
+        "priority": "router ưu tiên",
+        "demoted": "được đẩy xuống cuối",
+        "kept": "giữ lại",
+        "extraCost": "Phí thêm cho 1M token",
+        "priceUnknown": "giá không xác định",
+        "demotesTitle": "Các mô hình được đưa xuống cuối",
+        "demotesBy": "bởi"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Ưu tiên hạn ngạch",
+        "quotaPriorityHint": "Một router ưu tiên sẽ tiếp tục dùng mô hình dựa trên hạn ngạch ngay cả khi vượt quá phần dự trữ của Chính sách Dự trữ hạn ngạch; các router khác chuyển sang mô hình pay-per-use ở đó. Việc này chỉ có ý nghĩa khi router đó sử dụng chính sách đó.",
+        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

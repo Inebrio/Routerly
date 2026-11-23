@@ -215,7 +215,8 @@
         "performance": "Leistungs-Richtlinie",
         "fairness": "Fairness-Richtlinie",
         "cheapest": "Günstigste-Richtlinie",
-        "model-preference": "Modellpräferenz-Richtlinie"
+        "model-preference": "Modellpräferenz-Richtlinie",
+        "quota-reserve": "Kontingent-Reserve-Richtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -228,7 +229,8 @@
         "fairness": "Verteilt den Traffic gleichmäßig, indem Modelle benachteiligt werden, die zuletzt mehr erfolgreiche Aufrufe erhalten haben. Wirkt als weiches Round-Robin, um zu verhindern, dass sich die Last auf ein einzelnes Modell konzentriert.",
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
-        "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt."
+        "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
+        "quota-reserve": "Beinhaltet den letzten Teil des Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve verschieben die übrigen Router das kontingentbasierte Modell nach dem pay-per-use-Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Begründung einschließen",
         "windowMinutes": "Fenster (Minuten)",
         "bonus": "Bonus",
+        "reservePercent": "Reserve (% des Kontingents)",
         "circuitBreaker": "Schutzschalter",
         "halfLifeMinutes": "Halbwertszeit (Minuten)",
         "minSamples": "Mindestanzahl Stichproben",
@@ -400,7 +403,27 @@
         "rateLimit": "Ratenbegrenzung",
         "budgetRemaining": "Restbudget",
         "semanticIntent": "Semantischer Intent",
-        "modelPreference": "Modellpräferenz"
+        "modelPreference": "Modellpräferenz",
+        "quotaReserve": "Kontingent-Reserve"
+      },
+      "quota": {
+        "title": "Kontingent-Reserve",
+        "noData": "Keine Kontingentdaten",
+        "source": "Quelle",
+        "sourceHeader": "Anbieter-Header",
+        "sourceDeclared": "Deklariert",
+        "sourceMeasured": "Vom Routerly gemessen",
+        "stale": "Veralteter Wert",
+        "window": "Zeitfenster",
+        "remaining": "Verbleibend",
+        "reserve": "Reserve",
+        "priority": "Prioritätsrouter",
+        "demoted": "Zuletzt verschoben",
+        "kept": "Beibehalten",
+        "extraCost": "Zusatzkosten pro 1M Token",
+        "priceUnknown": "Preis unbekannt",
+        "demotesTitle": "Zuletzt verschobene Modelle",
+        "demotesBy": "von"
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Kontingentpriorität",
+        "quotaPriorityHint": "Ein Prioritätsrouter verwendet weiterhin ein kontingentbasiertes Modell, auch unterhalb der Reserve der Kontingent-Reserve-Richtlinie; die anderen Router wechseln dort zu einem Pay-per-use-Modell. Es ist nur relevant, wenn der Router diese Richtlinie verwendet.",
+        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

@@ -128,6 +128,7 @@ const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'budget-remaining': 'common.trace.policyType.budgetRemaining',
   'semantic-intent': 'common.trace.policyType.semanticIntent',
   'model-preference': 'common.trace.policyType.modelPreference',
+  'quota-reserve': 'common.trace.policyType.quotaReserve',
 };
 
 function policyTypeLabel(t: TFunction, type: string): string {
@@ -222,11 +223,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyRouter  = e.message === 'router:privacy';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
+  const isQuotaReserve = e.message === 'policy:result:quota-reserve';
+  const isDemotes = e.message === 'router:demotes';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -816,6 +819,44 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{String(m.model)}</span>
               <CallSettingsText settings={m.applied ?? {}} />
               <CallSkippedText skipped={m.skipped} />
+            </div>
+          ))}
+        </Box>
+
+      ) : isQuotaReserve ? (
+        <Box color="#8b5cf6" title={t('common.trace.quota.title')}>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(Array.isArray(e.details?.routing) ? e.details.routing as any[] : []).map((r, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.78rem' }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{String(r.model)}</span>
+              {r.quota_source == null ? (
+                <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.noData')}</span>
+              ) : (
+                <>
+                  <Pill text={r.demoted ? t('common.trace.quota.demoted') : t('common.trace.quota.kept')} color={r.demoted ? '#f59e0b' : '#4ade80'} />
+                  {r.priority === true && <Pill text={t('common.trace.quota.priority')} color="#0d9488" />}
+                  {r.stale === true && <Pill text={t('common.trace.quota.stale')} color="#f59e0b" />}
+                  <Facts items={[
+                    [t('common.trace.quota.source'), t(`common.trace.quota.source${String(r.quota_source).charAt(0).toUpperCase()}${String(r.quota_source).slice(1)}`, { defaultValue: String(r.quota_source) })],
+                    [t('common.trace.quota.window'), String(r.window)],
+                    [t('common.trace.quota.remaining'), `${r.remainingPercent} %`],
+                    [t('common.trace.quota.reserve'), `${r.reservePercent} %`],
+                    ...(r.demoted
+                      ? [[t('common.trace.quota.extraCost'), r.extraCostPerMillion == null ? t('common.trace.quota.priceUnknown') : `${r.extraCostPerMillion} USD`] as [string, string]]
+                      : []),
+                  ]} />
+                </>
+              )}
+            </div>
+          ))}
+        </Box>
+
+      ) : isDemotes ? (
+        <Box color="#f59e0b" title={t('common.trace.quota.demotesTitle')}>
+          {Object.entries((e.details?.demoted ?? {}) as Record<string, string[]>).map(([model, by]) => (
+            <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={model} color="#f59e0b" />
+              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => policyTypeLabel(t, p)).join(', ')}</span>
             </div>
           ))}
         </Box>

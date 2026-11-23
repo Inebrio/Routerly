@@ -215,7 +215,8 @@
         "performance": "Politică de performanță",
         "fairness": "Politică de echitate",
         "cheapest": "Politică cea mai ieftină",
-        "model-preference": "Politică de preferință model"
+        "model-preference": "Politică de preferință model",
+        "quota-reserve": "Politică de rezervă a cotei"
       },
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
@@ -228,7 +229,8 @@
         "fairness": "Distribuie traficul uniform penalizând modelele care au primit mai multe apeluri reușite recent. Funcționează ca o rotire soft pentru a preveni concentrarea încărcăturii pe un singur model.",
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
-        "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici."
+        "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
+        "quota-reserve": "Păstrează partea finală din cota furnizorului pentru routerele prioritare. În afara rezervei, celelalte routere trec la modelul bazat pe cotă după cele pay-per-use; modelul nu este niciodată exclus și nicio cerere nu este blocată."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Include motivul",
         "windowMinutes": "Fereastră (minute)",
         "bonus": "Bonus",
+        "reservePercent": "Procent de rezervă din cotă",
         "circuitBreaker": "Întrerupător de circuit",
         "halfLifeMinutes": "Timp de înjumătățire (minute)",
         "minSamples": "Număr minim de eșantioane",
@@ -400,7 +403,27 @@
         "rateLimit": "Limită de rată",
         "budgetRemaining": "Buget rămas",
         "semanticIntent": "Intenție semantică",
-        "modelPreference": "Preferință model"
+        "modelPreference": "Preferință model",
+        "quotaReserve": "Rezervă de cotă"
+      },
+      "quota": {
+        "title": "Rezervă de cotă",
+        "noData": "Nu există date despre cotă",
+        "source": "Sursă",
+        "sourceHeader": "Antet furnizorului",
+        "sourceDeclared": "Declarat",
+        "sourceMeasured": "Măsurat de Routerly",
+        "stale": "Valoare expirată",
+        "window": "Fereastră",
+        "remaining": "Rămase",
+        "reserve": "Rezervă",
+        "priority": "Router cu prioritate",
+        "demoted": "mutat pe ultimul loc",
+        "kept": "păstrat",
+        "extraCost": "Cost suplimentar la fiecare 1M de tokeni",
+        "priceUnknown": "Preț necunoscut",
+        "demotesTitle": "Modelele mutate ca ultimele",
+        "demotesBy": "de"
       },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Prioritate pentru cotă",
+        "quotaPriorityHint": "Un router cu prioritate păstrează folosirea unui model bazat pe cotă chiar sub limita rezervei politicii Quota Reserve; celelalte routere trec la un model pay-per-use acolo. Contează doar atunci când routerul utilizează acea politică.",
+        "quotaPriorityToggle": "Router cu prioritate pentru cotă",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

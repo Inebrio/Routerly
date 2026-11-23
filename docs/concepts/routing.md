@@ -157,6 +157,18 @@ Gives the model the client named in the request the score set by `bonus` (defaul
 
 **Config:** `{"bonus": 0.8}`. **Use when:** clients name a model on purpose and you want that choice respected unless other policies weigh against it.
 
+### `quota-reserve`
+
+Keeps the last part of a provider quota for the priority routers. Off by default; it does not change the other policies.
+
+A model is **quota-based** when its connection has a quota window of kind session, daily, weekly or monthly (read through the [quota sources](../reference/quota-sources.md): provider header, declared, measured, with expiry). Rate-limit windows (`requests`, `tokens` per minute) are not quota and are ignored: a pay-per-use connection never counts as quota-based. When the tightest quota window of a quota-based model has less than `reservePercent` left, a router that is **not** a priority router *demotes* the model: it goes after all the others, still available as the last fallback. A router with `quotaPriority` keeps using it. The policy never excludes and never blocks a request: with no quota data, a failed read, or only demoted models, nothing changes.
+
+**Config:** `{"reservePercent": 20}`, integer 0-100 (default 20). The remaining share equal to the threshold is not below it. **Router setting:** `quotaPriority` (API field, `routerly router edit --quota-priority`, General tab of the router).
+
+**Trace:** per model `quota_source` (`header | declared | measured`), `stale`, the window, `remainingPercent`, `demoted` and, for a demoted model, `extraCostPerMillion`: list price of the cheapest pay-per-use model minus that of the quota model (`null` with `priceUnknown` when a price is missing). The real cost of the call is in the call recap. The policy gives every model the same score (it abstains) and acts only through the demotion, shown in the trace entry `router:demotes`. Not available on orchestrators.
+
+**Use when:** a subscription quota is shared by routers with different importance and the end of the window must stay available for the important work, at the price of a higher pay-per-use cost for the others.
+
 ### `semantic-intent`
 
 Classifies each incoming request by semantic intent using embeddings, then restricts the candidate pool to the models you have mapped to that intent.

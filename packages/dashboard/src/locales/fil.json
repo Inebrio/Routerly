@@ -215,7 +215,8 @@
         "performance": "Patakaran sa Pagganap",
         "fairness": "Patakaran sa Patas na Pamamaraan",
         "cheapest": "Patakaran sa Pinakamurang",
-        "model-preference": "Patakaran sa Kagustuhan ng Model"
+        "model-preference": "Patakaran sa Kagustuhan ng Model",
+        "quota-reserve": "Patakaran ng Quota Reserve"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -228,7 +229,8 @@
         "fairness": "Pantay-pantay na ipinamamahagi ang trapiko sa pamamagitan ng pagparusa sa mga model na nakatanggap ng mas maraming matagumpay na tawag kamakailan. Kumikilos bilang soft round-robin upang maiwasan ang konsentrasyon ng load sa isang model.",
         "budget-remaining": "Nagtatakda ng score sa mga model batay sa natitirang budget headroom sa lahat ng nakakonfigureng limitasyon. Pinapaboran ang mga model na may mas maraming espasyo bago maabot ang kanilang threshold, kusang ipinamamahagi ang pagkonsumo.",
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
-        "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran."
+        "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
+        "quota-reserve": "Pinananatili ang huling bahagi ng quota ng provider para sa mga priority router. Sa ilalim ng Reserve, lilipat ang ibang router sa modelo na batay sa quota pagkatapos ng pay-per-use; ang modelo ay hindi kailanman aalisin at walang kahilingan ang mapipigilan."
       },
       "selectModel": "Piliin ang model",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Isama ang dahilan",
         "windowMinutes": "Window (minuto)",
         "bonus": "Bonus",
+        "reservePercent": "Reserba (% ng quota)",
         "circuitBreaker": "Circuit breaker",
         "halfLifeMinutes": "Half-life (minuto)",
         "minSamples": "Pinakamababang sample",
@@ -400,7 +403,27 @@
         "rateLimit": "Limitasyon ng Rate",
         "budgetRemaining": "Natitirang Budget",
         "semanticIntent": "Semantikong Layunin",
-        "modelPreference": "Kagustuhan ng Model"
+        "modelPreference": "Kagustuhan ng Model",
+        "quotaReserve": "Reserba ng Quota"
+      },
+      "quota": {
+        "title": "Reserba ng Quota",
+        "noData": "Walang datos ng quota",
+        "source": "Pinagmulan",
+        "sourceHeader": "Header ng provider",
+        "sourceDeclared": "Itinakda",
+        "sourceMeasured": "Sinukat ng Routerly",
+        "stale": "luma na halaga",
+        "window": "Panahon",
+        "remaining": "Nalalabi",
+        "reserve": "Reserva",
+        "priority": "Router na may prayoridad",
+        "demoted": "Inilipat bilang huli",
+        "kept": "Nananatili",
+        "extraCost": "Karagdagang gastos kada 1M tokens",
+        "priceUnknown": "Presyo hindi kilala",
+        "demotesTitle": "Mga modelo na inilipat bilang huli",
+        "demotesBy": "ni"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Prayoridad ng quota",
+        "quotaPriorityHint": "Isang router na may prayoridad ang patuloy na gumagamit ng quota-based na modelo kahit lampas pa sa Reserve ng Patakaran ng Quota Reserve; ang ibang router ay lilipat sa modelo pay-per-use doon. Mahalaga lamang ito kapag ginagamit ng router ang patakarang iyon.",
+        "quotaPriorityToggle": "Priority router para sa quota",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

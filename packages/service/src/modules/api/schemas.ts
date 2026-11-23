@@ -165,13 +165,25 @@ export const contextPolicyConfigSchema = z.object({
   compactScore: z.number().min(0).max(1).optional(),
 });
 
-/** Error message for the first invalid `context` policy config in a router's policies, or null. */
+/** Config of the `quota-reserve` routing policy (QuotaReserveConfig, ROUT-573). */
+export const quotaReserveConfigSchema = z.object({
+  reservePercent: z.number().int().min(0).max(100).optional(),
+});
+
+/** Policies whose `config` has a shared schema; the others accept any object. */
+export const POLICY_CONFIG_SCHEMAS: Partial<Record<RoutingPolicy['type'], z.ZodTypeAny>> = {
+  context: contextPolicyConfigSchema,
+  'quota-reserve': quotaReserveConfigSchema,
+};
+
+/** Error message for the first invalid policy config (context, quota-reserve) in a router's policies, or null. */
 export function contextPolicyConfigError(policies: RoutingPolicy[] | undefined): string | null {
   if (!Array.isArray(policies)) return null;
   for (const p of policies) {
-    if (p?.type !== 'context' || p.config === undefined || p.config === null) continue;
-    const r = contextPolicyConfigSchema.safeParse(p.config);
-    if (!r.success) return `Invalid context policy config: ${r.error.issues.map(i => `${i.path.join('.') || 'config'}: ${i.message}`).join('; ')}`;
+    const schema = p?.type ? POLICY_CONFIG_SCHEMAS[p.type] : undefined;
+    if (!schema || p.config === undefined || p.config === null) continue;
+    const r = schema.safeParse(p.config);
+    if (!r.success) return `Invalid ${p.type} policy config: ${r.error.issues.map(i => `${i.path.join('.') || 'config'}: ${i.message}`).join('; ')}`;
   }
   return null;
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
@@ -11,7 +11,7 @@ import { getBuiltin } from '../routing/profiles/presets.js';
 import { callConfigSchema } from '../routing/call-config.js';
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, POLICY_CONFIG_SCHEMAS } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -38,12 +38,13 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 // ── Zod schemas ────────────────────────────────────────────────────────────────
 
 const routingPolicySchema = z.object({
-  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference']),
+  type: z.enum(ROUTING_POLICY_TYPES),
   enabled: z.boolean(),
   config: z.any().optional(),
 }).superRefine((p, ctx) => {
-  if (p.type !== 'context' || p.config === undefined || p.config === null) return;
-  const r = contextPolicyConfigSchema.safeParse(p.config);
+  const schema = POLICY_CONFIG_SCHEMAS[p.type];
+  if (!schema || p.config === undefined || p.config === null) return;
+  const r = schema.safeParse(p.config);
   if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
 /** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */

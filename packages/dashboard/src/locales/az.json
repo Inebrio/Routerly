@@ -215,7 +215,8 @@
         "performance": "Performans Siyasəti",
         "fairness": "Ədalətlilik Siyasəti",
         "cheapest": "Ən Ucuz Siyasəti",
-        "model-preference": "Model Üstünlüyü Siyasəti"
+        "model-preference": "Model Üstünlüyü Siyasəti",
+        "quota-reserve": "Kvota Rezervasiya Siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -228,7 +229,8 @@
         "fairness": "Son zamanlarda daha çox uğurlu çağırış alan modelləri cəzalandıraraq trafiki bərabər paylayır. Yükün bir modeldə cəmlənməsinin qarşısını almaq üçün yumşaq növbə ilə fəaliyyət göstərir.",
         "budget-remaining": "Modelləri bütün konfiqurasiya edilmiş limitlər üzrə qalan büdcə marjasına əsasən qiymətləndirir. Hədlərinə çatmadan daha çox yeri olan modellərə üstünlük verir, istehlakı proaktiv şəkildə yayır.",
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
-        "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir."
+        "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
+        "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda, digər routerlar kvota əsasında olan modeli pay-per-use-lərdən sonra tətbiq edir; model heç vaxt istisna edilməz və heç bir tələbin icrası bloklanmır."
       },
       "selectModel": "Model seçin",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Səbəbi daxil et",
         "windowMinutes": "Pəncərə (dəqiqə)",
         "bonus": "Bonus",
+        "reservePercent": "Rezerv (% kvotadan)",
         "circuitBreaker": "Dövrə kəsici",
         "halfLifeMinutes": "Yarımparçalanma müddəti (dəqiqə)",
         "minSamples": "Minimum nümunə sayı",
@@ -400,7 +403,27 @@
         "rateLimit": "Sürət Limiti",
         "budgetRemaining": "Qalan Büdcə",
         "semanticIntent": "Semantik Niyyət",
-        "modelPreference": "Model Üstünlüyü"
+        "modelPreference": "Model Üstünlüyü",
+        "quotaReserve": "Kvota Rezervi"
+      },
+      "quota": {
+        "title": "Kvota rezervi",
+        "noData": "Kvota məlumatı yoxdur",
+        "source": "Mənbə",
+        "sourceHeader": "Provayder başlığı",
+        "sourceDeclared": "Deklarasiya olunmuş",
+        "sourceMeasured": "Routerly tərəfindən ölçülmüş",
+        "stale": "keçmiş dəyər",
+        "window": "Pəncərə",
+        "remaining": "Qalan",
+        "reserve": "Rezerv",
+        "priority": "Prioritet router",
+        "demoted": "sonuncu kimi köçürüldü",
+        "kept": "saxlandı",
+        "extraCost": "1M token başına əlavə xərc",
+        "priceUnknown": "Qiymət məlum deyil",
+        "demotesTitle": "Sonuncu köçürülən modellər",
+        "demotesBy": "tarafından"
       },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "İstənilən model",
         "honorRequestedModelHint": "Müştəri tərəfindən adlandırılan model (məsələn Claude Desktop Cowork seçicisində seçilən) yalnız bu routerin modellərinə xas şəkildə adında olduğu kimi xidmət edilir; bu routerin modellərində olmayan bir ad 404 səhvinə səbəb olur. Off: yönləndirmə siyasətləri modeli seçir və istənilən ad yalnız üstünlük kimi qəbul olunur. \"routerly/ada\" həmişə avtomatik yönləndirmədən istifadə edir.",
         "honorRequestedModelToggle": "İstifadəçinin adını verdiyi modeli xidmət edin",
+        "quotaPriority": "Kvota prioriteti",
+        "quotaPriorityHint": "Bir prioritet router kvota əsasında olan modeli Kvota Rezervasiya siyasətinin rezervindən aşağıda da davam etdirir; digər routerlar orada pay-per-use modelinə keçir. Bu yalnız router həmin siyasəti istifadə etdikdə əhəmiyyətlidir.",
+        "quotaPriorityToggle": "Kvota üçün prioritet router",
         "keepModelInToolLoop": "Alət-ÇAğırış döngələri",
         "keepModelInToolLoopHint": "Bir müştəri alət-çağırış döngüsü işlədərkən (alət nəticələrini geri göndərir), səfərin ilk mərhələsində seçilmiş modeli saxlayın və yenidən yönləndirmədən qaçın: əlavə yönləndirmə-model çağırışı yoxdur və səfər içində model dəyişməsi yoxdur. Əgər həmin model artıq uyğun deyilsə, normal yönləndirmə tətbiq olunur. Off: hər istək öz başına yönləndirilir.",
         "keepModelInToolLoopToggle": "Alət-ÇAğırış döngələri zamanı modeli saxla",

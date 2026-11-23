@@ -4,7 +4,7 @@ import type { ConnectionQuota, DeclaredQuotaWindow, QuotaWindowStatus } from '@r
 import { getConnectionQuota } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 
-const WINDOWS = ['unified-5h', 'unified-7d', 'requests', 'tokens', 'input-tokens'];
+const WINDOWS = ['unified-5h', 'unified-7d', 'daily', 'monthly', 'requests', 'tokens', 'input-tokens'];
 const SUB: React.CSSProperties = { display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 4 };
 const ERR: React.CSSProperties = { fontSize: '0.72rem', color: 'var(--danger)', marginTop: 4 };
 

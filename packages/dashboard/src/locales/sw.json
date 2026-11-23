@@ -215,7 +215,8 @@
         "performance": "Sera ya Utendaji",
         "fairness": "Sera ya Haki",
         "cheapest": "Sera ya Ngumu Kabisa",
-        "model-preference": "Sera ya Upendeleo wa Modeli"
+        "model-preference": "Sera ya Upendeleo wa Modeli",
+        "quota-reserve": "Sera ya Kuhifadhi Kiwango"
       },
       "descriptions": {
         "context": "Weka alama ya modeli kulingana na dirisha la muktadha linalodumu. Gawia 0 kwa modeli ambayo dirisha la muktadha ni ndogo kuliko urefu wa onyo uliotarajiwa, kuzuia hitilafu za kughairi.",
@@ -228,7 +229,8 @@
         "fairness": "Sambaza trafiki kwa kulingana kwa kuzuia modeli ambayo zilikubaliana na simu nyingi za kunyimwa hivi karibuni. Inafanya kama kitanzi kidogo cha mzunguko kupinga mzigo wa kukazana kwenye modeli moja.",
         "budget-remaining": "Weka alama ya modeli kulingana na hadhi ya bajeti iliyoenbaki katika vikomo vyote vimesanidiwa. Upendelee modeli na chumba zaidi kabla ya kizingiti chao kufa, kusambaza matumizi kwa matangazo.",
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
-        "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine."
+        "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
+        "quota-reserve": "Anahifadhi sehemu ya mwisho ya quota ya mtoa huduma kwa router za kipaumbele. Chini ya hifadhi, router zingine zinasogea kwa modeli inayotegemea quota baada ya pay-per-use; hii modeli haitakatwa kamwe na hakuna ombi linalozuia."
       },
       "selectModel": "Chagua modeli",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Jumuisha sababu",
         "windowMinutes": "Dirisha (dakika)",
         "bonus": "Bonasi",
+        "reservePercent": "Hifadhi (% ya quota)",
         "circuitBreaker": "Kivunja mzunguko",
         "halfLifeMinutes": "Nusu-maisha (dakika)",
         "minSamples": "Sampuli za chini",
@@ -400,7 +403,27 @@
         "rateLimit": "Kikomo cha Kiwango",
         "budgetRemaining": "Bajeti Iliyoenbaki",
         "semanticIntent": "Mujibu wa Maana",
-        "modelPreference": "Upendeleo wa Modeli"
+        "modelPreference": "Upendeleo wa Modeli",
+        "quotaReserve": "Hifadhi ya Kiwango"
+      },
+      "quota": {
+        "title": "Hifadhi ya Kiwango",
+        "noData": "Hakuna data ya quota",
+        "source": "Chanzo",
+        "sourceHeader": "Kichwa cha mtoa huduma",
+        "sourceDeclared": "Imebainishwa",
+        "sourceMeasured": "Imepimwa na Routerly",
+        "stale": "Thamani iliyokwisha muda",
+        "window": "Dirisha",
+        "remaining": "Baki",
+        "reserve": "Hifadhi",
+        "priority": "Router wa Kipaumbele",
+        "demoted": "alihamishwa mwisho",
+        "kept": "imehifadhiwa",
+        "extraCost": "Gharama ya ziada kwa kila 1M ya tokeni",
+        "priceUnknown": "Bei haijulikani",
+        "demotesTitle": "Modeli zilizohamishwa mwishoni",
+        "demotesBy": "na"
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Kipaumbele cha quota",
+        "quotaPriorityHint": "Router ya kipaumbele inaendelea kutumia modeli ya msingi ya quota hata chini ya hifadhi ya sera ya Quota Reserve; router nyingine zinasogea kwa modeli ya pay-per-use hapo. Inahusika tu pale router inapotumia sera hiyo.",
+        "quotaPriorityToggle": "Router wa kipaumbele kwa quota",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

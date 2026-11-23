@@ -215,7 +215,8 @@
         "performance": "Політика продуктивності",
         "fairness": "Політика справедливості",
         "cheapest": "Політика найдешевшої ціни",
-        "model-preference": "Політика переваги моделі"
+        "model-preference": "Політика переваги моделі",
+        "quota-reserve": "Політика резерву квоти"
       },
       "descriptions": {
         "context": "Оцінює моделі на основі доступного контексту. Присвоює 0 моделям, у яких контекстне вікно менше, ніж розраховувана довжина запиту, запобігаючи помилкам усічення.",
@@ -228,7 +229,8 @@
         "fairness": "Розподіляє трафік рівномірно, штрафуючи моделі, які нещодавно отримали більше успішних викликів. Діє як м'яка циклічна маршрутизація, щоб запобігти концентрації навантаження на одній моделі.",
         "budget-remaining": "Оцінює моделі на основі залишку бюджету всіх настроєних обмежень. Переважає моделі з більшим місцем до досягнення їхніх порогів, активно розповсюджуючи споживання.",
         "semantic-intent": "Класифікує запит за семантичним наміром, використовуючи вбудовування, потім обмежує кандидатський пул моделями, відображеними до того наміру. Впевнені матчі жорстко фільтрують пул; неоднозначні матчі об'єднують топ-2 пули; невідомі запити пропускають всіх кандидатів.",
-        "model-preference": "Коли клієнт запитує конкретну модель (не routerly/ada), надає настроювальну бонусну оцінку цій моделі. Коли переважу не виражено, політика утримується. Позиція в списку контролює, наскільки переважу важить проти інших політик."
+        "model-preference": "Коли клієнт запитує конкретну модель (не routerly/ada), надає настроювальну бонусну оцінку цій моделі. Коли переважу не виражено, політика утримується. Позиція в списку контролює, наскільки переважу важить проти інших політик.",
+        "quota-reserve": "Зберігає останню частину квоти постачальника для пріоритетних маршрутизаторів. Нижче резерву інші маршрутизатори переходять на модель із квотою після pay-per-use; модель ніколи не вилучається, і запити не блокуються."
       },
       "selectModel": "Вибрати модель",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "Включати причину",
         "windowMinutes": "Вікно (хвилини)",
         "bonus": "Бонус",
+        "reservePercent": "Резерв (% від квоти)",
         "circuitBreaker": "Автоматичний вимикач",
         "halfLifeMinutes": "Період напіврозпаду (хвилини)",
         "minSamples": "Мінімум вибірок",
@@ -400,7 +403,27 @@
         "rateLimit": "Обмеження частоти",
         "budgetRemaining": "Залишок бюджету",
         "semanticIntent": "Семантичний намір",
-        "modelPreference": "Переважу моделі"
+        "modelPreference": "Переважу моделі",
+        "quotaReserve": "Резерв квоти"
+      },
+      "quota": {
+        "title": "Резерв квоти",
+        "noData": "Дані квоти відсутні",
+        "source": "Джерело",
+        "sourceHeader": "Заголовок провайдера",
+        "sourceDeclared": "Декларовано",
+        "sourceMeasured": "Виміряно Routerly",
+        "stale": "застаріле значення",
+        "window": "Вікно",
+        "remaining": "Залишок",
+        "reserve": "Резерв",
+        "priority": "Пріоритетний маршрутизатор",
+        "demoted": "перенесено останніми",
+        "kept": "залишено",
+        "extraCost": "Додаткова вартість за 1M токенів",
+        "priceUnknown": "ціна невідома",
+        "demotesTitle": "Моделі, перенесені останніми",
+        "demotesBy": "від"
       },
       "systemPrompt": "системна підказка",
       "responseText": "текст відповіді",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "Пріоритет квоти",
+        "quotaPriorityHint": "Пріоритетний маршрутизатор продовжує використовувати модель із квотою навіть нижче резерву політики резерву квоти; інші маршрутизатори переходять там на модель pay-per-use. Це має значення лише тоді, коли маршрутизатор використовує цю політику.",
+        "quotaPriorityToggle": "Пріоритетний маршрутизатор для квоти",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

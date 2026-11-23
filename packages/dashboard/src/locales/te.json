@@ -215,7 +215,8 @@
         "performance": "పనితీరు విధానం",
         "fairness": "న్యాయం విధానం",
         "cheapest": "చcheapest విధానం",
-        "model-preference": "మోడల్ ఇష్టపరిచిన విధానం"
+        "model-preference": "మోడల్ ఇష్టపరిచిన విధానం",
+        "quota-reserve": "క్వోటా రిజర్వ్ పాలసీ"
       },
       "descriptions": {
         "context": "ఉपलब్ధ సందర్భం విండో ఆధారంగా స్కోర్ మోడల్‌లు. అంచనా వేసిన అభ్యర్థన పొడవు కంటే చిన్నదైన సందర్భం విండో కలిగిన మోడల్‌లకు 0 ని కేటాయిస్తుంది, కత్తిరణ లోపాలను నిరోధిస్తుంది.",
@@ -228,7 +229,8 @@
         "fairness": "ఇటీవల విజయవంతమైన కాల్‌లు ఎక్కువ పొందిన మోడల్‌లను పెనాల్టీ చేయడం ద్వారా ట్రాఫిక్‌ను సమానంగా పంపిణీ చేస్తుంది. చేతిలో లోడ్ నిరోధించడానికి సాఫ్ట్ రౌండ్-రాబిన్‌గా పనిచేస్తుంది.",
         "budget-remaining": "అన్ని కాన్ఫిగర్ చేసిన పరిమితుల్లో ఉద్రిక్త బడ్జెట్ హెడరూమ్ ఆధారంగా స్కోర్ మోడల్‌లు. తుష్టి ఠానాలకు ముందు తమ థ్రెషోల్డ్‌ల ముందు గది ఉన్న మోడల్‌లను ప్రిఫర్ చేస్తుంది.",
         "semantic-intent": "ఎంబెడింగ్‌ల ఉపయోగించి సెమాంటిక్ ఉద్దేశ్యం ద్వారా అభ్యర్థనను వర్గీకరిస్తుంది, ఆ ఉద్దేశ్యానికి మ్యాప్ చేసిన మోడల్‌లకు అభ్యర్థీ పూల్‌ను పరిమితం చేస్తుంది. నిశ్చితమైన ఉపసరాలు పూల్‌ను కఠినంగా ఫిల్టర్ చేస్తాయి; అస్పష్టమైన ఉపసరాలు టాప్-2 పూల్‌లను విలీనం చేస్తాయి; తెలియని అభ్యర్థనలు అన్ని అభ్యర్థులను పాస్ చేస్తాయి.",
-        "model-preference": "క్లయింట్ నిర్దిష్ట మోడల్‌ను అభ్యర్థించినప్పుడు (routerly/ada కాకుండా), ఆ మోడల్‌కు కాన్ఫిగర్‌బుల్ బోనస్ స్కోర్‌ను అందిస్తుంది. ఎటువంటి ఆదరణ వ్యక్త చేయకపోతే, విధానం దూరంగా ఉంటుంది. జాబితాలో స్థానం ఇతర విధానాలకు వ్యతిరేకంగా ఆదరణ ఎంత బరువుకు నియంత్రిస్తుంది."
+        "model-preference": "క్లయింట్ నిర్దిష్ట మోడల్‌ను అభ్యర్థించినప్పుడు (routerly/ada కాకుండా), ఆ మోడల్‌కు కాన్ఫిగర్‌బుల్ బోనస్ స్కోర్‌ను అందిస్తుంది. ఎటువంటి ఆదరణ వ్యక్త చేయకపోతే, విధానం దూరంగా ఉంటుంది. జాబితాలో స్థానం ఇతర విధానాలకు వ్యతిరేకంగా ఆదరణ ఎంత బరువుకు నియంత్రిస్తుంది.",
+        "quota-reserve": "ప్రొవైడర్ క్వోటా యొక్క చివరి భాగాన్ని ప్రాధాన్యత రౌటర్ల కోసం ఉంచుతుంది. రిజర్వ్ కంటే క్రింద, ఇతర రౌటర్లు pay-per-use ల తర్వాత క్వోటా-ఆధారిత మోడల్‌కి మారతాయి; ఈ మోడల్ ఎప్పుడూ తొలగించబడదు మరియు ఏ అభ్యర్థనను అడ్డుకోవడంలేదు."
       },
       "selectModel": "మోడల్‌ను ఎంచుకోండి",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "కారణాన్ని చేర్చు",
         "windowMinutes": "విండో (నిమిషాలు)",
         "bonus": "బోనస్",
+        "reservePercent": "రిజర్వ్ ( Quota యొక్క శాతం )",
         "circuitBreaker": "సర్క్యూట్ బ్రేకర్",
         "halfLifeMinutes": "అర్ధ-జీవితం (నిమిషాలు)",
         "minSamples": "కనీస నమూనాలు",
@@ -400,7 +403,27 @@
         "rateLimit": "రేట్ పరిమితి",
         "budgetRemaining": "బడ్జెట్ ఉద్రిక్త",
         "semanticIntent": "సెమాంటిక్ ఉద్దేశ్యం",
-        "modelPreference": "మోడల్ ఇష్టపరిచిన"
+        "modelPreference": "మోడల్ ఇష్టపరిచిన",
+        "quotaReserve": "క్వోటా రిజర్వ్"
+      },
+      "quota": {
+        "title": "క్వోటా రిజర్వ్",
+        "noData": "క్వోటా డేటా లేదు",
+        "source": "మూలం",
+        "sourceHeader": "ప్రొవाइडర్ హెడర్",
+        "sourceDeclared": "ప్రకటించబడిన",
+        "sourceMeasured": "Routerly ద్వారా కొలిచబడింది",
+        "stale": "కాలం ముగిసిన విలువ",
+        "window": "విండో",
+        "remaining": "మిగిలింది",
+        "reserve": "రిజర్వ్",
+        "priority": "ప్రాధాన్యత రౌటర్",
+        "demoted": "చివరి స్థానానికి తరలించబడింది",
+        "kept": "ఉంచబడింది",
+        "extraCost": "1M టోకెన్లకు అదనపు ఖర్చు",
+        "priceUnknown": "ధర తెలియదు",
+        "demotesTitle": "చివరిలో తరలిన మోడళ్లు",
+        "demotesBy": "ద్వారా"
       },
       "systemPrompt": "సిస్టమ్ ప్రాంప్ట్",
       "responseText": "ప్రతిస్పందన కూర్పు",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "క్వోటా ప్రాధాన్యత",
+        "quotaPriorityHint": "ఒక ప్రాధాన్యత రౌటర్ క్వోటా-ఆధారిత మోడల్‌ను క్యోటా రిజర్వ్ పాలసీ యొక్క రిజర్వ్ కిందపోయినా కూడా కొనసాగిస్తుంది; ఇతర రౌటర్లు అక్కడ pay-per-use మోడల్‌కు మారతాయి. ఇది ఆ పాలసీని రౌటర్ ఉపయోగించినప్పుడు మాత్రమే సంబంధిస్తుంది.",
+        "quotaPriorityToggle": "క్వోటా కోసం ప్రాధాన్యత రౌటర్",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

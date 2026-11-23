@@ -215,7 +215,8 @@
         "performance": "นโยบายประสิทธิภาพ",
         "fairness": "นโยบายความเป็นธรรม",
         "cheapest": "นโยบายราคาถูกสุด",
-        "model-preference": "นโยบายการตั้งค่ารุ่น"
+        "model-preference": "นโยบายการตั้งค่ารุ่น",
+        "quota-reserve": "นโยบายสงวนโควตา"
       },
       "descriptions": {
         "context": "ให้คะแนนรุ่นตามหน้าต่างบริบทที่มี กำหนด 0 ให้กับรุ่นที่หน้าต่างบริบทมีขนาดเล็กกว่าความยาวคำขอโดยประมาณ เพื่อป้องกันข้อผิดพลาดการตัดแต่ง",
@@ -228,7 +229,8 @@
         "fairness": "กระจายการรับส่งข้อมูลอย่างเท่าเทียมกันโดยลงโทษรุ่นที่ได้รับการโทรสำเร็จมากขึ้นเมื่อเร็ว ๆ นี้ ทำหน้าที่เป็นรอบโรบินแบบอ่อนเพื่อป้องกันการโหลดจากการรวมตัวบนรุ่นเดียว",
         "budget-remaining": "ให้คะแนนรุ่นตามเสบียงงบประมาณคงเหลือในทุกลิมิตที่กำหนดค่า ชอบรุ่นที่มีห้องว่างมากขึ้นก่อนที่เกณฑ์จะถูกกระทบ การแพร่กระจายการบริโภคอย่างเชิงรุก",
         "semantic-intent": "จำแนกคำขอตามความตั้งใจเชิงความหมายโดยใช้การฝังตัว จากนั้นจำกัดสระสมัครให้เฉพาะรุ่นที่แมปกับความตั้งใจนั้น การจับคู่ที่มั่นใจสูงตัวกรองแบบฮาร์ด การจับคู่ที่คลุมเครือจะรวมสระด้านบน คำขอที่ไม่รู้จักจะส่งผ่านผู้สมัครทั้งหมด",
-        "model-preference": "เมื่อไคลเอนต์ขอรุ่นเฉพาะ (ไม่ใช่ routerly/ada) ให้คะแนนโบนัสที่กำหนดค่าได้ให้กับรุ่นนั้น เมื่อไม่แสดงความชอบ นโยบายจะละเว้น ตำแหน่งในรายการควบคุมว่าความชอบถ่วงน้ำหนักเทียบกับนโยบายอื่นๆ มากแค่ไหน"
+        "model-preference": "เมื่อไคลเอนต์ขอรุ่นเฉพาะ (ไม่ใช่ routerly/ada) ให้คะแนนโบนัสที่กำหนดค่าได้ให้กับรุ่นนั้น เมื่อไม่แสดงความชอบ นโยบายจะละเว้น ตำแหน่งในรายการควบคุมว่าความชอบถ่วงน้ำหนักเทียบกับนโยบายอื่นๆ มากแค่ไหน",
+        "quota-reserve": "สงวนส่วนท้ายของโควตาผู้ให้บริการไว้สำหรับเราเตอร์ที่มีความสำคัญ ถัดจากส่วนสงวน เราเตอร์อื่นๆ จะเปลี่ยนไปใช้โมเดลที่อิงโควตาแทนโมเดลจ่ายตามการใช้งาน โดยโมเดลนี้จะไม่ถูกยกเลิกและคำขอจะไม่ถูกบล็อก."
       },
       "selectModel": "เลือกรุ่น",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "รวมเหตุผล",
         "windowMinutes": "ช่วงเวลา (นาที)",
         "bonus": "โบนัส",
+        "reservePercent": "สำรอง (ร้อยละของโควตา)",
         "circuitBreaker": "เซอร์กิตเบรกเกอร์",
         "halfLifeMinutes": "ครึ่งชีวิต (นาที)",
         "minSamples": "จำนวนตัวอย่างขั้นต่ำ",
@@ -400,7 +403,27 @@
         "rateLimit": "ขีดจำกัดอัตรา",
         "budgetRemaining": "งบประมาณคงเหลือ",
         "semanticIntent": "ความตั้งใจเชิงความหมาย",
-        "modelPreference": "การตั้งค่ารุ่น"
+        "modelPreference": "การตั้งค่ารุ่น",
+        "quotaReserve": "สงวนโควตา"
+      },
+      "quota": {
+        "title": "สงวนโควตา",
+        "noData": "ไม่มีข้อมูลโควตา",
+        "source": "แหล่งข้อมูล",
+        "sourceHeader": "ส่วนหัวของผู้ให้บริการ",
+        "sourceDeclared": "ที่ระบุ",
+        "sourceMeasured": "วัดโดย Routerly",
+        "stale": "ค่าเก่าหมดอายุ",
+        "window": "ช่วงเวลา",
+        "remaining": "ที่เหลือ",
+        "reserve": "สำรอง",
+        "priority": "เราเตอร์ลำดับความสำคัญ",
+        "demoted": "ถูกย้ายไปอยู่ท้ายสุด",
+        "kept": "คงไว้",
+        "extraCost": "ค่าใช้จ่ายเพิ่มเติมต่อ 1M โทเค็น",
+        "priceUnknown": "ราคายังไม่ทราบ",
+        "demotesTitle": "โมเดลที่ถูกย้ายไปท้ายสุด",
+        "demotesBy": "โดย"
       },
       "systemPrompt": "พรอมต์ระบบ",
       "responseText": "ข้อความตอบกลับ",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "ลำดับความสำคัญของโควตา",
+        "quotaPriorityHint": "เราเตอร์ลำดับความสำคัญจะยังคงใช้งานโมเดลอิงโควตาต่อไปแม้จะอยู่ต่ำกว่าส่วนสงวนของนโยบาย Quota Reserve; เราเตอร์อื่นๆ จะเปลี่ยนไปใช้โมเดลจ่ายตามการใช้งานตรงนั้น ซึ่งมีความหมายเฉพาะเมื่อเราเตอร์ใช้นโยบายนี้เท่านั้น.",
+        "quotaPriorityToggle": "เราเตอร์ลำดับความสำคัญสำหรับโควตา",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

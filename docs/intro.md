@@ -19,7 +19,7 @@ Routerly is the self-hosted decision and control layer for your LLM providers. I
 | Feature | Description |
 |---------|-------------|
 | **Routers, orchestrators, passthrough** | A router scores models; an orchestrator forwards to a priority-ordered list of routers; a passthrough forwards the client's own credential to OpenAI or Anthropic |
-| **11 routing policies** | `llm`, `semantic-intent`, `model-preference`, `cheapest`, `health`, `performance`, `capability`, `context`, `budget-remaining`, `rate-limit`, `fairness`, combined into one ranking, plus reusable routing profiles (`auto`, `cheap`, `fast`, `coding`) |
+| **12 routing policies** | `llm`, `semantic-intent`, `model-preference`, `cheapest`, `health`, `performance`, `capability`, `context`, `budget-remaining`, `rate-limit`, `fairness`, `quota-reserve`, combined into one ranking, plus reusable routing profiles (`auto`, `cheap`, `fast`, `coding`) |
 | **Explainable decisions** | Routing trace per request, Playground with trace and cost breakdown, per-call usage records |
 | **Budgets and cost tracking** | Every call priced per token; hard limits (hourly to yearly, rolling windows) at global, router and token level, enforced before the provider is called |
 | **Guardrails and PII scrubbing** | Rule- and judge-based content guardrails and PII policies on requests, responses, or both |
@@ -113,7 +113,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | License | AGPL-3.0 | MIT, plus paid Enterprise features (SSO/SAML, audit logs) | Apache-2.0 | MIT | not applicable |
 | Needs a database | no, JSON files | yes, Postgres | not stated | not stated | not applicable |
 | Anthropic `/v1/messages` | yes | not stated | yes (`/anthropic`) | Anthropic listed as provider | not stated |
-| Routing | 11 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
+| Routing | 12 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
 | MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |

@@ -215,7 +215,8 @@
         "performance": "パフォーマンスポリシー",
         "fairness": "公平性ポリシー",
         "cheapest": "最安値ポリシー",
-        "model-preference": "モデル設定ポリシー"
+        "model-preference": "モデル設定ポリシー",
+        "quota-reserve": "クォータリザーブ ポリシー"
       },
       "descriptions": {
         "context": "利用可能なコンテキストウィンドウに基づいてモデルをスコアします。推定リクエスト長より小さいコンテキストウィンドウを持つモデルに0を割り当て、切り詰めエラーを防ぎます。",
@@ -228,7 +229,8 @@
         "fairness": "最近成功した呼び出しを受けたモデルにペナルティを与えることでトラフィックを均等に分配します。負荷が単一のモデルに集中するのを防ぐためのソフトラウンドロビンとして機能します。",
         "budget-remaining": "すべての構成済み制限全体の残りの予算ヘッドルームに基づいてモデルをスコアします。しきい値に達する前に残りの余裕が大きいモデルを優先し、消費を先回りして分散させます。",
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
-        "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。"
+        "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
+        "quota-reserve": "優先 router のために、提供元の quota の最後の部分を保持します。リザーブ以下では、他の router は quotaベースのモデルを pay-per-use の後に移動します。モデルは排除されず、リクエストはブロックされません。"
       },
       "selectModel": "モデルを選択",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "理由を含める",
         "windowMinutes": "ウィンドウ（分）",
         "bonus": "ボーナス",
+        "reservePercent": "リザーブ（クォータの割合）",
         "circuitBreaker": "サーキットブレーカー",
         "halfLifeMinutes": "半減期（分）",
         "minSamples": "最小サンプル数",
@@ -400,7 +403,27 @@
         "rateLimit": "レート制限",
         "budgetRemaining": "予算残高",
         "semanticIntent": "セマンティックインテント",
-        "modelPreference": "モデル設定"
+        "modelPreference": "モデル設定",
+        "quotaReserve": "クォータリザーブ"
+      },
+      "quota": {
+        "title": "クォータリザーブ",
+        "noData": "クォータデータなし",
+        "source": "提供元",
+        "sourceHeader": "提供元ヘッダ",
+        "sourceDeclared": "宣言済み",
+        "sourceMeasured": "Routerly による測定",
+        "stale": "期限切れの値",
+        "window": "ウィンドウ",
+        "remaining": "残り",
+        "reserve": "リザーブ",
+        "priority": "優先 router",
+        "demoted": "最後に移動",
+        "kept": "保持済み",
+        "extraCost": "1M トークンあたりの追加コスト",
+        "priceUnknown": "価格不明",
+        "demotesTitle": "最後に移動したモデル",
+        "demotesBy": "によって"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "クォータ優先度",
+        "quotaPriorityHint": "優先 router は、Quota Reserve ポリシーのリザーブ以下でも quota-based model の使用を続けます。その他の router は pay-per-use のモデルへ移動します。これは router がそのポリシーを使用している場合にのみ重要です。",
+        "quotaPriorityToggle": "クォータの優先 router",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

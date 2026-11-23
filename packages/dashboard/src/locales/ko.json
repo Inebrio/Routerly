@@ -215,7 +215,8 @@
         "performance": "성능 정책",
         "fairness": "공정성 정책",
         "cheapest": "가장 저렴한 정책",
-        "model-preference": "모델 기본 설정 정책"
+        "model-preference": "모델 기본 설정 정책",
+        "quota-reserve": "쿼터 리저브 정책"
       },
       "descriptions": {
         "context": "사용 가능한 문맥 윈도우를 기반으로 모델에 점수를 매깁니다. 문맥 윈도우가 예상 요청 길이보다 작은 모델에 0을 할당하여 잘림 오류를 방지합니다.",
@@ -228,7 +229,8 @@
         "fairness": "최근에 더 많은 성공적인 호출을 받은 모델에 페널티를 주어 트래픽을 균등하게 배포합니다. 단일 모델에 부하가 집중되는 것을 방지하는 소프트 라운드 로빈 역할을 합니다.",
         "budget-remaining": "모든 구성된 제한에 걸친 남은 예산 여유를 기반으로 모델에 점수를 매깁니다. 임계값에 도달하기 전에 더 많은 여유가 있는 모델을 선호하므로 소비를 사전에 분산합니다.",
         "semantic-intent": "임베딩을 사용하여 의미론적 의도로 요청을 분류하고 후보자 풀을 해당 의도로 매핑된 모델로 제한합니다. 신뢰도가 높은 일치는 풀을 하드 필터합니다. 모호한 일치는 상위 2개 풀을 병합합니다. 알 수 없는 요청은 모든 후보를 통과시킵니다.",
-        "model-preference": "클라이언트가 특정 모델을 요청할 때(routerly/ada 아님) 해당 모델에 구성 가능한 보너스 점수를 부여합니다. 기본 설정이 표현되지 않으면 정책은 기권합니다. 리스트의 위치는 기본 설정이 다른 정책에 대해 얼마나 많은 무게를 가지는지를 제어합니다."
+        "model-preference": "클라이언트가 특정 모델을 요청할 때(routerly/ada 아님) 해당 모델에 구성 가능한 보너스 점수를 부여합니다. 기본 설정이 표현되지 않으면 정책은 기권합니다. 리스트의 위치는 기본 설정이 다른 정책에 대해 얼마나 많은 무게를 가지는지를 제어합니다.",
+        "quota-reserve": "우선 라우터를 위한 공급자 쿼터의 마지막 부분을 유지합니다. 예비 구간 아래에서 다른 라우터는 pay-per-use 이후로 쿼터 기반 모델을 이동시키며, 이 모델은 절대 제외되지 않고 어떤 요청도 차단되지 않습니다."
       },
       "selectModel": "모델 선택",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "이유 포함",
         "windowMinutes": "기간(분)",
         "bonus": "보너스",
+        "reservePercent": "예약(쿼터의 비율)",
         "circuitBreaker": "서킷 브레이커",
         "halfLifeMinutes": "반감기(분)",
         "minSamples": "최소 샘플 수",
@@ -400,7 +403,27 @@
         "rateLimit": "요청 제한",
         "budgetRemaining": "남은 예산",
         "semanticIntent": "의미론적 의도",
-        "modelPreference": "모델 기본 설정"
+        "modelPreference": "모델 기본 설정",
+        "quotaReserve": "쿼터 리저브"
+      },
+      "quota": {
+        "title": "쿼터 리저브",
+        "noData": "쿼터 데이터 없음",
+        "source": "출처",
+        "sourceHeader": "프로바이더 헤더",
+        "sourceDeclared": "선언됨",
+        "sourceMeasured": "Routerly에서 측정됨",
+        "stale": "만료된 값",
+        "window": "윈도우",
+        "remaining": "잔여",
+        "reserve": "예약",
+        "priority": "우선 라우터",
+        "demoted": "가장 나중으로 이동됨",
+        "kept": "유지됨",
+        "extraCost": "1M 토큰당 추가 비용",
+        "priceUnknown": "가격 알 수 없음",
+        "demotesTitle": "마지막으로 이동된 모델들",
+        "demotesBy": "에 의해"
       },
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "쿼터 우선순위",
+        "quotaPriorityHint": "우선 순위 라우터는 Quota Reserve 정책의 예비 구간 아래에서도 쿼터 기반 모델을 계속 사용합니다; 다른 라우터는 pay-per-use 모델로 이동합니다. 이는 해당 정책을 라우터가 사용할 때만 중요합니다.",
+        "quotaPriorityToggle": "쿼터 우선 라우터",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

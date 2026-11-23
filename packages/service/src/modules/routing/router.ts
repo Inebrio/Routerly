@@ -15,6 +15,7 @@ import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
+import { quotaReservePolicy } from './policies/quota-reserve.js';
 import type { PolicyFn } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
@@ -24,6 +25,12 @@ import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
 import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
 import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
+
+/** Extra fields a policy puts on a routing entry that the trace shows as they are (quota-reserve: source, stale, window, extra cost). */
+const POLICY_EXTRA_KEYS = ['quota_source', 'stale', 'window', 'remainingPercent', 'reservePercent', 'priority', 'demoted', 'quotaCostPerMillion', 'payPerUseCostPerMillion', 'extraCostPerMillion'] as const;
+function policyExtras(e: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(POLICY_EXTRA_KEYS.filter(k => k in e).map(k => [k, e[k]]));
+}
 
 function te(panel: TracePanel, message: string, details: Record<string, unknown>): TraceEntry {
   return { panel, message, details };
@@ -56,6 +63,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'budget-remaining': budgetRemainingPolicy,
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
+  'quota-reserve': quotaReservePolicy,
 };
 
 /**
@@ -70,6 +78,8 @@ export interface ScoringResult {
   successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean }[] }[];
   scoringIds: Set<string>;
   policyExcludes: Set<string>;
+  /** Candidates moved last by policies (model id -> policy types); never removed, excludes win. */
+  demoteReasons: Map<string, string[]>;
   excludeReasons: Map<string, string[]>;
   failedPolicies: { type: string; error: string | undefined }[];
   /** Prefix trace: privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
@@ -306,6 +316,7 @@ export async function scoreCandidates(
       successfulResults: [],
       scoringIds: new Set(),
       policyExcludes: new Set(),
+      demoteReasons: new Map(),
       excludeReasons: new Map(),
       failedPolicies: [],
       trace: bypass.trace,
@@ -351,16 +362,16 @@ export async function scoreCandidates(
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
         const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
-        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], failed: false, error: undefined as string | undefined };
+        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], demotes: [] as string[], failed: true, error: errMsg };
       }
     }),
   );
@@ -387,8 +398,10 @@ export async function scoreCandidates(
           point: typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5,
           contribution: +((typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5) * r.weight).toFixed(4),
           ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
+          ...policyExtras(e),
         })),
         ...(r.excludes.length > 0 ? { excludes: r.excludes } : {}),
+        ...(r.demotes.length > 0 ? { demotes: r.demotes } : {}),
       }));
     }
   }
@@ -416,6 +429,20 @@ export async function scoreCandidates(
 
   const scoringCandidates = validCandidates.filter(c => !policyExcludes.has(c.model.id));
 
+  // Demotes (ROUT-573): excludes win; a demoted model stays a candidate, it only goes last.
+  const demoteReasons = new Map<string, string[]>();
+  for (const r of policyResults) {
+    for (const id of r.demotes) {
+      if (policyExcludes.has(id)) continue;
+      if (!demoteReasons.has(id)) demoteReasons.set(id, []);
+      demoteReasons.get(id)!.push(r.type);
+    }
+  }
+  if (demoteReasons.size > 0) {
+    log?.info({ demoted: Object.fromEntries(demoteReasons) }, 'routing: models demoted by policies');
+    emit?.(te('router-response', 'router:demotes', { demoted: Object.fromEntries(demoteReasons) }));
+  }
+
   if (scoringCandidates.length === 0) {
     // Message `all_models_excluded_by_policies` is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
@@ -442,6 +469,7 @@ export async function scoreCandidates(
             point: e.point,
             contribution: +(e.point * r.weight).toFixed(4),
             ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
+            ...policyExtras(e),
           })),
       })
     ),
@@ -453,6 +481,7 @@ export async function scoreCandidates(
     successfulResults,
     scoringIds,
     policyExcludes,
+    demoteReasons,
     excludeReasons,
     failedPolicies: failedPolicies.map(r => ({ type: r.type, error: r.error })),
     trace,
@@ -493,10 +522,10 @@ export async function routeRequest(
   };
   const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra);
   if (sc.bypass) return withCallConfig(sc.bypass);
-  const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, excludeReasons, failedPolicies, trace: preTrace } = sc;
+  const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
-  const { models: finalCandidates, scored, abstained } = RANKING_MAP[rankingAlgorithm]({
-    scoringCandidates,
+  const rank = (cands: typeof scoringCandidates) => RANKING_MAP[rankingAlgorithm]({
+    scoringCandidates: cands,
     successfulResults,
     selector: profile.selector,
     selectorCtx: {
@@ -504,6 +533,15 @@ export async function routeRequest(
       ...(conversationId !== undefined ? { conversationId } : {}),
     },
   });
+  // Demoted models are ranked apart and placed after the others: the winner is chosen among the
+  // non-demoted ones, the demoted stay as the last fallbacks (all demoted = normal ranking).
+  const kept = scoringCandidates.filter(c => !demoteReasons.has(c.model.id));
+  const demotedCands = scoringCandidates.filter(c => demoteReasons.has(c.model.id));
+  const first = rank(kept.length > 0 ? kept : scoringCandidates);
+  const last = kept.length > 0 && demotedCands.length > 0 ? rank(demotedCands) : undefined;
+  const finalCandidates = last ? [...first.models, ...last.models] : first.models;
+  const scored = last ? [...first.scored, ...last.scored] : first.scored;
+  const abstained = first.abstained;
 
   if (abstained.length > 0) {
     log?.info({ abstained }, 'routing: policies abstained (no discriminating signal)');
@@ -550,10 +588,11 @@ export async function routeRequest(
         scores: sorted.map(s => ({ model: s.model, point: s.point })),
       };
     }),
-    final: finalCandidates.map((c, rank) => ({
-      rank: rank + 1,
+    final: finalCandidates.map((c, rankIdx) => ({
+      rank: rankIdx + 1,
       model: c.model,
       score: scoredByModel.get(c.model) ?? 0,
+      ...(demoteReasons.has(c.model) && kept.length > 0 ? { demoted: true } : {}),
     })),
     ...(hasTie ? { tie: { count: tiedWinners.length, models: tiedWinners.map(c => c.model) } } : {}),
     ...(policyExcludes.size > 0 ? { excluded: Object.fromEntries(excludeReasons) } : {}),
@@ -566,6 +605,7 @@ export async function routeRequest(
     final: finalCandidates.map(c => ({
       model: c.model,
       weight: c.weight,
+      ...(demoteReasons.has(c.model) && kept.length > 0 ? { demoted: true } : {}),
       ...(c.prompt
         ? { prompt: c.prompt.length > 120 ? c.prompt.slice(0, 120) + '…' : c.prompt }
         : {}),

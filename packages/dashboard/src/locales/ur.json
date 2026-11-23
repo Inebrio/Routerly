@@ -215,7 +215,8 @@
         "performance": "کارکردگی پالیسی",
         "fairness": "انصاف پالیسی",
         "cheapest": "سب سے سستی پالیسی",
-        "model-preference": "ماڈل ترجیح پالیسی"
+        "model-preference": "ماڈل ترجیح پالیسی",
+        "quota-reserve": "کوٹہ ریزرو پالیسی"
       },
       "descriptions": {
         "context": "دستیاب سیاق و سباق ونڈو کی بنیاد پر ماڈلز کو اسکور کرتا ہے۔ ان ماڈلز کو 0 تفویض کرتا ہے جن کی سیاق و سباق ونڈو متوقع درخواست کی لمبائی سے چھوٹی ہے، ٹرینکیشن کی خرابیوں سے بچاتا ہے۔",
@@ -228,7 +229,8 @@
         "fairness": "حالیہ کامیاب کالیں موصول کرنے والے ماڈلز کو سزا دے کر ٹریفک کو یکساں طریقے سے تقسیم کرتا ہے۔ نرم رائونڈ رابن کے طور پر کام کرتا ہے تاکہ بوجھ ایک ماڈل پر مرکوز نہ ہو۔",
         "budget-remaining": "تمام مقررہ حدود میں باقی بجٹ کے ڈیٹا کی بنیاد پر ماڈلز کو اسکور کرتا ہے۔ زیادہ کمرے والے ماڈلز کو ترجیح دیتا ہے۔",
         "semantic-intent": "ایمبیڈنگ کا استعمال کرتے ہوئے درخواست کو سیمانٹک مقصد سے درجہ بندی کرتا ہے، پھر امیدواروں کے پول کو اس مقصد سے منسلک ماڈلز تک محدود کرتا ہے۔ متانی مماثلت مشکل فلٹر۔",
-        "model-preference": "جب کلائنٹ ایک مخصوص ماڈل درخواست کرتا ہے (روٹرلی/ایڈا نہیں)، تو اس ماڈل کو ایک قابل تبدیلی بونس اسکور دیتا ہے۔"
+        "model-preference": "جب کلائنٹ ایک مخصوص ماڈل درخواست کرتا ہے (روٹرلی/ایڈا نہیں)، تو اس ماڈل کو ایک قابل تبدیلی بونس اسکور دیتا ہے۔",
+        "quota-reserve": "ترجییحی router کے لیے فراہم کنندہ کے کوٹے کا آخری حصہ برقرار رکھتا ہے۔ ریزرو کے نیچے، دیگر routers کوٹے پر مبنی ماڈل pay-per-use کی جگہ لے جاتے ہیں؛ ماڈل کبھی خارج نہیں کیا جاتا اور کوئی درخواست بلاک نہیں ہوتی۔"
       },
       "selectModel": "ماڈل منتخب کریں",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "وجہ شامل کریں",
         "windowMinutes": "ونڈو (منٹ)",
         "bonus": "بونس",
+        "reservePercent": "ریزرو (کوٹہ کا فیصد)",
         "circuitBreaker": "سرکٹ بریکر",
         "halfLifeMinutes": "نصف عمر (منٹ)",
         "minSamples": "کم از کم نمونے",
@@ -400,7 +403,27 @@
         "rateLimit": "شرح حد",
         "budgetRemaining": "باقی بجٹ",
         "semanticIntent": "سیمانٹک مقصد",
-        "modelPreference": "ماڈل ترجیح"
+        "modelPreference": "ماڈل ترجیح",
+        "quotaReserve": "کوٹہ ریزرو"
+      },
+      "quota": {
+        "title": "کوٹہ ریزرو",
+        "noData": "کوٹہ کا کوئی ڈیٹا نہیں",
+        "source": "ذریعہ",
+        "sourceHeader": "فراہم کنندہ ہیڈر",
+        "sourceDeclared": "اعلان کیا گیا",
+        "sourceMeasured": "Routerly کی طرف سے ماپا گیا",
+        "stale": "ختم شدہ قدر",
+        "window": "ونڈو",
+        "remaining": "باقی",
+        "reserve": "ریزرو",
+        "priority": "ترجیحی router",
+        "demoted": "آخری پر منتقل کیا گیا",
+        "kept": "برقرار رکھا گیا",
+        "extraCost": "1M ٹوکنز فی اضافی لاگت",
+        "priceUnknown": "قیمت نامعلوم",
+        "demotesTitle": "آخری پر منتقل ہونے والے ماڈلز",
+        "demotesBy": "کے ذریعے"
       },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "کوٹے کی ترجیح",
+        "quotaPriorityHint": "ایک ترجیحی router کوٹے پر مبنی ماڈل کو برقرار رکھتا ہے یہاں تک کہ Quota Reserve پالیسی کے ریزرو سے نیچے؛ وہاں باقی routers pay-per-use ماڈل کی طرف منتقل ہو جاتے ہیں۔ یہ تبھی معنی رکھتا ہے جب router اُس پالیسی کا استعمال کرتا ہے۔",
+        "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

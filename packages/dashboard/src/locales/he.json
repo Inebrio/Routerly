@@ -215,7 +215,8 @@
         "performance": "מדיניות ביצועים",
         "fairness": "מדיניות הוגנות",
         "cheapest": "מדיניות הזול ביותר",
-        "model-preference": "מדיניות עדיפות מודל"
+        "model-preference": "מדיניות עדיפות מודל",
+        "quota-reserve": "מדיניות שמירת מכסה"
       },
       "descriptions": {
         "context": "מדרגת מודלים לפי חלון ההקשר הזמין. מקצה 0 למודלים שחלון ההקשר שלהם קטן מהאורך המשוער של הבקשה, ומונעת שגיאות קיטוע.",
@@ -228,7 +229,8 @@
         "fairness": "מפיצה תעבורה באופן שווה על ידי הענשת מודלים שקיבלו יותר קריאות מוצלחות לאחרונה. פועלת כרובין-רובין רך למניעת ריכוז עומס במודל בודד.",
         "budget-remaining": "מדרגת מודלים לפי מרווח התקציב הנותר בכל המגבלות המוגדרות. מעדיפה מודלים עם יותר מרווח לפני שהסף שלהם מגיע, ומפזרת את הצריכה באופן פרואקטיבי.",
         "semantic-intent": "מסווגת את הבקשה לפי כוונה סמנטית באמצעות הטמעות, ואז מגבילה את מאגר המועמדים למודלים שממופים לכוונה זו. התאמות בטוחות מסננות קשות את המאגר; התאמות לא ברורות ממזגות את שני המאגרים העליונים; בקשות לא ידועות מעבירות את כל המועמדים.",
-        "model-preference": "כשהלקוח מבקש מודל ספציפי (לא routerly/ada), מעניקה ניקוד בונוס מוגדר לאותו מודל. כשלא מובעת העדפה, המדיניות נמנעת. המקום ברשימה קובע כמה ההעדפה שוקלת מול מדיניות אחרות."
+        "model-preference": "כשהלקוח מבקש מודל ספציפי (לא routerly/ada), מעניקה ניקוד בונוס מוגדר לאותו מודל. כשלא מובעת העדפה, המדיניות נמנעת. המקום ברשימה קובע כמה ההעדפה שוקלת מול מדיניות אחרות.",
+        "quota-reserve": "שומר על החלק האחרון של מכסת הספק עבור הנתבים בעלי העדיפות. מתחת לשמירה זו, הנתבים האחרים מעבירים את המודל המבוסס על מכסה למודל pay-per-use; המודל אינו נעלם והבקשות לא ייחסמו."
       },
       "selectModel": "בחר מודל",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "כלול נימוק",
         "windowMinutes": "חלון (דקות)",
         "bonus": "בונוס",
+        "reservePercent": "שמירה (% מהמכסה)",
         "circuitBreaker": "מפסק זרם",
         "halfLifeMinutes": "זמן מחצית חיים (דקות)",
         "minSamples": "מספר דגימות מינימלי",
@@ -400,7 +403,27 @@
         "rateLimit": "הגבלת קצב",
         "budgetRemaining": "תקציב נותר",
         "semanticIntent": "כוונה סמנטית",
-        "modelPreference": "עדיפות מודל"
+        "modelPreference": "עדיפות מודל",
+        "quotaReserve": "שמירת מכסה"
+      },
+      "quota": {
+        "title": "שמירת מכסה",
+        "noData": "אין נתוני מכסה",
+        "source": "מקור",
+        "sourceHeader": "כותרת הספק",
+        "sourceDeclared": "מוצהר",
+        "sourceMeasured": "נמדד על ידי Routerly",
+        "stale": "ערך שפג תוקפו",
+        "window": "חלון",
+        "remaining": "נותר",
+        "reserve": "שמירה",
+        "priority": "נתב עדיפות",
+        "demoted": "הועבר לאחרון",
+        "kept": "הושאר",
+        "extraCost": "עלות נוספת לכל 1M טוקנים",
+        "priceUnknown": "מחיר לא ידוע",
+        "demotesTitle": "מודלים שהועברו לאחרונה",
+        "demotesBy": "על ידי"
       },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "עדיפות מכסה",
+        "quotaPriorityHint": "נתב עדיפות ממשיך להשתמש במודל המבוסס מכסה גם מתחת ל-Reserve של מדיניות Quota Reserve; נתבים אחרים מעברים למודל pay-per-use שם. זה חשוב רק כאשר ה-router משתמש במדיניות זו.",
+        "quotaPriorityToggle": "עדיפות router עבור המכסה",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",

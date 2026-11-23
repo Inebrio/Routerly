@@ -76,3 +76,17 @@ describe('budget-remaining near-limit penalty (ROUT-683)', () => {
     expect(latest[0]!.config).toMatchObject({ nearLimit: 0.8, penalty: 0.5 });
   });
 });
+
+describe('quota-reserve reserve percentage (ROUT-573)', () => {
+  it('stores an integer 0-100, clamps, and omits the value when emptied (default 20 shown as placeholder)', () => {
+    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'quota-reserve', enabled: true }]} />);
+    const input = screen.getByRole('spinbutton') as HTMLInputElement;
+    expect(input.placeholder).toBe('20');
+    fireEvent.change(input, { target: { value: '35.4' } });
+    expect(latest[0]!.config).toEqual({ reservePercent: 35 });
+    fireEvent.change(input, { target: { value: '250' } });
+    expect(latest[0]!.config).toEqual({ reservePercent: 100 });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(latest[0]!.config!.reservePercent).toBeUndefined();
+  });
+});

@@ -215,7 +215,8 @@
         "performance": "سیاست عملکرد",
         "fairness": "سیاست عدالت",
         "cheapest": "سیاست ارزان‌ترین",
-        "model-preference": "سیاست ترجیح مدل"
+        "model-preference": "سیاست ترجیح مدل",
+        "quota-reserve": "سیاست رزرو سهمیه"
       },
       "descriptions": {
         "context": "مدل‌ها را بر اساس پنجره زمینه موجود امتیازدهی می‌کند. به مدل‌هایی که پنجره زمینه آن‌ها کوچک‌تر از طول تخمینی درخواست است، ۰ اختصاص می‌دهد تا از خطاهای برش جلوگیری شود.",
@@ -228,7 +229,8 @@
         "fairness": "ترافیک را با مجازات مدل‌هایی که اخیراً فراخوانی‌های موفق بیشتری دریافت کرده‌اند، به‌طور یکنواخت توزیع می‌کند. مانند یک round-robin نرم عمل می‌کند تا از تمرکز بار روی یک مدل واحد جلوگیری شود.",
         "budget-remaining": "مدل‌ها را بر اساس فضای باقی‌مانده بودجه در تمام محدودیت‌های پیکربندی‌شده امتیازدهی می‌کند. مدل‌هایی با فضای بیشتر پیش از رسیدن به آستانه‌شان را ترجیح می‌دهد و مصرف را به‌طور پیشگیرانه پخش می‌کند.",
         "semantic-intent": "درخواست را بر اساس قصد معنایی با استفاده از امبدینگ‌ها طبقه‌بندی می‌کند، سپس مجموعه گزینه‌ها را به مدل‌های نگاشت‌شده به آن قصد محدود می‌کند. تطبیق‌های مطمئن مجموعه را به‌طور سخت فیلتر می‌کنند؛ تطبیق‌های مبهم دو مجموعه برتر را ادغام می‌کنند؛ درخواست‌های ناشناخته همه گزینه‌ها را عبور می‌دهند.",
-        "model-preference": "وقتی کلاینت مدل خاصی را درخواست می‌کند (نه routerly/ada)، امتیاز پاداش قابل تنظیمی به آن مدل می‌دهد. وقتی هیچ ترجیحی بیان نشود، سیاست خودداری می‌کند. موقعیت در فهرست کنترل می‌کند که این ترجیح چقدر در برابر سایر سیاست‌ها وزن دارد."
+        "model-preference": "وقتی کلاینت مدل خاصی را درخواست می‌کند (نه routerly/ada)، امتیاز پاداش قابل تنظیمی به آن مدل می‌دهد. وقتی هیچ ترجیحی بیان نشود، سیاست خودداری می‌کند. موقعیت در فهرست کنترل می‌کند که این ترجیح چقدر در برابر سایر سیاست‌ها وزن دارد.",
+        "quota-reserve": "سهمیه ارائه‌دهنده را برای روترهای با اولویت نگه می‌دارد. زیر رزرو، سایر روترها مدل مبتنی بر سهمیه را پس از مدل pay-per-use منتقل می‌کنند؛ این مدل هرگز کنار گذاشته نمی‌شود و هیچ درخواستی مسدود نمی‌شود."
       },
       "selectModel": "انتخاب مدل",
       "context": {
@@ -251,6 +253,7 @@
         "includeReason": "درج دلیل",
         "windowMinutes": "پنجره (دقیقه)",
         "bonus": "پاداش",
+        "reservePercent": "رزرو (درصد سهمیه)",
         "circuitBreaker": "قطع‌کننده مدار",
         "halfLifeMinutes": "نیمه‌عمر (دقیقه)",
         "minSamples": "حداقل نمونه‌ها",
@@ -400,7 +403,27 @@
         "rateLimit": "محدودیت نرخ",
         "budgetRemaining": "باقی‌مانده بودجه",
         "semanticIntent": "قصد معنایی",
-        "modelPreference": "ترجیح مدل"
+        "modelPreference": "ترجیح مدل",
+        "quotaReserve": "رزرو سهمیه"
+      },
+      "quota": {
+        "title": "رزرو سهمیه",
+        "noData": "داده‌های سهمیه‌ای وجود ندارد",
+        "source": "منبع",
+        "sourceHeader": "سرصفحه ارائه‌دهنده",
+        "sourceDeclared": "اعلام‌شده",
+        "sourceMeasured": "اندازه‌گیری‌شده توسط Routerly",
+        "stale": "مقدار منقضی شده",
+        "window": "بازۀ زمانی",
+        "remaining": "باقی مانده",
+        "reserve": "رزرو",
+        "priority": "روتر با اولویت",
+        "demoted": "منتقل شد به آخرین جایگاه",
+        "kept": "نگه داشته شد",
+        "extraCost": "هزینه اضافی برای هر 1M توکن",
+        "priceUnknown": "قیمت نامشخص",
+        "demotesTitle": "مدل‌های منتقل‌شده به آخرین جایگاه",
+        "demotesBy": "توسط"
       },
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
@@ -1602,6 +1625,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "quotaPriority": "اولویت سهمیه",
+        "quotaPriorityHint": "روتر با اولویت همچنان از مدل مبتنی بر سهمیه استفاده می‌کند، حتی اگر زیر رزرو سیاست رزرو سهمیه باشد؛ سایر روترها به مدل pay-per-use منتقل می‌شوند. این موضوع فقط زمانی مهم است که روتر از آن سیاست استفاده کند.",
+        "quotaPriorityToggle": "روتر با اولویت برای سهمیه",
         "keepModelInToolLoop": "Tool-call loops",
         "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
         "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
