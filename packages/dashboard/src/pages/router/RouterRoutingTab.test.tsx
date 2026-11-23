@@ -371,10 +371,10 @@ describe('RouterRoutingTab — add / remove policies', () => {
   });
 
   it('once all policies added, add-policy select is disabled', async () => {
-    // Add all 11 policy types
+    // Add all 12 policy types
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
-    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference']) {
+    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-reserve']) {
       await userEvent.selectOptions(sel, type);
     }
     await waitFor(() => {
