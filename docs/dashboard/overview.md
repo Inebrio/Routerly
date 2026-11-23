@@ -24,6 +24,12 @@ bucketed by hour, anything longer by day.
 
 ---
 
+## When there is no data
+
+With no request in the period the Overview does not draw cards at zero, empty charts or empty tables. If Routerly never handled a request, one state explains what the page will show and the first step that is missing: **Add a provider**, **Add models**, **Create a router**, or **Send a test request** (Playground). The Connect shortcut stays above it, and the Models and Routers cards stay (they count configuration, not traffic). A step the user has no permission for has no button. If the chosen period is empty but there were requests before, the page names the date of the latest one and offers **Show all time** and **Open Usage**. The Errors card is red only when there are errors.
+
+---
+
 ## Summary Cards
 
 The top row shows aggregate numbers for the selected period:

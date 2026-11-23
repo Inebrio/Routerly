@@ -405,7 +405,6 @@
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto da resposta",
-      "capturedText": "Texto capturado",
       "responseJson": "JSON da resposta",
       "cacheEmbeddingCall": "CHAMADA DE INCORPORAÇÃO EM CACHE",
       "fallbackAttempt": "recurso #{{attempt}}",
@@ -469,6 +468,7 @@
       "policiesFailed": "Falha nas políticas que foram excluídas da classificação",
       "rankingAlgorithm": "Algoritmo de classificação",
       "orchestratorRecap": "CLASSIFICAÇÃO DO ORQUESTRADOR",
+      "capturedText": "Texto capturado",
       "compactor": {
         "check": "VERIFICAÇÃO DO COMPACTADOR",
         "step": "COMPACTOR {{id}}",
@@ -527,6 +527,16 @@
       "previous": "Anterior",
       "next": "Seguinte",
       "pageOf": "Página {{page}} de {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Sem pedidos neste período",
+      "periodDescDate": "Houve pedidos noutros períodos; o mais recente em {{date}}.",
+      "periodDescGeneric": "Tente um período mais amplo para ver pedidos anteriores.",
+      "showAll": "Mostrar todo o tempo",
+      "openUsage": "Abrir Usage",
+      "sendTest": "Enviar um pedido de teste",
+      "connectClient": "Conectar um cliente",
+      "needsPermission": "Não tem permissão para este passo: peça a um administrador."
     }
   },
   "profile": {
@@ -858,9 +868,9 @@
         "noLimit": "Sem limite",
         "maxAgeDays": "Idade máxima (dias)",
         "maxSizeMb": "Tamanho máximo (MB)",
+        "retentionHint": "Histórico de utilização/cobrança mais antigo do que muitos dias, ou excedendo este tamanho, é descartado do registo ativo. Deixe ambos vazios para sem limite de retenção.",
         "traceContentRetention": "Retenção do texto capturado (horas)",
-        "traceContentRetentionHint": "Quanto tempo o texto capturado do prompt e da resposta é guardado nas traces antes de ser eliminado automaticamente. Padrão 24. 0 = nunca armazenado. Ao reduzir este valor, texto mais antigo é apagado em menos de um minuto.",
-        "retentionHint": "Histórico de utilização/cobrança mais antigo do que muitos dias, ou excedendo este tamanho, é descartado do registo ativo. Deixe ambos vazios para sem limite de retenção."
+        "traceContentRetentionHint": "Quanto tempo o texto capturado do prompt e da resposta é guardado nas traces antes de ser eliminado automaticamente. Padrão 24. 0 = nunca armazenado. Ao reduzir este valor, texto mais antigo é apagado em menos de um minuto."
       },
       "internationalization": {
         "heading": "Internacionalização",
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "Período",
-      "noTraffic": "Nenhum tráfego para este router no período selecionado.",
       "stats": {
         "savings": "Economias",
         "vsPrefix": "vs",
@@ -1487,7 +1496,9 @@
         "reliability": "Confiabilidade",
         "errorsAndBlocked": "{{errors}} erros · {{blocked}} bloqueados",
         "errorsAndBlocked_one": "{{errors}} erro · {{blocked}} bloqueados",
-        "errorsAndBlocked_other": "{{errors}} erros · {{blocked}} bloqueados"
+        "errorsAndBlocked_other": "{{errors}} erros · {{blocked}} bloqueados",
+        "notMeasuredValue": "Não medido",
+        "passthroughHint": "Passthrough encaminha a resposta sem ler os seus tokens"
       },
       "tokens": {
         "input": "Tokens de entrada:",
@@ -1525,7 +1536,8 @@
           "cost": "Custo",
           "p95Latency": "latência p95",
           "errors": "Erros"
-        }
+        },
+        "empty": "Nenhuma chamada chegou a um modelo: todas foram bloqueadas ou falharam antes de serem enviadas."
       },
       "compactor": {
         "heading": "O que o compactador fez",
@@ -1536,6 +1548,16 @@
           "summaryCost": "Custo do resumo"
         },
         "hint": "Tokens removidos de requisições que não cabiam na janela do modelo. O custo do resumo é o custo das chamadas do próprio compactador para sumarização; um resumo em cache não tem custo."
+      },
+      "emptyState": {
+        "neverTitle": "Este router ainda não recebeu nenhum pedido",
+        "neverDesc": "Aqui verá quanto custa e poupa o roteamento, tempos de resposta, fiabilidade e para que modelos o tráfego vai, assim que um cliente enviar pedidos a este router.",
+        "noTargets": "Primeiro, o router precisa de modelos para onde enviar pedidos.",
+        "noToken": "Primeiro, crie um token que os clientes usam para chamar este router.",
+        "readyToSend": "Envie um pedido de teste ou conecte um cliente para preencher esta página.",
+        "configureRouting": "Configurar o roteamento",
+        "configureOrchestrator": "Configurar o orquestrador",
+        "createToken": "Criar um token"
       }
     },
     "general": {
@@ -1716,10 +1738,10 @@
         "ariaLabel": "Perfil de Otimizador",
         "builtinLabel": "{{label}} (pré-integrado)",
         "hint": "Os passos vêm do perfil e seguem as suas alterações. Edite-os na página Perfis, ou mude para Personalizado para começar a partir de uma cópia deles.",
-        "none": "Sem perfil",
-        "noneHint": "Nenhuma otimização é executada neste router. Os passos guardados em Personalizado são mantidos mas não usados.",
         "disabledSuffix": "(desativado)",
-        "thresholdSuffix": ", limite {{threshold}}"
+        "thresholdSuffix": ", limite {{threshold}}",
+        "none": "Sem perfil",
+        "noneHint": "Nenhuma otimização é executada neste router. Os passos guardados em Personalizado são mantidos mas não usados."
       },
       "customHint": "Arraste para reordenar, alterne para ativar. Alguns otimizadores usam um limite para controlar quão agressivamente aparas.",
       "saveButton": "Guardar Otimizadores",
@@ -1920,11 +1942,11 @@
         "ariaLabel": "Perfil de Segurança",
         "builtinLabel": "{{label}} (pré-integrado)",
         "hint": "As proteções e políticas de PII vêm do perfil e seguem as suas alterações. Edite-as na página Perfis, ou mude para Personalizado para começar a partir de uma cópia delas.",
-        "none": "Sem perfil",
-        "noneHint": "Não se aplica nenhum guardrail nem política PII neste router. As regras guardadas em Personalizado são mantidas mas não usadas.",
         "blockingSuffix": ", bloqueando",
         "disabledSuffix": ", desativado",
-        "piiRedaction": "Edição de PII ({{target}})"
+        "piiRedaction": "Edição de PII ({{target}})",
+        "none": "Sem perfil",
+        "noneHint": "Não se aplica nenhum guardrail nem política PII neste router. As regras guardadas em Personalizado são mantidas mas não usadas."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1942,14 +1964,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Alteração por guardar: este router usará as suas próprias definições personalizadas. Nada será aplicado até guardar.",
-      "pendingNone": "Alteração por guardar: este router não usará nenhum perfil. Nada será aplicado até guardar.",
       "pendingProfile": "Alteração por guardar: este router usará o perfil “{{label}}”. Nada será aplicado até guardar.",
       "discard": "Descartar alteração",
       "startFromAria": "Começar definições personalizadas a partir de um perfil",
       "startFromPlaceholder": "Começar a partir de um perfil…",
       "startFromButton": "Copiar para personalizado",
       "replaceConfirm": "Isto substitui as definições personalizadas atualmente no editor por uma cópia do perfil. As definições guardadas só mudam quando guardar.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Alteração por guardar: este router não usará nenhum perfil. Nada será aplicado até guardar."
     },
     "compactor": {
       "title": "Compactor",
@@ -2648,9 +2670,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Usado por: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Usado por: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2851,6 +2873,17 @@
     "connectCard": {
       "title": "Conectar um cliente",
       "desc": "Aponte Claude Code, Codex, Cursor e {{count}} mais para este gateway."
+    },
+    "empty": {
+      "title": "Routerly ainda não processou nenhum pedido",
+      "desc": "Aqui verá custos, tokens, poupanças, fiabilidade e os modelos mais usados, assim que um cliente enviar pedidos a um router.",
+      "noProvider": "Primeiro, adicione um fornecedor.",
+      "noModels": "Primeiro, adicione os modelos para os quais pretende enviar tráfego.",
+      "noRouter": "Primeiro, crie um router.",
+      "ready": "Envie um pedido de teste para preencher esta página.",
+      "addProvider": "Adicionar um fornecedor",
+      "addModels": "Adicionar modelos",
+      "createRouter": "Criar um router"
     }
   },
   "login": {
@@ -3184,6 +3217,10 @@
       "placeholderB": "igual a A",
       "unknownToken": "Token desconhecido"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Colar um token"
+    },
     "presets": {
       "button": "Predefinições",
       "panelTitle": "Predefinições",
@@ -3247,10 +3284,6 @@
       "guardrailTokensTitle": "Tokens de juiz de proteção",
       "stop": "Parar",
       "inputPlaceholder": "Envie a mesma mensagem para ambos os modelos..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Colar um token"
     }
   },
   "help": {
@@ -3590,7 +3623,6 @@
   },
   "callConfig": {
     "title": "Configuração da chamada",
-    "hint": "Deixa o router definir esforço, máximo de tokens de saída e verbosidade de cada pedido, com base na complexidade estimada. Desativada por defeito: desligada, a chamada ao fornecedor não muda.",
     "fromProfileHint": "A mostrar a configuração do perfil de encaminhamento atribuído. Edite-o na página do perfil.",
     "enable": "Ativar configuração da chamada",
     "disabled": "A configuração da chamada está desativada. As solicitações são encaminhadas com os parâmetros enviados pelo cliente.",
@@ -3730,7 +3762,8 @@
     "outputThresholdUnused": "Não utilizado",
     "outputThresholdsHint": "Opcional. Contam os tokens de saída que o cliente pede (máx. tokens): vence o nível mais alto entre entrada e saída. Deixe vazio para contar apenas os tokens de entrada.",
     "howTierOutput": "Os tokens de saída que o cliente pede também contam ({{rules}} tokens de saída). É utilizado o nível mais alto dos dois.",
-    "valuesCombined": "valores combinados pelas políticas"
+    "valuesCombined": "valores combinados pelas políticas",
+    "hint": "Deixa o router definir esforço, máximo de tokens de saída e verbosidade de cada pedido, com base na complexidade estimada. Desativada por defeito: desligada, a chamada ao fornecedor não muda."
   },
   "privacy": {
     "title": "Privacidade",

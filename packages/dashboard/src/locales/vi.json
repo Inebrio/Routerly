@@ -405,7 +405,6 @@
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
-      "capturedText": "Văn bản đã chụp",
       "responseJson": "phản hồi JSON",
       "cacheEmbeddingCall": "CUỘC GỌI NHÚNG BỘ NHỚ CACHE",
       "fallbackAttempt": "nỗ lực dự phòng #{{attempt}}",
@@ -469,6 +468,7 @@
       "policiesFailed": "Chính sách không thành công và bị loại khỏi bảng xếp hạng",
       "rankingAlgorithm": "Thuật toán xếp hạng",
       "orchestratorRecap": "XẾP HẠNG ORCHESTRATOR",
+      "capturedText": "Văn bản đã chụp",
       "compactor": {
         "check": "KIỂM TRA COMPACTOR",
         "step": "COMPACTOR {{id}}",
@@ -527,6 +527,16 @@
       "previous": "Trước",
       "next": "Tiếp theo",
       "pageOf": "Trang {{page}} trên {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Không có yêu cầu trong khoảng thời gian này",
+      "periodDescDate": "Có yêu cầu ở các khoảng thời gian khác; lần gần nhất vào {{date}}.",
+      "periodDescGeneric": "Thử chọn khoảng thời gian rộng hơn để xem các yêu cầu trước đó.",
+      "showAll": "Tất cả thời gian",
+      "openUsage": "Mở Usage",
+      "sendTest": "Gửi yêu cầu thử",
+      "connectClient": "Kết nối client",
+      "needsPermission": "Bạn không có quyền cho bước này: hãy hỏi quản trị viên."
     }
   },
   "profile": {
@@ -858,9 +868,9 @@
         "noLimit": "Không có giới hạn",
         "maxAgeDays": "Tuổi tối đa (ngày)",
         "maxSizeMb": "Kích thước tối đa (MB)",
+        "retentionHint": "Lịch sử sử dụng/thanh toán cũ hơn số ngày này, hoặc vượt quá kích thước này, bị loại khỏi nhật ký hoạt động. Để trống cả hai để không có giới hạn giữ lại.",
         "traceContentRetention": "Lưu trữ văn bản đã ghi lại (giờ)",
-        "traceContentRetentionHint": "Thời gian lưu giữ văn bản lời nhắc và phản hồi trong bản ghi truy vết trước khi tự động xóa. Mặc định 24. 0 = không lưu. Khi giảm thời gian này, văn bản cũ sẽ bị xóa trong vòng một phút.",
-        "retentionHint": "Lịch sử sử dụng/thanh toán cũ hơn số ngày này, hoặc vượt quá kích thước này, bị loại khỏi nhật ký hoạt động. Để trống cả hai để không có giới hạn giữ lại."
+        "traceContentRetentionHint": "Thời gian lưu giữ văn bản lời nhắc và phản hồi trong bản ghi truy vết trước khi tự động xóa. Mặc định 24. 0 = không lưu. Khi giảm thời gian này, văn bản cũ sẽ bị xóa trong vòng một phút."
       },
       "internationalization": {
         "heading": "Quốc tế hóa",
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "Khoảng thời gian",
-      "noTraffic": "Không có lưu lượng cho bộ định tuyến này trong khoảng thời gian được chọn.",
       "stats": {
         "savings": "Tiết kiệm",
         "vsPrefix": "so với",
@@ -1487,7 +1496,9 @@
         "reliability": "Độ tin cậy",
         "errorsAndBlocked": "{{errors}} lỗi · {{blocked}} bị chặn",
         "errorsAndBlocked_one": "{{errors}} lỗi · {{blocked}} bị chặn",
-        "errorsAndBlocked_other": "{{errors}} lỗi · {{blocked}} bị chặn"
+        "errorsAndBlocked_other": "{{errors}} lỗi · {{blocked}} bị chặn",
+        "notMeasuredValue": "Chưa đo được",
+        "passthroughHint": "Passthrough chuyển tiếp phản hồi mà không đọc các token của nó"
       },
       "tokens": {
         "input": "Token đầu vào:",
@@ -1525,7 +1536,8 @@
           "cost": "Chi phí",
           "p95Latency": "độ trễ p95",
           "errors": "Lỗi"
-        }
+        },
+        "empty": "Không có cuộc gọi nào đến được model: tất cả đều bị chặn hoặc thất bại trước khi được gửi."
       },
       "compactor": {
         "heading": "Những gì bộ nén đã làm",
@@ -1536,6 +1548,16 @@
           "summaryCost": "Chi phí tổng hợp"
         },
         "hint": "Các token bị loại bỏ khỏi yêu cầu không vừa cửa sổ mô hình. Chi phí tổng hợp là phí cho các cuộc gọi tóm tắt do bộ nén thực hiện; một tóm tắt đã lưu không tốn phí."
+      },
+      "emptyState": {
+        "neverTitle": "Router này chưa nhận yêu cầu nào",
+        "neverDesc": "Bạn sẽ thấy chi phí và tiết kiệm của việc định tuyến, thời gian phản hồi, độ tin cậy và các model nhận lưu lượng, ngay khi một client gửi yêu cầu tới router này.",
+        "noTargets": "Trước tiên, router cần các model để gửi yêu cầu đến.",
+        "noToken": "Trước tiên, tạo một token mà client dùng để gọi router này.",
+        "readyToSend": "Gửi một yêu cầu thử hoặc kết nối client để làm đầy trang này.",
+        "configureRouting": "Cấu hình định tuyến",
+        "configureOrchestrator": "Cấu hình orchestrator",
+        "createToken": "Tạo token"
       }
     },
     "general": {
@@ -1716,10 +1738,10 @@
         "ariaLabel": "Hồ sơ trình tối ưu hóa",
         "builtinLabel": "{{label}} (được xây dựng trong)",
         "hint": "Các bước đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang Tùy chỉnh để bắt đầu từ một bản sao của chúng.",
-        "none": "Không có hồ sơ",
-        "noneHint": "Không có quá trình tối ưu trên router này. Các bước lưu dưới mục Tùy chỉnh được giữ nhưng không sử dụng.",
         "disabledSuffix": "(vô hiệu hóa)",
-        "thresholdSuffix": ", ngưỡng {{threshold}}"
+        "thresholdSuffix": ", ngưỡng {{threshold}}",
+        "none": "Không có hồ sơ",
+        "noneHint": "Không có quá trình tối ưu trên router này. Các bước lưu dưới mục Tùy chỉnh được giữ nhưng không sử dụng."
       },
       "customHint": "Kéo để sắp xếp lại, bật để bật. Một số trình tối ưu hóa sử dụng ngưỡng để kiểm soát mức độ tích cực cắt của họ.",
       "saveButton": "Lưu trình tối ưu hóa",
@@ -1920,11 +1942,11 @@
         "ariaLabel": "Hồ sơ bảo mật",
         "builtinLabel": "{{label}} (được xây dựng trong)",
         "hint": "Tường lửa và chính sách PII đến từ hồ sơ và theo dõi những thay đổi của nó. Chỉnh sửa chúng trên trang Hồ sơ, hoặc chuyển sang Tùy chỉnh để bắt đầu từ một bản sao của chúng.",
-        "none": "Không có hồ sơ",
-        "noneHint": "Không có chính sách bảo vệ hay PII áp dụng cho router này. Các luật lưu dưới mục Tùy chỉnh được giữ nhưng không sử dụng.",
         "blockingSuffix": ", chặn",
         "disabledSuffix": ", vô hiệu hóa",
-        "piiRedaction": "Làm mờ PII ({{target}})"
+        "piiRedaction": "Làm mờ PII ({{target}})",
+        "none": "Không có hồ sơ",
+        "noneHint": "Không có chính sách bảo vệ hay PII áp dụng cho router này. Các luật lưu dưới mục Tùy chỉnh được giữ nhưng không sử dụng."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1942,14 +1964,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Thay đổi chưa lưu: router này sẽ dùng cài đặt tùy chỉnh riêng. Không áp dụng gì cho đến khi bạn lưu.",
-      "pendingNone": "Thay đổi chưa lưu: router này sẽ không sử dụng hồ sơ nào. Không có gì được áp dụng cho đến khi bạn lưu.",
       "pendingProfile": "Thay đổi chưa lưu: router này sẽ dùng hồ sơ “{{label}}”. Không áp dụng gì cho đến khi bạn lưu.",
       "discard": "Bỏ thay đổi",
       "startFromAria": "Bắt đầu cài đặt tùy chỉnh từ một hồ sơ",
       "startFromPlaceholder": "Bắt đầu từ một hồ sơ…",
       "startFromButton": "Sao chép vào tùy chỉnh",
       "replaceConfirm": "Điều này sẽ thay thế các cài đặt tùy chỉnh hiện có trong trình chỉnh sửa bằng một bản sao của hồ sơ. Cài đặt được lưu chỉ thay đổi khi bạn lưu.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Thay đổi chưa lưu: router này sẽ không sử dụng hồ sơ nào. Không có gì được áp dụng cho đến khi bạn lưu."
     },
     "compactor": {
       "title": "Compactor",
@@ -2648,9 +2670,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Được sử dụng bởi: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Được sử dụng bởi: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2851,6 +2873,17 @@
     "connectCard": {
       "title": "Kết nối khách hàng",
       "desc": "Hướng Claude Code, Codex, Cursor và {{count}} cái khác tới cổng này."
+    },
+    "empty": {
+      "title": "Routerly chưa xử lý yêu cầu nào",
+      "desc": "Bạn sẽ thấy chi phí, token, mức tiết kiệm, độ tin cậy và các model được dùng nhiều nhất, ngay khi client gửi yêu cầu tới một router.",
+      "noProvider": "Trước tiên, thêm một nhà cung cấp.",
+      "noModels": "Trước tiên, thêm các model bạn muốn định tuyến đến.",
+      "noRouter": "Trước tiên, tạo một router.",
+      "ready": "Gửi một yêu cầu thử để làm đầy trang này.",
+      "addProvider": "Thêm nhà cung cấp",
+      "addModels": "Thêm model",
+      "createRouter": "Tạo một router"
     }
   },
   "login": {
@@ -3184,6 +3217,10 @@
       "placeholderB": "giống như A",
       "unknownToken": "Token chưa biết"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Dán token"
+    },
     "presets": {
       "button": "Cài sẵn",
       "panelTitle": "Cài sẵn",
@@ -3247,10 +3284,6 @@
       "guardrailTokensTitle": "Token thẩm phán tường lửa",
       "stop": "Dừng",
       "inputPlaceholder": "Gửi tin nhắn tương tự đến cả hai mô hình..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Dán token"
     }
   },
   "help": {
@@ -3590,7 +3623,6 @@
   },
   "callConfig": {
     "title": "Cấu hình cuộc gọi",
-    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi.",
     "fromProfileHint": "Hiển thị cấu hình của hồ sơ định tuyến được gán. Chỉnh sửa nó trên trang hồ sơ.",
     "enable": "Bật cấu hình cuộc gọi",
     "disabled": "Cấu hình cuộc gọi tắt. Các yêu cầu được chuyển tiếp với các tham số mà máy khách gửi.",
@@ -3730,7 +3762,8 @@
     "outputThresholdUnused": "Không dùng",
     "outputThresholdsHint": "Tùy chọn. Chúng đếm token đầu ra mà máy khách yêu cầu (số token tối đa): cấp cao hơn giữa đầu vào và đầu ra sẽ thắng. Để trống để chỉ tính token đầu vào.",
     "howTierOutput": "Token đầu ra mà máy khách yêu cầu cũng được tính ({{rules}} token đầu ra). Cấp cao hơn trong hai cấp sẽ được sử dụng.",
-    "valuesCombined": "các giá trị được kết hợp từ các chínhsách"
+    "valuesCombined": "các giá trị được kết hợp từ các chínhsách",
+    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi."
   },
   "privacy": {
     "title": "Quyền riêng tư",

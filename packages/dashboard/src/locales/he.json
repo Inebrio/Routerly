@@ -405,7 +405,6 @@
       },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
-      "capturedText": "טקסט שנתפס",
       "responseJson": "JSON של התגובה",
       "cacheEmbeddingCall": "קריאת הטמעה מהמטמון",
       "fallbackAttempt": "ניסיון גיבוי #{{attempt}}",
@@ -469,6 +468,7 @@
       "policiesFailed": "מדיניות נכשלה ונשמטה מדירוג",
       "rankingAlgorithm": "אלגוריתם דירוג",
       "orchestratorRecap": "דירוג ORCHESTRATOR",
+      "capturedText": "טקסט שנתפס",
       "compactor": {
         "check": "בדיקת מכווץ",
         "step": "COMPACTOR {{id}}",
@@ -527,6 +527,16 @@
       "previous": "הקודם",
       "next": "הבא",
       "pageOf": "עמוד {{page}} מתוך {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "אין בקשות בתקופה זו",
+      "periodDescDate": "היו בקשות בתקופות אחרות; האחרונה ב-{{date}}.",
+      "periodDescGeneric": "נסה תקופה רחבה יותר כדי לראות בקשות מוקדמות יותר",
+      "showAll": "הצג כל הזמנים",
+      "openUsage": "פתח Usage",
+      "sendTest": "שלח בקשת בדיקה",
+      "connectClient": "חבר לקוח",
+      "needsPermission": "אין לך הרשאה לשלב זה: פנה למנהל."
     }
   },
   "profile": {
@@ -858,9 +868,9 @@
         "noLimit": "אין מגבלה",
         "maxAgeDays": "גיל מקסימלי (ימים)",
         "maxSizeMb": "גודל מקסימלי (MB)",
+        "retentionHint": "היסטוריית שימוש/חיוב ישנה יותר ממספר הימים הזה, או שחורגת מגודל זה, נמחקת מהיומן הפעיל. השאר את שניהם ריקים ללא מגבלת שמירה.",
         "traceContentRetention": "שמירת טקסט מהודגם (בשעות)",
-        "traceContentRetentionHint": "משך הזמן טקסט ההנחיה והתגובה שנלכדו נשמרים במעקבים לפני שנמחקים אוטומטית. ברירת מחדל 24. 0 = לא נשמר כלל. בהנמכה, טקסט ישן נמחק תוך דקה.",
-        "retentionHint": "היסטוריית שימוש/חיוב ישנה יותר ממספר הימים הזה, או שחורגת מגודל זה, נמחקת מהיומן הפעיל. השאר את שניהם ריקים ללא מגבלת שמירה."
+        "traceContentRetentionHint": "משך הזמן טקסט ההנחיה והתגובה שנלכדו נשמרים במעקבים לפני שנמחקים אוטומטית. ברירת מחדל 24. 0 = לא נשמר כלל. בהנמכה, טקסט ישן נמחק תוך דקה."
       },
       "internationalization": {
         "heading": "בינלאומיות",
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "תקופה",
-      "noTraffic": "אין תעבורה עבור נתב זה בתקופה הנבחרת.",
       "stats": {
         "savings": "חיסכון",
         "vsPrefix": "לעומת",
@@ -1487,7 +1496,9 @@
         "reliability": "מהימנות",
         "errorsAndBlocked": "{{errors}} שגיאות · {{blocked}} חסומות",
         "errorsAndBlocked_one": "{{errors}} שגיאות · {{blocked}} חסומות",
-        "errorsAndBlocked_other": "{{errors}} שגיאות · {{blocked}} חסומות"
+        "errorsAndBlocked_other": "{{errors}} שגיאות · {{blocked}} חסומות",
+        "notMeasuredValue": "לא נמדד",
+        "passthroughHint": "Passthrough מעביר את התשובה מבלי לקרוא את האסימונים שלה"
       },
       "tokens": {
         "input": "טוקני קלט:",
@@ -1525,7 +1536,8 @@
           "cost": "עלות",
           "p95Latency": "זמן תגובה p95",
           "errors": "שגיאות"
-        }
+        },
+        "empty": "לא הגיעה אף קריאה למודל: כולן נחסמו או נכשלו לפני שנשלחו."
       },
       "compactor": {
         "heading": "מה שעשה המדחס",
@@ -1536,6 +1548,16 @@
           "summaryCost": "עלות סיכום"
         },
         "hint": "טוקנים הוסרו מבקשות שלא התאימו לחלון המודל. עלות הסיכום היא מה ששיחות הסיכום של המדחס עצמו חויבו; סיכום במטמון אינו עולה כלום."
+      },
+      "emptyState": {
+        "neverTitle": "נתב זה עדיין לא קיבל בקשות",
+        "neverDesc": "כאן תראה כמה עולה וכמה חוסך הניתוב, זמני תגובה, אמינות ולאיזה מודלים מגיעה התנועה, ברגע שלקוח ישלח בקשות לנתב זה.",
+        "noTargets": "קודם כל, הנתב זקוק למודלים שאליהם ישלחו בקשות.",
+        "noToken": "קודם כל, צור אסימון שהלקוחות ישתמשו בו כדי לקרוא לנתב זה.",
+        "readyToSend": "שלח בקשת בדיקה או חבר לקוח כדי למלא את העמוד הזה.",
+        "configureRouting": "הגדר ניתוב",
+        "configureOrchestrator": "הגדר את האורקסטרטור",
+        "createToken": "צור אסימון"
       }
     },
     "general": {
@@ -1716,10 +1738,10 @@
         "ariaLabel": "פרופיל מאופטם",
         "builtinLabel": "{{label}} (מובנה)",
         "hint": "השלבים מגיעים מהפרופיל ועוקבים אחר שינוייו. ערוך אותם בעמוד הפרופילים, או עבור למותאם אישית להתחיל מעותק שלהם.",
-        "none": "אין פרופיל",
-        "noneHint": "אין הפעלות אופטימיזציה ברוטר זה. השלבים שנשמרו תחת Custom נשמרים אך לא בשימוש.",
         "disabledSuffix": "(מכובה)",
-        "thresholdSuffix": ", סף {{threshold}}"
+        "thresholdSuffix": ", סף {{threshold}}",
+        "none": "אין פרופיל",
+        "noneHint": "אין הפעלות אופטימיזציה ברוטר זה. השלבים שנשמרו תחת Custom נשמרים אך לא בשימוש."
       },
       "customHint": "גרור לסידור מחדש, החלף להפעלה. חלק מהמאופטמים משתמשים בסף לשליטה על עוצמת הקיצוץ.",
       "saveButton": "שמור מאופטמים",
@@ -1920,11 +1942,11 @@
         "ariaLabel": "פרופיל אבטחה",
         "builtinLabel": "{{label}} (מובנה)",
         "hint": "המעקות ומדיניות המידע המזהה מגיעים מהפרופיל ועוקבים אחר שינוייו. ערוך אותם בעמוד הפרופילים, או עבור למותאם אישית להתחיל מעותק שלהם.",
-        "none": "אין פרופיל",
-        "noneHint": "אין כללים לשמירה או מדיניות PII החלים על הרוטר הזה. הכללים ששמורים תחת Custom נשמרים אך לא בשימוש.",
         "blockingSuffix": ", חוסם",
         "disabledSuffix": ", מכובה",
-        "piiRedaction": "צנזור מידע מזהה ({{target}})"
+        "piiRedaction": "צנזור מידע מזהה ({{target}})",
+        "none": "אין פרופיל",
+        "noneHint": "אין כללים לשמירה או מדיניות PII החלים על הרוטר הזה. הכללים ששמורים תחת Custom נשמרים אך לא בשימוש."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1942,14 +1964,14 @@
     },
     "profileDraft": {
       "pendingCustom": "שינוי לא שמור: נתב זה ישתמש בהגדרות מותאמות אישית משלו. לא ייושם דבר עד שתשמור.",
-      "pendingNone": "שינוי שלא נשמר: רוטר זה ישתמש בלי פרופיל. לא יחול כלום עד שמירה.",
       "pendingProfile": "שינוי לא שמור: נתב זה ישתמש בפרופיל \"{{label}}\". לא ייושם דבר עד שתשמור.",
       "discard": "בטל שינוי",
       "startFromAria": "התחל הגדרות מותאמות מפרופיל",
       "startFromPlaceholder": "התחל מפרופיל…",
       "startFromButton": "העתק להתאמה אישית",
       "replaceConfirm": "פעולה זו תח替 את ההגדרות המותאמות הנוכחיות בעורך בהעתק של הפרופיל. ההגדרות המאוחסנות משתנות רק כאשר תשמור.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "שינוי שלא נשמר: רוטר זה ישתמש בלי פרופיל. לא יחול כלום עד שמירה."
     },
     "compactor": {
       "title": "Compactor",
@@ -2648,9 +2670,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "בשימוש על ידי: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "בשימוש על ידי: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2851,6 +2873,17 @@
     "connectCard": {
       "title": "חבר לקוח",
       "desc": "הפנה את Claude Code, Codex, Cursor ועוד {{count}} לשער הזה."
+    },
+    "empty": {
+      "title": "Routerly עדיין לא טיפל בבקשות",
+      "desc": "כאן תראה עלויות, אסימונים, חיסכון, אמינות והמודלים הנפוצים ביותר, ברגע שלקוח ישלח בקשות לנתב.",
+      "noProvider": "קודם כל, הוסף ספק.",
+      "noModels": "קודם כל, הוסף את המודלים שאליהם תרצה לנתב.",
+      "noRouter": "קודם כל, צור נתב.",
+      "ready": "שלח בקשת בדיקה כדי למלא את העמוד הזה.",
+      "addProvider": "הוסף ספק",
+      "addModels": "הוסף מודלים",
+      "createRouter": "צור נתב"
     }
   },
   "login": {
@@ -3184,6 +3217,10 @@
       "placeholderB": "כמו A",
       "unknownToken": "טוקן לא ידוע"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "הדבק טוקן"
+    },
     "presets": {
       "button": "תבניות",
       "panelTitle": "תבניות",
@@ -3247,10 +3284,6 @@
       "guardrailTokensTitle": "טוקני שופט מעקה",
       "stop": "עצור",
       "inputPlaceholder": "שלח את אותה הודעה לשני המודלים..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "הדבק טוקן"
     }
   },
   "help": {
@@ -3590,7 +3623,6 @@
   },
   "callConfig": {
     "title": "הגדרת שיחה",
-    "hint": "אפשר ל-Router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה.",
     "fromProfileHint": "מציגה את התצורה של פרופיל הניתוב המוקצה. ערוך אותו בעמוד הפרופיל.",
     "enable": "הפעל הגדרת שיחה",
     "disabled": "הגדרת השיחה כבויה. הבקשות מועברות עם הפרמטרים שהלקוח שלח.",
@@ -3730,7 +3762,8 @@
     "outputThresholdUnused": "לא בשימוש",
     "outputThresholdsHint": "אופציונלי. הם סופרים את טוקני הפלט שהלקוח מבקש (מספר טוקנים מקסימלי לפלט): תיבחר הרמה הגבוהה מבין הקלט והפלט. השאר ריק כדי לספור רק את טוקני הקלט.",
     "howTierOutput": "טוקני הפלט שהלקוח מבקש נחשבים גם הם ({{rules}} טוקני פלט). תיבחר הרמה הגבוהה מבין השתיים.",
-    "valuesCombined": "ערכים משולבים מהמדיניות"
+    "valuesCombined": "ערכים משולבים מהמדיניות",
+    "hint": "אפשר ל-Router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה."
   },
   "privacy": {
     "title": "פרטיות",

@@ -227,6 +227,12 @@ function printSavingsTrend(series: UsageSeries | undefined): void {
   console.log(table.toString());
 }
 
+/** No calls in the period: say what to try next (the dashboard's empty state, as text). Never printed with --json. */
+function printEmptyHints(period: string, router?: string): void {
+  if (period !== 'all') console.log(chalk.gray('Try --period all to look at the whole history.'));
+  if (router) console.log(chalk.gray('Calls appear here after a client sends a request through this router: see `routerly clients list` to connect one.'));
+}
+
 export function makeReportCommand(): Command {
   const cmd = new Command('report').description('View usage and cost reports');
 
@@ -284,6 +290,7 @@ Examples:
 
         if (data.summary.totalCalls === 0) {
           console.log(chalk.yellow(`No usage records for period: ${opts.period}`));
+          printEmptyHints(opts.period, opts.router);
           return;
         }
 
@@ -758,6 +765,7 @@ Examples:
 
         if (!savings || savings.comparedCalls === 0) {
           console.log(chalk.yellow(`No comparable calls for period: ${opts.period}`));
+          if (data.summary.totalCalls === 0) printEmptyHints(opts.period, opts.router);
           return;
         }
 
