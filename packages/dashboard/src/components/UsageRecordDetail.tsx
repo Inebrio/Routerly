@@ -91,7 +91,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 20 }}>
           <Field label={t('usage.record.fields.latency')} value={`${record.latencyMs} ms`} />
           <Field label={t('usage.record.fields.ttft')} value={record.ttftMs != null ? `${record.ttftMs} ms` : '—'} />
-          <Field label={t('usage.record.fields.tokensPerSec')} value={record.tokensPerSec != null ? `${record.tokensPerSec} tok/s` : '—'} />
+          <Field label={t('usage.record.fields.tokensPerSec')} value={record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : record.tokensPerSec != null ? `${record.tokensPerSec} tok/s` : '—'} />
           <Field
             label={t('usage.record.fields.outcome')}
             value={

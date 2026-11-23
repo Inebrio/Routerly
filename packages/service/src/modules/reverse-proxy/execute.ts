@@ -540,16 +540,12 @@ export async function llmChat(
       details: {
         modelId: model.id,
         ...(isExtraCall ? { callType } : {}),
-        inputTokens,
-        cachedInputTokens: cachedTokens,
-        outputTokens,
+        // No usage from the provider: the trace says "unknown", never a measured 0 (ROUT-663).
+        ...(response.usage === undefined
+          ? { tokensUnknown: true }
+          : { inputTokens, cachedInputTokens: cachedTokens, outputTokens, tokensPerSec, inputCostUsd, outputCostUsd, totalCostUsd }),
         latencyMs,
         ttftMs: latencyMs,  // non-streaming: tutta la latenza ≡ TTFT
-        tokensPerSec,
-        // Cost information
-        inputCostUsd,
-        outputCostUsd,
-        totalCostUsd,
         inputPerMillion: model.cost.inputPerMillion,
         outputPerMillion: model.cost.outputPerMillion,
       },
@@ -857,16 +853,19 @@ export async function llmStream(
           message: 'model:success',
           details: {
             modelId: model.id,
-            inputTokens,
-            cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
-            outputTokens,
+            ...(tokensUnknown
+              ? { tokensUnknown: true }
+              : {
+                  inputTokens,
+                  cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
+                  outputTokens,
+                  tokensPerSec,
+                  inputCostUsd,
+                  outputCostUsd,
+                  totalCostUsd,
+                }),
             latencyMs,
             ttftMs,
-            tokensPerSec,
-            // Cost information
-            inputCostUsd,
-            outputCostUsd,
-            totalCostUsd,
             inputPerMillion: model.cost.inputPerMillion,
             outputPerMillion: model.cost.outputPerMillion,
           },
@@ -877,7 +876,10 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
-        routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(tokensUnknown ? { tokensUnknown: true } : {}),        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
+        routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,
+        ...(tokensUnknown ? { tokensUnknown: true } : {}),
+        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
+        outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
         ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),

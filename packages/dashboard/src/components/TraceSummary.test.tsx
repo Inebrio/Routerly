@@ -66,6 +66,18 @@ describe('TraceSummary', () => {
     expect(screen.queryByText(/attempts/)).toBeNull();
   });
 
+  it('shows n/a, not a measured 0, for tokens, speed and cost the provider did not report (ROUT-663)', () => {
+    const { container } = render(<TraceSummary trace={recap({
+      outcome: 'ok', model: 'claude-web', provider: 'anthropic-web', durationMs: 500, costUsd: null,
+      attempts: 1, tokensUnknown: true, latencyMs: 400, ttftMs: 120,
+    })} />);
+    const text = container.textContent ?? '';
+    expect(text).not.toContain('0 / 0');
+    expect(text).not.toContain('T/s');
+    expect(text).not.toContain('$0');
+    expect(screen.getAllByText('n/a').length).toBe(3);
+  });
+
   it('flags a retried request with the attempt count', () => {
     render(<TraceSummary trace={recap({ outcome: 'ok', attempts: 3, tokens: { input: 1, output: 1 } })} />);
     expect(screen.getByText('3 attempts')).toBeTruthy();

@@ -82,7 +82,8 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     priceOutput: model.cost.outputPerMillion,
   };
   // A failed/blocked call with no resolved model sent nothing upstream: it cost nothing.
-  const cost = model === undefined ? (params.outcome === 'success' ? null : 0) : calculateCost(
+  // Unmeasured tokens give an unknown cost, not a price computed on 0 tokens (ROUT-663).
+  const cost = params.tokensUnknown ? null : model === undefined ? (params.outcome === 'success' ? null : 0) : calculateCost(
     params.inputTokens,
     params.outputTokens,
     model,
@@ -103,7 +104,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     cost,
     latencyMs: params.latencyMs,
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
-    ...(params.latencyMs > 0 ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
+    ...(params.latencyMs > 0 && !params.tokensUnknown ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
     outcome: params.outcome,
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
     ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),

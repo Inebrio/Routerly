@@ -131,7 +131,7 @@ describe('UsageRecordPage — main display', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(3);
+    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(4); // input, output, total, speed
   });
 
   it('shows router name when router matches routerId', async () => {
