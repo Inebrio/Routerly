@@ -527,6 +527,16 @@
       "previous": "السابق",
       "next": "التالي",
       "pageOf": "الصفحة {{page}} من {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "لا توجد طلبات في هذه الفترة",
+      "periodDescDate": "كانت هناك طلبات في فترات أخرى؛ آخرها في {{date}}.",
+      "periodDescGeneric": "جرّب فترة أوسع لرؤية طلبات سابقة.",
+      "showAll": "عرض كل الوقت",
+      "openUsage": "افتح Usage",
+      "sendTest": "أرسل طلب اختبار",
+      "connectClient": "ربط عميل",
+      "needsPermission": "لا تملك الإذن لهذه الخطوة: اطلب من المسؤول."
     }
   },
   "profile": {
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "الفترة",
-      "noTraffic": "لا توجد حركة مرور لهذا الموجّه في الفترة المحددة.",
       "stats": {
         "savings": "الوفورات",
         "vsPrefix": "مقابل",
@@ -1487,7 +1496,9 @@
         "reliability": "الموثوقية",
         "errorsAndBlocked": "{{errors}} أخطاء · {{blocked}} محظورة",
         "errorsAndBlocked_one": "{{errors}} أخطاء · {{blocked}} محظورة",
-        "errorsAndBlocked_other": "{{errors}} أخطاء · {{blocked}} محظورة"
+        "errorsAndBlocked_other": "{{errors}} أخطاء · {{blocked}} محظورة",
+        "notMeasuredValue": "غير مقاس",
+        "passthroughHint": "Passthrough يعيد توجيه الاستجابة دون قراءة التوكنات"
       },
       "tokens": {
         "input": "رموز الإدخال:",
@@ -1525,7 +1536,8 @@
           "cost": "التكلفة",
           "p95Latency": "زمن استجابة p95",
           "errors": "الأخطاء"
-        }
+        },
+        "empty": "لم يصل أي استدعاء إلى أي نموذج: كلها تم حظرها أو فشلت قبل الإرسال."
       },
       "compactor": {
         "heading": "ما قام به الضاغط",
@@ -1536,6 +1548,16 @@
           "summaryCost": "تكلفة الملخص"
         },
         "hint": "الرموز التي تمت إزالتها من الطلبات التي لم تتناسب مع نافذة النموذج. تكلفة الملخص هي تكلفة مكالمات التلخيص الخاصة بالضاغط؛ الملخص المخزن مؤقتًا لا يكلف شيئًا."
+      },
+      "emptyState": {
+        "neverTitle": "هذا الراوتر لم يتلقَ أي طلبات بعد",
+        "neverDesc": "سترى هنا تكلفة التوجيه والمدخرات، أزمنة الاستجابة، الموثوقية، والنماذج التي تذهب إليها حركة المرور، بمجرد أن يرسل عميل طلبات إلى هذا الراوتر.",
+        "noTargets": "أولًا، يحتاج الراوتر إلى نماذج لإرسال الطلبات إليها",
+        "noToken": "أولًا، أنشئ رمزًا يستخدمه العملاء لاستدعاء هذا الراوتر",
+        "readyToSend": "أرسل طلب اختبار أو اربط عميلًا لملء هذه الصفحة",
+        "configureRouting": "كوّن التوجيه",
+        "configureOrchestrator": "كوّن المنسق",
+        "createToken": "أنشئ رمزًا"
       }
     },
     "general": {
@@ -2845,6 +2867,17 @@
     "connectCard": {
       "title": "ربط عميل",
       "desc": "وجّه Claude Code وCodex وCursor و{{count}} أدوات أخرى إلى هذه البوابة."
+    },
+    "empty": {
+      "title": "Routerly لم يتعامل مع أي طلبات بعد",
+      "desc": "سترى هنا التكاليف والرموز والمدخرات والموثوقية والنماذج الأكثر استخدامًا، بمجرد أن يرسل عميل طلبات إلى راوتر.",
+      "noProvider": "أولًا، أضف مزودًا",
+      "noModels": "أولًا، أضف النماذج التي تريد التوجيه إليها",
+      "noRouter": "أولًا، أنشئ راوترًا",
+      "ready": "أرسل طلب اختبار لملء هذه الصفحة",
+      "addProvider": "أضف مزودًا",
+      "addModels": "أضف نماذج",
+      "createRouter": "أنشئ راوترًا"
     }
   },
   "login": {
@@ -3178,6 +3211,10 @@
       "placeholderB": "مثل أ",
       "unknownToken": "رمز غير معروف"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "الصق رمزًا"
+    },
     "presets": {
       "button": "القوالب",
       "panelTitle": "القوالب",
@@ -3241,10 +3278,6 @@
       "guardrailTokensTitle": "رموز حَكَم الحاجز الأمني",
       "stop": "إيقاف",
       "inputPlaceholder": "أرسل نفس الرسالة إلى كلا النموذجين..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "الصق رمزًا"
     }
   },
   "help": {

@@ -405,7 +405,6 @@
       },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
-      "capturedText": "Rögzített szöveg",
       "responseJson": "válasz JSON",
       "cacheEmbeddingCall": "GYORSÍTÓTÁR BEÁGYAZÁSI HÍVÁS",
       "fallbackAttempt": "tartalék #{{attempt}}",
@@ -469,6 +468,7 @@
       "policiesFailed": "A szabályzatok sikertelenek voltak, így kimaradtak a rangsorolásból",
       "rankingAlgorithm": "Rangsorolási algoritmus",
       "orchestratorRecap": "ORCHESTRÁTOR RANGSORA",
+      "capturedText": "Rögzített szöveg",
       "compactor": {
         "check": "COMPACTOR ELLENŐRZÉS",
         "step": "COMPACTOR {{id}}",
@@ -527,6 +527,16 @@
       "previous": "Előző",
       "next": "Következő",
       "pageOf": "{{page}}. oldal a {{totalPages}} oldalból"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Ebben az időszakban nem érkezett kérés",
+      "periodDescDate": "Más időszakokban voltak kérések; a legutóbbi {{date}}-kor volt",
+      "periodDescGeneric": "Válassz szélesebb időszakot, hogy lásd a korábbi kéréseket",
+      "showAll": "Mutasd az egész időszakot",
+      "openUsage": "Nyisd meg a Usage-t",
+      "sendTest": "Küldj tesztkérést",
+      "connectClient": "Csatlakoztass egy klienst",
+      "needsPermission": "Nincs jogosultságod ehhez a lépéshez — kérj engedélyt egy adminisztrátortól"
     }
   },
   "profile": {
@@ -858,9 +868,9 @@
         "noLimit": "Nincs korlátozás",
         "maxAgeDays": "Maximális életkor (nap)",
         "maxSizeMb": "Maximális méret (MB)",
+        "retentionHint": "Az ennyi napnál régebbi vagy ezt a méretet meghaladó használat/számlázási előzmények az aktív naplóból kikerülnek. Hagyja üresen a megőrzési korlát nélkül.",
         "traceContentRetention": "Rögzített szöveg megőrzése (órában)",
-        "traceContentRetentionHint": "Mennyi ideig maradnak meg a rögzített prompt és válasz szövegek a trace-ekben, mielőtt automatikusan törlésre kerülnének. Alapértelmezett 24. 0 = soha nem tárolja. Ha csökkented, az idősebb szövegek egy percen belül törlődnek.",
-        "retentionHint": "Az ennyi napnál régebbi vagy ezt a méretet meghaladó használat/számlázási előzmények az aktív naplóból kikerülnek. Hagyja üresen a megőrzési korlát nélkül."
+        "traceContentRetentionHint": "Mennyi ideig maradnak meg a rögzített prompt és válasz szövegek a trace-ekben, mielőtt automatikusan törlésre kerülnének. Alapértelmezett 24. 0 = soha nem tárolja. Ha csökkented, az idősebb szövegek egy percen belül törlődnek."
       },
       "internationalization": {
         "heading": "Nemzetköziesítés",
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "Időszak",
-      "noTraffic": "Nincs forgalom ehhez az útválasztóhoz a kijelölt időszakban.",
       "stats": {
         "savings": "Megtakarítások",
         "vsPrefix": "szemben",
@@ -1487,7 +1496,9 @@
         "reliability": "Megbízhatóság",
         "errorsAndBlocked": "{{errors}} hibák · {{blocked}} letiltott",
         "errorsAndBlocked_one": "{{errors}} hiba · {{blocked}} letiltott",
-        "errorsAndBlocked_other": "{{errors}} hibák · {{blocked}} letiltott"
+        "errorsAndBlocked_other": "{{errors}} hibák · {{blocked}} letiltott",
+        "notMeasuredValue": "Nem mért",
+        "passthroughHint": "A Passthrough továbbítja a választ anélkül, hogy elolvasná annak tokenjeit"
       },
       "tokens": {
         "input": "Bemeneti tokenek:",
@@ -1525,7 +1536,8 @@
           "cost": "Költség",
           "p95Latency": "p95 latentu",
           "errors": "Hibák"
-        }
+        },
+        "empty": "Egy hívás sem jutott el a modellhez: mind blokkolva voltak, vagy elküldés előtt meghiúsultak"
       },
       "compactor": {
         "heading": "A tömörítő által végzett műveletek",
@@ -1536,6 +1548,16 @@
           "summaryCost": "Összegző költség"
         },
         "hint": "Azok a tokenek, amelyeket a modell ablakába nem férő kérésekből eltávolítottunk. Az összegző költség a tömörítő saját összefoglaló hívásainak díja; egy tárolt összefoglaló semmibe sem kerül."
+      },
+      "emptyState": {
+        "neverTitle": "Ez a router még nem kapott kéréseket",
+        "neverDesc": "Itt fogod látni a routing költségeit és megtakarításait, a válaszidőket, a megbízhatóságot és azt, hogy mely modellekhez irányul a forgalom, amint egy kliens kéréseket küld ehhez a routerhez",
+        "noTargets": "Először a routernek modellekre van szüksége, amelyekre küldheti a kéréseket",
+        "noToken": "Először hozz létre egy tokent, amelyet a kliensek használnak ennek a routernek a hívásához",
+        "readyToSend": "Küldj tesztkérést vagy csatlakoztass egy klienst az oldal feltöltéséhez",
+        "configureRouting": "Állítsd be az útválasztást",
+        "configureOrchestrator": "Állítsd be az orchestrátort",
+        "createToken": "Hozz létre egy tokent"
       }
     },
     "general": {
@@ -1710,10 +1732,10 @@
         "ariaLabel": "Optimalizáló Profil",
         "builtinLabel": "{{label}} (beépített)",
         "hint": "A lépések a profilból jönnek, és követik az módosításait. Szerkeszd őket a Profilok oldalon, vagy váltson Egyéni-re, hogy elkezdj egy másolattal.",
-        "none": "Nincs profil",
-        "noneHint": "Nincs optimalizátor futtatva ezen a routeren. Az Egyéni alatt megőrzött lépések megmaradnak, de nem kerülnek felhasználásra.",
         "disabledSuffix": "(letiltva)",
-        "thresholdSuffix": ", küszöb {{threshold}}"
+        "thresholdSuffix": ", küszöb {{threshold}}",
+        "none": "Nincs profil",
+        "noneHint": "Nincs optimalizátor futtatva ezen a routeren. Az Egyéni alatt megőrzött lépések megmaradnak, de nem kerülnek felhasználásra."
       },
       "customHint": "Húzza az átrendezésáshez, kapcsolja be az engedélyezésásához. Egyes optimalizálók küszöbértéket használnak az irányít csökkentésének irányításásához.",
       "saveButton": "Optimalizálók Mentése",
@@ -1914,11 +1936,11 @@
         "ariaLabel": "Biztonsági Profil",
         "builtinLabel": "{{label}} (beépített)",
         "hint": "Az Őrtornyok és PII szabályzatok a profilból jönnek, és követik az módosításait. Szerkeszd őket a Profilok oldalon, vagy váltson Egyéni-re, hogy elkezdj egy másolattal.",
-        "none": "Nincs profil",
-        "noneHint": "Ezen a routeren nem érvényesül sem guardrail, sem PII szabályzat. A \"Custom\" alatt mentett szabályok megmaradnak, de nem aktívak.",
         "blockingSuffix": ", letiltás",
         "disabledSuffix": ", letiltva",
-        "piiRedaction": "PII kitakarítás ({{target}})"
+        "piiRedaction": "PII kitakarítás ({{target}})",
+        "none": "Nincs profil",
+        "noneHint": "Ezen a routeren nem érvényesül sem guardrail, sem PII szabályzat. A \"Custom\" alatt mentett szabályok megmaradnak, de nem aktívak."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1936,14 +1958,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Nem mentett változtatás: ez a router saját egyedi beállításait fogja használni. Semmi sem lép életbe, amíg el nem menti.",
-      "pendingNone": "El nem mentett változtatás: ez a router nem fog profilt használni. Mentésig semmi nem lép életbe.",
       "pendingProfile": "Nem mentett változtatás: ez a router a(z) „{{label}}” profilt fogja használni. Semmi sem lép életbe, amíg el nem menti.",
       "discard": "Változtatás elvetése",
       "startFromAria": "Egy profilból indított egyedi beállítások",
       "startFromPlaceholder": "Indítás egy profilból…",
       "startFromButton": "Másolás egyedibe",
       "replaceConfirm": "Ez az aktuális egyedi beállításokat lecseréli a profil másolatára. A tárolt beállítások csak mentéskor változnak.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "El nem mentett változtatás: ez a router nem fog profilt használni. Mentésig semmi nem lép életbe."
     },
     "compactor": {
       "title": "Compactor",
@@ -2642,9 +2664,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Felhasználók: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Felhasználók: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2845,6 +2867,17 @@
     "connectCard": {
       "title": "Kliens Csatlakoztatása",
       "desc": "Mutasson Claude Code, Codex, Cursor és {{count}} több az ez az átjáró."
+    },
+    "empty": {
+      "title": "A Routerly még nem kezelt egyetlen kérést sem",
+      "desc": "Itt fogod látni a költségeket, tokeneket, megtakarításokat, megbízhatóságot és a leggyakrabban használt modelleket, amint egy kliens kéréseket küld egy routerhez",
+      "noProvider": "Először adj hozzá egy szolgáltatót",
+      "noModels": "Először add hozzá azokat a modelleket, amelyekhez szeretnél forgalmat irányítani",
+      "noRouter": "Először hozz létre egy routert",
+      "ready": "Küldj tesztkérést az oldal kitöltéséhez",
+      "addProvider": "Adj hozzá egy szolgáltatót",
+      "addModels": "Adj hozzá modelleket",
+      "createRouter": "Hozz létre egy routert"
     }
   },
   "login": {
@@ -3178,6 +3211,10 @@
       "placeholderB": "ugyanaz mint A",
       "unknownToken": "Ismeretlen token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Token beillesztése"
+    },
     "presets": {
       "button": "Előbeállítások",
       "panelTitle": "Előbeállítások",
@@ -3241,10 +3278,6 @@
       "guardrailTokensTitle": "Örtorny bíró tokenek",
       "stop": "Leállítás",
       "inputPlaceholder": "Küldje az ugyanezt az üzenetet mindkét modellnek..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Token beillesztése"
     }
   },
   "help": {
@@ -3580,7 +3613,6 @@
   },
   "callConfig": {
     "title": "Hívás konfiguráció",
-    "hint": "Engedélyezze, hogy a router a becsült összetettség alapján állítsa be az erőforrásokat, a maximális kimeneti tokeneket és a részletességet minden kéréshez. Alapértelmezésben ki van kapcsolva: kikapcsolt állapotban a felső szintű hívás nem változik.",
     "fromProfileHint": "A hozzárendelt útválasztási profil konfigurációja látható. Szerkessze a profil oldalán.",
     "enable": "Hívás konfiguráció engedélyezése",
     "disabled": "A hívás konfiguráció ki van kapcsolva. A kérések a kliens által küldött paraméterekkel továbbításra kerülnek.",
@@ -3720,7 +3752,8 @@
     "outputThresholdUnused": "Nem használva",
     "outputThresholdsHint": "Opcionális. Számolják a kliens által kért kimeneti tokeneket (maximális tokenek): a bemenet és kimenet közül a magasabb szint érvényesül. Hagyja üresen, ha csak a bemeneti tokeneket akarja számolni.",
     "howTierOutput": "A kliens által kért kimeneti tokenek is számítanak ({{rules}} kimeneti tokenek). A két szint közül a magasabbat használjuk.",
-    "valuesCombined": "Irányelvekből kombinált értékek"
+    "valuesCombined": "Irányelvekből kombinált értékek",
+    "hint": "Engedélyezze, hogy a router a becsült összetettség alapján állítsa be az erőforrásokat, a maximális kimeneti tokeneket és a részletességet minden kéréshez. Alapértelmezésben ki van kapcsolva: kikapcsolt állapotban a felső szintű hívás nem változik."
   },
   "privacy": {
     "title": "Adatvédelem",

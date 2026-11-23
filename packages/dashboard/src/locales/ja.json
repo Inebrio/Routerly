@@ -405,7 +405,6 @@
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
-      "capturedText": "取得済みテキスト",
       "responseJson": "レスポンスJSON",
       "cacheEmbeddingCall": "キャッシュ埋め込み呼び出し",
       "fallbackAttempt": "フォールバック#{{attempt}}",
@@ -469,6 +468,7 @@
       "policiesFailed": "ポリシーが失敗し、ランキングから除外されました",
       "rankingAlgorithm": "ランキングアルゴリズム",
       "orchestratorRecap": "オーケストレーターランキング",
+      "capturedText": "取得済みテキスト",
       "compactor": {
         "check": "コンパクターチェック",
         "step": "COMPACTOR {{id}}",
@@ -527,6 +527,16 @@
       "previous": "前へ",
       "next": "次へ",
       "pageOf": "{{page}} / 全{{totalPages}}ページ"
+    },
+    "emptyDashboard": {
+      "periodTitle": "この期間のリクエストはありません",
+      "periodDescDate": "他の期間にはリクエストがありました。最新は{{date}}です。",
+      "periodDescGeneric": "期間を広げて以前のリクエストを表示してみてください。",
+      "showAll": "全期間を表示",
+      "openUsage": "Usageを開く",
+      "sendTest": "テストリクエストを送信",
+      "connectClient": "クライアントを接続する",
+      "needsPermission": "この操作を行う権限がありません。管理者に依頼してください。"
     }
   },
   "profile": {
@@ -858,9 +868,9 @@
         "noLimit": "制限なし",
         "maxAgeDays": "最大経過日数(日)",
         "maxSizeMb": "最大サイズ(MB)",
+        "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。",
         "traceContentRetention": "キャプチャしたテキストの保持期間（時間）",
-        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。",
-        "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。"
+        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。"
       },
       "internationalization": {
         "heading": "国際化",
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "期間",
-      "noTraffic": "選択した期間でこのルーターのトラフィックがありません。",
       "stats": {
         "savings": "節約",
         "vsPrefix": "vs",
@@ -1487,7 +1496,9 @@
         "reliability": "信頼性",
         "errorsAndBlocked": "{{errors}}エラー・{{blocked}}ブロック",
         "errorsAndBlocked_one": "{{errors}}エラー・{{blocked}}ブロック",
-        "errorsAndBlocked_other": "{{errors}}エラー・{{blocked}}ブロック"
+        "errorsAndBlocked_other": "{{errors}}エラー・{{blocked}}ブロック",
+        "notMeasuredValue": "計測されていません",
+        "passthroughHint": "Passthroughはトークンを読み取らずにレスポンスをそのまま転送します"
       },
       "tokens": {
         "input": "入力トークン:",
@@ -1525,7 +1536,8 @@
           "cost": "コスト",
           "p95Latency": "p95遅延",
           "errors": "エラー"
-        }
+        },
+        "empty": "モデルに到達した呼び出しはありません：すべて送信前にブロックされるか失敗しました。"
       },
       "compactor": {
         "heading": "コンパクターの処理内容",
@@ -1536,6 +1548,16 @@
           "summaryCost": "要約コスト"
         },
         "hint": "モデルのウィンドウに収まらなかったリクエストから除去されたトークン。要約コストはコンパクター自身の要約呼び出しに課金された額で、キャッシュされた要約は無料です。"
+      },
+      "emptyState": {
+        "neverTitle": "このルーターはまだリクエストを受け取っていません",
+        "neverDesc": "ここには、クライアントがこのルーターにリクエストを送信すると、ルーティングにかかるコストと節約、応答時間、信頼性、トラフィックの行き先になるモデルが表示されます。",
+        "noTargets": "まず、このルーターはリクエストを送信するためのモデルが必要です。",
+        "noToken": "まず、クライアントがこのルーターを呼び出すために使うトークンを作成してください。",
+        "readyToSend": "このページを埋めるには、テストリクエストを送信するかクライアントを接続してください。",
+        "configureRouting": "ルーティングを設定する",
+        "configureOrchestrator": "オーケストレータを設定する",
+        "createToken": "トークンを作成する"
       }
     },
     "general": {
@@ -1710,10 +1732,10 @@
         "ariaLabel": "オプティマイザープロファイル",
         "builtinLabel": "{{label}}(ビルトイン)",
         "hint": "ステップはプロファイルから来て、その変更に従います。プロファイルページで編集するか、カスタムに切り替えてコピーから開始します。",
-        "none": "プロファイルなし",
-        "noneHint": "このルーターでは最適化が実行されていません。カスタムに保存されたステップは保持されますが使用されません。",
         "disabledSuffix": "(無効)",
-        "thresholdSuffix": "、しきい値{{threshold}}"
+        "thresholdSuffix": "、しきい値{{threshold}}",
+        "none": "プロファイルなし",
+        "noneHint": "このルーターでは最適化が実行されていません。カスタムに保存されたステップは保持されますが使用されません。"
       },
       "customHint": "ドラッグして並び替え、トグルして有効にします。一部のオプティマイザーはしきい値を使用してトリム方法を制御します。",
       "saveButton": "オプティマイザーを保存",
@@ -1914,11 +1936,11 @@
         "ariaLabel": "セキュリティプロファイル",
         "builtinLabel": "{{label}}(ビルトイン)",
         "hint": "ガードレールとPIIポリシーはプロファイルから来て、その変更に従います。プロファイルページで編集するか、カスタムに切り替えてコピーから開始します。",
-        "none": "プロファイルなし",
-        "noneHint": "このルーターにはガードレールやPIIポリシーが適用されません。カスタムに保存されたルールは保持されますが使用されません。",
         "blockingSuffix": "、ブロック中",
         "disabledSuffix": "、無効",
-        "piiRedaction": "PII編集({{target}})"
+        "piiRedaction": "PII編集({{target}})",
+        "none": "プロファイルなし",
+        "noneHint": "このルーターにはガードレールやPIIポリシーが適用されません。カスタムに保存されたルールは保持されますが使用されません。"
       },
       "effective": {
         "title": "Applies on this router",
@@ -1936,14 +1958,14 @@
     },
     "profileDraft": {
       "pendingCustom": "未保存の変更：このRouterは独自のカスタム設定を使用します。保存するまで反映されません。",
-      "pendingNone": "未保存の変更: このルーターはプロファイルを使用しません。保存するまで何も適用されません。",
       "pendingProfile": "未保存の変更：このRouterはプロファイル「{{label}}」を使用します。保存するまで反映されません。",
       "discard": "変更を破棄",
       "startFromAria": "プロファイルからカスタム設定を開始",
       "startFromPlaceholder": "プロファイルから開始…",
       "startFromButton": "カスタムへコピー",
       "replaceConfirm": "これはエディター内のカスタム設定をプロファイルのコピーで置き換えます。保存したときのみ保存された設定が変更されます。",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "未保存の変更: このルーターはプロファイルを使用しません。保存するまで何も適用されません。"
     },
     "compactor": {
       "title": "Compactor",
@@ -2642,9 +2664,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "使用元: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "使用元: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2845,6 +2867,17 @@
     "connectCard": {
       "title": "クライアントを接続",
       "desc": "Claude Code、Codex、Cursor、および{{count}}その他をこのゲートウェイにポイント。"
+    },
+    "empty": {
+      "title": "Routerly はまだリクエストを処理していません",
+      "desc": "ここには、クライアントがルーターにリクエストを送信すると、コスト、トークン、節約、信頼性、最も使用されたモデルが表示されます。",
+      "noProvider": "まず、プロバイダーを追加してください。",
+      "noModels": "まず、ルーティング先に使用するモデルを追加してください。",
+      "noRouter": "まず、ルーターを作成してください。",
+      "ready": "このページを埋めるには、テストリクエストを送信してください。",
+      "addProvider": "プロバイダーを追加する",
+      "addModels": "モデルを追加する",
+      "createRouter": "ルーターを作成する"
     }
   },
   "login": {
@@ -3178,6 +3211,10 @@
       "placeholderB": "Aと同じ",
       "unknownToken": "不明なトークン"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "トークンを貼り付け"
+    },
     "presets": {
       "button": "プリセット",
       "panelTitle": "プリセット",
@@ -3241,10 +3278,6 @@
       "guardrailTokensTitle": "ガードレール判定トークン",
       "stop": "停止",
       "inputPlaceholder": "同じメッセージを両方のモデルに送信..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "トークンを貼り付け"
     }
   },
   "help": {
@@ -3580,7 +3613,6 @@
   },
   "callConfig": {
     "title": "呼び出し設定",
-    "hint": "ルーターが推定した複雑さに基づいて、各リクエストの労力、最大出力トークン数、冗長性を設定します。デフォルトはオフ：オフの場合、上流呼び出しは変更されません。",
     "fromProfileHint": "割り当てられたルーティングプロファイルの設定を表示しています。プロファイルページで編集してください。",
     "enable": "呼び出し設定を有効にする",
     "disabled": "呼び出し設定はオフです。リクエストはクライアントが送信したパラメータのまま転送されます。",
@@ -3720,7 +3752,8 @@
     "outputThresholdUnused": "使用されない",
     "outputThresholdsHint": "任意です。クライアントが要求する出力トークン数（max_tokens）をカウントします: 入力と出力のうち高い方の階層が採用されます。空欄にすると入力トークンのみをカウントします。",
     "howTierOutput": "クライアントが要求する出力トークンも考慮されます（{{rules}} の出力トークン）。入力と出力のうち高い方の階層が使用されます。",
-    "valuesCombined": "方針から結合された値"
+    "valuesCombined": "方針から結合された値",
+    "hint": "ルーターが推定した複雑さに基づいて、各リクエストの労力、最大出力トークン数、冗長性を設定します。デフォルトはオフ：オフの場合、上流呼び出しは変更されません。"
   },
   "privacy": {
     "title": "プライバシー",

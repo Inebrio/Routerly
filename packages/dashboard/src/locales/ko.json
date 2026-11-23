@@ -405,7 +405,6 @@
       },
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
-      "capturedText": "캡처된 텍스트",
       "responseJson": "response JSON",
       "cacheEmbeddingCall": "캐시 임베딩 호출",
       "fallbackAttempt": "대체 #{{attempt}}",
@@ -469,6 +468,7 @@
       "policiesFailed": "정책이 실패하여 순위에서 제외되었습니다",
       "rankingAlgorithm": "순위 알고리즘",
       "orchestratorRecap": "ORCHESTRATOR 순위",
+      "capturedText": "캡처된 텍스트",
       "compactor": {
         "check": "컴팩터 점검",
         "step": "COMPACTOR {{id}}",
@@ -527,6 +527,16 @@
       "previous": "이전",
       "next": "다음",
       "pageOf": "{{totalPages}} 페이지 중 {{page}} 페이지"
+    },
+    "emptyDashboard": {
+      "periodTitle": "이 기간에 요청이 없습니다",
+      "periodDescDate": "다른 기간에 요청이 있었습니다. 최신 요청은 {{date}}입니다.",
+      "periodDescGeneric": "더 넓은 기간을 선택해 이전 요청을 확인해보세요.",
+      "showAll": "전체 기간 보기",
+      "openUsage": "Usage 열기",
+      "sendTest": "테스트 요청 보내기",
+      "connectClient": "클라이언트 연결",
+      "needsPermission": "이 단계에 대한 권한이 없습니다: 관리자에게 문의하세요."
     }
   },
   "profile": {
@@ -858,9 +868,9 @@
         "noLimit": "제한 없음",
         "maxAgeDays": "최대 나이(일)",
         "maxSizeMb": "최대 크기(MB)",
+        "retentionHint": "이 며칠보다 오래되거나 이 크기를 초과하는 사용량/청구 기록은 활성 로그에서 삭제됩니다. 보존 제한이 없으려면 둘 다 비워두세요.",
         "traceContentRetention": "캡처된 텍스트 보관 기간(시간)",
-        "traceContentRetentionHint": "캡처된 프롬프트 및 응답 텍스트가 자동으로 삭제되기 전에 트레이스에 유지되는 시간입니다. 기본값 24. 0 = 저장하지 않음. 값을 줄일 경우 오래된 텍스트는 1분 이내 삭제됩니다.",
-        "retentionHint": "이 며칠보다 오래되거나 이 크기를 초과하는 사용량/청구 기록은 활성 로그에서 삭제됩니다. 보존 제한이 없으려면 둘 다 비워두세요."
+        "traceContentRetentionHint": "캡처된 프롬프트 및 응답 텍스트가 자동으로 삭제되기 전에 트레이스에 유지되는 시간입니다. 기본값 24. 0 = 저장하지 않음. 값을 줄일 경우 오래된 텍스트는 1분 이내 삭제됩니다."
       },
       "internationalization": {
         "heading": "국제화",
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "기간",
-      "noTraffic": "선택한 기간에 이 라우터의 트래픽이 없습니다.",
       "stats": {
         "savings": "절약",
         "vsPrefix": "vs",
@@ -1487,7 +1496,9 @@
         "reliability": "안정성",
         "errorsAndBlocked": "{{errors}}개 오류 · {{blocked}}개 차단됨",
         "errorsAndBlocked_one": "{{errors}}개 오류 · {{blocked}}개 차단됨",
-        "errorsAndBlocked_other": "{{errors}}개 오류 · {{blocked}}개 차단됨"
+        "errorsAndBlocked_other": "{{errors}}개 오류 · {{blocked}}개 차단됨",
+        "notMeasuredValue": "측정되지 않음",
+        "passthroughHint": "Passthrough는 토큰을 읽지 않고 응답을 그대로 전달합니다"
       },
       "tokens": {
         "input": "입력 토큰:",
@@ -1525,7 +1536,8 @@
           "cost": "비용",
           "p95Latency": "p95 레이턴시",
           "errors": "오류"
-        }
+        },
+        "empty": "모델에 도달한 호출이 없습니다: 모두 전송되기 전에 차단되었거나 실패했습니다."
       },
       "compactor": {
         "heading": "압축기 작업 내역",
@@ -1536,6 +1548,16 @@
           "summaryCost": "요약 비용"
         },
         "hint": "모델 최대 창에 맞지 않아 제거된 요청의 토큰 수입니다. 요약 비용은 압축기의 자체 요약 호출에 청구된 비용이며, 캐시된 요약은 비용이 들지 않습니다."
+      },
+      "emptyState": {
+        "neverTitle": "이 라우터는 아직 요청을 받지 않았습니다",
+        "neverDesc": "클라이언트가 이 라우터에 요청을 보내면, 이곳에서 라우팅 비용과 절감액, 응답 시간, 신뢰성 및 트래픽이 향하는 모델들을 확인할 수 있습니다.",
+        "noTargets": "먼저, 라우터에 요청을 보낼 모델을 추가하세요.",
+        "noToken": "먼저, 클라이언트가 이 라우터를 호출할 때 사용할 토큰을 생성하세요.",
+        "readyToSend": "테스트 요청을 보내거나 클라이언트를 연결해 이 페이지를 채우세요.",
+        "configureRouting": "라우팅 구성",
+        "configureOrchestrator": "오케스트레이터 구성",
+        "createToken": "토큰 생성"
       }
     },
     "general": {
@@ -1710,10 +1732,10 @@
         "ariaLabel": "최적화기 프로필",
         "builtinLabel": "{{label}}(기본 제공)",
         "hint": "단계는 프로필에서 나오며 변경 사항을 따릅니다. 프로필 페이지에서 편집하거나 사용자 정의로 전환하여 복사본에서 시작하세요.",
-        "none": "프로필 없음",
-        "noneHint": "이 라우터에서는 옵티마이저가 실행되지 않습니다. Custom에 저장된 단계는 유지되지만 사용되지 않습니다.",
         "disabledSuffix": "(비활성화됨)",
-        "thresholdSuffix": ", 임계값 {{threshold}}"
+        "thresholdSuffix": ", 임계값 {{threshold}}",
+        "none": "프로필 없음",
+        "noneHint": "이 라우터에서는 옵티마이저가 실행되지 않습니다. Custom에 저장된 단계는 유지되지만 사용되지 않습니다."
       },
       "customHint": "끌어서 재정렬하고 토글하여 활성화합니다. 일부 최적화기는 임계값을 사용하여 트리밍 공격성을 제어합니다.",
       "saveButton": "최적화기 저장",
@@ -1914,11 +1936,11 @@
         "ariaLabel": "보안 프로필",
         "builtinLabel": "{{label}}(기본 제공)",
         "hint": "가드레일 및 개인정보 정책은 프로필에서 나오며 변경 사항을 따릅니다. 프로필 페이지에서 편집하거나 사용자 정의로 전환하여 복사본에서 시작하세요.",
-        "none": "프로필 없음",
-        "noneHint": "이 라우터에는 Guardrail과 PII 정책이 적용되지 않습니다. 사용자 지정에 저장된 규칙은 유지되지만 사용되지 않습니다.",
         "blockingSuffix": ", 차단 중",
         "disabledSuffix": ", 비활성화됨",
-        "piiRedaction": "개인정보 수정({{target}})"
+        "piiRedaction": "개인정보 수정({{target}})",
+        "none": "프로필 없음",
+        "noneHint": "이 라우터에는 Guardrail과 PII 정책이 적용되지 않습니다. 사용자 지정에 저장된 규칙은 유지되지만 사용되지 않습니다."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1936,14 +1958,14 @@
     },
     "profileDraft": {
       "pendingCustom": "저장되지 않은 변경 사항: 이 Router는 자체 맞춤 설정을 사용합니다. 저장할 때까지 적용되지 않습니다.",
-      "pendingNone": "저장되지 않은 변경 사항: 이 라우터는 프로필 없이 사용됩니다. 저장할 때까지 아무 것도 적용되지 않습니다.",
       "pendingProfile": "저장되지 않은 변경 사항: 이 라우터는 프로필 “{{label}}”을(를) 사용합니다. 저장할 때까지 적용되지 않습니다.",
       "discard": "변경 사항 취소",
       "startFromAria": "프로필에서 사용자 설정 시작",
       "startFromPlaceholder": "프로필에서 시작…",
       "startFromButton": "사용자 설정에 복사",
       "replaceConfirm": "이 작업은 편집기에 있는 사용자 설정을 프로필 복사본으로 대체합니다. 저장할 때만 저장된 설정이 변경됩니다.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "저장되지 않은 변경 사항: 이 라우터는 프로필 없이 사용됩니다. 저장할 때까지 아무 것도 적용되지 않습니다."
     },
     "compactor": {
       "title": "Compactor",
@@ -2642,9 +2664,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "사용처: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "사용처: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2845,6 +2867,17 @@
     "connectCard": {
       "title": "클라이언트 연결",
       "desc": "Claude Code, Codex, Cursor 및 {{count}}개 더를 이 게이트웨이에 가리킵니다."
+    },
+    "empty": {
+      "title": "Routerly는 아직 요청을 처리하지 않았습니다",
+      "desc": "클라이언트가 라우터에 요청을 보내면, 여기에서 비용, 토큰, 절감액, 신뢰성 및 가장 많이 사용된 모델들을 확인할 수 있습니다.",
+      "noProvider": "먼저 프로바이더를 추가하세요.",
+      "noModels": "먼저 라우팅할 모델을 추가하세요.",
+      "noRouter": "먼저 라우터를 생성하세요.",
+      "ready": "테스트 요청을 보내 이 페이지를 채우세요.",
+      "addProvider": "프로바이더 추가",
+      "addModels": "모델 추가",
+      "createRouter": "라우터 생성"
     }
   },
   "login": {
@@ -3178,6 +3211,10 @@
       "placeholderB": "A와 동일",
       "unknownToken": "알 수 없는 토큰"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "토큰 붙여넣기"
+    },
     "presets": {
       "button": "프리셋",
       "panelTitle": "프리셋",
@@ -3241,10 +3278,6 @@
       "guardrailTokensTitle": "가드레일 판사 토큰",
       "stop": "중지",
       "inputPlaceholder": "동일한 메시지를 두 모델로 보내기..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "토큰 붙여넣기"
     }
   },
   "help": {
@@ -3580,7 +3613,6 @@
   },
   "callConfig": {
     "title": "호출 구성",
-    "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다.",
     "fromProfileHint": "지정된 라우팅 프로필의 구성을 표시합니다. 프로필 페이지에서 편집하세요.",
     "enable": "호출 구성 활성화",
     "disabled": "호출 구성은 꺼져 있습니다. 요청은 클라이언트가 보낸 매개변수로 전달됩니다.",
@@ -3720,7 +3752,8 @@
     "outputThresholdUnused": "사용 안 함",
     "outputThresholdsHint": "선택사항입니다. 클라이언트가 요청한 출력 토큰 수(최대 토큰)를 계산합니다: 입력과 출력 중 높은 쪽의 티어가 적용됩니다. 비워두면 입력 토큰만 계산됩니다.",
     "howTierOutput": "클라이언트가 요청한 출력 토큰도 계산됩니다 ({{rules}} 출력 토큰). 두 티어 중 더 높은 것이 사용됩니다.",
-    "valuesCombined": "정책들로부터 결합된 값"
+    "valuesCombined": "정책들로부터 결합된 값",
+    "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다."
   },
   "privacy": {
     "title": "개인정보 보호",
