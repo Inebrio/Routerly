@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Edit2, Copy, Eye, Layers, ShieldOff } from 'lucide-react';
 import {
   getProfiles, deleteProfile,
@@ -9,6 +9,7 @@ import {
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
+import { RouterSectionTabs, PROFILES_URL } from '../components/RouterSectionTabs';
 
 export const KIND_LABELS: Record<ProfileKind, string> = {
   routing: 'Routing',
@@ -52,7 +53,11 @@ export function ProfilesPage() {
   const canManage = can('profiles:manage');
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [kind, setKind] = useState<ProfileKind>('routing');
+  // The kind lives in the URL so coming back from a profile lands on the same tab.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const kindParam = searchParams.get('kind') as ProfileKind;
+  const kind: ProfileKind = KINDS.includes(kindParam) ? kindParam : 'routing';
+  const setKind = (k: ProfileKind) => setSearchParams(k === 'routing' ? {} : { kind: k }, { replace: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
@@ -112,9 +117,10 @@ export function ProfilesPage() {
   return (
     <>
       <div className="page-header" style={{ paddingBottom: 0 }}>
-        <h1>{t('profiles.list.title')}</h1>
+        <h1>{t('routers.list.title')}</h1>
         <p>{t('profiles.list.subtitle')}</p>
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
+        <RouterSectionTabs />
+        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 16 }}>
           {KINDS.map(k => (
             <button key={k} style={tabStyle(k)} onClick={() => setKind(k)} aria-pressed={kind === k}>
               {KIND_LABELS[k]}
@@ -139,7 +145,7 @@ export function ProfilesPage() {
                 {KIND_DESCRIPTIONS[kind]}
               </span>
               {canManage && (
-                <button className="btn btn-primary" onClick={() => navigate(`/dashboard/profiles/new?kind=${kind}`)}>
+                <button className="btn btn-primary" onClick={() => navigate(`${PROFILES_URL}/new?kind=${kind}`)}>
                   <Plus size={16} /> {t('profiles.list.newProfile', { kind: KIND_LABELS[kind] })}
                 </button>
               )}
@@ -173,7 +179,7 @@ export function ProfilesPage() {
                   </thead>
                   <tbody>
                     {visible.map(p => (
-                      <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/dashboard/profiles/${p.id}`)}>
+                      <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`${PROFILES_URL}/${p.id}`)}>
                         <td>{p.label}</td>
                         <td><span className={`badge badge-${p.builtin ? 'success' : 'custom'}`}>{p.builtin ? t('profiles.list.builtin') : t('profiles.list.custom')}</span></td>
                         <td><span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{profileSummary(p, s => t(`profiles.form.selector.${s === 'weighted-random' ? 'weightedRandom' : s}`))}</span></td>
@@ -181,7 +187,7 @@ export function ProfilesPage() {
                         <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={e => e.stopPropagation()}>
                           <button
                             className="btn-icon"
-                            onClick={() => navigate(`/dashboard/profiles/${p.id}`)}
+                            onClick={() => navigate(`${PROFILES_URL}/${p.id}`)}
                             title={p.builtin || !canManage ? t('profiles.list.view') : t('profiles.list.edit')}
                           >
                             {p.builtin || !canManage ? <Eye size={15} /> : <Edit2 size={15} />}
@@ -189,7 +195,7 @@ export function ProfilesPage() {
                           {canManage && (
                             <button
                               className="btn-icon"
-                              onClick={() => navigate(`/dashboard/profiles/new?base=${encodeURIComponent(p.id)}`)}
+                              onClick={() => navigate(`${PROFILES_URL}/new?base=${encodeURIComponent(p.id)}`)}
                               title={t('profiles.list.clone')}
                             >
                               <Copy size={15} />

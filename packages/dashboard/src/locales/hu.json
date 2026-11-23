@@ -2140,7 +2140,11 @@
         "edit": "Szerkesztés",
         "remove": "Eltávolítás",
         "sync": "Modellek szinkronizálása a katalógusból",
-        "syncOff": "A katalógus szinkronizálás ki van kapcsolva ennél a kapcsolódásnál. Kapcsold be a kapcsolódás beállításaiban."
+        "syncOff": "A katalógus szinkronizálás ki van kapcsolva ennél a kapcsolódásnál. Kapcsold be a kapcsolódás beállításaiban.",
+        "disable": "Kapcsolat letiltása",
+        "enable": "Kapcsolat engedélyezése",
+        "disableHint": "Ez a szolgáltatókapcsolat ki van kapcsolva: az összes modellje kilép az útválasztásból és végrehajtásból. Semmi sem törlődik; újra engedélyezheti.",
+        "enableHint": "Ez a kapcsolat vissza van kapcsolva: az engedélyezett modelljei visszatérnek az útválasztáshoz."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2152,7 +2156,8 @@
         "done": "{{label}} szinkronizálva: {{added}} hozzáadva, {{unavailable}} nem elérhető, {{restored}} visszaállítva, {{skipped}} kihagyva.",
         "catalogUnavailable": "{{label}}: a katalógus jelenleg nem elérhető, semmi sem változott.",
         "failed": "Katalógus szinkronizálás sikertelen"
-      }
+      },
+      "disableConfirm": "Letiltja a \"{{label}}\" kapcsolatot? Az összes modellje leáll az útválasztók és a gateway használatával, amíg újra nem engedélyezi. A modellek, hitelesítő adatok és beállítások megmaradnak. Az útválasztók, amelyeknek nincs más jelöltje, hibával válaszolnak."
     },
     "form": {
       "backToConnections": "Vissza a Kapcsolatokhoz",

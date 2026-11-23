@@ -37,6 +37,7 @@ export function ConnectionDetailPage() {
   const [hasCatalog, setHasCatalog] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDisable, setConfirmDisable] = useState(false);
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
@@ -131,6 +132,7 @@ export function ConnectionDetailPage() {
   }
 
   async function handleToggle(c: Connection) {
+    setConfirmDisable(false);
     setError('');
     try {
       const updated = await updateConnection(c.id, { enabled: !c.enabled });
@@ -173,8 +175,8 @@ export function ConnectionDetailPage() {
           <div className="toolbar" style={{ marginBottom: 16 }}>
             <div className="toolbar-actions" style={{ flexWrap: 'wrap' }}>
               <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} className="btn btn-secondary"><Edit2 size={14} /> {t('connections.list.actions.edit')}</Link>
-              <button type="button" className="btn btn-secondary" onClick={() => void handleToggle(conn)}>
-                {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('models.page.state.disableRow') : t('models.page.state.enableRow')}
+              <button type="button" className="btn btn-secondary" title={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(true) : void handleToggle(conn))}>
+                {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')}
               </button>
               <button type="button" className="btn btn-secondary" disabled={!conn.catalogSync || syncing} title={conn.catalogSync ? undefined : t('connections.list.actions.syncOff')} onClick={() => void handleSync(conn)}>
                 {syncing ? <span className="spinner" role="status" aria-label={t('connections.list.actions.sync')} /> : <RefreshCw size={14} />} {t('connections.list.actions.sync')}
@@ -217,6 +219,7 @@ export function ConnectionDetailPage() {
           </>
         )}
       </div>
+      {confirmDisable && <ConfirmDialog message={t('connections.list.disableConfirm', { label: conn.label })} confirmLabel={t('connections.list.actions.disable')} onConfirm={() => void handleToggle(conn)} onCancel={() => setConfirmDisable(false)} />}
       {confirmDelete && <ConfirmDialog message={t('connections.list.deleteConfirm', { label: conn.label })} onConfirm={() => void handleDelete(conn)} onCancel={() => setConfirmDelete(false)} />}
     </>
   );

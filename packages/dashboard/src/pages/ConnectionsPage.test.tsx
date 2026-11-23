@@ -133,17 +133,21 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     expect((await screen.findByRole('link', { name: 'Edit My OpenAI' })).getAttribute('href')).toBe('/dashboard/connections/c1/edit');
     expect(screen.getByRole('link', { name: 'Models My OpenAI' }).getAttribute('href')).toBe('/dashboard/connections/c1');
     expect(screen.getByRole('link', { name: /Add connection/i }).getAttribute('href')).toBe('/dashboard/connections/new');
-    expect(screen.getByRole('button', { name: 'Disable My OpenAI' })).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Enable Off one' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Disable connection My OpenAI' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Enable connection Off one' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Remove My OpenAI' })).not.toBeNull();
   });
 
   it('enables/disables a connection from the row', async () => {
     mockUpdateConnection.mockResolvedValue({ ...makeConnection(), enabled: false });
     renderList();
-    await userEvent.click(await screen.findByRole('button', { name: 'Disable My OpenAI' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Disable connection My OpenAI' }));
+    // ROUT-861: the effect is explained and nothing happens until confirmed
+    expect(screen.getByText(/All its models stop being used/)).not.toBeNull();
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Confirm'));
     await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', { enabled: false }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Enable My OpenAI' })).not.toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Enable connection My OpenAI' })).not.toBeNull());
   });
 
   it('removes after confirming; cancel does nothing; failure is shown', async () => {
@@ -240,7 +244,7 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     await waitFor(() => expect(screen.queryByRole('link', { name: /Import from the catalog/ })).not.toBeNull());
     expect(screen.getByRole('link', { name: /Import from the catalog/ }).getAttribute('href')).toBe('/dashboard/models/discover?connection=c1');
     expect(screen.getByRole('button', { name: /Sync/ })).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Disable' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Disable connection' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Remove' })).not.toBeNull();
     expect(screen.getByRole('link', { name: 'Edit gpt-a' }).getAttribute('href')).toBe('/dashboard/models/gpt-a?from=connection&connection=c1');
     expect(screen.getByRole('link', { name: /Back to Connections/ }).getAttribute('href')).toBe('/dashboard/connections');
@@ -317,9 +321,10 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
   it('disables the connection', async () => {
     mockUpdateConnection.mockResolvedValue({ ...makeConnection(), enabled: false });
     renderDetail();
-    await userEvent.click(await screen.findByRole('button', { name: 'Disable' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Disable connection' }));
+    await userEvent.click(screen.getByText('Confirm'));
     await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', { enabled: false }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Enable' })).not.toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Enable connection' })).not.toBeNull());
   });
 
   it('syncs and shows the summary; Sync is disabled when catalog sync is off', async () => {

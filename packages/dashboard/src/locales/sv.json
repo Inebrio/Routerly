@@ -2140,7 +2140,11 @@
         "edit": "Redigera",
         "remove": "Ta bort",
         "sync": "Synkronisera modeller från katalogen",
-        "syncOff": "Katalogsynk för denna anslutning är avstängd. Aktivera den i anslutningsinställningarna."
+        "syncOff": "Katalogsynk för denna anslutning är avstängd. Aktivera den i anslutningsinställningarna.",
+        "disable": "Inaktivera anslutning",
+        "enable": "Aktivera anslutning",
+        "disableHint": "Stänger av den här leverantörsanslutningen: alla dess modeller lämnar routing och exekvering. Ingenting tas bort; du kan aktivera den igen.",
+        "enableHint": "Slår på den här anslutningen igen: dess aktiverade modeller återgår till routing."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2152,7 +2156,8 @@
         "done": "{{label}} synkroniserad: {{added}} tillagd, {{unavailable}} otillgänglig, {{restored}} återställd, {{skipped}} hoppas över.",
         "catalogUnavailable": "{{label}}: katalogen är inte tillgänglig just nu, inget ändrat.",
         "failed": "Katalogsynk misslyckades"
-      }
+      },
+      "disableConfirm": "Inaktivera anslutning \"{{label}}\"? Alla dess modeller slutar användas av routrar och gateway tills du aktiverar den igen. Modeller, autentiseringsuppgifter och inställningar behålls. Routrar utan andra kandidater svarar med ett fel."
     },
     "form": {
       "backToConnections": "Tillbaka till anslutningar",

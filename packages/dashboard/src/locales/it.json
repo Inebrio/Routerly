@@ -2140,7 +2140,11 @@
         "edit": "Modifica",
         "remove": "Rimuovi",
         "sync": "Sincronizza i modelli dal catalogo",
-        "syncOff": "La sincronizzazione col catalogo è disattivata per questa connessione. Attivala nelle impostazioni della connessione."
+        "syncOff": "La sincronizzazione col catalogo è disattivata per questa connessione. Attivala nelle impostazioni della connessione.",
+        "disable": "Disabilita connessione",
+        "enable": "Abilita connessione",
+        "disableHint": "Spegne questa connessione al provider: tutti i suoi modelli escono dal routing e dall'esecuzione. Non viene cancellato nulla; puoi riabilitarla.",
+        "enableHint": "Riaccende questa connessione: i suoi modelli abilitati tornano nel routing."
       },
       "counts": {
         "new": "{{count}} nuovo",
@@ -2152,7 +2156,8 @@
         "done": "{{label}} sincronizzata: {{added}} aggiunti, {{unavailable}} non disponibili, {{restored}} ripristinati, {{skipped}} saltati.",
         "catalogUnavailable": "{{label}}: il catalogo non è disponibile al momento, nulla è cambiato.",
         "failed": "Sincronizzazione col catalogo non riuscita"
-      }
+      },
+      "disableConfirm": "Disabilitare la connessione \"{{label}}\"? Tutti i suoi modelli non saranno più usati da router e gateway finché non la riabiliti. Modelli, credenziali e impostazioni restano. I router senza altri candidati risponderanno con un errore."
     },
     "form": {
       "backToConnections": "Torna alle connessioni",

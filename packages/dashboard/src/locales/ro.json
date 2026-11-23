@@ -2140,7 +2140,11 @@
         "edit": "Editează",
         "remove": "Elimină",
         "sync": "Sincronizează modelele din catalog",
-        "syncOff": "Sincronizarea catalogului este oprită pentru această conexiune. Activeaz-o în setările conexiunii."
+        "syncOff": "Sincronizarea catalogului este oprită pentru această conexiune. Activeaz-o în setările conexiunii.",
+        "disable": "Dezactivează conexiunea",
+        "enable": "Activează conexiunea",
+        "disableHint": "Dezactivează această conexiune a furnizorului: toate modelele sale părăsesc rutarea și execuția. Nimic nu este șters; o poți activa din nou.",
+        "enableHint": "Reactivează această conexiune: modelele activate revin la rutare."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2152,7 +2156,8 @@
         "done": "{{label}} sincronizat: {{added}} adăugate, {{unavailable}} indisponibile, {{restored}} restaurate, {{skipped}} sărite.",
         "catalogUnavailable": "{{label}}: catalogul nu este disponibil momentan, nimic nu s-a schimbat.",
         "failed": "Sincronizare catalog eșuată"
-      }
+      },
+      "disableConfirm": "Dezactivezi conexiunea \"{{label}}\"? Toate modelele sale nu vor mai fi folosite de routere și gateway până când o vei activa din nou. Modelele, acreditările și setările sunt păstrate. Routerele fără alți candidați vor răspunde cu o eroare."
     },
     "form": {
       "backToConnections": "Înapoi la conexiuni",

@@ -1348,7 +1348,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         connections.push({
           id: newDedicatedId,
           providerId: provider,
-          label: req.body.name ?? newId,
+          label: suggestConnectionLabel(provider, getProviderDescriptor(provider)?.label, connections.map(c => c.label)),
           endpoint: endpoint ?? '',
           credentials: credentialUpdates,
           enabled: true,
@@ -1357,7 +1357,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         connections[dedIdx] = {
           ...connections[dedIdx]!,
           providerId: provider,
-          label: req.body.name ?? connections[dedIdx]!.label,
           ...(endpoint !== undefined ? { endpoint } : {}),
           credentials: { ...connections[dedIdx]!.credentials, ...credentialUpdates },
         };

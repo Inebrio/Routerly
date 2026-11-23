@@ -267,6 +267,13 @@ describe('connections edit', () => {
     });
   });
 
+  it('explains the effect of --no-enabled (ROUT-861)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', providerId: 'openai', label: 'M', enabled: false });
+    const cmd = makeConnectionsCommand();
+    await cmd.parseAsync(['node', 'routerly', 'edit', 'c1', '--no-enabled']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('out of routing'));
+  });
+
   it('PATCHes providerName when --provider-name is passed', async () => {
     mockApi.mockResolvedValueOnce({ id: 'c1', providerId: 'custom', label: 'DS', enabled: true });
     const cmd = makeConnectionsCommand();
