@@ -790,11 +790,27 @@ describe('Provider and model routes keep working', () => {
     expect(document.querySelector('.sidebar-nav .nav-item.active .nav-label')?.textContent).toBe('Providers');
   });
 
-  it('detail/form routes have no tabs', async () => {
-    window.history.pushState({}, '', '/dashboard/models/new');
+  it('the Connections list is the first Provider tab, active on its URL (ROUT-859)', async () => {
+    window.history.pushState({}, '', '/dashboard/connections');
     window.dispatchEvent(new PopStateEvent('popstate'));
     renderApp();
-    await screen.findByText('ModelFormPage');
+    await screen.findByText('ConnectionsPage');
+    expect(screen.getByRole('heading', { level: 1, name: 'Providers' })).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map(t => t.textContent)).toEqual(['Connections', 'Models']);
+    expect(tabs[0]!.getAttribute('aria-current')).toBe('page');
+    expect(tabs[1]!.getAttribute('aria-current')).toBeNull();
+    expect(tabs[1]!.getAttribute('href')).toBe('/dashboard/models');
+  });
+
+  it.each([
+    ['/dashboard/models/new', 'ModelFormPage'],
+    ['/dashboard/connections/new', 'ConnectionFormPage'],
+  ])('detail/form route %s has no tabs', async (url, page) => {
+    window.history.pushState({}, '', url);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    await screen.findByText(page);
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
   });
 });

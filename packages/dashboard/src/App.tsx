@@ -601,13 +601,17 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="overview" replace /> },
           { path: 'overview', element: <OverviewPage /> },
-          { element: <ProvidersLayout />, children: [
-            { path: 'models', element: <ModelsPage /> },
-            ] },
+          // Provider section: the two list pages are its tabs; detail/form pages stay outside.
+          {
+            element: <ProvidersLayout />,
+            children: [
+              { path: 'connections', element: <ConnectionsPage /> },
+              { path: 'models', element: <ModelsPage /> },
+            ],
+          },
           { path: 'models/discover', element: <ModelDiscoveryPage /> },
           { path: 'models/new', element: <ModelFormPage /> },
           { path: 'models/:id', element: <ModelFormPage /> },
-          { path: 'connections', element: <ConnectionsPage /> },
           { path: 'connections/new', element: <ConnectionFormPage /> },
           { path: 'connections/:id', element: <ConnectionDetailPage /> },
           { path: 'connections/:id/edit', element: <ConnectionFormPage /> },
