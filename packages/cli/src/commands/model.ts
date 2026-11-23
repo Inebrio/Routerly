@@ -34,7 +34,7 @@ export function limitWindowLabel(l: Limit): string {
 export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; scope?: string; reference?: string }
 
 /** Compact capability summary: declared-true keys as-is, declared-false keys as `!key`; undeclared keys are omitted. */
-function capabilitiesLabel(caps: ModelCapabilities | undefined): string {
+function capabilitiesLabel(caps: ModelCapabilities | null | undefined): string {
   const c = normalizeCapabilities(caps);
   if (!c) return '';
   return CAPABILITY_KEYS.filter(k => c[k] !== undefined).map(k => (c[k] ? k : chalk.red(`!${k}`))).join(', ');
@@ -359,6 +359,12 @@ Examples:
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));
       const caps = capabilitiesLabel(m.capabilities);
       if (caps) console.log(line('Capabilities', caps));
+      if (caps && m.catalogDefaults?.capabilities && !m.fieldOverrides?.capabilities) {
+        const srcs = m.catalogDefaults.capabilitySources ?? {};
+        for (const k of CAPABILITY_KEYS) {
+          if (normalizeCapabilities(m.capabilities)?.[k] !== undefined) console.log(line(`  ${k} source`, srcs[k] ?? chalk.gray('not declared')));
+        }
+      }
       if (isDecisionModel(m)) console.log(line('Kind', 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.'));
 
       console.log(line('Conformance', conformanceLabel(m.conformance)));
@@ -373,11 +379,15 @@ Examples:
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
-      const modelLimits = (m as ModelConfig & { limits?: Limit[] }).limits ?? [];
-      console.log(chalk.bold('\nLimits:'));
+      // Own limits win; otherwise the ones the catalog declares (with their source), like the dashboard.
+      const ownLimits = (m as ModelConfig & { limits?: Limit[] }).limits ?? [];
+      const catalogLimits = m.catalogDefaults?.limits ?? [];
+      const modelLimits = ownLimits.length > 0 ? ownLimits : catalogLimits;
+      console.log(chalk.bold(`\nLimits${ownLimits.length === 0 && catalogLimits.length > 0 ? ' (from catalog)' : ''}:`));
       if (modelLimits.length === 0) console.log(line('Limits', '-'));
       for (const l of modelLimits) {
-        console.log(`  ${l.metric} ${l.windowType === 'period' ? l.period : `rolling ${l.rollingAmount} ${l.rollingUnit}`} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}`);
+        const ref = ownLimits.length === 0 && l.reference ? chalk.gray(` (${l.reference})`) : '';
+        console.log(`  ${l.metric} ${limitWindowLabel(l)} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}${ref}`);
       }
 
       // Catalog tracking section
@@ -389,6 +399,8 @@ Examples:
       printPrivacy(m.privacy);
       console.log(chalk.bold('\nPrivacy (effective):'));
       printPrivacy(m.effectivePrivacy);
+      console.log(chalk.gray('  Your declaration, not a verification. A router with privacy requirements uses it to pick destinations;'));
+      console.log(chalk.gray('  see which routers accept this model with: routerly router privacy show <router>'));
 
       console.log(chalk.bold('\nCatalog tracking:'));
       if (overriddenKeys.length > 0) {
@@ -549,7 +561,7 @@ Examples:
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
-    .option('--privacy <json|@file>', 'Privacy metadata override (retention, training, region claims): inline JSON or @path')
+    .option('--privacy <json|@file>', 'Privacy claims you declare for this model (retention, training, region; each with source, verifiedAt, optional expiresAt - default 365 days - and reference): inline JSON or @path. Overrides the connection per property; routers with privacy requirements use it')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
       inputPrice?: string; outputPrice?: string; dailyBudget?: string; monthlyBudget?: string;

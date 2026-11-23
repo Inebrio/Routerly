@@ -22,7 +22,8 @@ import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
 import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
 import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
-import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
+import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
+import { decideCallConfig } from './call-config-policies.js';
 
 function te(panel: TracePanel, message: string, details: Record<string, unknown>): TraceEntry {
   return { panel, message, details };
@@ -108,6 +109,7 @@ export async function scoreCandidates(
   const allModels: ModelConfig[] = await listEffectiveModels();
   const missingModelIds: string[] = [];
   const decisionModelIds: string[] = [];
+  const embeddingModelIds: string[] = [];
   let candidates: CandidateModel[] = router.models
     .filter(ref => ref.modelId !== PASSTHROUGH_MODEL_ID)
     .map(ref => {
@@ -119,6 +121,11 @@ export async function scoreCandidates(
       // A decision model answers predefined questions and cannot serve chat.
       if (isDecisionModel(model)) {
         decisionModelIds.push(ref.modelId);
+        return null;
+      }
+      // An embedding model is kept in the router for /v1/embeddings clients: it never serves chat.
+      if (model.capabilities?.embedding === true) {
+        embeddingModelIds.push(ref.modelId);
         return null;
       }
       return { model, ...(ref.prompt !== undefined ? { prompt: ref.prompt } : {}), ...(ref.thresholds !== undefined ? { thresholds: ref.thresholds } : {}) };
@@ -134,6 +141,10 @@ export async function scoreCandidates(
 
   if (decisionModelIds.length > 0) {
     log?.warn({ routerId: router.id, decisionModelIds }, 'routing: router references decision models, skipped');
+  }
+
+  if (candidates.length === 0 && embeddingModelIds.length > 0) {
+    throw new Error(`no_models_available: router has only embedding models (${embeddingModelIds.join(', ')}); add a chat model to serve chat requests`);
   }
 
   if (candidates.length === 0) {
@@ -461,10 +472,15 @@ export async function routeRequest(
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   const picked = pickCallConfig(profile);
-  const callDecision = picked ? decideCallTier(request, picked.config, picked.source) : undefined;
+  // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
+  // each with its own deadline; the decision never throws.
+  const callDecisionPromise = picked
+    ? decideCallConfig(request, picked.config, picked.source, { router, log, emit, token, traceId, privacy: privacyExtra })
+    : undefined;
   // Adds the call decision and its trace entry to a finished route (bypass and scored alike).
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
     result = { ...result, fallbackStrategy: profile.fallbackStrategy };
+    const callDecision = await callDecisionPromise;
     if (!callDecision) return result;
     const all = await listEffectiveModels();
     const entry = te('router-response', 'router:call-config', callConfigTraceDetails(

@@ -64,6 +64,13 @@ export function uninstallPaths(dir, fallbackFiles) {
   return out;
 }
 
+/** Parent directories of the uninstalled paths, deepest first: the only ones uninstall may remove (when left empty). */
+export function installedDirs(paths) {
+  const dirs = new Set();
+  for (const p of paths) for (let d = path.posix.dirname(p); d !== '.'; d = path.posix.dirname(d)) dirs.add(d);
+  return [...dirs].sort((a, b) => b.split('/').length - a.split('/').length);
+}
+
 /** True when the environment says an automated test is running: install tests must then use a sandbox. */
 export function isTestRun(env) {
   return env.ROUTERLY_INSTALL_TEST === '1' || !!env.VITEST || env.NODE_ENV === 'test';

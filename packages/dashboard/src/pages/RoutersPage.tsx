@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Trash2, FolderOpen, Pencil } from 'lucide-react';
+import { Plus, Trash2, FolderOpen, Pencil, Plug } from 'lucide-react';
 import { getRouters, deleteRouter, type Router, type RouterKind } from '../api';
 import { EffectivePolicies } from '../components/EffectivePolicies';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -126,6 +126,9 @@ export function RoutersPage() {
                       {/* The row opens the router Dashboard; the pencil goes straight to the settings form. */}
                       <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/${p.id}/general`)} title={t('routers.list.editRouter')}>
                         <Pencil size={15} />
+                      </button>
+                      <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/${p.id}/connect`)} title={t('routers.list.connectRouter')}>
+                        <Plug size={15} />
                       </button>
                       {canWrite && (
                         <button className="btn-icon danger" onClick={() => handleDelete(p.id)} title={t('routers.list.deleteRouter')}>

@@ -22,6 +22,7 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   fireworks: 'https://api.fireworks.ai/inference/v1',
   cerebras: 'https://api.cerebras.ai/v1',
   deepinfra: 'https://api.deepinfra.com/v1/openai',
+  zerogpu: 'https://api.zerogpu.ai/v1',
   typesafe: 'https://api.typesafe.ai/v1',
 };
 

@@ -6,7 +6,7 @@ interface AuthCtx {
   user: AuthUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ requiresTotp: true; userId: string } | void>;
-  loginDirect: (token: string, user: AuthUser) => void;
+  loginDirect: (token: string, user: AuthUser, refreshToken?: string) => void;
   logout: () => void;
   updateUser: (partial: Partial<AuthUser>) => void;
   can: (permission: string) => boolean;
@@ -62,8 +62,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(user);
   }
 
-  function loginDirect(token: string, user: AuthUser) {
+  function loginDirect(token: string, user: AuthUser, refreshToken?: string) {
     localStorage.setItem('lr_token', token);
+    if (refreshToken) localStorage.setItem('lr_refresh_token', refreshToken);
     localStorage.setItem('lr_user', JSON.stringify(user));
     try {
       const payload = JSON.parse(atob(token.split('.')[0]!.replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number };
