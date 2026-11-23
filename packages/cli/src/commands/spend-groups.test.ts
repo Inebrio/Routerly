@@ -12,7 +12,7 @@ vi.mock('../store.js', () => ({
   getCurrentAccount: vi.fn().mockResolvedValue({ alias: 't', serverUrl: 'http://localhost:3000', email: 'a@b.c', token: 'jwt', expiresAt: Date.now() + 3_600_000 }),
 }));
 
-import { makeSpendGroupsCommand, parseGroupLimit } from './spend-groups.js';
+import { makeSpendGroupsCommand, parseGroupLimit, fmtUsed } from './spend-groups.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -54,7 +54,23 @@ describe('parseGroupLimit', () => {
   });
 });
 
+describe('fmtUsed', () => {
+  it('shows cost as money and other metrics as counts', () => {
+    expect(fmtUsed('cost', 12.345678)).toBe('$12.3457');
+    expect(fmtUsed('cost', 0.1)).toBe('$0.10');
+    expect(fmtUsed('cost', 500)).toBe('$500.00');
+    expect(fmtUsed('calls', 120)).toBe('120');
+  });
+});
+
 describe('spend-groups command', () => {
+  it('list on an empty instance says how to create the first group', async () => {
+    mockApi.mockResolvedValue([]);
+    const out = capture();
+    await run('list');
+    expect(out.join('\n')).toContain('routerly spend-groups create --name');
+  });
+
   it('list shows name, parent, routers and usage', async () => {
     route();
     const out = capture();
@@ -62,7 +78,7 @@ describe('spend-groups command', () => {
     const text = out.join('\n');
     expect(text).toContain('acme');
     expect(text).toContain('team-a');
-    expect(text).toContain('$500 / monthly: 120');
+    expect(text).toContain('$500 / monthly: $120.00');
   });
 
   it('create resolves router and parent names to ids and sends the limits', async () => {
@@ -102,6 +118,6 @@ describe('spend-groups command', () => {
     await run('show', 'acme');
     const text = out.join('\n');
     expect(text).toContain('team-a');
-    expect(text).toContain('120 used, 380 left');
+    expect(text).toContain('$120.00 used, $380.00 left');
   });
 });

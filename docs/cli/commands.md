@@ -971,7 +971,7 @@ routerly router call-config preview <router> --tokens <n> [--output-tokens <n>] 
 
 Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium; with `--output-tokens` and output thresholds set, the higher of the input and output tiers) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Only the `tokens` policy is simulated: the `llm` and `decision` policies, in both modes, read the real request (see the Test page and Usage). Requires `router:read`.
 
-`show` prints the ordered policies (`llm=openai/gpt-5-nano@5000 (values) > tokens`), the input and output thresholds, client values and tiers. `show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, a smaller tier set higher than a larger one, a policy in values mode with nothing to propose or a single max output tokens value). `routerly router call-config --help` explains the feature.
+`show` prints the ordered policies (`llm=openai/gpt-5-nano>openai/gpt-5-mini@5000 (values) > tokens`, main model first, then the reserves), the input and output thresholds, client values and tiers. `show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, a smaller tier set higher than a larger one, a policy in values mode with nothing to propose or a single max output tokens value). `routerly router call-config --help` explains the feature.
 
 #### `routerly router call-config set <router>`
 
@@ -1001,6 +1001,7 @@ Only the options you pass change. At least one option is required.
 routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
 routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
 routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens --policy-mode llm=values
+routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserves after ">", tried in order
 routerly router call-config set my-api --high-from-output-tokens 16000
 ```
 

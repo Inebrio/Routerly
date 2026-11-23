@@ -4155,6 +4155,16 @@ describe('router call-config', () => {
     ]);
   });
 
+  it('set --policies llm=a>b>c@ms saves the reserves in order', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--policies', 'llm=ollama/qwen3:4b>openai/mini>openai/nano@8000,tokens');
+    expect((putBody().callConfig as { policies: unknown }).policies).toEqual([
+      { type: 'llm', enabled: true, config: { model: 'ollama/qwen3:4b', fallbackModelIds: ['openai/mini', 'openai/nano'], timeoutMs: 8000 } },
+      { type: 'tokens', enabled: true },
+    ]);
+  });
+
   it('set --policies default removes the list (back to the mechanical policy)', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: [{ type: 'tokens', enabled: true }] } }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });

@@ -537,6 +537,12 @@
       "sendTest": "Send a test request",
       "connectClient": "Connect a client",
       "needsPermission": "You do not have the permission for this step: ask an administrator."
+    },
+    "advancedSettings": "Advanced settings",
+    "modelFallback": {
+      "hint": "The first model is the main one. The others are reserves, tried in order if the main one fails or is too slow.",
+      "primary": "main",
+      "remove": "Remove model"
     }
   },
   "profile": {
@@ -1612,7 +1618,6 @@
         "routerNamePlaceholder": "My App",
         "passthroughPath": "Path",
         "passthroughPathHint": "Becomes part of the URL clients call: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Advanced settings",
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "If a model does not send the first response byte within this time, Routerly aborts it and tries the next candidate. With streaming it limits the wait for the first chunk; without streaming it limits the wait for the whole response. Set it to 0 to wait as long as the provider takes.",
         "ttftTimeoutLocalWarning": "Local models (Ollama, custom): a cold start can exceed a short timeout and fail with \"Upstream provider error\". Recommended: {{recommended}} ms or more.",
@@ -3689,11 +3694,6 @@
     "enable": "Enable call configuration",
     "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
     "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Not set",
-    "clientPolicy": "Replace the client's value for",
-    "keep": "Keep client value",
-    "override": "Override with router value",
     "mediumFromTokens": "Medium from (input tokens)",
     "highFromTokens": "High from (input tokens)",
     "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
@@ -3749,17 +3749,24 @@
       "valuesCombined": "Combined from the policies",
       "warning": {
         "low_tier_high_effort": "Tier Low with effort High: applied, not blocked. Check the advanced-mode proposals or the tier columns."
-      }
+      },
+      "attemptStatus": {
+        "ok": "answered",
+        "failed": "failed",
+        "timeout": "too slow",
+        "skipped": "skipped"
+      },
+      "attempts": "Models tried"
     },
     "editProfile": "Edit profile",
-    "clientPolicyHint": "Off: a value the client already sends is kept. On: the router's value replaces it.",
     "error": {
       "invalid_max_output_tokens": "Max output tokens must be an integer between {{min}} and {{max}}.",
       "invalid_thresholds": "The medium threshold must be lower than the high threshold.",
       "duplicate_policy": "Each policy can appear only once.",
       "policy_model_required": "Choose a model for every enabled model-based policy.",
       "invalid_policy_timeout": "The wait time must be between 500 and 60000 ms.",
-      "invalid_policy_mode": "Advanced mode is available only for the model-based policies."
+      "invalid_policy_mode": "Advanced mode is available only for the model-based policies.",
+      "invalid_policy_fallback": "Reserve models must be different from each other and from the main model."
     },
     "intro": {
       "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
@@ -3767,12 +3774,7 @@
       "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
     },
     "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
-    "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
-    },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "tierRange": {},
     "preview": {
       "title": "Preview",
       "tokens": "Input tokens of the example request",
@@ -3786,10 +3788,8 @@
       "outputTokensUnit": "output tokens requested"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended.",
-      "values_nothing_to_propose": "{{policy}} is in advanced mode, but no tier column has a value: there is nothing to propose, so it only chooses the tier.",
-      "values_single_cap": "{{policy}} is in advanced mode, but only one tier sets max output tokens ({{value}}): the model cannot change it."
+      "values_nothing_to_propose": "{{policy}} is in advanced mode but no setting is applied: it has nothing to propose and only chooses the level.",
+      "values_single_cap": "{{policy}} is in advanced mode, but the output cap has the same start and end ({{value}}): the model cannot change it."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
     "evidenceLink": "Open this router's calls in Usage",
@@ -3798,33 +3798,48 @@
       "intro": "Like the routing policies, these form an ordered list: the first one weighs most, the last one least. All the enabled ones run in parallel, then their answers are combined with the same weighted scoring the routing uses.",
       "type": {
         "tokens": "Input tokens",
-        "llm": "Small chat model",
+        "llm": "AI assessment",
         "decision": "Decision model"
       },
       "hint": {
-        "tokens": "Mechanical: counts the estimated input tokens against the two thresholds below. Instant, free, and always the safe base.",
-        "llm": "A small, fast chat model reads the request and recommends the complexity. It costs one extra call (visible in Usage and in the trace). A short question can still need a lot of reasoning: this policy sees that.",
+        "tokens": "Mechanical: counts the estimated input tokens against the two thresholds below. Instant, free and always available as the safe base.",
+        "llm": "An AI model reads the request and estimates its complexity. It costs one call per request, so pick a fast, inexpensive model; add reserves in case it fails.",
         "decision": "A decision model (not a chat model) classifies the request. Cheaper and faster than a chat model."
       },
-      "model": "Model",
-      "modelPlaceholder": "Choose a model",
       "timeout": "Wait at most (ms)",
-      "moveUp": "Move {{name}} up",
-      "moveDown": "Move {{name}} down",
       "combine": "A policy that fails or answers too late is left out: the request is never failed, and with no usable answer the input-token tier is used.",
       "mode": "Advanced mode: the model proposes the values",
       "modeHint": {
-        "tier": "Off: the model chooses the tier, and the values are those of the tier columns below.",
+        "tier": "Off: the model only chooses the level, and the settings applied are the ones switched on below.",
         "values": "On: the model also proposes effort, max output tokens and verbosity, inside the range of the values you filled in the tier columns. The proposals are combined with the other policies by position, like the tier."
       },
-      "modeRange": "Max output tokens between {{min}} and {{max}}."
+      "modeRange": "Max output tokens between {{min}} and {{max}}.",
+      "models": "Models (main and reserves)",
+      "timeoutHint": "Total time this rule may wait. It is shared between the main model and the reserves."
     },
     "mediumFromOutputTokens": "Medium from (output tokens requested)",
     "highFromOutputTokens": "High from (output tokens requested)",
     "outputThresholdUnused": "Not used",
     "outputThresholdsHint": "Optional. They count the output tokens the client asks for (max tokens): the higher tier between input and output wins. Leave empty to count only the input tokens.",
     "howTierOutput": "The output tokens the client asks for count too ({{rules}} output tokens). The higher of the two tiers is used.",
-    "valuesCombined": "values combined from the policies"
+    "valuesCombined": "values combined from the policies",
+    "apply": {
+      "title": "What to apply",
+      "intro": "Choose which settings the router sets on each call. The level the rules decide (low, medium or high) picks the value; settings left off are not touched.",
+      "setting": "Apply {{setting}}",
+      "override": "Replace the value sent by the client",
+      "hint": {
+        "effort": "Low, medium or high effort follows the level the rules decide.",
+        "maxOutputTokens": "The cap goes from the lowest to the highest value below as the level goes from low to high.",
+        "verbosity": "Short, normal or detailed answers follow the level the rules decide."
+      },
+      "cap": {
+        "min": "From (tokens)",
+        "max": "To (tokens)"
+      },
+      "custom": "This configuration uses per-level values set before this version: {{list}}. Saving from the dashboard makes them automatic.",
+      "makeAuto": "Make automatic"
+    }
   },
   "privacy": {
     "title": "Privacy",
@@ -3922,7 +3937,8 @@
         "candidate": "Candidate",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantic intent"
+        "semantic-intent": "Semantic intent",
+        "call-config": "Call configuration"
       },
       "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4074,7 +4090,18 @@
       "edit": "Edit",
       "delete": "Delete",
       "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent.",
+      "intro": {
+        "title": "What spend groups are for",
+        "body": "A spend group gathers the routers of a team, a project or an API key under one shared ceiling. Their spend is counted together and, when a group limit is reached, every router of the group (and of its child groups) is refused until the window resets.",
+        "steps": {
+          "create": "Create a group and give it a name; nest it under a parent group to model organization > team.",
+          "assign": "Assign the routers whose requests must count towards the group.",
+          "limit": "Set one or more limits (cost, requests or tokens) over a period or a rolling window.",
+          "watch": "Watch the spend here and open <usageLink>Usage</usageLink> to see the requests; the trace of a refused request names the group that blocked it."
+        }
+      },
+      "emptyAction": "Create the first group"
     },
     "form": {
       "newTitle": "New spend group",

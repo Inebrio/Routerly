@@ -691,6 +691,22 @@ describe('TraceEntryRenderer — router:intake', () => {
     expect(screen.getByText('60 / 60')).toBeTruthy();
   });
 
+  it('names the spend group whose limit excluded the model', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'router:intake',
+        details: {
+          model: 'openai/gpt-4o',
+          messageCount: 1,
+          excludedByLimits: [
+            { model: 'anthropic/claude-3', violated: [{ metric: 'calls', window: 'monthly', current: 2, limit: 2, group: 'team-a' }] },
+          ],
+        },
+      }} />
+    );
+    expect(screen.getByText('Group: team-a')).toBeTruthy();
+  });
+
   it('renders excluded model with empty violated array (exc.violated?.length falsy path)', () => {
     render(
       <TraceEntryRenderer entry={{

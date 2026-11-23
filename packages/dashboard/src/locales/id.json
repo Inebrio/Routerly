@@ -537,6 +537,12 @@
       "sendTest": "Kirim permintaan uji",
       "connectClient": "Hubungkan klien",
       "needsPermission": "Anda tidak memiliki izin untuk langkah ini: minta administrator."
+    },
+    "advancedSettings": "Pengaturan lanjutan",
+    "modelFallback": {
+      "hint": "Model pertama adalah model utama. Yang lain adalah cadangan, dicoba berurutan jika model utama gagal atau terlalu lambat.",
+      "primary": "utama",
+      "remove": "Hapus model"
     }
   },
   "profile": {
@@ -1612,7 +1618,6 @@
         "routerNamePlaceholder": "Aplikasi Saya",
         "passthroughPath": "Jalur",
         "passthroughPathHint": "Menjadi bagian dari URL yang dipanggil klien: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Pengaturan lanjutan",
         "ttftTimeout": "Batas Waktu TTFT (ms)",
         "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly membatalkannya dan mencoba kandidat berikutnya. Dengan streaming membatasi waktu tunggu bagian pertama; tanpa streaming membatasi waktu tunggu seluruh respons. Tetapkan ke 0 untuk menunggu penyedia selama yang diperlukan.",
         "ttftTimeoutLocalWarning": "Model lokal (Ollama, custom): cold start dapat melebihi batas waktu yang singkat dan gagal dengan \"Upstream provider error\". Disarankan: {{recommended}} ms atau lebih.",
@@ -3689,11 +3694,6 @@
     "enable": "Aktifkan konfigurasi panggilan",
     "disabled": "Konfigurasi panggilan nonaktif. Permintaan diteruskan dengan parameter yang dikirim klien.",
     "fromProfile": "Dari profil",
-    "tierColumn": "Kompleksitas",
-    "unset": "Belum diatur",
-    "clientPolicy": "Ganti nilai klien untuk",
-    "keep": "Pertahankan nilai klien",
-    "override": "Timpa dengan nilai Router",
     "mediumFromTokens": "Sedang dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
     "thresholdsHint": "Perkiraan token input di bawah ambang Sedang adalah kompleksitas Rendah; dari ambang Tinggi adalah Tinggi. Biarkan kosong untuk nilai default (2000 dan 16000).",
@@ -3749,17 +3749,24 @@
       "valuesCombined": "Digabung dari kebijakan",
       "warning": {
         "low_tier_high_effort": "tingkat Rendah dengan Upaya Tinggi: diterapkan, tidak diblokir. Periksa usulan mode lanjutan atau kolom tingkat."
-      }
+      },
+      "attemptStatus": {
+        "ok": "dijawab",
+        "failed": "gagal",
+        "timeout": "terlalu lambat",
+        "skipped": "dilewati"
+      },
+      "attempts": "Model yang dicoba"
     },
     "editProfile": "Sunting profil",
-    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai Router menggantikannya.",
     "error": {
       "invalid_max_output_tokens": "Maks token keluaran harus bilangan bulat antara {{min}} dan {{max}}.",
       "invalid_thresholds": "Ambang Sedang harus lebih rendah dari ambang Tinggi.",
       "duplicate_policy": "Setiap kebijakan hanya dapat muncul sekali.",
       "policy_model_required": "Pilih model untuk setiap kebijakan berbasis model yang diaktifkan.",
       "invalid_policy_timeout": "Waktu tunggu harus antara 500 dan 60000 ms.",
-      "invalid_policy_mode": "Mode lanjutan hanya tersedia untuk kebijakan berbasis model."
+      "invalid_policy_mode": "Mode lanjutan hanya tersedia untuk kebijakan berbasis model.",
+      "invalid_policy_fallback": "Model cadangan harus berbeda satu sama lain dan berbeda dari model utama."
     },
     "intro": {
       "what": "Konfigurasi panggilan menentukan BAGAIMANA model yang dipilih dipanggil: Upaya, Maks token keluaran, dan Keterperincian, sesuai dengan perkiraan ukuran setiap permintaan.",
@@ -3767,12 +3774,7 @@
       "when": "Gunakan untuk menjaga agar permintaan pendek murah dan cepat, dan memberi permintaan panjang atau yang menggunakan alat lebih banyak ruang."
     },
     "howTier": "Setiap permintaan ditempatkan dalam tingkat berdasarkan perkiraan token input: Rendah di bawah {{mediumFromTokens}}, Sedang dari {{mediumFromTokens}} (atau permintaan mana pun dengan alat), Tinggi dari {{highFromTokens}}. Pengaturan tingkat tersebut diterapkan pada panggilan.",
-    "tierRange": {
-      "low": "Di bawah {{mediumFromTokens}} token, tanpa alat",
-      "medium": "Dari {{mediumFromTokens}} token, atau dengan alat",
-      "high": "Dari {{highFromTokens}} token"
-    },
-    "clientPolicyExample": "Contoh: klien mengirim maks token 1000 dan tingkat menyatakan 512. Nonaktif: 1000 dikirim (klien menang). Aktif: 512 dikirim (Router menang).",
+    "tierRange": {},
     "preview": {
       "title": "Pratinjau",
       "tokens": "Token input dari contoh permintaan",
@@ -3786,10 +3788,8 @@
       "outputTokensUnit": "token keluaran yang diminta"
     },
     "warning": {
-      "low_tier_high_effort": "Tingkat Rendah meminta Upaya Tinggi, yang berlawanan dengan maksud Tingkat Rendah. Periksa apakah ini memang diinginkan.",
-      "tier_inverted": "{{setting}}: {{lower}} diatur lebih tinggi daripada {{higher}}. Permintaan yang lebih kecil mendapatkan lebih daripada yang lebih besar. Periksa apakah ini dimaksudkan.",
-      "values_nothing_to_propose": "{{policy}} dalam mode lanjutan, tetapi tidak ada kolom tingkat yang memiliki nilai: tidak ada yang dapat diusulkan, jadi hanya memilih tingkat.",
-      "values_single_cap": "{{policy}} dalam mode lanjutan, tetapi hanya satu tingkat yang menetapkan maks token keluaran ({{value}}): model tidak dapat mengubahnya."
+      "values_nothing_to_propose": "{{policy}} berada dalam mode lanjutan tetapi tidak ada pengaturan yang diterapkan: tidak ada yang bisa diusulkan dan hanya memilih tingkat.",
+      "values_single_cap": "{{policy}} berada dalam mode lanjutan, tetapi batas keluaran memiliki nilai awal dan akhir yang sama ({{value}}): model tidak dapat mengubahnya."
     },
     "evidence": "Untuk melihat bahwa ini bekerja, buka panggilan di Penggunaan: detail panggilan menunjukkan tingkat, sumber (Router atau profil) dan pengaturan yang diterapkan atau dilewati, dan entri jejak \"router:call-config\" menunjukkan bagaimana tingkat diputuskan.",
     "evidenceLink": "Buka panggilan Router ini di Penggunaan",
@@ -3798,26 +3798,24 @@
       "intro": "Seperti kebijakan Routing, ini membentuk daftar berurutan: yang pertama memiliki bobot terbesar, yang terakhir paling kecil. Semua kebijakan yang diaktifkan berjalan paralel, lalu jawaban mereka digabungkan dengan penilaian berbobot yang sama yang digunakan Routing.",
       "type": {
         "tokens": "Token input",
-        "llm": "Model obrolan kecil",
+        "llm": "Penilaian AI",
         "decision": "Model keputusan"
       },
       "hint": {
-        "tokens": "Mekanis: menghitung perkiraan token input terhadap dua ambang di bawah. Instan, gratis, dan selalu menjadi dasar aman.",
-        "llm": "Model obrolan kecil dan cepat membaca permintaan dan merekomendasikan kompleksitas. Ini memerlukan satu panggilan tambahan (terlihat di Penggunaan dan di jejak). Pertanyaan singkat masih bisa membutuhkan banyak penalaran: kebijakan ini melihat itu.",
+        "tokens": "Mekanis: menghitung perkiraan token input terhadap dua ambang di bawah. Instan, gratis, dan selalu tersedia sebagai dasar yang aman.",
+        "llm": "Model AI membaca permintaan dan memperkirakan kompleksitasnya. Ini memakan satu panggilan per permintaan, jadi pilih model yang cepat dan murah; tambahkan cadangan jika terjadi kegagalan.",
         "decision": "Model keputusan (bukan model obrolan) mengklasifikasikan permintaan. Lebih murah dan lebih cepat daripada model obrolan."
       },
-      "model": "Model",
-      "modelPlaceholder": "Pilih model",
       "timeout": "Tunggu paling lama (ms)",
-      "moveUp": "Pindahkan {{name}} ke atas",
-      "moveDown": "Pindahkan {{name}} ke bawah",
       "combine": "Kebijakan yang gagal atau menjawab terlambat dikecualikan: permintaan tidak pernah gagal, dan tanpa jawaban yang dapat digunakan, tingkat token input digunakan.",
       "mode": "Mode lanjutan: model mengusulkan nilai",
       "modeHint": {
-        "tier": "Nonaktif: model memilih tingkat, dan nilai adalah yang ada di kolom tingkat di bawah.",
+        "tier": "Nonaktif: model hanya memilih tingkat, dan pengaturan yang diterapkan adalah yang diaktifkan di bawah.",
         "values": "Aktif: model juga mengusulkan Upaya, Maks token keluaran, dan Keterperincian, dalam rentang nilai yang Anda isi di kolom tingkat. Usulan digabungkan dengan kebijakan lain berdasarkan posisi, seperti tingkat."
       },
-      "modeRange": "Maks token keluaran antara {{min}} dan {{max}}."
+      "modeRange": "Maks token keluaran antara {{min}} dan {{max}}.",
+      "models": "Model (utama dan cadangan)",
+      "timeoutHint": "Total waktu yang boleh ditunggu aturan ini. Waktu ini dibagi antara model utama dan model cadangan."
     },
     "mediumFromOutputTokens": "Sedang dari (token keluaran yang diminta)",
     "highFromOutputTokens": "Tinggi dari (token keluaran yang diminta)",
@@ -3825,7 +3823,24 @@
     "outputThresholdsHint": "Opsional. Mereka menghitung token keluaran yang diminta klien (maks token): tingkat yang lebih tinggi antara input dan keluaran menang. Biarkan kosong untuk menghitung hanya token input.",
     "howTierOutput": "Token keluaran yang diminta klien juga dihitung ({{rules}} token keluaran). Tingkat yang lebih tinggi dari kedua sumber digunakan.",
     "valuesCombined": "nilai digabung dari kebijakan",
-    "hint": "Biarkan router mengatur effort, max output tokens, dan verbosity untuk setiap permintaan, berdasarkan perkiraan kompleksitasnya. Default nonaktif: saat nonaktif, panggilan upstream tidak diubah."
+    "hint": "Biarkan router mengatur effort, max output tokens, dan verbosity untuk setiap permintaan, berdasarkan perkiraan kompleksitasnya. Default nonaktif: saat nonaktif, panggilan upstream tidak diubah.",
+    "apply": {
+      "title": "Yang akan diterapkan",
+      "intro": "Pilih pengaturan yang akan diatur Router pada setiap panggilan. Tingkat yang dipilih aturan (rendah, sedang, atau tinggi) menentukan nilainya; pengaturan yang dimatikan tidak diubah.",
+      "setting": "Terapkan {{setting}}",
+      "override": "Ganti nilai yang dikirim oleh klien",
+      "hint": {
+        "effort": "Tingkat usaha (rendah, sedang, atau tinggi) mengikuti tingkat yang diputuskan aturan.",
+        "maxOutputTokens": "Batas bergerak dari nilai terendah ke tertinggi di bawah saat tingkat berubah dari rendah ke tinggi.",
+        "verbosity": "Jawaban singkat, normal, atau rinci mengikuti tingkat yang ditentukan aturan."
+      },
+      "cap": {
+        "min": "Dari (token)",
+        "max": "Sampai (token)"
+      },
+      "custom": "Konfigurasi ini menggunakan nilai per-tingkat yang disetel sebelum versi ini: {{list}}. Menyimpan dari dasbor akan membuatnya otomatis.",
+      "makeAuto": "Jadikan otomatis"
+    }
   },
   "privacy": {
     "title": "Privasi",
@@ -3923,7 +3938,8 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Niat semantik"
+        "semantic-intent": "Niat semantik",
+        "call-config": "Konfigurasi panggilan"
       },
       "passthrough": "Pengalihan Passthrough tidak pernah layak saat persyaratan privasi aktif: ini menggunakan kredensial klien sendiri, jadi Routerly tidak dapat mengetahui rencana, wilayah, atau retensinya. Hanya model router ini sendiri yang layak.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4075,7 +4091,18 @@
       "edit": "Edit",
       "delete": "Hapus",
       "deleteConfirm": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi oleh grup ini.",
-      "deleteConfirmChildren": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi, dan grup anak pindah ke induknya."
+      "deleteConfirmChildren": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi, dan grup anak pindah ke induknya.",
+      "intro": {
+        "title": "Apa fungsi kelompok pengeluaran",
+        "body": "Kelompok belanja mengumpulkan router-router milik sebuah tim, sebuah proyek, atau kunci API di bawah satu batas atas bersama. Pengeluarannya dihitung bersama, dan ketika batas kelompok tercapai, setiap router dalam kelompok tersebut (dan kelompok anaknya) ditolak hingga periode itu selesai.",
+        "steps": {
+          "create": "Buat sebuah kelompok dan beri namanya; tempatkan di bawah kelompok induk untuk memodelkan organisasi > tim.",
+          "assign": "Tugaskan router-router yang permintaannya harus dihitung ke kelompok tersebut.",
+          "limit": "Tetapkan satu atau beberapa batas (biaya, permintaan, atau token) selama suatu periode atau jendela berkelanjutan.",
+          "watch": "Lihat pengeluaran di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamai kelompok yang memblokirnya."
+        }
+      },
+      "emptyAction": "Buat kelompok pertama"
     },
     "form": {
       "newTitle": "Grup pengeluaran baru",

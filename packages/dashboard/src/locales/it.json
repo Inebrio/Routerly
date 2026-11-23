@@ -537,6 +537,12 @@
       "sendTest": "Invia una richiesta di prova",
       "connectClient": "Connetti un client",
       "needsPermission": "Non hai il permesso per questo passaggio: chiedi a un amministratore."
+    },
+    "advancedSettings": "Impostazioni avanzate",
+    "modelFallback": {
+      "hint": "Il primo modello è quello principale. Gli altri sono riserve, provate in ordine se il principale fallisce o è troppo lento.",
+      "primary": "principale",
+      "remove": "Rimuovi modello"
     }
   },
   "profile": {
@@ -1612,7 +1618,6 @@
         "routerNamePlaceholder": "La mia app",
         "passthroughPath": "Percorso",
         "passthroughPathHint": "Diventa parte dell'URL che i client chiamano: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Impostazioni avanzate",
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Se un modello non invia il primo byte di risposta entro questo tempo, Routerly interrompe e prova il candidato successivo. Con lo streaming limita l'attesa del primo frammento; senza streaming limita l'attesa della risposta completa. Imposta a 0 per attendere quanto necessario.",
         "ttftTimeoutLocalWarning": "Modelli locali (Ollama, custom): un avvio a freddo può superare un timeout breve e fallire con \"Upstream provider error\". Consigliato: {{recommended}} ms o più.",
@@ -3689,11 +3694,6 @@
     "enable": "Abilita la configurazione della chiamata",
     "disabled": "La configurazione della chiamata è disattivata. Le richieste vengono inoltrate con i parametri inviati dal client.",
     "fromProfile": "Dal profilo",
-    "tierColumn": "Complessità",
-    "unset": "Non impostato",
-    "clientPolicy": "Sostituisci il valore del client per",
-    "keep": "Mantieni valore client",
-    "override": "Sovrascrivi con valore del router",
     "mediumFromTokens": "Media da (token di input)",
     "highFromTokens": "Alta da (token di input)",
     "thresholdsHint": "I token di input stimati al di sotto della soglia Media sono di complessità bassa; dalla soglia Alta in poi sono di complessità alta. Lascia vuoto per i valori predefiniti (2000 e 16000).",
@@ -3749,17 +3749,24 @@
       "valuesCombined": "Combinati dalle regole",
       "warning": {
         "low_tier_high_effort": "Livello Bassa con Sforzo Alta: applicato, non bloccato. Verifica le proposte in modalità avanzata o le colonne del livello."
-      }
+      },
+      "attemptStatus": {
+        "ok": "ha risposto",
+        "failed": "fallito",
+        "timeout": "troppo lento",
+        "skipped": "saltato"
+      },
+      "attempts": "Modelli provati"
     },
     "editProfile": "Modifica profilo",
-    "clientPolicyHint": "Disattivato: viene mantenuto il valore che il client invia. Attivato: viene sostituito dal valore del router.",
     "error": {
       "invalid_max_output_tokens": "I Token massimi in output devono essere un intero compreso tra {{min}} e {{max}}.",
       "invalid_thresholds": "La soglia Media deve essere inferiore alla soglia Alta.",
       "duplicate_policy": "Ogni regola può comparire una sola volta.",
       "policy_model_required": "Scegli un modello per ogni regola basata su modello abilitata.",
       "invalid_policy_timeout": "Il tempo di attesa deve essere tra 500 e 60000 ms.",
-      "invalid_policy_mode": "La modalità avanzata è disponibile solo per le regole basate su modello."
+      "invalid_policy_mode": "La modalità avanzata è disponibile solo per le regole basate su modello.",
+      "invalid_policy_fallback": "I modelli di riserva devono essere diversi tra loro e dal modello principale."
     },
     "intro": {
       "what": "La Configurazione della chiamata decide COME viene invocato il modello scelto: Sforzo, Token massimi in output e Verbosità, in base alla stima della dimensione di ogni richiesta.",
@@ -3767,12 +3774,7 @@
       "when": "Usala per mantenere le richieste brevi economiche e veloci, e per dare più spazio alle richieste lunghe o che usano strumenti."
     },
     "howTier": "Ogni richiesta viene collocata in un livello in base ai token di input stimati: Bassa sotto {{mediumFromTokens}}, Media da {{mediumFromTokens}} (o qualsiasi richiesta con strumenti), Alta da {{highFromTokens}}. Le impostazioni di quel livello vengono applicate alla chiamata.",
-    "tierRange": {
-      "low": "Sotto {{mediumFromTokens}} token, senza strumenti",
-      "medium": "Da {{mediumFromTokens}} token, o con strumenti",
-      "high": "Da {{highFromTokens}} token"
-    },
-    "clientPolicyExample": "Esempio: il client invia token massimi 1000 e il livello indica 512. Disattivato: viene inviato 1000 (vince il client). Attivato: viene inviato 512 (vince il router).",
+    "tierRange": {},
     "preview": {
       "title": "Anteprima",
       "tokens": "Token di input della richiesta di esempio",
@@ -3786,10 +3788,8 @@
       "outputTokensUnit": "token di output richiesti"
     },
     "warning": {
-      "low_tier_high_effort": "Il livello Bassa richiede Sforzo Alta, l'opposto di quanto previsto per il livello Bassa. Verifica che sia intenzionale.",
-      "tier_inverted": "{{setting}}: {{lower}} è impostato più alto di {{higher}}. Le richieste più piccole ottengono più di quelle più grandi. Verifica che sia intenzionale.",
-      "values_nothing_to_propose": "{{policy}} è in modalità avanzata, ma nessuna colonna del livello ha un valore: non c'è nulla da proporre, quindi sceglie solo il livello.",
-      "values_single_cap": "{{policy}} è in modalità avanzata, ma solo un livello imposta Token massimi in output ({{value}}): il modello non può cambiarlo."
+      "values_nothing_to_propose": "{{policy}} è in modalità avanzata ma nessuna impostazione è applicata: non ha nulla da proporre e sceglie solo il livello.",
+      "values_single_cap": "{{policy}} è in modalità avanzata, ma il limite di output ha inizio e fine uguali ({{value}}): il modello non può cambiarlo."
     },
     "evidence": "Per verificare che funzioni, apri le chiamate in Utilizzo: il dettaglio della chiamata mostra il livello, la fonte (Router o profilo) e le impostazioni applicate o saltate, e la voce della traccia \"router:call-config\" mostra come è stato deciso il livello.",
     "evidenceLink": "Apri le chiamate di questo Router in Utilizzo",
@@ -3798,26 +3798,24 @@
       "intro": "Come le regole di instradamento, queste formano una lista ordinata: la prima pesa di più, l'ultima di meno. Tutte quelle abilitate vengono eseguite in parallelo, poi le loro risposte sono combinate con lo stesso punteggio ponderato che usa l'instradamento.",
       "type": {
         "tokens": "Token di input",
-        "llm": "Piccolo modello conversazionale",
+        "llm": "Valutazione AI",
         "decision": "Modello decisionale"
       },
       "hint": {
-        "tokens": "Meccanico: conta i token di input stimati rispetto alle due soglie qui sotto. Istantaneo, gratuito e sempre la base sicura.",
-        "llm": "Un piccolo e veloce modello conversazionale legge la richiesta e raccomanda la complessità. Costa una chiamata extra (visibile in Utilizzo e nella traccia). Una domanda breve può comunque richiedere molto ragionamento: questa regola lo individua.",
+        "tokens": "Meccanico: confronta i token di input stimati con le due soglie qui sotto. Istantaneo, gratuito e sempre disponibile come base sicura.",
+        "llm": "Un modello AI legge la richiesta e ne stima la complessità. Costa una chiamata per richiesta: scegli un modello veloce ed economico e aggiungi riserve nel caso fallisca.",
         "decision": "Un modello decisionale (non conversazionale) classifica la richiesta. Più economico e più veloce di un modello conversazionale."
       },
-      "model": "Modello",
-      "modelPlaceholder": "Scegli un modello",
       "timeout": "Attendi al massimo (ms)",
-      "moveUp": "Sposta {{name}} in alto",
-      "moveDown": "Sposta {{name}} in basso",
       "combine": "Una regola che fallisce o risponde troppo tardi viene esclusa: la richiesta non viene mai fallita, e in assenza di risposte utilizzabili si usa il livello basato sui token di input.",
       "mode": "Modalità avanzata: il modello propone i valori",
       "modeHint": {
-        "tier": "Disattivata: il modello sceglie il livello, e i valori sono quelli delle colonne dei livelli qui sotto.",
+        "tier": "Disattivata: il modello sceglie solo il livello e le impostazioni applicate sono quelle attivate qui sotto.",
         "values": "Attivata: il modello propone anche Sforzo, Token massimi in output e Verbosità, entro l'intervallo dei valori che hai inserito nelle colonne dei livelli. Le proposte sono combinate con quelle delle altre regole per posizione, come il livello."
       },
-      "modeRange": "Token massimi in output tra {{min}} e {{max}}."
+      "modeRange": "Token massimi in output tra {{min}} e {{max}}.",
+      "models": "Modelli (principale e riserve)",
+      "timeoutHint": "Tempo totale che questa regola può attendere. Si divide tra il modello principale e le riserve."
     },
     "mediumFromOutputTokens": "Media da (token di output richiesti)",
     "highFromOutputTokens": "Alta da (token di output richiesti)",
@@ -3825,7 +3823,24 @@
     "outputThresholdsHint": "Opzionale. Contano i token di output richiesti dal client (token massimi): vince il livello più alto tra input e output. Lascia vuoto per contare solo i token di input.",
     "howTierOutput": "Contano anche i token di output richiesti dal client ({{rules}} token di output). Viene utilizzato il livello più alto dei due.",
     "valuesCombined": "valori combinati dalle regole",
-    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia."
+    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia.",
+    "apply": {
+      "title": "Cosa applicare",
+      "intro": "Scegli quali impostazioni il router imposta su ogni chiamata. Il livello deciso dalle regole (basso, medio o alto) sceglie il valore; le impostazioni lasciate spente non vengono toccate.",
+      "setting": "Applica {{setting}}",
+      "override": "Sostituisci il valore inviato dal client",
+      "hint": {
+        "effort": "Lo sforzo basso, medio o alto segue il livello deciso dalle regole.",
+        "maxOutputTokens": "Il limite va dal valore più basso al più alto qui sotto man mano che il livello sale da basso ad alto.",
+        "verbosity": "Risposte brevi, normali o dettagliate seguono il livello deciso dalle regole."
+      },
+      "cap": {
+        "min": "Da (token)",
+        "max": "A (token)"
+      },
+      "custom": "Questa configurazione usa valori per livello impostati prima di questa versione: {{list}}. Salvando dalla dashboard diventano automatici.",
+      "makeAuto": "Rendi automatico"
+    }
   },
   "privacy": {
     "title": "Privacy",
@@ -3923,7 +3938,8 @@
         "candidate": "Candidato",
         "routing-llm": "LLM di routing",
         "guardrail": "Guardrail",
-        "semantic-intent": "Intento semantico"
+        "semantic-intent": "Intento semantico",
+        "call-config": "Configurazione delle chiamate"
       },
       "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router.",
       "intro": "Ogni destinazione è verificata sui requisiti qui sopra con i claim privacy dichiarati sulla sua connessione o sul suo modello. Un claim sconosciuto non soddisfa mai un requisito.",
@@ -4075,7 +4091,18 @@
       "edit": "Modifica",
       "delete": "Elimina",
       "deleteConfirm": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto.",
-      "deleteConfirmChildren": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto e i gruppi figli passano al suo genitore."
+      "deleteConfirmChildren": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto e i gruppi figli passano al suo genitore.",
+      "intro": {
+        "title": "A cosa servono i gruppi di spesa",
+        "body": "Un gruppo di spesa raccoglie i router di un team, di un progetto o di una chiave API sotto un unico tetto condiviso. La spesa viene contata insieme e, quando un limite del gruppo è raggiunto, tutti i router del gruppo (e dei gruppi figli) vengono rifiutati fino al reset della finestra.",
+        "steps": {
+          "create": "Crea un gruppo e dagli un nome; annidalo sotto un gruppo genitore per rappresentare organizzazione > team.",
+          "assign": "Assegna i router le cui richieste devono contare per il gruppo.",
+          "limit": "Imposta uno o più limiti (costo, richieste o token) su un periodo o su una finestra mobile.",
+          "watch": "Controlla la spesa qui e apri <usageLink>Utilizzo</usageLink> per vedere le richieste; la traccia di una richiesta rifiutata indica il gruppo che l'ha bloccata."
+        }
+      },
+      "emptyAction": "Crea il primo gruppo"
     },
     "form": {
       "newTitle": "Nuovo gruppo di spesa",

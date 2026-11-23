@@ -66,6 +66,11 @@ export function describeLimit(l: Limit): string {
   return l.windowType === 'rolling' ? `${v} / rolling ${l.rollingAmount} ${l.rollingUnit}` : `${v} / ${l.period}`;
 }
 
+/** Cost is money, never the raw float of the usage log; other metrics are plain counts. */
+export function fmtUsed(metric: string, n: number): string {
+  return metric === 'cost' ? `$${n.toFixed(4).replace(/(\.\d\d)0{1,2}$/, '$1')}` : String(n);
+}
+
 async function fetchGroups(): Promise<GroupView[]> {
   return api<GroupView[]>('GET', '/api/spend-groups');
 }
@@ -104,6 +109,9 @@ function addFields(c: Command): Command {
 }
 
 const HELP = `
+What it is for:
+  A spend group gathers the routers of a team, a project or an API key under one shared ceiling.
+  Typical flow: create a group, assign routers (--router), set limits (--limit), then watch the spend with: routerly spend-groups show <group>
 Limits:
   A group limit caps the whole spend (all models) of its routers and of its child groups.
   Metrics: ${SPEND_GROUP_METRICS.join(', ')}. Periods: ${PERIODS.join(', ')}.
@@ -120,12 +128,12 @@ export function makeSpendGroupsCommand(): Command {
       try {
         const groups = await fetchGroups();
         if (opts.json) { console.log(JSON.stringify(groups, null, 2)); return; }
-        if (groups.length === 0) { console.log(chalk.yellow('No spend groups found.')); return; }
+        if (groups.length === 0) { console.log(chalk.yellow('No spend groups found. Create the first one: routerly spend-groups create --name <name> --router <router> --limit cost:period:monthly:500')); return; }
         const table = new Table({ head: ['ID', 'Name', 'Parent', 'Routers', 'Limits (used)'].map(h => chalk.cyan(h)) });
         for (const g of groups) {
           table.push([
             g.id, g.name, groups.find(p => p.id === g.parentId)?.name ?? chalk.gray('-'), String(g.routerIds.length),
-            g.usage.map((u, i) => `${describeLimit(g.limits[i]!)}: ${u.current}`).join('\n') || chalk.gray('none'),
+            g.usage.map((u, i) => `${describeLimit(g.limits[i]!)}: ${fmtUsed(u.metric, u.current)}`).join('\n') || chalk.gray('none'),
           ]);
         }
         console.log(table.toString());
@@ -153,7 +161,7 @@ export function makeSpendGroupsCommand(): Command {
         if (g.limits.length === 0) console.log(chalk.gray('  (none: the group does not block anything)'));
         g.limits.forEach((l, i) => {
           const u = g.usage[i]!;
-          console.log(`  ${describeLimit(l)}: ${u.current} used, ${u.remaining} left${u.resetsAt ? `, resets ${new Date(u.resetsAt).toLocaleString()}` : ''}`);
+          console.log(`  ${describeLimit(l)}: ${fmtUsed(u.metric, u.current)} used, ${fmtUsed(u.metric, u.remaining)} left${u.resetsAt ? `, resets ${new Date(u.resetsAt).toLocaleString()}` : ''}`);
         });
       } catch (err) { handleError(err); }
     });
