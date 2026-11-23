@@ -1499,6 +1499,8 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .tree-meta { flex: 2 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; }
 .tree-endpoint { font-size: 0.72rem; color: var(--text-muted); overflow-wrap: anywhere; }
 .tree-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-inline-start: auto; }
+/* Row actions inside a dense table (ModelTable, ROUT-862): room for two lines of buttons instead of a narrow column of four. */
+@media (min-width: 1000px) { table.table-compact td .tree-actions { justify-content: flex-end; min-width: 26rem; } }
 .tree-models { padding: 4px 14px 10px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .tree-model { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; }
 .tree-model + .tree-model { border-top: 1px solid var(--border); }

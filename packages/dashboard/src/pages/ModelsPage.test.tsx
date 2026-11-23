@@ -1587,6 +1587,18 @@ describe('ModelsPage — shared model table (ROUT-862)', () => {
     expect(screen.getByText('Test finished: 1 working, 1 failed, 0 not testable.')).toBeTruthy();
   });
 
+  it('bulk test counts a selected model of an unusable kind as not testable instead of hiding it', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    mockTestModels.mockResolvedValue([{ id: 'chat-ok', ok: true, latencyMs: 50 }]);
+    renderPage();
+    await screen.findByText('chat-ok');
+    await userEvent.click(screen.getByLabelText('Select chat-ok'));
+    await userEvent.click(screen.getByLabelText('Select rt'));
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Test' }));
+    await waitFor(() => expect(mockTestModels).toHaveBeenCalledWith(['chat-ok']));
+    expect(await screen.findByText('Test finished: 1 working, 0 failed, 1 not testable.')).toBeTruthy();
+  });
+
   it('bulk remove asks for confirmation with the count, then reports per model', async () => {
     mockGetModels.mockResolvedValue(kinds());
     vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>).mockImplementation(async (id: unknown) => { if (id === 'rt') throw new Error('in use'); });

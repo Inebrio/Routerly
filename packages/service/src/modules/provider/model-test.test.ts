@@ -30,7 +30,7 @@ describe('testModelConfig', () => {
   it('pings a chat model with the 32 token budget; a length stop is ok', async () => {
     chat.mockResolvedValue({ choices: [{ finish_reason: 'length' }] });
     const r = await testModelConfig(model('gpt-5.1'));
-    expect(r).toMatchObject({ ok: true, kind: 'unknown' });
+    expect(r).toMatchObject({ ok: true, kind: 'chat' });
     expect(chat.mock.calls[0]![0]).toMatchObject({ max_tokens: PING_MAX_TOKENS });
     expect(PING_MAX_TOKENS).toBe(32);
   });

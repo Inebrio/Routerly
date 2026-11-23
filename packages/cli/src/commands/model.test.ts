@@ -203,7 +203,7 @@ describe('routerly model list filters and --json (ROUT-437)', () => {
     instances.push({ id: 'openai/gpt-realtime', connectionId: 'c1', enabled: false, isNew: false, source: 'catalog', unavailable: 'unsupported_kind' } as never);
     const { out } = await run('list', '--connection', 'openai', '--json');
     const list = JSON.parse(out.join('\n'));
-    expect(list[0]).toMatchObject({ kind: 'unknown' });
+    expect(list[0]).toMatchObject({ kind: 'chat' });
     expect(list[2]).toMatchObject({ kind: 'realtime', status: 'unavailable (kind no router can use)' });
   });
 

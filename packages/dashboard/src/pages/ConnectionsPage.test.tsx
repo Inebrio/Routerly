@@ -272,6 +272,22 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     expect(screen.queryByRole('link', { name: /Import from the catalog/ })).toBeNull();
   });
 
+  it('bulk bar offers Add only when a selected offered row can be added from the catalog', async () => {
+    vi.mocked(getConnectionModels as () => Promise<unknown>).mockResolvedValue({ source: 'upstream', models: [
+      { id: 'gpt-fresh', kind: 'chat', inCatalog: true, configured: false },
+      { id: 'gpt-realtime-2', kind: 'realtime', inCatalog: true, configured: false },
+      { id: 'weird-model', kind: 'unknown', inCatalog: false, configured: false },
+    ] });
+    vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([]);
+    renderDetail();
+    await screen.findByText('gpt-fresh');
+    await userEvent.click(screen.getByLabelText('Select gpt-realtime-2'));
+    await userEvent.click(screen.getByLabelText('Select weird-model'));
+    expect(within(screen.getByRole('toolbar')).queryByRole('button', { name: 'Add' })).toBeNull();
+    await userEvent.click(screen.getByLabelText('Select gpt-fresh'));
+    expect(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Add' })).not.toBeNull();
+  });
+
   it('shows why the provider list is missing, never as "nothing offered"', async () => {
     vi.mocked(getConnectionModels as () => Promise<unknown>).mockRejectedValue(new Error('The upstream rejected the connection\'s key (HTTP 401)'));
     renderDetail();

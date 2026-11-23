@@ -13,7 +13,7 @@ describe('listUpstreamModels', () => {
     const f = vi.fn(async () => json({ data: [{ id: 'gpt-5', owned_by: 'system' }, { id: 'gpt-realtime-2' }, { id: '' }] }));
     vi.stubGlobal('fetch', f);
     const list = await listUpstreamModels(conn());
-    expect(list).toEqual([{ id: 'gpt-5', ownedBy: 'system', kind: undefined }, { id: 'gpt-realtime-2', kind: 'realtime' }]);
+    expect(list).toEqual([{ id: 'gpt-5', ownedBy: 'system', kind: 'chat' }, { id: 'gpt-realtime-2', kind: 'realtime' }]);
     expect(f).toHaveBeenCalledWith('https://api.openai.com/v1/models', expect.objectContaining({ headers: { Authorization: 'Bearer sk-x' } }));
     await listUpstreamModels(conn());
     expect(f).toHaveBeenCalledTimes(1);

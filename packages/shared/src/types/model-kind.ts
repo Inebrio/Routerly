@@ -12,6 +12,8 @@ const USABLE: readonly ModelKind[] = ['chat', 'embedding', 'decision', 'unknown'
 /** True when the gateway can serve the kind. `unknown` (no source says otherwise) is treated as chat. */
 export const isUsableKind = (k: ModelKind): boolean => USABLE.includes(k);
 
+const CHAT_FAMILY = /^(gpt-|chatgpt-|o\d(-|$)|claude-|gemini-|gemma-|mistral|ministral|magistral|codestral|pixtral|open-mistral|llama|meta-llama|qwen|deepseek|grok-|command|phi-)/;
+
 /**
  * Kind from the model id alone. The OpenAI API does not expose the type, so family rules are the only source;
  * each rule matches a real upstream error (see the ROUT-862 probe). Returns undefined when no rule applies.
@@ -27,6 +29,9 @@ export function kindFromId(id: string): ModelKind | undefined {
   if (/(^|[-/])audio([-/]|$)/.test(s)) return 'audio';
   if (/^sora|(^|[-/])veo/.test(s)) return 'video';
   if (/^(gpt-|o\d)/.test(s) && (/-pro(-\d{4}-\d{2}-\d{2})?$/.test(s) || /codex/.test(s))) return 'responses_only';
+  if (/deep-research|computer-use/.test(s)) return 'responses_only';
+  // Chat families whose ids carry no other kind marker (checked after every special rule above).
+  if (CHAT_FAMILY.test(s)) return 'chat';
   return undefined;
 }
 

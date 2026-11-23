@@ -188,10 +188,14 @@ export function ModelTable({
   }
 
   // Tests the given rows: models by id, offered ones by upstream id. Results land in the "last test" column.
-  async function runTests(targets: Row[]) {
+  /** `notTestable`: selected rows of a kind no router can use, left out of the run but counted in the summary. */
+  async function runTests(targets: Row[], notTestable = 0) {
     const mine = targets.filter(r => r.model && !r.model.orphan);
     const offeredRows = targets.filter(r => r.offered);
-    if (mine.length + offeredRows.length === 0) return;
+    if (mine.length + offeredRows.length === 0) {
+      if (notTestable > 0) setNotice(t('models.table.bulk.testDone', { ok: 0, failed: 0, skipped: notTestable }));
+      return;
+    }
     setBusy(true); onError('');
     setTests(s => ({ ...s, ...Object.fromEntries([...mine, ...offeredRows].map(r => [r.key, 'loading' as const])) }));
     const done: Record<string, ModelTestResult> = {};
@@ -203,10 +207,10 @@ export function ModelTable({
     for (const r of b) done[`offered:${r.upstreamId}`] = r;
     setTests(s => ({ ...s, ...done }));
     setBusy(false);
-    if (targets.length > 1) {
+    if (targets.length + notTestable > 1) {
       const res = Object.values(done);
       const ok = res.filter(r => r.ok).length, skipped = res.filter(r => r.code === 'not_testable').length;
-      setNotice(t('models.table.bulk.testDone', { ok, failed: res.length - ok - skipped, skipped }));
+      setNotice(t('models.table.bulk.testDone', { ok, failed: res.length - ok - skipped, skipped: skipped + notTestable }));
     }
   }
 
@@ -353,13 +357,13 @@ export function ModelTable({
             </>
           )}
           {(
-            <button type="button" className={btn} disabled={busy} onClick={() => void runTests(selectedRows.filter(r => isUsableKind(r.kind)))}><FlaskConical size={14} /> {t('models.table.bulk.test')}</button>
+            <button type="button" className={btn} disabled={busy} onClick={() => { const usable = selectedRows.filter(r => isUsableKind(r.kind)); void runTests(usable, selectedRows.length - usable.length); }}><FlaskConical size={14} /> {t('models.table.bulk.test')}</button>
           )}
           {canWrite && selModels.length > 0 && (
             <button type="button" className={btn} disabled={busy} onClick={() => ask(t('models.table.bulk.verifyConfirm', { count: selModels.filter(r => r.kind === 'chat' || r.kind === 'unknown').length }), () => void runConformanceFor(selModels))}><ShieldCheck size={14} /> {t('models.table.bulk.verify')}</button>
           )}
-          {canWrite && selOffered.length > 0 && (
-            <button type="button" className="btn btn-sm" disabled={busy || !selOffered.some(r => r.offered?.inCatalog && isUsableKind(r.kind))} onClick={() => void addOffered(selOffered)}><Plus size={14} /> {t('models.table.bulk.add')}</button>
+          {canWrite && selOffered.some(r => r.offered?.inCatalog && isUsableKind(r.kind)) && (
+            <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void addOffered(selOffered)}><Plus size={14} /> {t('models.table.bulk.add')}</button>
           )}
           {canWrite && selModels.length > 0 && (
             <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => ask(t('models.table.bulk.removeConfirm', { count: selModels.length }), () => void removeModels(selModels))}><Trash2 size={14} /> {t('models.page.actions.remove')}</button>
