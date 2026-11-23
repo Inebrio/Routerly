@@ -152,7 +152,7 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
           <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
             {formatDuration(isCaptureMode() ? CAPTURE_DURATION_MS : num(d.durationMs))}
           </span>
-          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#4ade80', fontVariantNumeric: 'tabular-nums' }}>
+          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}>
             {unknown ?? formatCost(num(d.costUsd))}
           </span>
         </span>
