@@ -1,5 +1,5 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import type { QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -1260,6 +1260,9 @@ export interface Connection {
   quota?: ConnectionQuota;
 }
 
+/** Real-quota windows of a connection, each resolved along the source chain (ROUT-570). */
+export const getConnectionQuota = (id: string) =>
+  request<{ windows: QuotaWindowStatus[] }>(`/connections/${encodeURIComponent(id)}/quota`);
 export const getConnections = () => request<Connection[]>('/connections');
 /** Models the connection's upstream offers (GET <endpoint>/models); `configured` = already registered on this connection. */
 export const getConnectionModels = (id: string) =>

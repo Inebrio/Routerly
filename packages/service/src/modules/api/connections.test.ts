@@ -1155,6 +1155,19 @@ describe('catalog sync on connections (ROUT-437)', () => {
       expect(writtenConnection()).not.toHaveProperty('quota')
     })
 
+    it('GET quota lists the windows of the connection with their origin; 404 for an unknown one, 403 without read', async () => {
+      const app = await buildApp()
+      const quota = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: new Date().toISOString() }] }
+      seed(['connections:read'], { connections: [conn({ quota })] })
+      const ok = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+      expect(ok.statusCode).toBe(200)
+      expect(ok.json().windows).toEqual([expect.objectContaining({ window: 'unified-7d', kind: 'weekly', unit: 'percent', limit: 100, used: 40, remaining: 60, origin: 'declared', stale: false })])
+      expect((await app.inject({ method: 'GET', url: '/api/connections/nope/quota', headers })).statusCode).toBe(404)
+      seed([], { connections: [conn()] })
+      expect((await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })).statusCode).toBe(403)
+      await app.close()
+    })
+
     it('PATCH quota needs connections:manage', async () => {
       seed(['connections:read'], { connections: [conn()] })
       expect((await patch({ quota: { header: false } })).statusCode).toBe(403)

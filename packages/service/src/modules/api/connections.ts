@@ -19,6 +19,7 @@ import { deleteInstance } from './instance-delete.js';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
+import { getConnectionQuotaWindows } from '../budget/budget.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -313,6 +314,13 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
     const connections = await readConfig('connections');
     return reply.send(connections.map(redactConnection));
+  });
+
+  // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured).
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/quota', async (req, reply) => {
+    if (!requirePerm(req, 'connections:read', reply)) return;
+    if (!(await readConfig('connections')).some(c => c.id === req.params.id)) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    return reply.send({ windows: await getConnectionQuotaWindows(req.params.id) });
   });
 
   // Models the connection's upstream offers (GET <endpoint>/models, OpenAI-compatible). The key is read here,

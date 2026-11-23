@@ -1,7 +1,8 @@
-import type { ConnectionQuota, QuotaOrigin, Limit, LimitPeriod, SpendGroupConfig, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
+import type { ConnectionQuota, QuotaOrigin, QuotaReading, QuotaUnit, QuotaWindowStatus, Limit, LimitPeriod, SpendGroupConfig, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
 import { readUsageRecords } from '../usage/usageStore.js';
 import { readConfig } from '../config/loader.js';
-import { resolveQuota } from './provider-quota.js';
+import { defaultQuotaSources, listQuotaWindows, resolveQuotaWindow } from './quota-source.js';
+import { quotaWindowKind } from '@routerly/shared';
 import { groupChain, groupOfRouter, subtreeRouterIds } from './spend-groups.js';
 
 // ─── Window helpers ────────────────────────────────────────────────────────────
@@ -245,6 +246,38 @@ export interface LimitSnapshot {
   group?: string;
 }
 
+const METRIC_UNIT: Record<Limit['metric'], QuotaUnit> = { cost: 'usd', calls: 'requests', input_tokens: 'tokens', output_tokens: 'tokens', total_tokens: 'tokens', provider_units: 'units' };
+
+/** Routerly's own consumption of a limit's window, as a quota reading (the last source of the chain). */
+function measuredReading(lim: Limit, used: number, resetsAt: Date | null, now: Date): QuotaReading {
+  return {
+    window: lim.providerWindow ?? lim.metric, kind: quotaWindowKind(lim.providerWindow ?? ''), unit: METRIC_UNIT[lim.metric] ?? 'units',
+    limit: lim.value, used, remaining: Math.max(0, lim.value - used), ...(resetsAt ? { resetsAt: resetsAt.toISOString() } : {}), readAt: now.toISOString(), origin: 'measured',
+  };
+}
+
+/**
+ * Real-quota windows of a connection, one per window key, each resolved along the source chain
+ * (header, declared, measured). Measured readings come from the limits with a `providerWindow` of the
+ * connection's models. This is the read API the quota-based routing policies consume.
+ */
+export async function getConnectionQuotaWindows(connectionId: string, now = new Date()): Promise<QuotaWindowStatus[]> {
+  const conn = (await readConfig('connections')).find(c => c.id === connectionId);
+  if (!conn) return [];
+  const models = (await readConfig('instances')).filter(m => m.connectionId === connectionId);
+  // an instance carries the same limit fields modelLimits reads (limits, catalogDefaults)
+  const limited = models.flatMap(m => modelLimits(m as unknown as ModelConfig).filter(l => l.providerWindow).map(l => ({ m, l })));
+  const records = limited.length ? ((await readUsageRecords()) as UsageRecord[]) : [];
+  const measured = new Map<string, QuotaReading>();
+  for (const { m, l } of limited) {
+    if (measured.has(l.providerWindow!)) continue; // ponytail: first limit per window; a window shared by models with different limits reads the first
+    const recs = records.filter(r => r.modelId === m.id && r.outcome === 'success');
+    const w = windowFor(l, recs, now);
+    measured.set(l.providerWindow!, measuredReading(l, measure(l, recs, w.start), w.resetsAt, now));
+  }
+  return listQuotaWindows(defaultQuotaSources([...measured.values()]), { connectionId, ...(conn.quota ? { quota: conn.quota } : {}) }, now);
+}
+
 /**
  * Per-limit window/period arithmetic, shared by `getLimitUsageSnapshot` (model,
  * token/router/global hierarchy) and `getOrchestratorCandidateLimitSnapshot`
@@ -255,10 +288,14 @@ export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Dat
   return limits.map(lim => {
     const recs = scope.routerId && lim.scope !== 'global' ? records.filter(r => r.routerId === scope.routerId) : records;
     const w = windowFor(lim, recs, now);
-    const qr = lim.providerWindow ? resolveQuota(scope.connectionId, lim.providerWindow, scope.quota, now) : null;
-    const pq = qr?.reading ?? null;
-    const current = pq ? pq.utilization * lim.value : measure(lim, recs, w.start);
-    const resetsAt = pq?.resetsAt ?? w.resetsAt;
+    const measured = measure(lim, recs, w.start);
+    const qr = lim.providerWindow
+      ? resolveQuotaWindow(defaultQuotaSources([measuredReading(lim, measured, w.resetsAt, now)]), scope, lim.providerWindow, now)
+      : null;
+    const pq = qr && qr.origin !== 'measured' ? qr : null;
+    // a provider value is a share of ITS limit, applied to the limit configured here
+    const current = pq && pq.limit > 0 ? (pq.used / pq.limit) * lim.value : measured;
+    const resetsAt = pq?.resetsAt ? new Date(pq.resetsAt) : w.resetsAt;
     return {
       metric: lim.metric,
       window: lim.providerWindow && pq ? `${w.label} (${lim.providerWindow})` : w.label,

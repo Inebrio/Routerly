@@ -2220,7 +2220,29 @@
         "resetsAt": "Resets at (UTC, optional)",
         "declaredAt": "Read at {{at}} UTC",
         "remove": "Remove",
-        "add": "Add a window"
+        "add": "Add a window",
+        "live": {
+          "title": "Current readings",
+          "desc": "What Routerly uses right now for each window, after the sources above. A stale value means a preferred source had expired and the next one answered.",
+          "loading": "Loading readings...",
+          "error": "Could not load the readings.",
+          "empty": "No window known yet: no limit header seen, nothing declared and no model limit with a provider window.",
+          "window": "Window",
+          "usage": "Used / limit",
+          "remaining": "Remaining",
+          "resets": "Resets",
+          "source": "Source",
+          "stale": "stale",
+          "unit_percent": "%",
+          "unit_requests": "requests",
+          "unit_tokens": "tokens",
+          "unit_usd": "USD",
+          "unit_units": "units",
+          "origin_provider": "Provider",
+          "origin_header": "Response header",
+          "origin_declared": "Declared",
+          "origin_measured": "Measured by Routerly"
+        }
       }
     },
     "tree": {

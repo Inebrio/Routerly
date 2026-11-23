@@ -213,7 +213,7 @@ export {
   isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
 } from './types/config.js';
 export type { CatalogSyncSummary, SsoConfig, SsoGroupMapping } from './types/config.js';
-export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind } from './types/config.js';
+export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
 export { PROVIDERS } from './types/config.js';
 

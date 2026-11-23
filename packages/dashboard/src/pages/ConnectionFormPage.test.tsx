@@ -5,6 +5,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 vi.mock('../api', () => ({
   getConnections: vi.fn(),
+  getConnectionQuota: vi.fn().mockResolvedValue({ windows: [] }),
   createConnection: vi.fn(),
   updateConnection: vi.fn(),
   getProviderDescriptors: vi.fn(),

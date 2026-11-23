@@ -145,8 +145,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-570 (real provider quota foundation, 20/11/2026)
 - Quota sources — the `provider` origin (a read endpoint with cache and minimum interval) is not implemented: no documented endpoint works with the credentials already on a connection (docs/reference/quota-sources.md). Open until a provider offers one.
-- Quota header store — in memory, lost on restart; the declared value or the measure answers until the next response. Persisting it is a follow-up if restarts matter. Status: open.
-- i18n — the new `connections.form.quota.*` keys carry the English text in every locale except where already translated (only `en`). Status: open.
+- Quota header store — now keeps unit, limit and used (not only a percentage); in memory, lost on restart; the declared value or the measure answers until the next response. Persisting it is a follow-up if restarts matter. Status: open.
+- i18n — the `connections.form.quota.*` keys carried English text in every locale but `en`. Fixed in ROUT-570 (rework): the whole block, including the new `live.*` keys, is translated in all locales. Status: fixed.
 - Quota display — limit snapshots expose `quotaSource` and `stale`, but the dashboard model limits view and `model limits` table do not show `stale` yet. Status: open.
 
 ## Added by ROUT-768 (import from the catalog per connection, 20/11/2026)
