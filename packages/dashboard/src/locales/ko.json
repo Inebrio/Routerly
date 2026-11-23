@@ -20,6 +20,7 @@
     "nav": {
       "overview": "개요",
       "providers": "제공업체",
+      "connections": "연결",
       "models": "모델",
       "profiles": "프로필",
       "routers": "라우터",
