@@ -35,6 +35,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Optional native dependencies — import catch-alls that rename the cause as "not installed" (ROUT-715 fixed llmlingua-2 only): audit other `catch` around dynamic imports and keep the real cause. llmlingua-2 real compression on the Alpine image: ROUT-727.
 - i18n — `common.optimizerSteps.runtime.*` exists only in en and it (others fall back to English).
 - Migrations — no backup before modifying (done for the profile/router migration, ROUT-681: `<file>.pre-migrate.bak`; other migrations still open).
+- Profile form (read-only built-in, routing policies list) — policy names are shown title-cased by CSS in Italian («Policy Di Salute»): the capitalization is applied by the stylesheet, not the catalog. Found ROUT-864, evidence `/opt/routerly/evidence/ROUT-864/profilo-builtin-fast-light.png`. Status: open.
 - i18n terminology — it.json now uses «policy» only (ROUT-864). Other languages may mix two words for the same concept (e.g. policy/politique in fr): not checked, count per language to do. Status: open.
 - Profiles list summary — resolved 23/11/2026 (ROUT-864): label: value form via `profiles.list.summary.*` in all languages, no plural rules.
 - i18n — some languages miss keys; constants in `shared` untranslated.
