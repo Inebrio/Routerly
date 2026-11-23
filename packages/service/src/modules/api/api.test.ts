@@ -16443,3 +16443,40 @@ describe('PUT /api/routers/:id — keepModelInToolLoop (ROUT-764)', () => {
     expect(res.json().fields).toEqual([{ path: 'keepModelInToolLoop', message: 'expected a boolean' }])
   })
 })
+
+// ─── POST /api/models/test (ROUT-862) ─────────────────────────────────────────
+
+describe('POST /api/models/test', () => {
+  it('tests several models, one result per id; unusable kinds are not_testable, unknown ids reported, errors classified', async () => {
+    setupAdminAuth()
+    const cost = { inputPerMillion: 1, outputPerMillion: 1 }
+    const instances = [
+      { id: 'o/gpt-5', connectionId: 'c', upstreamModelId: 'gpt-5', cost, contextWindow: 0 },
+      { id: 'o/gpt-realtime-2', connectionId: 'c', upstreamModelId: 'gpt-realtime-2', cost, contextWindow: 0 },
+      { id: 'o/gone', connectionId: 'c', upstreamModelId: 'gone', cost, contextWindow: 0 },
+    ]
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return instances
+      if (t === 'connections') return [{ id: 'c', providerId: 'openai', endpoint: 'https://api.openai.com/v1', credentials: { apiKey: 'k' } }]
+      return []
+    })
+    mockChatCompletion.mockReset()
+    mockChatCompletion.mockImplementation(async (r: { model: string }) => {
+      if (r.model === 'gone') throw Object.assign(new Error('404 The model `gone` does not exist'), { status: 404 })
+      return { choices: [] }
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/models/test', headers: adminAuthHeaders(), payload: { ids: ['o/gpt-5', 'o/gpt-realtime-2', 'o/gone', 'nope'] } })
+    const bad = await app.inject({ method: 'POST', url: '/api/models/test', headers: adminAuthHeaders(), payload: { ids: [] } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const byId = Object.fromEntries(res.json().results.map((r: { id: string }) => [r.id, r]))
+    expect(byId['o/gpt-5']).toMatchObject({ ok: true })
+    expect(byId['o/gpt-realtime-2']).toMatchObject({ ok: false, code: 'not_testable', kind: 'realtime' })
+    expect(byId['o/gone']).toMatchObject({ ok: false, code: 'model_not_offered' })
+    expect(byId['nope']).toMatchObject({ ok: false })
+    expect(bad.statusCode).toBe(400)
+  })
+})

@@ -12,6 +12,7 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
+import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
@@ -31,10 +32,9 @@ import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
 import { encodeRemoteWrite, remoteWriteHeaders } from '../observability/remote-write.js';
 import { otlpSignalUrl } from '../observability/otel.js';
-import { getProviderAdapter } from '../provider/registry.js';
-import { getEmbeddingProvider } from '../embeddings/dispatch.js';
-import { decide } from '../decision/dispatch.js';
 import { loadEffectiveModel } from '../reverse-proxy/execute.js';
+import { testModelConfig, classifyTestError } from '../provider/model-test.js';
+import { mapLimit } from '../../lib/map-limit.js';
 import { runConformance } from '../conformance/runner.js';
 import { invokerFor } from '../conformance/invoker.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
@@ -1470,44 +1470,41 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send({ apiKey: model.apiKey ?? null });
   });
 
-  fastify.post<{ Params: { id: string } }>('/api/models/:id/test', async (req, reply) => {
-    if (!requirePerm(req, 'model:read', reply)) return;
+  // One model's test result. The orphan case is reported as a failed test, an unknown id as 404 (null).
+  const testOneModel = async (id: string, log: FastifyRequest['log']): Promise<(ModelTestResult & { id: string }) | null> => {
     const t0 = Date.now();
     try {
       // inside the try: oauth credential resolution can throw, which must surface as ok:false, not a 500
-      const model = await loadEffectiveModel(req.params.id);
+      const model = await loadEffectiveModel(id);
       if (!model) {
-        if (!(await listOrphanModels()).some(m => m.id === req.params.id)) return reply.status(404).send({ error: 'Not found' });
-        return reply.send({ ok: false, latencyMs: Date.now() - t0, error: ORPHAN_MESSAGE });
+        if (!(await listOrphanModels()).some(m => m.id === id)) return null;
+        return { id, ok: false, latencyMs: Date.now() - t0, code: 'upstream_error', detail: ORPHAN_MESSAGE, error: ORPHAN_MESSAGE };
       }
-      if (model.provider === 'openai-oauth') {
-        // Same call as the chat lane (Codex backend, same credential), so Test and traffic agree.
-        const { streamOpenAIOAuthChunks, chunksToChatResponse } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
-        const chunks = streamOpenAIOAuthChunks(
-          { model: model.upstreamModelId ?? model.id, messages: [{ role: 'user', content: 'ping' }], max_tokens: 5 },
-          model, req.log, { traceId: `test-${Date.now()}`, routerId: '' });
-        await chunksToChatResponse(chunks, model.id);
-        return reply.send({ ok: true, latencyMs: Date.now() - t0 });
-      }
-      if (model.capabilities?.embedding === true) {
-        // An embedding model has no chat endpoint: probe /embeddings, as the routing policies do.
-        const embedder = getEmbeddingProvider(
-          model.provider === 'ollama' ? 'ollama' : 'openai', model.endpoint, model.apiKey);
-        await embedder.embed(['ping'], model.upstreamModelId ?? model.id);
-        return reply.send({ ok: true, latencyMs: Date.now() - t0 });
-      }
-      if (isDecisionModel(model)) {
-        // A decision model has no chat endpoint: probe it with one yes/no question.
-        await decide(model, 'Hello', { probe: { type: 'noul', instructions: 'Is this text a greeting?' } });
-        return reply.send({ ok: true, latencyMs: Date.now() - t0 });
-      }
-      const adapter = getProviderAdapter(model);
-      await adapter.chatCompletion({ model: model.upstreamModelId ?? model.id, messages: [{ role: 'user', content: 'ping' }], max_tokens: 5 }, model);
-      return reply.send({ ok: true, latencyMs: Date.now() - t0 });
+      return { id, ...(await testModelConfig(model, log)) };
     } catch (err) {
-      req.log.warn({ modelId: req.params.id, err: err instanceof Error ? err.message : String(err) }, 'model test failed');
-      return reply.send({ ok: false, latencyMs: Date.now() - t0, error: err instanceof Error ? err.message : String(err) });
+      const detail = err instanceof Error ? err.message : String(err);
+      log.warn({ modelId: id, err: detail }, 'model test failed');
+      return { id, ok: false, latencyMs: Date.now() - t0, code: classifyTestError(err), detail, error: detail };
     }
+  };
+
+  fastify.post<{ Params: { id: string } }>('/api/models/:id/test', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const r = await testOneModel(req.params.id, req.log);
+    if (!r) return reply.status(404).send({ error: 'Not found' });
+    const { id: _id, ...result } = r;
+    return reply.send(result);
+  });
+
+  // Test of several models: up to 200 ids, 4 at a time, one result per id (an unknown id is reported, it does not fail the rest).
+  fastify.post<{ Body: unknown }>('/api/models/test', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const parsed = z.object({ ids: z.array(z.string().min(1)).min(1).max(200) }).strict().safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send({ error: 'validation_failed', message: 'Invalid request body', fields: parsed.error.issues.map(i => ({ path: i.path.join('.'), message: i.message })) });
+    const ids = [...new Set(parsed.data.ids)];
+    const results = await mapLimit(ids, 4, async (id) =>
+      (await testOneModel(id, req.log)) ?? { id, ok: false, latencyMs: 0, code: 'upstream_error' as const, detail: 'Model not found', error: 'Model not found' });
+    return reply.send({ results });
   });
 
   // Remaining quota and reset time of each limit of the model (ROUT-683). Counters only, no request content.

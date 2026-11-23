@@ -4,6 +4,7 @@ export type {
   ProviderId,
   ProviderConnection,
   ModelInstance,
+  ModelUnavailable,
   PricingTier,
   TokenCost,
   CatalogField,
@@ -298,6 +299,8 @@ export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 
 export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './types/openai-models.js';
+export { MODEL_KINDS, MODEL_TEST_CODES, isUsableKind, kindFromId, modelKind } from './types/model-kind.js';
+export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-kind.js';
 
 export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView } from './types/mcp-gateway.js';
 export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR } from './types/mcp-gateway.js';

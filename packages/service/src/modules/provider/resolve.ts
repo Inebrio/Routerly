@@ -26,6 +26,9 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   typesafe: 'https://api.typesafe.ai/v1',
 };
 
+/** Endpoint of a connection: its own, else the provider default. */
+export const connectionEndpoint = (c: ProviderConnection): string | undefined => c.endpoint || DEFAULT_ENDPOINTS[c.providerId];
+
 /**
  * Resolve a ModelInstance + ProviderConnection into an EffectiveModel (ModelConfig-shaped).
  * Maps connection credentials and instance fields to produce a runtime representation

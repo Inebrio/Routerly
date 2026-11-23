@@ -16,3 +16,34 @@ describe('openai-models', () => {
     expect(supportsVerbosity('o3')).toBe(false);
   });
 });
+
+import { modelKind, isUsableKind } from './model-kind.js';
+
+describe('chat-latest alias and modelKind (ROUT-862)', () => {
+  it('chat-latest aliases use max_completion_tokens', () => {
+    expect(usesCompletionTokens('chat-latest')).toBe(true);
+    expect(usesCompletionTokens('gpt-4o-chat-latest')).toBe(true);
+  });
+  it.each([
+    ['gpt-realtime-2.1-mini', 'realtime'], ['gpt-live-1', 'realtime'], ['gpt-realtime-whisper', 'realtime'],
+    ['gpt-audio-1.5', 'audio'], ['gpt-4o-audio-preview', 'audio'], ['tts-1-hd', 'speech'], ['gpt-4o-mini-tts', 'speech'],
+    ['whisper-1', 'transcription'], ['gpt-4o-transcribe', 'transcription'], ['gpt-image-1', 'image'], ['chatgpt-image-latest', 'image'],
+    ['omni-moderation-latest', 'moderation'], ['gpt-5-pro', 'responses_only'], ['gpt-5.5-pro-2026-01-01', 'responses_only'],
+    ['o3-pro', 'responses_only'], ['gpt-5.3-codex', 'responses_only'], ['text-embedding-3-small', 'embedding'],
+    ['gpt-5', 'chat'], ['gpt-4o', 'unknown'],
+  ] as const)('%s -> %s', (id, kind) => {
+    const k = modelKind({ id });
+    expect(k).toBe(kind === 'chat' ? 'unknown' : kind);
+  });
+  it('capabilities and provider methods win over the id', () => {
+    expect(modelKind({ id: 'x', capabilities: { embedding: true } })).toBe('embedding');
+    expect(modelKind({ id: 'x', capabilities: { decision: true } })).toBe('decision');
+    expect(modelKind({ id: 'models/gemini-x', methods: ['generateContent'] })).toBe('chat');
+    expect(modelKind({ id: 'models/imagen-3', methods: ['predict'] })).toBe('image');
+  });
+  it('unknown counts as usable, realtime does not', () => {
+    expect(isUsableKind('unknown')).toBe(true);
+    expect(isUsableKind('realtime')).toBe(false);
+    expect(isUsableKind('responses_only')).toBe(false);
+  });
+});
