@@ -2131,13 +2131,6 @@
         "loadFailed": "Nabigong i-load ang mga koneksyon",
         "deleteFailed": "Nabigong burahin ang koneksyon"
       },
-      "columns": {
-        "label": "Label",
-        "provider": "Provider",
-        "endpoint": "Endpoint",
-        "status": "Status",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Pinagana",
         "disabled": "Naka-disable"

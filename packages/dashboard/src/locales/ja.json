@@ -2131,13 +2131,6 @@
         "loadFailed": "接続の読み込みに失敗しました",
         "deleteFailed": "接続の削除に失敗しました"
       },
-      "columns": {
-        "label": "ラベル",
-        "provider": "プロバイダー",
-        "endpoint": "エンドポイント",
-        "status": "ステータス",
-        "models": "Models"
-      },
       "status": {
         "enabled": "有効",
         "disabled": "無効"

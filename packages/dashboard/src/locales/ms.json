@@ -2131,13 +2131,6 @@
         "loadFailed": "Gagal memuat koneksi",
         "deleteFailed": "Gagal menghapus koneksi"
       },
-      "columns": {
-        "label": "Label",
-        "provider": "Penyedia",
-        "endpoint": "Endpoint",
-        "status": "Status",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Diaktifkan",
         "disabled": "Dinonaktifkan"

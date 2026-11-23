@@ -2131,13 +2131,6 @@
         "loadFailed": "Yhteyksien lataaminen epäonnistui",
         "deleteFailed": "Yhteyden poistaminen epäonnistui"
       },
-      "columns": {
-        "label": "Nimike",
-        "provider": "Palveluntarjoaja",
-        "endpoint": "Päätepiste",
-        "status": "Tila",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Käytössä",
         "disabled": "Pois käytöstä"

@@ -2131,13 +2131,6 @@
         "loadFailed": "সংযোগ লোড করতে ব্যর্থ",
         "deleteFailed": "সংযোগ মুছতে ব্যর্থ"
       },
-      "columns": {
-        "label": "লেবেল",
-        "provider": "প্রদানকারী",
-        "endpoint": "শেষ পয়েন্ট",
-        "status": "অবস্থা",
-        "models": "Models"
-      },
       "status": {
         "enabled": "সক্ষম",
         "disabled": "অক্ষম"

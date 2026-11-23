@@ -2131,13 +2131,6 @@
         "loadFailed": "Bağlantıları yüklemek başarısız oldu",
         "deleteFailed": "Bağlantıyı silmek başarısız oldu"
       },
-      "columns": {
-        "label": "Etiket",
-        "provider": "Sağlayıcı",
-        "endpoint": "Uç Nokta",
-        "status": "Durum",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Etkin",
         "disabled": "Devre Dışı"

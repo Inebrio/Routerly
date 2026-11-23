@@ -87,7 +87,7 @@ of the list.
    - **Endpoint** (optional) - override base URL, for custom/self-hosted deployments
    - **Credentials** - typed fields, the same ones the model form shows for that provider (see [Credential Fields](#credential-fields))
    - **Enabled** - the toggle next to the page title, not a field in the form. Controls whether routing may use the connection
-3. Click **Create**. You are returned to the Connections list.
+3. Click **Create**. You land on the new connection's page (`/dashboard/connections/:id`). When catalog sync has loaded models for it, you land on the [Models](models.md) page filtered to that connection instead, with a notice such as "N loaded, disabled" (needs `model:read`).
 
 Secrets are never displayed once saved - the form only accepts new values, it
 never pre-fills or echoes existing ones. Non-secret cloud settings (AWS region
@@ -119,8 +119,8 @@ field mapping.
 
 ### Editing a Connection
 
-Click a row (or **Edit** in its **⋯** menu) to open the [side panel](#side-panel)
-(or the page `/dashboard/connections/:id/edit`), the same form used for creation, prefilled
+Press **Edit** on the connection's row or page to open the page
+`/dashboard/connections/:id/edit`, the same form used for creation, prefilled
 with the connection's current **Provider**, **Name**, **Endpoint**, and
 **Enabled** state. All fields are editable, including **Provider**. Renaming
 onto a name another connection already uses is rejected with
@@ -145,7 +145,7 @@ The connection form has a **Privacy** section with three rows: **Retention**, **
 An unset property is unknown and never satisfies a router's [privacy requirements](../concepts/privacy.md). A selection on declared metadata is not a legal certification. Without `connections:manage` the section is read-only.
 ### Import from the Catalog
 
-**Import from the catalog** (on the connection's node) opens `/dashboard/models/discover?connection=<id>`, the Model Discovery page in *import mode*: the connection is fixed, the catalog lists only the models of its provider, and each row has a checkbox (plus **Select the models of this page**). Models already on **this** connection show **Already imported** and cannot be selected; the same upstream model on another connection of the same provider does not count. Pick several, leave **Enable right away** on (default) or turn it off to create them disabled, and press **Import selected**. You stay in the catalog: the notice says how many were imported and which were skipped and why (`already on this connection`, `not in the catalog`, `id already used`), with a link back to the connection's models (`/dashboard/connections?connection=<id>` opens that connection). Imported models are not marked **New** (you chose them). The per-row **Add** button still opens the model form with the connection preselected (for example to override prices) and brings you back to the catalog afterwards. Needs `connections:manage` and `model:write`; with only one of them the page is read-only and says so. Providers with no catalog (`custom`, `azure-openai`...) do not offer the button: use `routerly connections models <connection>` to see what the upstream offers. CLI: `routerly connections catalog` and `routerly connections import`.
+**Import from the catalog** (on the connection page) opens `/dashboard/models/discover?connection=<id>`, the Model Discovery page in *import mode*: the connection is fixed, the catalog lists only the models of its provider, and each row has a checkbox (plus **Select the models of this page**). Models already on **this** connection show **Already imported** and cannot be selected; the same upstream model on another connection of the same provider does not count. Pick several, leave **Enable right away** on (default) or turn it off to create them disabled, and press **Import selected**. You stay in the catalog: the notice says how many were imported and which were skipped and why (`already on this connection`, `not in the catalog`, `id already used`), with a link back to the connection page (`/dashboard/connections/<id>`). Imported models are not marked **New** (you chose them). The per-row **Add** button still opens the model form with the connection preselected (for example to override prices) and brings you back to the catalog afterwards. Needs `connections:manage` and `model:write`; with only one of them the page is read-only and says so. Providers with no catalog (`custom`, `azure-openai`...) do not offer the button: use `routerly connections models <connection>` to see what the upstream offers. CLI: `routerly connections catalog` and `routerly connections import`.
 
 ### Catalog Sync
 
@@ -155,7 +155,7 @@ Removing a connection also removes its unused catalog models; if a router still 
 
 ### Removing a Connection
 
-Choose **Remove** in the row's **⋯** menu. You will be asked to confirm; the dialog
+Press **Remove** (a visible button on the row and on the connection page). You will be asked to confirm; the dialog
 warns that instances bound to the connection will stop working - the API does
 not cascade-delete instances when a connection is deleted.
 

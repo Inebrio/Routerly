@@ -2131,13 +2131,6 @@
         "loadFailed": "Falha ao carregar ligações",
         "deleteFailed": "Falha ao eliminar ligação"
       },
-      "columns": {
-        "label": "Rótulo",
-        "provider": "Fornecedor",
-        "endpoint": "Ponto Final",
-        "status": "Estado",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Ativado",
         "disabled": "Desativado"

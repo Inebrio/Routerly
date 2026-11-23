@@ -2131,13 +2131,6 @@
         "loadFailed": "טעינת החיבורים נכשלה",
         "deleteFailed": "מחיקת החיבור נכשלה"
       },
-      "columns": {
-        "label": "תווית",
-        "provider": "ספק",
-        "endpoint": "נקודת קצה",
-        "status": "סטטוס",
-        "models": "Models"
-      },
       "status": {
         "enabled": "מופעל",
         "disabled": "מכובה"

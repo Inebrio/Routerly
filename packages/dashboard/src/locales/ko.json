@@ -2131,13 +2131,6 @@
         "loadFailed": "연결 로드 실패",
         "deleteFailed": "연결 삭제 실패"
       },
-      "columns": {
-        "label": "레이블",
-        "provider": "제공업체",
-        "endpoint": "엔드포인트",
-        "status": "상태",
-        "models": "Models"
-      },
       "status": {
         "enabled": "활성화됨",
         "disabled": "비활성화됨"

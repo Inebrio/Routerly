@@ -2131,13 +2131,6 @@
         "loadFailed": "Nie udało się załadować połączeń",
         "deleteFailed": "Nie udało się usunąć połączenia"
       },
-      "columns": {
-        "label": "Etykieta",
-        "provider": "Dostawca",
-        "endpoint": "Punkt końcowy",
-        "status": "Status",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Włączone",
         "disabled": "Wyłączone"

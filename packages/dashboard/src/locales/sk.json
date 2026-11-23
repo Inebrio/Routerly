@@ -2131,13 +2131,6 @@
         "loadFailed": "Nepodarilo sa načítať pripojenia",
         "deleteFailed": "Nepodarilo sa odstrániť pripojenie"
       },
-      "columns": {
-        "label": "Štítok",
-        "provider": "Poskytovateľ",
-        "endpoint": "Koncový bod",
-        "status": "Stav",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Povolené",
         "disabled": "Zakázané"

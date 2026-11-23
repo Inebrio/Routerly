@@ -2131,13 +2131,6 @@
         "loadFailed": "کنکشنز لوڈ کرنے میں ناکام",
         "deleteFailed": "کنکشن حذف کرنے میں ناکام"
       },
-      "columns": {
-        "label": "لیبل",
-        "provider": "فراہم کنندہ",
-        "endpoint": "اختتام",
-        "status": "حالت",
-        "models": "Models"
-      },
       "status": {
         "enabled": "فعال شدہ",
         "disabled": "غیر فعال شدہ"

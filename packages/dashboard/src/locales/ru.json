@@ -2131,13 +2131,6 @@
         "loadFailed": "Не удалось загрузить соединения",
         "deleteFailed": "Не удалось удалить соединение"
       },
-      "columns": {
-        "label": "Метка",
-        "provider": "Провайдер",
-        "endpoint": "Конечная точка",
-        "status": "Статус",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Включено",
         "disabled": "Отключено"

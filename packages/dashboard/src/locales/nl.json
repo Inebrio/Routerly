@@ -2131,13 +2131,6 @@
         "loadFailed": "Kan verbindingen niet laden",
         "deleteFailed": "Kan verbinding niet verwijderen"
       },
-      "columns": {
-        "label": "Label",
-        "provider": "Provider",
-        "endpoint": "Eindpunt",
-        "status": "Status",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Ingeschakeld",
         "disabled": "Uitgeschakeld"

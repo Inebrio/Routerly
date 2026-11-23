@@ -2131,13 +2131,6 @@
         "loadFailed": "Зареждането на връзките е неуспешно",
         "deleteFailed": "Изтриването на връзката е неуспешно"
       },
-      "columns": {
-        "label": "Етикет",
-        "provider": "Доставчик",
-        "endpoint": "Крайна точка",
-        "status": "Статус",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Активирана",
         "disabled": "Деактивирана"

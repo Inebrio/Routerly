@@ -2131,13 +2131,6 @@
         "loadFailed": "Nu s-a putut încărca conexiuni",
         "deleteFailed": "Nu s-a putut șterge conexiune"
       },
-      "columns": {
-        "label": "Etichetă",
-        "provider": "Furnizor",
-        "endpoint": "Punct terminal",
-        "status": "Stare",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Activat",
         "disabled": "Dezactivat"
