@@ -156,6 +156,8 @@
       "usdThisPeriod": "Bu dönem USD",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} token sayısı olmayan çağrı dahil edilmedi",
+      "tokensUnknown_other": "{{count}} token sayısı olmayan çağrı dahil edilmedi",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} kaydedildi ({{percent}}%) her zaman {{model}}'ye karşı",
       "tokens": "Jetonlar",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "Kimlik",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "yok",
         "tokensAndCost": "Jetonlar ve Maliyet",
         "performanceAndOutcome": "Performans ve Sonuç",
         "traceLog": "İzleme Günlüğü",

@@ -6,6 +6,12 @@ import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText } from '../lib/call-config.js';
 
+/** Token sum of a model row: n/a when every call lacked a count, "+N n/a" when only some did (ROUT-663). */
+const fmtTokens = (n: number, m: { calls: number; unknownTokenCalls?: number }) => {
+  const u = m.unknownTokenCalls ?? 0;
+  if (u === 0) return n.toLocaleString();
+  return u >= m.calls ? 'n/a' : `${n.toLocaleString()} (+${u} n/a)`;
+};
 /** A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778). */
 const usdTotal = (n: number | null, unpriced = 0) =>
   n == null ? 'cost unknown' : `${fmtUsd(n, 6)} USD${unpriced > 0 ? ` (${unpriced} unpriced calls not included)` : ''}`;
@@ -25,6 +31,8 @@ interface UsageByModel {
   calls: number;
   inputTokens: number;
   outputTokens: number;
+  /** Calls with no token count from the provider (ROUT-663). */
+  unknownTokenCalls?: number;
   cost: number | null;
   errors: number;
 }
@@ -34,6 +42,7 @@ interface UsageResponse {
     /** Null when no successful call has a known cost (ROUT-778). */
     totalCost: number | null;
     unpricedCalls?: number;
+    unknownTokenCalls?: number;
     totalCalls: number;
     successCalls: number;
     errorCalls: number;
@@ -277,8 +286,8 @@ Examples:
             data.deletedModelIds?.includes(model) ? `${model} (deleted)` : model,
             stats.calls,
             stats.errors > 0 ? chalk.red(String(stats.errors)) : '0',
-            stats.inputTokens.toLocaleString(),
-            stats.outputTokens.toLocaleString(),
+            fmtTokens(stats.inputTokens, stats),
+            fmtTokens(stats.outputTokens, stats),
             fmtUsd(stats.cost, 6),
           ]);
         }
@@ -288,6 +297,9 @@ Examples:
         const blockedSuffix = s.blockedCalls ? `, ${s.blockedCalls} blocked` : '';
         console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls)}`) +
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
+        if (s.unknownTokenCalls) {
+          console.log(chalk.gray(`${s.unknownTokenCalls} call${s.unknownTokenCalls === 1 ? '' : 's'} without token count (web provider): not in the token columns.`));
+        }
 
         const breakdown: string[] = [];
         if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtUsd(s.completionCost, 6)}`);

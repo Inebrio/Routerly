@@ -156,6 +156,8 @@
       "usdThisPeriod": "USD ఈ కాలంలో",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} టోకెన్ సంఖ్య లేని కాల్ చేర్చలేదు",
+      "tokensUnknown_other": "{{count}} టోకెన్ సంఖ్య లేని కాల్స్ చేర్చలేదు",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} సేవ్ చేసారు ({{percent}}%) vs ఎప్పుడూ {{model}}",
       "tokens": "టోకెన్‌లు",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "గుర్తింపు",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "అందుబాటులో లేదు",
         "tokensAndCost": "టోకెన్‌లు & ధర",
         "performanceAndOutcome": "పనితీరు & ఫలితం",
         "traceLog": "ట్రేస్ లాగ్",

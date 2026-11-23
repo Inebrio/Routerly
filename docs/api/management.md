@@ -2194,6 +2194,8 @@ The `summary` object breaks down calls and cost by sub-activity type:
 
 `totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
 
+Calls whose provider reports no token counts (web providers: `anthropic-web`, `openai-web`) carry `tokensUnknown: true` on the record, with the two token fields at 0 only as a placeholder. `summary.unknownTokenCalls` and `byModel.<id>.unknownTokenCalls` count them; `byModel` token sums cover the other calls only. A client must show a model whose `unknownTokenCalls` equals `calls` as unknown (n/a), never as `0`, and say how many calls a partial sum leaves out (ROUT-663).
+
 `byCallType` and `byRequestType` count the records of each kind in the window. Both are counted **before** the `callType` and `requestType` filters are applied, so they stay stable while a type filter is active: a client can build its filter controls from them and still show every value available. The other filters (period, router, model, outcome, tags) do narrow them. Records written before these fields existed are counted as `completion` and `chat`.
 
 Each `byModel` entry includes:

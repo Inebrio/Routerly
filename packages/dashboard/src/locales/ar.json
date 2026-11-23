@@ -156,6 +156,8 @@
       "usdThisPeriod": "دولار في هذه الفترة",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} استدعاء بلا عدد رموز غير مشمول",
+      "tokensUnknown_other": "{{count}} استدعاءات بلا عدد رموز غير مشمولة",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "تم توفير {{value}} ({{percent}}%) مقابل استخدام {{model}} دائمًا",
       "tokens": "الرموز",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "الهوية",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "غير متاح",
         "tokensAndCost": "الرموز والتكلفة",
         "performanceAndOutcome": "الأداء والنتيجة",
         "traceLog": "سجل التتبّع",

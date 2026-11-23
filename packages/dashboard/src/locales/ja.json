@@ -156,6 +156,8 @@
       "usdThisPeriod": "この期間のUSD",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "トークン数のない呼び出し {{count}} 件は含まれていません",
+      "tokensUnknown_other": "トークン数のない呼び出し {{count}} 件は含まれていません",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}}節約({{percent}}%) 常に{{model}}との比較",
       "tokens": "トークン",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "ID",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "なし",
         "tokensAndCost": "トークン & コスト",
         "performanceAndOutcome": "パフォーマンス & 結果",
         "traceLog": "トレースログ",

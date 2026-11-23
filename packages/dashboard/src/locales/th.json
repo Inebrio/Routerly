@@ -156,6 +156,8 @@
       "usdThisPeriod": "USD ช่วงนี้",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "ไม่รวม {{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
+      "tokensUnknown_other": "ไม่รวม {{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} บันทึก ({{percent}}%) เมื่อเทียบกับการใช้ {{model}} เสมอ",
       "tokens": "โทเค็น",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "ข้อมูลประจำตัว",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "ไม่มีข้อมูล",
         "tokensAndCost": "โทเค็น & ต้นทุน",
         "performanceAndOutcome": "ประสิทธิภาพและผลลัพธ์",
         "traceLog": "บันทึกการติดตาม",

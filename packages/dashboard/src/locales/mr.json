@@ -156,6 +156,8 @@
       "usdThisPeriod": "इस अवधि में USD",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} टोकन संख्येशिवायचा कॉल समाविष्ट नाही",
+      "tokensUnknown_other": "{{count}} टोकन संख्येशिवायचे कॉल समाविष्ट नाहीत",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} बचाया गया ({{percent}}%) हमेशा {{model}} के विरुद्ध",
       "tokens": "Tokens",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "Identity",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "उपलब्ध नाही",
         "tokensAndCost": "टोकन्स आणि खर्च",
         "performanceAndOutcome": "कार्यक्षमता आणि परिणाम",
         "traceLog": "ट्रेस लॉग",

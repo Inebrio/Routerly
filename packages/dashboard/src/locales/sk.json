@@ -156,6 +156,8 @@
       "usdThisPeriod": "USD v tomto období",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} volanie bez počtu tokenov nezahrnuté",
+      "tokensUnknown_other": "{{count}} volaní bez počtu tokenov nezahrnutých",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} ušetrené ({{percent}}%) vs vždy {{model}}",
       "tokens": "Tokeny",

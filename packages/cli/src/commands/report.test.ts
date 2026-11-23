@@ -103,6 +103,21 @@ describe('report usage', () => {
     expect(text).toContain('USD (2 unpriced calls not included)');
   });
 
+  it('shows n/a for a model whose calls had no token count and names the exclusion (ROUT-663)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: { ...usageFixture.summary, unknownTokenCalls: 4 },
+      byModel: {
+        'web-all': { calls: 3, inputTokens: 0, outputTokens: 0, unknownTokenCalls: 3, cost: null, errors: 0 },
+        'web-some': { calls: 2, inputTokens: 1200, outputTokens: 600, unknownTokenCalls: 1, cost: 0.1, errors: 0 },
+      },
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toMatch(/web-all\s*│\s*3\s*│\s*0\s*│\s*n\/a\s*│\s*n\/a/);
+    expect(text).toContain('1,200 (+1 n/a)');
+    expect(text).toContain('4 calls without token count');
+  });
+
   it('shows call type breakdown when present', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');

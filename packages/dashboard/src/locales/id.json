@@ -156,6 +156,8 @@
       "usdThisPeriod": "USD periode ini",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} panggilan tanpa jumlah token tidak disertakan",
+      "tokensUnknown_other": "{{count}} panggilan tanpa jumlah token tidak disertakan",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} dihemat ({{percent}}%) dibanding selalu {{model}}",
       "tokens": "Token",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "Identitas",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "t/a",
         "tokensAndCost": "Token & Biaya",
         "performanceAndOutcome": "Performa & Hasil",
         "traceLog": "Jejak Log",

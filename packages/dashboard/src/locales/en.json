@@ -156,6 +156,8 @@
       "usdThisPeriod": "USD this period",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} call without a token count not included",
+      "tokensUnknown_other": "{{count}} calls without a token count not included",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} saved ({{percent}}%) vs always {{model}}",
       "tokens": "Tokens",

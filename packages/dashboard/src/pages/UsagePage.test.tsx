@@ -1978,6 +1978,19 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
     await waitFor(() => expect(screen.getByText('3 calls without a price not included')).toBeTruthy());
   });
 
+  it('tokens of calls without a count read n/a with the exclusion named, never 0 (ROUT-663)', async () => {
+    const stats = makeStats({ unknownTokenCalls: 3 });
+    stats.byModel = {
+      'web/claude': { calls: 3, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, unknownTokenCalls: 3, cost: null, errors: 0, success: 3, avgLatencyMs: 10, p95LatencyMs: 12 },
+      'api/gpt': { calls: 2, inputTokens: 1500, outputTokens: 700, cachedInputTokens: 0, unknownTokenCalls: 1, cost: 0.1, errors: 0, success: 2, avgLatencyMs: 10, p95LatencyMs: 12 },
+    } as never;
+    vi.mocked(getUsage).mockResolvedValue(stats as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('3 calls without a token count not included')).toBeTruthy());
+    expect(screen.getAllByText('n/a').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('1,500 (+1 n/a)')).toBeTruthy();
+  });
+
   it('says what the Router Calls card counts', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 0, routingCost: 0 }));
     renderPage();

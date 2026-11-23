@@ -156,6 +156,8 @@
       "usdThisPeriod": "دلار در این دوره",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} فراخوانی بدون شمار توکن لحاظ نشده است",
+      "tokensUnknown_other": "{{count}} فراخوانی بدون شمار توکن لحاظ نشده است",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} صرفه‌جویی ({{percent}}٪) در مقایسه با همیشه {{model}}",
       "tokens": "توکن‌ها",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "هویت",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "در دسترس نیست",
         "tokensAndCost": "توکن‌ها و هزینه",
         "performanceAndOutcome": "عملکرد و نتیجه",
         "traceLog": "گزارش ردیابی",

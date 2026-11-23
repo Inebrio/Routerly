@@ -233,11 +233,13 @@ export function CostCard({ totalCost, unpricedCalls = 0, savings, icon, accentCo
  * above it is lower than it would have been. The measured figure wins over the
  * estimate: an optimizer knows what it removed, a foreign tokenizer is guessed at.
  */
-export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, savings, icon, accentColor, to }: {
+export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknownCalls = 0, savings, icon, accentColor, to }: {
   inputTokens: number;
   outputTokens: number;
   /** Part of the input that was served from the provider cache. */
   cachedTokens?: number;
+  /** Calls the provider gave no token count for (web providers): left out of the sums, said on the card, never counted as 0 (ROUT-663). */
+  unknownCalls?: number;
   savings?: SavingsSummary;
   icon?: React.ReactNode;
   accentColor?: string;
@@ -251,6 +253,7 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
   const cut = [
     optimizerTokens > 0 ? t('common.savings.cutByOptimizers', { value: compactTokens(optimizerTokens) }) : '',
     compactorTokens > 0 ? t('common.savings.cutByCompactor', { value: compactTokens(compactorTokens) }) : '',
+    unknownCalls > 0 ? t('common.savings.tokensUnknown', { count: unknownCalls }) : '',
   ].filter(Boolean).join(' · ');
 
   return (
@@ -259,7 +262,7 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.tokens')}
-      value={compactTokens(inputTokens + outputTokens)}
+      value={unknownCalls > 0 && inputTokens + outputTokens === 0 ? t('usage.record.sections.tokensUnknown') : compactTokens(inputTokens + outputTokens)}
       extra={(inputTokens + outputTokens) > 0 && (
         <SplitBar segments={[
           { value: inputTokens, color: TOKEN_IN_COLOR, label: t('common.savings.in', { value: formatTokens(inputTokens) }) },

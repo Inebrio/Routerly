@@ -1788,6 +1788,8 @@ export interface UsageByModelEntry {
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens: number;
+  /** Calls whose provider reported no token counts (ROUT-663): the token sums above leave them out, they are not zero. */
+  unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
   cost: number | null;
   errors: number;

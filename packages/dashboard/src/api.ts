@@ -650,6 +650,8 @@ export interface UsageStats {
     totalCost: number | null;
     /** Successful calls with no known price, left out of totalCost. */
     unpricedCalls?: number;
+    /** Calls whose provider reported no token counts (ROUT-663). */
+    unknownTokenCalls?: number;
     totalCalls: number; successCalls: number; errorCalls: number;
     routingCalls: number; completionCalls: number; routingCost: number | null; completionCost: number | null;
     guardrailCalls?: number; guardrailCost?: number | null; blockedCalls?: number;

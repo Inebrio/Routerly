@@ -156,6 +156,8 @@
       "usdThisPeriod": "USD tällä jaksolla",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} kutsua ilman token-määrää ei ole mukana",
+      "tokensUnknown_other": "{{count}} kutsua ilman token-määrää ei ole mukana",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} säästetty ({{percent}} %) vs. aina {{model}}",
       "tokens": "Tokenit",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "Tunnistetiedot",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "ei tietoa",
         "tokensAndCost": "Tokenit ja kustannus",
         "performanceAndOutcome": "Suorituskyky ja tulos",
         "traceLog": "Jäljitysloki",

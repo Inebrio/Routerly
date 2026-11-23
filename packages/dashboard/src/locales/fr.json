@@ -156,6 +156,8 @@
       "usdThisPeriod": "USD cette période",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} appel sans nombre de tokens exclu",
+      "tokensUnknown_other": "{{count}} appels sans nombre de tokens exclus",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} économisé ({{percent}}%) vs toujours {{model}}",
       "tokens": "Jetons",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "Identité",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "n/d",
         "tokensAndCost": "Jetons & Coût",
         "performanceAndOutcome": "Performance & Résultat",
         "traceLog": "Journal de trace",

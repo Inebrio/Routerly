@@ -156,6 +156,8 @@
       "usdThisPeriod": "美元本期",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} 次无 token 数的调用未计入",
+      "tokensUnknown_other": "{{count}} 次无 token 数的调用未计入",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} 节省 ({{percent}}%) vs 始终 {{model}}",
       "tokens": "令牌",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "标识",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "不适用",
         "tokensAndCost": "令牌和成本",
         "performanceAndOutcome": "性能和结果",
         "traceLog": "跟踪日志",

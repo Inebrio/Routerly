@@ -156,6 +156,8 @@
       "usdThisPeriod": "USD en este período",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} llamada sin recuento de tokens excluida",
+      "tokensUnknown_other": "{{count}} llamadas sin recuento de tokens excluidas",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} ahorrado ({{percent}}%) frente a usar siempre {{model}}",
       "tokens": "Rombos",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "Identidad",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "n/d",
         "tokensAndCost": "Tokens y coste",
         "performanceAndOutcome": "Rendimiento y resultado",
         "traceLog": "Registro de traza",

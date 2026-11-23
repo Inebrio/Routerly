@@ -13,7 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Fixed
 
-- Web providers (anthropic-web, openai-web) no longer record 0 tokens as if measured: the usage record is marked `tokensUnknown` and the record page, the Usage Calls table and `routerly report calls` show n/a (ROUT-663).
+- Web providers (anthropic-web, openai-web) no longer record 0 tokens as if measured: the usage record is marked `tokensUnknown` and the record page, the Usage Calls table and `routerly report calls` show n/a; the Usage totals (Tokens card, per-model rows) and `routerly report usage` leave those calls out of the token sums and say how many (`summary.unknownTokenCalls`, `byModel.*.unknownTokenCalls`) instead of showing 0 (ROUT-663).
 
 ### Changed
 - Dashboard: the connections tree has a per-model enable/disable button (same action as the Models page), so a model can be taken out of routing without deleting it (ROUT-769).

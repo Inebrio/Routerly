@@ -172,6 +172,20 @@ describe('GET /api/timeline', () => {
     expect(t.totals.unpricedCalls).toBe(1)
   })
 
+  it('records with no token count are counted apart in summary and byModel, not summed as 0 (ROUT-663)', async () => {
+    setupData([
+      makeRecord({ id: 'w1', timestamp: T('01'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true }),
+      makeRecord({ id: 'w2', timestamp: T('02'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true }),
+      makeRecord({ id: 'm1', timestamp: T('03'), modelId: 'api', inputTokens: 10, outputTokens: 4 }),
+    ])
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.unknownTokenCalls).toBe(2)
+    expect(u.byModel.web.unknownTokenCalls).toBe(2)
+    expect(u.byModel.web.calls).toBe(2)
+    expect(u.byModel.api.unknownTokenCalls).toBe(0)
+    expect(u.byModel.api.inputTokens).toBe(10)
+  })
+
   it('merges activity events (mcp, proxy) as single uncorrelated groups (AC2)', async () => {
     setupData([], [
       { id: 'm1', timestamp: T('01'), kind: 'mcp', outcome: 'success', durationMs: 5, name: 'list_routers', userId: 'u1' },

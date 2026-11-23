@@ -156,6 +156,8 @@
       "usdThisPeriod": "এই সময়কালে USD",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}}টি টোকেন সংখ্যা ছাড়া কল অন্তর্ভুক্ত নয়",
+      "tokensUnknown_other": "{{count}}টি টোকেন সংখ্যা ছাড়া কল অন্তর্ভুক্ত নয়",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} সংরক্ষিত ({{percent}}%) বনাম সর্বদা {{model}}",
       "tokens": "টোকেন",
@@ -2804,7 +2806,7 @@
       },
       "sections": {
         "identity": "পরিচয়",
-        "tokensUnknown": "n/a",
+        "tokensUnknown": "পাওয়া যায়নি",
         "tokensAndCost": "টোকেন এবং খরচ",
         "performanceAndOutcome": "কর্মক্ষমতা এবং ফলাফল",
         "traceLog": "ট্রেস লগ",
