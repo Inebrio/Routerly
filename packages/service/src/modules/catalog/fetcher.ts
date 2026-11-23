@@ -157,7 +157,12 @@ class CatalogFetcher {
   private repoMeta: Map<string, RepoMeta> = new Map();
   private repoCatalog: Map<string, ProviderCatalog> = new Map();
 
+  // Bumped by setRepos: a get() still fetching the previous repo list must not cache its result
+  // (at startup the default repo fetch could otherwise pin the configured repos out of the cache).
+  private generation = 0;
+
   setRepos(repos: ProviderRepo[]): void {
+    this.generation++;
     this.repos = repos.length ? repos : [DEFAULT_REPO];
     this.cache = null;
     this.repoStatus.clear();
@@ -185,6 +190,7 @@ class CatalogFetcher {
   async get(routerlyVersion: string): Promise<ProviderCatalog> {
     const now = Date.now();
     if (this.cache && now < this.cache.expiresAt) return this.cache.data;
+    const generation = this.generation;
 
     const checkedAt = new Date().toISOString();
     let failed = false;
@@ -226,6 +232,7 @@ class CatalogFetcher {
       // copy, never mutate the cached repo catalog
       merged[provider] = { ...entry, models: entry.models.map(m => ids.includes(m.id) ? { ...m, deprecated: true } : m) };
     }
+    if (generation !== this.generation) return this.get(routerlyVersion);
     this.cache = { data: merged, expiresAt: now + (failed ? RETRY_TTL_MS : CACHE_TTL_MS), checkedAt };
     return merged;
   }

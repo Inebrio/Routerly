@@ -116,6 +116,22 @@ describe('CatalogFetcher', () => {
       expect(fetchSpy.mock.calls.length).toBe(callsAfterFirst); // no new fetch calls
     });
 
+    it('a get() started before setRepos does not cache the previous repo list (startup race)', async () => {
+      const custom = JSON.stringify({ 'custom-ai': { endpoint: 'https://custom.example/v1', models: [] } });
+      vi.stubGlobal('fetch', async (url: string) => {
+        if (url.startsWith('https://custom.example/') && !url.endsWith('index.json')) {
+          return { ok: true, status: 200, json: async () => JSON.parse(custom), text: async () => custom };
+        }
+        await new Promise(r => setTimeout(r, 20)); // the default repo answers late (or not at all)
+        return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+      });
+      const fetcher = await freshFetcher();
+      const early = fetcher.get('0.2.0'); // default repo
+      fetcher.setRepos([{ url: 'https://custom.example/', enabled: true }]);
+      expect(await early).toHaveProperty('custom-ai');
+      expect(await fetcher.get('0.2.0')).toHaveProperty('custom-ai');
+    });
+
     it('re-fetches after invalidate()', async () => {
       let callCount = 0;
       vi.stubGlobal('fetch', async (url: string) => {
