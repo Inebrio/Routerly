@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Overblik",
       "providers": "Udbydere",
+      "connections": "Forbindelser",
       "models": "Modeller",
       "profiles": "Profiler",
       "routers": "Routere",

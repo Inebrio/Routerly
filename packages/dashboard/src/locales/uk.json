@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Огляд",
       "providers": "Постачальники",
+      "connections": "Підключення",
       "models": "Моделі",
       "profiles": "Профілі",
       "routers": "Маршрутизатори",

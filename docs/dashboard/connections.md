@@ -17,7 +17,7 @@ bound to it, which is the whole point of the layer, see
 
 ## Connections List
 
-Open **Providers** in the sidebar, or navigate to `/dashboard/connections`.
+Open **Providers** in the sidebar: the section has two tabs, **Connections** (`/dashboard/connections`) and **Models** (`/dashboard/models`, see [Models](models.md)). Each tab is its own URL, so direct links and reloads keep the tab.
 
 ### Connections list
 

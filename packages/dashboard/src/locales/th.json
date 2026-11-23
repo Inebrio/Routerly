@@ -20,6 +20,7 @@
     "nav": {
       "overview": "ภาพรวม",
       "providers": "ผู้ให้บริการ",
+      "connections": "การเชื่อมต่อ",
       "models": "รุ่น",
       "profiles": "โปรไฟล์",
       "routers": "เราเตอร์",

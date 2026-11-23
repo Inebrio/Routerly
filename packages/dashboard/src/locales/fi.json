@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Yleiskatsaus",
       "providers": "Palveluntarjoajat",
+      "connections": "Yhteydet",
       "models": "Mallit",
       "profiles": "Profiilit",
       "routers": "Reitittimet",

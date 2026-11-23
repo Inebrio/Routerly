@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Privire de ansamblu",
       "providers": "Furnizori",
+      "connections": "Conexiuni",
       "models": "Modele",
       "profiles": "Profile",
       "routers": "Rutere",

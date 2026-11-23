@@ -31,6 +31,7 @@ the change itself — never reconstructed after the fact. See
 - Playground: router selector that uses the router's token without pasting it; new `POST /api/routers/{id}/playground/chat/completions` (`router:read` + `token:read`, token added server-side, streaming supported, error `router_has_no_token`) and CLI `routerly router chat` (ROUT-589).
 
 ### Changed
+- Dashboard: Provider con i tab Connessioni e Modelli (ROUT-859): la voce Modelli esce dal menu; i due tab (`/dashboard/connections`, `/dashboard/models`) condividono `ProvidersLayout`, l'URL e' il tab, nessun redirect necessario.
 - Dashboard: `/dashboard/connections/new` opened by a role without `connections:manage` shows a permission empty-state (same as the notification-channel create page) instead of a locked, useless form; the API is untouched (ROUT-660).
 - CLI: `status` and `auth whoami` show the active `ROUTERLY_HOME` (`home` in `--json`, `Home:` line when overridden) (ROUT-761).
 

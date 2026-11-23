@@ -495,7 +495,7 @@ describe('Sidebar', () => {
   it('renders nav links', async () => {
     renderApp();
     await waitFor(() => screen.getByText('Overview'));
-    expect(screen.getByText('Models')).toBeTruthy();
+    expect(screen.getByText('Providers')).toBeTruthy();
     expect(screen.getByText('Routers')).toBeTruthy();
     expect(screen.getByText('Usage')).toBeTruthy();
   });
@@ -536,7 +536,7 @@ describe('Sidebar', () => {
     await waitFor(() => screen.getByText('Experiments'));
     const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
     expect(labels).toEqual([
-      'Overview', 'Providers', 'Models', 'Routers', 'Spend groups',
+      'Overview', 'Providers', 'Routers', 'Spend groups',
       'Experiments', 'Usage', 'Playground',
     ]);
     // Connect app is a setup step, not a daily destination: it sits with Settings.
@@ -781,5 +781,42 @@ describe('Provider and model routes keep working', () => {
     renderApp();
     expect(await screen.findByText(page)).toBeInTheDocument();
     expect(window.location.pathname + window.location.search).toBe(finalUrl);
+  });
+
+  it('list routes show the Provider tabs with the active one marked (ROUT-859)', async () => {
+    window.history.pushState({}, '', '/dashboard/models');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    await screen.findByText('ModelsPage');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map(t => t.textContent)).toEqual(['Connections', 'Models']);
+    expect(tabs[1]!.getAttribute('aria-current')).toBe('page');
+    expect(tabs[0]!.getAttribute('href')).toBe('/dashboard/connections');
+    // The sidebar Provider entry stays active on the Models tab.
+    expect(document.querySelector('.sidebar-nav .nav-item.active .nav-label')?.textContent).toBe('Providers');
+  });
+
+  it('the Connections list is the first Provider tab, active on its URL (ROUT-859)', async () => {
+    window.history.pushState({}, '', '/dashboard/connections');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    await screen.findByText('ConnectionsPage');
+    expect(screen.getByRole('heading', { level: 1, name: 'Providers' })).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map(t => t.textContent)).toEqual(['Connections', 'Models']);
+    expect(tabs[0]!.getAttribute('aria-current')).toBe('page');
+    expect(tabs[1]!.getAttribute('aria-current')).toBeNull();
+    expect(tabs[1]!.getAttribute('href')).toBe('/dashboard/models');
+  });
+
+  it.each([
+    ['/dashboard/models/new', 'ModelFormPage'],
+    ['/dashboard/connections/new', 'ConnectionFormPage'],
+  ])('detail/form route %s has no tabs', async (url, page) => {
+    window.history.pushState({}, '', url);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    await screen.findByText(page);
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
   });
 });
