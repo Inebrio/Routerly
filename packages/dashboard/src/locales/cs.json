@@ -2162,7 +2162,11 @@
         "edit": "Upravit",
         "remove": "Odstranit",
         "sync": "Synchronizovat modely z katalogu",
-        "syncOff": "Synchronizace katalogu je pro toto připojení vypnutá. Zapněte ji v nastavení připojení."
+        "syncOff": "Synchronizace katalogu je pro toto připojení vypnutá. Zapněte ji v nastavení připojení.",
+        "disable": "Zakázat připojení",
+        "enable": "Povolit připojení",
+        "disableHint": "Vypne toto připojení poskytovatele: všechny jeho modely přestanou být součástí směrování a vykonávání. Nic není smazáno; můžete ho znovu povolit.",
+        "enableHint": "Znovu zapne toto připojení: jeho povolené modely se vrátí ke směrování."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2174,7 +2178,8 @@
         "done": "{{label}} synchronizováno: {{added}} přidáno, {{unavailable}} nedostupné, {{restored}} obnovené, {{skipped}} přeskočené.",
         "catalogUnavailable": "{{label}}: katalog není momentálně dostupný, nic se nezměnilo.",
         "failed": "Synchronizace katalogu selhala"
-      }
+      },
+      "disableConfirm": "Zakázat připojení \"{{label}}\"? Všechny jeho modely přestanou být používány routery a bránou dokud je znovu nepovolíte. Modely, přihlašovací údaje a nastavení zůstanou zachovány. Routery bez jiného kandidáta odpoví chybou."
     },
     "form": {
       "backToConnections": "Zpět na Připojení",

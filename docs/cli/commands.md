@@ -221,7 +221,7 @@ credentials are preserved.
 routerly connections edit c1 --label "Renamed"   # blank name regenerates it from the provider
 routerly connections edit c1 --provider-name deepseek
 routerly connections edit c1 --api-key sk-new
-routerly connections edit c1 --no-enabled
+routerly connections edit c1 --no-enabled   # ALL models of c1 leave routing; nothing is deleted; --enabled undoes it
 routerly connections edit c1 --privacy @privacy.json
 routerly connections edit c1 --clear-privacy
 ```

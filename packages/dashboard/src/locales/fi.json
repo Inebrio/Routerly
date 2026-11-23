@@ -2162,7 +2162,11 @@
         "edit": "Muokkaa",
         "remove": "Poista",
         "sync": "Synkronoi mallit katalogista",
-        "syncOff": "Katalogin synkronointi on pois päältä tässä yhteydessä. Ota se käyttöön yhteysasetuksissa."
+        "syncOff": "Katalogin synkronointi on pois päältä tässä yhteydessä. Ota se käyttöön yhteysasetuksissa.",
+        "disable": "Poista yhteys käytöstä",
+        "enable": "Ota yhteys käyttöön",
+        "disableHint": "Sammuttaa tämän tarjoajan yhteyden: kaikki sen mallit poistuvat reitityksestä ja suorituksesta. Mitään ei poisteta; voit ottaa sen uudelleen käyttöön.",
+        "enableHint": "Ottaa tämän yhteyden takaisin käyttöön: sen käytössä olevat mallit palaavat reititykseen."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2174,7 +2178,8 @@
         "done": "{{label}} synkronoitu: {{added}} lisätty, {{unavailable}} ei saatavilla, {{restored}} palautettu, {{skipped}} ohitettu.",
         "catalogUnavailable": "{{label}}: katalogi ei ole tällä hetkellä saatavilla, mitään ei muutettu.",
         "failed": "Katalogin synkronointi epäonnistui"
-      }
+      },
+      "disableConfirm": "Poistetaanko yhteys \"{{label}}\" käytöstä? Kaikki sen mallit lakkaavat olemasta käytössä reitittimissä ja portissa, kunnes otat sen uudelleen käyttöön. Mallit, tunnistetiedot ja asetukset säilyvät. Reitittimet ilman muita vaihtoehtoja vastaavat virheellä."
     },
     "form": {
       "backToConnections": "Takaisin yhteyksiin",

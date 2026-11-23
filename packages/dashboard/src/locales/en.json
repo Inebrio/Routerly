@@ -2162,7 +2162,11 @@
         "edit": "Edit",
         "remove": "Remove",
         "sync": "Sync models from the catalog",
-        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings."
+        "syncOff": "Catalog sync is off for this connection. Enable it in the connection settings.",
+        "disable": "Disable connection",
+        "enable": "Enable connection",
+        "disableHint": "Turns off this provider connection: all its models leave routing and execution. Nothing is deleted; you can enable it again.",
+        "enableHint": "Turns this connection back on: its enabled models return to routing."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2174,7 +2178,8 @@
         "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
         "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
         "failed": "Catalog sync failed"
-      }
+      },
+      "disableConfirm": "Disable connection \"{{label}}\"? All its models stop being used by routers and the gateway until you enable it again. Models, credentials and settings are kept. Routers with no other candidate will answer with an error."
     },
     "form": {
       "backToConnections": "Back to Connections",

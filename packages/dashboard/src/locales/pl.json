@@ -2162,7 +2162,11 @@
         "edit": "Edytuj",
         "remove": "Usuń",
         "sync": "Synchronizuj modele z katalogu",
-        "syncOff": "Synchronizacja katalogu jest wyłączona dla tego połączenia. Włącz ją w ustawieniach połączenia."
+        "syncOff": "Synchronizacja katalogu jest wyłączona dla tego połączenia. Włącz ją w ustawieniach połączenia.",
+        "disable": "Wyłącz połączenie",
+        "enable": "Włącz połączenie",
+        "disableHint": "Wyłącza to połączenie dostawcy: wszystkie jego modele przestają brać udział w trasowaniu i wykonywaniu. Nic nie jest usuwane; możesz je ponownie włączyć.",
+        "enableHint": "Włącza to połączenie: jego włączone modele wracają do trasowania."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2174,7 +2178,8 @@
         "done": "{{label}} zsynchronizowany: dodano {{added}}, niedostępnych {{unavailable}}, przywrócono {{restored}}, pominięto {{skipped}}.",
         "catalogUnavailable": "{{label}}: katalog jest obecnie niedostępny, bez zmian.",
         "failed": "Synchronizacja katalogu nie powiodła się"
-      }
+      },
+      "disableConfirm": "Wyłączyć połączenie \"{{label}}\"? Wszystkie jego modele przestaną być używane przez routery i bramę, dopóki nie włączysz go ponownie. Modele, poświadczenia i ustawienia zostaną zachowane. Routery bez innych kandydatów odpowiedzą błędem."
     },
     "form": {
       "backToConnections": "Powrót do połączeń",

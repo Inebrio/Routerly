@@ -2162,7 +2162,11 @@
         "edit": "Modifier",
         "remove": "Supprimer",
         "sync": "Synchroniser les modèles depuis le catalogue",
-        "syncOff": "La synchronisation du catalogue est désactivée pour cette connexion. Activez-la dans les paramètres de connexion."
+        "syncOff": "La synchronisation du catalogue est désactivée pour cette connexion. Activez-la dans les paramètres de connexion.",
+        "disable": "Désactiver la connexion",
+        "enable": "Activer la connexion",
+        "disableHint": "Désactive cette connexion de fournisseur : tous ses modèles quittent le routage et l'exécution. Rien n'est supprimé ; vous pouvez la réactiver.",
+        "enableHint": "Réactive cette connexion : ses modèles activés reprennent le routage."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2174,7 +2178,8 @@
         "done": "{{label}} synchronisé : {{added}} ajouté(s), {{unavailable}} indisponible(s), {{restored}} restauré(s), {{skipped}} ignoré(s).",
         "catalogUnavailable": "{{label}} : le catalogue n’est pas disponible pour le moment, rien n’a changé.",
         "failed": "Échec de la synchronisation du catalogue"
-      }
+      },
+      "disableConfirm": "Désactiver la connexion \"{{label}}\" ? Tous ses modèles cessent d'être utilisés par les routeurs et la passerelle jusqu'à ce que vous la réactiviez. Les modèles, identifiants et paramètres sont conservés. Les routeurs sans autre candidat répondront par une erreur."
     },
     "form": {
       "backToConnections": "Retour aux connexions",

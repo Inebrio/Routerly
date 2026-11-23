@@ -2162,7 +2162,11 @@
         "edit": "Edit",
         "remove": "Hapus",
         "sync": "Sinkronisasi model dari katalog",
-        "syncOff": "Sinkronisasi katalog dimatikan untuk koneksi ini. Aktifkan di pengaturan koneksi."
+        "syncOff": "Sinkronisasi katalog dimatikan untuk koneksi ini. Aktifkan di pengaturan koneksi.",
+        "disable": "Nonaktifkan koneksi",
+        "enable": "Aktifkan koneksi",
+        "disableHint": "Mematikan koneksi penyedia ini: semua modelnya keluar dari routing dan eksekusi. Tidak ada yang dihapus; Anda dapat mengaktifkannya kembali.",
+        "enableHint": "Mengaktifkan kembali koneksi ini: model yang diaktifkan kembali akan masuk ke routing."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2174,7 +2178,8 @@
         "done": "{{label}} disinkronkan: {{added}} ditambahkan, {{unavailable}} tidak tersedia, {{restored}} dipulihkan, {{skipped}} dilewati.",
         "catalogUnavailable": "{{label}}: katalog tidak tersedia saat ini, tidak ada yang berubah.",
         "failed": "Sinkronisasi katalog gagal"
-      }
+      },
+      "disableConfirm": "Nonaktifkan koneksi \"{{label}}\"? Semua modelnya berhenti digunakan oleh router dan gateway sampai Anda mengaktifkannya kembali. Model, kredensial, dan pengaturan tetap disimpan. Router tanpa kandidat lain akan menjawab dengan kesalahan."
     },
     "form": {
       "backToConnections": "Kembali ke Koneksi",

@@ -32,6 +32,7 @@ export function ConnectionsPage() {
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
   const [search, setSearch] = useState('');
   const [confirmDelete, setConfirmDelete] = useState<Connection | null>(null);
+  const [confirmDisable, setConfirmDisable] = useState<Connection | null>(null);
 
   useEffect(() => { if (canRead) void load(); else setLoading(false); }, [canRead]);
 
@@ -65,6 +66,7 @@ export function ConnectionsPage() {
   }
 
   async function handleToggle(conn: Connection) {
+    setConfirmDisable(null);
     setError('');
     try {
       const updated = await updateConnection(conn.id, { enabled: !conn.enabled });
@@ -196,8 +198,8 @@ export function ConnectionsPage() {
                         {canManage && (
                           <>
                             <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} className="btn btn-sm btn-secondary" aria-label={`${t('connections.list.actions.edit')} ${conn.label}`}><Edit2 size={14} /> {t('connections.list.actions.edit')}</Link>
-                            <button type="button" className="btn btn-sm btn-secondary" onClick={() => void handleToggle(conn)} aria-label={`${conn.enabled ? t('models.page.state.disableRow') : t('models.page.state.enableRow')} ${conn.label}`}>
-                              {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('models.page.state.disableRow') : t('models.page.state.enableRow')}
+                            <button type="button" className="btn btn-sm btn-secondary" title={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(conn) : void handleToggle(conn))} aria-label={`${conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')} ${conn.label}`}>
+                              {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')}
                             </button>
                             <button type="button" className="btn btn-sm btn-danger" onClick={() => setConfirmDelete(conn)} aria-label={`${t('connections.list.actions.remove')} ${conn.label}`}><Trash2 size={14} /> {t('connections.list.actions.remove')}</button>
                           </>
@@ -223,6 +225,14 @@ export function ConnectionsPage() {
           </>
         )}
       </div>
+      {confirmDisable && (
+        <ConfirmDialog
+          message={t('connections.list.disableConfirm', { label: confirmDisable.label })}
+          confirmLabel={t('connections.list.actions.disable')}
+          onConfirm={() => void handleToggle(confirmDisable)}
+          onCancel={() => setConfirmDisable(null)}
+        />
+      )}
       {confirmDelete && (
         <ConfirmDialog
           message={t('connections.list.deleteConfirm', { label: confirmDelete.label })}

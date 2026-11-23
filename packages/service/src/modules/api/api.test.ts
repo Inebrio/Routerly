@@ -6496,6 +6496,8 @@ describe('PUT /api/models/:id — cascade rename (lines 349-370)', () => {
     expect(routersCall?.[1][0].models[0].modelId).toBe('gpt4-renamed')
     const connectionsCall = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
     expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4-renamed')).toBeTruthy()
+    // ROUT-861: the connection label is not overwritten with the model's name
+    expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4-renamed').label).toBe('GPT-4')
   })
 
   it('returns 409 when renaming to existing model ID', async () => {

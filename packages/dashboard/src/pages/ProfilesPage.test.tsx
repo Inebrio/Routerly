@@ -132,7 +132,7 @@ describe('ProfilesPage', () => {
     await openTab(user, 'Security');
     // The button names the kind it creates: there is no kind to pick on the form.
     await user.click(screen.getByRole('button', { name: 'New Security Profile' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles/new?kind=security');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/profiles/new?kind=security');
   });
 
   it('navigates to the edit page', async () => {
@@ -141,7 +141,7 @@ describe('ProfilesPage', () => {
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
     await openTab(user, 'Security');
     await user.click(screen.getByTitle('Edit'));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles/my-sec');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/profiles/my-sec');
   });
 
   it('opens the profile when clicking the row', async () => {
@@ -149,7 +149,7 @@ describe('ProfilesPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
     await user.click(screen.getByText('Auto'));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles/auto');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/profiles/auto');
   });
 
   it('clone navigates to the create page with the base profile', async () => {
@@ -157,7 +157,7 @@ describe('ProfilesPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
     await user.click(screen.getAllByTitle('Clone')[0]!);
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles/new?base=auto');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/profiles/new?base=auto');
   });
 
   it('built-in profiles are view-only and cannot be deleted', async () => {
