@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Общ преглед",
       "providers": "Доставчици",
+      "connections": "Връзки",
       "models": "Модели",
       "profiles": "Профили",
       "routers": "Рутери",

@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Overview",
       "providers": "Providers",
+      "connections": "Connections",
       "models": "Models",
       "profiles": "Profiles",
       "routers": "Routers",

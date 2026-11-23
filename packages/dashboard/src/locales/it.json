@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Panoramica",
       "providers": "Provider",
+      "connections": "Connessioni",
       "models": "Modelli",
       "profiles": "Profili",
       "routers": "Router",
@@ -2263,10 +2264,10 @@
       "addModel": "Aggiungi modello",
       "discover": "Scopri modelli",
       "orphans": "Modelli senza connessione ({{count}})",
-      "search": "Filter connections and models…",
-      "searchClear": "Clear filter",
-      "noMatch": "No connection or model matches the filter.",
-      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "search": "Filtra connessioni e modelli…",
+      "searchClear": "Cancella filtro",
+      "noMatch": "Nessuna connessione o modello corrisponde al filtro.",
+      "loadFailed": "Impossibile caricare modelli o salute; l'elenco potrebbe essere incompleto.",
       "importFromCatalog": "Importa dal catalogo"
     },
     "detail": {

@@ -20,6 +20,7 @@
     "nav": {
       "overview": "अवलोकन",
       "providers": "प्रदाता",
+      "connections": "कनेक्शन",
       "models": "मॉडल",
       "profiles": "प्रोफाइल",
       "routers": "राउटर",

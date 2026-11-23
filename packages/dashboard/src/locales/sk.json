@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Prehľad",
       "providers": "Poskytovatelia",
+      "connections": "Pripojenia",
       "models": "Modely",
       "profiles": "Profily",
       "routers": "Smerovacie moduly",
