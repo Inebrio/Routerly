@@ -11,13 +11,13 @@ Conventions:
 
 - Every claim cites a source code (for example `[OA1]`). The Sources section maps each code to its URL. All pages were consulted on **2026-11-11**.
 - Cell values: `yes`, `no`, `partial`, `?` (not confirmed in official docs, see Gaps).
-- Provider names are Routerly provider ids. Providers that share Routerly's `CustomAdapter` (deepseek, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras) speak OpenAI-style Chat Completions. `gemini` and `ollama` use their OpenAI-compatible endpoints. `openai-web` and `anthropic-web` are out of scope.
+- Provider names are Routerly provider ids. Providers that share Routerly's `CustomAdapter` (deepseek, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, omniroute) speak OpenAI-style Chat Completions. `gemini` and `ollama` use their OpenAI-compatible endpoints. `openai-web` and `anthropic-web` are out of scope.
 
 ## Standards considered
 
 | Standard | Used by | Notes |
 |---|---|---|
-| OpenAI Chat Completions (`/v1/chat/completions`) | openai, azure-openai, gemini (compat), ollama (compat), deepseek, groq, together, perplexity, xai, mistral, cohere (compat), fireworks, cerebras | De facto baseline. Each provider is a subset or superset; see matrices. `[OA1]` |
+| OpenAI Chat Completions (`/v1/chat/completions`) | openai, azure-openai, gemini (compat), ollama (compat), deepseek, groq, together, perplexity, xai, mistral, cohere (compat), fireworks, cerebras, omniroute (a gateway: its models depend on the upstreams it routes to) | De facto baseline. Each provider is a subset or superset; see matrices. `[OA1]` |
 | OpenAI Responses (`/v1/responses`) | openai-oauth (Codex backend); optional on openai, azure-openai, xai, groq | Items-based input/output, reasoning items, `function_call_output`. `[OA4]` `[OA2]` |
 | Anthropic Messages (`/v1/messages`) | anthropic, anthropic-oauth (also vertex Claude models, bedrock Claude models) | Top-level `system`, user/assistant roles only, content blocks. `[AN1]` |
 | Provider-native APIs | gemini (`generateContent`), bedrock (Converse), vertex (`generateContent`), ollama (`/api/chat`) | Used by Routerly adapters for bedrock and vertex. `[GE2]` `[BR1]` `[VX1]` |

@@ -117,6 +117,13 @@ describe('connections add', () => {
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('c1'));
   });
 
+  it('adds an omniroute connection without endpoint: the service supplies the default (ROUT-616)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c3', providerId: 'omniroute', label: 'OmniRoute', enabled: true });
+    const cmd = makeConnectionsCommand();
+    await cmd.parseAsync(['node', 'routerly', 'add', '--provider-id', 'omniroute', '--label', 'OmniRoute', '--api-key', 'sk-o']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ providerId: 'omniroute', credentials: { apiKey: 'sk-o' } }));
+  });
+
   it('adds a connection with --endpoint', async () => {
     mockApi.mockResolvedValueOnce({ id: 'c2', providerId: 'ollama', label: 'Local', credentials: undefined, endpoint: 'http://localhost:11434/v1', enabled: true });
     const cmd = makeConnectionsCommand();

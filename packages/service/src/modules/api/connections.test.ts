@@ -496,6 +496,14 @@ describe('GET /api/connections/:id/models', () => {
     expect(JSON.parse(res.body).error).toBe('connection_has_no_endpoint')
     expect((await get(setup('model:read'))).statusCode).toBe(403)
   })
+
+  it('an omniroute connection without a saved endpoint lists from the provider default (ROUT-616)', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'auto' }] }), { status: 200 }))
+    vi.stubGlobal('fetch', f)
+    const res = await get(setup('connections:read', [{ ...conn, providerId: 'omniroute', providerName: undefined, endpoint: undefined }]))
+    expect(res.statusCode).toBe(200)
+    expect(f).toHaveBeenCalledWith('http://localhost:20128/v1/models', expect.anything())
+  })
 })
 
 // ─── PATCH /api/connections/:id ──────────────────────────────────────────────
@@ -1085,7 +1093,7 @@ describe('catalog sync on connections (ROUT-437)', () => {
       expect(mockSync).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ connectionId: 'test-uuid-1234', actor: expect.objectContaining({ id: 'test-user-id', email: 'test@example.com' }) }))
     })
 
-    it.each(['ollama', 'custom', 'azure-openai'])('defaults catalogSync to off for %s and does not sync', async (providerId) => {
+    it.each(['ollama', 'custom', 'azure-openai', 'omniroute'])('defaults catalogSync to off for %s and does not sync', async (providerId) => {
       seed(['connections:manage'])
       const res = await create(providerId)
       expect(res.statusCode).toBe(200)

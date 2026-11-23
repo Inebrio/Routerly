@@ -226,6 +226,19 @@ describe('ConnectionFormPage — provider defaults (T204)', () => {
     expect(screen.queryByDisplayValue('https://api.openai.com/v1')).toBeNull();
   });
 
+  it('offers OmniRoute under Self-hosted with its local endpoint prefilled, catalog off (ROUT-616)', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'omniroute', label: 'OmniRoute', supportLevel: 'compatible' })]);
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add Connection')).not.toBeNull());
+    expect(screen.getByRole('group', { name: 'Self-hosted' }).textContent).toBe('OmniRoute');
+
+    await user.click(screen.getByRole('button', { name: 'OmniRoute' }));
+
+    expect(screen.getByDisplayValue('http://localhost:20128/v1')).not.toBeNull();
+    expect((screen.getByLabelText(/Load models from the catalog/) as HTMLInputElement).checked).toBe(false);
+  });
+
   it('leaves the endpoint empty for a provider that has no fixed address', async () => {
     const user = userEvent.setup();
     mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'bedrock', label: 'AWS Bedrock' })]);

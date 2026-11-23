@@ -132,3 +132,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+
+## Added by ROUT-616 (OmniRoute provider, 23/11/2026)
+- Provider descriptors — `fireworks` and `cerebras` have an adapter and a default endpoint but no descriptor (not in `GET /api/providers/descriptors`, so no tile in the connection form and the raw id as label); `omniroute` has one and is the reference for the OpenAI-compatible hosted ones. Tracked as ROUT-875. Status: open.
+- Remote provider catalog — `omniroute` (like `typesafe`) lives only in the built-in catalog, because the resolver reads the `default` channel first and 0.6.0 services reject unknown providers. Publication and checksum of `index.json`: ROUT-876. Status: open.

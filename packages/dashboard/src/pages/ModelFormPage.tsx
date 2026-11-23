@@ -226,6 +226,55 @@ interface FormProps {
 }
 
 /** Route page (deep link) and drawer content: same form, `onSaved` marks the embedded use. */
+type UpstreamState = { status: 'idle' | 'loading' | 'ok' | 'error'; models: { id: string; ownedBy?: string; configured: boolean }[]; error?: string };
+
+/** Model picker for OpenAI-compatible servers (custom, OmniRoute): the live /v1/models list, with manual entry as fallback. */
+function UpstreamModelField({ listUpstream, upstream, typeManually, value, onChange, onTypeManually, onRetry }: {
+  listUpstream: boolean; upstream: UpstreamState; typeManually: boolean; value: string;
+  onChange: (id: string) => void; onTypeManually: (v: boolean) => void; onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {listUpstream && upstream.status === 'loading' && (
+        <div className="text-muted" role="status">{t('models.form.identification.upstreamLoading')}</div>
+      )}
+      {listUpstream && upstream.status === 'ok' && upstream.models.length > 0 && (
+        <SearchableSelect
+          ariaLabel={t('models.form.identification.model')}
+          options={[
+            ...upstream.models.map(m => ({
+              value: m.id, label: m.id,
+              ...(m.configured || m.ownedBy ? { description: [m.ownedBy, m.configured ? t('models.form.identification.upstreamRegistered') : ''].filter(Boolean).join(' · ') } : {}),
+            })),
+            { value: '__custom__', label: t('models.form.identification.customModelOption') },
+          ]}
+          value={typeManually ? '__custom__' : value}
+          onChange={v => { if (v === '__custom__') onTypeManually(true); else { onTypeManually(false); onChange(v); } }}
+          placeholder={t('models.form.identification.upstreamSelectPlaceholder')}
+        />
+      )}
+      {listUpstream && upstream.status === 'ok' && upstream.models.length === 0 && (
+        <div className="text-muted">{t('models.form.identification.upstreamEmpty')}</div>
+      )}
+      {listUpstream && upstream.status === 'error' && (
+        <div className="form-error" role="alert">
+          {t('models.form.identification.upstreamError', { message: upstream.error })}{' '}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>{t('models.form.identification.upstreamRetry')}</button>
+        </div>
+      )}
+      {(!listUpstream || upstream.status === 'error' || (upstream.status === 'ok' && (typeManually || upstream.models.length === 0))) && (
+        <input className="form-input" style={{ marginTop: listUpstream ? 6 : 0 }}
+          aria-label={t('models.form.identification.model')}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder={t('models.form.identification.upstreamModelPlaceholder')}
+          required />
+      )}
+    </>
+  );
+}
+
 export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, onCancel }: FormProps = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -284,10 +333,13 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
   // Models the saved connection's upstream offers (custom endpoints have no built-in list).
-  const [upstream, setUpstream] = useState<{ status: 'idle' | 'loading' | 'ok' | 'error'; models: { id: string; ownedBy?: string; configured: boolean }[]; error?: string }>({ status: 'idle', models: [] });
+  const [upstream, setUpstream] = useState<UpstreamState>({ status: 'idle', models: [] });
   const [upstreamTick, setUpstreamTick] = useState(0);
   const [typeManually, setTypeManually] = useState(false);
-  const listUpstream = form.provider === 'custom' && connMode === 'preconfigured' && connectionId !== '' && can('connections:read');
+  // OpenAI-compatible servers (descriptor supportLevel 'compatible': custom, OmniRoute) have no built-in model list.
+  const [compatibleProviders, setCompatibleProviders] = useState<string[]>([]);
+  const isCompatible = compatibleProviders.includes(form.provider);
+  const listUpstream = isCompatible && connMode === 'preconfigured' && connectionId !== '' && can('connections:read');
   const isDecisionProvider = decisionProviders.includes(form.provider);
   const canWrite = can('model:write');
   // The model's own privacy override; undefined until touched, then a save keeps the stored value.
@@ -304,7 +356,10 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
         ]);
         setCatalog(cat);
         getProviderDescriptors()
-          .then(ds => setDecisionProviders(ds.filter(d => d.nativeCapabilities.decision === true).map(d => d.id)))
+          .then(ds => {
+            setDecisionProviders(ds.filter(d => d.nativeCapabilities.decision === true).map(d => d.id));
+            setCompatibleProviders(ds.filter(d => d.supportLevel === 'compatible').map(d => d.id));
+          })
           .catch(() => {});
         setModels(allModels);
         setConnections(conns);
@@ -559,7 +614,8 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
       }
       customModel = true;
     } else if (model.id.startsWith(prefix)) {
-      formId = model.id.slice(prefix.length);
+      // Prefer the explicit upstreamModelId (OmniRoute `auto/best-coding`, id `omniroute/auto/best-coding`).
+      formId = model.upstreamModelId ?? model.id.slice(prefix.length);
       if (providerPresets.some(m => m.id === formId)) {
         customModel = false;
       }
@@ -737,7 +793,7 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
               ...(form.vertexServiceAccountKey ? { vertexServiceAccountKey: form.vertexServiceAccountKey } : {}),
             }),
         // For custom provider, save the exact upstream model ID separately from the Routerly ID.
-        ...(form.provider === 'custom' && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
+        ...((form.provider === 'custom' || isCompatible) && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
         inputPerMillion: parseFloat(form.inputPerMillion) || 0,
         outputPerMillion: parseFloat(form.outputPerMillion) || 0,
         ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) } : {}),
@@ -837,44 +893,20 @@ export function ModelFormPage({ modelId, connectionId: connectionProp, onSaved, 
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
-                  {listUpstream && upstream.status === 'loading' && (
-                    <div className="text-muted" role="status">{t('models.form.identification.upstreamLoading')}</div>
-                  )}
-                  {listUpstream && upstream.status === 'ok' && upstream.models.length > 0 && (
-                    <SearchableSelect
-                      ariaLabel={t('models.form.identification.model')}
-                      options={[
-                        ...upstream.models.map(m => ({
-                          value: m.id, label: m.id,
-                          ...(m.configured || m.ownedBy ? { description: [m.ownedBy, m.configured ? t('models.form.identification.upstreamRegistered') : ''].filter(Boolean).join(' · ') } : {}),
-                        })),
-                        { value: '__custom__', label: t('models.form.identification.customModelOption') },
-                      ]}
-                      value={typeManually ? '__custom__' : form.id}
-                      onChange={v => { if (v === '__custom__') setTypeManually(true); else { setTypeManually(false); setForm(f => ({ ...f, id: v })); } }}
-                      placeholder={t('models.form.identification.upstreamSelectPlaceholder')}
-                    />
-                  )}
-                  {listUpstream && upstream.status === 'ok' && upstream.models.length === 0 && (
-                    <div className="text-muted">{t('models.form.identification.upstreamEmpty')}</div>
-                  )}
-                  {listUpstream && upstream.status === 'error' && (
-                    <div className="form-error" role="alert">
-                      {t('models.form.identification.upstreamError', { message: upstream.error })}{' '}
-                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setUpstreamTick(n => n + 1)}>{t('models.form.identification.upstreamRetry')}</button>
-                    </div>
-                  )}
-                  {(!listUpstream || upstream.status === 'error' || (upstream.status === 'ok' && (typeManually || upstream.models.length === 0))) && (
-                    <input className="form-input" style={{ marginTop: listUpstream ? 6 : 0 }}
-                      aria-label={t('models.form.identification.model')}
-                      value={form.id}
-                      onChange={e => setForm(f => ({ ...f, id: e.target.value }))}
-                      placeholder={t('models.form.identification.upstreamModelPlaceholder')}
-                      required />
-                  )}
+                  <UpstreamModelField listUpstream={listUpstream} upstream={upstream} typeManually={typeManually}
+                    value={form.id} onChange={id => setForm(f => ({ ...f, id }))} onTypeManually={setTypeManually}
+                    onRetry={() => setUpstreamTick(n => n + 1)} />
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
                 </div>
               </>
+            ) : isCompatible ? (
+              <div className="form-group">
+                <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
+                <UpstreamModelField listUpstream={listUpstream} upstream={upstream} typeManually={typeManually}
+                  value={form.id} onChange={id => setForm(f => ({ ...f, id }))} onTypeManually={setTypeManually}
+                  onRetry={() => setUpstreamTick(n => n + 1)} />
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
+              </div>
             ) : (
               <div className="form-group">
                 <label className="form-label">{t('models.form.identification.modelPreset')}</label>

@@ -6,7 +6,7 @@ import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
-export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras'] as const;
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'omniroute'] as const;
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -100,7 +100,7 @@ export interface ProviderConnection {
 }
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
-export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai'] as const;
+export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute'] as const;
 
 /** Result of one catalog sync run on a connection (or the total of a run). */
 export interface CatalogSyncSummary {
@@ -632,7 +632,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
 // Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
-  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
+  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom', 'omniroute',
   'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity',
 ])
 
@@ -964,7 +964,7 @@ export interface PlaygroundPreset {
 export const DEFAULT_ROUTER_TIMEOUT_MS = 30000;
 
 /** Providers that run on local/slow hardware: a cold model can exceed the default TTFT timeout (ROUT-505). */
-export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom'];
+export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom', 'omniroute'];
 /** Timeout suggested to routers that include a local provider. */
 export const RECOMMENDED_LOCAL_TIMEOUT_MS = 30000;
 

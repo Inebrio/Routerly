@@ -744,6 +744,10 @@
     "endpoint": "",
     "models": []
   },
+  "omniroute": {
+    "endpoint": "http://localhost:20128/v1",
+    "models": []
+  },
   "azure-openai": {
     "endpoint": "",
     "models": [
