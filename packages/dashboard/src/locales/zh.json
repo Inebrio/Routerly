@@ -402,8 +402,6 @@
         "semanticIntent": "语义意图",
         "modelPreference": "模型偏好"
       },
-      "rawDetails": "原始详情",
-      "technicalDetails": "技术详情",
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
       "capturedText": "捕获的文本",
@@ -421,7 +419,6 @@
       "similarity": "相似性",
       "embedding": "嵌入",
       "cacheMiss": "缓存未命中",
-      "details": "详情",
       "excludedByLimits": "被限制排除",
       "finalRanking": "最终排名",
       "noRankingData": "无排名数据(记录可能损坏或来自较早版本)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "流式传输",
+        "messages": "消息",
+        "maxTokens": "最大令牌数",
+        "temperature": "温度",
+        "cachedTokens": "缓存令牌",
+        "inputCost": "输入成本",
+        "outputCost": "输出成本",
+        "inputPerMillion": "每百万输入价格",
+        "outputPerMillion": "每百万输出价格"
+      },
+      "noChange": "与上一步相比无变化",
+      "changesFromPrevious": "与上一步相比的变化"
     },
     "rankingAlgorithm": {
       "title": "排名算法",
@@ -511,6 +521,11 @@
       "drag": "拖动以重新排序",
       "moveUp": "将项目 {{n}} 上移",
       "moveDown": "将项目 {{n}} 下移"
+    },
+    "pagination": {
+      "previous": "前一个",
+      "next": "下一个",
+      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "最佳成本效益",
         "deleted": "deleted"
       },
-      "showMoreModels": "显示 {{count}} 个更多模型",
-      "showMoreModels_other": "显示 {{count}} 个更多模型",
-      "showFewerModels": "显示更少模型",
       "recentCalls": {
         "title": "最近调用",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "没有请求符合这些筛选条件。",
       "loadFailedPrefix": "加载时间线失败：",
       "retry": "Retry",
-      "expand": "显示事件",
-      "collapse": "隐藏事件",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} 输入 / {{out}} 输出",
-      "blockedBy": "被 {{rule}} 阻止",
-      "openRecord": "打开使用记录"
+      "blockedBy": "被 {{rule}} 阻止"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页",
-      "total": "{{count}} requests"
+      "total": "{{count}} 个请求"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

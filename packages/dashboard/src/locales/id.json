@@ -402,8 +402,6 @@
         "semanticIntent": "Intent Semantik",
         "modelPreference": "Preferensi Model"
       },
-      "rawDetails": "detail mentah",
-      "technicalDetails": "detail teknis",
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
       "capturedText": "Teks yang ditangkap",
@@ -421,7 +419,6 @@
       "similarity": "Kesamaan",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
-      "details": "detail",
       "excludedByLimits": "DIKECUALIKAN OLEH BATAS",
       "finalRanking": "PERINGKAT AKHIR",
       "noRankingData": "Tidak ada data peringkat (record mungkin rusak atau dari versi lama)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Pesan",
+        "maxTokens": "Token maks.",
+        "temperature": "Suhu",
+        "cachedTokens": "Token dalam cache",
+        "inputCost": "Biaya input",
+        "outputCost": "Biaya output",
+        "inputPerMillion": "Harga input per juta",
+        "outputPerMillion": "Harga output per juta"
+      },
+      "noChange": "Tidak ada perubahan dari langkah sebelumnya",
+      "changesFromPrevious": "Perubahan dari langkah sebelumnya"
     },
     "rankingAlgorithm": {
       "title": "Algoritma peringkat",
@@ -511,6 +521,11 @@
       "drag": "Seret untuk mengurutkan ulang",
       "moveUp": "Pindahkan item {{n}} ke atas",
       "moveDown": "Pindahkan item {{n}} ke bawah"
+    },
+    "pagination": {
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "pageOf": "Halaman {{page}} dari {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "Performa biaya terbaik",
         "deleted": "deleted"
       },
-      "showMoreModels": "Tampilkan {{count}} model lagi",
-      "showMoreModels_other": "Tampilkan {{count}} model lagi",
-      "showFewerModels": "Tampilkan lebih sedikit model",
       "recentCalls": {
         "title": "Panggilan Terbaru",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "Tidak ada permintaan yang cocok dengan filter ini.",
       "loadFailedPrefix": "Gagal memuat timeline:",
       "retry": "Retry",
-      "expand": "Tampilkan acara",
-      "collapse": "Sembunyikan acara",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} masuk / {{out}} keluar",
-      "blockedBy": "Diblokir oleh {{rule}}",
-      "openRecord": "Buka catatan penggunaan"
+      "blockedBy": "Diblokir oleh {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Halaman {{page}} dari {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} permintaan"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

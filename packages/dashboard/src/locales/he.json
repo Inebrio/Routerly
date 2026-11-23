@@ -402,8 +402,6 @@
         "semanticIntent": "כוונה סמנטית",
         "modelPreference": "עדיפות מודל"
       },
-      "rawDetails": "פרטים גולמיים",
-      "technicalDetails": "פרטים טכניים",
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
       "capturedText": "טקסט שנתפס",
@@ -421,7 +419,6 @@
       "similarity": "דמיון",
       "embedding": "הטמעה",
       "cacheMiss": "פספוס במטמון",
-      "details": "פרטים",
       "excludedByLimits": "נשלל על ידי מגבלות",
       "finalRanking": "דירוג סופי",
       "noRankingData": "אין נתוני דירוג (הרשומה עשויה להיות פגומה או מגרסה ישנה יותר)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "הזרמה",
+        "messages": "הודעות",
+        "maxTokens": "מקסימום טוקנים",
+        "temperature": "טמפרטורה",
+        "cachedTokens": "טוקנים במטמון",
+        "inputCost": "עלות קלט",
+        "outputCost": "עלות פלט",
+        "inputPerMillion": "מחיר קלט למיליון",
+        "outputPerMillion": "מחיר פלט למיליון"
+      },
+      "noChange": "אין שינוי מהשלב הקודם",
+      "changesFromPrevious": "שינויים מהשלב הקודם"
     },
     "rankingAlgorithm": {
       "title": "אלגוריתם דירוג",
@@ -511,6 +521,11 @@
       "drag": "גרור לסדר מחדש",
       "moveUp": "הזז פריט {{n}} מעלה",
       "moveDown": "הזז פריט {{n}} מטה"
+    },
+    "pagination": {
+      "previous": "הקודם",
+      "next": "הבא",
+      "pageOf": "עמוד {{page}} מתוך {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "יחס עלות-ביצועים הטוב ביותר",
         "deleted": "deleted"
       },
-      "showMoreModels": "הצג {{count}} מודל נוסף",
-      "showMoreModels_other": "הצג {{count}} מודלים נוספים",
-      "showFewerModels": "הצג פחות מודלים",
       "recentCalls": {
         "title": "קריאות אחרונות",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "אין בקשות שתואמות למסננים האלה.",
       "loadFailedPrefix": "הטעינת הלוח זמנים נכשלה:",
       "retry": "Retry",
-      "expand": "הצג אירועים",
-      "collapse": "הסתר אירועים",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} פנימה / {{out}} החוצה",
-      "blockedBy": "חסום על ידי {{rule}}",
-      "openRecord": "פתח רשומת שימוש"
+      "blockedBy": "חסום על ידי {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} בקשות"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -1379,6 +1379,12 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
   50%       { opacity: 0.6; }
 }
 
+/* Trace text to read in full (prompt, thinking, answer, injected text): scrolls in place, never folded (ROUT-855). */
+.trace-block {
+  margin: 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.trace-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 /* ─── Playground turn card (TraceSummary, collapsible) ───────────────────── */
 .trace-turn > summary { list-style: none; cursor: pointer; }
 .trace-turn > summary::-webkit-details-marker { display: none; }

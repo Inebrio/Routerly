@@ -402,8 +402,6 @@
         "semanticIntent": "Mujibu wa Maana",
         "modelPreference": "Upendeleo wa Modeli"
       },
-      "rawDetails": "maelezo ya raw",
-      "technicalDetails": "maelezo ya kiufundi",
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
       "capturedText": "Nakala ya maandishi",
@@ -421,7 +419,6 @@
       "similarity": "Kufanana",
       "embedding": "Kuingiza",
       "cacheMiss": "KACHE IMEPOTEA",
-      "details": "maelezo",
       "excludedByLimits": "KUKATALIWA NA VIKOMO",
       "finalRanking": "CHEO CHA MWISHO",
       "noRankingData": "Hakuna data ya cheo (kukamatia inaweza kuwa iliyoharibiwa au kutoka toleo la zamani)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Utiririshaji",
+        "messages": "Ujumbe",
+        "maxTokens": "Tokeni za juu zaidi",
+        "temperature": "Joto",
+        "cachedTokens": "Tokeni zilizohifadhiwa",
+        "inputCost": "Gharama ya ingizo",
+        "outputCost": "Gharama ya towe",
+        "inputPerMillion": "Bei ya ingizo kwa milioni",
+        "outputPerMillion": "Bei ya towe kwa milioni"
+      },
+      "noChange": "Hakuna mabadiliko kutoka hatua ya awali",
+      "changesFromPrevious": "Mabadiliko kutoka hatua ya awali"
     },
     "rankingAlgorithm": {
       "title": "Algoriti ya upangaji",
@@ -511,6 +521,11 @@
       "drag": "Vuta ili kuziweka upya",
       "moveUp": "Hamisha kipengee {{n}} juu",
       "moveDown": "Hamisha kipengee {{n}} chini"
+    },
+    "pagination": {
+      "previous": "Ililopita",
+      "next": "Ijayo",
+      "pageOf": "Ukurasa {{page}} ya {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "Utendaji wa bei ya nzuri",
         "deleted": "deleted"
       },
-      "showMoreModels": "Onyesha {{count}} zaidi modeli",
-      "showMoreModels_other": "Onyesha {{count}} zaidi modeli",
-      "showFewerModels": "Onyesha modeli chache",
       "recentCalls": {
         "title": "Simu za Karibuni",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "Hakuna maombi yanayokubaliana na vigezo hivi.",
       "loadFailedPrefix": "Imeshindikana kupakia mfululizo wa matukio:",
       "retry": "Retry",
-      "expand": "Onyesha matukio",
-      "collapse": "Ficha matukio",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} ndani / {{out}} nje",
-      "blockedBy": "Imekataliwa na {{rule}}",
-      "openRecord": "Fungua rekodi ya matumizi"
+      "blockedBy": "Imekataliwa na {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Ukurasa {{page}} ya {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "Maombi {{count}}"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -402,8 +402,6 @@
         "semanticIntent": "Anlamsal Niyet",
         "modelPreference": "Model Tercihi"
       },
-      "rawDetails": "ham detaylar",
-      "technicalDetails": "teknik detaylar",
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
       "capturedText": "Yakalanan metin",
@@ -421,7 +419,6 @@
       "similarity": "Benzerlik",
       "embedding": "Gömme",
       "cacheMiss": "ÖNBELLEK KAÇIRIĞI",
-      "details": "detaylar",
       "excludedByLimits": "LIMITS TARAFINDA HARIC TUTULDU",
       "finalRanking": "NİHAİ SIRALAMA",
       "noRankingData": "Sıralama verisi yok (kayıt bozulmuş veya eski sürümden olabilir)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Akış",
+        "messages": "Mesajlar",
+        "maxTokens": "Maks. token",
+        "temperature": "Sıcaklık",
+        "cachedTokens": "Önbellekteki token",
+        "inputCost": "Girdi maliyeti",
+        "outputCost": "Çıktı maliyeti",
+        "inputPerMillion": "Milyon başına girdi fiyatı",
+        "outputPerMillion": "Milyon başına çıktı fiyatı"
+      },
+      "noChange": "Önceki adıma göre değişiklik yok",
+      "changesFromPrevious": "Önceki adıma göre değişiklikler"
     },
     "rankingAlgorithm": {
       "title": "Sıralama algoritması",
@@ -511,6 +521,11 @@
       "drag": "Sıralamayı değiştirmek için sürükle",
       "moveUp": "{{n}}. öğeyi yukarı taşı",
       "moveDown": "{{n}}. öğeyi aşağı taşı"
+    },
+    "pagination": {
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "pageOf": "Sayfa {{page}} / {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "En iyi maliyet-performans",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} daha fazla model göster",
-      "showMoreModels_other": "{{count}} daha fazla modeller göster",
-      "showFewerModels": "Daha az model göster",
       "recentCalls": {
         "title": "Son Çağrılar",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "Bu filtrelere uyan istek yok.",
       "loadFailedPrefix": "Zaman çizelgesi yüklenemedi:",
       "retry": "Retry",
-      "expand": "Olayları göster",
-      "collapse": "Olayları gizle",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} giriş / {{out}} çıkış",
-      "blockedBy": "{{rule}} tarafından engellendi",
-      "openRecord": "Kullanım kaydını aç"
+      "blockedBy": "{{rule}} tarafından engellendi"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Sayfa {{page}} / {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} istek"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -402,8 +402,6 @@
         "semanticIntent": "قصد معنایی",
         "modelPreference": "ترجیح مدل"
       },
-      "rawDetails": "جزئیات خام",
-      "technicalDetails": "جزئیات فنی",
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
       "capturedText": "متن ضبط شده",
@@ -421,7 +419,6 @@
       "similarity": "شباهت",
       "embedding": "امبدینگ",
       "cacheMiss": "عدم برخورد با کش",
-      "details": "جزئیات",
       "excludedByLimits": "حذف‌شده توسط محدودیت‌ها",
       "finalRanking": "رتبه‌بندی نهایی",
       "noRankingData": "داده رتبه‌بندی موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "پخش جریانی",
+        "messages": "پیام‌ها",
+        "maxTokens": "حداکثر توکن",
+        "temperature": "دما",
+        "cachedTokens": "توکن‌های ذخیره‌شده",
+        "inputCost": "هزینه ورودی",
+        "outputCost": "هزینه خروجی",
+        "inputPerMillion": "قیمت ورودی در هر میلیون",
+        "outputPerMillion": "قیمت خروجی در هر میلیون"
+      },
+      "noChange": "بدون تغییر نسبت به مرحله قبل",
+      "changesFromPrevious": "تغییرات نسبت به مرحله قبل"
     },
     "rankingAlgorithm": {
       "title": "الگوریتم رتبه‌بندی",
@@ -511,6 +521,11 @@
       "drag": "کشیدن برای مرتب‌سازی",
       "moveUp": "جابجایی مورد {{n}} به بالا",
       "moveDown": "جابجایی مورد {{n}} به پایین"
+    },
+    "pagination": {
+      "previous": "قبلی",
+      "next": "بعدی",
+      "pageOf": "صفحه {{page}} از {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "بهترین نسبت هزینه به عملکرد",
         "deleted": "deleted"
       },
-      "showMoreModels": "نمایش {{count}} مدل بیشتر",
-      "showMoreModels_other": "نمایش {{count}} مدل بیشتر",
-      "showFewerModels": "نمایش مدل‌های کمتر",
       "recentCalls": {
         "title": "فراخوانی‌های اخیر",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "هیچ درخواستی با این فیلترها تطابق ندارد.",
       "loadFailedPrefix": "بارگذاری جدول زمانی موفق نبود:",
       "retry": "Retry",
-      "expand": "نمایش رویدادها",
-      "collapse": "پنهان کردن رویدادها",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} ورودی / {{out}} خروجی",
-      "blockedBy": "مسدود شده توسط {{rule}}",
-      "openRecord": "باز کردن رکورد استفاده"
+      "blockedBy": "مسدود شده توسط {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "صفحه {{page}} از {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} درخواست"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

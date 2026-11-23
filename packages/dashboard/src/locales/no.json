@@ -402,8 +402,6 @@
         "semanticIntent": "Semantisk intensjon",
         "modelPreference": "Modellpreferanse"
       },
-      "rawDetails": "rådetaljver",
-      "technicalDetails": "tekniske detaljer",
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
       "capturedText": "Opptatt tekst",
@@ -421,7 +419,6 @@
       "similarity": "Likhet",
       "embedding": "Innbygging",
       "cacheMiss": "HURTIGLAGRINGSBRIST",
-      "details": "detaljer",
       "excludedByLimits": "EKSKLUDERT AV GRENSER",
       "finalRanking": "SLUTTRANGERING",
       "noRankingData": "Ingen rangeringsdata (posten kan være ødelagt eller fra eldre versjon)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Strømming",
+        "messages": "Meldinger",
+        "maxTokens": "Maks tokens",
+        "temperature": "Temperatur",
+        "cachedTokens": "Bufrede tokens",
+        "inputCost": "Inndatakostnad",
+        "outputCost": "Utdatakostnad",
+        "inputPerMillion": "Inndatapris per million",
+        "outputPerMillion": "Utdatapris per million"
+      },
+      "noChange": "Ingen endring fra forrige trinn",
+      "changesFromPrevious": "Endringer fra forrige trinn"
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -511,6 +521,11 @@
       "drag": "Dra for å omorganisere",
       "moveUp": "Flytt element {{n}} opp",
       "moveDown": "Flytt element {{n}} ned"
+    },
+    "pagination": {
+      "previous": "Forrige",
+      "next": "Neste",
+      "pageOf": "Side {{page}} av {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "Beste kostnads-ytelse",
         "deleted": "deleted"
       },
-      "showMoreModels": "Vis {{count}} mer modell",
-      "showMoreModels_other": "Vis {{count}} flere modeller",
-      "showFewerModels": "Vis færre modeller",
       "recentCalls": {
         "title": "Nylige anrop",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "Ingen forespørsler tilsvarer disse filtrene.",
       "loadFailedPrefix": "Kunne ikke laste tidslinjen:",
       "retry": "Retry",
-      "expand": "Vis hendelser",
-      "collapse": "Skjul hendelser",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} inn / {{out}} ut",
-      "blockedBy": "Blokkert av {{rule}}",
-      "openRecord": "Åpne bruksregistrering"
+      "blockedBy": "Blokkert av {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Side {{page}} av {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} forespørsler"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

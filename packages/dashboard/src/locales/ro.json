@@ -402,8 +402,6 @@
         "semanticIntent": "Intenție semantică",
         "modelPreference": "Preferință model"
       },
-      "rawDetails": "detalii brute",
-      "technicalDetails": "detalii tehnice",
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
       "capturedText": "Text capturat",
@@ -421,7 +419,6 @@
       "similarity": "Similitudine",
       "embedding": "Încorporare",
       "cacheMiss": "LIPSĂ CACHE",
-      "details": "detalii",
       "excludedByLimits": "EXCLUS DE LIMITE",
       "finalRanking": "CLASARE FINALĂ",
       "noRankingData": "Niciun date de clasare (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Mesaje",
+        "maxTokens": "Token maximi",
+        "temperature": "Temperatură",
+        "cachedTokens": "Token în cache",
+        "inputCost": "Cost de intrare",
+        "outputCost": "Cost de ieșire",
+        "inputPerMillion": "Preț de intrare per milion",
+        "outputPerMillion": "Preț de ieșire per milion"
+      },
+      "noChange": "Nicio modificare față de pasul anterior",
+      "changesFromPrevious": "Modificări față de pasul anterior"
     },
     "rankingAlgorithm": {
       "title": "Algoritmul de clasificare",
@@ -511,6 +521,11 @@
       "drag": "Trage pentru a rearanja",
       "moveUp": "Mută elementul {{n}} în sus",
       "moveDown": "Mută elementul {{n}} în jos"
+    },
+    "pagination": {
+      "previous": "Anterior",
+      "next": "Următor",
+      "pageOf": "Pagina {{page}} din {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "Cea mai bună performanță cost",
         "deleted": "deleted"
       },
-      "showMoreModels": "Arată {{count}} model mai mult",
-      "showMoreModels_other": "Arată {{count}} modele mai mult",
-      "showFewerModels": "Arată mai puține modele",
       "recentCalls": {
         "title": "Apeluri recente",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "Nici o cerere nu corespunde acestor filtre.",
       "loadFailedPrefix": "Încărcarea cronologiei a eșuat:",
       "retry": "Retry",
-      "expand": "Arată evenimente",
-      "collapse": "Ascunde evenimente",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} intrări / {{out}} ieșiri",
-      "blockedBy": "Blocată de {{rule}}",
-      "openRecord": "Deschide înregistrare de utilizare"
+      "blockedBy": "Blocată de {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Pagina {{page}} din {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} de cereri"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

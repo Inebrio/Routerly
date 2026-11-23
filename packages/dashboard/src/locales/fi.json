@@ -402,8 +402,6 @@
         "semanticIntent": "Semanttinen aikomus",
         "modelPreference": "Mallimieltymys"
       },
-      "rawDetails": "raakatiedot",
-      "technicalDetails": "tekniset tiedot",
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
       "capturedText": "Kaapattu teksti",
@@ -421,7 +419,6 @@
       "similarity": "Samankaltaisuus",
       "embedding": "Upotus",
       "cacheMiss": "VÄLIMUISTIHUTI",
-      "details": "tiedot",
       "excludedByLimits": "SULJETTU POIS RAJOJEN VUOKSI",
       "finalRanking": "LOPULLINEN SIJOITUS",
       "noRankingData": "Ei sijoitustietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Suoratoisto",
+        "messages": "Viestit",
+        "maxTokens": "Enimmäistokenit",
+        "temperature": "Lämpötila",
+        "cachedTokens": "Välimuistissa olevat tokenit",
+        "inputCost": "Syötteen kustannus",
+        "outputCost": "Tulosteen kustannus",
+        "inputPerMillion": "Syötteen hinta miljoonalta",
+        "outputPerMillion": "Tulosteen hinta miljoonalta"
+      },
+      "noChange": "Ei muutosta edelliseen vaiheeseen",
+      "changesFromPrevious": "Muutokset edelliseen vaiheeseen"
     },
     "rankingAlgorithm": {
       "title": "Sijoitusalgoritmi",
@@ -511,6 +521,11 @@
       "drag": "Vedä järjestyksen muuttamiseksi",
       "moveUp": "Siirrä kohdetta {{n}} ylös",
       "moveDown": "Siirrä kohdetta {{n}} alas"
+    },
+    "pagination": {
+      "previous": "Edellinen",
+      "next": "Seuraava",
+      "pageOf": "Sivu {{page}} / {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "Paras hinta-suorituskyky",
         "deleted": "deleted"
       },
-      "showMoreModels": "Näytä {{count}} lisää malli",
-      "showMoreModels_other": "Näytä {{count}} lisää mallia",
-      "showFewerModels": "Näytä vähemmän malleja",
       "recentCalls": {
         "title": "Viimeisimmät kutsut",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "Ei pyynnöille sopivia suodattimia.",
       "loadFailedPrefix": "Aikajanan lataus epäonnistui:",
       "retry": "Retry",
-      "expand": "Näytä tapahtumat",
-      "collapse": "Piilota tapahtumat",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} sisään / {{out}} ulos",
-      "blockedBy": "Estetty toimesta {{rule}}",
-      "openRecord": "Avaa käyttötietue"
+      "blockedBy": "Estetty toimesta {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Sivu {{page}} / {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} pyyntöä"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

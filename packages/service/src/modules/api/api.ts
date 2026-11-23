@@ -25,7 +25,7 @@ import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry } from '../catalog/sync.js';
 import { z } from 'zod';
-import { getTrace, getTraceRouterId } from '../trace/store.js';
+import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
 import { stripStoredTraceContent } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
@@ -163,7 +163,7 @@ const BCRYPT_ROUNDS = 12;
 
 const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
 
-const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'pricingTiers'] as const;
+const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers'] as const;
 
 /**
  * ROUT-661: GET returns pricing as `cost: {...}`; accept the same shape on POST/PUT by hoisting it
@@ -196,7 +196,7 @@ function hoistNestedCost(body: Record<string, unknown>): string | null {
  */
 function inferFieldOverrides(
   body: {
-    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null;
+    inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number;
     pricingTiers?: PricingTier[]; contextWindow?: number;
     fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   },
@@ -210,6 +210,7 @@ function inferFieldOverrides(
   if (body.inputPerMillion !== undefined && body.inputPerMillion !== existing?.cost.inputPerMillion) pinned.inputPerMillion = true;
   if (body.outputPerMillion !== undefined && body.outputPerMillion !== existing?.cost.outputPerMillion) pinned.outputPerMillion = true;
   if (body.cachePerMillion !== undefined && body.cachePerMillion !== existing?.cost.cachePerMillion) pinned.cachePerMillion = true;
+  if (body.cacheWritePerMillion !== undefined && body.cacheWritePerMillion !== existing?.cost.cacheWritePerMillion) pinned.cacheWritePerMillion = true;
   if (body.pricingTiers?.length && !same(body.pricingTiers, existing?.cost.pricingTiers)) pinned.pricingTiers = true;
   if (body.contextWindow && body.contextWindow !== existing?.contextWindow) pinned.contextWindow = true;
   if (capabilities && !same(capabilities.value, existing?.capabilities && normalizeCapabilities(existing.capabilities))) pinned.capabilities = true;
@@ -1066,6 +1067,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       connectionId?: string;
       inputPerMillion: number; outputPerMillion: number;
       cachePerMillion?: number;
+      cacheWritePerMillion?: number;
       contextWindow?: number;
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
@@ -1181,6 +1183,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         inputPerMillion: req.body.inputPerMillion,
         outputPerMillion: req.body.outputPerMillion,
         ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
+        ...(req.body.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: req.body.cacheWritePerMillion } : {}),
         ...(req.body.pricingTiers?.length ? { pricingTiers: req.body.pricingTiers } : {}),
       },
       contextWindow: req.body.contextWindow ?? 0,
@@ -1214,6 +1217,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       inputPerMillion?: number; outputPerMillion?: number;
       /** PUT: omitted keeps the stored value, null removes it */
       cachePerMillion?: number | null;
+      cacheWritePerMillion?: number;
       contextWindow?: number;
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
@@ -1389,6 +1393,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
           ...(req.body.inputPerMillion !== undefined ? { inputPerMillion: req.body.inputPerMillion } : {}),
           ...(req.body.outputPerMillion !== undefined ? { outputPerMillion: req.body.outputPerMillion } : {}),
           ...(cache !== undefined ? { cachePerMillion: cache } : {}),
+          ...(req.body.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: req.body.cacheWritePerMillion } : {}),
           ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
         };
       })(),
@@ -4105,7 +4110,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     const trace = getTrace(req.params.id);
     if (!trace || !inRouterScope(req, getTraceRouterId(req.params.id))) return reply.status(404).send({ error: 'Trace not found' });
-    return reply.send({ trace: traceForViewer(req, trace, req.params.id) });
+    return reply.send({ trace: traceForViewer(req, trace, req.params.id), open: isTraceOpen(req.params.id) });
   });
 
   // ─── DELETE /api/traces/content (ROUT-439) ───────────────────────────────────

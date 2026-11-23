@@ -37,7 +37,7 @@ vi.mock('../auth/jwt.js', () => ({
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []) }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []), isTraceOpen: vi.fn(() => false) }))
 const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
 vi.mock('../embeddings/dispatch.js', () => ({
@@ -103,7 +103,7 @@ import { loadCredentialKey } from '../../lib/crypto-cred.js'
 import { resolveOpenAIWebCredential } from '../provider/openai-web.js'
 import { createSessionToken, verifyToken } from '../auth/jwt.js'
 import { sendTestNotification } from '../notifications/sender.js'
-import { getTrace, listOpenTraces } from '../trace/store.js'
+import { getTrace, listOpenTraces, isTraceOpen } from '../trace/store.js'
 import bcrypt from 'bcrypt'
 import { resolveCodexToken } from '../reverse-proxy/lanes/openaiOAuthForward.js'
 import { verifyTotp, generateTotpSecret, generateBackupCodes, hashBackupCode } from '../auth/totp.js'
@@ -3471,6 +3471,18 @@ describe('GET /api/traces/:id', () => {
     await app.close()
     expect(res.statusCode).toBe(200)
     expect(JSON.parse(res.body).trace).toHaveLength(1)
+    expect(JSON.parse(res.body).open).toBe(false)
+  })
+
+  it('says whether the trace is still open (ROUT-855)', async () => {
+    setupAdminAuth()
+    mockGetTrace.mockReturnValue([{ panel: 'router-request', message: 'test', details: {} }] as any)
+    vi.mocked(isTraceOpen).mockReturnValueOnce(true)
+
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/traces/trace-abc', headers: adminAuthHeaders() })
+    await app.close()
+    expect(JSON.parse(res.body).open).toBe(true)
   })
 
   it('returns 404 for unknown trace', async () => {
@@ -4794,6 +4806,18 @@ describe('PUT /api/models/:id', () => {
       expect(res.statusCode).toBe(200)
       const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as Array<{ cost: Record<string, number> }>
       expect(written[0]!.cost).toMatchObject({ inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 1.5 })
+    })
+
+    it('applies cost.cacheWritePerMillion and accepts the full GET cost object back (round trip)', async () => {
+      const res = await put({ cost: { cacheWritePerMillion: 4.4 } })
+      expect(res.statusCode).toBe(200)
+      const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as Array<{ cost: Record<string, number> }>
+      expect(written[0]!.cost).toMatchObject({ inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 4.4 })
+      const full = await put({ cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5, cacheWritePerMillion: 2.5 } })
+      expect(full.statusCode).toBe(200)
+      const bad = await put({ cost: { cacheWritePerMillion: -1 } })
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json().error).toMatch(/cost\.cacheWritePerMillion/)
     })
 
     it('rejects invalid nested cost with 400 naming the field', async () => {
@@ -7248,6 +7272,34 @@ describe('PUT /api/models/:id — optional fields', () => {
     expect(body.contextWindow).toBe(32768)
     const connectionsCall = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
     expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4')?.credentials.apiKey).toBe('new-key')
+  })
+
+  it('POST then PUT persist cacheWritePerMillion and pin it against catalog sync', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const post = await app.inject({
+      method: 'POST', url: '/api/models',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ id: 'claude-x', provider: 'anthropic', endpoint: 'https://api.anthropic.com', apiKey: 'k', inputPerMillion: 2, outputPerMillion: 10, cacheWritePerMillion: 2.5 }),
+    })
+    expect(post.statusCode).toBe(201)
+    const created = JSON.parse(post.body)
+    expect(created.cost.cacheWritePerMillion).toBe(2.5)
+    expect(created.fieldOverrides?.cacheWritePerMillion).toBe(true)
+    await app.close()
+
+    seedGpt4()
+    const app2 = await buildApp()
+    const put = await app2.inject({
+      method: 'PUT', url: '/api/models/gpt4',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ cacheWritePerMillion: 7 }),
+    })
+    await app2.close()
+    expect(put.statusCode).toBe(200)
+    expect(JSON.parse(put.body).cost.cacheWritePerMillion).toBe(7)
   })
 
   it('preserves existing contextWindow when body omits it', async () => {

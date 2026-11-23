@@ -402,8 +402,6 @@
         "semanticIntent": "Semantischer Intent",
         "modelPreference": "Modellpräferenz"
       },
-      "rawDetails": "Rohdetails",
-      "technicalDetails": "technische Details",
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
       "capturedText": "Erfasster Text",
@@ -421,7 +419,6 @@
       "similarity": "Ähnlichkeit",
       "embedding": "Embedding",
       "cacheMiss": "CACHE-FEHLTREFFER",
-      "details": "Details",
       "excludedByLimits": "DURCH LIMITS AUSGESCHLOSSEN",
       "finalRanking": "ENDGÜLTIGES RANKING",
       "noRankingData": "Keine Ranking-Daten (Datensatz könnte beschädigt sein oder von einer älteren Version stammen)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Nachrichten",
+        "maxTokens": "Max. Token",
+        "temperature": "Temperatur",
+        "cachedTokens": "Gecachte Token",
+        "inputCost": "Eingabekosten",
+        "outputCost": "Ausgabekosten",
+        "inputPerMillion": "Eingabepreis pro Million",
+        "outputPerMillion": "Ausgabepreis pro Million"
+      },
+      "noChange": "Keine Änderung gegenüber dem vorherigen Schritt",
+      "changesFromPrevious": "Änderungen gegenüber dem vorherigen Schritt"
     },
     "rankingAlgorithm": {
       "title": "Ranking-Algorithmus",
@@ -511,6 +521,11 @@
       "drag": "Zum Umordnen ziehen",
       "moveUp": "Element {{n}} nach oben verschieben",
       "moveDown": "Element {{n}} nach unten verschieben"
+    },
+    "pagination": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "pageOf": "Seite {{page}} von {{totalPages}}"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "Bestes Preis-Leistungs-Verhältnis",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} weiteres Modell anzeigen",
-      "showMoreModels_other": "{{count}} weitere Modelle anzeigen",
-      "showFewerModels": "Weniger Modelle anzeigen",
       "recentCalls": {
         "title": "Letzte Aufrufe",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "Keine Anforderungen entsprechen diesen Filtern.",
       "loadFailedPrefix": "Fehler beim Laden der Zeitleiste:",
       "retry": "Retry",
-      "expand": "Ereignisse anzeigen",
-      "collapse": "Ereignisse verbergen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} eingehend / {{out}} ausgehend",
-      "blockedBy": "Blockiert durch {{rule}}",
-      "openRecord": "Nutzungsprotokoll öffnen"
+      "blockedBy": "Blockiert durch {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Seite {{page}} von {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} Anfragen"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

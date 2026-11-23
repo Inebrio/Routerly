@@ -402,8 +402,6 @@
         "semanticIntent": "Szemantikai Szándék",
         "modelPreference": "Modell Preferencia"
       },
-      "rawDetails": "nyers részletek",
-      "technicalDetails": "technikai részletek",
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
       "capturedText": "Rögzített szöveg",
@@ -421,7 +419,6 @@
       "similarity": "Hasonlóság",
       "embedding": "Beágyazás",
       "cacheMiss": "GYORSÍTÓTÁR HIÁNYZÁS",
-      "details": "részletek",
       "excludedByLimits": "KIZÁRT KORLÁTOK MIATT",
       "finalRanking": "VÉGSŐ RANGSOR",
       "noRankingData": "Nincs rangsorerdeti adat (a rekord megsérült vagy régebbi verzióból származhat)",
@@ -491,7 +488,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streamelés",
+        "messages": "Üzenetek",
+        "maxTokens": "Max. token",
+        "temperature": "Hőmérséklet",
+        "cachedTokens": "Gyorsítótárazott tokenek",
+        "inputCost": "Bemeneti költség",
+        "outputCost": "Kimeneti költség",
+        "inputPerMillion": "Bemeneti ár millióként",
+        "outputPerMillion": "Kimeneti ár millióként"
+      },
+      "noChange": "Nincs változás az előző lépéshez képest",
+      "changesFromPrevious": "Változások az előző lépéshez képest"
     },
     "rankingAlgorithm": {
       "title": "Rangsorolási algoritmus",
@@ -511,6 +521,11 @@
       "drag": "Húzd az átrendezéshez",
       "moveUp": "Mozdítsd feljebb a(z) {{n}} elemet",
       "moveDown": "Mozdítsd lejjebb a(z) {{n}} elemet"
+    },
+    "pagination": {
+      "previous": "Előző",
+      "next": "Következő",
+      "pageOf": "{{page}}. oldal a {{totalPages}} oldalból"
     }
   },
   "profile": {
@@ -2994,9 +3009,6 @@
         "bestCostPerformance": "Legjobb költség-teljesítmény",
         "deleted": "deleted"
       },
-      "showMoreModels": "Az {{count}} további modell megjelenítése",
-      "showMoreModels_other": "Az {{count}} további modell megjelenítése",
-      "showFewerModels": "Kevesebbet mutat modellek",
       "recentCalls": {
         "title": "Közelmúlt Hívások",
         "pendingFallbacks": "Then: {{models}}",
@@ -3097,8 +3109,6 @@
       "empty": "Nincs olyan kérés, ami megfelel ezeknek a szűrőknek.",
       "loadFailedPrefix": "Nem sikerült betölteni a folyamatot:",
       "retry": "Retry",
-      "expand": "Események megjelenítése",
-      "collapse": "Események elrejtése",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3115,14 +3125,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} be / {{out}} ki",
-      "blockedBy": "Blokkolta: {{rule}}",
-      "openRecord": "Használati rekord megnyitása"
+      "blockedBy": "Blokkolta: {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "{{page}}. oldal a {{totalPages}} oldalból",
-      "total": "{{count}} requests"
+      "total": "{{count}} kérés"
     },
     "live": {
       "live": "Live",
@@ -3130,7 +3136,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

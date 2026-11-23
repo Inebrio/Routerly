@@ -8,6 +8,7 @@ import { useAuth } from '../AuthContext.js';
 import { getUsage, getRouters, getModels, type UsageStats, type Router, type Model } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
 import { CallsList } from '../components/CallsList';
+import { Pagination } from '../components/Pagination';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { CostCard, SavingsCard, TokensCard, savingsSeriesData, type SavingsMetric } from '../components/savings';
 import { useFilterState } from '../hooks/useFilterState';
@@ -20,7 +21,7 @@ type ModelSortKey = 'rank' | 'model' | 'provider' | 'calls' | 'errors' | 'succes
   | 'avgLatency' | 'p95Latency' | 'inputTokens' | 'outputTokens' | 'costPer1k' | 'cost';
 
 /** Rows the model ranking shows before it has to be expanded. */
-const MODEL_ROWS_COLLAPSED = 10;
+const MODEL_ROWS_PER_PAGE = 10;
 type SortDir = 'asc' | 'desc';
 
 function SortIcon({ col, sortKey, sortDir }: { col: ModelSortKey; sortKey: ModelSortKey; sortDir: SortDir }) {
@@ -95,7 +96,7 @@ export function UsagePage() {
   const [modelSortDir, setModelSortDir] = useFilterState<SortDir>({ key: 'usage-filters-modelSortDir', defaultValue: 'asc' });
   // A gateway with many models makes this ranking longer than the page: it opens
   // on the head of the current sort and expands on demand.
-  const [showAllModels, setShowAllModels] = useState(false);
+  const [modelPage, setModelPage] = useState(1);
   // Deep link from a router (?router=<id>): applied once, then dropped from the URL
   // so the filter lives in the usual stored state.
   const linkedRouter = searchParams.get('router');
@@ -180,6 +181,10 @@ export function UsagePage() {
     setRefreshing(true);
     fetchStats().finally(() => setRefreshing(false));
   }, [fetchStats]);
+
+  // Back to the first ranking page only when the filters change (fetchStats is
+  // rebuilt on every filter change), never on a live refresh.
+  useEffect(() => { setModelPage(1); }, [fetchStats]);
 
   useEffect(() => {
     setLoading(true);
@@ -271,6 +276,7 @@ export function UsagePage() {
   function handleModelSort(key: ModelSortKey) {
     if (key === modelSortKey) setModelSortDir(d => d === 'asc' ? 'desc' : 'asc');
     else { setModelSortKey(key); setModelSortDir('asc'); }
+    setModelPage(1);
   }
 
   // Token sum of a model row: n/d when every call lacked a count, "+N n/d" when only some did (ROUT-663).
@@ -642,8 +648,9 @@ export function UsagePage() {
 
             {/* Per-model table — enriched with performance columns + Rank */}
             {sortedModelRows.length > 0 && (() => {
-              const hidden = sortedModelRows.length - MODEL_ROWS_COLLAPSED;
-              const visibleRows = showAllModels ? sortedModelRows : sortedModelRows.slice(0, MODEL_ROWS_COLLAPSED);
+              const modelPages = Math.ceil(sortedModelRows.length / MODEL_ROWS_PER_PAGE);
+              const currentPage = Math.min(modelPage, modelPages);
+              const visibleRows = sortedModelRows.slice((currentPage - 1) * MODEL_ROWS_PER_PAGE, currentPage * MODEL_ROWS_PER_PAGE);
               const thS: React.CSSProperties = { cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' };
               const th = (label: string, key: ModelSortKey, align?: 'right') => (
                 <th style={align ? { ...thS, textAlign: align } : thS}>
@@ -707,16 +714,7 @@ export function UsagePage() {
                       })}
                     </tbody>
                   </table>
-                  {hidden > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowAllModels(v => !v)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 5, width: '100%', justifyContent: 'center', background: 'none', border: 'none', borderTop: '1px solid var(--border)', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: 500, padding: '8px 0' }}
-                    >
-                      <ChevronDown size={14} style={{ transform: showAllModels ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }} />
-                      {showAllModels ? t('usage.page.showFewerModels') : t('usage.page.showMoreModels', { count: hidden })}
-                    </button>
-                  )}
+                  <Pagination page={currentPage} totalPages={modelPages} onPage={setModelPage} total={t('connections.tree.modelCount', { count: sortedModelRows.length })} />
                 </div>
               );
             })()}
@@ -729,7 +727,7 @@ export function UsagePage() {
               dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} sessionId={sessionId} endUserId={endUserId}
               requestType={requestTypeFilter} tag={tagFilter}
               kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter}
-              routerNames={routerNames} routers={routers} live={liveMode} refreshKey={listRefresh} />
+              routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
           </>
         )}
       </div>
