@@ -11,6 +11,8 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Provider DeepInfra (`deepinfra`): OpenAI-compatible, default endpoint `https://api.deepinfra.com/v1/openai`, entry in the model catalog (DeepSeek-V4-Flash-0731, 0.06/0.18 USD per 1M tokens, context 1048576) so it appears in the dashboard and `routerly model` pickers (ROUT-689).
 ### Fixed
 - `cacheWritePerMillion` is now accepted by `POST/PUT /api/models` (it was silently ignored, so the dashboard field never saved) and pinned against catalog sync; CLI: `model add --cache-price/--cache-write-price` and `model edit --cache-write-price` (ROUT-679); also accepted in the nested `cost` object.
 

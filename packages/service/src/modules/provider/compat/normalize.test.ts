@@ -23,7 +23,7 @@ describe('sanitizeSchema', () => {
 });
 
 describe('normalizeRequest — every registered provider follows its profile', () => {
-  const ids = ['openai', 'openai-oauth', 'anthropic', 'anthropic-oauth', 'gemini', 'ollama', 'deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'zerogpu', 'azure-openai', 'bedrock', 'vertex', 'custom'];
+  const ids = ['openai', 'openai-oauth', 'anthropic', 'anthropic-oauth', 'gemini', 'ollama', 'deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'azure-openai', 'bedrock', 'vertex', 'custom'];
   for (const id of ids) {
     it(`${id}: tool schema keywords`, () => {
       const drop = getProviderDescriptor(id)?.compat?.schemaDropKeywords ?? [];

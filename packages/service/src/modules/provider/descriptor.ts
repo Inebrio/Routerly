@@ -120,6 +120,19 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'deepinfra',
+  value: {
+    id: 'deepinfra',
+    label: 'DeepInfra',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {
+      tools: true,
+    },
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'perplexity',
   value: {
     id: 'perplexity',

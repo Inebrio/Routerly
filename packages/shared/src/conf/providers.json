@@ -667,6 +667,19 @@
       }
     ]
   },
+  "deepinfra": {
+    "endpoint": "https://api.deepinfra.com/v1/openai",
+    "models": [
+      {
+        "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+        "input": 0.06,
+        "output": 0.18,
+        "cache": 0.015,
+        "contextWindow": 1048576,
+        "notes": "DeepSeek V4 Flash on DeepInfra (prezzi da deepinfra.com/pricing)"
+      }
+    ]
+  },
   "together": {
     "endpoint": "https://api.together.xyz/v1",
     "models": [

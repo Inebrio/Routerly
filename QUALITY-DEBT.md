@@ -151,6 +151,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
 
+## Added by ROUT-689 (provider deepinfra, 20/11/2026)
+- Providers fireworks and cerebras (ROUT-367) have an adapter and default endpoint but no provider descriptor and no entry in `providers.json`, so they do not show in the catalog picker; deepinfra was added complete. Status: open. Where: `provider/descriptor.ts`, `shared/src/conf/providers.json`.
+
 ## Added by ROUT-625 (spend groups, 20/11/2026)
 - i18n — the new top-level `spendGroups` block was translated only in `en` and `it`. Fixed in ROUT-625 (return 1): every locale is translated with `scripts/i18n-translate.mjs` limited to the new keys; `--check` reports no drift for them. Status: fixed.
 - CLI limit specs — `parseGroupLimit` (`commands/spend-groups.ts`) and `parseLimitSpec` (`commands/router.ts`) parse the same `metric:window:value` syntax separately; one shared parser should serve both. Status: open.
