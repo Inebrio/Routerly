@@ -154,7 +154,7 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
   );
   const modelPolicies = policies.filter(p => p.type !== 'tokens' && p.enabled);
   // Advanced settings open by themselves when something inside is wrong: nothing hidden that needs attention.
-  const advancedNeedsAttention = issues.some(x => /timeoutMs|mode|OutputTokens/.test(x.path));
+  const advancedNeedsAttention = issues.some(x => /timeoutMs|\.mode$|OutputTokens/.test(x.path));
 
   const capOn = simple !== 'custom' && simple.maxOutputTokens !== null;
   const cap = simple !== 'custom' ? simple.maxOutputTokens : null;

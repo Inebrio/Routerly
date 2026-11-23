@@ -223,6 +223,11 @@ describe('CallConfigEditor — policies (ROUT-841, ROUT-865)', () => {
     expect(screen.getByRole('button', { name: 'Advanced settings' })).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('a missing model (error outside the advanced section) does not force it open', () => {
+    render(<CallConfigEditor value={llmCfg({ model: '' })} onChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Advanced settings' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('advanced mode: toggle per model policy, stored as config.mode, help text with the cap range', () => {
     const onChange = vi.fn();
     const cfg = { enabled: true, tiers: { low: { maxOutputTokens: 512 }, medium: { maxOutputTokens: 2256 }, high: { maxOutputTokens: 4000 } }, policies: [{ type: 'llm' as const, enabled: true, config: { model: 'openai/gpt-5-nano' } }, { type: 'tokens' as const, enabled: true }] };
