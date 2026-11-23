@@ -75,7 +75,7 @@ export const callConfigSchema = z
           .object({
             type: z.enum(CALL_POLICY_TYPES),
             enabled: z.boolean(),
-            config: z.object({ model: z.string().min(1).optional(), timeoutMs: z.number().int().optional(), mode: z.enum(CALL_POLICY_MODES).optional() }).strict().optional(),
+            config: z.object({ model: z.string().min(1).optional(), fallbackModelIds: z.array(z.string().min(1)).optional(), timeoutMs: z.number().int().optional(), mode: z.enum(CALL_POLICY_MODES).optional() }).strict().optional(),
           })
           .strict(),
       )

@@ -79,3 +79,34 @@ describe('Call settings translated in every locale', () => {
     });
   }
 });
+
+// ROUT-864: client-chosen model, same model during tool use, and the profile pages (built-in names, per-kind
+// sentences, summary) are translated in every locale. A text really identical in a language goes in SAME_AS_ENGLISH.
+describe('ROUT-864 texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const inScope = (k: string) =>
+    /^routers\.general\.form\.(honorRequestedModel|keepModelInToolLoop)/.test(k) ||
+    /^profiles\.(builtinLabels|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
+    k === 'profiles.form.assignHint';
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  /** locale -> keys whose text is the same word in that language. */
+  const SAME_AS_ENGLISH: Record<string, string[]> = Object.fromEntries(
+    // "Offline" is the native word in these languages.
+    ['cs', 'da', 'de', 'fi', 'hu', 'it', 'nl', 'pl', 'sk', 'sv'].map(c => [c, ['profiles.builtinLabels.offline']]));
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no text left in English, no old interpolated keys`, () => {
+      const loc = read(file);
+      const allowed = new Set(SAME_AS_ENGLISH[code] ?? []);
+      expect(en.filter(([k, v]) => loc[k] === v && !allowed.has(k)).map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k]) => typeof loc[k] !== 'string').map(([k]) => k)).toEqual([]);
+      expect(Object.entries(loc).filter(([k, v]) => k.startsWith('profiles.') && /\{\{(kind|article)\}\}/.test(v)).map(([k]) => k)).toEqual([]);
+    });
+  }
+  it('it: one term for policy', () => {
+    expect(Object.values(read('it.json')).filter(v => /politic[ah]e?/i.test(v))).toEqual([]);
+  });
+});

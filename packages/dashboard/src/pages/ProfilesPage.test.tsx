@@ -70,19 +70,22 @@ beforeEach(() => {
 
 afterEach(() => vi.clearAllMocks());
 
+// Label: value form, so the count needs no plural rules in any language.
+const tt = ((k: string, o?: Record<string, unknown>) =>
+  `${k}|${Object.entries(o ?? {}).map(([a, b]) => `${a}=${b}`).join(',')}`) as never;
+
 describe('profileSummary', () => {
   it('summarizes each kind', () => {
-    expect(profileSummary(routingProfile as never)).toBe('1 policy enabled · argmax');
-    expect(profileSummary({ ...routingProfile, selector: 'weighted-random' } as never)).toBe('1 policy enabled · weighted-random');
-    expect(profileSummary(optimizerProfile as never)).toBe('1 step enabled');
-    expect(profileSummary(securityProfile as never)).toBe('1 guardrail, 1 PII policy');
+    expect(profileSummary(routingProfile as never, tt)).toBe('profiles.list.summary.routing|n=1,selector=argmax');
+    expect(profileSummary({ ...routingProfile, selector: 'weighted-random' } as never, tt, () => 'Weighted random')).toBe('profiles.list.summary.routing|n=1,selector=Weighted random');
+    expect(profileSummary(optimizerProfile as never, tt)).toBe('profiles.list.summary.optimizer|n=1');
+    expect(profileSummary(securityProfile as never, tt)).toBe('profiles.list.summary.security|rules=1,pii=1');
   });
 
-  it('pluralizes empty configurations', () => {
-    expect(profileSummary({ ...routingProfile, selector: 'weighted-random' } as never, () => 'Weighted random')).toBe('1 policy enabled · Weighted random');
-    expect(profileSummary({ ...routingProfile, policies: [] } as never)).toBe('0 policies enabled · argmax');
-    expect(profileSummary({ ...optimizerProfile, optimizers: { steps: [] } } as never)).toBe('0 steps enabled');
-    expect(profileSummary({ ...securityProfile, guardrails: {}, pii: {} } as never)).toBe('0 guardrails, 0 PII policies');
+  it('counts empty configurations as zero', () => {
+    expect(profileSummary({ ...routingProfile, policies: [] } as never, tt)).toBe('profiles.list.summary.routing|n=0,selector=argmax');
+    expect(profileSummary({ ...optimizerProfile, optimizers: { steps: [] } } as never, tt)).toBe('profiles.list.summary.optimizer|n=0');
+    expect(profileSummary({ ...securityProfile, guardrails: {}, pii: {} } as never, tt)).toBe('profiles.list.summary.security|rules=0,pii=0');
   });
 });
 
@@ -95,7 +98,7 @@ describe('ProfilesPage', () => {
   it('opens on the routing tab and shows only routing profiles', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
-    expect(screen.getByText('1 policy enabled · Highest score (argmax)')).toBeInTheDocument();
+    expect(screen.getByText('Active policies: 1 · Highest score (argmax)')).toBeInTheDocument();
     expect(screen.queryByText('Safe')).not.toBeInTheDocument();
     expect(screen.queryByText('My Security')).not.toBeInTheDocument();
   });
@@ -131,8 +134,8 @@ describe('ProfilesPage', () => {
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
     await openTab(user, 'Security');
     // The button names the kind it creates: there is no kind to pick on the form.
-    await user.click(screen.getByRole('button', { name: 'New Security Profile' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles/new?kind=security');
+    await user.click(screen.getByRole('button', { name: 'New security profile' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/profiles/new?kind=security');
   });
 
   it('navigates to the edit page', async () => {
@@ -141,7 +144,7 @@ describe('ProfilesPage', () => {
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
     await openTab(user, 'Security');
     await user.click(screen.getByTitle('Edit'));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles/my-sec');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/profiles/my-sec');
   });
 
   it('opens the profile when clicking the row', async () => {
@@ -149,7 +152,7 @@ describe('ProfilesPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
     await user.click(screen.getByText('Auto'));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles/auto');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/profiles/auto');
   });
 
   it('clone navigates to the create page with the base profile', async () => {
@@ -157,7 +160,7 @@ describe('ProfilesPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
     await user.click(screen.getAllByTitle('Clone')[0]!);
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles/new?base=auto');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/profiles/new?base=auto');
   });
 
   it('built-in profiles are view-only and cannot be deleted', async () => {

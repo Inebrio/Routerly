@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Muhtasari",
       "providers": "Watoa huduma",
+      "connections": "Miunganisho",
       "models": "Modeli",
       "profiles": "Wasifu",
       "routers": "Njia",
@@ -404,7 +405,6 @@
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
-      "capturedText": "Nakala ya maandishi",
       "responseJson": "JSON ya jibu",
       "cacheEmbeddingCall": "SIMU YA KUINGIZA KACHE",
       "fallbackAttempt": "jaribu la kubadilisha #{{attempt}}",
@@ -468,6 +468,7 @@
       "policiesFailed": "Sera zimefeli na zaliachwa nje ya upangaji",
       "rankingAlgorithm": "Algoriti ya upangaji",
       "orchestratorRecap": "UPANGAJI WA ORCHESTRATOR",
+      "capturedText": "Nakala ya maandishi",
       "compactor": {
         "check": "UKAGUZI WA COMPCTOR",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +527,22 @@
       "previous": "Ililopita",
       "next": "Ijayo",
       "pageOf": "Ukurasa {{page}} ya {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Hakuna maombi katika kipindi hiki",
+      "periodDescDate": "Kulikuwa na maombi katika vipindi vingine; ya mwisho ilikuwa tarehe {{date}}.",
+      "periodDescGeneric": "Jaribu kipindi pana ili kuona maombi ya awali.",
+      "showAll": "Onyesha muda wote",
+      "openUsage": "Fungua Usage",
+      "sendTest": "Tuma ombi la majaribio",
+      "connectClient": "Unganisha mteja",
+      "needsPermission": "Huna ruhusa kwa hatua hii: omba msimamizi."
+    },
+    "advancedSettings": "Mipangilio ya zamani",
+    "modelFallback": {
+      "hint": "Modeli ya kwanza ndiyo modeli kuu. Mengine ni za akiba, zinajaribiwa kwa mpangilio ikiwa modeli kuu itashindwa au itachelewa.",
+      "primary": "kuu",
+      "remove": "Ondoa modeli"
     }
   },
   "profile": {
@@ -857,9 +874,9 @@
         "noLimit": "Hakuna kiwango",
         "maxAgeDays": "Umri wa juu (siku)",
         "maxSizeMb": "Ukubwa wa juu (MB)",
+        "retentionHint": "Matumizi/historia ya malipo ya zamani kuliko siku hii nyingi, au inayozidi ukubwa huu, iva kuanguka kutoka kwa goria lililotumiwa. Acha zote mbili tupu kwa hakuna kiwango cha kutengeneza.",
         "traceContentRetention": "Muda wa kuhifadhi maandishi yaliyogunduliwa (masaa)",
-        "traceContentRetentionHint": "Muda gani maandishi ya maelezo na majibu yaliyogunduliwa yanahifadhiwa katika nasibu kabla ya kufutwa moja kwa moja. Chaguo la asili ni 24. 0 = hayahifadhiwi kamwe. Ukishusha thamani hii, maandishi ya zamani hufutwa ndani ya dakika moja.",
-        "retentionHint": "Matumizi/historia ya malipo ya zamani kuliko siku hii nyingi, au inayozidi ukubwa huu, iva kuanguka kutoka kwa goria lililotumiwa. Acha zote mbili tupu kwa hakuna kiwango cha kutengeneza."
+        "traceContentRetentionHint": "Muda gani maandishi ya maelezo na majibu yaliyogunduliwa yanahifadhiwa katika nasibu kabla ya kufutwa moja kwa moja. Chaguo la asili ni 24. 0 = hayahifadhiwi kamwe. Ukishusha thamani hii, maandishi ya zamani hufutwa ndani ya dakika moja."
       },
       "internationalization": {
         "heading": "Ubinafsi wa Dunia",
@@ -1470,7 +1487,6 @@
     },
     "dashboard": {
       "period": "Kipindi",
-      "noTraffic": "Hakuna trafiki kwa njia hii katika kipindi kinachochaguliwa.",
       "stats": {
         "savings": "Akiba",
         "vsPrefix": "dhidi",
@@ -1486,7 +1502,9 @@
         "reliability": "Maadhimisho",
         "errorsAndBlocked": "{{errors}} hitilafu · {{blocked}} imedhibitiwa",
         "errorsAndBlocked_one": "{{errors}} hitilafu · {{blocked}} imedhibitiwa",
-        "errorsAndBlocked_other": "{{errors}} hitilafu · {{blocked}} imedhibitiwa"
+        "errorsAndBlocked_other": "{{errors}} hitilafu · {{blocked}} imedhibitiwa",
+        "notMeasuredValue": "Haijapimwa",
+        "passthroughHint": "Passthrough inapitisha jibu bila kusoma tokeni zake"
       },
       "tokens": {
         "input": "Tokens za ingizo:",
@@ -1524,7 +1542,8 @@
           "cost": "Gharama",
           "p95Latency": "p95 kabila",
           "errors": "Hitilafu"
-        }
+        },
+        "empty": "Hakuna ombi lililofika kwa modeli: yote zilikataliwa au zilishindwa kabla ya kutumwa."
       },
       "compactor": {
         "heading": "Kile compactor alichofanya",
@@ -1535,6 +1554,16 @@
           "summaryCost": "Gharama ya muhtasari"
         },
         "hint": "Tokeni zilizotolewa kutoka kwa maombi ambayo hayakukidhi dirisha la mfano. Gharama ya muhtasari ni ile inayolipwa kwa miito ya muhtasari ya compactor; muhtasari ulihifadhiwa hakuna gharama."
+      },
+      "emptyState": {
+        "neverTitle": "router hii bado haijapokea maombi yoyote",
+        "neverDesc": "Hapa utaona gharama na akiba za routing, nyakati za majibu, uaminifu na modeli zinazopokea trafiki, mara mteja atakapomtuma maombi kwa router hii.",
+        "noTargets": "Kwanza, router inahitaji modeli ili kutuma maombi.",
+        "noToken": "Kwanza, tengeneza tokeni ambayo wateja watatumia kumuita router hii.",
+        "readyToSend": "Tuma ombi la majaribio au uunganishe mteja ili kujaza ukurasa huu.",
+        "configureRouting": "Sanidi routing",
+        "configureOrchestrator": "Sanidi orchestrator",
+        "createToken": "Tengeneza tokeni"
       }
     },
     "general": {
@@ -1589,7 +1618,6 @@
         "routerNamePlaceholder": "Programu Yangu",
         "passthroughPath": "Njia",
         "passthroughPathHint": "Inakuwa sehemu ya URL inayoitwa na wateja: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Mipangilio ya zamani",
         "ttftTimeout": "TTFT Wakati wa Mwisho (ms)",
         "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Kwa utiririshaji hupunguza muda wa kusubiri sehemu ya kwanza; bila utiririshaji hupunguza muda wa kusubiri jibu zima. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
         "ttftTimeoutLocalWarning": "Miundo ya ndani (Ollama, custom): uanzishaji baridi unaweza kuzidi muda mfupi wa kusubiri na kushindwa kwa \"Upstream provider error\". Inapendekezwa: {{recommended}} ms au zaidi.",
@@ -1599,12 +1627,12 @@
         "moderationFallback": "Mbadala wakati wa udhibiti",
         "moderationFallbackHint": "Mtoa huduma anapokataa ombi kwa sababu za sera ya maudhui (kwa hitilafu au alama ya kukataa katika jibu lake), modeli nyingine ya router hii kwa mtoa huduma tofauti hujaribiwa (zisizozidi mbili). Imezimwa: mteja hupokea kukataa kwa awali. Prompt iliyokataliwa hutumwa kwa modeli mbadala.",
         "moderationFallbackToggle": "Badilisha modeli inapokataliwa na udhibiti",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modeli iliyochaguliwa na mteja",
+        "honorRequestedModelHint": "Baadhi ya wateja huwapa mtumiaji chaguo la kuchagua modeli, kwa mfano chaguo la kuchagua katika Claude Desktop Cowork. Imewashwa: ombi linaenda kwa modeli hasa iliyochaguliwa na mteja, ikiwa ni mojawapo ya modeli za Router hii; vinginevyo mteja anapokea kosa la 'modeli haipatikani'. Imezimwa: routing huchagua modeli, na chaguo la mteja linazingatiwa tu ikiwa wasifu wa routing unatumia 'Sera ya Upendeleo wa Modeli'. 'routerly/ada' kila mara huruhusu routing kuchagua.",
+        "honorRequestedModelToggle": "Tumia kila wakati modeli iliyochaguliwa na mteja",
+        "keepModelInToolLoop": "Modeli ile ile wakati wa matumizi ya zana",
+        "keepModelInToolLoopHint": "Wakati modeli inapotumia zana (kwa mfano utafutaji wa wavuti), mteja ndiye anaiendesha na kurudisha matokeo kama ombi jipya, kwa hivyo jibu moja linaweza kuchukua raundi kadhaa. Imewashwa: kila raundi inapelekwa kwa modeli iliyochaguliwa katika raundi ya kwanza, bila routing tena, hivyo jibu halibadilishi modeli katikati na ni haraka zaidi. Ikiwa modeli hiyo haipatikani tena, routing itachagua tena. Imezimwa: kila raundi inapangwa tena na routing na modeli tofauti inaweza kutoa jibu.",
+        "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila raundi",
         "notificationChannels": "Vituo vya taarifa",
         "notificationChannelsHint": "Tuma pia matukio ya router hii kwa vituo hivi, pamoja na vituo vinavyolingana kimataifa.",
         "saveChanges": "Kutengeneza Mabadiliko",
@@ -1715,10 +1743,10 @@
         "ariaLabel": "Wasifu wa Mboreshaji",
         "builtinLabel": "{{label}} (inajengwa ndani)",
         "hint": "Hatua zenyuma wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa Kawaida kuanzisha kutoka nakala ya sera.",
-        "none": "Hakuna wasifu",
-        "noneHint": "Hakuna uendeshaji wa optimizer kwenye router hii. Hatua zilizohifadhiwa chini ya Custom zinahifadhiwa lakini hazitumiwi.",
         "disabledSuffix": "(imezuiliwa)",
-        "thresholdSuffix": ", kizingiti {{threshold}}"
+        "thresholdSuffix": ", kizingiti {{threshold}}",
+        "none": "Hakuna wasifu",
+        "noneHint": "Hakuna uendeshaji wa optimizer kwenye router hii. Hatua zilizohifadhiwa chini ya Custom zinahifadhiwa lakini hazitumiwi."
       },
       "customHint": "Jikita kukamatia, uzani kuamkua. Waboreshaji wengine hutumia kizingiti kudhibiti jinsi wanavyokata kwa bidii.",
       "saveButton": "Kutengeneza Waboreshaji",
@@ -1919,11 +1947,11 @@
         "ariaLabel": "Wasifu wa Usalama",
         "builtinLabel": "{{label}} (inajengwa ndani)",
         "hint": "Ngati za kuzuia na sera za PII kutoka wasifu na fuata mabadiliko yake. Hariri kwenye ukurasa wa Wasifu, au badilisha kuwa Kawaida kuanzisha kutoka nakala ya sera.",
-        "none": "Hakuna wasifu",
-        "noneHint": "Hakuna guardrail wala sera ya PII inayotumika kwenye router hii. Sheria zilizo hifadhiwa chini ya Custom zinahifadhiwa lakini hazitumiwi.",
         "blockingSuffix": ", zuia",
         "disabledSuffix": ", imezuiliwa",
-        "piiRedaction": "PII kuanisha ({{target}})"
+        "piiRedaction": "PII kuanisha ({{target}})",
+        "none": "Hakuna wasifu",
+        "noneHint": "Hakuna guardrail wala sera ya PII inayotumika kwenye router hii. Sheria zilizo hifadhiwa chini ya Custom zinahifadhiwa lakini hazitumiwi."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1969,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Marekebisho yasiyohifadhiwa: router hii itatumia mipangilio yake ya kawaida. Hakuna kinachotumika hadi uhifadhi.",
-      "pendingNone": "Mabadiliko ambayo hayajahifadhiwa: router hii haitatumia wasifu wowote. Hakuna kitu kinachotumika hadi uhifadhi.",
       "pendingProfile": "Marekebisho yasiyohifadhiwa: router hii itatumia wasifu “{{label}}”. Hakuna kinachotumika hadi uhifadhi.",
       "discard": "Tupa mabadiliko",
       "startFromAria": "Anza mipangilio ya kawaida kutoka kwenye wasifu",
       "startFromPlaceholder": "Anza kutoka wasifu…",
       "startFromButton": "Nakili kwenye kawaida",
       "replaceConfirm": "Hii inabadilisha mipangilio maalum ambayo sasa ipo kwenye mhariri kwa nakala ya wasifu. Mipangilio iliyohifadhiwa hubadilika tu unapohifadhi.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Mabadiliko ambayo hayajahifadhiwa: router hii haitatumia wasifu wowote. Hakuna kitu kinachotumika hadi uhifadhi."
     },
     "compactor": {
       "title": "Compactor",
@@ -2647,9 +2675,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Imetumika na: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Imetumika na: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2850,6 +2878,17 @@
     "connectCard": {
       "title": "Unganisha mteja",
       "desc": "Mahali Claude Code, Codex, Cursor na {{count}} zaidi katika njia hii."
+    },
+    "empty": {
+      "title": "Routerly bado haijashughulikia maombi yoyote",
+      "desc": "Hapa utaona gharama, tokeni, akiba, uaminifu na modeli zinazotumika zaidi, mara mteja atakapomtuma maombi kwa router.",
+      "noProvider": "Kwanza, ongeza mtoa huduma.",
+      "noModels": "Kwanza, ongeza modeli unazotaka kupitisha.",
+      "noRouter": "Kwanza, tengeneza router.",
+      "ready": "Tuma ombi la majaribio ili kujaza ukurasa huu.",
+      "addProvider": "Ongeza mtoa huduma",
+      "addModels": "Ongeza modeli",
+      "createRouter": "Tengeneza router"
     }
   },
   "login": {
@@ -3183,6 +3222,10 @@
       "placeholderB": "sawa na A",
       "unknownToken": "Ishara yasiyojulikana"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Bandika ishara"
+    },
     "presets": {
       "button": "Kuanzisha",
       "panelTitle": "Kuanzisha",
@@ -3246,10 +3289,6 @@
       "guardrailTokensTitle": "Tokens ya wadhamini wa ngiti",
       "stop": "Acha",
       "inputPlaceholder": "Tuma ujumbe sawa kwa modeli zote..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Bandika ishara"
     }
   },
   "help": {
@@ -3430,8 +3469,16 @@
       "title": "Wasifu",
       "subtitle": "Kutengeneza njia, mboreshaji na msanidi wa usalama",
       "noPermission": "Huna ruhusa kuona wasifu.",
-      "newProfile": "Wasifu {{kind}} Jipya",
-      "empty": "Hakuna wasifu wa {{kind}} bado.",
+      "newProfile": {
+        "routing": "Wasifu mpya wa Njia umeundwa",
+        "optimizer": "Wasifu mpya wa Mboreshaji umeundwa",
+        "security": "Wasifu mpya wa Usalama umeundwa"
+      },
+      "empty": {
+        "routing": "Hakuna wasifu za Njia kwa sasa.",
+        "optimizer": "Hakuna wasifu za Mboreshaji kwa sasa.",
+        "security": "Hakuna wasifu za Usalama kwa sasa."
+      },
       "builtin": "Iliyojengwa ndani",
       "custom": "Kawaida",
       "view": "Angalia",
@@ -3453,14 +3500,34 @@
       "errors": {
         "loadFailed": "Kushindwa kupakia wasifu",
         "deleteFailed": "Kushindwa kufuta wasifu"
+      },
+      "summary": {
+        "routing": "Sera zilizo hai: {{n}} · {{selector}}",
+        "optimizer": "Hatua zilizo hai: {{n}}",
+        "security": "Mipaka ya usalama: {{rules}} · Sera za PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Kiotomatiki",
+      "cheap": "Nafuu",
+      "fast": "Haraka",
+      "coding": "Msimbo",
+      "optimizer-safe": "Salama",
+      "optimizer-balanced": "Kiwiano",
+      "optimizer-aggressive": "Kali",
+      "balanced": "Kiwiano",
+      "offline": "Bila Mtandao"
     },
     "form": {
       "backToProfiles": "Kurudi kwenye Wasifu",
-      "newProfileTitle": "Wasifu {{kind}} Jipya",
+      "newProfileTitle": {
+        "routing": "Wasifu mpya wa Njia umeundwa",
+        "optimizer": "Wasifu mpya wa Mboreshaji umeundwa",
+        "security": "Wasifu mpya wa Usalama umeundwa"
+      },
       "editProfileTitle": "Hariri {{label}}",
       "builtinHint": "Wasifu iliyojengwa ndani haiwezi kuboreshwa. Nakala moja kukamatia.",
-      "assignHint": "{{article}} {{kind}} wasifu inaweza kugawia njia yeyote ya mahitaji.",
+      "assignHint": "Wasifu huu unaweza kupewa idadi yoyote ya Router.",
       "noPermission": "Huna ruhusa kuona wasifu.",
       "label": "Lebo",
       "optimizers": "Waboreshaji",
@@ -3589,16 +3656,10 @@
   },
   "callConfig": {
     "title": "Usanidi wa simu",
-    "hint": "Mruhusu router kuweka juhudi, max tokeo la tokeni na ufasaha kwa kila ombi, kulingana na ugumu wake unaokadiriwa. Zimwi kwa msingi: inapozimwa, simu ya juu haibadilishwi.",
     "fromProfileHint": "Inaonyesha usanidi wa wasifu wa njia ulioteuliwa. Hariri kwenye ukurasa wa wasifu.",
     "enable": "Washa usanidi wa simu",
     "disabled": "Usanidi wa simu umezimwa. Maombi yanapelekwa mbele kwa vigezo ambavyo mteja alivituma.",
     "fromProfile": "Kutoka kwa wasifu",
-    "tierColumn": "Ugumu",
-    "unset": "Haijawekwa",
-    "clientPolicy": "Badilisha thamani ya mteja kwa",
-    "keep": "Weka thamani ya mteja",
-    "override": "Badilisha na thamani ya Router",
     "mediumFromTokens": "Kati kuanzia (tokeni za ingizo)",
     "highFromTokens": "Juu kuanzia (tokeni za ingizo)",
     "thresholdsHint": "Tokeni za ingizo zilizokadiriwa chini ya kizingiti cha Kati ni ugumu Chini; kuanzia kizingiti cha Juu ni Juu. Acha tupu kwa chaguo-msingi (2000 na 16000).",
@@ -3654,17 +3715,24 @@
       "valuesCombined": "Imechanganywa kutoka kwa sera",
       "warning": {
         "low_tier_high_effort": "Ngazi Chini na Jitihada Juu: ilitekelezwa, haikuzuiliwa. Angalia mapendekezo ya hali ya juu au safu za ngazi."
-      }
+      },
+      "attemptStatus": {
+        "ok": "imejibu",
+        "failed": "imeshindwa",
+        "timeout": "imechelewa",
+        "skipped": "imepuuzwa"
+      },
+      "attempts": "Modeli zilizojaribiwa"
     },
     "editProfile": "Hariri wasifu",
-    "clientPolicyHint": "Zima: thamani ambayo mteja tayari ametuma inahifadhiwa. Washa: thamani ya Router inachukua nafasi yake.",
     "error": {
       "invalid_max_output_tokens": "Max tokeo la tokeni lazima iwe nambari kamili kati ya {{min}} na {{max}}.",
       "invalid_thresholds": "Kizingiti cha Kati lazima kiwe chini kuliko kizingiti cha Juu.",
       "duplicate_policy": "Kila sera inaweza kuonekana mara moja tu.",
       "policy_model_required": "Chagua modeli kwa kila sera inayotegemea modeli iliyowashwa.",
       "invalid_policy_timeout": "Muda wa kusubiri lazima uwe kati ya 500 na 60000 ms.",
-      "invalid_policy_mode": "Hali ya juu inapatikana tu kwa sera zinazoendeshwa na modeli."
+      "invalid_policy_mode": "Hali ya juu inapatikana tu kwa sera zinazoendeshwa na modeli.",
+      "invalid_policy_fallback": "Modeli za akiba lazima ziwe tofauti kwa kila mmoja na pia ziwe tofauti na modeli kuu."
     },
     "intro": {
       "what": "Usanidi wa simu huamua JINSI modeli iliyochaguliwa inavyoitwa: Jitihada, Max tokeo la tokeni na Urefu wa maelezo, kulingana na ukubwa uliokadiriwa wa kila ombi.",
@@ -3672,12 +3740,7 @@
       "when": "Tumia kuweka maombi mafupi yenye gharama nafuu na haraka, na kutoa nafasi zaidi kwa maombi marefu au yanayotumia zana."
     },
     "howTier": "Kila ombi linawekwa katika ngazi kulingana na tokeni za ingizo zilizokadiriwa: Chini chini ya {{mediumFromTokens}}, Kati kuanzia {{mediumFromTokens}} (au ombi lolote lenye zana), Juu kuanzia {{highFromTokens}}. Mipangilio ya ngazi hiyo inatumika kwa simu.",
-    "tierRange": {
-      "low": "Chini ya {{mediumFromTokens}} tokeni, hakuna zana",
-      "medium": "Kuanzia {{mediumFromTokens}} tokeni, au ikiwa kuna zana",
-      "high": "Kuanzia {{highFromTokens}} tokeni"
-    },
-    "clientPolicyExample": "Mfano: mteja anatuma Max tokeo la tokeni 1000 na ngazi inasema 512. Zima: 1000 inatumwa (mteja anashinda). Washa: 512 inatumwa (Router anashinda).",
+    "tierRange": {},
     "preview": {
       "title": "Mapitio",
       "tokens": "Tokeni za ingizo za ombi la mfano",
@@ -3691,10 +3754,8 @@
       "outputTokensUnit": "tokeni za pato zilizotakiwa"
     },
     "warning": {
-      "low_tier_high_effort": "Ngazi Chini inaomba Jitihada Juu, ambayo ni kinyume na kusudi la Chini. Hakikisha hili ndilo lililokusudiwa.",
-      "tier_inverted": "{{setting}}: {{lower}} imewekwa juu kuliko {{higher}}. Maombi madogo yanapata zaidi kuliko makubwa. Hakikisha hili ndilo lililokusudiwa.",
-      "values_nothing_to_propose": "{{policy}} iko katika hali ya juu, lakini hakuna safu ya ngazi yenye thamani: hakuna la kupendekeza, kwa hivyo inachagua ngazi tu.",
-      "values_single_cap": "{{policy}} iko katika hali ya juu, lakini ngazi moja tu imeweka Max tokeo la tokeni ({{value}}): modeli haiwezi kuibadilisha."
+      "values_nothing_to_propose": "{{policy}} iko katika hali ya juu lakini hakuna mpangilio umewekwa: haina kitu cha kupendekeza na inachagua tu ngazi.",
+      "values_single_cap": "{{policy}} iko katika hali ya juu, lakini kikomo cha pato kina mwanzo na mwisho sawa ({{value}}): modeli haiwezi kubadilisha."
     },
     "evidence": "Ili kuona kwamba inafanya kazi, fungua simu katika Matumizi: maelezo ya simu yanaonyesha ngazi, chanzo (Router au wasifu) na mipangilio iliyotumika au iliyokwepa, na kiingizo cha ufuatiliaji \"router:call-config\" kinaonyesha jinsi ngazi ilivyotamkwa.",
     "evidenceLink": "Fungua simu za Router hii katika Matumizi",
@@ -3703,33 +3764,49 @@
       "intro": "Kama sera za njia, hizi zinaunda orodha iliyopangwa: ya kwanza ina uzito mkubwa zaidi, ya mwisho mdogo. Zote zilizowashwa zinaendesha kwa wakati mmoja, kisha majibu yao yameunganishwa kwa alama za uzani ambazo njia hutumia.",
       "type": {
         "tokens": "Tokeni za ingizo",
-        "llm": "Modeli ndogo ya mazungumzo",
+        "llm": "Tathmini ya AI",
         "decision": "Modeli ya uamuzi"
       },
       "hint": {
-        "tokens": "Kimfumo: huhesabu tokeni za ingizo zilizokadiriwa dhidi ya vizingiti viwili hapa chini. Mara moja, bila gharama, na daima msingi salama.",
-        "llm": "Modeli ndogo ya mazungumzo, haraka, husoma ombi na kupendekeza ugumu. Inagharimu simu moja ya ziada (inaonekana katika Matumizi na katika kiingizo cha ufuatiliaji). Swali fupi bado linaweza kuhitaji fikra nyingi: sera hii inaona hilo.",
+        "tokens": "Mitambo: inahesabu tokeni za ingizo zilizokadiriwa dhidi ya vizingiti viwili hapa chini. Mara moja, bure na inapatikana kila wakati kama msingi salama.",
+        "llm": "Modeli ya AI husoma ombi na kukadiria ugumu wake. Inagharimu simu moja kwa kila ombi, hivyo chagua modeli ya haraka na nafuu; ongeza modeli za akiba kwa kesi ya kushindwa.",
         "decision": "Modeli ya uamuzi (si modeli ya mazungumzo) inaainisha ombi. Nafuu na haraka kuliko modeli ya mazungumzo."
       },
-      "model": "Modeli",
-      "modelPlaceholder": "Chagua modeli",
       "timeout": "Subiri kwa muda wa juu (ms)",
-      "moveUp": "Hamisha {{name}} juu",
-      "moveDown": "Hamisha {{name}} chini",
       "combine": "Sera inayoshindwa au kujibu kuchelewa imeachwa nje: ombi halatupwi kamwe, na bila jibu linalotumika ngazi ya tokeni za ingizo inatumika.",
       "mode": "Hali ya juu: modeli inapendekeza thamani",
       "modeHint": {
-        "tier": "Zima: modeli huchagua ngazi, na thamani ni zile za nguzo za ngazi hapa chini.",
+        "tier": "Imezimwa: modeli inachagua tu ngazi, na mipangilio itakayotekelezwa ni ile zilizowashwa hapa chini.",
         "values": "Washa: modeli pia inapendekeza Jitihada, Max tokeo la tokeni na Urefu wa maelezo, ndani ya anuwai ya thamani ulizojaza kwenye nguzo za ngazi. Mapendekezo huunganishwa na sera nyingine kwa nafasi, kama ngazi."
       },
-      "modeRange": "Max tokeo la tokeni kati ya {{min}} na {{max}}."
+      "modeRange": "Max tokeo la tokeni kati ya {{min}} na {{max}}.",
+      "models": "Modeli (kuu na akiba)",
+      "timeoutHint": "Jumla ya muda sheria hii inaweza kusubiri. Inagawanywa kati ya modeli kuu na za akiba."
     },
     "mediumFromOutputTokens": "Kati kuanzia (tokeni za pato zilizotakiwa)",
     "highFromOutputTokens": "Juu kuanzia (tokeni za pato zilizotakiwa)",
     "outputThresholdUnused": "Haijatumiwa",
     "outputThresholdsHint": "Hiari. Zinahesabu tokeni za pato ambazo mteja anaomba (Max tokeo la tokeni): ngazi ya juu kati ya ingizo na pato ndiyo inatawala. Acha tupu ili kuhesabu tokeni za ingizo pekee.",
     "howTierOutput": "Tokeni za pato ambazo mteja anaomba pia huzingatiwa ({{rules}} tokeni za pato). Ngazi ya juu kati ya ngazi hizo mbili ndiyo inatumiwa.",
-    "valuesCombined": "Thamani zimeunganishwa kutoka kwa sera"
+    "valuesCombined": "Thamani zimeunganishwa kutoka kwa sera",
+    "hint": "Mruhusu router kuweka juhudi, max tokeo la tokeni na ufasaha kwa kila ombi, kulingana na ugumu wake unaokadiriwa. Zimwi kwa msingi: inapozimwa, simu ya juu haibadilishwi.",
+    "apply": {
+      "title": "Itakayotumika",
+      "intro": "Chagua mipangilio ambayo router itaweka kila simu. Ngazi ambayo sheria zinaamua (ndogo, ya kati au ya juu) inachagua thamani; mipangilio ambazo hazijawezeshwa hazitafanyiwa mabadiliko.",
+      "setting": "Tekeleza {{setting}}",
+      "override": "Badilisha thamani iliyotumwa na mteja",
+      "hint": {
+        "effort": "Jitihada za chini, za kati au za juu zinafuata ngazi iliyochaguliwa na sheria.",
+        "maxOutputTokens": "Kikomo cha pato kinabadilika kutoka thamani ya chini hadi ya juu hapo chini wakati ngazi inapoenda kutoka chini hadi juu.",
+        "verbosity": "Majibu mafupi, ya kawaida au ya kina yanafuata ngazi iliyochaguliwa na sheria."
+      },
+      "cap": {
+        "min": "Kuanzia (tokeni)",
+        "max": "Hadi (tokeni)"
+      },
+      "custom": "Mpangilio huu unatumia thamani kwa kila ngazi zilizowekwa kabla ya toleo hili: {{list}}. Kuhifadhi kutoka kwenye dashibodi kutawafanya kiotomatiki.",
+      "makeAuto": "Fanya kuwa kiotomatiki"
+    }
   },
   "privacy": {
     "title": "Faragha",
@@ -3827,7 +3904,8 @@
         "candidate": "Mgombea",
         "routing-llm": "LLM ya njia",
         "guardrail": "Mwongozo wa usalama",
-        "semantic-intent": "Nia semantiki"
+        "semantic-intent": "Nia semantiki",
+        "call-config": "Mpangilio wa maombi"
       },
       "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -3979,7 +4057,18 @@
       "edit": "Hariri",
       "delete": "Futa",
       "deleteConfirm": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake.",
-      "deleteConfirmChildren": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake, na vikundi vidogo vitapanda kwenda kwa mzazi wake."
+      "deleteConfirmChildren": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake, na vikundi vidogo vitapanda kwenda kwa mzazi wake.",
+      "intro": {
+        "title": "Madhumuni ya vikundi vya matumizi",
+        "body": "Kundi la matumizi linakusanya routers za timu, mradi au ufunguo wa API chini ya mipaka moja iliyoshirikiwa. Matumizi yao yanahesabiwa pamoja na, pale kikomo cha kundi kinapofikiwa, kila router ya kundi (na ya makundi yake ya watoto) inakataliwa hadi dirisha litakapowekwa upya.",
+        "steps": {
+          "create": "Unda kikundi na upatie jina; weka chini ya kikundi cha mzazi ili kuiga muundo wa shirika > timu.",
+          "assign": "Weka routers ambazo maombi yao yanapaswa kuhesabiwa kwa kikundi.",
+          "limit": "Weka mipaka moja au zaidi (gharama, maombi au tokeni) kwa kipindi au dirisha linalozunguka.",
+          "watch": "Angalia matumizi hapa na fungua <usageLink>Matumizi</usageLink> ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
+        }
+      },
+      "emptyAction": "Unda kundi la kwanza"
     },
     "form": {
       "newTitle": "Kundi jipya la matumizi",

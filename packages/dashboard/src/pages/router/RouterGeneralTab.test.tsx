@@ -257,7 +257,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const sw = await screen.findByRole('switch', { name: /Serve the model the client names/i });
+    const sw = await screen.findByRole('switch', { name: /Always use the model the client chose/i });
     expect((sw as HTMLInputElement).checked).toBe(false);
     await userEvent.click(sw);
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
@@ -265,14 +265,16 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
   });
 
   it('saves the tool-loop toggle (ROUT-764)', async () => {
-    renderTab();
+    const { setRouter } = renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const sw = await screen.findByRole('switch', { name: /Keep the model during tool-call loops/i });
+    const sw = await screen.findByRole('switch', { name: /Keep the same model for every round/i });
     expect((sw as HTMLInputElement).checked).toBe(false);
     await userEvent.click(sw);
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ keepModelInToolLoop: true })));
+    // the saved value reaches the router context, so the form is not left "modified"
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ keepModelInToolLoop: true })));
   });
 
   it('disables the capture switch without trace:capture and hints why (ROUT-439)', async () => {

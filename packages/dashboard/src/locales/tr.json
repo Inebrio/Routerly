@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Genel Bakış",
       "providers": "Sağlayıcılar",
+      "connections": "Bağlantılar",
       "models": "Modeller",
       "profiles": "Profiller",
       "routers": "Yönlendiriciler",
@@ -404,7 +405,6 @@
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
-      "capturedText": "Yakalanan metin",
       "responseJson": "yanıt JSON",
       "cacheEmbeddingCall": "ÖBİRLEME ÖN BELLEK ÇAĞRISI",
       "fallbackAttempt": "yedek #{{attempt}}",
@@ -468,6 +468,7 @@
       "policiesFailed": "Politikalar başarısız oldu ve sıralamaya dahil edilmedi",
       "rankingAlgorithm": "Sıralama algoritması",
       "orchestratorRecap": "DÜZENLEYİCİ SIRALAMASI",
+      "capturedText": "Yakalanan metin",
       "compactor": {
         "check": "BİRLEŞTİRİCİ KONTROLÜ",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +527,22 @@
       "previous": "Önceki",
       "next": "Sonraki",
       "pageOf": "Sayfa {{page}} / {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Bu dönemde istek yok",
+      "periodDescDate": "Diğer dönemlerde istekler vardı; en yenisi {{date}} tarihinde.",
+      "periodDescGeneric": "Daha eski istekleri görmek için daha geniş bir dönem seçin.",
+      "showAll": "Tüm zamanları göster",
+      "openUsage": "Usage'ı aç",
+      "sendTest": "Test isteği gönder",
+      "connectClient": "İstemci bağla",
+      "needsPermission": "Bu adım için izniniz yok: bir yöneticiden isteyin."
+    },
+    "advancedSettings": "Gelişmiş ayarlar",
+    "modelFallback": {
+      "hint": "İlk model ana modeldir. Diğerleri yedektir; ana model başarısız olursa veya çok yavaşsa sırayla denenir.",
+      "primary": "ana",
+      "remove": "Modeli kaldır"
     }
   },
   "profile": {
@@ -857,9 +874,9 @@
         "noLimit": "Sınır yok",
         "maxAgeDays": "Maksimum yaş (gün)",
         "maxSizeMb": "Maksimum boyut (MB)",
+        "retentionHint": "Bu kadar gün eski olan veya bu boyutu aşan kullanım/faturalandırma geçmişi etkin günlükten bırakılır. Her ikisini de boş bırakmak için saklama sınırı yok.",
         "traceContentRetention": "Yakalanan metin saklama süresi (saat)",
-        "traceContentRetentionHint": "Yakalanan istem ve yanıt metninin izlerde otomatik olarak silinmeden önce ne kadar süreyle saklanacağı. Varsayılan 24. 0 = asla saklanmaz. Süreyi düşürdüğünüzde, daha eski metinler bir dakika içinde silinir.",
-        "retentionHint": "Bu kadar gün eski olan veya bu boyutu aşan kullanım/faturalandırma geçmişi etkin günlükten bırakılır. Her ikisini de boş bırakmak için saklama sınırı yok."
+        "traceContentRetentionHint": "Yakalanan istem ve yanıt metninin izlerde otomatik olarak silinmeden önce ne kadar süreyle saklanacağı. Varsayılan 24. 0 = asla saklanmaz. Süreyi düşürdüğünüzde, daha eski metinler bir dakika içinde silinir."
       },
       "internationalization": {
         "heading": "Uluslararasılaştırma",
@@ -1470,7 +1487,6 @@
     },
     "dashboard": {
       "period": "Dönem",
-      "noTraffic": "Seçilen dönem için bu yönlendirici için trafik yok.",
       "stats": {
         "savings": "Tasarruf",
         "vsPrefix": "vs",
@@ -1486,7 +1502,9 @@
         "reliability": "Güvenilirlik",
         "errorsAndBlocked": "{{errors}} hatalar · {{blocked}} engellendi",
         "errorsAndBlocked_one": "{{errors}} hata · {{blocked}} engellendi",
-        "errorsAndBlocked_other": "{{errors}} hatalar · {{blocked}} engellendi"
+        "errorsAndBlocked_other": "{{errors}} hatalar · {{blocked}} engellendi",
+        "notMeasuredValue": "Ölçülmedi",
+        "passthroughHint": "Passthrough yanıtı token'lerini okumadan iletir"
       },
       "tokens": {
         "input": "Giriş jetonları:",
@@ -1524,7 +1542,8 @@
           "cost": "Maliyet",
           "p95Latency": "p95 gecikme",
           "errors": "Hatalar"
-        }
+        },
+        "empty": "Hiçbir çağrı bir modele ulaşmadı: tümü engellendi veya gönderilmeden önce başarısız oldu."
       },
       "compactor": {
         "heading": "Compactor'ın yaptığı",
@@ -1535,6 +1554,16 @@
           "summaryCost": "Özet maliyet"
         },
         "hint": "Model penceresine sığmayan isteklerden çıkarılan token'lar. Özet maliyet, compactor'ın kendi özetleme çağrıları için faturalandırılan tutardır; önbelleğe alınmış özet hiçbir maliyet oluşturmaz."
+      },
+      "emptyState": {
+        "neverTitle": "Bu yönlendirici henüz istek almadı",
+        "neverDesc": "Bir istemci bu yönlendiriciye istek gönderir göndermez burada yönlendirmenin maliyetini ve tasarrufunu, yanıt sürelerini, güvenilirliği ve trafiğin hangi modellere gittiğini göreceksiniz.",
+        "noTargets": "Öncelikle yönlendiricinin istek göndereceği modellere ihtiyacı var.",
+        "noToken": "Öncelikle, istemcilerin bu yönlendiriciyi çağırmak için kullanacağı bir token oluşturun.",
+        "readyToSend": "Bu sayfayı doldurmak için bir test isteği gönderin veya bir istemci bağlayın.",
+        "configureRouting": "Yönlendirmeyi yapılandır",
+        "configureOrchestrator": "Orkestratörü yapılandır",
+        "createToken": "Token oluştur"
       }
     },
     "general": {
@@ -1589,7 +1618,6 @@
         "routerNamePlaceholder": "Benim Uygulamam",
         "passthroughPath": "Yol",
         "passthroughPathHint": "İstemcilerin çağırdığı URL'nin bir parçası haline gelir: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Gelişmiş ayarlar",
         "ttftTimeout": "TTFT Zaman Aşımı (ms)",
         "ttftTimeoutHint": "Bir model bu süre içinde ilk yanıt baytını göndermezse, Routerly onu durdurur ve sonraki adayı dener. Akışta ilk parçanın beklenmesini, akış olmadan tüm yanıtın beklenmesini sınırlar. Sağlayıcının aldığı kadar uzun beklemek için 0'a ayarlayın.",
         "ttftTimeoutLocalWarning": "Yerel modeller (Ollama, custom): soğuk başlatma kısa bir zaman aşımını aşabilir ve \"Upstream provider error\" hatasıyla başarısız olabilir. Önerilen: {{recommended}} ms veya daha fazla.",
@@ -1599,12 +1627,12 @@
         "moderationFallback": "Moderasyonda yedek model",
         "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
         "moderationFallbackToggle": "Moderasyon reddinde model değiştir",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "İstemcinin seçtiği model",
+        "honorRequestedModelHint": "Bazı istemciler kullanıcının modeli seçmesine izin verir; örneğin Claude Desktop Cowork'taki seçim aracı. Açık: istek, istemcinin seçtiği modele tam olarak gönderilir, eğer bu Router'ın modellerinden biri ise; aksi takdirde istemci \"model mevcut değil\" hatası alır. Kapalı: modeli yönlendirme seçer ve istemcinin seçimi yalnızca yönlendirme profili \"Model Tercihi İlkesi\"ni kullanıyorsa dikkate alınır. \"routerly/ada\" her zaman yönlendirmenin seçmesine izin verir.",
+        "honorRequestedModelToggle": "İstemcinin seçtiği modeli her zaman kullan",
+        "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
+        "keepModelInToolLoopHint": "Model bir aracı kullandığında (örneğin bir web araması), istemci aracı çalıştırır ve sonucu yeni bir istek olarak gönderir; bu nedenle bir yanıt birkaç tur sürebilir. Açık: her tur, ilk turda seçilen modele gider, tekrar yönlendirme yapılmaz; böylece yanıt yarıda model değiştirmez ve daha hızlı olur. Eğer o model artık kullanılamıyorsa, yönlendirme tekrar seçer. Kapalı: her tur tekrar yönlendirilir ve farklı bir model yanıtlayabilir.",
+        "keepModelInToolLoopToggle": "Her turda aynı modeli kullan",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",
         "saveChanges": "Değişiklikleri Kaydet",
@@ -1715,10 +1743,10 @@
         "ariaLabel": "İyileştirici Profili",
         "builtinLabel": "{{label}} (yerleşik)",
         "hint": "Adımlar profil gelir ve değişikliklerini izler. Profiller sayfasında bunları düzenleyin veya bunların bir kopyasından başlamak için Özel'e geçin.",
-        "none": "Profil yok",
-        "noneHint": "Bu router üzerinde optimize edici çalıştırılmamıştır. Özel altında kaydedilen adımlar saklanır ama kullanılmaz.",
         "disabledSuffix": "(devre dışı)",
-        "thresholdSuffix": ", eşik {{threshold}}"
+        "thresholdSuffix": ", eşik {{threshold}}",
+        "none": "Profil yok",
+        "noneHint": "Bu router üzerinde optimize edici çalıştırılmamıştır. Özel altında kaydedilen adımlar saklanır ama kullanılmaz."
       },
       "customHint": "Sıralamak için sürükleyin, etkinleştirmek için geçiş yapın. Bazı iyileştiriciler saldırganlığı kontrol etmek için eşik kullanır.",
       "saveButton": "İyileştiricileri Kaydet",
@@ -1919,11 +1947,11 @@
         "ariaLabel": "Güvenlik Profili",
         "builtinLabel": "{{label}} (yerleşik)",
         "hint": "Güvenlik rayları ve KKB ilkeleri profil gelir ve değişikliklerini izler. Profiller sayfasında bunları düzenleyin veya bunların bir kopyasından başlamak için Özel'e geçin.",
-        "none": "Profil yok",
-        "noneHint": "Bu router üzerinde hiçbir guardrail ve PII politikası uygulanmaz. Özel altında kaydedilen kurallar saklanır ama kullanılmaz.",
         "blockingSuffix": ", engelleme",
         "disabledSuffix": ", devre dışı",
-        "piiRedaction": "KKB redaksiyonu ({{target}})"
+        "piiRedaction": "KKB redaksiyonu ({{target}})",
+        "none": "Profil yok",
+        "noneHint": "Bu router üzerinde hiçbir guardrail ve PII politikası uygulanmaz. Özel altında kaydedilen kurallar saklanır ama kullanılmaz."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1969,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Kaydedilmemiş değişiklik: bu router kendi özel ayarlarını kullanacak. Kaydedene kadar hiçbir şey uygulanmaz.",
-      "pendingNone": "Kaydedilmemiş değişiklik: bu router hiçbir profil kullanmayacak. Kaydedene kadar hiçbir şey uygulanmaz.",
       "pendingProfile": "Kaydedilmemiş değişiklik: bu router “{{label}}” profili kullanılacak. Kaydedene kadar hiçbir şey uygulanmaz.",
       "discard": "Değişikliği at",
       "startFromAria": "Özel ayarları bir profilden başlat",
       "startFromPlaceholder": "Bir profilden başlat…",
       "startFromButton": "Özele kopyala",
       "replaceConfirm": "Bu, düzenleyicideki özel ayarları profilin bir kopyası ile değiştirir. Saklanan ayarlar yalnızca kaydettiğinizde değişir.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Kaydedilmemiş değişiklik: bu router hiçbir profil kullanmayacak. Kaydedene kadar hiçbir şey uygulanmaz."
     },
     "compactor": {
       "title": "Compactor",
@@ -2647,9 +2675,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Kullananlar: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Kullananlar: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2850,6 +2878,17 @@
     "connectCard": {
       "title": "İstemciyi Bağla",
       "desc": "Claude Code, Codex, Cursor ve {{count}} daha fazla istemciyi bu ağ geçidine işaret edin."
+    },
+    "empty": {
+      "title": "Routerly henüz herhangi bir istek işlemedi",
+      "desc": "Bir istemci bir yönlendiriciye istek gönderir göndermez burada maliyetleri, token'ları, tasarrufları, güvenilirliği ve en çok kullanılan modelleri göreceksiniz.",
+      "noProvider": "Öncelikle bir sağlayıcı ekleyin.",
+      "noModels": "Öncelikle yönlendirmek istediğiniz modelleri ekleyin.",
+      "noRouter": "Öncelikle bir yönlendirici oluşturun.",
+      "ready": "Bu sayfayı doldurmak için bir test isteği gönderin.",
+      "addProvider": "Sağlayıcı ekle",
+      "addModels": "Modeller ekle",
+      "createRouter": "Yönlendirici oluştur"
     }
   },
   "login": {
@@ -3183,6 +3222,10 @@
       "placeholderB": "A ile aynı",
       "unknownToken": "Bilinmeyen jeton"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Bir jeton yapıştırın"
+    },
     "presets": {
       "button": "Ön Ayarlar",
       "panelTitle": "Ön Ayarlar",
@@ -3246,10 +3289,6 @@
       "guardrailTokensTitle": "Güvenlik Rayı Hakim Jetonları",
       "stop": "Durdur",
       "inputPlaceholder": "Aynı mesajı her iki modele de gönderin..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Bir jeton yapıştırın"
     }
   },
   "help": {
@@ -3430,8 +3469,16 @@
       "title": "Profiller",
       "subtitle": "Tekrar kullanılabilir yönlendirme, iyileştirici ve güvenlik yapılandırmaları",
       "noPermission": "Profilleri görüntülemek için izniniz yok.",
-      "newProfile": "Yeni {{kind}} Profili",
-      "empty": "Henüz {{kind}} profili yok.",
+      "newProfile": {
+        "routing": "Yeni Yönlendirme profili",
+        "optimizer": "Yeni İyileştirici profili",
+        "security": "Yeni Güvenlik profili"
+      },
+      "empty": {
+        "routing": "Henüz Yönlendirme profilleri yok.",
+        "optimizer": "Henüz İyileştirici profilleri yok.",
+        "security": "Henüz Güvenlik profilleri yok."
+      },
       "builtin": "Yerleşik",
       "custom": "Özel",
       "view": "Görüntüle",
@@ -3453,14 +3500,34 @@
       "errors": {
         "loadFailed": "Profilleri yüklemek başarısız oldu",
         "deleteFailed": "Profili silmek başarısız oldu"
+      },
+      "summary": {
+        "routing": "Etkin politikalar: {{n}} · {{selector}}",
+        "optimizer": "Etkin adımlar: {{n}}",
+        "security": "Güvenlik önlemleri: {{rules}} · PII politikaları: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Otomatik",
+      "cheap": "Ekonomik",
+      "fast": "Hızlı",
+      "coding": "Kodlama",
+      "optimizer-safe": "Güvenli",
+      "optimizer-balanced": "Dengeli",
+      "optimizer-aggressive": "Agresif",
+      "balanced": "Dengeli",
+      "offline": "Çevrimdışı"
     },
     "form": {
       "backToProfiles": "Profillere Geri Dön",
-      "newProfileTitle": "Yeni {{kind}} Profili",
+      "newProfileTitle": {
+        "routing": "Yeni Yönlendirme profili",
+        "optimizer": "Yeni İyileştirici profili",
+        "security": "Yeni Güvenlik profili"
+      },
       "editProfileTitle": "{{label}} Düzenle",
       "builtinHint": "Yerleşik profiller düzenlenemez. Özelleştirmek için bir tane klonlayın.",
-      "assignHint": "{{article}} {{kind}} profili herhangi bir yönlendirici sayısına atanabilir.",
+      "assignHint": "Bu profil herhangi sayıda Router'a atanabilir.",
       "noPermission": "Profilleri görüntülemek için izniniz yok.",
       "label": "Etiket",
       "optimizers": "İyileştiriciler",
@@ -3589,16 +3656,10 @@
   },
   "callConfig": {
     "title": "Çağrı yapılandırması",
-    "hint": "Router’ın tahmin edilen karmaşıklığına göre her istek için effort, max output tokens ve verbosity’i ayarlamasına izin ver. Varsayılan olarak kapalıdır: kapalıyken, upstream çağrı değiştirilmez.",
     "fromProfileHint": "Atanmış yönlendirme profilinin yapılandırması gösteriliyor. Profili profil sayfasında düzenleyin.",
     "enable": "Çağrı yapılandırmasını etkinleştir",
     "disabled": "Çağrı yapılandırması kapalı. İstekler, istemcinin gönderdiği parametrelerle iletilir.",
     "fromProfile": "Profilden",
-    "tierColumn": "Karmaşıklık",
-    "unset": "Belirtilmedi",
-    "clientPolicy": "İstemcinin değerini değiştir",
-    "keep": "İstemci değerini koru",
-    "override": "Router değeriyle değiştir",
     "mediumFromTokens": "Orta eşiği (giriş tokenleri)",
     "highFromTokens": "Yüksek eşiği (giriş tokenleri)",
     "thresholdsHint": "Tahmini giriş tokenleri orta eşikten aşağıysa düşük karmaşıklık; yüksek eşikten itibaren yüksek. Varsayılanlar için boş bırakın (2000 ve 16000).",
@@ -3654,17 +3715,24 @@
       "valuesCombined": "Kurallardan birleştirildi",
       "warning": {
         "low_tier_high_effort": "Düşük seviye için Çaba Yüksek: uygulandı, engellenmedi. Gelişmiş mod önerilerini veya seviye sütunlarını kontrol edin."
-      }
+      },
+      "attemptStatus": {
+        "ok": "yanıtlandı",
+        "failed": "başarısız",
+        "timeout": "çok yavaş",
+        "skipped": "atlandı"
+      },
+      "attempts": "Denenen modeller"
     },
     "editProfile": "Profili düzenle",
-    "clientPolicyHint": "Kapalı: istemcinin zaten gönderdiği değer korunur. Açık: Router değeri onun yerine geçer.",
     "error": {
       "invalid_max_output_tokens": "Maks çıktı tokenleri {{min}} ile {{max}} arasında bir tamsayı olmalıdır.",
       "invalid_thresholds": "Orta eşik, yüksek eşikten daha düşük olmalıdır.",
       "duplicate_policy": "Her kural yalnızca bir kez görünebilir.",
       "policy_model_required": "Etkin durumdaki her modele dayalı kural için bir model seçin.",
       "invalid_policy_timeout": "Bekleme süresi 500 ile 60000 ms arasında olmalıdır.",
-      "invalid_policy_mode": "Gelişmiş mod yalnızca modele dayalı kurallar için kullanılabilir."
+      "invalid_policy_mode": "Gelişmiş mod yalnızca modele dayalı kurallar için kullanılabilir.",
+      "invalid_policy_fallback": "Yedek modeller birbirinden ve ana modelden farklı olmalıdır."
     },
     "intro": {
       "what": "Çağrı yapılandırması, seçilen modelin NASIL çağrılacağına karar verir: Çaba, Maks çıktı tokenleri ve Ayrıntı düzeyi, her isteğin tahmini boyutuna göre.",
@@ -3672,12 +3740,7 @@
       "when": "Kısa istekleri ucuz ve hızlı tutmak, uzun veya araç kullanan isteklere daha fazla alan sağlamak için kullanın."
     },
     "howTier": "Her istek tahmini giriş tokenlerine göre bir seviyeye yerleştirilir: Düşük, {{mediumFromTokens}}'in altında; Orta, {{mediumFromTokens}}'ten itibaren (veya araç içeren herhangi bir istek); Yüksek, {{highFromTokens}}'ten itibaren. O seviyenin ayarları çağrıya uygulanır.",
-    "tierRange": {
-      "low": "{{mediumFromTokens}} tokeninin altında, araç yok",
-      "medium": "{{mediumFromTokens}} tokeninden itibaren veya araç ile",
-      "high": "{{highFromTokens}} tokeninden itibaren"
-    },
-    "clientPolicyExample": "Örnek: İstemci max token 1000 gönderiyor ve seviye 512 diyor. Kapalı: 1000 gönderilir (istemci kazanır). Açık: 512 gönderilir (Router kazanır).",
+    "tierRange": {},
     "preview": {
       "title": "Önizleme",
       "tokens": "Örnek isteğin giriş tokenleri",
@@ -3691,10 +3754,8 @@
       "outputTokensUnit": "istenen çıktı tokenleri"
     },
     "warning": {
-      "low_tier_high_effort": "Düşük seviye Çaba Yüksek istiyor; bu Düşük'ün amacına ters. Bunun kasıtlı olduğunu kontrol edin.",
-      "tier_inverted": "{{setting}}: {{lower}} {{higher}}'den daha yüksek ayarlanmış. Daha küçük istekler, daha büyüklerden daha fazla alıyor. Bunun kasıtlı olduğunu kontrol edin.",
-      "values_nothing_to_propose": "{{policy}} gelişmiş modda, fakat hiçbir seviye sütunu değer içermiyor: önerilecek bir şey yok, bu yüzden yalnızca seviyeyi seçer.",
-      "values_single_cap": "{{policy}} gelişmiş modda, fakat yalnızca bir seviye Maks çıktı tokenleri ({{value}}) ayarlıyor: model bunu değiştiremez."
+      "values_nothing_to_propose": "{{policy}} gelişmiş modda ancak hiçbir ayar uygulanmamış: önerecek bir şeyi yok, sadece seviyesi seçiliyor.",
+      "values_single_cap": "{{policy}} gelişmiş modda, ancak çıktı limiti başlangıç ve bitiş olarak aynı ({{value}}): model bunu değiştiremez."
     },
     "evidence": "Bunun çalıştığını görmek için çağrıları Kullanım'da açın: çağrı ayrıntısı seviyeyi, kaynağı (Router veya profil) ve uygulanan veya atlanan ayarları gösterir; iz girdisi \"router:call-config\" seviyenin nasıl kararlaştırıldığını gösterir.",
     "evidenceLink": "Bu Router'ın çağrılarını Kullanım'da aç",
@@ -3703,33 +3764,49 @@
       "intro": "Yönlendirme kuralları gibi, bunlar da sıralı bir liste oluşturur: ilk olan en çok ağırlığa sahiptir, son olan en az. Etkin olanların hepsi paralel çalışır, sonra cevapları yönlendirmenin kullandığı aynı ağırlıklı puanlama ile birleştirilir.",
       "type": {
         "tokens": "Giriş tokenleri",
-        "llm": "Küçük sohbet modeli",
+        "llm": "Yapay zekâ değerlendirmesi",
         "decision": "Karar modeli"
       },
       "hint": {
-        "tokens": "Mekanik: tahmini giriş tokenlerini aşağıdaki iki eşiğe karşı sayar. Anında, ücretsiz ve her zaman güvenli temel.",
-        "llm": "Küçük, hızlı bir sohbet modeli isteği okur ve karmaşıklığı önerir. Bir ekstra çağrı maliyeti vardır (Kullanım'da ve izde görünür). Kısa bir soru yine de çok fazla muhakeme gerektirebilir: bu kural bunu görür.",
+        "tokens": "Mekanik: tahmini giriş token'larını aşağıdaki iki eşik ile karşılaştırır. Anında, ücretsiz ve güvenli temel olarak her zaman mevcut.",
+        "llm": "Bir yapay zekâ modeli isteği okur ve karmaşıklığını tahmin eder. Her istek için bir çağrı maliyeti vardır; bu yüzden hızlı ve ucuz bir model seçin; başarısızlık durumuna karşı yedek ekleyin.",
         "decision": "Bir karar modeli (sohbet modeli değil) isteği sınıflandırır. Sohbet modeline göre daha ucuz ve hızlıdır."
       },
-      "model": "Model",
-      "modelPlaceholder": "Bir model seçin",
       "timeout": "En fazla bekle (ms)",
-      "moveUp": "{{name}} öğesini yukarı taşı",
-      "moveDown": "{{name}} öğesini aşağı taşı",
       "combine": "Başarısız olan veya çok geç yanıt veren bir kural dışlanır: istek hiçbir zaman başarısız olmaz ve kullanılabilir cevap yoksa giriş-token seviyesi kullanılır.",
       "mode": "Gelişmiş mod: model değerleri önerir",
       "modeHint": {
-        "tier": "Kapalı: model seviyeyi seçer ve değerler aşağıdaki seviye sütunlarındakidir.",
+        "tier": "Kapalı: model sadece seviyeyi seçer; uygulanacak ayarlar aşağıda açık olanlardır.",
         "values": "Açık: model ayrıca seviye sütunlarına doldurduğunuz değerlerin aralığında Çaba, Maks çıktı tokenleri ve Ayrıntı düzeyini de önerir. Öneriler, seviye gibi pozisyon bazında diğer kurallarla birleştirilir."
       },
-      "modeRange": "Maks çıktı tokenleri {{min}} ile {{max}} arasında."
+      "modeRange": "Maks çıktı tokenleri {{min}} ile {{max}} arasında.",
+      "models": "Modeller (ana ve yedekler)",
+      "timeoutHint": "Bu kuralın bekleyebileceği toplam süre. Ana model ve yedekler arasında paylaşılır."
     },
     "mediumFromOutputTokens": "Orta eşiği (istenen çıktı tokenleri)",
     "highFromOutputTokens": "Yüksek eşiği (istenen çıktı tokenleri)",
     "outputThresholdUnused": "Kullanılmıyor",
     "outputThresholdsHint": "İsteğe bağlı. Bunlar, istemcinin istediği çıktı tokenlerini (max token) sayar: giriş ve çıktı arasında daha yüksek seviye kazanır. Sadece giriş tokenleri sayılacaksa boş bırakın.",
     "howTierOutput": "İstemcinin istediği çıktı tokenleri de sayılır ({{rules}} çıktı tokenleri). İki seviyeden hangisi daha yüksekse o kullanılır.",
-    "valuesCombined": "Kurallardan birleştirilen değerler"
+    "valuesCombined": "Kurallardan birleştirilen değerler",
+    "hint": "Router’ın tahmin edilen karmaşıklığına göre her istek için effort, max output tokens ve verbosity’i ayarlamasına izin ver. Varsayılan olarak kapalıdır: kapalıyken, upstream çağrı değiştirilmez.",
+    "apply": {
+      "title": "Uygulanacak ayarlar",
+      "intro": "Yönlendiricinin her çağrıda hangi ayarları belirleyeceğini seçin. Kuralların belirlediği seviye (düşük, orta veya yüksek) değeri seçer; kapalı bırakılan ayarlar değiştirilmez.",
+      "setting": "Uygula: {{setting}}",
+      "override": "İstemcinin gönderdiği değerin üzerine yaz",
+      "hint": {
+        "effort": "Düşük, orta veya yüksek çaba, kuralların belirlediği seviyeye göre uygulanır.",
+        "maxOutputTokens": "Seviye düşükten yükseğe çıktıkça üst sınır aşağıdaki en düşük değerden en yüksek değere değişir.",
+        "verbosity": "Kısa, normal veya ayrıntılı yanıtlar, kuralların belirlediği seviyeye göre verilir."
+      },
+      "cap": {
+        "min": "Başlangıç (token)",
+        "max": "Bitiş (token)"
+      },
+      "custom": "Bu yapılandırma, bu sürümden önce seviyelere göre ayarlanmış değerleri kullanır: {{list}}. Panelden kaydetmek bunları otomatik hale getirir.",
+      "makeAuto": "Otomatik yap"
+    }
   },
   "privacy": {
     "title": "Gizlilik",
@@ -3827,7 +3904,8 @@
         "candidate": "Aday",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Anlamsal niyet"
+        "semantic-intent": "Anlamsal niyet",
+        "call-config": "Çağrı yapılandırması"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -3979,7 +4057,18 @@
       "edit": "Düzenle",
       "delete": "Sil",
       "deleteConfirm": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak.",
-      "deleteConfirmChildren": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak ve alt gruplar üst gruba taşınacak."
+      "deleteConfirmChildren": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak ve alt gruplar üst gruba taşınacak.",
+      "intro": {
+        "title": "Harcamalar gruplarının amacı nedir",
+        "body": "Bir harcama grubu, bir takımın routerları, bir projenin routerları veya bir API anahtarının routerlarını tek paylaşılan bir tavan altında toplar. Harcamaları birlikte sayılır ve bir grup limiti aşıldığında, grubun tüm routerları (ve alt gruplarının routerları) pencere sıfırlandığında reddedilir.",
+        "steps": {
+          "create": "Bir grup oluşturun ve adını verin; organizasyon > takım yapısını modellemek için onu bir üst gruba yerleştirin.",
+          "assign": "Gruba sayılacak isteklerden sorumlu olan routerları atayın.",
+          "limit": "Bir dönem veya sürekli bir pencere üzerinde bir veya daha fazla limit (maliyet, istekler veya tokenlar) ayarlayın.",
+          "watch": "Harcamayı buradan izleyin ve istekleri görmek için <usageLink>Kullanım</usageLink> sayfasını açın; reddedilen bir isteğin izi, engelleyen grubun adını belirtir."
+        }
+      },
+      "emptyAction": "İlk grubu oluşturun"
     },
     "form": {
       "newTitle": "Yeni harcama grubu",

@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Overblik",
       "providers": "Udbydere",
+      "connections": "Forbindelser",
       "models": "Modeller",
       "profiles": "Profiler",
       "routers": "Routere",
@@ -404,7 +405,6 @@
       },
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
-      "capturedText": "Indfanget tekst",
       "responseJson": "svar-JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING-KALD",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -468,6 +468,7 @@
       "policiesFailed": "Politikker fejlede og blev udeladt fra rangeringen",
       "rankingAlgorithm": "Rangeringsalgoritme",
       "orchestratorRecap": "ORCHESTRATOR RANGERING",
+      "capturedText": "Indfanget tekst",
       "compactor": {
         "check": "COMPACTOR CHECK",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +527,22 @@
       "previous": "Forrige",
       "next": "Næste",
       "pageOf": "Side {{page}} af {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Ingen anmodninger i denne periode",
+      "periodDescDate": "Der var anmodninger i andre perioder; den seneste var den {{date}}.",
+      "periodDescGeneric": "Prøv en længere periode for at se tidligere anmodninger.",
+      "showAll": "Vis hele tiden",
+      "openUsage": "Åbn Usage",
+      "sendTest": "Send en testanmodning",
+      "connectClient": "Tilslut en klient",
+      "needsPermission": "Du har ikke tilladelse til dette trin: bed en administrator om hjælp."
+    },
+    "advancedSettings": "Avancerede indstillinger",
+    "modelFallback": {
+      "hint": "Den første model er den primære. De andre er reserver, som prøves i rækkefølge, hvis den primære fejler eller er for langsom.",
+      "primary": "primær",
+      "remove": "Fjern model"
     }
   },
   "profile": {
@@ -857,9 +874,9 @@
         "noLimit": "Ingen grænse",
         "maxAgeDays": "Maks. alder (dage)",
         "maxSizeMb": "Maks. størrelse (MB)",
+        "retentionHint": "Forbrugs-/faktureringshistorik ældre end dette antal dage, eller der overstiger denne størrelse, fjernes fra den aktive log. Lad begge stå tomme for ingen opbevaringsgrænse.",
         "traceContentRetention": "Opbevaring af fanget tekst (timer)",
-        "traceContentRetentionHint": "Hvor længe fanget prompt- og responstekst gemmes i traces, før det slettes automatisk. Standard 24. 0 = gemmes aldrig. Når du sænker det, slettes ældre tekst inden for et minut.",
-        "retentionHint": "Forbrugs-/faktureringshistorik ældre end dette antal dage, eller der overstiger denne størrelse, fjernes fra den aktive log. Lad begge stå tomme for ingen opbevaringsgrænse."
+        "traceContentRetentionHint": "Hvor længe fanget prompt- og responstekst gemmes i traces, før det slettes automatisk. Standard 24. 0 = gemmes aldrig. Når du sænker det, slettes ældre tekst inden for et minut."
       },
       "internationalization": {
         "heading": "Internationalisering",
@@ -1470,7 +1487,6 @@
     },
     "dashboard": {
       "period": "Periode",
-      "noTraffic": "Ingen trafik for denne router i den valgte periode.",
       "stats": {
         "savings": "Besparelser",
         "vsPrefix": "vs.",
@@ -1486,7 +1502,9 @@
         "reliability": "Pålidelighed",
         "errorsAndBlocked": "{{errors}} fejl · {{blocked}} blokeret",
         "errorsAndBlocked_one": "{{errors}} fejl · {{blocked}} blokeret",
-        "errorsAndBlocked_other": "{{errors}} fejl · {{blocked}} blokeret"
+        "errorsAndBlocked_other": "{{errors}} fejl · {{blocked}} blokeret",
+        "notMeasuredValue": "Ikke målt",
+        "passthroughHint": "Passthrough videresender svaret uden at læse dets tokens"
       },
       "tokens": {
         "input": "Input-tokens:",
@@ -1524,7 +1542,8 @@
           "cost": "Omkostning",
           "p95Latency": "p95-svartid",
           "errors": "Fejl"
-        }
+        },
+        "empty": "Ingen kald nåede en model: alle blev blokeret eller fejlede, før de blev sendt."
       },
       "compactor": {
         "heading": "Hvad komprimereren gjorde",
@@ -1535,6 +1554,16 @@
           "summaryCost": "Opsummeringsomkostning"
         },
         "hint": "Tokens fjernet fra forespørgsler, der ikke kunne være i modelvinduet. Opsummeringsomkostningen er hvad komprimererens egne opsummeringsopkald kostede; en cachet opsummering koster ingenting."
+      },
+      "emptyState": {
+        "neverTitle": "Denne router har endnu ikke modtaget nogen anmodninger",
+        "neverDesc": "Her kan du se, hvad routing koster og sparer, svartider, pålidelighed og hvilke modeller trafikken går til, så snart en klient sender anmodninger til denne router.",
+        "noTargets": "Først skal routeren have modeller at sende anmodninger til.",
+        "noToken": "Opret først et token, som klienter bruger til at kalde denne router.",
+        "readyToSend": "Send en testanmodning eller tilslut en klient for at udfylde denne side.",
+        "configureRouting": "Konfigurer routing",
+        "configureOrchestrator": "Konfigurer orkestratoren",
+        "createToken": "Opret et token"
       }
     },
     "general": {
@@ -1589,7 +1618,6 @@
         "routerNamePlaceholder": "Min app",
         "passthroughPath": "Sti",
         "passthroughPathHint": "Bliver en del af den URL som klienter kalder: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Avancerede indstillinger",
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Hvis en model ikke sender den første svarbyte inden for denne tid, afbryder Routerly den og prøver den næste kandidat. Med streaming begrænser den ventetiden på den første del; uden streaming begrænser den ventetiden på hele svaret. Sæt den til 0 for at vente så længe, udbyderen tager.",
         "ttftTimeoutLocalWarning": "Lokale modeller (Ollama, custom): en koldstart kan overskride en kort timeout og fejle med \"Upstream provider error\". Anbefalet: {{recommended}} ms eller mere.",
@@ -1599,12 +1627,12 @@
         "moderationFallback": "Fallback ved moderation",
         "moderationFallbackHint": "Når en udbyder afviser en anmodning af hensyn til indholdspolitikken (med en fejl eller en afvisningsmarkør i svaret), forsøges en anden model i denne router hos en anden udbyder (højst to). Fra: klienten modtager den oprindelige afvisning. Den afviste prompt sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Skift model ved moderationsafvisning",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Model valgt af klienten",
+        "honorRequestedModelHint": "Nogle klienter lader brugeren vælge modellen, for eksempel vælgeren i Claude Desktop Cowork. Til: anmodningen sendes præcis til den model, som klienten valgte, hvis den er en af denne routers modeller; ellers får klienten en fejl om, at modellen ikke er tilgængelig. Fra: routingen vælger modellen, og klientens valg tæller kun, hvis routingprofilen bruger 'Modelpræferencepolitik'. 'routerly/ada' lader altid routingen vælge.",
+        "honorRequestedModelToggle": "Brug altid klientens valgte model",
+        "keepModelInToolLoop": "Samme model under værktøjsbrug",
+        "keepModelInToolLoopHint": "Når modellen bruger et værktøj (for eksempel en websøgning), udfører klienten det og sender resultatet tilbage som en ny anmodning, så et svar kan tage flere runder. Til: hver runde går til den model, der blev valgt i første runde, uden routing igen, så svaret ikke skifter model undervejs og bliver hurtigere. Hvis den model ikke længere er tilgængelig, vælger routingen igen. Fra: hver runde rutes igen, og en anden model kan svare.",
+        "keepModelInToolLoopToggle": "Brug samme model i hver runde",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Send også denne routers begivenheder til disse kanaler, ud over de kanaler der matcher globalt.",
         "saveChanges": "Gem ændringer",
@@ -1715,10 +1743,10 @@
         "ariaLabel": "Optimeringsprofil",
         "builtinLabel": "{{label}} (indbygget)",
         "hint": "Trin kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
-        "none": "Ingen profil",
-        "noneHint": "Ingen optimeringer kører på denne router. De trin, der er gemt under Brugerdefineret, gemmes men bruges ikke.",
         "disabledSuffix": "(deaktiveret)",
-        "thresholdSuffix": ", tærskel {{threshold}}"
+        "thresholdSuffix": ", tærskel {{threshold}}",
+        "none": "Ingen profil",
+        "noneHint": "Ingen optimeringer kører på denne router. De trin, der er gemt under Brugerdefineret, gemmes men bruges ikke."
       },
       "customHint": "Træk for at omarrangere, slå til/fra for at aktivere. Nogle optimeringer bruger en tærskel til at styre, hvor aggressivt de beskærer.",
       "saveButton": "Gem optimeringer",
@@ -1919,11 +1947,11 @@
         "ariaLabel": "Sikkerhedsprofil",
         "builtinLabel": "{{label}} (indbygget)",
         "hint": "Barrierer og PII-politikker kommer fra profilen og følger dens ændringer. Rediger dem på siden Profiler, eller skift til Brugerdefineret for at starte fra en kopi af dem.",
-        "none": "Ingen profil",
-        "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under Brugerdefineret bibeholdes men bruges ikke.",
         "blockingSuffix": ", blokerer",
         "disabledSuffix": ", deaktiveret",
-        "piiRedaction": "PII-skjulning ({{target}})"
+        "piiRedaction": "PII-skjulning ({{target}})",
+        "none": "Ingen profil",
+        "noneHint": "Ingen sikkerhedskrav og ingen PII-politik gælder for denne router. Reglerne gemt under Brugerdefineret bibeholdes men bruges ikke."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1969,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Ugemt ændring: denne router vil bruge sine egne tilpassede indstillinger. Intet anvendes, før du gemmer.",
-      "pendingNone": "Ugemt ændring: denne router vil ikke bruge nogen profil. Intet anvendes før du gemmer.",
       "pendingProfile": "Ugemt ændring: denne router vil bruge profilen “{{label}}”. Intet anvendes, før du gemmer.",
       "discard": "Forkast ændring",
       "startFromAria": "Start tilpassede indstillinger fra en profil",
       "startFromPlaceholder": "Start fra en profil…",
       "startFromButton": "Kopier til tilpasset",
       "replaceConfirm": "Dette erstatter de brugerdefinerede indstillinger i editoren med en kopi af profilen. De gemte indstillinger ændres kun, når du gemmer.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Ugemt ændring: denne router vil ikke bruge nogen profil. Intet anvendes før du gemmer."
     },
     "compactor": {
       "title": "Compactor",
@@ -2647,9 +2675,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Brugt af: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Brugt af: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2850,6 +2878,17 @@
     "connectCard": {
       "title": "Tilslut en klient",
       "desc": "Peg Claude Code, Codex, Cursor og {{count}} flere mod denne gateway."
+    },
+    "empty": {
+      "title": "Routerly har endnu ikke håndteret nogen anmodninger",
+      "desc": "Her kan du se omkostninger, tokens, besparelser, pålidelighed og de mest brugte modeller, så snart en klient sender anmodninger til en router.",
+      "noProvider": "Tilføj først en udbyder.",
+      "noModels": "Tilføj først de modeller, du vil rute til.",
+      "noRouter": "Opret først en router.",
+      "ready": "Send en testanmodning for at udfylde denne side.",
+      "addProvider": "Tilføj en udbyder",
+      "addModels": "Tilføj modeller",
+      "createRouter": "Opret en router"
     }
   },
   "login": {
@@ -3183,6 +3222,10 @@
       "placeholderB": "samme som A",
       "unknownToken": "Ukendt token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Indsæt et token"
+    },
     "presets": {
       "button": "Forudindstillinger",
       "panelTitle": "Forudindstillinger",
@@ -3246,10 +3289,6 @@
       "guardrailTokensTitle": "Barriere-bedømmer-tokens",
       "stop": "Stop",
       "inputPlaceholder": "Send den samme besked til begge modeller..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Indsæt et token"
     }
   },
   "help": {
@@ -3430,8 +3469,16 @@
       "title": "Profiler",
       "subtitle": "Genbrugelige routing-, optimerings- og sikkerhedskonfigurationer",
       "noPermission": "Du har ikke tilladelse til at se profiler.",
-      "newProfile": "Ny {{kind}}-profil",
-      "empty": "Ingen {{kind}}-profiler endnu.",
+      "newProfile": {
+        "routing": "Opret en ny Routing-profil",
+        "optimizer": "Opret en ny Optimeringsprofil",
+        "security": "Opret en ny Sikkerhedsprofil"
+      },
+      "empty": {
+        "routing": "Der er endnu ingen Routing-profiler.",
+        "optimizer": "Der er endnu ingen Optimeringsprofiler.",
+        "security": "Der er endnu ingen Sikkerhedsprofiler."
+      },
       "builtin": "Indbygget",
       "custom": "Brugerdefineret",
       "view": "Vis",
@@ -3453,14 +3500,34 @@
       "errors": {
         "loadFailed": "Kunne ikke indlæse profiler",
         "deleteFailed": "Kunne ikke slette profil"
+      },
+      "summary": {
+        "routing": "Aktive politikker: {{n}} · {{selector}}",
+        "optimizer": "Aktive trin: {{n}}",
+        "security": "Sikkerhedsregler: {{rules}} · PII-politikker: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisk",
+      "cheap": "Billig",
+      "fast": "Hurtig",
+      "coding": "Kodning",
+      "optimizer-safe": "Sikker",
+      "optimizer-balanced": "Balanceret",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Balanceret",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Tilbage til profiler",
-      "newProfileTitle": "Ny {{kind}}-profil",
+      "newProfileTitle": {
+        "routing": "Opret en ny Routing-profil",
+        "optimizer": "Opret en ny Optimeringsprofil",
+        "security": "Opret en ny Sikkerhedsprofil"
+      },
       "editProfileTitle": "Rediger {{label}}",
       "builtinHint": "Indbyggede profiler kan ikke redigeres. Klon en for at tilpasse den.",
-      "assignHint": "{{article}} {{kind}}-profil kan tildeles til et vilkårligt antal routere.",
+      "assignHint": "Denne profil kan tildeles et vilkårligt antal Router-instanser.",
       "noPermission": "Du har ikke tilladelse til at se profiler.",
       "label": "Label",
       "optimizers": "Optimeringer",
@@ -3589,16 +3656,10 @@
   },
   "callConfig": {
     "title": "Opkaldskonfiguration",
-    "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke.",
     "fromProfileHint": "Viser konfigurationen for den tildelte routingprofil. Rediger den på profilsiden.",
     "enable": "Aktivér opkaldskonfiguration",
     "disabled": "Opkaldskonfigurationen er slået fra. Anmodninger videresendes med de parametre, klienten sendte.",
     "fromProfile": "Fra profil",
-    "tierColumn": "Kompleksitet",
-    "unset": "Ikke angivet",
-    "clientPolicy": "Erstat klientens værdi for",
-    "keep": "Behold klientværdien",
-    "override": "Overskriv med Router-værdien",
     "mediumFromTokens": "Mellem fra (indgående tokener)",
     "highFromTokens": "Høj fra (indgående tokener)",
     "thresholdsHint": "Estimerede indgående tokener under Mellem-tærsklen er lav kompleksitet; fra Høj-tærsklen er de høj. Lad stå tom for standardværdierne (2000 og 16000).",
@@ -3654,17 +3715,24 @@
       "valuesCombined": "Kombineret fra politikkerne",
       "warning": {
         "low_tier_high_effort": "Niveauet Lav med Indsats Høj: anvendt, ikke blokeret. Tjek forslagene i avanceret tilstand eller niveau-kolonnerne."
-      }
+      },
+      "attemptStatus": {
+        "ok": "besvaret",
+        "failed": "fejlede",
+        "timeout": "for langsom",
+        "skipped": "sprunget over"
+      },
+      "attempts": "Forsøgte modeller"
     },
     "editProfile": "Rediger profil",
-    "clientPolicyHint": "Fra: en værdi, som klienten allerede sender, bevares. Til: Router-værdien erstatter den.",
     "error": {
       "invalid_max_output_tokens": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
       "invalid_thresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
       "duplicate_policy": "Hver politik kan kun optræde én gang.",
       "policy_model_required": "Vælg en model for hver aktiveret modelbaseret politik.",
       "invalid_policy_timeout": "Ventetiden skal være mellem 500 og 60000 ms.",
-      "invalid_policy_mode": "Avanceret tilstand er kun tilgængelig for de modelbaserede politikker."
+      "invalid_policy_mode": "Avanceret tilstand er kun tilgængelig for de modelbaserede politikker.",
+      "invalid_policy_fallback": "Reservemodeller skal være forskellige fra hinanden og fra den primære model."
     },
     "intro": {
       "what": "Opkaldskonfiguration bestemmer, HVORDAN den valgte model kaldes: Indsats, Maks output-token og Detaljeringsgrad, i henhold til den estimerede størrelse af hver anmodning.",
@@ -3672,12 +3740,7 @@
       "when": "Brug det til at holde korte anmodninger billige og hurtige, og for at give lange eller anmodninger, der bruger værktøjer, mere plads."
     },
     "howTier": "Hver anmodning placeres i et niveau ud fra estimerede indgående tokener: Lav under {{mediumFromTokens}}, Mellem fra {{mediumFromTokens}} (eller enhver anmodning, der bruger værktøjer), Høj fra {{highFromTokens}}. Indstillingerne for det niveau anvendes på kaldet.",
-    "tierRange": {
-      "low": "Under {{mediumFromTokens}} indgående tokener, ingen værktøjer",
-      "medium": "Fra {{mediumFromTokens}} indgående tokener, eller med værktøjer",
-      "high": "Fra {{highFromTokens}} indgående tokener"
-    },
-    "clientPolicyExample": "Eksempel: klienten sender max_tokens 1000 og niveauet siger 512. Fra: 1000 sendes (klienten vinder). Til: 512 sendes (Router vinder).",
+    "tierRange": {},
     "preview": {
       "title": "Forhåndsvisning",
       "tokens": "Indgående tokener i eksempelanmodningen",
@@ -3691,10 +3754,8 @@
       "outputTokensUnit": "anmodede udgående tokener"
     },
     "warning": {
-      "low_tier_high_effort": "Niveauet Lav anmoder om Indsats Høj, hvilket er det modsatte af, hvad Lav er til. Tjek, at dette er tilsigtet.",
-      "tier_inverted": "{{setting}}: {{lower}} er indstillet højere end {{higher}}. Mindre anmodninger får mere end større. Tjek, at dette er tilsigtet.",
-      "values_nothing_to_propose": "{{policy}} er i avanceret tilstand, men ingen niveau-kolonne har en værdi: der er intet at foreslå, så den vælger kun niveauet.",
-      "values_single_cap": "{{policy}} er i avanceret tilstand, men kun ét niveau sætter Maks output-token ({{value}}): modellen kan ikke ændre det."
+      "values_nothing_to_propose": "{{policy}} er i avanceret tilstand, men ingen indstilling er anvendt: den har intet at foreslå og vælger kun niveauet.",
+      "values_single_cap": "{{policy}} er i avanceret tilstand, men output-grænsen har samme start og slut ({{value}}): modellen kan ikke ændre den."
     },
     "evidence": "For at se, at det virker, åbn kald i Forbrug: kaldets detaljer viser niveauet, kilden (Router eller profil) og de indstillinger, der blev anvendt eller sprunget over, og sporingselementet \"router:call-config\" viser, hvordan niveauet blev besluttet.",
     "evidenceLink": "Åbn kald for denne Router i Forbrug",
@@ -3703,33 +3764,49 @@
       "intro": "Ligesom Routing-politikkerne danner disse en ordnet liste: den første vejer mest, den sidste mindst. Alle aktiverede kører parallelt; deres svar kombineres derefter med den samme vægtede scoring, som Routing bruger.",
       "type": {
         "tokens": "Indgående tokener",
-        "llm": "Lille chatmodel",
+        "llm": "AI-vurdering",
         "decision": "Beslutningsmodel"
       },
       "hint": {
-        "tokens": "Mekanisk: tæller de estimerede indgående tokener mod de to tærskler nedenfor. Øjeblikkelig, gratis og altid den sikre basis.",
-        "llm": "En lille, hurtig chatmodel læser anmodningen og anbefaler kompleksiteten. Den koster et ekstra kald (synligt i Forbrug og i sporingen). Et kort spørgsmål kan stadig kræve megen ræsonnering: denne politik ser det.",
+        "tokens": "Mekanisk: tæller de estimerede input-tokens mod de to tærskler nedenfor. Øjeblikkelig, gratis og altid tilgængelig som en sikker base.",
+        "llm": "En AI-model læser forespørgslen og estimerer dens kompleksitet. Den koster et kald per forespørgsel, så vælg en hurtig og billig model; tilføj reserver i tilfælde af fejl.",
         "decision": "En beslutningsmodel (ikke en chatmodel) klassificerer anmodningen. Billigere og hurtigere end en chatmodel."
       },
-      "model": "Model",
-      "modelPlaceholder": "Vælg en model",
       "timeout": "Vent højst (ms)",
-      "moveUp": "Flyt {{name}} op",
-      "moveDown": "Flyt {{name}} ned",
       "combine": "En politik, der fejler eller svarer for sent, udelades: anmodningen fejler aldrig, og uden brugbart svar bruges niveauet baseret på indgående tokener.",
       "mode": "Avanceret tilstand: modellen foreslår værdierne",
       "modeHint": {
-        "tier": "Fra: modellen vælger niveauet, og værdierne er dem i niveau-kolonnerne nedenfor.",
+        "tier": "Fra: modellen vælger kun niveauet, og de anvendte indstillinger er dem, der slås til nedenfor.",
         "values": "Til: modellen foreslår også Indsats, Maks output-token og Detaljeringsgrad, inden for det interval af værdier du har udfyldt i niveau-kolonnerne. Forslagene kombineres med de andre politikker efter position, ligesom niveauet."
       },
-      "modeRange": "Maks output-token mellem {{min}} og {{max}}."
+      "modeRange": "Maks output-token mellem {{min}} og {{max}}.",
+      "models": "Modeller (primær og reserver)",
+      "timeoutHint": "Samlet tid denne regel må vente. Den deles mellem den primære model og reserverne."
     },
     "mediumFromOutputTokens": "Mellem fra (anmodede udgående tokener)",
     "highFromOutputTokens": "Høj fra (anmodede udgående tokener)",
     "outputThresholdUnused": "Ikke brugt",
     "outputThresholdsHint": "Valgfrit. De tæller de udgående tokener, som klienten anmoder om (max_tokens): det højere niveau mellem input og output vinder. Lad stå tomt for kun at tælle de indgående tokener.",
     "howTierOutput": "De udgående tokener, som klienten anmoder om, tæller også ({{rules}} udgående tokener). Det højere af de to niveauer bruges.",
-    "valuesCombined": "værdier kombineret fra politikkerne"
+    "valuesCombined": "værdier kombineret fra politikkerne",
+    "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke.",
+    "apply": {
+      "title": "Hvad der anvendes",
+      "intro": "Vælg hvilke indstillinger routeren sætter ved hvert kald. Niveauet som reglerne vælger (lavt, mellem eller højt) bestemmer værdien; indstillinger, der er slået fra, berøres ikke.",
+      "setting": "Anvend {{setting}}",
+      "override": "Erstat værdien sendt af klienten",
+      "hint": {
+        "effort": "Lavt, mellem eller højt indsatsniveau følger det niveau, reglerne beslutter.",
+        "maxOutputTokens": "Grænsen går fra den laveste til den højeste værdi nedenfor, efterhånden som niveauet går fra lavt til højt.",
+        "verbosity": "Korte, normale eller detaljerede svar følger det niveau, reglerne beslutter."
+      },
+      "cap": {
+        "min": "Fra (tokens)",
+        "max": "Til (tokens)"
+      },
+      "custom": "Denne konfiguration bruger værdier pr. niveau indstillet før denne version: {{list}}. Gemmer du fra dashboardet, bliver de automatiske.",
+      "makeAuto": "Gør automatisk"
+    }
   },
   "privacy": {
     "title": "Privatliv",
@@ -3827,7 +3904,8 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Sikkerhedslinje",
-        "semantic-intent": "Semantisk intention"
+        "semantic-intent": "Semantisk intention",
+        "call-config": "Kaldkonfiguration"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -3979,7 +4057,18 @@
       "edit": "Rediger",
       "delete": "Slet",
       "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den.",
-      "deleteConfirmChildren": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den, og de underliggende grupper flyttes op til dens overgruppe."
+      "deleteConfirmChildren": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den, og de underliggende grupper flyttes op til dens overgruppe.",
+      "intro": {
+        "title": "Hvad bruges udgiftsgrupper til",
+        "body": "En udgiftsgruppe samler routerne fra et team, et projekt eller en API-nøgle under ét fælles loft. Deres udgifter tælles sammen, og når en gruppegrænse nås, afvises hver router i gruppen (og i dets undergrupper) indtil vinduet nulstilles.",
+        "steps": {
+          "create": "Opret en gruppe og giv den et navn; indsæt den under en overordnet gruppe for at modellere organisation > team.",
+          "assign": "Tildel routerne, hvis forespørgsler skal tælle mod gruppen.",
+          "limit": "Indstil en eller flere grænser (omkostninger, anmodninger eller tokener) over en periode eller et løbende vindue.",
+          "watch": "Overvåg udgifterne her og åbn <usageLink>Forbrug</usageLink> for at se anmodningerne; sporet af en afvist anmodning angiver den gruppe, der blokkerede den."
+        }
+      },
+      "emptyAction": "Opret den første gruppe"
     },
     "form": {
       "newTitle": "Ny forbrugsgruppe",

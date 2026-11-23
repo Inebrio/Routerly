@@ -20,6 +20,7 @@
     "nav": {
       "overview": "概要",
       "providers": "プロバイダー",
+      "connections": "接続",
       "models": "モデル",
       "profiles": "プロファイル",
       "routers": "ルーター",
@@ -404,7 +405,6 @@
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
-      "capturedText": "取得済みテキスト",
       "responseJson": "レスポンスJSON",
       "cacheEmbeddingCall": "キャッシュ埋め込み呼び出し",
       "fallbackAttempt": "フォールバック#{{attempt}}",
@@ -468,6 +468,7 @@
       "policiesFailed": "ポリシーが失敗し、ランキングから除外されました",
       "rankingAlgorithm": "ランキングアルゴリズム",
       "orchestratorRecap": "オーケストレーターランキング",
+      "capturedText": "取得済みテキスト",
       "compactor": {
         "check": "コンパクターチェック",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +527,22 @@
       "previous": "前へ",
       "next": "次へ",
       "pageOf": "{{page}} / 全{{totalPages}}ページ"
+    },
+    "emptyDashboard": {
+      "periodTitle": "この期間のリクエストはありません",
+      "periodDescDate": "他の期間にはリクエストがありました。最新は{{date}}です。",
+      "periodDescGeneric": "期間を広げて以前のリクエストを表示してみてください。",
+      "showAll": "全期間を表示",
+      "openUsage": "Usageを開く",
+      "sendTest": "テストリクエストを送信",
+      "connectClient": "クライアントを接続する",
+      "needsPermission": "この操作を行う権限がありません。管理者に依頼してください。"
+    },
+    "advancedSettings": "詳細設定",
+    "modelFallback": {
+      "hint": "最初のモデルがメインです。他は予備で、メインが失敗するか遅い場合に順番に試されます。",
+      "primary": "メイン",
+      "remove": "モデルを削除"
     }
   },
   "profile": {
@@ -857,9 +874,9 @@
         "noLimit": "制限なし",
         "maxAgeDays": "最大経過日数(日)",
         "maxSizeMb": "最大サイズ(MB)",
+        "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。",
         "traceContentRetention": "キャプチャしたテキストの保持期間（時間）",
-        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。",
-        "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。"
+        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。"
       },
       "internationalization": {
         "heading": "国際化",
@@ -1470,7 +1487,6 @@
     },
     "dashboard": {
       "period": "期間",
-      "noTraffic": "選択した期間でこのルーターのトラフィックがありません。",
       "stats": {
         "savings": "節約",
         "vsPrefix": "vs",
@@ -1486,7 +1502,9 @@
         "reliability": "信頼性",
         "errorsAndBlocked": "{{errors}}エラー・{{blocked}}ブロック",
         "errorsAndBlocked_one": "{{errors}}エラー・{{blocked}}ブロック",
-        "errorsAndBlocked_other": "{{errors}}エラー・{{blocked}}ブロック"
+        "errorsAndBlocked_other": "{{errors}}エラー・{{blocked}}ブロック",
+        "notMeasuredValue": "計測されていません",
+        "passthroughHint": "Passthroughはトークンを読み取らずにレスポンスをそのまま転送します"
       },
       "tokens": {
         "input": "入力トークン:",
@@ -1524,7 +1542,8 @@
           "cost": "コスト",
           "p95Latency": "p95遅延",
           "errors": "エラー"
-        }
+        },
+        "empty": "モデルに到達した呼び出しはありません：すべて送信前にブロックされるか失敗しました。"
       },
       "compactor": {
         "heading": "コンパクターの処理内容",
@@ -1535,6 +1554,16 @@
           "summaryCost": "要約コスト"
         },
         "hint": "モデルのウィンドウに収まらなかったリクエストから除去されたトークン。要約コストはコンパクター自身の要約呼び出しに課金された額で、キャッシュされた要約は無料です。"
+      },
+      "emptyState": {
+        "neverTitle": "このルーターはまだリクエストを受け取っていません",
+        "neverDesc": "ここには、クライアントがこのルーターにリクエストを送信すると、ルーティングにかかるコストと節約、応答時間、信頼性、トラフィックの行き先になるモデルが表示されます。",
+        "noTargets": "まず、このルーターはリクエストを送信するためのモデルが必要です。",
+        "noToken": "まず、クライアントがこのルーターを呼び出すために使うトークンを作成してください。",
+        "readyToSend": "このページを埋めるには、テストリクエストを送信するかクライアントを接続してください。",
+        "configureRouting": "ルーティングを設定する",
+        "configureOrchestrator": "オーケストレータを設定する",
+        "createToken": "トークンを作成する"
       }
     },
     "general": {
@@ -1589,7 +1618,6 @@
         "routerNamePlaceholder": "マイアプリ",
         "passthroughPath": "パス",
         "passthroughPathHint": "クライアントが呼び出すURLの一部になります: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "詳細設定",
         "ttftTimeout": "TTFTタイムアウト(ms)",
         "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。ストリーミングでは最初のチャンクまでの待機時間を、非ストリーミングではレスポンス全体の待機時間を制限します。0に設定するとプロバイダーが費やす時間までを待機します。",
         "ttftTimeoutLocalWarning": "ローカルモデル（Ollama、custom）：コールドスタートは短いタイムアウトを超えることがあり、\"Upstream provider error\" で失敗します。推奨：{{recommended}} ms 以上。",
@@ -1599,12 +1627,12 @@
         "moderationFallback": "モデレーション時のフォールバック",
         "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
         "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "クライアントが選択したモデル",
+        "honorRequestedModelHint": "一部のクライアントはユーザーにモデルを選ばせます。例えば Claude Desktop Cowork のピッカーです。オン：クライアントが選んだモデルに正確にリクエストを送ります（そのモデルがこのルーターのモデルの1つである場合）。そうでない場合はクライアントに「モデルが利用できません」エラーを返します。オフ：ルーティングがモデルを決定し、クライアントの選択はルーティングプロファイルが 'モデル設定ポリシー' を使っている場合にのみ有効です。routerly/ada は常にルーティング側がモデルを選択します。",
+        "honorRequestedModelToggle": "クライアントが選んだモデルを常に使う",
+        "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
+        "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
+        "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -1715,10 +1743,10 @@
         "ariaLabel": "オプティマイザープロファイル",
         "builtinLabel": "{{label}}(ビルトイン)",
         "hint": "ステップはプロファイルから来て、その変更に従います。プロファイルページで編集するか、カスタムに切り替えてコピーから開始します。",
-        "none": "プロファイルなし",
-        "noneHint": "このルーターでは最適化が実行されていません。カスタムに保存されたステップは保持されますが使用されません。",
         "disabledSuffix": "(無効)",
-        "thresholdSuffix": "、しきい値{{threshold}}"
+        "thresholdSuffix": "、しきい値{{threshold}}",
+        "none": "プロファイルなし",
+        "noneHint": "このルーターでは最適化が実行されていません。カスタムに保存されたステップは保持されますが使用されません。"
       },
       "customHint": "ドラッグして並び替え、トグルして有効にします。一部のオプティマイザーはしきい値を使用してトリム方法を制御します。",
       "saveButton": "オプティマイザーを保存",
@@ -1919,11 +1947,11 @@
         "ariaLabel": "セキュリティプロファイル",
         "builtinLabel": "{{label}}(ビルトイン)",
         "hint": "ガードレールとPIIポリシーはプロファイルから来て、その変更に従います。プロファイルページで編集するか、カスタムに切り替えてコピーから開始します。",
-        "none": "プロファイルなし",
-        "noneHint": "このルーターにはガードレールやPIIポリシーが適用されません。カスタムに保存されたルールは保持されますが使用されません。",
         "blockingSuffix": "、ブロック中",
         "disabledSuffix": "、無効",
-        "piiRedaction": "PII編集({{target}})"
+        "piiRedaction": "PII編集({{target}})",
+        "none": "プロファイルなし",
+        "noneHint": "このルーターにはガードレールやPIIポリシーが適用されません。カスタムに保存されたルールは保持されますが使用されません。"
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1969,14 @@
     },
     "profileDraft": {
       "pendingCustom": "未保存の変更：このRouterは独自のカスタム設定を使用します。保存するまで反映されません。",
-      "pendingNone": "未保存の変更: このルーターはプロファイルを使用しません。保存するまで何も適用されません。",
       "pendingProfile": "未保存の変更：このRouterはプロファイル「{{label}}」を使用します。保存するまで反映されません。",
       "discard": "変更を破棄",
       "startFromAria": "プロファイルからカスタム設定を開始",
       "startFromPlaceholder": "プロファイルから開始…",
       "startFromButton": "カスタムへコピー",
       "replaceConfirm": "これはエディター内のカスタム設定をプロファイルのコピーで置き換えます。保存したときのみ保存された設定が変更されます。",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "未保存の変更: このルーターはプロファイルを使用しません。保存するまで何も適用されません。"
     },
     "compactor": {
       "title": "Compactor",
@@ -2647,9 +2675,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "使用元: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "使用元: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2850,6 +2878,17 @@
     "connectCard": {
       "title": "クライアントを接続",
       "desc": "Claude Code、Codex、Cursor、および{{count}}その他をこのゲートウェイにポイント。"
+    },
+    "empty": {
+      "title": "Routerly はまだリクエストを処理していません",
+      "desc": "ここには、クライアントがルーターにリクエストを送信すると、コスト、トークン、節約、信頼性、最も使用されたモデルが表示されます。",
+      "noProvider": "まず、プロバイダーを追加してください。",
+      "noModels": "まず、ルーティング先に使用するモデルを追加してください。",
+      "noRouter": "まず、ルーターを作成してください。",
+      "ready": "このページを埋めるには、テストリクエストを送信してください。",
+      "addProvider": "プロバイダーを追加する",
+      "addModels": "モデルを追加する",
+      "createRouter": "ルーターを作成する"
     }
   },
   "login": {
@@ -3183,6 +3222,10 @@
       "placeholderB": "Aと同じ",
       "unknownToken": "不明なトークン"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "トークンを貼り付け"
+    },
     "presets": {
       "button": "プリセット",
       "panelTitle": "プリセット",
@@ -3246,10 +3289,6 @@
       "guardrailTokensTitle": "ガードレール判定トークン",
       "stop": "停止",
       "inputPlaceholder": "同じメッセージを両方のモデルに送信..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "トークンを貼り付け"
     }
   },
   "help": {
@@ -3430,8 +3469,16 @@
       "title": "プロファイル",
       "subtitle": "再利用可能なルーティング、オプティマイザー、セキュリティ設定",
       "noPermission": "プロファイルを表示する権限がありません。",
-      "newProfile": "新しい{{kind}}プロファイル",
-      "empty": "{{kind}}プロファイルがまだありません。",
+      "newProfile": {
+        "routing": "新しいルーティングプロファイル",
+        "optimizer": "新しいオプティマイザープロファイル",
+        "security": "新しいセキュリティプロファイル"
+      },
+      "empty": {
+        "routing": "ルーティングプロファイルはまだありません。",
+        "optimizer": "オプティマイザープロファイルはまだありません。",
+        "security": "セキュリティプロファイルはまだありません。"
+      },
       "builtin": "ビルトイン",
       "custom": "カスタム",
       "view": "表示",
@@ -3453,14 +3500,34 @@
       "errors": {
         "loadFailed": "プロファイルの読み込みに失敗しました",
         "deleteFailed": "プロファイル削除に失敗しました"
+      },
+      "summary": {
+        "routing": "有効なポリシー: {{n}} · {{selector}}",
+        "optimizer": "有効なステップ: {{n}}",
+        "security": "ガードレール: {{rules}} · PII ポリシー: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "自動",
+      "cheap": "安価",
+      "fast": "高速",
+      "coding": "コーディング",
+      "optimizer-safe": "安全",
+      "optimizer-balanced": "バランス",
+      "optimizer-aggressive": "積極的",
+      "balanced": "バランス",
+      "offline": "オフライン"
     },
     "form": {
       "backToProfiles": "プロファイルに戻る",
-      "newProfileTitle": "新しい{{kind}}プロファイル",
+      "newProfileTitle": {
+        "routing": "新しいルーティングプロファイル",
+        "optimizer": "新しいオプティマイザープロファイル",
+        "security": "新しいセキュリティプロファイル"
+      },
       "editProfileTitle": "{{label}}を編集",
       "builtinHint": "ビルトインプロファイルは編集できません。1つをクローンしてカスタマイズします。",
-      "assignHint": "{{article}} {{kind}}プロファイルは任意の数のルーターに割り当てることができます。",
+      "assignHint": "このプロファイルは任意の数のルーターに割り当てることができます。",
       "noPermission": "プロファイルを表示する権限がありません。",
       "label": "ラベル",
       "optimizers": "オプティマイザー",
@@ -3589,16 +3656,10 @@
   },
   "callConfig": {
     "title": "呼び出し設定",
-    "hint": "ルーターが推定した複雑さに基づいて、各リクエストの労力、最大出力トークン数、冗長性を設定します。デフォルトはオフ：オフの場合、上流呼び出しは変更されません。",
     "fromProfileHint": "割り当てられたルーティングプロファイルの設定を表示しています。プロファイルページで編集してください。",
     "enable": "呼び出し設定を有効にする",
     "disabled": "呼び出し設定はオフです。リクエストはクライアントが送信したパラメータのまま転送されます。",
     "fromProfile": "プロファイルから",
-    "tierColumn": "複雑さ",
-    "unset": "未設定",
-    "clientPolicy": "クライアントの値を置き換える",
-    "keep": "クライアントの値を維持",
-    "override": "Routerの値で上書き",
     "mediumFromTokens": "中（入力トークンから）",
     "highFromTokens": "高（入力トークンから）",
     "thresholdsHint": "推定入力トークンが中の閾値未満は低と見なされ、中の閾値以上かつ高の閾値未満は中、高の閾値以上は高と見なされます。デフォルト（2000および16000）のままにするには空欄にしてください。",
@@ -3654,17 +3715,24 @@
       "valuesCombined": "方針から結合された値",
       "warning": {
         "low_tier_high_effort": "階層 低 が推論強度 高 を要求しています。適用されますがブロックはされません。詳細モードの提案や階層列を確認してください。"
-      }
+      },
+      "attemptStatus": {
+        "ok": "回答済み",
+        "failed": "失敗",
+        "timeout": "遅すぎる",
+        "skipped": "スキップ"
+      },
+      "attempts": "試行したモデル"
     },
     "editProfile": "プロファイルを編集",
-    "clientPolicyHint": "オフ: クライアントが既に送信した値が維持されます。オン: Routerの値で置き換えられます。",
     "error": {
       "invalid_max_output_tokens": "最大出力トークンは{{min}}から{{max}}までの整数でなければなりません。",
       "invalid_thresholds": "中の閾値は高の閾値より小さくなければなりません。",
       "duplicate_policy": "各方針は一度だけ使用できます。",
       "policy_model_required": "モデルベースの方針が有効な場合、各方針にモデルを選択してください。",
       "invalid_policy_timeout": "待機時間は500〜60000ミリ秒の間でなければなりません。",
-      "invalid_policy_mode": "詳細モードはモデルベースの方針のみ利用可能です。"
+      "invalid_policy_mode": "詳細モードはモデルベースの方針のみ利用可能です。",
+      "invalid_policy_fallback": "予備モデルは互いに、かつメインモデルと異なる必要があります。"
     },
     "intro": {
       "what": "呼び出し設定は、選択されたモデルがどのように呼び出されるかを決定します：推論強度、最大出力トークン、詳細度を各リクエストの推定サイズに応じて設定します。",
@@ -3672,12 +3740,7 @@
       "when": "短いリクエストは安価かつ高速にし、長いリクエストやツールを使うリクエストにはより余裕を与えるために使用してください。"
     },
     "howTier": "各リクエストは推定入力トークン数に基づいて階層に分類されます: 低は{{mediumFromTokens}}未満、 中は{{mediumFromTokens}}以上（またはツールを使用するリクエスト）、 高は{{highFromTokens}}以上。その階層の設定が呼び出しに適用されます。",
-    "tierRange": {
-      "low": "{{mediumFromTokens}}トークン未満、ツールなし",
-      "medium": "{{mediumFromTokens}}トークン以上、またはツールあり",
-      "high": "{{highFromTokens}}トークン以上"
-    },
-    "clientPolicyExample": "例: クライアントが max_tokens 1000 を送信し、階層が 512 を指定している場合。オフ: 1000 が送信されます（クライアントが優先）。オン: 512 が送信されます（Routerが優先）。",
+    "tierRange": {},
     "preview": {
       "title": "プレビュー",
       "tokens": "例のリクエストの入力トークン",
@@ -3691,10 +3754,8 @@
       "outputTokensUnit": "要求された出力トークン"
     },
     "warning": {
-      "low_tier_high_effort": "階層 低 が推論強度 高 を要求しています。これは低階層の目的と逆です。意図した設定か確認してください。",
-      "tier_inverted": "{{setting}}: {{lower}} が {{higher}} より高く設定されています。小さいリクエストが大きいリクエストより多く受け取ることになります。意図した設定か確認してください。",
-      "values_nothing_to_propose": "{{policy}} は詳細モードですが、どの階層列にも値が設定されていません: 提案できるものがないため、階層のみを選びます。",
-      "values_single_cap": "{{policy}} は詳細モードですが、最大出力トークンを設定している階層が1つだけです（{{value}}）。モデルはこれを変更できません。"
+      "values_nothing_to_propose": "{{policy}}は高度モードですが、設定が適用されていません：提案するものがなく、レベルのみを選択します。",
+      "values_single_cap": "{{policy}}は高度モードですが、出力上限の開始と終了が同じです ({{value}})：モデルはそれを変更できません。"
     },
     "evidence": "動作を確認するには、使用状況でコールを開いてください: コール詳細は階層、ソース（ルーターまたはプロファイル）、適用またはスキップされた設定を表示し、トレースエントリ \"router:call-config\" は階層がどのように決定されたかを示します。",
     "evidenceLink": "このルーターのコールを使用状況で開く",
@@ -3703,33 +3764,49 @@
       "intro": "ルーティング方針と同様に、これらは順序付きのリストを形成します: 最初の方が最も重く、最後が最も軽い。すべての有効な方針は並列に実行され、その回答はルーティングで使われるのと同じ重み付きスコアリングで統合されます。",
       "type": {
         "tokens": "入力トークン",
-        "llm": "小型チャットモデル",
+        "llm": "AI評価",
         "decision": "判定モデル"
       },
       "hint": {
-        "tokens": "機械的: 推定入力トークンを以下の2つの閾値と比較します。即時、無料、常に安全な基本です。",
-        "llm": "小型で高速なチャットモデルがリクエストを読み、複雑さを推奨します。追加の呼び出しが1回発生します（使用状況とトレースで確認できます）。短い質問でも多くの推論を必要とする場合があり、この方針はそれを検出します。",
+        "tokens": "機械的：推定入力トークン数を下の2つの閾値と照合します。即時・無料で常に利用できる安全な基本手段です。",
+        "llm": "AIモデルがリクエストを解析して複雑さを推定します。リクエストごとに1回の呼び出し料金が発生するため、速く安価なモデルを選び、失敗時に備えて予備を追加してください。",
         "decision": "判定モデル（チャットモデルではない）がリクエストを分類します。チャットモデルより安価で高速です。"
       },
-      "model": "モデル",
-      "modelPlaceholder": "モデルを選択",
       "timeout": "最大待機時間（ms）",
-      "moveUp": "{{name}} を上に移動",
-      "moveDown": "{{name}} を下に移動",
       "combine": "失敗するか回答が遅れた方針は除外されます: リクエストが失敗することはなく、使用可能な回答がなければ入力トークンに基づく階層が使用されます。",
       "mode": "詳細モード: モデルが値を提案します",
       "modeHint": {
-        "tier": "オフ: モデルは階層を選び、値は下の階層列のものになります。",
+        "tier": "オフ：モデルはレベルのみを選び、適用される設定は下でオンにしたものになります。",
         "values": "オン: モデルは推論強度、最大出力トークン、詳細度も提案します。提案は階層列に入力した値の範囲内で行われ、階層と同様に他の方針と位置によって結合されます。"
       },
-      "modeRange": "最大出力トークンは{{min}}～{{max}}の間です。"
+      "modeRange": "最大出力トークンは{{min}}～{{max}}の間です。",
+      "models": "モデル（メインと予備）",
+      "timeoutHint": "このルールが待機できる合計時間です。メインモデルと予備で共有されます。"
     },
     "mediumFromOutputTokens": "中（要求された出力トークンから）",
     "highFromOutputTokens": "高（要求された出力トークンから）",
     "outputThresholdUnused": "使用されない",
     "outputThresholdsHint": "任意です。クライアントが要求する出力トークン数（max_tokens）をカウントします: 入力と出力のうち高い方の階層が採用されます。空欄にすると入力トークンのみをカウントします。",
     "howTierOutput": "クライアントが要求する出力トークンも考慮されます（{{rules}} の出力トークン）。入力と出力のうち高い方の階層が使用されます。",
-    "valuesCombined": "方針から結合された値"
+    "valuesCombined": "方針から結合された値",
+    "hint": "ルーターが推定した複雑さに基づいて、各リクエストの労力、最大出力トークン数、冗長性を設定します。デフォルトはオフ：オフの場合、上流呼び出しは変更されません。",
+    "apply": {
+      "title": "適用内容",
+      "intro": "ルーターが各呼び出しで設定する項目を選んでください。ルールが決めるレベル（低・中・高）が値を決定します。オフになっている設定は変更されません。",
+      "setting": "{{setting}}を適用",
+      "override": "クライアントが送信した値を置き換える",
+      "hint": {
+        "effort": "低・中・高の処理量はルールのレベルに従います。",
+        "maxOutputTokens": "レベルが低から高に上がると、上限は下の最小値から最大値まで変動します。",
+        "verbosity": "短め・標準・詳細の応答はルールが決めるレベルに従います。"
+      },
+      "cap": {
+        "min": "下限（トークン）",
+        "max": "上限（トークン）"
+      },
+      "custom": "この構成はこのバージョン以前に設定されたレベル別の値（{{list}}）を使用しています。ダッシュボードから保存すると自動化されます。",
+      "makeAuto": "自動化する"
+    }
   },
   "privacy": {
     "title": "プライバシー",
@@ -3827,7 +3904,8 @@
         "candidate": "候補",
         "routing-llm": "ルーティングLLM",
         "guardrail": "ガードレール",
-        "semantic-intent": "セマンティックインテント"
+        "semantic-intent": "セマンティックインテント",
+        "call-config": "呼び出し設定"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -3979,7 +4057,18 @@
       "edit": "編集",
       "delete": "削除",
       "deleteConfirm": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除されます。",
-      "deleteConfirmChildren": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除され、子グループは親グループへ移動します。"
+      "deleteConfirmChildren": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除され、子グループは親グループへ移動します。",
+      "intro": {
+        "title": "支出グループの目的",
+        "body": "支出グループは、チーム、プロジェクト、または API キーの routers を1つの共有上限の下に集約します。彼らの支出は一括でカウントされ、グループの上限に達すると、そのグループのすべての routers（およびその子グループの routers）へのリクエストは、ウィンドウがリセットされるまで拒否されます。",
+        "steps": {
+          "create": "グループを作成し、名前を付けます。組織 > チームをモデル化するには、親グループの下にネストします。",
+          "assign": "グループのカウント対象となる routers を割り当てます。",
+          "limit": "期間内またはローリングウィンドウで、1つ以上の制限（コスト、リクエスト、またはトークン）を設定します。",
+          "watch": "ここで支出を監視し、<usageLink>使用状況</usageLink> を開いてリクエストを確認します。拒否されたリクエストの痕跡は、それをブロックしたグループを示します。"
+        }
+      },
+      "emptyAction": "最初のグループを作成"
     },
     "form": {
       "newTitle": "新しい支出グループ",

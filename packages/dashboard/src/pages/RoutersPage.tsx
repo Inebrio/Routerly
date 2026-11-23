@@ -6,6 +6,8 @@ import { getRouters, deleteRouter, type Router, type RouterKind } from '../api';
 import { EffectivePolicies } from '../components/EffectivePolicies';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
+import { RouterSectionTabs } from '../components/RouterSectionTabs';
+import { profileLabel } from '../utils/profiles';
 
 const KIND_TABS: RouterKind[] = ['router', 'orchestrator', 'passthrough'];
 
@@ -67,7 +69,8 @@ export function RoutersPage() {
       <div className="page-header" style={{ paddingBottom: 0 }}>
         <h1>{t('routers.list.title')}</h1>
         <p>{t('routers.list.subtitle')}</p>
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
+        <RouterSectionTabs />
+        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 16 }}>
           {KIND_TABS.map(k => (
             <button key={k} style={tabStyle(k)} onClick={() => setTab(k)}>
               {t(`routers.general.kind.${k}.label`)}
@@ -112,7 +115,7 @@ export function RoutersPage() {
                         <>
                           <EffectivePolicies compact policies={p.effectiveRouting.policies} />
                           {p.effectiveRouting.routingProfile && (
-                            <div className="text-muted" style={{ fontSize: '0.75rem', marginTop: 4 }}>{t('routers.effective.routingProfile')}: {p.effectiveRouting.routingProfile.label}</div>
+                            <div className="text-muted" style={{ fontSize: '0.75rem', marginTop: 4 }}>{t('routers.effective.routingProfile')}: {profileLabel(t, p.effectiveRouting.routingProfile)}</div>
                           )}
                         </>
                       ) : (

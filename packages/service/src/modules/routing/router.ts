@@ -234,17 +234,12 @@ export async function scoreCandidates(
             limit: v.value,
             current: v.current,
             remaining: v.remaining,
+            ...(v.group ? { group: v.group } : {}),
           })),
         },
         'routing: model excluded — limit exceeded',
       );
     }
-  }
-
-  if (validCandidates.length === 0) {
-    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
-    // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error('all_models_limits_exceeded');
   }
 
   // ── Emit intake subito ────────────────────────────────────────────────────
@@ -262,12 +257,21 @@ export async function scoreCandidates(
               limit: v.value,
               current: v.current,
               remaining: v.remaining,
+              ...(v.group ? { group: v.group } : {}),
             })),
           })),
         }
       : {}),
   });
   emit?.(intakeEntry);
+
+  // After the intake entry, so the trace of a refused request still says which limit
+  // (and which spend group) excluded every model.
+  if (validCandidates.length === 0) {
+    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
+    // passthrough fallback branch — reword it there too, or the fallback stops firing.
+    throw new Error('all_models_limits_exceeded');
+  }
 
   // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
   // Il client rimanda i risultati del tool: serve il modello scelto al primo round, senza scoring.

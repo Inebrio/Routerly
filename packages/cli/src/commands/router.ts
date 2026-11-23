@@ -1465,7 +1465,7 @@ Examples:
     .option('--verbosity <level>', 'Verbosity for --tier: low, medium, high or unset')
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
-    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[@ms], decision=<model>[@ms]; "-" before a name switches it off; "default" = tokens only')
+    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[>reserve...][@ms], decision=<model>[>reserve...][@ms]; "-" before a name switches it off; "default" = tokens only')
     .option('--policy-mode <list>', 'Mode of the model policies: llm=values,decision=tier (values = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; tier = default)')
     .option('--medium-from-output-tokens <n|none>', 'Output tokens requested by the client (max_tokens) from which the tier is at least medium; none = not used')
     .option('--high-from-output-tokens <n|none>', 'Output tokens requested by the client from which the tier is high; none = not used')
@@ -1474,6 +1474,7 @@ Examples:
     .addHelpText('after', `
 Examples:
   routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserve after ">", tried in order
   routerly router call-config set my-api --policy-mode llm=values
   routerly router call-config set my-api --high-from-output-tokens 16000
   routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
@@ -2104,8 +2105,8 @@ Examples:
         if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
-        console.log(chalk.gray(`  Requested model: `) + (router.honorRequestedModel ? 'served as named (404 if not a model of this router)' : 'chosen by routing policies'));
-        console.log(chalk.gray(`  Tool-call loops: `) + (router.keepModelInToolLoop ? 'model of the first round kept' : 'routed on every request'));
+        console.log(chalk.gray(`  Client-chosen model: `) + (router.honorRequestedModel ? 'always served (error if not a model of this router)' : 'routing chooses; the name only counts with the model-preference policy'));
+        console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -2321,10 +2322,10 @@ Units:    second | minute | hour | day | week | month
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
-    .option('--honor-requested-model', 'Serve the model named in the request when it is a model of this router (id provider/model); any other name gets a 404. For clients with a model picker (Claude Desktop Cowork)')
-    .option('--no-honor-requested-model', 'Let the routing policies choose the model; the requested name is only a preference (default)')
-    .option('--keep-model-in-tool-loop', 'While a client runs a tool-call loop (sends tool results back), keep the model chosen at the first round and skip routing again')
-    .option('--no-keep-model-in-tool-loop', 'Route every request on its own, also inside tool-call loops (default)')
+    .option('--honor-requested-model', 'Always serve the model the client chose (id provider/model) when it is a model of this router; any other name gets a 404 model_not_available. For clients with a model picker, such as Claude Desktop Cowork')
+    .option('--no-honor-requested-model', 'Let routing choose the model; the client\'s name only counts if the routing profile has the model-preference policy (default)')
+    .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
+    .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])

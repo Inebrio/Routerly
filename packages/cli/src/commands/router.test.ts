@@ -741,6 +741,10 @@ describe('router show', () => {
     expect(out).toContain('alice@example.com');
     expect(out).toContain('prod');
     expect(out).toContain('health');
+    // ROUT-864: plain wording, off by default
+    expect(out).toContain('Client-chosen model:');
+    expect(out).toContain('Same model during tool use:');
+    expect(out).toContain('off (every round is routed again)');
   });
 
   it('viewer without user:read: 403 on /api/users degrades to ids, exit 0 (ROUT-801)', async () => {
@@ -4151,6 +4155,16 @@ describe('router call-config', () => {
     expect((putBody().callConfig as { policies: unknown }).policies).toEqual([
       { type: 'llm', enabled: true, config: { model: 'ollama/qwen3:4b', timeoutMs: 5000 } },
       { type: 'decision', enabled: false, config: { model: 'ts/dec' } },
+      { type: 'tokens', enabled: true },
+    ]);
+  });
+
+  it('set --policies llm=a>b>c@ms saves the reserves in order', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--policies', 'llm=ollama/qwen3:4b>openai/mini>openai/nano@8000,tokens');
+    expect((putBody().callConfig as { policies: unknown }).policies).toEqual([
+      { type: 'llm', enabled: true, config: { model: 'ollama/qwen3:4b', fallbackModelIds: ['openai/mini', 'openai/nano'], timeoutMs: 8000 } },
       { type: 'tokens', enabled: true },
     ]);
   });

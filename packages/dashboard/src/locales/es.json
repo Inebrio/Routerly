@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Resumen",
       "providers": "Proveedores",
+      "connections": "Conexiones",
       "models": "Modelos",
       "profiles": "Perfiles",
       "routers": "Enrutadores",
@@ -404,7 +405,6 @@
       },
       "systemPrompt": "instrucción del sistema",
       "responseText": "texto de la respuesta",
-      "capturedText": "Texto capturado",
       "responseJson": "JSON de la respuesta",
       "cacheEmbeddingCall": "LLAMADA DE INCRUSTACIÓN EN CACHÉ",
       "fallbackAttempt": "respaldo n.º{{attempt}}",
@@ -468,6 +468,7 @@
       "policiesFailed": "Las políticas fallaron y se omitieron en la clasificación",
       "rankingAlgorithm": "Algoritmo de clasificación",
       "orchestratorRecap": "CLASIFICACIÓN DEL ORQUESTADOR",
+      "capturedText": "Texto capturado",
       "compactor": {
         "check": "REVISION DEL COMPACTADOR",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +527,22 @@
       "previous": "Anterior",
       "next": "Siguiente",
       "pageOf": "Página {{page}} de {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "No hay solicitudes en este período",
+      "periodDescDate": "Hubo solicitudes en otros períodos; la más reciente fue el {{date}}.",
+      "periodDescGeneric": "Prueba un período más amplio para ver solicitudes anteriores.",
+      "showAll": "Mostrar todo el tiempo",
+      "openUsage": "Abrir Usage",
+      "sendTest": "Envía una solicitud de prueba",
+      "connectClient": "Conecta un cliente",
+      "needsPermission": "No tienes permiso para este paso: pide a un administrador."
+    },
+    "advancedSettings": "Configuración avanzada",
+    "modelFallback": {
+      "hint": "El primer modelo es el principal. Los demás son de reserva y se prueban en orden si el principal falla o es demasiado lento.",
+      "primary": "principal",
+      "remove": "Eliminar modelo"
     }
   },
   "profile": {
@@ -857,9 +874,9 @@
         "noLimit": "Sin límite",
         "maxAgeDays": "Antigüedad máxima (días)",
         "maxSizeMb": "Tamaño máximo (MB)",
+        "retentionHint": "El historial de uso/facturación con más antigüedad que estos días, o que supere este tamaño, se elimina del registro activo. Deja ambos vacíos para no aplicar límite de retención.",
         "traceContentRetention": "Retención de texto capturado (horas)",
-        "traceContentRetentionHint": "Cuánto tiempo se mantiene el texto capturado de prompts y respuestas en los rastros antes de eliminarse automáticamente. Por defecto 24. 0 = nunca se almacena. Al reducirlo, el texto antiguo se elimina en menos de un minuto.",
-        "retentionHint": "El historial de uso/facturación con más antigüedad que estos días, o que supere este tamaño, se elimina del registro activo. Deja ambos vacíos para no aplicar límite de retención."
+        "traceContentRetentionHint": "Cuánto tiempo se mantiene el texto capturado de prompts y respuestas en los rastros antes de eliminarse automáticamente. Por defecto 24. 0 = nunca se almacena. Al reducirlo, el texto antiguo se elimina en menos de un minuto."
       },
       "internationalization": {
         "heading": "Internacionalización",
@@ -1470,7 +1487,6 @@
     },
     "dashboard": {
       "period": "Periodo",
-      "noTraffic": "Sin tráfico para este enrutador en el periodo seleccionado.",
       "stats": {
         "savings": "Ahorro",
         "vsPrefix": "vs",
@@ -1486,7 +1502,9 @@
         "reliability": "Fiabilidad",
         "errorsAndBlocked": "{{errors}} errores · {{blocked}} bloqueadas",
         "errorsAndBlocked_one": "{{errors}} error · {{blocked}} bloqueadas",
-        "errorsAndBlocked_other": "{{errors}} errores · {{blocked}} bloqueadas"
+        "errorsAndBlocked_other": "{{errors}} errores · {{blocked}} bloqueadas",
+        "notMeasuredValue": "No medido",
+        "passthroughHint": "Passthrough reenvía la respuesta sin leer sus tokens"
       },
       "tokens": {
         "input": "Tokens de entrada:",
@@ -1524,7 +1542,8 @@
           "cost": "Coste",
           "p95Latency": "Latencia p95",
           "errors": "Errores"
-        }
+        },
+        "empty": "Ninguna llamada llegó a un modelo: todas fueron bloqueadas o fallaron antes de enviarse."
       },
       "compactor": {
         "heading": "Lo que hizo el compactador",
@@ -1535,6 +1554,16 @@
           "summaryCost": "Costo del resumen"
         },
         "hint": "Tokens eliminados de solicitudes que no cabían en la ventana del modelo. El costo del resumen es lo que cobraron las propias llamadas de resumen del compactador; un resumen en caché no cuesta nada."
+      },
+      "emptyState": {
+        "neverTitle": "Este router aún no ha recibido solicitudes",
+        "neverDesc": "Aquí verás los costes y ahorros del enrutamiento, los tiempos de respuesta, la fiabilidad y a qué modelos va el tráfico, en cuanto un cliente envíe solicitudes a este router.",
+        "noTargets": "Primero, el router necesita modelos a los que enviar solicitudes.",
+        "noToken": "Primero, crea un token que los clientes usen para llamar a este router.",
+        "readyToSend": "Envía una solicitud de prueba o conecta un cliente para completar esta página.",
+        "configureRouting": "Configura el enrutamiento",
+        "configureOrchestrator": "Configura el orquestador",
+        "createToken": "Crear un token"
       }
     },
     "general": {
@@ -1589,7 +1618,6 @@
         "routerNamePlaceholder": "Mi App",
         "passthroughPath": "Ruta",
         "passthroughPathHint": "Pasa a formar parte de la URL que llaman los clientes: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Configuración avanzada",
         "ttftTimeout": "Tiempo límite de TTFT (ms)",
         "ttftTimeoutHint": "Si un modelo no envía el primer byte de respuesta dentro de este tiempo, Routerly lo cancela e intenta con el siguiente candidato. Con streaming limita la espera del primer fragmento; sin streaming limita la espera de la respuesta completa. Ponlo en 0 para esperar lo que el proveedor necesite.",
         "ttftTimeoutLocalWarning": "Modelos locales (Ollama, custom): un arranque en frío puede superar un tiempo límite corto y fallar con \"Upstream provider error\". Recomendado: {{recommended}} ms o más.",
@@ -1599,12 +1627,12 @@
         "moderationFallback": "Alternativa por moderación",
         "moderationFallbackHint": "Cuando un proveedor rechaza una solicitud por motivos de política de contenido (con un error o una marca de rechazo en su respuesta), se prueba otro modelo de este router en un proveedor distinto (como máximo dos). Desactivado: el cliente recibe el rechazo original. El prompt rechazado se envía al modelo sustituto.",
         "moderationFallbackToggle": "Cambiar de modelo ante un rechazo de moderación",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modelo elegido por el cliente",
+        "honorRequestedModelHint": "Algunos clientes permiten al usuario elegir el modelo, por ejemplo el selector en Claude Desktop Cowork. Activado: la solicitud se envía exactamente al modelo que eligió el cliente, si es uno de los modelos de este Router; de lo contrario, el cliente recibe un error de \"modelo no disponible\". Desactivado: el enrutamiento elige el modelo, y la elección del cliente solo cuenta si el perfil de enrutamiento usa la 'Política de preferencia de modelo'. \"routerly/ada\" siempre permite que el enrutamiento elija.",
+        "honorRequestedModelToggle": "Usar siempre el modelo elegido por el cliente",
+        "keepModelInToolLoop": "Mismo modelo durante el uso de herramientas",
+        "keepModelInToolLoopHint": "Cuando el modelo usa una herramienta (por ejemplo, una búsqueda en la web), el cliente la ejecuta y envía el resultado como una nueva solicitud, por lo que una sola respuesta puede requerir varias rondas. Activado: cada ronda se envía al modelo elegido en la primera, sin volver a enrutar, de modo que la respuesta no cambia de modelo a mitad y es más rápida. Si ese modelo ya no está disponible, el enrutamiento vuelve a elegir. Desactivado: cada ronda se enruta de nuevo y puede responder un modelo diferente.",
+        "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada ronda",
         "notificationChannels": "Canales de notificación",
         "notificationChannelsHint": "También enviar eventos de este router a estos canales, además de los canales que coinciden globalmente.",
         "saveChanges": "Guardar cambios",
@@ -1715,10 +1743,10 @@
         "ariaLabel": "Perfil de optimizador",
         "builtinLabel": "{{label}} (integrado)",
         "hint": "Los pasos provienen del perfil y siguen sus cambios. Edítalos en la página de Perfiles, o cambia a Personalizado para partir de una copia de ellos.",
-        "none": "Sin perfil",
-        "noneHint": "No hay ejecuciones del optimizador en este router. Los pasos guardados bajo Personalizado se mantienen pero no se usan.",
         "disabledSuffix": "(desactivado)",
-        "thresholdSuffix": ", umbral {{threshold}}"
+        "thresholdSuffix": ", umbral {{threshold}}",
+        "none": "Sin perfil",
+        "noneHint": "No hay ejecuciones del optimizador en este router. Los pasos guardados bajo Personalizado se mantienen pero no se usan."
       },
       "customHint": "Arrastra para reordenar, activa o desactiva con el interruptor. Algunos optimizadores usan un umbral para controlar la agresividad del recorte.",
       "saveButton": "Guardar optimizadores",
@@ -1919,11 +1947,11 @@
         "ariaLabel": "Perfil de seguridad",
         "builtinLabel": "{{label}} (integrado)",
         "hint": "Las barreras de protección y las políticas de PII provienen del perfil y siguen sus cambios. Edítalas en la página de Perfiles, o cambia a Personalizado para partir de una copia de ellas.",
-        "none": "Sin perfil",
-        "noneHint": "No se aplican guardarraíles ni políticas de PII en este router. Las reglas guardadas en Personalizado se conservan pero no se usan.",
         "blockingSuffix": ", bloqueante",
         "disabledSuffix": ", desactivado",
-        "piiRedaction": "Redacción de PII ({{target}})"
+        "piiRedaction": "Redacción de PII ({{target}})",
+        "none": "Sin perfil",
+        "noneHint": "No se aplican guardarraíles ni políticas de PII en este router. Las reglas guardadas en Personalizado se conservan pero no se usan."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1969,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Cambio no guardado: este router usará su propia configuración personalizada. Nada se aplicará hasta que guardes.",
-      "pendingNone": "Cambio sin guardar: este router no usará ningún perfil. No se aplica nada hasta que guardes.",
       "pendingProfile": "Cambio no guardado: este router usará el perfil “{{label}}”. Nada se aplicará hasta que guardes.",
       "discard": "Descartar cambio",
       "startFromAria": "Iniciar configuración personalizada desde un perfil",
       "startFromPlaceholder": "Comenzar desde un perfil…",
       "startFromButton": "Copiar a personalizado",
       "replaceConfirm": "Esto reemplaza la configuración personalizada actualmente en el editor con una copia del perfil. La configuración almacenada solo cambia cuando guardas.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Cambio sin guardar: este router no usará ningún perfil. No se aplica nada hasta que guardes."
     },
     "compactor": {
       "title": "Compactor",
@@ -2647,9 +2675,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Usado por: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Usado por: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2850,6 +2878,17 @@
     "connectCard": {
       "title": "Conectar un cliente",
       "desc": "Apunta Claude Code, Codex, Cursor y {{count}} más a esta puerta de enlace."
+    },
+    "empty": {
+      "title": "Routerly aún no ha gestionado ninguna solicitud",
+      "desc": "Aquí verás costes, tokens, ahorros, fiabilidad y los modelos más usados, tan pronto como un cliente envíe solicitudes a un router.",
+      "noProvider": "Primero, añade un proveedor.",
+      "noModels": "Primero, añade los modelos a los que quieres enrutar.",
+      "noRouter": "Primero, crea un router.",
+      "ready": "Envía una solicitud de prueba para completar esta página.",
+      "addProvider": "Añadir proveedor",
+      "addModels": "Añadir modelos",
+      "createRouter": "Crear un router"
     }
   },
   "login": {
@@ -3183,6 +3222,10 @@
       "placeholderB": "igual que A",
       "unknownToken": "Token desconocido"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Pegar un token"
+    },
     "presets": {
       "button": "Plantillas",
       "panelTitle": "Plantillas",
@@ -3246,10 +3289,6 @@
       "guardrailTokensTitle": "Tokens del juez de la barrera de protección",
       "stop": "Detener",
       "inputPlaceholder": "Envía el mismo mensaje a ambos modelos..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Pegar un token"
     }
   },
   "help": {
@@ -3430,8 +3469,16 @@
       "title": "Perfiles",
       "subtitle": "Configuraciones reutilizables de enrutamiento, optimizador y seguridad",
       "noPermission": "No tienes permiso para ver los perfiles.",
-      "newProfile": "Nuevo perfil de {{kind}}",
-      "empty": "Aún no hay perfiles de {{kind}}.",
+      "newProfile": {
+        "routing": "Nuevo perfil de enrutamiento",
+        "optimizer": "Nuevo perfil de optimizador",
+        "security": "Nuevo perfil de seguridad"
+      },
+      "empty": {
+        "routing": "Aún no hay perfiles de enrutamiento.",
+        "optimizer": "Aún no hay perfiles de optimizador.",
+        "security": "Aún no hay perfiles de seguridad."
+      },
       "builtin": "Integrado",
       "custom": "Personalizado",
       "view": "Ver",
@@ -3453,14 +3500,34 @@
       "errors": {
         "loadFailed": "No se pudieron cargar los perfiles",
         "deleteFailed": "No se pudo eliminar el perfil"
+      },
+      "summary": {
+        "routing": "Políticas activas: {{n}} · {{selector}}",
+        "optimizer": "Pasos activos: {{n}}",
+        "security": "Controles: {{rules}} · Políticas de PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automático",
+      "cheap": "Económico",
+      "fast": "Rápido",
+      "coding": "Codificación",
+      "optimizer-safe": "Prudente",
+      "optimizer-balanced": "Equilibrado",
+      "optimizer-aggressive": "Agresivo",
+      "balanced": "Equilibrado",
+      "offline": "Desconectado"
     },
     "form": {
       "backToProfiles": "Volver a Perfiles",
-      "newProfileTitle": "Nuevo perfil de {{kind}}",
+      "newProfileTitle": {
+        "routing": "Nuevo perfil de enrutamiento",
+        "optimizer": "Nuevo perfil de optimizador",
+        "security": "Nuevo perfil de seguridad"
+      },
       "editProfileTitle": "Editar {{label}}",
       "builtinHint": "Los perfiles integrados no se pueden editar. Clona uno para personalizarlo.",
-      "assignHint": "{{article}} perfil de {{kind}} se puede asignar a cualquier número de enrutadores.",
+      "assignHint": "Este perfil puede asignarse a cualquier número de routers.",
       "noPermission": "No tienes permiso para ver los perfiles.",
       "label": "Etiqueta",
       "optimizers": "Optimizadores",
@@ -3589,16 +3656,10 @@
   },
   "callConfig": {
     "title": "Configuración de la llamada",
-    "hint": "Deja que el router fije el esfuerzo, los tokens máximos de salida y la verbosidad de cada solicitud según su complejidad estimada. Desactivada por defecto: si está apagada, la llamada al proveedor no cambia.",
     "fromProfileHint": "Mostrando la configuración del perfil de enrutamiento asignado. Edítalo en la página del perfil.",
     "enable": "Habilitar Configuración de la llamada",
     "disabled": "La Configuración de la llamada está desactivada. Las solicitudes se reenvían con los parámetros que envió el cliente.",
     "fromProfile": "Del perfil",
-    "tierColumn": "Complejidad",
-    "unset": "No establecido",
-    "clientPolicy": "Reemplazar el valor del cliente para",
-    "keep": "Mantener valor del cliente",
-    "override": "Sobrescribir con valor del Router",
     "mediumFromTokens": "Media desde (tokens de entrada)",
     "highFromTokens": "Alta desde (tokens de entrada)",
     "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalos vacíos para los valores por defecto (2000 y 16000).",
@@ -3654,17 +3715,24 @@
       "valuesCombined": "Combinado desde las políticas",
       "warning": {
         "low_tier_high_effort": "Nivel Baja con Esfuerzo Alta: aplicado, no bloqueado. Revisa las propuestas en modo avanzado o las columnas del nivel."
-      }
+      },
+      "attemptStatus": {
+        "ok": "respondió",
+        "failed": "falló",
+        "timeout": "demasiado lento",
+        "skipped": "omitido"
+      },
+      "attempts": "Modelos probados"
     },
     "editProfile": "Editar perfil",
-    "clientPolicyHint": "Desactivado: se mantiene un valor que el cliente ya envía. Activado: el valor del Router lo reemplaza.",
     "error": {
       "invalid_max_output_tokens": "Tokens máximos de salida debe ser un entero entre {{min}} y {{max}}.",
       "invalid_thresholds": "El umbral medio debe ser menor que el umbral alto.",
       "duplicate_policy": "Cada política puede aparecer solo una vez.",
       "policy_model_required": "Elige un modelo para cada política basada en modelo habilitada.",
       "invalid_policy_timeout": "El tiempo de espera debe estar entre 500 y 60000 ms.",
-      "invalid_policy_mode": "El modo avanzado está disponible solo para las políticas basadas en modelo."
+      "invalid_policy_mode": "El modo avanzado está disponible solo para las políticas basadas en modelo.",
+      "invalid_policy_fallback": "Los modelos de reserva deben ser diferentes entre sí y del modelo principal."
     },
     "intro": {
       "what": "La Configuración de la llamada decide CÓMO se invoca el modelo elegido: esfuerzo de razonamiento, tokens máximos de salida y verbosidad, según el tamaño estimado de cada solicitud.",
@@ -3672,12 +3740,7 @@
       "when": "Úsala para mantener las solicitudes cortas baratas y rápidas, y dar más margen a las solicitudes largas o que usan herramientas."
     },
     "howTier": "Cada solicitud se coloca en un nivel según sus tokens de entrada estimados: Baja por debajo de {{mediumFromTokens}}, Media desde {{mediumFromTokens}} (o cualquier solicitud con herramientas), Alta desde {{highFromTokens}}. Se aplican los ajustes de ese nivel a la llamada.",
-    "tierRange": {
-      "low": "Por debajo de {{mediumFromTokens}} tokens, sin herramientas",
-      "medium": "Desde {{mediumFromTokens}} tokens, o con herramientas",
-      "high": "Desde {{highFromTokens}} tokens"
-    },
-    "clientPolicyExample": "Ejemplo: el cliente envía max tokens 1000 y el nivel indica 512. Desactivado: se envía 1000 (gana el cliente). Activado: se envía 512 (gana el Router).",
+    "tierRange": {},
     "preview": {
       "title": "Vista previa",
       "tokens": "Tokens de entrada de la solicitud de ejemplo",
@@ -3691,10 +3754,8 @@
       "outputTokensUnit": "tokens de salida solicitados"
     },
     "warning": {
-      "low_tier_high_effort": "El nivel Baja pide Esfuerzo Alta, que es lo opuesto a lo que busca Baja. Comprueba que esto sea intencionado.",
-      "tier_inverted": "{{setting}}: {{lower}} está configurado por encima de {{higher}}. Las solicitudes más pequeñas reciben más que las más grandes. Comprueba que esto sea intencionado.",
-      "values_nothing_to_propose": "{{policy}} está en modo avanzado, pero ninguna columna de nivel tiene un valor: no hay nada que proponer, así que solo elige el nivel.",
-      "values_single_cap": "{{policy}} está en modo avanzado, pero solo un nivel establece tokens máximos de salida ({{value}}): el modelo no puede cambiarlo."
+      "values_nothing_to_propose": "{{policy}} está en modo avanzado pero no se aplica ninguna configuración: no tiene nada que proponer y solo elige el nivel.",
+      "values_single_cap": "{{policy}} está en modo avanzado, pero el límite de salida tiene el mismo inicio y fin ({{value}}): el modelo no puede cambiarlo."
     },
     "evidence": "Para ver que funciona, abre las llamadas en Uso: el detalle de la llamada muestra el nivel, la fuente (Router o perfil) y los ajustes aplicados u omitidos, y la entrada de traza \"router:call-config\" muestra cómo se decidió el nivel.",
     "evidenceLink": "Abrir las llamadas de este Router en Uso",
@@ -3703,33 +3764,49 @@
       "intro": "Como las políticas de enrutamiento, forman una lista ordenada: la primera tiene más peso, la última menos. Todas las habilitadas se ejecutan en paralelo y luego sus respuestas se combinan con la misma puntuación ponderada que usa el enrutamiento.",
       "type": {
         "tokens": "Tokens de entrada",
-        "llm": "Modelo de chat pequeño",
+        "llm": "Evaluación por IA",
         "decision": "Modelo de decisión"
       },
       "hint": {
-        "tokens": "Mecánico: cuenta los tokens de entrada estimados contra los dos umbrales abajo. Instantáneo, gratuito y siempre la base segura.",
-        "llm": "Un modelo de chat pequeño y rápido lee la solicitud y recomienda la complejidad. Tiene el coste de una llamada extra (visible en Uso y en la traza). Una pregunta corta aún puede necesitar mucho razonamiento: esta política lo detecta.",
+        "tokens": "Mecánico: cuenta los tokens de entrada estimados frente a los dos umbrales siguientes. Instant, gratuito y siempre disponible como base segura.",
+        "llm": "Un modelo de IA lee la solicitud y estima su complejidad. Cuesta una llamada por petición, así que elige un modelo rápido y económico; añade reservas por si falla.",
         "decision": "Un modelo de decisión (no de chat) clasifica la solicitud. Más barato y rápido que un modelo de chat."
       },
-      "model": "Modelo",
-      "modelPlaceholder": "Elige un modelo",
       "timeout": "Esperar como máximo (ms)",
-      "moveUp": "Mover {{name}} hacia arriba",
-      "moveDown": "Mover {{name}} hacia abajo",
       "combine": "Una política que falla o responde demasiado tarde se deja fuera: la solicitud nunca falla, y sin respuesta usable se usa el nivel por tokens de entrada.",
       "mode": "Modo avanzado: el modelo propone los valores",
       "modeHint": {
-        "tier": "Desactivado: el modelo elige el nivel, y los valores son los de las columnas de nivel abajo.",
+        "tier": "Desactivado: el modelo solo elige el nivel, y se aplican las configuraciones que estén activadas más abajo.",
         "values": "Activado: el modelo también propone esfuerzo, tokens máximos de salida y verbosidad, dentro del rango de los valores que hayas rellenado en las columnas del nivel. Las propuestas se combinan con las de las otras políticas por posición, como el nivel."
       },
-      "modeRange": "Tokens máximos de salida entre {{min}} y {{max}}."
+      "modeRange": "Tokens máximos de salida entre {{min}} y {{max}}.",
+      "models": "Modelos (principal y reservas)",
+      "timeoutHint": "Tiempo total que puede esperar esta regla. Se comparte entre el modelo principal y las reservas."
     },
     "mediumFromOutputTokens": "Media desde (tokens de salida solicitados)",
     "highFromOutputTokens": "Alta desde (tokens de salida solicitados)",
     "outputThresholdUnused": "No usado",
     "outputThresholdsHint": "Opcional. Cuentan los tokens de salida que pide el cliente (max tokens): gana el nivel más alto entre entrada y salida. Déjalos vacíos para contar solo los tokens de entrada.",
     "howTierOutput": "También cuentan los tokens de salida que pide el cliente ({{rules}} tokens de salida). Se usa el nivel más alto de los dos.",
-    "valuesCombined": "valores combinados desde las políticas"
+    "valuesCombined": "valores combinados desde las políticas",
+    "hint": "Deja que el router fije el esfuerzo, los tokens máximos de salida y la verbosidad de cada solicitud según su complejidad estimada. Desactivada por defecto: si está apagada, la llamada al proveedor no cambia.",
+    "apply": {
+      "title": "Qué aplicar",
+      "intro": "Elige qué configuraciones establece el router en cada llamada. El nivel que decidan las reglas (bajo, medio o alto) selecciona el valor; las configuraciones desactivadas no se modifican.",
+      "setting": "Aplicar {{setting}}",
+      "override": "Reemplazar el valor enviado por el cliente",
+      "hint": {
+        "effort": "El esfuerzo bajo, medio o alto sigue el nivel que decidan las reglas.",
+        "maxOutputTokens": "El tope varía desde el valor mínimo hasta el máximo indicado abajo a medida que el nivel pasa de bajo a alto.",
+        "verbosity": "Respuestas cortas, normales o detalladas según el nivel que decidan las reglas."
+      },
+      "cap": {
+        "min": "Desde (tokens)",
+        "max": "Hasta (tokens)"
+      },
+      "custom": "Esta configuración usa valores por nivel establecidos antes de esta versión: {{list}}. Guardarlos desde el panel los hará automáticos.",
+      "makeAuto": "Automatizar"
+    }
   },
   "privacy": {
     "title": "Privacidad",
@@ -3827,7 +3904,8 @@
         "candidate": "Candidato",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Intención semántica"
+        "semantic-intent": "Intención semántica",
+        "call-config": "Configuración de llamadas"
       },
       "passthrough": "El reenvío Passthrough nunca es elegible mientras los requisitos de privacidad están activos: usa las credenciales del cliente, por lo que Routerly no puede conocer su plan, región o retención. Solo los modelos propios de este router son elegibles.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -3979,7 +4057,18 @@
       "edit": "Editar",
       "delete": "Eliminar",
       "deleteConfirm": "¿Eliminar el grupo de gasto \"{{name}}\"? Sus routers ya no estarán limitados por él.",
-      "deleteConfirmChildren": "¿Eliminar el grupo de gasto \"{{name}}\"? Sus routers ya no estarán limitados por él, y sus subgrupos pasarán a su nivel superior."
+      "deleteConfirmChildren": "¿Eliminar el grupo de gasto \"{{name}}\"? Sus routers ya no estarán limitados por él, y sus subgrupos pasarán a su nivel superior.",
+      "intro": {
+        "title": "Para qué sirven los grupos de gasto",
+        "body": "Un grupo de gasto reúne los routers de un equipo, un proyecto o una clave API bajo un techo común. Su gasto se cuenta en conjunto y, cuando se alcanza un límite del grupo, cada router del grupo (y de sus grupos hijos) es rechazado hasta que la ventana se reinicie.",
+        "steps": {
+          "create": "Crea un grupo y ponle un nombre; colócalo bajo un grupo padre para modelar organización > equipo.",
+          "assign": "Asigna los routers cuyas solicitudes deben contar para el grupo.",
+          "limit": "Establece uno o más límites (costo, solicitudes o tokens) sobre un período o una ventana móvil.",
+          "watch": "Vigila el gasto aquí y abre <usageLink>Uso</usageLink> para ver las solicitudes; el rastro de una solicitud denegada nombra al grupo que la bloqueó."
+        }
+      },
+      "emptyAction": "Crear el primer grupo"
     },
     "form": {
       "newTitle": "Nuevo grupo de gasto",
