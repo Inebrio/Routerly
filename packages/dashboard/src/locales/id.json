@@ -1356,6 +1356,45 @@
       "audit": "Log Audit",
       "about": "Tentang",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Single sign-on (SSO, OIDC)",
+      "intro": "Izinkan pengguna masuk dengan penyedia identitas Anda. Akun dibuat saat login pertama; peran dan router berasal dari grup yang dikirim penyedia. Akun lokal tetap berfungsi.",
+      "enabled": "Aktifkan single sign-on",
+      "enabledHint": "Menambahkan tombol “Masuk dengan single sign-on” ke halaman login.",
+      "issuer": "URL penerbit (issuer)",
+      "clientId": "ID klien",
+      "clientSecret": "Rahasia klien",
+      "secretKept": "Tersimpan — kosongkan untuk mempertahankannya",
+      "secretNone": "Tidak ada (klien publik, PKCE)",
+      "removeSecret": "Hapus secret yang tersimpan",
+      "redirectUri": "URI pengalihan",
+      "redirectUriHint": "Daftarkan alamat ini di penyedia identitas sebagai redirect yang diizinkan.",
+      "groupsClaim": "Claim grup",
+      "groupsClaimHint": "Claim pada ID token yang mendaftar grup pengguna.",
+      "defaultRole": "Peran jika tidak ada grup yang cocok",
+      "defaultRoleNone": "Tidak ada — tolak login",
+      "defaultRoleHint": "Jika peran ditetapkan, pengguna tanpa grup yang dipetakan mendapatkannya di setiap router.",
+      "mappings": "Pemetaan grup",
+      "mappingsHint": "Aturan pertama yang cocok memberikan peran; semua aturan yang cocok bersama-sama memberikan router. Aturan tanpa router memberikan semua router. Peran dan router diperbarui di setiap login.",
+      "noMappings": "Belum ada aturan: tidak ada yang dapat masuk kecuali peran default ditetapkan.",
+      "group": "Grup penyedia identitas",
+      "role": "Peran",
+      "allRouters": "Semua router",
+      "addRule": "Tambah aturan",
+      "removeRule": "Hapus aturan untuk {{group}}",
+      "save": "Simpan",
+      "test": "Uji koneksi",
+      "saved": "Pengaturan single sign-on disimpan.",
+      "testOk": "{{issuer}} menjawab dan menerbitkan dokumen discovery yang valid.",
+      "errors": {
+        "loadFailed": "Tidak dapat memuat pengaturan single sign-on",
+        "saveFailed": "Tidak dapat menyimpan pengaturan single sign-on",
+        "testFailed": "Penyedia identitas tidak dapat dijangkau"
+      },
+      "sessionMaxHours": "Durasi sesi (jam)",
+      "sessionMaxHoursHint": "Setelah sekian jam sejak login di penyedia identitas, pengguna harus masuk lagi di sana. Perubahan dan penghapusan grup di penyedia berlaku saat itu (sesi yang sudah terbuka dapat bertahan hingga satu jam lagi). Dari 1 sampai 720.",
+      "publicUrlWarning": "Redirect URI menggunakan localhost, tetapi Anda tidak sedang berada di mesin ini. Tetapkan Public URL terlebih dahulu di Pengaturan › Umum (CLI: routerly service configure --public-url), lalu daftarkan redirect URI yang ditampilkan di sini pada penyedia identitas."
     }
   },
   "routers": {
@@ -2790,6 +2829,18 @@
       "verify": "Verifikasi",
       "useAuthenticatorInstead": "Gunakan aplikasi authenticator sebagai gantinya",
       "useBackupInstead": "Gunakan kode backup sebagai gantinya"
+    },
+    "sso": {
+      "button": "Masuk dengan single sign-on",
+      "or": "atau",
+      "failed": "Single sign-on gagal",
+      "errors": {
+        "sso_unreachable": "Penyedia identitas tidak merespons. Coba lagi dalam beberapa menit atau hubungi administrator Anda.",
+        "sso_no_group": "Grup penyedia identitas Anda tidak dipetakan ke peran mana pun. Minta administrator Anda untuk memberi Anda akses.",
+        "sso_disabled": "Single sign-on tidak diaktifkan.",
+        "sso_reauth_required": "Sesi single sign-on Anda telah berakhir. Masuk lagi dengan penyedia identitas Anda.",
+        "account_suspended": "Akun ini ditangguhkan: grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Tanyakan kepada administrator Anda."
+      }
     }
   },
   "setup": {
@@ -3262,7 +3313,11 @@
     "errors": {
       "loadFailed": "Gagal memuat pengguna",
       "addFailed": "Kesalahan"
-    }
+    },
+    "ssoBadge": "SSO",
+    "ssoBadgeHint": "Dibuat melalui single sign-on: tidak dapat masuk dengan kata sandi.",
+    "suspendedBadge": "Ditangguhkan",
+    "suspendedHint": "Grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Akun ini tidak dapat menggunakan Routerly sampai masuk lagi dengan grup yang dipetakan."
   },
   "userEdit": {
     "title": "Edit Pengguna",
@@ -3277,7 +3332,9 @@
     "errors": {
       "loadFailed": "Gagal memuat pengguna",
       "saveFailed": "Gagal menyimpan"
-    }
+    },
+    "ssoManaged": "Akun ini dikelola oleh single sign-on. Email, peran, dan router mengikuti grup penyedia identitas di setiap login; ubah pemetaan grup di Pengaturan › Keamanan.",
+    "suspended": "Akun ini ditangguhkan: login single sign-on terakhir ditolak karena grupnya tidak cocok dengan peran mana pun. Peran dan router yang ditampilkan adalah yang terakhir diketahui. Akun berfungsi lagi setelah login single sign-on berikutnya berhasil."
   },
   "roles": {
     "toolbarTitle": "Kelola peran dan izin. Peran bawaan tidak dapat dimodifikasi.",

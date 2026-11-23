@@ -46,7 +46,7 @@ import { sendTestNotification } from '../notifications/sender.js';
 import { validateWebhookUrl } from '../notifications/url-guard.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { isVisibleToUser, loadInboxScope } from './inbox-access.js';
-import { ALL_PERMISSIONS, BUILT_IN_ROLES, getEffectiveRoles } from '../auth/roles.js';
+import { ALL_PERMISSIONS, BUILT_IN_ROLES, getEffectiveRoles, resolvePermissions } from '../auth/roles.js';
 import { updateChecker } from '../update-checker/update-checker.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
@@ -60,6 +60,8 @@ import { experimentsRoutes } from './experiments.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
+import { ssoRoutes } from '../sso/routes.js';
+import { ssoSessionExpired } from '../sso/mapping.js';
 import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
@@ -159,6 +161,32 @@ export function listeningAddresses(host: string, port: number): string[] {
 const BCRYPT_ROUNDS = 12;
 
 const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
+
+const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'pricingTiers'] as const;
+
+/**
+ * ROUT-661: GET returns pricing as `cost: {...}`; accept the same shape on POST/PUT by hoisting it
+ * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns an error message or null.
+ */
+function hoistNestedCost(body: Record<string, unknown>): string | null {
+  if (body.cost === undefined) return null;
+  const cost = body.cost;
+  if (cost === null || typeof cost !== 'object' || Array.isArray(cost)) return 'cost must be an object';
+  for (const [key, value] of Object.entries(cost as Record<string, unknown>)) {
+    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return `cost.${key} is not supported`;
+    if (key === 'pricingTiers') {
+      if (!Array.isArray(value)) return 'cost.pricingTiers must be an array';
+    } else if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      return `cost.${key} must be a non-negative number`;
+    }
+    if (body[key] !== undefined && JSON.stringify(body[key]) !== JSON.stringify(value)) {
+      return `${key} given both flat and in cost with different values`;
+    }
+    body[key] = value;
+  }
+  delete body.cost;
+  return null;
+}
 
 /**
  * Catalog sync only skips fields pinned in fieldOverrides. A client that sends no `fieldOverrides`
@@ -436,10 +464,6 @@ declare module 'fastify' {
   }
 }
 
-function resolvePermissions(roleId: string, allRoles: RoleConfig[]): Permission[] {
-  return allRoles.find(r => r.id === roleId)?.permissions ?? [];
-}
-
 /** Anti-escalation: caller may only grant/touch permissions it holds itself (admin holds all). */
 function requireCovers(req: FastifyRequest, needed: Permission[], reply: FastifyReply): boolean {
   const have = req.dashUser?.permissions ?? [];
@@ -659,6 +683,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(mcpServersRoutes);
   await fastify.register(mcpApiRoutes);
   await fastify.register(accessTokenRoutes);
+  await fastify.register(ssoRoutes);
 
   // Mount routes contributed via the API_ROUTES registry (e.g. resilience/routes.ts).
   // tryResolve, not resolve: the registry is only present once apiModule has registered
@@ -682,7 +707,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const { email, password } = req.body;
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const userIndex = users.findIndex(u => u.email === email);
-    if (userIndex === -1) return reply.status(401).send({ error: 'Invalid credentials' });
+    if (userIndex === -1 || !users[userIndex]!.passwordHash) return reply.status(401).send({ error: 'Invalid credentials' }); // SSO accounts have no password
     const { ok, upgradedHash } = await verifyPassword(password, users[userIndex]!.passwordHash);
     if (!ok) {
       void emitEvent('auth.login_failed', 'warning', { email, userId: users[userIndex]!.id }, { log: req.log });
@@ -766,6 +791,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (userIndex === -1) return reply.status(401).send({ error: 'Invalid refresh token' });
 
     const user = users[userIndex]!;
+    if (user.suspendedAt) return reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended' });
+    // SSO accounts go back to the IdP when SSO is off or the last IdP login is older than sessionMaxHours (ROUT-626).
+    if (user.source === 'oidc' && ssoSessionExpired(user, (await readConfig('settings')).sso)) {
+      const { refreshTokenHash: _gone, ...rest } = user;
+      users[userIndex] = rest;
+      await writeConfig('users', users);
+      return reply.status(401).send({ error: 'sso_reauth_required', message: 'Single sign-on session expired: sign in again with your identity provider' });
+    }
     const allRoles = getEffectiveRoles(customRoles);
     const permissions = resolvePermissions(user.roleId, allRoles);
     const token = createSessionToken(user.id, user.roleId);
@@ -902,9 +935,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.url === '/api/auth/refresh') return;
     if (req.url === '/api/auth/2fa/verify') return;
     if (req.url.startsWith('/api/setup/')) return;
+    if (req.url.startsWith('/api/auth/sso/')) return; // SSO login flow (ROUT-626)
     // System info is public but reduced; a valid session gets the full payload, a stale/invalid token is treated as anonymous (ROUT-408).
     const isInfo = req.url.split('?')[0] === '/api/system/info';
     const unauth = () => (isInfo ? undefined : reply.status(401).send({ error: 'Unauthorized' }));
+    const suspended = () => reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended: its identity provider groups no longer match any role' });
 
     const authHeader = req.headers.authorization;
     if (!authHeader?.startsWith('Bearer ')) {
@@ -915,7 +950,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (audienceOf(jwtToken) === 'api') {
       // Automation token: scope ∩ owner's role. It may not mint tokens, change credentials or touch 2FA.
       const auth = await authenticateToken(jwtToken, 'api');
-      if (!auth.ok) return unauth();
+      if (!auth.ok) return auth.reason === 'suspended' ? suspended() : unauth();
       const path = req.url.split('?')[0]!;
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         return reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
@@ -937,6 +972,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const [users, customRoles] = await Promise.all([readConfig('users'), readConfig('roles')]);
     const user = users.find(u => u.id === userId);
     if (!user) return unauth();
+    if (user.suspendedAt) return suspended(); // SSO login refused (ROUT-626)
 
     const allRoles = getEffectiveRoles(customRoles);
     req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: routerScope(user, await readConfig('routers')) };
@@ -948,7 +984,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     // requireMfa: a user without 2FA may only reach identity + 2FA enrolment routes.
-    if (!user.totpEnabled && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
+    if (!user.totpEnabled && user.source !== 'oidc' && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
       const settings = await readConfig('settings');
       if (settings?.requireMfa === true) {
         return reply.status(403).send({
@@ -1050,6 +1086,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const issue = parsedBody.error.issues[0]!;
       return reply.status(400).send({ error: `${issue.path.join('.') || 'body'}: ${issue.message}` });
     }
+    const costError = hoistNestedCost(req.body as Record<string, unknown>);
+    if (costError) return reply.status(400).send({ error: costError });
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -1191,6 +1229,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   }>('/api/models/:id', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
+    const costError = hoistNestedCost(req.body as Record<string, unknown>);
+    if (costError) return reply.status(400).send({ error: costError });
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -2578,6 +2618,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (idx === -1) return reply.status(404).send({ error: 'User not found' });
     const user = users[idx]!;
     const { email, roleId, newPassword } = req.body;
+    // Role, routers and identity of an SSO account come from the identity provider at each login (ROUT-626).
+    if (user.source === 'oidc' && (email || roleId || newPassword)) {
+      return reply.status(422).send({ error: 'sso_managed', message: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in Settings › Single sign-on.' });
+    }
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     if (!requireCovers(req, resolvePermissions(user.roleId, allRoles), reply)) return;
     if (roleId && !requireCovers(req, resolvePermissions(roleId, allRoles), reply)) return;

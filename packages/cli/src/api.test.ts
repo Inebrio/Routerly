@@ -245,6 +245,19 @@ describe('trySilentRefresh', () => {
     expect(mockSaveAccount).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['sso_reauth_required', /expired. Run: routerly auth login --sso/],
+    ['account_suspended', /suspended/],
+  ])('stops with a clear message when the refresh answers %s (ROUT-626)', async (code, msg) => {
+    mockRequireAccount.mockResolvedValue({ ...ACCOUNT, refreshToken: 'rt-1', expiresAt: Date.now() + 60_000 });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({ ok: false, status: 401, json: vi.fn().mockResolvedValue({ error: code }) } as unknown as Response));
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(api('GET', '/api/models')).rejects.toThrow('exit');
+    expect(err.mock.calls.flat().join(' ')).toMatch(msg);
+    exit.mockRestore(); err.mockRestore();
+  });
+
   it('proceeds silently when refresh fetch throws', async () => {
     const nearExpiry = { ...ACCOUNT, refreshToken: 'rt-1', expiresAt: Date.now() + 60_000 };
     mockRequireAccount.mockResolvedValue(nearExpiry);

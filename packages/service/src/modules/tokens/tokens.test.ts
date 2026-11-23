@@ -132,6 +132,12 @@ describe('authenticateToken', () => {
     expect(await authenticateToken(RAW_API, 'api')).toEqual({ ok: false, reason: 'expired' })
   })
 
+  it('a suspended SSO account\'s personal tokens are refused (ROUT-626), MCP and API alike', async () => {
+    mockConfig([{ ...user(), suspendedAt: '2026-11-22T10:00:00.000Z' }])
+    expect(await authenticateToken(RAW, 'mcp')).toEqual({ ok: false, reason: 'suspended' })
+    expect(await authenticateToken(RAW_API, 'api')).toEqual({ ok: false, reason: 'suspended' })
+  })
+
   it('never reads the users config for a value without a token prefix', async () => {
     mockConfig([user()])
     expect(await authenticateToken('sk-rt-router-token', 'mcp')).toEqual({ ok: false, reason: 'invalid' })

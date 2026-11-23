@@ -1356,6 +1356,45 @@
       "audit": "Registo de Auditoria",
       "about": "Sobre",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Início de sessão único (OIDC)",
+      "intro": "Permita que as pessoas iniciem sessão com o seu fornecedor de identidade. As contas são criadas no primeiro início de sessão; a função e os routers vêm dos grupos enviados pelo fornecedor. As contas locais continuam a funcionar.",
+      "enabled": "Ativar o início de sessão único",
+      "enabledHint": "Adiciona um botão “Iniciar sessão com início de sessão único” à página de início de sessão.",
+      "issuer": "URL do emissor (Issuer)",
+      "clientId": "ID do cliente",
+      "clientSecret": "Segredo do cliente",
+      "secretKept": "Guardado — deixe vazio para o manter",
+      "secretNone": "Nenhum (cliente público, PKCE)",
+      "removeSecret": "Remover o segredo guardado",
+      "redirectUri": "URI de redirecionamento",
+      "redirectUriHint": "Registe este endereço no fornecedor de identidade como redirecionamento permitido.",
+      "groupsClaim": "Claim de grupos",
+      "groupsClaimHint": "Claim do token ID que lista os grupos do utilizador.",
+      "defaultRole": "Função quando nenhum grupo corresponde",
+      "defaultRoleNone": "Nenhuma — recusar o início de sessão",
+      "defaultRoleHint": "Com uma função definida, os utilizadores sem grupo mapeado recebem-na em todos os routers.",
+      "mappings": "Mapeamento de grupos",
+      "mappingsHint": "A primeira regra que corresponde atribui a função; todas as regras que correspondem em conjunto atribuem os routers. Uma regra sem router atribui todos os routers. A função e os routers são atualizados em cada início de sessão.",
+      "noMappings": "Ainda sem regras: ninguém pode iniciar sessão a menos que seja definida uma função predefinida.",
+      "group": "Grupo do fornecedor de identidade",
+      "role": "Função",
+      "allRouters": "Todos os routers",
+      "addRule": "Adicionar regra",
+      "removeRule": "Remover a regra de {{group}}",
+      "save": "Guardar",
+      "test": "Testar ligação",
+      "saved": "Definições de início de sessão único guardadas.",
+      "testOk": "{{issuer}} responde e publica um documento de descoberta válido.",
+      "errors": {
+        "loadFailed": "Não foi possível carregar as definições de início de sessão único",
+        "saveFailed": "Não foi possível guardar as definições de início de sessão único",
+        "testFailed": "Não foi possível contactar o fornecedor de identidade"
+      },
+      "sessionMaxHours": "Duração da sessão (horas)",
+      "sessionMaxHoursHint": "Passado este número de horas desde o início de sessão no fornecedor de identidade, as pessoas têm de iniciar sessão novamente aí. As alterações e remoções de grupos no fornecedor produzem efeito nessa altura (a sessão já aberta pode durar até mais uma hora). De 1 a 720.",
+      "publicUrlWarning": "O URI de redirecionamento usa localhost, mas não está nesta máquina. Defina primeiro o URL público em Definições › Geral (CLI: routerly service configure --public-url) e depois registe no fornecedor de identidade o URI de redirecionamento apresentado aqui."
     }
   },
   "routers": {
@@ -2790,6 +2829,18 @@
       "verify": "Verificar",
       "useAuthenticatorInstead": "Usar aplicação autenticadora em vez disso",
       "useBackupInstead": "Usar um código de backup em vez disso"
+    },
+    "sso": {
+      "button": "Iniciar sessão com início de sessão único",
+      "or": "ou",
+      "failed": "O início de sessão único falhou",
+      "errors": {
+        "sso_unreachable": "O fornecedor de identidade não responde. Tente novamente dentro de alguns minutos ou contacte o seu administrador.",
+        "sso_no_group": "Os grupos do seu fornecedor de identidade não estão mapeados para nenhuma função. Peça ao seu administrador para lhe dar acesso.",
+        "sso_disabled": "O início de sessão único não está ativado.",
+        "sso_reauth_required": "A sua sessão de início de sessão único terminou. Inicie sessão novamente com o seu fornecedor de identidade.",
+        "account_suspended": "Esta conta está suspensa: os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Contacte o seu administrador."
+      }
     }
   },
   "setup": {
@@ -3262,7 +3313,11 @@
     "errors": {
       "loadFailed": "Falha ao carregar utilizadores",
       "addFailed": "Erro"
-    }
+    },
+    "ssoBadge": "Início de sessão único",
+    "ssoBadgeHint": "Criada por início de sessão único: não pode iniciar sessão com palavra-passe.",
+    "suspendedBadge": "Suspensa",
+    "suspendedHint": "Os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Não pode usar o Routerly até iniciar sessão novamente com um grupo mapeado."
   },
   "userEdit": {
     "title": "Editar Utilizador",
@@ -3277,7 +3332,9 @@
     "errors": {
       "loadFailed": "Falha ao carregar utilizador",
       "saveFailed": "Falha ao guardar"
-    }
+    },
+    "ssoManaged": "Esta conta é gerida por início de sessão único. O e-mail, a função e os routers seguem os grupos do fornecedor de identidade em cada início de sessão; altere o mapeamento de grupos em Definições › Segurança.",
+    "suspended": "Esta conta está suspensa: o último início de sessão único foi recusado porque os seus grupos não correspondem a nenhuma função. A função e os routers apresentados são os últimos conhecidos. A conta volta a funcionar após o próximo início de sessão único com êxito."
   },
   "roles": {
     "toolbarTitle": "Gerencie funções e permissões. As funções pré-integradas não podem ser modificadas.",

@@ -1356,6 +1356,45 @@
       "audit": "Auditointiloki",
       "about": "Tietoja",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Kertakirjautuminen (OIDC)",
+      "intro": "Anna käyttäjien kirjautua identiteetintarjoajasi kautta. Tilit luodaan ensimmäisellä kirjautumisella; rooli ja reitittimet määräytyvät tarjoajan lähettämistä ryhmistä. Paikalliset tilit toimivat edelleen.",
+      "enabled": "Ota kertakirjautuminen käyttöön",
+      "enabledHint": "Lisää kirjautumissivulle painikkeen “Kirjaudu kertakirjautumisella”.",
+      "issuer": "Myöntäjän URL",
+      "clientId": "Asiakkaan ID",
+      "clientSecret": "Asiakkaan salaisuus",
+      "secretKept": "Tallennettu — jätä tyhjäksi säilyttääksesi sen",
+      "secretNone": "Ei mitään (julkinen asiakas, PKCE)",
+      "removeSecret": "Poista tallennettu salaisuus",
+      "redirectUri": "Uudelleenohjauksen URI",
+      "redirectUriHint": "Rekisteröi tämä osoite identiteetintarjoajalla sallituksi uudelleenohjaukseksi.",
+      "groupsClaim": "Ryhmien claim",
+      "groupsClaimHint": "ID-tokenin claim, joka luettelee käyttäjän ryhmät.",
+      "defaultRole": "Rooli, kun mikään ryhmä ei täsmää",
+      "defaultRoleNone": "Ei mitään — hylkää kirjautuminen",
+      "defaultRoleHint": "Kun rooli on asetettu, käyttäjät, joilla ei ole yhdistettyä ryhmää, saavat sen kaikille reitittimille.",
+      "mappings": "Ryhmien yhdistäminen",
+      "mappingsHint": "Ensimmäinen täsmäävä sääntö antaa roolin; kaikki täsmäävät säännöt yhdessä antavat reitittimet. Sääntö ilman reititintä antaa kaikki reitittimet. Rooli ja reitittimet päivittyvät jokaisella kirjautumisella.",
+      "noMappings": "Ei vielä sääntöjä: kukaan ei voi kirjautua, ellei oletusroolia ole asetettu.",
+      "group": "Identiteetintarjoajan ryhmä",
+      "role": "Rooli",
+      "allRouters": "Kaikki reitittimet",
+      "addRule": "Lisää sääntö",
+      "removeRule": "Poista ryhmän {{group}} sääntö",
+      "save": "Tallenna",
+      "test": "Testaa yhteys",
+      "saved": "Kertakirjautumisen asetukset tallennettu.",
+      "testOk": "{{issuer}} vastaa ja julkaisee kelvollisen discovery-dokumentin.",
+      "errors": {
+        "loadFailed": "Kertakirjautumisen asetuksia ei voitu ladata",
+        "saveFailed": "Kertakirjautumisen asetuksia ei voitu tallentaa",
+        "testFailed": "Identiteetintarjoajaa ei tavoitettu"
+      },
+      "sessionMaxHours": "Istunnon pituus (tuntia)",
+      "sessionMaxHoursHint": "Kun identiteetintarjoajalle kirjautumisesta on kulunut näin monta tuntia, käyttäjien on kirjauduttava sinne uudelleen. Ryhmämuutokset ja poistot tarjoajalla tulevat silloin voimaan (jo avoin istunto voi kestää enintään tunnin pidempään). 1–720.",
+      "publicUrlWarning": "Uudelleenohjauksen URI käyttää localhostia, mutta et ole tällä koneella. Aseta ensin julkinen URL kohdassa Asetukset › Yleiset (CLI: routerly service configure --public-url) ja rekisteröi sitten tässä näkyvä uudelleenohjauksen URI identiteetintarjoajalla."
     }
   },
   "routers": {
@@ -2790,6 +2829,18 @@
       "verify": "Vahvista",
       "useAuthenticatorInstead": "Käytä tunnistautumissovellusta sen sijaan",
       "useBackupInstead": "Käytä varakoodia sen sijaan"
+    },
+    "sso": {
+      "button": "Kirjaudu kertakirjautumisella",
+      "or": "tai",
+      "failed": "Kertakirjautuminen epäonnistui",
+      "errors": {
+        "sso_unreachable": "Identiteetintarjoaja ei vastaa. Yritä uudelleen muutaman minuutin kuluttua tai ota yhteyttä ylläpitäjään.",
+        "sso_no_group": "Identiteetintarjoajasi ryhmiä ei ole yhdistetty mihinkään rooliin. Pyydä ylläpitäjää antamaan sinulle käyttöoikeus.",
+        "sso_disabled": "Kertakirjautuminen ei ole käytössä.",
+        "sso_reauth_required": "Kertakirjautumisistuntosi on päättynyt. Kirjaudu uudelleen identiteetintarjoajasi kautta.",
+        "account_suspended": "Tämä tili on jäädytetty: sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Ota yhteyttä ylläpitäjään."
+      }
     }
   },
   "setup": {
@@ -3262,7 +3313,11 @@
     "errors": {
       "loadFailed": "Käyttäjien lataaminen epäonnistui",
       "addFailed": "Virhe"
-    }
+    },
+    "ssoBadge": "Kertakirjautuminen",
+    "ssoBadgeHint": "Luotu kertakirjautumisella: ei voi kirjautua salasanalla.",
+    "suspendedBadge": "Jäädytetty",
+    "suspendedHint": "Sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Se ei voi käyttää Routerlyä, ennen kuin se kirjautuu uudelleen yhdistetyllä ryhmällä."
   },
   "userEdit": {
     "title": "Muokkaa käyttäjää",
@@ -3277,7 +3332,9 @@
     "errors": {
       "loadFailed": "Käyttäjän lataaminen epäonnistui",
       "saveFailed": "Tallennus epäonnistui"
-    }
+    },
+    "ssoManaged": "Tätä tiliä hallitaan kertakirjautumisella. Sähköposti, rooli ja reitittimet seuraavat identiteetintarjoajan ryhmiä jokaisella kirjautumisella; muuta ryhmien yhdistämistä kohdassa Asetukset › Turvallisuus.",
+    "suspended": "Tämä tili on jäädytetty: viimeinen kertakirjautuminen hylättiin, koska sen ryhmät eivät täsmää mihinkään rooliin. Näytetty rooli ja reitittimet ovat viimeksi tiedetyt. Tili toimii taas seuraavan onnistuneen kertakirjautumisen jälkeen."
   },
   "roles": {
     "toolbarTitle": "Hallitse rooleja ja käyttöoikeuksia. Sisäänrakennettuja rooleja ei voi muokata.",

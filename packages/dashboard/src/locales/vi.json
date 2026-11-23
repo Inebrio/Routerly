@@ -1356,6 +1356,45 @@
       "audit": "Nhật ký kiểm toán",
       "about": "Giới thiệu",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Đăng nhập một lần (OIDC)",
+      "intro": "Cho phép mọi người đăng nhập bằng nhà cung cấp danh tính của bạn. Tài khoản được tạo ở lần đăng nhập đầu tiên; vai trò và router lấy từ các nhóm do nhà cung cấp gửi. Tài khoản cục bộ vẫn hoạt động bình thường.",
+      "enabled": "Bật đăng nhập một lần",
+      "enabledHint": "Thêm nút “Đăng nhập bằng SSO” vào trang đăng nhập.",
+      "issuer": "URL nhà phát hành (Issuer)",
+      "clientId": "ID máy khách",
+      "clientSecret": "Khóa bí mật của máy khách",
+      "secretKept": "Đã lưu — để trống để giữ nguyên",
+      "secretNone": "Không có (máy khách công khai, PKCE)",
+      "removeSecret": "Xóa khóa bí mật đã lưu",
+      "redirectUri": "URI chuyển hướng",
+      "redirectUriHint": "Hãy đăng ký địa chỉ này với nhà cung cấp danh tính làm địa chỉ chuyển hướng được phép.",
+      "groupsClaim": "Claim nhóm",
+      "groupsClaimHint": "Claim của ID token liệt kê các nhóm của người dùng.",
+      "defaultRole": "Vai trò khi không có nhóm nào khớp",
+      "defaultRoleNone": "Không có — từ chối đăng nhập",
+      "defaultRoleHint": "Khi đã đặt vai trò, người dùng không có nhóm được ánh xạ sẽ nhận vai trò đó trên mọi router.",
+      "mappings": "Ánh xạ nhóm",
+      "mappingsHint": "Quy tắc khớp đầu tiên cấp vai trò; tất cả quy tắc khớp cùng nhau cấp các router. Quy tắc không có router sẽ cấp mọi router. Vai trò và router được cập nhật ở mỗi lần đăng nhập.",
+      "noMappings": "Chưa có quy tắc nào: không ai đăng nhập được trừ khi đã đặt vai trò mặc định.",
+      "group": "Nhóm của nhà cung cấp danh tính",
+      "role": "Vai trò",
+      "allRouters": "Tất cả router",
+      "addRule": "Thêm quy tắc",
+      "removeRule": "Xóa quy tắc cho {{group}}",
+      "save": "Lưu",
+      "test": "Kiểm tra kết nối",
+      "saved": "Đã lưu cài đặt đăng nhập một lần.",
+      "testOk": "{{issuer}} phản hồi và công bố tài liệu discovery hợp lệ.",
+      "errors": {
+        "loadFailed": "Không thể tải cài đặt đăng nhập một lần",
+        "saveFailed": "Không thể lưu cài đặt đăng nhập một lần",
+        "testFailed": "Không thể kết nối tới nhà cung cấp danh tính"
+      },
+      "sessionMaxHours": "Thời lượng phiên (giờ)",
+      "sessionMaxHoursHint": "Sau số giờ này kể từ lần đăng nhập vào nhà cung cấp danh tính, mọi người phải đăng nhập lại ở đó. Các thay đổi và việc xóa nhóm tại nhà cung cấp có hiệu lực vào lúc đó (phiên đang mở có thể kéo dài thêm tối đa một giờ). Từ 1 đến 720.",
+      "publicUrlWarning": "URI chuyển hướng đang dùng localhost, nhưng bạn không ở trên máy này. Hãy đặt URL công khai trước tại Cài đặt › Chung (CLI: routerly service configure --public-url), rồi đăng ký URI chuyển hướng hiển thị ở đây với nhà cung cấp danh tính."
     }
   },
   "routers": {
@@ -2790,6 +2829,18 @@
       "verify": "Xác minh",
       "useAuthenticatorInstead": "Sử dụng ứng dụng xác thực thay thế",
       "useBackupInstead": "Sử dụng mã sao lưu thay thế"
+    },
+    "sso": {
+      "button": "Đăng nhập bằng SSO",
+      "or": "hoặc",
+      "failed": "Đăng nhập một lần thất bại",
+      "errors": {
+        "sso_unreachable": "Nhà cung cấp danh tính không phản hồi. Hãy thử lại sau vài phút hoặc liên hệ quản trị viên của bạn.",
+        "sso_no_group": "Các nhóm nhà cung cấp danh tính của bạn chưa được ánh xạ tới vai trò nào. Hãy nhờ quản trị viên cấp quyền truy cập cho bạn.",
+        "sso_disabled": "Đăng nhập một lần chưa được bật.",
+        "sso_reauth_required": "Phiên đăng nhập một lần của bạn đã kết thúc. Hãy đăng nhập lại bằng nhà cung cấp danh tính của bạn.",
+        "account_suspended": "Tài khoản này bị tạm ngưng: các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Hãy hỏi quản trị viên của bạn."
+      }
     }
   },
   "setup": {
@@ -3262,7 +3313,11 @@
     "errors": {
       "loadFailed": "Không thể tải người dùng",
       "addFailed": "Lỗi"
-    }
+    },
+    "ssoBadge": "Đăng nhập một lần",
+    "ssoBadgeHint": "Được tạo bởi đăng nhập một lần: không thể đăng nhập bằng mật khẩu.",
+    "suspendedBadge": "Bị tạm ngưng",
+    "suspendedHint": "Các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Tài khoản không thể dùng Routerly cho đến khi đăng nhập lại với một nhóm đã được ánh xạ."
   },
   "userEdit": {
     "title": "Chỉnh sửa người dùng",
@@ -3277,7 +3332,9 @@
     "errors": {
       "loadFailed": "Không thể tải người dùng",
       "saveFailed": "Không thể lưu"
-    }
+    },
+    "ssoManaged": "Tài khoản này được quản lý bằng đăng nhập một lần. Email, vai trò và router theo các nhóm của nhà cung cấp danh tính ở mỗi lần đăng nhập; hãy thay đổi ánh xạ nhóm tại Cài đặt › Bảo mật.",
+    "suspended": "Tài khoản này bị tạm ngưng: lần đăng nhập một lần gần nhất bị từ chối vì các nhóm không khớp với vai trò nào. Vai trò và router hiển thị là giá trị đã biết gần nhất. Tài khoản hoạt động lại sau lần đăng nhập một lần thành công tiếp theo."
   },
   "roles": {
     "toolbarTitle": "Quản lý vai trò và quyền. Các vai trò được xây dựng không thể được sửa đổi.",

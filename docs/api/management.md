@@ -39,6 +39,27 @@ POST /api/auth/login
 - `token` - short-lived JWT (1 hour). Use as `Authorization: Bearer <token>` on all other endpoints.
 - `refreshToken` - opaque token used to obtain new access tokens without re-entering credentials. Store securely; see [POST /api/auth/refresh](#refresh). Rotates on every use.
 
+### Single sign-on
+
+OIDC login (authorization code + PKCE). Public routes, enabled by [`PUT /api/sso/config`](#sso-config):
+
+| Route | Description |
+|-------|-------------|
+| `GET /api/auth/sso/config` | `{ "enabled": true }`: whether to show the SSO button |
+| `GET /api/auth/sso/start?return=<url>` | Redirects to the identity provider. `return` is a dashboard path (`/dashboard/...`) or a loopback address (`http://127.0.0.1:PORT/...`, for the CLI); nothing else is accepted |
+| `GET /api/auth/sso/callback` | Registered at the provider. Checks state, signature (RS256/ES256 against the provider's JWKS), issuer, audience, expiry and nonce, creates or updates the account, then redirects to `return` with `?sso_ticket=…` or `?sso_error=<code>&sso_message=…` |
+| `POST /api/auth/sso/exchange` `{ "ticket" }` | Single use, 60 seconds. Same answer as login (`token`, `refreshToken`, `user`) |
+
+Codes: `sso_disabled` (404), `sso_failed` (401/502), `sso_no_group` (user's groups map to no role; shown on `return`; an existing account is suspended), `sso_unreachable` (the provider did not answer: on `return` for `start` and `callback`, 502 for `POST /api/sso/test`), `sso_managed` (422: `PUT /api/users/:id` on an SSO account, whose role and routers come from the groups), `account_suspended` (401: the account's login was refused, so sessions, refresh and personal tokens stop until the next successful SSO login), `sso_reauth_required` (401 on `POST /api/auth/refresh`: SSO switched off or the provider login is older than `sessionMaxHours`; sign in again), `rate_limited` (429 with `Retry-After`: more than 30 requests a minute from one IP on `start`, `callback`, `exchange`), `sso_busy` (503: too many logins in progress).
+
+#### SSO configuration {#sso-config}
+
+| Route | Permission | Description |
+|-------|-----------|-------------|
+| `GET /api/sso/config` | `settings:read` | Config without the secret (`clientSecretSet`), plus `redirectUri`, `sessionMaxHours` (default 12) and `publicUrlWarning` (`true` when the redirect URI uses localhost and the caller is not on the service machine) |
+| `PUT /api/sso/config` | `settings:write` | Whole config: `enabled`, `issuer`, `clientId`, `clientSecret` (omitted = keep, `""` = remove), `groupsClaim`, `defaultRoleId`, `sessionMaxHours` (1-720), `mappings[{ group, roleId, routerIds }]`. 422 with `fields[]` for an unknown role or router, or a role with permissions the caller does not hold. Audit `sso:config` |
+| `POST /api/sso/test` `{ issuer? }` | `settings:write` | Fetches the discovery document (3 s). Provider down: 502 `sso_unreachable` |
+
 ### Refresh
 
 ```

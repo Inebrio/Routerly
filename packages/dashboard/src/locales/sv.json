@@ -1356,6 +1356,45 @@
       "audit": "Granskningslogg",
       "about": "Om",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Enkel inloggning (OIDC)",
+      "intro": "Låt användare logga in med din identitetsleverantör. Konton skapas vid första inloggningen; roll och routrar kommer från de grupper som leverantören skickar. Lokala konton fortsätter att fungera.",
+      "enabled": "Aktivera enkel inloggning",
+      "enabledHint": "Lägger till en knapp ”Logga in med enkel inloggning” på inloggningssidan.",
+      "issuer": "Issuer-URL",
+      "clientId": "Klient-ID",
+      "clientSecret": "Klienthemlighet",
+      "secretKept": "Sparad — lämna tomt för att behålla den",
+      "secretNone": "Ingen (publik klient, PKCE)",
+      "removeSecret": "Ta bort den sparade hemligheten",
+      "redirectUri": "Redirect-URI",
+      "redirectUriHint": "Registrera den här adressen hos identitetsleverantören som en tillåten omdirigering.",
+      "groupsClaim": "Gruppanspråk",
+      "groupsClaimHint": "Anspråket i ID-token som listar användarens grupper.",
+      "defaultRole": "Roll när ingen grupp matchar",
+      "defaultRoleNone": "Ingen — avvisa inloggningen",
+      "defaultRoleHint": "Med en roll angiven får användare utan mappad grupp den på varje router.",
+      "mappings": "Gruppmappning",
+      "mappingsHint": "Den första matchande regeln ger rollen; alla matchande regler tillsammans ger routrarna. En regel utan router ger alla routrar. Roll och routrar uppdateras vid varje inloggning.",
+      "noMappings": "Ingen regel ännu: ingen kan logga in om inte en standardroll är angiven.",
+      "group": "Identitetsleverantörens grupp",
+      "role": "Roll",
+      "allRouters": "Alla routrar",
+      "addRule": "Lägg till regel",
+      "removeRule": "Ta bort regeln för {{group}}",
+      "save": "Spara",
+      "test": "Testa anslutning",
+      "saved": "Inställningarna för enkel inloggning har sparats.",
+      "testOk": "{{issuer}} svarar och publicerar ett giltigt discovery-dokument.",
+      "errors": {
+        "loadFailed": "Det gick inte att läsa in inställningarna för enkel inloggning",
+        "saveFailed": "Det gick inte att spara inställningarna för enkel inloggning",
+        "testFailed": "Det gick inte att nå identitetsleverantören"
+      },
+      "sessionMaxHours": "Sessionslängd (timmar)",
+      "sessionMaxHoursHint": "Efter så många timmar från inloggningen hos identitetsleverantören måste användare logga in där igen. Gruppändringar och borttagningar hos leverantören träder då i kraft (den redan öppna sessionen kan vara upp till en timme till). Från 1 till 720.",
+      "publicUrlWarning": "Redirect-URI:n använder localhost, men du sitter inte på den här datorn. Ange först den publika URL:en i Inställningar › Allmänt (CLI: routerly service configure --public-url) och registrera sedan redirect-URI:n som visas här hos identitetsleverantören."
     }
   },
   "routers": {
@@ -2790,6 +2829,18 @@
       "verify": "Verifiera",
       "useAuthenticatorInstead": "Använd autentiserarapp istället",
       "useBackupInstead": "Använd en säkerhetskod istället"
+    },
+    "sso": {
+      "button": "Logga in med enkel inloggning",
+      "or": "eller",
+      "failed": "Enkel inloggning misslyckades",
+      "errors": {
+        "sso_unreachable": "Identitetsleverantören svarar inte. Försök igen om några minuter eller kontakta din administratör.",
+        "sso_no_group": "Grupperna från din identitetsleverantör är inte mappade till någon roll. Be din administratör ge dig åtkomst.",
+        "sso_disabled": "Enkel inloggning är inte aktiverad.",
+        "sso_reauth_required": "Din session för enkel inloggning har avslutats. Logga in igen med din identitetsleverantör.",
+        "account_suspended": "Det här kontot är spärrat: identitetsleverantörens grupper matchar inte längre någon roll. Fråga din administratör."
+      }
     }
   },
   "setup": {
@@ -3262,7 +3313,11 @@
     "errors": {
       "loadFailed": "Misslyckades att ladda användare",
       "addFailed": "Fel"
-    }
+    },
+    "ssoBadge": "Enkel inloggning",
+    "ssoBadgeHint": "Skapat via enkel inloggning: det kan inte logga in med lösenord.",
+    "suspendedBadge": "Spärrat",
+    "suspendedHint": "Identitetsleverantörens grupper matchar inte längre någon roll. Kontot kan inte använda Routerly förrän det loggar in igen med en mappad grupp."
   },
   "userEdit": {
     "title": "Redigera användare",
@@ -3277,7 +3332,9 @@
     "errors": {
       "loadFailed": "Misslyckades att ladda användare",
       "saveFailed": "Misslyckades att spara"
-    }
+    },
+    "ssoManaged": "Det här kontot hanteras via enkel inloggning. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra gruppmappningen i Inställningar › Säkerhet.",
+    "suspended": "Det här kontot är spärrat: den senaste inloggningen med enkel inloggning avvisades eftersom dess grupper inte matchar någon roll. Visad roll och routrar är de senast kända. Kontot fungerar igen efter nästa lyckade inloggning med enkel inloggning."
   },
   "roles": {
     "toolbarTitle": "Hantera roller och behörigheter. Inbyggda roller kan inte ändras.",

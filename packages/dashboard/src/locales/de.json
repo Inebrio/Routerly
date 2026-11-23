@@ -1356,6 +1356,45 @@
       "audit": "Audit-Log",
       "about": "Über",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Einmalanmeldung (OIDC)",
+      "intro": "Lassen Sie Personen sich über Ihren Identitätsanbieter anmelden. Konten werden bei der ersten Anmeldung angelegt; Rolle und Router stammen aus den Gruppen, die der Anbieter sendet. Lokale Konten funktionieren weiterhin.",
+      "enabled": "Einmalanmeldung aktivieren",
+      "enabledHint": "Fügt der Anmeldeseite die Schaltfläche „Mit Einmalanmeldung anmelden“ hinzu.",
+      "issuer": "Aussteller-URL",
+      "clientId": "Client-ID",
+      "clientSecret": "Client-Geheimnis",
+      "secretKept": "Gespeichert — leer lassen, um es beizubehalten",
+      "secretNone": "Keines (öffentlicher Client, PKCE)",
+      "removeSecret": "Gespeichertes Geheimnis entfernen",
+      "redirectUri": "Weiterleitungs-URI",
+      "redirectUriHint": "Registrieren Sie diese Adresse beim Identitätsanbieter als erlaubte Weiterleitung.",
+      "groupsClaim": "Gruppen-Claim",
+      "groupsClaimHint": "Claim des ID-Tokens, der die Gruppen des Benutzers auflistet.",
+      "defaultRole": "Rolle, wenn keine Gruppe passt",
+      "defaultRoleNone": "Keine — Anmeldung ablehnen",
+      "defaultRoleHint": "Ist eine Rolle gesetzt, erhalten Benutzer ohne zugeordnete Gruppe diese auf jedem Router.",
+      "mappings": "Gruppenzuordnung",
+      "mappingsHint": "Die erste passende Regel vergibt die Rolle; alle passenden Regeln zusammen vergeben die Router. Eine Regel ohne Router gilt für alle Router. Rolle und Router werden bei jeder Anmeldung aktualisiert.",
+      "noMappings": "Noch keine Regel: Niemand kann sich anmelden, solange keine Standardrolle gesetzt ist.",
+      "group": "Gruppe des Identitätsanbieters",
+      "role": "Rolle",
+      "allRouters": "Alle Router",
+      "addRule": "Regel hinzufügen",
+      "removeRule": "Regel für {{group}} entfernen",
+      "save": "Speichern",
+      "test": "Verbindung testen",
+      "saved": "Einstellungen für die Einmalanmeldung gespeichert.",
+      "testOk": "{{issuer}} antwortet und veröffentlicht ein gültiges Discovery-Dokument.",
+      "errors": {
+        "loadFailed": "Die Einstellungen für die Einmalanmeldung konnten nicht geladen werden",
+        "saveFailed": "Die Einstellungen für die Einmalanmeldung konnten nicht gespeichert werden",
+        "testFailed": "Der Identitätsanbieter war nicht erreichbar"
+      },
+      "sessionMaxHours": "Sitzungsdauer (Stunden)",
+      "sessionMaxHoursHint": "Nach dieser Anzahl von Stunden seit der Anmeldung beim Identitätsanbieter müssen sich Personen dort erneut anmelden. Gruppenänderungen und Entfernungen beim Anbieter werden dann wirksam (die bereits geöffnete Sitzung kann bis zu eine Stunde länger gelten). Von 1 bis 720.",
+      "publicUrlWarning": "Die Weiterleitungs-URI verwendet localhost, Sie befinden sich aber nicht auf diesem Rechner. Legen Sie zuerst die öffentliche URL unter Einstellungen › Allgemein fest (CLI: routerly service configure --public-url) und registrieren Sie dann die hier angezeigte Weiterleitungs-URI beim Identitätsanbieter."
     }
   },
   "routers": {
@@ -2790,6 +2829,18 @@
       "verify": "Verifizieren",
       "useAuthenticatorInstead": "Stattdessen Authenticator-App verwenden",
       "useBackupInstead": "Stattdessen Backup-Code verwenden"
+    },
+    "sso": {
+      "button": "Mit Einmalanmeldung anmelden",
+      "or": "oder",
+      "failed": "Einmalanmeldung fehlgeschlagen",
+      "errors": {
+        "sso_unreachable": "Der Identitätsanbieter antwortet nicht. Versuchen Sie es in einigen Minuten erneut oder wenden Sie sich an Ihren Administrator.",
+        "sso_no_group": "Ihre Gruppen beim Identitätsanbieter sind keiner Rolle zugeordnet. Bitten Sie Ihren Administrator, Ihnen Zugriff zu geben.",
+        "sso_disabled": "Die Einmalanmeldung ist nicht aktiviert.",
+        "sso_reauth_required": "Ihre Sitzung der Einmalanmeldung ist abgelaufen. Melden Sie sich erneut über Ihren Identitätsanbieter an.",
+        "account_suspended": "Dieses Konto ist gesperrt: Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Wenden Sie sich an Ihren Administrator."
+      }
     }
   },
   "setup": {
@@ -3262,7 +3313,11 @@
     "errors": {
       "loadFailed": "Benutzer konnten nicht geladen werden",
       "addFailed": "Fehler"
-    }
+    },
+    "ssoBadge": "Einmalanmeldung",
+    "ssoBadgeHint": "Per Einmalanmeldung erstellt: Anmeldung mit Passwort nicht möglich.",
+    "suspendedBadge": "Gesperrt",
+    "suspendedHint": "Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Das Konto kann Routerly erst wieder nutzen, wenn es sich erneut mit einer zugeordneten Gruppe anmeldet."
   },
   "userEdit": {
     "title": "Benutzer bearbeiten",
@@ -3277,7 +3332,9 @@
     "errors": {
       "loadFailed": "Benutzer konnte nicht geladen werden",
       "saveFailed": "Speichern fehlgeschlagen"
-    }
+    },
+    "ssoManaged": "Dieses Konto wird über die Einmalanmeldung verwaltet. E-Mail, Rolle und Router folgen bei jeder Anmeldung den Gruppen des Identitätsanbieters; ändern Sie die Gruppenzuordnung unter Einstellungen › Sicherheit.",
+    "suspended": "Dieses Konto ist gesperrt: Die letzte Einmalanmeldung wurde abgelehnt, weil die Gruppen zu keiner Rolle passen. Angezeigt werden die zuletzt bekannte Rolle und Router. Nach der nächsten erfolgreichen Einmalanmeldung funktioniert es wieder."
   },
   "roles": {
     "toolbarTitle": "Rollen und Berechtigungen verwalten. Integrierte Rollen können nicht geändert werden.",

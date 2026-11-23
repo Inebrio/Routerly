@@ -1356,6 +1356,45 @@
       "audit": "Audit Jurnalı",
       "about": "Haqqında",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Vahid giriş (OIDC)",
+      "intro": "İnsanlar identifikasiya provayderiniz vasitəsilə daxil ola bilsin. Hesablar ilk girişdə yaradılır; rol və routerlər provayderin göndərdiyi qruplardan götürülür. Yerli hesablar işləməyə davam edir.",
+      "enabled": "Vahid girişi aktiv et",
+      "enabledHint": "Giriş səhifəsinə “Vahid giriş ilə daxil ol” düyməsi əlavə edir.",
+      "issuer": "Emitent URL",
+      "clientId": "Müştəri ID",
+      "clientSecret": "Müştəri sirri",
+      "secretKept": "Saxlanılıb — saxlamaq üçün boş buraxın",
+      "secretNone": "Yoxdur (açıq müştəri, PKCE)",
+      "removeSecret": "Saxlanılmış sirri sil",
+      "redirectUri": "Yönləndirmə URI",
+      "redirectUriHint": "Bu ünvanı identifikasiya provayderində icazə verilən yönləndirmə kimi qeydiyyatdan keçirin.",
+      "groupsClaim": "Qruplar claim-i",
+      "groupsClaimHint": "İstifadəçinin qruplarını sadalayan ID token claim-i.",
+      "defaultRole": "Heç bir qrup uyğun gəlmədikdə rol",
+      "defaultRoleNone": "Yoxdur — girişdən imtina et",
+      "defaultRoleHint": "Rol təyin edildikdə, heç bir qrupu uyğun gəlməyən istifadəçilər onu hər routerdə alır.",
+      "mappings": "Qrup xəritələməsi",
+      "mappingsHint": "İlk uyğun gələn qayda rolu verir; bütün uyğun gələn qaydalar birlikdə routerləri verir. Routeri olmayan qayda bütün routerləri verir. Rol və routerlər hər girişdə yenilənir.",
+      "noMappings": "Hələ qayda yoxdur: standart rol təyin edilməyibsə, heç kim daxil ola bilməz.",
+      "group": "İdentifikasiya provayderi qrupu",
+      "role": "Rol",
+      "allRouters": "Bütün routerlər",
+      "addRule": "Qayda əlavə et",
+      "removeRule": "{{group}} üçün qaydanı sil",
+      "save": "Saxla",
+      "test": "Bağlantını yoxla",
+      "saved": "Vahid giriş parametrləri saxlanıldı.",
+      "testOk": "{{issuer}} cavab verir və etibarlı kəşf sənədi dərc edir.",
+      "errors": {
+        "loadFailed": "Vahid giriş parametrlərini yükləmək mümkün olmadı",
+        "saveFailed": "Vahid giriş parametrlərini saxlamaq mümkün olmadı",
+        "testFailed": "İdentifikasiya provayderinə qoşulmaq mümkün olmadı"
+      },
+      "sessionMaxHours": "Sessiya müddəti (saat)",
+      "sessionMaxHoursHint": "İdentifikasiya provayderində girişdən bu qədər saat keçdikdən sonra insanlar orada yenidən daxil olmalıdır. Provayderdəki qrup dəyişiklikləri və silinmələr o zaman qüvvəyə minir (açıq sessiya bir saata qədər daha davam edə bilər). 1-dən 720-yə qədər.",
+      "publicUrlWarning": "Yönləndirmə URI localhost istifadə edir, lakin siz bu maşında deyilsiniz. Əvvəlcə Parametrlər › Ümumi bölməsində Açıq URL təyin edin (CLI: routerly service configure --public-url), sonra burada göstərilən Yönləndirmə URI-ni identifikasiya provayderində qeydiyyatdan keçirin."
     }
   },
   "routers": {
@@ -2790,6 +2829,18 @@
       "verify": "Doğrula",
       "useAuthenticatorInstead": "Əvəzinə autentifikator tətbiqi istifadə et",
       "useBackupInstead": "Əvəzinə ehtiyat kod istifadə et"
+    },
+    "sso": {
+      "button": "Vahid giriş ilə daxil ol",
+      "or": "və ya",
+      "failed": "Vahid giriş uğursuz oldu",
+      "errors": {
+        "sso_unreachable": "İdentifikasiya provayderi cavab vermir. Bir neçə dəqiqə sonra yenidən cəhd edin və ya administratorla əlaqə saxlayın.",
+        "sso_no_group": "İdentifikasiya provayderi qruplarınız heç bir rola uyğunlaşdırılmayıb. Administratordan sizə giriş verməsini xahiş edin.",
+        "sso_disabled": "Vahid giriş aktiv deyil.",
+        "sso_reauth_required": "Vahid giriş sessiyanız başa çatıb. İdentifikasiya provayderinizlə yenidən daxil olun.",
+        "account_suspended": "Bu hesab dayandırılıb: identifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Administratora müraciət edin."
+      }
     }
   },
   "setup": {
@@ -3262,7 +3313,11 @@
     "errors": {
       "loadFailed": "İstifadəçiləri yükləmək alınmadı",
       "addFailed": "Xəta"
-    }
+    },
+    "ssoBadge": "Vahid giriş",
+    "ssoBadgeHint": "Vahid giriş ilə yaradılıb: parolla daxil ola bilməz.",
+    "suspendedBadge": "Dayandırılıb",
+    "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz."
   },
   "userEdit": {
     "title": "İstifadəçini Redaktə Et",
@@ -3277,7 +3332,9 @@
     "errors": {
       "loadFailed": "İstifadəçini yükləmək alınmadı",
       "saveFailed": "Saxlamaq alınmadı"
-    }
+    },
+    "ssoManaged": "Bu hesab vahid giriş ilə idarə olunur. E-poçt, rol və routerlər hər girişdə identifikasiya provayderi qruplarını izləyir; qrup xəritələməsini Parametrlər › Təhlükəsizlik bölməsində dəyişin.",
+    "suspended": "Bu hesab dayandırılıb: son vahid giriş qrupları heç bir rola uyğun gəlmədiyi üçün rədd edilib. Göstərilən rol və routerlər sonuncu məlum olanlardır. Növbəti uğurlu vahid girişdən sonra yenidən işləyəcək."
   },
   "roles": {
     "toolbarTitle": "Rolları və icazələri idarə edin. Daxili rollar dəyişdirilə bilməz.",
