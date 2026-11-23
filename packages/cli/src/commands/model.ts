@@ -820,8 +820,8 @@ Examples:
       const updatedCost: Partial<TokenCost> = {
         ...(inputPerMillion !== undefined ? { inputPerMillion } : {}),
         ...(outputPerMillion !== undefined ? { outputPerMillion } : {}),
-        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : opts.cachePrice !== '' && existing.cost?.cachePerMillion !== undefined ? { cachePerMillion: existing.cost.cachePerMillion } : {}),
-        ...(opts.cacheWritePrice ? { cacheWritePerMillion: parseFloat(opts.cacheWritePrice) } : opts.cacheWritePrice !== '' && existing.cost?.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: existing.cost.cacheWritePerMillion } : {}),
+        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : {}),
+        ...(opts.cacheWritePrice ? { cacheWritePerMillion: parseFloat(opts.cacheWritePrice) } : {}),
         ...(pricingTiers?.length ? { pricingTiers } : pricingTiers === undefined && existing.cost?.pricingTiers?.length ? { pricingTiers: existing.cost.pricingTiers } : {}),
       };
 

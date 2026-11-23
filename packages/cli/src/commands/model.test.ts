@@ -840,11 +840,11 @@ describe('routerly model edit', () => {
     expect(putBody['cacheWritePerMillion']).toBe(2.5);
   });
 
-  it('edit keeps the stored cacheWritePerMillion when the flag is absent', async () => {
+  it('edit does not resend the stored cacheWritePerMillion when the flag is absent', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseModel, cost: { inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 6 } }]).mockResolvedValueOnce({});
     await run('edit', 'gpt-4o', '--input-price', '4');
     const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
-    expect(putBody['cacheWritePerMillion']).toBe(6);
+    expect(putBody['cacheWritePerMillion']).toBeUndefined();
   });
 
   it('--cache-write-price "" resets cacheWritePerMillion to the catalog value', async () => {
