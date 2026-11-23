@@ -215,7 +215,8 @@
         "performance": "성능 정책",
         "fairness": "공정성 정책",
         "cheapest": "가장 저렴한 정책",
-        "model-preference": "모델 기본 설정 정책"
+        "model-preference": "모델 기본 설정 정책",
+        "quota-first": "quota-first 정책"
       },
       "descriptions": {
         "context": "사용 가능한 문맥 윈도우를 기반으로 모델에 점수를 매깁니다. 문맥 윈도우가 예상 요청 길이보다 작은 모델에 0을 할당하여 잘림 오류를 방지합니다.",
@@ -228,7 +229,8 @@
         "fairness": "최근에 더 많은 성공적인 호출을 받은 모델에 페널티를 주어 트래픽을 균등하게 배포합니다. 단일 모델에 부하가 집중되는 것을 방지하는 소프트 라운드 로빈 역할을 합니다.",
         "budget-remaining": "모든 구성된 제한에 걸친 남은 예산 여유를 기반으로 모델에 점수를 매깁니다. 임계값에 도달하기 전에 더 많은 여유가 있는 모델을 선호하므로 소비를 사전에 분산합니다.",
         "semantic-intent": "임베딩을 사용하여 의미론적 의도로 요청을 분류하고 후보자 풀을 해당 의도로 매핑된 모델로 제한합니다. 신뢰도가 높은 일치는 풀을 하드 필터합니다. 모호한 일치는 상위 2개 풀을 병합합니다. 알 수 없는 요청은 모든 후보를 통과시킵니다.",
-        "model-preference": "클라이언트가 특정 모델을 요청할 때(routerly/ada 아님) 해당 모델에 구성 가능한 보너스 점수를 부여합니다. 기본 설정이 표현되지 않으면 정책은 기권합니다. 리스트의 위치는 기본 설정이 다른 정책에 대해 얼마나 많은 무게를 가지는지를 제어합니다."
+        "model-preference": "클라이언트가 특정 모델을 요청할 때(routerly/ada 아님) 해당 모델에 구성 가능한 보너스 점수를 부여합니다. 기본 설정이 표현되지 않으면 정책은 기권합니다. 리스트의 위치는 기본 설정이 다른 정책에 대해 얼마나 많은 무게를 가지는지를 제어합니다.",
+        "quota-first": "연결에 무료 할당량이 남은 모델을 우선합니다. 소진되면 모델은 기본 점수를 받거나 제외됩니다."
       },
       "selectModel": "모델 선택",
       "context": {
@@ -257,6 +259,12 @@
         "pseudoCounts": "의사 카운트",
         "yes": "예",
         "no": "아니요"
+      },
+      "quotaFirst": {
+        "onExhausted": "무료 할당량 소진 시",
+        "exclude": "모델 제외",
+        "base": "기본 점수",
+        "baseScore": "기본 점수 (0–1)"
       }
     },
     "securityRules": {
@@ -400,7 +408,8 @@
         "rateLimit": "요청 제한",
         "budgetRemaining": "남은 예산",
         "semanticIntent": "의미론적 의도",
-        "modelPreference": "모델 기본 설정"
+        "modelPreference": "모델 기본 설정",
+        "quotaFirst": "할당량 우선"
       },
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
@@ -2242,7 +2251,10 @@
           "origin_header": "응답 헤더",
           "origin_declared": "선언됨",
           "origin_measured": "Routerly에 의해 측정됨"
-        }
+        },
+        "freeWindow": "무료 할당량 창",
+        "freeWindowHint": "이 연결에서 무료 할당량을 담는 창으로 quota-first 정책이 읽습니다. 비어 있음 = 무료 할당량 없음.",
+        "freeWindowNone": "없음"
       }
     },
     "tree": {

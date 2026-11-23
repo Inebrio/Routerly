@@ -215,7 +215,8 @@
         "performance": "Política de rendimiento",
         "fairness": "Política de equidad",
         "cheapest": "Política de menor costo",
-        "model-preference": "Política de preferencia de modelo"
+        "model-preference": "Política de preferencia de modelo",
+        "quota-first": "Política quota-first"
       },
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
@@ -228,7 +229,8 @@
         "fairness": "Distribuye el tráfico de manera uniforme penalizando los modelos que recibieron más llamadas exitosas recientemente. Actúa como un round-robin suave para evitar que la carga se concentre en un solo modelo.",
         "budget-remaining": "Puntúa los modelos según el margen de presupuesto restante en todos los límites configurados. Prefiere los modelos con más margen antes de alcanzar sus umbrales, distribuyendo el consumo de forma proactiva.",
         "semantic-intent": "Clasifica la solicitud por intención semántica usando incrustaciones y luego restringe el grupo de candidatos a los modelos asignados a esa intención. Las coincidencias seguras filtran el grupo; las ambiguas combinan los dos mejores grupos; las desconocidas dejan pasar todos los candidatos.",
-        "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas."
+        "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas.",
+        "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se excluye."
       },
       "selectModel": "Seleccionar modelo",
       "context": {
@@ -257,6 +259,12 @@
         "pseudoCounts": "Pseudoconteos",
         "yes": "sí",
         "no": "no"
+      },
+      "quotaFirst": {
+        "onExhausted": "Cuando la cuota gratuita se agota",
+        "exclude": "Excluir el modelo",
+        "base": "Puntuación base",
+        "baseScore": "Puntuación base (0–1)"
       }
     },
     "securityRules": {
@@ -400,7 +408,8 @@
         "rateLimit": "Límite de tasa",
         "budgetRemaining": "Presupuesto restante",
         "semanticIntent": "Intención semántica",
-        "modelPreference": "Preferencia de modelo"
+        "modelPreference": "Preferencia de modelo",
+        "quotaFirst": "Cuota primero"
       },
       "systemPrompt": "instrucción del sistema",
       "responseText": "texto de la respuesta",
@@ -2242,7 +2251,10 @@
           "origin_header": "Encabezado de respuesta",
           "origin_declared": "Declarado",
           "origin_measured": "Medido por Routerly"
-        }
+        },
+        "freeWindow": "Ventana de la cuota gratuita",
+        "freeWindowHint": "Ventana de esta conexión que contiene la cuota gratuita, leída por la política quota-first. Vacío = sin cuota gratuita.",
+        "freeWindowNone": "Ninguna"
       }
     },
     "tree": {

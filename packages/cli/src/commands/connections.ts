@@ -47,6 +47,7 @@ function printLoadedHint(label: string, sync: CatalogSyncSummary | undefined): v
 
 function printQuota(q: ProviderConnection['quota']): void {
   console.log(`  Headers: ${q?.header === false ? chalk.gray('off') : chalk.green('on')}${q?.headerMaxAgeSec ? ` (valid ${q.headerMaxAgeSec}s)` : ''}`);
+  if (q?.freeWindow) console.log(`  Free quota window: ${q.freeWindow}`);
   if (!q?.declared?.length) { console.log(chalk.gray('  Declared: none')); return; }
   for (const w of q.declared) {
     console.log(`  Declared ${w.window}: ${w.used}${w.unit === 'percent' ? '%' : `/${w.limit}`} at ${w.declaredAt}${w.resetsAt ? `, resets ${w.resetsAt}` : ''}`);

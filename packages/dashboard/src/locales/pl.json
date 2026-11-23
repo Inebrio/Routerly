@@ -215,7 +215,8 @@
         "performance": "Polityka wydajności",
         "fairness": "Polityka sprawiedliwości",
         "cheapest": "Polityka najtańszego",
-        "model-preference": "Polityka preferencji modelu"
+        "model-preference": "Polityka preferencji modelu",
+        "quota-first": "Polityka quota-first"
       },
       "descriptions": {
         "context": "Ocenia modele na podstawie dostępnego okna kontekstu. Przypisuje 0 modelom, których okno kontekstu jest mniejsze niż szacunkowa długość żądania, zapobiegając błędom obcinania.",
@@ -228,7 +229,8 @@
         "fairness": "Rozdzielą ruch równomiernie karząc modele, które niedawno otrzymały więcej pomyślnych wywołań. Działa jako miękkie round-robin, aby zapobiec skupieniu się obciążenia na jednym modelu.",
         "budget-remaining": "Ocenia modele na podstawie pozostałego zakresu budżetu we wszystkich skonfigurowanych limitach. Preferuje modele z większym miejscem przed osiągnięciem ich progów, rozłożenie konsumpcji proaktywnie.",
         "semantic-intent": "Klasyfikuje żądanie według semantycznej intencji za pomocą osadzania, a następnie ogranicza pulę kandydatów do modeli mapowanych na tę intencję. Pewne dopasowania twardy-filtrują pulę; niewyraźne dopasowania łączą pule top-2; nieznane żądania przechodzą wszystkich kandydatów.",
-        "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk."
+        "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk.",
+        "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy lub jest wykluczany."
       },
       "selectModel": "Wybierz model",
       "context": {
@@ -257,6 +259,12 @@
         "pseudoCounts": "Pseudozliczenia",
         "yes": "tak",
         "no": "nie"
+      },
+      "quotaFirst": {
+        "onExhausted": "Gdy darmowy limit się wyczerpie",
+        "exclude": "Wyklucz model",
+        "base": "Wynik bazowy",
+        "baseScore": "Wynik bazowy (0–1)"
       }
     },
     "securityRules": {
@@ -400,7 +408,8 @@
         "rateLimit": "Limit szybkości",
         "budgetRemaining": "Pozostały budżet",
         "semanticIntent": "Intencja semantyczna",
-        "modelPreference": "Preferencja modelu"
+        "modelPreference": "Preferencja modelu",
+        "quotaFirst": "Najpierw limit"
       },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
@@ -2242,7 +2251,10 @@
           "origin_header": "Nagłówek odpowiedzi",
           "origin_declared": "Zdeklarowane",
           "origin_measured": "Zmierzono przez Routerly"
-        }
+        },
+        "freeWindow": "Okno darmowego limitu",
+        "freeWindowHint": "Okno tego połączenia z darmowym limitem, odczytywane przez politykę quota-first. Puste = brak darmowego limitu.",
+        "freeWindowNone": "Brak"
       }
     },
     "tree": {

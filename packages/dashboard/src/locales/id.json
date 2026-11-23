@@ -215,7 +215,8 @@
         "performance": "Kebijakan Performa",
         "fairness": "Kebijakan Keadilan",
         "cheapest": "Kebijakan Termurah",
-        "model-preference": "Kebijakan Preferensi Model"
+        "model-preference": "Kebijakan Preferensi Model",
+        "quota-first": "Kebijakan quota-first"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari panjang permintaan yang diperkirakan, mencegah kesalahan pemotongan.",
@@ -228,7 +229,8 @@
         "fairness": "Mendistribusikan traffic secara merata dengan menghukum model yang menerima lebih banyak panggilan sukses baru-baru ini. Bertindak sebagai round-robin lembut untuk mencegah load berkonsentrasi pada satu model.",
         "budget-remaining": "Mencetak model berdasarkan ruang anggaran tersisa di seluruh batas yang dikonfigurasi. Lebih memilih model dengan lebih banyak ruang sebelum ambang mereka tercapai, menyebarkan konsumsi secara proaktif.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan intent semantik menggunakan embedding, kemudian membatasi pool kandidat ke model yang dipetakan ke intent tersebut. Kecocokan percaya diri menyaring pool dengan keras; kecocokan ambigu menggabungkan top-2 pool; permintaan tidak dikenal melewatkan semua kandidat.",
-        "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model tersebut. Ketika tidak ada preferensi yang dinyatakan, kebijakan menjauh. Posisi dalam daftar mengontrol seberapa banyak preferensi berinvestasi melawan kebijakan lain."
+        "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model tersebut. Ketika tidak ada preferensi yang dinyatakan, kebijakan menjauh. Posisi dalam daftar mengontrol seberapa banyak preferensi berinvestasi melawan kebijakan lain.",
+        "quota-first": "Memprioritaskan model yang koneksinya masih punya kuota gratis. Jika habis, model mendapat skor dasar atau dikecualikan."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -257,6 +259,12 @@
         "pseudoCounts": "Pseudo-hitungan",
         "yes": "ya",
         "no": "tidak"
+      },
+      "quotaFirst": {
+        "onExhausted": "Saat kuota gratis habis",
+        "exclude": "Kecualikan model",
+        "base": "Skor dasar",
+        "baseScore": "Skor dasar (0–1)"
       }
     },
     "securityRules": {
@@ -400,7 +408,8 @@
         "rateLimit": "Batas Laju",
         "budgetRemaining": "Anggaran Tersisa",
         "semanticIntent": "Intent Semantik",
-        "modelPreference": "Preferensi Model"
+        "modelPreference": "Preferensi Model",
+        "quotaFirst": "Kuota dulu"
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
@@ -2242,7 +2251,10 @@
           "origin_header": "Header respons",
           "origin_declared": "Dinyatakan",
           "origin_measured": "Diukur oleh Routerly"
-        }
+        },
+        "freeWindow": "Jendela kuota gratis",
+        "freeWindowHint": "Jendela koneksi ini yang berisi kuota gratis, dibaca oleh kebijakan quota-first. Kosong = tanpa kuota gratis.",
+        "freeWindowNone": "Tidak ada"
       }
     },
     "tree": {

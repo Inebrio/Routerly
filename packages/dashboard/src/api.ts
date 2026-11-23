@@ -426,7 +426,7 @@ export const testModel = (id: string): Promise<{ ok: boolean; latencyMs: number;
     .catch((e: unknown) => ({ ok: false, latencyMs: 0, error: e instanceof Error ? e.message : String(e) }));
 
 export interface RoutingPolicy {
-  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference';
+  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference' | 'quota-first';
   enabled: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;

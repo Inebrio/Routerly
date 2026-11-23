@@ -15,6 +15,7 @@ import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
+import { quotaFirstPolicy } from './policies/quota-first.js';
 import type { PolicyFn } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
@@ -56,6 +57,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'budget-remaining': budgetRemainingPolicy,
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
+  'quota-first': quotaFirstPolicy,
 };
 
 /**

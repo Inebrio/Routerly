@@ -38,7 +38,7 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 // ── Zod schemas ────────────────────────────────────────────────────────────────
 
 const routingPolicySchema = z.object({
-  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference']),
+  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-first']),
   enabled: z.boolean(),
   config: z.any().optional(),
 }).superRefine((p, ctx) => {

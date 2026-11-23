@@ -11,7 +11,7 @@ export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: `${type} Policy` });
@@ -993,6 +993,35 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                           placeholder="0"
                           value={policy.config?.penalty ?? ''}
                           onChange={e => updatePolicyConfig(idx, { penalty: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        />
+                      </div>
+                    </div>
+                  )}
+                  {policy.type === 'quota-first' && policy.enabled && (
+                    <div style={{ paddingLeft: 30, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.onExhausted')}</label>
+                        <select
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.quotaFirst.onExhausted')}
+                          style={{ width: 'auto', padding: '4px 8px', fontSize: '0.8rem' }}
+                          value={policy.config?.onExhausted ?? 'base'}
+                          onChange={e => updatePolicyConfig(idx, { onExhausted: e.target.value })}
+                        >
+                          <option value="base">{t('common.routingPolicies.quotaFirst.base')}</option>
+                          <option value="exclude">{t('common.routingPolicies.quotaFirst.exclude')}</option>
+                        </select>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.baseScore')}</label>
+                        <input
+                          type="number" min={0} max={1} step={0.05}
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.quotaFirst.baseScore')}
+                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                          placeholder="0.5"
+                          value={policy.config?.baseScore ?? ''}
+                          onChange={e => updatePolicyConfig(idx, { baseScore: e.target.value === '' ? undefined : Number(e.target.value) })}
                         />
                       </div>
                     </div>

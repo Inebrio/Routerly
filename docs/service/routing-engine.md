@@ -220,6 +220,14 @@ Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose 
 
 ---
 
+### `quota-first`
+
+**Type:** scoring (hard filter only when `onExhausted` is `exclude`)
+
+Reads the connection's free window (`quota.freeWindow`) through the quota source chain. Remaining quota: `0.9 + 0.1 x remaining/limit`; exhausted: `baseScore` (default `0.5`) or exclusion (never of every candidate); no free window or no valid reading: `baseScore`. Trace fields: `quota_state` (`available | exhausted | unknown | none`), `quota_source`, `stale`, `remaining`, `limit`, `resetsAt`. See [Concepts: Routing](../concepts/routing.md#quota-first).
+
+---
+
 ### `semantic-intent`
 
 **Type:** hard filter (pool narrowing)

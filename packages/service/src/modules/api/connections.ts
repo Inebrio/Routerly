@@ -225,6 +225,7 @@ export const connectionQuotaSchema = z.object({
   }).superRefine((w, ctx) => {
     if (w.unit === 'units' && w.limit === undefined) ctx.addIssue({ code: 'custom', path: ['limit'], message: 'limit is required when unit is units' });
   })).max(20).optional(),
+  freeWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
 });
 
 const connectionSchema = z.object({
