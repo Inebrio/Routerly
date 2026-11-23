@@ -67,7 +67,7 @@ export interface RouterPrivacyDiagnostics {
     modelId: string;
     /** Only for an orchestrator: the candidate router owning the model. */
     routerId?: string;
-    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent';
+    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config';
     /** Always true when requirements are not active. */
     eligible: boolean;
     /** Empty when eligible. */
@@ -673,7 +673,7 @@ export interface CallPolicy {
   type: CallPolicyType
   enabled: boolean
   /** `llm` and `decision`: the model to ask, how long to wait for it (a late answer is ignored) and the mode. */
-  config?: { model?: string; timeoutMs?: number; mode?: CallPolicyMode }
+  config?: { model?: string; /** Reserve models, tried in order when the main one fails or is too slow (same name as the llm routing policy). */ fallbackModelIds?: string[]; timeoutMs?: number; mode?: CallPolicyMode }
 }
 /** Absent `policies` = the mechanical policy alone: configurations stored before ROUT-841 keep their behavior. */
 export const DEFAULT_CALL_POLICIES: readonly CallPolicy[] = [{ type: 'tokens', enabled: true }]
@@ -708,7 +708,7 @@ export interface AppliedCallConfig {
 
 // ── Validation (one source for service, CLI and dashboard) ──
 
-export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds' | 'duplicate_policy' | 'policy_model_required' | 'invalid_policy_timeout' | 'invalid_policy_mode'
+export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds' | 'duplicate_policy' | 'policy_model_required' | 'invalid_policy_timeout' | 'invalid_policy_mode' | 'invalid_policy_fallback'
 export interface CallConfigIssue { code: CallConfigIssueCode; path: string; message: string }
 
 export function effectiveCallThresholds(cfg: { thresholds?: CallConfig['thresholds'] | undefined }): { mediumFromTokens: number; highFromTokens: number } {
@@ -735,6 +735,10 @@ export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue
     if (p.type !== 'tokens' && p.enabled && !p.config?.model) issues.push({ code: 'policy_model_required', path: `policies.${i}.config.model`, message: `policy "${p.type}" needs a model` })
     const t = p.config?.timeoutMs
     if (t !== undefined && (!Number.isInteger(t) || t < 500 || t > 60_000)) issues.push({ code: 'invalid_policy_timeout', path: `policies.${i}.config.timeoutMs`, message: 'timeoutMs must be an integer between 500 and 60000' })
+    const fb = p.config?.fallbackModelIds
+    if (fb !== undefined && (!CALL_MODEL_POLICY_TYPES.includes(p.type) || fb.some(m => typeof m !== 'string' || m === '') || new Set([...(p.config?.model ? [p.config.model] : []), ...fb]).size !== fb.length + (p.config?.model ? 1 : 0))) {
+      issues.push({ code: 'invalid_policy_fallback', path: `policies.${i}.config.fallbackModelIds`, message: 'fallbackModelIds must be non-empty model ids, without duplicates and different from the main model' })
+    }
     const mode = p.config?.mode
     if (mode !== undefined && (!(CALL_POLICY_MODES as readonly string[]).includes(mode) || !CALL_MODEL_POLICY_TYPES.includes(p.type))) {
       issues.push({ code: 'invalid_policy_mode', path: `policies.${i}.config.mode`, message: `mode must be one of ${CALL_POLICY_MODES.join(', ')} and is allowed only on ${CALL_MODEL_POLICY_TYPES.join(', ')}` })
@@ -752,6 +756,56 @@ export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue
     issues.push({ code: 'invalid_thresholds', path: 'thresholds.highFromOutputTokens', message: `mediumFromOutputTokens (${mo}) must be lower than highFromOutputTokens (${ho})` })
   }
   return issues
+}
+
+/**
+ * Simple form of the per-setting values (ROUT-865): the operator no longer fills a column per level; each setting is
+ * applied or not, and the level is whatever the policies decide. Stored as the same `tiers` as always.
+ * effort/verbosity on: low->low, medium->medium, high->high. Output cap on: low->min, high->max, medium->their mean.
+ */
+export interface CallSimple {
+  effort: boolean
+  verbosity: boolean
+  maxOutputTokens: { min: number; max: number } | null
+}
+export function callSettingsFromSimple(simple: CallSimple): CallConfig['tiers'] {
+  const tiers: CallConfig['tiers'] = {}
+  for (const tier of CALL_TIERS) {
+    const s: CallSettings = {}
+    if (simple.effort) s.effort = tier
+    if (simple.verbosity) s.verbosity = tier
+    const cap = simple.maxOutputTokens
+    if (cap) s.maxOutputTokens = tier === 'low' ? cap.min : tier === 'high' ? cap.max : Math.round((cap.min + cap.max) / 2)
+    if (Object.keys(s).length > 0) tiers[tier] = s
+  }
+  return tiers
+}
+/** The simple form a stored `tiers` was generated from, or `custom` when it has per-level values the simple form cannot say. */
+export function simpleFromCallSettings(tiers: CallConfig['tiers'] | undefined): CallSimple | 'custom' {
+  const get = (t: CallTier): CallSettings => tiers?.[t] ?? {}
+  const level = (key: 'effort' | 'verbosity'): boolean | 'custom' => {
+    const v = CALL_TIERS.map(t => get(t)[key])
+    if (v.every(x => x === undefined)) return false
+    return CALL_TIERS.every((t, i) => v[i] === t) ? true : 'custom'
+  }
+  const effort = level('effort')
+  const verbosity = level('verbosity')
+  const [lo, mid, hi] = CALL_TIERS.map(t => get(t).maxOutputTokens)
+  let cap: CallSimple['maxOutputTokens'] | 'custom' = null
+  if (lo !== undefined || mid !== undefined || hi !== undefined) {
+    cap = lo !== undefined && hi !== undefined && lo <= hi && mid === Math.round((lo + hi) / 2) ? { min: lo, max: hi } : 'custom'
+  }
+  if (effort === 'custom' || verbosity === 'custom' || cap === 'custom') return 'custom'
+  return { effort, verbosity, maxOutputTokens: cap }
+}
+/** Readable list of what in a stored config is set per level and not reproducible by the simple form (empty = simple). */
+export function customCallSettings(tiers: CallConfig['tiers'] | undefined): CallSettingId[] {
+  if (simpleFromCallSettings(tiers) !== 'custom') return []
+  return CALL_SETTINGS.filter(setting => simpleFromCallSettings({ low: pick(tiers, 'low', setting), medium: pick(tiers, 'medium', setting), high: pick(tiers, 'high', setting) }) === 'custom')
+}
+function pick(tiers: CallConfig['tiers'] | undefined, tier: CallTier, setting: CallSettingId): CallSettings {
+  const v = tiers?.[tier]?.[setting]
+  return v === undefined ? {} : { [setting]: v }
 }
 
 /** Output tokens the client asked for (`max_tokens`, `max_completion_tokens`, Responses `max_output_tokens`), or undefined. */

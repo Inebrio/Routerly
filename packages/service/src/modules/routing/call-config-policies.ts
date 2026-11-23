@@ -42,6 +42,13 @@ import { lastUserText, stripSystemReminders } from './request-content.js';
  * Nothing here ever throws: with no usable answer the mechanical `tokens` tier is used.
  */
 
+export interface CallPolicyAttempt {
+  model: string;
+  status: 'ok' | 'failed' | 'timeout' | 'skipped';
+  reason?: string;
+  latencyMs: number;
+}
+
 export interface CallPolicyOutcome {
   type: CallPolicyType;
   weight: number;
@@ -57,7 +64,10 @@ export interface CallPolicyOutcome {
   /** Points per tier, 0..1 (absent on failure). */
   points?: Record<CallTier, number>;
   latencyMs: number;
+  /** The model that answered; on failure the main model. */
   model?: string;
+  /** Every model tried, in order, when the policy has reserves (ROUT-865). */
+  attempts?: CallPolicyAttempt[];
   inputTokens?: number;
   outputTokens?: number;
   costUsd?: number;
@@ -127,7 +137,7 @@ function timeoutAfter(ms: number): { promise: Promise<never>; cancel: () => void
   return { promise, cancel: () => clearTimeout(timer) };
 }
 
-type PolicyRun = (signal: { timeoutMs: number }) => Promise<Omit<CallPolicyOutcome, 'type' | 'weight' | 'latencyMs' | 'status'>>;
+type PolicyRun = (attempt: { timeoutMs: number; signal: AbortSignal }) => Promise<Omit<CallPolicyOutcome, 'type' | 'weight' | 'latencyMs' | 'status'>>;
 
 const LEVELS = ['low', 'medium', 'high'] as const;
 const levelsIn = (r: [number, number]): string[] => LEVELS.filter(l => CALL_LEVEL_RANK[l] >= r[0] && CALL_LEVEL_RANK[l] <= r[1]);
@@ -167,12 +177,22 @@ function parseJsonObject(text: unknown): Record<string, unknown> | undefined {
   }
 }
 
+/** A model whose privacy claims do not meet the router's requirements never receives the request content. */
+async function assertPrivacyEligible(model: ModelConfig, env: CallPolicyEnv, deps: CallPolicyDeps): Promise<void> {
+  const requirements = mergeRequirements(await deps.requirements(env.router), env.privacy);
+  if (!isActive(requirements)) return;
+  const { eligible, reasons } = evaluatePrivacy(model.effectivePrivacy, requirements);
+  if (!eligible) throw new Error(`privacy_ineligible: ${model.id} (${reasons.join(', ')})`);
+}
+
 function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: CallPolicyDeps, modelId: string | undefined, mode: CallPolicyMode, ranges: CallValueRanges): PolicyRun {
-  return async () => {
+  return async ({ signal }) => {
     const model = (await deps.models()).find(m => m.id === modelId);
     if (!model) throw new Error(`model ${modelId ?? '(none)'} not found`);
     if (isDecisionModel(model)) throw new Error(`model ${model.id} is a decision model, use the decision policy`);
+    await assertPrivacyEligible(model, env, deps);
     const cctx: LLMCallContext = {
+      signal,
       routerId: env.router.id,
       router: env.router,
       callType: 'routing',
@@ -247,15 +267,11 @@ export function capFromScore(score: number, range: [number, number]): number {
 }
 
 function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: CallPolicyDeps, modelId: string | undefined, mode: CallPolicyMode, ranges: CallValueRanges): PolicyRun {
-  return async ({ timeoutMs }) => {
+  return async ({ timeoutMs, signal }) => {
     const model = (await deps.models()).find(m => m.id === modelId);
     if (!model) throw new Error(`model ${modelId ?? '(none)'} not found`);
     if (!isDecisionModel(model)) throw new Error(`model ${model.id} is not a decision model`);
-    const requirements = mergeRequirements(await deps.requirements(env.router), env.privacy);
-    if (isActive(requirements)) {
-      const { eligible, reasons } = evaluatePrivacy(model.effectivePrivacy, requirements);
-      if (!eligible) throw new Error(`privacy_ineligible: ${model.id} (${reasons.join(', ')})`);
-    }
+    await assertPrivacyEligible(model, env, deps);
     const questions: Parameters<CallPolicyDeps['decide']>[2] = {
       complexity: { type: 'choice', instructions: 'How much reasoning effort does answering this request need?', criteria: { low: 'simple, factual or mechanical request', medium: 'some reasoning or several steps', high: 'hard problem, deep multi-step reasoning or long structured output' } },
     };
@@ -266,7 +282,7 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
       }
       if (ranges.maxOutputTokens) questions['length'] = { type: 'score', instructions: 'How long should the answer be?', criteria: LENGTH_CRITERIA };
     }
-    const outcome = await deps.decide(model, requestDigest(request), questions, { timeoutMs });
+    const outcome = await deps.decide(model, requestDigest(request), questions, { timeoutMs, signal });
     env.emit?.(decisionTraceEntry(model, outcome));
     if (!outcome.ok) throw Object.assign(new Error(outcome.error), outcome.timedOut ? { name: 'TimeoutError' } : {});
     const answer = outcome.result.answers['complexity'];
@@ -327,28 +343,47 @@ export async function decideCallConfig(
       }
       const timeoutMs = policy.config?.timeoutMs ?? CALL_POLICY_DEFAULT_TIMEOUT_MS;
       const mode: CallPolicyMode = policy.config?.mode ?? 'tier';
-      const run = (policy.type === 'llm' ? llmRunner : decisionRunner)(request, env, deps, policy.config?.model, mode, ranges);
       const modeField = mode === 'values' ? { mode: 'values' as const } : {};
-      const limit = timeoutAfter(timeoutMs);
-      try {
-        const out = await Promise.race([run({ timeoutMs }), limit.promise]);
-        return { type: policy.type, weight, status: 'ok', latencyMs: Date.now() - t0, ...modeField, ...out };
-      } catch (err) {
-        const timedOut = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
-        const error = err instanceof Error ? err.message : String(err);
-        env.log?.warn({ policy: policy.type, error, timedOut }, 'call-config: policy failed, left out of the decision');
-        return {
-          type: policy.type,
-          weight,
-          status: timedOut ? 'timeout' : 'failed',
-          latencyMs: Date.now() - t0,
-          ...modeField,
-          ...(policy.config?.model ? { model: policy.config.model } : {}),
-          error,
-        };
-      } finally {
-        limit.cancel();
+      const runner = policy.type === 'llm' ? llmRunner : decisionRunner;
+      const models = [policy.config?.model, ...(policy.config?.fallbackModelIds ?? [])];
+      const attempts: CallPolicyAttempt[] = [];
+      let lastError = '';
+      // `timeoutMs` is the policy's whole budget (the client never waits longer than with one model); each attempt gets
+      // an equal share of what is left (at least 500 ms) and is aborted when it runs out, then the next model is tried.
+      for (let i = 0; i < models.length; i++) {
+        const remaining = timeoutMs - (Date.now() - t0);
+        if (remaining <= 0) break;
+        const modelId = models[i];
+        const attemptMs = Math.min(remaining, Math.max(500, Math.floor(remaining / (models.length - i))));
+        const a0 = Date.now();
+        const controller = new AbortController();
+        const limit = timeoutAfter(attemptMs);
+        try {
+          const out = await Promise.race([runner(request, env, deps, modelId, mode, ranges)({ timeoutMs: attemptMs, signal: controller.signal }), limit.promise]);
+          attempts.push({ model: modelId ?? '', status: 'ok', latencyMs: Date.now() - a0 });
+          return { type: policy.type, weight, status: 'ok', latencyMs: Date.now() - t0, ...modeField, ...out, ...(models.length > 1 ? { attempts } : {}) };
+        } catch (err) {
+          const timedOut = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+          lastError = err instanceof Error ? err.message : String(err);
+          const skipped = lastError.startsWith('privacy_ineligible');
+          if (timedOut) controller.abort();
+          attempts.push({ model: modelId ?? '', status: skipped ? 'skipped' : timedOut ? 'timeout' : 'failed', ...(timedOut && !skipped ? {} : { reason: lastError }), latencyMs: Date.now() - a0 });
+          env.log?.warn({ policy: policy.type, model: modelId, error: lastError, timedOut }, 'call-config: model attempt failed');
+        } finally {
+          limit.cancel();
+        }
       }
+      const allTimedOut = attempts.length > 0 && attempts.every(a => a.status === 'timeout');
+      return {
+        type: policy.type,
+        weight,
+        status: allTimedOut || attempts.length === 0 ? 'timeout' : 'failed',
+        latencyMs: Date.now() - t0,
+        ...modeField,
+        ...(policy.config?.model ? { model: policy.config.model } : {}),
+        ...(models.length > 1 ? { attempts } : {}),
+        error: lastError || `no answer within ${timeoutMs} ms`,
+      };
     }),
   );
 

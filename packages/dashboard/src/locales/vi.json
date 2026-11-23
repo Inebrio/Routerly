@@ -537,6 +537,12 @@
       "sendTest": "Gửi yêu cầu thử",
       "connectClient": "Kết nối client",
       "needsPermission": "Bạn không có quyền cho bước này: hãy hỏi quản trị viên."
+    },
+    "advancedSettings": "Cài đặt nâng cao",
+    "modelFallback": {
+      "hint": "Mô hình đầu tiên là mô hình chính. Các mô hình còn lại là dự phòng, được thử theo thứ tự nếu mô hình chính thất bại hoặc quá chậm.",
+      "primary": "chính",
+      "remove": "Xóa mô hình"
     }
   },
   "profile": {
@@ -1612,7 +1618,6 @@
         "routerNamePlaceholder": "Ứng dụng của tôi",
         "passthroughPath": "Đường dẫn",
         "passthroughPathHint": "Trở thành một phần của URL mà các khách hàng gọi: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Cài đặt nâng cao",
         "ttftTimeout": "Hết giờ TTFT (ms)",
         "ttftTimeoutHint": "Nếu mô hình không gửi byte phản hồi đầu tiên trong khoảng thời gian này, Routerly sẽ hủy bỏ nó và thử ứng cử viên tiếp theo. Khi streaming, giới hạn thời gian chờ phần đầu tiên; khi không streaming, giới hạn thời gian chờ toàn bộ phản hồi. Đặt thành 0 để chờ đợi bao lâu nhà cung cấp cần.",
         "ttftTimeoutLocalWarning": "Mô hình cục bộ (Ollama, custom): khởi động nguội có thể vượt quá thời gian chờ ngắn và thất bại với \"Upstream provider error\". Khuyến nghị: {{recommended}} ms trở lên.",
@@ -3627,11 +3632,6 @@
     "enable": "Bật cấu hình cuộc gọi",
     "disabled": "Cấu hình cuộc gọi tắt. Các yêu cầu được chuyển tiếp với các tham số mà máy khách gửi.",
     "fromProfile": "Từ hồ sơ",
-    "tierColumn": "Độ phức tạp",
-    "unset": "Chưa đặt",
-    "clientPolicy": "Thay giá trị từ máy khách cho",
-    "keep": "Giữ giá trị máy khách",
-    "override": "Ghi đè bằng giá trị của Router",
     "mediumFromTokens": "Trung bình từ (token đầu vào)",
     "highFromTokens": "Cao từ (token đầu vào)",
     "thresholdsHint": "Số token đầu vào ước tính thấp hơn ngưỡng Trung bình là độ phức tạp thấp; từ ngưỡng Cao là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
@@ -3687,17 +3687,24 @@
       "valuesCombined": "Kết hợp từ các chínhsách",
       "warning": {
         "low_tier_high_effort": "Cấp Thấp với Nỗ lực Cao: đã áp dụng, không bị chặn. Kiểm tra các đề xuất chế độ nâng cao hoặc cột cấp."
-      }
+      },
+      "attemptStatus": {
+        "ok": "đã trả lời",
+        "failed": "thất bại",
+        "timeout": "quá chậm",
+        "skipped": "bỏ qua"
+      },
+      "attempts": "Các mô hình đã thử"
     },
     "editProfile": "Chỉnh sửa hồ sơ",
-    "clientPolicyHint": "Tắt: giá trị mà máy khách đã gửi được giữ. Bật: giá trị của Router thay thế.",
     "error": {
       "invalid_max_output_tokens": "Số token đầu ra tối đa phải là một số nguyên trong khoảng từ {{min}} đến {{max}}.",
       "invalid_thresholds": "Ngưỡng Trung bình phải thấp hơn ngưỡng Cao.",
       "duplicate_policy": "Mỗi chínhsách chỉ có thể xuất hiện một lần.",
       "policy_model_required": "Chọn một mô hình cho mỗi chínhsách dựa trên mô hình được bật.",
       "invalid_policy_timeout": "Thời gian chờ phải nằm trong khoảng 500 đến 60000 ms.",
-      "invalid_policy_mode": "Chế độ nâng cao chỉ có sẵn cho các chínhsách dựa trên mô hình."
+      "invalid_policy_mode": "Chế độ nâng cao chỉ có sẵn cho các chínhsách dựa trên mô hình.",
+      "invalid_policy_fallback": "Các mô hình dự phòng phải khác nhau và khác với mô hình chính."
     },
     "intro": {
       "what": "Cấu hình cuộc gọi quyết định NHƯ THẾ NÀO mô hình được chọn được gọi: Nỗ lực, Số token đầu ra tối đa và Độ chi tiết, theo ước tính kích thước của mỗi yêu cầu.",
@@ -3705,12 +3712,7 @@
       "when": "Dùng nó để giữ các yêu cầu ngắn chi phí thấp và nhanh, và để các yêu cầu dài hoặc dùng công cụ có nhiều không gian hơn."
     },
     "howTier": "Mỗi yêu cầu được xếp vào một cấp dựa trên ước tính token đầu vào: Thấp dưới {{mediumFromTokens}}, Trung bình từ {{mediumFromTokens}} (hoặc bất kỳ yêu cầu nào có công cụ), Cao từ {{highFromTokens}}. Các cài đặt của cấp đó được áp dụng cho cuộc gọi.",
-    "tierRange": {
-      "low": "Dưới {{mediumFromTokens}} token, không dùng công cụ",
-      "medium": "Từ {{mediumFromTokens}} token, hoặc có công cụ",
-      "high": "Từ {{highFromTokens}} token"
-    },
-    "clientPolicyExample": "Ví dụ: máy khách gửi số token tối đa 1000 và cấp yêu cầu 512. Tắt: gửi 1000 (máy khách thắng). Bật: gửi 512 (Router thắng).",
+    "tierRange": {},
     "preview": {
       "title": "Xem trước",
       "tokens": "Token đầu vào của yêu cầu ví dụ",
@@ -3724,10 +3726,8 @@
       "outputTokensUnit": "token đầu ra được yêu cầu"
     },
     "warning": {
-      "low_tier_high_effort": "Cấp Thấp yêu cầu Nỗ lực Cao, điều này ngược lại với mục đích của Cấp Thấp. Kiểm tra xem điều này có đúng ý định không.",
-      "tier_inverted": "{{setting}}: {{lower}} được đặt cao hơn {{higher}}. Yêu cầu nhỏ hơn nhận nhiều hơn yêu cầu lớn hơn. Kiểm tra xem điều này có đúng ý định không.",
-      "values_nothing_to_propose": "{{policy}} đang ở chế độ nâng cao, nhưng không có cột cấp nào có giá trị: không có gì để đề xuất, vì vậy nó chỉ chọn cấp.",
-      "values_single_cap": "{{policy}} đang ở chế độ nâng cao, nhưng chỉ có một cấp đặt Số token đầu ra tối đa ({{value}}): mô hình không thể thay đổi nó."
+      "values_nothing_to_propose": "{{policy}} đang ở chế độ nâng cao nhưng không có thiết lập nào được áp dụng: nó không đề xuất gì và chỉ chọn mức.",
+      "values_single_cap": "{{policy}} đang ở chế độ nâng cao, nhưng giới hạn đầu ra có cùng giá trị bắt đầu và kết thúc ({{value}}): mô hình không thể thay đổi được."
     },
     "evidence": "Để thấy nó hoạt động, mở các cuộc gọi trong Mức sử dụng: chi tiết cuộc gọi hiển thị cấp, nguồn (Router hoặc hồ sơ) và các cài đặt được áp dụng hoặc bỏ qua, và mục truy vết \"router:call-config\" cho thấy cách quyết định cấp.",
     "evidenceLink": "Mở các cuộc gọi của bộ định tuyến này trong Mức sử dụng",
@@ -3736,26 +3736,24 @@
       "intro": "Như các chínhsách định tuyến, những chínhsách này tạo thành một danh sách có thứ tự: cái đầu nặng nhất, cái cuối nhẹ nhất. Tất cả các chínhsách được bật chạy song song, sau đó các câu trả lời của chúng được kết hợp với cùng phương pháp chấm điểm có trọng số mà định tuyến sử dụng.",
       "type": {
         "tokens": "Token đầu vào",
-        "llm": "Mô hình hội thoại nhỏ",
+        "llm": "Đánh giá AI",
         "decision": "Mô hình quyết định"
       },
       "hint": {
-        "tokens": "Cơ chế: đếm số token đầu vào ước tính so với hai ngưỡng bên dưới. Nhanh, miễn phí, và luôn là cơ sở an toàn.",
-        "llm": "Một mô hình hội thoại nhỏ và nhanh đọc yêu cầu và đề xuất độ phức tạp. Nó tiêu tốn một cuộc gọi phụ (hiển thị trong Mức sử dụng và trong truy vết). Một câu hỏi ngắn vẫn có thể cần nhiều suy luận: chínhsách này nhìn thấy điều đó.",
+        "tokens": "Cơ học: đếm số token đầu vào ước tính so với hai ngưỡng bên dưới. Nhanh, miễn phí và luôn có sẵn như phương án an toàn.",
+        "llm": "Một mô hình AI đọc yêu cầu và ước tính độ phức tạp. Mỗi lần ước tính tiêu tốn 1 cuộc gọi, nên chọn mô hình nhanh và rẻ; thêm mô hình dự phòng phòng khi thất bại.",
         "decision": "Một mô hình quyết định (không phải mô hình hội thoại) phân loại yêu cầu. Rẻ hơn và nhanh hơn mô hình hội thoại."
       },
-      "model": "Mô hình",
-      "modelPlaceholder": "Chọn một mô hình",
       "timeout": "Chờ tối đa (ms)",
-      "moveUp": "Di chuyển {{name}} lên",
-      "moveDown": "Di chuyển {{name}} xuống",
       "combine": "Một chínhsách bị lỗi hoặc trả lời quá muộn sẽ bị bỏ qua: yêu cầu không bao giờ bị lỗi, và nếu không có câu trả lời sử dụng được thì sẽ dùng cấp dựa trên token đầu vào.",
       "mode": "Chế độ nâng cao: mô hình đề xuất các giá trị",
       "modeHint": {
-        "tier": "Tắt: mô hình chọn cấp, và các giá trị là các cột cấp bên dưới.",
+        "tier": "Tắt: mô hình chỉ chọn mức, các cài đặt được áp dụng là những mục được bật bên dưới.",
         "values": "Bật: mô hình cũng đề xuất Nỗ lực, Số token đầu ra tối đa và Độ chi tiết, nằm trong phạm vi các giá trị bạn đã điền ở cột cấp. Các đề xuất được kết hợp với các chínhsách khác theo vị trí, giống như cấp."
       },
-      "modeRange": "Số token đầu ra tối đa nằm trong khoảng từ {{min}} đến {{max}}."
+      "modeRange": "Số token đầu ra tối đa nằm trong khoảng từ {{min}} đến {{max}}.",
+      "models": "Các mô hình (chính và dự phòng)",
+      "timeoutHint": "Tổng thời gian quy tắc này có thể chờ. Thời gian được chia giữa mô hình chính và các dự phòng."
     },
     "mediumFromOutputTokens": "Trung bình từ (token đầu ra được yêu cầu)",
     "highFromOutputTokens": "Cao từ (token đầu ra được yêu cầu)",
@@ -3763,7 +3761,24 @@
     "outputThresholdsHint": "Tùy chọn. Chúng đếm token đầu ra mà máy khách yêu cầu (số token tối đa): cấp cao hơn giữa đầu vào và đầu ra sẽ thắng. Để trống để chỉ tính token đầu vào.",
     "howTierOutput": "Token đầu ra mà máy khách yêu cầu cũng được tính ({{rules}} token đầu ra). Cấp cao hơn trong hai cấp sẽ được sử dụng.",
     "valuesCombined": "các giá trị được kết hợp từ các chínhsách",
-    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi."
+    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi.",
+    "apply": {
+      "title": "Cài đặt áp dụng",
+      "intro": "Chọn những cài đặt mà router sẽ đặt cho mỗi cuộc gọi. Mức do các quy tắc quyết định (thấp, trung bình hoặc cao) sẽ chọn giá trị; các cài đặt không bật sẽ không bị thay đổi.",
+      "setting": "Áp dụng {{setting}}",
+      "override": "Thay thế giá trị do khách hàng gửi",
+      "hint": {
+        "effort": "Mức nỗ lực thấp, trung bình hoặc cao theo mức do các quy tắc quyết định.",
+        "maxOutputTokens": "Giới hạn đầu ra thay đổi từ giá trị thấp nhất đến cao nhất bên dưới khi mức tăng từ thấp sang cao.",
+        "verbosity": "Trả lời ngắn, bình thường hoặc chi tiết theo mức do các quy tắc quyết định."
+      },
+      "cap": {
+        "min": "Từ (token)",
+        "max": "Đến (token)"
+      },
+      "custom": "Cấu hình này dùng giá trị theo từng mức đã đặt trước phiên bản này: {{list}}. Lưu từ bảng điều khiển sẽ làm cho chúng tự động.",
+      "makeAuto": "Bật tự động"
+    }
   },
   "privacy": {
     "title": "Quyền riêng tư",
@@ -3861,7 +3876,8 @@
         "candidate": "Ứng viên",
         "routing-llm": "Chuyển hướng LLM",
         "guardrail": "Hàng rào bảo vệ",
-        "semantic-intent": "Ý định ngữ nghĩa"
+        "semantic-intent": "Ý định ngữ nghĩa",
+        "call-config": "Cấu hình cuộc gọi"
       },
       "passthrough": "Chuyển tiếp Passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

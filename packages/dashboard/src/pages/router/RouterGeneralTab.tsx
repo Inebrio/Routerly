@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Route, Shuffle, Plug, ChevronDown } from 'lucide-react';
+import { Route, Shuffle, Plug } from 'lucide-react';
 import { updateRouter, deleteTraceContent, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
@@ -8,6 +8,7 @@ import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedCh
 import { Toggle } from '../../components/Toggle';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
+import { AdvancedSettings } from '../../components/AdvancedSettings';
 
 // Kind is fixed at creation time; the General tab only ever displays it.
 const KIND_ICON: Record<RouterKind, typeof Route> = {
@@ -23,7 +24,6 @@ export function RouterGeneralTab() {
   const { router, setRouter } = useRouter();
 
   const [saving, setSaving] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [err, setErr] = useState('');
   const { can } = useAuth();
   const canWrite = can('router:write');
@@ -134,15 +134,7 @@ export function RouterGeneralTab() {
         </div>
         </ReadOnlyFieldset>
 
-        {/* ── Advanced Settings ─────────────────────────── */}
-        <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
-          <button type="button" onClick={() => setShowAdvanced(v => !v)}
-            style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 500, padding: '2px 0', userSelect: 'none' }}>
-            <ChevronDown size={15} style={{ transform: showAdvanced ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }} />
-            {t('routers.general.form.advancedSettings')}
-          </button>
-
-          {showAdvanced && (
+        <AdvancedSettings>
             <ReadOnlyFieldset readOnly={!canWrite}>
             <div style={{ marginTop: 16 }}>
               <div className="form-group">
@@ -265,8 +257,7 @@ export function RouterGeneralTab() {
 
             </div>
             </ReadOnlyFieldset>
-          )}
-        </div>
+        </AdvancedSettings>
 
         {canWrite && (
           <div style={{ marginTop: 24 }}>

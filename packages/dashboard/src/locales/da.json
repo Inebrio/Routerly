@@ -537,6 +537,12 @@
       "sendTest": "Send en testanmodning",
       "connectClient": "Tilslut en klient",
       "needsPermission": "Du har ikke tilladelse til dette trin: bed en administrator om hjælp."
+    },
+    "advancedSettings": "Avancerede indstillinger",
+    "modelFallback": {
+      "hint": "Den første model er den primære. De andre er reserver, som prøves i rækkefølge, hvis den primære fejler eller er for langsom.",
+      "primary": "primær",
+      "remove": "Fjern model"
     }
   },
   "profile": {
@@ -1612,7 +1618,6 @@
         "routerNamePlaceholder": "Min app",
         "passthroughPath": "Sti",
         "passthroughPathHint": "Bliver en del af den URL som klienter kalder: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Avancerede indstillinger",
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Hvis en model ikke sender den første svarbyte inden for denne tid, afbryder Routerly den og prøver den næste kandidat. Med streaming begrænser den ventetiden på den første del; uden streaming begrænser den ventetiden på hele svaret. Sæt den til 0 for at vente så længe, udbyderen tager.",
         "ttftTimeoutLocalWarning": "Lokale modeller (Ollama, custom): en koldstart kan overskride en kort timeout og fejle med \"Upstream provider error\". Anbefalet: {{recommended}} ms eller mere.",
@@ -3627,11 +3632,6 @@
     "enable": "Aktivér opkaldskonfiguration",
     "disabled": "Opkaldskonfigurationen er slået fra. Anmodninger videresendes med de parametre, klienten sendte.",
     "fromProfile": "Fra profil",
-    "tierColumn": "Kompleksitet",
-    "unset": "Ikke angivet",
-    "clientPolicy": "Erstat klientens værdi for",
-    "keep": "Behold klientværdien",
-    "override": "Overskriv med Router-værdien",
     "mediumFromTokens": "Mellem fra (indgående tokener)",
     "highFromTokens": "Høj fra (indgående tokener)",
     "thresholdsHint": "Estimerede indgående tokener under Mellem-tærsklen er lav kompleksitet; fra Høj-tærsklen er de høj. Lad stå tom for standardværdierne (2000 og 16000).",
@@ -3687,17 +3687,24 @@
       "valuesCombined": "Kombineret fra politikkerne",
       "warning": {
         "low_tier_high_effort": "Niveauet Lav med Indsats Høj: anvendt, ikke blokeret. Tjek forslagene i avanceret tilstand eller niveau-kolonnerne."
-      }
+      },
+      "attemptStatus": {
+        "ok": "besvaret",
+        "failed": "fejlede",
+        "timeout": "for langsom",
+        "skipped": "sprunget over"
+      },
+      "attempts": "Forsøgte modeller"
     },
     "editProfile": "Rediger profil",
-    "clientPolicyHint": "Fra: en værdi, som klienten allerede sender, bevares. Til: Router-værdien erstatter den.",
     "error": {
       "invalid_max_output_tokens": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
       "invalid_thresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
       "duplicate_policy": "Hver politik kan kun optræde én gang.",
       "policy_model_required": "Vælg en model for hver aktiveret modelbaseret politik.",
       "invalid_policy_timeout": "Ventetiden skal være mellem 500 og 60000 ms.",
-      "invalid_policy_mode": "Avanceret tilstand er kun tilgængelig for de modelbaserede politikker."
+      "invalid_policy_mode": "Avanceret tilstand er kun tilgængelig for de modelbaserede politikker.",
+      "invalid_policy_fallback": "Reservemodeller skal være forskellige fra hinanden og fra den primære model."
     },
     "intro": {
       "what": "Opkaldskonfiguration bestemmer, HVORDAN den valgte model kaldes: Indsats, Maks output-token og Detaljeringsgrad, i henhold til den estimerede størrelse af hver anmodning.",
@@ -3705,12 +3712,7 @@
       "when": "Brug det til at holde korte anmodninger billige og hurtige, og for at give lange eller anmodninger, der bruger værktøjer, mere plads."
     },
     "howTier": "Hver anmodning placeres i et niveau ud fra estimerede indgående tokener: Lav under {{mediumFromTokens}}, Mellem fra {{mediumFromTokens}} (eller enhver anmodning, der bruger værktøjer), Høj fra {{highFromTokens}}. Indstillingerne for det niveau anvendes på kaldet.",
-    "tierRange": {
-      "low": "Under {{mediumFromTokens}} indgående tokener, ingen værktøjer",
-      "medium": "Fra {{mediumFromTokens}} indgående tokener, eller med værktøjer",
-      "high": "Fra {{highFromTokens}} indgående tokener"
-    },
-    "clientPolicyExample": "Eksempel: klienten sender max_tokens 1000 og niveauet siger 512. Fra: 1000 sendes (klienten vinder). Til: 512 sendes (Router vinder).",
+    "tierRange": {},
     "preview": {
       "title": "Forhåndsvisning",
       "tokens": "Indgående tokener i eksempelanmodningen",
@@ -3724,10 +3726,8 @@
       "outputTokensUnit": "anmodede udgående tokener"
     },
     "warning": {
-      "low_tier_high_effort": "Niveauet Lav anmoder om Indsats Høj, hvilket er det modsatte af, hvad Lav er til. Tjek, at dette er tilsigtet.",
-      "tier_inverted": "{{setting}}: {{lower}} er indstillet højere end {{higher}}. Mindre anmodninger får mere end større. Tjek, at dette er tilsigtet.",
-      "values_nothing_to_propose": "{{policy}} er i avanceret tilstand, men ingen niveau-kolonne har en værdi: der er intet at foreslå, så den vælger kun niveauet.",
-      "values_single_cap": "{{policy}} er i avanceret tilstand, men kun ét niveau sætter Maks output-token ({{value}}): modellen kan ikke ændre det."
+      "values_nothing_to_propose": "{{policy}} er i avanceret tilstand, men ingen indstilling er anvendt: den har intet at foreslå og vælger kun niveauet.",
+      "values_single_cap": "{{policy}} er i avanceret tilstand, men output-grænsen har samme start og slut ({{value}}): modellen kan ikke ændre den."
     },
     "evidence": "For at se, at det virker, åbn kald i Forbrug: kaldets detaljer viser niveauet, kilden (Router eller profil) og de indstillinger, der blev anvendt eller sprunget over, og sporingselementet \"router:call-config\" viser, hvordan niveauet blev besluttet.",
     "evidenceLink": "Åbn kald for denne Router i Forbrug",
@@ -3736,26 +3736,24 @@
       "intro": "Ligesom Routing-politikkerne danner disse en ordnet liste: den første vejer mest, den sidste mindst. Alle aktiverede kører parallelt; deres svar kombineres derefter med den samme vægtede scoring, som Routing bruger.",
       "type": {
         "tokens": "Indgående tokener",
-        "llm": "Lille chatmodel",
+        "llm": "AI-vurdering",
         "decision": "Beslutningsmodel"
       },
       "hint": {
-        "tokens": "Mekanisk: tæller de estimerede indgående tokener mod de to tærskler nedenfor. Øjeblikkelig, gratis og altid den sikre basis.",
-        "llm": "En lille, hurtig chatmodel læser anmodningen og anbefaler kompleksiteten. Den koster et ekstra kald (synligt i Forbrug og i sporingen). Et kort spørgsmål kan stadig kræve megen ræsonnering: denne politik ser det.",
+        "tokens": "Mekanisk: tæller de estimerede input-tokens mod de to tærskler nedenfor. Øjeblikkelig, gratis og altid tilgængelig som en sikker base.",
+        "llm": "En AI-model læser forespørgslen og estimerer dens kompleksitet. Den koster et kald per forespørgsel, så vælg en hurtig og billig model; tilføj reserver i tilfælde af fejl.",
         "decision": "En beslutningsmodel (ikke en chatmodel) klassificerer anmodningen. Billigere og hurtigere end en chatmodel."
       },
-      "model": "Model",
-      "modelPlaceholder": "Vælg en model",
       "timeout": "Vent højst (ms)",
-      "moveUp": "Flyt {{name}} op",
-      "moveDown": "Flyt {{name}} ned",
       "combine": "En politik, der fejler eller svarer for sent, udelades: anmodningen fejler aldrig, og uden brugbart svar bruges niveauet baseret på indgående tokener.",
       "mode": "Avanceret tilstand: modellen foreslår værdierne",
       "modeHint": {
-        "tier": "Fra: modellen vælger niveauet, og værdierne er dem i niveau-kolonnerne nedenfor.",
+        "tier": "Fra: modellen vælger kun niveauet, og de anvendte indstillinger er dem, der slås til nedenfor.",
         "values": "Til: modellen foreslår også Indsats, Maks output-token og Detaljeringsgrad, inden for det interval af værdier du har udfyldt i niveau-kolonnerne. Forslagene kombineres med de andre politikker efter position, ligesom niveauet."
       },
-      "modeRange": "Maks output-token mellem {{min}} og {{max}}."
+      "modeRange": "Maks output-token mellem {{min}} og {{max}}.",
+      "models": "Modeller (primær og reserver)",
+      "timeoutHint": "Samlet tid denne regel må vente. Den deles mellem den primære model og reserverne."
     },
     "mediumFromOutputTokens": "Mellem fra (anmodede udgående tokener)",
     "highFromOutputTokens": "Høj fra (anmodede udgående tokener)",
@@ -3763,7 +3761,24 @@
     "outputThresholdsHint": "Valgfrit. De tæller de udgående tokener, som klienten anmoder om (max_tokens): det højere niveau mellem input og output vinder. Lad stå tomt for kun at tælle de indgående tokener.",
     "howTierOutput": "De udgående tokener, som klienten anmoder om, tæller også ({{rules}} udgående tokener). Det højere af de to niveauer bruges.",
     "valuesCombined": "værdier kombineret fra politikkerne",
-    "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke."
+    "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke.",
+    "apply": {
+      "title": "Hvad der anvendes",
+      "intro": "Vælg hvilke indstillinger routeren sætter ved hvert kald. Niveauet som reglerne vælger (lavt, mellem eller højt) bestemmer værdien; indstillinger, der er slået fra, berøres ikke.",
+      "setting": "Anvend {{setting}}",
+      "override": "Erstat værdien sendt af klienten",
+      "hint": {
+        "effort": "Lavt, mellem eller højt indsatsniveau følger det niveau, reglerne beslutter.",
+        "maxOutputTokens": "Grænsen går fra den laveste til den højeste værdi nedenfor, efterhånden som niveauet går fra lavt til højt.",
+        "verbosity": "Korte, normale eller detaljerede svar følger det niveau, reglerne beslutter."
+      },
+      "cap": {
+        "min": "Fra (tokens)",
+        "max": "Til (tokens)"
+      },
+      "custom": "Denne konfiguration bruger værdier pr. niveau indstillet før denne version: {{list}}. Gemmer du fra dashboardet, bliver de automatiske.",
+      "makeAuto": "Gør automatisk"
+    }
   },
   "privacy": {
     "title": "Privatliv",
@@ -3861,7 +3876,8 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Sikkerhedslinje",
-        "semantic-intent": "Semantisk intention"
+        "semantic-intent": "Semantisk intention",
+        "call-config": "Kaldkonfiguration"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

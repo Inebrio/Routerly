@@ -801,6 +801,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 </span>
               )}
               {p.error && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
+              {Array.isArray(p.attempts) && p.attempts.length > 1 && (
+                <div data-testid="call-config-trace-attempts" style={{ flexBasis: '100%', color: 'var(--text-muted)' }}>
+                  {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+                  {p.attempts.map((a: any) => `${String(a.model)} (${t(`callConfig.trace.attemptStatus.${String(a.status)}`)}${a.reason ? `: ${String(a.reason)}` : ''})`).join(' → ')}
+                </div>
+              )}
             </div>
           ))}
           {e.details?.fallback && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('callConfig.trace.fallback')}</div>}
