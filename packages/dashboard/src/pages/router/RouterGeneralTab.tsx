@@ -92,9 +92,9 @@ export function RouterGeneralTab() {
       await updateRouter(router.id, payload);
       // Update context and reset form so isDirty becomes false — no navigation needed
       const { notifications: _n, ...rest } = router;
-      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, honorRequestedModel: form.honorRequestedModel, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, honorRequestedModel: form.honorRequestedModel, keepModelInToolLoop: form.keepModelInToolLoop, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, honorRequestedModel: updated.honorRequestedModel }));
+      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, honorRequestedModel: updated.honorRequestedModel, keepModelInToolLoop: updated.keepModelInToolLoop }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
     } finally {

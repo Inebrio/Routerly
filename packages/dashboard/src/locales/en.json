@@ -1600,12 +1600,12 @@
         "moderationFallback": "Moderation fallback",
         "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Model chosen by the client",
+        "honorRequestedModelHint": "Some clients let the user pick the model, for example the picker in Claude Desktop Cowork. On: the request goes to exactly the model the client chose, if it is one of this router's models; otherwise the client gets a \"model not available\" error. Off: routing chooses the model, and the client's choice only counts if the routing profile uses the \"Model Preference Policy\". \"routerly/ada\" always lets routing choose.",
+        "honorRequestedModelToggle": "Always use the model the client chose",
+        "keepModelInToolLoop": "Same model during tool use",
+        "keepModelInToolLoopHint": "When the model uses a tool (for example a web search), the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster. If that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer.",
+        "keepModelInToolLoopToggle": "Keep the same model for every round",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Save Changes",
@@ -3431,8 +3431,16 @@
       "title": "Profiles",
       "subtitle": "Reusable routing, optimizer and security configurations",
       "noPermission": "You don't have permission to view profiles.",
-      "newProfile": "New {{kind}} Profile",
-      "empty": "No {{kind}} profiles yet.",
+      "newProfile": {
+        "routing": "New routing profile",
+        "optimizer": "New optimizer profile",
+        "security": "New security profile"
+      },
+      "empty": {
+        "routing": "No routing profiles yet.",
+        "optimizer": "No optimizer profiles yet.",
+        "security": "No security profiles yet."
+      },
       "builtin": "Built-in",
       "custom": "Custom",
       "view": "View",
@@ -3454,14 +3462,34 @@
       "errors": {
         "loadFailed": "Failed to load profiles",
         "deleteFailed": "Failed to delete profile"
+      },
+      "summary": {
+        "routing": "Active policies: {{n}} · {{selector}}",
+        "optimizer": "Active steps: {{n}}",
+        "security": "Guardrails: {{rules}} · PII policies: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Auto",
+      "cheap": "Cheap",
+      "fast": "Fast",
+      "coding": "Coding",
+      "optimizer-safe": "Safe",
+      "optimizer-balanced": "Balanced",
+      "optimizer-aggressive": "Aggressive",
+      "balanced": "Balanced",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Back to Profiles",
-      "newProfileTitle": "New {{kind}} Profile",
+      "newProfileTitle": {
+        "routing": "New routing profile",
+        "optimizer": "New optimizer profile",
+        "security": "New security profile"
+      },
       "editProfileTitle": "Edit {{label}}",
       "builtinHint": "Built-in profiles cannot be edited. Clone one to customize it.",
-      "assignHint": "{{article}} {{kind}} profile can be assigned to any number of routers.",
+      "assignHint": "This profile can be assigned to any number of routers.",
       "noPermission": "You don't have permission to view profiles.",
       "label": "Label",
       "optimizers": "Optimizers",
