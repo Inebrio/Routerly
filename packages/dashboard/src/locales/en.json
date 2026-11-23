@@ -3978,7 +3978,19 @@
       "edit": "Edit",
       "delete": "Delete",
       "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",
-      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent."
+      "deleteConfirmChildren": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it, and its child groups move up to its parent.",
+      "intro": {
+        "title": "What spend groups are for",
+        "body": "A spend group gathers the routers of a team, a project or an API key under one shared ceiling. Their spend is counted together and, when a group limit is reached, every router of the group (and of its child groups) is refused until the window resets.",
+        "steps": {
+          "create": "Create a group and give it a name; nest it under a parent group to model organization > team.",
+          "assign": "Assign the routers whose requests must count towards the group.",
+          "limit": "Set one or more limits (cost, requests or tokens) over a period or a rolling window.",
+          "watch": "Watch the spend here and open Usage to see the requests; the trace of a refused request names the group that blocked it."
+        }
+      },
+      "emptyAction": "Create the first group",
+      "emptyHint": "No group yet: nothing is counted and nothing is blocked."
     },
     "form": {
       "newTitle": "New spend group",

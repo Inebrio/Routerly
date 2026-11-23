@@ -24,6 +24,13 @@ function treeOrder(groups: SpendGroup[]): { group: SpendGroup; depth: number }[]
   return out;
 }
 
+/** Cost is money (never the raw float of the usage log); counts are grouped numbers. */
+export function fmtUsed(metric: string, n: number): string {
+  return metric === 'cost'
+    ? `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
+    : n.toLocaleString();
+}
+
 export function SpendGroupsPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
@@ -73,6 +80,16 @@ export function SpendGroupsPage() {
     </div>
   );
 
+  const intro = (
+    <section className="card" style={{ marginBottom: 20 }} aria-labelledby="spend-groups-intro">
+      <h2 id="spend-groups-intro" style={{ fontSize: '1rem', margin: '0 0 6px' }}>{t('spendGroups.list.intro.title')}</h2>
+      <p style={{ margin: '0 0 8px', fontSize: '0.88rem' }}>{t('spendGroups.list.intro.body')}</p>
+      <ol style={{ margin: 0, paddingLeft: 20, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+        {(['create', 'assign', 'limit', 'watch'] as const).map(k => <li key={k}>{t(`spendGroups.list.intro.steps.${k}`)}</li>)}
+      </ol>
+    </section>
+  );
+
   if (!canRead) {
     return (
       <>
@@ -88,6 +105,7 @@ export function SpendGroupsPage() {
     <>
       {header}
       <div className="page-body">
+        {intro}
         {error && <div className="form-error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
@@ -103,7 +121,16 @@ export function SpendGroupsPage() {
             </div>
 
             {groups.length === 0 ? (
-              <div className="empty-state"><Layers size={40} /><p>{t('spendGroups.list.empty')}</p></div>
+              <div className="empty-state">
+                <Layers size={40} />
+                <p>{t('spendGroups.list.empty')}</p>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{t('spendGroups.list.emptyHint')}</p>
+                {canManage && (
+                  <Link to="/dashboard/spend-groups/new" className="btn btn-primary">
+                    <Plus size={16} /> {t('spendGroups.list.emptyAction')}
+                  </Link>
+                )}
+              </div>
             ) : (
               <div className="table-wrap" style={{ overflowX: 'auto' }}>
                 <table style={{ minWidth: 760 }}>
@@ -133,7 +160,7 @@ export function SpendGroupsPage() {
                             return (
                               <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                                 <span>{fmtLimit(t, l as never)}</span>
-                                {u && <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.used', { used: u.current })}</span>}
+                                {u && <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.used', { used: fmtUsed(l.metric, u.current) })}</span>}
                                 {reached && <span className="badge badge-error">{t('spendGroups.list.reached')}</span>}
                               </div>
                             );

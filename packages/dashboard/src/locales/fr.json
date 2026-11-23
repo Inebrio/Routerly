@@ -3979,7 +3979,19 @@
       "edit": "Modifier",
       "delete": "Supprimer",
       "deleteConfirm": "Supprimer le groupe de dépense « {{name}} » ? Ses routers ne seront plus limités par celui-ci.",
-      "deleteConfirmChildren": "Supprimer le groupe de dépense « {{name}} » ? Ses routers ne seront plus limités par celui-ci, et ses sous-groupes remonteront à son parent."
+      "deleteConfirmChildren": "Supprimer le groupe de dépense « {{name}} » ? Ses routers ne seront plus limités par celui-ci, et ses sous-groupes remonteront à son parent.",
+      "intro": {
+        "title": "À quoi servent les groupes de dépenses",
+        "body": "Un groupe de dépenses regroupe les routers d'une équipe, d'un projet ou d'une clé API sous un plafond commun partagé. Leurs dépenses sont comptées ensemble et, lorsque la limite du groupe est atteinte, chaque router du groupe (et de ses groupes enfants) est refusé jusqu'à ce que la fenêtre se réinitialise.",
+        "steps": {
+          "create": "Créez un groupe et donnez-lui un nom ; placez-le sous un groupe parent pour modéliser l'organisation > équipe.",
+          "assign": "Attribuez les routers dont les requêtes doivent être comptabilisées dans le groupe.",
+          "limit": "Définissez une ou plusieurs limites (coût, requêtes ou jetons) sur une période ou une fenêtre glissante.",
+          "watch": "Surveillez les dépenses ici et ouvrez Usage pour voir les requêtes ; la trace d'une requête refusée indique le groupe qui l'a bloquée."
+        }
+      },
+      "emptyAction": "Créer le premier groupe",
+      "emptyHint": "Aucun groupe pour le moment : rien n'est compté et rien n'est bloqué."
     },
     "form": {
       "newTitle": "Nouveau groupe de dépense",

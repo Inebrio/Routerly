@@ -3979,7 +3979,19 @@
       "edit": "Bewerken",
       "delete": "Verwijderen",
       "deleteConfirm": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt.",
-      "deleteConfirmChildren": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt en de subgroepen gaan omhoog naar de bovenliggende groep."
+      "deleteConfirmChildren": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt en de subgroepen gaan omhoog naar de bovenliggende groep.",
+      "intro": {
+        "title": "Waar bestedingsgroepen voor dienen",
+        "body": "Een bestedingsgroep verzamelt de routers van een team, een project of een API-sleutel onder één gedeelde limiet. Hun uitgaven worden bij elkaar opgeteld en, wanneer een groepslimiet is bereikt, wordt elke router van de groep (en van de onderliggende groepen) geweigerd totdat het venster wordt gereset.",
+        "steps": {
+          "create": "Maak een groep aan en geef deze een naam; plaats deze onder een bovenliggende groep om organisatie > team te modelleren.",
+          "assign": "Wijs de routers toe waarvan de verzoeken meegerekend moeten worden voor de groep.",
+          "limit": "Stel een of meerdere limieten in (kosten, verzoeken of tokens) over een periode of een lopend venster.",
+          "watch": "Bekijk hier de uitgaven en open Usage om de verzoeken te zien; het spoor van een geweigerde aanvraag noemt de groep die het blokkeerde."
+        }
+      },
+      "emptyAction": "Maak de eerste groep aan",
+      "emptyHint": "Nog geen groep: er wordt niets meegerekend en niets geblokkeerd."
     },
     "form": {
       "newTitle": "Nieuwe uitgaven groep",

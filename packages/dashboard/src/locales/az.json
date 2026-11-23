@@ -3978,7 +3978,19 @@
       "edit": "Redaktə et",
       "delete": "Sil",
       "deleteConfirm": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər artıq qüvvədə olmayacaq.",
-      "deleteConfirmChildren": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər qüvvədə olmayacaq, alt qrupları isə hərəkət edərək yuxarı səviyyəyə keçəcək."
+      "deleteConfirmChildren": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər qüvvədə olmayacaq, alt qrupları isə hərəkət edərək yuxarı səviyyəyə keçəcək.",
+      "intro": {
+        "title": "Xərcləmə qruplarının məqsədi nədir",
+        "body": "Xərcləmə qrupu bir komandanın, layihənin və ya API açarının routerlərini birgə paylaşılan bir tavan altında toplayır. Onların xərcləri birlikdə sayılır və qrupun limiti çatanda, qrupun öz routerləri (və onun alt qruplarının routerləri) pəncərə sıfırlanana qədər rədd edilir.",
+        "steps": {
+          "create": "Bir qrup yaradın və ona ad verin; onu təşkilat > komanda quruluşunda ana qrupunun altında yerləşdirin.",
+          "assign": "Qrup üçün hesablanacaq sorğulara görə routerləri təyin edin.",
+          "limit": "Bir və ya bir neçə məhdudiyyət (xərclər, sorğular və ya tokenlər) müəyyən müddət ərzində və ya davamlı bir pəncərədə təyin edin.",
+          "watch": "Xərcləməni burada izləyin və sorğuları görmək üçün Usage-u açın; rədd edilmiş sorğunun izi onu bloklayan qrupu göstərir."
+        }
+      },
+      "emptyAction": "İlk qrupu yaradın",
+      "emptyHint": "Hələ heç bir qrup yoxdur: heç nə sayılmır və heç nə bloklanmır."
     },
     "form": {
       "newTitle": "Yeni xərc qrupu",

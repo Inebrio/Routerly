@@ -3979,7 +3979,19 @@
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "deleteConfirm": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt.",
-      "deleteConfirmChildren": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt und untergeordnete Gruppen werden zur übergeordneten Gruppe verschoben."
+      "deleteConfirmChildren": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt und untergeordnete Gruppen werden zur übergeordneten Gruppe verschoben.",
+      "intro": {
+        "title": "Wofür Ausgaben-Gruppen gedacht sind",
+        "body": "Eine Ausgaben-Gruppe sammelt die Router eines Teams, eines Projekts oder eines API-Schlüssels unter einer gemeinsamen Obergrenze. Ihre Ausgaben werden zusammen gezählt und, wenn ein Gruppenlimit erreicht wird, wird jeder Router der Gruppe (und ihrer Untergruppen) abgelehnt, bis das Fenster zurückgesetzt wird.",
+        "steps": {
+          "create": "Erstellen Sie eine Gruppe und geben Sie ihr einen Namen; verschachteln Sie sie unter einer Obergruppe, um Organisation > Team abzubilden.",
+          "assign": "Weisen Sie die router zu, deren Anfragen gegen die Gruppe gezählt werden müssen.",
+          "limit": "Legen Sie ein oder mehrere Limits fest (Kosten, Anfragen oder Tokens) über einen Zeitraum oder ein rollierendes Fenster.",
+          "watch": "Beobachten Sie die Ausgaben hier und öffnen Sie Usage, um die Anfragen zu sehen; die Spur einer abgelehnten Anfrage benennt die Gruppe, die sie blockiert hat."
+        }
+      },
+      "emptyAction": "Erstellen Sie die erste Gruppe",
+      "emptyHint": "Noch keine Gruppe: Es wird nichts gezählt und nichts blockiert."
     },
     "form": {
       "newTitle": "Neue Ausgabegruppe",

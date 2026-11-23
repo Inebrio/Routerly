@@ -3979,7 +3979,19 @@
       "edit": "Editar",
       "delete": "Excluir",
       "deleteConfirm": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele.",
-      "deleteConfirmChildren": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele, e seus grupos filhos passarão para o pai."
+      "deleteConfirmChildren": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele, e seus grupos filhos passarão para o pai.",
+      "intro": {
+        "title": "Para que servem os grupos de gastos",
+        "body": "Um grupo de gastos reúne os roteadores de uma equipe, de um projeto ou de uma chave de API sob um teto comum. O gasto do grupo é contado em conjunto e, quando um limite do grupo é atingido, cada router do grupo (e de seus grupos filhos) é recusado até que a janela seja reiniciada.",
+        "steps": {
+          "create": "Crie um grupo e dê a ele um nome; aninhe-o sob um grupo pai para modelar organização > equipe.",
+          "assign": "Atribua os roteadores cujas solicitações devem contar para o grupo.",
+          "limit": "Defina um ou mais limites (custo, solicitações ou tokens) ao longo de um período ou de uma janela móvel.",
+          "watch": "Observe o gasto aqui e abra Usage para ver as solicitações; o rastro de uma solicitação recusada nomeia o grupo que a bloqueou."
+        }
+      },
+      "emptyAction": "Criar o primeiro grupo",
+      "emptyHint": "Ainda não há grupo: nada é contado e nada é bloqueado."
     },
     "form": {
       "newTitle": "Novo grupo de gastos",

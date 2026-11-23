@@ -3979,7 +3979,19 @@
       "edit": "Editează",
       "delete": "Șterge",
       "deleteConfirm": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el.",
-      "deleteConfirmChildren": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el, iar grupurile copil urcă la părintele său."
+      "deleteConfirmChildren": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el, iar grupurile copil urcă la părintele său.",
+      "intro": {
+        "title": "La ce sunt destinate grupurile de cheltuieli",
+        "body": "Un grup de cheltuieli adună routerele unei echipe, ale unui proiect sau ale unei chei API sub un plafon comun. Cheltuiala lor este numărată împreună și, când limita grupului este atinsă, fiecare router din grup (și din grupurile sale fiice) este refuzat până la resetarea ferestrei.",
+        "steps": {
+          "create": "Creează un grup și dă-i un nume; plasează-l sub un grup părinte pentru a modela organizația > echipă.",
+          "assign": "Atribuie routerele a căror cereri trebuie să conteze în cadrul grupului.",
+          "limit": "Setează una sau mai multe limite (cost, cereri sau tokeni) pe o perioadă sau într-o fereastră rulantă.",
+          "watch": "Urmărește cheltuielile aici și deschide Usage pentru a vedea cererile; traseul unei cereri respinse indică grupul care a blocat-o."
+        }
+      },
+      "emptyAction": "Creează primul grup",
+      "emptyHint": "Încă nu există grupuri: nimic nu este numărat și nimic nu este blocat."
     },
     "form": {
       "newTitle": "Grup de cheltuieli nou",

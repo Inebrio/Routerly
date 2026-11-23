@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- Spend groups (ROUT-868): the page explains what groups are for and how to use them, the empty state offers "Create the first group", usage shows cost as money (`$12.35`, not the raw float) in dashboard and CLI, and the trace of a request refused by a group limit names the group (`group` in `budget:checked` and in the routing log). CLI `spend-groups` help and empty list explain the flow.
+
 ### Added
 - Dashboard: Router section has two tabs, Router and Profiles (`/dashboard/routers`, `/dashboard/routers/profiles`); Profiles is no longer in the sidebar, old `/dashboard/profiles*` URLs redirect, the profile kind tab is kept in `?kind=`; on a router, Connect is now the first tab (ROUT-860).
 - `response_format` oltre json_object (ROUT-730): Anthropic traduce `json_schema` in `output_config.format` (schema chiuso con `additionalProperties:false`); Bedrock supporta json_object/json_schema con istruzione di sistema (schema incluso) e rimozione del fence; il routing esclude i modelli con `json:false` anche per json_schema; la suite di conformance ha il caso `json-schema`.

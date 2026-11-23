@@ -234,6 +234,7 @@ export async function scoreCandidates(
             limit: v.value,
             current: v.current,
             remaining: v.remaining,
+            ...(v.group ? { group: v.group } : {}),
           })),
         },
         'routing: model excluded — limit exceeded',

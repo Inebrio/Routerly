@@ -3979,7 +3979,19 @@
       "edit": "Upravit",
       "delete": "Smazat",
       "deleteConfirm": "Smazat výdajovou skupinu \"{{name}}\"? Její routery již nebudou touto skupinou omezeny.",
-      "deleteConfirmChildren": "Smazat výdajovou skupinu \"{{name}}\"? Její routery již nebudou touto skupinou omezeny a její podskupiny budou přesunuty do nadřazené skupiny."
+      "deleteConfirmChildren": "Smazat výdajovou skupinu \"{{name}}\"? Její routery již nebudou touto skupinou omezeny a její podskupiny budou přesunuty do nadřazené skupiny.",
+      "intro": {
+        "title": "K čemu slouží skupiny výdajů",
+        "body": "Skupina výdajů shromažďuje routery týmu, projektu nebo API klíče pod jedním společným limitem. Jejich výdaje se počítají dohromady a když je dosažen limit skupiny, každý router ve skupině (a v jejích podřízených skupinách) je odmítnut, dokud se časové okno neobnoví.",
+        "steps": {
+          "create": "Vytvořte skupinu a dejte jí název; zařaďte ji pod nadřazenou skupinu, abyste modelovali organizaci > tým.",
+          "assign": "Přiřaďte routery, jejichž požadavky se musí počítat pro tuto skupinu.",
+          "limit": "Nastavte jeden nebo více limitů (náklady, požadavky nebo tokeny) na určité období nebo v průběhu posuvného časového okna.",
+          "watch": "Sledujte výdaje zde a otevřete Usage, abyste viděli požadavky; stopa odmítnutého požadavku označuje skupinu, která ho zablokovala."
+        }
+      },
+      "emptyAction": "Vytvořte první skupinu",
+      "emptyHint": "Zatím žádná skupina: nic se nepočítá a nic není blokováno."
     },
     "form": {
       "newTitle": "Nová výdajová skupina",

@@ -3979,7 +3979,19 @@
       "edit": "Edit",
       "delete": "Padam",
       "deleteConfirm": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan oleh kumpulan ini.",
-      "deleteConfirmChildren": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan, dan kumpulan anak akan naik ke kumpulan induknya."
+      "deleteConfirmChildren": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan, dan kumpulan anak akan naik ke kumpulan induknya.",
+      "intro": {
+        "title": "Apa tujuan kumpulan perbelanjaan",
+        "body": "Satu kumpulan perbelanjaan mengumpulkan router-router dalam satu pasukan, projek atau kunci API di bawah satu had bersama. Perbelanjaan mereka dikira bersama dan, apabila had kumpulan dicapai, setiap router dalam kumpulan tersebut (dan kumpulan anaknya) akan ditolak sehingga jendela tersebut ditetapkan semula.",
+        "steps": {
+          "create": "Cipta kumpulan dan beri namanya; letakkan di bawah kumpulan induk untuk memodelkan organisasi > pasukan.",
+          "assign": "Tetapkan router yang permintaannya mesti dikira terhadap kumpulan tersebut.",
+          "limit": "Tetapkan satu atau lebih had (kos, permintaan atau token) dalam tempoh atau jendela berputar.",
+          "watch": "Pantau perbelanjaan di sini dan buka Usage untuk melihat permintaan; jejak permintaan yang ditolak menamakan kumpulan yang menghalangnya."
+        }
+      },
+      "emptyAction": "Cipta kumpulan pertama",
+      "emptyHint": "Belum ada kumpulan: tiada perbelanjaan yang dikira dan tiada sekatan dikenakan."
     },
     "form": {
       "newTitle": "Kumpulan perbelanjaan baru",
