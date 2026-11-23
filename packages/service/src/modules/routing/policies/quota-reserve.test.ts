@@ -95,7 +95,7 @@ describe('quotaReservePolicy', () => {
 
   it('unknown price: priceUnknown and null, never zero', async () => {
     byConn({ cq: [win('unified-7d', 5)] })
-    const out = await run(false, undefined, [{ model: { ...model('q', 'cq'), cost: {} } as never }, { model: model('p', 'cp') }])
+    const out = await run(false, undefined, [{ model: { ...(model('q', 'cq') as object), cost: {} } as never }, { model: model('p', 'cp') }])
     expect(out.routing[0]).toMatchObject({ priceUnknown: true, extraCostPerMillion: null })
   })
 
