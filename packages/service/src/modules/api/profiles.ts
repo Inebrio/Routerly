@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
@@ -38,7 +38,7 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 // ── Zod schemas ────────────────────────────────────────────────────────────────
 
 const routingPolicySchema = z.object({
-  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference']),
+  type: z.enum(ROUTING_POLICY_TYPES),
   enabled: z.boolean(),
   config: z.any().optional(),
 }).superRefine((p, ctx) => {

@@ -208,6 +208,7 @@
         "llm": "AI-reitityskäytäntö",
         "rate-limit": "Nopeusrajoituskäytäntö",
         "budget-remaining": "Jäljellä olevan budjetin käytäntö",
+        "window-pacing": "Ikkunan tasauspolitiikka",
         "semantic-intent": "Semanttisen aikomuksen käytäntö",
         "health": "Kuntokäytäntö",
         "context": "Kontekstikäytäntö",
@@ -227,6 +228,7 @@
         "rate-limit": "Rankaisee malleja, joiden viimeaikainen kutsutiheys on korkea, vähentääkseen palveluntarjoajan nopeusrajojen (HTTP 429) osumisen riskiä. Tukee säädettävää kovaa kynnystä, joka pakottaa pisteen 0:ksi.",
         "fairness": "Jakaa liikenteen tasaisesti rankaisemalla malleja, jotka ovat saaneet viimeksi enemmän onnistuneita kutsuja. Toimii pehmeänä vuorotteluna estääkseen kuormaa keskittymästä yhteen malliin.",
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
+        "window-pacing": "Rajoittaa palveluntarjoajan kiintiöikkunoiden (istunto, päivä, viikko, kuukausi) kulutusta: suosii malleja, joiden ikkunan kulutus on odotettua hitaampaa, erityisesti nollauksen läheisyydessä, ja välttää etukäteen kuluttavia. Käyttää todellista palveluntarjoajan kiintiötä saatavuuden mukaan; ilman dataa piste on neutraali.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Jyrkkyys",
+        "nearReset": "Nollauksen lähestyessä alle (aikajako 0–1)",
+        "nearResetBoost": "Tehostus nollauksen lähestyessä"
       },
       "settings": {
         "fallbackModelIds": "Varamallit",
@@ -399,6 +406,7 @@
         "llm": "AI-reititys",
         "rateLimit": "Nopeusrajoitus",
         "budgetRemaining": "Jäljellä oleva budjetti",
+        "windowPacing": "Ikkunan tasaus",
         "semanticIntent": "Semanttinen aikomus",
         "modelPreference": "Mallimieltymys"
       },

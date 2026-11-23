@@ -208,6 +208,7 @@
         "llm": "Chính sách định tuyến AI",
         "rate-limit": "Chính sách giới hạn tỷ lệ",
         "budget-remaining": "Chính sách ngân sách còn lại",
+        "window-pacing": "Chính Sách Điều Chỉnh Cửa Sổ",
         "semantic-intent": "Chính sách ý định ngữ nghĩa",
         "health": "Chính sách sức khỏe",
         "context": "Chính sách ngữ cảnh",
@@ -227,6 +228,7 @@
         "rate-limit": "Phạt các mô hình có tần suất gọi gần đây cao để giảm rủi ro chạm đến giới hạn tỷ lệ của nhà cung cấp (HTTP 429). Hỗ trợ ngưỡng cứng có thể cấu hình để buộc điểm bằng 0.",
         "fairness": "Phân phối lưu lượng đều đặn bằng cách phạt các mô hình nhận được nhiều cuộc gọi thành công hơn gần đây. Hoạt động như một vòng lặp mềm để ngăn chặn tải tập trung vào một mô hình duy nhất.",
         "budget-remaining": "Cho điểm mô hình dựa trên độ sâu ngân sách còn lại trên tất cả các giới hạn được cấu hình. Ưa thích các mô hình có phòng trước khi đạt ngưỡng của chúng, trải rộng tiêu thụ một cách chủ động.",
+        "window-pacing": "Điều chỉnh tiêu thụ hạn mức cửa sổ nhà cung cấp (phiên, ngày, tuần, tháng): ưu tiên mô hình có cửa sổ dưới mức tiêu thụ dự kiến, đặc biệt khi gần đến thời điểm đặt lại, và tránh mô hình dùng vượt hạn mức. Sử dụng hạn mức thực của nhà cung cấp khi có; không có dữ liệu điểm số trung tính.",
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Độ dốc",
+        "nearReset": "Gần đặt lại bên dưới (chia sẻ thời gian 0–1)",
+        "nearResetBoost": "Tăng khi gần đặt lại"
       },
       "settings": {
         "fallbackModelIds": "Mô hình dự phòng",
@@ -399,6 +406,7 @@
         "llm": "Định tuyến AI",
         "rateLimit": "Giới hạn tỷ lệ",
         "budgetRemaining": "Ngân sách còn lại",
+        "windowPacing": "Điều Chỉnh Cửa Sổ",
         "semanticIntent": "Ý định ngữ nghĩa",
         "modelPreference": "Ưa thích mô hình"
       },

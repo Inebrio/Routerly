@@ -775,7 +775,7 @@ List all routing policies with their priority order, enabled status, and configu
 
 Enable a policy type (adds it to the stack if not present). Optionally pass `--config <json>` for policy-specific settings.
 
-Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`
+Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`
 
 ```bash
 routerly router routing policy enable my-api health

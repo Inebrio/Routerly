@@ -76,3 +76,16 @@ describe('budget-remaining near-limit penalty (ROUT-683)', () => {
     expect(latest[0]!.config).toMatchObject({ nearLimit: 0.8, penalty: 0.5 });
   });
 });
+
+describe('window-pacing config (ROUT-572)', () => {
+  it('stores gain, nearReset and nearResetBoost as policy config', () => {
+    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'window-pacing', enabled: true }]} />);
+    const [gain, near, boost] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    expect([gain!.placeholder, near!.placeholder, boost!.placeholder]).toEqual(['1', '0.2', '1.5']);
+    fireEvent.change(gain!, { target: { value: '0.5' } });
+    fireEvent.change(boost!, { target: { value: '2' } });
+    expect(latest[0]!.config).toEqual({ gain: 0.5, nearResetBoost: 2 });
+    fireEvent.change(gain!, { target: { value: '' } });
+    expect(latest[0]!.config).toEqual({ nearResetBoost: 2 });
+  });
+});

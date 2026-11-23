@@ -208,6 +208,7 @@
         "llm": "AI Yönlendirme İlkesi",
         "rate-limit": "Hız Sınırı İlkesi",
         "budget-remaining": "Kalan Bütçe İlkesi",
+        "window-pacing": "Pencere Zamanlama Politikası",
         "semantic-intent": "Anlamsal Niyet İlkesi",
         "health": "Sağlık İlkesi",
         "context": "Bağlam İlkesi",
@@ -227,6 +228,7 @@
         "rate-limit": "Sağlayıcı hız sınırına (HTTP 429) çarpma riskini azaltmak için son çağrı sıklığı yüksek olan modelleri cezalandırır. Puanı 0 olarak zorlayan yapılandırılabilir bir sabit eşiği destekler.",
         "fairness": "Son başarılı çağrıları daha fazla alan modelleri cezalandırarak trafiği eşit olarak dağıtır. Soft round-robin olarak hareket ederek yükün tek bir modele konsantre olmasını önler.",
         "budget-remaining": "Tüm yapılandırılan limitler arasında kalan bütçe boşluğuna göre modelleri puanlar. Eşik değerlerine vurulmadan önce daha fazla oda olan modelleri tercih eder, tüketimi proaktif olarak yaymak.",
+        "window-pacing": "Sağlayıcı kota pencerelerinin (oturum, gün, hafta, ay) tüketimini zamanlar: penceresi beklenen hızının altında olan modelleri tercih eder, özellikle sıfırlamaya yakın ve önden gidenlerden kaçınır. Mevcutsa gerçek sağlayıcı kotasını kullanır; veri yoksa skor nötrdür.",
         "semantic-intent": "İstemi anlamsal niyete göre gömme kullanılarak sınıflandırır, ardından aday havuzunu bu niyete eşlenen modellerle sınırlar. Güvenli eşleşmeler havuzu sabit filtreler; belirsiz eşleşmeler en iyi 2 havuzu birleştirir; bilinmeyen istekler tüm adayları geçirir.",
         "model-preference": "İstemci belirli bir model talep ettiğinde (routerly/ada değil), bu modele yapılandırılabilir bir bonus puan verir. Tercih ifade edilmediğinde, ilke uyuşmazlıktan kaçınır. Listedeki konum, tercihsel ağırlığını diğer ilkeler karşısında kontrol eder."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Eğim",
+        "nearReset": "Yakın Sıfırlama Altında (zaman payı 0–1)",
+        "nearResetBoost": "Sıfırlama Yakınındayken Artış"
       },
       "settings": {
         "fallbackModelIds": "Yedek modeller",
@@ -399,6 +406,7 @@
         "llm": "AI Yönlendirme",
         "rateLimit": "Hız Sınırı",
         "budgetRemaining": "Kalan Bütçe",
+        "windowPacing": "Pencere Zamanlama",
         "semanticIntent": "Anlamsal Niyet",
         "modelPreference": "Model Tercihi"
       },

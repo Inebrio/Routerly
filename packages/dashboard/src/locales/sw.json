@@ -208,6 +208,7 @@
         "llm": "Sera ya Njia ya AI",
         "rate-limit": "Sera ya Kikomo cha Kiwango",
         "budget-remaining": "Sera ya Bajeti Iliyoenbaki",
+        "window-pacing": "Sera la Siasa ya Dirisha",
         "semantic-intent": "Sera ya Mujibu wa Maana",
         "health": "Sera ya Afya",
         "context": "Sera ya Muktadha",
@@ -227,6 +228,7 @@
         "rate-limit": "Vimiza modeli na kiwango cha juu cha simu za karibuni kupunguza hatari ya kufikia vikomo vya mtoa huduma kiwango (HTTP 429). Anagumza kizingiti cha ngumu ambacho kulazimisha alama kuwa 0.",
         "fairness": "Sambaza trafiki kwa kulingana kwa kuzuia modeli ambayo zilikubaliana na simu nyingi za kunyimwa hivi karibuni. Inafanya kama kitanzi kidogo cha mzunguko kupinga mzigo wa kukazana kwenye modeli moja.",
         "budget-remaining": "Weka alama ya modeli kulingana na hadhi ya bajeti iliyoenbaki katika vikomo vyote vimesanidiwa. Upendelee modeli na chumba zaidi kabla ya kizingiti chao kufa, kusambaza matumizi kwa matangazo.",
+        "window-pacing": "Hudhibiti matumizi ya dirisha la kibali cha mtoa huduma (muda wa kikao, siku, wiki, mwezi): hupendelea mifano iliyo chini ya kasi inayotarajiwa, hasa karibu na upya, na hupitia ile iliyopita. Hutumia kibali halisi cha mtoa huduma inapopatikana; bila data alama ni ya kawaida.",
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Ukuwasha",
+        "nearReset": "Ukaribu wa upya chini (mgawanyo wa muda 0–1)",
+        "nearResetBoost": "Ongeza nguvu wakati upya uko karibu"
       },
       "settings": {
         "fallbackModelIds": "Modeli mbadala",
@@ -399,6 +406,7 @@
         "llm": "Njia ya AI",
         "rateLimit": "Kikomo cha Kiwango",
         "budgetRemaining": "Bajeti Iliyoenbaki",
+        "windowPacing": "Sera ya Dirisha",
         "semanticIntent": "Mujibu wa Maana",
         "modelPreference": "Upendeleo wa Modeli"
       },

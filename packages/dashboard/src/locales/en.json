@@ -208,6 +208,7 @@
         "llm": "AI Routing Policy",
         "rate-limit": "Rate Limit Policy",
         "budget-remaining": "Budget Remaining Policy",
+        "window-pacing": "Window Pacing Policy",
         "semantic-intent": "Semantic Intent Policy",
         "health": "Health Policy",
         "context": "Context Policy",
@@ -227,6 +228,7 @@
         "rate-limit": "Penalizes models with a high recent call frequency to reduce the risk of hitting provider rate limits (HTTP 429). Supports a configurable hard threshold that forces the score to 0.",
         "fairness": "Distributes traffic evenly by penalizing models that received more successful calls recently. Acts as a soft round-robin to prevent load from concentrating on a single model.",
         "budget-remaining": "Scores models based on remaining budget headroom across all configured limits. Prefers models with more room before their thresholds are hit, spreading consumption proactively.",
+        "window-pacing": "Paces consumption of provider quota windows (session, day, week, month): prefers models whose window is under its expected pace, especially close to reset, and avoids those running ahead of it. Uses the real provider quota when available; without data the score is neutral.",
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Steepness",
+        "nearReset": "Reset near below (time share 0–1)",
+        "nearResetBoost": "Boost when reset is near"
       },
       "settings": {
         "fallbackModelIds": "Fallback models",
@@ -399,6 +406,7 @@
         "llm": "AI Routing",
         "rateLimit": "Rate Limit",
         "budgetRemaining": "Budget Remaining",
+        "windowPacing": "Window Pacing",
         "semanticIntent": "Semantic Intent",
         "modelPreference": "Model Preference"
       },

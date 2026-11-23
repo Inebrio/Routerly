@@ -208,6 +208,7 @@
         "llm": "KI-Routing-Richtlinie",
         "rate-limit": "Ratenbegrenzungs-Richtlinie",
         "budget-remaining": "Restbudget-Richtlinie",
+        "window-pacing": "Fenster-Taktungsrichtlinie",
         "semantic-intent": "Semantische-Intent-Richtlinie",
         "health": "Health-Richtlinie",
         "context": "Kontext-Richtlinie",
@@ -227,6 +228,7 @@
         "rate-limit": "Bestraft Modelle mit hoher jüngster Aufruffrequenz, um das Risiko zu verringern, Anbieter-Ratenlimits (HTTP 429) zu erreichen. Unterstützt einen konfigurierbaren harten Schwellenwert, der die Bewertung auf 0 zwingt.",
         "fairness": "Verteilt den Traffic gleichmäßig, indem Modelle benachteiligt werden, die zuletzt mehr erfolgreiche Aufrufe erhalten haben. Wirkt als weiches Round-Robin, um zu verhindern, dass sich die Last auf ein einzelnes Modell konzentriert.",
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
+        "window-pacing": "Steuert den Verbrauch von Anbieter-Kontingentfenstern (Sitzung, Tag, Woche, Monat): Bevorzugt Modelle, deren Fenster unter der erwarteten Taktung liegt, besonders nahe am Zurücksetzen, und vermeidet solche, die vorauslaufen. Verwendet die echte Anbieter-Kontingent bei Verfügbarkeit; ohne Daten ist der Wert neutral.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Steilheit",
+        "nearReset": "Reset nah unten (Zeitanteil 0–1)",
+        "nearResetBoost": "Boost bei nahe am Reset"
       },
       "settings": {
         "fallbackModelIds": "Fallback-Modelle",
@@ -399,6 +406,7 @@
         "llm": "KI-Routing",
         "rateLimit": "Ratenbegrenzung",
         "budgetRemaining": "Restbudget",
+        "windowPacing": "Fenster-Taktung",
         "semanticIntent": "Semantischer Intent",
         "modelPreference": "Modellpräferenz"
       },

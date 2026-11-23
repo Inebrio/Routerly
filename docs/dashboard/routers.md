@@ -160,7 +160,7 @@ See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions)
 
 Drag policies from the policy panel on the right into the active-policies list on the left. Each policy can be expanded to configure its parameters.
 
-Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`.
+Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`.
 
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
 

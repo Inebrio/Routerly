@@ -151,6 +151,14 @@ Scores models by how much of their associated budget is still available. Models 
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
 
+### `window-pacing`
+
+Paces the consumption of the provider's quota windows (session, day, week, month) of each model's connection. For every window it compares the consumed share with the expected pace (time elapsed / window length, from the window's reset time). Under pace the score rises above `0.5`, more when the reset is near (quota that would be lost); over pace it falls below `0.5`, so the window is not exhausted before its reset. The final score is the minimum over the active windows. Without a usable window (no reading, no reset time, rolling window of unknown length) the score is a neutral `0.5`; the policy never excludes. Values come from the connection's quota sources (provider headers, declared, measured); the trace carries `quota_source` and `stale` of the tightest window. Off by default.
+
+**Config (optional):** `{"gain": 1, "nearReset": 0.2, "nearResetBoost": 1.5, "minElapsed": 0.05, "kinds": ["session", "weekly"]}`: `gain` is the steepness (`score = 0.5 + gain x (expected - used)`), `nearReset` the time share left under which the reset counts as near, `nearResetBoost` the multiplier of the under-pace gap then, `minElapsed` the elapsed share under which the pace is not meaningful, `kinds` the window kinds considered (`session`, `daily`, `weekly`, `monthly`).
+
+**Use when:** you have a subscription with a session window and a weekly cap and want to use what you pay for without hitting the cap early.
+
 ### `model-preference`
 
 Gives the model the client named in the request the score set by `bonus` (default `1.0`) and `0.0` to every other candidate. When the client sends `auto` or the virtual model `routerly/ada`, no candidate matches and the policy does not change the ranking.

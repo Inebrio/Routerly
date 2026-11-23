@@ -208,6 +208,7 @@
         "llm": "AI Útválasztási Szabályzat",
         "rate-limit": "Sebességkorlát Szabályzat",
         "budget-remaining": "Maradék Költségvetés Szabályzat",
+        "window-pacing": "Ablak tempópolitika",
         "semantic-intent": "Szemantikai Szándék Szabályzat",
         "health": "Egészség Szabályzat",
         "context": "Kontextus Szabályzat",
@@ -227,6 +228,7 @@
         "rate-limit": "Büntet azokat a modelleket, amelyeknek közelmúltbeli magas hívási gyakorisága van, hogy csökkentse az szolgáltató sebességkorlátjának elérésének kockázatát (HTTP 429). Támogatja a konfigurálható kemény küszöbértéket, amely 0-ra állítja a pontszámot.",
         "fairness": "Egyenletesen osztja el a forgalmat azáltal, hogy büntet azokat a modelleket, amelyek közelmúltban több sikeres hívást kaptak. Puha körforgásként működik a terhelés egyetlen modellre való összpontosulásának megelőzésére.",
         "budget-remaining": "Modellek pontozása a maradék költségvetési tartalék alapján az összes konfigurált korlát között. Azokat a modelleket részesíti előnyben, amelyeknek több hely van az küszöbértékei előtt, proaktívan terítve a fogyasztást.",
+        "window-pacing": "Az időszakos szolgáltatói kvóta felhasználásának ütemezése (munkamenet, nap, hét, hónap): előnyben részesíti azokat a modelleket, amelyek tempója az elvártnál alacsonyabb, különösen az újraindítás közelében, és kerüli azokat, amelyek előrébb járnak. Valós szolgáltatói kvótát használ, ha elérhető; adat hiányában a pontszám semleges.",
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Lépcsősség",
+        "nearReset": "Újraindításhoz közeli alatti (időszelet 0–1)",
+        "nearResetBoost": "Erősítés újraindításkor"
       },
       "settings": {
         "fallbackModelIds": "Tartalék modellek",
@@ -399,6 +406,7 @@
         "llm": "AI Útválasztás",
         "rateLimit": "Sebességkorlát",
         "budgetRemaining": "Maradék Költségvetés",
+        "windowPacing": "Ablak tempó",
         "semanticIntent": "Szemantikai Szándék",
         "modelPreference": "Modell Preferencia"
       },

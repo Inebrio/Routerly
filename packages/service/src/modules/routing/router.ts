@@ -13,6 +13,7 @@ import { capabilityPolicy } from './policies/capability.js';
 import { rateLimitPolicy } from './policies/rate-limit.js';
 import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
+import { windowPacingPolicy } from './policies/window-pacing.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import type { PolicyFn } from './policies/types.js';
@@ -54,6 +55,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'rate-limit': rateLimitPolicy,
   fairness: fairnessPolicy,
   'budget-remaining': budgetRemainingPolicy,
+  'window-pacing': windowPacingPolicy,
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
 };

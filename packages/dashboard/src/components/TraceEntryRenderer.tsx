@@ -126,6 +126,7 @@ const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'llm': 'common.trace.policyType.llm',
   'rate-limit': 'common.trace.policyType.rateLimit',
   'budget-remaining': 'common.trace.policyType.budgetRemaining',
+  'window-pacing': 'common.trace.policyType.windowPacing',
   'semantic-intent': 'common.trace.policyType.semanticIntent',
   'model-preference': 'common.trace.policyType.modelPreference',
 };

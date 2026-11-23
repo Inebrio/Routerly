@@ -220,6 +220,12 @@ Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose 
 
 ---
 
+### `window-pacing`
+
+**Type:** scoring. Implementation: `routing/policies/window-pacing.ts`, reads `getConnectionQuotaWindows` (ROUT-570). Window length: from the key (`unified-5h`, `unified-7d`) or the kind (session 5 h, daily 24 h, weekly 7 d, monthly 30 d); `rolling` windows of unknown length are skipped. Per window `score = clamp(0.5 + gain x gap)`, `gap = expected - used` (times `nearResetBoost` when under pace and the time left is at most `nearReset`); the policy score is the minimum over windows, `0.5` when none applies. Trace fields: `window`, `expected`, `used`, `quota_source`, `stale`. See [routing concepts](../concepts/routing.md#window-pacing).
+
+---
+
 ### `semantic-intent`
 
 **Type:** hard filter (pool narrowing)

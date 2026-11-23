@@ -11,7 +11,7 @@ export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: `${type} Policy` });
@@ -995,6 +995,24 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                           onChange={e => updatePolicyConfig(idx, { penalty: e.target.value === '' ? undefined : Number(e.target.value) })}
                         />
                       </div>
+                    </div>
+                  )}
+                  {policy.type === 'window-pacing' && policy.enabled && (
+                    <div style={{ paddingLeft: 30, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                      {([['gain', 0.05, 'gain', '1'], ['nearReset', 0.05, 'nearReset', '0.2'], ['nearResetBoost', 0.1, 'nearResetBoost', '1.5']] as const).map(([key, step, label, ph]) => (
+                        <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t(`common.routingPolicies.windowPacing.${label}`)}</label>
+                          <input
+                            type="number" min={0} step={step}
+                            className="form-input"
+                            aria-label={t(`common.routingPolicies.windowPacing.${label}`)}
+                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                            placeholder={ph}
+                            value={policy.config?.[key] ?? ''}
+                            onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                          />
+                        </div>
+                      ))}
                     </div>
                   )}
                   {policy.type === 'rate-limit' && policy.enabled && (

@@ -208,6 +208,7 @@
         "llm": "AI-routeringsbeleid",
         "rate-limit": "Snelheidsbeperking Beleid",
         "budget-remaining": "Resterende budgetbeleid",
+        "window-pacing": "Vensterplannerbeleid",
         "semantic-intent": "Semantisch intentiebeleid",
         "health": "Gezondheidsbeleid",
         "context": "Contextbeleid",
@@ -227,6 +228,7 @@
         "rate-limit": "Bestraft modellen met een hoge recente oproepfrequentie om het risico op het raken van provider-snelheidslimieten (HTTP 429) te verminderen. Ondersteunt een configureerbare harde drempel die de score op 0 forceert.",
         "fairness": "Distribueert verkeer gelijkmatig door modellen die onlangs meer succesvolle oproepen hebben ontvangen te bestraffen. Werkt als een soft round-robin om te voorkomen dat belasting zich op een enkel model concentreert.",
         "budget-remaining": "Scores modellen op basis van de resterende budgetruimte voor alle geconfigureerde limieten. Geeft de voorkeur aan modellen met meer speelruimte voordat hun drempels worden bereikt, wat consumptie proactief verspreidt.",
+        "window-pacing": "Regelt het verbruik van providerquota per venster (sessie, dag, week, maand): geeft voorkeur aan modellen waarvan het venster onder het verwachte tempo ligt, vooral vlak voor reset, en vermijdt modellen die er voorlopen. Gebruikt de werkelijke providerquota indien beschikbaar; zonder data is de score neutraal.",
         "semantic-intent": "Classificeert het verzoek op basis van semantische intentie met behulp van insluitingen, beperkt vervolgens de kandidaatpool tot de modellen die aan die intentie zijn gekoppeld. Zekere overeenkomsten hard-filteren de pool; dubbelzinnige overeenkomsten voegen top-2-pools samen; onbekende verzoeken geven alle kandidaten door.",
         "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Steilheid",
+        "nearReset": "Reset dichtbij beneden (tijdsbeschikking 0–1)",
+        "nearResetBoost": "Boost bij naderende reset"
       },
       "settings": {
         "fallbackModelIds": "Terugvalmodellen",
@@ -399,6 +406,7 @@
         "llm": "AI-routering",
         "rateLimit": "Snelheidsbeperking",
         "budgetRemaining": "Resterende budget",
+        "windowPacing": "Vensterplanning",
         "semanticIntent": "Semantische intentie",
         "modelPreference": "Modelvoorkeur"
       },

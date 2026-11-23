@@ -208,6 +208,7 @@
         "llm": "Politica di routing AI",
         "rate-limit": "Politica di limitazione della frequenza",
         "budget-remaining": "Politica budget residuo",
+        "window-pacing": "Politica ritmo finestre",
         "semantic-intent": "Politica intent semantico",
         "health": "Politica di salute",
         "context": "Politica di contesto",
@@ -227,6 +228,7 @@
         "rate-limit": "Penalizza i modelli con un'alta frequenza di chiamate recenti, per riducere il rischio di raggiungere i limiti di frequenza del provider (HTTP 429). Supporta una soglia rigida configurabile che forza il punteggio a 0.",
         "fairness": "Distribuisce il traffico in modo uniforme penalizzando i modelli che hanno recentemente ricevuto più chiamate riuscite. Agisce come un round-robin morbido per evitare che il carico si concentri su un unico modello.",
         "budget-remaining": "Valuta i modelli in base al margine di budget residuo su tutti i limiti configurati. Favorisce i modelli con più margine prima di raggiungere le loro soglie, distribuendo il consumo in modo proattivo.",
+        "window-pacing": "Regola il consumo delle finestre di quota del provider (sessione, giorno, settimana, mese): favorisce i modelli la cui finestra è sotto il ritmo atteso, soprattutto vicino al reset, ed evita quelli che corrono più veloci. Usa la quota reale del provider quando c'è; senza dati il punteggio è neutro.",
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la politica non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre politiche."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Vicino al limite da (quota usata 0–1)",
         "penalty": "Penalità vicino al limite (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Pendenza",
+        "nearReset": "Reset vicino sotto (quota di tempo 0–1)",
+        "nearResetBoost": "Maggiorazione a reset vicino"
       },
       "settings": {
         "fallbackModelIds": "Modelli di riserva",
@@ -399,6 +406,7 @@
         "llm": "Routing AI",
         "rateLimit": "Limitazione di frequenza",
         "budgetRemaining": "Budget residuo",
+        "windowPacing": "Ritmo finestre",
         "semanticIntent": "Intent semantico",
         "modelPreference": "Preferenza modello"
       },

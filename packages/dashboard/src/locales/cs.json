@@ -208,6 +208,7 @@
         "llm": "Politika AI směrování",
         "rate-limit": "Politika omezení rychlosti",
         "budget-remaining": "Politika zbývajícího rozpočtu",
+        "window-pacing": "Politika řízení oken",
         "semantic-intent": "Politika sémantického záměru",
         "health": "Politika zdraví",
         "context": "Politika kontextu",
@@ -227,6 +228,7 @@
         "rate-limit": "Penalizuje modely s vysokou nedávnou frekvencí volání, aby se snížilo riziko dosažení limitů poskytovatele (HTTP 429). Podporuje konfigurovatelnou tvrdou hranici, která vynutí skóre 0.",
         "fairness": "Rozděluje provoz rovnoměrně tím, že penalizuje modely, které v poslední době obdržely více úspěšných volání. Funguje jako mírný round-robin, aby se zátěž nekoncentrovala na jeden model.",
         "budget-remaining": "Hodnotí modely na základě zbývající rezervy rozpočtu ve všech nastavených limitech. Preferuje modely s větší rezervou před dosažením prahové hodnoty, čímž proaktivně rozkládá spotřebu.",
+        "window-pacing": "Řídí spotřebu kvót poskytovatele (relace, den, týden, měsíc): preferuje modely, jejichž okno je pod očekávaným tempem, zejména blízko resetu, a vyhýbá se těm, které jsou před ním. Používá skutečnou kvótu poskytovatele, pokud je dostupná; bez dat je skóre neutrální.",
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Strmost",
+        "nearReset": "Reset blízko níže (časový podíl 0–1)",
+        "nearResetBoost": "Zvýšení při blízkém resetu"
       },
       "settings": {
         "fallbackModelIds": "Záložní modely",
@@ -399,6 +406,7 @@
         "llm": "AI směrování",
         "rateLimit": "Omezení rychlosti",
         "budgetRemaining": "Zbývající rozpočet",
+        "windowPacing": "Řízení oken",
         "semanticIntent": "Sémantický záměr",
         "modelPreference": "Preference modelu"
       },

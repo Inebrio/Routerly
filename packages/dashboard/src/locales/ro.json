@@ -208,6 +208,7 @@
         "llm": "Politică de rutare IA",
         "rate-limit": "Politică de limită de rată",
         "budget-remaining": "Politică de buget rămas",
+        "window-pacing": "Politica de ritm pentru fereastră",
         "semantic-intent": "Politică de intenție semantică",
         "health": "Politică de sănătate",
         "context": "Politică de context",
@@ -227,6 +228,7 @@
         "rate-limit": "Penalizează modelele cu o frecvență recentă ridicată a apelurilor pentru a reduce riscul de a atinge limitele de rată ale furnizorului (HTTP 429). Acceptă un prag greu configurabil care forțează scorul la 0.",
         "fairness": "Distribuie traficul uniform penalizând modelele care au primit mai multe apeluri reușite recent. Funcționează ca o rotire soft pentru a preveni concentrarea încărcăturii pe un singur model.",
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
+        "window-pacing": "Ritmează consumul cotelor de furnizor pe ferestre (sesiune, zi, săptămână, lună): preferă modelele cu fereastra sub ritmul așteptat, mai ales aproape de resetare, și evită cele care rulează înainte. Folosește cota reală când este disponibilă; fără date, scorul e neutru.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Înclinare",
+        "nearReset": "Reset aproape dedesubt (timp 0–1)",
+        "nearResetBoost": "Impuls când resetarea e aproape"
       },
       "settings": {
         "fallbackModelIds": "Modele de rezervă",
@@ -399,6 +406,7 @@
         "llm": "Rutare IA",
         "rateLimit": "Limită de rată",
         "budgetRemaining": "Buget rămas",
+        "windowPacing": "Ritm fereastră",
         "semanticIntent": "Intenție semantică",
         "modelPreference": "Preferință model"
       },

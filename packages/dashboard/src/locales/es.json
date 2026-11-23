@@ -208,6 +208,7 @@
         "llm": "Política de enrutamiento por IA",
         "rate-limit": "Política de límite de tasa",
         "budget-remaining": "Política de presupuesto restante",
+        "window-pacing": "Política de Ritmo de Ventana",
         "semantic-intent": "Política de intención semántica",
         "health": "Política de estado",
         "context": "Política de contexto",
@@ -227,6 +228,7 @@
         "rate-limit": "Penaliza los modelos con una alta frecuencia reciente de llamadas para reducir el riesgo de alcanzar los límites de tasa del proveedor (HTTP 429). Admite un umbral estricto configurable que fuerza la puntuación a 0.",
         "fairness": "Distribuye el tráfico de manera uniforme penalizando los modelos que recibieron más llamadas exitosas recientemente. Actúa como un round-robin suave para evitar que la carga se concentre en un solo modelo.",
         "budget-remaining": "Puntúa los modelos según el margen de presupuesto restante en todos los límites configurados. Prefiere los modelos con más margen antes de alcanzar sus umbrales, distribuyendo el consumo de forma proactiva.",
+        "window-pacing": "Controla el consumo de ventanas de cuota del proveedor (sesión, día, semana, mes): prefiere modelos con ventana por debajo del ritmo esperado, especialmente cerca del reinicio, y evita los adelantados. Usa la cuota real del proveedor cuando está disponible; sin datos, la puntuación es neutral.",
         "semantic-intent": "Clasifica la solicitud por intención semántica usando incrustaciones y luego restringe el grupo de candidatos a los modelos asignados a esa intención. Las coincidencias seguras filtran el grupo; las ambiguas combinan los dos mejores grupos; las desconocidas dejan pasar todos los candidatos.",
         "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Pendiente",
+        "nearReset": "Reinicio cercano por debajo (proporción 0–1)",
+        "nearResetBoost": "Impulso cerca del reinicio"
       },
       "settings": {
         "fallbackModelIds": "Modelos de respaldo",
@@ -399,6 +406,7 @@
         "llm": "Enrutamiento por IA",
         "rateLimit": "Límite de tasa",
         "budgetRemaining": "Presupuesto restante",
+        "windowPacing": "Ritmo de Ventana",
         "semanticIntent": "Intención semántica",
         "modelPreference": "Preferencia de modelo"
       },

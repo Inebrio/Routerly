@@ -208,6 +208,7 @@
         "llm": "AI-routingpolitik",
         "rate-limit": "Ratebegrænsningspolitik",
         "budget-remaining": "Resterende budget-politik",
+        "window-pacing": "Vinduesstyringspolitik",
         "semantic-intent": "Semantisk hensigtspolitik",
         "health": "Sundhedspolitik",
         "context": "Kontekstpolitik",
@@ -227,6 +228,7 @@
         "rate-limit": "Straffer modeller med en høj nylig opkaldsfrekvens for at reducere risikoen for at nå udbyderens ratebegrænsninger (HTTP 429). Understøtter en konfigurerbar hård tærskel, der tvinger score til 0.",
         "fairness": "Fordeler trafik jævnt ved at straffe modeller, der har fået flere succesfulde opkald på det seneste. Fungerer som en blød round-robin for at forhindre, at belastning koncentreres på en enkelt model.",
         "budget-remaining": "Bedømmer modeller baseret på resterende budgetmargin over alle konfigurerede grænser. Foretrækker modeller med mere plads, før deres tærskler nås, hvilket spreder forbruget proaktivt.",
+        "window-pacing": "Styrer forbruget af udbyderkvotevinduer (session, dag, uge, måned): foretrækker modeller, hvis vindue er under forventet tempo, især tæt på nulstilling, og undgår dem, der ligger foran. Bruger den faktiske udbyderkvote, når tilgængelig; uden data er scoren neutral.",
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker."
       },
@@ -242,6 +244,11 @@
       "budgetRemaining": {
         "nearLimit": "Near limit from (used share 0–1)",
         "penalty": "Penalty near limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Stejlhed",
+        "nearReset": "Nulstil nær under (tidsandel 0–1)",
+        "nearResetBoost": "Boost når nulstilling nærmer sig"
       },
       "settings": {
         "fallbackModelIds": "Reservemodeller",
@@ -399,6 +406,7 @@
         "llm": "AI-routing",
         "rateLimit": "Ratebegrænsning",
         "budgetRemaining": "Resterende budget",
+        "windowPacing": "Vinduesstyring",
         "semanticIntent": "Semantisk hensigt",
         "modelPreference": "Modelpræference"
       },
