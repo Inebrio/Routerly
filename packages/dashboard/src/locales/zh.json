@@ -405,7 +405,6 @@
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
-      "capturedText": "捕获的文本",
       "responseJson": "响应JSON",
       "cacheEmbeddingCall": "缓存嵌入调用",
       "fallbackAttempt": "备用#{{attempt}}",
@@ -469,6 +468,7 @@
       "policiesFailed": "策略失败，未计入排名",
       "rankingAlgorithm": "排名算法",
       "orchestratorRecap": "ORCHESTRATOR 排名",
+      "capturedText": "捕获的文本",
       "compactor": {
         "check": "压缩器检查",
         "step": "COMPACTOR {{id}}",
@@ -527,6 +527,16 @@
       "previous": "前一个",
       "next": "下一个",
       "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页"
+    },
+    "emptyDashboard": {
+      "periodTitle": "该时段无请求",
+      "periodDescDate": "其他时段有请求；最近一次发生在 {{date}}。",
+      "periodDescGeneric": "选择更宽的时间范围以查看更早的请求。",
+      "showAll": "显示所有时间",
+      "openUsage": "打开 Usage",
+      "sendTest": "发送测试请求",
+      "connectClient": "连接客户端",
+      "needsPermission": "您没有执行此步骤的权限：请联系管理员。"
     }
   },
   "profile": {
@@ -858,9 +868,9 @@
         "noLimit": "无限制",
         "maxAgeDays": "最大年龄(天)",
         "maxSizeMb": "最大大小(MB)",
+        "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。",
         "traceContentRetention": "捕获文本保留时间（小时）",
-        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。",
-        "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。"
+        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。"
       },
       "internationalization": {
         "heading": "国际化",
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "周期",
-      "noTraffic": "所选周期内此路由器无流量。",
       "stats": {
         "savings": "节省",
         "vsPrefix": "vs",
@@ -1487,7 +1496,9 @@
         "reliability": "可靠性",
         "errorsAndBlocked": "{{errors}} 个错误 · {{blocked}} 个已阻止",
         "errorsAndBlocked_one": "{{errors}} 个错误 · {{blocked}} 个已阻止",
-        "errorsAndBlocked_other": "{{errors}} 个错误 · {{blocked}} 个已阻止"
+        "errorsAndBlocked_other": "{{errors}} 个错误 · {{blocked}} 个已阻止",
+        "notMeasuredValue": "未测量",
+        "passthroughHint": "Passthrough 在不读取响应标记的情况下转发响应"
       },
       "tokens": {
         "input": "输入令牌:",
@@ -1525,7 +1536,8 @@
           "cost": "成本",
           "p95Latency": "p95延迟",
           "errors": "错误"
-        }
+        },
+        "empty": "没有请求到达模型：所有请求在发送前被阻止或失败。"
       },
       "compactor": {
         "heading": "压缩器执行情况",
@@ -1536,6 +1548,16 @@
           "summaryCost": "摘要成本"
         },
         "hint": "从不符合模型窗口的请求中删除的 Tokens。摘要成本是压缩器自身摘要调用的费用；缓存摘要不计费。"
+      },
+      "emptyState": {
+        "neverTitle": "此路由器尚未收到任何请求",
+        "neverDesc": "一旦客户端向此路由器发送请求，您将在此看到路由的成本与节省、响应时间、可靠性以及流量去往的模型。",
+        "noTargets": "首先，需要为此路由器添加目标模型以发送请求。",
+        "noToken": "首先，创建一个供客户端调用此路由器使用的令牌。",
+        "readyToSend": "发送测试请求或连接客户端以填充此页面。",
+        "configureRouting": "配置路由",
+        "configureOrchestrator": "配置编排器",
+        "createToken": "创建令牌"
       }
     },
     "general": {
@@ -1716,10 +1738,10 @@
         "ariaLabel": "优化器配置文件",
         "builtinLabel": "{{label}} (内置)",
         "hint": "步骤来自配置文件并跟随其更改。在配置文件页面上编辑它们，或切换到自定义以开始使用它们的副本。",
-        "none": "无配置文件",
-        "noneHint": "此 Router 上无优化器运行。自定义下保存的步骤被保留但不使用。",
         "disabledSuffix": "(已禁用)",
-        "thresholdSuffix": ", 阈值 {{threshold}}"
+        "thresholdSuffix": ", 阈值 {{threshold}}",
+        "none": "无配置文件",
+        "noneHint": "此 Router 上无优化器运行。自定义下保存的步骤被保留但不使用。"
       },
       "customHint": "拖动以重新排序，切换以启用。某些优化器使用阈值来控制它们修剪的激进程度。",
       "saveButton": "保存优化器",
@@ -1920,11 +1942,11 @@
         "ariaLabel": "安全配置文件",
         "builtinLabel": "{{label}} (内置)",
         "hint": "防护栏和个人身份信息策略来自配置文件并跟随其更改。在配置文件页面上编辑它们，或切换到自定义以开始使用它们的副本。",
-        "none": "无配置文件",
-        "noneHint": "此 Router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。",
         "blockingSuffix": ", 阻止",
         "disabledSuffix": ", 已禁用",
-        "piiRedaction": "个人身份信息编辑({{target}})"
+        "piiRedaction": "个人身份信息编辑({{target}})",
+        "none": "无配置文件",
+        "noneHint": "此 Router 上无护栏和 PII 政策。自定义下保存的规则被保留但不使用。"
       },
       "effective": {
         "title": "Applies on this router",
@@ -1942,14 +1964,14 @@
     },
     "profileDraft": {
       "pendingCustom": "未保存更改：此路由器将使用其自定义设置。保存前无效。",
-      "pendingNone": "未保存的更改：此路由器将不使用任何配置文件。保存前不应用任何更改。",
       "pendingProfile": "未保存更改：此路由器将使用配置文件“{{label}}”。保存前无效。",
       "discard": "放弃更改",
       "startFromAria": "从配置文件开始自定义设置",
       "startFromPlaceholder": "从配置文件开始…",
       "startFromButton": "复制到自定义",
       "replaceConfirm": "这将用配置文件的副本替换编辑器中当前的自定义设置。仅在保存时更改存储的设置。",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "未保存的更改：此路由器将不使用任何配置文件。保存前不应用任何更改。"
     },
     "compactor": {
       "title": "Compactor",
@@ -2648,9 +2670,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "使用者：{{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "使用者：{{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2851,6 +2873,17 @@
     "connectCard": {
       "title": "连接客户端",
       "desc": "将Claude Code、Codex、Cursor和 {{count}} 个更多指向此网关。"
+    },
+    "empty": {
+      "title": "Routerly 尚未处理任何请求",
+      "desc": "一旦客户端向路由器发送请求，您将在此看到成本、令牌、节省、可靠性以及最常使用的模型。",
+      "noProvider": "首先，添加一个提供商。",
+      "noModels": "首先，添加您要路由到的模型。",
+      "noRouter": "首先，创建一个路由器。",
+      "ready": "发送测试请求以填充此页面。",
+      "addProvider": "添加提供商",
+      "addModels": "添加模型",
+      "createRouter": "创建路由器"
     }
   },
   "login": {
@@ -3184,6 +3217,10 @@
       "placeholderB": "与A相同",
       "unknownToken": "未知令牌"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "粘贴令牌"
+    },
     "presets": {
       "button": "预设",
       "panelTitle": "预设",
@@ -3247,10 +3284,6 @@
       "guardrailTokensTitle": "防护栏判断令牌",
       "stop": "停止",
       "inputPlaceholder": "向两个模型发送相同的消息..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "粘贴令牌"
     }
   },
   "help": {
@@ -3590,7 +3623,6 @@
   },
   "callConfig": {
     "title": "调用配置",
-    "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。",
     "fromProfileHint": "显示已分配路由配置文件的配置。在配置文件页面上编辑。",
     "enable": "启用调用配置",
     "disabled": "调用配置已关闭。请求将使用客户端发送的参数转发。",
@@ -3730,7 +3762,8 @@
     "outputThresholdUnused": "未使用",
     "outputThresholdsHint": "可选。它们统计客户端请求的输出令牌数（最大令牌数）：输入与输出中较高的层级生效。留空则仅计输入令牌。",
     "howTierOutput": "客户端请求的输出令牌也会计入（{{rules}} 输出令牌）。使用两者中较高的层级。",
-    "valuesCombined": "由策略合并的数值"
+    "valuesCombined": "由策略合并的数值",
+    "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。"
   },
   "privacy": {
     "title": "隐私",

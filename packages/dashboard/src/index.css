@@ -771,6 +771,10 @@ td .badge {
 .empty-state svg { margin-bottom: 16px; opacity: 0.4; }
 .empty-state .btn svg { margin-bottom: 0; opacity: 1; }
 .empty-state p { font-size: 0.9rem; }
+.empty-state-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 8px; }
+.empty-state .empty-state-desc { max-width: 560px; margin: 0 auto; color: var(--text-secondary); line-height: 1.5; }
+.empty-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+.empty-state-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 24px; }
 
 /* ─── Login Page ─────────────────────────────────────────────────────────── */
 .login-page {

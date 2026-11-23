@@ -405,7 +405,6 @@
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
-      "capturedText": "Inspelad text",
       "responseJson": "svar JSON",
       "cacheEmbeddingCall": "CACHE INBÄDDNINGSSAMTAL",
       "fallbackAttempt": "reserv #{{attempt}}",
@@ -469,6 +468,7 @@
       "policiesFailed": "Policyer misslyckades och uteslöts från rankningen",
       "rankingAlgorithm": "Rankningsalgoritm",
       "orchestratorRecap": "ORCHESTRATOR RANKNING",
+      "capturedText": "Inspelad text",
       "compactor": {
         "check": "KOMPAKTORKONTROLL",
         "step": "COMPACTOR {{id}}",
@@ -527,6 +527,16 @@
       "previous": "Föregående",
       "next": "Nästa",
       "pageOf": "Sida {{page}} av {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Inga förfrågningar under denna period",
+      "periodDescDate": "Det fanns förfrågningar i andra perioder; den senaste på {{date}}.",
+      "periodDescGeneric": "Välj en längre period för att se tidigare förfrågningar.",
+      "showAll": "Visa hela tiden",
+      "openUsage": "Öppna Usage",
+      "sendTest": "Skicka ett testanrop",
+      "connectClient": "Anslut en klient",
+      "needsPermission": "Du har inte behörighet för det här steget: be en administratör."
     }
   },
   "profile": {
@@ -858,9 +868,9 @@
         "noLimit": "Ingen gräns",
         "maxAgeDays": "Maximal ålder (dagar)",
         "maxSizeMb": "Maximal storlek (MB)",
+        "retentionHint": "Användnings-/faktureringshistorik som är äldre än denna tid eller överskrider denna storlek, tas bort från den aktiva loggen. Lämna båda tomma för ingen bevarandebegränsning.",
         "traceContentRetention": "Behållningstid för insamlad text (timmar)",
-        "traceContentRetentionHint": "Hur länge inspelad prompt- och svars-text sparas i spår innan den raderas automatiskt. Standard 24. 0 = sparas aldrig. Om du sänker värdet raderas äldre text inom en minut.",
-        "retentionHint": "Användnings-/faktureringshistorik som är äldre än denna tid eller överskrider denna storlek, tas bort från den aktiva loggen. Lämna båda tomma för ingen bevarandebegränsning."
+        "traceContentRetentionHint": "Hur länge inspelad prompt- och svars-text sparas i spår innan den raderas automatiskt. Standard 24. 0 = sparas aldrig. Om du sänker värdet raderas äldre text inom en minut."
       },
       "internationalization": {
         "heading": "Internationalisering",
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "Period",
-      "noTraffic": "Ingen trafik för denna router i den valda perioden.",
       "stats": {
         "savings": "Sparingar",
         "vsPrefix": "mot",
@@ -1487,7 +1496,9 @@
         "reliability": "Tillförlitlighet",
         "errorsAndBlocked": "{{errors}} fel · {{blocked}} blockerad",
         "errorsAndBlocked_one": "{{errors}} fel · {{blocked}} blockerad",
-        "errorsAndBlocked_other": "{{errors}} fel · {{blocked}} blockerad"
+        "errorsAndBlocked_other": "{{errors}} fel · {{blocked}} blockerad",
+        "notMeasuredValue": "Ej uppmätt",
+        "passthroughHint": "Passthrough vidarebefordrar svaret utan att läsa dess tokens"
       },
       "tokens": {
         "input": "Inmatningstoken:",
@@ -1525,7 +1536,8 @@
           "cost": "Kostnad",
           "p95Latency": "p95 latens",
           "errors": "Fel"
-        }
+        },
+        "empty": "Inget anrop nådde en modell: alla blockerades eller misslyckades innan de skickades."
       },
       "compactor": {
         "heading": "Vad compactor gjorde",
@@ -1536,6 +1548,16 @@
           "summaryCost": "Sammanfattningskostnad"
         },
         "hint": "Tokens borttagna från förfrågningar som inte fick plats i modellfönstret. Sammanfattningskostnaden avser kompaktorns egna samtal för sammanfattning; en cachad sammanfattning kostar inget."
+      },
+      "emptyState": {
+        "neverTitle": "Den här routern har inte tagit emot några förfrågningar än",
+        "neverDesc": "Här kommer du att se vad routing kostar och sparar, svarstider, tillförlitlighet och vilka modeller trafiken går till, så snart en klient skickar förfrågningar till routern.",
+        "noTargets": "Först behöver routern modeller att skicka förfrågningar till.",
+        "noToken": "Skapa först en token som klienter använder för att anropa routern.",
+        "readyToSend": "Skicka ett testanrop eller anslut en klient för att fylla sidan.",
+        "configureRouting": "Konfigurera routing",
+        "configureOrchestrator": "Konfigurera orkestratorn",
+        "createToken": "Skapa en token"
       }
     },
     "general": {
@@ -1716,10 +1738,10 @@
         "ariaLabel": "Optimerarprofil",
         "builtinLabel": "{{label}} (inbyggd)",
         "hint": "Stegen kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till Anpassad för att börja från en kopia av dem.",
-        "none": "Ingen profil",
-        "noneHint": "Ingen optimerare körs på denna router. Stegen sparade under Anpassad behålls men används inte.",
         "disabledSuffix": "(inaktiverad)",
-        "thresholdSuffix": ", tröskel {{threshold}}"
+        "thresholdSuffix": ", tröskel {{threshold}}",
+        "none": "Ingen profil",
+        "noneHint": "Ingen optimerare körs på denna router. Stegen sparade under Anpassad behålls men används inte."
       },
       "customHint": "Dra för att sortera om, växla för att aktivera. Vissa optimerare använder en tröskel för att kontrollera hur aggressivt de trimmar.",
       "saveButton": "Spara optimerare",
@@ -1920,11 +1942,11 @@
         "ariaLabel": "Säkerhetsprofil",
         "builtinLabel": "{{label}} (inbyggd)",
         "hint": "Skyddskontroller och PII-policyer kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till Anpassad för att börja från en kopia av dem.",
-        "none": "Ingen profil",
-        "noneHint": "Inga skyddsväggar och ingen PII-policy gäller för denna router. Reglerna sparade under Anpassad behålls men används inte.",
         "blockingSuffix": ", blockering",
         "disabledSuffix": ", inaktiverad",
-        "piiRedaction": "PII-redigering ({{target}})"
+        "piiRedaction": "PII-redigering ({{target}})",
+        "none": "Ingen profil",
+        "noneHint": "Inga skyddsväggar och ingen PII-policy gäller för denna router. Reglerna sparade under Anpassad behålls men används inte."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1942,14 +1964,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Ospellad ändring: denna router kommer använda egna anpassade inställningar. Ingenting tillämpas förrän du sparar.",
-      "pendingNone": "Osparad ändring: denna router kommer att använda ingen profil. Inget tillämpas förrän du sparar.",
       "pendingProfile": "Ospellad ändring: denna router kommer använda profilen “{{label}}”. Ingenting tillämpas förrän du sparar.",
       "discard": "Förkasta ändring",
       "startFromAria": "Starta anpassade inställningar från en profil",
       "startFromPlaceholder": "Starta från en profil…",
       "startFromButton": "Kopiera till anpassat",
       "replaceConfirm": "Detta ersätter de anpassade inställningarna som för närvarande finns i editorn med en kopia av profilen. De sparade inställningarna ändras endast när du sparar.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Osparad ändring: denna router kommer att använda ingen profil. Inget tillämpas förrän du sparar."
     },
     "compactor": {
       "title": "Compactor",
@@ -2648,9 +2670,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Används av: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Används av: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2851,6 +2873,17 @@
     "connectCard": {
       "title": "Anslut en klient",
       "desc": "Peka Claude Code, Codex, Cursor och {{count}} fler på denna gateway."
+    },
+    "empty": {
+      "title": "Routerly har inte hanterat några förfrågningar än",
+      "desc": "Här kommer du att se kostnader, tokens, besparingar, tillförlitlighet och de mest använda modellerna, så snart en klient skickar förfrågningar till en router.",
+      "noProvider": "Lägg först till en leverantör.",
+      "noModels": "Lägg först till de modeller du vill routa till.",
+      "noRouter": "Skapa först en router.",
+      "ready": "Skicka ett testanrop för att fylla sidan.",
+      "addProvider": "Lägg till en leverantör",
+      "addModels": "Lägg till modeller",
+      "createRouter": "Skapa en router"
     }
   },
   "login": {
@@ -3184,6 +3217,10 @@
       "placeholderB": "samma som A",
       "unknownToken": "Okänd token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Klistra in en token"
+    },
     "presets": {
       "button": "Preset",
       "panelTitle": "Preset",
@@ -3247,10 +3284,6 @@
       "guardrailTokensTitle": "Skyddskontroll domaretoken",
       "stop": "Stopp",
       "inputPlaceholder": "Skicka samma meddelande till båda modellerna..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Klistra in en token"
     }
   },
   "help": {
@@ -3590,7 +3623,6 @@
   },
   "callConfig": {
     "title": "Anropskonfiguration",
-    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream.",
     "fromProfileHint": "Visar konfigurationen för den tilldelade routningsprofilen. Redigera den på profilsidan.",
     "enable": "Aktivera anropskonfiguration",
     "disabled": "Anropskonfiguration är avstängd. Förfrågningar vidarebefordras med de parametrar klienten skickade.",
@@ -3730,7 +3762,8 @@
     "outputThresholdUnused": "Ej använd",
     "outputThresholdsHint": "Valfritt. De räknar de outputtokens som klienten begär (max tokens): den högre nivån mellan ingångs- och outputtrösklarna vinner. Lämna tomt för att endast räkna ingångstokens.",
     "howTierOutput": "De outputtokens som klienten begär räknas också ({{rules}} outputtokens). Den högre av de två nivåerna används.",
-    "valuesCombined": "Värden kombinerade från reglerna"
+    "valuesCombined": "Värden kombinerade från reglerna",
+    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream."
   },
   "privacy": {
     "title": "Integritet",

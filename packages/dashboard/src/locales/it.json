@@ -527,6 +527,16 @@
       "previous": "Precedente",
       "next": "Successivo",
       "pageOf": "Pagina {{page}} di {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Nessuna richiesta in questo periodo",
+      "periodDescDate": "Ci sono state richieste in altri periodi; l'ultima il {{date}}.",
+      "periodDescGeneric": "Prova un periodo più ampio per vedere richieste precedenti.",
+      "showAll": "Mostra tutto il tempo",
+      "openUsage": "Apri Usage",
+      "sendTest": "Invia una richiesta di prova",
+      "connectClient": "Connetti un client",
+      "needsPermission": "Non hai il permesso per questo passaggio: chiedi a un amministratore."
     }
   },
   "profile": {
@@ -1471,7 +1481,6 @@
     },
     "dashboard": {
       "period": "Periodo",
-      "noTraffic": "Nessun traffico per questo router nel periodo selezionato.",
       "stats": {
         "savings": "Risparmi",
         "vsPrefix": "vs",
@@ -1487,7 +1496,9 @@
         "reliability": "Affidabilità",
         "errorsAndBlocked": "{{errors}} errori · {{blocked}} bloccate",
         "errorsAndBlocked_one": "{{errors}} errore · {{blocked}} bloccate",
-        "errorsAndBlocked_other": "{{errors}} errori · {{blocked}} bloccate"
+        "errorsAndBlocked_other": "{{errors}} errori · {{blocked}} bloccate",
+        "notMeasuredValue": "Non misurato",
+        "passthroughHint": "Passthrough inoltra la risposta senza leggere i suoi token"
       },
       "tokens": {
         "input": "Token in ingresso:",
@@ -1525,7 +1536,8 @@
           "cost": "Costo",
           "p95Latency": "Latenza p95",
           "errors": "Errori"
-        }
+        },
+        "empty": "Nessuna chiamata ha raggiunto un modello: tutte sono state bloccate o sono fallite prima di essere inviate."
       },
       "compactor": {
         "heading": "Cosa ha fatto il compattatore",
@@ -1536,6 +1548,16 @@
           "summaryCost": "Costo della sintesi"
         },
         "hint": "Token rimossi dalle richieste che non entravano nella finestra del modello. Il costo della sintesi è ciò che è stato fatturato dalle chiamate di sintesi del compattatore; una sintesi in cache non costa nulla."
+      },
+      "emptyState": {
+        "neverTitle": "Questo router non ha ancora ricevuto richieste",
+        "neverDesc": "Qui vedrai costi e risparmi del routing, tempi di risposta, affidabilità e quali modelli ricevono il traffico non appena un client invierà richieste a questo router.",
+        "noTargets": "Per prima cosa, il router ha bisogno di modelli a cui inviare le richieste.",
+        "noToken": "Per prima cosa, crea un token che i client usano per chiamare questo router.",
+        "readyToSend": "Invia una richiesta di prova o connetti un client per popolare questa pagina.",
+        "configureRouting": "Configura il routing",
+        "configureOrchestrator": "Configura l'orchestrator",
+        "createToken": "Crea un token"
       }
     },
     "general": {
@@ -2343,8 +2365,8 @@
         "importFailed": "Import non riuscito: {{error}}",
         "skipReason": {
           "not_in_catalog": "non è nel catalogo",
-          "already_present": "già su questa connessione",
-          "id_taken": "id già usato"
+          "id_taken": "id già usato",
+          "already_present": "già su questa connessione"
         },
         "connectionNotFound": "Connessione non trovata.",
         "present": "Già importato",
@@ -2851,6 +2873,17 @@
     "connectCard": {
       "title": "Connetti client",
       "desc": "Punta Claude Code, Codex, Cursor e altri {{count}} a questo gateway."
+    },
+    "empty": {
+      "title": "Routerly non ha ancora gestito richieste",
+      "desc": "Qui vedrai costi, token, risparmi, affidabilità e i modelli più usati non appena un client invierà richieste a un router.",
+      "noProvider": "Per prima cosa, aggiungi un provider.",
+      "noModels": "Per prima cosa, aggiungi i modelli a cui vuoi inviare le richieste.",
+      "noRouter": "Per prima cosa, crea un router.",
+      "ready": "Invia una richiesta di prova per popolare questa pagina.",
+      "addProvider": "Aggiungi un provider",
+      "addModels": "Aggiungi modelli",
+      "createRouter": "Crea un router"
     }
   },
   "login": {
@@ -3590,7 +3623,6 @@
   },
   "callConfig": {
     "title": "Configurazione della chiamata",
-    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia.",
     "fromProfileHint": "Visualizzazione della configurazione del profilo di routing assegnato. Modificalo nella pagina del profilo.",
     "enable": "Abilita la configurazione della chiamata",
     "disabled": "La configurazione della chiamata è disattivata. Le richieste vengono inoltrate con i parametri inviati dal client.",
@@ -3730,7 +3762,8 @@
     "outputThresholdUnused": "Non usato",
     "outputThresholdsHint": "Opzionale. Contano i token di output richiesti dal client (token massimi): vince il livello più alto tra input e output. Lascia vuoto per contare solo i token di input.",
     "howTierOutput": "Contano anche i token di output richiesti dal client ({{rules}} token di output). Viene utilizzato il livello più alto dei due.",
-    "valuesCombined": "valori combinati dalle regole"
+    "valuesCombined": "valori combinati dalle regole",
+    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia."
   },
   "privacy": {
     "title": "Privacy",
