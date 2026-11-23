@@ -2140,7 +2140,11 @@
         "edit": "Hariri",
         "remove": "Ondoa",
         "sync": "Sasisha mifano kutoka kwenye katalogi",
-        "syncOff": "Usasishaji wa katalogi umezimwa kwa muunganisho huu. Uwashe katika mipangilio ya muunganisho."
+        "syncOff": "Usasishaji wa katalogi umezimwa kwa muunganisho huu. Uwashe katika mipangilio ya muunganisho.",
+        "disable": "Zima muunganisho",
+        "enable": "Washa muunganisho",
+        "disableHint": "Zima muunganisho wa mtoa huduma huyu: mifano yote ya muunganisho huu haitumiki kwa usafirishaji na utekelezaji. Hakuna kinachofutwa; unaweza kuizima tena.",
+        "enableHint": "Washa tena muunganisho huu: mifano iliyowashwa hurudi katika usafirishaji."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2152,7 +2156,8 @@
         "done": "{{label}} imesasishwa: {{added}} imeongezwa, {{unavailable}} haipatikani, {{restored}} imerejeshwa, {{skipped}} ilirukwa.",
         "catalogUnavailable": "{{label}}: katalogi haipatikani kwa sasa, hakuna kilichobadilika.",
         "failed": "Usasishaji wa katalogi umefanikiwa"
-      }
+      },
+      "disableConfirm": "Zima muunganisho \"{{label}}\"? Mifano yake yote haitatumika tena na Routerly na lango mpaka utaizima tena. Mifano, sifa, na mipangilio vinahifadhiwa. Router zisizo na wagombea wengine zitaleta kosa."
     },
     "form": {
       "backToConnections": "Kurudi kwenye Muunganisho",
