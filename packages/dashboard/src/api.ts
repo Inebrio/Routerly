@@ -421,7 +421,7 @@ export const deleteModel = (id: string) => request<void>(`/models/${encodeURICom
 export const runModelConformance = (id: string): Promise<ConformanceResult> =>
   request<ConformanceResult>(`/models/${encodeURIComponent(id)}/conformance`, { method: 'POST' });
 /** Never rejects: callers show a spinner until this resolves. A transport failure is reported as an upstream error. */
-const failedTest = (e: unknown): ModelTestResult => ({ ok: false, latencyMs: 0, code: 'upstream_error', detail: e instanceof Error ? e.message : String(e) });
+const failedTest = (e: unknown): ModelTestResult => ({ ok: false, latencyMs: 0, code: 'upstream_error', detail: e instanceof Error ? e.message : String(e), error: e instanceof Error ? e.message : String(e) });
 export const testModel = (id: string): Promise<ModelTestResult> =>
   request<ModelTestResult>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' }).catch(failedTest);
 /** Tests several models (max 200), one result per id. */

@@ -82,6 +82,8 @@ vi.mock('../auth/totp.js', () => ({
   generateBackupCodes: vi.fn(() => ({ plain: ['CODE1', 'CODE2'], hashed: ['hash1', 'hash2'] })),
   hashBackupCode: vi.fn((code: string) => `hashed_${code}`),
 }))
+// Provider model lists are covered in connections.test.ts and sync.test.ts; here no provider has one (pre-ROUT-862 behaviour).
+vi.mock('../provider/upstream-models.js', async (orig) => ({ ...(await orig<typeof import('../provider/upstream-models.js')>()), listingSupported: vi.fn(() => false) }))
 vi.mock('../catalog/fetcher.js', () => ({
   catalogFetcher: {
     get: vi.fn().mockResolvedValue({
