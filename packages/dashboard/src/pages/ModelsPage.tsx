@@ -469,7 +469,7 @@ export function ModelsPage() {
 
   return (
     <>
-      <div className="page-body" style={{ paddingTop: 24 }}>
+      <div className="page-body">
         <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('models.page.subtitle')}</p>
         <div role="tablist" style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginBottom: 20 }}>
           <button role="tab" aria-selected={tab === 'models'} style={tabStyle('models')} onClick={() => setTab('models')}>{t('models.page.tabs.models')}</button>
