@@ -1551,3 +1551,40 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .capability-source a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
 .capability-row .segmented-item { min-width: 104px; text-align: center; }
 .segmented-item.is-unset, .segmented-item.is-no { background: var(--bg-elevated); color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--text-muted); font-weight: 600; }
+
+/* ── Tab hierarchy (ROUT-860): page title > section tabs (strong) > sub-tabs (quiet) ── */
+.section-tabs {
+  display: flex; gap: 28px; margin-top: 16px; border-bottom: 1px solid var(--border);
+  overflow-x: auto; white-space: nowrap; scrollbar-width: thin;
+}
+.section-tab {
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  padding: 0 2px 12px; margin-bottom: -1px; text-decoration: none;
+  font-size: 1.125rem; font-weight: 600; color: var(--text-secondary);
+  border-bottom: 3px solid transparent; transition: color 0.15s;
+}
+.section-tab:hover { color: var(--text-primary); }
+.section-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.section-tab.disabled { color: var(--text-muted); cursor: not-allowed; }
+.section-tab.disabled:hover { color: var(--text-muted); }
+.sub-tabs {
+  display: inline-flex; gap: 2px; margin: 16px 0 0; padding: 3px; max-width: 100%;
+  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; white-space: nowrap;
+}
+.sub-tab {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 5px 12px; border: none; border-radius: 6px; background: none; cursor: pointer;
+  font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); transition: color 0.15s, background 0.15s;
+}
+.sub-tab:hover { color: var(--text-primary); }
+.sub-tab.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+.tab-badge {
+  min-width: 18px; padding: 0 6px; border-radius: 9px; text-align: center;
+  font-size: 0.6875rem; font-weight: 600; line-height: 18px;
+  background: var(--border); color: var(--text-secondary);
+}
+.sub-tab.active .tab-badge { background: var(--primary); color: #fff; }
+@media (max-width: 640px) {
+  .section-tabs { gap: 20px; }
+  .section-tab { font-size: 1rem; }
+}

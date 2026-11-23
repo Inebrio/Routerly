@@ -91,7 +91,7 @@ describe('profileSummary', () => {
 
 /** Clicks the tab whose label starts with the given kind. */
 async function openTab(user: ReturnType<typeof userEvent.setup>, label: string) {
-  await user.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }));
+  await user.click(screen.getByRole('tab', { name: new RegExp(`^${label}`) }));
 }
 
 describe('ProfilesPage', () => {
@@ -107,9 +107,9 @@ describe('ProfilesPage', () => {
     mockGetProfiles.mockResolvedValue([routingProfile, { ...routingProfile, id: 'auto2', label: 'Auto 2' }, securityProfile]);
     renderPage();
     await waitFor(() => expect(screen.getByText('Auto')).toBeInTheDocument());
-    expect(screen.getByRole('button', { name: /^Routing/ }).textContent).toBe('Routing2');
-    expect(screen.getByRole('button', { name: /^Optimizer/ }).textContent).toBe('Optimizer0');
-    expect(screen.getByRole('button', { name: /^Security/ }).textContent).toBe('Security1');
+    expect(screen.getByRole('tab', { name: /^Routing/ }).textContent).toBe('Routing2');
+    expect(screen.getByRole('tab', { name: /^Optimizer/ }).textContent).toBe('Optimizer0');
+    expect(screen.getByRole('tab', { name: /^Security/ }).textContent).toBe('Security1');
   });
 
   it('switches kind from the tabs', async () => {
@@ -119,7 +119,7 @@ describe('ProfilesPage', () => {
     await openTab(user, 'Security');
     expect(screen.queryByText('Auto')).not.toBeInTheDocument();
     expect(screen.getByText('My Security')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Security/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('tab', { name: /^Security/ }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('shows a kind-specific empty state when a tab has no profiles', async () => {

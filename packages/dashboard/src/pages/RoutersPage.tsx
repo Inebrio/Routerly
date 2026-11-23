@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, FolderOpen, Pencil, Plug } from 'lucide-react';
@@ -6,6 +6,7 @@ import { getRouters, deleteRouter, type Router, type RouterKind } from '../api';
 import { EffectivePolicies } from '../components/EffectivePolicies';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
+import { SubTabs } from '../components/SubTabs';
 import { RouterSectionTabs } from '../components/RouterSectionTabs';
 import { profileLabel } from '../utils/profiles';
 
@@ -24,15 +25,6 @@ export function RoutersPage() {
   const tab = (KIND_TABS.includes(searchParams.get('tab') as RouterKind) ? searchParams.get('tab') : 'router') as RouterKind;
   const setTab = (next: RouterKind) => setSearchParams(next === 'router' ? {} : { tab: next }, { replace: true });
   const visibleRouters = routers.filter(r => (r.kind ?? 'router') === tab);
-
-  const tabStyle = (target: RouterKind): CSSProperties => ({
-    padding: '0 4px 12px',
-    fontSize: '0.9rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer',
-    color: tab === target ? 'var(--primary)' : 'var(--text-secondary)',
-    borderBottom: tab === target ? '2px solid var(--primary)' : '2px solid transparent',
-    transition: 'color 0.15s',
-    marginBottom: -1,
-  });
 
   useEffect(() => { load(); }, []);
   async function load() {
@@ -70,13 +62,8 @@ export function RoutersPage() {
         <h1>{t('routers.list.title')}</h1>
         <p>{t('routers.list.subtitle')}</p>
         <RouterSectionTabs />
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 16 }}>
-          {KIND_TABS.map(k => (
-            <button key={k} style={tabStyle(k)} onClick={() => setTab(k)}>
-              {t(`routers.general.kind.${k}.label`)}
-            </button>
-          ))}
-        </div>
+        <SubTabs label={t('routers.list.title')} value={tab} onChange={setTab}
+          tabs={KIND_TABS.map(k => ({ key: k, label: t(`routers.general.kind.${k}.label`) }))} />
       </div>
       {err && <div className="form-error" style={{ margin: '0 20px' }}>{err}</div>}
       <div className="page-body" style={{ paddingTop: 24 }}>
