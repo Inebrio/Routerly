@@ -2148,6 +2148,7 @@
       "backToConnections": "Kembali ke Koneksi",
       "editTitle": "Edit Koneksi",
       "addTitle": "Tambah Koneksi",
+      "createNoPermission": "Peranan anda tidak boleh mencipta sambungan (memerlukan connections:manage).",
       "enabled": "Diaktifkan",
       "editSubtitle": "Perbarui pengaturan akun penyedia",
       "addSubtitle": "Daftarkan akun penyedia baru",

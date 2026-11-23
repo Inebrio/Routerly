@@ -2148,6 +2148,7 @@
       "backToConnections": "بازگشت به اتصالات",
       "editTitle": "ویرایش اتصال",
       "addTitle": "افزودن اتصال",
+      "createNoPermission": "نقش شما نمی‌تواند اتصال ایجاد کند (نیازمند connections:manage).",
       "enabled": "فعال",
       "editSubtitle": "تنظیمات حساب ارائه‌دهنده را به‌روزرسانی کنید",
       "addSubtitle": "یک حساب ارائه‌دهنده جدید ثبت کنید",

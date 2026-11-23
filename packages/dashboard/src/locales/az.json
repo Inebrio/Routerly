@@ -2148,6 +2148,7 @@
       "backToConnections": "Bağlantılara qayıt",
       "editTitle": "Bağlantını Redaktə Et",
       "addTitle": "Bağlantı Əlavə Et",
+      "createNoPermission": "Rolunuz bağlantı yarada bilməz (connections:manage tələb olunur).",
       "enabled": "Aktiv",
       "editSubtitle": "Provayder hesabı parametrlərini yeniləyin",
       "addSubtitle": "Yeni provayder hesabı qeydiyyatdan keçirin",

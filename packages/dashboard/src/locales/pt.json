@@ -2148,6 +2148,7 @@
       "backToConnections": "Voltar às Ligações",
       "editTitle": "Editar Ligação",
       "addTitle": "Adicionar Ligação",
+      "createNoPermission": "A sua função não pode criar ligações (requer connections:manage).",
       "enabled": "Ativado",
       "editSubtitle": "Atualizar as definições da conta do fornecedor",
       "addSubtitle": "Registar uma nova conta de fornecedor",

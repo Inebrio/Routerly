@@ -2148,6 +2148,7 @@
       "backToConnections": "Tillbaka till anslutningar",
       "editTitle": "Redigera anslutning",
       "addTitle": "Lägg till anslutning",
+      "createNoPermission": "Din roll kan inte skapa anslutningar (kräver connections:manage).",
       "enabled": "Aktiverad",
       "editSubtitle": "Uppdatera leverantörskontoinställningarna",
       "addSubtitle": "Registrera ett nytt leverantörkonto",

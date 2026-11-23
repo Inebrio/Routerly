@@ -2148,6 +2148,7 @@
       "backToConnections": "Voltar a Conexões",
       "editTitle": "Editar Conexão",
       "addTitle": "Adicionar Conexão",
+      "createNoPermission": "Sua função não pode criar conexões (requer connections:manage).",
       "enabled": "Habilitado",
       "editSubtitle": "Atualizar as configurações de conta do provedor",
       "addSubtitle": "Registrar uma nova conta de provedor",

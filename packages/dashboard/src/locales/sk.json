@@ -2148,6 +2148,7 @@
       "backToConnections": "Späť na Pripojenia",
       "editTitle": "Upraviť pripojenie",
       "addTitle": "Pridať pripojenie",
+      "createNoPermission": "Vaša rola nemôže vytvárať pripojenia (vyžaduje connections:manage).",
       "enabled": "Povolené",
       "editSubtitle": "Aktualizovať nastavenia účtu poskytovania",
       "addSubtitle": "Zaregistrovať nový účet poskytovania",

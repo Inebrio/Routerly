@@ -2148,6 +2148,7 @@
       "backToConnections": "இணைப்புகள் திரும்ப",
       "editTitle": "இணைப்பு தொகு",
       "addTitle": "இணைப்பு சேர்க்கவும்",
+      "createNoPermission": "உங்கள் பங்கால் இணைப்புகளை உருவாக்க முடியாது (connections:manage தேவை).",
       "enabled": "இயக்கப்பட்ட",
       "editSubtitle": "வழங்குநர் கணக்கு அமைப்புகள் புதிப்பிக்க",
       "addSubtitle": "ஒரு புதிய வழங்குநர் கணக்கு பதிவு",

@@ -2148,6 +2148,7 @@
       "backToConnections": "Torna alle connessioni",
       "editTitle": "Modifica connessione",
       "addTitle": "Aggiungi connessione",
+      "createNoPermission": "Il tuo ruolo non può creare connessioni (serve connections:manage).",
       "enabled": "Attivata",
       "editSubtitle": "Aggiorna le impostazioni dell'account provider",
       "addSubtitle": "Registra un nuovo account provider",

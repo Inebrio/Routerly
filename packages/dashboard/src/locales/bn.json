@@ -2148,6 +2148,7 @@
       "backToConnections": "সংযোগে ফিরুন",
       "editTitle": "সংযোগ সম্পাদনা করুন",
       "addTitle": "সংযোগ যোগ করুন",
+      "createNoPermission": "আপনার ভূমিকা সংযোগ তৈরি করতে পারে না (connections:manage প্রয়োজন)।",
       "enabled": "সক্ষম",
       "editSubtitle": "প্রদানকারী অ্যাকাউন্ট সেটিংস আপডেট করুন",
       "addSubtitle": "একটি নতুন প্রদানকারী অ্যাকাউন্ট নিবন্ধন করুন",

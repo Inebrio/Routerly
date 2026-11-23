@@ -2148,6 +2148,7 @@
       "backToConnections": "Înapoi la conexiuni",
       "editTitle": "Editează conexiune",
       "addTitle": "Adaugă conexiune",
+      "createNoPermission": "Rolul tău nu poate crea conexiuni (necesită connections:manage).",
       "enabled": "Activat",
       "editSubtitle": "Actualizează setările contului furnizor",
       "addSubtitle": "Înregistrează un cont furnizor nou",

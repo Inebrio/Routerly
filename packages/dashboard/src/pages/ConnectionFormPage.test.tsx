@@ -456,12 +456,20 @@ describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1');
   }, 30000);
 
-  it('creation form for a user who cannot manage: no Create button', async () => {
+  it('creation without manage but with read: permission empty-state, no form, no fetch', async () => {
     denied.push('connections:manage');
     renderNew();
-    await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
-    expect(screen.queryByRole('button', { name: /create/i })).toBeNull();
-    expect(mockCreateConnection).not.toHaveBeenCalled();
+    expect(screen.getByText(/requires connections:manage/)).not.toBeNull();
+    expect(screen.queryByLabelText('Name')).toBeNull();
+    expect(mockGetConnections).not.toHaveBeenCalled();
+  });
+
+  it('creation without read and manage: the "no permission to view connections" empty-state', async () => {
+    denied.push('connections:manage', 'connections:read');
+    renderNew();
+    expect(screen.getByText(/permission to view connections/i)).not.toBeNull();
+    expect(screen.queryByLabelText('Name')).toBeNull();
+    expect(mockGetConnections).not.toHaveBeenCalled();
   });
 });
 

@@ -2148,6 +2148,7 @@
       "backToConnections": "Kurudi kwenye Muunganisho",
       "editTitle": "Hariri Muunganisho",
       "addTitle": "Ongeza Muunganisho",
+      "createNoPermission": "Jukumu lako haliwezi kuunda miunganisho (inahitaji connections:manage).",
       "enabled": "Inatumiwa",
       "editSubtitle": "Kuboreshwa mipangilio ya akaunti ya mtoa huduma",
       "addSubtitle": "Jikita akaunti jipya ya mtoa huduma",

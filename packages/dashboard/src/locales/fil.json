@@ -2148,6 +2148,7 @@
       "backToConnections": "Bumalik sa Mga Koneksyon",
       "editTitle": "I-edit ang Koneksyon",
       "addTitle": "Magdagdag ng Koneksyon",
+      "createNoPermission": "Hindi makakagawa ng mga koneksyon ang iyong role (kailangan ang connections:manage).",
       "enabled": "Pinagana",
       "editSubtitle": "I-update ang mga setting ng account ng provider",
       "addSubtitle": "Magrehistro ng bagong account ng provider",

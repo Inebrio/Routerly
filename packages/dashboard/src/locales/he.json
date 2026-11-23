@@ -2148,6 +2148,7 @@
       "backToConnections": "חזרה לחיבורים",
       "editTitle": "ערוך חיבור",
       "addTitle": "הוסף חיבור",
+      "createNoPermission": "התפקיד שלך אינו יכול ליצור חיבורים (נדרש connections:manage).",
       "enabled": "מופעל",
       "editSubtitle": "עדכן את הגדרות חשבון הספק",
       "addSubtitle": "רשום חשבון ספק חדש",

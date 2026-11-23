@@ -2148,6 +2148,7 @@
       "backToConnections": "Zurück zu Verbindungen",
       "editTitle": "Verbindung bearbeiten",
       "addTitle": "Verbindung hinzufügen",
+      "createNoPermission": "Ihre Rolle kann keine Verbindungen erstellen (erfordert connections:manage).",
       "enabled": "Aktiviert",
       "editSubtitle": "Anbieterkontoeinstellungen aktualisieren",
       "addSubtitle": "Neues Anbieterkonto registrieren",

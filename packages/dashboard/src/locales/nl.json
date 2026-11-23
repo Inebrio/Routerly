@@ -2148,6 +2148,7 @@
       "backToConnections": "Terug naar verbindingen",
       "editTitle": "Verbinding bewerken",
       "addTitle": "Verbinding toevoegen",
+      "createNoPermission": "Je rol kan geen verbindingen aanmaken (vereist connections:manage).",
       "enabled": "Ingeschakeld",
       "editSubtitle": "Werk de provideraccountinstellingen bij",
       "addSubtitle": "Registreer een nieuw provideraccount",

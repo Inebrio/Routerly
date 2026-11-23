@@ -2148,6 +2148,7 @@
       "backToConnections": "Zpět na Připojení",
       "editTitle": "Upravit připojení",
       "addTitle": "Přidat připojení",
+      "createNoPermission": "Vaše role nemůže vytvářet připojení (vyžaduje connections:manage).",
       "enabled": "Povoleno",
       "editSubtitle": "Aktualizace nastavení účtu poskytovatele",
       "addSubtitle": "Registrace nového účtu poskytovatele",

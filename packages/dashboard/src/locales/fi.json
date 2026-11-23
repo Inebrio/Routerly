@@ -2148,6 +2148,7 @@
       "backToConnections": "Takaisin yhteyksiin",
       "editTitle": "Muokkaa yhteyttä",
       "addTitle": "Lisää yhteys",
+      "createNoPermission": "Roolisi ei voi luoda yhteyksiä (vaatii connections:manage).",
       "enabled": "Käytössä",
       "editSubtitle": "Päivitä palveluntarjoajatilin asetukset",
       "addSubtitle": "Rekisteröi uusi palveluntarjoajatili",

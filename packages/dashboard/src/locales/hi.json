@@ -2148,6 +2148,7 @@
       "backToConnections": "कनेक्शन पर वापस जाएं",
       "editTitle": "कनेक्शन संपादित करें",
       "addTitle": "कनेक्शन जोड़ें",
+      "createNoPermission": "आपकी भूमिका कनेक्शन नहीं बना सकती (connections:manage आवश्यक है)।",
       "enabled": "सक्षम",
       "editSubtitle": "प्रदाता खाता सेटिंग्स अपडेट करें",
       "addSubtitle": "एक नया प्रदाता खाता पंजीकृत करें",

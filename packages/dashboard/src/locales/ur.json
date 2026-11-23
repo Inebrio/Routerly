@@ -2148,6 +2148,7 @@
       "backToConnections": "کنکشنز پر واپس",
       "editTitle": "کنکشن ترمیم کریں",
       "addTitle": "کنکشن شامل کریں",
+      "createNoPermission": "آپ کا کردار کنکشن نہیں بنا سکتا (connections:manage درکار ہے)۔",
       "enabled": "فعال شدہ",
       "editSubtitle": "فراہم کنندہ اکاؤنٹ سیٹنگز اپ ڈیٹ کریں",
       "addSubtitle": "نیا فراہم کنندہ اکاؤنٹ رجسٹر کریں",

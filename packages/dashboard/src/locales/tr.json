@@ -2148,6 +2148,7 @@
       "backToConnections": "Bağlantılara Geri Dön",
       "editTitle": "Bağlantıyı Düzenle",
       "addTitle": "Bağlantı Ekle",
+      "createNoPermission": "Rolünüz bağlantı oluşturamaz (connections:manage gerekir).",
       "enabled": "Etkin",
       "editSubtitle": "Sağlayıcı hesabı ayarlarını güncelleyin",
       "addSubtitle": "Yeni bir sağlayıcı hesabı kaydedin",
