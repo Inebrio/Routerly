@@ -133,9 +133,9 @@ describe('CallConfigEditor', () => {
   });
 
   it('inherited from a profile: badge, link to the profile', () => {
-    render(<MemoryRouter><CallConfigEditor value={simpleOn} onChange={vi.fn()} readOnly source="profile" profileHref="/dashboard/profiles/p1" /></MemoryRouter>);
+    render(<MemoryRouter><CallConfigEditor value={simpleOn} onChange={vi.fn()} readOnly source="profile" profileHref="/dashboard/routers/profiles/p1" /></MemoryRouter>);
     expect(screen.getByText('From profile')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Edit profile' })).toHaveAttribute('href', '/dashboard/profiles/p1');
+    expect(screen.getByRole('link', { name: 'Edit profile' })).toHaveAttribute('href', '/dashboard/routers/profiles/p1');
   });
 
   it('warns about the hard cap', () => {

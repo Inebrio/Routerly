@@ -2145,7 +2145,11 @@
         "edit": "Rediger",
         "remove": "Fjern",
         "sync": "Synkroniser modeller fra katalogen",
-        "syncOff": "Katalogsynkronisering er deaktivert for denne tilkoblingen. Aktiver den i tilkoblingsinnstillingene."
+        "syncOff": "Katalogsynkronisering er deaktivert for denne tilkoblingen. Aktiver den i tilkoblingsinnstillingene.",
+        "disable": "Deaktiver tilkobling",
+        "enable": "Aktiver tilkobling",
+        "disableHint": "Slår av denne leverandørtilkoblingen: alle modellene forlater ruting og utførelse. Ingenting slettes; du kan aktivere den igjen.",
+        "enableHint": "Slår på denne tilkoblingen igjen: de aktiverte modellene returnerer til ruting."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2157,7 +2161,8 @@
         "done": "{{label}} synkronisert: {{added}} lagt til, {{unavailable}} utilgjengelig, {{restored}} gjenopprettet, {{skipped}} hoppet over.",
         "catalogUnavailable": "{{label}}: katalogen er ikke tilgjengelig nå, ingenting er endret.",
         "failed": "Synkronisering av katalog mislyktes"
-      }
+      },
+      "disableConfirm": "Deaktiver tilkobling \"{{label}}\"? Alle modellene stopper å bli brukt av rutere og gatewayen inntil du aktiverer den igjen. Modeller, legitimasjon og innstillinger beholdes. Rutere uten andre kandidater vil svare med en feil."
     },
     "form": {
       "backToConnections": "Tilbake til forbindelser",

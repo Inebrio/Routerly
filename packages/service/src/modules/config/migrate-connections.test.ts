@@ -193,4 +193,26 @@ describe('migrateModelsToConnections', () => {
     await expect(migrateModelsToConnections()).resolves.toEqual({ connections: 0, instances: 0 });
     expect(mockWriteConfig).not.toHaveBeenCalled();
   });
+
+  it('renames a connection labelled with the name of one of its models (ROUT-861), idempotent', async () => {
+    const conns = [
+      { id: 'conn-for-gpt-4o', providerId: 'openai', label: 'GPT-4o', credentials: {}, enabled: true },
+      { id: 'c2', providerId: 'openai', label: 'produzione', credentials: {}, enabled: true },
+    ];
+    const insts = [
+      { id: 'gpt-4o', connectionId: 'conn-for-gpt-4o', upstreamModelId: 'gpt-4o' },
+      { id: 'openai/x', connectionId: 'c2', upstreamModelId: 'x' },
+    ];
+    stubStores([], conns, insts);
+
+    await migrateModelsToConnections();
+
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')![1] as any[];
+    expect(written.map(c => c.label)).toEqual(['openai', 'produzione']);
+
+    mockWriteConfig.mockClear();
+    stubStores([], written, insts);
+    await migrateModelsToConnections();
+    expect(mockWriteConfig).not.toHaveBeenCalled();
+  });
 });

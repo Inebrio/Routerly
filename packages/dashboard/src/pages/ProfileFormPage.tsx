@@ -24,6 +24,7 @@ import {
   SecurityRulesEditor, normalizeGuardActions, validateSecurityRules, type RuleWithId,
 } from '../components/SecurityRulesEditor';
 import { KIND_LABELS } from './ProfilesPage';
+import { PROFILES_URL } from '../components/RouterSectionTabs';
 import { useAuth } from '../AuthContext';
 import { uuid } from '../utils/uuid';
 
@@ -165,7 +166,7 @@ export function ProfileFormPage() {
       } else {
         await updateProfile(id, { label: label.trim(), ...configBody() });
       }
-      navigate('/dashboard/profiles');
+      navigate(`${PROFILES_URL}?kind=${kind}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('profiles.form.errors.saveFailed'));
     } finally {
@@ -186,7 +187,7 @@ export function ProfileFormPage() {
           type="button"
           className="btn-icon"
           style={{ marginBottom: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: 4, width: 'fit-content' }}
-          onClick={() => navigate('/dashboard/profiles')}
+          onClick={() => navigate(`${PROFILES_URL}?kind=${kind}`)}
         >
           <ArrowLeft size={16} />
           <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{t('profiles.form.backToProfiles')}</span>
@@ -322,7 +323,7 @@ export function ProfileFormPage() {
               <button type="submit" className="btn btn-primary" disabled={saveDisabled}>
                 {saving ? <span className="spinner" /> : <><Save size={14} /> {isCreate ? t('profiles.form.createProfile') : t('profiles.form.saveProfile')}</>}
               </button>
-              <button type="button" className="btn btn-secondary" onClick={() => navigate('/dashboard/profiles')}>
+              <button type="button" className="btn btn-secondary" onClick={() => navigate(`${PROFILES_URL}?kind=${kind}`)}>
                 {t('profiles.form.cancel')}
               </button>
             </div>

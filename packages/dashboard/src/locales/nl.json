@@ -2145,7 +2145,11 @@
         "edit": "Bewerken",
         "remove": "Verwijderen",
         "sync": "Modellen synchroniseren vanuit de catalogus",
-        "syncOff": "Catalogussynchronisatie is uitgeschakeld voor deze verbinding. Schakel dit in de verbindingsinstellingen in."
+        "syncOff": "Catalogussynchronisatie is uitgeschakeld voor deze verbinding. Schakel dit in de verbindingsinstellingen in.",
+        "disable": "Verbinding uitschakelen",
+        "enable": "Verbinding inschakelen",
+        "disableHint": "Zet deze providerverbinding uit: al zijn modellen stoppen met routeren en uitvoeren. Er wordt niets verwijderd; je kunt het opnieuw inschakelen.",
+        "enableHint": "Schakelt deze verbinding weer in: de ingeschakelde modellen nemen weer deel aan het routeren."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2157,7 +2161,8 @@
         "done": "{{label}} gesynchroniseerd: {{added}} toegevoegd, {{unavailable}} niet beschikbaar, {{restored}} hersteld, {{skipped}} overgeslagen.",
         "catalogUnavailable": "{{label}}: de catalogus is momenteel niet beschikbaar, er is niets veranderd.",
         "failed": "Catalogussynchronisatie mislukt"
-      }
+      },
+      "disableConfirm": "Verbinding \"{{label}}\" uitschakelen? Al zijn modellen worden niet meer gebruikt door routers en de gateway totdat je het opnieuw inschakelt. Modellen, inloggegevens en instellingen blijven behouden. Routers zonder andere kandidaat zullen met een fout antwoorden."
     },
     "form": {
       "backToConnections": "Terug naar verbindingen",

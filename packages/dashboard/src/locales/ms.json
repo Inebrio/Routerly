@@ -2145,7 +2145,11 @@
         "edit": "Edit",
         "remove": "Hapus",
         "sync": "Segerakkan model dari katalog",
-        "syncOff": "Segerakan katalog dimatikan untuk sambungan ini. Aktifkan dalam tetapan sambungan."
+        "syncOff": "Segerakan katalog dimatikan untuk sambungan ini. Aktifkan dalam tetapan sambungan.",
+        "disable": "Lumpuhkan sambungan",
+        "enable": "Dayakan sambungan",
+        "disableHint": "Mematikan sambungan penyedia ini: semua modelnya berhenti melakukan perutean dan pelaksanaan. Tiada apa yang dipadamkan; anda boleh mengaktifkannya semula.",
+        "enableHint": "Mengaktifkan semula sambungan ini: model yang diaktifkan kembali menjalani perutean."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2157,7 +2161,8 @@
         "done": "{{label}} disegerakkan: {{added}} ditambah, {{unavailable}} tidak tersedia, {{restored}} dipulihkan, {{skipped}} diabaikan.",
         "catalogUnavailable": "{{label}}: katalog tidak tersedia sekarang, tiada perubahan dibuat.",
         "failed": "Segerakan katalog gagal"
-      }
+      },
+      "disableConfirm": "Lumpuhkan sambungan \"{{label}}\"? Semua modelnya berhenti digunakan oleh penghala dan pintu masuk sehingga anda mengaktifkannya semula. Model, kelayakan dan tetapan disimpan. Penghala yang tiada calon lain akan menjawab dengan ralat."
     },
     "form": {
       "backToConnections": "Kembali ke Koneksi",

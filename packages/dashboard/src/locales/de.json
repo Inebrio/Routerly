@@ -2145,7 +2145,11 @@
         "edit": "Bearbeiten",
         "remove": "Entfernen",
         "sync": "Modelle aus dem Katalog synchronisieren",
-        "syncOff": "Katalog-Synchronisierung ist für diese Verbindung deaktiviert. Aktivieren Sie sie in den Verbindungseinstellungen."
+        "syncOff": "Katalog-Synchronisierung ist für diese Verbindung deaktiviert. Aktivieren Sie sie in den Verbindungseinstellungen.",
+        "disable": "Verbindung deaktivieren",
+        "enable": "Verbindung aktivieren",
+        "disableHint": "Schaltet diese Anbieter-Verbindung aus: Alle zugehörigen Modelle verlassen das Routing und die Ausführung. Nichts wird gelöscht; Sie können sie wieder aktivieren.",
+        "enableHint": "Schaltet diese Verbindung wieder ein: Ihre aktivierten Modelle kehren zum Routing zurück."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2157,7 +2161,8 @@
         "done": "{{label}} synchronisiert: {{added}} hinzugefügt, {{unavailable}} nicht verfügbar, {{restored}} wiederhergestellt, {{skipped}} übersprungen.",
         "catalogUnavailable": "{{label}}: Der Katalog ist derzeit nicht verfügbar, keine Änderungen.",
         "failed": "Katalog-Synchronisierung fehlgeschlagen"
-      }
+      },
+      "disableConfirm": "Verbindung \"{{label}}\" deaktivieren? Alle zugehörigen Modelle werden von Routern und dem Gateway nicht mehr verwendet, bis Sie sie wieder aktivieren. Modelle, Anmeldedaten und Einstellungen bleiben erhalten. Router ohne andere Kandidaten antworten mit einem Fehler."
     },
     "form": {
       "backToConnections": "Zurück zu Verbindungen",

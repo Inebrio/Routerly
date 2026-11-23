@@ -2145,7 +2145,11 @@
         "edit": "I-edit",
         "remove": "Alisin",
         "sync": "I-sync ang mga modelo mula sa katalogo",
-        "syncOff": "Naka-off ang pagsi-sync ng katalogo para sa koneksyon na ito. Paganahin ito sa mga setting ng koneksyon."
+        "syncOff": "Naka-off ang pagsi-sync ng katalogo para sa koneksyon na ito. Paganahin ito sa mga setting ng koneksyon.",
+        "disable": "Huwag paganahin ang koneksyon",
+        "enable": "Paganahin ang koneksyon",
+        "disableHint": "Pinapatay ang koneksyon ng provider na ito: lahat ng mga modelo nito ay hindi na ginagamit sa routing at execution. Wala'ng binubura; maaari mo itong paganahin ulit.",
+        "enableHint": "Pinapagana muli ang koneksyon na ito: ang mga pinaganahang modelo nito ay bumabalik sa routing."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2157,7 +2161,8 @@
         "done": "Na-sync ang {{label}}: {{added}} nadagdag, {{unavailable}} hindi magagamit, {{restored}} naibalik, {{skipped}} nilaktawan.",
         "catalogUnavailable": "{{label}}: hindi ngayon available ang katalogo, walang nagbago.",
         "failed": "Nabigong mag-sync ang katalogo"
-      }
+      },
+      "disableConfirm": "Huwag paganahin ang koneksyon \"{{label}}\"? Lahat ng mga modelo nito ay ititigil sa paggamit ng mga routers at gateway hanggang sa muli mo itong paganahin. Ang mga modelo, kredensyal, at mga setting ay nananatili. Ang mga routers na walang ibang kandidato ay sasagot ng error."
     },
     "form": {
       "backToConnections": "Bumalik sa Mga Koneksyon",

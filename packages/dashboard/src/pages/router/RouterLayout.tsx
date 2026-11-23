@@ -36,9 +36,10 @@ export function RouterLayout() {
   const tabs = [
     // Dashboard is the router landing page; a new router has no traffic yet,
     // so it starts on General instead.
+    // Connect is the first step of the flow (get a token, point the client at it), so it leads.
+    { id: 'connect', label: t('routers.layout.tabs.connect'), icon: <Plug size={16} />, disabled: isNew },
     ...(isNew ? [] : [{ id: 'dashboard', label: t('routers.layout.tabs.dashboard'), icon: <LayoutDashboard size={16} /> }]),
     { id: 'general', label: t('routers.layout.tabs.general'), icon: <Settings size={16} /> },
-    { id: 'connect', label: t('routers.layout.tabs.connect'), icon: <Plug size={16} />, disabled: isNew },
     ...(router?.kind === 'orchestrator' ? [{ id: 'orchestrator', label: t('routers.layout.tabs.orchestrator'), icon: <Shuffle size={16} /> }] : []),
     { id: 'routing', label: t('routers.layout.tabs.routing'), icon: <Route size={16} />, disabled: isNew },
     ...(router?.kind === 'router' ? [{ id: 'call-config', label: t('routers.layout.tabs.callConfig'), icon: <SlidersHorizontal size={16} /> }] : []),

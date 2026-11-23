@@ -100,7 +100,7 @@ describe('RouterCallConfigTab (ROUT-841)', () => {
   it('with a bound profile shows the profile config read-only with a link', async () => {
     mockProfiles.mockResolvedValue([{ id: 'p1', kind: 'routing', label: 'P', callConfig: { enabled: true, tiers: {} } }]);
     renderTab({ ...withCfg, routingProfileId: 'p1' });
-    await waitFor(() => expect(screen.getByRole('link', { name: /edit profile/i })).toHaveAttribute('href', '/dashboard/profiles/p1'));
+    await waitFor(() => expect(screen.getByRole('link', { name: /edit profile/i })).toHaveAttribute('href', '/dashboard/routers/profiles/p1'));
     expect(screen.queryByRole('button', { name: /save call settings/i })).not.toBeInTheDocument();
   });
 });

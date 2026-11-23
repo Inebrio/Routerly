@@ -2145,7 +2145,11 @@
         "edit": "Düzenle",
         "remove": "Kaldır",
         "sync": "Katalogdan modelleri eşitle",
-        "syncOff": "Bu bağlantı için katalog senkronizasyonu kapalı. Bağlantı ayarlarında etkinleştirin."
+        "syncOff": "Bu bağlantı için katalog senkronizasyonu kapalı. Bağlantı ayarlarında etkinleştirin.",
+        "disable": "Bağlantıyı devre dışı bırak",
+        "enable": "Bağlantıyı etkinleştir",
+        "disableHint": "Bu sağlayıcı bağlantısını kapatır: tüm modelleri yönlendirme ve çalıştırmayı durdurur. Hiçbir şey silinmez; tekrar etkinleştirebilirsiniz.",
+        "enableHint": "Bu bağlantıyı tekrar açar: etkinleştirilmiş modeller yönlendirmeye geri döner."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2157,7 +2161,8 @@
         "done": "{{label}} eşitlendi: {{added}} eklendi, {{unavailable}} kullanılamıyor, {{restored}} geri yüklenmiş, {{skipped}} atlanmış.",
         "catalogUnavailable": "{{label}}: katalog şu anda mevcut değil, değişiklik yapılmadı.",
         "failed": "Katalog senkronizasyonu başarısız oldu"
-      }
+      },
+      "disableConfirm": "\"{{label}}\" bağlantısı devre dışı bırakılsın mı? Tüm modelleri, tekrar etkinleştirilene kadar yönlendiriciler ve geçit tarafından kullanılmaz. Modeller, kimlik bilgileri ve ayarlar saklanır. Başka aday modeli olmayan yönlendiriciler hata ile yanıt verir."
     },
     "form": {
       "backToConnections": "Bağlantılara Geri Dön",

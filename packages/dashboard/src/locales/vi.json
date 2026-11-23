@@ -2145,7 +2145,11 @@
         "edit": "Chỉnh sửa",
         "remove": "Xóa",
         "sync": "Đồng bộ mô hình từ danh mục",
-        "syncOff": "Đồng bộ danh mục bị tắt cho kết nối này. Bật trong cài đặt kết nối."
+        "syncOff": "Đồng bộ danh mục bị tắt cho kết nối này. Bật trong cài đặt kết nối.",
+        "disable": "Vô hiệu hóa kết nối",
+        "enable": "Bật kết nối",
+        "disableHint": "Tắt kết nối nhà cung cấp này: tất cả các mô hình của nó ngừng tham gia điều phối và thực thi. Không có gì bị xóa; bạn có thể bật lại.",
+        "enableHint": "Bật lại kết nối này: các mô hình được bật sẽ tham gia lại vào điều phối."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2157,7 +2161,8 @@
         "done": "{{label}} đã đồng bộ: thêm {{added}}, không khả dụng {{unavailable}}, khôi phục {{restored}}, bỏ qua {{skipped}}.",
         "catalogUnavailable": "{{label}}: danh mục hiện không khả dụng, không có thay đổi.",
         "failed": "Đồng bộ danh mục thất bại"
-      }
+      },
+      "disableConfirm": "Vô hiệu hóa kết nối \"{{label}}\"? Tất cả các mô hình của nó sẽ ngừng được các bộ định tuyến và cổng sử dụng cho đến khi bạn bật lại. Mô hình, thông tin xác thực và cài đặt vẫn được giữ nguyên. Các bộ định tuyến không có ứng viên khác sẽ trả lời với lỗi."
     },
     "form": {
       "backToConnections": "Quay lại kết nối",

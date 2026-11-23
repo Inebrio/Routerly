@@ -2145,7 +2145,11 @@
         "edit": "Redaktə et",
         "remove": "Sil",
         "sync": "Modelləri kataloqdan sinxronlaşdır",
-        "syncOff": "Bu əlaqə üçün kataloq sinxronizasiyası bağlanıb. Əlaqə parametrlərində aktivləşdirin."
+        "syncOff": "Bu əlaqə üçün kataloq sinxronizasiyası bağlanıb. Əlaqə parametrlərində aktivləşdirin.",
+        "disable": "Əlaqəni söndür",
+        "enable": "Əlaqəni aç",
+        "disableHint": "Bu təminatçı əlaqəsini söndürür: onun bütün modelləri marşrutlaşdırma və icradan çıxır. Heç nə silinmir; onu yenidən aktivləşdirə bilərsiniz.",
+        "enableHint": "Bu əlaqəni yenidən açır: aktiv olan modelləri marşrutlaşdırmaya geri qaytarır."
       },
       "counts": {
         "new": "{{count}} new",
@@ -2157,7 +2161,8 @@
         "done": "{{label}} sinxronlaşdırıldı: {{added}} əlavə edildi, {{unavailable}} əlçatmaz, {{restored}} bərpa edildi, {{skipped}} keçildi.",
         "catalogUnavailable": "{{label}}: kataloq indi əlçatmazdır, heç nə dəyişmədi.",
         "failed": "Kataloq sinxronizasiyası uğursuz oldu"
-      }
+      },
+      "disableConfirm": "\"{{label}}\" əlaqəsini söndürmək istəyirsiniz? Bütün modelləri yenidən aktivləşdirənə qədər routerlər və qapı vasitəsilə istifadə olunmayacaq. Modellər, etimadnamələr və parametrlər saxlanılır. Digər namizəd olmayan routerlər cavab olaraq səhv verəcək."
     },
     "form": {
       "backToConnections": "Bağlantılara qayıt",

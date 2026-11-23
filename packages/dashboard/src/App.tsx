@@ -140,6 +140,15 @@ function ThemeCycleButton() {
   );
 }
 
+function RedirectKeepSearch({ to }: { to: string }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
+}
+function RedirectProfile() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/routers/profiles/${id}`} replace />;
+}
+
 function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggle: () => void; version?: string | undefined }) {
   const { t } = useTranslation();
   const { user, logout, can } = useAuth();
@@ -162,7 +171,6 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     { to: '/dashboard/overview', icon: <LayoutDashboard size={17} />, label: t('app.nav.overview') },
     ...(can('connections:read') ? [{ to: '/dashboard/connections', icon: <Cloud size={17} />, label: t('app.nav.providers') }] : []),
     { to: '/dashboard/models', icon: <Cpu size={17} />, label: t('app.nav.models') },
-    ...(can('profiles:read') ? [{ to: '/dashboard/profiles', icon: <Route size={17} />, label: t('app.nav.profiles') }] : []),
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
     ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups') }] : []),
     ...(experimentsEnabled ? [{ to: '/dashboard/experiments', icon: <Split size={17} />, label: t('app.nav.experiments') }] : []),
@@ -607,9 +615,13 @@ const router = createBrowserRouter([
           { path: 'connections/new', element: <ConnectionFormPage /> },
           { path: 'connections/:id', element: <ConnectionDetailPage /> },
           { path: 'connections/:id/edit', element: <ConnectionFormPage /> },
-          { path: 'profiles', element: <ProfilesPage /> },
-          { path: 'profiles/new', element: <ProfileFormPage /> },
-          { path: 'profiles/:id', element: <ProfileFormPage /> },
+          // Profiles live inside the Router section; the old top-level URLs keep working.
+          { path: 'routers/profiles', element: <ProfilesPage /> },
+          { path: 'routers/profiles/new', element: <ProfileFormPage /> },
+          { path: 'routers/profiles/:id', element: <ProfileFormPage /> },
+          { path: 'profiles', element: <Navigate to="/dashboard/routers/profiles" replace /> },
+          { path: 'profiles/new', element: <RedirectKeepSearch to="/dashboard/routers/profiles/new" /> },
+          { path: 'profiles/:id', element: <RedirectProfile /> },
           { path: 'connect', element: <ConnectPage /> },
           { path: 'connect/:id', element: <ConnectClientPage /> },
           // Kept for links minted before the section was renamed.
