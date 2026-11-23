@@ -306,10 +306,14 @@ describe('ROUT-740 — incremental in-memory read', () => {
   it('read cost does not grow with history: 50k-record file re-read is fast', async () => {
     const now = Date.now();
     await writeUsageNdjson(Array.from({ length: 50_000 }, (_, i) => makeRecord(`r${i}`, now - (50_000 - i) * 1000)));
+    // Ratio against the first (full-parse) read, not an absolute threshold: on a loaded
+    // machine both slow down together, while a re-read that re-parses would cost ~1x.
+    const c0 = performance.now();
     await readUsageNdjson();
+    const cold = performance.now() - c0;
     const t0 = performance.now();
     for (let i = 0; i < 20; i++) usageSince(await readUsageNdjson(), now - 60_000);
-    expect((performance.now() - t0) / 20).toBeLessThan(5);
+    expect((performance.now() - t0) / 20).toBeLessThan(cold / 5);
   });
 });
 

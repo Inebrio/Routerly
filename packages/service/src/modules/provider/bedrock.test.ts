@@ -779,3 +779,27 @@ describe('BedrockAdapter — messages', () => {
     expect(msgs[0]!.content[0]!.text).toContain('hello');
   });
 });
+
+describe('BedrockAdapter JSON mode', () => {
+  const rf = { type: 'json_schema', json_schema: { name: 's', schema: { type: 'object', properties: { a: { type: 'integer' } } } } };
+  const reply = (text: string) => ({ ok: true, json: async () => ({ output: { message: { content: [{ text }] } }, stopReason: 'end_turn', usage: {} }) });
+
+  it('adds the schema instruction to system and strips a fence from the reply', async () => {
+    const f = vi.fn().mockResolvedValue(reply('```json\n{"a":1}\n```'));
+    vi.stubGlobal('fetch', f);
+    const r = await new BedrockAdapter().chatCompletion({ model: 'x', response_format: rf, messages: [{ role: 'user', content: 'hi' }] } as never, baseModel);
+    const body = JSON.parse(f.mock.calls[0]![1].body);
+    expect(body.system[0].text).toMatch(/single valid JSON object.*"properties"/);
+    expect(r.choices[0]!.message.content).toBe('{"a":1}');
+    vi.unstubAllGlobals();
+  });
+
+  it('leaves the request untouched without response_format', async () => {
+    const f = vi.fn().mockResolvedValue(reply('```x```'));
+    vi.stubGlobal('fetch', f);
+    const r = await new BedrockAdapter().chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }] } as never, baseModel);
+    expect(JSON.parse(f.mock.calls[0]![1].body).system).toBeUndefined();
+    expect(r.choices[0]!.message.content).toBe('```x```');
+    vi.unstubAllGlobals();
+  });
+});

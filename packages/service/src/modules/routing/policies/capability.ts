@@ -36,7 +36,7 @@ export const capabilityPolicy: PolicyFn = async ({ request, candidates }) => {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const responseFormat = (request as any).response_format as { type?: string } | undefined;
-  const needsJson      = responseFormat?.type === 'json_object';
+  const needsJson      = responseFormat?.type === 'json_object' || responseFormat?.type === 'json_schema';
 
   const routing = candidates.map(c => {
     const cap = normalizeCapabilities(c.model.capabilities ?? {});
