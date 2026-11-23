@@ -1622,6 +1622,12 @@
         "moderationFallback": "Alternativa por moderación",
         "moderationFallbackHint": "Cuando un proveedor rechaza una solicitud por motivos de política de contenido (con un error o una marca de rechazo en su respuesta), se prueba otro modelo de este router en un proveedor distinto (como máximo dos). Desactivado: el cliente recibe el rechazo original. El prompt rechazado se envía al modelo sustituto.",
         "moderationFallbackToggle": "Cambiar de modelo ante un rechazo de moderación",
+        "honorRequestedModel": "Modelo elegido por el cliente",
+        "honorRequestedModelHint": "Algunos clientes permiten al usuario elegir el modelo, por ejemplo el selector en Claude Desktop Cowork. Activado: la solicitud se envía exactamente al modelo que eligió el cliente, si es uno de los modelos de este Router; de lo contrario, el cliente recibe un error de \"modelo no disponible\". Desactivado: el enrutamiento elige el modelo, y la elección del cliente solo cuenta si el perfil de enrutamiento usa la 'Política de preferencia de modelo'. \"routerly/ada\" siempre permite que el enrutamiento elija.",
+        "honorRequestedModelToggle": "Usar siempre el modelo elegido por el cliente",
+        "keepModelInToolLoop": "Mismo modelo durante el uso de herramientas",
+        "keepModelInToolLoopHint": "Cuando el modelo usa una herramienta (por ejemplo, una búsqueda en la web), el cliente la ejecuta y envía el resultado como una nueva solicitud, por lo que una sola respuesta puede requerir varias rondas. Activado: cada ronda se envía al modelo elegido en la primera, sin volver a enrutar, de modo que la respuesta no cambia de modelo a mitad y es más rápida. Si ese modelo ya no está disponible, el enrutamiento vuelve a elegir. Desactivado: cada ronda se enruta de nuevo y puede responder un modelo diferente.",
+        "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada ronda",
         "notificationChannels": "Canales de notificación",
         "notificationChannelsHint": "También enviar eventos de este router a estos canales, además de los canales que coinciden globalmente.",
         "saveChanges": "Guardar cambios",
@@ -3458,6 +3464,16 @@
       "title": "Perfiles",
       "subtitle": "Configuraciones reutilizables de enrutamiento, optimizador y seguridad",
       "noPermission": "No tienes permiso para ver los perfiles.",
+      "newProfile": {
+        "routing": "Nuevo perfil de enrutamiento",
+        "optimizer": "Nuevo perfil de optimizador",
+        "security": "Nuevo perfil de seguridad"
+      },
+      "empty": {
+        "routing": "Aún no hay perfiles de enrutamiento.",
+        "optimizer": "Aún no hay perfiles de optimizador.",
+        "security": "Aún no hay perfiles de seguridad."
+      },
       "builtin": "Integrado",
       "custom": "Personalizado",
       "view": "Ver",
@@ -3479,12 +3495,34 @@
       "errors": {
         "loadFailed": "No se pudieron cargar los perfiles",
         "deleteFailed": "No se pudo eliminar el perfil"
+      },
+      "summary": {
+        "routing": "Políticas activas: {{n}} · {{selector}}",
+        "optimizer": "Pasos activos: {{n}}",
+        "security": "Controles: {{rules}} · Políticas de PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automático",
+      "cheap": "Económico",
+      "fast": "Rápido",
+      "coding": "Codificación",
+      "optimizer-safe": "Prudente",
+      "optimizer-balanced": "Equilibrado",
+      "optimizer-aggressive": "Agresivo",
+      "balanced": "Equilibrado",
+      "offline": "Desconectado"
     },
     "form": {
       "backToProfiles": "Volver a Perfiles",
+      "newProfileTitle": {
+        "routing": "Nuevo perfil de enrutamiento",
+        "optimizer": "Nuevo perfil de optimizador",
+        "security": "Nuevo perfil de seguridad"
+      },
       "editProfileTitle": "Editar {{label}}",
       "builtinHint": "Los perfiles integrados no se pueden editar. Clona uno para personalizarlo.",
+      "assignHint": "Este perfil puede asignarse a cualquier número de routers.",
       "noPermission": "No tienes permiso para ver los perfiles.",
       "label": "Etiqueta",
       "optimizers": "Optimizadores",

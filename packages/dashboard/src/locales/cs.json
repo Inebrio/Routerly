@@ -1622,6 +1622,12 @@
         "moderationFallback": "Náhrada při moderaci",
         "moderationFallbackHint": "Když poskytovatel odmítne požadavek kvůli zásadám obsahu (chybou nebo značkou odmítnutí v odpovědi), zkusí se jiný model tohoto routeru u jiného poskytovatele (nejvýše dva). Vypnuto: klient obdrží původní odmítnutí. Odmítnutý prompt se odešle náhradnímu modelu.",
         "moderationFallbackToggle": "Při odmítnutí moderací přepnout model",
+        "honorRequestedModel": "Model vybraný klientem",
+        "honorRequestedModelHint": "Někteří klienti umožňují uživateli vybrat model, například výběr v Claude Desktop Cowork. Zapnuto: požadavek jde přesně na model, který klient zvolil, pokud je to jeden z modelů tohoto Routeru; jinak klient dostane chybu \"model není k dispozici\". Vypnuto: volbu modelu určuje směrování a volba klienta se zohlední pouze, pokud směrovací profil používá 'Politika preference modelu'. 'routerly/ada' vždy nechává volbu na směrování.",
+        "honorRequestedModelToggle": "Vždy používat model zvolený klientem",
+        "keepModelInToolLoop": "Stejný model při používání nástrojů",
+        "keepModelInToolLoopHint": "Když model používá nástroj (například webové vyhledávání), klient ho spustí a pošle výsledek zpět jako nový požadavek, takže jedna odpověď může proběhnout ve několika kolech. Zapnuto: každé kolo jde modelu zvolenému v prvním kole, bez opětovného směrování, takže se model během odpovědi nezmění a je to rychlejší. Pokud ten model už není dostupný, směrování vybere nový. Vypnuto: každé kolo se znovu směruje a odpovědět může jiný model.",
+        "keepModelInToolLoopToggle": "Udržet stejný model pro každé kolo",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
@@ -3458,6 +3464,16 @@
       "title": "Profily",
       "subtitle": "Znovupoužitelné konfigurace směrování, optimalizace a zabezpečení",
       "noPermission": "Nemáte oprávnění zobrazit profily.",
+      "newProfile": {
+        "routing": "Nový profil směrování",
+        "optimizer": "Nový profil optimalizátoru",
+        "security": "Nový profil zabezpečení"
+      },
+      "empty": {
+        "routing": "Ještě nejsou žádné profily směrování.",
+        "optimizer": "Ještě nejsou žádné profily optimalizátoru.",
+        "security": "Ještě nejsou žádné profily zabezpečení."
+      },
       "builtin": "Vestavěný",
       "custom": "Vlastní",
       "view": "Zobrazit",
@@ -3479,12 +3495,34 @@
       "errors": {
         "loadFailed": "Nepodařilo se načíst profily",
         "deleteFailed": "Nepodařilo se smazat profil"
+      },
+      "summary": {
+        "routing": "Aktivní politiky: {{n}} · {{selector}}",
+        "optimizer": "Aktivní kroky: {{n}}",
+        "security": "Ochranná pravidla: {{rules}} · Politiky PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatické",
+      "cheap": "Úsporné",
+      "fast": "Rychlé",
+      "coding": "Kódování",
+      "optimizer-safe": "Bezpečné",
+      "optimizer-balanced": "Vyvážené",
+      "optimizer-aggressive": "Agresivní",
+      "balanced": "Vyvážené",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Zpět na Profily",
+      "newProfileTitle": {
+        "routing": "Nový profil směrování",
+        "optimizer": "Nový profil optimalizátoru",
+        "security": "Nový profil zabezpečení"
+      },
       "editProfileTitle": "Upravit {{label}}",
       "builtinHint": "Vestavěné profily nelze upravovat. Naklonujte jeden pro přizpůsobení.",
+      "assignHint": "Tento profil lze přiřadit libovolnému počtu Routerů.",
       "noPermission": "Nemáte oprávnění zobrazit profily.",
       "label": "Popisek",
       "optimizers": "Optimalizátory",

@@ -1622,6 +1622,12 @@
         "moderationFallback": "Alternativa por moderação",
         "moderationFallbackHint": "Quando um provedor recusa uma solicitação por motivos de política de conteúdo (com um erro ou uma marca de recusa na resposta), outro modelo deste router em um provedor diferente é tentado (no máximo dois). Desligado: o cliente recebe a recusa original. O prompt recusado é enviado ao modelo substituto.",
         "moderationFallbackToggle": "Trocar de modelo em caso de recusa de moderação",
+        "honorRequestedModel": "Modelo escolhido pelo cliente",
+        "honorRequestedModelHint": "Alguns clientes permitem que o usuário escolha o modelo, por exemplo o seletor no Claude Desktop Cowork. Ativado: a requisição vai exatamente para o modelo escolhido pelo cliente, se ele for um dos modelos deste Router; caso contrário o cliente recebe um erro de \"modelo não disponível\". Desativado: o roteamento escolhe o modelo, e a escolha do cliente conta apenas se o perfil de roteamento usar a 'Política de Preferência de Modelo'. \"routerly/ada\" sempre permite que o roteamento escolha.",
+        "honorRequestedModelToggle": "Sempre usar o modelo escolhido pelo cliente",
+        "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
+        "keepModelInToolLoopHint": "Quando o modelo usa uma ferramenta (por exemplo uma busca na web), o cliente a executa e envia o resultado de volta como uma nova requisição, então uma resposta pode levar várias rodadas. Ativado: cada rodada é enviada para o modelo escolhido na primeira, sem rotear novamente, então a resposta não troca de modelo no meio do processo e fica mais rápida. Se esse modelo não estiver mais disponível, o roteamento escolhe novamente. Desativado: cada rodada é roteada novamente e um modelo diferente pode responder.",
+        "keepModelInToolLoopToggle": "Manter o mesmo modelo em todas as rodadas",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também envie eventos deste router para esses canais, além dos canais que correspondem globalmente.",
         "saveChanges": "Salvar Alterações",
@@ -3458,6 +3464,16 @@
       "title": "Perfis",
       "subtitle": "Configurações reutilizáveis de roteamento, otimizador e segurança",
       "noPermission": "Você não tem permissão para ver perfis.",
+      "newProfile": {
+        "routing": "Novo perfil de Roteamento",
+        "optimizer": "Novo perfil de Otimizador",
+        "security": "Novo perfil de Segurança"
+      },
+      "empty": {
+        "routing": "Ainda não há perfis de Roteamento.",
+        "optimizer": "Ainda não há perfis de Otimizador.",
+        "security": "Ainda não há perfis de Segurança."
+      },
       "builtin": "Integrado",
       "custom": "Personalizado",
       "view": "Visualizar",
@@ -3479,12 +3495,34 @@
       "errors": {
         "loadFailed": "Falha ao carregar perfis",
         "deleteFailed": "Falha ao excluir perfil"
+      },
+      "summary": {
+        "routing": "Políticas ativas: {{n}} · {{selector}}",
+        "optimizer": "Etapas ativas: {{n}}",
+        "security": "Regras de proteção: {{rules}} · Políticas de PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automático",
+      "cheap": "Econômico",
+      "fast": "Rápido",
+      "coding": "Programação",
+      "optimizer-safe": "Seguro",
+      "optimizer-balanced": "Equilibrado",
+      "optimizer-aggressive": "Agressivo",
+      "balanced": "Equilibrado",
+      "offline": "Desconectado"
     },
     "form": {
       "backToProfiles": "Voltar a Perfis",
+      "newProfileTitle": {
+        "routing": "Novo perfil de Roteamento",
+        "optimizer": "Novo perfil de Otimizador",
+        "security": "Novo perfil de Segurança"
+      },
       "editProfileTitle": "Editar {{label}}",
       "builtinHint": "Perfis integrados não podem ser editados. Clone um para personalizá-lo.",
+      "assignHint": "Este perfil pode ser atribuído a qualquer número de routers.",
       "noPermission": "Você não tem permissão para ver perfis.",
       "label": "Rótulo",
       "optimizers": "Otimizadores",

@@ -1622,6 +1622,12 @@
         "moderationFallback": "Varavaihtoehto moderoinnissa",
         "moderationFallbackHint": "Kun palveluntarjoaja hylkää pyynnön sisältökäytännön vuoksi (virheellä tai hylkäysmerkinnällä vastauksessa), kokeillaan tämän reitittimen toista mallia eri palveluntarjoajalla (enintään kaksi). Pois: asiakas saa alkuperäisen hylkäyksen. Hylätty kehote lähetetään korvaavalle mallille.",
         "moderationFallbackToggle": "Vaihda mallia moderointihylkäyksessä",
+        "honorRequestedModel": "Asiakkaan valitsema malli",
+        "honorRequestedModelHint": "Jotkin asiakkaat antavat käyttäjän valita mallin, esimerkiksi valitsin Claude Desktop Coworkissa. Päällä: pyyntö lähetetään täsmälleen siihen malliin, jonka asiakas valitsi, jos se on yhden tämän Routerin malleista; muussa tapauksessa asiakkaalle tulee virhe \"mallia ei ole saatavilla\". Pois: reititys valitsee mallin, ja asiakkaan valinta huomioidaan vain, jos reititysprofiili käyttää 'Mallimieltymyskäytäntö'. \"routerly/ada\" antaa aina reitityksen valita.",
+        "honorRequestedModelToggle": "Käytä aina asiakkaan valitsemaa mallia",
+        "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
+        "keepModelInToolLoopHint": "Kun malli käyttää työkalua (esimerkiksi verkkohakua), asiakas suorittaa sen ja lähettää tuloksen takaisin uutena pyyntönä, joten yksi vastaus voi vaatia useita kierroksia. Päällä: jokainen kierros menee siihen malliin, joka valittiin ensimmäisellä kierroksella, ilman uudelleenreititystä, joten vastaus ei vaihda mallia kesken ja on nopeampi. Jos kyseinen malli ei ole enää saatavilla, reititys valitsee uudelleen. Pois: jokainen kierros reititetään uudelleen, ja eri malli voi vastata.",
+        "keepModelInToolLoopToggle": "Pidä sama malli jokaisella kierroksella",
         "notificationChannels": "Ilmoituskanavat",
         "notificationChannelsHint": "Lähetä myös tämän reitittimen tapahtumat näihin kanaviin, lisäksi globaaleihin sopiviin kanaviin.",
         "saveChanges": "Tallenna muutokset",
@@ -3458,6 +3464,16 @@
       "title": "Profiilit",
       "subtitle": "Uudelleenkäytettävät reititys-, optimointi- ja turvallisuusasetukset",
       "noPermission": "Sinulla ei ole oikeutta tarkastella profiileja.",
+      "newProfile": {
+        "routing": "Luo uusi Reititys-profiili",
+        "optimizer": "Luo uusi Optimoija-profiili",
+        "security": "Luo uusi Turvallisuus-profiili"
+      },
+      "empty": {
+        "routing": "Reititys-profiileja ei ole vielä.",
+        "optimizer": "Optimoija-profiileja ei ole vielä.",
+        "security": "Turvallisuus-profiileja ei ole vielä."
+      },
       "builtin": "Sisäänrakennettu",
       "custom": "Mukautettu",
       "view": "Näytä",
@@ -3479,12 +3495,34 @@
       "errors": {
         "loadFailed": "Profiilien lataaminen epäonnistui",
         "deleteFailed": "Profiilin poistaminen epäonnistui"
+      },
+      "summary": {
+        "routing": "Aktiiviset käytännöt: {{n}} · {{selector}}",
+        "optimizer": "Aktiiviset vaiheet: {{n}}",
+        "security": "Suojausrajoitukset: {{rules}} · PII-käytännöt: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automaattinen",
+      "cheap": "Edullinen",
+      "fast": "Nopea",
+      "coding": "Koodaus",
+      "optimizer-safe": "Turvallinen",
+      "optimizer-balanced": "Tasapainoinen",
+      "optimizer-aggressive": "Aggressiivinen",
+      "balanced": "Tasapainoinen",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Takaisin profiileihin",
+      "newProfileTitle": {
+        "routing": "Luo uusi Reititys-profiili",
+        "optimizer": "Luo uusi Optimoija-profiili",
+        "security": "Luo uusi Turvallisuus-profiili"
+      },
       "editProfileTitle": "Muokkaa {{label}}",
       "builtinHint": "Sisäänrakennettuja profiileja ei voi muokata. Kloonaa yksi mukauttaaksesi sitä.",
+      "assignHint": "Tämä profiili voidaan määrittää mihin tahansa määrään Routereja.",
       "noPermission": "Sinulla ei ole oikeutta tarkastella profiileja.",
       "label": "Nimike",
       "optimizers": "Optimoijat",

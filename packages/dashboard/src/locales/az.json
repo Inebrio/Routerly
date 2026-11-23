@@ -1622,6 +1622,12 @@
         "moderationFallback": "Moderasiyada ehtiyat model",
         "moderationFallbackHint": "Provayder sorğunu məzmun siyasəti səbəbindən rədd etdikdə (xəta ilə və ya cavabda imtina işarəsi ilə), bu router-in fərqli provayderdəki başqa modeli sınanır (ən çox iki). Söndürülüb: müştəri ilkin imtinanı alır. Rədd edilmiş prompt əvəzedici modelə göndərilir.",
         "moderationFallbackToggle": "Moderasiya imtinasında modeli dəyiş",
+        "honorRequestedModel": "Müştərinin seçdiyi model",
+        "honorRequestedModelHint": "Bəzi müştəri tətbiqləri istifadəçiyə modeli seçməyə imkan verir, məsələn Claude Desktop Cowork-dakı seçici. Açıq: sorğu məhz istifadəçinin seçdiyi modelə göndərilir, əgər o, bu Router-in modellərindən biridir; əks halda istifadəçi \"model mövcud deyil\" xətası alır. Bağlı: yönləndirmə modeli seçir və istifadəçinin seçimi yalnız yönləndirmə profili 'Model Üstünlüyü Siyasəti'-ni istifadə etdikdə nəzərə alınır. \"routerly/ada\" həmişə yönləndirmənin seçməsinə imkan verir.",
+        "honorRequestedModelToggle": "Həmişə müştərinin seçdiyi modeldən istifadə et",
+        "keepModelInToolLoop": "Alət istifadəsi zamanı eyni model",
+        "keepModelInToolLoopHint": "Model alətdən istifadə etdikdə (məsələn, veb axtarışı), müştəri onu işə salır və nəticəni yeni sorğu kimi geri göndərir, buna görə cavab bir neçə tur ala bilər. Açıq: hər tur ilk turda seçilmiş modelə göndərilir, yönləndirmə yenidən aparılmır; beləliklə cavab yarı yolda model dəyişdirmir və daha sürətlidir. Əgər həmin model artıq mövcud deyilsə, yönləndirmə yenidən seçir. Bağlı: hər tur yenidən yönləndirilir və fərqli model cavab verə bilər.",
+        "keepModelInToolLoopToggle": "Hər tur üçün eyni modeli saxla",
         "notificationChannels": "Bildiriş kanalları",
         "notificationChannelsHint": "Bu router-ın hadisələrini də bu kanallara göndərin, qlobal olaraq uyğun gələn kanallara əlavə.",
         "saveChanges": "Dəyişiklikləri Saxla",
@@ -3458,6 +3464,16 @@
       "title": "Profillər",
       "subtitle": "Yenidən istifadə oluna bilən yönləndirmə, optimizator və təhlükəsizlik konfiqurasiyaları",
       "noPermission": "Profilləri görmək icazəniz yoxdur.",
+      "newProfile": {
+        "routing": "Yeni Yönləndirmə profili",
+        "optimizer": "Yeni Optimizator profili",
+        "security": "Yeni Təhlükəsizlik profili"
+      },
+      "empty": {
+        "routing": "Hələ heç bir Yönləndirmə profili yoxdur.",
+        "optimizer": "Hələ heç bir Optimizator profili yoxdur.",
+        "security": "Hələ heç bir Təhlükəsizlik profili yoxdur."
+      },
       "builtin": "Daxili",
       "custom": "Xüsusi",
       "view": "Bax",
@@ -3479,12 +3495,34 @@
       "errors": {
         "loadFailed": "Profilləri yükləmək alınmadı",
         "deleteFailed": "Profili silmək alınmadı"
+      },
+      "summary": {
+        "routing": "Aktiv siyasətlər: {{n}} · {{selector}}",
+        "optimizer": "Aktiv addımlar: {{n}}",
+        "security": "Qoruyucu çərçivələr: {{rules}} · PII siyasətləri: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Avtomatik",
+      "cheap": "Ucuz",
+      "fast": "Sürətli",
+      "coding": "Kodlaşdırma",
+      "optimizer-safe": "Təhlükəsiz",
+      "optimizer-balanced": "Balanslı",
+      "optimizer-aggressive": "Aqressiv",
+      "balanced": "Balanslı",
+      "offline": "Oflayn"
     },
     "form": {
       "backToProfiles": "Profillərə qayıt",
+      "newProfileTitle": {
+        "routing": "Yeni Yönləndirmə profili",
+        "optimizer": "Yeni Optimizator profili",
+        "security": "Yeni Təhlükəsizlik profili"
+      },
       "editProfileTitle": "{{label}} Redaktə Et",
       "builtinHint": "Daxili profillər redaktə edilə bilməz. Onu fərdiləşdirmək üçün klonlayın.",
+      "assignHint": "Bu profil istənilən sayda Router-ə təyin edilə bilər.",
       "noPermission": "Profilləri görmək icazəniz yoxdur.",
       "label": "Etiket",
       "optimizers": "Optimizatorlar",

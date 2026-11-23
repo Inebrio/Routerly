@@ -35,7 +35,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Optional native dependencies — import catch-alls that rename the cause as "not installed" (ROUT-715 fixed llmlingua-2 only): audit other `catch` around dynamic imports and keep the real cause. llmlingua-2 real compression on the Alpine image: ROUT-727.
 - i18n — `common.optimizerSteps.runtime.*` exists only in en and it (others fall back to English).
 - Migrations — no backup before modifying (done for the profile/router migration, ROUT-681: `<file>.pre-migrate.bak`; other migrations still open).
-- Profiles list summary — policy/step counts are plain English (no i18n plurals); only the selector is translated. Status: open.
+- i18n terminology — it.json now uses «policy» only (ROUT-864). Other languages may mix two words for the same concept (e.g. policy/politique in fr): not checked, count per language to do. Status: open.
+- Profiles list summary — resolved 23/11/2026 (ROUT-864): label: value form via `profiles.list.summary.*` in all languages, no plural rules.
 - i18n — some languages miss keys; constants in `shared` untranslated.
 - Router profile assignment — `PUT /api/routers/:id/profiles` was thought not to check the router scope. Status: resolved 22/11/2026 (ROUT-626): the auth hook of `api.ts` already answers `403 router_not_assigned` for every `/api/routers/:id/...` path, profiles included; the claim was never tested. Now covered by `api.router-scope.test.ts` (scope on A: 200 on A, 403 on B, nothing written).
 - Security preview — `POST /api/security/preview` (ROUT-697) lists what applies but does not dry-run the rules over a sample prompt as the optimizer preview does (regex and PII could run locally; semantic, topic and moderation would call models). Status: open, follow-up if a dry-run is wanted.

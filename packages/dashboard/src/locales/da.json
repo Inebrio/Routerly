@@ -1622,6 +1622,12 @@
         "moderationFallback": "Fallback ved moderation",
         "moderationFallbackHint": "Når en udbyder afviser en anmodning af hensyn til indholdspolitikken (med en fejl eller en afvisningsmarkør i svaret), forsøges en anden model i denne router hos en anden udbyder (højst to). Fra: klienten modtager den oprindelige afvisning. Den afviste prompt sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Skift model ved moderationsafvisning",
+        "honorRequestedModel": "Model valgt af klienten",
+        "honorRequestedModelHint": "Nogle klienter lader brugeren vælge modellen, for eksempel vælgeren i Claude Desktop Cowork. Til: anmodningen sendes præcis til den model, som klienten valgte, hvis den er en af denne routers modeller; ellers får klienten en fejl om, at modellen ikke er tilgængelig. Fra: routingen vælger modellen, og klientens valg tæller kun, hvis routingprofilen bruger 'Modelpræferencepolitik'. 'routerly/ada' lader altid routingen vælge.",
+        "honorRequestedModelToggle": "Brug altid klientens valgte model",
+        "keepModelInToolLoop": "Samme model under værktøjsbrug",
+        "keepModelInToolLoopHint": "Når modellen bruger et værktøj (for eksempel en websøgning), udfører klienten det og sender resultatet tilbage som en ny anmodning, så et svar kan tage flere runder. Til: hver runde går til den model, der blev valgt i første runde, uden routing igen, så svaret ikke skifter model undervejs og bliver hurtigere. Hvis den model ikke længere er tilgængelig, vælger routingen igen. Fra: hver runde rutes igen, og en anden model kan svare.",
+        "keepModelInToolLoopToggle": "Brug samme model i hver runde",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Send også denne routers begivenheder til disse kanaler, ud over de kanaler der matcher globalt.",
         "saveChanges": "Gem ændringer",
@@ -3458,6 +3464,16 @@
       "title": "Profiler",
       "subtitle": "Genbrugelige routing-, optimerings- og sikkerhedskonfigurationer",
       "noPermission": "Du har ikke tilladelse til at se profiler.",
+      "newProfile": {
+        "routing": "Opret en ny Routing-profil",
+        "optimizer": "Opret en ny Optimeringsprofil",
+        "security": "Opret en ny Sikkerhedsprofil"
+      },
+      "empty": {
+        "routing": "Der er endnu ingen Routing-profiler.",
+        "optimizer": "Der er endnu ingen Optimeringsprofiler.",
+        "security": "Der er endnu ingen Sikkerhedsprofiler."
+      },
       "builtin": "Indbygget",
       "custom": "Brugerdefineret",
       "view": "Vis",
@@ -3479,12 +3495,34 @@
       "errors": {
         "loadFailed": "Kunne ikke indlæse profiler",
         "deleteFailed": "Kunne ikke slette profil"
+      },
+      "summary": {
+        "routing": "Aktive politikker: {{n}} · {{selector}}",
+        "optimizer": "Aktive trin: {{n}}",
+        "security": "Sikkerhedsregler: {{rules}} · PII-politikker: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisk",
+      "cheap": "Billig",
+      "fast": "Hurtig",
+      "coding": "Kodning",
+      "optimizer-safe": "Sikker",
+      "optimizer-balanced": "Balanceret",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Balanceret",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Tilbage til profiler",
+      "newProfileTitle": {
+        "routing": "Opret en ny Routing-profil",
+        "optimizer": "Opret en ny Optimeringsprofil",
+        "security": "Opret en ny Sikkerhedsprofil"
+      },
       "editProfileTitle": "Rediger {{label}}",
       "builtinHint": "Indbyggede profiler kan ikke redigeres. Klon en for at tilpasse den.",
+      "assignHint": "Denne profil kan tildeles et vilkårligt antal Router-instanser.",
       "noPermission": "Du har ikke tilladelse til at se profiler.",
       "label": "Label",
       "optimizers": "Optimeringer",

@@ -130,21 +130,21 @@ afterEach(() => vi.clearAllMocks());
 describe('ProfileFormPage — create', () => {
   it('starts empty on the routing kind', async () => {
     renderPage('/dashboard/routers/profiles/new');
-    await waitFor(() => expect(screen.getByText('New Routing Profile')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('New routing profile')).toBeInTheDocument());
     expect(screen.getByLabelText('Label')).toHaveValue('');
     expect(screen.getByTestId('routing-editor')).toBeInTheDocument();
   });
 
   it('is one form per kind, with no kind to pick', async () => {
     const { unmount } = renderPage('/dashboard/routers/profiles/new?kind=optimizer');
-    await waitFor(() => expect(screen.getByText('New Optimizer Profile')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('New optimizer profile')).toBeInTheDocument());
     expect(screen.getByTestId('optimizer-editor')).toBeInTheDocument();
     expect(screen.queryByTestId('routing-editor')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Kind')).not.toBeInTheDocument();
     unmount();
 
     renderPage('/dashboard/routers/profiles/new?kind=security');
-    await waitFor(() => expect(screen.getByText('New Security Profile')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('New security profile')).toBeInTheDocument());
     expect(screen.getByTestId('security-editor')).toBeInTheDocument();
     expect(screen.queryByLabelText('Kind')).not.toBeInTheDocument();
   });
@@ -210,7 +210,7 @@ describe('ProfileFormPage — clone', () => {
   it('prefills the base profile config and stays on its kind', async () => {
     renderPage('/dashboard/routers/profiles/new?base=auto');
     await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Auto copy'));
-    expect(screen.getByText('New Routing Profile')).toBeInTheDocument();
+    expect(screen.getByText('New routing profile')).toBeInTheDocument();
     expect(screen.getByTestId('routing-editor')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /create profile/i })).toBeInTheDocument();
   });

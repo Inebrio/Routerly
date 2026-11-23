@@ -1622,6 +1622,12 @@
         "moderationFallback": "Fallback bei Moderation",
         "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
         "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
+        "honorRequestedModel": "Vom Client gewähltes Modell",
+        "honorRequestedModelHint": "Einige Clients lassen den Benutzer das Modell auswählen, zum Beispiel der Picker in Claude Desktop Cowork. Ein: Die Anfrage geht genau an das vom Client gewählte Modell, wenn es zu den Modellen dieses Routers gehört; andernfalls erhält der Client einen Fehler \"Modell nicht verfügbar\". Aus: Das Routing wählt das Modell, und die Wahl des Clients zählt nur, wenn das Routing-Profil die 'Modellpräferenz-Richtlinie' verwendet. 'routerly/ada' lässt immer das Routing wählen.",
+        "honorRequestedModelToggle": "Immer das vom Client gewählte Modell verwenden",
+        "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
+        "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
+        "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
@@ -3458,6 +3464,16 @@
       "title": "Profile",
       "subtitle": "Wiederverwendbare Routing-, Optimizer- und Sicherheitskonfigurationen",
       "noPermission": "Du hast keine Berechtigung, Profile anzuzeigen.",
+      "newProfile": {
+        "routing": "Neues Routing-Profil",
+        "optimizer": "Neues Optimizer-Profil",
+        "security": "Neues Sicherheitsprofil"
+      },
+      "empty": {
+        "routing": "Es gibt noch keine Routing-Profile.",
+        "optimizer": "Es gibt noch keine Optimizer-Profile.",
+        "security": "Es gibt noch keine Sicherheitsprofile."
+      },
       "builtin": "Integriert",
       "custom": "Benutzerdefiniert",
       "view": "Anzeigen",
@@ -3479,12 +3495,34 @@
       "errors": {
         "loadFailed": "Profile konnten nicht geladen werden",
         "deleteFailed": "Profil konnte nicht gelöscht werden"
+      },
+      "summary": {
+        "routing": "Aktive Richtlinien: {{n}} · {{selector}}",
+        "optimizer": "Aktive Schritte: {{n}}",
+        "security": "Schutzmaßnahmen: {{rules}} · PII-Richtlinien: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisch",
+      "cheap": "Günstig",
+      "fast": "Schnell",
+      "coding": "Programmierung",
+      "optimizer-safe": "Sicher",
+      "optimizer-balanced": "Ausgewogen",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Ausgewogen",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Zurück zu Profile",
+      "newProfileTitle": {
+        "routing": "Neues Routing-Profil",
+        "optimizer": "Neues Optimizer-Profil",
+        "security": "Neues Sicherheitsprofil"
+      },
       "editProfileTitle": "{{label}} bearbeiten",
       "builtinHint": "Integrierte Profile können nicht bearbeitet werden. Klone eines, um es anzupassen.",
+      "assignHint": "Dieses Profil kann einer beliebigen Anzahl von Routern zugewiesen werden.",
       "noPermission": "Du hast keine Berechtigung, Profile anzuzeigen.",
       "label": "Bezeichnung",
       "optimizers": "Optimizer",

@@ -1622,6 +1622,12 @@
         "moderationFallback": "Terugval bij moderatie",
         "moderationFallbackHint": "Wanneer een provider een verzoek weigert vanwege het contentbeleid (met een fout of een weigeringsmarkering in het antwoord), wordt een ander model van deze router bij een andere provider geprobeerd (maximaal twee). Uit: de client ontvangt de oorspronkelijke weigering. De geweigerde prompt wordt naar het vervangende model gestuurd.",
         "moderationFallbackToggle": "Ander model gebruiken bij moderatieweigering",
+        "honorRequestedModel": "Door de client gekozen model",
+        "honorRequestedModelHint": "Sommige clients laten de gebruiker het model kiezen, bijvoorbeeld de picker in Claude Desktop Cowork. Aan: het verzoek gaat precies naar het door de client gekozen model als dat een van de modellen van deze Router is; anders krijgt de client een foutmelding 'model niet beschikbaar'. Uit: Routering kiest het model, en de keuze van de client telt alleen als het Routering-profiel het 'Model voorkeurbeleid' gebruikt. \"routerly/ada\" laat Routering altijd kiezen.",
+        "honorRequestedModelToggle": "Altijd het door de client gekozen model gebruiken",
+        "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
+        "keepModelInToolLoopHint": "Wanneer het model een tool gebruikt (bijvoorbeeld een webzoekopdracht), voert de client die uit en stuurt het resultaat terug als een nieuw verzoek, waardoor één antwoord meerdere rondes kan duren. Aan: elke ronde wordt naar het in de eerste ronde gekozen model gestuurd, zonder opnieuw te routeren, zodat het antwoord niet halverwege van model wisselt en sneller is. Als dat model niet langer beschikbaar is, kiest Routering opnieuw. Uit: elke ronde wordt opnieuw gerouteerd en een ander model kan antwoorden.",
+        "keepModelInToolLoopToggle": "Bij elke ronde hetzelfde model gebruiken",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
@@ -3458,6 +3464,16 @@
       "title": "Profielen",
       "subtitle": "Herbruikbare routerings-, optimizer en beveiligingsconfiguraties",
       "noPermission": "U hebt geen toestemming om profielen te bekijken.",
+      "newProfile": {
+        "routing": "Maak een nieuw Routering-profiel aan",
+        "optimizer": "Maak een nieuw Optimizer-profiel aan",
+        "security": "Maak een nieuw Beveiliging-profiel aan"
+      },
+      "empty": {
+        "routing": "Er zijn nog geen Routering-profielen.",
+        "optimizer": "Er zijn nog geen Optimizer-profielen.",
+        "security": "Er zijn nog geen Beveiliging-profielen."
+      },
       "builtin": "Ingebouwd",
       "custom": "Aangepast",
       "view": "Bekijken",
@@ -3479,12 +3495,34 @@
       "errors": {
         "loadFailed": "Kan profielen niet laden",
         "deleteFailed": "Kan profiel niet verwijderen"
+      },
+      "summary": {
+        "routing": "Actieve beleidsregels: {{n}} · {{selector}}",
+        "optimizer": "Actieve stappen: {{n}}",
+        "security": "Beperkingen: {{rules}} · PII-beleidsregels: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisch",
+      "cheap": "Goedkoop",
+      "fast": "Snel",
+      "coding": "Coderen",
+      "optimizer-safe": "Veilig",
+      "optimizer-balanced": "Gebalanceerd",
+      "optimizer-aggressive": "Aggressief",
+      "balanced": "Gebalanceerd",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Terug naar profielen",
+      "newProfileTitle": {
+        "routing": "Maak een nieuw Routering-profiel aan",
+        "optimizer": "Maak een nieuw Optimizer-profiel aan",
+        "security": "Maak een nieuw Beveiliging-profiel aan"
+      },
       "editProfileTitle": "{{label}} bewerken",
       "builtinHint": "Ingebouwde profielen kunnen niet worden bewerkt. Kloon er een om het aan te passen.",
+      "assignHint": "Dit profiel kan aan elk aantal Routers worden toegewezen.",
       "noPermission": "U hebt geen toestemming om profielen te bekijken.",
       "label": "Label",
       "optimizers": "Optimizers",
