@@ -29,7 +29,8 @@
       "settings": "Ustawienia",
       "connectApp": "Podłącz aplikację",
       "help": "Pomoc",
-      "signOut": "Wyloguj się"
+      "signOut": "Wyloguj się",
+      "spendGroups": "Grupy wydatków"
     },
     "banner": {
       "permissionWarning": "Kilka plików konfiguracyjnych ma permisywny dostęp ({{files}}). Uruchamianie i żądania nadal działają. Napraw to z Ustawienia → Bezpieczeństwo, lub z systemu plików hosta, gdy jest to wygodne.",
@@ -983,7 +984,9 @@
         "traceRead": "Zawartość śladów – Podgląd",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Grupy wydatków – odczyt",
+        "spendGroupsManage": "Grupy wydatków – zarządzanie"
       },
       "targetsHint": {
         "fixedEndpoint": "Dla tego typu kanału docelowe nie zmieniają dostarczania (punkt końcowy jest ustalony). Filtrują, które zdarzenia są rejestrowane w dzienniku audytu na odbiornika.",
@@ -3386,7 +3389,9 @@
       "traceRead": "Przeglądanie zawartości śladu",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Grupy wydatków – odczyt",
+      "spendGroupsManage": "Grupy wydatków – zarządzanie"
     },
     "errors": {
       "loadFailed": "Nie udało się załadować role",
@@ -3927,6 +3932,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Wróć do serwerów MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Grupy wydatków",
+      "subtitle": "Jeden limit dzielony przez kilka Routerów: organizacja > zespół",
+      "noPermission": "Nie masz uprawnień do przeglądania grup wydatków.",
+      "count": "{{count}} grupa wydatków",
+      "count_other": "{{count}} grupy wydatków",
+      "newGroup": "Nowa grupa wydatków",
+      "empty": "Brak grup wydatków. Utwórz jedną, aby ograniczyć wydatki kilku Routerów jednocześnie.",
+      "columns": {
+        "name": "Grupa",
+        "routers": "Routery",
+        "limits": "Limity"
+      },
+      "noRouters": "Brak Routerów",
+      "noLimits": "Brak limitów: ta grupa niczego nie blokuje",
+      "used": "wykorzystano: {{used}}",
+      "reached": "Limit osiągnięty",
+      "edit": "Edytuj",
+      "delete": "Usuń",
+      "deleteConfirm": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem.",
+      "deleteConfirmChildren": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem, a grupy podrzędne zostaną przeniesione wyżej."
+    },
+    "form": {
+      "newTitle": "Nowa grupa wydatków",
+      "editTitle": "Edytuj grupę wydatków",
+      "back": "Wróć do grup wydatkowych",
+      "name": "Nazwa",
+      "nameRequired": "Nazwa jest wymagana",
+      "notFound": "Grupa wydatkowa nie została znaleziona. Mogła zostać usunięta.",
+      "noManage": "Nie masz uprawnień do tworzenia grup wydatkowych.",
+      "description": "Opis",
+      "parent": "Grupa nadrzędna",
+      "parentNone": "Brak (główny poziom)",
+      "parentHint": "Limity grupy nadrzędnej także obowiązują Routery tej grupy.",
+      "routers": "Routery",
+      "routersPlaceholder": "Wybierz Routery…",
+      "routersHint": "Router może należeć tylko do jednej grupy. Orkiestratory i Routery Passthrough nie mogą dołączyć.",
+      "limits": "Limity",
+      "limitsHint": "Ustal limit całkowity dla wszystkich modeli Routerów tej grupy i jej grup podrzędnych. Po osiągnięciu limitu Routery będą odrzucane do resetowania okna.",
+      "save": "Zapisz"
+    },
+    "errors": {
+      "loadFailed": "Nie udało się wczytać grup wydatków",
+      "saveFailed": "Nie udało się zapisać grupy wydatków",
+      "deleteFailed": "Nie udało się usunąć grupy wydatków"
     }
   }
 }

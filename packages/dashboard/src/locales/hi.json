@@ -29,7 +29,8 @@
       "settings": "सेटिंग्स",
       "connectApp": "ऐप को कनेक्ट करें",
       "help": "मदद",
-      "signOut": "साइन आउट"
+      "signOut": "साइन आउट",
+      "spendGroups": "खर्च समूह"
     },
     "banner": {
       "permissionWarning": "कुछ कॉन्फ़िगरेशन फाइलों के पास अनुमत एक्सेस है ({{files}})। स्टार्टअप और अनुरोध अभी भी काम करते हैं। इसे सेटिंग्स → सुरक्षा से ठीक करें, या जब सुविधाजनक हो तो होस्ट फाइलसिस्टेम से ठीक करें।",
@@ -983,7 +984,9 @@
         "traceRead": "ट्रेस कंटेंट – देखें",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "खर्च समूह – पढ़ें",
+        "spendGroupsManage": "खर्च समूह – प्रबंधन"
       },
       "targetsHint": {
         "fixedEndpoint": "इस चैनल प्रकार के लिए, लक्ष्य डिलीवरी को नहीं बदलते (एंडपॉइंट तय है)। वे प्रति प्राप्तकर्ता ऑडिट ट्रेल में कौन से इवेंट लॉग किए जाते हैं यह फ़िल्टर करते हैं।",
@@ -3386,7 +3389,9 @@
       "traceRead": "ट्रेस सामग्री – देखें",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "खर्च समूह – पढ़ें",
+      "spendGroupsManage": "खर्च समूह – प्रबंधन"
     },
     "errors": {
       "loadFailed": "भूमिकाएं लोड करने में विफल",
@@ -3927,6 +3932,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "MCP सर्वर पर वापस जाएँ"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "खर्च समूह",
+      "subtitle": "कई राउटर के लिए एक छत: संगठन > टीम",
+      "noPermission": "आपके पास खर्च समूह देखने की अनुमति नहीं है।",
+      "count": "{{count}} खर्च समूह",
+      "count_other": "{{count}} खर्च समूह",
+      "newGroup": "नया खर्च समूह",
+      "empty": "अभी कोई खर्च समूह नहीं हैं। एक समूह बनाएं ताकि कई राउटर का खर्च सीमित किया जा सके।",
+      "columns": {
+        "name": "समूह",
+        "routers": "Router",
+        "limits": "सीमाएँ"
+      },
+      "noRouters": "कोई राउटर नहीं",
+      "noLimits": "कोई सीमा नहीं: यह समूह कुछ भी नहीं रोकता",
+      "used": "उपयोग किया गया: {{used}}",
+      "reached": "सीमा पूरी हुई",
+      "edit": "संपादित करें",
+      "delete": "हटाएं",
+      "deleteConfirm": "खर्च समूह \"{{name}}\" हटाएं? इसके राउटर अब इससे सीमित नहीं होंगे।",
+      "deleteConfirmChildren": "खर्च समूह \"{{name}}\" हटाएं? इसके राउटर अब इससे सीमित नहीं होंगे, और इसके बच्चे समूह इसके पैरेंट में चले जाएंगे।"
+    },
+    "form": {
+      "newTitle": "नया खर्च समूह",
+      "editTitle": "खर्च समूह संपादित करें",
+      "back": "खर्च समूहों पर वापस जाएं",
+      "name": "नाम",
+      "nameRequired": "नाम आवश्यक है",
+      "notFound": "खर्च समूह नहीं मिला। शायद इसे हटा दिया गया है।",
+      "noManage": "आपको खर्च समूह बनाने की अनुमति नहीं है।",
+      "description": "विवरण",
+      "parent": "पैरेंट समूह",
+      "parentNone": "कोई नहीं (शीर्ष स्तर)",
+      "parentHint": "पैरेंट की सीमाएँ भी इस समूह के राउटर पर लागू होंगी।",
+      "routers": "Router",
+      "routersPlaceholder": "राउटर चुनें…",
+      "routersHint": "एक राउटर केवल एक समूह में हो सकता है। Orchestrators और Passthrough राउटर शामिल नहीं हो सकते।",
+      "limits": "सीमाएँ",
+      "limitsHint": "समूह के राउटर और उसके बच्चे समूहों के पूरे खर्च (सभी मॉडल) को सीमित करें। जब कोई सीमा पूरी हो जाती है, तो उन राउटर को अगली विंडो तक अस्वीकार कर दिया जाएगा।",
+      "save": "सहेजें"
+    },
+    "errors": {
+      "loadFailed": "खर्च समूह लोड करने में विफल",
+      "saveFailed": "खर्च समूह सहेजने में विफल",
+      "deleteFailed": "खर्च समूह हटाने में विफल"
     }
   }
 }

@@ -29,7 +29,8 @@
       "settings": "設定",
       "connectApp": "アプリを接続",
       "help": "ヘルプ",
-      "signOut": "ログアウト"
+      "signOut": "ログアウト",
+      "spendGroups": "支出グループ"
     },
     "banner": {
       "permissionWarning": "一部の設定ファイルは許可的なアクセス権を持っています ({{files}})。スタートアップとリクエストは引き続き機能します。設定 → セキュリティから修正するか、必要に応じてホストファイルシステムから修正してください。",
@@ -983,7 +984,9 @@
         "traceRead": "トレース内容 – 閲覧",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "支出グループ – 閲覧",
+        "spendGroupsManage": "支出グループ – 管理"
       },
       "targetsHint": {
         "fixedEndpoint": "このチャネルタイプの場合、ターゲットは配信を変更しません(エンドポイントは固定です)。受信者ごとに監査証跡に記録されるイベントをフィルターします。",
@@ -3386,7 +3389,9 @@
       "traceRead": "トレース内容 – 閲覧",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "支出グループ – 閲覧",
+      "spendGroupsManage": "支出グループ – 管理"
     },
     "errors": {
       "loadFailed": "ロールの読み込みに失敗しました",
@@ -3927,6 +3932,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "MCP サーバーに戻る"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "支出グループ",
+      "subtitle": "複数のルーターで共有する上限：組織 > チーム",
+      "noPermission": "支出グループを表示する権限がありません。",
+      "count": "{{count}} 件の支出グループ",
+      "count_other": "{{count}} 件の支出グループ",
+      "newGroup": "新しい支出グループ",
+      "empty": "まだ支出グループがありません。複数のルーターの支出上限を設定するには作成してください。",
+      "columns": {
+        "name": "グループ",
+        "routers": "Router",
+        "limits": "制限"
+      },
+      "noRouters": "ルーターなし",
+      "noLimits": "上限なし：このグループは制限を設けていません",
+      "used": "使用済み: {{used}}",
+      "reached": "上限に達しました",
+      "edit": "編集",
+      "delete": "削除",
+      "deleteConfirm": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除されます。",
+      "deleteConfirmChildren": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除され、子グループは親グループへ移動します。"
+    },
+    "form": {
+      "newTitle": "新しい支出グループ",
+      "editTitle": "支出グループの編集",
+      "back": "支出グループに戻る",
+      "name": "名前",
+      "nameRequired": "名前は必須です",
+      "notFound": "支出グループが見つかりません。削除された可能性があります。",
+      "noManage": "支出グループを作成する権限がありません。",
+      "description": "説明",
+      "parent": "親グループ",
+      "parentNone": "なし（最上位）",
+      "parentHint": "親グループの上限もこのグループのルーターに適用されます。",
+      "routers": "Router",
+      "routersPlaceholder": "ルーターを選択…",
+      "routersHint": "ルーターは1つのグループにのみ所属します。オーケストレータやパススルールーターは追加できません。",
+      "limits": "制限",
+      "limitsHint": "このグループとその子グループに所属するルーター全体の支出（全モデル）の上限を設定します。いずれかが上限に達すると、ウィンドウがリセットされるまで該当ルーターは拒否されます。",
+      "save": "保存"
+    },
+    "errors": {
+      "loadFailed": "支出グループの読み込みに失敗しました",
+      "saveFailed": "支出グループの保存に失敗しました",
+      "deleteFailed": "支出グループの削除に失敗しました"
     }
   }
 }

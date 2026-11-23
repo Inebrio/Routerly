@@ -29,7 +29,8 @@
       "settings": "Configuración",
       "connectApp": "Conectar app",
       "help": "Ayuda",
-      "signOut": "Cerrar sesión"
+      "signOut": "Cerrar sesión",
+      "spendGroups": "Grupos de gasto"
     },
     "banner": {
       "permissionWarning": "Algunos archivos de configuración tienen acceso permisivo ({{files}}). El inicio y las solicitudes siguen funcionando. Solucionarlo desde Configuración → Seguridad, o desde el sistema de archivos del host cuando sea conveniente.",
@@ -983,7 +984,9 @@
         "traceRead": "Contenido de rastros – Ver",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Grupos de gasto – Leer",
+        "spendGroupsManage": "Grupos de gasto – Administrar"
       },
       "targetsHint": {
         "fixedEndpoint": "Para este tipo de canal, los destinatarios no cambian la entrega (el endpoint es fijo). Filtran qué eventos se registran en el historial de auditoría por destinatario.",
@@ -3386,7 +3389,9 @@
       "traceRead": "Contenido del rastro – Ver",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Grupos de gasto – Leer",
+      "spendGroupsManage": "Grupos de gasto – Administrar"
     },
     "errors": {
       "loadFailed": "No se pudieron cargar los roles",
@@ -3927,6 +3932,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Volver a los servidores MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Grupos de gasto",
+      "subtitle": "Un techo compartido por varios routers: organización > equipo",
+      "noPermission": "No tienes permiso para ver los grupos de gasto.",
+      "count": "{{count}} grupo de gasto",
+      "count_other": "{{count}} grupos de gasto",
+      "newGroup": "Nuevo grupo de gasto",
+      "empty": "Aún no hay grupos de gasto. Crea uno para limitar el gasto de varios routers juntos.",
+      "columns": {
+        "name": "Grupo",
+        "routers": "Routers",
+        "limits": "Límites"
+      },
+      "noRouters": "Sin routers",
+      "noLimits": "Sin límites: este grupo no bloquea nada",
+      "used": "usado: {{used}}",
+      "reached": "Límite alcanzado",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Eliminar el grupo de gasto \"{{name}}\"? Sus routers ya no estarán limitados por él.",
+      "deleteConfirmChildren": "¿Eliminar el grupo de gasto \"{{name}}\"? Sus routers ya no estarán limitados por él, y sus subgrupos pasarán a su nivel superior."
+    },
+    "form": {
+      "newTitle": "Nuevo grupo de gasto",
+      "editTitle": "Editar grupo de gasto",
+      "back": "Volver a los grupos de gasto",
+      "name": "Nombre",
+      "nameRequired": "El nombre es obligatorio",
+      "notFound": "Grupo de gasto no encontrado. Es posible que haya sido eliminado.",
+      "noManage": "No tienes permiso para crear grupos de gasto.",
+      "description": "Descripción",
+      "parent": "Grupo superior",
+      "parentNone": "Ninguno (nivel superior)",
+      "parentHint": "Los límites del grupo superior también se aplican a los routers de este grupo.",
+      "routers": "Routers",
+      "routersPlaceholder": "Selecciona routers…",
+      "routersHint": "Un router solo puede pertenecer a un grupo. Los orquestadores y routers passthrough no pueden unirse.",
+      "limits": "Límites",
+      "limitsHint": "Limita el gasto total (todos los modelos) de los routers del grupo y de sus subgrupos. Si se alcanza algún límite, esos routers serán bloqueados hasta que se reinicie la ventana.",
+      "save": "Guardar"
+    },
+    "errors": {
+      "loadFailed": "Error al cargar los grupos de gasto",
+      "saveFailed": "Error al guardar el grupo de gasto",
+      "deleteFailed": "Error al eliminar el grupo de gasto"
     }
   }
 }

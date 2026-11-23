@@ -29,7 +29,8 @@
       "settings": "Pengaturan",
       "connectApp": "Hubungkan aplikasi",
       "help": "Bantuan",
-      "signOut": "Keluar"
+      "signOut": "Keluar",
+      "spendGroups": "Kumpulan perbelanjaan"
     },
     "banner": {
       "permissionWarning": "Beberapa file konfigurasi mempunyai akses permisif ({{files}}). Permulaan dan permintaan masih berfungsi. Perbaiki dari Pengaturan → Keamanan, atau dari filesystem host apabila diperlukan.",
@@ -983,7 +984,9 @@
         "traceRead": "Kandungan jejak – Lihat",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Kumpulan perbelanjaan – Baca",
+        "spendGroupsManage": "Kumpulan perbelanjaan – Urus"
       },
       "targetsHint": {
         "fixedEndpoint": "Untuk jenis saluran ini, target tidak mengubah pengiriman (endpoint tetap). Mereka memfilter peristiwa mana yang dicatat di jejak audit per penerima.",
@@ -3386,7 +3389,9 @@
       "traceRead": "Kandungan jejak – Lihat",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Kumpulan perbelanjaan – Baca",
+      "spendGroupsManage": "Kumpulan perbelanjaan – Urus"
     },
     "errors": {
       "loadFailed": "Gagal memuat peran",
@@ -3927,6 +3932,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Kembali ke pelayan MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Kumpulan perbelanjaan",
+      "subtitle": "Satu had dikongsi oleh beberapa Router: organisasi > pasukan",
+      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat kumpulan perbelanjaan.",
+      "count": "{{count}} kumpulan perbelanjaan",
+      "count_other": "{{count}} kumpulan perbelanjaan",
+      "newGroup": "Kumpulan perbelanjaan baru",
+      "empty": "Tiada kumpulan perbelanjaan lagi. Cipta satu untuk menghadkan perbelanjaan beberapa Router bersama-sama.",
+      "columns": {
+        "name": "Kumpulan",
+        "routers": "Router",
+        "limits": "Had"
+      },
+      "noRouters": "Tiada Router",
+      "noLimits": "Tiada had: kumpulan ini tidak menghalang apa-apa",
+      "used": "digunakan: {{used}}",
+      "reached": "Had telah dicapai",
+      "edit": "Edit",
+      "delete": "Padam",
+      "deleteConfirm": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan oleh kumpulan ini.",
+      "deleteConfirmChildren": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan, dan kumpulan anak akan naik ke kumpulan induknya."
+    },
+    "form": {
+      "newTitle": "Kumpulan perbelanjaan baru",
+      "editTitle": "Edit kumpulan perbelanjaan",
+      "back": "Kembali ke kumpulan perbelanjaan",
+      "name": "Nama",
+      "nameRequired": "Nama diperlukan",
+      "notFound": "Kumpulan perbelanjaan tidak ditemui. Ia mungkin telah dipadam.",
+      "noManage": "Anda tidak mempunyai kebenaran untuk membuat kumpulan perbelanjaan.",
+      "description": "Penerangan",
+      "parent": "Kumpulan induk",
+      "parentNone": "Tiada (tahap atas)",
+      "parentHint": "Had kumpulan induk juga terpakai untuk Router dalam kumpulan ini.",
+      "routers": "Router",
+      "routersPlaceholder": "Pilih Router…",
+      "routersHint": "Satu Router hanya boleh berada dalam satu kumpulan sahaja. Orchestrators dan Router Passthrough tidak boleh menyertai.",
+      "limits": "Had",
+      "limitsHint": "Hadkan perbelanjaan keseluruhan (semua model) bagi Router dalam kumpulan ini dan kumpulan anaknya. Apabila satu had dicapai, Router berkenaan akan disekat sehingga tempoh ditetapkan semula.",
+      "save": "Simpan"
+    },
+    "errors": {
+      "loadFailed": "Gagal memuatkan kumpulan perbelanjaan",
+      "saveFailed": "Gagal menyimpan kumpulan perbelanjaan",
+      "deleteFailed": "Gagal memadam kumpulan perbelanjaan"
     }
   }
 }

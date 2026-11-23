@@ -29,7 +29,8 @@
       "settings": "Setări",
       "connectApp": "Conectează aplicație",
       "help": "Ajutor",
-      "signOut": "Ieșire"
+      "signOut": "Ieșire",
+      "spendGroups": "Grupuri de cheltuieli"
     },
     "banner": {
       "permissionWarning": "Unele fișiere de configurare au acces permisiv ({{files}}). Pornirea și cererile continuă să funcționeze. Remediați din Setări → Securitate, sau din sistemul de fișiere al gazdei când este convenabil.",
@@ -983,7 +984,9 @@
         "traceRead": "Conținut trasări – Vizualizează",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Grupuri de cheltuieli – Citire",
+        "spendGroupsManage": "Grupuri de cheltuieli – Administrare"
       },
       "targetsHint": {
         "fixedEndpoint": "Pentru acest tip de canal, țintele nu schimbă livrarea (punct terminal este fix). Filtrează care evenimente sunt înregistrate în pista de audit per destinatar.",
@@ -3386,7 +3389,9 @@
       "traceRead": "Conținut trace – Vizualizare",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Grupuri de cheltuieli – Citire",
+      "spendGroupsManage": "Grupuri de cheltuieli – Administrare"
     },
     "errors": {
       "loadFailed": "Nu s-a putut încărca roluri",
@@ -3927,6 +3932,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Înapoi la serverele MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Grupuri de cheltuieli",
+      "subtitle": "Un plafon partajat de mai mulți routeri: organizație > echipă",
+      "noPermission": "Nu aveți permisiunea de a vedea grupurile de cheltuieli.",
+      "count": "{{count}} grup de cheltuieli",
+      "count_other": "{{count}} grupuri de cheltuieli",
+      "newGroup": "Grup de cheltuieli nou",
+      "empty": "Niciun grup de cheltuieli încă. Creează unul pentru a limita cheltuielile mai multor routeri împreună.",
+      "columns": {
+        "name": "Grup",
+        "routers": "Routere",
+        "limits": "Limite"
+      },
+      "noRouters": "Fără routeri",
+      "noLimits": "Fără limite: acest grup nu blochează nimic",
+      "used": "utilizat: {{used}}",
+      "reached": "Limită atinsă",
+      "edit": "Editează",
+      "delete": "Șterge",
+      "deleteConfirm": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el.",
+      "deleteConfirmChildren": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el, iar grupurile copil urcă la părintele său."
+    },
+    "form": {
+      "newTitle": "Grup de cheltuieli nou",
+      "editTitle": "Editează grupul de cheltuieli",
+      "back": "Înapoi la grupurile de cheltuieli",
+      "name": "Nume",
+      "nameRequired": "Numele este obligatoriu",
+      "notFound": "Grupul de cheltuieli nu a fost găsit. Este posibil să fi fost șters.",
+      "noManage": "Nu ai permisiunea să creezi grupuri de cheltuieli.",
+      "description": "Descriere",
+      "parent": "Grup părinte",
+      "parentNone": "Niciunul (nivel superior)",
+      "parentHint": "Limitele părintelui se aplică și routerilor acestui grup.",
+      "routers": "Routere",
+      "routersPlaceholder": "Selectează routeri…",
+      "routersHint": "Un router aparține doar unui singur grup. Orchestratorii și routerii Passthrough nu pot fi adăugați.",
+      "limits": "Limite",
+      "limitsHint": "Limitează cheltuiala totală (toate modelele) a routerilor din grup și a grupurilor copil. Când una este atinsă, routerii aceia nu mai pot fi folosiți până la resetarea ferestrei.",
+      "save": "Salvează"
+    },
+    "errors": {
+      "loadFailed": "Nu s-au putut încărca grupurile de cheltuieli",
+      "saveFailed": "Nu s-a putut salva grupul de cheltuieli",
+      "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
     }
   }
 }

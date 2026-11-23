@@ -29,7 +29,8 @@
       "settings": "Настройки",
       "connectApp": "Свързване на приложение",
       "help": "Помощ",
-      "signOut": "Изход"
+      "signOut": "Изход",
+      "spendGroups": "Групи на разходи"
     },
     "banner": {
       "permissionWarning": "Някои конфигурационни файлове имат разрешителни достъп ({{files}}). Стартирането и заявките все още работят. Оправете го от Настройки → Сигурност, или от хостовата файлова система, когато е удобно.",
@@ -983,7 +984,9 @@
         "traceRead": "Съдържание на трасето – Преглед",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Групи на разходи – Четене",
+        "spendGroupsManage": "Групи на разходи – Управление"
       },
       "targetsHint": {
         "fixedEndpoint": "За този тип канал целите не влияят на доставката (крайната точка е фиксирана). Те филтрират кои събития се записват в одитния дневник за получателя.",
@@ -3386,7 +3389,9 @@
       "traceRead": "Съдържание на проследяването – Преглед",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Групи на разходи – Четене",
+      "spendGroupsManage": "Групи на разходи – Управление"
     },
     "errors": {
       "loadFailed": "Зареждането на ролите е неуспешно",
@@ -3926,6 +3931,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Назад към MCP сървърите"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Групи на разходи",
+      "subtitle": "Един лимит, споделен между няколко Routerly: организация > екип",
+      "noPermission": "Нямате разрешение да виждате групите на разходи.",
+      "count": "{{count}} група на разходи",
+      "count_other": "{{count}} групи на разходи",
+      "newGroup": "Нова група на разходи",
+      "empty": "Все още няма групи на разходи. Създайте една, за да ограничите разхода на няколко Routerly заедно.",
+      "columns": {
+        "name": "Група",
+        "routers": "Рутери",
+        "limits": "Лимити"
+      },
+      "noRouters": "Няма Routerly",
+      "noLimits": "Няма лимити: тази група не ограничава нищо",
+      "used": "използвано: {{used}}",
+      "reached": "Лимитът е достигнат",
+      "edit": "Редактиране",
+      "delete": "Изтриване",
+      "deleteConfirm": "Да се изтрие ли група на разходи „{{name}}“? Нейните Routerly вече няма да са ограничени от нея.",
+      "deleteConfirmChildren": "Да се изтрие ли група на разходи „{{name}}“? Нейните Routerly вече няма да са ограничени от нея, а вложените групи ще бъдат преместени към родителската група."
+    },
+    "form": {
+      "newTitle": "Нова група на разходи",
+      "editTitle": "Редактиране на група на разходи",
+      "back": "Обратно към разходните групи",
+      "name": "Име",
+      "nameRequired": "Името е задължително",
+      "notFound": "Разходната група не е намерена. Може да е била изтрита.",
+      "noManage": "Нямате разрешение да създавате разходни групи.",
+      "description": "Описание",
+      "parent": "Родителска група",
+      "parentNone": "Няма (най-горно ниво)",
+      "parentHint": "Лимитите на родителя също се отнасят за Routerly на тази група.",
+      "routers": "Рутери",
+      "routersPlaceholder": "Изберете Routerly…",
+      "routersHint": "Routerly може да принадлежи само на една група. Orchestrators и passthrough Routerly не могат да се присъединят.",
+      "limits": "Лимити",
+      "limitsHint": "Ограничете общия разход (всички модели) на Routerly от тази група и нейните подгрупи. При достигане на лимита тези Routerly ще бъдат блокирани до следващия прозорец.",
+      "save": "Запазване"
+    },
+    "errors": {
+      "loadFailed": "Неуспешно зареждане на групите на разходи",
+      "saveFailed": "Неуспешно записване на групата на разходи",
+      "deleteFailed": "Неуспешно изтриване на групата на разходи"
     }
   }
 }
