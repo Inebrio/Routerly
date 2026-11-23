@@ -801,3 +801,54 @@ describe.each([
     expect(calls[0]!.ok).toBe(false)
   })
 })
+
+// ─── client disconnect mid-stream (ROUT-809) ──────────────────────────────────
+
+describe('passthrough: client disconnect mid-stream', () => {
+  const apiKeyModel: ModelConfig = { ...oauthModel, id: 'claude-key', provider: 'anthropic', apiKey: 'sk-ant-key' }
+
+  for (const [name, model, forward] of [
+    ['forwardAnthropicApiKey', apiKeyModel, forwardAnthropicApiKey],
+    ['forwardAnthropicOAuth', oauthModel, forwardAnthropicOAuth],
+  ] as const) {
+    it(`${name}: cancels the upstream body and records clientAborted`, async () => {
+      let cancelled!: () => void
+      const upstreamCancelled = new Promise<void>((r) => { cancelled = r })
+      // Upstream that sends one frame and then keeps generating until cancelled.
+      const sse = new ReadableStream({
+        start(c) { c.enqueue(new TextEncoder().encode('event: message_start\ndata: {"type":"message_start","message":{"usage":{"input_tokens":5,"output_tokens":1}}}\n\n')) },
+        cancel() { cancelled() },
+      })
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } })))
+      const app = Fastify({ logger: false })
+      app.decorateRequest('router', null as any)
+      app.addHook('preHandler', async (req: any) => { req.router = testRouter })
+      app.post('/v1/messages', (req, reply) => forward(req, reply, model))
+      const addr = await app.listen({ port: 0, host: '127.0.0.1' })
+      const { request } = await import('node:http')
+      await new Promise<void>((resolve, reject) => {
+        const req = request(`${addr}/v1/messages`, { method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => {
+          res.once('data', () => { req.destroy(); resolve() })
+        })
+        req.on('error', () => {})
+        req.on('timeout', reject)
+        req.end(JSON.stringify({ model: 'x', stream: true, max_tokens: 10, messages: [] }))
+      })
+      await upstreamCancelled
+      await vi.waitFor(() => expect(mockTrackUsage).toHaveBeenCalled())
+      await app.close()
+      vi.unstubAllGlobals()
+      expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', clientAborted: true, inputTokens: 5 }))
+    })
+  }
+
+  it('a completed stream carries no clientAborted', async () => {
+    const sse = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('data: {"type":"message_stop"}\n\n')); c.close() } })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } })))
+    const app = await buildApp(oauthModel)
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x","messages":[]}' })
+    await app.close()
+    vi.unstubAllGlobals()
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('clientAborted')
+  })
+})

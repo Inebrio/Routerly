@@ -11,7 +11,7 @@ Conventions:
 
 - Every claim cites a source code (for example `[OA1]`). The Sources section maps each code to its URL. All pages were consulted on **2026-11-11**.
 - Cell values: `yes`, `no`, `partial`, `?` (not confirmed in official docs, see Gaps).
-- Provider names are Routerly provider ids. Providers that share Routerly's `CustomAdapter` (deepseek, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, omniroute) speak OpenAI-style Chat Completions. `gemini` and `ollama` use their OpenAI-compatible endpoints. `openai-web` and `anthropic-web` are out of scope.
+- Provider names are Routerly provider ids. Providers that share Routerly's `CustomAdapter` (deepseek, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, zerogpu, deepinfra, omniroute) speak OpenAI-style Chat Completions. `gemini` and `ollama` use their OpenAI-compatible endpoints. `openai-web` and `anthropic-web` are out of scope.
 
 ## Standards considered
 
@@ -214,16 +214,19 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Newer models: drop non-default `temperature`/`top_p`/`top_k`. `[AN3]`
 - Do not send assistant prefill on Claude 4.6 and later. `[AN1]`
 - Strict schemas: drop minimum/maximum/multipleOf, minLength/maxLength, array constraints beyond `minItems` 0/1, external `$ref`; set `additionalProperties:false`. `[AN2]`
-- `response_format: json_object` has no Anthropic equivalent (structured outputs need a schema): Routerly appends a "single valid JSON object, no markdown" instruction to `system` and, because models can still wrap the reply, removes one markdown code fence that encloses the whole reply (chat and streaming). The fence is only removed when the client sent `json_object`. `json_schema` is not translated yet. (ROUT-728)
+- `response_format: json_object` has no Anthropic equivalent (structured outputs need a schema): Routerly appends a "single valid JSON object, no markdown" instruction to `system` and, because models can still wrap the reply, removes one markdown code fence that encloses the whole reply (chat and streaming). The fence is only removed when the client sent `json_object`. (ROUT-728)
+- `response_format: json_schema` maps to native structured output `output_config.format: {type:"json_schema", schema}`; Routerly sets `additionalProperties:false` on every object in the schema that does not declare it, as Anthropic requires. A thinking `effort` is merged into the same `output_config`. (ROUT-730)
 
 ### gemini (OpenAI compat)
 - `reasoning_effort`: `minimal` and `low` both mean low; `none` only on 2.5 (drop elsewhere). `[GE1]`
 - Images: convert URLs to base64 data URIs. `[GE1]`
+- `response_format` (`json_object`, `json_schema`): forwarded as is to the compat endpoint; json-mode and json-schema conformance pass (ROUT-730, gemini-3.5-flash).
 - Function-schema keyword drops: (gap).
 
 ### vertex
 - Function declarations: keep only type, nullable, required, format, description, properties, items, enum, anyOf, `$ref`, `$defs`; limit nesting to 32 levels and recursion to two levels. `[VX1]`
 - Return all parallel function responses in one turn, in order; return thought signatures unmodified. `[VX1]`
+- `response_format`: forwarded as is to the OpenAI-compatible endpoint, no translation. Not yet verified with real credentials (ROUT-730).
 
 ### ollama
 - Drop `tool_choice`, `logit_bias`, `user`, `n`, logprobs. `[OL1]`
@@ -276,6 +279,9 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Do not send `tools` with `response_format` on `gpt-oss-120b`. `[CB1]`
 - Do not send `disable_reasoning`, `enable_thinking`, `thinking_budget`, `preserve_thinking`. `[CB5]`
 
+### deepinfra
+- OpenAI-compatible endpoint `https://api.deepinfra.com/v1/openai`; no provider-specific request rewrites are applied. Not run against a live account (no credentials).
+
 ### azure-openai
 - Reasoning deployments: `max_tokens` to `max_completion_tokens`; drop temperature, top_p, presence_penalty, frequency_penalty, logprobs, top_logprobs, logit_bias. `[AZ2]`
 - Do not send both `system` and `developer`. `[AZ2]`
@@ -285,6 +291,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 ### bedrock (Converse)
 - System prompt as `system: [{text}]`; sampling params into `inferenceConfig`; other model fields into `additionalModelRequestFields`. `[BR1]`
 - Reasoning: return `reasoningContent` (with signature) and all prior messages unchanged. `[BR1]`
+- `response_format`: Converse has no JSON mode uniform across models. For `json_object` and `json_schema` Routerly appends the "single valid JSON object" instruction to `system` (with `json_schema`, the schema is embedded in the instruction) and removes one markdown fence that encloses the whole reply, in chat and streaming. The schema is a request to the model, not a constraint enforced by the provider. (ROUT-730)
 
 ## Gaps and unconfirmed items
 

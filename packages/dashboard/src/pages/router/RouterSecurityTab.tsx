@@ -26,6 +26,7 @@ import {
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { uuid } from '../../utils/uuid';
+import { profileLabel } from '../../utils/profiles';
 
 export function RouterSecurityTab() {
   const { t } = useTranslation();
@@ -132,9 +133,10 @@ export function RouterSecurityTab() {
   const profileAssigned = !draft.isCustom;
   const assignedProfile = profiles.find(p => p.id === assignedProfileId);
   const defaultProfileId = profiles.find(p => p.builtin)?.id ?? '';
+  const nameOfProfile = (id: string) => { const p = profiles.find(x => x.id === id); return p ? profileLabel(t, p) : id; };
   const profileOptions = [
-    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: t('routers.security.profileSelect.builtinLabel', { label: p.label }) })),
-    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: p.label })),
+    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: t('routers.security.profileSelect.builtinLabel', { label: profileLabel(t, p) }) })),
+    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: profileLabel(t, p) })),
   ];
 
   function onSelectMode(next: 'profile' | 'custom') {
@@ -157,7 +159,7 @@ export function RouterSecurityTab() {
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       {draft.isPending && (
         <PendingProfileNotice
-          profileLabel={draft.isCustom || draft.isNone ? null : (assignedProfile?.label ?? assignedProfileId)}
+          profileLabel={draft.isCustom || draft.isNone ? null : nameOfProfile(assignedProfileId)}
           none={draft.isNone}
           onDiscard={draft.discard}
         />

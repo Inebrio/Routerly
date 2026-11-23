@@ -57,6 +57,8 @@ Each claim carries:
 
 Routerly never fills a claim in for you. There is no default for any provider, and that includes aggregators and proxies such as OpenRouter or OmniRoute: the name of a provider says nothing reliable about where a request ends up or what happens to it. Everything starts unknown.
 
+In the dashboard, the connection and model pages show an **Effect on routers** list: which routers with requirements accept or exclude the saved declaration. From the CLI: `routerly router privacy show <router>`.
+
 ### Sources
 
 - `verified`: you checked it against the provider's published terms, your contract or DPA, for this plan and endpoint.
@@ -109,7 +111,7 @@ The same check runs everywhere content can leave Routerly.
 
 - **Routing**: before candidates are scored, ineligible models are removed. The trace entry `router:privacy` lists the requirements, the eligible models and each excluded one with its reasons.
 - **Every attempt**: just before a model is called, the check runs again. This covers retries and fallbacks, streaming and non-streaming, on both the OpenAI and Anthropic endpoints, and metadata that expired since routing. An ineligible attempt is skipped (`privacy:checked` in the trace) and the next candidate is tried. A skip is not an upstream failure and does not count against the model's resilience.
-- **Internal calls**: a model that Routerly itself calls with your content, namely the routing model of the `llm` policy, a guardrail judge, a semantic guardrail or semantic-intent embedding model, and an experiment judge, is checked the same way. An ineligible one is not called (`privacy:blocked` in the trace). The feature behaves as it does when that model fails: the next fallback model is tried, then the policy is dropped or the rule skipped. The request itself is not blocked for that reason.
+- **Internal calls**: a model that Routerly itself calls with your content, namely the routing model of the `llm` policy, the models of the enabled call-configuration policies (main and reserves, role `call-config`), a guardrail judge, a semantic guardrail or semantic-intent embedding model, and an experiment judge, is checked the same way. An ineligible one is not called (`privacy:blocked` in the trace). The feature behaves as it does when that model fails: the next fallback model is tried, then the policy is dropped or the rule skipped. The request itself is not blocked for that reason.
 - **Orchestrators**: the orchestrator's requirements apply to every candidate router it forwards to.
 - **Catch-all passthrough** (`/v1/embeddings`, audio, files and other endpoints without routing): if the model picked is ineligible the request is refused. Another model is never substituted.
 

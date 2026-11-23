@@ -190,6 +190,24 @@ describe('OpenAIAdapter.chatCompletion', () => {
   });
 });
 
+describe('OpenAIAdapter stripParams (ROUT-647)', () => {
+  const req = { model: 'gpt-5-mini', messages: [{ role: 'user' as const, content: 'Hi' }], temperature: 0.2, top_p: 0.5 };
+
+  it('removes the parameters the catalog lists for the model', async () => {
+    create.mockResolvedValue(makeResponse());
+    await new OpenAIAdapter().chatCompletion(req, { ...makeModel(), catalogDefaults: { stripParams: ['temperature'] } });
+    const body = create.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    expect(body).not.toHaveProperty('temperature');
+    expect(body).toHaveProperty('top_p', 0.5);
+  });
+
+  it('forwards everything when the model has no stripParams', async () => {
+    create.mockResolvedValue(makeResponse());
+    await new OpenAIAdapter().chatCompletion(req, makeModel());
+    expect(create.mock.calls.at(-1)?.[0]).toHaveProperty('temperature', 0.2);
+  });
+});
+
 describe('OpenAIAdapter.streamCompletion', () => {
   it('yields chunks from the provider', async () => {
     const chunks = [
@@ -357,4 +375,3 @@ describe('OpenAIAdapter tools on gpt-5.6 / gpt-6 (ROUT-669)', () => {
     }
   });
 });
-function base0(): ChatCompletionRequest { return { model: 'auto', messages: [{ role: 'user', content: 'Hi' }] }; }

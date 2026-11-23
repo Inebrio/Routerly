@@ -204,6 +204,20 @@ describe('routeRequest', () => {
     await expect(routeRequest(request, makeRouter(['ts']))).rejects.toThrow('no_models_available')
   })
 
+  it('skips embedding models as chat candidates (ROUT-834)', async () => {
+    mockModels([makeModel('m1'), { ...makeModel('emb'), capabilities: { embedding: true } }])
+    mockIsAllowed.mockResolvedValue(true)
+    for (let i = 0; i < 20; i++) {
+      const result = await routeRequest(request, makeRouter(['emb', 'm1']))
+      expect(result.models.map(m => m.model)).toEqual(['m1'])
+    }
+  })
+
+  it('gives a clear error when the router holds only embedding models (ROUT-834)', async () => {
+    mockModels([{ ...makeModel('emb'), capabilities: { embedding: true } }])
+    await expect(routeRequest(request, makeRouter(['emb']))).rejects.toThrow(/no_models_available: router has only embedding models \(emb\)/)
+  })
+
   it('handles policy that throws (graceful degradation)', async () => {
     mockModels([makeModel('m1'), makeModel('m2')])
     mockIsAllowed.mockResolvedValue(true)
@@ -697,6 +711,18 @@ describe('routeRequest', () => {
     expect(intakeCall![0].details).toHaveProperty('excludedByLimits')
     expect(intakeCall![0].details.excludedByLimits).toHaveLength(1)
     expect(intakeCall![0].details.excludedByLimits[0].model).toBe('m1')
+  })
+
+  it('every model over a spend-group limit: the intake trace names the group before the refusal', async () => {
+    mockModels([makeModel('m1')])
+    mockIsAllowed.mockResolvedValue(false)
+    mockGetViolatedLimits.mockResolvedValue([
+      { metric: 'calls' as any, window: 'monthly', value: 2, current: 2, remaining: 0, source: 'estimated' as const, group: 'team-a' },
+    ])
+    const emit = vi.fn()
+    await expect(routeRequest(request, makeRouter(['m1'], [{ type: 'cheapest', enabled: true }]), undefined, emit)).rejects.toThrow('all_models_limits_exceeded')
+    const intake = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:intake')
+    expect(intake.details.excludedByLimits[0].violated[0]).toMatchObject({ metric: 'calls', group: 'team-a' })
   })
 
   it('policy error emit: emits policy:error:<type> entry when policy throws', async () => {

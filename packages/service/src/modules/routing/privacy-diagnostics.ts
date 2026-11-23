@@ -1,5 +1,6 @@
 import {
   PASSTHROUGH_MODEL_ID,
+  effectiveCallPolicies,
   type EffectiveModel,
   type PrivacyClaimView,
   type PrivacyProperty,
@@ -9,6 +10,7 @@ import {
 } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
+import { pickCallConfig } from './call-config.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, isClaimExpired, resolvePrivacyRequirements } from './privacy.js';
 
@@ -26,7 +28,8 @@ async function destinationModels(router: RouterConfig): Promise<Array<{ modelId:
     seen.add(`${role}:${modelId}`);
     out.push({ modelId, role });
   };
-  const policies = (await resolveRoutingProfile(router)).policies.filter((p) => p.enabled);
+  const profile = await resolveRoutingProfile(router);
+  const policies = profile.policies.filter((p) => p.enabled);
 
   for (const ref of router.models ?? []) add(ref.modelId, 'candidate');
   for (const p of policies.filter((p) => p.type === 'llm')) {
@@ -38,6 +41,15 @@ async function destinationModels(router: RouterConfig): Promise<Array<{ modelId:
     const cfg = rule.config as { modelId?: string; embeddingModelId?: string; fallbackModelIds?: string[] };
     add(rule.type === 'semantic' ? cfg.embeddingModelId : cfg.modelId, 'guardrail');
     if (rule.type !== 'regex') for (const id of cfg.fallbackModelIds ?? []) add(id, 'guardrail');
+  }
+  // Call configuration (ROUT-841/865): same resolution as the runtime; only an enabled config asks its models.
+  const picked = pickCallConfig(profile);
+  if (picked?.config.enabled) {
+    for (const p of effectiveCallPolicies(picked.config)) {
+      if (!p.enabled || p.type === 'tokens') continue;
+      add(p.config?.model, 'call-config');
+      for (const id of p.config?.fallbackModelIds ?? []) add(id, 'call-config');
+    }
   }
   for (const p of policies.filter((p) => p.type === 'semantic-intent')) add(p.config?.embedding_model, 'semantic-intent');
   return out;
@@ -90,7 +102,15 @@ export async function buildPrivacyDiagnostics(router: RouterConfig): Promise<Rou
   const boundId = router.routingProfileId ?? router.profileId;
   const profile = boundId ? await resolveRoutingProfile(router) : undefined;
   const hasSentinel = (router.models ?? []).some((m) => m.modelId === PASSTHROUGH_MODEL_ID);
+  const candidates = destinations.filter((d) => d.role === 'candidate');
+  const eligibleCandidates = candidates.filter((d) => d.eligible).length;
   return {
+    summary: {
+      candidates: candidates.length,
+      eligibleCandidates,
+      otherExcluded: destinations.filter((d) => d.role !== 'candidate' && !d.eligible).length,
+      blocking: active && candidates.length > 0 && eligibleCandidates === 0,
+    },
     requirements: {
       effective,
       router: router.privacyRequirements ?? null,

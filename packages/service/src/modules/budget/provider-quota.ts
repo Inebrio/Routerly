@@ -1,3 +1,5 @@
+import type { QuotaUnit } from '@routerly/shared';
+
 /**
  * Quota data reported by the provider itself, read from the response headers of
  * every call. Only numbers and timestamps are kept: no request content, no
@@ -11,17 +13,26 @@
  *    (e.g. `requests`, `tokens`, `input-tokens`).
  *  - OpenAI-compatible: `x-ratelimit-limit|remaining|reset-<k>` (reset as `1m30s`) -> key `<k>`.
  *
- * ponytail: in-memory per model, lost on restart (the estimate takes over until the
- * next response); key by connection if a provider quota is shared by many models.
+ * In memory per connection, lost on restart (the declared value or the measure takes
+ * over until the next response). Source order and expiry: `quota-source.ts`.
  */
 
 export interface ProviderQuota {
-  /** Share of the window already used, 0..1 */
-  utilization: number;
+  unit: QuotaUnit;
+  limit: number;
+  used: number;
   /** When the provider resets the window */
   resetsAt: Date;
+  /** When Routerly read it (epoch ms) */
+  readAt: number;
 }
 
+/** Unit of an API header key: `requests`, `tokens`/`input-tokens`/..., anything else is provider units. */
+function unitOf(key: string): QuotaUnit {
+  return key === 'requests' ? 'requests' : key.endsWith('tokens') ? 'tokens' : 'units';
+}
+
+/** Header readings per connection (a provider quota belongs to the account, not to a model). */
 const store = new Map<string, Map<string, ProviderQuota>>();
 
 /** `1m30s`, `6m0s`, `250ms`, `2h` -> milliseconds; null if not a duration. */
@@ -54,7 +65,7 @@ export function parseProviderQuotaHeaders(headers: Record<string, string>, now =
     if (m) {
       const u = Number(h(key));
       const r = parseReset(h(`anthropic-ratelimit-${m[1]}-reset`), now);
-      if (Number.isFinite(u) && r) out.set(m[1]!, { utilization: Math.max(0, u), resetsAt: r });
+      if (Number.isFinite(u) && r) out.set(m[1]!, { unit: 'percent', limit: 100, used: Math.max(0, u) * 100, resetsAt: r, readAt: now });
       continue;
     }
     m = /^anthropic-ratelimit-([a-z-]+)-limit$/.exec(key) ?? /^x-ratelimit-limit-([a-z-]+)$/.exec(key);
@@ -64,25 +75,24 @@ export function parseProviderQuotaHeaders(headers: Record<string, string>, now =
       const limit = Number(h(key));
       const remaining = Number(anth ? h(`anthropic-ratelimit-${k}-remaining`) : h(`x-ratelimit-remaining-${k}`));
       const r = parseReset(anth ? h(`anthropic-ratelimit-${k}-reset`) : h(`x-ratelimit-reset-${k}`), now);
-      if (limit > 0 && Number.isFinite(remaining) && r) out.set(k, { utilization: Math.max(0, 1 - remaining / limit), resetsAt: r });
+      if (limit > 0 && Number.isFinite(remaining) && r) out.set(k, { unit: unitOf(k), limit, used: Math.max(0, limit - remaining), resetsAt: r, readAt: now });
     }
   }
   return out;
 }
 
-/** Record the quota windows found in a provider response for a model. */
-export function recordProviderQuota(modelId: string, headers: Record<string, string>): void {
+/** Record the quota windows found in a provider response for a connection. */
+export function recordProviderQuota(connectionId: string, headers: Record<string, string>): void {
   const parsed = parseProviderQuotaHeaders(headers);
   if (!parsed.size) return;
-  const cur = store.get(modelId) ?? new Map<string, ProviderQuota>();
+  const cur = store.get(connectionId) ?? new Map<string, ProviderQuota>();
   for (const [k, v] of parsed) cur.set(k, v);
-  store.set(modelId, cur);
+  store.set(connectionId, cur);
 }
 
-/** Fresh provider data for a window: null when never seen or already past its reset. */
-export function getProviderQuota(modelId: string, window: string, now = new Date()): ProviderQuota | null {
-  const q = store.get(modelId)?.get(window);
-  return q && q.resetsAt > now ? q : null;
+/** Header readings of a connection (empty when none was recorded). */
+export function getProviderQuota(connectionId: string): ReadonlyMap<string, ProviderQuota> {
+  return store.get(connectionId) ?? new Map();
 }
 
 /** Test helper. */

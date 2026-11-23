@@ -120,6 +120,19 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'deepinfra',
+  value: {
+    id: 'deepinfra',
+    label: 'DeepInfra',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {
+      tools: true,
+    },
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'perplexity',
   value: {
     id: 'perplexity',
@@ -165,6 +178,19 @@ providerDescriptorRegistry.contribute({
   value: {
     id: 'cohere',
     label: 'Cohere',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {
+      tools: true,
+    },
+  },
+});
+
+providerDescriptorRegistry.contribute({
+  id: 'zerogpu',
+  value: {
+    id: 'zerogpu',
+    label: 'ZeroGPU',
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {

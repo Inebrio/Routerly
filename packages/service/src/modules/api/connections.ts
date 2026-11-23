@@ -20,6 +20,7 @@ import { deleteInstance } from './instance-delete.js';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
+import { getConnectionQuotaWindows } from '../budget/budget.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -208,6 +209,25 @@ const credentialFieldsSchema = z.object({
   vertexServiceAccountKey: z.string(),
 }).partial();
 
+const isoDate = z.string().refine(v => !Number.isNaN(Date.parse(v)), 'must be an ISO date');
+
+/** Quota sources of a connection (ROUT-570). Window keys are the ones `Limit.providerWindow` uses. */
+export const connectionQuotaSchema = z.object({
+  header: z.boolean().optional(),
+  headerMaxAgeSec: z.number().int().positive().max(31 * 86_400).optional(),
+  declared: z.array(z.object({
+    window: z.string().regex(/^[a-z0-9-]{1,40}$/, 'window must be a provider window key such as unified-5h'),
+    unit: z.enum(['percent', 'units']),
+    used: z.number().min(0),
+    limit: z.number().positive().optional(),
+    resetsAt: isoDate.optional(),
+    declaredAt: isoDate,
+    ttlSec: z.number().int().positive().max(31 * 86_400).optional(),
+  }).superRefine((w, ctx) => {
+    if (w.unit === 'units' && w.limit === undefined) ctx.addIssue({ code: 'custom', path: ['limit'], message: 'limit is required when unit is units' });
+  })).max(20).optional(),
+});
+
 const connectionSchema = z.object({
   providerId: z.string().refine(isKnownProvider, { message: 'Unknown providerId' }),
   // Names the upstream service behind a custom connection; free text, never dispatched on.
@@ -220,6 +240,8 @@ const connectionSchema = z.object({
   // null clears the stored declaration (PATCH); on create it means "none".
   privacy: privacyMetadataSchema.nullable().optional(),
   catalogSync: z.boolean().optional(),
+  // null clears the quota sources (PATCH); on create it means "none".
+  quota: connectionQuotaSchema.nullable().optional(),
 });
 
 const connectionPatchSchema = connectionSchema.partial();
@@ -295,6 +317,13 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(connections.map(redactConnection));
   });
 
+  // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured).
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/quota', async (req, reply) => {
+    if (!requirePerm(req, 'connections:read', reply)) return;
+    if (!(await readConfig('connections')).some(c => c.id === req.params.id)) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    return reply.send({ windows: await getConnectionQuotaWindows(req.params.id) });
+  });
+
   // Models the connection's upstream offers (GET <endpoint>/models, OpenAI-compatible). The key is read here,
   // never returned. Upstream failures are 502, not 401: a 401 from the management API means "session expired".
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/models', async (req, reply) => {
@@ -363,11 +392,12 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       catalogSync: parsed.data.catalogSync ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(parsed.data.providerId),
     } as ProviderConnection;
     if (parsed.data.privacy === null) delete connection.privacy;
+    if (parsed.data.quota === null) delete connection.quota;
     connections.push(connection);
     await writeConfig('connections', connections);
     audit(req, 'connection:create', 'success', { id: connection.id });
     const sync = connection.catalogSync ? await syncConnection(req, connection.id) : emptySync();
-    return reply.send({ ...redactConnection(connection), sync });
+    return reply.status(201).send({ ...redactConnection(connection), sync });
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/connections/:id', async (req, reply) => {
@@ -399,6 +429,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
     if (parsed.data.privacy === null) delete updated.privacy;
+    if (parsed.data.quota === null) delete updated.quota;
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
     connections[index] = updated;
     await writeConfig('connections', connections);

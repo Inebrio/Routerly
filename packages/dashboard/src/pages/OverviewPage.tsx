@@ -6,12 +6,15 @@ import {
   BarChart, Bar, Cell,
 } from 'recharts';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowRight, Coins, DollarSign, XCircle, Boxes, FolderOpen, Terminal, TrendingUp } from 'lucide-react';
+import { Activity, ArrowRight, Coins, DollarSign, XCircle, Boxes, FolderOpen, LayoutDashboard, Terminal, TrendingUp } from 'lucide-react';
 import { CLIENT_REGISTRY, isModelRoutable } from '@routerly/shared';
-import { getUsage, getModels, getRouters, type UsageStats } from '../api.js';
+import { getUsage, getModels, getRouters, getConnections, type UsageStats } from '../api.js';
 import { useAuth } from '../AuthContext.js';
 import { useClientsEnabled } from './ConnectPage.js';
 import { ChartTooltip, axisProps, seriesColor, useChartTheme } from '../components/charts.js';
+import { EmptyPeriodState } from '../components/EmptyPeriodState.js';
+import { EmptyState } from '../components/EmptyState.js';
+import { useAllTimeActivity } from '../hooks/useAllTimeActivity.js';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker.js';
 import { CostCard, SavingsCard, StatCard, TokensCard, compactCost, savingsSeriesData, type SavingsMetric } from '../components/savings.js';
 import { useFilterState } from '../hooks/useFilterState.js';
@@ -48,13 +51,15 @@ export function OverviewPage() {
     if (preset) setDateRange(preset.range());
   }, []);
 
-  const [modelCount, setModelCount] = useState(0);
-  const [routerCount, setRouterCount] = useState(0);
+  // null = not read (no permission or not loaded yet): unknown is never reported as zero.
+  const [modelCount, setModelCount] = useState<number | null>(null);
+  const [routerCount, setRouterCount] = useState<number | null>(null);
+  const [connectionCount, setConnectionCount] = useState<number | null>(null);
   const [savingsMetric, setSavingsMetric] = useState<SavingsMetric>('cost');
   const chartTheme = useChartTheme();
 
   useEffect(() => {
-    if (!can('report:read')) { setStatsError(true); return; }
+    if (!can('report:read')) return;
     // `series` carries the savings bucketed over time for the chart (T81),
     // `savings` the whole-window totals per baseline the saving cards read (T102).
     let from = dateRange.from || undefined;
@@ -73,7 +78,8 @@ export function OverviewPage() {
 
   useEffect(() => {
     if (can('model:read')) getModels().then(m => setModelCount(m.filter(isModelRoutable).length)).catch(console.error);
-    getRouters().then(p => setRouterCount(p.length)).catch(console.error);
+    if (can('router:read')) getRouters().then(p => setRouterCount(p.length)).catch(console.error);
+    if (can('connections:read')) getConnections().then(c => setConnectionCount(c.length)).catch(console.error);
   }, []);
 
   const barData = useMemo(() => {
@@ -108,7 +114,15 @@ export function OverviewPage() {
     return { totalIn, totalOut, totalCached };
   }, [stats]);
 
-  if (!stats) {
+  // Without report:read the page still shows what does not come from the reports
+  // (Connect, Models, Routers); the usage-derived cards are not offered.
+  const canReport = can('report:read');
+  const emptyPeriod = stats?.summary.totalCalls === 0;
+  const periodIsAll = !dateRange.from && !dateRange.to;
+  const activity = useAllTimeActivity(emptyPeriod && !periodIsAll, undefined);
+  const neverUsed = emptyPeriod && (periodIsAll || (activity.status === 'ready' && !activity.hasHistory));
+  const waitingHistory = emptyPeriod && !periodIsAll && activity.status !== 'ready' && activity.status !== 'failed';
+  if (canReport && !stats) {
     if (statsError) return <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>{t('overview.noPermission')}</div>;
     return <div className="loading-center"><div className="spinner" /></div>;
   }
@@ -123,21 +137,25 @@ export function OverviewPage() {
 
         <ConnectCard />
 
-        {/* Period selector */}
-        <div style={{ marginBottom: 24, display: 'inline-flex' }}>
-          <DateRangePicker value={dateRange} onChange={setDateRange} />
-        </div>
+        {stats ? (!neverUsed && <div style={{ marginBottom: 24, display: 'inline-flex' }}>
+            <DateRangePicker value={dateRange} onChange={setDateRange} />
+          </div>
+        ) : (
+          <p style={{ marginBottom: 24, fontSize: '0.85rem', color: 'var(--text-muted)' }}>{t('overview.noPermission')}</p>
+        )}
 
         {/* Stats grid */}
         <div className="stats-grid">
           {/* What routing saved is what the cost would otherwise have been, so it
               rides on the cost itself instead of a card of its own (T201). */}
+          {stats && !emptyPeriod && <>
           <CostCard icon={<DollarSign size={18} />} accentColor="#3D75F5"
             totalCost={stats.summary.totalCost}
+            unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0}
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <TokensCard icon={<Coins size={18} />} accentColor="#8B5CF6"
-            inputTokens={totalIn} outputTokens={totalOut} cachedTokens={totalCached}
+            inputTokens={totalIn} outputTokens={totalOut} cachedTokens={totalCached} unknownCalls={stats.summary.unknownTokenCalls ?? 0}
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <StatCard icon={<Activity size={18} />} label={t('overview.stats.totalCalls')} accentColor="#5A90F8"
@@ -149,16 +167,24 @@ export function OverviewPage() {
               ? `${((stats.summary.successCalls / stats.summary.totalCalls) * 100).toFixed(1)}%`
               : '—'}
             sub={t('overview.stats.ofAllRequests')} to="/dashboard/usage" />
-          <StatCard icon={<XCircle size={18} />} label={t('overview.stats.errors')} accentColor="#EF4444" valueColor="#EF4444"
+          {/* Zero errors is good news, not an alarm: red only when there is something to look at. */}
+          <StatCard icon={<XCircle size={18} />} label={t('overview.stats.errors')} accentColor="#EF4444" {...(stats.summary.errorCalls > 0 ? { valueColor: '#EF4444' } : {})}
             value={stats.summary.errorCalls} sub={t('overview.stats.failedRequests')} to="/dashboard/usage" />
-          <StatCard icon={<Boxes size={18} />} label={t('overview.stats.models')} accentColor="#8B5CF6"
-            value={modelCount} sub={t('overview.stats.routable')} to="/dashboard/models" />
-          <StatCard icon={<FolderOpen size={18} />} label={t('overview.stats.routers')} accentColor="#A78BFA"
-            value={routerCount} sub={t('overview.stats.active')} to="/dashboard/routers" />
+          </>}
+          {can('model:read') && <StatCard icon={<Boxes size={18} />} label={t('overview.stats.models')} accentColor="#8B5CF6"
+            value={modelCount ?? 0} sub={t('overview.stats.routable')} to="/dashboard/models" />}
+          {can('router:read') && <StatCard icon={<FolderOpen size={18} />} label={t('overview.stats.routers')} accentColor="#A78BFA"
+            value={routerCount ?? 0} sub={t('overview.stats.active')} to="/dashboard/routers" />}
         </div>
 
+        {stats && emptyPeriod && (waitingHistory
+          ? <div className="loading-center"><div className="spinner" /></div>
+          : neverUsed
+            ? <OverviewNeverUsed modelCount={modelCount} routerCount={routerCount} connectionCount={connectionCount} />
+            : <EmptyPeriodState activity={activity} onShowAll={() => setDateRange(PRESETS.find(p => p.label === 'All time')!.range())} />)}
+
         {/* What routing saved, over time (T81) */}
-        {savingsData.length > 0 && (
+        {stats && !emptyPeriod && savingsData.length > 0 && (
           <SavingsCard
             key={dateRange.label}
             data={savingsData}
@@ -171,7 +197,7 @@ export function OverviewPage() {
         )}
 
         {/* Cost by model (bar) + Calls by model (table) */}
-        <div className="overview-split">
+        {stats && !emptyPeriod && <div className="overview-split">
 
           {/* Horizontal bar chart — top models by cost */}
           <div className="chart-card" style={{ marginBottom: 0 }}>
@@ -235,9 +261,37 @@ export function OverviewPage() {
             </div>
           </div>
 
-        </div>
+        </div>}
       </div>
     </>
+  );
+}
+
+/**
+ * Routerly has not handled a request yet: what this page will show and the first thing missing, from
+ * the counts the page already reads. Unknown counts (no permission) are not reported as missing.
+ * The Connect shortcut stays above, so a ready install only offers the test request here.
+ */
+function OverviewNeverUsed({ modelCount, routerCount, connectionCount }: {
+  modelCount: number | null; routerCount: number | null; connectionCount: number | null;
+}) {
+  const { t } = useTranslation();
+  const { can } = useAuth();
+  const step = connectionCount === 0 ? 'provider' : modelCount === 0 ? 'models' : routerCount === 0 ? 'router' : 'ready';
+  const hint = { provider: t('overview.empty.noProvider'), models: t('overview.empty.noModels'), router: t('overview.empty.noRouter'), ready: t('overview.empty.ready') }[step];
+  const allowed = step === 'provider' ? can('connections:manage') : step === 'models' ? can('model:write') : step === 'router' ? can('router:write') : true;
+  return (
+    <EmptyState
+      icon={<LayoutDashboard size={40} />}
+      title={t('overview.empty.title')}
+      description={[t('overview.empty.desc'), hint, allowed ? '' : t('common.emptyDashboard.needsPermission')].filter(Boolean).join(' ')}
+      actions={<>
+        {step === 'provider' && allowed && <Link className="btn btn-primary" to="/dashboard/connections/new">{t('overview.empty.addProvider')}</Link>}
+        {step === 'models' && allowed && <Link className="btn btn-primary" to="/dashboard/models/discover">{t('overview.empty.addModels')}</Link>}
+        {step === 'router' && allowed && <Link className="btn btn-primary" to="/dashboard/routers/new">{t('overview.empty.createRouter')}</Link>}
+        {step === 'ready' && <Link className="btn btn-primary" to="/dashboard/test">{t('common.emptyDashboard.sendTest')}</Link>}
+      </>}
+    />
   );
 }
 

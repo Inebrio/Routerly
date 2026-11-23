@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Edit2, Copy, Eye, Layers, ShieldOff } from 'lucide-react';
 import {
   getProfiles, deleteProfile,
@@ -9,12 +9,8 @@ import {
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
-
-export const KIND_LABELS: Record<ProfileKind, string> = {
-  routing: 'Routing',
-  optimizer: 'Optimizer',
-  security: 'Security',
-};
+import { kindLabel, profileLabel, PROFILE_KINDS } from '../utils/profiles';
+import { RouterSectionTabs, PROFILES_URL } from '../components/RouterSectionTabs';
 
 function kindDescriptions(t: TFunction): Record<ProfileKind, string> {
   return {
@@ -24,23 +20,17 @@ function kindDescriptions(t: TFunction): Record<ProfileKind, string> {
   };
 }
 
-const KINDS = Object.keys(KIND_LABELS) as ProfileKind[];
+const KINDS = PROFILE_KINDS;
 
-/** One-line description of what a profile actually configures, shown in the list. */
-// ponytail: counts stay plain English (tests assert exact strings); only the selector is
-// translated, via the same keys as the form. Full i18n pluralization is in QUALITY-DEBT.
-export function profileSummary(p: Profile, selectorLabel: (s: string) => string = s => s): string {
+/** One-line description of what a profile configures. Label: value form, so no plural rules per language. */
+export function profileSummary(p: Profile, t: TFunction, selectorLabel: (s: string) => string = s => s): string {
   if (p.kind === 'routing') {
-    const enabled = p.policies.filter(x => x.enabled).length;
-    return `${enabled} polic${enabled === 1 ? 'y' : 'ies'} enabled · ${selectorLabel(p.selector)}`;
+    return t('profiles.list.summary.routing', { n: p.policies.filter(x => x.enabled).length, selector: selectorLabel(p.selector) });
   }
   if (p.kind === 'optimizer') {
-    const enabled = p.optimizers.steps.filter(s => s.enabled).length;
-    return `${enabled} step${enabled === 1 ? '' : 's'} enabled`;
+    return t('profiles.list.summary.optimizer', { n: p.optimizers.steps.filter(s => s.enabled).length });
   }
-  const rules = p.guardrails.rules?.length ?? 0;
-  const pii = p.pii.policies?.length ?? 0;
-  return `${rules} guardrail${rules === 1 ? '' : 's'}, ${pii} PII polic${pii === 1 ? 'y' : 'ies'}`;
+  return t('profiles.list.summary.security', { rules: p.guardrails.rules?.length ?? 0, pii: p.pii.policies?.length ?? 0 });
 }
 
 export function ProfilesPage() {
@@ -52,7 +42,11 @@ export function ProfilesPage() {
   const canManage = can('profiles:manage');
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [kind, setKind] = useState<ProfileKind>('routing');
+  // The kind lives in the URL so coming back from a profile lands on the same tab.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const kindParam = searchParams.get('kind') as ProfileKind;
+  const kind: ProfileKind = KINDS.includes(kindParam) ? kindParam : 'routing';
+  const setKind = (k: ProfileKind) => setSearchParams(k === 'routing' ? {} : { kind: k }, { replace: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
@@ -68,7 +62,7 @@ export function ProfilesPage() {
 
   function handleDelete(p: Profile) {
     setConfirmState({
-      message: t('profiles.list.deleteConfirm', { label: p.label }),
+      message: t('profiles.list.deleteConfirm', { label: profileLabel(t, p) }),
       onConfirm: async () => {
         setConfirmState(null);
         setError('');
@@ -112,12 +106,13 @@ export function ProfilesPage() {
   return (
     <>
       <div className="page-header" style={{ paddingBottom: 0 }}>
-        <h1>{t('profiles.list.title')}</h1>
+        <h1>{t('routers.list.title')}</h1>
         <p>{t('profiles.list.subtitle')}</p>
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
+        <RouterSectionTabs />
+        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 16 }}>
           {KINDS.map(k => (
             <button key={k} style={tabStyle(k)} onClick={() => setKind(k)} aria-pressed={kind === k}>
-              {KIND_LABELS[k]}
+              {kindLabel(t, k)}
               {!loading && (
                 <span style={{ marginLeft: 6, color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                   {profiles.filter(p => p.kind === k).length}
@@ -139,8 +134,8 @@ export function ProfilesPage() {
                 {KIND_DESCRIPTIONS[kind]}
               </span>
               {canManage && (
-                <button className="btn btn-primary" onClick={() => navigate(`/dashboard/profiles/new?kind=${kind}`)}>
-                  <Plus size={16} /> {t('profiles.list.newProfile', { kind: KIND_LABELS[kind] })}
+                <button className="btn btn-primary" onClick={() => navigate(`${PROFILES_URL}/new?kind=${kind}`)}>
+                  <Plus size={16} /> {t(`profiles.list.newProfile.${kind}`)}
                 </button>
               )}
             </div>
@@ -148,7 +143,7 @@ export function ProfilesPage() {
             {visible.length === 0 ? (
               <div className="empty-state">
                 <Layers size={40} />
-                <p>{t('profiles.list.empty', { kind: KIND_LABELS[kind].toLowerCase() })}</p>
+                <p>{t(`profiles.list.empty.${kind}`)}</p>
               </div>
             ) : (
               <div className="table-wrap" style={{ overflowX: 'auto' }}>
@@ -173,15 +168,15 @@ export function ProfilesPage() {
                   </thead>
                   <tbody>
                     {visible.map(p => (
-                      <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/dashboard/profiles/${p.id}`)}>
-                        <td>{p.label}</td>
+                      <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`${PROFILES_URL}/${p.id}`)}>
+                        <td>{profileLabel(t, p)}</td>
                         <td><span className={`badge badge-${p.builtin ? 'success' : 'custom'}`}>{p.builtin ? t('profiles.list.builtin') : t('profiles.list.custom')}</span></td>
-                        <td><span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{profileSummary(p, s => t(`profiles.form.selector.${s === 'weighted-random' ? 'weightedRandom' : s}`))}</span></td>
+                        <td><span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{profileSummary(p, t, s => t(`profiles.form.selector.${s === 'weighted-random' ? 'weightedRandom' : s}`))}</span></td>
                         <td><span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.version}</span></td>
                         <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={e => e.stopPropagation()}>
                           <button
                             className="btn-icon"
-                            onClick={() => navigate(`/dashboard/profiles/${p.id}`)}
+                            onClick={() => navigate(`${PROFILES_URL}/${p.id}`)}
                             title={p.builtin || !canManage ? t('profiles.list.view') : t('profiles.list.edit')}
                           >
                             {p.builtin || !canManage ? <Eye size={15} /> : <Edit2 size={15} />}
@@ -189,7 +184,7 @@ export function ProfilesPage() {
                           {canManage && (
                             <button
                               className="btn-icon"
-                              onClick={() => navigate(`/dashboard/profiles/new?base=${encodeURIComponent(p.id)}`)}
+                              onClick={() => navigate(`${PROFILES_URL}/new?base=${encodeURIComponent(p.id)}`)}
                               title={t('profiles.list.clone')}
                             >
                               <Copy size={15} />

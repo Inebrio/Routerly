@@ -73,23 +73,36 @@ describe('ROUT-683: units, scope, provider source', () => {
 
   it('provider-reported data wins over the estimate and is marked as provider', () => {
     const resetSec = Math.floor(Date.now() / 1000) + 3600
-    recordProviderQuota('m', {
+    recordProviderQuota('c1', {
       'anthropic-ratelimit-unified-5h-utilization': '1',
       'anthropic-ratelimit-unified-5h-reset': String(resetSec),
     })
     const lim: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h' }
     const t = new Date()
-    const p = snapshotLimits([lim], [], t, { modelId: 'm' })[0]!
+    const p = snapshotLimits([lim], [], t, { connectionId: 'c1' })[0]!
     expect(p.source).toBe('provider')
     expect(p.remaining).toBe(0)
     expect(p.resetsAt).toBe(new Date(resetSec * 1000).toISOString())
     // without model scope -> estimate
     expect(snapshotLimits([lim], [], t)[0]!.source).toBe('estimated')
     // after the provider's reset the stale data is ignored: model readmitted on the estimate
-    const after = snapshotLimits([lim], [], new Date(resetSec * 1000 + 1000), { modelId: 'm' })[0]!
+    const after = snapshotLimits([lim], [], new Date(resetSec * 1000 + 1000), { connectionId: 'c1' })[0]!
     expect(after.source).toBe('estimated')
     expect(after.remaining).toBe(100)
     clearProviderQuota()
+  })
+
+  it('declared value feeds the snapshot with quotaSource, and expired sources report stale', () => {
+    const lim: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h' }
+    const quota = { declared: [{ window: 'unified-5h', unit: 'percent' as const, used: 25, declaredAt: new Date().toISOString() }] }
+    const d = snapshotLimits([lim], [], new Date(), { connectionId: 'c9', quota })[0]!
+    expect(d).toMatchObject({ source: 'provider', quotaSource: 'declared', current: 25 })
+    expect(d.stale).toBeUndefined()
+    const later = new Date(Date.now() + 2 * 86_400_000)
+    const m = snapshotLimits([lim], [], later, { connectionId: 'c9', quota })[0]!
+    expect(m).toMatchObject({ source: 'estimated', quotaSource: 'measured', stale: true })
+    // limits without providerWindow carry no quota fields
+    expect(snapshotLimits([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 100 }], [], new Date())[0]).not.toHaveProperty('quotaSource')
   })
 
   it('exhausted session readmits the model exactly at resetsAt (simulated time)', () => {
@@ -99,5 +112,26 @@ describe('ROUT-683: units, scope, provider source', () => {
     expect(before.remaining).toBe(0)
     expect(before.resetsAt).toBe('2026-01-01T14:00:00.000Z')
     expect(snapshotLimits([lim], recs, new Date('2026-01-01T14:00:00Z'))[0]!.remaining).toBe(2)
+  })
+})
+
+describe('getConnectionQuotaWindows', () => {
+  it('lists the windows of a connection: measured from model limits, header and declared over it', async () => {
+    const { vi } = await import('vitest')
+    vi.resetModules()
+    const lim: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'unified-5h' }
+    const week: Limit = { metric: 'cost', windowType: 'period', period: 'weekly', value: 20, providerWindow: 'unified-7d' }
+    vi.doMock('../config/loader.js', () => ({
+      readConfig: async (k: string) => k === 'connections' ? [{ id: 'c', quota: { declared: [{ window: 'unified-7d', unit: 'percent', used: 30, declaredAt: new Date().toISOString() }] } }]
+        : k === 'instances' ? [{ id: 'm', connectionId: 'c', limits: [lim, week] }, { id: 'x', connectionId: 'other', limits: [lim] }] : [],
+    }))
+    vi.doMock('../usage/usageStore.js', () => ({ readUsageRecords: async () => [rec(new Date(Date.now() - 3600_000).toISOString(), 2)] }))
+    const { getConnectionQuotaWindows } = await import('./budget.js')
+    const w = await getConnectionQuotaWindows('c')
+    expect(w).toHaveLength(2)
+    expect(w[0]).toMatchObject({ window: 'unified-5h', origin: 'measured', unit: 'requests', limit: 10, used: 1, remaining: 9, kind: 'session', stale: false })
+    expect(w[1]).toMatchObject({ window: 'unified-7d', origin: 'declared', limit: 100, used: 30 })
+    expect(await getConnectionQuotaWindows('missing')).toEqual([])
+    vi.doUnmock('../config/loader.js'); vi.doUnmock('../usage/usageStore.js')
   })
 })

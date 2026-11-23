@@ -18,7 +18,7 @@ A router can be assigned one profile per kind, independently: routing from a
 profile, security custom, optimizer from another profile. See
 [Routers](./routers.md#routing-tab) for the assignment controls.
 
-Navigate to `/dashboard/profiles`.
+Open **Router** in the sidebar and pick the **Profiles** tab (`/dashboard/routers/profiles`). Profiles has no sidebar entry of its own; the old `/dashboard/profiles` URLs redirect here.
 
 ![Profiles list with one tab per kind and the routing tab open](../assets/screenshot-profiles.png)
 
@@ -72,7 +72,7 @@ hidden.
 
 Each tab has its own create button, named after the kind it creates: **New
 Routing Profile**, **New Optimizer Profile**, **New Security Profile**. It
-opens `/dashboard/profiles/new?kind=<kind>`, one form per kind, headed the
+opens `/dashboard/routers/profiles/new?kind=<kind>`, one form per kind, headed the
 same way. There is no kind to pick on the form: the three kinds share no
 field beyond the label.
 
@@ -95,7 +95,7 @@ be adjusted before it exists.
 
 ## Editing a Profile
 
-Click **Edit** on a custom profile row to open `/dashboard/profiles/<id>`.
+Click **Edit** on a custom profile row to open `/dashboard/routers/profiles/<id>`.
 **Save Profile** persists the change and bumps `version` by 1; **Cancel**
 returns to the list without writing.
 

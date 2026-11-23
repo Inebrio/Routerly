@@ -7,6 +7,9 @@ vi.mock('../../config/loader.js', () => ({
 vi.mock('../../routing/router.js', () => ({
   routeRequest: vi.fn(),
 }))
+vi.mock('../../routing/orchestrate.js', () => ({
+  scoreOrchestratorCandidates: vi.fn(),
+}))
 vi.mock('../../usage/usageStore.js', () => ({
   readUsageRecords: vi.fn(),
 }))
@@ -21,6 +24,7 @@ vi.mock('../../observability/metrics-snapshot.js', async (orig) => ({
 
 import { readConfig } from '../../config/loader.js'
 import { routeRequest } from '../../routing/router.js'
+import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { getMetricsSnapshot } from '../../observability/metrics-snapshot.js'
@@ -256,12 +260,47 @@ describe('routePreviewTool', () => {
       expect(models.map((m: { compactor: { decision: string } }) => m.compactor.decision)).toEqual(['would-skip', 'unchecked'])
     })
 
-    it('omits the field for orchestrators and passthrough routers', async () => {
-      for (const kind of ['orchestrator', 'passthrough']) {
+    it('omits the field for passthrough routers', async () => {
+      for (const kind of ['passthrough']) {
         const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [{ ...router, kind } as unknown as RouterConfig] }))
         const { models } = JSON.parse(res.content[0]!.text)
         expect(models.every((m: Record<string, unknown>) => !('compactor' in m))).toBe(true)
       }
+    })
+  })
+
+  describe('orchestrator', () => {
+    const orch = {
+      id: 'orc', name: 'Orc', kind: 'orchestrator', models: [],
+      candidates: [{ routerId: 'r2' }, { routerId: 'r1' }, { routerId: 'gone' }, { routerId: 'o2' }],
+    } as unknown as RouterConfig
+
+    it('returns ranked candidate routers and skipped ones, without calling routeRequest', async () => {
+      mockReadConfig.mockResolvedValue([
+        { id: 'r1', name: 'One', kind: 'router', models: [] },
+        { id: 'r2', name: 'Two', kind: 'router', models: [] },
+        { id: 'o2', name: 'Orc2', kind: 'orchestrator', models: [] },
+      ] as never)
+      vi.mocked(scoreOrchestratorCandidates).mockImplementation(async (_id, _c, _l, _p, _a, onRanked) => {
+        const ranked = [{ candidate: { routerId: 'r1' }, quality: 0.91234567, index: 1 }, { candidate: { routerId: 'r2' }, quality: 0.5, index: 0 }]
+        onRanked?.(ranked as never)
+        return ranked.map((r) => r.candidate) as never
+      })
+      const res = await routePreviewTool.handler({ messages: [] }, mcpAuthContext({ routers: [orch] }))
+      expect(res.isError).toBeUndefined()
+      expect(JSON.parse(res.content[0]!.text)).toEqual({
+        kind: 'orchestrator',
+        rankingAlgorithm: 'default',
+        candidates: [
+          { rank: 1, routerId: 'r1', name: 'One', score: 0.9123 },
+          { rank: 2, routerId: 'r2', name: 'Two', score: 0.5 },
+        ],
+        skipped: [
+          { routerId: 'gone', reason: 'router not found' },
+          { routerId: 'o2', reason: 'not a router' },
+        ],
+      })
+      expect(mockRouteRequest).not.toHaveBeenCalled()
     })
   })
 

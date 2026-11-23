@@ -12,6 +12,7 @@ import { readConfig, updateConfig } from '../config/loader.js'
 import { logAudit } from '../audit/logger.js'
 import {
   accessibleRouters,
+  routerScope,
   audienceOf,
   authenticateToken,
   hashToken,
@@ -131,6 +132,12 @@ describe('authenticateToken', () => {
     expect(await authenticateToken(RAW_API, 'api')).toEqual({ ok: false, reason: 'expired' })
   })
 
+  it('a suspended SSO account\'s personal tokens are refused (ROUT-626), MCP and API alike', async () => {
+    mockConfig([{ ...user(), suspendedAt: '2026-11-22T10:00:00.000Z' }])
+    expect(await authenticateToken(RAW, 'mcp')).toEqual({ ok: false, reason: 'suspended' })
+    expect(await authenticateToken(RAW_API, 'api')).toEqual({ ok: false, reason: 'suspended' })
+  })
+
   it('never reads the users config for a value without a token prefix', async () => {
     mockConfig([user()])
     expect(await authenticateToken('sk-rt-router-token', 'mcp')).toEqual({ ok: false, reason: 'invalid' })
@@ -245,5 +252,20 @@ describe('buildAuthContext', () => {
     const resolved = await buildAuthContext(RAW)
 
     expect('context' in resolved).toBe(true)
+  })
+})
+
+describe('routerScope (ROUT-781)', () => {
+  const R = (id: string, members: any[] = []) => ({ id, members }) as any
+  it('null for a user with no routerIds and only a creator membership', () => {
+    expect(routerScope({ id: 'u', routerIds: [] }, [R('a', [{ userId: 'u', role: 'admin', origin: 'creator' }]), R('b')])).toBeNull()
+  })
+  it('limited by an assigned (or legacy) membership, including creator routers', () => {
+    const rs = [R('a', [{ userId: 'u', role: 'viewer', origin: 'assigned' }]), R('b', [{ userId: 'u', role: 'admin', origin: 'creator' }]), R('c')]
+    expect([...routerScope({ id: 'u', routerIds: [] }, rs)!].sort()).toEqual(['a', 'b'])
+    expect([...routerScope({ id: 'u', routerIds: [] }, [R('a', [{ userId: 'u', role: 'viewer' }]), R('c')])!]).toEqual(['a'])
+  })
+  it('limited by routerIds plus memberships', () => {
+    expect([...routerScope({ id: 'u', routerIds: ['c'] }, [R('a', [{ userId: 'u', role: 'admin', origin: 'creator' }]), R('c')])!].sort()).toEqual(['a', 'c'])
   })
 })

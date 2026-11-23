@@ -125,6 +125,8 @@ describe('model --privacy', () => {
     const text = out.join('\n');
     expect(text).toContain('Privacy (own override)');
     expect(text).toContain('Privacy (effective)');
+    expect(text).toContain('not a verification')
+    expect(text).toContain('router privacy show')
   });
 });
 

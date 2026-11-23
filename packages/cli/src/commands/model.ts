@@ -34,7 +34,7 @@ export function limitWindowLabel(l: Limit): string {
 export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; scope?: string; reference?: string }
 
 /** Compact capability summary: declared-true keys as-is, declared-false keys as `!key`; undeclared keys are omitted. */
-function capabilitiesLabel(caps: ModelCapabilities | undefined): string {
+function capabilitiesLabel(caps: ModelCapabilities | null | undefined): string {
   const c = normalizeCapabilities(caps);
   if (!c) return '';
   return CAPABILITY_KEYS.filter(k => c[k] !== undefined).map(k => (c[k] ? k : chalk.red(`!${k}`))).join(', ');
@@ -359,6 +359,12 @@ Examples:
       if (m.timeout) console.log(line('Timeout', `${m.timeout.toLocaleString()} ms`));
       const caps = capabilitiesLabel(m.capabilities);
       if (caps) console.log(line('Capabilities', caps));
+      if (caps && m.catalogDefaults?.capabilities && !m.fieldOverrides?.capabilities) {
+        const srcs = m.catalogDefaults.capabilitySources ?? {};
+        for (const k of CAPABILITY_KEYS) {
+          if (normalizeCapabilities(m.capabilities)?.[k] !== undefined) console.log(line(`  ${k} source`, srcs[k] ?? chalk.gray('not declared')));
+        }
+      }
       if (isDecisionModel(m)) console.log(line('Kind', 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.'));
 
       console.log(line('Conformance', conformanceLabel(m.conformance)));
@@ -373,11 +379,15 @@ Examples:
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
-      const modelLimits = (m as ModelConfig & { limits?: Limit[] }).limits ?? [];
-      console.log(chalk.bold('\nLimits:'));
+      // Own limits win; otherwise the ones the catalog declares (with their source), like the dashboard.
+      const ownLimits = (m as ModelConfig & { limits?: Limit[] }).limits ?? [];
+      const catalogLimits = m.catalogDefaults?.limits ?? [];
+      const modelLimits = ownLimits.length > 0 ? ownLimits : catalogLimits;
+      console.log(chalk.bold(`\nLimits${ownLimits.length === 0 && catalogLimits.length > 0 ? ' (from catalog)' : ''}:`));
       if (modelLimits.length === 0) console.log(line('Limits', '-'));
       for (const l of modelLimits) {
-        console.log(`  ${l.metric} ${l.windowType === 'period' ? l.period : `rolling ${l.rollingAmount} ${l.rollingUnit}`} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}`);
+        const ref = ownLimits.length === 0 && l.reference ? chalk.gray(` (${l.reference})`) : '';
+        console.log(`  ${l.metric} ${limitWindowLabel(l)} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}${ref}`);
       }
 
       // Catalog tracking section
@@ -389,6 +399,8 @@ Examples:
       printPrivacy(m.privacy);
       console.log(chalk.bold('\nPrivacy (effective):'));
       printPrivacy(m.effectivePrivacy);
+      console.log(chalk.gray('  Your declaration, not a verification. A router with privacy requirements uses it to pick destinations;'));
+      console.log(chalk.gray('  see which routers accept this model with: routerly router privacy show <router>'));
 
       console.log(chalk.bold('\nCatalog tracking:'));
       if (overriddenKeys.length > 0) {
@@ -531,6 +543,8 @@ Examples:
     .option('--api-key <key>', 'API key (stored plaintext; file permissions protect it)')
     .option('--input-price <usd>', 'Cost per 1M input tokens in USD')
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
+    .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
+    .option('--cache-write-price <usd>', 'Cache write cost per 1M tokens in USD (falls back to the input price when unset)')
     .option('--daily-budget <usd>', 'Global daily spend limit in USD (shorthand for --limits-json)')
     .option('--monthly-budget <usd>', 'Global monthly spend limit in USD (shorthand for --limits-json)')
     .option('--limits-json <json>', 'Limits array as JSON string')
@@ -552,10 +566,10 @@ Examples:
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
-    .option('--privacy <json|@file>', 'Privacy metadata override (retention, training, region claims): inline JSON or @path')
+    .option('--privacy <json|@file>', 'Privacy claims you declare for this model (retention, training, region; each with source, verifiedAt, optional expiresAt - default 365 days - and reference): inline JSON or @path. Overrides the connection per property; routers with privacy requirements use it')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
-      inputPrice?: string; outputPrice?: string; dailyBudget?: string; monthlyBudget?: string;
+      inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; dailyBudget?: string; monthlyBudget?: string;
       limitsJson?: string; pricingTiersJson?: string; interactive?: boolean;
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
@@ -572,6 +586,8 @@ Examples:
       const cost: Partial<TokenCost> = {
         ...(inputPerMillion !== undefined ? { inputPerMillion } : {}),
         ...(outputPerMillion !== undefined ? { outputPerMillion } : {}),
+        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : {}),
+        ...(opts.cacheWritePrice ? { cacheWritePerMillion: parseFloat(opts.cacheWritePrice) } : {}),
       };
 
       const providerEndpoints: Record<string, string> = {
@@ -742,7 +758,8 @@ Examples:
     .option('--api-key <key>', 'Update API key')
     .option('--input-price <usd>', 'Cost per 1M input tokens in USD')
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
-    .option('--cache-price <usd>', 'Cache cost per 1M tokens in USD')
+    .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
+    .option('--cache-write-price <usd>', 'Cache write cost per 1M tokens in USD (empty string resets to the catalog value)')
     .option('--context-window <tokens>', 'Context window size in tokens')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it); empty string clears them)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
@@ -754,7 +771,7 @@ Examples:
     .option('--reset <fields>', `Return fields to the catalog value (comma-separated: ${RESETTABLE_FIELDS.join(', ')})`)
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
-      inputPrice?: string; outputPrice?: string; cachePrice?: string; contextWindow?: string; timeout?: string;
+      inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
       limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
@@ -763,6 +780,7 @@ Examples:
       const resetFields = opts.reset ? opts.reset.split(',').map(f => f.trim()).filter(Boolean) : [];
       // --cache-price "" clears the override: back to the catalog value.
       if (opts.cachePrice === '' && !resetFields.includes('cachePerMillion')) resetFields.push('cachePerMillion');
+      if (opts.cacheWritePrice === '' && !resetFields.includes('cacheWritePerMillion')) resetFields.push('cacheWritePerMillion');
       const badField = resetFields.find(f => !(RESETTABLE_FIELDS as readonly string[]).includes(f));
       if (badField) {
         console.error(chalk.red(`--reset: unknown field "${badField}" (allowed: ${RESETTABLE_FIELDS.join(', ')})`));
@@ -806,7 +824,8 @@ Examples:
       const updatedCost: Partial<TokenCost> = {
         ...(inputPerMillion !== undefined ? { inputPerMillion } : {}),
         ...(outputPerMillion !== undefined ? { outputPerMillion } : {}),
-        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : opts.cachePrice !== '' && existing.cost?.cachePerMillion !== undefined ? { cachePerMillion: existing.cost.cachePerMillion } : {}),
+        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : {}),
+        ...(opts.cacheWritePrice ? { cacheWritePerMillion: parseFloat(opts.cacheWritePrice) } : {}),
         ...(pricingTiers?.length ? { pricingTiers } : pricingTiers === undefined && existing.cost?.pricingTiers?.length ? { pricingTiers: existing.cost.pricingTiers } : {}),
       };
 
@@ -830,7 +849,7 @@ Examples:
       };
 
       // The service skips a reset field that is present in the body: do not resend it.
-      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
+      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'cacheWritePerMillion' && opts.cacheWritePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
 
       try {
         await api<ModelConfig>('PUT', `/api/models/${encodeURIComponent(id)}`, body);

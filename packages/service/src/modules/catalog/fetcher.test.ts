@@ -530,3 +530,31 @@ describe('CatalogFetcher', () => {
     });
   });
 });
+
+describe('sanitizeCatalog (ROUT-647)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('drops unknown and non-boolean capability flags, keeps the rest, warns', async () => {
+    const { sanitizeCatalog } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [{ id: 'm', input: 1, output: 1,
+      capabilities: { vision: true, thinking: 'yes', bogus: true, functionCalling: false } }] } });
+    expect(out['p']!.models[0]!.capabilities).toEqual({ vision: true, functionCalling: false });
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps a valid stripParams list and drops an invalid one with a warning', async () => {
+    const { sanitizeCatalog } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [
+      { id: 'a', input: 1, output: 1, stripParams: ['temperature'] },
+      { id: 'b', input: 1, output: 1, stripParams: 'temperature' },
+      { id: 'c', input: 1, output: 1, stripParams: [1] },
+    ] } });
+    const [a, b, c] = out['p']!.models;
+    expect(a!.stripParams).toEqual(['temperature']);
+    expect(b).not.toHaveProperty('stripParams');
+    expect(c).not.toHaveProperty('stripParams');
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+});

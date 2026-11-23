@@ -151,6 +151,20 @@ export const CORPUS: ConformanceCase[] = [
     },
   },
   {
+    id: 'json-schema', capability: 'json',
+    requires: caps => caps?.json !== false,
+    async run(i) {
+      const r = await i.chat({
+        messages: [user('Return a JSON object with key "a" set to 1.')],
+        response_format: { type: 'json_schema', json_schema: { name: 'a_one', strict: true,
+          schema: { type: 'object', properties: { a: { type: 'integer' } }, required: ['a'], additionalProperties: false } } },
+        max_tokens: 1024,
+      });
+      const v = JSON.parse(text(r));
+      expect(v && typeof v === 'object' && typeof v.a === 'number', 'json_schema reply does not match the schema');
+    },
+  },
+  {
     id: 'vision', capability: 'vision',
     requires: caps => caps?.vision === true,
     async run(i) {

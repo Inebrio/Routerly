@@ -274,6 +274,13 @@ describe('connections edit', () => {
     });
   });
 
+  it('explains the effect of --no-enabled (ROUT-861)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', providerId: 'openai', label: 'M', enabled: false });
+    const cmd = makeConnectionsCommand();
+    await cmd.parseAsync(['node', 'routerly', 'edit', 'c1', '--no-enabled']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('out of routing'));
+  });
+
   it('PATCHes providerName when --provider-name is passed', async () => {
     mockApi.mockResolvedValueOnce({ id: 'c1', providerId: 'custom', label: 'DS', enabled: true });
     const cmd = makeConnectionsCommand();
@@ -447,6 +454,42 @@ describe('connections sync', () => {
   });
 });
 
+describe('connections --quota', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+  const q = '{"header":false}';
+
+  it('edit sends the parsed quota', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota', q]);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/connections/c1', { quota: { header: false } });
+  });
+
+  it('edit --clear-quota sends null', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--clear-quota']);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/connections/c1', { quota: null });
+  });
+
+  it('add sends quota; omits it when not given', async () => {
+    mockApi.mockResolvedValue({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--quota', q]);
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ quota: { header: false } });
+    mockApi.mockClear();
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k']);
+    expect(mockApi.mock.calls[0]![2]).not.toHaveProperty('quota');
+  });
+
+  it('rejects invalid JSON and --quota with --clear-quota', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota', '{nope'])).rejects.toThrow('exit');
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota', q, '--clear-quota'])).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+});
+
 describe('connections --catalog-sync', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -573,5 +616,29 @@ describe('connections catalog and import (ROUT-768)', () => {
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
     expect(exit).toHaveBeenCalledWith(1);
     exit.mockRestore();
+  });
+});
+
+describe('connections quota', () => {
+  const w = { window: 'unified-5h', kind: 'session', unit: 'percent', limit: 100, used: 42, remaining: 58, resetsAt: '2026-01-01T15:00:00Z', readAt: '2026-01-01T12:00:00Z', origin: 'header', stale: false };
+
+  it('prints the windows with source and stale marker; --json prints the raw answer', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockWithList([{ id: 'c1', label: 'Main' }], (_m, path) => (path === '/api/connections/c1/quota' ? { windows: [w, { ...w, window: 'unified-7d', origin: 'measured', stale: true }] } : undefined));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'Main']);
+    const out = log.mock.calls.map(c => String(c[0])).join('\n');
+    expect(out).toContain('unified-5h');
+    expect(out).toContain('header');
+    expect(out).toContain('(stale)');
+    log.mockClear();
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1', '--json']);
+    expect(JSON.parse(String(log.mock.calls[0]![0])).windows).toHaveLength(2);
+  });
+
+  it('says so when no window is known', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockWithList([{ id: 'c1', label: 'Main' }], () => ({ windows: [] }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1']);
+    expect(String(log.mock.calls[0]![0])).toContain('No quota window known');
   });
 });

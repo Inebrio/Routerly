@@ -40,7 +40,9 @@ export async function typesafeDecide(
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${model.apiKey ?? ''}` },
     body: JSON.stringify({ model: model.upstreamModelId ?? model.id, state, questions }),
-    signal: AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS),
+    signal: opts.signal
+      ? AbortSignal.any([opts.signal, AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS)])
+      : AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS),
   });
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${errorDetail(body) ?? res.statusText}`);

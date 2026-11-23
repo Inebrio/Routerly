@@ -38,7 +38,7 @@ Desktop**.
    `/v1/models` and `/v1/messages` itself.
 3. **Gateway API key:** the router token (`sk-rt-…`). It is sent as
    `x-api-key` (or `Authorization: Bearer`), both of which Routerly accepts.
-4. Turn on *Requested model* on the router (**General → Advanced settings**,
+4. Turn on *Model chosen by the client* on the router (**General → Advanced settings**,
    or `routerly router edit my-api --honor-requested-model`), see below.
 5. Apply, restart the app and pick a model in the picker.
 
@@ -53,10 +53,10 @@ What Routerly provides for this client:
   (`ollama/llama3`, `anthropic/claude-sonnet-4`) and the `routerly/ada`
   auto-routing entry. The id picked in the app is the id sent in
   `POST /v1/messages`.
-- **Requested model.** The picker lists every model of the router. By default
+- **Model chosen by the client.** The picker lists every model of the router. By default
   a router treats the requested model only as a preference of its routing
   policies, so on a router with several models another model can answer.
-  With `honorRequestedModel` on (dashboard **Requested model**, CLI
+  With `honorRequestedModel` on (dashboard **Model chosen by the client**, CLI
   `--honor-requested-model`) the router serves exactly the model picked, so
   Usage shows the same provider and model, and a model that is not on the
   router (or whose provider is unavailable) is an error returned to the app:

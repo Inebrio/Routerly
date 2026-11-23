@@ -161,6 +161,15 @@ Routerly finds the configured model matching `text-embedding-3-small`, injects t
 
 The `model` field accepts either the provider's bare name (as above) or the registered Routerly id (e.g. `vendor/text-embedding-3-small`): the id is replaced with the upstream model name before forwarding, as on the chat lane.
 
+#### Adding an embedding model to a router
+
+`/v1/embeddings` only finds models that are in the router's model list, so the embedding model must be added to the router first. This is for clients that call the endpoint themselves (for example to fill a vector database). It is different from the embedding model used by the internal `semantic-intent` policy, which is chosen in that policy's settings and does not need to be in the router's list.
+
+- **Dashboard:** open the router, go to **Routing**, and use **Embedding models for clients** (below the chat target models). Pick a model with the embedding capability and save. Embedding models are listed only there: they are not offered as chat targets.
+- **CLI:** `routerly router model add my-router vendor/my-embedding-model`. `routerly router model list my-router` shows a `Type` column (`chat` or `embedding`).
+
+An embedding model in a router is never selected for chat requests. If a router contains only embedding models, a chat request fails with `no_models_available: router has only embedding models`. Add a chat model to serve chat.
+
 ### Error codes
 
 | Code | Cause |

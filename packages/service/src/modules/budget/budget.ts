@@ -1,6 +1,9 @@
-import type { Limit, LimitPeriod, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
+import type { ConnectionQuota, QuotaOrigin, QuotaReading, QuotaUnit, QuotaWindowStatus, Limit, LimitPeriod, SpendGroupConfig, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
 import { readUsageRecords } from '../usage/usageStore.js';
-import { getProviderQuota } from './provider-quota.js';
+import { readConfig } from '../config/loader.js';
+import { defaultQuotaSources, listQuotaWindows, resolveQuotaWindow } from './quota-source.js';
+import { quotaWindowKind } from '@routerly/shared';
+import { groupChain, groupOfRouter, subtreeRouterIds } from './spend-groups.js';
 
 // ─── Window helpers ────────────────────────────────────────────────────────────
 
@@ -200,8 +203,10 @@ function measure(lim: Limit, records: UsageRecord[], start: Date | null): number
 export interface SnapshotScope {
   /** Router the call belongs to: limits without `scope: 'global'` only count this router's records. */
   routerId?: string;
-  /** Model the limits belong to: enables provider-reported data for limits with `providerWindow`. */
-  modelId?: string;
+  /** Connection the limits belong to: enables provider-reported and declared data for limits with `providerWindow`. */
+  connectionId?: string;
+  /** Quota sources configured on that connection. */
+  quota?: ConnectionQuota;
 }
 
 /**
@@ -229,10 +234,48 @@ export interface LimitSnapshot {
   resetsAt?: string;
   /** Origine del dato: 'estimated' = calcolato da Routerly sui propri registri; 'provider' = letto dal provider */
   source: 'estimated' | 'provider';
+  /** Where the value really came from (header | declared | measured); present only on limits with a provider window */
+  quotaSource?: QuotaOrigin;
+  /** A preferred source had an expired value and a lower one answered */
+  stale?: boolean;
   /** 'global' = contato su tutti i router */
   scope?: 'global';
   /** Fonte del valore del limite (catalogo provider) */
   reference?: string;
+  /** Name of the spend group this limit belongs to; absent for model/router/token limits. */
+  group?: string;
+}
+
+const METRIC_UNIT: Record<Limit['metric'], QuotaUnit> = { cost: 'usd', calls: 'requests', input_tokens: 'tokens', output_tokens: 'tokens', total_tokens: 'tokens', provider_units: 'units' };
+
+/** Routerly's own consumption of a limit's window, as a quota reading (the last source of the chain). */
+function measuredReading(lim: Limit, used: number, resetsAt: Date | null, now: Date): QuotaReading {
+  return {
+    window: lim.providerWindow ?? lim.metric, kind: quotaWindowKind(lim.providerWindow ?? ''), unit: METRIC_UNIT[lim.metric] ?? 'units',
+    limit: lim.value, used, remaining: Math.max(0, lim.value - used), ...(resetsAt ? { resetsAt: resetsAt.toISOString() } : {}), readAt: now.toISOString(), origin: 'measured',
+  };
+}
+
+/**
+ * Real-quota windows of a connection, one per window key, each resolved along the source chain
+ * (header, declared, measured). Measured readings come from the limits with a `providerWindow` of the
+ * connection's models. This is the read API the quota-based routing policies consume.
+ */
+export async function getConnectionQuotaWindows(connectionId: string, now = new Date()): Promise<QuotaWindowStatus[]> {
+  const conn = (await readConfig('connections')).find(c => c.id === connectionId);
+  if (!conn) return [];
+  const models = (await readConfig('instances')).filter(m => m.connectionId === connectionId);
+  // an instance carries the same limit fields modelLimits reads (limits, catalogDefaults)
+  const limited = models.flatMap(m => modelLimits(m as unknown as ModelConfig).filter(l => l.providerWindow).map(l => ({ m, l })));
+  const records = limited.length ? ((await readUsageRecords()) as UsageRecord[]) : [];
+  const measured = new Map<string, QuotaReading>();
+  for (const { m, l } of limited) {
+    if (measured.has(l.providerWindow!)) continue; // ponytail: first limit per window; a window shared by models with different limits reads the first
+    const recs = records.filter(r => r.modelId === m.id && r.outcome === 'success');
+    const w = windowFor(l, recs, now);
+    measured.set(l.providerWindow!, measuredReading(l, measure(l, recs, w.start), w.resetsAt, now));
+  }
+  return listQuotaWindows(defaultQuotaSources([...measured.values()]), { connectionId, ...(conn.quota ? { quota: conn.quota } : {}) }, now);
 }
 
 /**
@@ -245,9 +288,14 @@ export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Dat
   return limits.map(lim => {
     const recs = scope.routerId && lim.scope !== 'global' ? records.filter(r => r.routerId === scope.routerId) : records;
     const w = windowFor(lim, recs, now);
-    const pq = lim.providerWindow && scope.modelId ? getProviderQuota(scope.modelId, lim.providerWindow, now) : null;
-    const current = pq ? pq.utilization * lim.value : measure(lim, recs, w.start);
-    const resetsAt = pq ? pq.resetsAt : w.resetsAt;
+    const measured = measure(lim, recs, w.start);
+    const qr = lim.providerWindow
+      ? resolveQuotaWindow(defaultQuotaSources([measuredReading(lim, measured, w.resetsAt, now)]), scope, lim.providerWindow, now)
+      : null;
+    const pq = qr && qr.origin !== 'measured' ? qr : null;
+    // a provider value is a share of ITS limit, applied to the limit configured here
+    const current = pq && pq.limit > 0 ? (pq.used / pq.limit) * lim.value : measured;
+    const resetsAt = pq?.resetsAt ? new Date(pq.resetsAt) : w.resetsAt;
     return {
       metric: lim.metric,
       window: lim.providerWindow && pq ? `${w.label} (${lim.providerWindow})` : w.label,
@@ -256,10 +304,37 @@ export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Dat
       remaining: +(lim.value - current).toFixed(6),
       ...(resetsAt ? { resetsAt: resetsAt.toISOString() } : {}),
       source: pq ? 'provider' as const : 'estimated' as const,
+      ...(qr ? { quotaSource: qr.origin, ...(qr.stale ? { stale: true } : {}) } : {}),
       ...(lim.scope === 'global' ? { scope: 'global' as const } : {}),
       ...(lim.reference ? { reference: lim.reference } : {}),
     };
   });
+}
+
+/** Current consumption of one group's limits: the successful usage of its routers and of every descendant group's. */
+export function snapshotSpendGroup(groups: SpendGroupConfig[], group: SpendGroupConfig, records: UsageRecord[], now: Date): LimitSnapshot[] {
+  const routers = subtreeRouterIds(groups, group.id);
+  const relevant = records.filter(r => r.outcome === 'success' && routers.has(r.routerId));
+  return snapshotLimits(group.limits, relevant, now).map(s => ({ ...s, group: group.name }));
+}
+
+/**
+ * Limits of the spend groups a router falls under (its own group and every ancestor).
+ * Models do not matter: a group caps the whole spend. [] when the router is in no group.
+ */
+export async function getSpendGroupSnapshots(routerId: string): Promise<LimitSnapshot[]> {
+  const groups: SpendGroupConfig[] = await readConfig('spendGroups');
+  const own = groupOfRouter(groups, routerId);
+  if (!own) return [];
+  const chain = groupChain(groups, own).filter(g => g.limits.length > 0);
+  if (!chain.length) return [];
+  const records = (await readUsageRecords()) as UsageRecord[];
+  const now = new Date();
+  return chain.flatMap(g => snapshotSpendGroup(groups, g, records, now));
+}
+
+async function spendGroupViolations(routerId: string): Promise<LimitSnapshot[]> {
+  return (await getSpendGroupSnapshots(routerId)).filter(s => s.remaining <= 0);
 }
 
 /**
@@ -293,7 +368,15 @@ export async function getLimitUsageSnapshot(
     r => r.modelId === model.id && r.outcome === 'success',
   );
 
-  return snapshotLimits(limits, relevant, now, { routerId: router.id, modelId: model.id });
+  return snapshotLimits(limits, relevant, now, { routerId: router.id, ...(await quotaScope(model, limits)) });
+}
+
+/** Connection and quota sources a snapshot needs, read only when a limit names a provider window. */
+async function quotaScope(model: ModelConfig, limits: Limit[]): Promise<Pick<SnapshotScope, 'connectionId' | 'quota'>> {
+  const connectionId = (model as { connectionId?: string }).connectionId;
+  if (!connectionId || !limits.some(l => l.providerWindow)) return {};
+  const conn = (await readConfig('connections')).find(c => c.id === connectionId);
+  return { connectionId, ...(conn?.quota ? { quota: conn.quota } : {}) };
 }
 
 /**
@@ -305,7 +388,7 @@ export async function getModelLimitStatus(model: ModelConfig): Promise<LimitSnap
   const limits = modelLimits(model);
   if (!limits.length) return [];
   const records = (await readUsageRecords()) as UsageRecord[];
-  return snapshotLimits(limits, records.filter(r => r.modelId === model.id && r.outcome === 'success'), new Date(), { modelId: model.id });
+  return snapshotLimits(limits, records.filter(r => r.modelId === model.id && r.outcome === 'success'), new Date(), await quotaScope(model, limits));
 }
 
 /**
@@ -316,6 +399,7 @@ export async function isAllowedForRoutingModel(
   model: ModelConfig,
   routerId: string,
 ): Promise<boolean> {
+  if ((await spendGroupViolations(routerId)).length) return false;
   const limits = modelLimits(model);
 
   if (!limits.length) return true;
@@ -327,7 +411,7 @@ export async function isAllowedForRoutingModel(
     r => r.modelId === model.id && r.outcome === 'success',
   );
 
-  return checkLimits(limits, relevant, now, { routerId, modelId: model.id });
+  return checkLimits(limits, relevant, now, { routerId, ...(await quotaScope(model, limits)) });
 }
 
 /**
@@ -341,6 +425,7 @@ export async function isAllowed(
 ): Promise<boolean> {
   const routerModelRef = router.models.find((m: { modelId: string }) => m.modelId === model.id);
   if (!routerModelRef) return false;
+  if ((await spendGroupViolations(router.id)).length) return false;
 
   // Build effective limits applying mode: replace | extend | disable
   const tokenModelRef = token?.models?.find((m: { modelId: string }) => m.modelId === model.id);
@@ -362,7 +447,7 @@ export async function isAllowed(
     r => r.modelId === model.id && r.outcome === 'success',
   );
 
-  return checkLimits(limits, relevant, now, { routerId: router.id, modelId: model.id });
+  return checkLimits(limits, relevant, now, { routerId: router.id, ...(await quotaScope(model, limits)) });
 }
 
 /**
@@ -427,6 +512,6 @@ export async function getViolatedLimits(
   token?: RouterToken,
 ): Promise<LimitSnapshot[]> {
   const snapshots = await getLimitUsageSnapshot(model, router, token);
-  return snapshots.filter(s => s.remaining <= 0);
+  return [...snapshots.filter(s => s.remaining <= 0), ...await spendGroupViolations(router.id)];
 }
 
