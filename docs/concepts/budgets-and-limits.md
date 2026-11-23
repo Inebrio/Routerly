@@ -65,13 +65,15 @@ A **spend group** is one ceiling shared by several routers. It has its own limit
 
 A team is still, in the simplest case, a router with one token per application; a spend group is for when one team or organisation owns several routers and needs a single cap.
 
+With [single sign-on](../guides/single-sign-on.md) an identity provider group can be mapped to a role and to the routers its members may use; that gives access, not a budget. To cap the spend of those routers together, put them in a spend group.
+
 | Capability | Status |
 |------------|--------|
 | Limits on model, router (per model), token (per model) | Available, enforced on every request |
 | Parent/child inheritance between those levels (`replace`, `extend`, `disable`) | Available, see [Limit Modes](#limit-modes-per-router-and-per-token-budgets) |
 | Organisation / team spend groups with their own limits | Available, see above |
-| Team membership | Local only: a user is assigned to routers by an admin (`--routers`, `router member add`) |
-| Login with an identity provider and mapping of IdP groups to teams or budgets | Not available (dashboard users are local accounts) |
+| Team membership | Assigned by an admin (`--routers`, `router member add`), or from an IdP group with single sign-on |
+| Login with an identity provider and mapping of IdP groups to teams | Available with [single sign-on](../guides/single-sign-on.md): an IdP group maps to a role and routers, not to a budget |
 
 Budgets and identity are independent: a limit never depends on who the user is or which IdP group they would belong to.
 

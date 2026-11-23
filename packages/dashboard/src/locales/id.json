@@ -1359,6 +1359,45 @@
       "audit": "Log Audit",
       "about": "Tentang",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Single sign-on (SSO, OIDC)",
+      "intro": "Izinkan pengguna masuk dengan penyedia identitas Anda. Akun dibuat saat login pertama; peran dan router berasal dari grup yang dikirim penyedia. Akun lokal tetap berfungsi.",
+      "enabled": "Aktifkan single sign-on",
+      "enabledHint": "Menambahkan tombol “Masuk dengan single sign-on” ke halaman login.",
+      "issuer": "URL penerbit (issuer)",
+      "clientId": "ID klien",
+      "clientSecret": "Rahasia klien",
+      "secretKept": "Tersimpan — kosongkan untuk mempertahankannya",
+      "secretNone": "Tidak ada (klien publik, PKCE)",
+      "removeSecret": "Hapus secret yang tersimpan",
+      "redirectUri": "URI pengalihan",
+      "redirectUriHint": "Daftarkan alamat ini di penyedia identitas sebagai redirect yang diizinkan.",
+      "groupsClaim": "Claim grup",
+      "groupsClaimHint": "Claim pada ID token yang mendaftar grup pengguna.",
+      "defaultRole": "Peran jika tidak ada grup yang cocok",
+      "defaultRoleNone": "Tidak ada — tolak login",
+      "defaultRoleHint": "Jika peran ditetapkan, pengguna tanpa grup yang dipetakan mendapatkannya di setiap router.",
+      "mappings": "Pemetaan grup",
+      "mappingsHint": "Aturan pertama yang cocok memberikan peran; semua aturan yang cocok bersama-sama memberikan router. Aturan tanpa router memberikan semua router. Peran dan router diperbarui di setiap login.",
+      "noMappings": "Belum ada aturan: tidak ada yang dapat masuk kecuali peran default ditetapkan.",
+      "group": "Grup penyedia identitas",
+      "role": "Peran",
+      "allRouters": "Semua router",
+      "addRule": "Tambah aturan",
+      "removeRule": "Hapus aturan untuk {{group}}",
+      "save": "Simpan",
+      "test": "Uji koneksi",
+      "saved": "Pengaturan single sign-on disimpan.",
+      "testOk": "{{issuer}} menjawab dan menerbitkan dokumen discovery yang valid.",
+      "errors": {
+        "loadFailed": "Tidak dapat memuat pengaturan single sign-on",
+        "saveFailed": "Tidak dapat menyimpan pengaturan single sign-on",
+        "testFailed": "Penyedia identitas tidak dapat dijangkau"
+      },
+      "sessionMaxHours": "Durasi sesi (jam)",
+      "sessionMaxHoursHint": "Setelah sekian jam sejak login di penyedia identitas, pengguna harus masuk lagi di sana. Perubahan dan penghapusan grup di penyedia berlaku saat itu (sesi yang sudah terbuka dapat bertahan hingga satu jam lagi). Dari 1 sampai 720.",
+      "publicUrlWarning": "Redirect URI menggunakan localhost, tetapi Anda tidak sedang berada di mesin ini. Tetapkan Public URL terlebih dahulu di Pengaturan › Umum (CLI: routerly service configure --public-url), lalu daftarkan redirect URI yang ditampilkan di sini pada penyedia identitas."
     }
   },
   "routers": {
@@ -1402,7 +1441,7 @@
         "users": "Pengguna",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Konfigurasi panggilan"
       },
       "backToRouters": "Kembali ke Router",
       "backToRoutersTitle": "Kembali ke router",
@@ -2055,10 +2094,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Simpan konfigurasi panggilan",
+      "saving": "Menyimpan...",
+      "saved": "Tersimpan",
+      "saveFailed": "Gagal menyimpan konfigurasi panggilan"
     }
   },
   "connections": {
@@ -2792,6 +2831,18 @@
       "verify": "Verifikasi",
       "useAuthenticatorInstead": "Gunakan aplikasi authenticator sebagai gantinya",
       "useBackupInstead": "Gunakan kode backup sebagai gantinya"
+    },
+    "sso": {
+      "button": "Masuk dengan single sign-on",
+      "or": "atau",
+      "failed": "Single sign-on gagal",
+      "errors": {
+        "sso_unreachable": "Penyedia identitas tidak merespons. Coba lagi dalam beberapa menit atau hubungi administrator Anda.",
+        "sso_no_group": "Grup penyedia identitas Anda tidak dipetakan ke peran mana pun. Minta administrator Anda untuk memberi Anda akses.",
+        "sso_disabled": "Single sign-on tidak diaktifkan.",
+        "sso_reauth_required": "Sesi single sign-on Anda telah berakhir. Masuk lagi dengan penyedia identitas Anda.",
+        "account_suspended": "Akun ini ditangguhkan: grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Tanyakan kepada administrator Anda."
+      }
     }
   },
   "setup": {
@@ -3264,7 +3315,11 @@
     "errors": {
       "loadFailed": "Gagal memuat pengguna",
       "addFailed": "Kesalahan"
-    }
+    },
+    "ssoBadge": "SSO",
+    "ssoBadgeHint": "Dibuat melalui single sign-on: tidak dapat masuk dengan kata sandi.",
+    "suspendedBadge": "Ditangguhkan",
+    "suspendedHint": "Grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Akun ini tidak dapat menggunakan Routerly sampai masuk lagi dengan grup yang dipetakan."
   },
   "userEdit": {
     "title": "Edit Pengguna",
@@ -3279,7 +3334,9 @@
     "errors": {
       "loadFailed": "Gagal memuat pengguna",
       "saveFailed": "Gagal menyimpan"
-    }
+    },
+    "ssoManaged": "Akun ini dikelola oleh single sign-on. Email, peran, dan router mengikuti grup penyedia identitas di setiap login; ubah pemetaan grup di Pengaturan › Keamanan.",
+    "suspended": "Akun ini ditangguhkan: login single sign-on terakhir ditolak karena grupnya tidak cocok dengan peran mana pun. Peran dan router yang ditampilkan adalah yang terakhir diketahui. Akun berfungsi lagi setelah login single sign-on berikutnya berhasil."
   },
   "roles": {
     "toolbarTitle": "Kelola peran dan izin. Peran bawaan tidak dapat dimodifikasi.",
@@ -3504,30 +3561,30 @@
   "callConfig": {
     "title": "Konfigurasi panggilan",
     "hint": "Biarkan router mengatur effort, max output tokens, dan verbosity untuk setiap permintaan, berdasarkan perkiraan kompleksitasnya. Default nonaktif: saat nonaktif, panggilan upstream tidak diubah.",
-    "fromProfileHint": "Menampilkan konfigurasi profil routing yang ditugaskan. Edit di halaman profil.",
+    "fromProfileHint": "Menampilkan konfigurasi profil Routing yang ditetapkan. Sunting di halaman profil.",
     "enable": "Aktifkan konfigurasi panggilan",
-    "disabled": "Konfigurasi panggilan dimatikan. Permintaan diteruskan dengan parameter yang dikirim klien.",
+    "disabled": "Konfigurasi panggilan nonaktif. Permintaan diteruskan dengan parameter yang dikirim klien.",
     "fromProfile": "Dari profil",
-    "tierColumn": "Complexity",
+    "tierColumn": "Kompleksitas",
     "unset": "Belum diatur",
     "clientPolicy": "Ganti nilai klien untuk",
     "keep": "Pertahankan nilai klien",
-    "override": "Timpa dengan nilai router",
-    "mediumFromTokens": "Medium dari (token input)",
+    "override": "Timpa dengan nilai Router",
+    "mediumFromTokens": "Sedang dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
-    "thresholdsHint": "Token input yang diperkirakan di bawah ambang medium adalah kompleksitas rendah; dari ambang tinggi adalah tinggi. Kosongkan untuk nilai default (2000 dan 16000).",
-    "hardCapWarning": "Maks. token output adalah batas keras: respons yang lebih panjang dari batas akan terpotong (finish_reason length / stop_reason max_tokens). Pada Anthropic, ini juga membatasi thinking.",
-    "invalidMax": "Max output tokens harus berupa integer antara {{min}} dan {{max}}.",
-    "invalidThresholds": "Ambang medium harus lebih rendah dari ambang tinggi.",
+    "thresholdsHint": "Perkiraan token input di bawah ambang Sedang adalah kompleksitas Rendah; dari ambang Tinggi adalah Tinggi. Biarkan kosong untuk nilai default (2000 dan 16000).",
+    "hardCapWarning": "Maks token keluaran adalah batas keras: respons yang lebih panjang dari batas akan dipotong (finish_reason length / stop_reason max_tokens). Pada Anthropic juga membatasi thinking.",
+    "invalidMax": "Maks token keluaran harus bilangan bulat antara {{min}} dan {{max}}.",
+    "invalidThresholds": "Ambang Sedang harus lebih rendah dari ambang Tinggi.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Rendah",
+      "medium": "Sedang",
+      "high": "Tinggi"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Upaya",
       "maxOutputTokens": "Maks token keluaran",
-      "verbosity": "Verbosity"
+      "verbosity": "Keterperincian"
     },
     "reason": {
       "client_kept": "nilai klien dipertahankan",
@@ -3536,83 +3593,114 @@
     },
     "trace": {
       "title": "KONFIGURASI PANGGILAN",
-      "tier": "tier",
+      "tier": "tingkat",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "profil"
       },
-      "inputTokens": "Token input (perk.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Token input (perkiraan)",
+      "tools": "Alat",
+      "messages": "Pesan",
+      "thresholds": "Ambang",
+      "desired": "Dikonfigurasi",
+      "skipped": "dilewati",
       "none": "tidak ada pengaturan",
-      "yes": "yes",
-      "no": "no",
+      "yes": "ya",
+      "no": "tidak",
       "policyStatus": {
         "failed": "gagal",
-        "timeout": "habis waktu"
+        "timeout": "waktu habis"
       },
-      "policyWeight": "berat {{weight}}",
-      "fallback": "Tidak ada kebijakan yang menjawab: tier input-token telah digunakan."
+      "policyWeight": "bobot {{weight}}",
+      "fallback": "Tidak ada kebijakan yang menjawab: digunakan tingkat token input.",
+      "outputTokens": "Token keluaran yang diminta",
+      "outputThresholds": "Ambang keluaran",
+      "modeValues": "mode lanjutan",
+      "proposal": "Usulan",
+      "adjusted": {
+        "clamped": "dibawa ke rentang",
+        "rejected": "ditolak",
+        "not_managed": "diabaikan (tidak dikelola)"
+      },
+      "valuesCombined": "Digabung dari kebijakan",
+      "warning": {
+        "low_tier_high_effort": "tingkat Rendah dengan Upaya Tinggi: diterapkan, tidak diblokir. Periksa usulan mode lanjutan atau kolom tingkat."
+      }
     },
-    "editProfile": "Ubah profil",
-    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai router menggantikannya.",
+    "editProfile": "Sunting profil",
+    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai Router menggantikannya.",
     "error": {
-      "invalid_max_output_tokens": "Maks. token output harus berupa bilangan bulat antara {{min}} dan {{max}}.",
-      "invalid_thresholds": "Ambang medium harus lebih rendah dari ambang tinggi.",
-      "duplicate_policy": "Setiap kebijakan hanya dapat muncul satu kali.",
+      "invalid_max_output_tokens": "Maks token keluaran harus bilangan bulat antara {{min}} dan {{max}}.",
+      "invalid_thresholds": "Ambang Sedang harus lebih rendah dari ambang Tinggi.",
+      "duplicate_policy": "Setiap kebijakan hanya dapat muncul sekali.",
       "policy_model_required": "Pilih model untuk setiap kebijakan berbasis model yang diaktifkan.",
-      "invalid_policy_timeout": "Waktu tunggu harus berada antara 500 dan 60000 ms."
+      "invalid_policy_timeout": "Waktu tunggu harus antara 500 dan 60000 ms.",
+      "invalid_policy_mode": "Mode lanjutan hanya tersedia untuk kebijakan berbasis model."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Konfigurasi panggilan menentukan BAGAIMANA model yang dipilih dipanggil: Upaya, Maks token keluaran, dan Keterperincian, sesuai dengan perkiraan ukuran setiap permintaan.",
+      "notPolicy": "Ini bukan kebijakan Routing (kebijakan memilih MANA model yang menjawab) dan bukan otomatis: tidak melakukan apa-apa sampai Anda mengaktifkannya dan mengisi setidaknya satu pengaturan di bawah. Secara default nonaktif.",
+      "when": "Gunakan untuk menjaga agar permintaan pendek murah dan cepat, dan memberi permintaan panjang atau yang menggunakan alat lebih banyak ruang."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Setiap permintaan ditempatkan dalam tingkat berdasarkan perkiraan token input: Rendah di bawah {{mediumFromTokens}}, Sedang dari {{mediumFromTokens}} (atau permintaan mana pun dengan alat), Tinggi dari {{highFromTokens}}. Pengaturan tingkat tersebut diterapkan pada panggilan.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Di bawah {{mediumFromTokens}} token, tanpa alat",
+      "medium": "Dari {{mediumFromTokens}} token, atau dengan alat",
+      "high": "Dari {{highFromTokens}} token"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Contoh: klien mengirim maks token 1000 dan tingkat menyatakan 512. Nonaktif: 1000 dikirim (klien menang). Aktif: 512 dikirim (Router menang).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Pratinjau hanya menggunakan kebijakan input-token: kebijakan berbasis model membaca permintaan asli dan tidak disimulasikan di sini."
+      "title": "Pratinjau",
+      "tokens": "Token input dari contoh permintaan",
+      "tokensUnit": "token input",
+      "tools": "dengan alat",
+      "invalid": "Masukkan jumlah token, 0 atau lebih.",
+      "result": "Permintaan {{tokens}} token adalah tingkat {{tier}}. Dipanggil dengan:",
+      "mechanicalOnly": "Pratinjau hanya menggunakan ambang token: kebijakan berbasis model (dalam kedua mode) membaca permintaan nyata dan tidak disimulasikan di sini. Cobalah di Playground dan periksa di Penggunaan.",
+      "outputTokens": "Token keluaran yang diminta oleh contoh permintaan",
+      "outputTokensPlaceholder": "opsional",
+      "outputTokensUnit": "token keluaran yang diminta"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Tingkat Rendah meminta Upaya Tinggi, yang berlawanan dengan maksud Tingkat Rendah. Periksa apakah ini memang diinginkan.",
+      "tier_inverted": "{{setting}}: {{lower}} diatur lebih tinggi daripada {{higher}}. Permintaan yang lebih kecil mendapatkan lebih daripada yang lebih besar. Periksa apakah ini dimaksudkan.",
+      "values_nothing_to_propose": "{{policy}} dalam mode lanjutan, tetapi tidak ada kolom tingkat yang memiliki nilai: tidak ada yang dapat diusulkan, jadi hanya memilih tingkat.",
+      "values_single_cap": "{{policy}} dalam mode lanjutan, tetapi hanya satu tingkat yang menetapkan maks token keluaran ({{value}}): model tidak dapat mengubahnya."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Untuk melihat bahwa ini bekerja, buka panggilan di Penggunaan: detail panggilan menunjukkan tingkat, sumber (Router atau profil) dan pengaturan yang diterapkan atau dilewati, dan entri jejak \"router:call-config\" menunjukkan bagaimana tingkat diputuskan.",
+    "evidenceLink": "Buka panggilan Router ini di Penggunaan",
     "policies": {
       "title": "Kebijakan yang menentukan kompleksitas",
-      "intro": "Seperti kebijakan routing, ini membentuk daftar berurutan: yang pertama memiliki bobot tertinggi, yang terakhir terendah. Semua kebijakan yang diaktifkan berjalan secara paralel, lalu jawaban mereka digabung dengan penilaian berbobot yang sama seperti yang digunakan routing.",
+      "intro": "Seperti kebijakan Routing, ini membentuk daftar berurutan: yang pertama memiliki bobot terbesar, yang terakhir paling kecil. Semua kebijakan yang diaktifkan berjalan paralel, lalu jawaban mereka digabungkan dengan penilaian berbobot yang sama yang digunakan Routing.",
       "type": {
-        "tokens": "Masukan token",
-        "llm": "Model chat kecil",
+        "tokens": "Token input",
+        "llm": "Model obrolan kecil",
         "decision": "Model keputusan"
       },
       "hint": {
-        "tokens": "Mekanis: menghitung estimasi input tokens terhadap dua ambang batas di bawah. Instan, gratis, dan selalu dasar yang aman.",
-        "llm": "Model chat kecil dan cepat membaca permintaan dan menyarankan kompleksitasnya. Ini memerlukan satu panggilan tambahan (terlihat di Usage dan pada jejak).",
-        "decision": "Model keputusan (bukan model chat) mengklasifikasikan permintaan. Lebih murah dan lebih cepat daripada model chat."
+        "tokens": "Mekanis: menghitung perkiraan token input terhadap dua ambang di bawah. Instan, gratis, dan selalu menjadi dasar aman.",
+        "llm": "Model obrolan kecil dan cepat membaca permintaan dan merekomendasikan kompleksitas. Ini memerlukan satu panggilan tambahan (terlihat di Penggunaan dan di jejak). Pertanyaan singkat masih bisa membutuhkan banyak penalaran: kebijakan ini melihat itu.",
+        "decision": "Model keputusan (bukan model obrolan) mengklasifikasikan permintaan. Lebih murah dan lebih cepat daripada model obrolan."
       },
       "model": "Model",
-      "modelPlaceholder": "Pilih sebuah model",
-      "timeout": "Tunggu maksimal (ms)",
+      "modelPlaceholder": "Pilih model",
+      "timeout": "Tunggu paling lama (ms)",
       "moveUp": "Pindahkan {{name}} ke atas",
       "moveDown": "Pindahkan {{name}} ke bawah",
-      "combine": "Kebijakan yang gagal atau menjawab terlalu lama dikecualikan: permintaan tidak pernah gagal, dan jika tidak ada jawaban yang bisa digunakan, tier input-token yang digunakan."
-    }
+      "combine": "Kebijakan yang gagal atau menjawab terlambat dikecualikan: permintaan tidak pernah gagal, dan tanpa jawaban yang dapat digunakan, tingkat token input digunakan.",
+      "mode": "Mode lanjutan: model mengusulkan nilai",
+      "modeHint": {
+        "tier": "Nonaktif: model memilih tingkat, dan nilai adalah yang ada di kolom tingkat di bawah.",
+        "values": "Aktif: model juga mengusulkan Upaya, Maks token keluaran, dan Keterperincian, dalam rentang nilai yang Anda isi di kolom tingkat. Usulan digabungkan dengan kebijakan lain berdasarkan posisi, seperti tingkat."
+      },
+      "modeRange": "Maks token keluaran antara {{min}} dan {{max}}."
+    },
+    "mediumFromOutputTokens": "Sedang dari (token keluaran yang diminta)",
+    "highFromOutputTokens": "Tinggi dari (token keluaran yang diminta)",
+    "outputThresholdUnused": "Tidak digunakan",
+    "outputThresholdsHint": "Opsional. Mereka menghitung token keluaran yang diminta klien (maks token): tingkat yang lebih tinggi antara input dan keluaran menang. Biarkan kosong untuk menghitung hanya token input.",
+    "howTierOutput": "Token keluaran yang diminta klien juga dihitung ({{rules}} token keluaran). Tingkat yang lebih tinggi dari kedua sumber digunakan.",
+    "valuesCombined": "nilai digabung dari kebijakan"
   },
   "privacy": {
     "title": "Privasi",

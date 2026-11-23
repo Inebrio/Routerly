@@ -1359,6 +1359,45 @@
       "audit": "Goria la Kuchukuza",
       "about": "Kuhusu",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Kuingia mara moja (OIDC)",
+      "intro": "Waruhusu watu waingie kwa mtoa huduma wako wa utambulisho. Akaunti huundwa wakati wa kuingia kwa mara ya kwanza; jukumu na ruta hutoka kwenye vikundi vinavyotumwa na mtoa huduma. Akaunti za ndani zinaendelea kufanya kazi.",
+      "enabled": "Washa kuingia mara moja",
+      "enabledHint": "Huongeza kitufe cha “Ingia kwa kuingia mara moja” kwenye ukurasa wa kuingia.",
+      "issuer": "URL ya Issuer",
+      "clientId": "ID ya mteja",
+      "clientSecret": "Siri ya mteja",
+      "secretKept": "Imehifadhiwa — iache wazi ili kuiweka",
+      "secretNone": "Hakuna (mteja wa umma, PKCE)",
+      "removeSecret": "Ondoa siri iliyohifadhiwa",
+      "redirectUri": "URI ya uelekezaji",
+      "redirectUriHint": "Sajili anwani hii kwa mtoa huduma wa utambulisho kama anwani ya uelekezaji iliyoruhusiwa.",
+      "groupsClaim": "Dai la vikundi",
+      "groupsClaimHint": "Dai la ID token linaloorodhesha vikundi vya mtumiaji.",
+      "defaultRole": "Jukumu endapo hakuna kikundi kinacholingana",
+      "defaultRoleNone": "Hakuna — kataa kuingia",
+      "defaultRoleHint": "Ikiwa jukumu limewekwa, watumiaji wasio na kikundi kilichopangiwa hulipata kwenye kila ruta.",
+      "mappings": "Ramani ya vikundi",
+      "mappingsHint": "Kanuni ya kwanza inayolingana hutoa jukumu; kanuni zote zinazolingana kwa pamoja hutoa ruta. Kanuni isiyo na ruta hutoa ruta zote. Jukumu na ruta husasishwa kila mtu anapoingia.",
+      "noMappings": "Bado hakuna kanuni: hakuna anayeweza kuingia isipokuwa jukumu chaguomsingi limewekwa.",
+      "group": "Kikundi cha mtoa huduma wa utambulisho",
+      "role": "Jukumu",
+      "allRouters": "Ruta zote",
+      "addRule": "Ongeza kanuni",
+      "removeRule": "Ondoa kanuni ya {{group}}",
+      "save": "Hifadhi",
+      "test": "Jaribu muunganisho",
+      "saved": "Mipangilio ya kuingia mara moja imehifadhiwa.",
+      "testOk": "{{issuer}} inajibu na inachapisha hati halali ya discovery.",
+      "errors": {
+        "loadFailed": "Imeshindwa kupakia mipangilio ya kuingia mara moja",
+        "saveFailed": "Imeshindwa kuhifadhi mipangilio ya kuingia mara moja",
+        "testFailed": "Mtoa huduma wa utambulisho hakufikiwa"
+      },
+      "sessionMaxHours": "Muda wa kipindi (saa)",
+      "sessionMaxHoursHint": "Baada ya saa hizi tangu kuingia kwa mtoa huduma wa utambulisho, watu lazima waingie huko tena. Mabadiliko ya vikundi na uondoaji kwa mtoa huduma huanza kutumika wakati huo (kipindi kilichofunguliwa tayari kinaweza kudumu hadi saa moja zaidi). Kuanzia 1 hadi 720.",
+      "publicUrlWarning": "URI ya uelekezaji inatumia localhost, lakini hauko kwenye mashine hii. Weka URL ya umma kwanza katika Mipangilio › Jumla (CLI: routerly service configure --public-url), kisha sajili URI ya uelekezaji inayoonyeshwa hapa kwa mtoa huduma wa utambulisho."
     }
   },
   "routers": {
@@ -1402,7 +1441,7 @@
         "users": "Watumiaji",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Usanidi wa simu"
       },
       "backToRouters": "Kurudi kwenye Njia",
       "backToRoutersTitle": "Kurudi njia",
@@ -2055,10 +2094,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Hifadhi usanidi wa simu",
+      "saving": "Inahifadhi...",
+      "saved": "Imehifadhi",
+      "saveFailed": "Imeshindwa kuhifadhi usanidi wa simu"
     }
   },
   "connections": {
@@ -2792,6 +2831,18 @@
       "verify": "Thibitisha",
       "useAuthenticatorInstead": "Tumia programu ya uthibitishaji badala",
       "useBackupInstead": "Tumia koodi ya msaada badala"
+    },
+    "sso": {
+      "button": "Ingia kwa kuingia mara moja",
+      "or": "au",
+      "failed": "Kuingia mara moja kumeshindwa",
+      "errors": {
+        "sso_unreachable": "Mtoa huduma wa utambulisho hajibu. Jaribu tena baada ya dakika chache au wasiliana na msimamizi wako.",
+        "sso_no_group": "Vikundi vyako vya mtoa huduma wa utambulisho havijapangiwa jukumu lolote. Muulize msimamizi wako akupe ufikiaji.",
+        "sso_disabled": "Kuingia mara moja hakujawashwa.",
+        "sso_reauth_required": "Kipindi chako cha kuingia mara moja kimeisha. Ingia tena kwa mtoa huduma wako wa utambulisho.",
+        "account_suspended": "Akaunti hii imesimamishwa: vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Muulize msimamizi wako."
+      }
     }
   },
   "setup": {
@@ -3264,7 +3315,11 @@
     "errors": {
       "loadFailed": "Kushindwa kupakia watumiaji",
       "addFailed": "Hitilafu"
-    }
+    },
+    "ssoBadge": "Kuingia mara moja",
+    "ssoBadgeHint": "Imeundwa kwa kuingia mara moja: haiwezi kuingia kwa nenosiri.",
+    "suspendedBadge": "Imesimamishwa",
+    "suspendedHint": "Vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Haiwezi kutumia Routerly hadi iingie tena na kikundi kilichopangiwa."
   },
   "userEdit": {
     "title": "Hariri Mtumiaji",
@@ -3279,7 +3334,9 @@
     "errors": {
       "loadFailed": "Kushindwa kupakia mtumiaji",
       "saveFailed": "Kushindwa kuhifadhi"
-    }
+    },
+    "ssoManaged": "Akaunti hii inasimamiwa kwa kuingia mara moja. Barua pepe, jukumu na ruta hufuata vikundi vya mtoa huduma wa utambulisho kila mtu anapoingia; badilisha ramani ya vikundi katika Mipangilio › Usalama.",
+    "suspended": "Akaunti hii imesimamishwa: kuingia mara moja kwa mwisho kulikataliwa kwa sababu vikundi vyake havilingani na jukumu lolote. Jukumu na ruta zinazoonyeshwa ni za mwisho zinazojulikana. Itafanya kazi tena baada ya kuingia mara moja kwa mafanikio."
   },
   "roles": {
     "toolbarTitle": "Simamia majukumu na ruhusa. Majukumu iliyojengwa ndani haiwezi kuboreshwa.",
@@ -3504,115 +3561,146 @@
   "callConfig": {
     "title": "Usanidi wa simu",
     "hint": "Mruhusu router kuweka juhudi, max tokeo la tokeni na ufasaha kwa kila ombi, kulingana na ugumu wake unaokadiriwa. Zimwi kwa msingi: inapozimwa, simu ya juu haibadilishwi.",
-    "fromProfileHint": "Inaonyesha usanidi wa wasifu wa uelekezaji ulioteuliwa. Uhariri kwenye ukurasa wa wasifu.",
+    "fromProfileHint": "Inaonyesha usanidi wa wasifu wa njia ulioteuliwa. Hariri kwenye ukurasa wa wasifu.",
     "enable": "Washa usanidi wa simu",
-    "disabled": "Usanidi wa simu umezimwa. Maombi yanapelekwa na vigezo vilivyopelekwa na mteja.",
+    "disabled": "Usanidi wa simu umezimwa. Maombi yanapelekwa mbele kwa vigezo ambavyo mteja alivituma.",
     "fromProfile": "Kutoka kwa wasifu",
-    "tierColumn": "Complexity",
+    "tierColumn": "Ugumu",
     "unset": "Haijawekwa",
     "clientPolicy": "Badilisha thamani ya mteja kwa",
-    "keep": "Hifadhi thamani ya mteja",
-    "override": "Vusha na thamani ya router",
+    "keep": "Weka thamani ya mteja",
+    "override": "Badilisha na thamani ya Router",
     "mediumFromTokens": "Kati kuanzia (tokeni za ingizo)",
     "highFromTokens": "Juu kuanzia (tokeni za ingizo)",
-    "thresholdsHint": "Tokeni za ingizo zinazokadiriwa chini ya kizingiti cha kati ni ugumu mdogo; kuanzia kizingiti cha juu ni ugumu mkubwa. Acha tupu kwa chaguo la msingi (2000 na 16000).",
-    "hardCapWarning": "Tokeni za juu za pato ni kikomo kigumu: majibu marefu kuliko kikomo hukatwa (finish_reason length / stop_reason max_tokens). Kwenye Anthropic pia hudhibiti kufikiri.",
-    "invalidMax": "Max tokeo la tokeni lazima liwe namba kamili kati ya {{min}} na {{max}}.",
-    "invalidThresholds": "Kizingiti cha kati lazima kiwe chini ya kizingiti cha juu.",
+    "thresholdsHint": "Tokeni za ingizo zilizokadiriwa chini ya kizingiti cha Kati ni ugumu Chini; kuanzia kizingiti cha Juu ni Juu. Acha tupu kwa chaguo-msingi (2000 na 16000).",
+    "hardCapWarning": "Max tokeo la tokeni ni ukomo mgumu: majibu marefu kuliko ukomo yanakatwa (finish_reason length / stop_reason max_tokens). Kwa Anthropic pia inazuia thinking.",
+    "invalidMax": "Max tokeo la tokeni lazima iwe nambari kamili kati ya {{min}} na {{max}}.",
+    "invalidThresholds": "Kizingiti cha Kati lazima kiwe chini kuliko kizingiti cha Juu.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Chini",
+      "medium": "Kati",
+      "high": "Juu"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Jitihada",
       "maxOutputTokens": "Max tokeo la tokeni",
-      "verbosity": "Verbosity"
+      "verbosity": "Urefu wa maelezo"
     },
     "reason": {
       "client_kept": "thamani ya mteja imehifadhiwa",
-      "unsupported": "haitekelezwi na modeli",
-      "invalid": "thamani si sahihi"
+      "unsupported": "haiungi mkono na modeli",
+      "invalid": "thamani batili"
     },
     "trace": {
       "title": "USANIDI WA SIMU",
-      "tier": "tier",
+      "tier": "ngazi",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "wasifu"
       },
-      "inputTokens": "Tokeni za ingizo (kadiriwa)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Tokeni za ingizo (kadirio)",
+      "tools": "Zana",
+      "messages": "Ujumbe",
+      "thresholds": "Vizingiti",
+      "desired": "Imewekwa",
+      "skipped": "Imeachwa",
       "none": "hakuna mipangilio",
-      "yes": "yes",
-      "no": "no",
+      "yes": "ndio",
+      "no": "hapana",
       "policyStatus": {
-        "failed": "imefeli",
-        "timeout": "imepita muda"
+        "failed": "imeshindwa",
+        "timeout": "muda umekwisha"
       },
-      "policyWeight": "uzito {{weight}}",
-      "fallback": "Hakuna sera iliyojibu: kiwango cha input-token kilitumika."
+      "policyWeight": "uzani {{weight}}",
+      "fallback": "Hakuna sera iliyojibu: ngazi kulingana na tokeni za ingizo ilitumika.",
+      "outputTokens": "Tokeni za pato zilizotakiwa",
+      "outputThresholds": "Vizingiti vya pato",
+      "modeValues": "hali ya juu",
+      "proposal": "Pendekezo",
+      "adjusted": {
+        "clamped": "imewekwa ndani ya anuwai",
+        "rejected": "imekataliwa",
+        "not_managed": "imepuuzwa (haidhibitiwi)"
+      },
+      "valuesCombined": "Imechanganywa kutoka kwa sera",
+      "warning": {
+        "low_tier_high_effort": "Ngazi Chini na Jitihada Juu: ilitekelezwa, haikuzuiliwa. Angalia mapendekezo ya hali ya juu au safu za ngazi."
+      }
     },
     "editProfile": "Hariri wasifu",
-    "clientPolicyHint": "Imezimwa: thamani ambayo mteja tayari anatuma huhifadhiwa. Imewashwa: thamani ya router huichukua nafasi.",
+    "clientPolicyHint": "Zima: thamani ambayo mteja tayari ametuma inahifadhiwa. Washa: thamani ya Router inachukua nafasi yake.",
     "error": {
-      "invalid_max_output_tokens": "Tokeni za juu za pato lazima ziwe nambari kamili kati ya {{min}} na {{max}}.",
-      "invalid_thresholds": "Kizingiti cha wastani lazima kiwe chini ya kizingiti cha juu.",
-      "duplicate_policy": "Kila sera inaweza kuonekana mara moja pekee.",
-      "policy_model_required": "Chagua Mfano kwa kila sera inayotumia model iliyowezeshwa.",
-      "invalid_policy_timeout": "Muda wa kusubiri lazima uwe kati ya 500 na 60000 ms."
+      "invalid_max_output_tokens": "Max tokeo la tokeni lazima iwe nambari kamili kati ya {{min}} na {{max}}.",
+      "invalid_thresholds": "Kizingiti cha Kati lazima kiwe chini kuliko kizingiti cha Juu.",
+      "duplicate_policy": "Kila sera inaweza kuonekana mara moja tu.",
+      "policy_model_required": "Chagua modeli kwa kila sera inayotegemea modeli iliyowashwa.",
+      "invalid_policy_timeout": "Muda wa kusubiri lazima uwe kati ya 500 na 60000 ms.",
+      "invalid_policy_mode": "Hali ya juu inapatikana tu kwa sera zinazoendeshwa na modeli."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Usanidi wa simu huamua JINSI modeli iliyochaguliwa inavyoitwa: Jitihada, Max tokeo la tokeni na Urefu wa maelezo, kulingana na ukubwa uliokadiriwa wa kila ombi.",
+      "notPolicy": "Haisi sera ya njia (sera huamua IPI modeli itajibu) na si otomatiki: haitafanya chochote hadi utaifungua na kujaza angalau mpangilio mmoja hapa chini. Kwa chaguo-msingi imezimwa.",
+      "when": "Tumia kuweka maombi mafupi yenye gharama nafuu na haraka, na kutoa nafasi zaidi kwa maombi marefu au yanayotumia zana."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Kila ombi linawekwa katika ngazi kulingana na tokeni za ingizo zilizokadiriwa: Chini chini ya {{mediumFromTokens}}, Kati kuanzia {{mediumFromTokens}} (au ombi lolote lenye zana), Juu kuanzia {{highFromTokens}}. Mipangilio ya ngazi hiyo inatumika kwa simu.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Chini ya {{mediumFromTokens}} tokeni, hakuna zana",
+      "medium": "Kuanzia {{mediumFromTokens}} tokeni, au ikiwa kuna zana",
+      "high": "Kuanzia {{highFromTokens}} tokeni"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Mfano: mteja anatuma Max tokeo la tokeni 1000 na ngazi inasema 512. Zima: 1000 inatumwa (mteja anashinda). Washa: 512 inatumwa (Router anashinda).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Maonyesho ya awali yanatumia sera ya input-token pekee: sera zenye msingi wa model zinakusoma ombi halisi na hazijadhibitiwi hapa."
+      "title": "Mapitio",
+      "tokens": "Tokeni za ingizo za ombi la mfano",
+      "tokensUnit": "tokeni za ingizo",
+      "tools": "ikiwa na zana",
+      "invalid": "Weka idadi ya tokeni, 0 au zaidi.",
+      "result": "Ombi la {{tokens}} tokeni ni Ngazi {{tier}}. Limeitwa kwa:",
+      "mechanicalOnly": "Mapitio yanatumia tu vizingiti vya tokeni: sera zinazotegemea modeli (katika mode zote) husoma ombi halisi na hazijasimuliwa hapa. Jaribu katika Uwanja wa michezo na zikague katika Matumizi.",
+      "outputTokens": "Tokeni za pato zilizotakiwa na ombi la mfano",
+      "outputTokensPlaceholder": "hiari",
+      "outputTokensUnit": "tokeni za pato zilizotakiwa"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Ngazi Chini inaomba Jitihada Juu, ambayo ni kinyume na kusudi la Chini. Hakikisha hili ndilo lililokusudiwa.",
+      "tier_inverted": "{{setting}}: {{lower}} imewekwa juu kuliko {{higher}}. Maombi madogo yanapata zaidi kuliko makubwa. Hakikisha hili ndilo lililokusudiwa.",
+      "values_nothing_to_propose": "{{policy}} iko katika hali ya juu, lakini hakuna safu ya ngazi yenye thamani: hakuna la kupendekeza, kwa hivyo inachagua ngazi tu.",
+      "values_single_cap": "{{policy}} iko katika hali ya juu, lakini ngazi moja tu imeweka Max tokeo la tokeni ({{value}}): modeli haiwezi kuibadilisha."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Ili kuona kwamba inafanya kazi, fungua simu katika Matumizi: maelezo ya simu yanaonyesha ngazi, chanzo (Router au wasifu) na mipangilio iliyotumika au iliyokwepa, na kiingizo cha ufuatiliaji \"router:call-config\" kinaonyesha jinsi ngazi ilivyotamkwa.",
+    "evidenceLink": "Fungua simu za Router hii katika Matumizi",
     "policies": {
-      "title": "Miongozo inayoamua ugumu",
-      "intro": "Kama sera za routing, hizi zinaunda orodha iliyo na mpangilio: ya mwanzo ina uzito mkubwa zaidi, ya mwisho ndogo zaidi. Zote zilizowezeshwa hufanya kazi kwa pamoja, kisha majibu yao yanachanganywa kwa alama zenye uzito sawa na ile inayotumiwa na routing.",
+      "title": "Sera zinazohamua ugumu",
+      "intro": "Kama sera za njia, hizi zinaunda orodha iliyopangwa: ya kwanza ina uzito mkubwa zaidi, ya mwisho mdogo. Zote zilizowashwa zinaendesha kwa wakati mmoja, kisha majibu yao yameunganishwa kwa alama za uzani ambazo njia hutumia.",
       "type": {
-        "tokens": "Tokens za ingizo",
-        "llm": "Mfano mdogo wa chat",
-        "decision": "Mfano wa uamuzi"
+        "tokens": "Tokeni za ingizo",
+        "llm": "Modeli ndogo ya mazungumzo",
+        "decision": "Modeli ya uamuzi"
       },
       "hint": {
-        "tokens": "Kiufundi: Inahesabu tokens za ingizo zinazokadiriwa dhidi ya viwango viwili vilivyo hapa chini. Mara moja, bila malipo, na daima msingi salama.",
-        "llm": "Mfano mdogo na wa haraka wa chat husoma ombi na kupendekeza ugumu. Inagharimu wito wa ziada mmoja (unaonekana katika Usage na katika trace). Swali fupi linaweza bado kuhitaji ufahamu mkubwa: sera hii inaona hilo.",
-        "decision": "Sera ya uamuzi (si mfano wa chat) inachagua ombi. Inagharama nafuu na haraka zaidi kuliko mfano wa chat."
+        "tokens": "Kimfumo: huhesabu tokeni za ingizo zilizokadiriwa dhidi ya vizingiti viwili hapa chini. Mara moja, bila gharama, na daima msingi salama.",
+        "llm": "Modeli ndogo ya mazungumzo, haraka, husoma ombi na kupendekeza ugumu. Inagharimu simu moja ya ziada (inaonekana katika Matumizi na katika kiingizo cha ufuatiliaji). Swali fupi bado linaweza kuhitaji fikra nyingi: sera hii inaona hilo.",
+        "decision": "Modeli ya uamuzi (si modeli ya mazungumzo) inaainisha ombi. Nafuu na haraka kuliko modeli ya mazungumzo."
       },
-      "model": "Mfano",
-      "modelPlaceholder": "Chagua Mfano",
-      "timeout": "Subiri hadi (ms)",
-      "moveUp": "Sogeza {{name}} juu",
-      "moveDown": "Sogeza {{name}} chini",
-      "combine": "Sera inayoshindwa au kujibu kwa kuchelewa sana haitachukuliwa: ombi halitachunguzwa, na bila jibu linalofaa, kiwango cha input-token kinatumika."
-    }
+      "model": "Modeli",
+      "modelPlaceholder": "Chagua modeli",
+      "timeout": "Subiri kwa muda wa juu (ms)",
+      "moveUp": "Hamisha {{name}} juu",
+      "moveDown": "Hamisha {{name}} chini",
+      "combine": "Sera inayoshindwa au kujibu kuchelewa imeachwa nje: ombi halatupwi kamwe, na bila jibu linalotumika ngazi ya tokeni za ingizo inatumika.",
+      "mode": "Hali ya juu: modeli inapendekeza thamani",
+      "modeHint": {
+        "tier": "Zima: modeli huchagua ngazi, na thamani ni zile za nguzo za ngazi hapa chini.",
+        "values": "Washa: modeli pia inapendekeza Jitihada, Max tokeo la tokeni na Urefu wa maelezo, ndani ya anuwai ya thamani ulizojaza kwenye nguzo za ngazi. Mapendekezo huunganishwa na sera nyingine kwa nafasi, kama ngazi."
+      },
+      "modeRange": "Max tokeo la tokeni kati ya {{min}} na {{max}}."
+    },
+    "mediumFromOutputTokens": "Kati kuanzia (tokeni za pato zilizotakiwa)",
+    "highFromOutputTokens": "Juu kuanzia (tokeni za pato zilizotakiwa)",
+    "outputThresholdUnused": "Haijatumiwa",
+    "outputThresholdsHint": "Hiari. Zinahesabu tokeni za pato ambazo mteja anaomba (Max tokeo la tokeni): ngazi ya juu kati ya ingizo na pato ndiyo inatawala. Acha tupu ili kuhesabu tokeni za ingizo pekee.",
+    "howTierOutput": "Tokeni za pato ambazo mteja anaomba pia huzingatiwa ({{rules}} tokeni za pato). Ngazi ya juu kati ya ngazi hizo mbili ndiyo inatumiwa.",
+    "valuesCombined": "Thamani zimeunganishwa kutoka kwa sera"
   },
   "privacy": {
     "title": "Faragha",

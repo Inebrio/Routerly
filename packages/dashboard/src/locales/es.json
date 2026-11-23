@@ -1359,6 +1359,45 @@
       "audit": "Registro de auditoría",
       "about": "Acerca de",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Inicio de sesión único (OIDC)",
+      "intro": "Permita que las personas inicien sesión con su proveedor de identidad. Las cuentas se crean en el primer inicio de sesión; el rol y los enrutadores provienen de los grupos que envía el proveedor. Las cuentas locales siguen funcionando.",
+      "enabled": "Activar el inicio de sesión único",
+      "enabledHint": "Añade un botón “Iniciar sesión con inicio de sesión único” a la página de inicio de sesión.",
+      "issuer": "URL del emisor",
+      "clientId": "ID de cliente",
+      "clientSecret": "Secreto del cliente",
+      "secretKept": "Guardado — déjelo vacío para conservarlo",
+      "secretNone": "Ninguno (cliente público, PKCE)",
+      "removeSecret": "Eliminar el secreto guardado",
+      "redirectUri": "URI de redirección",
+      "redirectUriHint": "Registre esta dirección en el proveedor de identidad como redirección permitida.",
+      "groupsClaim": "Claim de grupos",
+      "groupsClaimHint": "Claim del token ID que enumera los grupos del usuario.",
+      "defaultRole": "Rol cuando ningún grupo coincide",
+      "defaultRoleNone": "Ninguno — rechazar el inicio de sesión",
+      "defaultRoleHint": "Si se define un rol, los usuarios sin ningún grupo asignado lo reciben en todos los enrutadores.",
+      "mappings": "Asignación de grupos",
+      "mappingsHint": "La primera regla que coincide otorga el rol; todas las reglas que coinciden en conjunto otorgan los enrutadores. Una regla sin enrutador otorga todos los enrutadores. El rol y los enrutadores se actualizan en cada inicio de sesión.",
+      "noMappings": "Aún no hay reglas: nadie puede iniciar sesión a menos que se defina un rol predeterminado.",
+      "group": "Grupo del proveedor de identidad",
+      "role": "Rol",
+      "allRouters": "Todos los enrutadores",
+      "addRule": "Añadir regla",
+      "removeRule": "Eliminar la regla de {{group}}",
+      "save": "Guardar",
+      "test": "Probar la conexión",
+      "saved": "Se guardó la configuración del inicio de sesión único.",
+      "testOk": "{{issuer}} responde y publica un documento de descubrimiento válido.",
+      "errors": {
+        "loadFailed": "No se pudo cargar la configuración del inicio de sesión único",
+        "saveFailed": "No se pudo guardar la configuración del inicio de sesión único",
+        "testFailed": "No se pudo contactar con el proveedor de identidad"
+      },
+      "sessionMaxHours": "Duración de la sesión (horas)",
+      "sessionMaxHoursHint": "Pasadas estas horas desde el inicio de sesión en el proveedor de identidad, las personas deben iniciar sesión allí de nuevo. Los cambios y bajas de grupos en el proveedor se aplican entonces (la sesión ya abierta puede durar hasta una hora más). De 1 a 720.",
+      "publicUrlWarning": "La URI de redirección usa localhost, pero no está en esta máquina. Defina primero la URL pública en Configuración › General (CLI: routerly service configure --public-url) y después registre en el proveedor de identidad la URI de redirección que se muestra aquí."
     }
   },
   "routers": {
@@ -1402,7 +1441,7 @@
         "users": "Usuarios",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Configuración de la llamada"
       },
       "backToRouters": "Volver a Enrutadores",
       "backToRoutersTitle": "Volver a enrutadores",
@@ -2055,10 +2094,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Guardar configuración de la llamada",
+      "saving": "Guardando...",
+      "saved": "Guardado",
+      "saveFailed": "Error al guardar la configuración de la llamada"
     }
   },
   "connections": {
@@ -2792,6 +2831,18 @@
       "verify": "Verificar",
       "useAuthenticatorInstead": "Usar la app de autenticación en su lugar",
       "useBackupInstead": "Usar un código de respaldo en su lugar"
+    },
+    "sso": {
+      "button": "Iniciar sesión con inicio de sesión único",
+      "or": "o",
+      "failed": "Error en el inicio de sesión único",
+      "errors": {
+        "sso_unreachable": "El proveedor de identidad no responde. Inténtelo de nuevo en unos minutos o contacte con su administrador.",
+        "sso_no_group": "Sus grupos del proveedor de identidad no están asignados a ningún rol. Pida a su administrador que le dé acceso.",
+        "sso_disabled": "El inicio de sesión único no está activado.",
+        "sso_reauth_required": "Su sesión de inicio de sesión único ha terminado. Vuelva a iniciar sesión con su proveedor de identidad.",
+        "account_suspended": "Esta cuenta está suspendida: sus grupos del proveedor de identidad ya no coinciden con ningún rol. Consulte a su administrador."
+      }
     }
   },
   "setup": {
@@ -3264,7 +3315,11 @@
     "errors": {
       "loadFailed": "No se pudieron cargar los usuarios",
       "addFailed": "Error"
-    }
+    },
+    "ssoBadge": "Inicio de sesión único",
+    "ssoBadgeHint": "Creada mediante inicio de sesión único: no puede iniciar sesión con contraseña.",
+    "suspendedBadge": "Suspendida",
+    "suspendedHint": "Sus grupos del proveedor de identidad ya no coinciden con ningún rol. No puede usar Routerly hasta que vuelva a iniciar sesión con un grupo asignado."
   },
   "userEdit": {
     "title": "Editar usuario",
@@ -3279,7 +3334,9 @@
     "errors": {
       "loadFailed": "No se pudo cargar el usuario",
       "saveFailed": "No se pudo guardar"
-    }
+    },
+    "ssoManaged": "Esta cuenta se gestiona mediante inicio de sesión único. El correo electrónico, el rol y los enrutadores siguen los grupos del proveedor de identidad en cada inicio de sesión; cambie la asignación de grupos en Configuración › Seguridad.",
+    "suspended": "Esta cuenta está suspendida: el último inicio de sesión único fue rechazado porque sus grupos no coinciden con ningún rol. El rol y los enrutadores mostrados son los últimos conocidos. Volverá a funcionar tras el próximo inicio de sesión único correcto."
   },
   "roles": {
     "toolbarTitle": "Gestiona roles y permisos. Los roles integrados no se pueden modificar.",
@@ -3504,21 +3561,21 @@
   "callConfig": {
     "title": "Configuración de la llamada",
     "hint": "Deja que el router fije el esfuerzo, los tokens máximos de salida y la verbosidad de cada solicitud según su complejidad estimada. Desactivada por defecto: si está apagada, la llamada al proveedor no cambia.",
-    "fromProfileHint": "Se muestra la configuración del perfil de enrutamiento asignado. Edítala en la página del perfil.",
-    "enable": "Activar la configuración de la llamada",
-    "disabled": "La configuración de la llamada está desactivada. Las solicitudes se reenvían con los parámetros del cliente.",
+    "fromProfileHint": "Mostrando la configuración del perfil de enrutamiento asignado. Edítalo en la página del perfil.",
+    "enable": "Habilitar Configuración de la llamada",
+    "disabled": "La Configuración de la llamada está desactivada. Las solicitudes se reenvían con los parámetros que envió el cliente.",
     "fromProfile": "Del perfil",
     "tierColumn": "Complejidad",
-    "unset": "No definido",
+    "unset": "No establecido",
     "clientPolicy": "Reemplazar el valor del cliente para",
-    "keep": "Mantener el valor del cliente",
-    "override": "Sobrescribir con el valor del router",
-    "mediumFromTokens": "Medio desde (tokens de entrada)",
-    "highFromTokens": "Alto desde (tokens de entrada)",
-    "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalo vacío para los valores por defecto (2000 y 16000).",
-    "hardCapWarning": "Los tokens máximos de salida son un límite estricto: las respuestas más largas se cortan (finish_reason length / stop_reason max_tokens). En Anthropic también limita el thinking.",
-    "invalidMax": "Los tokens máximos de salida deben ser un entero entre {{min}} y {{max}}.",
-    "invalidThresholds": "El umbral medio debe ser menor que el alto.",
+    "keep": "Mantener valor del cliente",
+    "override": "Sobrescribir con valor del Router",
+    "mediumFromTokens": "Media desde (tokens de entrada)",
+    "highFromTokens": "Alta desde (tokens de entrada)",
+    "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalos vacíos para los valores por defecto (2000 y 16000).",
+    "hardCapWarning": "Tokens máximos de salida es un límite estricto: las respuestas más largas que el límite se cortan (finish_reason length / stop_reason max_tokens). En Anthropic también limita thinking.",
+    "invalidMax": "Tokens máximos de salida debe ser un entero entre {{min}} y {{max}}.",
+    "invalidThresholds": "El umbral medio debe ser menor que el umbral alto.",
     "tier": {
       "low": "Baja",
       "medium": "Media",
@@ -3530,89 +3587,120 @@
       "verbosity": "Verbosidad"
     },
     "reason": {
-      "client_kept": "valor del cliente conservado",
-      "unsupported": "no admitido por el modelo",
-      "invalid": "valor no válido"
+      "client_kept": "valor del cliente mantenido",
+      "unsupported": "no compatible con el modelo",
+      "invalid": "valor inválido"
     },
     "trace": {
-      "title": "CONFIGURACIÓN DE LLAMADA",
+      "title": "CONFIGURACIÓN DE LA LLAMADA",
       "tier": "nivel",
       "source": {
         "router": "router",
         "profile": "perfil"
       },
-      "inputTokens": "Tokens de entrada (est.)",
+      "inputTokens": "Tokens de entrada (estim.)",
       "tools": "Herramientas",
       "messages": "Mensajes",
       "thresholds": "Umbrales",
       "desired": "Configurado",
-      "skipped": "omitidos",
+      "skipped": "omitido",
       "none": "sin ajustes",
       "yes": "sí",
       "no": "no",
       "policyStatus": {
-        "failed": "fallido",
-        "timeout": "expirado"
+        "failed": "falló",
+        "timeout": "agotó el tiempo"
       },
       "policyWeight": "peso {{weight}}",
-      "fallback": "Ninguna política respondió: se utilizó el nivel de tokens de entrada."
+      "fallback": "Ninguna política respondió: se usó el nivel por tokens de entrada.",
+      "outputTokens": "Tokens de salida solicitados",
+      "outputThresholds": "Umbrales de salida",
+      "modeValues": "modo avanzado",
+      "proposal": "Propuesta",
+      "adjusted": {
+        "clamped": "ajustado al rango",
+        "rejected": "rechazado",
+        "not_managed": "ignorado (no gestionado)"
+      },
+      "valuesCombined": "Combinado desde las políticas",
+      "warning": {
+        "low_tier_high_effort": "Nivel Baja con Esfuerzo Alta: aplicado, no bloqueado. Revisa las propuestas en modo avanzado o las columnas del nivel."
+      }
     },
     "editProfile": "Editar perfil",
-    "clientPolicyHint": "Desactivado: se conserva el valor que el cliente ya envía. Activado: lo reemplaza el valor del enrutador.",
+    "clientPolicyHint": "Desactivado: se mantiene un valor que el cliente ya envía. Activado: el valor del Router lo reemplaza.",
     "error": {
-      "invalid_max_output_tokens": "El máximo de tokens de salida debe ser un entero entre {{min}} y {{max}}.",
+      "invalid_max_output_tokens": "Tokens máximos de salida debe ser un entero entre {{min}} y {{max}}.",
       "invalid_thresholds": "El umbral medio debe ser menor que el umbral alto.",
       "duplicate_policy": "Cada política puede aparecer solo una vez.",
-      "policy_model_required": "Elija un modelo para cada política basada en modelo habilitada.",
-      "invalid_policy_timeout": "El tiempo de espera debe estar entre 500 y 60000 ms."
+      "policy_model_required": "Elige un modelo para cada política basada en modelo habilitada.",
+      "invalid_policy_timeout": "El tiempo de espera debe estar entre 500 y 60000 ms.",
+      "invalid_policy_mode": "El modo avanzado está disponible solo para las políticas basadas en modelo."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "La Configuración de la llamada decide CÓMO se invoca el modelo elegido: esfuerzo de razonamiento, tokens máximos de salida y verbosidad, según el tamaño estimado de cada solicitud.",
+      "notPolicy": "No es una política de enrutamiento (las políticas eligen QUÉ modelo responde) y no es automática: no hace nada hasta que la habilites y completes al menos un ajuste abajo. Está desactivada por defecto.",
+      "when": "Úsala para mantener las solicitudes cortas baratas y rápidas, y dar más margen a las solicitudes largas o que usan herramientas."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Cada solicitud se coloca en un nivel según sus tokens de entrada estimados: Baja por debajo de {{mediumFromTokens}}, Media desde {{mediumFromTokens}} (o cualquier solicitud con herramientas), Alta desde {{highFromTokens}}. Se aplican los ajustes de ese nivel a la llamada.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Por debajo de {{mediumFromTokens}} tokens, sin herramientas",
+      "medium": "Desde {{mediumFromTokens}} tokens, o con herramientas",
+      "high": "Desde {{highFromTokens}} tokens"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Ejemplo: el cliente envía max tokens 1000 y el nivel indica 512. Desactivado: se envía 1000 (gana el cliente). Activado: se envía 512 (gana el Router).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "La vista previa usa solo la política de input-token: las políticas basadas en modelo leen la solicitud real y no se simulan aquí."
+      "title": "Vista previa",
+      "tokens": "Tokens de entrada de la solicitud de ejemplo",
+      "tokensUnit": "tokens de entrada",
+      "tools": "con herramientas",
+      "invalid": "Introduce un número de tokens, 0 o más.",
+      "result": "Una solicitud de {{tokens}} tokens está en el nivel {{tier}}. Se invoca con:",
+      "mechanicalOnly": "La vista previa usa solo los umbrales de tokens: las políticas basadas en modelo (en ambos modos) leen la solicitud real y no se simulan aquí. Pruébalas en el Playground y revísalas en Uso.",
+      "outputTokens": "Tokens de salida solicitados por la solicitud de ejemplo",
+      "outputTokensPlaceholder": "opcional",
+      "outputTokensUnit": "tokens de salida solicitados"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "El nivel Baja pide Esfuerzo Alta, que es lo opuesto a lo que busca Baja. Comprueba que esto sea intencionado.",
+      "tier_inverted": "{{setting}}: {{lower}} está configurado por encima de {{higher}}. Las solicitudes más pequeñas reciben más que las más grandes. Comprueba que esto sea intencionado.",
+      "values_nothing_to_propose": "{{policy}} está en modo avanzado, pero ninguna columna de nivel tiene un valor: no hay nada que proponer, así que solo elige el nivel.",
+      "values_single_cap": "{{policy}} está en modo avanzado, pero solo un nivel establece tokens máximos de salida ({{value}}): el modelo no puede cambiarlo."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "Para ver que funciona, abre las llamadas en Uso: el detalle de la llamada muestra el nivel, la fuente (Router o perfil) y los ajustes aplicados u omitidos, y la entrada de traza \"router:call-config\" muestra cómo se decidió el nivel.",
+    "evidenceLink": "Abrir las llamadas de este Router en Uso",
     "policies": {
       "title": "Políticas que deciden la complejidad",
-      "intro": "Al igual que las políticas de enrutamiento, estas forman una lista ordenada: la primera pesa más, la última menos. Todas las políticas habilitadas se ejecutan en paralelo, y luego sus respuestas se combinan con la misma puntuación ponderada que usa el enrutamiento.",
+      "intro": "Como las políticas de enrutamiento, forman una lista ordenada: la primera tiene más peso, la última menos. Todas las habilitadas se ejecutan en paralelo y luego sus respuestas se combinan con la misma puntuación ponderada que usa el enrutamiento.",
       "type": {
         "tokens": "Tokens de entrada",
         "llm": "Modelo de chat pequeño",
         "decision": "Modelo de decisión"
       },
       "hint": {
-        "tokens": "Mecánico: cuenta los tokens de entrada estimados respecto a los dos umbrales a continuación. Instantáneo, gratis y siempre la base segura.",
-        "llm": "Un modelo de chat pequeño y rápido lee la solicitud y recomienda la complejidad. Cuesta una llamada adicional (visible en Usage y en la traza). Una pregunta corta aún puede requerir mucho razonamiento: esta política lo detecta.",
-        "decision": "Un modelo de decisión (no es un modelo de chat) clasifica la solicitud. Más barato y más rápido que un modelo de chat."
+        "tokens": "Mecánico: cuenta los tokens de entrada estimados contra los dos umbrales abajo. Instantáneo, gratuito y siempre la base segura.",
+        "llm": "Un modelo de chat pequeño y rápido lee la solicitud y recomienda la complejidad. Tiene el coste de una llamada extra (visible en Uso y en la traza). Una pregunta corta aún puede necesitar mucho razonamiento: esta política lo detecta.",
+        "decision": "Un modelo de decisión (no de chat) clasifica la solicitud. Más barato y rápido que un modelo de chat."
       },
       "model": "Modelo",
-      "modelPlaceholder": "Elegir un modelo",
-      "timeout": "Espera como máximo (ms)",
+      "modelPlaceholder": "Elige un modelo",
+      "timeout": "Esperar como máximo (ms)",
       "moveUp": "Mover {{name}} hacia arriba",
       "moveDown": "Mover {{name}} hacia abajo",
-      "combine": "Una política que falle o responda demasiado tarde se excluye: la solicitud nunca falla, y si no hay una respuesta utilizable se utiliza el nivel de tokens de entrada."
-    }
+      "combine": "Una política que falla o responde demasiado tarde se deja fuera: la solicitud nunca falla, y sin respuesta usable se usa el nivel por tokens de entrada.",
+      "mode": "Modo avanzado: el modelo propone los valores",
+      "modeHint": {
+        "tier": "Desactivado: el modelo elige el nivel, y los valores son los de las columnas de nivel abajo.",
+        "values": "Activado: el modelo también propone esfuerzo, tokens máximos de salida y verbosidad, dentro del rango de los valores que hayas rellenado en las columnas del nivel. Las propuestas se combinan con las de las otras políticas por posición, como el nivel."
+      },
+      "modeRange": "Tokens máximos de salida entre {{min}} y {{max}}."
+    },
+    "mediumFromOutputTokens": "Media desde (tokens de salida solicitados)",
+    "highFromOutputTokens": "Alta desde (tokens de salida solicitados)",
+    "outputThresholdUnused": "No usado",
+    "outputThresholdsHint": "Opcional. Cuentan los tokens de salida que pide el cliente (max tokens): gana el nivel más alto entre entrada y salida. Déjalos vacíos para contar solo los tokens de entrada.",
+    "howTierOutput": "También cuentan los tokens de salida que pide el cliente ({{rules}} tokens de salida). Se usa el nivel más alto de los dos.",
+    "valuesCombined": "valores combinados desde las políticas"
   },
   "privacy": {
     "title": "Privacidad",

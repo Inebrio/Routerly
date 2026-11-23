@@ -212,7 +212,7 @@ export {
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, listedPrice,
   isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
 } from './types/config.js';
-export type { CatalogSyncSummary } from './types/config.js';
+export type { CatalogSyncSummary, SsoConfig, SsoGroupMapping } from './types/config.js';
 export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
 export { PROVIDERS } from './types/config.js';
@@ -220,11 +220,11 @@ export { PROVIDERS } from './types/config.js';
 // Call configuration (effort / max output tokens / verbosity by request complexity)
 export {
   CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS,
-  validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, DEFAULT_CALL_POLICIES, effectiveCallPolicies, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, callSettingSupport, defaultCallSettingSupport,
+  validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, DEFAULT_CALL_POLICIES, effectiveCallPolicies, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport,
 } from './types/config.js';
 export type {
   CallPolicy, CallPolicyType, CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
-  CallSkipReason, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning,
+  CallSkipReason, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallPolicyMode, CallValueRanges, CallValueAdjust,
 } from './types/config.js';
 export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterProfileRef } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';

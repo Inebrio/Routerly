@@ -1359,6 +1359,45 @@
       "audit": "Revisionslog",
       "about": "Om",
       "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "Enkeltlogin (OIDC)",
+      "intro": "Lad folk logge ind via jeres identitetsudbyder. Konti oprettes ved første login; rolle og routere kommer fra de grupper, udbyderen sender. Lokale konti fungerer fortsat.",
+      "enabled": "Aktivér enkeltlogin",
+      "enabledHint": "Tilføjer en knap “Log ind med enkeltlogin” på login-siden.",
+      "issuer": "Udsteder-URL",
+      "clientId": "Klient-ID",
+      "clientSecret": "Klienthemmelighed",
+      "secretKept": "Gemt — lad feltet stå tomt for at beholde den",
+      "secretNone": "Ingen (offentlig klient, PKCE)",
+      "removeSecret": "Fjern den gemte hemmelighed",
+      "redirectUri": "Omdirigerings-URI",
+      "redirectUriHint": "Registrér denne adresse hos identitetsudbyderen som en tilladt omdirigering.",
+      "groupsClaim": "Gruppe-claim",
+      "groupsClaimHint": "Claim i ID-tokenet, der angiver brugerens grupper.",
+      "defaultRole": "Rolle, når ingen gruppe matcher",
+      "defaultRoleNone": "Ingen — afvis login",
+      "defaultRoleHint": "Når en rolle er angivet, får brugere uden en tilknyttet gruppe den på alle routere.",
+      "mappings": "Gruppetilknytning",
+      "mappingsHint": "Den første matchende regel giver rollen; alle matchende regler tilsammen giver routerne. En regel uden router giver alle routere. Rolle og routere opdateres ved hvert login.",
+      "noMappings": "Ingen regler endnu: ingen kan logge ind, medmindre en standardrolle er angivet.",
+      "group": "Identitetsudbyderens gruppe",
+      "role": "Rolle",
+      "allRouters": "Alle routere",
+      "addRule": "Tilføj regel",
+      "removeRule": "Fjern reglen for {{group}}",
+      "save": "Gem",
+      "test": "Test forbindelsen",
+      "saved": "Indstillingerne for enkeltlogin er gemt.",
+      "testOk": "{{issuer}} svarer og udgiver et gyldigt discovery-dokument.",
+      "errors": {
+        "loadFailed": "Indstillingerne for enkeltlogin kunne ikke indlæses",
+        "saveFailed": "Indstillingerne for enkeltlogin kunne ikke gemmes",
+        "testFailed": "Identitetsudbyderen kunne ikke nås"
+      },
+      "sessionMaxHours": "Sessionslængde (timer)",
+      "sessionMaxHoursHint": "Efter så mange timer fra login hos identitetsudbyderen skal folk logge ind der igen. Gruppeændringer og fjernelser hos udbyderen træder i kraft på det tidspunkt (den allerede åbne session kan vare op til en time længere). Fra 1 til 720.",
+      "publicUrlWarning": "Omdirigerings-URI’en bruger localhost, men du er ikke på denne maskine. Angiv først den offentlige URL under Indstillinger › Generelt (CLI: routerly service configure --public-url), og registrér derefter den viste omdirigerings-URI hos identitetsudbyderen."
     }
   },
   "routers": {
@@ -1402,7 +1441,7 @@
         "users": "Brugere",
         "compactor": "Compactor",
         "rewrite": "Rewrite",
-        "callConfig": "Call settings"
+        "callConfig": "Opkaldskonfiguration"
       },
       "backToRouters": "Tilbage til routere",
       "backToRoutersTitle": "Tilbage til routere",
@@ -2055,10 +2094,10 @@
       }
     },
     "callConfig": {
-      "save": "Save call settings",
-      "saving": "Saving...",
-      "saved": "Saved",
-      "saveFailed": "Failed to save call settings"
+      "save": "Gem opkaldskonfiguration",
+      "saving": "Gemmer...",
+      "saved": "Gemt",
+      "saveFailed": "Kunne ikke gemme opkaldskonfigurationen"
     }
   },
   "connections": {
@@ -2792,6 +2831,18 @@
       "verify": "Bekræft",
       "useAuthenticatorInstead": "Brug autentificeringsapp i stedet",
       "useBackupInstead": "Brug en backupkode i stedet"
+    },
+    "sso": {
+      "button": "Log ind med enkeltlogin",
+      "or": "eller",
+      "failed": "Enkeltlogin mislykkedes",
+      "errors": {
+        "sso_unreachable": "Identitetsudbyderen svarer ikke. Prøv igen om nogle minutter, eller kontakt din administrator.",
+        "sso_no_group": "Dine grupper hos identitetsudbyderen er ikke knyttet til nogen rolle. Bed din administrator om at give dig adgang.",
+        "sso_disabled": "Enkeltlogin er ikke aktiveret.",
+        "sso_reauth_required": "Din enkeltlogin-session er udløbet. Log ind igen via din identitetsudbyder.",
+        "account_suspended": "Denne konto er suspenderet: dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Kontakt din administrator."
+      }
     }
   },
   "setup": {
@@ -3264,7 +3315,11 @@
     "errors": {
       "loadFailed": "Kunne ikke indlæse brugere",
       "addFailed": "Fejl"
-    }
+    },
+    "ssoBadge": "Enkeltlogin",
+    "ssoBadgeHint": "Oprettet via enkeltlogin: kan ikke logge ind med adgangskode.",
+    "suspendedBadge": "Suspenderet",
+    "suspendedHint": "Dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Den kan ikke bruge Routerly, før den logger ind igen med en tilknyttet gruppe."
   },
   "userEdit": {
     "title": "Rediger bruger",
@@ -3279,7 +3334,9 @@
     "errors": {
       "loadFailed": "Kunne ikke indlæse bruger",
       "saveFailed": "Kunne ikke gemme"
-    }
+    },
+    "ssoManaged": "Denne konto administreres via enkeltlogin. E-mail, rolle og routere følger identitetsudbyderens grupper ved hvert login; ændr gruppetilknytningen under Indstillinger › Sikkerhed.",
+    "suspended": "Denne konto er suspenderet: det seneste enkeltlogin blev afvist, fordi dens grupper ikke matcher nogen rolle. Den viste rolle og de viste routere er de senest kendte. Den fungerer igen efter næste vellykkede enkeltlogin."
   },
   "roles": {
     "toolbarTitle": "Administrer roller og tilladelser. Indbyggede roller kan ikke ændres.",
@@ -3506,113 +3563,144 @@
     "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke.",
     "fromProfileHint": "Viser konfigurationen for den tildelte routingprofil. Rediger den på profilsiden.",
     "enable": "Aktivér opkaldskonfiguration",
-    "disabled": "Opkaldskonfiguration er slået fra. Forespørgsler videresendes med de parametre, som klienten sendte.",
+    "disabled": "Opkaldskonfigurationen er slået fra. Anmodninger videresendes med de parametre, klienten sendte.",
     "fromProfile": "Fra profil",
-    "tierColumn": "Complexity",
+    "tierColumn": "Kompleksitet",
     "unset": "Ikke angivet",
     "clientPolicy": "Erstat klientens værdi for",
-    "keep": "Bevar klientværdi",
-    "override": "Overskriv med routerværdi",
-    "mediumFromTokens": "Medium fra (input tokens)",
-    "highFromTokens": "Høj fra (input tokens)",
-    "thresholdsHint": "Estimerede input tokens under middelgrænsen har lav kompleksitet; fra høj grænse er de høje. Lad være tom for standarderne (2000 og 16000).",
-    "hardCapWarning": "Maks. outputtokens er en hård grænse: svar, der er længere end grænsen, afkortes (finish_reason length / stop_reason max_tokens). Hos Anthropic begrænser den også thinking.",
-    "invalidMax": "Max output tokens skal være et heltal mellem {{min}} og {{max}}.",
-    "invalidThresholds": "Middelgrænsen skal være lavere end høj grænse.",
+    "keep": "Behold klientværdien",
+    "override": "Overskriv med Router-værdien",
+    "mediumFromTokens": "Mellem fra (indgående tokener)",
+    "highFromTokens": "Høj fra (indgående tokener)",
+    "thresholdsHint": "Estimerede indgående tokener under Mellem-tærsklen er lav kompleksitet; fra Høj-tærsklen er de høj. Lad stå tom for standardværdierne (2000 og 16000).",
+    "hardCapWarning": "Maks output-token er en hård grænse: svar, der er længere end grænsen, klippes (finish_reason length / stop_reason max_tokens). På Anthropic begrænser den også thinking.",
+    "invalidMax": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
+    "invalidThresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "Lav",
+      "medium": "Mellem",
+      "high": "Høj"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "Indsats",
       "maxOutputTokens": "Maks output-token",
-      "verbosity": "Verbosity"
+      "verbosity": "Detaljeringsgrad"
     },
     "reason": {
-      "client_kept": "klientværdi bevaret",
-      "unsupported": "understøttes ikke af modellen",
+      "client_kept": "klientværdien bevaret",
+      "unsupported": "ikke understøttet af modellen",
       "invalid": "ugyldig værdi"
     },
     "trace": {
-      "title": "OPKALDS KONFIGURATION",
-      "tier": "tier",
+      "title": "OPKALDSKONFIGURATION",
+      "tier": "niveau",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "profil"
       },
-      "inputTokens": "Input tokens (ansl.)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "Indgående tokener (est.)",
+      "tools": "Værktøjer",
+      "messages": "Beskeder",
+      "thresholds": "Tærskler",
+      "desired": "Konfigureret",
+      "skipped": "sprunget over",
       "none": "ingen indstillinger",
-      "yes": "yes",
-      "no": "no",
+      "yes": "ja",
+      "no": "nej",
       "policyStatus": {
-        "failed": "fejlet",
-        "timeout": "tidsudløbet"
+        "failed": "mislykkedes",
+        "timeout": "tidsoverskridelse"
       },
       "policyWeight": "vægt {{weight}}",
-      "fallback": "Ingen politik svarede: input-token-niveauet blev brugt."
+      "fallback": "Ingen politik svarede: niveauet baseret på indgående tokener blev brugt.",
+      "outputTokens": "Anmodede udgående tokener",
+      "outputThresholds": "Udgående tærskler",
+      "modeValues": "Avanceret tilstand",
+      "proposal": "Forslag",
+      "adjusted": {
+        "clamped": "bragt inden for intervallet",
+        "rejected": "afvist",
+        "not_managed": "ignoreret (ikke styret)"
+      },
+      "valuesCombined": "Kombineret fra politikkerne",
+      "warning": {
+        "low_tier_high_effort": "Niveauet Lav med Indsats Høj: anvendt, ikke blokeret. Tjek forslagene i avanceret tilstand eller niveau-kolonnerne."
+      }
     },
     "editProfile": "Rediger profil",
-    "clientPolicyHint": "Fra: en værdi, som klienten allerede sender, beholdes. Til: routerens værdi erstatter den.",
+    "clientPolicyHint": "Fra: en værdi, som klienten allerede sender, bevares. Til: Router-værdien erstatter den.",
     "error": {
-      "invalid_max_output_tokens": "Maks. outputtokens skal være et heltal mellem {{min}} og {{max}}.",
-      "invalid_thresholds": "Mellemgrænsen skal være lavere end højgrænsen.",
-      "duplicate_policy": "Hver politik kan kun forekomme én gang.",
-      "policy_model_required": "Vælg en model for hver aktiveret model-baseret politik.",
-      "invalid_policy_timeout": "Ventetiden skal være mellem 500 og 60000 ms."
+      "invalid_max_output_tokens": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
+      "invalid_thresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
+      "duplicate_policy": "Hver politik kan kun optræde én gang.",
+      "policy_model_required": "Vælg en model for hver aktiveret modelbaseret politik.",
+      "invalid_policy_timeout": "Ventetiden skal være mellem 500 og 60000 ms.",
+      "invalid_policy_mode": "Avanceret tilstand er kun tilgængelig for de modelbaserede politikker."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Opkaldskonfiguration bestemmer, HVORDAN den valgte model kaldes: Indsats, Maks output-token og Detaljeringsgrad, i henhold til den estimerede størrelse af hver anmodning.",
+      "notPolicy": "Det er ikke en routingpolitik (politikker vælger, HVILKEN model svarer) og det er ikke automatisk: det gør intet, før du aktiverer det og udfylder mindst én indstilling nedenfor. Det er som standard slået fra.",
+      "when": "Brug det til at holde korte anmodninger billige og hurtige, og for at give lange eller anmodninger, der bruger værktøjer, mere plads."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
+    "howTier": "Hver anmodning placeres i et niveau ud fra estimerede indgående tokener: Lav under {{mediumFromTokens}}, Mellem fra {{mediumFromTokens}} (eller enhver anmodning, der bruger værktøjer), Høj fra {{highFromTokens}}. Indstillingerne for det niveau anvendes på kaldet.",
     "tierRange": {
-      "low": "Below {{mediumFromTokens}} tokens, no tools",
-      "medium": "From {{mediumFromTokens}} tokens, or with tools",
-      "high": "From {{highFromTokens}} tokens"
+      "low": "Under {{mediumFromTokens}} indgående tokener, ingen værktøjer",
+      "medium": "Fra {{mediumFromTokens}} indgående tokener, eller med værktøjer",
+      "high": "Fra {{highFromTokens}} indgående tokener"
     },
-    "clientPolicyExample": "Example: the client sends max tokens 1000 and the tier says 512. Off: 1000 is sent (the client wins). On: 512 is sent (the router wins).",
+    "clientPolicyExample": "Eksempel: klienten sender max_tokens 1000 og niveauet siger 512. Fra: 1000 sendes (klienten vinder). Til: 512 sendes (Router vinder).",
     "preview": {
-      "title": "Preview",
-      "tokens": "Input tokens of the example request",
-      "tokensUnit": "input tokens",
-      "tools": "with tools",
-      "invalid": "Enter a number of tokens, 0 or more.",
-      "result": "A request of {{tokens}} tokens is Tier {{tier}}. It is called with:",
-      "mechanicalOnly": "Forhåndsvisningen bruger kun input-token-politikken: de modelbaserede politikker læser den virkelige anmodning og simuleres ikke her."
+      "title": "Forhåndsvisning",
+      "tokens": "Indgående tokener i eksempelanmodningen",
+      "tokensUnit": "indgående tokener",
+      "tools": "med værktøjer",
+      "invalid": "Indtast et antal tokener, 0 eller flere.",
+      "result": "En anmodning på {{tokens}} tokener er niveau {{tier}}. Den kaldes med:",
+      "mechanicalOnly": "Forhåndsvisningen bruger kun token-tærsklerne: de modelbaserede politikker (i begge tilstande) læser den rigtige anmodning og simuleres ikke her. Prøv dem i Playground og tjek dem i Forbrug.",
+      "outputTokens": "Udgående tokener anmodet af eksempelanmodningen",
+      "outputTokensPlaceholder": "valgfri",
+      "outputTokensUnit": "anmodede udgående tokener"
     },
     "warning": {
-      "low_tier_high_effort": "The Low tier asks for effort High, which is the opposite of what Low is for. Check that this is intended.",
-      "tier_inverted": "{{setting}}: {{lower}} is set higher than {{higher}}. Smaller requests get more than larger ones. Check that this is intended."
+      "low_tier_high_effort": "Niveauet Lav anmoder om Indsats Høj, hvilket er det modsatte af, hvad Lav er til. Tjek, at dette er tilsigtet.",
+      "tier_inverted": "{{setting}}: {{lower}} er indstillet højere end {{higher}}. Mindre anmodninger får mere end større. Tjek, at dette er tilsigtet.",
+      "values_nothing_to_propose": "{{policy}} er i avanceret tilstand, men ingen niveau-kolonne har en værdi: der er intet at foreslå, så den vælger kun niveauet.",
+      "values_single_cap": "{{policy}} er i avanceret tilstand, men kun ét niveau sætter Maks output-token ({{value}}): modellen kan ikke ændre det."
     },
-    "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
-    "evidenceLink": "Open this router's calls in Usage",
+    "evidence": "For at se, at det virker, åbn kald i Forbrug: kaldets detaljer viser niveauet, kilden (Router eller profil) og de indstillinger, der blev anvendt eller sprunget over, og sporingselementet \"router:call-config\" viser, hvordan niveauet blev besluttet.",
+    "evidenceLink": "Åbn kald for denne Router i Forbrug",
     "policies": {
-      "title": "Politikker der bestemmer kompleksiteten",
-      "intro": "Ligesom routingpolitikkerne danner disse en ordnet liste: den første vejer mest, den sidste mindst. Alle de aktiverede køres parallelt, og deres svar kombineres derefter med den samme vægtede score, som routing bruger.",
+      "title": "Politikker, der bestemmer kompleksiteten",
+      "intro": "Ligesom Routing-politikkerne danner disse en ordnet liste: den første vejer mest, den sidste mindst. Alle aktiverede kører parallelt; deres svar kombineres derefter med den samme vægtede scoring, som Routing bruger.",
       "type": {
-        "tokens": "Indgangstokens",
-        "llm": "Lille chat-model",
+        "tokens": "Indgående tokener",
+        "llm": "Lille chatmodel",
         "decision": "Beslutningsmodel"
       },
       "hint": {
-        "tokens": "Mekanisk: tæller de estimerede input-tokenene imod de to tærskler nedenfor. Øjeblikkelig, gratis og altid den sikre base.",
-        "llm": "En lille, hurtig chat-model læser anmodningen og anbefaler kompleksiteten. Den koster et ekstra kald (synligt i Usage og i sporet). Et kort spørgsmål kan stadig kræve meget ræsonnement: denne politik ser det.",
-        "decision": "En beslutningsmodel (ikke en chat-model) klassificerer anmodningen. Billigere og hurtigere end en chat-model."
+        "tokens": "Mekanisk: tæller de estimerede indgående tokener mod de to tærskler nedenfor. Øjeblikkelig, gratis og altid den sikre basis.",
+        "llm": "En lille, hurtig chatmodel læser anmodningen og anbefaler kompleksiteten. Den koster et ekstra kald (synligt i Forbrug og i sporingen). Et kort spørgsmål kan stadig kræve megen ræsonnering: denne politik ser det.",
+        "decision": "En beslutningsmodel (ikke en chatmodel) klassificerer anmodningen. Billigere og hurtigere end en chatmodel."
       },
       "model": "Model",
       "modelPlaceholder": "Vælg en model",
       "timeout": "Vent højst (ms)",
       "moveUp": "Flyt {{name}} op",
       "moveDown": "Flyt {{name}} ned",
-      "combine": "En politik, der fejler eller svarer for sent, udelades: anmodningen fejles ikke, og uden et brugbart svar anvendes input-token-niveauet."
-    }
+      "combine": "En politik, der fejler eller svarer for sent, udelades: anmodningen fejler aldrig, og uden brugbart svar bruges niveauet baseret på indgående tokener.",
+      "mode": "Avanceret tilstand: modellen foreslår værdierne",
+      "modeHint": {
+        "tier": "Fra: modellen vælger niveauet, og værdierne er dem i niveau-kolonnerne nedenfor.",
+        "values": "Til: modellen foreslår også Indsats, Maks output-token og Detaljeringsgrad, inden for det interval af værdier du har udfyldt i niveau-kolonnerne. Forslagene kombineres med de andre politikker efter position, ligesom niveauet."
+      },
+      "modeRange": "Maks output-token mellem {{min}} og {{max}}."
+    },
+    "mediumFromOutputTokens": "Mellem fra (anmodede udgående tokener)",
+    "highFromOutputTokens": "Høj fra (anmodede udgående tokener)",
+    "outputThresholdUnused": "Ikke brugt",
+    "outputThresholdsHint": "Valgfrit. De tæller de udgående tokener, som klienten anmoder om (max_tokens): det højere niveau mellem input og output vinder. Lad stå tomt for kun at tælle de indgående tokener.",
+    "howTierOutput": "De udgående tokener, som klienten anmoder om, tæller også ({{rules}} udgående tokener). Det højere af de to niveauer bruges.",
+    "valuesCombined": "værdier kombineret fra politikkerne"
   },
   "privacy": {
     "title": "Privatliv",

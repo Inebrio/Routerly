@@ -4185,6 +4185,54 @@ describe('router call-config', () => {
     expect(out.join('\n')).toContain('max-output-tokens=2048');
   });
 
+  it('set --policy-mode puts llm in values mode and back to tier, show marks it (ROUT-841 v3)', async () => {
+    const withLlm = { ...cc, policies: [{ type: 'llm', enabled: true, config: { model: 'a/b' } }, { type: 'tokens', enabled: true }] };
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: withLlm }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--policy-mode', 'llm=values');
+    const saved = (putBody().callConfig as { policies: unknown[] }).policies;
+    expect(saved[0]).toEqual({ type: 'llm', enabled: true, config: { model: 'a/b', mode: 'values' } });
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...withLlm, policies: saved } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/llm=a\/b \(values\)/);
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...withLlm, policies: saved } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--policy-mode', 'llm=tier');
+    expect((putBody().callConfig as { policies: unknown[] }).policies[0]).toEqual({ type: 'llm', enabled: true, config: { model: 'a/b' } });
+  });
+
+  it('set --policy-mode refuses tokens, unknown modes and policies not in the list', async () => {
+    for (const bad of ['tokens=values', 'llm=fast', 'decision=values']) {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+      await expect(run('set', 'my-api', '--policy-mode', bad)).rejects.toThrow();
+      expect(mockApi).not.toHaveBeenCalledWith('PUT', expect.anything(), expect.anything());
+    }
+  });
+
+  it('set output thresholds merges them with the input ones; none removes them', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, thresholds: { mediumFromTokens: 100, highFromTokens: 200 } } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--medium-from-output-tokens', '4000', '--high-from-output-tokens', '16000');
+    expect((putBody().callConfig as { thresholds: unknown }).thresholds).toEqual({ mediumFromTokens: 100, highFromTokens: 200, mediumFromOutputTokens: 4000, highFromOutputTokens: 16000 });
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, thresholds: { highFromOutputTokens: 16000 } } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--high-from-output-tokens', 'none');
+    expect(putBody().callConfig).not.toHaveProperty('thresholds');
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    await expect(run('set', 'my-api', '--high-from-output-tokens', '-5')).rejects.toThrow();
+  });
+
+  it('preview --output-tokens uses the output thresholds', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, thresholds: { highFromOutputTokens: 16000 } } }]);
+    await run('preview', 'my-api', '--tokens', '100', '--output-tokens', '20000');
+    expect(out.join('\n')).toContain('asking for 20000 output tokens is tier high');
+  });
+
   it('preview rejects a non numeric --tokens', async () => {
     await expect(run('preview', 'my-api', '--tokens', 'abc')).rejects.toThrow();
   });

@@ -732,7 +732,7 @@ td .badge {
 /* Compact control for dense toolbars (Playground token/router bar, ROUT-589). */
 .form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
 
-.form-input:disabled {
+.form-input:disabled, .form-input.disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -747,6 +747,7 @@ td .badge {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
 
 /* ─── Token Box ──────────────────────────────────────────────────────────── */
 .token-box {
@@ -1439,6 +1440,7 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .call-config-policy-order { display: inline-flex; gap: 2px; }
 .call-config-policy-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .call-config-thresholds { display: flex; flex-wrap: wrap; gap: 12px; }
+.call-config-policy-mode { grid-column: 1 / -1; }
 .call-config-thresholds > div { width: 170px; max-width: 100%; }
 .call-config-note { font-size: 0.75rem; color: var(--text-muted); margin: 0; line-height: 1.45; }
 .call-config-warning { font-size: 0.78rem; color: var(--warning-text); background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: 6px; padding: 8px 12px; line-height: 1.45; }
@@ -1514,6 +1516,16 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
   box-shadow: none;
 }
 
+/* Login: separator before the single sign-on button (ROUT-626) */
+.login-divider {
+  display: flex; align-items: center; gap: 10px; margin: 16px 0 12px;
+  color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Settings › Security › Single sign-on: one rule per IdP group (ROUT-626) */
+.sso-rule { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(160px, 1.4fr); gap: 8px; align-items: start; flex: 1; min-width: 0; }
+@media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }
 
 /* ─── Model form › Capabilities (ROUT-836) ─── */
 .capability-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
