@@ -189,7 +189,7 @@ export function ModelDiscoveryPage() {
       <div className="page-header">
         <button
           className="btn-icon"
-          onClick={() => navigate(connectionId ? '/dashboard/connections' : '/dashboard/models')}
+          onClick={() => navigate(connectionId ? `/dashboard/connections/${encodeURIComponent(connectionId)}` : '/dashboard/models')}
           style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}
         >
           <ArrowLeft size={16} />
@@ -211,7 +211,7 @@ export function ModelDiscoveryPage() {
         {notice && (
           <div role={notice.ok ? 'status' : 'alert'} className={notice.ok ? 'notice-info' : 'form-error'} style={{ marginBottom: 16 }}>
             {notice.text}
-            {notice.ok && <> <Link to={`/dashboard/connections?connection=${encodeURIComponent(connectionId ?? '')}`}>{t('models.discovery.import.goToModels')}</Link></>}
+            {notice.ok && <> <Link to={`/dashboard/connections/${encodeURIComponent(connectionId ?? '')}`}>{t('models.discovery.import.goToModels')}</Link></>}
           </div>
         )}
         {connectionId && !canImport && !loading && !error && <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: 16 }}>{t('models.discovery.import.readOnly')}</p>}

@@ -119,6 +119,7 @@ export function classifyUpstreamError(err: unknown, response?: UpstreamResponse)
   // No response, or a status not covered above: fall back to Error inspection.
   const message = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
   const code = err instanceof Error && 'code' in err && typeof (err as { code?: unknown }).code === 'string' ? (err as { code: string }).code : '';
+  if (err instanceof Error && err.name === 'OpenAIOAuthCredentialError') return fault('auth');
   if (TIMEOUT_RE.test(message) || TIMEOUT_RE.test(code)) {
     return fault('timeout');
   }

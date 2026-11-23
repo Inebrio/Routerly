@@ -164,15 +164,16 @@ describe('provider mock: moderation refusals (ROUT-630)', () => {
   });
 });
 
-describe('provider mock: quota headers feed the provider source of a model limit', () => {
+describe('provider mock: quota headers feed the provider source of a connection limit', () => {
   afterAll(() => clearProviderQuota());
   it('mock-quota: limit with providerWindow reports source provider, then estimated without data', async () => {
     const m = cases[2]!.model('mock-quota');
     const lim = { metric: 'calls' as const, windowType: 'session' as const, sessionHours: 5, value: 100, providerWindow: 'requests' };
-    expect(snapshotLimits([lim], [], new Date(), { modelId: m.id })[0]!.source).toBe('estimated');
-    await cases[2]!.adapter.chatCompletion(req, m, { onResponseHeaders: h => recordProviderQuota(m.id, h) });
-    const [s] = snapshotLimits([lim], [], new Date(), { modelId: m.id });
-    expect(s).toMatchObject({ source: 'provider', current: 75, remaining: 25 });
+    const scope = { connectionId: 'conn-mock-quota' };
+    expect(snapshotLimits([lim], [], new Date(), scope)[0]!.source).toBe('estimated');
+    await cases[2]!.adapter.chatCompletion(req, m, { onResponseHeaders: h => recordProviderQuota(scope.connectionId, h) });
+    const [s] = snapshotLimits([lim], [], new Date(), scope);
+    expect(s).toMatchObject({ source: 'provider', current: 75, remaining: 25, quotaSource: 'header' });
     expect(new Date(s!.resetsAt!).getTime()).toBeGreaterThan(Date.now() + 3_000_000);
   });
 });

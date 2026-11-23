@@ -37,11 +37,11 @@ A single HTTP `POST` request to `https://telemetry.routerly.ai/ping` with this J
 | `event` | string | `install` | One of `install`, `upgrade`, or `uninstall` |
 | `version` | string | `0.2.0` | Routerly version being installed or running |
 | `platform` | string | `linux` | OS platform: `linux`, `darwin`, or `win32` |
-| `installId` | string | `a3f1c8b2...` | Random hex ID generated once at opt-in time |
+| `installId` | string | `a3f1c8b2...` | Random ID generated once at opt-in time: 32 hex characters when created by the installer, a UUID when created by the dashboard or CLI toggle (`PUT /api/settings`) |
 
 **Nothing else is sent.** No hostname, no IP address logged server-side, no email, no router names, no model IDs, no usage data, no tokens.
 
-The `installId` is a random string generated locally the moment you opt in. It has no relation to your identity — it exists only to deduplicate counts (so a single instance upgrading ten times is counted as one installation, not ten).
+The `installId` is a random string (see above for the two formats) generated locally the moment you opt in. It has no relation to your identity — it exists only to deduplicate counts (so a single instance upgrading ten times is counted as one installation, not ten).
 
 ---
 
@@ -110,6 +110,8 @@ This sets `telemetry.enabled: false` in your `settings.json` and stops all futur
 
 Telemetry is also automatically skipped when the environment variable `CI=true` is detected, so automated deployments and CI pipelines are never prompted and never send data.
 
+**With an environment variable** — set `ROUTERLY_TELEMETRY_DISABLED` to any non-empty value (for example `ROUTERLY_TELEMETRY_DISABLED=1`) and the service sends no pings, whatever `settings.json` says. See [Environment variables](./environment-variables.md).
+
 ---
 
 ## Where the setting is stored
@@ -124,7 +126,7 @@ The preference is stored in your local `settings.json` file:
 {
   "telemetry": {
     "enabled": true,
-    "installId": "a3f1c8b2d4e6...",
+    "installId": "a3f1c8b2d4e6f7089a1b2c3d4e5f6071",
     "lastPingedVersion": "0.2.1"
   }
 }
@@ -133,7 +135,7 @@ The preference is stored in your local `settings.json` file:
 | Field | Description |
 |-------|-------------|
 | `enabled` | `true` if you have opted in, `false` or absent if not |
-| `installId` | Random hex string generated once at opt-in time |
+| `installId` | Random string generated once at opt-in time: 32 hex characters (installer) or a UUID (dashboard/CLI toggle) |
 | `lastPingedVersion` | Version number of the last successful ping; used to detect upgrades on next startup |
 
 If `telemetry` is absent from the file, Routerly has not asked you yet and no data has ever been sent.
@@ -142,6 +144,24 @@ If `telemetry` is absent from the file, Routerly has not asked you yet and no da
 
 ## Server-side data handling
 
-The telemetry endpoint receives the four fields listed above. IP addresses are not logged. The data is used only to maintain aggregate counts of active installations, upgrade adoption, and uninstalls.
+The telemetry endpoint receives the four fields listed above. IP addresses are never stored: the IP is held in memory only to apply the rate limit below.
 
-No individual records are shared with third parties.
+### What the receiver keeps
+
+| Data | Content | Retention |
+|------|---------|-----------|
+| Aggregate counters | Number of pings per event, version and platform (also per day) | No expiry. They contain no `installId`. |
+| Last contact | `installId` and the time of its last ping | Planned: deleted after 12 months without contact. Not yet enforced: kept until the purge job is released. |
+| Ping log | One row per ping: time, event, version, platform. **No `installId`.** | Planned: deleted after 90 days. Not yet enforced: kept until the purge job is released. |
+
+The `installId` is never stored together with any other field. The data is used only to maintain aggregate counts of active installations, upgrade adoption, and uninstalls. No individual records are shared with third parties.
+
+### Receiver limits
+
+| Limit | Value |
+|-------|-------|
+| Request body | 1 KB maximum |
+| Same `installId` and same `event` | 1 request per hour is counted |
+| Requests per IP address | 100 per hour |
+
+A request over a limit, or with an invalid field, is answered with `200` and changes nothing. Routerly is never affected: telemetry is fire-and-forget.

@@ -385,6 +385,37 @@ describe('syncModelsFromCatalog', () => {
   });
 
   describe('writeConfig behavior', () => {
+    it('two consecutive syncs with the same catalog: the second returns false and does not write (tiers + capabilities)', async () => {
+      const m = makeModel({ cost: { inputPerMillion: 1, outputPerMillion: 1 } });
+      mockGet.mockResolvedValue(openaiCatalog([{
+        id: 'gpt-4', input: 5, output: 20, capabilities: { vision: true },
+        pricingTiers: [{ metric: 'output', above: 1000000, input: 3, output: 9 }],
+      }]));
+      mockModels([m]);
+      expect(await syncModelsFromCatalog('0.3.0')).toBe(true);
+      expect(mockWriteConfig).toHaveBeenCalledOnce();
+      const stored = mockWriteConfig.mock.calls[0]![1] as never;
+      mockWriteConfig.mockClear();
+      mockReadConfig.mockImplementation(async (key: string) => (key === 'instances' ? stored : key === 'connections' ? splitModelsIntoInstancesConnections([m]).connections : []) as never);
+      expect(await syncModelsFromCatalog('0.3.0')).toBe(false);
+      expect(mockWriteConfig).not.toHaveBeenCalled();
+    });
+
+    it('a real tier or capabilities change still writes', async () => {
+      const tiers = [{ metric: 'output', above: 1000000, inputPerMillion: 3, outputPerMillion: 9 }];
+      const catalogDefaults = { inputPerMillion: 5, outputPerMillion: 20, pricingTiers: tiers, capabilities: { vision: true } };
+      const m = makeModel({ cost: { inputPerMillion: 5, outputPerMillion: 20, pricingTiers: tiers } as never, capabilities: { vision: true }, catalogDefaults } as never);
+      mockGet.mockResolvedValue(openaiCatalog([{
+        id: 'gpt-4', input: 5, output: 20, capabilities: { vision: true, tools: true },
+        pricingTiers: [{ metric: 'output', above: 2000000, input: 3, output: 9 }],
+      }]));
+      mockModels([m]);
+      expect(await syncModelsFromCatalog('0.3.0')).toBe(true);
+      expect(mockWriteConfig).toHaveBeenCalledOnce();
+      expect(written().capabilities).toMatchObject({ tools: true });
+      expect(written().cost.pricingTiers[0].above).toBe(2000000);
+    });
+
     it('calls writeConfig and returns true when a field changes, writing the result back to instances', async () => {
       const m = makeModel({ cost: { inputPerMillion: 30, outputPerMillion: 60 } });
       mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 60 }]));
@@ -798,3 +829,20 @@ describe('catalog limits (ROUT-683)', () => {
     }
   })
 })
+
+describe('toCatalogDefaults capabilitySources', () => {
+  it('keeps only known keys with a non-empty URL, omits the field otherwise', () => {
+    const base = { id: 'm', input: 1, output: 2 };
+    expect(toCatalogDefaults({ ...base, capabilitySources: { tools: ' https://x.org/y ', bogus: 'https://z.org', vision: '' } }).capabilitySources).toEqual({ tools: 'https://x.org/y' });
+    expect(toCatalogDefaults(base)).not.toHaveProperty('capabilitySources');
+  });
+
+  it('drops non-http(s) URLs (javascript:, data:, relative, garbage)', () => {
+    const base = { id: 'm', input: 1, output: 2 };
+    const out = toCatalogDefaults({ ...base, capabilitySources: {
+      vision: 'javascript:alert(1)', tools: 'data:text/html,x', thinking: '/docs/x', json: 'not a url', streaming: 'http://ok.example/p',
+    } as never });
+    expect(out.capabilitySources).toEqual({ streaming: 'http://ok.example/p' });
+    expect(toCatalogDefaults({ ...base, capabilitySources: { vision: 'javascript:alert(1)' } as never })).not.toHaveProperty('capabilitySources');
+  });
+});
