@@ -520,8 +520,8 @@
       "moveDown": "Flytt element {{n}} ned"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Forrige",
+      "next": "Neste",
       "pageOf": "Side {{page}} av {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Blokkert av {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} forespørsler"
     },
     "live": {
       "live": "Live",

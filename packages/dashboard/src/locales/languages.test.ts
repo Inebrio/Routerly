@@ -79,6 +79,21 @@ describe('call configuration strings (ROUT-306)', () => {
   });
 });
 
+describe('shared pagination strings (ROUT-855)', () => {
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const load = (f: string) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  const en = load('en.json');
+  const others = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'en.json');
+
+  it.each(others)('%s translates Previous, Next and the request total', (f) => {
+    const loc = load(f);
+    expect(loc.common.pagination.previous).not.toBe(en.common.pagination.previous);
+    expect(loc.common.pagination.next).not.toBe(en.common.pagination.next);
+    expect(loc.timeline.pagination.total).not.toBe(en.timeline.pagination.total);
+    expect(loc.timeline.pagination.total).toContain('{{count}}');
+  });
+});
+
 describe('SUPPORTED_LANGUAGES and the service (ROUT-633)', () => {
   it('lists exactly the codes the service accepts as defaultLanguage', () => {
     expect(SUPPORTED_LANGUAGES.map(l => l.code).sort()).toEqual([...SUPPORTED_LANGUAGE_CODES].sort());

@@ -520,8 +520,8 @@
       "moveDown": "பொருள் {{n}} கீழே நகர்த்து"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "முந்தைய",
+      "next": "அடுத்த",
       "pageOf": "பக்கம் {{page}} / {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "{{rule}} மூலம் தடுக்கப்பட்டது"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} கோரிக்கைகள்"
     },
     "live": {
       "live": "Live",

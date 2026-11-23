@@ -520,8 +520,8 @@
       "moveDown": "Posunout položku {{n}} dolů"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Předchozí",
+      "next": "Další",
       "pageOf": "Stránka {{page}} z {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Zablokováno pravidlem {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "Požadavky: {{count}}"
     },
     "live": {
       "live": "Live",

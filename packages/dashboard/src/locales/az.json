@@ -520,8 +520,8 @@
       "moveDown": "{{n}} maddəni aşağı hərəkət etdir"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Əvvəlki",
+      "next": "Növbəti",
       "pageOf": "{{page}} səhifə, cəmi {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "{{rule}} tərəfindən bloklanıb"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} sorğu"
     },
     "live": {
       "live": "Live",

@@ -180,7 +180,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-855 (Usage without hiding accordions, 22/11/2026)
 - Playground trace — the Playground still folds its trace (`TraceLog collapsed` phases, `TraceSummary collapsible` turn card with `<details>`) because the log sits next to the conversation. It is a fold of content to read (rule L8/L10): review with a layout that keeps the answer visible without folding. Status: open.
 - Trace components — the panel names of `TraceLog` for traces without phases ("Router Request", "Model Response", ...) are fixed English text, not translated. Status: open.
-- Usage list — `timeline.pagination.total` ("N requests") is English text in locales other than `en` (found by ROUT-855). Status: open.
+- Usage list — `timeline.pagination.total` ("N requests") was English text in locales other than `en` (found by ROUT-855). Status: fixed by ROUT-855 (return 2): translated in all 41 locales together with `common.pagination.previous`/`next`; `languages.test.ts` guards it.
 - CLI — no live view of requests in progress (the dashboard has it: `GET /api/traces/:id` now says `open`, `GET /api/traces/stream`). Status: open (parity follow-up of ROUT-855).
 
 ## Added by ROUT-589 (Playground router selector, 22/11/2026)

@@ -520,8 +520,8 @@
       "moveDown": "Di chuyển mục {{n}} xuống dưới"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Trước",
+      "next": "Tiếp theo",
       "pageOf": "Trang {{page}} trên {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Bị chặn bởi {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} yêu cầu"
     },
     "live": {
       "live": "Live",

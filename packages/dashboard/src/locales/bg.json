@@ -520,8 +520,8 @@
       "moveDown": "Премести елемент {{n}} надолу"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Предишна",
+      "next": "Следваща",
       "pageOf": "Страница {{page}} от {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Блокирано от {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} заявки"
     },
     "live": {
       "live": "Live",

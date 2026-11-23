@@ -520,8 +520,8 @@
       "moveDown": "Flytta objekt {{n}} nedåt"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Föregående",
+      "next": "Nästa",
       "pageOf": "Sida {{page}} av {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Blockerad av {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} förfrågningar"
     },
     "live": {
       "live": "Live",

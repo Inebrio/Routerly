@@ -520,8 +520,8 @@
       "moveDown": "Pindahkan item {{n}} ke bawah"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
       "pageOf": "Halaman {{page}} dari {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Diblokir oleh {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} permintaan"
     },
     "live": {
       "live": "Live",

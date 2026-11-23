@@ -520,8 +520,8 @@
       "moveDown": "आइटम {{n}} को नीचे ले जाएं"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "पिछला",
+      "next": "अगला",
       "pageOf": "पृष्ठ {{page}} का {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "प्रतिबंधित {{rule}} द्वारा"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} अनुरोध"
     },
     "live": {
       "live": "Live",

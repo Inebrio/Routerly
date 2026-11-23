@@ -520,8 +520,8 @@
       "moveDown": "Mozdítsd lejjebb a(z) {{n}} elemet"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Előző",
+      "next": "Következő",
       "pageOf": "{{page}}. oldal a {{totalPages}} oldalból"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Blokkolta: {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} kérés"
     },
     "live": {
       "live": "Live",

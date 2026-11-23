@@ -520,8 +520,8 @@
       "moveDown": "Verplaats item {{n}} omlaag"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Vorige",
+      "next": "Volgende",
       "pageOf": "Pagina {{page}} van {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Geblokkeerd door {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} verzoeken"
     },
     "live": {
       "live": "Live",

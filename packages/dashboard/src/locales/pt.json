@@ -520,8 +520,8 @@
       "moveDown": "Mover o item {{n}} para baixo"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Anterior",
+      "next": "Seguinte",
       "pageOf": "Página {{page}} de {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Bloqueado por {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} pedidos"
     },
     "live": {
       "live": "Live",

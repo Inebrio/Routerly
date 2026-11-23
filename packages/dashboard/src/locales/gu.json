@@ -520,8 +520,8 @@
       "moveDown": "આઇટમ {{n}} ને નીચે ખસેડો"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "પાછલું",
+      "next": "આગલું",
       "pageOf": "પૃષ્ઠ {{page}} / {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "{{rule}} દ્વારા અવરોધિત"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} વિનંતીઓ"
     },
     "live": {
       "live": "Live",

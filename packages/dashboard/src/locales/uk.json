@@ -520,8 +520,8 @@
       "moveDown": "Перемістити елемент {{n}} вниз"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Попередня",
+      "next": "Наступна",
       "pageOf": "Сторінка {{page}} із {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Заблоковано правилом {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "Запитів: {{count}}"
     },
     "live": {
       "live": "Live",

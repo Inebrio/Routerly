@@ -520,8 +520,8 @@
       "moveDown": "항목 {{n}} 아래로 이동"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "이전",
+      "next": "다음",
       "pageOf": "{{totalPages}} 페이지 중 {{page}} 페이지"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "{{rule}}에 의해 차단됨"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "요청 {{count}}건"
     },
     "live": {
       "live": "Live",

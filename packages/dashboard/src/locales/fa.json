@@ -520,8 +520,8 @@
       "moveDown": "جابجایی مورد {{n}} به پایین"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "قبلی",
+      "next": "بعدی",
       "pageOf": "صفحه {{page}} از {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "مسدود شده توسط {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} درخواست"
     },
     "live": {
       "live": "Live",

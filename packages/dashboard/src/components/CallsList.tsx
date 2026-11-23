@@ -173,11 +173,14 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
   }, [load, refreshKey]);
 
   // A changed filter starts from page 1; the first run keeps the page the URL came with.
-  const firstRun = useRef(true);
+  // Keyed on the filter values: setSearchParams changes identity with every page change, so it must not trigger the reset.
+  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome]);
+  const lastFilterKey = useRef(filterKey);
   useEffect(() => {
-    if (firstRun.current) { firstRun.current = false; return; }
+    if (lastFilterKey.current === filterKey) return;
+    lastFilterKey.current = filterKey;
     setPage(1);
-  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome, setPage]);
+  }, [filterKey, setPage]);
 
   // Live (page 1 only: older pages do not move). Refreshing never shows the spinner and never remounts a card.
   useLiveTraces(page === 1 && live, load);

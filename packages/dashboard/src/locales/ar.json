@@ -520,8 +520,8 @@
       "moveDown": "نقل العنصر {{n}} إلى الأسفل"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "السابق",
+      "next": "التالي",
       "pageOf": "الصفحة {{page}} من {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "محظور بواسطة {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "الطلبات: {{count}}"
     },
     "live": {
       "live": "Live",

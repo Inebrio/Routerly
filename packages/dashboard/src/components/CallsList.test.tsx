@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { CallsList, stageOf, type CallsListProps } from './CallsList';
 
 vi.mock('../api', () => ({ getTimeline: vi.fn(), streamTraces: vi.fn() }));
@@ -160,6 +160,22 @@ describe('CallsList', () => {
     expect(vi.mocked(getTimeline).mock.calls[0]![0]).toMatchObject({ page: 3 });
     r.rerender(<MemoryRouter initialEntries={['/dashboard/usage?page=3']}><CallsList {...baseProps} outcome="error" /></MemoryRouter>);
     await waitFor(() => expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).toMatchObject({ page: 1, outcome: 'error' }));
+  });
+
+  it('Next moves the list to page 2 and it stays there, with a real router (ROUT-855 return 2)', async () => {
+    vi.mocked(getTimeline).mockImplementation(async (q) => ({
+      ...makeData(), pagination: { page: q?.page ?? 1, pageSize: 25, totalRecords: 58, totalPages: 3 },
+    }) as never);
+    let search = '';
+    function Probe() { search = useLocation().search; return null; }
+    render(<MemoryRouter initialEntries={['/dashboard/usage']}><CallsList {...baseProps} /><Probe /></MemoryRouter>);
+    await screen.findByText('Page 1 of 3');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('Page 2 of 3');
+    await new Promise(r => setTimeout(r, 50));
+    expect(screen.getByText('Page 2 of 3')).toBeTruthy();
+    expect(search).toBe('?page=2');
+    expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).toMatchObject({ page: 2 });
   });
 
   it('live: a burst of trace steps is served by one refresh; no spinner, no remount', async () => {

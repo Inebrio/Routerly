@@ -520,8 +520,8 @@
       "moveDown": "הזז פריט {{n}} מטה"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "הקודם",
+      "next": "הבא",
       "pageOf": "עמוד {{page}} מתוך {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "חסום על ידי {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} בקשות"
     },
     "live": {
       "live": "Live",

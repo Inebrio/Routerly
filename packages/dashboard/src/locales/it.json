@@ -520,8 +520,8 @@
       "moveDown": "Sposta in basso l'elemento {{n}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "Precedente",
+      "next": "Successivo",
       "pageOf": "Pagina {{page}} di {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "Bloccato da {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} richieste"
     },
     "live": {
       "live": "Dal vivo",

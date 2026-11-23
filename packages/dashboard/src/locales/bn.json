@@ -520,8 +520,8 @@
       "moveDown": "আইটেম {{n}} নিচে নিন"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "আগেরটি",
+      "next": "পরবর্তী",
       "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "বাঁধা দিয়েছে {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}}টি অনুরোধ"
     },
     "live": {
       "live": "Live",

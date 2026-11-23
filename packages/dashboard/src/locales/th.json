@@ -520,8 +520,8 @@
       "moveDown": "เลื่อนรายการที่ {{n}} ลง"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
+      "previous": "ก่อนหน้า",
+      "next": "ถัดไป",
       "pageOf": "หน้า {{page}} จาก {{totalPages}}"
     }
   },
@@ -3121,7 +3121,7 @@
       "blockedBy": "ถูกบล็อกจาก {{rule}}"
     },
     "pagination": {
-      "total": "{{count}} requests"
+      "total": "{{count}} คำขอ"
     },
     "live": {
       "live": "Live",
