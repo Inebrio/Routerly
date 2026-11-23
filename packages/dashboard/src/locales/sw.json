@@ -4006,5 +4006,8 @@
       "saveFailed": "Imeshindikana kuhifadhi kundi la matumizi",
       "deleteFailed": "Imeshindikana kufuta kundi la matumizi"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Menyu ya orodha inaonyesha tu mifano iliyothibitishwa: simu halisi ilijibiwa, aina ya modeli imethibitishwa na bei zimeshukiwa katika orodha rasmi ya bei ya muuzaji. Uhakiki wa mwisho: {{date}}. Ili kupendekeza mfano mwingine, fungua issue kwenye github.com/Inebrio/Routerly-Providers."
   }
 }

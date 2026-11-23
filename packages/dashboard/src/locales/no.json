@@ -4006,5 +4006,8 @@
       "saveFailed": "Kunne ikke lagre utgiftsgruppen",
       "deleteFailed": "Kunne ikke slette utgiftsgruppen"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalogen viser kun verifiserte modeller: et virkelig anrop ble besvart, modelltypen ble bekreftet og prisene ble kontrollert på leverandørens offisielle prisliste. Sist verifisert: {{date}}. For å foreslå en annen modell, åpne en issue på github.com/Inebrio/Routerly-Providers."
   }
 }

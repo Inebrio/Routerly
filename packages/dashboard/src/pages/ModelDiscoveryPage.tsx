@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, Download, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
+import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
 import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type CatalogEntry, type Connection } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
 import { Toggle } from '../components/Toggle';
@@ -208,6 +209,7 @@ export function ModelDiscoveryPage() {
         )}
       </div>
       <div className="page-body">
+        <CatalogVerifiedNotice dates={entries.map(e => e.verified?.at)} />
         {notice && (
           <div role={notice.ok ? 'status' : 'alert'} className={notice.ok ? 'notice-info' : 'form-error'} style={{ marginBottom: 16 }}>
             {notice.text}

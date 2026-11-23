@@ -927,6 +927,7 @@ Examples:
         pricing: { inputPer1kTokens: number; outputPer1kTokens: number };
         local?: boolean;
         isConfigured: boolean;
+        verified?: { at: string; how: string[] };
       }
 
       let entries: CatalogEntry[];
@@ -956,7 +957,7 @@ Examples:
       }
 
       const table = new Table({
-        head: ['Model', 'Provider', 'Context', 'Modalities', 'Input /1K', 'Output /1K'].map(h => chalk.cyan(h)),
+        head: ['Model', 'Provider', 'Context', 'Modalities', 'Input /1K', 'Output /1K', 'Verified'].map(h => chalk.cyan(h)),
       });
 
       for (const e of entries) {
@@ -976,11 +977,13 @@ Examples:
           (e.modalities ?? []).join(', ') || '—',
           priceIn,
           priceOut,
+          e.verified ? `${e.verified.at} (${e.verified.how.join('+')})` : '—',
         ]);
       }
 
       console.log(table.toString());
       console.log(chalk.gray(`\n${entries.length} model${entries.length !== 1 ? 's' : ''} shown. ★ = configured in Routerly.`));
+      console.log(chalk.gray('The catalog lists only verified models (real call answered, type confirmed, prices checked on the official list). To propose another model, open an issue on github.com/Inebrio/Routerly-Providers.'));
     });
 
   return cmd;

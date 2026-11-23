@@ -567,6 +567,13 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(out()).toContain('3 models, 1 already on "openai"');
   });
 
+  it('catalog shows the verification date and says the catalog lists only verified models (ROUT-870)', async () => {
+    mockWithList(list, () => [{ ...cat[0], verified: { at: '2026-11-23', how: ['call', 'type'] } }]);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
+    expect(out()).toContain('2026-11-23 (call+type)');
+    expect(out()).toContain('lists only verified models');
+  });
+
   it('catalog --json prints the entries with present', async () => {
     mockWithList(list, () => cat);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai', '--json']);

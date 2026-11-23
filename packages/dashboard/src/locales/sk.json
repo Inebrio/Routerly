@@ -4006,5 +4006,8 @@
       "saveFailed": "Nepodarilo sa uložiť skupinu výdavkov",
       "deleteFailed": "Nepodarilo sa zmazať skupinu výdavkov"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalóg zobrazuje iba overené modely: bol zodpovedaný skutočný hovor, typ modelu bol potvrdený a ceny boli overené v oficiálnom zozname cien poskytovateľa. Posledná kontrola: {{date}}. Ak chcete navrhnúť iný model, otvorte issue na github.com/Inebrio/Routerly-Providers."
   }
 }

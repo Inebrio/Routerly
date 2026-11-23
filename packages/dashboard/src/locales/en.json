@@ -4005,5 +4005,8 @@
       "saveFailed": "Failed to save the spend group",
       "deleteFailed": "Failed to delete the spend group"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "The catalog lists only verified models: a real call answered, the model type was confirmed and prices were checked on the provider's official price list. Last verified: {{date}}. To propose another model, open an issue on github.com/Inebrio/Routerly-Providers."
   }
 }

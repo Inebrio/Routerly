@@ -4006,5 +4006,8 @@
       "saveFailed": "Kulutusryhmän tallennus epäonnistui",
       "deleteFailed": "Kulutusryhmän poistaminen epäonnistui"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalogi sisältää ainoastaan varmennetut mallit: todellinen puhelu vastattu, mallin tyyppi on vahvistettu ja hinnat on tarkistettu toimittajan virallisesta hinnastosta. Viimeisin vahvistus: {{date}}. Ehdottaaksesi toisen mallin, lisää ongelma osoitteeseen github.com/Inebrio/Routerly-Providers."
   }
 }

@@ -4006,5 +4006,8 @@
       "saveFailed": "Kunne ikke gemme forbrugsgruppen",
       "deleteFailed": "Kunne ikke slette forbrugsgruppen"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Kataloget viser kun bekræftede modeller: et ægte opkald blev besvaret, modellens type blev bekræftet, og priserne blev kontrolleret i leverandørens officielle prisliste. Sidst bekræftet: {{date}}. For at foreslå en anden model, opret en issue på github.com/Inebrio/Routerly-Providers."
   }
 }

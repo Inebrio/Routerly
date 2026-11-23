@@ -4006,5 +4006,8 @@
       "saveFailed": "Misslyckades att spara utgiftsgruppen",
       "deleteFailed": "Misslyckades att ta bort utgiftsgruppen"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalogen listar endast verifierade modeller: ett verkligt samtal besvarades, modelltypen bekräftades och priserna kontrollerades i leverantörens officiella prislista. Senast verifierat: {{date}}. För att föreslå en annan modell, öppna ett ärende på github.com/Inebrio/Routerly-Providers."
   }
 }

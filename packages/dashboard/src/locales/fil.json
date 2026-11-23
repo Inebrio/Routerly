@@ -4006,5 +4006,8 @@
       "saveFailed": "Nabigong i-save ang pangkat sa paggastos",
       "deleteFailed": "Nabigong tanggalin ang pangkat sa paggastos"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Ang katalogo ay naglilista lamang ng mga na-verify na modelo: nasagot ang isang tunay na tawag, kinumpirma ang uri ng modelo at ang mga presyo ay nasuri sa opisyal na price list ng provider. Huling beripikasyon: {{date}}. Upang magmungkahi ng ibang modelo, magbukas ng isyu sa github.com/Inebrio/Routerly-Providers."
   }
 }

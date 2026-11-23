@@ -4006,5 +4006,8 @@
       "saveFailed": "Salvataggio del gruppo di spesa non riuscito",
       "deleteFailed": "Eliminazione del gruppo di spesa non riuscita"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Il catalogo contiene solo modelli verificati: una chiamata reale è riuscita, il tipo di modello è stato confermato e i prezzi sono stati controllati sul listino ufficiale del provider. Ultima verifica: {{date}}. Per proporre un altro modello apri una segnalazione su github.com/Inebrio/Routerly-Providers."
   }
 }

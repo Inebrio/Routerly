@@ -4006,5 +4006,8 @@
       "saveFailed": "Ausgabegruppe konnte nicht gespeichert werden",
       "deleteFailed": "Ausgabegruppe konnte nicht gelöscht werden"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Der Katalog listet nur verifizierte Modelle auf: Ein echter Anruf wurde beantwortet, der Modelltyp wurde bestätigt und die Preise wurden in der offiziellen Preisliste des Anbieters überprüft. Zuletzt überprüft: {{date}}. Um ein weiteres Modell vorzuschlagen, öffnen Sie ein Issue auf github.com/Inebrio/Routerly-Providers."
   }
 }

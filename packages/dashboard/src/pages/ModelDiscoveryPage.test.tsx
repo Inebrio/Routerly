@@ -158,6 +158,15 @@ describe('ModelDiscoveryPage — loaded state', () => {
     expect(screen.queryByText('128k')).not.toBeNull();
   });
 
+  it('says the catalog lists only verified models and when it was verified (ROUT-870)', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry({ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } })]);
+    renderPage();
+    const note = await screen.findByRole('note');
+    expect(note.textContent).toContain('lists only verified models');
+    expect(note.textContent).toContain('Routerly-Providers');
+    expect(note.textContent).not.toContain('Last verified: —');
+  });
+
   it('shows total count when no filter active', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('1 models')).not.toBeNull());

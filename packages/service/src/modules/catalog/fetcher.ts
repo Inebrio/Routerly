@@ -26,6 +26,8 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
+    /** Verification record (ROUT-870): only models with it are proposed and imported. */
+    verified?: { at: string; how: string[] };
     capabilities?: ModelCapabilities;
     /** Body parameters the model rejects (catalog SCHEMA.md); removed before forwarding. */
     stripParams?: string[];
@@ -62,8 +64,18 @@ const BUILTIN_CATALOG: ProviderCatalog = {
 // is updated; drop an entry once every supported catalog file marks it. Source: OpenAI deprecations page
 // (https://developers.openai.com/api/docs/deprecations), shutdown 2026-10-23 (ROUT-743).
 const SHUT_DOWN_MODELS: Record<string, string[]> = {
-  openai: ['gpt-4.1-nano', 'o1'],
+  openai: ['gpt-4.1-nano', 'o1',
+    // ROUT-870: listed by the remote catalog, not served by the OpenAI API (404 on a real call).
+    'gpt-6.2-astra-law', 'gpt-5.5-cyber-preview', 'gpt-6-rosalind'],
 };
+
+/** How a catalog model was verified: real call answered, model type confirmed, prices checked on the official list. */
+export const VERIFICATION_KINDS = ['call', 'type', 'price'] as const;
+
+/** A model the catalog proposes and imports: verified and not deprecated. Tracking of models already imported ignores this. */
+export function isProposable(m: ProviderCatalog[string]['models'][number]): boolean {
+  return !m.deprecated && m.verified !== undefined;
+}
 
 const KNOWN_FLAGS: ReadonlySet<string> = new Set([...CAPABILITY_KEYS, 'functionCalling']);
 
@@ -89,6 +101,13 @@ export function sanitizeCatalog(raw: unknown): ProviderCatalog {
           }
           m.capabilities = kept as ModelCapabilities;
         }
+      }
+      const v = m.verified as unknown;
+      if (v !== undefined) {
+        const o = v as { at?: unknown; how?: unknown };
+        const ok = typeof v === 'object' && v !== null && typeof o.at === 'string' && !Number.isNaN(Date.parse(o.at))
+          && Array.isArray(o.how) && o.how.length > 0 && o.how.every(h => (VERIFICATION_KINDS as readonly string[]).includes(h as string));
+        if (!ok) { console.warn(`${where}: verified ignored (expected {at: date, how: call|type|price[]})`); delete m.verified; }
       }
       const sp = m.stripParams as unknown;
       if (sp !== undefined) {

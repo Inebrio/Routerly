@@ -341,6 +341,8 @@ export interface CatalogEntry {
   local?: boolean;
   embedding?: boolean;
   decision?: boolean;
+  /** Verification record of the catalog entry (ROUT-870). */
+  verified?: { at: string; how: string[] };
   isConfigured: boolean;
 }
 
@@ -368,6 +370,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
+    verified?: { at: string; how: string[] };
     capabilities?: { embedding?: boolean; decision?: boolean };
   }>;
 }>;

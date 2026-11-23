@@ -4006,5 +4006,8 @@
       "saveFailed": "Uitgaven groep opslaan mislukt",
       "deleteFailed": "Uitgaven groep verwijderen mislukt"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echt gesprek werd beantwoord, het modeltype is bevestigd en prijzen zijn gecontroleerd op de officiële prijslijst van de leverancier. Laatste verificatie: {{date}}. Om een ander model voor te stellen, open een issue op github.com/Inebrio/Routerly-Providers."
   }
 }

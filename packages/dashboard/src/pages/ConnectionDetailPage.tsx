@@ -7,6 +7,7 @@ import {
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
 import { ModelRows } from '../components/ModelRows';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
@@ -31,6 +32,7 @@ export function ConnectionDetailPage() {
   const [models, setModels] = useState<Model[]>([]);
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
   const [hasCatalog, setHasCatalog] = useState(false);
+  const [verifiedDates, setVerifiedDates] = useState<Array<string | undefined>>([]);
   const [syncing, setSyncing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmDisable, setConfirmDisable] = useState(false);
@@ -48,7 +50,12 @@ export function ConnectionDetailPage() {
         const enrichFailed = () => live && setError(t('connections.tree.loadFailed'));
         if (found && canReadModels) {
           getModels().then(ms => live && setModels(ms)).catch(enrichFailed);
-          getProviders().then(p => live && setHasCatalog((p[found.providerId]?.models ?? []).some(m => !m.deprecated))).catch(() => {});
+          getProviders().then(p => {
+            if (!live) return;
+            const ok = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated && m.verified);
+            setHasCatalog(ok.length > 0);
+            setVerifiedDates(ok.map(m => m.verified?.at));
+          }).catch(() => {});
           if (canReadHealth) getProviderHealth().then(({ providers }) => live && setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
         }
       })
@@ -142,6 +149,8 @@ export function ConnectionDetailPage() {
       <div className="page-body">
         {error && <div className="form-error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         {notice && <div role="status" className="form-error" style={{ marginBottom: 20, background: 'rgba(16,185,129,0.08)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.2)' }}>{notice}</div>}
+
+        {(hasCatalog || conn.catalogSync) && <CatalogVerifiedNotice dates={verifiedDates} />}
 
         {canManage && (
           <div className="toolbar" style={{ marginBottom: 16 }}>

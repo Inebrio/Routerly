@@ -4006,5 +4006,8 @@
       "saveFailed": "Nie udało się zapisać grupy wydatków",
       "deleteFailed": "Nie udało się usunąć grupy wydatków"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalog zawiera tylko zweryfikowane modele: prawdziwe połączenie zostało obsłużone, typ modelu został potwierdzony, a ceny zostały sprawdzone w oficjalnej liście cen dostawcy. Ostatnia weryfikacja: {{date}}. Aby zaproponować inny model, otwórz zgłoszenie na github.com/Inebrio/Routerly-Providers."
   }
 }

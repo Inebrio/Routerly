@@ -4006,5 +4006,8 @@
       "saveFailed": "Nem sikerült elmenteni a kiadási csoportot",
       "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "A katalógus csak megerősített modelleket tartalmaz: egy valós hívás megválaszolva, a modell típusa megerősítve, és az árakat a szolgáltató hivatalos árazási listáján ellenőrizték. Utolsó ellenőrzés: {{date}}. Ha egy másik modell javaslatát szeretné, nyisson egy issue-t a github.com/Inebrio/Routerly-Providers oldalon."
   }
 }

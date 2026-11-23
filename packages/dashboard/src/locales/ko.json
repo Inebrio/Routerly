@@ -4006,5 +4006,8 @@
       "saveFailed": "지출 그룹 저장 실패",
       "deleteFailed": "지출 그룹 삭제 실패"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "카탈로그는 검증된 모델만 나열합니다: 실제 전화에 응답, 모델 유형이 확인되었고 가격이 공급자의 공식 가격표에서 확인되었습니다. 마지막으로 확인된 날짜: {{date}}. 다른 모델을 제안하려면 github.com/Inebrio/Routerly-Providers에서 이슈를 여세요."
   }
 }

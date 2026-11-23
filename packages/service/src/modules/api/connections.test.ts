@@ -1294,10 +1294,11 @@ describe('catalog sync on connections (ROUT-437)', () => {
 describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/connections/:id/models/import (ROUT-768)', () => {
   const conn = { id: 'c1', providerId: 'openai', label: 'openai', credentials: {}, enabled: true }
   const custom = { id: 'c9', providerId: 'custom', label: 'mine', credentials: {}, enabled: true }
+  const ver = { at: '2026-11-23', how: ['call', 'type', 'price'] }
   const cat = { openai: { endpoint: 'x', models: [
     { id: 'gpt-a', input: 1, output: 2, contextWindow: 1000 }, { id: 'gpt-b', input: 3, output: 4 }, { id: 'gpt-c', input: 5, output: 6 },
     { id: 'gpt-old', input: 1, output: 1, deprecated: true },
-  ] } }
+  ].map(m => ({ verified: ver, ...m })) } }
   const PERMS = ['model:write', 'model:read', 'connections:manage', 'connections:read']
   function setup(instances: unknown[], perms: string[] = PERMS) {
     mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)

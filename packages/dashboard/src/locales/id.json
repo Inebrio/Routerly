@@ -4006,5 +4006,8 @@
       "saveFailed": "Gagal menyimpan grup pengeluaran",
       "deleteFailed": "Gagal menghapus grup pengeluaran"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalog hanya mencantumkan model yang telah diverifikasi: panggilan nyata dijawab, tipe model telah dikonfirmasi, dan harga telah diperiksa di daftar harga resmi penyedia. Verifikasi terakhir: {{date}}. Untuk mengusulkan model lain, buka issue di github.com/Inebrio/Routerly-Providers."
   }
 }

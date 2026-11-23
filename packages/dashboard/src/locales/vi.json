@@ -4006,5 +4006,8 @@
       "saveFailed": "Lưu nhóm chi tiêu thất bại",
       "deleteFailed": "Xóa nhóm chi tiêu thất bại"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Danh mục chỉ liệt kê các mô hình đã xác minh: một cuộc gọi thực sự đã được trả lời, loại mô hình đã được xác nhận và giá cả đã được kiểm tra trên danh sách giá chính thức của nhà cung cấp. Đã xác minh lần cuối: {{date}}. Để đề xuất một mô hình khác, hãy mở một issue trên github.com/Inebrio/Routerly-Providers."
   }
 }

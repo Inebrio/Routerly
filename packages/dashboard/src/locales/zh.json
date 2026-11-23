@@ -4006,5 +4006,8 @@
       "saveFailed": "保存消费组失败",
       "deleteFailed": "删除消费组失败"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "目录仅列出经过验证的模型：已回应真实电话，已确认模型类型，价格也已在供应商的官方价格表中核对。上一次核验：{{date}}。如要提议其他模型，请在 github.com/Inebrio/Routerly-Providers 上创建 issue。"
   }
 }

@@ -4006,5 +4006,8 @@
       "saveFailed": "Harcama grubu kaydedilemedi",
       "deleteFailed": "Harcama grubu silinemedi"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalog yalnızca doğrulanmış modelleri listeler: gerçek bir arama yanıtlandı, modellin tipi doğrulandı ve fiyatlar sağlayıcının resmi fiyat listesinde kontrol edildi. Son doğrulama: {{date}}. Başka bir model önermek için github.com/Inebrio/Routerly-Providers adresinde bir issue açın."
   }
 }

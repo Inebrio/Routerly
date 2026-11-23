@@ -4006,5 +4006,8 @@
       "saveFailed": "Error al guardar el grupo de gasto",
       "deleteFailed": "Error al eliminar el grupo de gasto"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "El catálogo enumera solo modelos verificados: se respondió a una llamada real, se confirmó el tipo de modelo y se verificaron los precios en la lista oficial de precios del proveedor. Última verificación: {{date}}. Para proponer otro modelo, abra un issue en github.com/Inebrio/Routerly-Providers."
   }
 }

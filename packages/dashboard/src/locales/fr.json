@@ -4006,5 +4006,8 @@
       "saveFailed": "Échec de l’enregistrement du groupe de dépense",
       "deleteFailed": "Échec de la suppression du groupe de dépense"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Le catalogue répertorie uniquement les modèles vérifiés : un appel réel a été répondu, le type de modèle a été confirmé et les prix ont été vérifiés sur la liste officielle des prix du fournisseur. Dernière vérification : {{date}}. Pour proposer un autre modèle, ouvrez un issue sur github.com/Inebrio/Routerly-Providers."
   }
 }

@@ -546,3 +546,18 @@ describe('sanitizeCatalog (ROUT-647)', () => {
     expect(warn).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('verified record (ROUT-870)', () => {
+  it('keeps a valid record, drops a malformed one; isProposable needs it', async () => {
+    const { sanitizeCatalog, isProposable } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [
+      { id: 'ok', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'price'] } },
+      { id: 'bad-how', input: 1, output: 1, verified: { at: '2026-11-23', how: ['guess'] } },
+      { id: 'bad-date', input: 1, output: 1, verified: { at: 'x', how: ['call'] } },
+      { id: 'none', input: 1, output: 1 },
+    ] } });
+    warn.mockRestore();
+    expect(out.p!.models.map(isProposable)).toEqual([true, false, false, false]);
+  });
+});

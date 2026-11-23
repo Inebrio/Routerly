@@ -4006,5 +4006,8 @@
       "saveFailed": "Nu s-a putut salva grupul de cheltuieli",
       "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Catalogul listează doar modele verificate: un apel real a fost răspuns, tipul modelului a fost confirmat și prețurile au fost verificate în lista oficială de prețuri a furnizorului. Ultima verificare: {{date}}. Pentru a propune un alt model, deschideți un issue pe github.com/Inebrio/Routerly-Providers."
   }
 }

@@ -1,6 +1,6 @@
 import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
-import { catalogFetcher } from './fetcher.js';
+import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
@@ -82,6 +82,7 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     local: provider === 'ollama',
     embedding: m.capabilities?.embedding === true,
     decision: isDecisionModel(m),
+    ...(m.verified ? { verified: m.verified } : {}),
   };
 }
 
@@ -255,7 +256,7 @@ export async function syncConnectionsFromCatalog(
       const newlySeen: string[] = [];
 
       for (const entry of providerEntry.models) {
-        if (entry.deprecated || seen.has(entry.id)) continue;
+        if (!isProposable(entry) || seen.has(entry.id)) continue;
         newlySeen.push(entry.id);
         if (present.has(entry.id)) continue;
         const id = `${conn.label}/${entry.id}`;
