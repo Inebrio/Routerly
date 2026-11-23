@@ -526,6 +526,16 @@
       "previous": "Previous",
       "next": "Next",
       "pageOf": "Page {{page}} of {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "No requests in this period",
+      "periodDescDate": "There were requests in other periods; the latest on {{date}}.",
+      "periodDescGeneric": "Try a wider period to see earlier requests.",
+      "showAll": "Show all time",
+      "openUsage": "Open Usage",
+      "sendTest": "Send a test request",
+      "connectClient": "Connect a client",
+      "needsPermission": "You do not have the permission for this step: ask an administrator."
     }
   },
   "profile": {
@@ -1470,7 +1480,6 @@
     },
     "dashboard": {
       "period": "Period",
-      "noTraffic": "No traffic for this router in the selected period.",
       "stats": {
         "savings": "Savings",
         "vsPrefix": "vs",
@@ -1486,7 +1495,9 @@
         "reliability": "Reliability",
         "errorsAndBlocked": "{{errors}} errors · {{blocked}} blocked",
         "errorsAndBlocked_one": "{{errors}} error · {{blocked}} blocked",
-        "errorsAndBlocked_other": "{{errors}} errors · {{blocked}} blocked"
+        "errorsAndBlocked_other": "{{errors}} errors · {{blocked}} blocked",
+        "notMeasuredValue": "Not measured",
+        "passthroughHint": "Passthrough forwards the response without reading its tokens"
       },
       "tokens": {
         "input": "Input tokens:",
@@ -1524,7 +1535,8 @@
           "cost": "Cost",
           "p95Latency": "p95 latency",
           "errors": "Errors"
-        }
+        },
+        "empty": "No call reached a model: all were blocked or failed before being sent."
       },
       "compactor": {
         "heading": "What the compactor did",
@@ -1535,6 +1547,16 @@
           "summaryCost": "Summary cost"
         },
         "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
+      },
+      "emptyState": {
+        "neverTitle": "This router has not received any requests yet",
+        "neverDesc": "Here you will see what routing costs and saves, response times, reliability and which models the traffic goes to, as soon as a client sends requests to this router.",
+        "noTargets": "First, the router needs models to send requests to.",
+        "noToken": "First, create a token that clients use to call this router.",
+        "readyToSend": "Send a test request or connect a client to fill this page.",
+        "configureRouting": "Configure routing",
+        "configureOrchestrator": "Configure the orchestrator",
+        "createToken": "Create a token"
       }
     },
     "general": {
@@ -2845,6 +2867,17 @@
     "connectCard": {
       "title": "Connect a client",
       "desc": "Point Claude Code, Codex, Cursor and {{count}} more at this gateway."
+    },
+    "empty": {
+      "title": "Routerly has not handled any requests yet",
+      "desc": "Here you will see costs, tokens, savings, reliability and the most used models, as soon as a client sends requests to a router.",
+      "noProvider": "First, add a provider.",
+      "noModels": "First, add the models you want to route to.",
+      "noRouter": "First, create a router.",
+      "ready": "Send a test request to fill this page.",
+      "addProvider": "Add a provider",
+      "addModels": "Add models",
+      "createRouter": "Create a router"
     }
   },
   "login": {

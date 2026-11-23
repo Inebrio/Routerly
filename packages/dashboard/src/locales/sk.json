@@ -404,7 +404,6 @@
       },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
-      "capturedText": "Zachytený text",
       "responseJson": "JSON odpovede",
       "cacheEmbeddingCall": "VOLANIE VKLADANIA CACHE",
       "fallbackAttempt": "náhradný pokus #{{attempt}}",
@@ -468,6 +467,7 @@
       "policiesFailed": "Politiky zlyhali a neboli zaradené do hodnotenia",
       "rankingAlgorithm": "Algoritmus hodnotenia",
       "orchestratorRecap": "ORCHESTRÁTOR HODNOTENIA",
+      "capturedText": "Zachytený text",
       "compactor": {
         "check": "KONTROLA KOMPAKTORA",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +526,16 @@
       "previous": "Predchádzajúce",
       "next": "Ďalší",
       "pageOf": "Strana {{page}} z {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "V tomto období žiadne požiadavky",
+      "periodDescDate": "Boli požiadavky v iných obdobiach; posledná bola {{date}}.",
+      "periodDescGeneric": "Vyskúšajte širšie obdobie, aby ste videli staršie požiadavky.",
+      "showAll": "Zobraziť celé obdobie",
+      "openUsage": "Otvoriť Usage",
+      "sendTest": "Odoslať testovaciu požiadavku",
+      "connectClient": "Pripojiť klienta",
+      "needsPermission": "Nemáte povolenie na tento krok: požiadajte administrátora."
     }
   },
   "profile": {
@@ -857,9 +867,9 @@
         "noLimit": "Bez limitu",
         "maxAgeDays": "Maximálny vek (dni)",
         "maxSizeMb": "Maximálna veľkosť (MB)",
+        "retentionHint": "História používania/fakturácie staršia ako tento počet dní alebo presahujúca túto veľkosť sa vypúšťa z aktívneho záznam. Nechajte obe prázdne bez limitu uchovania.",
         "traceContentRetention": "Ukladanie zachyteného textu (hodiny)",
-        "traceContentRetentionHint": "Ako dlho sa uchováva zachytený text promptu a odpovede v trasách pred automatickým vymazaním. Predvolené 24. 0 = nikdy neukladať. Ak hodnotu znížite, starší text sa vymaže do minúty.",
-        "retentionHint": "História používania/fakturácie staršia ako tento počet dní alebo presahujúca túto veľkosť sa vypúšťa z aktívneho záznam. Nechajte obe prázdne bez limitu uchovania."
+        "traceContentRetentionHint": "Ako dlho sa uchováva zachytený text promptu a odpovede v trasách pred automatickým vymazaním. Predvolené 24. 0 = nikdy neukladať. Ak hodnotu znížite, starší text sa vymaže do minúty."
       },
       "internationalization": {
         "heading": "Internacionalizácia",
@@ -1470,7 +1480,6 @@
     },
     "dashboard": {
       "period": "Perioda",
-      "noTraffic": "Žiadny provoz pre tento smerovací modul v zvolenom období.",
       "stats": {
         "savings": "Úspory",
         "vsPrefix": "vs",
@@ -1486,7 +1495,9 @@
         "reliability": "Spoľahlivosť",
         "errorsAndBlocked": "{{errors}} chýb · {{blocked}} zablokovaných",
         "errorsAndBlocked_one": "{{errors}} chyba · {{blocked}} zablokovaných",
-        "errorsAndBlocked_other": "{{errors}} chýb · {{blocked}} zablokovaných"
+        "errorsAndBlocked_other": "{{errors}} chýb · {{blocked}} zablokovaných",
+        "notMeasuredValue": "Nezmerané",
+        "passthroughHint": "Passthrough preposiela odpoveď bez čítania jej tokenov"
       },
       "tokens": {
         "input": "Vstupné tokeny:",
@@ -1524,7 +1535,8 @@
           "cost": "Náklady",
           "p95Latency": "p95 latencie",
           "errors": "Chyby"
-        }
+        },
+        "empty": "Žiadne volanie sa nedostalo k modelu: všetky boli zablokované alebo zlyhali pred odoslaním."
       },
       "compactor": {
         "heading": "Čo kompaktr spravil",
@@ -1535,6 +1547,16 @@
           "summaryCost": "Celkové náklady"
         },
         "hint": "Tokeny odstránené z požiadaviek, ktoré nevykročili cez modelové okno. Celkové náklady sú za sumarizácie volané samotným kompaktorom; cachovaná sumarizácia nič nestojí."
+      },
+      "emptyState": {
+        "neverTitle": "Tento router zatiaľ neprijal žiadne požiadavky",
+        "neverDesc": "Tu uvidíte náklady a úspory smerovania, časy odozvy, spoľahlivosť a ktoré modely sú používané, hneď ako klient začne posielať požiadavky tomuto routeru.",
+        "noTargets": "Najprv musí router mať modely, kam posielať požiadavky.",
+        "noToken": "Najprv vytvorte token, ktorý klienti používajú na volanie tohto routeru.",
+        "readyToSend": "Odošlite testovaciu požiadavku alebo pripojte klienta, aby sa táto stránka naplnila.",
+        "configureRouting": "Nastavte smerovanie",
+        "configureOrchestrator": "Nastavte orchestrátor",
+        "createToken": "Vytvorte token"
       }
     },
     "general": {
@@ -1715,10 +1737,10 @@
         "ariaLabel": "Profil optimalizátora",
         "builtinLabel": "{{label}} (zabudované)",
         "hint": "Kroky pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke Profily alebo prepnite na Vlastný, aby ste začali od ich kópie.",
-        "none": "Žiadny profil",
-        "noneHint": "Na tomto Routeri sa nevykonávajú žiadne optimalizačné operácie. Kroky uložené pod Vlastné sú zachované, ale nepoužívajú sa.",
         "disabledSuffix": "(zakázané)",
-        "thresholdSuffix": ", prah {{threshold}}"
+        "thresholdSuffix": ", prah {{threshold}}",
+        "none": "Žiadny profil",
+        "noneHint": "Na tomto Routeri sa nevykonávajú žiadne optimalizačné operácie. Kroky uložené pod Vlastné sú zachované, ale nepoužívajú sa."
       },
       "customHint": "Ťahajte na zmenu poradia, prepnite na povolenie. Niektorí optimalizátory používajú prah na kontrolu, ako agresívne skrátia.",
       "saveButton": "Uložiť optimalizátorov",
@@ -1919,11 +1941,11 @@
         "ariaLabel": "Profil bezpečnosti",
         "builtinLabel": "{{label}} (zabudované)",
         "hint": "Chránidlá a politiky PII pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke Profily alebo prepnite na Vlastný, aby ste začali od ich kópie.",
-        "none": "Žiadny profil",
-        "noneHint": "Na tento Router sa nevzťahuje žiadny guardrail ani politika PII. Pravidlá uložené pod Vlastné sú zachované, ale nepoužívajú sa.",
         "blockingSuffix": ", blokuje",
         "disabledSuffix": ", zakázané",
-        "piiRedaction": "Redakcia PII ({{target}})"
+        "piiRedaction": "Redakcia PII ({{target}})",
+        "none": "Žiadny profil",
+        "noneHint": "Na tento Router sa nevzťahuje žiadny guardrail ani politika PII. Pravidlá uložené pod Vlastné sú zachované, ale nepoužívajú sa."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1963,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Neuložená zmena: tento router bude používať vlastné nastavenia. Nič sa neuplatní, kým neuložíte.",
-      "pendingNone": "Neuložená zmena: tento Router nepoužije žiadny profil. Nič sa neuplatní, kým neuložíte.",
       "pendingProfile": "Neuložená zmena: tento router bude používať profil „{{label}}“. Nič sa neuplatní, kým neuložíte.",
       "discard": "Zahodiť zmenu",
       "startFromAria": "Začať vlastné nastavenia z profilu",
       "startFromPlaceholder": "Začať z profilu…",
       "startFromButton": "Kopírovať do vlastných",
       "replaceConfirm": "Týmto nahradíte aktuálne vlastné nastavenia v editore kópiou profilu. Uložené nastavenia sa zmenia len po uložení.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Neuložená zmena: tento Router nepoužije žiadny profil. Nič sa neuplatní, kým neuložíte."
     },
     "compactor": {
       "title": "Compactor",
@@ -2642,9 +2664,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Používa: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Používa: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2845,6 +2867,17 @@
     "connectCard": {
       "title": "Pripojiť klienta",
       "desc": "Nasmerujte Claude Code, Codex, Cursor a {{count}} ďalších na túto bránu."
+    },
+    "empty": {
+      "title": "Routerly zatiaľ nespracoval žiadne požiadavky",
+      "desc": "Tu uvidíte náklady, tokeny, úspory, spoľahlivosť a najpoužívanejšie modely, hneď ako klient začne posielať požiadavky routeru.",
+      "noProvider": "Najprv pridajte poskytovateľa.",
+      "noModels": "Najprv pridajte modely, na ktoré chcete smerovať požiadavky.",
+      "noRouter": "Najprv vytvorte router.",
+      "ready": "Odošlite testovaciu požiadavku, aby sa táto stránka naplnila.",
+      "addProvider": "Pridajte poskytovateľa",
+      "addModels": "Pridajte modely",
+      "createRouter": "Vytvorte router"
     }
   },
   "login": {
@@ -3178,6 +3211,10 @@
       "placeholderB": "ako A",
       "unknownToken": "Neznámy token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Vložte token"
+    },
     "presets": {
       "button": "Predvolby",
       "panelTitle": "Predvolby",
@@ -3241,10 +3278,6 @@
       "guardrailTokensTitle": "Tokeny chránidla rozhodcu",
       "stop": "Zastaviť",
       "inputPlaceholder": "Poslať rovnakú správu obom modelom..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Vložte token"
     }
   },
   "help": {
@@ -3584,7 +3617,6 @@
   },
   "callConfig": {
     "title": "Konfigurácia volania",
-    "hint": "Nechajte router nastaviť úsilie, max. výstupné tokeny a podrobnosť pre každú žiadosť podľa odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie na zdroj sa nemení.",
     "fromProfileHint": "Zobrazuje sa konfigurácia priradeného smerovacieho profilu. Upravte ju na stránke profilu.",
     "enable": "Povoliť konfiguráciu volania",
     "disabled": "Konfigurácia volania je vypnutá. Požiadavky sa zasielajú s parametrami, ktoré odoslal klient.",
@@ -3724,7 +3756,8 @@
     "outputThresholdUnused": "Nepoužíva sa",
     "outputThresholdsHint": "Voliteľné. Počítajú výstupné tokeny, o ktoré klient žiada (maximálny počet výstupných tokenov): vyššia úroveň medzi vstupom a výstupom vyhrá. Nechajte prázdne, ak chcete počítať iba vstupné tokeny.",
     "howTierOutput": "Počítajú sa aj výstupné tokeny, o ktoré klient žiada ({{rules}} požadované výstupné tokeny). Použije sa vyššia z oboch úrovní.",
-    "valuesCombined": "hodnoty skombinované z politík"
+    "valuesCombined": "hodnoty skombinované z politík",
+    "hint": "Nechajte router nastaviť úsilie, max. výstupné tokeny a podrobnosť pre každú žiadosť podľa odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie na zdroj sa nemení."
   },
   "privacy": {
     "title": "Súkromie",

@@ -404,7 +404,6 @@
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
-      "capturedText": "Vastgelegde tekst",
       "responseJson": "antwoord JSON",
       "cacheEmbeddingCall": "CACHE INSLUITINGSOPROEP",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -468,6 +467,7 @@
       "policiesFailed": "Policies zijn mislukt en zijn overgeslagen in de rangschikking",
       "rankingAlgorithm": "Ranking-algoritme",
       "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "capturedText": "Vastgelegde tekst",
       "compactor": {
         "check": "COMPACTOR CHECK",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +526,16 @@
       "previous": "Vorige",
       "next": "Volgende",
       "pageOf": "Pagina {{page}} van {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Geen verzoeken in deze periode",
+      "periodDescDate": "Er waren verzoeken in andere periodes; de laatste op {{date}}.",
+      "periodDescGeneric": "Probeer een grotere periode om eerdere verzoeken te zien",
+      "showAll": "Toon alles",
+      "openUsage": "Open Usage",
+      "sendTest": "Stuur een testverzoek",
+      "connectClient": "Verbind een client",
+      "needsPermission": "Je hebt geen toestemming voor deze stap: vraag een beheerder."
     }
   },
   "profile": {
@@ -857,9 +867,9 @@
         "noLimit": "Geen limiet",
         "maxAgeDays": "Max leeftijd (dagen)",
         "maxSizeMb": "Max grootte (MB)",
+        "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet.",
         "traceContentRetention": "Bewaring van vastgelegde tekst (uren)",
-        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd.",
-        "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet."
+        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd."
       },
       "internationalization": {
         "heading": "Internationalisering",
@@ -1470,7 +1480,6 @@
     },
     "dashboard": {
       "period": "Periode",
-      "noTraffic": "Geen verkeer voor deze router in de geselecteerde periode.",
       "stats": {
         "savings": "Besparing",
         "vsPrefix": "tegen",
@@ -1486,7 +1495,9 @@
         "reliability": "Betrouwbaarheid",
         "errorsAndBlocked": "{{errors}} fouten · {{blocked}} geblokkeerd",
         "errorsAndBlocked_one": "{{errors}} fout · {{blocked}} geblokkeerd",
-        "errorsAndBlocked_other": "{{errors}} fouten · {{blocked}} geblokkeerd"
+        "errorsAndBlocked_other": "{{errors}} fouten · {{blocked}} geblokkeerd",
+        "notMeasuredValue": "Niet gemeten",
+        "passthroughHint": "Passthrough stuurt het antwoord door zonder de tokens te lezen"
       },
       "tokens": {
         "input": "Invoertokens:",
@@ -1524,7 +1535,8 @@
           "cost": "Kosten",
           "p95Latency": "p95 latentie",
           "errors": "Fouten"
-        }
+        },
+        "empty": "Geen oproep bereikte een model: alle oproepen werden geblokkeerd of faalden voordat ze werden verzonden."
       },
       "compactor": {
         "heading": "Wat de compactor heeft gedaan",
@@ -1535,6 +1547,16 @@
           "summaryCost": "Samenvattingskosten"
         },
         "hint": "Tokens verwijderd uit verzoeken die niet in het modelvenster pasten. De samenvattingskosten zijn de kosten van de samenvattingsoproepen van de compactor zelf; een gecachte samenvatting kost niets."
+      },
+      "emptyState": {
+        "neverTitle": "Deze router heeft nog geen verzoeken ontvangen",
+        "neverDesc": "Hier zie je wat routing kost en bespaart, reactietijden, betrouwbaarheid en naar welke modellen het verkeer gaat, zodra een client verzoeken naar deze router stuurt.",
+        "noTargets": "De router heeft eerst modellen nodig om verzoeken naartoe te sturen",
+        "noToken": "Maak eerst een token aan dat clients gebruiken om deze router aan te roepen",
+        "readyToSend": "Stuur een testverzoek of verbind een client om deze pagina te vullen.",
+        "configureRouting": "Configureer routing",
+        "configureOrchestrator": "Configureer de orchestrator",
+        "createToken": "Maak een token aan"
       }
     },
     "general": {
@@ -1715,10 +1737,10 @@
         "ariaLabel": "Optimizerprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
         "hint": "Stappen komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
-        "none": "Geen profiel",
-        "noneHint": "Er worden geen optimalisaties uitgevoerd op deze router. De stappen opgeslagen onder Custom worden bewaard maar niet gebruikt.",
         "disabledSuffix": "(uitgeschakeld)",
-        "thresholdSuffix": ", drempel {{threshold}}"
+        "thresholdSuffix": ", drempel {{threshold}}",
+        "none": "Geen profiel",
+        "noneHint": "Er worden geen optimalisaties uitgevoerd op deze router. De stappen opgeslagen onder Custom worden bewaard maar niet gebruikt."
       },
       "customHint": "Sleep om opnieuw in te delen, wissel om in te schakelen. Sommige optimizers gebruiken een drempel om te bepalen hoe agressief ze trimmen.",
       "saveButton": "Optimizers opslaan",
@@ -1919,11 +1941,11 @@
         "ariaLabel": "Veiligheidsprofiel",
         "builtinLabel": "{{label}} (ingebouwd)",
         "hint": "Garanties en PII-beleid komen uit het profiel en volgen de wijzigingen ervan. Bewerk ze op de profielenpagina of schakel naar Aangepast om met een kopie van deze te beginnen.",
-        "none": "Geen profiel",
-        "noneHint": "Er gelden geen guardrails en geen PII-beleid voor deze router. De regels opgeslagen onder Custom worden bewaard maar niet gebruikt.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", uitgeschakeld",
-        "piiRedaction": "PII-redactie ({{target}})"
+        "piiRedaction": "PII-redactie ({{target}})",
+        "none": "Geen profiel",
+        "noneHint": "Er gelden geen guardrails en geen PII-beleid voor deze router. De regels opgeslagen onder Custom worden bewaard maar niet gebruikt."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1963,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Niet-opgeslagen wijziging: deze router gebruikt eigen aangepaste instellingen. Niets wordt toegepast totdat je opslaat.",
-      "pendingNone": "Niet-opgeslagen wijziging: deze router gebruikt geen profiel. Er wordt niets toegepast totdat u opslaat.",
       "pendingProfile": "Niet-opgeslagen wijziging: deze router gebruikt het profiel “{{label}}”. Niets wordt toegepast totdat je opslaat.",
       "discard": "Wijziging negeren",
       "startFromAria": "Begin aangepaste instellingen vanaf een profiel",
       "startFromPlaceholder": "Begin vanaf een profiel…",
       "startFromButton": "Kopieer naar aangepast",
       "replaceConfirm": "Dit vervangt de aangepaste instellingen in de editor met een kopie van het profiel. De opgeslagen instellingen veranderen alleen als je opslaat.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Niet-opgeslagen wijziging: deze router gebruikt geen profiel. Er wordt niets toegepast totdat u opslaat."
     },
     "compactor": {
       "title": "Compactor",
@@ -2642,9 +2664,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "Gebruikt door: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Gebruikt door: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2845,6 +2867,17 @@
     "connectCard": {
       "title": "Een client verbinden",
       "desc": "Wijs Claude Code, Codex, Cursor en {{count}} meer naar deze gateway."
+    },
+    "empty": {
+      "title": "Routerly heeft nog geen verzoeken verwerkt",
+      "desc": "Hier zie je kosten, tokens, besparingen, betrouwbaarheid en de meest gebruikte modellen, zodra een client verzoeken naar een router stuurt.",
+      "noProvider": "Voeg eerst een provider toe.",
+      "noModels": "Voeg eerst de modellen toe waar je naartoe wilt routeren.",
+      "noRouter": "Maak eerst een router aan.",
+      "ready": "Stuur een testverzoek om deze pagina te vullen.",
+      "addProvider": "Voeg een provider toe",
+      "addModels": "Voeg modellen toe",
+      "createRouter": "Maak een router aan"
     }
   },
   "login": {
@@ -3178,6 +3211,10 @@
       "placeholderB": "zelfde als A",
       "unknownToken": "Onbekend token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Plak een token"
+    },
     "presets": {
       "button": "Voorinstellingen",
       "panelTitle": "Voorinstellingen",
@@ -3241,10 +3278,6 @@
       "guardrailTokensTitle": "Garantiebeoordeeltokens",
       "stop": "Stoppen",
       "inputPlaceholder": "Verzend hetzelfde bericht naar beide modellen..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Plak een token"
     }
   },
   "help": {
@@ -3584,7 +3617,6 @@
   },
   "callConfig": {
     "title": "Oproepconfiguratie",
-    "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd.",
     "fromProfileHint": "Toont de configuratie van het toegewezen routeringsprofiel. Bewerk het op de profielpagina.",
     "enable": "Oproepconfiguratie inschakelen",
     "disabled": "Oproepconfiguratie is uitgeschakeld. Verzoeken worden doorgestuurd met de parameters die de client heeft gestuurd.",
@@ -3724,7 +3756,8 @@
     "outputThresholdUnused": "Niet gebruikt",
     "outputThresholdsHint": "Optioneel. Ze tellen de uitvoertokens die de client vraagt (max. uitvoer tokens): het hogere niveau tussen invoer en uitvoer wint. Laat leeg om alleen de invoertokens te tellen.",
     "howTierOutput": "De uitvoertokens die de client vraagt tellen ook mee ({{rules}} uitvoertokens). Het hogere van de twee niveaus wordt gebruikt.",
-    "valuesCombined": "waarden gecombineerd uit beleid"
+    "valuesCombined": "waarden gecombineerd uit beleid",
+    "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd."
   },
   "privacy": {
     "title": "Privacy",

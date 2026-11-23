@@ -526,6 +526,16 @@
       "previous": "Əvvəlki",
       "next": "Növbəti",
       "pageOf": "{{page}} səhifə, cəmi {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Bu dövrdə sorğu yoxdur",
+      "periodDescDate": "Başqa dövrlərdə sorğular olub; ən son {{date}}.",
+      "periodDescGeneric": "Əvvəlki sorğuları görmək üçün daha geniş dövr seçin.",
+      "showAll": "Bütün vaxtı göstər",
+      "openUsage": "Usage-ni aç",
+      "sendTest": "Test sorğusu göndər",
+      "connectClient": "Klienti qoş",
+      "needsPermission": "Bu addımı yerinə yetirmək üçün icazəniz yoxdur: administratora müraciət edin."
     }
   },
   "profile": {
@@ -1470,7 +1480,6 @@
     },
     "dashboard": {
       "period": "Dövr",
-      "noTraffic": "Seçilmiş dövrdə bu router üçün trafik yoxdur.",
       "stats": {
         "savings": "Qənaət",
         "vsPrefix": "vs",
@@ -1486,7 +1495,9 @@
         "reliability": "Etibarlılıq",
         "errorsAndBlocked": "{{errors}} xəta · {{blocked}} bloklanıb",
         "errorsAndBlocked_one": "{{errors}} xəta · {{blocked}} bloklanıb",
-        "errorsAndBlocked_other": "{{errors}} xəta · {{blocked}} bloklanıb"
+        "errorsAndBlocked_other": "{{errors}} xəta · {{blocked}} bloklanıb",
+        "notMeasuredValue": "Ölçülməyib",
+        "passthroughHint": "Passthrough cavabı tokenlərini oxumadan ötürür"
       },
       "tokens": {
         "input": "Giriş tokenləri:",
@@ -1524,7 +1535,8 @@
           "cost": "Dəyər",
           "p95Latency": "p95 gecikmə",
           "errors": "Xətalar"
-        }
+        },
+        "empty": "Heç bir çağrı modelə çatmadı: hamısı göndərilməzdən əvvəl bloklandı və ya uğursuz oldu."
       },
       "compactor": {
         "heading": "Kompressorun etdiyi",
@@ -1535,6 +1547,16 @@
           "summaryCost": "Yekun xərc"
         },
         "hint": "Model pəncərəsinə sığmayan sorğulardan çıxarılan tokenlər. Yekun xərc kompressorun özünün yekunlaşdırma çağırışlarının qiymətidir; keşlənmiş yekun pulsuzdur."
+      },
+      "emptyState": {
+        "neverTitle": "Bu router hələ heç bir sorğu almayıb",
+        "neverDesc": "Bir klient bu routerə sorğular göndərən kimi burada marşrutlaşdırmanın nə qədər xərc və qənaət etdiyini, cavab vaxtlarını, etibarlılığı və trafikin hansı modellərə yönləndiyini görəcəksiniz.",
+        "noTargets": "Əvvəlcə routerin sorğu göndərəcəyi modelləri əlavə edin.",
+        "noToken": "Əvvəlcə bu routeri çağırmaq üçün klientlərin istifadə edəcəyi token yaradın.",
+        "readyToSend": "Bu səhifəni doldurmaq üçün test sorğusu göndərin və ya klient qoşun.",
+        "configureRouting": "Marşrutlaşdırmanı qur",
+        "configureOrchestrator": "Orkestratoru qur",
+        "createToken": "Token yaradın"
       }
     },
     "general": {
@@ -2845,6 +2867,17 @@
     "connectCard": {
       "title": "Müştəri qoşun",
       "desc": "Claude Code, Codex, Cursor və daha {{count}}-nı bu keçidə yönləndirin."
+    },
+    "empty": {
+      "title": "Routerly hələ heç bir sorğu emal etməyib",
+      "desc": "Klient routerə sorğular göndərən kimi burada xərcləri, tokenləri, qənaətləri, etibarlılığı və ən çox istifadə olunan modelləri görəcəksiniz.",
+      "noProvider": "Əvvəlcə provayder əlavə edin.",
+      "noModels": "Əvvəlcə yönləndirmək istədiyiniz modelləri əlavə edin.",
+      "noRouter": "Əvvəlcə bir router yaradın.",
+      "ready": "Bu səhifəni doldurmaq üçün test sorğusu göndərin.",
+      "addProvider": "Provayder əlavə edin",
+      "addModels": "Modellər əlavə edin",
+      "createRouter": "Router yaradın"
     }
   },
   "login": {
@@ -3178,6 +3211,10 @@
       "placeholderB": "A ilə eyni",
       "unknownToken": "Naməlum token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Token yapışdırın"
+    },
     "presets": {
       "button": "Şablonlar",
       "panelTitle": "Şablonlar",
@@ -3241,10 +3278,6 @@
       "guardrailTokensTitle": "Mühafizə qiymətləndirici tokenləri",
       "stop": "Dayandır",
       "inputPlaceholder": "Eyni mesajı hər iki modelə göndərin..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Token yapışdırın"
     }
   },
   "help": {
