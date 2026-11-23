@@ -65,7 +65,8 @@ export interface ChatCompletionResponse {
   created: number;
   model: string;
   choices: Choice[];
-  usage: UsageInfo;
+  /** Absent when the provider reports no token counts (web providers): unknown, not zero. */
+  usage?: UsageInfo;
 }
 
 // ─── Streaming ────────────────────────────────────────────────────────────────

@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD denna period",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} anrop utan tokenantal ingår inte",
+      "tokensUnknown_other": "{{count}} anrop utan tokenantal ingår inte",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} sparad ({{percent}}%) mot alltid {{model}}",
       "tokens": "Tokens",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Identitet",
+        "tokensUnknown": "saknas",
         "tokensAndCost": "Tokens & kostnad",
         "performanceAndOutcome": "Prestanda & resultat",
         "traceLog": "Spårlogg",

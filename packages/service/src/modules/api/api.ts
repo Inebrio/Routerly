@@ -76,7 +76,7 @@ import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus } from '../budget/budget.js';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls } from '../usage/timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from '../usage/timeline.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
   isModuleEnabled,
@@ -2776,11 +2776,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Aggregate by model. Latencies collected per model to derive avg + p95 (leaderboard metrics, #80).
     const byModelAcc: Record<string, Omit<UsageByModelEntry, 'avgLatencyMs' | 'p95LatencyMs' | 'cost'> & { latencies: number[]; records: typeof filtered }> = {};
     for (const r of filtered) {
-      const entry = byModelAcc[r.modelId] ?? { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, errors: 0, success: 0, latencies: [], records: [] };
+      const entry = byModelAcc[r.modelId] ?? { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, unknownTokenCalls: 0, errors: 0, success: 0, latencies: [], records: [] };
       entry.calls++;
       entry.inputTokens += r.inputTokens ?? 0;
       entry.outputTokens += r.outputTokens ?? 0;
       entry.cachedInputTokens += r.cachedInputTokens ?? 0;
+      if (r.tokensUnknown) entry.unknownTokenCalls = (entry.unknownTokenCalls ?? 0) + 1;
       entry.records.push(r);
       if (r.outcome === 'success') entry.success++;
       // A guardrail-blocked request is neither a success nor a model error — exclude it from the error count (#77).
@@ -2885,7 +2886,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     return reply.send({
       summary: {
-        totalCost, unpricedCalls: unpriced, totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
+        totalCost, unpricedCalls: unpriced, unknownTokenCalls: unknownTokenCalls(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
         routingCalls, completionCalls, guardrailCalls, routingCost, completionCost, guardrailCost,
         latencyMedianMs: median(latencySamples), latencyP95Ms: p95(latencySamples),
         ttftMedianMs: median(ttftSamples), ttftP95Ms: p95(ttftSamples), ttftSamples: ttftSamples.length,

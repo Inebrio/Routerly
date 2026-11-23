@@ -93,8 +93,8 @@ describe('BedrockAdapter', () => {
 
     expect(resp.choices[0]!.message.content).toBe('Hello from Bedrock');
     expect(resp.choices[0]!.finish_reason).toBe('stop');
-    expect(resp.usage.prompt_tokens).toBe(10);
-    expect(resp.usage.completion_tokens).toBe(5);
+    expect(resp.usage?.prompt_tokens).toBe(10);
+    expect(resp.usage?.completion_tokens).toBe(5);
   });
 
   it('chatCompletion separates system messages', async () => {
@@ -161,8 +161,8 @@ describe('BedrockAdapter', () => {
     const resp = await adapter.chatCompletion(
       { messages: [{ role: 'user', content: 'Hi' }] } as any, baseModel,
     );
-    expect(resp.usage.prompt_tokens).toBe(0);
-    expect(resp.usage.completion_tokens).toBe(0);
+    expect(resp.usage?.prompt_tokens).toBe(0);
+    expect(resp.usage?.completion_tokens).toBe(0);
   });
 
   it('line 140: uses ?? [] when output.message.content is missing', async () => {

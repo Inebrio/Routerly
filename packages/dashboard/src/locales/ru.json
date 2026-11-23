@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD за этот период",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} вызов без числа токенов не учтён",
+      "tokensUnknown_other": "{{count}} вызовов без числа токенов не учтено",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} сэкономлено ({{percent}}%) vs всегда {{model}}",
       "tokens": "Токены",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Идентификация",
+        "tokensUnknown": "н/д",
         "tokensAndCost": "Токены и стоимость",
         "performanceAndOutcome": "Производительность и результат",
         "traceLog": "Лог трассировки",

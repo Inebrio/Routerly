@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD deze periode",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} aanroep zonder tokenaantal niet meegeteld",
+      "tokensUnknown_other": "{{count}} aanroepen zonder tokenaantal niet meegeteld",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} bespaard ({{percent}}%) vs altijd {{model}}",
       "tokens": "Tokens",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Identiteit",
+        "tokensUnknown": "n.v.t.",
         "tokensAndCost": "Tokens & kosten",
         "performanceAndOutcome": "Prestatie & uitkomst",
         "traceLog": "Tracelogboek",

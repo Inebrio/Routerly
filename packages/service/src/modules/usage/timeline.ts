@@ -29,6 +29,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     cost: r.cost ?? null,
     inputTokens: r.inputTokens,
     outputTokens: r.outputTokens,
+    ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
     ...(r.clientAborted ? { clientAborted: true as const } : {}),
@@ -165,9 +166,18 @@ export function knownCost(calls: ReadonlyArray<{ cost?: number | null }>): numbe
   return known || calls.length === 0 ? sum : null;
 }
 
-/** Successful calls left out of a cost total because their price is unknown (QUALITY-DEBT: partial totals say so). */
-export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null }>): number {
-  return calls.filter((c) => c.cost == null).length;
+/**
+ * Successful calls left out of a cost total because their price is unknown (QUALITY-DEBT: partial totals say so).
+ * A call whose tokens the provider did not report (ROUT-663) also has no cost, but the cause is the
+ * missing token count, not the price: it is counted by `unknownTokenCalls`, never here.
+ */
+export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null; tokensUnknown?: boolean }>): number {
+  return calls.filter((c) => c.cost == null && !c.tokensUnknown).length;
+}
+
+/** Successful calls left out of token and cost totals because the provider reported no token count (ROUT-663). */
+export function unknownTokenCalls(calls: ReadonlyArray<{ tokensUnknown?: boolean }>): number {
+  return calls.filter((c) => c.tokensUnknown).length;
 }
 
 /**
@@ -192,5 +202,8 @@ export function timelineTotals(groups: TimelineGroup[]) {
     }
     if (model) requests++;
   }
-  return { groups: groups.length, requests, events, cost: knownCost(succeeded), unpricedCalls: unpricedCalls(succeeded), eventsByKind };
+  return {
+    groups: groups.length, requests, events, cost: knownCost(succeeded),
+    unpricedCalls: unpricedCalls(succeeded), unknownTokenCalls: unknownTokenCalls(succeeded), eventsByKind,
+  };
 }

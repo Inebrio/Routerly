@@ -279,6 +279,13 @@ export function UsagePage() {
     setModelPage(1);
   }
 
+  // Token sum of a model row: n/d when every call lacked a count, "+N n/d" when only some did (ROUT-663).
+  const modelTokens = (n: number | undefined, v: { calls: number; unknownTokenCalls?: number }) => {
+    const u = v.unknownTokenCalls ?? 0;
+    const label = t('usage.record.sections.tokensUnknown');
+    return u === 0 ? (n ?? 0).toLocaleString() : u >= v.calls ? label : `${(n ?? 0).toLocaleString()} (+${u} ${label})`;
+  };
+
   // Compute stable rank (cost-performance) over the full byModel set once.
   // rank metric = costPer1k / successRate; lower = better. Missing data → last.
   const rankedRows = useMemo(() => {
@@ -286,7 +293,8 @@ export function UsagePage() {
     const entries = Object.entries(stats.byModel).map(([modelId, v]) => {
       const totalTok = (v.inputTokens ?? 0) + (v.outputTokens ?? 0);
       const successRate = v.calls > 0 ? v.success / v.calls : 0;
-      const costPer1k = totalTok > 0 && v.cost != null ? (v.cost * 1000) / totalTok : Infinity;
+      // A cost over all calls divided by tokens of only the measured ones would overstate the price: no figure when some counts are unknown.
+      const costPer1k = totalTok > 0 && !v.unknownTokenCalls && v.cost != null ? (v.cost * 1000) / totalTok : Infinity;
       // metric: lower is better; Infinity for zero-success or zero-token models
       const metric = successRate > 0 && totalTok > 0 ? costPer1k / successRate : Infinity;
       // ponytail: authoritative source first; split fallback only for slash-ids
@@ -315,6 +323,7 @@ export function UsagePage() {
       input: rows.reduce((sum, v) => sum + (v.inputTokens ?? 0), 0),
       output: rows.reduce((sum, v) => sum + (v.outputTokens ?? 0), 0),
       cached: rows.reduce((sum, v) => sum + (v.cachedInputTokens ?? 0), 0),
+      unknownCalls: stats?.summary.unknownTokenCalls ?? 0,
     };
   }, [stats]);
 
@@ -571,8 +580,8 @@ export function UsagePage() {
             <div className="stats-grid" style={{ marginBottom: 24 }}>
               {/* Same reading as the Overview: what routing saved belongs to the
                   number it changed, not to a card of its own (T201/T209). */}
-              <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
-              <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cachedTokens={tokenTotals.cached}
+              <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
+              <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cachedTokens={tokenTotals.cached} unknownCalls={tokenTotals.unknownCalls}
                 {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <div className="stat-card">
                 <div className="stat-label">{t('usage.page.stats.totalCalls')}</div>
@@ -694,8 +703,8 @@ export function UsagePage() {
                             <td style={{ textAlign: 'right' }}>{(successRate * 100).toFixed(1)}%</td>
                             <td style={{ textAlign: 'right' }}>{Math.round(v.avgLatencyMs)} ms</td>
                             <td style={{ textAlign: 'right' }}>{Math.round(v.p95LatencyMs)} ms</td>
-                            <td style={{ textAlign: 'right' }}>{(v.inputTokens ?? 0).toLocaleString()}</td>
-                            <td style={{ textAlign: 'right' }}>{(v.outputTokens ?? 0).toLocaleString()}</td>
+                            <td style={{ textAlign: 'right' }}>{modelTokens(v.inputTokens, v)}</td>
+                            <td style={{ textAlign: 'right' }}>{modelTokens(v.outputTokens, v)}</td>
                             <td style={{ textAlign: 'right' }} className="mono">
                               {Number.isFinite(costPer1k) ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                             </td>

@@ -1616,6 +1616,33 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
     await waitFor(() => expect(screen.getByText('3 calls without a price not included')).toBeTruthy());
   });
 
+  it('tokens of calls without a count read n/a with the exclusion named, never 0 (ROUT-663)', async () => {
+    const stats = makeStats({ unknownTokenCalls: 3 });
+    stats.byModel = {
+      'web/claude': { calls: 3, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, unknownTokenCalls: 3, cost: null, errors: 0, success: 3, avgLatencyMs: 10, p95LatencyMs: 12 },
+      'api/gpt': { calls: 2, inputTokens: 1500, outputTokens: 700, cachedInputTokens: 0, unknownTokenCalls: 1, cost: 0.1, errors: 0, success: 2, avgLatencyMs: 10, p95LatencyMs: 12 },
+    } as never;
+    vi.mocked(getUsage).mockResolvedValue(stats as never);
+    renderPage();
+    // Named on the tokens card and on the cost card (the cost of those calls is unknown too).
+    await waitFor(() => expect(screen.getAllByText('3 calls without a token count not included')).toHaveLength(2));
+    expect(screen.getAllByText('n/a').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('1,500 (+1 n/a)')).toBeTruthy();
+  });
+
+  it('the cost card names calls without a token count by that cause, never as unpriced (ROUT-663)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: 0.00005, unpricedCalls: 2, unknownTokenCalls: 5 }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('2 calls without a price not included · 5 calls without a token count not included')).toBeTruthy());
+  });
+
+  it('a cost unknown only for missing token counts says so, not "no price known" (ROUT-663)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: null, unpricedCalls: 0, unknownTokenCalls: 4 }));
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText('4 calls without a token count not included').length).toBeGreaterThanOrEqual(1));
+    expect(screen.queryByText('No price known for these calls')).toBeNull();
+  });
+
   it('says what the Router Calls card counts', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 0, routingCost: 0 }));
     renderPage();

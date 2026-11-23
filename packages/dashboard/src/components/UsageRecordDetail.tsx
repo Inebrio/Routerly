@@ -25,6 +25,8 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
   const router = routers.find(p => p.id === record.routerId);
   const isRouting = (record.callType ?? 'completion') === 'routing';
   const totalTokens = record.inputTokens + record.outputTokens;
+  // A provider that reported no counts is unknown, not 0 (ROUT-663).
+  const tokenValue = (n: number) => record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : n.toLocaleString();
   return (
     <div style={{ display: 'grid', gap: 16, maxWidth: 900 }}>
 
@@ -74,10 +76,12 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
           {t('usage.record.sections.tokensAndCost')}
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 20 }}>
-          <Field label={t('usage.record.fields.inputTokens')} value={record.inputTokens.toLocaleString()} />
-          <Field label={t('usage.record.fields.outputTokens')} value={record.outputTokens.toLocaleString()} />
-          <Field label={t('usage.record.fields.totalTokens')} value={totalTokens.toLocaleString()} />
-          <Field label={t('usage.record.fields.costUsd')} value={<span className="mono">{record.cost == null ? t('usage.record.fields.costUnknown') : `$${record.cost.toFixed(8)}`}</span>} />
+          <Field label={t('usage.record.fields.inputTokens')} value={tokenValue(record.inputTokens)} />
+          <Field label={t('usage.record.fields.outputTokens')} value={tokenValue(record.outputTokens)} />
+          <Field label={t('usage.record.fields.totalTokens')} value={tokenValue(totalTokens)} />
+          <Field label={t('usage.record.fields.costUsd')} value={<span className="mono">{record.cost != null ? `$${record.cost.toFixed(8)}`
+            // No token count means no cost to compute: same "n/a" as the tokens and the summary strip (ROUT-663).
+            : record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : t('usage.record.fields.costUnknown')}</span>} />
         </div>
       </div>
 
@@ -89,7 +93,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 20 }}>
           <Field label={t('usage.record.fields.latency')} value={`${record.latencyMs} ms`} />
           <Field label={t('usage.record.fields.ttft')} value={record.ttftMs != null ? `${record.ttftMs} ms` : '—'} />
-          <Field label={t('usage.record.fields.tokensPerSec')} value={record.tokensPerSec != null ? `${record.tokensPerSec} tok/s` : '—'} />
+          <Field label={t('usage.record.fields.tokensPerSec')} value={record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : record.tokensPerSec != null ? `${record.tokensPerSec} tok/s` : '—'} />
           <Field
             label={t('usage.record.fields.outcome')}
             value={

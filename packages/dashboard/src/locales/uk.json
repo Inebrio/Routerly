@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD за цей період",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} виклик без кількості токенів не враховано",
+      "tokensUnknown_other": "{{count}} викликів без кількості токенів не враховано",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} заощаджено ({{percent}}%) проти завжди {{model}}",
       "tokens": "Токени",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Тотожність",
+        "tokensUnknown": "н/д",
         "tokensAndCost": "Токени й вартість",
         "performanceAndOutcome": "Продуктивність та результат",
         "traceLog": "Журнал трасування",

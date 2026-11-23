@@ -157,6 +157,8 @@
       "usdThisPeriod": "اس مدت میں USD",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} کال بغیر ٹوکن شمار کے شامل نہیں",
+      "tokensUnknown_other": "{{count}} کالز بغیر ٹوکن شمار کے شامل نہیں",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} بچایا ({{percent}}%) بمقابلہ ہمیشہ {{model}}",
       "tokens": "ٹوکنز",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "شناخت",
+        "tokensUnknown": "دستیاب نہیں",
         "tokensAndCost": "ٹوکنز اور لاگت",
         "performanceAndOutcome": "کارکردگی اور نتیجہ",
         "traceLog": "نشان لاگ",

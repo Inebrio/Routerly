@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD இந்த காலத்தில்",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} டோக்கன் எண்ணிக்கை இல்லாத அழைப்பு சேர்க்கப்படவில்லை",
+      "tokensUnknown_other": "{{count}} டோக்கன் எண்ணிக்கை இல்லாத அழைப்புகள் சேர்க்கப்படவில்லை",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} சேமிக்கப்பட்டது ({{percent}}%) vs இதை எப்போதும் {{model}}",
       "tokens": "டோகன்கள்",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "पहचान",
+        "tokensUnknown": "கிடைக்கவில்லை",
         "tokensAndCost": "टोकन और लागत",
         "performanceAndOutcome": "प्रदर्शन और परिणाम",
         "traceLog": "ट्रेस लॉग",

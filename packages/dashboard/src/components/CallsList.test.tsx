@@ -60,6 +60,17 @@ describe('CallsList', () => {
     for (const c of screen.getAllByTestId('group-cost')) expect(c.textContent).toBe('—');
   });
 
+  it('an attempt whose provider reported no tokens reads n/a, not 0 in / 0 out (ROUT-663)', async () => {
+    const groups = defaultGroups();
+    groups[0]!.events = [ev({ id: 'w1', attempt: 1, final: true, modelId: 'web/claude', recordId: 'rw', inputTokens: 0, outputTokens: 0, tokensUnknown: true })];
+    vi.mocked(getTimeline).mockResolvedValue(makeData(groups) as never);
+    renderPage();
+    await waitFor(() => screen.getAllByTestId('timeline-group'));
+    const row = screen.getAllByTestId('timeline-event')[0]!;
+    expect(within(row).getByText(/n\/a/)).toBeTruthy();
+    expect(row.textContent).not.toMatch(/0 in/);
+  });
+
   it('names an MCP call by its own event: kind and tool name, once (ROUT-588, ROUT-855)', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();

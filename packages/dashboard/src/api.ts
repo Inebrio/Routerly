@@ -660,7 +660,7 @@ export interface TraceEntry {
 
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
-  inputTokens: number; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
+  inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
   callType?: CallType;
   requestType?: RequestType;
   errorMessage?: string;
@@ -690,6 +690,8 @@ export interface UsageStats {
     totalCost: number | null;
     /** Successful calls with no known price, left out of totalCost. */
     unpricedCalls?: number;
+    /** Calls whose provider reported no token counts (ROUT-663). */
+    unknownTokenCalls?: number;
     totalCalls: number; successCalls: number; errorCalls: number;
     routingCalls: number; completionCalls: number; routingCost: number | null; completionCost: number | null;
     guardrailCalls?: number; guardrailCost?: number | null; blockedCalls?: number;
@@ -780,7 +782,7 @@ export interface TimelineResponse {
   /** Requests still being served, newest first; empty past page 1 and under outcome/kind filters. */
   inFlight: InFlightRequest[];
   groups: TimelineGroup[];
-  totals: { groups: number; /** Model requests only: MCP and proxy activity is not a request (ROUT-588). */ requests?: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  totals: { groups: number; /** Model requests only: MCP and proxy activity is not a request (ROUT-588). */ requests?: number; events: number; cost: number | null; unpricedCalls?: number; /** Successful calls without a provider token count (ROUT-663). */ unknownTokenCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 

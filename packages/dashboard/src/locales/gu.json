@@ -157,6 +157,8 @@
       "usdThisPeriod": "આ સમયગાળામાં USD",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} ટોકન ગણતરી વિનાનો કૉલ સામેલ નથી",
+      "tokensUnknown_other": "{{count}} ટોકન ગણતરી વિનાના કૉલ સામેલ નથી",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} બચાયું ({{percent}}%) વર્તમાન {{model}} વિરુદ્ધ",
       "tokens": "ટોકન્સ",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "ઓળખ",
+        "tokensUnknown": "ઉપલબ્ધ નથી",
         "tokensAndCost": "ટોકન્સ અને ખર્ચ",
         "performanceAndOutcome": "કર્મક્ષમતા અને પરિણામ",
         "traceLog": "ટ્રેસ લોગ",

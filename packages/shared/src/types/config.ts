@@ -1985,6 +1985,8 @@ export interface UsageRecord {
   cachedInputTokens?: number;
   /** Input tokens written to prompt cache (Anthropic only; charged at cacheWritePerMillion rate) */
   cacheCreationInputTokens?: number;
+  /** True when the provider reported no token counts (web providers): the two token fields are 0 only as a placeholder, show "n/a" (ROUT-663). */
+  tokensUnknown?: true;
   /** Cost in USD. Null when no ModelConfig was resolved to price against (e.g. Passthrough traffic). */
   cost: number | null;
   /** Latency in ms (from forwarding start to last byte received) */
@@ -2077,6 +2079,8 @@ export interface UsageByModelEntry {
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens: number;
+  /** Calls whose provider reported no token counts (ROUT-663): the token sums above leave them out, they are not zero. */
+  unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
   cost: number | null;
   errors: number;

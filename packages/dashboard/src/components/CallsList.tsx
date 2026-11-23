@@ -43,7 +43,7 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
       </span>
       {(ev.inputTokens != null || ev.outputTokens != null) && (
         <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>
-          {t('timeline.event.tokens', { in: ev.inputTokens ?? '—', out: ev.outputTokens ?? '—' })}
+          {ev.tokensUnknown ? `${t('usage.record.fields.totalTokens')}: ${t('usage.record.sections.tokensUnknown')}` : t('timeline.event.tokens', { in: ev.inputTokens ?? '—', out: ev.outputTokens ?? '—' })}
         </span>
       )}
       <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost">{formatCallCost(ev.cost)}</span>

@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD in questo periodo",
       "unpriced_one": "{{count}} chiamata senza prezzo esclusa",
       "unpriced_other": "{{count}} chiamate senza prezzo escluse",
+      "tokensUnknown_one": "{{count}} chiamata senza conteggio token esclusa",
+      "tokensUnknown_other": "{{count}} chiamate senza conteggio token escluse",
       "unknownCost": "Nessun prezzo noto per queste chiamate",
       "savedVsAlways": "{{value}} risparmiati ({{percent}}%) rispetto a usare sempre {{model}}",
       "tokens": "Token",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Identità",
+        "tokensUnknown": "n/d",
         "tokensAndCost": "Token e costo",
         "performanceAndOutcome": "Performance ed esito",
         "traceLog": "Log di traccia",

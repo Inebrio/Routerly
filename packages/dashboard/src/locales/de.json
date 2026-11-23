@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD in diesem Zeitraum",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} Aufruf ohne Token-Angabe nicht enthalten",
+      "tokensUnknown_other": "{{count}} Aufrufe ohne Token-Angabe nicht enthalten",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} gespart ({{percent}}%) gegenüber immer {{model}}",
       "tokens": "Tokens",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Identität",
+        "tokensUnknown": "k. A.",
         "tokensAndCost": "Tokens & Kosten",
         "performanceAndOutcome": "Leistung & Ergebnis",
         "traceLog": "Spurprotokoll",

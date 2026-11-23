@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD sa panahong ito",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} tawag na walang bilang ng token ay hindi kasama",
+      "tokensUnknown_other": "{{count}} tawag na walang bilang ng token ay hindi kasama",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} naitipid ({{percent}}%) laban sa palaging {{model}}",
       "tokens": "Tokens",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Pagkakakilanlan",
+        "tokensUnknown": "wala",
         "tokensAndCost": "Tokens at Gastos",
         "performanceAndOutcome": "Performance at Kinalabasan",
         "traceLog": "Trace Log",

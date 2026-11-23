@@ -135,6 +135,15 @@ describe('UsageRecordPage — main display', () => {
     await userEvent.click(backBtn);
   });
 
+  it('shows n/a instead of 0 tokens when the provider reported none (ROUT-663)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }));
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    // input, output, total, cost, speed: one word for the same cause on the page.
+    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(5);
+    expect(screen.queryByText(/^(Unknown|costUnknown)$/)).toBeNull();
+  });
+
   it('shows router name when router matches routerId', async () => {
     mockGetRouters.mockResolvedValue([{ id: 'proj-1', name: 'My Router' }]);
     mockGetRecord.mockResolvedValue(makeRecord());

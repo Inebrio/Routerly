@@ -100,10 +100,13 @@ function DetailFacts({ data, omit = [] }: { data: unknown; omit?: string[] }) {
   if (data == null || typeof data !== 'object') return null;
   const items = Object.entries(data as Record<string, unknown>)
     .filter(([k, v]) => v != null && v !== '' && !omit.includes(k))
-    .map(([k, v]): [string, React.ReactNode] => [
-      FACT_LABEL_KEYS[k] ? t(FACT_LABEL_KEYS[k]) : k,
-      typeof v === 'object' ? JSON.stringify(v) : String(v),
-    ]);
+    .map(([k, v]): [string, React.ReactNode] => k === 'tokensUnknown' && v === true
+      // The provider reported no token count (ROUT-663): say "Total tokens: n/a", not a raw flag.
+      ? [t('usage.record.fields.totalTokens'), t('usage.record.sections.tokensUnknown')]
+      : [
+        FACT_LABEL_KEYS[k] ? t(FACT_LABEL_KEYS[k]) : k,
+        typeof v === 'object' ? JSON.stringify(v) : String(v),
+      ]);
   return items.length > 0 ? <Facts items={items} /> : null;
 }
 

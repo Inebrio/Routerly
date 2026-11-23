@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD khoảng thời gian này",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} lệnh gọi không có số token không được tính",
+      "tokensUnknown_other": "{{count}} lệnh gọi không có số token không được tính",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} tiết kiệm ({{percent}}%) so với luôn {{model}}",
       "tokens": "Token",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Danh tính",
+        "tokensUnknown": "không có",
         "tokensAndCost": "Token & Chi phí",
         "performanceAndOutcome": "Hiệu suất & Kết quả",
         "traceLog": "Nhật ký vết",

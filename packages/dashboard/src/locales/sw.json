@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD katika kipindi hiki",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "Simu {{count}} bila idadi ya tokeni haijajumuishwa",
+      "tokensUnknown_other": "Simu {{count}} bila idadi ya tokeni hazijajumuishwa",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} kutunzwa ({{percent}}%) dhidi ya kuwa na {{model}} daima",
       "tokens": "Tokens",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Utambulisho",
+        "tokensUnknown": "haipatikani",
         "tokensAndCost": "Tokens & Gharama",
         "performanceAndOutcome": "Utendaji & Matokeo",
         "traceLog": "Goria la Kuchukuza",

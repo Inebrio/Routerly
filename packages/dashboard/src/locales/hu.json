@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD ebben az időszakban",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} token nélküli hívás nincs benne",
+      "tokensUnknown_other": "{{count}} token nélküli hívás nincs benne",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} megtakarított ({{percent}}%) szemben mindig {{model}}",
       "tokens": "Tokenek",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Identitás",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokenek és Költség",
         "performanceAndOutcome": "Teljesítmény és Eredmény",
         "traceLog": "Nyom Napló",

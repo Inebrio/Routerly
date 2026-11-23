@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD за този период",
       "unpriced_one": "{{count}} повикване без цена не е включено",
       "unpriced_other": "{{count}} повиквания без цена не са включени",
+      "tokensUnknown_one": "{{count}} извикване без брой токени не е включено",
+      "tokensUnknown_other": "{{count}} извиквания без брой токени не са включени",
       "unknownCost": "За тези повиквания не е известна цена.",
       "savedVsAlways": "{{value}} спестени ({{percent}}%) спрямо винаги {{model}}",
       "tokens": "Токени",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Идентичност",
+        "tokensUnknown": "н/д",
         "tokensAndCost": "Токени и разход",
         "performanceAndOutcome": "Производителност и резултат",
         "traceLog": "Дневник на трасето",

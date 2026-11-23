@@ -157,6 +157,8 @@
       "usdThisPeriod": "דולר בתקופה זו",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} קריאה ללא ספירת טוקנים לא נכללה",
+      "tokensUnknown_other": "{{count}} קריאות ללא ספירת טוקנים לא נכללו",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "נחסכו {{value}} ({{percent}}%) בהשוואה לשליחה תמידית ל{{model}}",
       "tokens": "טוקנים",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "זהות",
+        "tokensUnknown": "לא זמין",
         "tokensAndCost": "טוקנים ועלות",
         "performanceAndOutcome": "ביצועים ותוצאה",
         "traceLog": "יומן עקבה",

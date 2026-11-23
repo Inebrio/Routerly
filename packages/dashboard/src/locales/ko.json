@@ -157,6 +157,8 @@
       "usdThisPeriod": "이 기간 USD",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "토큰 수가 없는 호출 {{count}}건은 포함되지 않음",
+      "tokensUnknown_other": "토큰 수가 없는 호출 {{count}}건은 포함되지 않음",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} 절약({{percent}}%) vs 항상 {{model}}",
       "tokens": "토큰",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "식별",
+        "tokensUnknown": "없음",
         "tokensAndCost": "토큰 & 비용",
         "performanceAndOutcome": "성능 & 결과",
         "traceLog": "추적 로그",

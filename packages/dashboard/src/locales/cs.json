@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD za toto období",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} volání bez počtu tokenů nezahrnuto",
+      "tokensUnknown_other": "{{count}} volání bez počtu tokenů nezahrnuta",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} ušetřeno ({{percent}} %) oproti stálému {{model}}",
       "tokens": "Tokeny",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Identita",
+        "tokensUnknown": "n/a",
         "tokensAndCost": "Tokeny a náklady",
         "performanceAndOutcome": "Výkon a výsledek",
         "traceLog": "Log trasování",

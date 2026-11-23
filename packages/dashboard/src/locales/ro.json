@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD această perioadă",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} apel fără număr de tokeni exclus",
+      "tokensUnknown_other": "{{count}} apeluri fără număr de tokeni excluse",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} salvat ({{percent}}%) vs întotdeauna {{model}}",
       "tokens": "Jetoane",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Identitate",
+        "tokensUnknown": "n/d",
         "tokensAndCost": "Jetoane și cost",
         "performanceAndOutcome": "Performanță și rezultat",
         "traceLog": "Jurnal trasă",

@@ -157,6 +157,8 @@
       "usdThisPeriod": "USD bu dövr üçün",
       "unpriced_one": "{{count}} çağırış qiymətsiz daxil edilməyib",
       "unpriced_other": "{{count}} çağırışlar qiymətsiz daxil edilməyib",
+      "tokensUnknown_one": "{{count}} token sayı olmayan çağırış daxil edilməyib",
+      "tokensUnknown_other": "{{count}} token sayı olmayan çağırış daxil edilməyib",
       "unknownCost": "Bu çağırışlar üçün qiymət məlum deyil",
       "savedVsAlways": "{{value}} qənaət ({{percent}}%) həmişə {{model}} istifadə etməklə müqayisədə",
       "tokens": "Tokenlər",
@@ -3030,6 +3032,7 @@
       },
       "sections": {
         "identity": "Kimlik",
+        "tokensUnknown": "yoxdur",
         "tokensAndCost": "Tokenlər və Dəyər",
         "performanceAndOutcome": "Performans və Nəticə",
         "traceLog": "İz Jurnalı",
