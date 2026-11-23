@@ -52,9 +52,9 @@ export function ConnectionDetailPage() {
           getModels().then(ms => live && setModels(ms)).catch(enrichFailed);
           getProviders().then(p => {
             if (!live) return;
-            const ok = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated && m.verified);
-            setHasCatalog(ok.length > 0);
-            setVerifiedDates(ok.map(m => m.verified?.at));
+            const entries = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated);
+            setHasCatalog(entries.length > 0);
+            setVerifiedDates(entries.map(m => m.verified?.at));
           }).catch(() => {});
           if (canReadHealth) getProviderHealth().then(({ providers }) => live && setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
         }
