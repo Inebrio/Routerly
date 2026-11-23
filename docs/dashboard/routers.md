@@ -23,7 +23,9 @@ Click any router to open its detail view, which has eight tabs.
 
 ## Dashboard Tab
 
-The landing page of a saved router: what the routing achieved over a period you pick with the date range selector at the top. A router that has never been called shows an empty state instead, and a router that has not been created yet has no Dashboard tab at all.
+The landing page of a saved router: what the routing achieved over a period you pick with the date range selector at the top. A router that has not been created yet has no Dashboard tab at all.
+
+**Empty states** (shared `EmptyState` component, same on the Overview): a router that has never been called shows what the page will show and the first step that is missing, as a button: **Configure routing** (no target models; **Configure the orchestrator** for an orchestrator without candidates, both need `router:write`), **Create a token** (no token, needs `token:write` or `router:write`), otherwise **Send a test request** (Playground with this router selected) and **Connect a client** (the Connect tab). A step the user has no permission for has no button, only a sentence. When the chosen period is empty but the router was used before, the page says so with the date of the last request and offers **Show all time** and **Open Usage**. Partial data never shows blank blocks: the Savings card shows a neutral dash when there is no target to compare, the compactor section appears only when the compactor is on or has data (never on orchestrators and passthrough), and a router with no call that reached a model shows one sentence instead of an empty table. A **passthrough** router shows cost as *Not measured* (the lane forwards the response unread), with no savings, one-model or compactor sections.
 
 | Card | Reading |
 |------|---------|
@@ -199,7 +201,7 @@ The Playground trace show **Privacy filter**, **Privacy check** and **Privacy bl
 
 ---
 
-**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
+**What the compactor did** is shown below the optimizer table when the router's compactor is on or has data in the period: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With the compactor on and no compacted call in the period it shows one line instead of a table. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
 
 ## Optimizer Tab
 

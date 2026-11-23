@@ -161,7 +161,6 @@ describe('ModelsPage — models list', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
     for (const t of ['Edit', 'Clone', 'Remove', 'Test', 'Run conformance check']) expect(screen.queryByTitle(t)).toBeNull();
     expect(screen.queryByRole('link', { name: /Add Model|Discover/i })).toBeNull();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Models: bulk edit');
     expect(screen.getByText(/from its provider page/)).toBeTruthy();
   });
 

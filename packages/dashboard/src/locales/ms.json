@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Ikhtisar",
       "providers": "Penyedia",
+      "connections": "Sambungan",
       "models": "Model",
       "profiles": "Profil",
       "routers": "Router",
@@ -404,7 +405,6 @@
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
-      "capturedText": "Teks yang ditangkap",
       "responseJson": "respons JSON",
       "cacheEmbeddingCall": "PANGGILAN EMBEDDING CACHE",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -468,6 +468,7 @@
       "policiesFailed": "Polisi gagal dan tidak dimasukkan dalam penarafan",
       "rankingAlgorithm": "Algoritma penarafan",
       "orchestratorRecap": "PENARAFAN ORCHESTRATOR",
+      "capturedText": "Teks yang ditangkap",
       "compactor": {
         "check": "Pemeriksaan COMPACTOR",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +527,16 @@
       "previous": "Sebelumnya",
       "next": "Berikutnya",
       "pageOf": "Halaman {{page}} daripada {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Tiada permintaan dalam tempoh ini",
+      "periodDescDate": "Terdapat permintaan dalam tempoh lain; yang terkini pada {{date}}.",
+      "periodDescGeneric": "Cuba tempoh yang lebih luas untuk melihat permintaan terdahulu.",
+      "showAll": "Tunjukkan sepanjang masa",
+      "openUsage": "Buka Usage",
+      "sendTest": "Hantar permintaan ujian",
+      "connectClient": "Sambungkan klien",
+      "needsPermission": "Anda tidak mempunyai kebenaran untuk langkah ini: minta pentadbir."
     }
   },
   "profile": {
@@ -857,9 +868,9 @@
         "noLimit": "Tidak ada batas",
         "maxAgeDays": "Umur maksimal (hari)",
         "maxSizeMb": "Ukuran maksimal (MB)",
+        "retentionHint": "Riwayat penggunaan/penagihan lebih lama dari hari-hari ini, atau melebihi ukuran ini, dihapus dari log aktif. Biarkan keduanya kosong untuk tidak ada batas retensi.",
         "traceContentRetention": "Penyimpanan teks dirakam (jam)",
-        "traceContentRetentionHint": "Berapa lama teks arahan dan respons yang dirakam disimpan dalam jejak sebelum dipadam secara automatik. Lalai 24. 0 = tidak disimpan langsung. Apabila anda menurunkannya, teks lama dipadam dalam masa satu minit.",
-        "retentionHint": "Riwayat penggunaan/penagihan lebih lama dari hari-hari ini, atau melebihi ukuran ini, dihapus dari log aktif. Biarkan keduanya kosong untuk tidak ada batas retensi."
+        "traceContentRetentionHint": "Berapa lama teks arahan dan respons yang dirakam disimpan dalam jejak sebelum dipadam secara automatik. Lalai 24. 0 = tidak disimpan langsung. Apabila anda menurunkannya, teks lama dipadam dalam masa satu minit."
       },
       "internationalization": {
         "heading": "Internasionalisasi",
@@ -1470,7 +1481,6 @@
     },
     "dashboard": {
       "period": "Periode",
-      "noTraffic": "Tidak ada lalu lintas untuk router ini dalam periode yang dipilih.",
       "stats": {
         "savings": "Penghematan",
         "vsPrefix": "vs",
@@ -1486,7 +1496,9 @@
         "reliability": "Keandalan",
         "errorsAndBlocked": "{{errors}} kesalahan · {{blocked}} diblokir",
         "errorsAndBlocked_one": "{{errors}} kesalahan · {{blocked}} diblokir",
-        "errorsAndBlocked_other": "{{errors}} kesalahan · {{blocked}} diblokir"
+        "errorsAndBlocked_other": "{{errors}} kesalahan · {{blocked}} diblokir",
+        "notMeasuredValue": "Tidak diukur",
+        "passthroughHint": "Passthrough meneruskan respons tanpa membaca tokennya"
       },
       "tokens": {
         "input": "Token masukan:",
@@ -1524,7 +1536,8 @@
           "cost": "Biaya",
           "p95Latency": "latensi p95",
           "errors": "Kesalahan"
-        }
+        },
+        "empty": "Tiada panggilan sampai ke model: semuanya disekat atau gagal sebelum dihantar."
       },
       "compactor": {
         "heading": "Apa yang dilakukan oleh pemampat",
@@ -1535,6 +1548,16 @@
           "summaryCost": "Kos ringkasan"
         },
         "hint": "Token yang dikeluarkan daripada permintaan yang tidak muat dalam tetingkap model. Kos ringkasan ialah apa yang dibayar oleh panggilan ringkasan pemampat itu sendiri; ringkasan yang di-cache tidak dikenakan kos."
+      },
+      "emptyState": {
+        "neverTitle": "router ini belum menerima sebarang permintaan lagi",
+        "neverDesc": "Di sini anda akan melihat kos dan penjimatan penghalaan, masa tindak balas, kebolehpercayaan dan model yang menerima trafik, sebaik sahaja klien menghantar permintaan ke router ini.",
+        "noTargets": "Pertama, router memerlukan model yang boleh menerima permintaan.",
+        "noToken": "Pertama, cipta token yang digunakan klien untuk memanggil router ini.",
+        "readyToSend": "Hantar permintaan ujian atau sambungkan klien untuk mengisi halaman ini.",
+        "configureRouting": "Konfigurasikan penghalaan",
+        "configureOrchestrator": "Konfigurasikan orchestrator",
+        "createToken": "Cipta token"
       }
     },
     "general": {
@@ -1715,10 +1738,10 @@
         "ariaLabel": "Profil Pengoptimal",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Langkah berasal dari profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke Khusus untuk memulai dari salinannya.",
-        "none": "Tiada profil",
-        "noneHint": "Tiada pengoptimasi dijalankan pada router ini. Langkah yang disimpan di bawah Custom dikekalkan tetapi tidak digunakan.",
         "disabledSuffix": "(dinonaktifkan)",
-        "thresholdSuffix": ", ambang batas {{threshold}}"
+        "thresholdSuffix": ", ambang batas {{threshold}}",
+        "none": "Tiada profil",
+        "noneHint": "Tiada pengoptimasi dijalankan pada router ini. Langkah yang disimpan di bawah Custom dikekalkan tetapi tidak digunakan."
       },
       "customHint": "Seret untuk mengurutkan kembali, alihkan untuk mengaktifkan. Beberapa pengoptimal menggunakan ambang batas untuk mengontrol seberapa agresif mereka memangkas.",
       "saveButton": "Simpan Pengoptimal",
@@ -1919,11 +1942,11 @@
         "ariaLabel": "Profil Keamanan",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Penjaga dan kebijakan PII berasal dari profil dan mengikuti perubahannya. Edit di halaman Profil, atau beralih ke Khusus untuk memulai dari salinannya.",
-        "none": "Tiada profil",
-        "noneHint": "Tiada kawalan keselamatan dan tiada dasar PII yang digunakan pada router ini. Peraturan yang disimpan di bawah Custom dikekalkan tetapi tidak digunakan.",
         "blockingSuffix": ", memblokir",
         "disabledSuffix": ", dinonaktifkan",
-        "piiRedaction": "Redaksi PII ({{target}})"
+        "piiRedaction": "Redaksi PII ({{target}})",
+        "none": "Tiada profil",
+        "noneHint": "Tiada kawalan keselamatan dan tiada dasar PII yang digunakan pada router ini. Peraturan yang disimpan di bawah Custom dikekalkan tetapi tidak digunakan."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1964,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Perubahan belum disimpan: penghala ini akan menggunakan tetapan tersuai sendiri. Tiada perubahan diaplikasikan sehingga anda menyimpan.",
-      "pendingNone": "Perubahan belum disimpan: router ini tidak akan menggunakan profil. Tiada yang digunakan sehingga anda simpan.",
       "pendingProfile": "Perubahan belum disimpan: penghala ini akan menggunakan profil “{{label}}”. Tiada perubahan diaplikasikan sehingga anda menyimpan.",
       "discard": "Buang perubahan",
       "startFromAria": "Mulakan tetapan tersuai dari profil",
       "startFromPlaceholder": "Mulakan dari profil…",
       "startFromButton": "Salin ke tersuai",
       "replaceConfirm": "Ini menggantikan tetapan tersuai yang kini dalam editor dengan salinan profil. Tetapan yang disimpan hanya berubah apabila anda menyimpan.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Perubahan belum disimpan: router ini tidak akan menggunakan profil. Tiada yang digunakan sehingga anda simpan."
     },
     "compactor": {
       "title": "Compactor",
@@ -2651,10 +2674,10 @@
           "deprecated": "deprecated",
           "not_offered": "tidak tersedia di penyedia"
         },
-        "usedBy": "Digunakan oleh: {{routers}}",
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Ditawarkan, belum ditambah"
+        "offered": "Ditawarkan, belum ditambah",
+        "usedBy": "Digunakan oleh: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2912,6 +2935,17 @@
     "connectCard": {
       "title": "Hubungkan klien",
       "desc": "Arahkan Claude Code, Codex, Cursor dan {{count}} lagi ke gateway ini."
+    },
+    "empty": {
+      "title": "Routerly belum mengendalikan sebarang permintaan lagi",
+      "desc": "Di sini anda akan melihat kos, token, penjimatan, kebolehpercayaan dan model yang paling banyak digunakan, sebaik sahaja klien menghantar permintaan ke router.",
+      "noProvider": "Pertama, tambah pembekal.",
+      "noModels": "Pertama, tambahkan model yang anda ingin hantar trafik kepadanya.",
+      "noRouter": "Pertama, cipta router.",
+      "ready": "Hantar permintaan ujian untuk mengisi halaman ini.",
+      "addProvider": "Tambah pembekal",
+      "addModels": "Tambah model",
+      "createRouter": "Cipta router"
     }
   },
   "login": {
@@ -3245,6 +3279,10 @@
       "placeholderB": "sama seperti A",
       "unknownToken": "Token tidak diketahui"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Tampal token"
+    },
     "presets": {
       "button": "Preset",
       "panelTitle": "Preset",
@@ -3308,10 +3346,6 @@
       "guardrailTokensTitle": "Token hakim penjaga",
       "stop": "Berhenti",
       "inputPlaceholder": "Kirim pesan yang sama ke kedua model..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Tampal token"
     }
   },
   "help": {
@@ -3651,7 +3685,6 @@
   },
   "callConfig": {
     "title": "Konfigurasi panggilan",
-    "hint": "Biarkan penghala menetapkan usaha, token output maksima dan keterperincian bagi setiap permintaan, berdasarkan anggaran kerumitannya. Dimatikan secara lalai: apabila mati, panggilan huluan tidak diubah.",
     "fromProfileHint": "Menunjukkan konfigurasi profil Routing yang ditetapkan. Suntingnya di halaman profil.",
     "enable": "Aktifkan konfigurasi panggilan",
     "disabled": "Konfigurasi panggilan dimatikan. Permintaan diteruskan dengan parameter yang dihantar oleh klien.",
@@ -3791,7 +3824,8 @@
     "outputThresholdUnused": "Tidak digunakan",
     "outputThresholdsHint": "Pilihan. Ia mengira token output yang diminta oleh klien (maks token): tahap yang lebih tinggi antara input dan output menang. Biarkan kosong untuk mengira hanya token input.",
     "howTierOutput": "Token output yang diminta oleh klien juga dikira ({{rules}} token output). Tahap yang lebih tinggi antara kedua-duanya digunakan.",
-    "valuesCombined": "nilai digabungkan daripada polisi"
+    "valuesCombined": "nilai digabungkan daripada polisi",
+    "hint": "Biarkan penghala menetapkan usaha, token output maksima dan keterperincian bagi setiap permintaan, berdasarkan anggaran kerumitannya. Dimatikan secara lalai: apabila mati, panggilan huluan tidak diubah."
   },
   "privacy": {
     "title": "Privasi",

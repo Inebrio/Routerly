@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Oversikt",
       "providers": "Leverandører",
+      "connections": "Tilkoblinger",
       "models": "Modeller",
       "profiles": "Profiler",
       "routers": "Rutere",
@@ -404,7 +405,6 @@
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
-      "capturedText": "Opptatt tekst",
       "responseJson": "svarJSON",
       "cacheEmbeddingCall": "HURTIGLAGRING INNBYGGINGSANROP",
       "fallbackAttempt": "reserveforsøk #{{attempt}}",
@@ -468,6 +468,7 @@
       "policiesFailed": "Policyer mislyktes og ble utelatt fra rangeringen",
       "rankingAlgorithm": "Rangeringsalgoritme",
       "orchestratorRecap": "ORKESTRATOR RANGERING",
+      "capturedText": "Opptatt tekst",
       "compactor": {
         "check": "KOMPAKTOR KONTROLL",
         "step": "COMPACTOR {{id}}",
@@ -526,6 +527,16 @@
       "previous": "Forrige",
       "next": "Neste",
       "pageOf": "Side {{page}} av {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Ingen forespørsler i denne perioden",
+      "periodDescDate": "Det var forespørsler i andre perioder; den siste var {{date}}.",
+      "periodDescGeneric": "Prøv en lengre periode for å se tidligere forespørsler.",
+      "showAll": "Vis hele perioden",
+      "openUsage": "Åpne Usage",
+      "sendTest": "Send en testforespørsel",
+      "connectClient": "Koble til en klient",
+      "needsPermission": "Du har ikke tillatelse for dette trinnet: spør en administrator."
     }
   },
   "profile": {
@@ -857,9 +868,9 @@
         "noLimit": "Ingen grense",
         "maxAgeDays": "Maksimal alder (dager)",
         "maxSizeMb": "Maksimal størrelse (MB)",
+        "retentionHint": "Bruk/faktureringhistorikk som er eldre enn så mange dager, eller som overstiger denne størrelsen, slippes fra den aktive loggen. La begge være tomme for ingen oppbevaringsgrense.",
         "traceContentRetention": "Bevaring av fanget tekst (timer)",
-        "traceContentRetentionHint": "Hvor lenge fanget prompt- og responstekst oppbevares i spor før det slettes automatisk. Standard 24. 0 = lagres aldri. Når du senker dette, slettes eldre tekst innen ett minutt.",
-        "retentionHint": "Bruk/faktureringhistorikk som er eldre enn så mange dager, eller som overstiger denne størrelsen, slippes fra den aktive loggen. La begge være tomme for ingen oppbevaringsgrense."
+        "traceContentRetentionHint": "Hvor lenge fanget prompt- og responstekst oppbevares i spor før det slettes automatisk. Standard 24. 0 = lagres aldri. Når du senker dette, slettes eldre tekst innen ett minutt."
       },
       "internationalization": {
         "heading": "Internasjonalisering",
@@ -1470,7 +1481,6 @@
     },
     "dashboard": {
       "period": "Periode",
-      "noTraffic": "Ingen trafikk for denne ruteren i den valgte perioden.",
       "stats": {
         "savings": "Sparing",
         "vsPrefix": "vs",
@@ -1486,7 +1496,9 @@
         "reliability": "Pålitelighet",
         "errorsAndBlocked": "{{errors}} feil · {{blocked}} blokkert",
         "errorsAndBlocked_one": "{{errors}} feil · {{blocked}} blokkert",
-        "errorsAndBlocked_other": "{{errors}} feil · {{blocked}} blokkert"
+        "errorsAndBlocked_other": "{{errors}} feil · {{blocked}} blokkert",
+        "notMeasuredValue": "Ikke målt",
+        "passthroughHint": "Passthrough videresender responsen uten å lese tokenene"
       },
       "tokens": {
         "input": "Innskrevne tokens:",
@@ -1524,7 +1536,8 @@
           "cost": "Kostnad",
           "p95Latency": "p95 latens",
           "errors": "Feil"
-        }
+        },
+        "empty": "Ingen kall nådde en modell: alle ble blokkert eller feilet før de ble sendt."
       },
       "compactor": {
         "heading": "Hva komprimatoren gjorde",
@@ -1535,6 +1548,16 @@
           "summaryCost": "Sammendragskostnad"
         },
         "hint": "Tokens fjernet fra forespørsler som ikke passet i modellens vindu. Sammendragskostnaden er hva komprimatorens egne oppsummeringskall kostet; en bufret oppsummering koster ingenting."
+      },
+      "emptyState": {
+        "neverTitle": "Denne routeren har ikke mottatt noen forespørsler ennå",
+        "neverDesc": "Her vil du se hva ruting koster og sparer, responstider, pålitelighet og hvilke modeller trafikken går til, så snart en klient sender forespørsler til denne routeren.",
+        "noTargets": "Først må routeren ha modeller å sende forespørsler til.",
+        "noToken": "Opprett først en token som klienter bruker for å kalle denne routeren.",
+        "readyToSend": "Send en testforespørsel eller koble til en klient for å fylle denne siden.",
+        "configureRouting": "Konfigurer ruting",
+        "configureOrchestrator": "Konfigurer orkestratoren",
+        "createToken": "Opprett en token"
       }
     },
     "general": {
@@ -1715,10 +1738,10 @@
         "ariaLabel": "Optimisator-profil",
         "builtinLabel": "{{label}} (innebygd)",
         "hint": "Trinn kommer fra profilen og følger endringene. Rediger dem på Profiler-siden, eller bytt til Egendefinert for å starte fra en kopi av dem.",
-        "none": "Ingen profil",
-        "noneHint": "Ingen optimizer kjører på denne ruteren. Stegene lagret under Egendefinert beholdes, men brukes ikke.",
         "disabledSuffix": "(deaktivert)",
-        "thresholdSuffix": ", terskel {{threshold}}"
+        "thresholdSuffix": ", terskel {{threshold}}",
+        "none": "Ingen profil",
+        "noneHint": "Ingen optimizer kjører på denne ruteren. Stegene lagret under Egendefinert beholdes, men brukes ikke."
       },
       "customHint": "Dra for å omordne, slå av/på for å aktivere. Noen optimisatorer bruker en terskel for å kontrollere hvor aggressivt de trimmer.",
       "saveButton": "Lagre optimisatorer",
@@ -1919,11 +1942,11 @@
         "ariaLabel": "Sikkerhetsprofil",
         "builtinLabel": "{{label}} (innebygd)",
         "hint": "Sikringer og PII-policyer kommer fra profilen og følger endringene. Rediger dem på Profiler-siden, eller bytt til Egendefinert for å starte fra en kopi av dem.",
-        "none": "Ingen profil",
-        "noneHint": "Ingen sikkerhetsregler eller PII-policy gjelder for denne ruteren. Reglene lagret under Egendefinert beholdes, men brukes ikke.",
         "blockingSuffix": ", blokkering",
         "disabledSuffix": ", deaktivert",
-        "piiRedaction": "PII-redigering ({{target}})"
+        "piiRedaction": "PII-redigering ({{target}})",
+        "none": "Ingen profil",
+        "noneHint": "Ingen sikkerhetsregler eller PII-policy gjelder for denne ruteren. Reglene lagret under Egendefinert beholdes, men brukes ikke."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1941,14 +1964,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Ulagret endring: denne routeren vil bruke sine egne tilpassede innstillinger. Ingenting gjøres før du lagrer.",
-      "pendingNone": "Ulagret endring: denne ruteren vil ikke bruke noen profil. Ingenting brukes før du lagrer.",
       "pendingProfile": "Ulagret endring: denne routeren vil bruke profilen \"{{label}}\". Ingenting gjøres før du lagrer.",
       "discard": "Forkast endring",
       "startFromAria": "Start med tilpassede innstillinger fra en profil",
       "startFromPlaceholder": "Start fra en profil…",
       "startFromButton": "Kopier til tilpasset",
       "replaceConfirm": "Dette erstatter de tilpassede innstillingene som er i editoren med en kopi av profilen. De lagrede innstillingene endres kun når du lagrer.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Ulagret endring: denne ruteren vil ikke bruke noen profil. Ingenting brukes før du lagrer."
     },
     "compactor": {
       "title": "Compactor",
@@ -2651,10 +2674,10 @@
           "deprecated": "deprecated",
           "not_offered": "ikke tilgjengelig hos leverandøren"
         },
-        "usedBy": "Brukes av: {{routers}}",
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Tilgjengelig, ikke lagt til"
+        "offered": "Tilgjengelig, ikke lagt til",
+        "usedBy": "Brukes av: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2912,6 +2935,17 @@
     "connectCard": {
       "title": "Koble til en klient",
       "desc": "Pek Claude Code, Codex, Cursor og {{count}} mer på denne gatewayen."
+    },
+    "empty": {
+      "title": "Routerly har ennå ikke håndtert noen forespørsler",
+      "desc": "Her vil du se kostnader, tokens, besparelser, pålitelighet og de mest brukte modellene, så snart en klient sender forespørsler til en router.",
+      "noProvider": "Legg først til en leverandør.",
+      "noModels": "Legg først til modellene du vil rute til.",
+      "noRouter": "Opprett først en router.",
+      "ready": "Send en testforespørsel for å fylle denne siden.",
+      "addProvider": "Legg til en leverandør",
+      "addModels": "Legg til modeller",
+      "createRouter": "Opprett en router"
     }
   },
   "login": {
@@ -3245,6 +3279,10 @@
       "placeholderB": "samme som A",
       "unknownToken": "Ukjent token"
     },
+    "router": {
+      "label": "Router",
+      "pasteToken": "Lim inn et token"
+    },
     "presets": {
       "button": "Forhåndsinnstillinger",
       "panelTitle": "Forhåndsinnstillinger",
@@ -3308,10 +3346,6 @@
       "guardrailTokensTitle": "Sikrings dommer-tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Send samme melding til begge modellene..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Lim inn et token"
     }
   },
   "help": {
@@ -3651,7 +3685,6 @@
   },
   "callConfig": {
     "title": "Samtalekonfigurasjon",
-    "hint": "La routeren sette innsats, maks output-tokens og utførlighet for hver forespørsel basert på estimert kompleksitet. Standard er av: når av, endres ikke kallene til upstream.",
     "fromProfileHint": "Viser konfigurasjonen til den tildelte rutingsprofilen. Rediger den på profilsiden.",
     "enable": "Aktiver samtalekonfigurasjon",
     "disabled": "Samtalekonfigurasjon er av. Forespørsler videresendes med parameterne klienten sendte.",
@@ -3791,7 +3824,8 @@
     "outputThresholdUnused": "Ikke brukt",
     "outputThresholdsHint": "Valgfritt. De teller utdata-tokens klienten ber om (maks tokens): det høyeste nivået mellom inndata og utdata vinner. La stå tomt for å telle kun inndata-tokens.",
     "howTierOutput": "Utdata-tokens klienten ber om teller også ({{rules}} utdata-tokens). Det høyeste av de to nivåene brukes.",
-    "valuesCombined": "verdier kombinert fra reglene"
+    "valuesCombined": "verdier kombinert fra reglene",
+    "hint": "La routeren sette innsats, maks output-tokens og utførlighet for hver forespørsel basert på estimert kompleksitet. Standard er av: når av, endres ikke kallene til upstream."
   },
   "privacy": {
     "title": "Personvern",

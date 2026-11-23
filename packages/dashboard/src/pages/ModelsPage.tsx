@@ -353,10 +353,6 @@ export function ModelsPage() {
   if (!canRead) {
     return (
       <>
-        <div className="page-header">
-          <h1>{t('models.page.title')}</h1>
-          <p>{t('models.page.subtitle')}</p>
-        </div>
         <div className="page-body">
           <div className="empty-state"><ShieldOff size={40} /><p>{t('models.page.noPermission')}</p></div>
         </div>
@@ -366,15 +362,12 @@ export function ModelsPage() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
-        <h1>{t('models.page.title')}</h1>
-        <p>{t('models.page.subtitle')}</p>
-        <div role="tablist" style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
+      <div className="page-body">
+        <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('models.page.subtitle')}</p>
+        <div role="tablist" style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginBottom: 20 }}>
           <button role="tab" aria-selected={tab === 'models'} style={tabStyle('models')} onClick={() => setTab('models')}>{t('models.page.tabs.models')}</button>
           <button role="tab" aria-selected={tab === 'health'} style={tabStyle('health')} onClick={() => setTab('health')}>{t('models.page.tabs.health')}</button>
         </div>
-      </div>
-      <div className="page-body" style={{ paddingTop: 24 }}>
         {tab === 'models' && (
           <>
             {loadedCount > 0 && (

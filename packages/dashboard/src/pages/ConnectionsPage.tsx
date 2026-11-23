@@ -115,10 +115,6 @@ export function ConnectionsPage() {
   if (!canRead) {
     return (
       <>
-        <div className="page-header">
-          <h1>{t('connections.list.title')}</h1>
-          <p>{t('connections.list.subtitle')}</p>
-        </div>
         <div className="page-body">
           <div className="empty-state"><ShieldOff size={40} /><p>{t('connections.list.noPermission')}</p></div>
         </div>
@@ -128,11 +124,8 @@ export function ConnectionsPage() {
 
   return (
     <>
-      <div className="page-header">
-        <h1>{t('connections.list.title')}</h1>
-        <p>{t('connections.list.subtitle')}</p>
-      </div>
       <div className="page-body">
+        <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('connections.list.subtitle')}</p>
         {error && (
           // Scrolled into view: with a long list the banner sits above the fold and the failed removal looked silent.
           <div className="form-error" role="alert" style={{ marginBottom: 20 }} ref={el => el?.scrollIntoView?.({ block: 'center' })}>{error}</div>
