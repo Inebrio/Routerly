@@ -12,7 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Fixed
-- `cacheWritePerMillion` is now accepted by `POST/PUT /api/models` (it was silently ignored, so the dashboard field never saved) and pinned against catalog sync; CLI: `model add --cache-price/--cache-write-price` and `model edit --cache-write-price` (ROUT-679).
+- `cacheWritePerMillion` is now accepted by `POST/PUT /api/models` (it was silently ignored, so the dashboard field never saved) and pinned against catalog sync; CLI: `model add --cache-price/--cache-write-price` and `model edit --cache-write-price` (ROUT-679); also accepted in the nested `cost` object.
 
 - Catalog: unknown or non-boolean capability flags are dropped with a warning, and `stripParams` is now applied by the OpenAI adapter (e.g. no `temperature` sent to `gpt-5-mini`/`gpt-5-nano`). (ROUT-647)
 - openai-oauth: missing or unreadable auth file now returns a clear message ("credenziali OAuth non disponibili... Ricollega la connessione") without the server path, and counts as an auth fault (ROUT-659).

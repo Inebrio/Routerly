@@ -4796,6 +4796,18 @@ describe('PUT /api/models/:id', () => {
       expect(written[0]!.cost).toMatchObject({ inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 1.5 })
     })
 
+    it('applies cost.cacheWritePerMillion and accepts the full GET cost object back (round trip)', async () => {
+      const res = await put({ cost: { cacheWritePerMillion: 4.4 } })
+      expect(res.statusCode).toBe(200)
+      const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as Array<{ cost: Record<string, number> }>
+      expect(written[0]!.cost).toMatchObject({ inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 4.4 })
+      const full = await put({ cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5, cacheWritePerMillion: 2.5 } })
+      expect(full.statusCode).toBe(200)
+      const bad = await put({ cost: { cacheWritePerMillion: -1 } })
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json().error).toMatch(/cost\.cacheWritePerMillion/)
+    })
+
     it('rejects invalid nested cost with 400 naming the field', async () => {
       for (const [cost, re] of [
         ['x', /cost must be an object/],
