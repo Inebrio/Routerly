@@ -956,6 +956,19 @@ describe('TraceEntryRenderer — other entry types', () => {
     expect(screen.queryByText('response JSON')).toBeNull();
   });
 
+  it('renders a model:success without token count as "Total Tokens: n/a", not a raw flag (ROUT-663)', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'model:success',
+        details: { tokensUnknown: true, latencyMs: 28 },
+      }} />
+    );
+    expect(screen.getByText('Total Tokens')).toBeTruthy();
+    expect(screen.getByText('n/a')).toBeTruthy();
+    expect(screen.queryByText('tokensUnknown')).toBeNull();
+    expect(screen.queryByText('true')).toBeNull();
+  });
+
   it('renders model:prompt with null prompt (line 93/96 ?? branch)', () => {
     render(
       <TraceEntryRenderer entry={{

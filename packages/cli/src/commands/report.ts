@@ -19,7 +19,7 @@ const fmtTokens = (n: number, m: { calls: number; unknownTokenCalls?: number }) 
 const usdTotal = (n: number | null, unpriced = 0, noTokens = 0) => {
   const noTokenText = `${noTokens} call${noTokens === 1 ? '' : 's'} without token count`;
   if (n == null) return noTokens > 0 && unpriced === 0 ? 'cost unknown (provider reported no token count)' : 'cost unknown';
-  const left = [...(unpriced > 0 ? [`${unpriced} unpriced calls`] : []), ...(noTokens > 0 ? [noTokenText] : [])];
+  const left = [...(unpriced > 0 ? [`${unpriced} unpriced call${unpriced === 1 ? '' : 's'}`] : []), ...(noTokens > 0 ? [noTokenText] : [])];
   return `${fmtUsd(n, 6)} USD${left.length > 0 ? ` (${left.join(' and ')} not included)` : ''}`;
 };
 
