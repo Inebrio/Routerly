@@ -29,7 +29,8 @@
       "settings": "Mga Setting",
       "connectApp": "Ikonekta ang app",
       "help": "Tulong",
-      "signOut": "Mag-sign Out"
+      "signOut": "Mag-sign Out",
+      "spendGroups": "Mga pangkat sa paggastos"
     },
     "banner": {
       "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga Setting → Seguridad, o mula sa host filesystem kung convenient.",
@@ -968,7 +969,9 @@
         "traceRead": "Nilalaman ng Trace – Tingnan",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
+        "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
       },
       "targetsHint": {
         "fixedEndpoint": "Para sa uring channel na ito, hindi binabago ng mga target ang paghahatid (naayos ang endpoint). Pinipilian lang nila kung aling mga kaganapan ang naitatala sa audit trail kada tatanggap.",
@@ -2145,6 +2148,7 @@
       "backToConnections": "Bumalik sa Mga Koneksyon",
       "editTitle": "I-edit ang Koneksyon",
       "addTitle": "Magdagdag ng Koneksyon",
+      "createNoPermission": "Hindi makakagawa ng mga koneksyon ang iyong role (kailangan ang connections:manage).",
       "enabled": "Pinagana",
       "editSubtitle": "I-update ang mga setting ng account ng provider",
       "addSubtitle": "Magrehistro ng bagong account ng provider",
@@ -3381,7 +3385,9 @@
       "traceRead": "Nilalaman ng trace – Tingnan",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
+      "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
     },
     "errors": {
       "loadFailed": "Nabigong i-load ang mga role",
@@ -3922,6 +3928,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Bumalik sa mga MCP server"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Mga pangkat sa paggastos",
+      "subtitle": "Isang limitasyon para sa maraming Router: organisasyon > koponan",
+      "noPermission": "Wala kang pahintulot para makita ang mga pangkat sa paggastos.",
+      "count": "{{count}} pangkat sa paggastos",
+      "count_other": "{{count}} mga pangkat sa paggastos",
+      "newGroup": "Bagong pangkat sa paggastos",
+      "empty": "Wala pang pangkat sa paggastos. Gumawa ng isa upang sabay-sabay maitakda ang limitasyon ng ilang Router.",
+      "columns": {
+        "name": "Grupo",
+        "routers": "Mga Router",
+        "limits": "Mga Limitasyon"
+      },
+      "noRouters": "Walang Router",
+      "noLimits": "Walang limitasyon: hindi nito hinaharangan ang anuman",
+      "used": "nagamit: {{used}}",
+      "reached": "Naabot na ang limitasyon",
+      "edit": "I-edit",
+      "delete": "Tanggalin",
+      "deleteConfirm": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito.",
+      "deleteConfirmChildren": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito, at ang mga anak nitong pangkat ay mapapasa sa magulang."
+    },
+    "form": {
+      "newTitle": "Bagong pangkat sa paggastos",
+      "editTitle": "I-edit ang pangkat sa paggastos",
+      "back": "Bumalik sa mga spend group",
+      "name": "Pangalan",
+      "nameRequired": "Kailangan ang pangalan",
+      "notFound": "Hindi nakita ang spend group. Maaaring ito ay nabura na.",
+      "noManage": "Wala kang pahintulot na lumikha ng mga spend group.",
+      "description": "Deskripsyon",
+      "parent": "Magulang na pangkat",
+      "parentNone": "Wala (nasa itaas na antas)",
+      "parentHint": "Ang limitasyon ng magulang ay kasama rin para sa mga Router ng grupong ito.",
+      "routers": "Mga Router",
+      "routersPlaceholder": "Pumili ng mga Router…",
+      "routersHint": "Isang pangkat lang pwedeng salihan ng isang Router. Hindi pwedeng isama ang orchestrators at passthrough routers.",
+      "limits": "Mga Limitasyon",
+      "limitsHint": "Limitahan ang kabuuang paggastos (lahat ng modelo) ng mga Router ng grupong ito at ng mga anak nitong grupo. Kapag naabot na ang isa, tatanggihan ang mga Router na iyon hanggang mag-reset ang window.",
+      "save": "I-save"
+    },
+    "errors": {
+      "loadFailed": "Nabigong i-load ang mga pangkat sa paggastos",
+      "saveFailed": "Nabigong i-save ang pangkat sa paggastos",
+      "deleteFailed": "Nabigong tanggalin ang pangkat sa paggastos"
     }
   }
 }

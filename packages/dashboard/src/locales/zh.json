@@ -29,7 +29,8 @@
       "settings": "设置",
       "connectApp": "连接应用",
       "help": "帮助",
-      "signOut": "登出"
+      "signOut": "登出",
+      "spendGroups": "消费组"
     },
     "banner": {
       "permissionWarning": "某些配置文件具有宽松的访问权限 ({{files}})。启动和请求仍然有效。从设置 → 安全中进行修复，或在方便时从主机文件系统中进行修复.",
@@ -968,7 +969,9 @@
         "traceRead": "跟踪内容 – 查看",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "消费组 - 读取",
+        "spendGroupsManage": "消费组 - 管理"
       },
       "targetsHint": {
         "fixedEndpoint": "对于此频道类型，目标不改变传递(端点是固定的)。它们按接收者过滤在审计跟踪中记录的事件。",
@@ -2145,6 +2148,7 @@
       "backToConnections": "返回连接",
       "editTitle": "编辑连接",
       "addTitle": "添加连接",
+      "createNoPermission": "您的角色无法创建连接（需要 connections:manage）。",
       "enabled": "已启用",
       "editSubtitle": "更新提供商账户设置",
       "addSubtitle": "注册新提供商账户",
@@ -3381,7 +3385,9 @@
       "traceRead": "跟踪内容 – 查看",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "消费组 - 读取",
+      "spendGroupsManage": "消费组 - 管理"
     },
     "errors": {
       "loadFailed": "未能加载角色",
@@ -3922,6 +3928,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "返回 MCP 服务器"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "消费组",
+      "subtitle": "多个 Router 共用一个上限：组织 > 团队",
+      "noPermission": "你没有查看消费组的权限。",
+      "count": "{{count}} 个消费组",
+      "count_other": "{{count}} 个消费组",
+      "newGroup": "新建消费组",
+      "empty": "尚无消费组。创建一个即可为多个 Router 设置共同的支出上限。",
+      "columns": {
+        "name": "分组",
+        "routers": "Router",
+        "limits": "限额"
+      },
+      "noRouters": "无 Router",
+      "noLimits": "无上限：此组不做阻断",
+      "used": "已用：{{used}}",
+      "reached": "已达上限",
+      "edit": "编辑",
+      "delete": "删除",
+      "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",
+      "deleteConfirmChildren": "删除消费组“{{name}}”？其 Router 将不再受其上限制约，子组将上移到其父级。"
+    },
+    "form": {
+      "newTitle": "新建消费组",
+      "editTitle": "编辑消费组",
+      "back": "返回消费组",
+      "name": "名称",
+      "nameRequired": "名称不能为空",
+      "notFound": "未找到消费组。它可能已被删除。",
+      "noManage": "您没有权限创建消费组。",
+      "description": "描述",
+      "parent": "父组",
+      "parentNone": "无（顶级）",
+      "parentHint": "父组的限制同样适用于本组下的 Router。",
+      "routers": "Router",
+      "routersPlaceholder": "选择 Router…",
+      "routersHint": "一个 Router 只能属于一个组。Orchestrator 和 Passthrough Router 无法加入。",
+      "limits": "限额",
+      "limitsHint": "为本组及其子组下的 Router 设定总支出上限（覆盖所有模型）。任一上限达到后，这些 Router 会被拒绝，直至窗口重置。",
+      "save": "保存"
+    },
+    "errors": {
+      "loadFailed": "加载消费组失败",
+      "saveFailed": "保存消费组失败",
+      "deleteFailed": "删除消费组失败"
     }
   }
 }

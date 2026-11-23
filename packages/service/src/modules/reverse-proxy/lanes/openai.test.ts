@@ -1015,6 +1015,26 @@ describe('openai:attempt', () => {
     expect(ctx.result).toMatchObject({ kind: 'block', status: 429, headers: { 'retry-after': '7' }, body: { error: { message: 'anthropic-web: HTTP 429 Too Many Requests' } } })
   })
 
+  it('all candidates exhausted with a provider 500: 503 whose message carries the provider status and text (ROUT-662)', async () => {
+    await seedModels([
+      { id: 'model-a', name: 'model-a', provider: 'azure-openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+    ] as ModelConfig[])
+    const reg = new ProcessorRegistry<ProxyContext>()
+    reg.contribute({
+      id: 'openai:upstream', phase: 'upstream.execute',
+      run(ctx: ProxyContext) { ctx.attemptResponse = { status: 500, body: { error: { message: 'The server had an error (provider-mock).' } } } },
+    })
+    setProxyPipeline(reg)
+    const ctx = {
+      protocol: 'openai', stream: false, log: makeLog(),
+      router: { id: 'p1' }, traceId: 't1',
+      request: { model: 'm', messages: [] },
+      candidates: [{ model: 'model-a', weight: 1 }],
+    } as unknown as ProxyContext
+    await openaiAttempt.run(ctx)
+    expect(ctx.result).toMatchObject({ kind: 'block', status: 503, body: { error: { message: 'All candidate models failed or are budget-exhausted. Last failure: 500 The server had an error (provider-mock).' } } })
+  })
+
   it('all candidates exhausted, non-streaming: returns a 503 block and emits routing.no_candidates', async () => {
     const models: ModelConfig[] = [
       { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },

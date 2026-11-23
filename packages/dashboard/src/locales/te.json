@@ -29,7 +29,8 @@
       "settings": "సెట్టింగ్‌లు",
       "connectApp": "యాప్‌ను కనెక్ట్ చేయండి",
       "help": "సహాయం",
-      "signOut": "సైన్ అవుట్ చేయండి"
+      "signOut": "సైన్ అవుట్ చేయండి",
+      "spendGroups": "ఖర్చు గుంపులు"
     },
     "banner": {
       "permissionWarning": "కొన్ని కాన్ఫిగరేషన్ ఫైలులకు అనుమతితో కూడిన యాక్సెస్ ఉంది ({{files}})। ప్రారంభం మరియు అభ్యర్థనలు ఇప్పటికీ పనిచేస్తాయి. సెట్టింగ్‌లు → భద్రత నుండి దీన్ని సరిదిద్దండి, లేదా సుబిధకరమైనప్పుడు హోస్ట్ ఫైల్‌సిస్టమ్ నుండి సరిదిద్దండి.",
@@ -968,7 +969,9 @@
         "traceRead": "ట్రేస్ కంటెంట్ – వీక్షించండి",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "ఖర్చు గుంపులు – చదవు",
+        "spendGroupsManage": "ఖర్చు గుంపులు – నిర్వహణ"
       },
       "targetsHint": {
         "fixedEndpoint": "ఈ సరిభాగం రకం కోసం, లక్ష్య డెలివరీ మార్చవు (ఎండ్‌పాయింట్ స్థిరం). ఆర్డర ట్రైల్ ప్రతి గ్రహీత కోసం కాన్ఫిగర్ చేసిన ఈవెంట్‌లను ఫిల్టర్ చేస్తుంది.",
@@ -2145,6 +2148,7 @@
       "backToConnections": "కనెక్షన్‌లకు వెనుకకు",
       "editTitle": "కనెక్షన్ సవరించండి",
       "addTitle": "కనెక్షన్ జోడించండి",
+      "createNoPermission": "మీ పాత్ర కనెక్షన్‌లను సృష్టించలేదు (connections:manage అవసరం).",
       "enabled": "ప్రారంభం చేయబడింది",
       "editSubtitle": "ప్రదాత ఖాతా సెట్టింగ్‌లు నవీకరించండి",
       "addSubtitle": "నవీన ప్రదాత ఖాతాను నమోదు చేయండి",
@@ -3381,7 +3385,9 @@
       "traceRead": "ట్రేస్ కంటెంట్ – వీక్షించండి",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "ఖర్చు గుంపులు – చదవు",
+      "spendGroupsManage": "ఖర్చు గుంపులు – నిర్వహణ"
     },
     "errors": {
       "loadFailed": "పాత్రలను లోడ్ చేయడం విఫలమైంది",
@@ -3922,6 +3928,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "MCP సర్వర్‌లకు తిరిగి వెళ్ళండి"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "ఖర్చు గుంపులు",
+      "subtitle": "చాలా Routerలకు ఒకే పరిమితి: సంస్థ > బృందం",
+      "noPermission": "మీకు ఖర్చు గుంపులను చూడటానికి అనుమతి లేదు.",
+      "count": "{{count}} ఖర్చు గుంపు",
+      "count_other": "{{count}} ఖర్చు గుంపులు",
+      "newGroup": "కొత్త ఖర్చు గుంపు",
+      "empty": "ఇంకా ఖర్చు గుంపులు లేవు. చాలా Routerల ఖర్చును అట్టడగ్గ చేయడానికి ఒకదాన్ని సృష్టించండి.",
+      "columns": {
+        "name": "గ్రూప్",
+        "routers": "Routers",
+        "limits": "పరిమితులు"
+      },
+      "noRouters": "Routerలు లేవు",
+      "noLimits": "పరిమితులు లేవు: ఈ గుంపులో ఏమీ నిరోధించదు",
+      "used": "వినియోగించినవి: {{used}}",
+      "reached": "పరిమితి చేరింది",
+      "edit": "సవరించు",
+      "delete": "తొలగించు",
+      "deleteConfirm": "\"{{name}}\" ఖర్చు గుంపును తొలగించాలా? దాని Routerలు ఇకపై దీని ద్వారా పరిమితం చేయబడవు.",
+      "deleteConfirmChildren": "\"{{name}}\" ఖర్చు గుంపును తొలగించాలా? దాని Routerలు ఇకపై దీని ద్వారా పరిమితం చేయబడవు, మరియు దాని పిల్ల గుంపులు దాని పేరెంట్‌కు మారతాయి."
+    },
+    "form": {
+      "newTitle": "కొత్త ఖర్చు గుంపు",
+      "editTitle": "ఖర్చు గుంపును సవరించండి",
+      "back": "ఖర్చు సమూహాలకు తిరిగి వెళ్లండి",
+      "name": "పేరు",
+      "nameRequired": "పేరు తప్పనిసరి",
+      "notFound": "ఖర్చు సమూహం కనుగొనబడలేదు. అది తొలగించబడిన ఉండవచ్చు.",
+      "noManage": "మీకు ఖర్చు సమూహాలను సృష్టించే అనుమతి లేదు.",
+      "description": "వివరణ",
+      "parent": "పేరెంట్ గుంపు",
+      "parentNone": "ఎవ్వరూ లేరు (పైన స్థాయి)",
+      "parentHint": "పేరెంట్ పరిమితులు కూడా ఈ గుంపు Routerలకు వర్తిస్తాయి.",
+      "routers": "Routers",
+      "routersPlaceholder": "Routerలను ఎంచుకోండి…",
+      "routersHint": "ఒక Router ఒక్క గుంపుకు మాత్రమే చెందుతుంది. Orchestrators మరియు passthrough Routerలు చేరలేవు.",
+      "limits": "పరిమితులు",
+      "limitsHint": "ఈ గుంపు Routerలు మరియు దాని పిల్ల గుంపుల ఖర్చును మొత్తంగా పరిమితీకరించండి (అన్ని మోడళ్లనూ కలిపి). వాటిలో ఒకటి చేరితే, ఆ Routerలు విండో రీసెట్ అయ్యేదాకా నిరాకరించబడతాయి.",
+      "save": "సేవ్ చేయి"
+    },
+    "errors": {
+      "loadFailed": "ఖర్చు గుంపులను లోడ్ చేయడంలో విఫలమైంది",
+      "saveFailed": "ఖర్చు గుంపును సేవ్ చేయడంలో విఫలమైంది",
+      "deleteFailed": "ఖర్చు గుంపును తొలగించడంలో విఫలమైంది"
     }
   }
 }

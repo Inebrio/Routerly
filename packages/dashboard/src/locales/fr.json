@@ -29,7 +29,8 @@
       "settings": "Paramètres",
       "connectApp": "Connecter une app",
       "help": "Aide",
-      "signOut": "Se déconnecter"
+      "signOut": "Se déconnecter",
+      "spendGroups": "Groupes de dépense"
     },
     "banner": {
       "permissionWarning": "Certains fichiers de configuration ont un accès permissif ({{files}}). Le démarrage et les requêtes fonctionnent toujours. Corrigez cela dans Paramètres → Sécurité, ou dans le système de fichiers hôte quand c'est pratique.",
@@ -968,7 +969,9 @@
         "traceRead": "Contenu des traces – Voir",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Groupes de dépense – Lecture",
+        "spendGroupsManage": "Groupes de dépense – Gestion"
       },
       "targetsHint": {
         "fixedEndpoint": "Pour ce type de canal, les cibles ne changent pas la livraison (le point de terminaison est fixe). Elles filtrent les événements enregistrés dans la piste d'audit par destinataire.",
@@ -2145,6 +2148,7 @@
       "backToConnections": "Retour aux connexions",
       "editTitle": "Modifier la connexion",
       "addTitle": "Ajouter une connexion",
+      "createNoPermission": "Votre rôle ne peut pas créer de connexions (nécessite connections:manage).",
       "enabled": "Activé",
       "editSubtitle": "Mettre à jour les paramètres du compte du fournisseur",
       "addSubtitle": "Enregistrer un nouveau compte de fournisseur",
@@ -3381,7 +3385,9 @@
       "traceRead": "Contenu de trace – Voir",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Groupes de dépense – Lecture",
+      "spendGroupsManage": "Groupes de dépense – Gestion"
     },
     "errors": {
       "loadFailed": "Impossible de charger les rôles",
@@ -3922,6 +3928,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Retour aux serveurs MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Groupes de dépense",
+      "subtitle": "Un plafond partagé par plusieurs routers : organisation > équipe",
+      "noPermission": "Vous n'avez pas l'autorisation de voir les groupes de dépense.",
+      "count": "{{count}} groupe de dépense",
+      "count_other": "{{count}} groupes de dépense",
+      "newGroup": "Nouveau groupe de dépense",
+      "empty": "Aucun groupe de dépense pour l’instant. Créez-en un pour limiter la dépense de plusieurs routers ensemble.",
+      "columns": {
+        "name": "Groupe",
+        "routers": "Routers",
+        "limits": "Limites"
+      },
+      "noRouters": "Aucun router",
+      "noLimits": "Aucune limite : ce groupe ne bloque rien",
+      "used": "utilisé : {{used}}",
+      "reached": "Limite atteinte",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer le groupe de dépense « {{name}} » ? Ses routers ne seront plus limités par celui-ci.",
+      "deleteConfirmChildren": "Supprimer le groupe de dépense « {{name}} » ? Ses routers ne seront plus limités par celui-ci, et ses sous-groupes remonteront à son parent."
+    },
+    "form": {
+      "newTitle": "Nouveau groupe de dépense",
+      "editTitle": "Modifier le groupe de dépense",
+      "back": "Retour aux groupes de dépenses",
+      "name": "Nom",
+      "nameRequired": "Le nom est requis",
+      "notFound": "Groupe de dépenses introuvable. Il a peut-être été supprimé.",
+      "noManage": "Vous n'avez pas la permission de créer des groupes de dépenses.",
+      "description": "Description",
+      "parent": "Groupe parent",
+      "parentNone": "Aucun (niveau supérieur)",
+      "parentHint": "Les limites du parent s’appliquent aussi aux routers de ce groupe.",
+      "routers": "Routers",
+      "routersPlaceholder": "Sélectionnez les routers…",
+      "routersHint": "Un router n'appartient qu'à un seul groupe. Les orchestrateurs et les routers passthrough ne peuvent pas rejoindre.",
+      "limits": "Limites",
+      "limitsHint": "Limitez la dépense totale (tous modèles) des routers du groupe et de ses sous-groupes. Lorsqu’une limite est atteinte, ces routers sont refusés jusqu’à la réinitialisation de la période.",
+      "save": "Enregistrer"
+    },
+    "errors": {
+      "loadFailed": "Échec du chargement des groupes de dépense",
+      "saveFailed": "Échec de l’enregistrement du groupe de dépense",
+      "deleteFailed": "Échec de la suppression du groupe de dépense"
     }
   }
 }

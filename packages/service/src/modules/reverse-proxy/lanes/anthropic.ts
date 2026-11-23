@@ -11,7 +11,7 @@ import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
 import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, retryAfterHeaders } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
@@ -289,12 +289,12 @@ export const anthropicAttempt: Processor<ProxyContext> = {
         const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
         clientError = { status: ar.status, body: upstreamErrorBody('anthropic', ar.status, ar.body), ...(headers ? { headers } : {}) }
         rememberUpstreamError(ctx.router.id, ar.status, ar.body, headers)
-      }
+      } else if (ar && ar.status !== undefined) lastFailure = upstreamErrorText(ar.status, ar.body)
       if (moderation.onFailure(model)) return true
       // The fault (if any) was already recorded once by handleProviderResult inside
       // llmChat/llmStream — the single authoritative recorder. The loop only advances to the next
       // candidate here; clearing the stash keeps it from leaking into the next iteration.
-      lastFailure = describeAttemptFailure(ctx) ?? lastFailure
+      if (ar?.status === undefined) lastFailure = describeAttemptFailure(ctx) ?? lastFailure // con stato HTTP resta il testo del provider (ROUT-662)
       return takeAttemptFailure(ctx)
     }, () => {
       // Exhausted, no events on the Anthropic lane (decision #8).

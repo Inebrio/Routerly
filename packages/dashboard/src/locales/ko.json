@@ -29,7 +29,8 @@
       "settings": "설정",
       "connectApp": "앱 연결",
       "help": "도움말",
-      "signOut": "로그아웃"
+      "signOut": "로그아웃",
+      "spendGroups": "지출 그룹"
     },
     "banner": {
       "permissionWarning": "일부 구성 파일에는 허용 가능한 액세스 권한이 있습니다 ({{files}})। 시작 및 요청이 계속 작동합니다. 설정 → 보안에서 수정하거나 편할 때 호스트 파일 시스템에서 수정하세요.",
@@ -968,7 +969,9 @@
         "traceRead": "트레이스 내용 – 보기",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "지출 그룹 – 읽기",
+        "spendGroupsManage": "지출 그룹 – 관리"
       },
       "targetsHint": {
         "fixedEndpoint": "이 채널 유형의 경우 대상이 배달을 변경하지 않습니다(엔드포인트가 고정됨). 수신자당 감사 추적에서 기록되는 이벤트를 필터링합니다.",
@@ -2145,6 +2148,7 @@
       "backToConnections": "연결로 돌아가기",
       "editTitle": "연결 편집",
       "addTitle": "연결 추가",
+      "createNoPermission": "현재 역할로는 연결을 만들 수 없습니다(connections:manage 필요).",
       "enabled": "활성화됨",
       "editSubtitle": "제공업체 계정 설정 업데이트",
       "addSubtitle": "새 제공업체 계정 등록",
@@ -3381,7 +3385,9 @@
       "traceRead": "추적 내용 – 보기",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "지출 그룹 – 읽기",
+      "spendGroupsManage": "지출 그룹 – 관리"
     },
     "errors": {
       "loadFailed": "역할 로드 실패",
@@ -3922,6 +3928,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "MCP 서버로 돌아가기"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "지출 그룹",
+      "subtitle": "여러 Router에서 공유하는 하나의 한도: 조직 > 팀",
+      "noPermission": "지출 그룹을 볼 수 있는 권한이 없습니다.",
+      "count": "{{count}}개의 지출 그룹",
+      "count_other": "{{count}}개의 지출 그룹",
+      "newGroup": "새 지출 그룹",
+      "empty": "아직 지출 그룹이 없습니다. 여러 Router의 지출을 함께 제한하려면 생성하세요.",
+      "columns": {
+        "name": "그룹",
+        "routers": "Router",
+        "limits": "제한"
+      },
+      "noRouters": "Router 없음",
+      "noLimits": "한도 없음: 이 그룹은 아무 것도 차단하지 않습니다",
+      "used": "사용됨: {{used}}",
+      "reached": "한도 도달",
+      "edit": "편집",
+      "delete": "삭제",
+      "deleteConfirm": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않습니다.",
+      "deleteConfirmChildren": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않으며, 하위 그룹은 상위 그룹으로 이동합니다."
+    },
+    "form": {
+      "newTitle": "새 지출 그룹",
+      "editTitle": "지출 그룹 수정",
+      "back": "지출 그룹으로 돌아가기",
+      "name": "이름",
+      "nameRequired": "이름은 필수입니다",
+      "notFound": "지출 그룹을 찾을 수 없습니다. 삭제되었을 수 있습니다.",
+      "noManage": "지출 그룹을 생성할 권한이 없습니다.",
+      "description": "설명",
+      "parent": "상위 그룹",
+      "parentNone": "없음 (최상위)",
+      "parentHint": "상위 그룹의 한도가 이 그룹의 Router에도 적용됩니다.",
+      "routers": "Router",
+      "routersPlaceholder": "Router 선택…",
+      "routersHint": "하나의 Router는 하나의 그룹에만 속할 수 있습니다. Orchestrator 및 Passthrough Router는 추가할 수 없습니다.",
+      "limits": "제한",
+      "limitsHint": "이 그룹의 Router 및 하위 그룹의 총 지출을 제한합니다(모든 모델 포함). 한도에 도달하면 해당 Router의 요청은 윈도우가 초기화될 때까지 거부됩니다.",
+      "save": "저장"
+    },
+    "errors": {
+      "loadFailed": "지출 그룹 불러오기 실패",
+      "saveFailed": "지출 그룹 저장 실패",
+      "deleteFailed": "지출 그룹 삭제 실패"
     }
   }
 }

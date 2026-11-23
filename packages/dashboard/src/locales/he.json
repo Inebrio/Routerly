@@ -29,7 +29,8 @@
       "settings": "הגדרות",
       "connectApp": "חבר אפליקציה",
       "help": "עזרה",
-      "signOut": "התנתקות"
+      "signOut": "התנתקות",
+      "spendGroups": "קבוצות הוצאה"
     },
     "banner": {
       "permissionWarning": "לכמה קובצי הגדרות יש גישה מתירנית ({{files}}). ההפעלה והבקשות עדיין פועלות. תקן זאת מ-הגדרות → אבטחה, או מה-filesystem של המארח כשזה נוח.",
@@ -968,7 +969,9 @@
         "traceRead": "תוכן מעקב – צפייה",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "קבוצות הוצאה – קריאה",
+        "spendGroupsManage": "קבוצות הוצאה – ניהול"
       },
       "targetsHint": {
         "fixedEndpoint": "עבור סוג ערוץ זה, מטרות לא משנות את המסירה (נקודת הקצה קבועה). הן מסננות אילו אירועים נרשמים ביומן הביקורת לכל נמען.",
@@ -2145,6 +2148,7 @@
       "backToConnections": "חזרה לחיבורים",
       "editTitle": "ערוך חיבור",
       "addTitle": "הוסף חיבור",
+      "createNoPermission": "התפקיד שלך אינו יכול ליצור חיבורים (נדרש connections:manage).",
       "enabled": "מופעל",
       "editSubtitle": "עדכן את הגדרות חשבון הספק",
       "addSubtitle": "רשום חשבון ספק חדש",
@@ -3381,7 +3385,9 @@
       "traceRead": "תוכן עקבות – צפה",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "קבוצות הוצאה – קריאה",
+      "spendGroupsManage": "קבוצות הוצאה – ניהול"
     },
     "errors": {
       "loadFailed": "טעינת התפקידים נכשלה",
@@ -3922,6 +3928,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "חזרה לשרתי MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "קבוצות הוצאה",
+      "subtitle": "תקרה אחת משותפת למספר Routers: ארגון > צוות",
+      "noPermission": "אין לך הרשאה לצפות בקבוצות הוצאה.",
+      "count": "{{count}} קבוצת הוצאות",
+      "count_other": "{{count}} קבוצות הוצאה",
+      "newGroup": "קבוצת הוצאה חדשה",
+      "empty": "עדיין אין קבוצות הוצאה. צור אחת כדי להגביל הוצאה של מספר Routers יחד.",
+      "columns": {
+        "name": "קבוצה",
+        "routers": "נתבים",
+        "limits": "הגבלות"
+      },
+      "noRouters": "אין Routers",
+      "noLimits": "אין הגבלות: קבוצה זו לא חוסמת דבר",
+      "used": "בשימוש: {{used}}",
+      "reached": "הגעה למגבלה",
+      "edit": "ערוך",
+      "delete": "מחק",
+      "deleteConfirm": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-Routers שלה לא יוגבלו יותר על ידה.",
+      "deleteConfirmChildren": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-Routers שלה לא יוגבלו יותר על ידה, וקבוצות המשנה שלה יעברו לקבוצה האם שלה."
+    },
+    "form": {
+      "newTitle": "קבוצת הוצאה חדשה",
+      "editTitle": "עריכת קבוצת הוצאה",
+      "back": "חזרה לקבוצות הוצאה",
+      "name": "שם",
+      "nameRequired": "יש להזין שם",
+      "notFound": "קבוצת הוצאה לא נמצאה. ייתכן שנמחקה.",
+      "noManage": "אין לך הרשאה ליצור קבוצות הוצאה.",
+      "description": "תיאור",
+      "parent": "קבוצת אב",
+      "parentNone": "ללא (רמה עליונה)",
+      "parentHint": "המגבלות של הקבוצה האב יחולו גם על ה-Routers של קבוצה זו.",
+      "routers": "נתבים",
+      "routersPlaceholder": "בחר Routers…",
+      "routersHint": "Router שייך לקבוצה אחת בלבד. Orchestrators ו-Passthrough Routers לא יכולים להצטרף.",
+      "limits": "הגבלות",
+      "limitsHint": "הגבל את ההוצאה הכוללת (כל המודלים) של Routers בקבוצה הזו ושל קבוצות המשנה שלה. כאשר אחת מהמגבלות מגיעה, אותם Routers יידחו עד לאיפוס החלון.",
+      "save": "שמור"
+    },
+    "errors": {
+      "loadFailed": "נכשלה הטעינה של קבוצות ההוצאה",
+      "saveFailed": "נכשל בשמירת קבוצת ההוצאה",
+      "deleteFailed": "נכשל במחיקת קבוצת ההוצאה"
     }
   }
 }

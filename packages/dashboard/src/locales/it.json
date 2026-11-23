@@ -29,7 +29,8 @@
       "settings": "Impostazioni",
       "connectApp": "Connetti app",
       "help": "Assistenza",
-      "signOut": "Esci"
+      "signOut": "Esci",
+      "spendGroups": "Gruppi di spesa"
     },
     "banner": {
       "permissionWarning": "Alcuni file di configurazione hanno permessi troppo permissivi ({{files}}). Avvio e richieste funzionano comunque. Correggilo da Impostazioni → Sicurezza, oppure sul filesystem dell'host quando puoi.",
@@ -968,7 +969,9 @@
         "traceRead": "Contenuto tracce – Visualizza",
         "mcpgwRead": "Server MCP – Lettura",
         "mcpgwManage": "Server MCP – Gestione",
-        "mcpgwUse": "Gateway MCP – Uso strumenti"
+        "mcpgwUse": "Gateway MCP – Uso strumenti",
+        "spendGroupsRead": "Gruppi di spesa – Lettura",
+        "spendGroupsManage": "Gruppi di spesa – Gestione"
       },
       "targetsHint": {
         "fixedEndpoint": "Per questo tipo di canale, le destinazioni non cambiano la consegna (l'endpoint è fisso). Filtrano quali eventi vengono registrati per destinatario nel log di audit.",
@@ -2145,6 +2148,7 @@
       "backToConnections": "Torna alle connessioni",
       "editTitle": "Modifica connessione",
       "addTitle": "Aggiungi connessione",
+      "createNoPermission": "Il tuo ruolo non può creare connessioni (serve connections:manage).",
       "enabled": "Attivata",
       "editSubtitle": "Aggiorna le impostazioni dell'account provider",
       "addSubtitle": "Registra un nuovo account provider",
@@ -3381,7 +3385,9 @@
       "traceRead": "Contenuto tracce – Visualizza",
       "mcpgwRead": "Server MCP – Lettura",
       "mcpgwManage": "Server MCP – Gestione",
-      "mcpgwUse": "Gateway MCP – Uso strumenti"
+      "mcpgwUse": "Gateway MCP – Uso strumenti",
+      "spendGroupsRead": "Gruppi di spesa – Lettura",
+      "spendGroupsManage": "Gruppi di spesa – Gestione"
     },
     "errors": {
       "loadFailed": "Impossibile caricare i ruoli",
@@ -3922,6 +3928,54 @@
       "toolAccess": "Accesso a {{name}}",
       "missingUpstream": "non più offerto dal server",
       "back": "Torna ai server MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Gruppi di spesa",
+      "subtitle": "Un tetto unico condiviso da più router: organizzazione > team",
+      "noPermission": "Non hai il permesso di vedere i gruppi di spesa.",
+      "count": "{{count}} gruppo di spesa",
+      "count_other": "{{count}} gruppi di spesa",
+      "newGroup": "Nuovo gruppo di spesa",
+      "empty": "Nessun gruppo di spesa. Creane uno per fissare un tetto alla spesa di più router insieme.",
+      "columns": {
+        "name": "Gruppo",
+        "routers": "Router",
+        "limits": "Limiti"
+      },
+      "noRouters": "Nessun router",
+      "noLimits": "Nessun limite: il gruppo non blocca nulla",
+      "used": "usato: {{used}}",
+      "reached": "Limite raggiunto",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "deleteConfirm": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto.",
+      "deleteConfirmChildren": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto e i gruppi figli passano al suo genitore."
+    },
+    "form": {
+      "newTitle": "Nuovo gruppo di spesa",
+      "editTitle": "Modifica gruppo di spesa",
+      "back": "Torna ai gruppi di spesa",
+      "name": "Nome",
+      "nameRequired": "Il nome è obbligatorio",
+      "notFound": "Gruppo di spesa non trovato. Potrebbe essere stato eliminato.",
+      "noManage": "Non hai il permesso di creare gruppi di spesa.",
+      "description": "Descrizione",
+      "parent": "Gruppo genitore",
+      "parentNone": "Nessuno (primo livello)",
+      "parentHint": "I limiti del genitore valgono anche per i router di questo gruppo.",
+      "routers": "Router",
+      "routersPlaceholder": "Scegli i router…",
+      "routersHint": "Un router appartiene a un solo gruppo. Orchestrator e router passthrough non possono entrare.",
+      "limits": "Limiti",
+      "limitsHint": "Fissano il tetto alla spesa complessiva (tutti i modelli) dei router del gruppo e dei suoi gruppi figli. Al raggiungimento, quei router sono rifiutati fino al reset della finestra.",
+      "save": "Salva"
+    },
+    "errors": {
+      "loadFailed": "Caricamento dei gruppi di spesa non riuscito",
+      "saveFailed": "Salvataggio del gruppo di spesa non riuscito",
+      "deleteFailed": "Eliminazione del gruppo di spesa non riuscita"
     }
   }
 }

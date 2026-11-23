@@ -60,12 +60,14 @@ import { ProfileFormPage } from './pages/ProfileFormPage';
 import { ConnectPage, useClientsEnabled } from './pages/ConnectPage';
 import { ConnectClientPage } from './pages/ConnectClientPage';
 import { ExperimentsPage, useExperimentsEnabled } from './pages/ExperimentsPage';
+import { SpendGroupsPage } from './pages/SpendGroupsPage';
+import { SpendGroupFormPage } from './pages/SpendGroupFormPage';
 import { ExperimentLayout } from './pages/experiment/ExperimentLayout';
 import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
 
-import { LayoutDashboard, Cpu, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split } from 'lucide-react';
+import { LayoutDashboard, Cpu, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Layers } from 'lucide-react';
 import { Logo } from './components/Logo';
 import { ProfileNotificationBadge } from './components/NotificationBell';
 
@@ -162,6 +164,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     { to: '/dashboard/models', icon: <Cpu size={17} />, label: t('app.nav.models') },
     ...(can('profiles:read') ? [{ to: '/dashboard/profiles', icon: <Route size={17} />, label: t('app.nav.profiles') }] : []),
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
+    ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups') }] : []),
     ...(experimentsEnabled ? [{ to: '/dashboard/experiments', icon: <Split size={17} />, label: t('app.nav.experiments') }] : []),
     ...(can('report:read') ? [{ to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') }] : []),
     { to: '/dashboard/test', icon: <FlaskConical size={17} />, label: t('app.nav.playground') },
@@ -670,6 +673,9 @@ const router = createBrowserRouter([
               { path: 'orchestrator', element: <RouterOrchestratorTab /> },
             ],
           },
+          { path: 'spend-groups', element: <SpendGroupsPage /> },
+          { path: 'spend-groups/new', element: <SpendGroupFormPage /> },
+          { path: 'spend-groups/:id', element: <SpendGroupFormPage /> },
           { path: 'experiments', element: <ExperimentsPage /> },
           {
             path: 'experiments/new',

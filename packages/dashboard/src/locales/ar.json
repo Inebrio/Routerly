@@ -29,7 +29,8 @@
       "settings": "الإعدادات",
       "connectApp": "ربط تطبيق",
       "help": "المساعدة",
-      "signOut": "تسجيل الخروج"
+      "signOut": "تسجيل الخروج",
+      "spendGroups": "مجموعات الإنفاق"
     },
     "banner": {
       "permissionWarning": "بعض ملفات الإعدادات لها صلاحيات سماحة ({{files}}). يعمل بدء التشغيل والطلبات بشكل طبيعي. إصلاحه من الإعدادات → الأمان، أو من نظام الملفات على المضيف عند الحاجة.",
@@ -968,7 +969,9 @@
         "traceRead": "محتوى التتبع – العرض",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "مجموعات الإنفاق – قراءة",
+        "spendGroupsManage": "مجموعات الإنفاق – إدارة"
       },
       "targetsHint": {
         "fixedEndpoint": "بالنسبة لهذا النوع من القنوات، لا تغيّر الوجهات آلية التسليم (النقطة النهائية ثابتة). إنها تُصفّي الأحداث التي تُسجَّل في سجل التدقيق لكل مستلم.",
@@ -2145,6 +2148,7 @@
       "backToConnections": "العودة إلى الاتصالات",
       "editTitle": "تعديل الاتصال",
       "addTitle": "إضافة اتصال",
+      "createNoPermission": "لا يمكن لدورك إنشاء اتصالات (يتطلب connections:manage).",
       "enabled": "مفعّل",
       "editSubtitle": "تحديث إعدادات حساب المزوّد",
       "addSubtitle": "تسجيل حساب مزوّد جديد",
@@ -3381,7 +3385,9 @@
       "traceRead": "محتوى التتبع – عرض",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "مجموعات الإنفاق – قراءة",
+      "spendGroupsManage": "مجموعات الإنفاق – إدارة"
     },
     "errors": {
       "loadFailed": "تعذّر تحميل الأدوار",
@@ -3921,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "العودة إلى خوادم MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "مجموعات الإنفاق",
+      "subtitle": "سقف واحد مشترك بين عدة Routers: المؤسسة > الفريق",
+      "noPermission": "ليست لديك صلاحية لعرض مجموعات الإنفاق.",
+      "count": "مجموعة إنفاق {{count}}",
+      "count_other": "{{count}} مجموعات إنفاق",
+      "newGroup": "مجموعة إنفاق جديدة",
+      "empty": "لا توجد مجموعات إنفاق بعد. أنشئ واحدة لتحديد سقف إنفاق عدة Routers معًا.",
+      "columns": {
+        "name": "المجموعة",
+        "routers": "الراوترات",
+        "limits": "الحدود"
+      },
+      "noRouters": "لا توجد Routers",
+      "noLimits": "بدون حدود: هذه المجموعة لا تحجب أي شيء",
+      "used": "المستخدم: {{used}}",
+      "reached": "تم بلوغ الحد",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "deleteConfirm": "حذف مجموعة الإنفاق \"{{name}}\"؟ Routers التابعة لها لن تكون محددة بسقفها بعد الآن.",
+      "deleteConfirmChildren": "حذف مجموعة الإنفاق \"{{name}}\"؟ Routers التابعة لها لن تكون محددة بسقفها بعد الآن، وستنتقل مجموعاتها الفرعية إلى المجموعة الأم مباشرة."
+    },
+    "form": {
+      "newTitle": "مجموعة إنفاق جديدة",
+      "editTitle": "تعديل مجموعة الإنفاق",
+      "back": "العودة إلى مجموعات الإنفاق",
+      "name": "الاسم",
+      "nameRequired": "الاسم مطلوب",
+      "notFound": "مجموعة الإنفاق غير موجودة. ربما تم حذفها.",
+      "noManage": "ليس لديك إذن لإنشاء مجموعات الإنفاق.",
+      "description": "الوصف",
+      "parent": "المجموعة الأم",
+      "parentNone": "لا يوجد (مستوى أعلى)",
+      "parentHint": "حدود المجموعة الأم تُطبّق أيضًا على Routers هذه المجموعة.",
+      "routers": "الراوترات",
+      "routersPlaceholder": "اختر Routers…",
+      "routersHint": "كل Router ينتمي لمجموعة واحدة فقط. لا يمكن لل Orchestrators وPassthrough Routers الانضمام.",
+      "limits": "الحدود",
+      "limitsHint": "ضع سقفًا لإجمالي الإنفاق (جميع النماذج) لRouters هذه المجموعة ومجموعاتها الفرعية. عند بلوغ الحد، تُرفض الطلبات حتى يُعاد تعيين الفترة.",
+      "save": "حفظ"
+    },
+    "errors": {
+      "loadFailed": "فشل في تحميل مجموعات الإنفاق",
+      "saveFailed": "فشل في حفظ مجموعة الإنفاق",
+      "deleteFailed": "فشل في حذف مجموعة الإنفاق"
     }
   }
 }

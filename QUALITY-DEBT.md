@@ -153,6 +153,12 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-689 (provider deepinfra, 20/11/2026)
 - Providers fireworks and cerebras (ROUT-367) have an adapter and default endpoint but no provider descriptor and no entry in `providers.json`, so they do not show in the catalog picker; deepinfra was added complete. Status: open. Where: `provider/descriptor.ts`, `shared/src/conf/providers.json`.
 
+## Added by ROUT-625 (spend groups, 20/11/2026)
+- i18n — the new top-level `spendGroups` block was translated only in `en` and `it`. Fixed in ROUT-625 (return 1): every locale is translated with `scripts/i18n-translate.mjs` limited to the new keys; `--check` reports no drift for them. Status: fixed.
+- CLI limit specs — `parseGroupLimit` (`commands/spend-groups.ts`) and `parseLimitSpec` (`commands/router.ts`) parse the same `metric:window:value` syntax separately; one shared parser should serve both. Status: open.
+- Experiments routes (`modules/api/experiments.ts`) still reply `{ error: 'Not found' }` and `'Forbidden'` (old shape) and `ExperimentsPage` still shows an icon row; spend groups follow the contract and show text row buttons, so experiments are not a reference for either. Status: open.
+- Spend groups — a group limit is measured on the whole usage log on each request (same cost model as model limits); no per-group cache. Fine at current volumes, to measure if the usage log grows. Status: to verify.
+
 ## Added by ROUT-588 (MCP gateway, 20/11/2026)
 - MCP gateway limits are per server only; a limit per token (as models have) is not built. Good looks like: `limits` on the token's gateway scope, same `snapshotLimits`. Status: open.
 - MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket (DNS rebind between check and connect is not covered); `ponytail:` note in `modules/mcp/gateway/ssrf.ts`. Good looks like: a custom agent/`lookup` that refuses non-public addresses at connect. Status: open.

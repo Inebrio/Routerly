@@ -29,7 +29,8 @@
       "settings": "سیٹنگز",
       "connectApp": "ایپ کو منسلک کریں",
       "help": "مدد",
-      "signOut": "سائن آؤٹ"
+      "signOut": "سائن آؤٹ",
+      "spendGroups": "خرچ کے گروپس"
     },
     "banner": {
       "permissionWarning": "کچھ تشکیل فائلوں کے پاس اجازت والی رسائی ہے ({{files}})۔ شروعات اور درخواستیں ابھی بھی کام کر رہی ہیں۔ اسے سیٹنگز → سیکیورٹی سے ٹھیک کریں، یا جب سہولت سے ہو تو ہوسٹ فائل سسٹم سے ٹھیک کریں۔",
@@ -968,7 +969,9 @@
         "traceRead": "ٹریس مواد – دیکھیں",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "خرچ کے گروپس – دیکھیں",
+        "spendGroupsManage": "خرچ کے گروپس – انتظام کریں"
       },
       "targetsHint": {
         "fixedEndpoint": "اس چینل کی قسم کے لیے، ہدف ڈیلیوری میں تبدیل نہیں کرتے (اختتام ثابت ہے)۔ وہ آڈٹ ٹریل میں کون سی اطلاعات کو منسوخ کرتے ہیں۔",
@@ -2145,6 +2148,7 @@
       "backToConnections": "کنکشنز پر واپس",
       "editTitle": "کنکشن ترمیم کریں",
       "addTitle": "کنکشن شامل کریں",
+      "createNoPermission": "آپ کا کردار کنکشن نہیں بنا سکتا (connections:manage درکار ہے)۔",
       "enabled": "فعال شدہ",
       "editSubtitle": "فراہم کنندہ اکاؤنٹ سیٹنگز اپ ڈیٹ کریں",
       "addSubtitle": "نیا فراہم کنندہ اکاؤنٹ رجسٹر کریں",
@@ -3381,7 +3385,9 @@
       "traceRead": "ٹریس مواد – دیکھیں",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "خرچ کے گروپس – دیکھیں",
+      "spendGroupsManage": "خرچ کے گروپس – انتظام کریں"
     },
     "errors": {
       "loadFailed": "کردار لوڈ کرنے میں ناکام",
@@ -3922,6 +3928,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "MCP سرورز پر واپس جائیں"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "خرچ کے گروپس",
+      "subtitle": "ایک چھت کئی روٹرز کے لیے: تنظیم > ٹیم",
+      "noPermission": "آپ کو خرچ کے گروپس دیکھنے کی اجازت نہیں ہے۔",
+      "count": "{{count}} خرچ گروپ",
+      "count_other": "{{count}} خرچ گروپس",
+      "newGroup": "نیا خرچ گروپ",
+      "empty": "ابھی کوئی خرچ گروپ نہیں۔ کئی روٹرز کے خرچ کو ایک ساتھ محدود کرنے کے لیے ایک بنائیں۔",
+      "columns": {
+        "name": "گروپ",
+        "routers": "Routers",
+        "limits": "حدود"
+      },
+      "noRouters": "کوئی روٹر نہیں",
+      "noLimits": "کوئی حد نہیں: یہ گروپ کچھ بھی نہیں روکتا",
+      "used": "استعمال شدہ: {{used}}",
+      "reached": "حد پوری ہو گئی",
+      "edit": "ترمیم کریں",
+      "delete": "حذف کریں",
+      "deleteConfirm": "خرچ گروپ \"{{name}}\" حذف کریں؟ اس کے روٹرز اب اس سے محدود نہیں رہیں گے۔",
+      "deleteConfirmChildren": "خرچ گروپ \"{{name}}\" حذف کریں؟ اس کے روٹرز اب اس سے محدود نہیں رہیں گے، اور اس کے ذیلی گروپس اوپر والے گروپ میں جائیں گے۔"
+    },
+    "form": {
+      "newTitle": "نیا خرچ گروپ",
+      "editTitle": "خرچ گروپ میں ترمیم کریں",
+      "back": "واپس خرچ گروپس پر",
+      "name": "نام",
+      "nameRequired": "نام لازمی ہے",
+      "notFound": "خرچ گروپ نہیں ملا۔ ہو سکتا ہے کہ اسے حذف کر دیا گیا ہو۔",
+      "noManage": "آپ کو خرچ گروپس بنانے کی اجازت نہیں ہے۔",
+      "description": "تفصیل",
+      "parent": "والدین گروپ",
+      "parentNone": "کوئی نہیں (اوپر لیول)",
+      "parentHint": "والدین کی حدیں اس گروپ کے روٹرز پر بھی لاگو ہوں گی۔",
+      "routers": "Routers",
+      "routersPlaceholder": "روٹرز منتخب کریں…",
+      "routersHint": "ایک روٹر صرف ایک گروپ میں شامل ہو سکتا ہے۔ Orchestrators اور passthrough routers شامل نہیں ہو سکتے۔",
+      "limits": "حدود",
+      "limitsHint": "گروپ کے روٹرز اور اس کے ذیلی گروپس کے کل خرچ (تمام ماڈلز) کی حد مقرر کریں۔ جب کوئی حد پوری ہو جائے، تو ان روٹرز کو روک دیا جائے گا جب تک ونڈو ری سیٹ نہیں ہوتی۔",
+      "save": "محفوظ کریں"
+    },
+    "errors": {
+      "loadFailed": "خرچ گروپس لوڈ کرنے میں ناکامی",
+      "saveFailed": "خرچ گروپ محفوظ کرنے میں ناکامی",
+      "deleteFailed": "خرچ گروپ حذف کرنے میں ناکامی"
     }
   }
 }
