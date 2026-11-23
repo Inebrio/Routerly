@@ -76,7 +76,7 @@ import { computeSavings, computeSeries } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus } from '../budget/budget.js';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls } from '../usage/timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from '../usage/timeline.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
   isModuleEnabled,
@@ -2881,7 +2881,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     return reply.send({
       summary: {
-        totalCost, unpricedCalls: unpriced, unknownTokenCalls: filtered.filter(r => r.tokensUnknown).length, totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
+        totalCost, unpricedCalls: unpriced, unknownTokenCalls: unknownTokenCalls(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
         routingCalls, completionCalls, guardrailCalls, routingCost, completionCost, guardrailCost,
         latencyMedianMs: median(latencySamples), latencyP95Ms: p95(latencySamples),
         ttftMedianMs: median(ttftSamples), ttftP95Ms: p95(ttftSamples), ttftSamples: ttftSamples.length,

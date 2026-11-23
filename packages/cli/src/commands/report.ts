@@ -12,9 +12,16 @@ const fmtTokens = (n: number, m: { calls: number; unknownTokenCalls?: number }) 
   if (u === 0) return n.toLocaleString();
   return u >= m.calls ? 'n/a' : `${n.toLocaleString()} (+${u} n/a)`;
 };
-/** A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778). */
-const usdTotal = (n: number | null, unpriced = 0) =>
-  n == null ? 'cost unknown' : `${fmtUsd(n, 6)} USD${unpriced > 0 ? ` (${unpriced} unpriced calls not included)` : ''}`;
+/**
+ * A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778).
+ * Calls left out are named by their cause: no price, or no token count from the provider (ROUT-663).
+ */
+const usdTotal = (n: number | null, unpriced = 0, noTokens = 0) => {
+  const noTokenText = `${noTokens} call${noTokens === 1 ? '' : 's'} without token count`;
+  if (n == null) return noTokens > 0 && unpriced === 0 ? 'cost unknown (provider reported no token count)' : 'cost unknown';
+  const left = [...(unpriced > 0 ? [`${unpriced} unpriced calls`] : []), ...(noTokens > 0 ? [noTokenText] : [])];
+  return `${fmtUsd(n, 6)} USD${left.length > 0 ? ` (${left.join(' and ')} not included)` : ''}`;
+};
 
 // Accept a router name or ID; an unknown value fails instead of matching nothing.
 async function resolveRouterId(nameOrId: string): Promise<string> {
@@ -115,7 +122,7 @@ interface TimelineResponse {
   groups: TimelineGroup[];
   /** Requests still being served (page 1, no outcome/kind filter). */
   inFlight?: InFlightRequest[];
-  totals: { groups: number; requests?: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Record<string, number> };
+  totals: { groups: number; requests?: number; events: number; cost: number | null; unpricedCalls?: number; unknownTokenCalls?: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -299,10 +306,10 @@ Examples:
         console.log(table.toString());
         const s = data.summary;
         const blockedSuffix = s.blockedCalls ? `, ${s.blockedCalls} blocked` : '';
-        console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls)}`) +
+        console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls, data.summary.unknownTokenCalls)}`) +
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
         if (s.unknownTokenCalls) {
-          console.log(chalk.gray(`${s.unknownTokenCalls} call${s.unknownTokenCalls === 1 ? '' : 's'} without token count (web provider): not in the token columns.`));
+          console.log(chalk.gray(`${s.unknownTokenCalls} call${s.unknownTokenCalls === 1 ? '' : 's'} without token count (web provider): not in the token columns or the cost total.`));
         }
 
         const breakdown: string[] = [];
@@ -701,7 +708,7 @@ Examples:
         const activity = (data.totals.eventsByKind.mcp ?? 0) + (data.totals.eventsByKind.proxy ?? 0);
         console.log(chalk.gray(`${data.totals.requests ?? data.totals.groups} requests, ${data.totals.events} events`
           + (activity > 0 ? ` (${activity} MCP/proxy not counted as requests)` : '')
-          + `, ${usdTotal(data.totals.cost, data.totals.unpricedCalls)}`
+          + `, ${usdTotal(data.totals.cost, data.totals.unpricedCalls, data.totals.unknownTokenCalls)}`
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

@@ -574,7 +574,7 @@ export function UsagePage() {
             <div className="stats-grid" style={{ marginBottom: 24 }}>
               {/* Same reading as the Overview: what routing saved belongs to the
                   number it changed, not to a card of its own (T201/T209). */}
-              <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
+              <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cachedTokens={tokenTotals.cached} unknownCalls={tokenTotals.unknownCalls}
                 {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <div className="stat-card">

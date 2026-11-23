@@ -191,11 +191,13 @@ function SplitBar({ segments }: { segments: Array<{ value: number; color: string
  * A saving that is zero or negative gets no bar at all (T202): a full bar or a
  * red number is a measurement artefact of a window too small to compare.
  */
-export function CostCard({ totalCost, unpricedCalls = 0, savings, icon, accentColor, to }: {
+export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, savings, icon, accentColor, to }: {
   /** Null when the cost is unknown: the card reads "—" and draws no bar. */
   totalCost: number | null;
   /** Successful calls with no known price; a partial total says how many it leaves out. */
   unpricedCalls?: number;
+  /** Calls whose provider reported no token count: no cost either, but the cause is not the price (ROUT-663). */
+  unknownTokenCalls?: number;
   savings?: SavingsSummary;
   icon?: React.ReactNode;
   accentColor?: string;
@@ -206,6 +208,15 @@ export function CostCard({ totalCost, unpricedCalls = 0, savings, icon, accentCo
   const anchor = paid[paid.length - 1];
   const saved = totalCost != null && anchor && anchor.costDelta > 0 ? anchor : undefined;
   const percent = saved ? Math.round((saved.costDelta / saved.cost) * 100) : 0;
+  // Each excluded call is named by its cause: no price, or no token count to price (ROUT-663).
+  const costSub = () => {
+    const left = [
+      ...(unpricedCalls > 0 ? [t('common.savings.unpriced', { count: unpricedCalls })] : []),
+      ...(unknownTokenCalls > 0 ? [t('common.savings.tokensUnknown', { count: unknownTokenCalls })] : []),
+    ];
+    if (totalCost == null) return unknownTokenCalls > 0 && unpricedCalls === 0 ? left.join(' · ') : t('common.savings.unknownCost');
+    return left.length > 0 ? left.join(' · ') : t('common.savings.usdThisPeriod');
+  };
 
   return (
     <StatCard
@@ -220,8 +231,7 @@ export function CostCard({ totalCost, unpricedCalls = 0, savings, icon, accentCo
           { value: saved.costDelta, color: 'transparent', label: t('common.savings.saved', { value: formatCost(saved.costDelta) }) },
         ]} />
       )}
-      sub={totalCost == null ? t('common.savings.unknownCost')
-        : unpricedCalls > 0 ? t('common.savings.unpriced', { count: unpricedCalls }) : t('common.savings.usdThisPeriod')}
+      sub={costSub()}
       {...(saved ? { sub2: t('common.savings.savedVsAlways', { value: formatCost(saved.costDelta), percent, model: shortModel(saved.modelId) }) } : {})}
     />
   );

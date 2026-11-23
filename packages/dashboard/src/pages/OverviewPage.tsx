@@ -141,10 +141,11 @@ export function OverviewPage() {
           {stats && <>
           <CostCard icon={<DollarSign size={18} />} accentColor="#3D75F5"
             totalCost={stats.summary.totalCost}
+            unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0}
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <TokensCard icon={<Coins size={18} />} accentColor="#8B5CF6"
-            inputTokens={totalIn} outputTokens={totalOut} cachedTokens={totalCached}
+            inputTokens={totalIn} outputTokens={totalOut} cachedTokens={totalCached} unknownCalls={stats.summary.unknownTokenCalls ?? 0}
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <StatCard icon={<Activity size={18} />} label={t('overview.stats.totalCalls')} accentColor="#5A90F8"

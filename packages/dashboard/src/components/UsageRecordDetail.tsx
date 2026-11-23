@@ -79,7 +79,9 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
           <Field label={t('usage.record.fields.inputTokens')} value={tokenValue(record.inputTokens)} />
           <Field label={t('usage.record.fields.outputTokens')} value={tokenValue(record.outputTokens)} />
           <Field label={t('usage.record.fields.totalTokens')} value={tokenValue(totalTokens)} />
-          <Field label={t('usage.record.fields.costUsd')} value={<span className="mono">{record.cost == null ? t('usage.record.fields.costUnknown') : `$${record.cost.toFixed(8)}`}</span>} />
+          <Field label={t('usage.record.fields.costUsd')} value={<span className="mono">{record.cost != null ? `$${record.cost.toFixed(8)}`
+            // No token count means no cost to compute: same "n/a" as the tokens and the summary strip (ROUT-663).
+            : record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : t('usage.record.fields.costUnknown')}</span>} />
         </div>
       </div>
 

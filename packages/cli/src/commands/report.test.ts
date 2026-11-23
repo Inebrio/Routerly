@@ -118,6 +118,19 @@ describe('report usage', () => {
     expect(text).toContain('4 calls without token count');
   });
 
+  it('names calls without a token count as such in the cost total, never as unpriced (ROUT-663)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCost: 0.00005, unpricedCalls: 0, unknownTokenCalls: 5 } });
+    let text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('USD (5 calls without token count not included)');
+    expect(text).not.toContain('unpriced');
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCost: 0.1, unpricedCalls: 2, unknownTokenCalls: 1 } });
+    text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('USD (2 unpriced calls and 1 call without token count not included)');
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCost: null, unpricedCalls: 0, unknownTokenCalls: 3 } });
+    text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('cost unknown (provider reported no token count)');
+  });
+
   it('shows call type breakdown when present', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');

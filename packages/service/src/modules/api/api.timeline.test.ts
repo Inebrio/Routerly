@@ -190,6 +190,21 @@ describe('GET /api/timeline', () => {
     expect(events.find((e: any) => e.id === 'm1').tokensUnknown).toBeUndefined()
   })
 
+  it('a call with no token count is excluded from the cost for that cause, not as unpriced, in both endpoints (ROUT-663)', async () => {
+    setupData([
+      makeRecord({ id: 'w1', timestamp: T('01'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }),
+      makeRecord({ id: 'n', timestamp: T('02'), cost: null }),
+      makeRecord({ id: 'k', timestamp: T('03'), cost: 0.5 }),
+    ])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.totalCost).toBeCloseTo(0.5, 10)
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(u.summary.unknownTokenCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+    expect(t.totals.unknownTokenCalls).toBe(1)
+  })
+
   it('merges activity events (mcp, proxy) as single uncorrelated groups (AC2)', async () => {
     setupData([], [
       { id: 'm1', timestamp: T('01'), kind: 'mcp', outcome: 'success', durationMs: 5, name: 'list_routers', userId: 'u1' },
