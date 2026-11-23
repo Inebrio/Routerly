@@ -29,7 +29,8 @@
       "settings": "Einstellungen",
       "connectApp": "App verbinden",
       "help": "Hilfe",
-      "signOut": "Abmelden"
+      "signOut": "Abmelden",
+      "spendGroups": "Ausgabegruppen"
     },
     "banner": {
       "permissionWarning": "Einige Konfigurationsdateien haben permissive Zugriffsrechte ({{files}}). Start und Anfragen funktionieren weiterhin. Behebe dies in Einstellungen → Sicherheit oder im Dateisystem des Hosts, wenn es passt.",
@@ -968,7 +969,9 @@
         "traceRead": "Trace-Inhalt – Anzeigen",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Ausgabegruppen – Lesen",
+        "spendGroupsManage": "Ausgabegruppen – Verwalten"
       },
       "targetsHint": {
         "fixedEndpoint": "Für diesen Kanaltyp ändern Ziele die Zustellung nicht (der Endpunkt ist fest). Sie filtern, welche Ereignisse pro Empfänger im Audit-Trail protokolliert werden.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Trace-Inhalt – Anzeigen",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Ausgabegruppen – Lesen",
+      "spendGroupsManage": "Ausgabegruppen – Verwalten"
     },
     "errors": {
       "loadFailed": "Rollen konnten nicht geladen werden",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Zurück zu den MCP-Servern"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Ausgabegruppen",
+      "subtitle": "Eine Obergrenze für mehrere Router: Organisation > Team",
+      "noPermission": "Sie haben keine Berechtigung, Ausgabegruppen anzusehen.",
+      "count": "{{count}} Ausgabegruppe",
+      "count_other": "{{count}} Ausgabegruppen",
+      "newGroup": "Neue Ausgabegruppe",
+      "empty": "Noch keine Ausgabegruppen. Erstellen Sie eine, um die Ausgaben mehrerer Router gemeinsam zu begrenzen.",
+      "columns": {
+        "name": "Gruppe",
+        "routers": "Router",
+        "limits": "Limits"
+      },
+      "noRouters": "Keine Router",
+      "noLimits": "Keine Limits: Diese Gruppe blockiert nichts",
+      "used": "verwendet: {{used}}",
+      "reached": "Limit erreicht",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "deleteConfirm": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt.",
+      "deleteConfirmChildren": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt und untergeordnete Gruppen werden zur übergeordneten Gruppe verschoben."
+    },
+    "form": {
+      "newTitle": "Neue Ausgabegruppe",
+      "editTitle": "Ausgabegruppe bearbeiten",
+      "back": "Zurück zu Ausgabegruppen",
+      "name": "Name",
+      "nameRequired": "Name ist erforderlich",
+      "notFound": "Ausgabegruppe nicht gefunden. Sie wurde möglicherweise gelöscht.",
+      "noManage": "Sie haben keine Berechtigung, Ausgabegruppen zu erstellen.",
+      "description": "Beschreibung",
+      "parent": "Übergeordnete Gruppe",
+      "parentNone": "Keine (oberste Ebene)",
+      "parentHint": "Die Limits der übergeordneten Gruppe gelten auch für die Router dieser Gruppe.",
+      "routers": "Router",
+      "routersPlaceholder": "Router auswählen…",
+      "routersHint": "Ein Router kann nur zu einer Gruppe gehören. Orchestratoren und Passthrough-Router können nicht beitreten.",
+      "limits": "Limits",
+      "limitsHint": "Begrenzen Sie die gesamten Ausgaben (alle Modelle) der Router dieser Gruppe und ihrer Untergruppen. Wird ein Limit erreicht, werden diese Router bis zur Rücksetzung der Periode abgelehnt.",
+      "save": "Speichern"
+    },
+    "errors": {
+      "loadFailed": "Ausgabegruppen konnten nicht geladen werden",
+      "saveFailed": "Ausgabegruppe konnte nicht gespeichert werden",
+      "deleteFailed": "Ausgabegruppe konnte nicht gelöscht werden"
     }
   }
 }

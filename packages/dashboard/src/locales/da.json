@@ -29,7 +29,8 @@
       "settings": "Indstillinger",
       "connectApp": "Tilslut app",
       "help": "Hjælp",
-      "signOut": "Log ud"
+      "signOut": "Log ud",
+      "spendGroups": "Forbrugsgrupper"
     },
     "banner": {
       "permissionWarning": "Nogle konfigurationsfiler har tilladende adgang ({{files}}). Start og anmodninger virker stadig. Fix det fra Indstillinger → Sikkerhed, eller fra værtsfilsystemet når det passer.",
@@ -968,7 +969,9 @@
         "traceRead": "Trace-indhold – Vis",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Forbrugsgrupper – Læs",
+        "spendGroupsManage": "Forbrugsgrupper – Administrér"
       },
       "targetsHint": {
         "fixedEndpoint": "For denne kanaltype ændrer mål ikke levering (endpointet er fast). De filtrerer, hvilke hændelser der logges i revisionssporet pr. modtager.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Sporingsindhold – Vis",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Forbrugsgrupper – Læs",
+      "spendGroupsManage": "Forbrugsgrupper – Administrér"
     },
     "errors": {
       "loadFailed": "Kunne ikke indlæse roller",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Tilbage til MCP-servere"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Forbrugsgrupper",
+      "subtitle": "Ét loft delt af flere Routers: organisation > team",
+      "noPermission": "Du har ikke tilladelse til at se forbrugsgrupper.",
+      "count": "{{count}} forbrugsgruppe",
+      "count_other": "{{count}} forbrugsgrupper",
+      "newGroup": "Ny forbrugsgruppe",
+      "empty": "Ingen forbrugsgrupper endnu. Opret én for at sætte loft for flere Routers på én gang.",
+      "columns": {
+        "name": "Gruppe",
+        "routers": "Routere",
+        "limits": "Grænser"
+      },
+      "noRouters": "Ingen Routers",
+      "noLimits": "Ingen grænser: denne gruppe blokerer intet",
+      "used": "brugt: {{used}}",
+      "reached": "Loft nået",
+      "edit": "Rediger",
+      "delete": "Slet",
+      "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den.",
+      "deleteConfirmChildren": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den, og de underliggende grupper flyttes op til dens overgruppe."
+    },
+    "form": {
+      "newTitle": "Ny forbrugsgruppe",
+      "editTitle": "Redigér forbrugsgruppe",
+      "back": "Tilbage til forbrugsgrupper",
+      "name": "Navn",
+      "nameRequired": "Navn er påkrævet",
+      "notFound": "Forbrugsgruppe blev ikke fundet. Den kan være blevet slettet.",
+      "noManage": "Du har ikke tilladelse til at oprette forbrugsgrupper.",
+      "description": "Beskrivelse",
+      "parent": "Overgruppe",
+      "parentNone": "Ingen (øverste niveau)",
+      "parentHint": "Overgruppens grænser gælder også for denne gruppes Routers.",
+      "routers": "Routere",
+      "routersPlaceholder": "Vælg Routers…",
+      "routersHint": "En Router tilhører kun én gruppe. Orchestrators og passthrough Routers kan ikke deltage.",
+      "limits": "Grænser",
+      "limitsHint": "Sæt loft over det samlede forbrug (alle modeller) for denne gruppes Routers og dens undergrupper. Når et loft nås, nægtes disse Routers indtil perioden nulstilles.",
+      "save": "Gem"
+    },
+    "errors": {
+      "loadFailed": "Kunne ikke indlæse forbrugsgrupper",
+      "saveFailed": "Kunne ikke gemme forbrugsgruppen",
+      "deleteFailed": "Kunne ikke slette forbrugsgruppen"
     }
   }
 }

@@ -29,7 +29,8 @@
       "settings": "Ayarlar",
       "connectApp": "Uygulamayı Bağla",
       "help": "Yardım",
-      "signOut": "Çıkış Yap"
+      "signOut": "Çıkış Yap",
+      "spendGroups": "Harcama grupları"
     },
     "banner": {
       "permissionWarning": "Bazı yapılandırma dosyaları izin verilen erişime sahiptir ({{files}}). Başlatma ve istekler hala çalışıyor. Bunu Ayarlar → Güvenlik bölümünden düzeltin, ya da uygun olduğunda ana bilgisayar dosya sisteminden düzeltin.",
@@ -968,7 +969,9 @@
         "traceRead": "İz içeriği – Görüntüle",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Harcama grupları – Okuma",
+        "spendGroupsManage": "Harcama grupları – Yönetme"
       },
       "targetsHint": {
         "fixedEndpoint": "Bu kanal türü için, hedefler teslimatı değiştirmez (uç nokta sabitlenmiştir). Bunlar, denetim izini başına alıcı başına yapılan olayları filtreler.",
@@ -3381,7 +3384,9 @@
       "traceRead": "İz içerik – Görüntüle",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Harcama grupları – Okuma",
+      "spendGroupsManage": "Harcama grupları – Yönetme"
     },
     "errors": {
       "loadFailed": "Rolleri yüklemek başarısız oldu",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "MCP sunucularına dön"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Harcama grupları",
+      "subtitle": "Birkaç Router tarafından paylaşılan tek bir üst sınır: organizasyon > ekip",
+      "noPermission": "Harcama gruplarını görüntüleme izniniz yok.",
+      "count": "{{count}} harcama grubu",
+      "count_other": "{{count}} harcama grubu",
+      "newGroup": "Yeni harcama grubu",
+      "empty": "Henüz harcama grubu yok. Birkaç Router'ın harcamasını birlikte sınırlamak için bir tane oluşturun.",
+      "columns": {
+        "name": "Grup",
+        "routers": "Router'lar",
+        "limits": "Limitler"
+      },
+      "noRouters": "Router yok",
+      "noLimits": "Sınır yok: bu grup hiçbir şeyi engellemiyor",
+      "used": "kullanıldı: {{used}}",
+      "reached": "Sınır aşıldı",
+      "edit": "Düzenle",
+      "delete": "Sil",
+      "deleteConfirm": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak.",
+      "deleteConfirmChildren": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak ve alt gruplar üst gruba taşınacak."
+    },
+    "form": {
+      "newTitle": "Yeni harcama grubu",
+      "editTitle": "Harcama grubunu düzenle",
+      "back": "Harcama gruplarına geri dön",
+      "name": "Ad",
+      "nameRequired": "İsim gerekli",
+      "notFound": "Harcama grubu bulunamadı. Silinmiş olabilir.",
+      "noManage": "Harcama grubu oluşturma izniniz yok.",
+      "description": "Açıklama",
+      "parent": "Üst grup",
+      "parentNone": "Yok (en üst seviye)",
+      "parentHint": "Üst grubun sınırları bu grubun Router’ları için de geçerlidir.",
+      "routers": "Router'lar",
+      "routersPlaceholder": "Router seçin…",
+      "routersHint": "Bir Router yalnızca bir gruba dahil olabilir. Orchestrator ve Passthrough Router gruba dahil edilemez.",
+      "limits": "Limitler",
+      "limitsHint": "Grubun Router’larının ve alt gruplarının toplam harcamasını (tüm modeller) sınırlayın. Sınır aşıldığında bu Router’lar pencere sıfırlanana kadar reddedilir.",
+      "save": "Kaydet"
+    },
+    "errors": {
+      "loadFailed": "Harcama grupları yüklenemedi",
+      "saveFailed": "Harcama grubu kaydedilemedi",
+      "deleteFailed": "Harcama grubu silinemedi"
     }
   }
 }

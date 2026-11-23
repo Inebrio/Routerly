@@ -29,7 +29,8 @@
       "settings": "Mipangilio",
       "connectApp": "Unganisha programu",
       "help": "Msaada",
-      "signOut": "Ondoka"
+      "signOut": "Ondoka",
+      "spendGroups": "Vikundi vya matumizi"
     },
     "banner": {
       "permissionWarning": "Baadhi ya faili za usanidi zina ufikiaji unaoruhusa ({{files}}). Kuanza na ombi bado zinafanya kazi. Malizisha kutoka kwa Mipangilio → Usalama, au kutoka kwa mfumo wa faili wa kompyuta wakati inapofaa.",
@@ -968,7 +969,9 @@
         "traceRead": "Yaliyomo ya nasibu – Angalia",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Vikundi vya matumizi – Soma",
+        "spendGroupsManage": "Vikundi vya matumizi – Dhibiti"
       },
       "targetsHint": {
         "fixedEndpoint": "Kwa aina hii ya njia, juhudi hazibadilishi utoaji (ncha imebadhi). Zinasala matukio anayoandikwa katika kuchukuza kwa mupokeaji.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Yaliyomo ya ufuatiliaji – Tazama",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Vikundi vya matumizi – Soma",
+      "spendGroupsManage": "Vikundi vya matumizi – Dhibiti"
     },
     "errors": {
       "loadFailed": "Kushindwa kupakia majukumu",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Rudi kwenye seva za MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Vikundi vya matumizi",
+      "subtitle": "Kikomo kimoja kinachoshirikiwa na router kadhaa: shirika > timu",
+      "noPermission": "Huna ruhusa ya kuona vikundi vya matumizi.",
+      "count": "{{count}} kundi la matumizi",
+      "count_other": "{{count}} vikundi vya matumizi",
+      "newGroup": "Kundi jipya la matumizi",
+      "empty": "Bado hakuna vikundi vya matumizi. Unda kimoja ili kuweka kikomo cha matumizi kwa router nyingi pamoja.",
+      "columns": {
+        "name": "Kikundi",
+        "routers": "Router",
+        "limits": "Vikomo"
+      },
+      "noRouters": "Hakuna router",
+      "noLimits": "Hakuna mipaka: kundi hili halizuii chochote",
+      "used": "imetumika: {{used}}",
+      "reached": "Kikomo kimefikiwa",
+      "edit": "Hariri",
+      "delete": "Futa",
+      "deleteConfirm": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake.",
+      "deleteConfirmChildren": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake, na vikundi vidogo vitapanda kwenda kwa mzazi wake."
+    },
+    "form": {
+      "newTitle": "Kundi jipya la matumizi",
+      "editTitle": "Hariri kundi la matumizi",
+      "back": "Rudi kwenye vikundi vya matumizi",
+      "name": "Jina",
+      "nameRequired": "Jina linahitajika",
+      "notFound": "Kikundi cha matumizi hakijapatikana. Huenda kimefutwa.",
+      "noManage": "Huna ruhusa ya kuunda vikundi vya matumizi.",
+      "description": "Maelezo",
+      "parent": "Kundi mzazi",
+      "parentNone": "Hakuna (ngazi ya juu)",
+      "parentHint": "Mipaka ya mzazi itatumika pia kwenye router za kundi hili.",
+      "routers": "Router",
+      "routersPlaceholder": "Chagua routers…",
+      "routersHint": "Router inaweza kuwa kwenye kundi moja pekee. Orchestrators na passthrough routers hawawezi kujiunga.",
+      "limits": "Vikomo",
+      "limitsHint": "Weka kikomo cha matumizi yote (mifano yote) ya router za kundi na vikundi vidogo. Kikomo kimoja kikifikia, router hizo zitakataliwa hadi kipindi kianze upya.",
+      "save": "Hifadhi"
+    },
+    "errors": {
+      "loadFailed": "Imeshindikana kupakia vikundi vya matumizi",
+      "saveFailed": "Imeshindikana kuhifadhi kundi la matumizi",
+      "deleteFailed": "Imeshindikana kufuta kundi la matumizi"
     }
   }
 }

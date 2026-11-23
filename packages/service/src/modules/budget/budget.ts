@@ -1,7 +1,8 @@
-import type { ConnectionQuota, QuotaOrigin, Limit, LimitPeriod, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
+import type { ConnectionQuota, QuotaOrigin, Limit, LimitPeriod, SpendGroupConfig, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
 import { readUsageRecords } from '../usage/usageStore.js';
 import { readConfig } from '../config/loader.js';
 import { resolveQuota } from './provider-quota.js';
+import { groupChain, groupOfRouter, subtreeRouterIds } from './spend-groups.js';
 
 // ─── Window helpers ────────────────────────────────────────────────────────────
 
@@ -240,6 +241,8 @@ export interface LimitSnapshot {
   scope?: 'global';
   /** Fonte del valore del limite (catalogo provider) */
   reference?: string;
+  /** Name of the spend group this limit belongs to; absent for model/router/token limits. */
+  group?: string;
 }
 
 /**
@@ -269,6 +272,32 @@ export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Dat
       ...(lim.reference ? { reference: lim.reference } : {}),
     };
   });
+}
+
+/** Current consumption of one group's limits: the successful usage of its routers and of every descendant group's. */
+export function snapshotSpendGroup(groups: SpendGroupConfig[], group: SpendGroupConfig, records: UsageRecord[], now: Date): LimitSnapshot[] {
+  const routers = subtreeRouterIds(groups, group.id);
+  const relevant = records.filter(r => r.outcome === 'success' && routers.has(r.routerId));
+  return snapshotLimits(group.limits, relevant, now).map(s => ({ ...s, group: group.name }));
+}
+
+/**
+ * Limits of the spend groups a router falls under (its own group and every ancestor).
+ * Models do not matter: a group caps the whole spend. [] when the router is in no group.
+ */
+export async function getSpendGroupSnapshots(routerId: string): Promise<LimitSnapshot[]> {
+  const groups: SpendGroupConfig[] = await readConfig('spendGroups');
+  const own = groupOfRouter(groups, routerId);
+  if (!own) return [];
+  const chain = groupChain(groups, own).filter(g => g.limits.length > 0);
+  if (!chain.length) return [];
+  const records = (await readUsageRecords()) as UsageRecord[];
+  const now = new Date();
+  return chain.flatMap(g => snapshotSpendGroup(groups, g, records, now));
+}
+
+async function spendGroupViolations(routerId: string): Promise<LimitSnapshot[]> {
+  return (await getSpendGroupSnapshots(routerId)).filter(s => s.remaining <= 0);
 }
 
 /**
@@ -333,6 +362,7 @@ export async function isAllowedForRoutingModel(
   model: ModelConfig,
   routerId: string,
 ): Promise<boolean> {
+  if ((await spendGroupViolations(routerId)).length) return false;
   const limits = modelLimits(model);
 
   if (!limits.length) return true;
@@ -358,6 +388,7 @@ export async function isAllowed(
 ): Promise<boolean> {
   const routerModelRef = router.models.find((m: { modelId: string }) => m.modelId === model.id);
   if (!routerModelRef) return false;
+  if ((await spendGroupViolations(router.id)).length) return false;
 
   // Build effective limits applying mode: replace | extend | disable
   const tokenModelRef = token?.models?.find((m: { modelId: string }) => m.modelId === model.id);
@@ -444,6 +475,6 @@ export async function getViolatedLimits(
   token?: RouterToken,
 ): Promise<LimitSnapshot[]> {
   const snapshots = await getLimitUsageSnapshot(model, router, token);
-  return snapshots.filter(s => s.remaining <= 0);
+  return [...snapshots.filter(s => s.remaining <= 0), ...await spendGroupViolations(router.id)];
 }
 

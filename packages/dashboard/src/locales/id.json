@@ -29,7 +29,8 @@
       "settings": "Pengaturan",
       "connectApp": "Hubungkan aplikasi",
       "help": "Bantuan",
-      "signOut": "Keluar"
+      "signOut": "Keluar",
+      "spendGroups": "Grup pengeluaran"
     },
     "banner": {
       "permissionWarning": "Beberapa file konfigurasi memiliki akses permissif ({{files}}). Startup dan permintaan masih berfungsi. Perbaiki dari Pengaturan → Keamanan, atau dari filesystem host saat diperlukan.",
@@ -968,7 +969,9 @@
         "traceRead": "Konten jejak – Lihat",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Grup pengeluaran – Baca",
+        "spendGroupsManage": "Grup pengeluaran – Kelola"
       },
       "targetsHint": {
         "fixedEndpoint": "Untuk jenis saluran ini, target tidak mengubah pengiriman (endpoint tetap). Mereka memfilter acara mana yang tercatat di jejak audit per penerima.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Konten trace – Lihat",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Grup pengeluaran – Baca",
+      "spendGroupsManage": "Grup pengeluaran – Kelola"
     },
     "errors": {
       "loadFailed": "Gagal memuat peran",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Kembali ke server MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Grup pengeluaran",
+      "subtitle": "Satu batas dibagi beberapa router: organisasi > tim",
+      "noPermission": "Anda tidak memiliki izin untuk melihat grup pengeluaran.",
+      "count": "{{count}} grup pengeluaran",
+      "count_other": "{{count}} grup pengeluaran",
+      "newGroup": "Grup pengeluaran baru",
+      "empty": "Belum ada grup pengeluaran. Buat satu untuk membatasi pengeluaran beberapa router secara bersamaan.",
+      "columns": {
+        "name": "Grup",
+        "routers": "Router",
+        "limits": "Batas"
+      },
+      "noRouters": "Tidak ada router",
+      "noLimits": "Tidak ada batas: grup ini tidak memblokir apa pun",
+      "used": "terpakai: {{used}}",
+      "reached": "Batas tercapai",
+      "edit": "Edit",
+      "delete": "Hapus",
+      "deleteConfirm": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi oleh grup ini.",
+      "deleteConfirmChildren": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi, dan grup anak pindah ke induknya."
+    },
+    "form": {
+      "newTitle": "Grup pengeluaran baru",
+      "editTitle": "Edit grup pengeluaran",
+      "back": "Kembali ke grup pengeluaran",
+      "name": "Nama",
+      "nameRequired": "Nama wajib diisi",
+      "notFound": "Grup pengeluaran tidak ditemukan. Mungkin sudah dihapus.",
+      "noManage": "Anda tidak memiliki izin untuk membuat grup pengeluaran.",
+      "description": "Deskripsi",
+      "parent": "Grup induk",
+      "parentNone": "Tidak ada (tingkat atas)",
+      "parentHint": "Batas milik induk juga berlaku untuk router grup ini.",
+      "routers": "Router",
+      "routersPlaceholder": "Pilih router…",
+      "routersHint": "Satu router hanya boleh dalam satu grup. Orchestrator dan router passthrough tidak dapat bergabung.",
+      "limits": "Batas",
+      "limitsHint": "Batasi seluruh pengeluaran (semua model) dari router grup dan grup anaknya. Ketika batas tercapai, router tersebut akan ditolak sampai periode berakhir.",
+      "save": "Simpan"
+    },
+    "errors": {
+      "loadFailed": "Gagal memuat grup pengeluaran",
+      "saveFailed": "Gagal menyimpan grup pengeluaran",
+      "deleteFailed": "Gagal menghapus grup pengeluaran"
     }
   }
 }
