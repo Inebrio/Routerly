@@ -179,6 +179,16 @@ describe('trackUsage', () => {
     expect(record.errorMessage).toBe('Connection refused')
   })
 
+  it('masks the model key echoed in errorMessage', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({
+      routerId: 'p', model: { ...makeModel(), apiKey: 'invalid-key' } as any,
+      inputTokens: 0, outputTokens: 0, latencyMs: 100,
+      outcome: 'error', errorMessage: 'Incorrect API key provided: invalid-key',
+    })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].errorMessage).toBe('Incorrect API key provided: [redacted]')
+  })
+
   it('uses completion as default callType', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({

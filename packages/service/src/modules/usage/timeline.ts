@@ -12,7 +12,7 @@ const byTime = (a: TimelineEvent, b: TimelineEvent) => a.timestamp.localeCompare
 
 function usageKind(r: UsageRecord): TimelineEventKind {
   // Records written before callType existed were all completions.
-  return isCompletionCall(r.callType) ? 'attempt' : (r.callType as 'routing' | 'guardrail' | 'judge' | 'compaction');
+  return isCompletionCall(r.callType) ? 'attempt' : (r.callType as 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite');
 }
 
 function usageEvent(r: UsageRecord): TimelineEvent {
@@ -29,6 +29,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     cost: r.cost ?? null,
     inputTokens: r.inputTokens,
     outputTokens: r.outputTokens,
+    ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
     ...(r.clientAborted ? { clientAborted: true as const } : {}),
@@ -170,17 +171,27 @@ export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null }>): n
   return calls.filter((c) => c.cost == null).length;
 }
 
-/** Totals over the groups; `cost` follows /api/usage `summary.totalCost` (successful calls, see knownCost). */
+/**
+ * Totals over the groups. `requests`, `cost` and `unpricedCalls` cover model
+ * traffic only (usage records), as /api/usage `summary` does: activity events
+ * (MCP tool calls, proxy routes) have no tokens and no price, so they are
+ * counted in `events` / `eventsByKind` but never as requests or unpriced calls.
+ */
 export function timelineTotals(groups: TimelineGroup[]) {
   const eventsByKind: Partial<Record<TimelineEventKind, number>> = {};
   let events = 0;
+  let requests = 0;
   const succeeded: TimelineEvent[] = [];
   for (const g of groups) {
+    let model = false;
     for (const e of g.events) {
       events++;
       eventsByKind[e.kind] = (eventsByKind[e.kind] ?? 0) + 1;
+      if (e.recordId === undefined) continue; // activity event
+      model = true;
       if (e.outcome === 'success') succeeded.push(e);
     }
+    if (model) requests++;
   }
-  return { groups: groups.length, events, cost: knownCost(succeeded), unpricedCalls: unpricedCalls(succeeded), eventsByKind };
+  return { groups: groups.length, requests, events, cost: knownCost(succeeded), unpricedCalls: unpricedCalls(succeeded), eventsByKind };
 }

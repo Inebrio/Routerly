@@ -39,6 +39,27 @@ POST /api/auth/login
 - `token` - short-lived JWT (1 hour). Use as `Authorization: Bearer <token>` on all other endpoints.
 - `refreshToken` - opaque token used to obtain new access tokens without re-entering credentials. Store securely; see [POST /api/auth/refresh](#refresh). Rotates on every use.
 
+### Single sign-on
+
+OIDC login (authorization code + PKCE). Public routes, enabled by [`PUT /api/sso/config`](#sso-config):
+
+| Route | Description |
+|-------|-------------|
+| `GET /api/auth/sso/config` | `{ "enabled": true }`: whether to show the SSO button |
+| `GET /api/auth/sso/start?return=<url>` | Redirects to the identity provider. `return` is a dashboard path (`/dashboard/...`) or a loopback address (`http://127.0.0.1:PORT/...`, for the CLI); nothing else is accepted |
+| `GET /api/auth/sso/callback` | Registered at the provider. Checks state, signature (RS256/ES256 against the provider's JWKS), issuer, audience, expiry and nonce, creates or updates the account, then redirects to `return` with `?sso_ticket=…` or `?sso_error=<code>&sso_message=…` |
+| `POST /api/auth/sso/exchange` `{ "ticket" }` | Single use, 60 seconds. Same answer as login (`token`, `refreshToken`, `user`) |
+
+Codes: `sso_disabled` (404), `sso_failed` (401/502), `sso_no_group` (user's groups map to no role; shown on `return`; an existing account is suspended), `sso_unreachable` (the provider did not answer: on `return` for `start` and `callback`, 502 for `POST /api/sso/test`), `sso_managed` (422: `PUT /api/users/:id` on an SSO account, whose role and routers come from the groups), `account_suspended` (401: the account's login was refused, so sessions, refresh and personal tokens stop until the next successful SSO login), `sso_reauth_required` (401 on `POST /api/auth/refresh`: SSO switched off or the provider login is older than `sessionMaxHours`; sign in again), `rate_limited` (429 with `Retry-After`: more than 30 requests a minute from one IP on `start`, `callback`, `exchange`), `sso_busy` (503: too many logins in progress).
+
+#### SSO configuration {#sso-config}
+
+| Route | Permission | Description |
+|-------|-----------|-------------|
+| `GET /api/sso/config` | `settings:read` | Config without the secret (`clientSecretSet`), plus `redirectUri`, `sessionMaxHours` (default 12) and `publicUrlWarning` (`true` when the redirect URI uses localhost and the caller is not on the service machine) |
+| `PUT /api/sso/config` | `settings:write` | Whole config: `enabled`, `issuer`, `clientId`, `clientSecret` (omitted = keep, `""` = remove), `groupsClaim`, `defaultRoleId`, `sessionMaxHours` (1-720), `mappings[{ group, roleId, routerIds }]`. 422 with `fields[]` for an unknown role or router, or a role with permissions the caller does not hold. Audit `sso:config` |
+| `POST /api/sso/test` `{ issuer? }` | `settings:write` | Fetches the discovery document (3 s). Provider down: 502 `sso_unreachable` |
+
 ### Refresh
 
 ```
@@ -160,7 +181,7 @@ and the other provider-specific credential fields) are always redacted, use
 [Get Model API Key](#get-model-api-key) to read the plaintext key.
 There is no single-model `GET /api/models/:id`; read one model from this list.
 Each entry may also carry:
-- `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities` (whichever were synced from the catalog)
+- `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`, `capabilitySources` (official page URL per capability, absent when not declared) (whichever were synced from the catalog)
 - `fieldOverrides` (if any): object with field names as keys, all values set to `true`
 - `conformance` (if the model was checked): see [Run Model Conformance](#run-model-conformance)
 - `verifiedCapabilities`, `verifiedAt` (if the model was checked): shortcuts for `conformance.verified` and `conformance.verifiedAt`
@@ -190,6 +211,7 @@ POST /api/models
 - `connectionId` (optional): bind the model to an existing connection instead of supplying credentials inline. When present, `apiKey`/`endpoint`/`cfClearance` and the other credential fields are ignored; the connection's provider must match `provider` (`400` otherwise, `404` if `connectionId` does not exist).
 - When `connectionId` is **absent**, `apiKey`/`endpoint`/`cfClearance` (and any provider-specific credential fields) are used to create a dedicated, single-model connection with id `conn-for-<id>`, and the model binds to it. This is the same wire shape the endpoint accepted before the connections cutover, so existing integrations are unaffected.
 - `timeout` (optional): upstream request timeout in milliseconds, positive integer (default `60000` when omitted). Non-integer or non-positive values return `400`. Returned on the model. On `PUT`, omitting it keeps the current value and `null` resets it to the default.
+- On `PUT`, `cachePerMillion` omitted keeps the stored price (also when `inputPerMillion`+`outputPerMillion` are sent); `null` removes it. `pricingTiers` omitted in a full pricing body clears the tiers.
 - `fieldOverrides` (optional): object mapping field names to `true` to lock them against catalog sync. Supported fields: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`.
 
 **Response `201`:** the created model (redacted), including `connectionId`.
@@ -397,6 +419,8 @@ POST /api/connections
 - `endpoint` - override base URL, e.g. for `custom`/Azure-style deployments (optional)
 - `enabled` - whether the connection is usable by routing (required)
 
+Responds `201 Created` with the connection (secrets redacted) and the first catalog `sync` summary.
+
 **Credential encryption (oauth/web providers):**
 
 For providers with `supportLevel: "oauth"` or `"web"`, plaintext credential
@@ -464,6 +488,8 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 **Errors**: `400` `catalog_sync_disabled` · `404` connection not found · `403`
 
 `POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
+
+They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[] }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`.
 
 ### Catalog of a Connection
 
@@ -575,7 +601,7 @@ POST /api/instances
 - `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
-- `capabilities` - `{ tools?, thinking?, vision?, json?, embedding?, streaming?, audio? }`, overrides the connection provider's `nativeCapabilities` (optional). `functionCalling` is accepted as a legacy alias of `tools` (`tools` wins when both are sent); `decision` is derived from the provider and ignored. Unknown keys return `400`. An absent flag means unknown and compatible: only an explicit `false` excludes the model in the `capability` routing policy. `null` or `{}` clears the declarations (`PUT /api/models`, `PATCH /api/instances/:id`); omitting the field keeps them. Requires `model:write` (models) or `connections:manage` (instances).
+- `capabilities` - `{ tools?, thinking?, vision?, json?, embedding?, streaming?, audio? }`, overrides the connection provider's `nativeCapabilities` (optional). `functionCalling` is accepted as a legacy alias of `tools` (`tools` wins when both are sent); `decision` is derived from the provider and ignored. Unknown keys return `400`. An absent flag means unknown and compatible: only an explicit `false` excludes the model in the `capability` routing policy. `null` or `{}` clears the declarations (`PUT /api/models`, `PATCH /api/instances/:id`); omitting the field keeps them. `GET /api/models` (and the model returned by `POST`/`PUT`) reports `capabilities: null` when none are declared. Requires `model:write` (models) or `connections:manage` (instances).
 
 **Response `200`:** the created instance.
 
@@ -1368,11 +1394,14 @@ getting `401`. Move those clients to a router token first.
 GET /api/routers
 ```
 
-The list is not filtered by router membership: every caller holding
-`router:read` sees every router (name, kind, token snippets, never full tokens).
-Membership (`/api/routers/:id/members`) records who administers a router and
-scopes MCP access; it does not hide routers. To keep a router out of someone's
-view, do not grant them `router:read`.
+The list follows the one router scope shared by API, trace, MCP and inbox. A user
+with no `routerIds` and no *assigned* membership sees every router. A user with
+`routerIds`, or with a membership added through `POST /api/routers/:id/members`
+(`origin: "assigned"`), sees only those routers plus every router they are a
+member of. The membership added automatically to the creator of a router
+(`origin: "creator"`) never limits anyone: an unrestricted admin who creates a
+router stays unrestricted. Memberships written before `origin` existed are
+migrated at startup (first admin member = creator, the rest = assigned).
 
 Each router of kind `router` carries a read-only `effectiveRouting` object, computed
 by the service with the same resolvers the routing uses and never stored (so a `PUT`
@@ -1521,7 +1550,9 @@ GET /api/routers/:id/privacy
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `router:read`)
 
-Returns the privacy requirements in force for a router and the eligibility of every destination.
+Returns the privacy requirements in force for a router and the eligibility of every destination. `summary` = `{ candidates, eligibleCandidates, otherExcluded, blocking }`: `blocking` is true when requirements are active and no request destination (role `candidate`) is eligible, so the router answers every request with a 503. Other roles only lose their function.
+
+`POST /api/routers/:id/privacy/preview` with body `{ "privacyRequirements": {...} | null }` returns the same object computed on those unsaved requirements instead of the stored ones (requires `router:read`, stores nothing, 400 on an invalid body).
 
 ```bash
 curl "$ROUTERLY_URL/api/routers/$ROUTER_ID/privacy" -H "Authorization: Bearer $TOKEN"
@@ -1629,7 +1660,11 @@ Accepted by `POST /api/routers`, `PUT /api/routers/:id` (permission `router:writ
       "low":  { "effort": "low",  "maxOutputTokens": 512 },
       "high": { "effort": "high", "maxOutputTokens": 8192, "verbosity": "high" }
     },
-    "thresholds": { "mediumFromTokens": 2000, "highFromTokens": 16000 }
+    "thresholds": { "mediumFromTokens": 2000, "highFromTokens": 16000, "highFromOutputTokens": 16000 },
+    "policies": [
+      { "type": "llm", "enabled": true, "config": { "model": "openai/gpt-5-nano", "timeoutMs": 5000, "mode": "values" } },
+      { "type": "tokens", "enabled": true }
+    ]
   }
 }
 ```
@@ -1641,7 +1676,8 @@ Accepted by `POST /api/routers`, `PUT /api/routers/:id` (permission `router:writ
 | `effort`, `verbosity` | `low` \| `medium` \| `high` | |
 | `maxOutputTokens` | integer | 16 to 1000000 |
 | `clientValues` | object | Per setting (`effort`, `maxOutputTokens`, `verbosity`): `keep` (default) or `override` |
-| `thresholds` | object | `mediumFromTokens`, `highFromTokens`: positive integers, medium lower than high (defaults 2000 and 16000) |
+| `thresholds` | object | `mediumFromTokens`, `highFromTokens`: positive integers, medium lower than high (defaults 2000 and 16000). Optional `mediumFromOutputTokens`, `highFromOutputTokens`: output tokens requested by the client, medium lower than high, absent = not used |
+| `policies` | array | Ordered, one per `type` (`tokens`, `llm`, `decision`), first = most relevant. Each `{ type, enabled, config? }`; `config`: `model` (required for enabled `llm` / `decision`), `timeoutMs` (500 to 60000, default 8000), `mode` (`tier` default or `values`, only on `llm` / `decision`). Absent = `[tokens]` |
 
 Unknown fields are rejected.
 
@@ -1653,7 +1689,7 @@ curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
 
 **Errors**: `400` `{ "error": "Invalid callConfig", "details": ... }` on a router route, where `details` is the flattened validation error; on a profile route the usual `400` invalid-body response. Also `403` insufficient permissions.
 
-The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`).
+The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`, `valuesCombined` when a policy in `values` mode contributed). Validation errors carry `fields[]` with the path, e.g. `thresholds.highFromOutputTokens` or `policies.0.config.mode`.
 
 ### Content Guardrails and PII (router fields)
 
@@ -1828,6 +1864,22 @@ A rule with `log: true` (and `block` unset) forwards the request to the model wi
 consumer-visible impact; the match is recorded on the usage record for audit purposes.
 `block` and `log` are independent, so a rule may do both: block the request and record the match.
 
+### Response rewrite (router field) {#rewrite-router-field}
+
+A router of kind `router` may carry an optional `rewrite` block, accepted by `POST /api/routers` and `PUT /api/routers/:id` (omit on `PUT` to keep it, `null` clears it, an object is validated and replaces it). Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`. See the [operator guide](../guides/response-rewrite.md).
+
+```json
+{ "rewrite": { "enabled": true, "backend": "llm", "modelId": "ollama/llama3", "intensity": "light", "timeoutMs": 30000, "maxInputChars": 20000, "maxOutputChars": 30000, "maxExtraCostUsd": 0.01, "streamBufferMaxChars": 20000, "streamBufferTimeoutMs": 60000 } }
+```
+
+- `enabled` (required, boolean). Off or absent: no extra call, no trace, response unchanged.
+- `modelId`: required when `enabled`, must be a known model.
+- `backend`: `llm`. `intensity`: `light`, `medium`, `strong`. Numbers are positive; `timeoutMs` 1000 to 300000.
+
+An invalid block returns `400` with the standard contract: `{ "error": "validation_failed", "message": "Invalid rewrite config", "fields": [{ "path": "modelId", "message": "..." }] }`.
+
+Trace entries in the `response` panel: `rewrite:applied` (`{ version, backend, modelId, verification: "unavailable", inputTokens, outputTokens, costUsd, latencyMs, chars }`), `rewrite:skipped` (`{ reason }`) and `rewrite:fallback` (`{ reason }`, the original was delivered). The rewrite call is a usage record with `callType: "rewrite"`.
+
 ### Compactor (router field) {#compactor-router-field}
 
 A router of kind `router` may carry an optional `compactor` block, accepted by both `POST /api/routers` and `PUT /api/routers/:id`. On `PUT`, omit it to keep the stored one, send `null` to clear it, or send an object to validate and replace it. Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`; a caller without it gets `403` on any request whose body includes the field. `GET /api/routers` and `GET /api/routers/:id` return it as stored. See [Concepts: Compactor](../concepts/compactor.md).
@@ -1913,6 +1965,14 @@ threshold unset to use the built-in default.
 threshold, duplicate step id, unknown checkpoint key, or `model` on a step
 that runs on none) · `403` insufficient permissions (`optimizers:manage`
 required to set/clear)
+
+### Playground Chat
+
+```
+POST /api/routers/{id}/playground/chat/completions
+```
+
+Body and response are those of `POST /v1/chat/completions` (streaming included). The service adds one valid (not expired) token of the router; the token is never returned. Requires `router:read` and `token:read`. Errors: `404 router_not_found`, `422 router_has_no_token`, `502 gateway_unreachable`; an error of the gateway keeps its status and format.
 
 ### Delete Router
 
@@ -2015,6 +2075,8 @@ POST /api/routers/:id/members
 ```json
 { "userId": "user-uuid", "role": "viewer" }
 ```
+
+The stored member gets `origin: "assigned"`; `GET /api/routers/:id/members` data and `routerly router member list` show it.
 
 ### Update Member Role
 
@@ -2493,9 +2555,12 @@ Requires `report:read`. Newest request first. An unknown `kind` or `outcome` ans
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
 | `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |
+| `modelIds` | Comma-separated model ids: keep entries where one record used one of them |
+| `requestType` | `chat`, `completion`, `embedding`, ...: keep entries holding a record of this request type |
+| `tag[key]` | `?tag[customer]=acme`: keep entries holding a record with that tag |
 | `page`, `pageSize` | Default `1` and `50`; `pageSize` is capped at `200` |
 
-Response: `{ groups, totals: { groups, events, cost, unpricedCalls, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. `clientAborted: true` (on the group and on the event) means the client dropped the connection before a stream ended: the provider call still completed and is billed, so `outcome` and the cost stay what the provider did, and the client did not receive all of it. Only streamed completions can carry it. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
+Response: `{ groups, inFlight, totals: { groups, requests, events, cost, unpricedCalls, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. `inFlight` lists the requests still being served (`traceId`, `timestamp`, `elapsedMs`, `routerId`, `modelId`, `attempts`, `stage`, `routing`, caller ids; no cost or outcome yet), newest first, scoped like the entries. It is empty past page 1 and when `outcome`, `kind`, `requestType` or a tag is set. Watch the steps live on `GET /api/traces/stream`. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. `clientAborted: true` (on the group and on the event) means the client dropped the connection before a stream ended: the provider call still completed and is billed, so `outcome` and the cost stay what the provider did, and the client did not receive all of it. Only streamed completions can carry it. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set. `totals.requests`, `totals.cost` and `totals.unpricedCalls` cover model traffic only: MCP tool calls and proxy routes are counted in `totals.groups`, `totals.events` and `eventsByKind`, never as requests or unpriced calls, because they have no tokens and no price.
 
 ### Get a Timeline Entry
 
@@ -3132,6 +3197,21 @@ POST /api/notifications/test
 Returns `200 OK` on success or an error with details. Prefer `POST /api/notifications/channels/:id/test`.
 
 ---
+
+## MCP servers
+
+Upstream MCP servers of the [MCP gateway](../concepts/mcp-gateway.md). Header values are never returned: responses carry `headerNames` only. Errors follow `{ error, message, fields? }`.
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
+| `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
+| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, allowPrivateNetwork?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `422 mcp_server_url_blocked`, `400 validation_failed` |
+| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write" } }`; a tool not listed is off. `limits`: `calls` metric only |
+| `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204` |
+| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable`, `422 mcp_server_url_blocked` |
+
+Create, update, delete and discover are audited (`mcp-server:*`). Calls through the gateway are logged as activity events with `serverId`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
 
 ## Integrations
 

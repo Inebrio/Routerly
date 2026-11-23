@@ -19,13 +19,15 @@ import { RoutersPage } from './pages/RoutersPage';
 import { RouterLayout } from './pages/router/RouterLayout';
 import { RouterDashboardTab } from './pages/router/RouterDashboardTab';
 import { RouterGeneralTab } from './pages/router/RouterGeneralTab';
-import { RouterTestTab } from './pages/router/RouterTestTab';
 import { RouterFormRouter } from './pages/router/RouterFormRouter';
 import { RouterFormOrchestrator } from './pages/router/RouterFormOrchestrator';
 import { RouterFormPassthrough } from './pages/router/RouterFormPassthrough';
 import { RouterRoutingTab } from './pages/router/RouterRoutingTab';
 import { RouterOptimizerTab } from './pages/router/RouterOptimizerTab';
 import { RouterCompactorTab } from './pages/router/RouterCompactorTab';
+import { RouterRewriteTab } from './pages/router/RouterRewriteTab';
+import { RouterCallConfigTab } from './pages/router/RouterCallConfigTab';
+import { RouterConnectTab } from './pages/router/RouterConnectTab';
 import { RouterTokenTab } from './pages/router/RouterTokenTab';
 import { RouterUsersTab } from './pages/router/RouterUsersTab';
 import { RouterSecurityTab } from './pages/router/RouterSecurityTab';
@@ -37,6 +39,8 @@ import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { McpServersPage } from './pages/McpServersPage';
+import { McpServerFormPage } from './pages/McpServerFormPage';
 import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsIntegrationsTab, SettingsCatalogTab } from './pages/SettingsPage';
 import { NotificationChannelListPage } from './pages/NotificationChannelListPage';
 import { NotificationChannelEditPage } from './pages/NotificationChannelEditPage';
@@ -50,6 +54,7 @@ import { ModelDiscoveryPage } from './pages/ModelDiscoveryPage';
 import { AuditPage } from './pages/AuditPage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
 import { ConnectionFormPage } from './pages/ConnectionFormPage';
+import { ConnectionDetailPage } from './pages/ConnectionDetailPage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { ProfileFormPage } from './pages/ProfileFormPage';
 import { ConnectPage, useClientsEnabled } from './pages/ConnectPage';
@@ -258,6 +263,12 @@ let permissionWarningFiles: string[] = [];
 function LogsRedirect() {
   const { id } = useParams<{ id: string }>();
   return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
+}
+
+/** The old router Test tab: the Playground with the router preselected. */
+function TestRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/test?router=${id}`} replace />;
 }
 
 export function __resetPermissionCheckForTests() {
@@ -591,6 +602,7 @@ const router = createBrowserRouter([
           { path: 'models/:id', element: <ModelFormPage /> },
           { path: 'connections', element: <ConnectionsPage /> },
           { path: 'connections/new', element: <ConnectionFormPage /> },
+          { path: 'connections/:id', element: <ConnectionDetailPage /> },
           { path: 'connections/:id/edit', element: <ConnectionFormPage /> },
           { path: 'profiles', element: <ProfilesPage /> },
           { path: 'profiles/new', element: <ProfileFormPage /> },
@@ -644,13 +656,16 @@ const router = createBrowserRouter([
               { index: true, element: <RouterDashboardTab /> },
               { path: 'dashboard', element: <RouterDashboardTab /> },
               { path: 'general', element: <RouterGeneralTab /> },
-              { path: 'test', element: <RouterTestTab /> },
+              { path: 'connect', element: <RouterConnectTab /> },
               { path: 'routing', element: <RouterRoutingTab /> },
               { path: 'optimizer', element: <RouterOptimizerTab /> },
               { path: 'compactor', element: <RouterCompactorTab /> },
+              { path: 'rewrite', element: <RouterRewriteTab /> },
+              { path: 'call-config', element: <RouterCallConfigTab /> },
               { path: 'token', element: <RouterTokenTab /> },
               { path: 'users', element: <RouterUsersTab /> },
               { path: 'logs', element: <LogsRedirect /> },
+              { path: 'test', element: <TestRedirect /> },
               { path: 'security', element: <RouterSecurityTab /> },
               { path: 'orchestrator', element: <RouterOrchestratorTab /> },
             ],
@@ -675,7 +690,7 @@ const router = createBrowserRouter([
           },
           { path: 'usage', element: <UsagePage /> },
           // Timeline is a tab of Usage (ROUT-778); keep the old path landing there.
-          { path: 'timeline', element: <Navigate to="/dashboard/usage?tab=timeline" replace /> },
+          { path: 'timeline', element: <Navigate to="/dashboard/usage" replace /> },
           { path: 'health', element: <Navigate to="/dashboard/models?tab=health" replace /> },
           // Instances were folded into the Models list; keep the old path landing there
           // instead of the generic overview fallback (mirrors the 'health' redirect above).
@@ -692,6 +707,9 @@ const router = createBrowserRouter([
               { path: 'notifications/new', element: <NotificationChannelCreatePage /> },
               { path: 'notifications/:id', element: <NotificationChannelEditPage /> },
               { path: 'integrations', element: <SettingsIntegrationsTab /> },
+              { path: 'mcp-servers', element: <McpServersPage /> },
+              { path: 'mcp-servers/new', element: <McpServerFormPage /> },
+              { path: 'mcp-servers/:id', element: <McpServerFormPage /> },
               { path: 'catalog', element: <SettingsCatalogTab /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'users/:userId', element: <UserEditPage /> },
