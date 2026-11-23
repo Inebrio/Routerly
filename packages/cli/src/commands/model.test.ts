@@ -401,6 +401,14 @@ describe('routerly model add', () => {
     expect(cost.outputPerMillion).toBe(10);
   });
 
+  it('add sends --cache-price and --cache-write-price as flat fields', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'claude-x', '--provider', 'anthropic', '--input-price', '2', '--output-price', '10', '--cache-price', '0.2', '--cache-write-price', '2.5');
+    const body = mockApi.mock.calls[0]![2] as Record<string, unknown>;
+    expect(body['cachePerMillion']).toBe(0.2);
+    expect(body['cacheWritePerMillion']).toBe(2.5);
+  });
+
   it('sends flat price fields (no nested cost) and keeps 0 as a valid price', async () => {
     mockApi.mockResolvedValue({});
     await run('add', '--id', 'ollama/q', '--provider', 'ollama', '--input-price', '0', '--output-price', '0');
@@ -823,6 +831,28 @@ describe('routerly model edit', () => {
     const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
     const cost = putBody as { cachePerMillion?: number };
     expect(cost.cachePerMillion).toBe(0.5);
+  });
+
+  it('edit sends cacheWritePerMillion with --cache-write-price', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--cache-write-price', '2.5');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cacheWritePerMillion']).toBe(2.5);
+  });
+
+  it('edit does not resend the stored cacheWritePerMillion when the flag is absent', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, cost: { inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 6 } }]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--input-price', '4');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cacheWritePerMillion']).toBeUndefined();
+  });
+
+  it('--cache-write-price "" resets cacheWritePerMillion to the catalog value', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, cost: { inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 6 } }]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--cache-write-price', '');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cacheWritePerMillion']).toBeUndefined();
+    expect((putBody['fieldOverrides'] as Record<string, boolean>)['cacheWritePerMillion']).toBe(false);
   });
 
   it('--cache-price "" resets cachePerMillion to the catalog value', async () => {

@@ -540,6 +540,8 @@ Examples:
     .option('--api-key <key>', 'API key (stored plaintext; file permissions protect it)')
     .option('--input-price <usd>', 'Cost per 1M input tokens in USD')
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
+    .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
+    .option('--cache-write-price <usd>', 'Cache write cost per 1M tokens in USD (falls back to the input price when unset)')
     .option('--daily-budget <usd>', 'Global daily spend limit in USD (shorthand for --limits-json)')
     .option('--monthly-budget <usd>', 'Global monthly spend limit in USD (shorthand for --limits-json)')
     .option('--limits-json <json>', 'Limits array as JSON string')
@@ -564,7 +566,7 @@ Examples:
     .option('--privacy <json|@file>', 'Privacy claims you declare for this model (retention, training, region; each with source, verifiedAt, optional expiresAt - default 365 days - and reference): inline JSON or @path. Overrides the connection per property; routers with privacy requirements use it')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
-      inputPrice?: string; outputPrice?: string; dailyBudget?: string; monthlyBudget?: string;
+      inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; dailyBudget?: string; monthlyBudget?: string;
       limitsJson?: string; pricingTiersJson?: string; interactive?: boolean;
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
@@ -581,6 +583,8 @@ Examples:
       const cost: Partial<TokenCost> = {
         ...(inputPerMillion !== undefined ? { inputPerMillion } : {}),
         ...(outputPerMillion !== undefined ? { outputPerMillion } : {}),
+        ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : {}),
+        ...(opts.cacheWritePrice ? { cacheWritePerMillion: parseFloat(opts.cacheWritePrice) } : {}),
       };
 
       const providerEndpoints: Record<string, string> = {
@@ -750,7 +754,8 @@ Examples:
     .option('--api-key <key>', 'Update API key')
     .option('--input-price <usd>', 'Cost per 1M input tokens in USD')
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
-    .option('--cache-price <usd>', 'Cache cost per 1M tokens in USD')
+    .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
+    .option('--cache-write-price <usd>', 'Cache write cost per 1M tokens in USD (empty string resets to the catalog value)')
     .option('--context-window <tokens>', 'Context window size in tokens')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it); empty string clears them)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
@@ -762,7 +767,7 @@ Examples:
     .option('--reset <fields>', `Return fields to the catalog value (comma-separated: ${RESETTABLE_FIELDS.join(', ')})`)
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
-      inputPrice?: string; outputPrice?: string; cachePrice?: string; contextWindow?: string; timeout?: string;
+      inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
       limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean;
     }) => {
       const timeout = parseTimeoutOpt(opts.timeout);
@@ -771,6 +776,7 @@ Examples:
       const resetFields = opts.reset ? opts.reset.split(',').map(f => f.trim()).filter(Boolean) : [];
       // --cache-price "" clears the override: back to the catalog value.
       if (opts.cachePrice === '' && !resetFields.includes('cachePerMillion')) resetFields.push('cachePerMillion');
+      if (opts.cacheWritePrice === '' && !resetFields.includes('cacheWritePerMillion')) resetFields.push('cacheWritePerMillion');
       const badField = resetFields.find(f => !(RESETTABLE_FIELDS as readonly string[]).includes(f));
       if (badField) {
         console.error(chalk.red(`--reset: unknown field "${badField}" (allowed: ${RESETTABLE_FIELDS.join(', ')})`));
@@ -815,6 +821,7 @@ Examples:
         ...(inputPerMillion !== undefined ? { inputPerMillion } : {}),
         ...(outputPerMillion !== undefined ? { outputPerMillion } : {}),
         ...(opts.cachePrice ? { cachePerMillion: parseFloat(opts.cachePrice) } : {}),
+        ...(opts.cacheWritePrice ? { cacheWritePerMillion: parseFloat(opts.cacheWritePrice) } : {}),
         ...(pricingTiers?.length ? { pricingTiers } : pricingTiers === undefined && existing.cost?.pricingTiers?.length ? { pricingTiers: existing.cost.pricingTiers } : {}),
       };
 
@@ -838,7 +845,7 @@ Examples:
       };
 
       // The service skips a reset field that is present in the body: do not resend it.
-      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
+      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'cacheWritePerMillion' && opts.cacheWritePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
 
       try {
         await api<ModelConfig>('PUT', `/api/models/${encodeURIComponent(id)}`, body);

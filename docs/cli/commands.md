@@ -494,6 +494,8 @@ routerly model add --id <id> --provider <provider> [options]
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
+| `--cache-price <usd>` | Cache read cost per 1M tokens in USD |
+| `--cache-write-price <usd>` | Cache write cost per 1M tokens in USD; unset, writes bill at the input price |
 | `--daily-budget <usd>` / `--monthly-budget <usd>` | Global spend limit shorthand for `--limits-json` |
 | `--limits-json <json>` | Limits array as JSON string |
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
@@ -532,7 +534,8 @@ routerly model edit <id> [field options]
 | `--api-key <key>` | Update API key |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
-| `--cache-price <usd>` | Cache cost per 1M tokens in USD |
+| `--cache-price <usd>` | Cache read cost per 1M tokens in USD (empty string resets to the catalog value) |
+| `--cache-write-price <usd>` | Cache write cost per 1M tokens in USD; unset, writes bill at the input price (empty string resets to the catalog value) |
 | `--context-window <tokens>` | Context window size in tokens |
 | `--capabilities <list>` | Declared capabilities (same syntax as `add`); an empty string clears them |
 | `--timeout <ms>` | Upstream request timeout in ms (default 60000; `0` resets to default) |
