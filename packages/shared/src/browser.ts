@@ -64,6 +64,10 @@ export type {
   ExperimentMetrics,
 } from './types/experiments.js';
 
+// Spend groups: a shared ceiling over several routers (ROUT-625)
+export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
+export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+
 // Optimizer catalog (T63) — plain data plus pure functions
 export {
   OPTIMIZER_CATALOG,

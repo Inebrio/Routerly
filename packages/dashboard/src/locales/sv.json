@@ -29,7 +29,8 @@
       "settings": "Inställningar",
       "connectApp": "Anslut app",
       "help": "Hjälp",
-      "signOut": "Logga ut"
+      "signOut": "Logga ut",
+      "spendGroups": "Utgiftsgrupper"
     },
     "banner": {
       "permissionWarning": "Vissa konfigurationsfiler har tillåtande åtkomst ({{files}}). Start och förfrågningar fungerar fortfarande. Åtgärda det från Inställningar → Säkerhet, eller från värdfilsystemet när det passar.",
@@ -970,7 +971,9 @@
         "traceRead": "Spårinnehåll – Visa",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Utgiftsgrupper – Läs",
+        "spendGroupsManage": "Utgiftsgrupper – Hantera"
       },
       "targetsHint": {
         "fixedEndpoint": "För denna kanaltyp ändrar mål inte leveransen (slutpunkten är fast). De filtrerar vilka händelser som loggas i granskningsspåret per mottagare.",
@@ -2147,6 +2150,7 @@
       "backToConnections": "Tillbaka till anslutningar",
       "editTitle": "Redigera anslutning",
       "addTitle": "Lägg till anslutning",
+      "createNoPermission": "Din roll kan inte skapa anslutningar (kräver connections:manage).",
       "enabled": "Aktiverad",
       "editSubtitle": "Uppdatera leverantörskontoinställningarna",
       "addSubtitle": "Registrera ett nytt leverantörkonto",
@@ -3384,7 +3388,9 @@
       "traceRead": "Spårningsinnehåll – Visa",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Utgiftsgrupper – Läs",
+      "spendGroupsManage": "Utgiftsgrupper – Hantera"
     },
     "errors": {
       "loadFailed": "Misslyckades att ladda roller",
@@ -3925,6 +3931,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Tillbaka till MCP-servrar"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Utgiftsgrupper",
+      "subtitle": "Ett tak delas av flera routers: organisation > team",
+      "noPermission": "Du har inte behörighet att visa utgiftsgrupper.",
+      "count": "{{count}} utgiftsgrupp",
+      "count_other": "{{count}} utgiftsgrupper",
+      "newGroup": "Ny utgiftsgrupp",
+      "empty": "Inga utgiftsgrupper ännu. Skapa en för att sätta tak på flera routers gemensamt.",
+      "columns": {
+        "name": "Grupp",
+        "routers": "Routrar",
+        "limits": "Gränser"
+      },
+      "noRouters": "Inga routers",
+      "noLimits": "Inga begränsningar: denna grupp blockerar inget",
+      "used": "använt: {{used}}",
+      "reached": "Tak uppnått",
+      "edit": "Redigera",
+      "delete": "Ta bort",
+      "deleteConfirm": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen.",
+      "deleteConfirmChildren": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen, och dess undergrupper flyttas upp till dess förälder."
+    },
+    "form": {
+      "newTitle": "Ny utgiftsgrupp",
+      "editTitle": "Redigera utgiftsgrupp",
+      "back": "Tillbaka till utgiftsgrupper",
+      "name": "Namn",
+      "nameRequired": "Namn krävs",
+      "notFound": "Utgiftsgruppen hittades inte. Den kan ha tagits bort.",
+      "noManage": "Du har inte behörighet att skapa utgiftsgrupper.",
+      "description": "Beskrivning",
+      "parent": "Föräldragrupp",
+      "parentNone": "Ingen (översta nivån)",
+      "parentHint": "Förälderns begränsningar gäller också för denna grupps routers.",
+      "routers": "Routrar",
+      "routersPlaceholder": "Välj routers…",
+      "routersHint": "En router tillhör bara en grupp. Orchestrators och passthrough routers kan inte läggas till.",
+      "limits": "Gränser",
+      "limitsHint": "Sätt ett gemensamt tak (alla modeller) för gruppens och dess undergruppers routers. När ett tak nås nekas dessa routers tills perioden återställs.",
+      "save": "Spara"
+    },
+    "errors": {
+      "loadFailed": "Misslyckades att ladda utgiftsgrupper",
+      "saveFailed": "Misslyckades att spara utgiftsgruppen",
+      "deleteFailed": "Misslyckades att ta bort utgiftsgruppen"
     }
   }
 }

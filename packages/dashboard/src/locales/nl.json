@@ -29,7 +29,8 @@
       "settings": "Instellingen",
       "connectApp": "App verbinden",
       "help": "Help",
-      "signOut": "Afmelden"
+      "signOut": "Afmelden",
+      "spendGroups": "Uitgaven groepen"
     },
     "banner": {
       "permissionWarning": "Sommige configuratiebestanden hebben permissieve toegang ({{files}}). Opstarten en aanvragen werken nog steeds. Repareer het vanuit Instellingen → Beveiliging, of vanuit het hostbestandssysteem indien nodig.",
@@ -970,7 +971,9 @@
         "traceRead": "Trace-inhoud – Bekijken",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Uitgaven groepen – Lezen",
+        "spendGroupsManage": "Uitgaven groepen – Beheren"
       },
       "targetsHint": {
         "fixedEndpoint": "Voor dit kanaaltype veranderen doelen niet de bezorging (het eindpunt is vast). Ze filteren welke gebeurtenissen in het audit-logboek per ontvanger worden geregistreerd.",
@@ -2147,6 +2150,7 @@
       "backToConnections": "Terug naar verbindingen",
       "editTitle": "Verbinding bewerken",
       "addTitle": "Verbinding toevoegen",
+      "createNoPermission": "Je rol kan geen verbindingen aanmaken (vereist connections:manage).",
       "enabled": "Ingeschakeld",
       "editSubtitle": "Werk de provideraccountinstellingen bij",
       "addSubtitle": "Registreer een nieuw provideraccount",
@@ -3384,7 +3388,9 @@
       "traceRead": "Trace-inhoud – Bekijken",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Uitgaven groepen – Lezen",
+      "spendGroupsManage": "Uitgaven groepen – Beheren"
     },
     "errors": {
       "loadFailed": "Kan rollen niet laden",
@@ -3925,6 +3931,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Terug naar MCP-servers"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Uitgaven groepen",
+      "subtitle": "Eén limiet gedeeld door meerdere routers: organisatie > team",
+      "noPermission": "Je hebt geen toestemming om uitgaven groepen te bekijken.",
+      "count": "{{count}} uitgaven groep",
+      "count_other": "{{count}} uitgaven groepen",
+      "newGroup": "Nieuwe uitgaven groep",
+      "empty": "Nog geen uitgaven groepen. Maak er één aan om de uitgaven van meerdere routers samen te beperken.",
+      "columns": {
+        "name": "Groep",
+        "routers": "Routers",
+        "limits": "Limieten"
+      },
+      "noRouters": "Geen routers",
+      "noLimits": "Geen limieten: deze groep blokkeert niets",
+      "used": "gebruikt: {{used}}",
+      "reached": "Limiet bereikt",
+      "edit": "Bewerken",
+      "delete": "Verwijderen",
+      "deleteConfirm": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt.",
+      "deleteConfirmChildren": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt en de subgroepen gaan omhoog naar de bovenliggende groep."
+    },
+    "form": {
+      "newTitle": "Nieuwe uitgaven groep",
+      "editTitle": "Uitgaven groep bewerken",
+      "back": "Terug naar bestedingsgroepen",
+      "name": "Naam",
+      "nameRequired": "Naam is verplicht",
+      "notFound": "Bestedingsgroep niet gevonden. Mogelijk is deze verwijderd.",
+      "noManage": "Je hebt geen toestemming om bestedingsgroepen aan te maken.",
+      "description": "Beschrijving",
+      "parent": "Bovenliggende groep",
+      "parentNone": "Geen (bovenste niveau)",
+      "parentHint": "De limieten van de bovenliggende groep gelden ook voor de routers van deze groep.",
+      "routers": "Routers",
+      "routersPlaceholder": "Selecteer routers…",
+      "routersHint": "Een router kan maar tot één groep behoren. Orchestrators en passthrough routers kunnen niet deelnemen.",
+      "limits": "Limieten",
+      "limitsHint": "Beperk de totale uitgaven (alle modellen) van de routers in deze groep en de onderliggende groepen. Zodra een limiet bereikt is, worden deze routers geweigerd tot het venster opnieuw start.",
+      "save": "Opslaan"
+    },
+    "errors": {
+      "loadFailed": "Uitgaven groepen laden mislukt",
+      "saveFailed": "Uitgaven groep opslaan mislukt",
+      "deleteFailed": "Uitgaven groep verwijderen mislukt"
     }
   }
 }

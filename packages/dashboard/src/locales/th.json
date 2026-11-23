@@ -29,7 +29,8 @@
       "settings": "การตั้งค่า",
       "connectApp": "เชื่อมต่ออ่านเป็น",
       "help": "ช่วยเหลือ",
-      "signOut": "ออกจากระบบ"
+      "signOut": "ออกจากระบบ",
+      "spendGroups": "กลุ่มการใช้จ่าย"
     },
     "banner": {
       "permissionWarning": "ไฟล์การตั้งค่าบางไฟล์มีการเข้าถึงที่ได้รับอนุญาต ({{files}})। การเริ่มต้นและคำขอยังคงใช้งานได้ ซ่อมแซมจากการตั้งค่า → ความปลอดภัย หรือจากระบบไฟล์ของโฮสต์เมื่อสะดวก",
@@ -970,7 +971,9 @@
         "traceRead": "เนื้อหาแทรซ – ดู",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "กลุ่มการใช้จ่าย – อ่าน",
+        "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ"
       },
       "targetsHint": {
         "fixedEndpoint": "สำหรับประเภทช่องนี้ เป้าหมายจะไม่เปลี่ยนการส่งมอบ (จุดสิ้นสุดได้รับการแก้ไข) พวกเขากรองเหตุการณ์ที่ถูกบันทึกในการติดตามสอบสวนต่อผู้รับ",
@@ -2147,6 +2150,7 @@
       "backToConnections": "กลับไปการเชื่อมต่อ",
       "editTitle": "แก้ไขการเชื่อมต่อ",
       "addTitle": "เพิ่มการเชื่อมต่อ",
+      "createNoPermission": "บทบาทของคุณไม่สามารถสร้างการเชื่อมต่อได้ (ต้องมี connections:manage)",
       "enabled": "เปิดใช้งาน",
       "editSubtitle": "อัปเดตการตั้งค่าบัญชีผู้ให้บริการ",
       "addSubtitle": "ลงทะเบียนบัญชีผู้ให้บริการใหม่",
@@ -3384,7 +3388,9 @@
       "traceRead": "เนื้อหา Trace – ดู",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "กลุ่มการใช้จ่าย – อ่าน",
+      "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ"
     },
     "errors": {
       "loadFailed": "ไม่สามารถโหลดบทบาท",
@@ -3925,6 +3931,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "กลับไปที่เซิร์ฟเวอร์ MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "กลุ่มการใช้จ่าย",
+      "subtitle": "แบ่งขีดจำกัดร่วมกัน: องค์กร > ทีม",
+      "noPermission": "คุณไม่มีสิทธิ์ดูข้อมูลกลุ่มการใช้จ่าย",
+      "count": "{{count}} กลุ่มการใช้จ่าย",
+      "count_other": "{{count}} กลุ่มการใช้จ่าย",
+      "newGroup": "สร้างกลุ่มการใช้จ่ายใหม่",
+      "empty": "ยังไม่มีกลุ่มการใช้จ่าย สร้างเพื่อตั้งขีดจำกัดรวมสำหรับหลาย router ด้วยกัน",
+      "columns": {
+        "name": "กลุ่ม",
+        "routers": "Router",
+        "limits": "ขีดจำกัด"
+      },
+      "noRouters": "ไม่มี router",
+      "noLimits": "ไม่มีขีดจำกัด: กลุ่มนี้ไม่บล็อกอะไร",
+      "used": "ใช้งานแล้ว: {{used}}",
+      "reached": "ถึงขีดจำกัดแล้ว",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "deleteConfirm": "ลบกลุ่มการใช้จ่าย \"{{name}}\"? router ในกลุ่มนี้จะไม่ถูกจำกัดโดยมันอีกต่อไป",
+      "deleteConfirmChildren": "ลบกลุ่มการใช้จ่าย \"{{name}}\"? router ในกลุ่มนี้จะไม่ถูกจำกัดโดยมัน และกลุ่มลูกจะถูกย้ายขึ้นไปที่กลุ่มแม่"
+    },
+    "form": {
+      "newTitle": "สร้างกลุ่มการใช้จ่ายใหม่",
+      "editTitle": "แก้ไขกลุ่มการใช้จ่าย",
+      "back": "กลับไปที่กลุ่มการใช้จ่าย",
+      "name": "ชื่อ",
+      "nameRequired": "จำเป็นต้องกรอกชื่อ",
+      "notFound": "ไม่พบกลุ่มการใช้จ่าย อาจถูกลบไปแล้ว",
+      "noManage": "คุณไม่มีสิทธิ์ในการสร้างกลุ่มการใช้จ่าย",
+      "description": "คำอธิบาย",
+      "parent": "กลุ่มแม่",
+      "parentNone": "ไม่มี (ระดับสูงสุด)",
+      "parentHint": "ขีดจำกัดของกลุ่มแม่จะใช้กับ router ในกลุ่มนี้ด้วย",
+      "routers": "Router",
+      "routersPlaceholder": "เลือก router…",
+      "routersHint": "router 1 ตัวอยู่ได้ใน 1 กลุ่มเท่านั้น Orchestrators และ Passthrough Router เข้าร่วมไม่ได้",
+      "limits": "ขีดจำกัด",
+      "limitsHint": "จำกัดการใช้จ่ายรวม (ทุกรุ่น) ของ router ในกลุ่มและกลุ่มลูก เมื่อถึงขีดจำกัด router เหล่านั้นจะถูกปฏิเสธจนกว่าจะรีเซ็ตรอบใหม่",
+      "save": "บันทึก"
+    },
+    "errors": {
+      "loadFailed": "โหลดกลุ่มการใช้จ่ายไม่สำเร็จ",
+      "saveFailed": "บันทึกกลุ่มการใช้จ่ายไม่สำเร็จ",
+      "deleteFailed": "ลบกลุ่มการใช้จ่ายไม่สำเร็จ"
     }
   }
 }

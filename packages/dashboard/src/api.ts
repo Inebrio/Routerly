@@ -1,5 +1,5 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest } from '@routerly/shared';
+import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -613,6 +613,7 @@ export const ALL_PERMISSIONS = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'spend-groups:read', 'spend-groups:manage',
   'mcpgw:read', 'mcpgw:manage', 'mcpgw:use',
   'trace:capture', 'trace:read',
 ] as const;
@@ -1396,6 +1397,17 @@ export interface CreateExperimentBody {
 }
 
 export type UpdateExperimentBody = Partial<CreateExperimentBody>;
+
+// ── Spend groups (ROUT-625) ──
+export type SpendGroup = SpendGroupConfig & { usage: SpendGroupUsage[] };
+export interface SpendGroupBody { name?: string; description?: string; parentId?: string | null; routerIds?: string[]; limits?: Limit[] }
+export const getSpendGroups = () => request<SpendGroup[]>('/spend-groups');
+export const createSpendGroup = (data: SpendGroupBody) =>
+  request<SpendGroupConfig>('/spend-groups', { method: 'POST', body: JSON.stringify(data) });
+export const updateSpendGroup = (id: string, data: SpendGroupBody) =>
+  request<SpendGroupConfig>(`/spend-groups/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+export const deleteSpendGroup = (id: string) =>
+  request<void>(`/spend-groups/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export const getExperiments = () => request<MaskedExperiment[]>('/experiments');
 export const getExperiment = (id: string) => request<MaskedExperiment>(`/experiments/${encodeURIComponent(id)}`);

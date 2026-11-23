@@ -1455,6 +1455,8 @@ export type Permission =
   | 'optimizers:manage'
   | 'experiments:read'
   | 'experiments:manage'
+  | 'spend-groups:read'
+  | 'spend-groups:manage'
   /** See the MCP servers reached through the gateway. */
   | 'mcpgw:read'
   /** Add, edit, remove upstream MCP servers and choose which of their tools are offered. */

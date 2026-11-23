@@ -64,17 +64,20 @@ model** open the form as a full page: `/dashboard/connections/new`,
 `/dashboard/connections/:id/edit`, `/dashboard/models/new` and `/dashboard/models/:id`.
 Saving or cancelling returns to the connection page (or to the list when creating
 from there); a model opened from a connection returns to that connection
-(`?from=connection&connection=ID`). Without `connections:manage` (connection form) or
-`model:write` (model form) the form is read-only: fields are locked, Save is hidden and
-a note names the missing permission.
+(`?from=connection&connection=ID`). Without `connections:manage` (when editing a
+connection, `/dashboard/connections/:id/edit`) or `model:write` (model form) the form is
+read-only: fields are locked, Save is hidden and a note names the missing permission.
+Creating is different: `/dashboard/connections/new` without `connections:manage` opens
+no form and shows a permission empty state naming the missing permission; without
+`connections:read` it shows the same permission-denied empty state as the list.
 
 Users without `connections:read` see a permission-denied empty state instead
 of the list.
 
 ### Adding a Connection
 
-**Add connection** opens the connection form in a [side panel](#side-panel);
-the dedicated page `/dashboard/connections/new` still works.
+**Add connection** opens the connection form on its own page,
+`/dashboard/connections/new` (needs `connections:manage`).
 
 1. Click **+ Add Connection**. This navigates to `/dashboard/connections/new`.
 2. Fill in the form:

@@ -29,7 +29,8 @@
       "settings": "Nastavení",
       "connectApp": "Připojit aplikaci",
       "help": "Nápověda",
-      "signOut": "Odhlásit se"
+      "signOut": "Odhlásit se",
+      "spendGroups": "Výdajové skupiny"
     },
     "banner": {
       "permissionWarning": "Některé konfigurační soubory mají volný přístup ({{files}}). Spuštění a požadavky stále fungují. Opravte to v Nastavení → Zabezpečení, nebo v hostitelském filesystému, když je to vhodné.",
@@ -970,7 +971,9 @@
         "traceRead": "Obsah trace – Zobrazit",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Výdajové skupiny – Čtení",
+        "spendGroupsManage": "Výdajové skupiny – Správa"
       },
       "targetsHint": {
         "fixedEndpoint": "U tohoto typu kanálu cíle neovlivňují doručení (koncový bod je pevný). Filtrují, které události se zaznamenávají v auditní stopě pro jednotlivé příjemce.",
@@ -2147,6 +2150,7 @@
       "backToConnections": "Zpět na Připojení",
       "editTitle": "Upravit připojení",
       "addTitle": "Přidat připojení",
+      "createNoPermission": "Vaše role nemůže vytvářet připojení (vyžaduje connections:manage).",
       "enabled": "Povoleno",
       "editSubtitle": "Aktualizace nastavení účtu poskytovatele",
       "addSubtitle": "Registrace nového účtu poskytovatele",
@@ -3384,7 +3388,9 @@
       "traceRead": "Obsah trasování – zobrazení",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Výdajové skupiny – Čtení",
+      "spendGroupsManage": "Výdajové skupiny – Správa"
     },
     "errors": {
       "loadFailed": "Nepodařilo se načíst role",
@@ -3925,6 +3931,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Zpět na servery MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Výdajové skupiny",
+      "subtitle": "Jeden limit sdílený několika routery: organizace > tým",
+      "noPermission": "Nemáte oprávnění zobrazit výdajové skupiny.",
+      "count": "{{count}} výdajová skupina",
+      "count_other": "{{count}} výdajových skupin",
+      "newGroup": "Nová výdajová skupina",
+      "empty": "Žádné výdajové skupiny. Vytvořte jednu pro omezení výdajů několika routerů najednou.",
+      "columns": {
+        "name": "Skupina",
+        "routers": "Routery",
+        "limits": "Limity"
+      },
+      "noRouters": "Žádné routery",
+      "noLimits": "Bez limitů: tato skupina nic neblokuje",
+      "used": "použito: {{used}}",
+      "reached": "Limit dosažen",
+      "edit": "Upravit",
+      "delete": "Smazat",
+      "deleteConfirm": "Smazat výdajovou skupinu \"{{name}}\"? Její routery již nebudou touto skupinou omezeny.",
+      "deleteConfirmChildren": "Smazat výdajovou skupinu \"{{name}}\"? Její routery již nebudou touto skupinou omezeny a její podskupiny budou přesunuty do nadřazené skupiny."
+    },
+    "form": {
+      "newTitle": "Nová výdajová skupina",
+      "editTitle": "Upravit výdajovou skupinu",
+      "back": "Zpět na skupiny útrat",
+      "name": "Název",
+      "nameRequired": "Název je povinný",
+      "notFound": "Skupina útrat nebyla nalezena. Mohla být smazána.",
+      "noManage": "Nemáte oprávnění vytvářet skupiny útrat.",
+      "description": "Popis",
+      "parent": "Nadřazená skupina",
+      "parentNone": "Žádná (hlavní úroveň)",
+      "parentHint": "Limity nadřazené skupiny platí také pro routery této skupiny.",
+      "routers": "Routery",
+      "routersPlaceholder": "Vyberte routery…",
+      "routersHint": "Router může patřit pouze do jedné skupiny. Orchestrátory a passthrough routery nelze přidat.",
+      "limits": "Limity",
+      "limitsHint": "Omezte celkové výdaje (všechny modely) routerů této skupiny i jejich podskupin. Když je některý z limitů dosažen, tyto routery budou odmítnuty do obnovení časového okna.",
+      "save": "Uložit"
+    },
+    "errors": {
+      "loadFailed": "Nepodařilo se načíst výdajové skupiny",
+      "saveFailed": "Nepodařilo se uložit výdajovou skupinu",
+      "deleteFailed": "Nepodařilo se smazat výdajovou skupinu"
     }
   }
 }

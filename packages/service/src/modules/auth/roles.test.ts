@@ -35,6 +35,14 @@ describe('roles', () => {
     expect(ALL_PERMISSIONS).toContain('optimizers:manage');
   });
 
+  it('spend-groups: admin and operator manage, viewer only reads', () => {
+    const role = (id: string) => BUILT_IN_ROLES.find(r => r.id === id)!
+    expect(ALL_PERMISSIONS).toContain('spend-groups:manage')
+    expect(role('operator').permissions).toContain('spend-groups:manage')
+    expect(role('viewer').permissions).toContain('spend-groups:read')
+    expect(role('viewer').permissions).not.toContain('spend-groups:manage')
+  })
+
   it('admin includes experiments permissions', () => {
     expect(ALL_PERMISSIONS).toContain('experiments:read');
     expect(ALL_PERMISSIONS).toContain('experiments:manage');

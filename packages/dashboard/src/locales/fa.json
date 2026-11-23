@@ -29,7 +29,8 @@
       "settings": "تنظیمات",
       "connectApp": "اتصال برنامه",
       "help": "راهنما",
-      "signOut": "خروج"
+      "signOut": "خروج",
+      "spendGroups": "گروه‌های هزینه"
     },
     "banner": {
       "permissionWarning": "برخی فایلهای تنظیمات دسترسی گسترده دارند ({{files}})، اما سیستم و درخواستها همچنان کار می‌کنند. آن را از تنظیمات → امنیت درست کنید، یا هنگام نیاز از سیستم فایل میزبان درست کنید.",
@@ -970,7 +971,9 @@
         "traceRead": "محتوای ردپا – مشاهده",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "گروه‌های هزینه – مشاهده",
+        "spendGroupsManage": "گروه‌های هزینه – مدیریت"
       },
       "targetsHint": {
         "fixedEndpoint": "برای این نوع کانال، هدف‌ها تحویل را تغییر نمی‌دهند (نقطه پایانی ثابت است). آن‌ها فقط تعیین می‌کنند کدام رویدادها در دنباله رسیدگی برای هر گیرنده ثبت شوند.",
@@ -2147,6 +2150,7 @@
       "backToConnections": "بازگشت به اتصالات",
       "editTitle": "ویرایش اتصال",
       "addTitle": "افزودن اتصال",
+      "createNoPermission": "نقش شما نمی‌تواند اتصال ایجاد کند (نیازمند connections:manage).",
       "enabled": "فعال",
       "editSubtitle": "تنظیمات حساب ارائه‌دهنده را به‌روزرسانی کنید",
       "addSubtitle": "یک حساب ارائه‌دهنده جدید ثبت کنید",
@@ -3384,7 +3388,9 @@
       "traceRead": "محتوای ردگیری – مشاهده",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "گروه‌های هزینه – مشاهده",
+      "spendGroupsManage": "گروه‌های هزینه – مدیریت"
     },
     "errors": {
       "loadFailed": "بارگذاری نقش‌ها ناموفق بود",
@@ -3925,6 +3931,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "بازگشت به سرورهای MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "گروه‌های هزینه",
+      "subtitle": "یک سقف مشترک برای چند Router: سازمان > تیم",
+      "noPermission": "شما اجازه مشاهده گروه‌های هزینه را ندارید.",
+      "count": "{{count}} گروه هزینه",
+      "count_other": "{{count}} گروه هزینه",
+      "newGroup": "گروه هزینه جدید",
+      "empty": "هنوز هیچ گروه هزینه‌ای وجود ندارد. یکی بسازید تا سقف هزینه‌ی چند Router را با هم محدود کنید.",
+      "columns": {
+        "name": "گروه",
+        "routers": "روترها",
+        "limits": "محدودیت‌ها"
+      },
+      "noRouters": "بدون Router",
+      "noLimits": "بدون محدودیت: این گروه هیچ چیزی را مسدود نمی‌کند",
+      "used": "استفاده شده: {{used}}",
+      "reached": "سقف رسید",
+      "edit": "ویرایش",
+      "delete": "حذف",
+      "deleteConfirm": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد.",
+      "deleteConfirmChildren": "گروه هزینه «{{name}}» حذف شود؟ Routerهای آن دیگر با این گروه محدود نخواهند شد و گروه‌های فرزندش به والد منتقل می‌شوند."
+    },
+    "form": {
+      "newTitle": "گروه هزینه جدید",
+      "editTitle": "ویرایش گروه هزینه",
+      "back": "بازگشت به گروه‌های هزینه",
+      "name": "نام",
+      "nameRequired": "نام الزامی است",
+      "notFound": "گروه هزینه پیدا نشد. ممکن است حذف شده باشد.",
+      "noManage": "شما مجوز ایجاد گروه‌های هزینه را ندارید.",
+      "description": "توضیحات",
+      "parent": "گروه والد",
+      "parentNone": "ندارد (بالا‌ترین سطح)",
+      "parentHint": "محدودیت‌های والد روی Routerهای این گروه هم اعمال می‌شود.",
+      "routers": "روترها",
+      "routersPlaceholder": "انتخاب Router…",
+      "routersHint": "یک Router فقط می‌تواند عضو یک گروه باشد. Orchestratorها و Passthrough Routerها نمی‌توانند عضو شوند.",
+      "limits": "محدودیت‌ها",
+      "limitsHint": "کل هزینه (همه مدل‌ها) برای Routerهای این گروه و گروه‌های فرزندش را محدود کنید. اگر یکی به سقف برسد، آن Routerها تا بازنشانی پنجره رد می‌شوند.",
+      "save": "ذخیره"
+    },
+    "errors": {
+      "loadFailed": "بارگذاری گروه‌های هزینه ناموفق بود",
+      "saveFailed": "ذخیره گروه هزینه ناموفق بود",
+      "deleteFailed": "حذف گروه هزینه ناموفق بود"
     }
   }
 }

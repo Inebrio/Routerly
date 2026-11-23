@@ -2470,6 +2470,39 @@ Exit code: `0` on success, `1` on error (all subcommands).
 
 ---
 
+## `routerly spend-groups`
+
+Spend groups: one ceiling shared by several routers (organisation > team). A group
+limit caps the whole spend, on all models, of its routers and of its child groups;
+when it is reached those routers are refused until the window resets. See
+[Budgets & Limits](../concepts/budgets-and-limits.md#spend-groups-organisation-and-team-budgets)
+and [Dashboard: Spend groups](../dashboard/spend-groups.md).
+
+A group is addressed by id or name; `--parent` and `--router` also take a name or an id.
+`--limit` is `<metric>:period:<period>:<value>` or `<metric>:rolling:<amount>:<unit>:<value>`
+(metrics `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`).
+
+```bash
+routerly spend-groups list
+routerly spend-groups show acme
+routerly spend-groups create --name acme --limit cost:period:monthly:500
+routerly spend-groups create --name team-a --parent acme --router api-a --router api-b --limit calls:period:daily:10000
+routerly spend-groups update team-a --limit cost:period:monthly:200
+routerly spend-groups update team-a --clear-parent --clear-limits
+routerly spend-groups delete team-a
+```
+
+| Subcommand | Flags | Permission |
+|------------|-------|------------|
+| `list`, `show <group>` | `--json` | `spend-groups:read` |
+| `create` | `--name` (required), `--description`, `--parent`, `--router` (repeat), `--limit` (repeat), `--json` | `spend-groups:manage` |
+| `update <group>` | the same plus `--clear-parent`, `--clear-routers`, `--clear-limits`; only the given flags change; `--router` and `--limit` replace the lists | `spend-groups:manage` |
+| `delete <group>` | | `spend-groups:manage` |
+
+`delete` lifts the ceiling and moves child groups up to the deleted group's parent.
+
+---
+
 ## `routerly mcp-server`
 
 Manage the upstream MCP servers reached through the [MCP gateway](../concepts/mcp-gateway.md) (not the client-facing `routerly mcp` tokens). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest.
