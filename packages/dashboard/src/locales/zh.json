@@ -2140,7 +2140,11 @@
         "edit": "编辑",
         "remove": "删除",
         "sync": "从目录同步模型",
-        "syncOff": "此连接的目录同步已关闭。请在连接设置中启用。"
+        "syncOff": "此连接的目录同步已关闭。请在连接设置中启用。",
+        "disable": "禁用连接",
+        "enable": "启用连接",
+        "disableHint": "关闭此提供商连接：其所有模型将停止路由和执行。内容不会被删除；您可以再次启用它。",
+        "enableHint": "重新启用此连接：启用的模型将恢复路由。"
       },
       "counts": {
         "new": "{{count}} new",
@@ -2152,7 +2156,8 @@
         "done": "{{label}} 已同步：新增 {{added}}，不可用 {{unavailable}}，恢复 {{restored}}，跳过 {{skipped}}。",
         "catalogUnavailable": "{{label}}：目录当前不可用，未做任何更改。",
         "failed": "目录同步失败"
-      }
+      },
+      "disableConfirm": "禁用连接 \"{{label}}\"？其所有模型将停止被路由器和网关使用，直到您再次启用。模型、凭据和设置将被保留。没有其他候选模型的路由器将返回错误。"
     },
     "form": {
       "backToConnections": "返回连接",

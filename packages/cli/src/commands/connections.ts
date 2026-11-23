@@ -236,8 +236,8 @@ Examples:
       .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
       .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
   )
-    .option('--enabled', 'Enable the connection')
-    .option('--no-enabled', 'Disable the connection')
+    .option('--enabled', 'Enable the connection: its enabled models return to routing')
+    .option('--no-enabled', 'Disable the connection: ALL its models leave routing and execution (gateway, passthrough, compactor); nothing is deleted, --enabled brings everything back')
     .option('--catalog-sync', 'Track the provider catalog: load new models (disabled) and flag withdrawn ones')
     .option('--no-catalog-sync', 'Stop tracking the provider catalog (existing models are kept)')
     .addHelpText('after', `
@@ -312,6 +312,8 @@ Examples:
         const updated = await api<(ProviderConnection & { sync?: CatalogSyncSummary }) | undefined>('PATCH', `/api/connections/${encodeURIComponent(id)}`, body);
         console.log(chalk.green(`✓ Connection "${idOrLabel}" updated.`));
         printLoadedHint(updated?.label ?? idOrLabel, updated?.sync);
+        if (opts.enabled === false) console.log(chalk.yellow('Disabled: every model of this connection is out of routing; routers with no other candidate answer with an error. Nothing was deleted. Undo with: connections edit <id> --enabled'));
+        else if (opts.enabled === true) console.log('Enabled: the enabled models of this connection are back in routing.');
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
           console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
