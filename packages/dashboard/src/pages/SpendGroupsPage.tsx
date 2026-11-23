@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Plus, Pencil, Trash2, ShieldOff, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { EmptyState } from '../components/EmptyState';
 import {
   getSpendGroups, getRouters, deleteSpendGroup,
   type ApiError, type Router, type SpendGroup,
@@ -121,15 +122,15 @@ export function SpendGroupsPage() {
             </div>
 
             {groups.length === 0 ? (
-              <div className="empty-state">
-                <Layers size={40} />
-                <p>{t('spendGroups.list.empty')}</p>
-                {canManage && (
-                  <Link to="/dashboard/spend-groups/new" className="btn btn-primary" style={{ marginTop: 8 }}>
+              <EmptyState
+                icon={<Layers size={40} />}
+                title={t('spendGroups.list.empty')}
+                actions={canManage && (
+                  <Link to="/dashboard/spend-groups/new" className="btn btn-primary">
                     <Plus size={16} /> {t('spendGroups.list.emptyAction')}
                   </Link>
                 )}
-              </div>
+              />
             ) : (
               <div className="table-wrap" style={{ overflowX: 'auto' }}>
                 <table style={{ minWidth: 760 }}>
