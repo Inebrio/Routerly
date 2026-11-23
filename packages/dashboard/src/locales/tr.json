@@ -527,6 +527,11 @@
       "previous": "Önceki",
       "next": "Sonraki",
       "pageOf": "Sayfa {{page}} / {{totalPages}}"
+    },
+    "modelFallback": {
+      "hint": "İlk model ana modeldir. Diğerleri yedektir; ana model başarısız olursa veya çok yavaşsa sırayla denenir.",
+      "primary": "ana",
+      "remove": "Modeli kaldır"
     }
   },
   "profile": {
@@ -3644,6 +3649,13 @@
       "valuesCombined": "Kurallardan birleştirildi",
       "warning": {
         "low_tier_high_effort": "Düşük seviye için Çaba Yüksek: uygulandı, engellenmedi. Gelişmiş mod önerilerini veya seviye sütunlarını kontrol edin."
+      },
+      "attempts": "Denenen modeller",
+      "attemptStatus": {
+        "ok": "yanıtlandı",
+        "failed": "başarısız",
+        "timeout": "çok yavaş",
+        "skipped": "atlandı"
       }
     },
     "editProfile": "Profili düzenle",
@@ -3653,7 +3665,8 @@
       "duplicate_policy": "Her kural yalnızca bir kez görünebilir.",
       "policy_model_required": "Etkin durumdaki her modele dayalı kural için bir model seçin.",
       "invalid_policy_timeout": "Bekleme süresi 500 ile 60000 ms arasında olmalıdır.",
-      "invalid_policy_mode": "Gelişmiş mod yalnızca modele dayalı kurallar için kullanılabilir."
+      "invalid_policy_mode": "Gelişmiş mod yalnızca modele dayalı kurallar için kullanılabilir.",
+      "invalid_policy_fallback": "Yedek modeller birbirinden ve ana modelden farklı olmalıdır."
     },
     "intro": {
       "what": "Çağrı yapılandırması, seçilen modelin NASIL çağrılacağına karar verir: Çaba, Maks çıktı tokenleri ve Ayrıntı düzeyi, her isteğin tahmini boyutuna göre.",
@@ -3675,8 +3688,8 @@
       "outputTokensUnit": "istenen çıktı tokenleri"
     },
     "warning": {
-      "values_nothing_to_propose": "{{policy}} gelişmiş modda, fakat hiçbir seviye sütunu değer içermiyor: önerilecek bir şey yok, bu yüzden yalnızca seviyeyi seçer.",
-      "values_single_cap": "{{policy}} gelişmiş modda, fakat yalnızca bir seviye Maks çıktı tokenleri ({{value}}) ayarlıyor: model bunu değiştiremez."
+      "values_nothing_to_propose": "{{policy}} gelişmiş modda ancak hiçbir ayar uygulanmamış: önerecek bir şeyi yok, sadece seviyesi seçiliyor.",
+      "values_single_cap": "{{policy}} gelişmiş modda, ancak çıktı limiti başlangıç ve bitiş olarak aynı ({{value}}): model bunu değiştiremez."
     },
     "evidence": "Bunun çalıştığını görmek için çağrıları Kullanım'da açın: çağrı ayrıntısı seviyeyi, kaynağı (Router veya profil) ve uygulanan veya atlanan ayarları gösterir; iz girdisi \"router:call-config\" seviyenin nasıl kararlaştırıldığını gösterir.",
     "evidenceLink": "Bu Router'ın çağrılarını Kullanım'da aç",
@@ -3685,29 +3698,48 @@
       "intro": "Yönlendirme kuralları gibi, bunlar da sıralı bir liste oluşturur: ilk olan en çok ağırlığa sahiptir, son olan en az. Etkin olanların hepsi paralel çalışır, sonra cevapları yönlendirmenin kullandığı aynı ağırlıklı puanlama ile birleştirilir.",
       "type": {
         "tokens": "Giriş tokenleri",
-        "llm": "Küçük sohbet modeli",
-        "decision": "Karar modeli"
+        "decision": "Karar modeli",
+        "llm": "Yapay zekâ değerlendirmesi"
       },
       "hint": {
-        "tokens": "Mekanik: tahmini giriş tokenlerini aşağıdaki iki eşiğe karşı sayar. Anında, ücretsiz ve her zaman güvenli temel.",
-        "llm": "Küçük, hızlı bir sohbet modeli isteği okur ve karmaşıklığı önerir. Bir ekstra çağrı maliyeti vardır (Kullanım'da ve izde görünür). Kısa bir soru yine de çok fazla muhakeme gerektirebilir: bu kural bunu görür.",
-        "decision": "Bir karar modeli (sohbet modeli değil) isteği sınıflandırır. Sohbet modeline göre daha ucuz ve hızlıdır."
+        "decision": "Bir karar modeli (sohbet modeli değil) isteği sınıflandırır. Sohbet modeline göre daha ucuz ve hızlıdır.",
+        "tokens": "Mekanik: tahmini giriş token'larını aşağıdaki iki eşik ile karşılaştırır. Anında, ücretsiz ve güvenli temel olarak her zaman mevcut.",
+        "llm": "Bir yapay zekâ modeli isteği okur ve karmaşıklığını tahmin eder. Her istek için bir çağrı maliyeti vardır; bu yüzden hızlı ve ucuz bir model seçin; başarısızlık durumuna karşı yedek ekleyin."
       },
       "timeout": "En fazla bekle (ms)",
       "combine": "Başarısız olan veya çok geç yanıt veren bir kural dışlanır: istek hiçbir zaman başarısız olmaz ve kullanılabilir cevap yoksa giriş-token seviyesi kullanılır.",
       "mode": "Gelişmiş mod: model değerleri önerir",
       "modeHint": {
-        "tier": "Kapalı: model seviyeyi seçer ve değerler aşağıdaki seviye sütunlarındakidir.",
-        "values": "Açık: model ayrıca seviye sütunlarına doldurduğunuz değerlerin aralığında Çaba, Maks çıktı tokenleri ve Ayrıntı düzeyini de önerir. Öneriler, seviye gibi pozisyon bazında diğer kurallarla birleştirilir."
+        "values": "Açık: model ayrıca seviye sütunlarına doldurduğunuz değerlerin aralığında Çaba, Maks çıktı tokenleri ve Ayrıntı düzeyini de önerir. Öneriler, seviye gibi pozisyon bazında diğer kurallarla birleştirilir.",
+        "tier": "Kapalı: model sadece seviyeyi seçer; uygulanacak ayarlar aşağıda açık olanlardır."
       },
-      "modeRange": "Maks çıktı tokenleri {{min}} ile {{max}} arasında."
+      "modeRange": "Maks çıktı tokenleri {{min}} ile {{max}} arasında.",
+      "models": "Modeller (ana ve yedekler)",
+      "timeoutHint": "Bu kuralın bekleyebileceği toplam süre. Ana model ve yedekler arasında paylaşılır."
     },
     "mediumFromOutputTokens": "Orta eşiği (istenen çıktı tokenleri)",
     "highFromOutputTokens": "Yüksek eşiği (istenen çıktı tokenleri)",
     "outputThresholdUnused": "Kullanılmıyor",
     "outputThresholdsHint": "İsteğe bağlı. Bunlar, istemcinin istediği çıktı tokenlerini (max token) sayar: giriş ve çıktı arasında daha yüksek seviye kazanır. Sadece giriş tokenleri sayılacaksa boş bırakın.",
     "howTierOutput": "İstemcinin istediği çıktı tokenleri de sayılır ({{rules}} çıktı tokenleri). İki seviyeden hangisi daha yüksekse o kullanılır.",
-    "valuesCombined": "Kurallardan birleştirilen değerler"
+    "valuesCombined": "Kurallardan birleştirilen değerler",
+    "apply": {
+      "title": "Uygulanacak ayarlar",
+      "intro": "Yönlendiricinin her çağrıda hangi ayarları belirleyeceğini seçin. Kuralların belirlediği seviye (düşük, orta veya yüksek) değeri seçer; kapalı bırakılan ayarlar değiştirilmez.",
+      "setting": "Uygula: {{setting}}",
+      "override": "İstemcinin gönderdiği değerin üzerine yaz",
+      "hint": {
+        "effort": "Düşük, orta veya yüksek çaba, kuralların belirlediği seviyeye göre uygulanır.",
+        "maxOutputTokens": "Seviye düşükten yükseğe çıktıkça üst sınır aşağıdaki en düşük değerden en yüksek değere değişir.",
+        "verbosity": "Kısa, normal veya ayrıntılı yanıtlar, kuralların belirlediği seviyeye göre verilir."
+      },
+      "cap": {
+        "min": "Başlangıç (token)",
+        "max": "Bitiş (token)"
+      },
+      "custom": "Bu yapılandırma, bu sürümden önce seviyelere göre ayarlanmış değerleri kullanır: {{list}}. Panelden kaydetmek bunları otomatik hale getirir.",
+      "makeAuto": "Otomatik yap"
+    }
   },
   "privacy": {
     "title": "Gizlilik",
@@ -3805,7 +3837,8 @@
         "candidate": "Aday",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Anlamsal niyet"
+        "semantic-intent": "Anlamsal niyet",
+        "call-config": "Çağrı yapılandırması"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

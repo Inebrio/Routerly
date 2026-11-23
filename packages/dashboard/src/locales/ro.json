@@ -527,6 +527,11 @@
       "previous": "Anterior",
       "next": "Următor",
       "pageOf": "Pagina {{page}} din {{totalPages}}"
+    },
+    "modelFallback": {
+      "hint": "Primul model este modelul principal. Celelalte sunt rezerve, încercate în ordine dacă principalul eșuează sau este prea lent.",
+      "primary": "principal",
+      "remove": "Elimină modelul"
     }
   },
   "profile": {
@@ -3644,6 +3649,13 @@
       "valuesCombined": "Combinat din politicile",
       "warning": {
         "low_tier_high_effort": "Nivel Scăzut cu Efort Ridicat: aplicat, nu blocat. Verificați propunerile din modul avansat sau coloanele nivelului."
+      },
+      "attempts": "Modele încercate",
+      "attemptStatus": {
+        "ok": "răspuns",
+        "failed": "eșuat",
+        "timeout": "prea lent",
+        "skipped": "omise"
       }
     },
     "editProfile": "Editați profilul",
@@ -3653,7 +3665,8 @@
       "duplicate_policy": "Fiecare politică poate apărea o singură dată.",
       "policy_model_required": "Alegeți un model pentru fiecare politică bazată pe model activată.",
       "invalid_policy_timeout": "Timpul de așteptare trebuie să fie între 500 și 60000 ms.",
-      "invalid_policy_mode": "Modul avansat este disponibil doar pentru politicile bazate pe model."
+      "invalid_policy_mode": "Modul avansat este disponibil doar pentru politicile bazate pe model.",
+      "invalid_policy_fallback": "Modelele de rezervă trebuie să fie diferite între ele și față de modelul principal."
     },
     "intro": {
       "what": "Configurare apel decide CUM este apelat modelul ales: Efort, Maxim tokeni ieșire și Verbositate, în funcție de dimensiunea estimată a fiecărei cereri.",
@@ -3675,8 +3688,8 @@
       "outputTokensUnit": "tokeni de ieșire solicitați"
     },
     "warning": {
-      "values_nothing_to_propose": "{{policy}} este în modul avansat, dar nicio coloană de nivel nu are o valoare: nu este nimic de propus, deci doar alege nivelul.",
-      "values_single_cap": "{{policy}} este în modul avansat, dar doar un nivel setează Maxim tokeni ieșire ({{value}}): modelul nu îl poate modifica."
+      "values_nothing_to_propose": "{{policy}} este în modul avansat, dar nicio setare nu este aplicată: nu are nimic de propus și doar alege nivelul.",
+      "values_single_cap": "{{policy}} este în modul avansat, dar limita de ieșire are aceeași valoare de început și de sfârșit ({{value}}): modelul nu o poate modifica."
     },
     "evidence": "Pentru a vedea că funcționează, deschideți apelurile din Utilizare: detaliul apelului arată nivelul, sursa (Router sau profil) și setările aplicate sau omise, iar intrarea din traseu \"router:call-config\" arată cum s‑a decis nivelul.",
     "evidenceLink": "Deschideți apelurile acestui Router în Utilizare",
@@ -3685,29 +3698,48 @@
       "intro": "Ca și politicile de rutare, acestea formează o listă ordonată: primul cântărește cel mai mult, ultimul cel mai puțin. Toate politicile activate rulează în paralel, apoi răspunsurile lor sunt combinate cu aceeași ponderare folosită de rutare.",
       "type": {
         "tokens": "Tokeni intrare",
-        "llm": "Model de chat mic",
-        "decision": "Model de decizie"
+        "decision": "Model de decizie",
+        "llm": "Evaluare AI"
       },
       "hint": {
-        "tokens": "Mecanic: numără tokenii de intrare estimați față de cele două praguri de mai jos. Instant, gratuit și întotdeauna baza sigură.",
-        "llm": "Un model mic și rapid de chat citește cererea și recomandă complexitatea. Costă un apel în plus (vizibil în Utilizare și în traseu). O întrebare scurtă poate necesita totuși mult raționament: această politică vede asta.",
-        "decision": "Un model de decizie (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat."
+        "decision": "Un model de decizie (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat.",
+        "tokens": "Mecanic: numără tokenii estimați de intrare în raport cu cele două praguri de mai jos. Instant, gratuit și întotdeauna disponibil ca bază sigură.",
+        "llm": "Un model AI citește cererea și estimează complexitatea acesteia. Costă un apel per cerere, așa că alege un model rapid și ieftin; adaugă rezerve în caz că eșuează."
       },
       "timeout": "Așteptați cel mult (ms)",
       "combine": "O politică care eșuează sau răspunde prea târziu este exclusă: cererea nu e niciodată eșuată, iar în lipsa unui răspuns utilizabil se folosește nivelul determinat de tokenii de intrare.",
       "mode": "Mod avansat: modelul propune valorile",
       "modeHint": {
-        "tier": "Dezactivat: modelul alege nivelul, iar valorile sunt cele din coloanele nivelurilor de mai jos.",
-        "values": "Activat: modelul propune și Efort, Maxim tokeni ieșire și Verbositate, în limitele valorilor completate în coloanele nivelurilor. Propunerile sunt combinate cu celelalte politici după poziție, ca și nivelul."
+        "values": "Activat: modelul propune și Efort, Maxim tokeni ieșire și Verbositate, în limitele valorilor completate în coloanele nivelurilor. Propunerile sunt combinate cu celelalte politici după poziție, ca și nivelul.",
+        "tier": "Dezactivat: modelul alege doar nivelul, iar setările aplicate sunt cele activate mai jos."
       },
-      "modeRange": "Maxim tokeni ieșire între {{min}} și {{max}}."
+      "modeRange": "Maxim tokeni ieșire între {{min}} și {{max}}.",
+      "models": "Modele (principal și rezerve)",
+      "timeoutHint": "Timpul total pe care această regulă îl poate aștepta. Este împărțit între modelul principal și rezerve."
     },
     "mediumFromOutputTokens": "Mediu de la (tokeni de ieșire solicitați)",
     "highFromOutputTokens": "Ridicat de la (tokeni de ieșire solicitați)",
     "outputThresholdUnused": "Neutilizat",
     "outputThresholdsHint": "Opțional. Contorizează tokenii de ieșire pe care clientul îi cere (maxim tokeni): câștigă nivelul mai înalt dintre intrare și ieșire. Lăsați gol pentru a contoriza doar tokenii de intrare.",
     "howTierOutput": "Și tokenii de ieșire pe care îi cere clientul contează ({{rules}} tokeni de ieșire). Este folosit nivelul mai înalt dintre cele două.",
-    "valuesCombined": "Valori combinate din politici"
+    "valuesCombined": "Valori combinate din politici",
+    "apply": {
+      "title": "Ce se aplică",
+      "intro": "Alege ce setări aplică routerul la fiecare apel. Nivelul decis de reguli (scăzut, mediu sau ridicat) stabilește valoarea; setările dezactivate nu sunt modificate.",
+      "setting": "Aplică {{setting}}",
+      "override": "Înlocuiește valoarea trimisă de client",
+      "hint": {
+        "effort": "Efort scăzut, mediu sau ridicat urmează nivelul decis de reguli.",
+        "maxOutputTokens": "Limita trece de la cea mai mică la cea mai mare valoare de mai jos pe măsură ce nivelul crește de la scăzut la ridicat.",
+        "verbosity": "Răspunsuri scurte, normale sau detaliate urmează nivelul decis de reguli."
+      },
+      "cap": {
+        "min": "De la (tokeni)",
+        "max": "Până la (tokeni)"
+      },
+      "custom": "Această configurație folosește valorile pe nivel setate înainte de această versiune: {{list}}. Salvarea din panoul de control le face automate.",
+      "makeAuto": "Setează automat"
+    }
   },
   "privacy": {
     "title": "Confidențialitate",
@@ -3805,7 +3837,8 @@
         "candidate": "Candidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Barieră de protecție",
-        "semantic-intent": "Intent semantic"
+        "semantic-intent": "Intent semantic",
+        "call-config": "Configurare apel"
       },
       "passthrough": "Redirectarea Passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

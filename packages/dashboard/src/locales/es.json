@@ -527,6 +527,11 @@
       "previous": "Anterior",
       "next": "Siguiente",
       "pageOf": "Página {{page}} de {{totalPages}}"
+    },
+    "modelFallback": {
+      "hint": "El primer modelo es el principal. Los demás son de reserva y se prueban en orden si el principal falla o es demasiado lento.",
+      "primary": "principal",
+      "remove": "Eliminar modelo"
     }
   },
   "profile": {
@@ -3644,6 +3649,13 @@
       "valuesCombined": "Combinado desde las políticas",
       "warning": {
         "low_tier_high_effort": "Nivel Baja con Esfuerzo Alta: aplicado, no bloqueado. Revisa las propuestas en modo avanzado o las columnas del nivel."
+      },
+      "attempts": "Modelos probados",
+      "attemptStatus": {
+        "ok": "respondió",
+        "failed": "falló",
+        "timeout": "demasiado lento",
+        "skipped": "omitido"
       }
     },
     "editProfile": "Editar perfil",
@@ -3653,7 +3665,8 @@
       "duplicate_policy": "Cada política puede aparecer solo una vez.",
       "policy_model_required": "Elige un modelo para cada política basada en modelo habilitada.",
       "invalid_policy_timeout": "El tiempo de espera debe estar entre 500 y 60000 ms.",
-      "invalid_policy_mode": "El modo avanzado está disponible solo para las políticas basadas en modelo."
+      "invalid_policy_mode": "El modo avanzado está disponible solo para las políticas basadas en modelo.",
+      "invalid_policy_fallback": "Los modelos de reserva deben ser diferentes entre sí y del modelo principal."
     },
     "intro": {
       "what": "La Configuración de la llamada decide CÓMO se invoca el modelo elegido: esfuerzo de razonamiento, tokens máximos de salida y verbosidad, según el tamaño estimado de cada solicitud.",
@@ -3675,8 +3688,8 @@
       "outputTokensUnit": "tokens de salida solicitados"
     },
     "warning": {
-      "values_nothing_to_propose": "{{policy}} está en modo avanzado, pero ninguna columna de nivel tiene un valor: no hay nada que proponer, así que solo elige el nivel.",
-      "values_single_cap": "{{policy}} está en modo avanzado, pero solo un nivel establece tokens máximos de salida ({{value}}): el modelo no puede cambiarlo."
+      "values_nothing_to_propose": "{{policy}} está en modo avanzado pero no se aplica ninguna configuración: no tiene nada que proponer y solo elige el nivel.",
+      "values_single_cap": "{{policy}} está en modo avanzado, pero el límite de salida tiene el mismo inicio y fin ({{value}}): el modelo no puede cambiarlo."
     },
     "evidence": "Para ver que funciona, abre las llamadas en Uso: el detalle de la llamada muestra el nivel, la fuente (Router o perfil) y los ajustes aplicados u omitidos, y la entrada de traza \"router:call-config\" muestra cómo se decidió el nivel.",
     "evidenceLink": "Abrir las llamadas de este Router en Uso",
@@ -3685,29 +3698,48 @@
       "intro": "Como las políticas de enrutamiento, forman una lista ordenada: la primera tiene más peso, la última menos. Todas las habilitadas se ejecutan en paralelo y luego sus respuestas se combinan con la misma puntuación ponderada que usa el enrutamiento.",
       "type": {
         "tokens": "Tokens de entrada",
-        "llm": "Modelo de chat pequeño",
-        "decision": "Modelo de decisión"
+        "decision": "Modelo de decisión",
+        "llm": "Evaluación por IA"
       },
       "hint": {
-        "tokens": "Mecánico: cuenta los tokens de entrada estimados contra los dos umbrales abajo. Instantáneo, gratuito y siempre la base segura.",
-        "llm": "Un modelo de chat pequeño y rápido lee la solicitud y recomienda la complejidad. Tiene el coste de una llamada extra (visible en Uso y en la traza). Una pregunta corta aún puede necesitar mucho razonamiento: esta política lo detecta.",
-        "decision": "Un modelo de decisión (no de chat) clasifica la solicitud. Más barato y rápido que un modelo de chat."
+        "decision": "Un modelo de decisión (no de chat) clasifica la solicitud. Más barato y rápido que un modelo de chat.",
+        "tokens": "Mecánico: cuenta los tokens de entrada estimados frente a los dos umbrales siguientes. Instant, gratuito y siempre disponible como base segura.",
+        "llm": "Un modelo de IA lee la solicitud y estima su complejidad. Cuesta una llamada por petición, así que elige un modelo rápido y económico; añade reservas por si falla."
       },
       "timeout": "Esperar como máximo (ms)",
       "combine": "Una política que falla o responde demasiado tarde se deja fuera: la solicitud nunca falla, y sin respuesta usable se usa el nivel por tokens de entrada.",
       "mode": "Modo avanzado: el modelo propone los valores",
       "modeHint": {
-        "tier": "Desactivado: el modelo elige el nivel, y los valores son los de las columnas de nivel abajo.",
-        "values": "Activado: el modelo también propone esfuerzo, tokens máximos de salida y verbosidad, dentro del rango de los valores que hayas rellenado en las columnas del nivel. Las propuestas se combinan con las de las otras políticas por posición, como el nivel."
+        "values": "Activado: el modelo también propone esfuerzo, tokens máximos de salida y verbosidad, dentro del rango de los valores que hayas rellenado en las columnas del nivel. Las propuestas se combinan con las de las otras políticas por posición, como el nivel.",
+        "tier": "Desactivado: el modelo solo elige el nivel, y se aplican las configuraciones que estén activadas más abajo."
       },
-      "modeRange": "Tokens máximos de salida entre {{min}} y {{max}}."
+      "modeRange": "Tokens máximos de salida entre {{min}} y {{max}}.",
+      "models": "Modelos (principal y reservas)",
+      "timeoutHint": "Tiempo total que puede esperar esta regla. Se comparte entre el modelo principal y las reservas."
     },
     "mediumFromOutputTokens": "Media desde (tokens de salida solicitados)",
     "highFromOutputTokens": "Alta desde (tokens de salida solicitados)",
     "outputThresholdUnused": "No usado",
     "outputThresholdsHint": "Opcional. Cuentan los tokens de salida que pide el cliente (max tokens): gana el nivel más alto entre entrada y salida. Déjalos vacíos para contar solo los tokens de entrada.",
     "howTierOutput": "También cuentan los tokens de salida que pide el cliente ({{rules}} tokens de salida). Se usa el nivel más alto de los dos.",
-    "valuesCombined": "valores combinados desde las políticas"
+    "valuesCombined": "valores combinados desde las políticas",
+    "apply": {
+      "title": "Qué aplicar",
+      "intro": "Elige qué configuraciones establece el router en cada llamada. El nivel que decidan las reglas (bajo, medio o alto) selecciona el valor; las configuraciones desactivadas no se modifican.",
+      "setting": "Aplicar {{setting}}",
+      "override": "Reemplazar el valor enviado por el cliente",
+      "hint": {
+        "effort": "El esfuerzo bajo, medio o alto sigue el nivel que decidan las reglas.",
+        "maxOutputTokens": "El tope varía desde el valor mínimo hasta el máximo indicado abajo a medida que el nivel pasa de bajo a alto.",
+        "verbosity": "Respuestas cortas, normales o detalladas según el nivel que decidan las reglas."
+      },
+      "cap": {
+        "min": "Desde (tokens)",
+        "max": "Hasta (tokens)"
+      },
+      "custom": "Esta configuración usa valores por nivel establecidos antes de esta versión: {{list}}. Guardarlos desde el panel los hará automáticos.",
+      "makeAuto": "Automatizar"
+    }
   },
   "privacy": {
     "title": "Privacidad",
@@ -3805,7 +3837,8 @@
         "candidate": "Candidato",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Intención semántica"
+        "semantic-intent": "Intención semántica",
+        "call-config": "Configuración de llamadas"
       },
       "passthrough": "El reenvío Passthrough nunca es elegible mientras los requisitos de privacidad están activos: usa las credenciales del cliente, por lo que Routerly no puede conocer su plan, región o retención. Solo los modelos propios de este router son elegibles.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

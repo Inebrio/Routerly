@@ -527,6 +527,11 @@
       "previous": "Vorige",
       "next": "Volgende",
       "pageOf": "Pagina {{page}} van {{totalPages}}"
+    },
+    "modelFallback": {
+      "hint": "Het eerste model is het hoofdmodel. De overige zijn reservemodellen en worden op volgorde geprobeerd als het hoofdmodel faalt of te traag is.",
+      "primary": "primair",
+      "remove": "Model verwijderen"
     }
   },
   "profile": {
@@ -3644,6 +3649,13 @@
       "valuesCombined": "Gecombineerd uit beleid",
       "warning": {
         "low_tier_high_effort": "Niveau Laag met Inspanning Hoog: toegepast, niet geblokkeerd. Controleer de voorstellen in de geavanceerde modus of de kolommen per niveau."
+      },
+      "attempts": "Geprobeerde modellen",
+      "attemptStatus": {
+        "ok": "beantwoord",
+        "failed": "mislukt",
+        "timeout": "te traag",
+        "skipped": "overgeslagen"
       }
     },
     "editProfile": "Profiel bewerken",
@@ -3653,7 +3665,8 @@
       "duplicate_policy": "Elk beleid mag maar één keer voorkomen.",
       "policy_model_required": "Kies een model voor elk ingeschakeld modelgebaseerd beleid.",
       "invalid_policy_timeout": "De wachttijd moet tussen 500 en 60000 ms liggen.",
-      "invalid_policy_mode": "De geavanceerde modus is alleen beschikbaar voor modelgebaseerd beleid."
+      "invalid_policy_mode": "De geavanceerde modus is alleen beschikbaar voor modelgebaseerd beleid.",
+      "invalid_policy_fallback": "Reservemodellen moeten verschillend zijn van elkaar en van het hoofdmodel."
     },
     "intro": {
       "what": "Oproepconfiguratie bepaalt HOE het gekozen model wordt aangeroepen: Inspanning, Max. uitvoer tokens en Detailniveau, afhankelijk van de geschatte omvang van elk verzoek.",
@@ -3675,8 +3688,8 @@
       "outputTokensUnit": "aangevraagde uitvoertokens"
     },
     "warning": {
-      "values_nothing_to_propose": "{{policy}} staat in geavanceerde modus, maar geen enkele kolom per niveau heeft een waarde: er is niets om voor te stellen, dus het kiest alleen het niveau.",
-      "values_single_cap": "{{policy}} staat in geavanceerde modus, maar slechts één niveau stelt Max. uitvoer tokens in ({{value}}): het model kan dit niet wijzigen."
+      "values_nothing_to_propose": "{{policy}} staat in geavanceerde modus maar er is geen instelling toegepast: er is niets om voor te stellen en alleen het niveau wordt gekozen.",
+      "values_single_cap": "{{policy}} staat in geavanceerde modus, maar de uitvoerlimiet heeft dezelfde begin- en eindwaarde ({{value}}): het model kan deze niet aanpassen."
     },
     "evidence": "Om te zien dat het werkt, open de oproepen in Gebruik: de oproepdetails tonen het niveau, de bron (Router of profiel) en de instellingen die toegepast of overgeslagen zijn, en de trace-invoer \"router:call-config\" toont hoe het niveau is bepaald.",
     "evidenceLink": "Open de oproepen van deze Router in Gebruik",
@@ -3685,29 +3698,48 @@
       "intro": "Net als het routeringsbeleid vormen deze een geordende lijst: de eerste weegt het zwaarst, de laatste het minst. Al het ingeschakelde beleid wordt parallel uitgevoerd; daarna worden hun antwoorden gecombineerd met dezelfde gewogen score die de routering gebruikt.",
       "type": {
         "tokens": "Invoertokens",
-        "llm": "Klein chatmodel",
-        "decision": "Beslissingsmodel"
+        "decision": "Beslissingsmodel",
+        "llm": "AI-beoordeling"
       },
       "hint": {
-        "tokens": "Mechanisch: telt de geschatte invoertokens tegen de twee onderstaande drempels. Direct, gratis en altijd de veilige basis.",
-        "llm": "Een klein, snel chatmodel leest het verzoek en adviseert de complexiteit. Het kost één extra oproep (zichtbaar in Gebruik en in de trace). Een korte vraag kan toch veel redenering vereisen: dit beleid ziet dat.",
-        "decision": "Een beslissingsmodel (geen chatmodel) classificeert het verzoek. Goedkoper en sneller dan een chatmodel."
+        "decision": "Een beslissingsmodel (geen chatmodel) classificeert het verzoek. Goedkoper en sneller dan een chatmodel.",
+        "tokens": "Mechanisch: telt de geschatte input-tokens tegen de twee onderstaande drempels. Direct, gratis en altijd beschikbaar als veilige basis.",
+        "llm": "Een AI-model leest het verzoek en schat de complexiteit. Het kost één oproep per verzoek; kies daarom een snel, goedkoop model en voeg reservemodellen toe voor het geval het faalt."
       },
       "timeout": "Wacht maximaal (ms)",
       "combine": "Een beleid dat faalt of te laat antwoordt wordt weggelaten: het verzoek wordt nooit geweigerd, en zonder bruikbaar antwoord wordt het niveau op basis van invoertokens gebruikt.",
       "mode": "Geavanceerde modus: het model doet voorstellen voor de waarden",
       "modeHint": {
-        "tier": "Uit: het model kiest het niveau, en de waarden zijn die van de kolommen per niveau hieronder.",
-        "values": "Aan: het model doet ook voorstellen voor Inspanning, Max. uitvoer tokens en Detailniveau, binnen het bereik van de waarden die u in de kolommen per niveau hebt ingevuld. De voorstellen worden, net als het niveau, per positie gecombineerd met die van het andere beleid."
+        "values": "Aan: het model doet ook voorstellen voor Inspanning, Max. uitvoer tokens en Detailniveau, binnen het bereik van de waarden die u in de kolommen per niveau hebt ingevuld. De voorstellen worden, net als het niveau, per positie gecombineerd met die van het andere beleid.",
+        "tier": "Uit: het model kiest alleen het niveau; de toegepaste instellingen zijn degene die hieronder zijn ingeschakeld."
       },
-      "modeRange": "Max. uitvoer tokens tussen {{min}} en {{max}}."
+      "modeRange": "Max. uitvoer tokens tussen {{min}} en {{max}}.",
+      "models": "Modellen (hoofd en reserves)",
+      "timeoutHint": "Totale tijd dat deze regel mag wachten. Deze wordt gedeeld tussen het hoofdmodel en de reserves."
     },
     "mediumFromOutputTokens": "Gemiddeld vanaf (aangevraagde uitvoertokens)",
     "highFromOutputTokens": "Hoog vanaf (aangevraagde uitvoertokens)",
     "outputThresholdUnused": "Niet gebruikt",
     "outputThresholdsHint": "Optioneel. Ze tellen de uitvoertokens die de client vraagt (max. uitvoer tokens): het hogere niveau tussen invoer en uitvoer wint. Laat leeg om alleen de invoertokens te tellen.",
     "howTierOutput": "De uitvoertokens die de client vraagt tellen ook mee ({{rules}} uitvoertokens). Het hogere van de twee niveaus wordt gebruikt.",
-    "valuesCombined": "waarden gecombineerd uit beleid"
+    "valuesCombined": "waarden gecombineerd uit beleid",
+    "apply": {
+      "title": "Wat toepassen",
+      "intro": "Kies welke instellingen de router bij elke oproep instelt. Het niveau dat de regels bepalen (laag, gemiddeld of hoog) bepaalt de waarde; uitgeschakelde instellingen worden niet aangepast.",
+      "setting": "Pas {{setting}} toe",
+      "override": "Vervang de door de client verzonden waarde",
+      "hint": {
+        "effort": "Laag, gemiddeld of hoog: de inspanning volgt het door de regels gekozen niveau.",
+        "maxOutputTokens": "De limiet loopt van de laagste naar de hoogste waarde hieronder naarmate het niveau van laag naar hoog gaat.",
+        "verbosity": "Korte, normale of gedetailleerde antwoorden volgen het door de regels gekozen niveau."
+      },
+      "cap": {
+        "min": "Vanaf (tokens)",
+        "max": "Tot (tokens)"
+      },
+      "custom": "Deze configuratie gebruikt per-niveauwaarden die vóór deze versie zijn ingesteld: {{list}}. Opslaan via het dashboard maakt ze automatisch.",
+      "makeAuto": "Automatisch maken"
+    }
   },
   "privacy": {
     "title": "Privacy",
@@ -3805,7 +3837,8 @@
         "candidate": "Kandidaat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantische intentie"
+        "semantic-intent": "Semantische intentie",
+        "call-config": "Oproepconfiguratie"
       },
       "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

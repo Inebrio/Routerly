@@ -527,6 +527,11 @@
       "previous": "Előző",
       "next": "Következő",
       "pageOf": "{{page}}. oldal a {{totalPages}} oldalból"
+    },
+    "modelFallback": {
+      "hint": "Az első modell a fő. A többi tartalék sorrendben próbálkozik, ha a fő modell meghibásodik vagy túl lassú.",
+      "primary": "fő",
+      "remove": "Modell eltávolítása"
     }
   },
   "profile": {
@@ -3644,6 +3649,13 @@
       "valuesCombined": "Irányelvekből kombinálva",
       "warning": {
         "low_tier_high_effort": "Alacsony szint Erőfeszítés: Magas — alkalmazva, nem blokkolva. Ellenőrizze a haladó mód javaslatait vagy a szint oszlopait."
+      },
+      "attempts": "Próbált modellek",
+      "attemptStatus": {
+        "ok": "válaszolt",
+        "failed": "sikertelen",
+        "timeout": "túl lassú",
+        "skipped": "kihagyva"
       }
     },
     "editProfile": "Profil szerkesztése",
@@ -3653,7 +3665,8 @@
       "duplicate_policy": "Minden irányelv csak egyszer szerepelhet.",
       "policy_model_required": "Válasszon modellt minden engedélyezett modell-alapú irányelvhez.",
       "invalid_policy_timeout": "A várakozási időnek 500 és 60000 ms között kell lennie.",
-      "invalid_policy_mode": "A Haladó mód csak a modell-alapú irányelvekhez érhető el."
+      "invalid_policy_mode": "A Haladó mód csak a modell-alapú irányelvekhez érhető el.",
+      "invalid_policy_fallback": "A tartalék modelleknek különbözőnek kell lenniük egymástól és a fő modelltől."
     },
     "intro": {
       "what": "A hívás konfiguráció eldönti, HOGYAN hívják meg a kiválasztott modellt: Erőfeszítés, Maximális kimeneti tokenek és Részletesség a kérés becsült mérete szerint.",
@@ -3675,8 +3688,8 @@
       "outputTokensUnit": "kért kimeneti tokenek"
     },
     "warning": {
-      "values_nothing_to_propose": "{{policy}} irányelv haladó módban van, de egyetlen szint oszlopban sincs érték: nincs mit javasolni, így csak a szintet választja.",
-      "values_single_cap": "{{policy}} irányelv haladó módban van, de csak egy szint állít be Maximális kimeneti tokeneket ({{value}}): a modell nem tudja megváltoztatni."
+      "values_nothing_to_propose": "{{policy}} fejlett módban van, de nincs alkalmazott beállítás: nincs mit javasolnia, csak a szintet választja.",
+      "values_single_cap": "{{policy}} fejlett módban van, de a kimeneti korlát kezdete és vége megegyezik ({{value}}): a modell nem tudja megváltoztatni."
     },
     "evidence": "Annak megtekintéséhez, hogy működik, nyissa meg a hívásokat a Használatban: a hívás részlete megmutatja a szintet, a forrást (Router vagy profil) és az alkalmazott vagy kihagyott beállításokat, és a nyomkövetési bejegyzés \"router:call-config\" megmutatja, hogyan döntötték el a szintet.",
     "evidenceLink": "Nyissa meg ennek a Routernek a hívásait a Használatban",
@@ -3685,29 +3698,48 @@
       "intro": "Az útválasztási irányelvekhez hasonlóan ezek is rendezett listát alkotnak: az elsőnek van a legnagyobb súlya, az utolsónak a legkisebb. Minden engedélyezett párhuzamosan fut, majd válaszaikat az útválasztásnál használt súlyozott pontozással egyesítik.",
       "type": {
         "tokens": "Bemeneti tokenek",
-        "llm": "Kis csevegő modell",
-        "decision": "Döntési modell"
+        "decision": "Döntési modell",
+        "llm": "AI-értékelés"
       },
       "hint": {
-        "tokens": "Mechanikus: összehasonlítja a becsült bemeneti tokeneket az alábbi két küszöbértékkel. Azonnali, ingyenes és mindig biztonságos alap.",
-        "llm": "Egy kis, gyors csevegő modell elolvassa a kérést és ajánlja az összetettséget. Ez egy extra hívást jelent (látható a Használatban és a nyomkövetésben). Egy rövid kérdésnek mégis sok gondolkodásra lehet szüksége: ezt ez az irányelv érzékeli.",
-        "decision": "Egy döntési modell (nem csevegő modell) osztályozza a kérést. Olcsóbb és gyorsabb, mint a csevegő modell."
+        "decision": "Egy döntési modell (nem csevegő modell) osztályozza a kérést. Olcsóbb és gyorsabb, mint a csevegő modell.",
+        "tokens": "Mechanikus: a becsült bemeneti tokeneket a két alábbi küszöbértékhez méri. Azonnali, ingyenes és mindig elérhető biztonsági alapként.",
+        "llm": "Egy AI modell elolvassa a kérést és megbecsüli a bonyolultságát. Ez kérésenként egy hívásba kerül, ezért válassz gyors, olcsó modellt; adj hozzá tartalékokat, ha hibázna."
       },
       "timeout": "Maximum várakozás (ms)",
       "combine": "Egy olyan irányelv, amely hibázik vagy túl későn válaszol, ki lesz hagyva: a kérés soha nem lesz sikertelen, és ha nincs használható válasz, a bemeneti-token szerinti szintet használjuk.",
       "mode": "Haladó mód: a modell javasolja az értékeket",
       "modeHint": {
-        "tier": "Ki: a modell kiválasztja a szintet, és az értékek a lentebb lévő szint oszlopai.",
-        "values": "Be: a modell továbbá javasolja az Erőfeszítést, a Maximális kimeneti tokeneket és a Részletességet is, a szintoszlopokban megadott értéktartományon belül. A javaslatokat pozíciónként kombinálják a többi irányelvvel, ahogy a szinteket is."
+        "values": "Be: a modell továbbá javasolja az Erőfeszítést, a Maximális kimeneti tokeneket és a Részletességet is, a szintoszlopokban megadott értéktartományon belül. A javaslatokat pozíciónként kombinálják a többi irányelvvel, ahogy a szinteket is.",
+        "tier": "Kikapcsolva: a modell csak a szintet választja; az alkalmazott beállítások azok, amelyeket alul kapcsolnak be."
       },
-      "modeRange": "Maximális kimeneti tokenek {{min}} és {{max}} között."
+      "modeRange": "Maximális kimeneti tokenek {{min}} és {{max}} között.",
+      "models": "Modellek (fő és tartalékok)",
+      "timeoutHint": "Ennyi ideig várhat összesen ez a szabály. Megosztva a fő modell és a tartalékok között."
     },
     "mediumFromOutputTokens": "Közepes innen (kért kimeneti tokenek)",
     "highFromOutputTokens": "Magas innen (kért kimeneti tokenek)",
     "outputThresholdUnused": "Nem használva",
     "outputThresholdsHint": "Opcionális. Számolják a kliens által kért kimeneti tokeneket (maximális tokenek): a bemenet és kimenet közül a magasabb szint érvényesül. Hagyja üresen, ha csak a bemeneti tokeneket akarja számolni.",
     "howTierOutput": "A kliens által kért kimeneti tokenek is számítanak ({{rules}} kimeneti tokenek). A két szint közül a magasabbat használjuk.",
-    "valuesCombined": "Irányelvekből kombinált értékek"
+    "valuesCombined": "Irányelvekből kombinált értékek",
+    "apply": {
+      "title": "Mit alkalmazzon",
+      "intro": "Válaszd ki, mely beállításokat állítja a router hívásonként. A szabályok által kiválasztott szint (alacsony, közepes vagy magas) határozza meg az értéket; a kikapcsolt beállításokat nem módosítja.",
+      "setting": "Alkalmaz {{setting}}",
+      "override": "A kliens által küldött érték felülírása",
+      "hint": {
+        "effort": "Alacsony, közepes vagy magas erőfeszítés a szabályok által meghatározott szintet követi.",
+        "maxOutputTokens": "A korlát az alábbi minimum és maximum érték között változik, amikor a szint alacsonyról magasra emelkedik.",
+        "verbosity": "Rövid, normál vagy részletes válaszok a szabályok által választott szintet követik."
+      },
+      "cap": {
+        "min": "Minimum (tokenek)",
+        "max": "Maximum (tokenek)"
+      },
+      "custom": "Ez a konfiguráció korábban beállított, szintenkénti értékeket használ: {{list}}. Az irányítópulton történő mentés automatikussá teszi őket.",
+      "makeAuto": "Automatizálás"
+    }
   },
   "privacy": {
     "title": "Adatvédelem",
@@ -3805,7 +3837,8 @@
         "candidate": "Jelölt",
         "routing-llm": "Routing LLM",
         "guardrail": "Védősín",
-        "semantic-intent": "Szemantikai szándék"
+        "semantic-intent": "Szemantikai szándék",
+        "call-config": "Hívás konfiguráció"
       },
       "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

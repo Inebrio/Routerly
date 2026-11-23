@@ -15,13 +15,15 @@ interface ModelFallbackListProps {
   keepOne?: boolean;
   /** Test id prefix. */
   testId?: string;
+  /** DOM id prefix of each row (`<prefix>-<index>`), for deep links and tests. */
+  rowIdPrefix?: string;
 }
 
 /**
  * One product, one fallback list (ROUT-865): the main model plus reserves, ordered, used by every function that
  * asks a model (routing AI, semantic intent, call configuration, rewriting). Drag or up/down to change the order.
  */
-export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled, keepOne = true, testId = 'model-fallback' }: ModelFallbackListProps) {
+export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled, keepOne = true, testId = 'model-fallback', rowIdPrefix }: ModelFallbackListProps) {
   const { t } = useTranslation();
   const free = options.filter(o => !ids.includes(o)).sort((a, b) => a.localeCompare(b));
   const rows = ids.map((id, i) => ({ id, i }));
@@ -35,7 +37,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
         disabled={!!disabled}
         onChange={next => onChange(next.map(r => r.id))}
         renderItem={({ id, i }) => (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div {...(rowIdPrefix ? { id: `${rowIdPrefix}-${i}` } : {})} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <SearchableSelect
               options={[...options.filter(o => o === id || !ids.includes(o))].sort((a, b) => a.localeCompare(b)).map(value => ({ value, label: value }))}
               value={id}

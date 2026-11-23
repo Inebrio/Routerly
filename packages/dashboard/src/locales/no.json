@@ -527,6 +527,11 @@
       "previous": "Forrige",
       "next": "Neste",
       "pageOf": "Side {{page}} av {{totalPages}}"
+    },
+    "modelFallback": {
+      "hint": "Den første modellen er hovedmodellen. De andre er reserver og prøves i rekkefølge hvis hovedmodellen feiler eller er for treg.",
+      "primary": "hoved",
+      "remove": "Fjern modell"
     }
   },
   "profile": {
@@ -3644,6 +3649,13 @@
       "valuesCombined": "Kombinert fra reglene",
       "warning": {
         "low_tier_high_effort": "Nivå Lav med Innsats Høy: brukt, ikke blokkert. Sjekk forslagene i avansert modus eller nivåkolonnene."
+      },
+      "attempts": "Modeller prøvd",
+      "attemptStatus": {
+        "ok": "besvart",
+        "failed": "feilet",
+        "timeout": "for treg",
+        "skipped": "hoppet over"
       }
     },
     "editProfile": "Rediger profil",
@@ -3653,7 +3665,8 @@
       "duplicate_policy": "Hver regel kan bare forekomme én gang.",
       "policy_model_required": "Velg en modell for hver aktiv modellbaserte regel.",
       "invalid_policy_timeout": "Ventetiden må være mellom 500 og 60000 ms.",
-      "invalid_policy_mode": "Avansert modus er kun tilgjengelig for modellbaserte regler."
+      "invalid_policy_mode": "Avansert modus er kun tilgjengelig for modellbaserte regler.",
+      "invalid_policy_fallback": "Reservemodeller må være forskjellige fra hverandre og fra hovedmodellen."
     },
     "intro": {
       "what": "Samtalekonfigurasjon bestemmer HVORDAN den valgte modellen kalles: Innsats, Maks utdata-tokens og Detaljnivå, i henhold til den estimerte størrelsen på hver forespørsel.",
@@ -3675,8 +3688,8 @@
       "outputTokensUnit": "etterspurte utdata-tokens"
     },
     "warning": {
-      "values_nothing_to_propose": "{{policy}} er i avansert modus, men ingen nivåkolonne har en verdi: det er ingenting å foreslå, så den velger bare nivået.",
-      "values_single_cap": "{{policy}} er i avansert modus, men bare ett nivå setter maks utdata-tokens ({{value}}): modellen kan ikke endre det."
+      "values_nothing_to_propose": "{{policy}} er i avansert modus, men ingen innstilling er brukt: den har ingenting å foreslå og velger bare nivået.",
+      "values_single_cap": "{{policy}} er i avansert modus, men utdata-grensen har samme start og slutt ({{value}}): modellen kan ikke endre den."
     },
     "evidence": "For å se at det fungerer, åpne anropene i Bruk: anropsdetaljen viser nivået, kilden (Router eller profil) og hvilke innstillinger som ble brukt eller hoppet over, og sporoppføringen \"router:call-config\" viser hvordan nivået ble avgjort.",
     "evidenceLink": "Åpne denne Routerens anrop i Bruk",
@@ -3685,29 +3698,48 @@
       "intro": "Som rutingsreglene danner disse en ordnet liste: den første veier mest, den siste minst. Alle de aktiverte kjører parallelt, og svarene deres kombineres med samme vektede poengberegning som rutingen bruker.",
       "type": {
         "tokens": "Inndata-tokens",
-        "llm": "Liten chatmodell",
-        "decision": "Beslutningsmodell"
+        "decision": "Beslutningsmodell",
+        "llm": "AI-vurdering"
       },
       "hint": {
-        "tokens": "Mekanisk: teller estimerte inndata-tokens mot de to tersklene nedenfor. Øyeblikkelig, gratis, og alltid det sikre grunnlaget.",
-        "llm": "En liten, rask chatmodell leser forespørselen og anbefaler kompleksiteten. Den koster ett ekstra kall (synlig i Bruk og i sporet). Et kort spørsmål kan fortsatt trenge mye resonnering: denne regelen ser det.",
-        "decision": "En beslutningsmodell (ikke en chatmodell) klassifiserer forespørselen. Billigere og raskere enn en chatmodell."
+        "decision": "En beslutningsmodell (ikke en chatmodell) klassifiserer forespørselen. Billigere og raskere enn en chatmodell.",
+        "tokens": "Mekanisk: teller de estimerte inndata-tokenene mot de to tersklene nedenfor. Umiddelbar, gratis og alltid tilgjengelig som en sikker base.",
+        "llm": "En AI-modell leser forespørselen og estimerer kompleksiteten. Dette koster ett kall per forespørsel, så velg en rask og rimelig modell; legg til reserver i tilfelle den feiler."
       },
       "timeout": "Vent maks (ms)",
       "combine": "En regel som feiler eller svarer for sent blir utelatt: forespørselen mislykkes aldri, og uten brukbart svar brukes nivået basert på inndata-tokens.",
       "mode": "Avansert modus: modellen foreslår verdiene",
       "modeHint": {
-        "tier": "Av: modellen velger nivået, og verdiene er de i nivåkolonnene nedenfor.",
-        "values": "På: modellen foreslår også Innsats, Maks utdata-tokens og Detaljnivå, innenfor området av verdier du fylte i nivåkolonnene. Forslagene kombineres med de andre reglene etter posisjon, på samme måte som nivået."
+        "values": "På: modellen foreslår også Innsats, Maks utdata-tokens og Detaljnivå, innenfor området av verdier du fylte i nivåkolonnene. Forslagene kombineres med de andre reglene etter posisjon, på samme måte som nivået.",
+        "tier": "Av: modellen velger bare nivået, og de innstillingene som brukes er de som er slått på nedenfor."
       },
-      "modeRange": "Maks utdata-tokens mellom {{min}} og {{max}}."
+      "modeRange": "Maks utdata-tokens mellom {{min}} og {{max}}.",
+      "models": "Modeller (hoved og reserver)",
+      "timeoutHint": "Total tid denne regelen kan vente. Den deles mellom hovedmodellen og reserver."
     },
     "mediumFromOutputTokens": "Middels fra (etterspurte utdata-tokens)",
     "highFromOutputTokens": "Høy fra (etterspurte utdata-tokens)",
     "outputThresholdUnused": "Ikke brukt",
     "outputThresholdsHint": "Valgfritt. De teller utdata-tokens klienten ber om (maks tokens): det høyeste nivået mellom inndata og utdata vinner. La stå tomt for å telle kun inndata-tokens.",
     "howTierOutput": "Utdata-tokens klienten ber om teller også ({{rules}} utdata-tokens). Det høyeste av de to nivåene brukes.",
-    "valuesCombined": "verdier kombinert fra reglene"
+    "valuesCombined": "verdier kombinert fra reglene",
+    "apply": {
+      "title": "Hva som skal brukes",
+      "intro": "Velg hvilke innstillinger routeren setter for hvert kall. Nivået reglene bestemmer (lavt, middels eller høyt) velger verdien; innstillinger som er slått av blir ikke endret.",
+      "setting": "Bruk {{setting}}",
+      "override": "Erstatt verdien sendt av klienten",
+      "hint": {
+        "effort": "Lav, middels eller høy innsats følger nivået reglene bestemmer.",
+        "maxOutputTokens": "Taket går fra laveste til høyeste verdi under når nivået går fra lavt til høyt.",
+        "verbosity": "Korte, normale eller detaljerte svar følger nivået reglene bestemmer."
+      },
+      "cap": {
+        "min": "Fra (tokener)",
+        "max": "Til (tokener)"
+      },
+      "custom": "Denne konfigurasjonen bruker per-nivå-verdier satt før denne versjonen: {{list}}. Å lagre fra dashbordet gjør dem automatiske.",
+      "makeAuto": "Gjør automatisk"
+    }
   },
   "privacy": {
     "title": "Personvern",
@@ -3805,7 +3837,8 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantisk intensjon"
+        "semantic-intent": "Semantisk intensjon",
+        "call-config": "Anropskonfigurasjon"
       },
       "passthrough": "Passthrough videresending er aldri kvalifisert mens personvernkrav er aktive: det bruker klientens egne legitimasjon, så Routerly kan ikke vite dens plan, region eller lagring. Kun denne routerens egne modeller er kvalifisert.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

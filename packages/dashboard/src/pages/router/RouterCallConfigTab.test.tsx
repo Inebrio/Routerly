@@ -26,7 +26,7 @@ const mockUseAuth = vi.mocked(useAuth);
 const setRouter = vi.fn();
 
 const base = { id: 'r1', name: 'Test', kind: 'router', models: [{ modelId: 'openai/gpt-4o' }] };
-const withCfg = { ...base, callConfig: { enabled: true, tiers: { low: { effort: 'low' }, high: { effort: 'high' } } } };
+const withCfg = { ...base, callConfig: { enabled: true, tiers: { low: { effort: 'low' }, medium: { effort: 'medium' }, high: { effort: 'high' } } } };
 
 function renderTab(router: Record<string, unknown>) {
   function Wrapper() { return <Outlet context={{ router, setRouter }} />; }
@@ -61,23 +61,27 @@ describe('RouterCallConfigTab (ROUT-841)', () => {
     renderTab(withCfg);
     const save = screen.getByRole('button', { name: /save call settings/i });
     expect(save).toBeDisabled();
-    fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '2048' } });
+    fireEvent.click(screen.getByRole('switch', { name: 'Apply Verbosity' }));
     await userEvent.click(save);
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
-    expect(mockUpdate).toHaveBeenCalledWith('r1', { name: 'Test', models: base.models, callConfig: { enabled: true, tiers: { low: { effort: 'low', maxOutputTokens: 2048 }, high: { effort: 'high' } } } });
+    expect(mockUpdate).toHaveBeenCalledWith('r1', { name: 'Test', models: base.models, callConfig: { enabled: true, tiers: { low: { effort: 'low', verbosity: 'low' }, medium: { effort: 'medium', verbosity: 'medium' }, high: { effort: 'high', verbosity: 'high' } } } });
     expect(setRouter).toHaveBeenCalled();
   });
 
-  it('shows the preview with the tier a request falls in, and warns on low tier + effort high', async () => {
+  it('shows the preview with the tier a request falls in', async () => {
     renderTab(withCfg);
     expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('1000 tokens is Tier Low');
     expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Effort low');
     fireEvent.change(screen.getByLabelText('Input tokens of the example request'), { target: { value: '20000' } });
     expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier High');
-    expect(screen.queryByTestId('call-config-incoherent')).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Low Effort'), { target: { value: 'high' } });
-    expect(screen.getByTestId('call-config-incoherent')).toHaveTextContent(/Low tier asks for effort High/);
-    // non blocking: save still works
+  });
+
+  it('a config with per-level values saved before shows the notice and can be made automatic, then saved', async () => {
+    renderTab({ ...base, callConfig: { enabled: true, tiers: { low: { effort: 'high' }, high: { effort: 'high' } } } });
+    expect(screen.getByTestId('call-config-custom')).toHaveTextContent('Effort');
+    fireEvent.click(screen.getByRole('button', { name: 'Make automatic' }));
+    expect(screen.queryByTestId('call-config-custom')).not.toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Apply Effort' })).toBeChecked();
     expect(screen.getByRole('button', { name: /save call settings/i })).not.toBeDisabled();
   });
 

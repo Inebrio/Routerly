@@ -527,6 +527,11 @@
       "previous": "Edellinen",
       "next": "Seuraava",
       "pageOf": "Sivu {{page}} / {{totalPages}}"
+    },
+    "modelFallback": {
+      "hint": "Ensimmäinen malli on ensisijainen. Muut ovat varalla, ja niitä kokeillaan järjestyksessä, jos ensisijainen epäonnistuu tai on liian hidas.",
+      "primary": "ensisijainen",
+      "remove": "Poista malli"
     }
   },
   "profile": {
@@ -3644,6 +3649,13 @@
       "valuesCombined": "Yhdistetty käytännöistä",
       "warning": {
         "low_tier_high_effort": "Taso Matala panostuksella Korkea: sovellettu, ei estetty. Tarkista edistyneen tilan ehdotukset tai tasosarakkeet."
+      },
+      "attempts": "Yritetyt mallit",
+      "attemptStatus": {
+        "ok": "vastasi",
+        "failed": "epäonnistui",
+        "timeout": "liian hidas",
+        "skipped": "ohitettu"
       }
     },
     "editProfile": "Muokkaa profiilia",
@@ -3653,7 +3665,8 @@
       "duplicate_policy": "Jokainen käytäntö voi esiintyä vain kerran.",
       "policy_model_required": "Valitse malli jokaiselle käytössä olevalle mallipohjaiselle käytännölle.",
       "invalid_policy_timeout": "Odotusaika on oltava välillä 500–60000 ms.",
-      "invalid_policy_mode": "Edistynyt tila on käytettävissä vain mallipohjaisille käytännöille."
+      "invalid_policy_mode": "Edistynyt tila on käytettävissä vain mallipohjaisille käytännöille.",
+      "invalid_policy_fallback": "Varamallien on oltava erilaisia toisistaan ja myös ensisijaisesta mallista."
     },
     "intro": {
       "what": "Puhelun asetukset päättävät, MITEN valittua mallia kutsutaan: Panostus, Suurin ulostulotokeneiden määrä ja Yksityiskohtaisuus arvioidun pyynnön koon mukaan.",
@@ -3675,8 +3688,8 @@
       "outputTokensUnit": "pyydetyt ulostulotokenit"
     },
     "warning": {
-      "values_nothing_to_propose": "{{policy}} on edistyneessä tilassa, mutta yksikään tasosarake ei sisällä arvoa: ei ole mitään ehdotettavaa, joten se valitsee vain tason.",
-      "values_single_cap": "{{policy}} on edistyneessä tilassa, mutta vain yksi taso asettaa suurimman ulostulotokeneiden määrän ({{value}}): malli ei voi muuttaa sitä."
+      "values_nothing_to_propose": "{{policy}} on edistyneessä tilassa, mutta sille ei ole määritelty asetuksia: se ei voi ehdottaa arvoja, vaan vain valitsee tason.",
+      "values_single_cap": "{{policy}} on edistyneessä tilassa, mutta ulostulon raja alkaa ja päättyy samaan arvoon ({{value}}), joten malli ei voi muuttaa sitä."
     },
     "evidence": "Todistaaksesi, että se toimii, avaa kutsut kohdasta Käyttö: kutsun tiedoissa näytetään taso, lähde (reititin tai profiili) ja sovelletut tai ohitetut asetukset, ja jäljityskirjausmerkintä \"router:call-config\" näyttää, miten taso päätettiin.",
     "evidenceLink": "Avaa tämän reitittimen kutsut kohdassa Käyttö",
@@ -3685,29 +3698,48 @@
       "intro": "Kuten reitityskäytännöt, nämä muodostavat järjestetyn listan: ensimmäinen painaa eniten, viimeinen vähiten. Kaikki käytössä olevat suoritetaan rinnakkain, ja niiden vastaukset yhdistetään samalla painotetulla pisteytyksellä, jota reititys käyttää.",
       "type": {
         "tokens": "Syöttötokenit",
-        "llm": "Pieni keskustelumalli",
-        "decision": "Päätösmalli"
+        "decision": "Päätösmalli",
+        "llm": "tekoälyarviointi"
       },
       "hint": {
-        "tokens": "Mekaaninen: laskee arvioidut syöttötokenit alla olevia kahta kynnystä vastaan. Välitön, ilmainen ja aina turvallinen perusta.",
-        "llm": "Pieni, nopea keskustelumalli lukee pyynnön ja suosittelee monimutkaisuutta. Se aiheuttaa yhden lisäkutsun (näkyy Käytössä ja jäljityksessä). Lyhyt kysymys voi silti tarvita paljon päättelyä: tämä käytäntö huomaa sen.",
-        "decision": "Päätösmalli (ei keskustelumalli) luokittelee pyynnön. Halvempi ja nopeampi kuin keskustelumalli."
+        "decision": "Päätösmalli (ei keskustelumalli) luokittelee pyynnön. Halvempi ja nopeampi kuin keskustelumalli.",
+        "tokens": "Mekaaninen: laskee arvioidut syötteen tokenit alla olevia kahta kynnystä vastaan. Välitön, ilmainen ja aina käytettävissä turvallisena perustana.",
+        "llm": "Tekoälymalli lukee pyynnön ja arvioi sen monimutkaisuuden. Se vaatii yhden kutsun per pyyntö, joten valitse nopea ja edullinen malli; lisää varamalleja virhetilanteiden varalta."
       },
       "timeout": "Odota enintään (ms)",
       "combine": "Käytäntö, joka epäonnistuu tai vastaa liian myöhään, jätetään pois: pyyntöä ei koskaan epäonnistuteta, ja jos ei ole käytettävää vastausta, käytetään syöttötoken-tasoa.",
       "mode": "Edistynyt tila: malli ehdottaa arvoja",
       "modeHint": {
-        "tier": "Pois päältä: malli valitsee tason, ja arvot tulevat alla olevista tasosarakkeista.",
-        "values": "Päällä: malli ehdottaa myös Panostusta, Suurinta ulostulotokeneiden määrää ja Yksityiskohtaisuutta niiden arvojen rajoissa, jotka olet täyttänyt tasosarakkeisiin. Ehdotukset yhdistetään muiden käytäntöjen ehdotuksiin sijoituksen mukaan, kuten tason kanssa."
+        "values": "Päällä: malli ehdottaa myös Panostusta, Suurinta ulostulotokeneiden määrää ja Yksityiskohtaisuutta niiden arvojen rajoissa, jotka olet täyttänyt tasosarakkeisiin. Ehdotukset yhdistetään muiden käytäntöjen ehdotuksiin sijoituksen mukaan, kuten tason kanssa.",
+        "tier": "Pois päältä: malli vain valitsee tason, ja käytössä ovat alla kytketyt asetukset."
       },
-      "modeRange": "Suurin ulostulotokeneiden määrä välillä {{min}}–{{max}}."
+      "modeRange": "Suurin ulostulotokeneiden määrä välillä {{min}}–{{max}}.",
+      "models": "Mallit (ensisijainen ja varamallit)",
+      "timeoutHint": "Säännön sallima enimmäisaika. Se jaetaan ensisijaisen mallin ja varamallien kesken."
     },
     "mediumFromOutputTokens": "Keskitaso alkaen (pyydetyt ulostulotokenit)",
     "highFromOutputTokens": "Korkea alkaen (pyydetyt ulostulotokenit)",
     "outputThresholdUnused": "Ei käytössä",
     "outputThresholdsHint": "Valinnainen. Ne laskevat asiakkaan pyytämät ulostulotokenit (enintään pyydetyt tokenit): syötteen ja ulostulon korkeampi taso voittaa. Jätä tyhjäksi, jos haluat laskea vain syötteen tokenit.",
     "howTierOutput": "Asiakkaan pyytämät ulostulotokenit lasketaan myös ({{rules}} ulostulotokenit). Suurempi näistä kahdesta tasosta käytetään.",
-    "valuesCombined": "arvot yhdistetty käytännöistä"
+    "valuesCombined": "arvot yhdistetty käytännöistä",
+    "apply": {
+      "title": "Sovellettavat asetukset",
+      "intro": "Valitse, mitkä asetukset reititin asettaa jokaisella kutsulla. Sääntöjen valitsema taso (matala, keskitaso tai korkea) määrää arvon; pois päältä jätettyjä asetuksia ei kosketa.",
+      "setting": "Sovella {{setting}}",
+      "override": "Korvaa asiakkaan lähettämä arvo",
+      "hint": {
+        "effort": "Matala, keskitaso tai korkea työmäärä seuraa sääntöjen valitsemaa tasoa.",
+        "maxOutputTokens": "Raja vaihtelee alla olevien pienimmän ja suurimman arvon välillä, kun taso muuttuu matalasta korkeaan.",
+        "verbosity": "Lyhyet, normaalit tai yksityiskohtaiset vastaukset seuraavat sääntöjen valitsemaa tasoa."
+      },
+      "cap": {
+        "min": "Alkaen (tokenia)",
+        "max": "Asti (tokenia)"
+      },
+      "custom": "Tämä kokoonpano käyttää aiemmin asetettuja tasonkohtaisia arvoja: {{list}}. Kojelaudalta tallentaessa ne otetaan käyttöön automaattisesti.",
+      "makeAuto": "Tee automaattiseksi"
+    }
   },
   "privacy": {
     "title": "Tietosuoja",
@@ -3805,7 +3837,8 @@
         "candidate": "Ehdokas",
         "routing-llm": "Reitityksen LLM",
         "guardrail": "Turvareuna",
-        "semantic-intent": "Semanttinen tarkoitus"
+        "semantic-intent": "Semanttinen tarkoitus",
+        "call-config": "Kutsun määritys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

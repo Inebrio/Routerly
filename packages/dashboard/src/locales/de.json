@@ -527,6 +527,11 @@
       "previous": "Zurück",
       "next": "Weiter",
       "pageOf": "Seite {{page}} von {{totalPages}}"
+    },
+    "modelFallback": {
+      "hint": "Das erste Modell ist das Hauptmodell. Die anderen sind Reserven, die der Reihe nach ausprobiert werden, falls das Hauptmodell ausfällt oder zu langsam ist.",
+      "primary": "Hauptmodell",
+      "remove": "Modell entfernen"
     }
   },
   "profile": {
@@ -3644,6 +3649,13 @@
       "valuesCombined": "Kombiniert aus den Richtlinien",
       "warning": {
         "low_tier_high_effort": "Stufe Niedrig mit Aufwand Hoch: angewendet, nicht blockiert. Prüfen Sie die Vorschläge im Erweiterten Modus oder die Spalten der Stufen."
+      },
+      "attempts": "Versuchte Modelle",
+      "attemptStatus": {
+        "ok": "beantwortet",
+        "failed": "fehlgeschlagen",
+        "timeout": "zu langsam",
+        "skipped": "übersprungen"
       }
     },
     "editProfile": "Profil bearbeiten",
@@ -3653,7 +3665,8 @@
       "duplicate_policy": "Jede Richtlinie darf nur einmal vorkommen.",
       "policy_model_required": "Wählen Sie für jede aktivierte modellbasierte Richtlinie ein Modell.",
       "invalid_policy_timeout": "Die Wartezeit muss zwischen 500 und 60000 ms liegen.",
-      "invalid_policy_mode": "Der erweiterte Modus ist nur für modellbasierte Richtlinien verfügbar."
+      "invalid_policy_mode": "Der erweiterte Modus ist nur für modellbasierte Richtlinien verfügbar.",
+      "invalid_policy_fallback": "Reserve-Modelle müssen sich voneinander und vom Hauptmodell unterscheiden."
     },
     "intro": {
       "what": "Die Aufrufkonfiguration entscheidet WIE das gewählte Modell aufgerufen wird: Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit, abhängig von der geschätzten Größe jeder Anfrage.",
@@ -3675,8 +3688,8 @@
       "outputTokensUnit": "angeforderte Ausgabe-Tokens"
     },
     "warning": {
-      "values_nothing_to_propose": "{{policy}} ist im erweiterten Modus, aber keine Stufen-Spalte hat einen Wert: es gibt nichts vorzuschlagen, daher wird nur die Stufe gewählt.",
-      "values_single_cap": "{{policy}} ist im erweiterten Modus, aber nur eine Stufe legt Max. Ausgabe-Tokens fest ({{value}}): das Modell kann es nicht ändern."
+      "values_nothing_to_propose": "{{policy}} ist im erweiterten Modus, aber es wurde keine Einstellung angewendet: es hat nichts vorzuschlagen und wählt nur die Stufe.",
+      "values_single_cap": "{{policy}} ist im erweiterten Modus, aber das Ausgabelimit hat denselben Anfangs- und Endwert ({{value}}): das Modell kann es nicht ändern."
     },
     "evidence": "Um zu sehen, dass es funktioniert, öffnen Sie die Aufrufe in Nutzung: die Aufrufdetails zeigen die Stufe, die Quelle (Router oder Profil) und die angewendeten oder übersprungenen Einstellungen, und der Trace-Eintrag \"router:call-config\" zeigt, wie die Stufe entschieden wurde.",
     "evidenceLink": "Öffnen Sie die Aufrufe dieses Routers in Nutzung",
@@ -3685,29 +3698,48 @@
       "intro": "Wie die Routing-Richtlinien bilden diese eine geordnete Liste: die erste wiegt am stärksten, die letzte am wenigsten. Alle aktivierten werden parallel ausgeführt, dann werden ihre Antworten mit derselben gewichteten Bewertung kombiniert, die das Routing verwendet.",
       "type": {
         "tokens": "Eingabe-Tokens",
-        "llm": "Kleines Chat-Modell",
-        "decision": "Entscheidungsmodell"
+        "decision": "Entscheidungsmodell",
+        "llm": "KI-Einschätzung"
       },
       "hint": {
-        "tokens": "Mechanisch: zählt die geschätzten Eingabe-Tokens gegenüber den beiden unten stehenden Schwellenwerten. Sofort, kostenlos und immer die sichere Basis.",
-        "llm": "Ein kleines, schnelles Chat-Modell liest die Anfrage und empfiehlt die Komplexität. Es kostet einen zusätzlichen Aufruf (sichtbar in Nutzung und im Trace). Eine kurze Frage kann trotzdem viel Denkaufwand benötigen: diese Richtlinie erkennt das.",
-        "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell."
+        "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell.",
+        "tokens": "Mechanisch: zählt die geschätzten Eingabetokens gegen die beiden untenstehenden Schwellenwerte. Sofort, kostenlos und immer als sichere Basis verfügbar.",
+        "llm": "Ein KI-Modell liest die Anfrage und schätzt ihre Komplexität. Es kostet einen Aufruf pro Anfrage, wähle also ein schnelles, kostengünstiges Modell; füge Reserven hinzu für den Fall, dass es fehlschlägt."
       },
       "timeout": "Maximale Wartezeit (ms)",
       "combine": "Eine Richtlinie, die fehlschlägt oder zu spät antwortet, bleibt außen vor: die Anfrage wird niemals fehlschlagen, und ohne verwertbare Antwort wird die Stufe anhand der Eingabe-Tokens verwendet.",
       "mode": "Erweiterter Modus: das Modell schlägt die Werte vor",
       "modeHint": {
-        "tier": "Aus: das Modell wählt die Stufe, und die Werte sind die der Stufen-Spalten unten.",
-        "values": "Ein: das Modell schlägt zusätzlich Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit vor, innerhalb des Bereichs der Werte, die Sie in den Stufen-Spalten eingetragen haben. Die Vorschläge werden positionsabhängig mit den anderen Richtlinien kombiniert, wie die Stufe."
+        "values": "Ein: das Modell schlägt zusätzlich Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit vor, innerhalb des Bereichs der Werte, die Sie in den Stufen-Spalten eingetragen haben. Die Vorschläge werden positionsabhängig mit den anderen Richtlinien kombiniert, wie die Stufe.",
+        "tier": "Aus: Das Modell wählt nur die Stufe, und die angewendeten Einstellungen sind die unten aktivierten."
       },
-      "modeRange": "Max. Ausgabe-Tokens zwischen {{min}} und {{max}}."
+      "modeRange": "Max. Ausgabe-Tokens zwischen {{min}} und {{max}}.",
+      "models": "Modelle (Haupt- und Reservemodelle)",
+      "timeoutHint": "Gesamtzeit, die diese Regel warten darf. Sie wird zwischen dem Hauptmodell und den Reserven geteilt."
     },
     "mediumFromOutputTokens": "Mittel ab (angeforderte Ausgabe-Tokens)",
     "highFromOutputTokens": "Hoch ab (angeforderte Ausgabe-Tokens)",
     "outputThresholdUnused": "Nicht verwendet",
     "outputThresholdsHint": "Optional. Sie zählen die vom Client angefragten Ausgabe-Tokens (maximale Tokens): die höhere Stufe zwischen Eingabe und Ausgabe gewinnt. Leer lassen, um nur die Eingabe-Tokens zu zählen.",
     "howTierOutput": "Die vom Client angefragten Ausgabe-Tokens zählen ebenfalls ({{rules}} Ausgabe-Tokens). Es wird die höhere der beiden Stufen verwendet.",
-    "valuesCombined": "Werte aus den Richtlinien kombiniert"
+    "valuesCombined": "Werte aus den Richtlinien kombiniert",
+    "apply": {
+      "title": "Anzuwendende Einstellungen",
+      "intro": "Wähle aus, welche Einstellungen der Router bei jedem Aufruf setzt. Die von den Regeln gewählte Stufe (niedrig, mittel oder hoch) bestimmt den Wert; deaktivierte Einstellungen werden nicht verändert.",
+      "setting": "{{setting}} anwenden",
+      "override": "Den vom Client gesendeten Wert ersetzen",
+      "hint": {
+        "effort": "Geringer, mittlerer oder hoher Aufwand folgt der von den Regeln gewählten Stufe.",
+        "maxOutputTokens": "Das Limit bewegt sich vom unten angegebenen niedrigsten bis zum höchsten Wert, wenn die Stufe von niedrig zu hoch wechselt.",
+        "verbosity": "Kurze, normale oder detaillierte Antworten folgen der von den Regeln gewählten Stufe."
+      },
+      "cap": {
+        "min": "Von (Tokens)",
+        "max": "Bis (Tokens)"
+      },
+      "custom": "Diese Konfiguration verwendet pro Stufe voreingestellte Werte aus früheren Versionen: {{list}}. Beim Speichern im Dashboard werden sie automatisch übernommen.",
+      "makeAuto": "Automatisieren"
+    }
   },
   "privacy": {
     "title": "Datenschutz",
@@ -3805,7 +3837,8 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Schutzregel",
-        "semantic-intent": "Semantische Absicht"
+        "semantic-intent": "Semantische Absicht",
+        "call-config": "Aufrufkonfiguration"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
