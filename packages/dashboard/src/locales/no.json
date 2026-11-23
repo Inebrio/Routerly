@@ -2131,13 +2131,6 @@
         "loadFailed": "Kunne ikke laste forbindelser",
         "deleteFailed": "Kunne ikke slette forbindelse"
       },
-      "columns": {
-        "label": "Etikett",
-        "provider": "Leverandør",
-        "endpoint": "Sluttpunkt",
-        "status": "Status",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Aktivert",
         "disabled": "Deaktivert"

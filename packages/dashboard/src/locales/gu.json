@@ -2131,13 +2131,6 @@
         "loadFailed": "કનેક્શન્સ લોડ નિષ્ફળ",
         "deleteFailed": "કનેક્શન દૂર કરવું નિષ્ફળ"
       },
-      "columns": {
-        "label": "લેબલ",
-        "provider": "પ્રદાતા",
-        "endpoint": "એન્ડપોઇન્ટ",
-        "status": "સ્થિતિ",
-        "models": "Models"
-      },
       "status": {
         "enabled": "સક્ષમ",
         "disabled": "અક્ષમ"

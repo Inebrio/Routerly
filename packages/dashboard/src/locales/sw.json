@@ -2131,13 +2131,6 @@
         "loadFailed": "Kushindwa kupakia muunganisho",
         "deleteFailed": "Kushindwa kufuta muunganisho"
       },
-      "columns": {
-        "label": "Lebo",
-        "provider": "Mtoa Huduma",
-        "endpoint": "Ncha",
-        "status": "Hali",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Inatumiwa",
         "disabled": "Imezuiliwa"

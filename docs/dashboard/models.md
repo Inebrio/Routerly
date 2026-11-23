@@ -7,7 +7,7 @@ sidebar_position: 3
 
 The Models page is the cross-provider view for **selecting and changing several models together**, whichever provider they belong to (enable or disable many at once, filter by provider, connection and status, compare prices and health). It does not hold per-model actions: you add, edit, clone, test, verify and delete a single model from its provider page (**Providers**, then the connection). Both views list the same models, so there is one place for each action. All models registered become available in router routing configurations.
 
-Health status is shown inline in the same table as configuration -- no separate tab is needed.
+Health status is shown inline in the same table as configuration. The **Health** tab (`/dashboard/models?tab=health`) adds the per-model health detail and the resilience reset.
 
 ---
 
@@ -47,7 +47,7 @@ Rows are not clickable and carry no action buttons; the model id is a link to th
 Click any column header to sort.
 
 :::note Redirected from /dashboard/health
-The standalone Provider Health page has been merged into this page. `/dashboard/health` redirects to `/dashboard/models`.
+The standalone Provider Health page has been merged into this page. `/dashboard/health` redirects to the **Health** tab of this page, `/dashboard/models?tab=health`.
 :::
 
 ### Adding a Model

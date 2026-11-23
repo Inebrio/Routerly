@@ -2131,13 +2131,6 @@
         "loadFailed": "Не вдалося завантажити підключення",
         "deleteFailed": "Не вдалося видалити підключення"
       },
-      "columns": {
-        "label": "Ярлик",
-        "provider": "Постачальник",
-        "endpoint": "Кінцева точка",
-        "status": "Статус",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Ввімкнено",
         "disabled": "Відключено"

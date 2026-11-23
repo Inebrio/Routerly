@@ -2131,13 +2131,6 @@
         "loadFailed": "بارگذاری اتصالات ناموفق بود",
         "deleteFailed": "حذف اتصال ناموفق بود"
       },
-      "columns": {
-        "label": "برچسب",
-        "provider": "ارائه‌دهنده",
-        "endpoint": "نقطه پایانی",
-        "status": "وضعیت",
-        "models": "Models"
-      },
       "status": {
         "enabled": "فعال",
         "disabled": "غیرفعال"

@@ -2131,13 +2131,6 @@
         "loadFailed": "A kapcsolatok betöltése sikertelen",
         "deleteFailed": "A kapcsolat törlése sikertelen"
       },
-      "columns": {
-        "label": "Címke",
-        "provider": "Szolgáltató",
-        "endpoint": "Végpont",
-        "status": "Állapot",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Engedélyezve",
         "disabled": "Letiltva"

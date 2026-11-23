@@ -2131,13 +2131,6 @@
         "loadFailed": "இணைப்புகள் சுமை தவறிவிட்டது",
         "deleteFailed": "இணைப்பு நீக்க தவறிவிட்டது"
       },
-      "columns": {
-        "label": "குறிப்பு",
-        "provider": "வழங்குநர்",
-        "endpoint": "Endpoint",
-        "status": "நிலை",
-        "models": "Models"
-      },
       "status": {
         "enabled": "இயக்கப்பட்ட",
         "disabled": "முடக்கப்பட்ட"

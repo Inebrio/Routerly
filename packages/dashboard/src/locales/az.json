@@ -2131,13 +2131,6 @@
         "loadFailed": "Bağlantıları yükləmək alınmadı",
         "deleteFailed": "Bağlantını silmək alınmadı"
       },
-      "columns": {
-        "label": "Etiket",
-        "provider": "Provayder",
-        "endpoint": "Endpoint",
-        "status": "Vəziyyət",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Aktiv",
         "disabled": "Deaktiv"

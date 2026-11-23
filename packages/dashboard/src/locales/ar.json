@@ -2131,13 +2131,6 @@
         "loadFailed": "تعذّر تحميل الاتصالات",
         "deleteFailed": "تعذّر حذف الاتصال"
       },
-      "columns": {
-        "label": "التسمية",
-        "provider": "المزوّد",
-        "endpoint": "نقطة النهاية",
-        "status": "الحالة",
-        "models": "Models"
-      },
       "status": {
         "enabled": "مفعّل",
         "disabled": "معطّل"

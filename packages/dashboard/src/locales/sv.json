@@ -2131,13 +2131,6 @@
         "loadFailed": "Misslyckades att ladda anslutningar",
         "deleteFailed": "Misslyckades att ta bort anslutning"
       },
-      "columns": {
-        "label": "Etikett",
-        "provider": "Leverantör",
-        "endpoint": "Slutpunkt",
-        "status": "Status",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Aktiverad",
         "disabled": "Inaktiverad"

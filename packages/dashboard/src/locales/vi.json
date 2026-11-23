@@ -2131,13 +2131,6 @@
         "loadFailed": "Không thể tải kết nối",
         "deleteFailed": "Không thể xóa kết nối"
       },
-      "columns": {
-        "label": "Nhãn",
-        "provider": "Nhà cung cấp",
-        "endpoint": "Điểm cuối",
-        "status": "Trạng thái",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Được bật",
         "disabled": "Bị tắt"

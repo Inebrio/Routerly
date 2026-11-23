@@ -2131,13 +2131,6 @@
         "loadFailed": "未能加载连接",
         "deleteFailed": "未能删除连接"
       },
-      "columns": {
-        "label": "标签",
-        "provider": "提供商",
-        "endpoint": "端点",
-        "status": "状态",
-        "models": "Models"
-      },
       "status": {
         "enabled": "已启用",
         "disabled": "已禁用"

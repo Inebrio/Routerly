@@ -2131,13 +2131,6 @@
         "loadFailed": "कनेक्शन लोड करने में विफल",
         "deleteFailed": "कनेक्शन हटाने में विफल"
       },
-      "columns": {
-        "label": "लेबल",
-        "provider": "प्रदाता",
-        "endpoint": "एंडपॉइंट",
-        "status": "स्थिति",
-        "models": "Models"
-      },
       "status": {
         "enabled": "सक्षम",
         "disabled": "अक्षम"

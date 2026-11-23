@@ -2131,13 +2131,6 @@
         "loadFailed": "Nepodařilo se načíst připojení",
         "deleteFailed": "Nepodařilo se smazat připojení"
       },
-      "columns": {
-        "label": "Popisek",
-        "provider": "Poskytovatel",
-        "endpoint": "Koncový bod",
-        "status": "Stav",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Povoleno",
         "disabled": "Zakázáno"

@@ -2131,13 +2131,6 @@
         "loadFailed": "ไม่สามารถโหลดการเชื่อมต่อ",
         "deleteFailed": "ไม่สามารถลบการเชื่อมต่อ"
       },
-      "columns": {
-        "label": "ป้ายกำกับ",
-        "provider": "ผู้ให้บริการ",
-        "endpoint": "จุดสิ้นสุด",
-        "status": "สถานะ",
-        "models": "Models"
-      },
       "status": {
         "enabled": "เปิดใช้งาน",
         "disabled": "ปิดใช้งาน"

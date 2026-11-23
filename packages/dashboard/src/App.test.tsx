@@ -15,6 +15,9 @@ vi.mock('./pages/OverviewPage', () => ({ OverviewPage: () => <div>OverviewPage</
 vi.mock('./pages/ModelsPage', () => ({ ModelsPage: () => <div>ModelsPage</div> }));
 vi.mock('./pages/ModelFormPage', () => ({ ModelFormPage: () => <div>ModelFormPage</div> }));
 vi.mock('./pages/ModelDiscoveryPage', () => ({ ModelDiscoveryPage: () => <div>ModelDiscoveryPage</div> }));
+vi.mock('./pages/ConnectionsPage', () => ({ ConnectionsPage: () => <div>ConnectionsPage</div> }));
+vi.mock('./pages/ConnectionFormPage', () => ({ ConnectionFormPage: () => <div>ConnectionFormPage</div> }));
+vi.mock('./pages/ConnectionDetailPage', () => ({ ConnectionDetailPage: () => <div>ConnectionDetailPage</div> }));
 vi.mock('./pages/RoutersPage', () => ({ RoutersPage: () => <div>RoutersPage</div> }));
 vi.mock('./pages/router/RouterLayout', () => ({ RouterLayout: () => <div>RouterLayout</div> }));
 vi.mock('./pages/router/RouterGeneralTab', () => ({ RouterGeneralTab: () => <div>RouterGeneralTab</div> }));
@@ -745,5 +748,32 @@ describe('Sidebar language selector', () => {
     await pick(/English/);
     expect(mockUpdateLang).not.toHaveBeenCalled();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+// ── Rotte provider/modelli (compatibilità con gli URL di v0.6.0, ROUT-770) ───────
+describe('Provider and model routes keep working', () => {
+  const cases: Array<[string, string, string]> = [
+    ['/dashboard/models', 'ModelsPage', '/dashboard/models'],
+    ['/dashboard/models?connection=c1', 'ModelsPage', '/dashboard/models?connection=c1'],
+    ['/dashboard/models?tab=health', 'ModelsPage', '/dashboard/models?tab=health'],
+    ['/dashboard/health', 'ModelsPage', '/dashboard/models?tab=health'],
+    ['/dashboard/instances', 'ModelsPage', '/dashboard/models'],
+    ['/dashboard/models/new', 'ModelFormPage', '/dashboard/models/new'],
+    ['/dashboard/models/new?clone=x', 'ModelFormPage', '/dashboard/models/new?clone=x'],
+    ['/dashboard/models/discover', 'ModelDiscoveryPage', '/dashboard/models/discover'],
+    ['/dashboard/models/openai%2Fgpt-4o', 'ModelFormPage', '/dashboard/models/openai%2Fgpt-4o'],
+    ['/dashboard/connections', 'ConnectionsPage', '/dashboard/connections'],
+    ['/dashboard/connections/new', 'ConnectionFormPage', '/dashboard/connections/new'],
+    ['/dashboard/connections/c1', 'ConnectionDetailPage', '/dashboard/connections/c1'],
+    ['/dashboard/connections/c1/edit', 'ConnectionFormPage', '/dashboard/connections/c1/edit'],
+  ];
+  it.each(cases)('%s lands on %s at %s', async (from, page, finalUrl) => {
+    // The router is a module singleton: move it with a popstate, as the banner tests do.
+    window.history.pushState({}, '', from);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    expect(await screen.findByText(page)).toBeInTheDocument();
+    expect(window.location.pathname + window.location.search).toBe(finalUrl);
   });
 });

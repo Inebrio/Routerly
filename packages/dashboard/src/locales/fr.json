@@ -2131,13 +2131,6 @@
         "loadFailed": "Impossible de charger les connexions",
         "deleteFailed": "Impossible de supprimer la connexion"
       },
-      "columns": {
-        "label": "Étiquette",
-        "provider": "Fournisseur",
-        "endpoint": "Point de terminaison",
-        "status": "Statut",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Activé",
         "disabled": "Désactivé"

@@ -2131,13 +2131,6 @@
         "loadFailed": "Falha ao carregar conexões",
         "deleteFailed": "Falha ao excluir conexão"
       },
-      "columns": {
-        "label": "Rótulo",
-        "provider": "Provedor",
-        "endpoint": "Endpoint",
-        "status": "Status",
-        "models": "Models"
-      },
       "status": {
         "enabled": "Habilitado",
         "disabled": "Desabilitado"
