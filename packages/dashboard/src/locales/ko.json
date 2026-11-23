@@ -400,8 +400,6 @@
         "semanticIntent": "의미론적 의도",
         "modelPreference": "모델 기본 설정"
       },
-      "rawDetails": "원본 세부정보",
-      "technicalDetails": "기술 세부정보",
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
       "capturedText": "캡처된 텍스트",
@@ -419,7 +417,6 @@
       "similarity": "유사성",
       "embedding": "임베딩",
       "cacheMiss": "캐시 미스",
-      "details": "details",
       "excludedByLimits": "제한으로 제외됨",
       "finalRanking": "최종 순위",
       "noRankingData": "순위 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "스트리밍",
+        "messages": "메시지",
+        "maxTokens": "최대 토큰",
+        "temperature": "온도",
+        "cachedTokens": "캐시된 토큰",
+        "inputCost": "입력 비용",
+        "outputCost": "출력 비용",
+        "inputPerMillion": "백만당 입력 가격",
+        "outputPerMillion": "백만당 출력 가격"
+      },
+      "noChange": "이전 단계에서 변경 없음",
+      "changesFromPrevious": "이전 단계에서 변경된 내용"
     },
     "rankingAlgorithm": {
       "title": "순위 알고리즘",
@@ -509,6 +519,11 @@
       "drag": "순서 변경을 위해 끌기",
       "moveUp": "항목 {{n}} 위로 이동",
       "moveDown": "항목 {{n}} 아래로 이동"
+    },
+    "pagination": {
+      "previous": "이전",
+      "next": "다음",
+      "pageOf": "{{totalPages}} 페이지 중 {{page}} 페이지"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "최고 비용-성능",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}}개 더 많은 모델 표시",
-      "showMoreModels_other": "{{count}}개 더 많은 모델 표시",
-      "showFewerModels": "더 적은 모델 표시",
       "recentCalls": {
         "title": "최근 호출",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "이 필터에 맞는 요청이 없습니다.",
       "loadFailedPrefix": "타임라인 로드 실패:",
       "retry": "Retry",
-      "expand": "이벤트 보기",
-      "collapse": "이벤트 숨기기",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} 입력 / {{out}} 출력",
-      "blockedBy": "{{rule}}에 의해 차단됨",
-      "openRecord": "사용 기록 열기"
+      "blockedBy": "{{rule}}에 의해 차단됨"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "{{totalPages}} 페이지 중 {{page}} 페이지",
-      "total": "{{count}} requests"
+      "total": "요청 {{count}}건"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

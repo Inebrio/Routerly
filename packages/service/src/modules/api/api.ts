@@ -25,7 +25,7 @@ import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry } from '../catalog/sync.js';
 import { z } from 'zod';
-import { getTrace, getTraceRouterId } from '../trace/store.js';
+import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
 import { stripStoredTraceContent } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
@@ -4109,7 +4109,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     const trace = getTrace(req.params.id);
     if (!trace || !inRouterScope(req, getTraceRouterId(req.params.id))) return reply.status(404).send({ error: 'Trace not found' });
-    return reply.send({ trace: traceForViewer(req, trace, req.params.id) });
+    return reply.send({ trace: traceForViewer(req, trace, req.params.id), open: isTraceOpen(req.params.id) });
   });
 
   // ─── DELETE /api/traces/content (ROUT-439) ───────────────────────────────────

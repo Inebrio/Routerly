@@ -400,8 +400,6 @@
         "semanticIntent": "النية الدلالية",
         "modelPreference": "تفضيل النموذج"
       },
-      "rawDetails": "تفاصيل خام",
-      "technicalDetails": "تفاصيل تقنية",
       "systemPrompt": "مطالبة النظام",
       "responseText": "نص الاستجابة",
       "responseJson": "JSON الاستجابة",
@@ -418,7 +416,6 @@
       "similarity": "التشابه",
       "embedding": "التضمين",
       "cacheMiss": "فوات الذاكرة المؤقتة",
-      "details": "التفاصيل",
       "excludedByLimits": "مستبعد بسبب الحدود",
       "finalRanking": "الترتيب النهائي",
       "noRankingData": "لا توجد بيانات ترتيب (قد يكون السجل تالفًا أو من إصدار أقدم)",
@@ -489,7 +486,20 @@
         "cost": "تكلفة إضافية",
         "verification": "التحقق من العلامة المائية",
         "unavailable": "غير متاح (لا يوجد كاشف رسمي)"
-      }
+      },
+      "fact": {
+        "stream": "البث",
+        "messages": "الرسائل",
+        "maxTokens": "الحد الأقصى للرموز",
+        "temperature": "درجة الحرارة",
+        "cachedTokens": "الرموز المخزنة مؤقتًا",
+        "inputCost": "تكلفة الإدخال",
+        "outputCost": "تكلفة الإخراج",
+        "inputPerMillion": "سعر الإدخال لكل مليون",
+        "outputPerMillion": "سعر الإخراج لكل مليون"
+      },
+      "noChange": "لا تغيير عن الخطوة السابقة",
+      "changesFromPrevious": "التغييرات عن الخطوة السابقة"
     },
     "rankingAlgorithm": {
       "title": "خوارزمية الترتيب",
@@ -509,6 +519,11 @@
       "drag": "اسحب لإعادة الترتيب",
       "moveUp": "نقل العنصر {{n}} إلى الأعلى",
       "moveDown": "نقل العنصر {{n}} إلى الأسفل"
+    },
+    "pagination": {
+      "previous": "السابق",
+      "next": "التالي",
+      "pageOf": "الصفحة {{page}} من {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "أفضل نسبة تكلفة إلى أداء",
         "deleted": "deleted"
       },
-      "showMoreModels": "عرض {{count}} نموذج إضافي",
-      "showMoreModels_other": "عرض {{count}} نماذج إضافية",
-      "showFewerModels": "عرض عدد أقل من النماذج",
       "recentCalls": {
         "title": "الطلبات الأخيرة",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "لا توجد طلبات تطابق هذه الفلاتر.",
       "loadFailedPrefix": "فشل تحميل الجدول الزمني:",
       "retry": "Retry",
-      "expand": "عرض الأحداث",
-      "collapse": "إخفاء الأحداث",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} وارد / {{out}} صادر",
-      "blockedBy": "محظور بواسطة {{rule}}",
-      "openRecord": "فتح سجل الاستخدام"
+      "blockedBy": "محظور بواسطة {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "الصفحة {{page}} من {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "الطلبات: {{count}}"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

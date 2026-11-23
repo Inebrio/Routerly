@@ -9,6 +9,7 @@
  * stays in the log, inside the phase that produced it.
  */
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { TraceEntry } from '../api';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
@@ -58,10 +59,11 @@ function snapshotDiffs(entries: TraceEntry[]): Map<TraceEntry, SnapshotDiff> {
 }
 
 function SnapshotDiffView({ diff }: { diff: SnapshotDiff | undefined }) {
+  const { t } = useTranslation();
   if (!diff) return null;
-  if (!diff.changed) return <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '2px 0 6px' }}>No change from the previous step</div>;
+  if (!diff.changed) return <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '2px 0 6px' }}>{t('common.trace.noChange')}</div>;
   return (
-    <pre style={{ margin: '2px 0 6px', padding: 8, fontSize: '0.75rem', whiteSpace: 'pre-wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }} aria-label="Changes from the previous step">
+    <pre style={{ margin: '2px 0 6px', padding: 8, fontSize: '0.75rem', whiteSpace: 'pre-wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }} aria-label={t('common.trace.changesFromPrevious')}>
       {diff.removed.map((l, i) => <div key={`r${i}`} style={{ color: 'var(--danger)' }}>- {l}</div>)}
       {diff.added.map((l, i) => <div key={`a${i}`} style={{ color: '#10b981' }}>+ {l}</div>)}
     </pre>
@@ -72,27 +74,30 @@ function SnapshotDiffView({ diff }: { diff: SnapshotDiff | undefined }) {
  * The entries of one pipeline phase, in the order the modules emitted them, each
  * stamped with the module that spoke and how far into the request it was.
  */
-function PhaseSection({ phase, entries, startedAt, defaultOpen, diffs }: {
-  phase: string; entries: TraceEntry[]; startedAt: number; defaultOpen: boolean; diffs: Map<TraceEntry, SnapshotDiff>;
+function PhaseSection({ phase, entries, startedAt, foldable, diffs }: {
+  phase: string; entries: TraceEntry[]; startedAt: number; foldable: boolean; diffs: Map<TraceEntry, SnapshotDiff>;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const { t } = useTranslation();
+  const [folded, setFolded] = useState(foldable);
+  const open = !folded;
   const modules = [...new Set(entries.map(e => e.module).filter(Boolean))] as string[];
   const last = entries[entries.length - 1]?.at;
   const first = entries[0]?.at;
+  const Head = foldable ? 'button' : 'div';
   const spanMs = first != null && last != null ? last - first : null;
 
   return (
     <div>
-      <button
-        onClick={() => setOpen(o => !o)}
+      <Head
+        {...(foldable ? { type: 'button' as const, 'aria-expanded': open, onClick: () => setFolded(f => !f) } : {})}
         style={{
           display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: 0,
-          background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left',
+          background: 'none', border: 'none', cursor: foldable ? 'pointer' : 'default', textAlign: 'left',
           fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase',
           letterSpacing: '0.06em', marginBottom: 8, color: 'var(--text-secondary)',
         }}
       >
-        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+        {foldable && (open ? <ChevronDown size={12} /> : <ChevronRight size={12} />)}
         <span>{phaseLabel(phase)}</span>
         {modules.map(m => (
           <span key={m} style={{
@@ -102,9 +107,9 @@ function PhaseSection({ phase, entries, startedAt, defaultOpen, diffs }: {
           }}>{m}</span>
         ))}
         <span style={{ marginLeft: 'auto', fontWeight: 500, textTransform: 'none', letterSpacing: 0, color: 'var(--text-muted)' }}>
-          {entries.length} event{entries.length !== 1 ? 's' : ''}{spanMs ? ` · ${spanMs} ms` : ''}
+          {t('usage.record.eventCount', { count: entries.length })}{spanMs ? ` · ${spanMs} ms` : ''}
         </span>
-      </button>
+      </Head>
       {open && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingLeft: 16, borderLeft: '2px solid var(--border)' }}>
           {entries.map((e, i) => (
@@ -125,8 +130,9 @@ function PhaseSection({ phase, entries, startedAt, defaultOpen, diffs }: {
 }
 
 /**
- * @param collapsed start every phase closed — the playground shows the log next to
- * the conversation, where an open log would push the answer off screen.
+ * @param collapsed start every phase closed and let the user open them. Only the Playground uses it: its log
+ * sits next to the conversation, where an open log would push the answer off screen. Usage never folds a
+ * phase (ROUT-855): the header is plain text and every entry is visible.
  */
 export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]; collapsed?: boolean }) {
   const detail = entries.filter(e => e.message !== 'trace:recap');
@@ -145,7 +151,7 @@ export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]
             key={phase}
             phase={phase}
             startedAt={startedAt}
-            defaultOpen={!collapsed}
+            foldable={collapsed}
             diffs={diffs}
             entries={detail.filter(e => e.phase === phase)}
           />

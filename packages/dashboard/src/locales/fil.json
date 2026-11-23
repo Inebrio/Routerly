@@ -400,8 +400,6 @@
         "semanticIntent": "Semantikong Layunin",
         "modelPreference": "Kagustuhan ng Model"
       },
-      "rawDetails": "mga raw na detalye",
-      "technicalDetails": "detalye sa teknolohiya",
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
       "capturedText": "Na-capture na teksto",
@@ -419,7 +417,6 @@
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
-      "details": "detalye",
       "excludedByLimits": "IBINUKOD DAHIL SA LIMITASYON",
       "finalRanking": "PANGHULING RANKING",
       "noRankingData": "Walang ranking data (maaaring sira ang record o mula sa lumang bersyon)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Mga mensahe",
+        "maxTokens": "Max na token",
+        "temperature": "Temperatura",
+        "cachedTokens": "Mga token sa cache",
+        "inputCost": "Gastos sa input",
+        "outputCost": "Gastos sa output",
+        "inputPerMillion": "Presyo ng input kada milyon",
+        "outputPerMillion": "Presyo ng output kada milyon"
+      },
+      "noChange": "Walang pagbabago mula sa nakaraang hakbang",
+      "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang"
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",
@@ -509,6 +519,11 @@
       "drag": "I-drag upang baguhin ang ayos",
       "moveUp": "Ilipat pataas ang item {{n}}",
       "moveDown": "Ilipat pababa ang item {{n}}"
+    },
+    "pagination": {
+      "previous": "Nauna",
+      "next": "Susunod",
+      "pageOf": "Pahina {{page}} ng {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Pinakamahusay na cost-performance",
         "deleted": "deleted"
       },
-      "showMoreModels": "Ipakita ang {{count}} pang model",
-      "showMoreModels_other": "Ipakita ang {{count}} pang mga model",
-      "showFewerModels": "Ipakita ang mas kaunting model",
       "recentCalls": {
         "title": "Mga Kamakailang Tawag",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Walang kahilingang tumutugma sa mga filter na ito.",
       "loadFailedPrefix": "Nabigong i-load ang timeline:",
       "retry": "Retry",
-      "expand": "Ipakita ang mga event",
-      "collapse": "Itago ang mga event",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} papasok / {{out}} palabas",
-      "blockedBy": "Hinarang ng {{rule}}",
-      "openRecord": "Buksan ang talaan ng paggamit"
+      "blockedBy": "Hinarang ng {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Pahina {{page}} ng {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} na kahilingan"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

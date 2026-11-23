@@ -400,8 +400,6 @@
         "semanticIntent": "Семантично намерение",
         "modelPreference": "Предпочитан модел"
       },
-      "rawDetails": "необработени данни",
-      "technicalDetails": "технически данни",
       "systemPrompt": "системен промпт",
       "responseText": "текст на отговора",
       "responseJson": "JSON на отговора",
@@ -418,7 +416,6 @@
       "similarity": "Сходство",
       "embedding": "Вграждане",
       "cacheMiss": "НЕПОПАДЕНИЕ В КЕША",
-      "details": "детайли",
       "excludedByLimits": "ИЗКЛЮЧЕН ОТ ЛИМИТИ",
       "finalRanking": "КРАЙНО КЛАСИРАНЕ",
       "noRankingData": "Няма данни за класирането (записът може да е повреден или от по-стара версия)",
@@ -489,7 +486,20 @@
         "cost": "Допълнителна цена",
         "verification": "Проверка на воден знак",
         "unavailable": "недостъпно (няма официален детектор)"
-      }
+      },
+      "fact": {
+        "stream": "Стрийминг",
+        "messages": "Съобщения",
+        "maxTokens": "Макс. токени",
+        "temperature": "Температура",
+        "cachedTokens": "Токени в кеша",
+        "inputCost": "Цена на входа",
+        "outputCost": "Цена на изхода",
+        "inputPerMillion": "Входна цена на милион",
+        "outputPerMillion": "Изходна цена на милион"
+      },
+      "noChange": "Без промяна спрямо предишната стъпка",
+      "changesFromPrevious": "Промени спрямо предишната стъпка"
     },
     "rankingAlgorithm": {
       "title": "Алгоритъм за класиране",
@@ -509,6 +519,11 @@
       "drag": "Хванете и пренаредете",
       "moveUp": "Премести елемент {{n}} нагоре",
       "moveDown": "Премести елемент {{n}} надолу"
+    },
+    "pagination": {
+      "previous": "Предишна",
+      "next": "Следваща",
+      "pageOf": "Страница {{page}} от {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Най-добро съотношение цена/производителност",
         "deleted": "deleted"
       },
-      "showMoreModels": "Показване на още {{count}} модел",
-      "showMoreModels_other": "Показване на още {{count}} модела",
-      "showFewerModels": "Показване на по-малко модели",
       "recentCalls": {
         "title": "Скорошни заявки",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Няма заявки, отговарящи на тези филтри.",
       "loadFailedPrefix": "Зареждането на хронологията се провали:",
       "retry": "Retry",
-      "expand": "Покажи събития",
-      "collapse": "Скрий събития",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} в / {{out}} извън",
-      "blockedBy": "Блокирано от {{rule}}",
-      "openRecord": "Отвори запис за използване"
+      "blockedBy": "Блокирано от {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Страница {{page}} от {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} заявки"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

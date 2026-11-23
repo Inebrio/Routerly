@@ -400,8 +400,6 @@
         "semanticIntent": "Semantische intentie",
         "modelPreference": "Modelvoorkeur"
       },
-      "rawDetails": "onbewerkte details",
-      "technicalDetails": "technische details",
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
       "capturedText": "Vastgelegde tekst",
@@ -419,7 +417,6 @@
       "similarity": "Gelijkenis",
       "embedding": "Insluiting",
       "cacheMiss": "CACHE MISS",
-      "details": "details",
       "excludedByLimits": "UITGESLOTEN DOOR LIMIETEN",
       "finalRanking": "UITEINDELIJKE RANGSCHIKKING",
       "noRankingData": "Geen rangschikkingsgegevens (record kan beschadigd zijn of van oudere versie)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Berichten",
+        "maxTokens": "Max. tokens",
+        "temperature": "Temperatuur",
+        "cachedTokens": "Gecachete tokens",
+        "inputCost": "Invoerkosten",
+        "outputCost": "Uitvoerkosten",
+        "inputPerMillion": "Invoerprijs per miljoen",
+        "outputPerMillion": "Uitvoerprijs per miljoen"
+      },
+      "noChange": "Geen wijziging ten opzichte van de vorige stap",
+      "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap"
     },
     "rankingAlgorithm": {
       "title": "Ranking-algoritme",
@@ -509,6 +519,11 @@
       "drag": "Sleep om te herschikken",
       "moveUp": "Verplaats item {{n}} omhoog",
       "moveDown": "Verplaats item {{n}} omlaag"
+    },
+    "pagination": {
+      "previous": "Vorige",
+      "next": "Volgende",
+      "pageOf": "Pagina {{page}} van {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Beste kosteneffectiviteit",
         "deleted": "deleted"
       },
-      "showMoreModels": "Toon {{count}} meer model",
-      "showMoreModels_other": "Toon {{count}} meer modellen",
-      "showFewerModels": "Minder modellen tonen",
       "recentCalls": {
         "title": "Recente oproepen",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Geen aanvragen die aan deze filters voldoen.",
       "loadFailedPrefix": "Fout bij het laden van de tijdlijn:",
       "retry": "Retry",
-      "expand": "Toon gebeurtenissen",
-      "collapse": "Verberg gebeurtenissen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} in / {{out}} uit",
-      "blockedBy": "Geblokkeerd door {{rule}}",
-      "openRecord": "Open gebruiksrecord"
+      "blockedBy": "Geblokkeerd door {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Pagina {{page}} van {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} verzoeken"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

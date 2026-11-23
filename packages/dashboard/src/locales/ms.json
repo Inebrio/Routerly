@@ -400,8 +400,6 @@
         "semanticIntent": "Niat Semantik",
         "modelPreference": "Preferensi Model"
       },
-      "rawDetails": "detail mentah",
-      "technicalDetails": "detail teknis",
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
       "capturedText": "Teks yang ditangkap",
@@ -419,7 +417,6 @@
       "similarity": "Kesamaan",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
-      "details": "detail",
       "excludedByLimits": "DIKECUALIKAN OLEH BATAS",
       "finalRanking": "PERINGKAT AKHIR",
       "noRankingData": "Tidak ada data peringkat (catatan mungkin rusak atau dari versi yang lebih lama)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Penstriman",
+        "messages": "Mesej",
+        "maxTokens": "Token maks.",
+        "temperature": "Suhu",
+        "cachedTokens": "Token dalam cache",
+        "inputCost": "Kos input",
+        "outputCost": "Kos output",
+        "inputPerMillion": "Harga input setiap juta",
+        "outputPerMillion": "Harga output setiap juta"
+      },
+      "noChange": "Tiada perubahan daripada langkah sebelumnya",
+      "changesFromPrevious": "Perubahan daripada langkah sebelumnya"
     },
     "rankingAlgorithm": {
       "title": "Algoritma penarafan",
@@ -509,6 +519,11 @@
       "drag": "Seret untuk susun semula",
       "moveUp": "Gerakkan item {{n}} ke atas",
       "moveDown": "Gerakkan item {{n}} ke bawah"
+    },
+    "pagination": {
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "pageOf": "Halaman {{page}} daripada {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Biaya-kinerja terbaik",
         "deleted": "deleted"
       },
-      "showMoreModels": "Tampilkan {{count}} model lagi",
-      "showMoreModels_other": "Tampilkan {{count}} model lagi",
-      "showFewerModels": "Tampilkan lebih sedikit model",
       "recentCalls": {
         "title": "Panggilan Terbaru",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Tiada permintaan sepadan dengan penapis ini.",
       "loadFailedPrefix": "Gagal memuatkan garis masa:",
       "retry": "Retry",
-      "expand": "Tunjukkan acara",
-      "collapse": "Sembunyi acara",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} masuk / {{out}} keluar",
-      "blockedBy": "Diblok oleh {{rule}}",
-      "openRecord": "Buka rekod penggunaan"
+      "blockedBy": "Diblok oleh {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Halaman {{page}} daripada {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} permintaan"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

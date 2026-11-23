@@ -400,8 +400,6 @@
         "semanticIntent": "Semantisk avsikt",
         "modelPreference": "Modellpreferens"
       },
-      "rawDetails": "rå detaljer",
-      "technicalDetails": "tekniska detaljer",
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
       "capturedText": "Inspelad text",
@@ -419,7 +417,6 @@
       "similarity": "Likhet",
       "embedding": "Inbäddning",
       "cacheMiss": "CACHE MISS",
-      "details": "detaljer",
       "excludedByLimits": "UTESLUTET AV GRÄNSER",
       "finalRanking": "SLUTLIG RANKING",
       "noRankingData": "Ingen rankingdata (posten kan vara skadad eller från äldre version)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Meddelanden",
+        "maxTokens": "Max tokens",
+        "temperature": "Temperatur",
+        "cachedTokens": "Cachade tokens",
+        "inputCost": "Indatakostnad",
+        "outputCost": "Utdatakostnad",
+        "inputPerMillion": "Indatapris per miljon",
+        "outputPerMillion": "Utdatapris per miljon"
+      },
+      "noChange": "Ingen ändring från föregående steg",
+      "changesFromPrevious": "Ändringar från föregående steg"
     },
     "rankingAlgorithm": {
       "title": "Rankningsalgoritm",
@@ -509,6 +519,11 @@
       "drag": "Dra för att ordna om",
       "moveUp": "Flytta objekt {{n}} uppåt",
       "moveDown": "Flytta objekt {{n}} nedåt"
+    },
+    "pagination": {
+      "previous": "Föregående",
+      "next": "Nästa",
+      "pageOf": "Sida {{page}} av {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Bästa kostnadsprestanda",
         "deleted": "deleted"
       },
-      "showMoreModels": "Visa {{count}} fler modell",
-      "showMoreModels_other": "Visa {{count}} fler modeller",
-      "showFewerModels": "Visa färre modeller",
       "recentCalls": {
         "title": "Senaste samtal",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Inga förfrågningar matchar dessa filter.",
       "loadFailedPrefix": "Misslyckades med att läsa in tidslinjen:",
       "retry": "Retry",
-      "expand": "Visa händelser",
-      "collapse": "Dölj händelser",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} in / {{out}} ut",
-      "blockedBy": "Blockerad av {{rule}}",
-      "openRecord": "Öppna användningspost"
+      "blockedBy": "Blockerad av {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Sida {{page}} av {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} förfrågningar"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

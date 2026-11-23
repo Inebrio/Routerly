@@ -400,8 +400,6 @@
         "semanticIntent": "સમર્થક ઉદ્દેશ્ય",
         "modelPreference": "મોડલ પ્રાધાન્યતા"
       },
-      "rawDetails": "કાચા વિગતો",
-      "technicalDetails": "તકનીકી વિગતો",
       "systemPrompt": "સિસ્ટમ પ્રોમ્પ્ટ",
       "responseText": "પ્રતિક્રિયા ટેક્સ્ટ",
       "capturedText": "પકડી લેવાયેલ લખાણ",
@@ -419,7 +417,6 @@
       "similarity": "સમાનતા",
       "embedding": "એમ્બેડિંગ",
       "cacheMiss": "કેશ મિસ",
-      "details": "વિગતો",
       "excludedByLimits": "મર્યાદાઓ દ્વારા બાકાત",
       "finalRanking": "અંતિમ રેંકિંગ",
       "noRankingData": "કોઈ રેંકિંગ ડેટા નથી (રેકોર્ડ કરપ્ટ અથવા જૂના સંસ્કરણમાંથી હોઈ શકે છે)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "સ્ટ્રીમિંગ",
+        "messages": "સંદેશા",
+        "maxTokens": "મહત્તમ ટોકન",
+        "temperature": "તાપમાન",
+        "cachedTokens": "કેશ કરેલા ટોકન",
+        "inputCost": "ઇનપુટ ખર્ચ",
+        "outputCost": "આઉટપુટ ખર્ચ",
+        "inputPerMillion": "પ્રતિ મિલિયન ઇનપુટ કિંમત",
+        "outputPerMillion": "પ્રતિ મિલિયન આઉટપુટ કિંમત"
+      },
+      "noChange": "અગાઉના પગલાથી કોઈ ફેરફાર નથી",
+      "changesFromPrevious": "અગાઉના પગલાથી ફેરફારો"
     },
     "rankingAlgorithm": {
       "title": "રેન્કિંગ અલ્ગોરિધમ",
@@ -509,6 +519,11 @@
       "drag": "પુનઃક્રમ માટે ખેંચો",
       "moveUp": "આઇટમ {{n}} ને ઉપર ખસેડો",
       "moveDown": "આઇટમ {{n}} ને નીચે ખસેડો"
+    },
+    "pagination": {
+      "previous": "પાછલું",
+      "next": "આગલું",
+      "pageOf": "પૃષ્ઠ {{page}} / {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "સર્વોત્તમ ખર્ચ-કર્મક્ષમતા",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} વધુ મોડલ બતાવો",
-      "showMoreModels_other": "{{count}} વધુ મોડલ્સ બતાવો",
-      "showFewerModels": "ઓછા મોડલ્સ બતાવો",
       "recentCalls": {
         "title": "તાજેતમ કૉલ્સ",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "આ ફિલ્ટરો સાથે કોઈ વિનંતિ જોઈતી નથી.",
       "loadFailedPrefix": "ટાઇમલાઈન લોડ કરવામાં નિષ્ફળ:",
       "retry": "Retry",
-      "expand": "ઘટનાઓ બતાવો",
-      "collapse": "ઘટનાઓ છુપાવો",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} અંદર / {{out}} બહાર",
-      "blockedBy": "{{rule}} દ્વારા અવરોધિત",
-      "openRecord": "ઉપયોગનો રેકોર્ડ ખોલો"
+      "blockedBy": "{{rule}} દ્વારા અવરોધિત"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "પૃષ્ઠ {{page}} / {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} વિનંતીઓ"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

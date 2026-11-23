@@ -400,8 +400,6 @@
         "semanticIntent": "Semantic Intent",
         "modelPreference": "Model Preference"
       },
-      "rawDetails": "raw details",
-      "technicalDetails": "technical details",
       "systemPrompt": "system prompt",
       "responseText": "response text",
       "responseJson": "response JSON",
@@ -418,7 +416,6 @@
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
-      "details": "details",
       "excludedByLimits": "EXCLUDED BY LIMITS",
       "finalRanking": "FINAL RANKING",
       "noRankingData": "No ranking data (record may be corrupted or from older version)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Stream",
+        "messages": "Messages",
+        "maxTokens": "Max tokens",
+        "temperature": "Temperature",
+        "cachedTokens": "Cached tokens",
+        "inputCost": "Input cost",
+        "outputCost": "Output cost",
+        "inputPerMillion": "Input price per million",
+        "outputPerMillion": "Output price per million"
+      },
+      "noChange": "No change from the previous step",
+      "changesFromPrevious": "Changes from the previous step"
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -509,6 +519,11 @@
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
       "moveDown": "Move item {{n}} down"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Best cost-performance",
         "deleted": "deleted"
       },
-      "showMoreModels": "Show {{count}} more model",
-      "showMoreModels_other": "Show {{count}} more models",
-      "showFewerModels": "Show fewer models",
       "recentCalls": {
         "title": "Recent Calls",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "No requests match these filters.",
       "loadFailedPrefix": "Failed to load the timeline:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,13 +3122,9 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "blockedBy": "Blocked by {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
       "total": "{{count}} requests"
     },
     "live": {
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

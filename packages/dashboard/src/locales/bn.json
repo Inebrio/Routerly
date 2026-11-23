@@ -400,8 +400,6 @@
         "semanticIntent": "সিমান্টিক অভিপ্রায়",
         "modelPreference": "মডেল পছন্দ"
       },
-      "rawDetails": "কাঁচা বিবরণ",
-      "technicalDetails": "প্রযুক্তিগত বিবরণ",
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
       "capturedText": "গ্রহন করা পাঠ্য",
@@ -419,7 +417,6 @@
       "similarity": "সাদৃশ্য",
       "embedding": "এম্বেডিং",
       "cacheMiss": "ক্যাশ মিস",
-      "details": "বিবরণ",
       "excludedByLimits": "সীমা দ্বারা বাদ দেওয়া",
       "finalRanking": "চূড়ান্ত র‍্যাঙ্কিং",
       "noRankingData": "কোন র‍্যাঙ্কিং ডেটা নেই (রেকর্ড দুর্নীত হতে পারে বা পুরানো সংস্করণ থেকে হতে পারে)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "স্ট্রিমিং",
+        "messages": "বার্তা",
+        "maxTokens": "সর্বোচ্চ টোকেন",
+        "temperature": "তাপমাত্রা",
+        "cachedTokens": "ক্যাশ করা টোকেন",
+        "inputCost": "ইনপুট খরচ",
+        "outputCost": "আউটপুট খরচ",
+        "inputPerMillion": "প্রতি মিলিয়নে ইনপুট মূল্য",
+        "outputPerMillion": "প্রতি মিলিয়নে আউটপুট মূল্য"
+      },
+      "noChange": "আগের ধাপ থেকে কোনো পরিবর্তন নেই",
+      "changesFromPrevious": "আগের ধাপ থেকে পরিবর্তন"
     },
     "rankingAlgorithm": {
       "title": "র্যাঙ্কিং অ্যালগরিদম",
@@ -509,6 +519,11 @@
       "drag": "অর্ডার পরিবর্তনের জন্য টেনে আনুন",
       "moveUp": "আইটেম {{n}} উপরে নিন",
       "moveDown": "আইটেম {{n}} নিচে নিন"
+    },
+    "pagination": {
+      "previous": "আগেরটি",
+      "next": "পরবর্তী",
+      "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "সেরা খরচ-কর্মক্ষমতা",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} আরও মডেল দেখান",
-      "showMoreModels_other": "{{count}} আরও মডেল দেখান",
-      "showFewerModels": "কম মডেল দেখান",
       "recentCalls": {
         "title": "সম্প্রতি কল",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না।",
       "loadFailedPrefix": "টাইমলাইন লোড করতে ব্যর্থ হয়েছে:",
       "retry": "Retry",
-      "expand": "ইভেন্ট দেখাও",
-      "collapse": "ইভেন্ট লুকাও",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} ইন / {{out}} আউট",
-      "blockedBy": "বাঁধা দিয়েছে {{rule}}",
-      "openRecord": "ব্যবহারের রেকর্ড খুলুন"
+      "blockedBy": "বাঁধা দিয়েছে {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}}টি অনুরোধ"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

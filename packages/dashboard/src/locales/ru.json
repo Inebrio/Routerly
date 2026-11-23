@@ -400,8 +400,6 @@
         "semanticIntent": "Семантическое намерение",
         "modelPreference": "Предпочтение модели"
       },
-      "rawDetails": "необработанные детали",
-      "technicalDetails": "технические детали",
       "systemPrompt": "системная подсказка",
       "responseText": "текст ответа",
       "capturedText": "Захваченный текст",
@@ -419,7 +417,6 @@
       "similarity": "Сходство",
       "embedding": "Внедрение",
       "cacheMiss": "ПРОМАХ КЭША",
-      "details": "детали",
       "excludedByLimits": "ИСКЛЮЧЕНО ПО ОГРАНИЧЕНИЯМ",
       "finalRanking": "ФИНАЛЬНЫЙ РЕЙТИНГ",
       "noRankingData": "Нет данных рейтинга (запись может быть повреждена или из более старой версии)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Потоковая передача",
+        "messages": "Сообщения",
+        "maxTokens": "Макс. токенов",
+        "temperature": "Температура",
+        "cachedTokens": "Токены в кэше",
+        "inputCost": "Стоимость входа",
+        "outputCost": "Стоимость выхода",
+        "inputPerMillion": "Цена входа за миллион",
+        "outputPerMillion": "Цена выхода за миллион"
+      },
+      "noChange": "Без изменений по сравнению с предыдущим шагом",
+      "changesFromPrevious": "Изменения по сравнению с предыдущим шагом"
     },
     "rankingAlgorithm": {
       "title": "Алгоритм ранжирования",
@@ -509,6 +519,11 @@
       "drag": "Перетащите для изменения порядка",
       "moveUp": "Переместить элемент {{n}} вверх",
       "moveDown": "Переместить элемент {{n}} вниз"
+    },
+    "pagination": {
+      "previous": "Предыдущая",
+      "next": "Следующая",
+      "pageOf": "Страница {{page}} из {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Лучшее соотношение цены и производительности",
         "deleted": "deleted"
       },
-      "showMoreModels": "Показать {{count}} ещё модель",
-      "showMoreModels_other": "Показать {{count}} ещё моделей",
-      "showFewerModels": "Показать меньше моделей",
       "recentCalls": {
         "title": "Недавние вызовы",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Запросы, соответствующие этим фильтрам, отсутствуют.",
       "loadFailedPrefix": "Не удалось загрузить временную шкалу:",
       "retry": "Retry",
-      "expand": "Показать события",
-      "collapse": "Скрыть события",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} входящих / {{out}} исходящих",
-      "blockedBy": "Заблокировано правилом {{rule}}",
-      "openRecord": "Открыть запись использования"
+      "blockedBy": "Заблокировано правилом {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Страница {{page}} из {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "Запросов: {{count}}"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

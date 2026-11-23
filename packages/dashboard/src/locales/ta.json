@@ -400,8 +400,6 @@
         "semanticIntent": "சொற்பொருள் உதிரம்",
         "modelPreference": "மாதிரி முன்னுரிமை"
       },
-      "rawDetails": "கொட்ட விவரங்கள்",
-      "technicalDetails": "தொழில்நுட்ப விவரங்கள்",
       "systemPrompt": "கணினி தூண்டல்",
       "responseText": "பதிலுக்கும் உரை",
       "capturedText": "பிடிக்கப்பட்ட உரை",
@@ -419,7 +417,6 @@
       "similarity": "ஒற்றுமை",
       "embedding": "உள்பொதிப்பு",
       "cacheMiss": "கேச் மிஸ்",
-      "details": "விவரங்கள்",
       "excludedByLimits": "வரம்புகளுக்கு விலக்கினிலுள்ளன",
       "finalRanking": "இறுதி தரவரிசை",
       "noRankingData": "தரவரிசை தரவு இல்லை (பதிவு சேதமுக்கையை அல்லது பুரான பதிப்பில் இருக்கலாம்)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "ஸ்ட்ரீமிங்",
+        "messages": "செய்திகள்",
+        "maxTokens": "அதிகபட்ச டோக்கன்கள்",
+        "temperature": "வெப்பநிலை",
+        "cachedTokens": "தற்காலிகமாக சேமித்த டோக்கன்கள்",
+        "inputCost": "உள்ளீட்டு செலவு",
+        "outputCost": "வெளியீட்டு செலவு",
+        "inputPerMillion": "மில்லியனுக்கு உள்ளீட்டு விலை",
+        "outputPerMillion": "மில்லியனுக்கு வெளியீட்டு விலை"
+      },
+      "noChange": "முந்தைய படியிலிருந்து மாற்றம் இல்லை",
+      "changesFromPrevious": "முந்தைய படியிலிருந்து மாற்றங்கள்"
     },
     "rankingAlgorithm": {
       "title": "தரவரிசை மூலப்பொருள்",
@@ -509,6 +519,11 @@
       "drag": "மீள்கட்டமைக்க இழுக்கவும்",
       "moveUp": "பொருள் {{n}} மேலே நகர்த்து",
       "moveDown": "பொருள் {{n}} கீழே நகர்த்து"
+    },
+    "pagination": {
+      "previous": "முந்தைய",
+      "next": "அடுத்த",
+      "pageOf": "பக்கம் {{page}} / {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "सर्वश्रेष्ठ लागत-प्रदर्शन",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} अधिक मॉडल दिखाएं",
-      "showMoreModels_other": "{{count}} अधिक मॉडल दिखाएं",
-      "showFewerModels": "कम मॉडल दिखाएं",
       "recentCalls": {
         "title": "हाल के कॉल",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "இந்த வடிகடிகளுடன் பொருந்தும் கோரிக்கைகள் எதுவும் இல்லை.",
       "loadFailedPrefix": "காலவரிசை ஏற்றல் தோல்வி:",
       "retry": "Retry",
-      "expand": "நிகழ்வுகளை காட்சியிடுக",
-      "collapse": "நிகழ்வுகளை மறைக்கவும்",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} உள்ளீடு / {{out}} வெளீடு",
-      "blockedBy": "{{rule}} மூலம் தடுக்கப்பட்டது",
-      "openRecord": "பயன்பாடு பதிவை திறக்கவும்"
+      "blockedBy": "{{rule}} மூலம் தடுக்கப்பட்டது"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "பக்கம் {{page}} / {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} கோரிக்கைகள்"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

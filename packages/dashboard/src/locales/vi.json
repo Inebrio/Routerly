@@ -400,8 +400,6 @@
         "semanticIntent": "Ý định ngữ nghĩa",
         "modelPreference": "Ưa thích mô hình"
       },
-      "rawDetails": "chi tiết thô",
-      "technicalDetails": "chi tiết kỹ thuật",
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
       "capturedText": "Văn bản đã chụp",
@@ -419,7 +417,6 @@
       "similarity": "Tương tự",
       "embedding": "Nhúng",
       "cacheMiss": "BỎ LỠ CACHE",
-      "details": "chi tiết",
       "excludedByLimits": "ĐƯỢC LOẠI TRỪ BẰNG GIỚI HẠN",
       "finalRanking": "XẾP HẠNG CUỐI CÙNG",
       "noRankingData": "Không có dữ liệu xếp hạng (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streaming",
+        "messages": "Tin nhắn",
+        "maxTokens": "Token tối đa",
+        "temperature": "Nhiệt độ",
+        "cachedTokens": "Token trong bộ nhớ đệm",
+        "inputCost": "Chi phí đầu vào",
+        "outputCost": "Chi phí đầu ra",
+        "inputPerMillion": "Giá đầu vào mỗi triệu",
+        "outputPerMillion": "Giá đầu ra mỗi triệu"
+      },
+      "noChange": "Không thay đổi so với bước trước",
+      "changesFromPrevious": "Thay đổi so với bước trước"
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",
@@ -509,6 +519,11 @@
       "drag": "Kéo để sắp xếp lại",
       "moveUp": "Di chuyển mục {{n}} lên trên",
       "moveDown": "Di chuyển mục {{n}} xuống dưới"
+    },
+    "pagination": {
+      "previous": "Trước",
+      "next": "Tiếp theo",
+      "pageOf": "Trang {{page}} trên {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Hiệu suất chi phí tốt nhất",
         "deleted": "deleted"
       },
-      "showMoreModels": "Hiển thị {{count}} mô hình khác",
-      "showMoreModels_other": "Hiển thị {{count}} mô hình khác",
-      "showFewerModels": "Hiển thị ít mô hình hơn",
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Không có yêu cầu nào phù hợp với bộ lọc này.",
       "loadFailedPrefix": "Không tải được dòng thời gian:",
       "retry": "Retry",
-      "expand": "Hiện sự kiện",
-      "collapse": "Ẩn sự kiện",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} vào / {{out}} ra",
-      "blockedBy": "Bị chặn bởi {{rule}}",
-      "openRecord": "Mở bản ghi sử dụng"
+      "blockedBy": "Bị chặn bởi {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Trang {{page}} trên {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} yêu cầu"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

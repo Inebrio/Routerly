@@ -400,8 +400,6 @@
         "semanticIntent": "ความตั้งใจเชิงความหมาย",
         "modelPreference": "การตั้งค่ารุ่น"
       },
-      "rawDetails": "รายละเอียดดิบ",
-      "technicalDetails": "รายละเอียดทางเทคนิค",
       "systemPrompt": "พรอมต์ระบบ",
       "responseText": "ข้อความตอบกลับ",
       "capturedText": "ข้อความที่จับได้",
@@ -419,7 +417,6 @@
       "similarity": "ความคล้ายคลึง",
       "embedding": "การฝังตัว",
       "cacheMiss": "แคชพลาด",
-      "details": "รายละเอียด",
       "excludedByLimits": "ยกเว้นตามขีดจำกัด",
       "finalRanking": "การจัดอันดับสุดท้าย",
       "noRankingData": "ไม่มีข้อมูลการจัดอันดับ (เรกคอร์ดอาจเสียหายหรือมาจากเวอร์ชันเก่า)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "สตรีมมิง",
+        "messages": "ข้อความ",
+        "maxTokens": "โทเค็นสูงสุด",
+        "temperature": "อุณหภูมิ",
+        "cachedTokens": "โทเค็นในแคช",
+        "inputCost": "ต้นทุนอินพุต",
+        "outputCost": "ต้นทุนเอาต์พุต",
+        "inputPerMillion": "ราคาอินพุตต่อล้าน",
+        "outputPerMillion": "ราคาเอาต์พุตต่อล้าน"
+      },
+      "noChange": "ไม่มีการเปลี่ยนแปลงจากขั้นตอนก่อนหน้า",
+      "changesFromPrevious": "การเปลี่ยนแปลงจากขั้นตอนก่อนหน้า"
     },
     "rankingAlgorithm": {
       "title": "อัลกอริทึมการจัดอันดับ",
@@ -509,6 +519,11 @@
       "drag": "ลากเพื่อจัดลำดับใหม่",
       "moveUp": "เลื่อนรายการที่ {{n}} ขึ้น",
       "moveDown": "เลื่อนรายการที่ {{n}} ลง"
+    },
+    "pagination": {
+      "previous": "ก่อนหน้า",
+      "next": "ถัดไป",
+      "pageOf": "หน้า {{page}} จาก {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "ต้นทุน-ประสิทธิภาพที่ดีที่สุด",
         "deleted": "deleted"
       },
-      "showMoreModels": "แสดง {{count}} รุ่นเพิ่มเติม",
-      "showMoreModels_other": "แสดง {{count}} รุ่นเพิ่มเติม",
-      "showFewerModels": "แสดงรุ่นน้อยลง",
       "recentCalls": {
         "title": "การโทรล่าสุด",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "ไม่มีคำขอที่ตรงกับตัวกรองเหล่านี้",
       "loadFailedPrefix": "ไม่สามารถโหลดไทม์ไลน์ได้:",
       "retry": "Retry",
-      "expand": "แสดงเหตุการณ์",
-      "collapse": "ซ่อนเหตุการณ์",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} เข้า / {{out}} ออก",
-      "blockedBy": "ถูกบล็อกจาก {{rule}}",
-      "openRecord": "เปิดบันทึกการใช้งาน"
+      "blockedBy": "ถูกบล็อกจาก {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "หน้า {{page}} จาก {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} คำขอ"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

@@ -2511,7 +2511,7 @@ The block response sent to the API client is standard and unchanged: HTTP 200, e
 GET /api/traces/:id
 ```
 
-Returns the routing trace (`{ trace: [...] }`) of a request still in the in-memory buffer (5 minutes). All trace entries are stored out-of-band; the wire response sent to your API client is never modified. The durable copy is on the request's usage record.
+Returns the routing trace (`{ trace: [...], open }`) of a request still in the in-memory buffer (5 minutes). `open` is `true` while the request is still being served (entries can still arrive) and `false` once the trace is closed. All trace entries are stored out-of-band; the wire response sent to your API client is never modified. The durable copy is on the request's usage record.
 
 Every entry carries where it came from, so a consumer can group a request by phase or by module without knowing who produced it:
 

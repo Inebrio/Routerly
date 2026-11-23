@@ -400,8 +400,6 @@
         "semanticIntent": "Semantik Niyyət",
         "modelPreference": "Model Üstünlüyü"
       },
-      "rawDetails": "xam detallar",
-      "technicalDetails": "texniki detallar",
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
       "responseJson": "cavab JSON",
@@ -418,7 +416,6 @@
       "similarity": "Oxşarlıq",
       "embedding": "Embedding",
       "cacheMiss": "KEŞ UĞURSUZ",
-      "details": "detallar",
       "excludedByLimits": "LİMİTLƏRLƏ İSTİSNA EDİLDİ",
       "finalRanking": "YEKUN SIRALAMA",
       "noRankingData": "Sıralama məlumatı yoxdur (qeyd zədələnib və ya köhnə versiyadan ola bilər)",
@@ -489,7 +486,20 @@
         "cost": "Əlavə xərc",
         "verification": "Su nişanı doğrulaması",
         "unavailable": "mövcud deyil (rəsmi detektor yoxdur)"
-      }
+      },
+      "fact": {
+        "stream": "Axın",
+        "messages": "Mesajlar",
+        "maxTokens": "Maks. token",
+        "temperature": "Temperatur",
+        "cachedTokens": "Keşlənmiş tokenlər",
+        "inputCost": "Giriş xərci",
+        "outputCost": "Çıxış xərci",
+        "inputPerMillion": "Milyon üçün giriş qiyməti",
+        "outputPerMillion": "Milyon üçün çıxış qiyməti"
+      },
+      "noChange": "Əvvəlki addımdan dəyişiklik yoxdur",
+      "changesFromPrevious": "Əvvəlki addımdan dəyişikliklər"
     },
     "rankingAlgorithm": {
       "title": "Sıralama alqoritmi",
@@ -509,6 +519,11 @@
       "drag": "Yerləşdirmə üçün sürükləyin",
       "moveUp": "{{n}} maddəni yuxarı hərəkət etdir",
       "moveDown": "{{n}} maddəni aşağı hərəkət etdir"
+    },
+    "pagination": {
+      "previous": "Əvvəlki",
+      "next": "Növbəti",
+      "pageOf": "{{page}} səhifə, cəmi {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Ən yaxşı dəyər-performans",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} model daha göstər",
-      "showMoreModels_other": "{{count}} model daha göstər",
-      "showFewerModels": "Daha az model göstər",
       "recentCalls": {
         "title": "Son Çağırışlar",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Bu filtrlərə uyğun heç bir sorğu yoxdu.",
       "loadFailedPrefix": "Zaman cədvəlinin yüklənməsi uğursuz oldu:",
       "retry": "Retry",
-      "expand": "Hadisələri göstər",
-      "collapse": "Hadisələri gizlət",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} daxil / {{out}} çıxar",
-      "blockedBy": "{{rule}} tərəfindən bloklanıb",
-      "openRecord": "İstifadə qeydini aç"
+      "blockedBy": "{{rule}} tərəfindən bloklanıb"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "{{page}} səhifə, cəmi {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} sorğu"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",

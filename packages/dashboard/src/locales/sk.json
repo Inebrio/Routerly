@@ -400,8 +400,6 @@
         "semanticIntent": "Sémantický zámer",
         "modelPreference": "Uprednostňovanie modelu"
       },
-      "rawDetails": "surové podrobnosti",
-      "technicalDetails": "technické podrobnosti",
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
       "capturedText": "Zachytený text",
@@ -419,7 +417,6 @@
       "similarity": "Podobnosť",
       "embedding": "Vkladanie",
       "cacheMiss": "NEÚSPECH V KEŠI",
-      "details": "podrobnosti",
       "excludedByLimits": "VYLÚČENÉ LIMITMI",
       "finalRanking": "FINÁLNE PORADIE",
       "noRankingData": "Žiadne údaje o poradí (záznam môže byť poškodený alebo zo staršej verzie)",
@@ -489,7 +486,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "Streamovanie",
+        "messages": "Správy",
+        "maxTokens": "Max. tokenov",
+        "temperature": "Teplota",
+        "cachedTokens": "Tokeny vo vyrovnávacej pamäti",
+        "inputCost": "Náklady na vstup",
+        "outputCost": "Náklady na výstup",
+        "inputPerMillion": "Cena vstupu za milión",
+        "outputPerMillion": "Cena výstupu za milión"
+      },
+      "noChange": "Bez zmeny oproti predchádzajúcemu kroku",
+      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku"
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",
@@ -509,6 +519,11 @@
       "drag": "Pretiahnite na preusporiadanie",
       "moveUp": "Posuňte položku {{n}} hore",
       "moveDown": "Posuňte položku {{n}} dole"
+    },
+    "pagination": {
+      "previous": "Predchádzajúce",
+      "next": "Ďalší",
+      "pageOf": "Strana {{page}} z {{totalPages}}"
     }
   },
   "profile": {
@@ -2992,9 +3007,6 @@
         "bestCostPerformance": "Najlepšia cena výkonu",
         "deleted": "deleted"
       },
-      "showMoreModels": "Zobraziť {{count}} viac modelov",
-      "showMoreModels_other": "Zobraziť {{count}} viac modelov",
-      "showFewerModels": "Zobraziť menej modelov",
       "recentCalls": {
         "title": "Nedávne volania",
         "pendingFallbacks": "Then: {{models}}",
@@ -3094,8 +3106,6 @@
       "empty": "Žiadne požiadavky nezodpovedajú týmto filtrom.",
       "loadFailedPrefix": "Nepodarilo sa načítať časovú os:",
       "retry": "Retry",
-      "expand": "Zobraziť udalosti",
-      "collapse": "Skryť udalosti",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3112,14 +3122,10 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} dovnútra / {{out}} von",
-      "blockedBy": "Blokované pravidlom {{rule}}",
-      "openRecord": "Otvoriť záznam použitia"
+      "blockedBy": "Blokované pravidlom {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Strana {{page}} z {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "Požiadavky: {{count}}"
     },
     "live": {
       "live": "Live",
@@ -3127,7 +3133,6 @@
       "hint": "Requests still being served appear first and update as each step happens.",
       "inProgress": "In progress",
       "detail": "Details",
-      "hideDetail": "Hide details",
       "noSteps": "No steps recorded yet.",
       "stage": {
         "routing": "Routing",
