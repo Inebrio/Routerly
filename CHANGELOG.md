@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Dashboard (ROUT-860): gerarchia visiva a tre livelli nelle pagine Router, Profili, Provider e nel dettaglio router: tab principali forti (`SectionTabs`, riga scorrevole) e sotto-tab segmentati con contatori a badge (`SubTabs`), un solo componente condiviso per livello.
 - Spend groups (ROUT-868): the page explains what groups are for and how to use them, the empty state offers "Create the first group", usage shows cost as money (`$12.35`, not the raw float) in dashboard and CLI, and the trace of a request refused by a group limit names the group (`group` in `budget:checked` and in the routing log). CLI `spend-groups` help and empty list explain the flow.
 
 ### Added
