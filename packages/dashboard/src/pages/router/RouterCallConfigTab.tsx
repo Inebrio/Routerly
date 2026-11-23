@@ -55,7 +55,7 @@ export function RouterCallConfigTab() {
     <form noValidate onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       {profileId
-        ? <CallConfigEditor value={profile?.callConfig} onChange={() => {}} readOnly source="profile" profileHref={`/dashboard/profiles/${profileId}`} />
+        ? <CallConfigEditor value={profile?.callConfig} onChange={() => {}} readOnly source="profile" profileHref={`/dashboard/routers/profiles/${profileId}`} />
         : <CallConfigEditor value={value} onChange={v => { setValue(v); setErr(''); }} readOnly={!canWrite} usageHref={`/dashboard/usage?router=${router.id}`} />}
       {!profileId && canWrite && (
         <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
