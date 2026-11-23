@@ -7,7 +7,10 @@ export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
-import { syncConnectionsFromCatalog } from '../catalog/sync.js';
+import { validationFailedBody } from './schemas.js';
+import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
+import { catalogFetcher } from '../catalog/fetcher.js';
+import type { ProviderCatalog } from '../catalog/fetcher.js';
 import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
@@ -204,6 +207,25 @@ const credentialFieldsSchema = z.object({
   vertexServiceAccountKey: z.string(),
 }).partial();
 
+const isoDate = z.string().refine(v => !Number.isNaN(Date.parse(v)), 'must be an ISO date');
+
+/** Quota sources of a connection (ROUT-570). Window keys are the ones `Limit.providerWindow` uses. */
+export const connectionQuotaSchema = z.object({
+  header: z.boolean().optional(),
+  headerMaxAgeSec: z.number().int().positive().max(31 * 86_400).optional(),
+  declared: z.array(z.object({
+    window: z.string().regex(/^[a-z0-9-]{1,40}$/, 'window must be a provider window key such as unified-5h'),
+    unit: z.enum(['percent', 'units']),
+    used: z.number().min(0),
+    limit: z.number().positive().optional(),
+    resetsAt: isoDate.optional(),
+    declaredAt: isoDate,
+    ttlSec: z.number().int().positive().max(31 * 86_400).optional(),
+  }).superRefine((w, ctx) => {
+    if (w.unit === 'units' && w.limit === undefined) ctx.addIssue({ code: 'custom', path: ['limit'], message: 'limit is required when unit is units' });
+  })).max(20).optional(),
+});
+
 const connectionSchema = z.object({
   providerId: z.string().refine(isKnownProvider, { message: 'Unknown providerId' }),
   // Names the upstream service behind a custom connection; free text, never dispatched on.
@@ -216,6 +238,8 @@ const connectionSchema = z.object({
   // null clears the stored declaration (PATCH); on create it means "none".
   privacy: privacyMetadataSchema.nullable().optional(),
   catalogSync: z.boolean().optional(),
+  // null clears the quota sources (PATCH); on create it means "none".
+  quota: connectionQuotaSchema.nullable().optional(),
 });
 
 const connectionPatchSchema = connectionSchema.partial();
@@ -358,11 +382,12 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       catalogSync: parsed.data.catalogSync ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(parsed.data.providerId),
     } as ProviderConnection;
     if (parsed.data.privacy === null) delete connection.privacy;
+    if (parsed.data.quota === null) delete connection.quota;
     connections.push(connection);
     await writeConfig('connections', connections);
     audit(req, 'connection:create', 'success', { id: connection.id });
     const sync = connection.catalogSync ? await syncConnection(req, connection.id) : emptySync();
-    return reply.send({ ...redactConnection(connection), sync });
+    return reply.status(201).send({ ...redactConnection(connection), sync });
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/connections/:id', async (req, reply) => {
@@ -394,6 +419,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
     if (parsed.data.privacy === null) delete updated.privacy;
+    if (parsed.data.quota === null) delete updated.quota;
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
     connections[index] = updated;
     await writeConfig('connections', connections);
@@ -436,6 +462,58 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       audit(req, 'catalog:sync', 'success', { ...summary, connectionId: connection.id });
     }
     return reply.send(summary);
+  });
+
+  // Catalog of the connection's provider, with `present` = already on THIS connection (connection + upstream id).
+  // A provider with no catalog (custom, azure-openai...) is a business-rule error: the models come from the upstream.
+  async function connectionCatalog(connectionId: string) {
+    const connection = (await readConfig('connections')).find(c => c.id === connectionId);
+    if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
+    const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
+    const models = (catalog[connection.providerId]?.models ?? []).filter(m => !m.deprecated);
+    if (models.length === 0) {
+      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; list the upstream models with: routerly connections models ${connection.label}` } };
+    }
+    return { connection, models };
+  }
+
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/catalog', async (req, reply) => {
+    if (!requirePerm(req, 'connections:read', reply) || !requirePerm(req, 'model:read', reply)) return;
+    const res = await connectionCatalog(req.params.id);
+    if ('status' in res) return reply.status(res.status).send(res.body);
+    const have = upstreamIdsOf(await readConfig('instances'), res.connection.id);
+    return reply.send(res.models.map(m => ({ ...catalogListEntry(res.connection.providerId, m), present: have.has(m.id) })));
+  });
+
+  // Import chosen catalog models into one connection (the user picked them: enabled unless `enabled: false`, not "new").
+  // Partial: models that cannot be imported are reported in `skipped`, the rest is created. Idempotent. Works with
+  // catalogSync on or off; the instance is built by the same helper as the sync.
+  fastify.post<{ Params: { id: string }; Body: unknown }>('/api/connections/:id/models/import', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply) || !requirePerm(req, 'model:write', reply)) return;
+    const parsed = z.object({ models: z.array(z.string().min(1)).min(1).max(2000), enabled: z.boolean().optional() }).strict().safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid import request', parsed.error));
+    const res = await connectionCatalog(req.params.id);
+    if ('status' in res) return reply.status(res.status).send(res.body);
+    const { connection, models } = res;
+    const enabled = parsed.data.enabled ?? true;
+    const added: string[] = [];
+    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
+    await updateConfig('instances', (instances) => {
+      const next = [...instances];
+      const present = upstreamIdsOf(next, connection.id);
+      for (const upstreamModelId of new Set(parsed.data.models)) {
+        const entry = models.find(m => m.id === upstreamModelId);
+        if (!entry) { skipped.push({ upstreamModelId, reason: 'not_in_catalog' }); continue; }
+        if (present.has(upstreamModelId)) { skipped.push({ upstreamModelId, reason: 'already_present' }); continue; }
+        const id = `${connection.label}/${upstreamModelId}`;
+        if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }
+        next.push(instanceFromCatalogEntry(connection.id, id, entry, { enabled }));
+        added.push(id);
+      }
+      return added.length ? next : instances;
+    });
+    audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled });
+    return reply.send({ added, skipped });
   });
 
   // ══════════════════════════════════════════════════════════════════════════

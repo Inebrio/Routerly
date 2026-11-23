@@ -105,7 +105,7 @@ async function getOpencodeVersion(): Promise<string | undefined> {
 }
 
 /** Reads the config file and returns its parsed JSON, or `{}` if missing/malformed. */
-async function readConfig(filePath: string): Promise<{ raw: string; json: Record<string, unknown> }> {
+async function readConfig(filePath: string): Promise<{ raw: string; json: Record<string, unknown>; malformed?: true }> {
   let raw = '';
   try {
     raw = await readFile(filePath, 'utf-8');
@@ -116,9 +116,9 @@ async function readConfig(filePath: string): Promise<{ raw: string; json: Record
   try {
     return { raw, json: JSON.parse(raw) as Record<string, unknown> };
   } catch {
-    // Malformed JSON: treat as empty for merge purposes; `before` still
-    // reflects the real on-disk bytes so the plan/backup is accurate.
-    return { raw, json: {} };
+    // Malformed JSON: read-only callers treat it as empty; plan() refuses to
+    // overwrite it (see `malformed`).
+    return { raw, json: {}, malformed: true };
   }
 }
 
@@ -176,7 +176,10 @@ async function inspect(): Promise<InspectResult> {
 
 async function plan(target: ConfigTarget): Promise<ConfigPlan> {
   const filePath = getConfigPath();
-  const { raw: before, json } = await readConfig(filePath);
+  const { raw: before, json, malformed } = await readConfig(filePath);
+  if (malformed) {
+    throw new Error(`${filePath} is not valid JSON. Fix or remove it, then run the command again.`);
+  }
 
   const existingProvider = (json.provider && typeof json.provider === 'object' ? json.provider : {}) as Record<
     string,

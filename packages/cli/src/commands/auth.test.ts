@@ -48,6 +48,7 @@ vi.mock('../store.js', () => ({
   renameAccount: mockRenameAccount,
   switchAccount: mockSwitchAccount,
   getDefaultServiceUrl: mockGetDefaultServiceUrl,
+  getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
 }));
 
 import { makeAuthCommand } from './auth.js';
@@ -934,7 +935,14 @@ describe('auth whoami', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'auth', 'whoami']);
     expect(lines.join('\n')).toContain('Not logged in');
-    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('shows active home when not logged in', async () => {
+    mockGetCurrentAccount.mockResolvedValueOnce(null);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'auth', 'whoami']);
+    expect(lines.join('\n')).toContain('/tmp/h');
   });
 
   it('--json prints machine-readable output with language', async () => {

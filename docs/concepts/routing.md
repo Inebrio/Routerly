@@ -123,6 +123,8 @@ Uses a separate LLM call to decide which model to route to, based on request con
 |--------|------|---------|-------------|
 | `thinking` | `boolean` | `false` | If `true` and the routing model supports extended thinking (e.g. Claude with thinking capability), the routing call uses it for more accurate decisions. **Warning:** this increases routing latency significantly. |
 
+**What the routing model sees and how stable it is.** The routing call gets the system prompt and the last user message as text, without `<system-reminder>` blocks (Claude Code adds them before the real request). With `maxUserMessageChars` set, the request keeps its tail (the actual question) and the system prompt gets what is left of the budget. The call uses temperature 0 so the same request gets the same scores; reasoning models (`o*`, `gpt-5*`) reject temperature, so with them the scores can still vary slightly between identical requests. Choose a non-reasoning routing model (e.g. `gpt-4.1-nano`, `gpt-4o-mini`) when repeatable choices matter.
+
 **Routing model validation and visibility.** Every routing model id (router-level `routingModelId`, `fallbackRoutingModelIds`, and the `llm` policy `routingModelId` / `fallbackModelIds`) must exist in the model registry: creating a router or routing profile, or adding such an id on edit, returns HTTP 400 naming the unknown id (ids already stored stay editable). At request time an unusable routing model is never silent: when a fallback routing model serves, the trace records `llm-policy:fallback` (primary, model used, skip reasons); when every policy fails, the trace records `router:policies-failed`, the recap lists `failedPolicies` and the service logs a warning. Candidates are then ranked with neutral scores, as before.
 
 **Use when:** you want dynamic model selection based on request semantics.
@@ -179,6 +181,9 @@ Classifies each incoming request by semantic intent using embeddings, then restr
 | `embedding_model` | _(required)_ | Model ID to use for embedding (must have the embedding capability) |
 | `absolute_threshold` | `0.60` | Minimum cosine similarity score to consider a match |
 | `ambiguity_threshold` | `0.08` | Minimum margin between top-2 scores to consider a match confident |
+| `intents` | _(required)_ | Map of intent name to `{ examples, candidate_models }` |
+
+Only the last user message is compared. The pool is a hard veto applied before scoring: `cheapest`, `performance` and similar policies choose only among the models the intent allows, and any failure (misconfiguration, embedding error, unknown intent) lets all candidates through. See [Routing engine: semantic-intent](../service/routing-engine.md#semantic-intent) for the full behaviour and a worked example.
 
 **Use when:** you have distinct request categories that should always be routed to specific models (e.g. billing questions → a fine-tuned model, code requests → a coding model).
 
@@ -369,6 +374,10 @@ Notes:
 ### Requested model (`honorRequestedModel`)
 
 By default the model named in a request is only a preference (the `model-preference` policy adds a bonus), so a router with several models may answer with another one. Clients with a model picker (Claude Desktop Cowork) need the picked model to be the served one. Per router, off by default: with it on, a request that names a model of the router is served by that model only (no fallback to others), a name that is not a model of the router is a `404`, and `routerly/ada` or an absent model keeps automatic routing. Dashboard: router › **General** › Advanced settings › *Requested model*. CLI: `routerly router edit <router> --honor-requested-model` (`--no-honor-requested-model` to turn it off). API: `honorRequestedModel` on `PUT /api/routers/:id`.
+
+### Tool-call loops (`keepModelInToolLoop`)
+
+With native tool calling a client (for example Open WebUI web search) sends one request per round, returning the tool results each time. By default every round is routed on its own: a `llm` policy calls the routing model again and a different model may answer inside the same turn. Per router, off by default: with `keepModelInToolLoop` on, a request whose last message is a tool result is served by the model chosen at the first round of that turn, with no scoring and no routing-model call; the other models stay as fallback. The turn is recognised by the conversation up to the last user message, so no conversation id is needed. If the remembered model is gone, excluded by privacy, resilience or limits, or nothing was remembered (first round, restart, memory older than one hour), normal routing applies. Router kind only (not passthrough). Dashboard: router **General** tab, **Tool-call loops**. CLI: `routerly router edit <router> --keep-model-in-tool-loop`. The trace shows `tool_loop_model_kept`.
 
 ### Moderation fallback
 

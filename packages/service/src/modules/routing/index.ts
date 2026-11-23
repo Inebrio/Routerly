@@ -8,7 +8,7 @@ import { routeRequest } from './router.js'
 import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
-import { addRoutingDecision } from './routingMemoryStore.js'
+import { addRoutingDecision, isToolLoopContinuation, rememberToolLoopModel } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -177,13 +177,17 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         const noModels = message.startsWith('no_models_available')
         if (noModels || message.startsWith('all_models_excluded_by_policies')) {
           // Every model is out (e.g. circuit open after an upstream auth failure) or the router has none: a provider-shaped 503, not a bare 500.
+          ctx.noModelsError = noModels ? 'no_models_available' : 'all_models_excluded_by_policies' // usage.finalize records it (ROUT-794)
           const lastErr = noModels ? undefined : recallUpstreamError(ctx.router.id)
           if (lastErr) {
             const protocol = ctx.protocol === 'anthropic' ? 'anthropic' : 'openai'
             ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body), ...(lastErr.headers ? { headers: lastErr.headers } : {}) }
             return shortCircuit(ctx.result)
           }
-          const text = 'No model of this router is currently available.'
+          // An embedding-only router (see routing/router.ts) gets an actionable message instead of the generic one.
+          const text = noModels && message.includes('only embedding models')
+            ? 'This router has only embedding models: add a chat model to serve chat requests.'
+            : 'No model of this router is currently available.'
           ctx.result = ctx.protocol === 'anthropic'
             ? { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: text } } }
             : { kind: 'block', status: 503, body: { error: { message: text, type: 'server_error' } } }
@@ -225,6 +229,10 @@ const memory: Processor<ProxyContext> = {
   phase: 'routing.prepare',
   after: ['routing.prepare'],
   run(ctx) {
+    // keepModelInToolLoop: remember the model chosen at the first round of a turn (both lanes).
+    if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && ctx.candidates?.[0] && !isToolLoopContinuation(ctx.request)) {
+      rememberToolLoopModel(ctx.router.id, ctx.token?.id, ctx.request, ctx.candidates[0].model)
+    }
     // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).
     if (ctx.protocol !== 'openai') return
     if (!ctx.conversationId) return

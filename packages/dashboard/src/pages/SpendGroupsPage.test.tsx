@@ -1,0 +1,170 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+
+vi.mock('../api', () => ({
+  getSpendGroups: vi.fn(),
+  getRouters: vi.fn(),
+  createSpendGroup: vi.fn(),
+  updateSpendGroup: vi.fn(),
+  deleteSpendGroup: vi.fn(),
+}));
+vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
+
+import { SpendGroupsPage } from './SpendGroupsPage';
+import { SpendGroupFormPage } from './SpendGroupFormPage';
+import { getSpendGroups, getRouters, createSpendGroup, updateSpendGroup, deleteSpendGroup } from '../api';
+import { useAuth } from '../AuthContext';
+
+const mockGroups = vi.mocked(getSpendGroups as () => Promise<unknown>);
+const mockRouters = vi.mocked(getRouters as () => Promise<unknown>);
+const mockCreate = vi.mocked(createSpendGroup as (...a: unknown[]) => Promise<unknown>);
+const mockUpdate = vi.mocked(updateSpendGroup as (...a: unknown[]) => Promise<unknown>);
+const mockDelete = vi.mocked(deleteSpendGroup as (...a: unknown[]) => Promise<unknown>);
+const mockUseAuth = vi.mocked(useAuth);
+
+const calls = (value: number) => ({ metric: 'calls', windowType: 'period', period: 'daily', value });
+const org = { id: 'g-org', name: 'Acme', description: 'Whole company', routerIds: ['r1'], limits: [calls(10)], usage: [{ metric: 'calls', window: 'daily', value: 10, current: 10, remaining: 0 }], createdAt: '2026-01-01' };
+const team = { id: 'g-team', name: 'Team A', parentId: 'g-org', routerIds: ['r2'], limits: [calls(5)], usage: [{ metric: 'calls', window: 'daily', value: 5, current: 2, remaining: 3 }], createdAt: '2026-01-01' };
+
+function setAuth(perms: string[]) {
+  mockUseAuth.mockReturnValue({ can: vi.fn((p: string) => perms.includes(p)) } as unknown as ReturnType<typeof useAuth>);
+}
+
+beforeEach(() => {
+  mockGroups.mockResolvedValue([team, org]);
+  mockRouters.mockResolvedValue([{ id: 'r1', name: 'Router One' }, { id: 'r2', name: 'Router Two' }, { id: 'r3', name: 'Router Three' }, { id: 'o1', name: 'Orch', kind: 'orchestrator' }]);
+  mockCreate.mockResolvedValue({});
+  mockUpdate.mockResolvedValue({});
+  mockDelete.mockResolvedValue(undefined);
+  setAuth(['spend-groups:read', 'spend-groups:manage']);
+});
+afterEach(() => vi.clearAllMocks());
+
+/** List and form pages on a data router (the form's unsaved-changes guard needs one). */
+function renderAt(path: string) {
+  const router = createMemoryRouter([
+    { path: '/dashboard/spend-groups', element: <SpendGroupsPage /> },
+    { path: '/dashboard/spend-groups/new', element: <SpendGroupFormPage /> },
+    { path: '/dashboard/spend-groups/:id', element: <SpendGroupFormPage /> },
+  ], { initialEntries: [path] });
+  render(<RouterProvider router={router} />);
+  return router;
+}
+const LIST = '/dashboard/spend-groups';
+
+describe('SpendGroupsPage', () => {
+  it('lists groups parent first with router names and a reached badge', async () => {
+    renderAt(LIST);
+    await waitFor(() => expect(screen.getByText('Acme')).toBeInTheDocument());
+    const names = screen.getAllByRole('row').map(r => r.textContent ?? '');
+    expect(names.findIndex(t => t.includes('Acme'))).toBeLessThan(names.findIndex(t => t.includes('Team A')));
+    expect(screen.getByText('Router One')).toBeInTheDocument();
+    expect(screen.getAllByText('Limit reached')).toHaveLength(1);
+  });
+
+  it('shows the empty state', async () => {
+    mockGroups.mockResolvedValue([]);
+    renderAt(LIST);
+    await waitFor(() => expect(screen.getByText(/No spend groups yet/)).toBeInTheDocument());
+  });
+
+  it('row actions are visible buttons, with no ⋯ menu', async () => {
+    renderAt(LIST);
+    expect(await screen.findByRole('link', { name: 'Edit Team A' })).toHaveAttribute('href', '/dashboard/spend-groups/g-team');
+    expect(screen.getByRole('button', { name: 'Delete Team A' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /New spend group/ })).toHaveAttribute('href', '/dashboard/spend-groups/new');
+  });
+
+  it('read-only user: no create, edit or delete actions, no failing request', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt(LIST);
+    await waitFor(() => expect(screen.getByText('Acme')).toBeInTheDocument());
+    expect(screen.queryByRole('link', { name: /New spend group/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Edit / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Delete / })).toBeNull();
+  });
+
+  it('without read permission it shows the notice and makes no request', async () => {
+    setAuth([]);
+    renderAt(LIST);
+    expect(await screen.findByText(/don't have permission to view spend groups/)).toBeInTheDocument();
+    expect(mockGroups).not.toHaveBeenCalled();
+  });
+
+  it('deletes after confirmation', async () => {
+    const user = userEvent.setup();
+    renderAt(LIST);
+    await user.click(await screen.findByRole('button', { name: 'Delete Team A' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith('g-team'));
+  });
+});
+
+describe('SpendGroupFormPage', () => {
+  it('creates a group on its own page: name required, then POST and back to the list', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/dashboard/spend-groups/new');
+    expect(await screen.findByRole('heading', { name: 'New spend group' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Save/ }));
+    expect(screen.getByText('Name is required')).toBeInTheDocument();
+    expect(mockCreate).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('Name'), 'Platform');
+    await user.click(screen.getByRole('button', { name: /Save/ }));
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ name: 'Platform', parentId: null, routerIds: [], limits: [] })));
+    await waitFor(() => expect(router.state.location.pathname).toBe(LIST));
+  });
+
+  it('edits a group: form filled, PATCH with the id', async () => {
+    const user = userEvent.setup();
+    renderAt('/dashboard/spend-groups/g-team');
+    expect(await screen.findByRole('heading', { name: 'Edit spend group' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Team A');
+    await user.clear(screen.getByLabelText('Name'));
+    await user.type(screen.getByLabelText('Name'), 'Team B');
+    await user.click(screen.getByRole('button', { name: /Save/ }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith('g-team', expect.objectContaining({ name: 'Team B', parentId: 'g-org', routerIds: ['r2'] })));
+  });
+
+  it('shows the service error with its field', async () => {
+    mockCreate.mockRejectedValue(Object.assign(new Error('x'), { fields: [{ path: 'name', message: 'taken' }] }));
+    const user = userEvent.setup();
+    renderAt('/dashboard/spend-groups/new');
+    await user.type(await screen.findByLabelText('Name'), 'Acme');
+    await user.click(screen.getByRole('button', { name: /Save/ }));
+    expect(await screen.findByText('name: taken')).toBeInTheDocument();
+  });
+
+  it('asks before leaving with unsaved changes', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/dashboard/spend-groups/new');
+    await user.type(await screen.findByLabelText('Name'), 'Draft');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText('Unsaved Changes')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/dashboard/spend-groups/new');
+    await user.click(screen.getByRole('button', { name: 'Leave anyway' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(LIST));
+  });
+
+  it('unknown id shows not found', async () => {
+    renderAt('/dashboard/spend-groups/nope');
+    expect(await screen.findByText(/Spend group not found/)).toBeInTheDocument();
+  });
+
+  it('read-only user sees the form disabled without Save', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt('/dashboard/spend-groups/g-team');
+    expect(await screen.findByLabelText('Name')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Save/ })).toBeNull();
+    expect(screen.getByRole('note')).toHaveTextContent('spend-groups:manage');
+  });
+
+  it('read-only user cannot open the create page', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt('/dashboard/spend-groups/new');
+    expect(await screen.findByText(/don't have permission to create spend groups/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Name')).toBeNull();
+  });
+});

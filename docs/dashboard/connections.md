@@ -21,46 +21,63 @@ Open **Providers** in the sidebar, or navigate to `/dashboard/connections`.
 
 ### Connections list
 
-Each connection is a row of the tree: chevron, name, the count of its models
-(with how many are **new** or **unavailable** after a catalog sync), provider
-badge (a `custom` connection also shows the upstream provider name), endpoint
-(or a dash if using the provider default) and `Enabled` / `Disabled`. Rows
-wrap on a phone: there is no horizontal scroll at 390 px and nothing is hidden.
+Each connection is one row: name (a link to the connection page), the count of its
+models (with how many are **new** or **unavailable** after a catalog sync, and the
+worst model health), provider badge (a `custom` connection also shows the upstream
+provider name), endpoint (or a dash if using the provider default) and
+`Enabled` / `Disabled`. Rows wrap on a phone: there is no horizontal scroll at 390 px
+and nothing is hidden. There is no accordion and no **⋯** menu: every action is a visible
+button on the row.
 
-### Models inside the tree
-
-With `model:read`, the chevron expands the connection to list its models.
-Each model row shows its health (text and dot, with `report:read`), its state
-(`Enabled`, `Disabled`, `New`, `Unavailable` with the reason; same labels as the
-Models page), prices per 1M tokens (a dash when unpriced) and context window,
-plus a test button. With `model:write` you can also edit or remove a model
-(removal asks for confirmation), **Add model** (opens the model form with the
-connection preselected) and **Discover models**. A connection without models
-shows an empty state.
+Row buttons: **Models** (opens the connection page), and with `connections:manage`
+**Edit**, **Enable** / **Disable** and **Remove** (asks for confirmation). **Add
+connection** is a button in the toolbar. The filter box matches connection name,
+provider, endpoint and model ids.
 
 Models with no `connectionId` (for example created in the model form with an
-inline endpoint) appear below the list under **Models without a connection**.
-The same node holds any model whose `connectionId` `GET /connections` does not
-return. Model instances whose connection no longer exists in the configuration
-(dangling instances) are discarded by the service (`GET /api/models` never
-returns them), so the dashboard cannot show them. Fix them in the
-configuration files.
+inline endpoint) appear below the list under **Models without a connection**, with the
+same visible buttons as a model on a connection page. The same section holds any model
+whose `connectionId` `GET /connections` does not return. Model instances whose
+connection no longer exists in the configuration (dangling instances) are discarded by
+the service (`GET /api/models` never returns them), so the dashboard cannot show them.
+Fix them in the configuration files.
 
-Each row also has a **Models** button (opening the Models page filtered to
-that connection, see [Models on a Connection](#models-on-a-connection)), and,
-with `connections:manage`, **Sync**, **Edit** and **Remove** buttons.
+### Connection page
 
-With `connections:manage`, clicking anywhere else on a row opens the same
-edit page the pencil icon does. Without it the row is inert, since there is
-nothing to open.
+`/dashboard/connections/:id` (a direct link works, and the browser Back button returns
+to the list) shows the connection and its models. With `connections:manage` the
+toolbar has **Edit**, **Enable** / **Disable**, **Sync** (shown disabled, with the
+reason, when catalog sync is off) and **Remove**. With `model:read` the models follow:
+health (with `report:read`), state (`Enabled`, `Disabled`, `New`, `Unavailable` with
+the reason; same labels as the Models page), prices per 1M tokens (a dash when
+unpriced) and context window. Each model row has **Test** and, with `model:write`,
+**Edit**, **Enable** / **Disable** (not offered for models without a connection) and
+**Remove** (asks for confirmation). With `model:write` the page also has **Add model**
+and, when the connection's provider has catalog models and you also have
+`connections:manage`, **Import from the catalog** (see below). A connection without
+models shows an empty state.
+
+#### Editing happens on its own page
+
+There are no side panels or inline editing. **Edit**, **Add connection** and **Add
+model** open the form as a full page: `/dashboard/connections/new`,
+`/dashboard/connections/:id/edit`, `/dashboard/models/new` and `/dashboard/models/:id`.
+Saving or cancelling returns to the connection page (or to the list when creating
+from there); a model opened from a connection returns to that connection
+(`?from=connection&connection=ID`). Without `connections:manage` (when editing a
+connection, `/dashboard/connections/:id/edit`) or `model:write` (model form) the form is
+read-only: fields are locked, Save is hidden and a note names the missing permission.
+Creating is different: `/dashboard/connections/new` without `connections:manage` opens
+no form and shows a permission empty state naming the missing permission; without
+`connections:read` it shows the same permission-denied empty state as the list.
 
 Users without `connections:read` see a permission-denied empty state instead
 of the list.
 
 ### Adding a Connection
 
-Creating and editing a connection each live on their own dedicated page.
-There is no inline row expander.
+**Add connection** opens the connection form on its own page,
+`/dashboard/connections/new` (needs `connections:manage`).
 
 1. Click **+ Add Connection**. This navigates to `/dashboard/connections/new`.
 2. Fill in the form:
@@ -70,7 +87,7 @@ There is no inline row expander.
    - **Endpoint** (optional) - override base URL, for custom/self-hosted deployments
    - **Credentials** - typed fields, the same ones the model form shows for that provider (see [Credential Fields](#credential-fields))
    - **Enabled** - the toggle next to the page title, not a field in the form. Controls whether routing may use the connection
-3. Click **Create**. You are returned to the Connections list.
+3. Click **Create**. You land on the new connection's page (`/dashboard/connections/:id`). When catalog sync has loaded models for it, you land on the [Models](models.md) page filtered to that connection instead, with a notice such as "N loaded, disabled" (needs `model:read`).
 
 Secrets are never displayed once saved - the form only accepts new values, it
 never pre-fills or echoes existing ones. Non-secret cloud settings (AWS region
@@ -102,7 +119,7 @@ field mapping.
 
 ### Editing a Connection
 
-Click a row (or its **Edit** pencil icon) to navigate to
+Press **Edit** on the connection's row or page to open the page
 `/dashboard/connections/:id/edit`, the same form used for creation, prefilled
 with the connection's current **Provider**, **Name**, **Endpoint**, and
 **Enabled** state. All fields are editable, including **Provider**. Renaming
@@ -126,6 +143,10 @@ settings. See [Models: Preconfigured vs. Custom connection](models.md#preconfigu
 The connection form has a **Privacy** section with three rows: **Retention**, **Training** and **Region**. Each row has a value (**Unknown** by default, which declares nothing), a **Source** (**Verified** or **Operator**), a **Verified on** date, an optional **Expires on** date (empty means 365 days after verification) and an optional **Reference** (URL or note, never a secret). **Verified on** is required once a value is set; a region must be 2 to 32 lowercase letters, digits or hyphens. An error blocks saving.
 
 An unset property is unknown and never satisfies a router's [privacy requirements](../concepts/privacy.md). A selection on declared metadata is not a legal certification. Without `connections:manage` the section is read-only.
+### Import from the Catalog
+
+**Import from the catalog** (on the connection page) opens `/dashboard/models/discover?connection=<id>`, the Model Discovery page in *import mode*: the connection is fixed, the catalog lists only the models of its provider, and each row has a checkbox (plus **Select the models of this page**). Models already on **this** connection show **Already imported** and cannot be selected; the same upstream model on another connection of the same provider does not count. Pick several, leave **Enable right away** on (default) or turn it off to create them disabled, and press **Import selected**. You stay in the catalog: the notice says how many were imported and which were skipped and why (`already on this connection`, `not in the catalog`, `id already used`), with a link back to the connection page (`/dashboard/connections/<id>`). Imported models are not marked **New** (you chose them). The per-row **Add** button still opens the model form with the connection preselected (for example to override prices) and brings you back to the catalog afterwards. Needs `connections:manage` and `model:write`; with only one of them the page is read-only and says so. Providers with no catalog (`custom`, `azure-openai`...) do not offer the button: use `routerly connections models <connection>` to see what the upstream offers. CLI: `routerly connections catalog` and `routerly connections import`.
+
 ### Catalog Sync
 
 The **Catalog sync** switch makes the connection load its provider's models from the Routerly catalog and keep their availability up to date. It is on by default for new connections, except `ollama`, `custom` and `azure-openai`; connections that existed before stay off until you turn it on. Loaded models arrive disabled and marked **New** (see [Models](models.md)). **Sync now** re-checks the catalog on demand (needs `connections:manage`); the catalog is also checked every 6 hours and with `routerly catalog refresh`. When a model disappears from the catalog, the `config.model_unavailable` notification names the routers that use it; `config.model_restored` follows when it returns.
@@ -134,7 +155,7 @@ Removing a connection also removes its unused catalog models; if a router still 
 
 ### Removing a Connection
 
-Click the **Remove** (trash) icon. You will be asked to confirm; the dialog
+Press **Remove** (a visible button on the row and on the connection page). You will be asked to confirm; the dialog
 warns that instances bound to the connection will stop working - the API does
 not cascade-delete instances when a connection is deleted.
 
@@ -152,15 +173,19 @@ provided no other instance references it.
 
 ## Models on a Connection
 
-The **Models** button on a connection row opens
-`/dashboard/models?connection=<id>`: the ordinary Models page with its
-**Connection** filter already set to that connection. There is no separate
-per-connection page, models are managed in one place whichever way you get
-there.
+The connection page (above) is where you add, edit, clone, test, verify, enable
+and remove the models of that connection. The **Models** page
+(`/dashboard/models?connection=<id>`) is a different view: the cross-provider list
+for selecting and changing several models together; it has no per-model actions.
+Use the **Connection** filter there to narrow it to one connection.
 
-From that filtered list, **+ Add Model** carries the filter into the form
-(`/dashboard/models/new?connection=<id>`), so the new model is bound to the
+On the connection page, **+ Add model** opens the form
+(`/dashboard/models/new?connection=<id>&from=connection`), so the new model is bound to the
 same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
 
 For a decision provider (for example TypeSafe AI) the form shows a notice that the text a feature sends to it is shared with that third party.
+
+## Real quota (connection form)
+
+Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Sources and expiry: [real-quota sources](../reference/quota-sources.md).

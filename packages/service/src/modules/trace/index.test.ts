@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { ServiceContainer, EventBus, ProcessorRegistry } from '../../core/index.js'
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
-import { getTrace, getTraceCorrelationId, resetTraceStore } from './store.js'
+import { getTrace, getTraceCorrelationId, listOpenTraces, resetTraceStore } from './store.js'
 import { traceModule, correlationIdFrom } from './index.js'
 import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from './publish.js'
 
@@ -41,6 +41,18 @@ describe('trace module', () => {
     expect(ctx.correlationId).toBe('c1')
     expect(getTraceCorrelationId('trace-test-1')).toBe('c1')
     expect(typeof ctx.emit).toBe('function')
+  })
+
+  it('trace.ingress records who is calling, for the pending row of the log (ROUT-296)', async () => {
+    const { container, events } = harness()
+    await traceModule.register({ container, events })
+    const ingress = container.resolve(PROXY_PIPELINE).orderedFor('ingress').find((p) => p.id === 'trace.ingress')!
+    const ctx = {
+      traceId: 'trace-caller', routerId: 'p1', req: { headers: {} },
+      token: { id: 'tok1' }, request: { user: 'alice', messages: [] }, conversationId: 'conv1',
+    } as unknown as ProxyContext
+    await ingress.run(ctx)
+    expect(listOpenTraces().find((t) => t.traceId === 'trace-caller')?.caller).toEqual({ tokenId: 'tok1', endUserId: 'alice', sessionId: 'conv1' })
   })
 
   it('correlationIdFrom ignores the legacy opt-in and anything unusable', () => {

@@ -227,6 +227,30 @@ describe('routerly model show', () => {
     expect(out.join('\n')).toContain('Pricing');
   });
 
+  it('prints session/days limit windows and catalog limits with their source', async () => {
+    mockApi.mockResolvedValue([{ ...baseModel, limits: [{ metric: 'requests', windowType: 'session', sessionHours: 5, value: 40 }] }]);
+    expect((await run('show', 'gpt-4o')).out.join('\n')).toContain('requests session 5h ≤ 40');
+    mockApi.mockResolvedValue([{ ...baseModel, catalogDefaults: { limits: [{ metric: 'requests', windowType: 'period', period: 'day', value: 9, reference: 'https://x.test/limits' }] } }]);
+    const out = (await run('show', 'gpt-4o')).out.join('\n');
+    expect(out).toContain('from catalog');
+    expect(out).toContain('requests day ≤ 9 (https://x.test/limits)');
+  });
+
+  it('prints the catalog source of each capability value, or "not declared"', async () => {
+    const caps = { tools: true, vision: true };
+    mockApi.mockResolvedValue([{ ...baseModel, capabilities: caps, catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } } }]);
+    const { out } = await run('show', 'gpt-4o');
+    expect(out.join('\n')).toMatch(/tools source\s+https:\/\/docs\.example\/tools/);
+    expect(out.join('\n')).toMatch(/vision source\s+not declared/);
+  });
+
+  it('prints no catalog source when capabilities are overridden', async () => {
+    const caps = { tools: true };
+    mockApi.mockResolvedValue([{ ...baseModel, capabilities: caps, fieldOverrides: { capabilities: true }, catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } } }]);
+    const { out } = await run('show', 'gpt-4o');
+    expect(out.join('\n')).not.toMatch(/source/);
+  });
+
   it('lists the routers that use the model', async () => {
     mockApi.mockImplementation(async (_m: string, url: string) =>
       url === '/api/routers' ? [{ id: 'r1', name: 'r437', models: [{ modelId: 'gpt-4o' }] }, { id: 'r2', name: 'other', models: [] }] : [baseModel]);
@@ -375,6 +399,14 @@ describe('routerly model add', () => {
     const cost = body as { inputPerMillion: number; outputPerMillion: number };
     expect(cost.inputPerMillion).toBe(2.5);
     expect(cost.outputPerMillion).toBe(10);
+  });
+
+  it('add sends --cache-price and --cache-write-price as flat fields', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'claude-x', '--provider', 'anthropic', '--input-price', '2', '--output-price', '10', '--cache-price', '0.2', '--cache-write-price', '2.5');
+    const body = mockApi.mock.calls[0]![2] as Record<string, unknown>;
+    expect(body['cachePerMillion']).toBe(0.2);
+    expect(body['cacheWritePerMillion']).toBe(2.5);
   });
 
   it('sends flat price fields (no nested cost) and keeps 0 as a valid price', async () => {
@@ -801,6 +833,28 @@ describe('routerly model edit', () => {
     expect(cost.cachePerMillion).toBe(0.5);
   });
 
+  it('edit sends cacheWritePerMillion with --cache-write-price', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--cache-write-price', '2.5');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cacheWritePerMillion']).toBe(2.5);
+  });
+
+  it('edit does not resend the stored cacheWritePerMillion when the flag is absent', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, cost: { inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 6 } }]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--input-price', '4');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cacheWritePerMillion']).toBeUndefined();
+  });
+
+  it('--cache-write-price "" resets cacheWritePerMillion to the catalog value', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, cost: { inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 6 } }]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--cache-write-price', '');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cacheWritePerMillion']).toBeUndefined();
+    expect((putBody['fieldOverrides'] as Record<string, boolean>)['cacheWritePerMillion']).toBe(false);
+  });
+
   it('--cache-price "" resets cachePerMillion to the catalog value', async () => {
     mockApi.mockResolvedValueOnce([{
       ...baseModel,
@@ -812,7 +866,7 @@ describe('routerly model edit', () => {
     expect((putBody['fieldOverrides'] as Record<string, boolean>)['cachePerMillion']).toBe(false);
   });
 
-  it('preserves existing cache price when not provided and existing has it', async () => {
+  it('does not resend the cache price when not provided (the service keeps it)', async () => {
     mockApi.mockResolvedValueOnce([{
       ...baseModel,
       cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5 },
@@ -820,7 +874,7 @@ describe('routerly model edit', () => {
     await run('edit', 'gpt-4o', '--output-price', '20');
     const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
     const cost = putBody as { cachePerMillion?: number };
-    expect(cost.cachePerMillion).toBe(0.5);
+    expect(cost.cachePerMillion).toBeUndefined();
   });
 
   it('sends context window when --context-window provided', async () => {

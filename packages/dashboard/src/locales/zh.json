@@ -29,7 +29,8 @@
       "settings": "设置",
       "connectApp": "连接应用",
       "help": "帮助",
-      "signOut": "登出"
+      "signOut": "登出",
+      "spendGroups": "消费组"
     },
     "banner": {
       "permissionWarning": "某些配置文件具有宽松的访问权限 ({{files}})。启动和请求仍然有效。从设置 → 安全中进行修复，或在方便时从主机文件系统中进行修复.",
@@ -48,6 +49,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} 秒前",
       "secondsAgo_other": "{{count}} 秒前",
@@ -133,7 +135,7 @@
         "outputTokens": "{{value}} 输出令牌",
         "totalTokens": "{{value}} 总令牌",
         "everyRolling": "{{metric}} 每 {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} 每 {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -155,6 +157,8 @@
       "usdThisPeriod": "美元本期",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} 次无 token 数的调用未计入",
+      "tokensUnknown_other": "{{count}} 次无 token 数的调用未计入",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} 节省 ({{percent}}%) vs 始终 {{model}}",
       "tokens": "令牌",
@@ -398,8 +402,6 @@
         "semanticIntent": "语义意图",
         "modelPreference": "模型偏好"
       },
-      "rawDetails": "原始详情",
-      "technicalDetails": "技术详情",
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
       "capturedText": "捕获的文本",
@@ -417,7 +419,6 @@
       "similarity": "相似性",
       "embedding": "嵌入",
       "cacheMiss": "缓存未命中",
-      "details": "详情",
       "excludedByLimits": "被限制排除",
       "finalRanking": "最终排名",
       "noRankingData": "无排名数据(记录可能损坏或来自较早版本)",
@@ -425,6 +426,7 @@
       "weight": "权重 {{value}}",
       "allScores": "所有分数",
       "noPolicyData": "无策略数据(记录可能损坏或来自较早版本)",
+      "noPolicyScores": "No policy produced scores",
       "requestGuardrailBlocked": "请求防护栏已阻止",
       "requestGuardrailTriggered": "请求防护栏已触发",
       "responseGuardrailBlocked": "响应防护栏已阻止",
@@ -478,7 +480,28 @@
         "summaryCost": "摘要成本",
         "cached": "cached"
       },
-      "piiMasked": "PII MASKED (reversible)"
+      "piiMasked": "PII MASKED (reversible)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "Rewrite model",
+        "version": "Transformation version",
+        "cost": "Extra cost",
+        "verification": "Watermark verification",
+        "unavailable": "unavailable (no official detector)"
+      },
+      "fact": {
+        "stream": "流式传输",
+        "messages": "消息",
+        "maxTokens": "最大令牌数",
+        "temperature": "温度",
+        "cachedTokens": "缓存令牌",
+        "inputCost": "输入成本",
+        "outputCost": "输出成本",
+        "inputPerMillion": "每百万输入价格",
+        "outputPerMillion": "每百万输出价格"
+      },
+      "noChange": "与上一步相比无变化",
+      "changesFromPrevious": "与上一步相比的变化"
     },
     "rankingAlgorithm": {
       "title": "排名算法",
@@ -498,6 +521,11 @@
       "drag": "拖动以重新排序",
       "moveUp": "将项目 {{n}} 上移",
       "moveDown": "将项目 {{n}} 下移"
+    },
+    "pagination": {
+      "previous": "前一个",
+      "next": "下一个",
+      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页"
     }
   },
   "profile": {
@@ -944,7 +972,6 @@
         "roleWrite": "角色 - 写",
         "auditRead": "审计日志 - 读",
         "modulesRead": "模块 - 读",
-        "modulesManage": "模块 - 管理",
         "connectionsRead": "连接 - 读",
         "connectionsManage": "连接 - 管理",
         "resilienceRead": "恢复能力 - 读",
@@ -956,7 +983,12 @@
         "experimentsRead": "实验 - 读",
         "experimentsManage": "实验 - 管理",
         "traceCapture": "跟踪内容 – 启用并删除",
-        "traceRead": "跟踪内容 – 查看"
+        "traceRead": "跟踪内容 – 查看",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "消费组 - 读取",
+        "spendGroupsManage": "消费组 - 管理"
       },
       "targetsHint": {
         "fixedEndpoint": "对于此频道类型，目标不改变传递(端点是固定的)。它们按接收者过滤在审计跟踪中记录的事件。",
@@ -1342,7 +1374,47 @@
       "users": "用户",
       "roles": "角色",
       "audit": "审计日志",
-      "about": "关于"
+      "about": "关于",
+      "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "单点登录 (OIDC)",
+      "intro": "允许用户通过您的身份提供商登录。账户在首次登录时创建；角色和路由由提供商发送的组决定。本地账户仍可正常使用。",
+      "enabled": "启用单点登录",
+      "enabledHint": "在登录页面添加“通过单点登录登录”按钮。",
+      "issuer": "颁发者 URL",
+      "clientId": "客户端 ID",
+      "clientSecret": "客户端密钥",
+      "secretKept": "已保存 — 留空则保持不变",
+      "secretNone": "无（公共客户端，PKCE）",
+      "removeSecret": "移除已保存的密钥",
+      "redirectUri": "重定向 URI",
+      "redirectUriHint": "请在身份提供商处将此地址注册为允许的重定向地址。",
+      "groupsClaim": "组声明",
+      "groupsClaimHint": "ID 令牌中列出用户所属组的声明。",
+      "defaultRole": "无组匹配时的角色",
+      "defaultRoleNone": "无 — 拒绝登录",
+      "defaultRoleHint": "设置角色后，没有映射组的用户将在每个路由上获得该角色。",
+      "mappings": "组映射",
+      "mappingsHint": "第一条匹配的规则决定角色；所有匹配的规则共同决定路由。未指定路由的规则授予所有路由。角色和路由在每次登录时更新。",
+      "noMappings": "尚无规则：除非设置了默认角色，否则任何人都无法登录。",
+      "group": "身份提供商组",
+      "role": "角色",
+      "allRouters": "所有路由",
+      "addRule": "添加规则",
+      "removeRule": "移除 {{group}} 的规则",
+      "save": "保存",
+      "test": "测试连接",
+      "saved": "单点登录设置已保存。",
+      "testOk": "{{issuer}} 有响应，并发布了有效的 discovery 文档。",
+      "errors": {
+        "loadFailed": "无法加载单点登录设置",
+        "saveFailed": "无法保存单点登录设置",
+        "testFailed": "无法连接到身份提供商"
+      },
+      "sessionMaxHours": "会话时长（小时）",
+      "sessionMaxHoursHint": "自身份提供商登录起超过此小时数后，用户必须在该处重新登录。提供商处的组变更和移除届时生效（已打开的会话最多可再持续一小时）。范围为 1 至 720。",
+      "publicUrlWarning": "重定向 URI 使用的是 localhost，但您并不在这台机器上。请先在 设置 › 常规 中设置公共 URL（CLI：routerly service configure --public-url），然后在身份提供商处注册此处显示的重定向 URI。"
     }
   },
   "routers": {
@@ -1365,6 +1437,7 @@
       "tokenCount": "1个令牌",
       "tokenCount_other": "{{count}} 个令牌",
       "editRouter": "编辑路由器",
+      "connectRouter": "How to connect",
       "deleteRouter": "删除路由器",
       "deleteConfirm": "删除此路由器？",
       "errors": {
@@ -1375,6 +1448,7 @@
       "notFound": "未找到路由器",
       "tabs": {
         "dashboard": "仪表板",
+        "connect": "Connect",
         "general": "常规",
         "orchestrator": "协调器",
         "routing": "路由",
@@ -1382,9 +1456,9 @@
         "security": "安全",
         "token": "令牌",
         "users": "用户",
-        "usage": "使用",
-        "test": "测试",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "调用配置"
       },
       "backToRouters": "返回路由器",
       "backToRoutersTitle": "返回路由器",
@@ -1528,6 +1602,9 @@
         "honorRequestedModel": "Requested model",
         "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
         "honorRequestedModelToggle": "Serve the model the client names",
+        "keepModelInToolLoop": "Tool-call loops",
+        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
+        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
@@ -1616,6 +1693,14 @@
         "kindPattern": "Pattern",
         "rank": "规则 {{n}} / 共 {{total}}",
         "readOnly": "您可以查看这些规则，但无法更改：需要 router:write 权限。"
+      },
+      "embeddingModels": {
+        "heading": "Embedding models for clients",
+        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "badge": "Embedding",
+        "empty": "No embedding models for clients.",
+        "add": "Add embedding model",
+        "remove": "Remove embedding model"
       }
     },
     "optimizer": {
@@ -1809,13 +1894,18 @@
       "columns": {
         "user": "用户",
         "role": "角色",
-        "actions": "操作"
+        "actions": "操作",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "未能加载用户",
         "addFailed": "添加成员出错",
         "updateFailed": "更新成员出错",
         "removeFailed": "删除成员出错"
+      },
+      "access": {
+        "creator": "Creator (does not restrict)",
+        "assigned": "Assigned (limits to its routers)"
       }
     },
     "security": {
@@ -1849,35 +1939,6 @@
         "noProfileAvailable": "无可用的安全配置文件。从配置文件页面创建一个。"
       }
     },
-    "test": {
-      "defaultSystemMessage": "您是一个有用的AI助手。",
-      "errors": {
-        "unknown": "发生未知错误",
-        "onlyImages": "目前仅视觉模型支持图像附件。"
-      },
-      "title": "测试聊天",
-      "subtitle": "通过路由网关发送测试查询。",
-      "routerToken": "路由器令牌:",
-      "hideToken": "隐藏令牌",
-      "showToken": "显示令牌",
-      "recognizedToken": "识别的令牌",
-      "unrecognizedToken": "无法识别的令牌",
-      "noMessages": "还没有消息。",
-      "enterTokenHint": "请在上面输入路由器令牌以发送消息。",
-      "typeMessageHint": "在下面键入消息以开始测试。",
-      "reasoning": "推理",
-      "attachedAlt": "已附加",
-      "attachmentAlt": "附件",
-      "attachImage": "附加图像",
-      "typeMessagePlaceholder": "键入消息...",
-      "stopGeneration": "停止生成",
-      "sendEnter": "发送(回车)",
-      "debugLog": "调试日志",
-      "clear": "清除",
-      "noRequestSent": "还没有发送请求。",
-      "turnTraceLog": "轮 #{{turn}} 跟踪日志 · {{count}} 个事件",
-      "turnTraceLog_other": "轮 #{{turn}} 跟踪日志 · {{count}} 个事件"
-    },
     "profileDraft": {
       "pendingCustom": "未保存更改：此路由器将使用其自定义设置。保存前无效。",
       "pendingNone": "未保存的更改：此路由器将不使用任何配置文件。保存前不应用任何更改。",
@@ -1893,10 +1954,8 @@
       "title": "Compactor",
       "description": "将请求调整为每次尝试所选模型的上下文窗口大小。在路由后运行，独立于优化器。",
       "noPermission": "您无权查看压缩器。",
-      "off": "压缩器关闭",
       "offHint": "请求将按原样发送。启用该功能以压缩不适合所选模型上下文窗口的请求。",
       "enable": "启用压缩器",
-      "turnOff": "关闭",
       "contextCheck": {
         "label": "上下文检查",
         "hint": "跳过窗口无法容纳请求的候选（不调用提供者）"
@@ -1925,7 +1984,10 @@
         "keep": "保留最后一个",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ 添加策略"
+        "add": "+ 添加策略",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1935,6 +1997,48 @@
         "saveFailed": "保存压缩器时出错",
         "targetRange": "目标必须是10到100之间的整数。",
         "summaryModelRequired": "请选择摘要模型：已启用LLM摘要策略。"
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1942,6 +2046,75 @@
       "optimizerProfile": "优化器配置文件",
       "unresolved": "{{id}}（未找到，使用默认策略）",
       "noPolicies": "无策略"
+    },
+    "rewrite": {
+      "title": "Response rewrite",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "You don't have permission to view the response rewrite.",
+      "model": "Rewrite model",
+      "noModel": "Choose a model",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "Timeout (ms)",
+      "maxInput": "Longest answer to rewrite (characters)",
+      "maxOutput": "Longest rewrite accepted (characters)",
+      "maxCost": "Extra cost cap per rewrite (USD)",
+      "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
+      "streamMaxChars": "Streaming: characters held before the rewrite",
+      "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "Failed to load models",
+        "saveFailed": "Error saving rewrite",
+        "modelRequired": "Pick a rewrite model.",
+        "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
+      }
+    },
+    "callConfig": {
+      "save": "保存调用配置",
+      "saving": "保存中...",
+      "saved": "已保存",
+      "saveFailed": "保存调用配置失败"
     }
   },
   "connections": {
@@ -1957,13 +2130,6 @@
       "errors": {
         "loadFailed": "未能加载连接",
         "deleteFailed": "未能删除连接"
-      },
-      "columns": {
-        "label": "标签",
-        "provider": "提供商",
-        "endpoint": "端点",
-        "status": "状态",
-        "models": "Models"
       },
       "status": {
         "enabled": "已启用",
@@ -1992,6 +2158,7 @@
       "backToConnections": "返回连接",
       "editTitle": "编辑连接",
       "addTitle": "添加连接",
+      "createNoPermission": "您的角色无法创建连接（需要 connections:manage）。",
       "enabled": "已启用",
       "editSubtitle": "更新提供商账户设置",
       "addSubtitle": "注册新提供商账户",
@@ -2033,17 +2200,45 @@
       "catalogSync": {
         "label": "从目录加载模型",
         "hint": "将提供者目录模型添加到此连接，默认禁用。启用所需路由的模型。"
+      },
+      "quota": {
+        "title": "Real quota",
+        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "header": "Read the provider's limit headers",
+        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
+        "headerMaxAge": "Header reading valid for (seconds)",
+        "headerMaxAgePlaceholder": "Until the provider's reset",
+        "declared": "Declared windows",
+        "declaredEmpty": "No window declared.",
+        "window": "Window",
+        "unit": "Unit",
+        "unit_percent": "Percent used",
+        "unit_units": "Units",
+        "used": "Used",
+        "limit": "Limit",
+        "limitRequired": "The limit is required for units.",
+        "resetsAt": "Resets at (UTC, optional)",
+        "declaredAt": "Read at {{at}} UTC",
+        "remove": "Remove",
+        "add": "Add a window"
       }
     },
     "tree": {
-      "toggle": "显示或隐藏 {{label}} 的模型",
       "modelCount": "{{count}} 个模型",
       "modelCount_other": "{{count}} 个模型",
       "noModels": "此连接上暂无模型。",
       "price": "每 1M 输入 ${{input}} / 输出 ${{output}}",
       "addModel": "添加模型",
       "discover": "发现模型",
-      "orphans": "无连接的模型（{{count}}）"
+      "orphans": "无连接的模型（{{count}}）",
+      "search": "Filter connections and models…",
+      "searchClear": "Clear filter",
+      "noMatch": "No connection or model matches the filter.",
+      "loadFailed": "Models or health could not be loaded; the tree may be incomplete.",
+      "importFromCatalog": "Import from the catalog"
+    },
+    "detail": {
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2103,6 +2298,31 @@
         "prev": "前一个",
         "next": "下一个",
         "range": "{{start}}-{{end}} / {{count}}"
+      },
+      "import": {
+        "importTitle": "Import into {{label}}",
+        "importSubtitle": "Pick the {{provider}} models to add to this connection. You stay here after the import.",
+        "backToConnections": "Back to Connections",
+        "selected": "{{count}} selected",
+        "importSelected": "Import selected",
+        "clearSelection": "Clear",
+        "selectPage": "Select the models of this page",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} models imported into {{label}}.",
+        "importedNone": "No model imported.",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "Import failed: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "not in the catalog",
+          "id_taken": "id already used",
+          "already_present": "already on this connection"
+        },
+        "connectionNotFound": "Connection not found.",
+        "present": "Already imported",
+        "enableNow": "Enable right away",
+        "goToModels": "Go to the models of this connection",
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
       }
     },
     "form": {
@@ -2184,9 +2404,52 @@
         "decisionModel": "决策模型",
         "decisionModelHint": "此模型通过预定义选项回答问题（不生成文本）。无法处理聊天请求，且不包含在聊天模型列表中。",
         "notDeclared": "未声明",
+        "source": "Source",
+        "sourceUndeclared": "Source not declared",
         "yes": "是",
         "no": "否",
-        "declaredHint": "未声明 = 未知：模型仍可被选用。仅当模型确实不支持时才选“否”：需要该能力的请求将跳过此模型。"
+        "catalog": "目录",
+        "legendUnset": "未知，模型仍可被选用",
+        "legendYes": "模型支持",
+        "legendNo": "需要该能力的请求会跳过此模型",
+        "items": {
+          "tools": {
+            "label": "工具调用",
+            "hint": "函数和工具调用"
+          },
+          "thinking": {
+            "label": "思考",
+            "hint": "扩展推理输出"
+          },
+          "vision": {
+            "label": "视觉",
+            "hint": "图像输入"
+          },
+          "json": {
+            "label": "JSON 输出",
+            "hint": "结构化 JSON 响应"
+          },
+          "embedding": {
+            "label": "嵌入",
+            "hint": "向量嵌入，而非聊天"
+          },
+          "streaming": {
+            "label": "流式传输",
+            "hint": "Token 流式输出"
+          },
+          "audio": {
+            "label": "音频",
+            "hint": "音频输入和输出"
+          },
+          "reasoningEffort": {
+            "label": "推理强度",
+            "hint": "接受推理强度设置"
+          },
+          "verbosity": {
+            "label": "详细程度",
+            "hint": "接受详细程度设置"
+          }
+        }
       },
       "pricing": {
         "title": "定价和上下文",
@@ -2250,7 +2513,7 @@
     },
     "page": {
       "title": "模型",
-      "subtitle": "注册到Routerly的LLM提供商",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "您没有查看模型的权限。",
       "tabs": {
         "models": "模型",
@@ -2579,6 +2842,18 @@
       "verify": "验证",
       "useAuthenticatorInstead": "改用身份验证器应用",
       "useBackupInstead": "改用备用代码"
+    },
+    "sso": {
+      "button": "通过单点登录登录",
+      "or": "或",
+      "failed": "单点登录失败",
+      "errors": {
+        "sso_unreachable": "身份提供商没有响应。请几分钟后重试，或联系管理员。",
+        "sso_no_group": "您的身份提供商组未映射到任何角色。请联系管理员为您授予访问权限。",
+        "sso_disabled": "未启用单点登录。",
+        "sso_reauth_required": "您的单点登录会话已结束。请通过身份提供商重新登录。",
+        "account_suspended": "此账户已被暂停：其身份提供商组不再匹配任何角色。请联系管理员。"
+      }
     }
   },
   "setup": {
@@ -2687,14 +2962,16 @@
         "routing": "路由器",
         "guardrail": "防护栏",
         "judge": "判断",
-        "compaction": "压缩"
+        "compaction": "压缩",
+        "rewrite": "Rewrite"
       },
       "callerBadge": {
         "completion": "完成",
         "routing": "路由器",
         "guardrail": "防护栏",
         "judge": "判断",
-        "compaction": "压缩"
+        "compaction": "压缩",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "未能加载使用数据:",
@@ -2725,37 +3002,17 @@
         "bestCostPerformance": "最佳成本效益",
         "deleted": "deleted"
       },
-      "showMoreModels": "显示 {{count}} 个更多模型",
-      "showMoreModels_other": "显示 {{count}} 个更多模型",
-      "showFewerModels": "显示更少模型",
       "recentCalls": {
         "title": "最近调用",
-        "empty": "此周期无使用记录。",
-        "columns": {
-          "time": "时间",
-          "router": "路由器",
-          "model": "模型",
-          "type": "类型",
-          "caller": "调用者",
-          "in": "进",
-          "out": "出",
-          "cost": "成本",
-          "latency": "延迟",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "状态",
-          "callConfig": "调用配置"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "Compactor summary from cache",
+        "pendingSummaryComputed": "Compactor summary computed"
       },
       "pagination": {
         "previous": "前一个",
         "next": "下一个",
         "pageOf": "第 {{page}} / {{totalPages}} 页",
         "totalRecords": "({{count}} 总记录)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2768,6 +3025,7 @@
       },
       "sections": {
         "identity": "标识",
+        "tokensUnknown": "不适用",
         "tokensAndCost": "令牌和成本",
         "performanceAndOutcome": "性能和结果",
         "traceLog": "跟踪日志",
@@ -2829,7 +3087,8 @@
       "judge": "Judge",
       "compaction": "压缩",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
       "success": "Success",
@@ -2838,18 +3097,11 @@
       "timeout": "Timeout",
       "budget_exceeded": "预算超支"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "没有请求符合这些筛选条件。",
       "loadFailedPrefix": "加载时间线失败：",
       "retry": "Retry",
-      "expand": "显示事件",
-      "collapse": "隐藏事件",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -2866,14 +3118,27 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} 输入 / {{out}} 输出",
-      "blockedBy": "被 {{rule}} 阻止",
-      "openRecord": "打开使用记录"
+      "blockedBy": "被 {{rule}} 阻止"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "第 {{page}} 页 / 共 {{totalPages}} 页",
-      "total": "{{count}} requests"
+      "total": "{{count}} 个请求"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2954,6 +3219,10 @@
       "guardrailTokensTitle": "防护栏判断令牌",
       "stop": "停止",
       "inputPlaceholder": "向两个模型发送相同的消息..."
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "粘贴令牌"
     }
   },
   "help": {
@@ -3048,7 +3317,11 @@
     "errors": {
       "loadFailed": "未能加载用户",
       "addFailed": "错误"
-    }
+    },
+    "ssoBadge": "单点登录",
+    "ssoBadgeHint": "通过单点登录创建：无法使用密码登录。",
+    "suspendedBadge": "已暂停",
+    "suspendedHint": "其身份提供商组不再匹配任何角色。在使用已映射的组重新登录之前，它无法使用 Routerly。"
   },
   "userEdit": {
     "title": "编辑用户",
@@ -3063,7 +3336,9 @@
     "errors": {
       "loadFailed": "未能加载用户",
       "saveFailed": "未能保存"
-    }
+    },
+    "ssoManaged": "此账户由单点登录管理。电子邮件、角色和路由在每次登录时跟随身份提供商组；请在 设置 › 安全 中更改组映射。",
+    "suspended": "此账户已被暂停：上次单点登录被拒绝，因为其组不匹配任何角色。显示的角色和路由为最后已知的值。下次单点登录成功后即可恢复使用。"
   },
   "roles": {
     "toolbarTitle": "管理角色和权限。内置角色无法修改。",
@@ -3097,7 +3372,6 @@
       "roleWrite": "角色 - 写",
       "auditRead": "审计日志 - 读",
       "modulesRead": "模块 - 读",
-      "modulesManage": "模块 - 管理",
       "connectionsRead": "连接 - 读",
       "connectionsManage": "连接 - 管理",
       "resilienceRead": "恢复能力 - 读",
@@ -3109,7 +3383,12 @@
       "experimentsRead": "实验 - 读",
       "experimentsManage": "实验 - 管理",
       "traceCapture": "跟踪内容 – 启用和删除",
-      "traceRead": "跟踪内容 – 查看"
+      "traceRead": "跟踪内容 – 查看",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "消费组 - 读取",
+      "spendGroupsManage": "消费组 - 管理"
     },
     "errors": {
       "loadFailed": "未能加载角色",
@@ -3284,30 +3563,30 @@
   "callConfig": {
     "title": "调用配置",
     "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。",
-    "fromProfileHint": "显示分配的路由配置文件的配置。请在配置文件页面编辑。",
+    "fromProfileHint": "显示已分配路由配置文件的配置。在配置文件页面上编辑。",
     "enable": "启用调用配置",
-    "disabled": "调用配置已关闭。请求将按客户端发送的参数转发。",
+    "disabled": "调用配置已关闭。请求将使用客户端发送的参数转发。",
     "fromProfile": "来自配置文件",
-    "tierColumn": "Complexity",
+    "tierColumn": "复杂性",
     "unset": "未设置",
     "clientPolicy": "替换客户端的值：",
-    "keep": "保留客户端值",
-    "override": "用路由器值覆盖",
-    "mediumFromTokens": "中等阈值（输入令牌数）",
-    "highFromTokens": "高阈值（输入令牌数）",
-    "thresholdsHint": "估算的输入令牌数低于中等阈值为低复杂度；达到高阈值则为高复杂度。留空则使用默认值（2000 和 16000）。",
-    "hardCapWarning": "最大输出 token 数是硬性上限：超出上限的响应会被截断（finish_reason length / stop_reason max_tokens）。在 Anthropic 上它同样会限制思考。",
-    "invalidMax": "最大输出令牌数必须是 {{min}} 到 {{max}} 之间的整数。",
-    "invalidThresholds": "中等阈值必须低于高阈值。",
+    "keep": "保留客户端的值",
+    "override": "用路由器的值覆盖",
+    "mediumFromTokens": "中 起始于（输入令牌）",
+    "highFromTokens": "高 起始于（输入令牌）",
+    "thresholdsHint": "估算的输入令牌数低于中阈值为低复杂性；达到高阈值则为高复杂性。留空以使用默认值（2000 和 16000）。",
+    "hardCapWarning": "最大输出令牌数是硬限制：超过限制的响应会被截断 (finish_reason length / stop_reason max_tokens)。在 Anthropic 上它也限制 thinking。",
+    "invalidMax": "最大输出令牌数必须是介于 {{min}} 与 {{max}} 之间的整数。",
+    "invalidThresholds": "中阈值必须低于高阈值。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "推理努力",
       "maxOutputTokens": "最大输出令牌数",
-      "verbosity": "Verbosity"
+      "verbosity": "详尽程度"
     },
     "reason": {
       "client_kept": "保留客户端值",
@@ -3316,27 +3595,114 @@
     },
     "trace": {
       "title": "调用配置",
-      "tier": "tier",
+      "tier": "层级",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "配置文件"
       },
-      "inputTokens": "输入令牌（估计）",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "输入令牌（估算）",
+      "tools": "工具",
+      "messages": "消息",
+      "thresholds": "阈值",
+      "desired": "已配置",
+      "skipped": "已跳过",
       "none": "无设置",
-      "yes": "yes",
-      "no": "no"
+      "yes": "是",
+      "no": "否",
+      "policyStatus": {
+        "failed": "失败",
+        "timeout": "超时"
+      },
+      "policyWeight": "权重 {{weight}}",
+      "fallback": "没有策略给出答案：使用了基于输入令牌的层级。",
+      "outputTokens": "请求的输出令牌数",
+      "outputThresholds": "输出阈值",
+      "modeValues": "高级模式",
+      "proposal": "提案",
+      "adjusted": {
+        "clamped": "已调入范围内",
+        "rejected": "已拒绝",
+        "not_managed": "已忽略（不受管理）"
+      },
+      "valuesCombined": "由策略合并",
+      "warning": {
+        "low_tier_high_effort": "层级 低 且 推理努力 为 高：已应用，未被阻止。检查高级模式提案或层级列。"
+      }
     },
     "editProfile": "编辑配置文件",
-    "clientPolicyHint": "关闭：保留客户端已发送的值。开启：以 router 的值替换。",
+    "clientPolicyHint": "关：保留客户端已经发送的值。开：用路由器的值替换它。",
     "error": {
-      "invalid_max_output_tokens": "最大输出 token 数必须是 {{min}} 到 {{max}} 之间的整数。",
-      "invalid_thresholds": "中等阈值必须低于高阈值。"
-    }
+      "invalid_max_output_tokens": "最大输出令牌数必须是介于 {{min}} 与 {{max}} 之间的整数。",
+      "invalid_thresholds": "中阈值必须低于高阈值。",
+      "duplicate_policy": "每个策略只能出现一次。",
+      "policy_model_required": "为每个启用的基于模型的策略选择一个模型。",
+      "invalid_policy_timeout": "等待时间必须在 500 到 60000 毫秒之间。",
+      "invalid_policy_mode": "高级模式仅适用于基于模型的策略。"
+    },
+    "intro": {
+      "what": "调用配置决定如何调用所选模型：根据每个请求的估算大小决定推理努力、最大输出令牌数和详尽程度。",
+      "notPolicy": "它不是路由策略（策略决定哪个模型回答），也不是自动的：在您启用并至少填写下面的一项设置之前，它不会起作用。默认关闭。",
+      "when": "用于让短请求保持低成本和快速，并为长请求或使用工具的请求提供更多空间。"
+    },
+    "howTier": "每个请求根据估算的输入令牌数被分配到一个层级：低：低于 {{mediumFromTokens}}；中：从 {{mediumFromTokens}} 起（或任何带工具的请求）；高：从 {{highFromTokens}} 起。调用时应用该层级的设置。",
+    "tierRange": {
+      "low": "低：少于 {{mediumFromTokens}} 个令牌，且无工具",
+      "medium": "中：从 {{mediumFromTokens}} 个令牌起，或使用工具",
+      "high": "高：从 {{highFromTokens}} 个令牌起"
+    },
+    "clientPolicyExample": "示例：客户端发送最大输出令牌数 1000，而层级规定 512。关：发送 1000（客户端胜出）。开：发送 512（路由器胜出）。",
+    "preview": {
+      "title": "预览",
+      "tokens": "示例请求的输入令牌数",
+      "tokensUnit": "输入令牌",
+      "tools": "包含工具",
+      "invalid": "请输入令牌数，0 或以上。",
+      "result": "一个 {{tokens}} 令牌的请求属于层级 {{tier}}。调用参数为：",
+      "mechanicalOnly": "预览仅使用令牌阈值：基于模型的策略（两种模式）会读取真实请求，这里不模拟。请在测试台中尝试并在使用中检查。",
+      "outputTokens": "示例请求要求的输出令牌数",
+      "outputTokensPlaceholder": "可选",
+      "outputTokensUnit": "请求的输出令牌数"
+    },
+    "warning": {
+      "low_tier_high_effort": "低层级要求推理努力为高，这与低层级的目的相悖。请确认这是有意的。",
+      "tier_inverted": "{{setting}}：{{lower}} 被设置得高于 {{higher}}。较小的请求得到的比更大的请求更多。请确认这是有意的。",
+      "values_nothing_to_propose": "{{policy}} 处于高级模式，但没有任何层级列有值：没有可提议的内容，因此它只选择层级。",
+      "values_single_cap": "{{policy}} 处于高级模式，但只有一个层级设置了最大输出令牌数（{{value}}）：模型无法更改它。"
+    },
+    "evidence": "要查看其是否生效，请在 使用 中打开调用：调用详情显示层级、来源（路由器或配置文件）以及已应用或跳过的设置，且跟踪条目 \"router:call-config\" 显示层级是如何决定的。",
+    "evidenceLink": "在 使用 中打开此路由器的调用",
+    "policies": {
+      "title": "决定复杂性的策略",
+      "intro": "与路由策略类似，这些组成一个有序列表：第一个权重最大，最后一个权重最小。所有启用的策略并行运行，然后它们的答案按路由使用的相同加权评分进行合并。",
+      "type": {
+        "tokens": "输入令牌",
+        "llm": "小型对话模型",
+        "decision": "决策模型"
+      },
+      "hint": {
+        "tokens": "机械：将估算的输入令牌数与下面两个阈值比较。即时、免费，始终是安全的基础。",
+        "llm": "一个小型、快速的对话模型会读取请求并建议复杂性。它会产生一次额外调用（在 使用 和 跟踪 中可见）。一个简短的问题仍可能需要大量推理：该策略能识别到这一点。",
+        "decision": "决策模型（非对话模型）对请求进行分类。比对话模型更便宜且更快。"
+      },
+      "model": "模型",
+      "modelPlaceholder": "选择模型",
+      "timeout": "最多等待（毫秒）",
+      "moveUp": "将 {{name}} 上移",
+      "moveDown": "将 {{name}} 下移",
+      "combine": "失败或响应过慢的策略将被忽略：请求不会因此失败，若无可用答案则使用基于输入令牌的层级。",
+      "mode": "高级模式：模型提议数值",
+      "modeHint": {
+        "tier": "关：模型只选择层级，数值取自下方的层级列。",
+        "values": "开：模型还会在您在层级列中填写的数值范围内提议推理努力、最大输出令牌数和详尽程度。提案按位置与其他策略合并，类似层级的合并方式。"
+      },
+      "modeRange": "最大输出令牌数在 {{min}} 到 {{max}} 之间。"
+    },
+    "mediumFromOutputTokens": "中 起始于（请求的输出令牌数）",
+    "highFromOutputTokens": "高 起始于（请求的输出令牌数）",
+    "outputThresholdUnused": "未使用",
+    "outputThresholdsHint": "可选。它们统计客户端请求的输出令牌数（最大令牌数）：输入与输出中较高的层级生效。留空则仅计输入令牌。",
+    "howTierOutput": "客户端请求的输出令牌也会计入（{{rules}} 输出令牌）。使用两者中较高的层级。",
+    "valuesCombined": "由策略合并的数值"
   },
   "privacy": {
     "title": "隐私",
@@ -3369,13 +3735,20 @@
       "reference": "参考",
       "regionPlaceholder": "例如 eu, us, eu-west-1",
       "referencePlaceholder": "URL 或注释（绝不包含秘密）",
-      "expiresPlaceholder": "默认：验证后 365 天"
+      "expiresPlaceholder": "默认：验证后 365 天",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "提供者对该连接的承诺。未设置属性为未知，且永不满足需求。",
       "inherited": "从连接继承：{{value}}",
       "inheritedNone": "连接未声明（未知）",
-      "ownHint": "此处声明将覆盖此模型的连接设置。"
+      "ownHint": "此处声明将覆盖此模型的连接设置。",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "保存前请修复隐私元数据错误。",
@@ -3404,7 +3777,8 @@
       "none": "无要求：所有目标均符合条件。",
       "fromProfile": "来自配置文件",
       "fromProfileHint": "绑定的配置文件“{{label}}”添加了这些要求。它们会与路由器自身的要求合并；以最严格者为准。",
-      "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。"
+      "mergeNote": "路由器和其绑定配置文件的要求合并后，以最严格者为准。",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "目的地资格",
@@ -3428,7 +3802,14 @@
         "guardrail": "安全阈值",
         "semantic-intent": "语义意图"
       },
-      "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。"
+      "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "保存期限未知",
@@ -3454,6 +3835,16 @@
       "excluded": "排除",
       "none": "无",
       "call": "调用"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
@@ -3470,5 +3861,122 @@
   },
   "decision": {
     "egressNotice": "此提供商回答有关内容的问题，因此功能发送给它的请求和响应文本会与该第三方共享。仅在您的数据政策允许时使用。"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "查看",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "返回 MCP 服务器"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "消费组",
+      "subtitle": "多个 Router 共用一个上限：组织 > 团队",
+      "noPermission": "你没有查看消费组的权限。",
+      "count": "{{count}} 个消费组",
+      "count_other": "{{count}} 个消费组",
+      "newGroup": "新建消费组",
+      "empty": "尚无消费组。创建一个即可为多个 Router 设置共同的支出上限。",
+      "columns": {
+        "name": "分组",
+        "routers": "Router",
+        "limits": "限额"
+      },
+      "noRouters": "无 Router",
+      "noLimits": "无上限：此组不做阻断",
+      "used": "已用：{{used}}",
+      "reached": "已达上限",
+      "edit": "编辑",
+      "delete": "删除",
+      "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",
+      "deleteConfirmChildren": "删除消费组“{{name}}”？其 Router 将不再受其上限制约，子组将上移到其父级。"
+    },
+    "form": {
+      "newTitle": "新建消费组",
+      "editTitle": "编辑消费组",
+      "back": "返回消费组",
+      "name": "名称",
+      "nameRequired": "名称不能为空",
+      "notFound": "未找到消费组。它可能已被删除。",
+      "noManage": "您没有权限创建消费组。",
+      "description": "描述",
+      "parent": "父组",
+      "parentNone": "无（顶级）",
+      "parentHint": "父组的限制同样适用于本组下的 Router。",
+      "routers": "Router",
+      "routersPlaceholder": "选择 Router…",
+      "routersHint": "一个 Router 只能属于一个组。Orchestrator 和 Passthrough Router 无法加入。",
+      "limits": "限额",
+      "limitsHint": "为本组及其子组下的 Router 设定总支出上限（覆盖所有模型）。任一上限达到后，这些 Router 会被拒绝，直至窗口重置。",
+      "save": "保存"
+    },
+    "errors": {
+      "loadFailed": "加载消费组失败",
+      "saveFailed": "保存消费组失败",
+      "deleteFailed": "删除消费组失败"
+    }
   }
 }

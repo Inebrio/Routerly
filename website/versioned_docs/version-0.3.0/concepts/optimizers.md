@@ -278,9 +278,9 @@ end by `core.test.ts`.
 All 8 optimizers ship **disabled**. A new project's `optimizers.steps` is
 empty. A project must explicitly enable each optimizer id it wants, in the
 order it wants them applied, via its `optimizers.steps` config (see [API:
-Optimizers](../api/management.md#optimizers), [CLI: `routerly
-optimizers`](../cli/commands.md#routerly-optimizers), or the dashboard's
-[Optimizer tab](../dashboard/projects.md#optimizer-tab)). `llmlingua-2`
+Optimizers](../api/management.md), [CLI: `routerly
+optimizers`](../cli/commands.md), or the dashboard's
+[Optimizer tab](../dashboard/projects.md)). `llmlingua-2`
 additionally requires the runtime and a checkpoint described above before it
 can ever activate, even when enabled in a project's config.
 
@@ -354,7 +354,7 @@ aggressive for this project, not that the optimizer is idle.
 Once the pipeline is running, the measured effect per optimizer (calls
 changed, tokens removed, cost avoided, rollbacks) is reported in the savings
 block of `GET /api/usage?savings=1`, by [`routerly report
-savings`](../cli/commands.md#routerly-report-savings), and in the project's
+savings`](../cli/commands.md), and in the project's
 Dashboard tab. Those
 numbers are recorded per call as it is served, so they are measurements, not
 estimates like the model counterfactual next to them.
@@ -409,7 +409,7 @@ approximation of relative reduction, not a provider-exact token count.
 
 ## Related
 
-- [Service: Routing Engine, Optimizers and Context Window Fit](../service/routing-engine.md#optimizers-and-context-window-fit)
-- [API: Optimizers](../api/management.md#optimizers)
-- [CLI: `routerly optimizers`](../cli/commands.md#routerly-optimizers)
-- [Dashboard: Projects, Optimizer Tab](../dashboard/projects.md#optimizer-tab)
+- [Service: Routing Engine, Optimizers and Context Window Fit](../service/routing-engine.md)
+- [API: Optimizers](../api/management.md)
+- [CLI: `routerly optimizers`](../cli/commands.md)
+- [Dashboard: Projects, Optimizer Tab](../dashboard/projects.md)

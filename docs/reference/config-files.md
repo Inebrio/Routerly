@@ -29,6 +29,7 @@ Everything lives under the installing user's home directory.
 │   ├── connections.json  # Provider connections
 │   ├── instances.json    # Model instances
 │   ├── experiments.json  # A/B tests, their variants and tokens
+│   ├── spend-groups.json # Spend groups: shared limits over several routers
 │   └── secret            # JWT signing key (mode 0600, keep safe)
 └── data/
     ├── usage.ndjson     # Usage records (append-only NDJSON)
@@ -60,6 +61,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
 │   ├── connections.json
 │   ├── instances.json
 │   ├── experiments.json
+│   ├── spend-groups.json
 │   └── secret              # JWT signing key (mode 0600)
 └── data/
     ├── usage.ndjson
@@ -258,7 +260,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 | `name` | `string` | Unique role name |
 | `permissions` | `string[]` | List of permission strings |
 
-Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `modules:manage`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `trace:capture`, `trace:read`. A role cannot grant permissions its creator does not hold.
+Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `spend-groups:read`, `spend-groups:manage`, `trace:capture`, `trace:read`. A role cannot grant permissions its creator does not hold.
 
 ---
 

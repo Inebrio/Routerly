@@ -7,15 +7,21 @@ import { UsageRecordPage } from './UsageRecordPage';
 vi.mock('../api', () => ({
   getUsageRecord: vi.fn(),
   getRouters: vi.fn(),
+  getTrace: vi.fn(),
+  getTimelineGroup: vi.fn(),
+  streamTraces: vi.fn(async () => () => {}),
 }));
 
 vi.mock('../components/TraceEntryRenderer', () => ({
   TraceEntryRenderer: ({ entry }: { entry: { message: string } }) => <div data-testid="trace-entry">{entry.message}</div>,
 }));
 
-import { getUsageRecord, getRouters } from '../api';
+import { getUsageRecord, getRouters, getTrace, getTimelineGroup } from '../api';
 const mockGetRecord = vi.mocked(getUsageRecord as (id: string) => Promise<unknown>);
 const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
+const mockGetTrace = vi.mocked(getTrace as (id: string) => Promise<unknown>);
+const mockGetGroup = vi.mocked(getTimelineGroup as (id: string) => Promise<unknown>);
+const http = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
 
 function makeRecord(overrides: Record<string, unknown> = {}) {
   return {
@@ -44,6 +50,8 @@ function renderPage(id = 'rec-1') {
 
 beforeEach(() => {
   mockGetRouters.mockResolvedValue([]);
+  mockGetTrace.mockRejectedValue(http(404));
+  mockGetGroup.mockRejectedValue(http(404));
 });
 
 afterEach(() => vi.clearAllMocks());
@@ -125,6 +133,15 @@ describe('UsageRecordPage — main display', () => {
     const backBtn = screen.getByRole('button', { name: /Back/i });
     // Just verify it's present and clickable without crashing
     await userEvent.click(backBtn);
+  });
+
+  it('shows n/a instead of 0 tokens when the provider reported none (ROUT-663)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }));
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    // input, output, total, cost, speed: one word for the same cause on the page.
+    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(5);
+    expect(screen.queryByText(/^(Unknown|costUnknown)$/)).toBeNull();
   });
 
   it('shows router name when router matches routerId', async () => {
@@ -383,14 +400,13 @@ describe('UsageRecordPage — phase deep dive', () => {
     expect(screen.queryByText('Model Request')).toBeNull();
   });
 
-  it('collapses and reopens a phase', async () => {
+  it('never folds a phase: the header is plain text and every entry stays visible (ROUT-855)', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ trace: phaseTrace }));
     renderPage();
     await waitFor(() => expect(screen.getByText('pii:scrubbed')).toBeTruthy());
-    await userEvent.click(screen.getByText('Request · Preprocess'));
-    expect(screen.queryByText('pii:scrubbed')).toBeNull();
-    await userEvent.click(screen.getByText('Request · Preprocess'));
-    expect(screen.getByText('pii:scrubbed')).toBeTruthy();
+    expect(screen.getByText('Request · Preprocess').closest('button')).toBeNull();
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
+    expect(screen.getByText('router:selected')).toBeTruthy();
   });
 });
 
@@ -531,5 +547,101 @@ describe('UsageRecordPage — compactor block', () => {
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
     expect(screen.queryByTestId('compactor-block')).toBeNull();
+  });
+});
+
+// ── ROUT-855: one page for a finished call and for a request still being served ───
+
+describe('UsageRecordPage — resolution of the id', () => {
+  const group = (events: unknown[]) => ({ id: 't1', events });
+
+  it('a call id costs one request: no trace or timeline lookup', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    expect(mockGetTrace).not.toHaveBeenCalled();
+    expect(mockGetGroup).not.toHaveBeenCalled();
+  });
+
+  it('an open trace shows the live request, even when a failed attempt already has a record', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ id: 'rec-failed', traceId: 't1', outcome: 'error' }));
+    mockGetTrace.mockResolvedValue({ open: true, trace: [{ message: 'model:request', panel: 'request', phase: 'upstream.execute' }] });
+    renderPage('t1');
+    await waitFor(() => screen.getByTestId('live-request'));
+    expect(screen.getByTestId('inflight-badge').textContent).toBe('In progress');
+    expect(screen.getByText('model:request')).toBeTruthy();
+    expect(screen.queryByText('Record ID')).toBeNull();
+  });
+
+  it('an open trace without steps says so', async () => {
+    mockGetRecord.mockRejectedValue(http(404));
+    mockGetTrace.mockResolvedValue({ open: true, trace: [] });
+    renderPage('t1');
+    await waitFor(() => expect(screen.getByText('No steps recorded yet.')).toBeTruthy());
+  });
+
+  it('a closed trace goes to the final call of the request', async () => {
+    mockGetRecord.mockImplementation(async (id: string) => {
+      if (id === 'rec-2') return makeRecord({ id: 'rec-2', modelId: 'anthropic/claude' });
+      throw http(404);
+    });
+    mockGetTrace.mockResolvedValue({ open: false, trace: [] });
+    mockGetGroup.mockResolvedValue(group([{ id: 'a', recordId: 'rec-1' }, { id: 'b', recordId: 'rec-2', final: true }, { id: 'c', recordId: 'rec-3' }]));
+    renderPage('t1');
+    await waitFor(() => screen.getByText('anthropic/claude'));
+  });
+
+  it('with no final call it goes to the last one that has a record', async () => {
+    mockGetRecord.mockImplementation(async (id: string) => {
+      if (id === 'rec-9') return makeRecord({ id: 'rec-9', modelId: 'last/model' });
+      throw http(404);
+    });
+    mockGetGroup.mockResolvedValue(group([{ id: 'a', recordId: 'rec-1' }, { id: 'b', recordId: 'rec-9' }, { id: 'c' }]));
+    renderPage('t1');
+    await waitFor(() => screen.getByText('last/model'));
+  });
+
+  it('a closed trace whose record has not arrived yet keeps showing the steps, then gives up after three polls', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      mockGetRecord.mockRejectedValue(http(404));
+      mockGetTrace.mockResolvedValue({ open: false, trace: [{ message: 'egress:sent', panel: 'response', phase: 'egress' }] });
+      renderPage('t1');
+      await waitFor(() => screen.getByTestId('live-request'));
+      await vi.advanceTimersByTimeAsync(5000 * 5);
+      await waitFor(() => screen.getByTestId('record-missing'));
+      expect(screen.getByText(/could not be loaded/)).toBeTruthy();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('nothing found at all: not found', async () => {
+    mockGetRecord.mockRejectedValue(http(404));
+    renderPage('gone');
+    await waitFor(() => screen.getByTestId('record-missing'));
+  });
+
+  it('a network error is an error with a retry, not "not found"', async () => {
+    mockGetRecord.mockRejectedValueOnce(new Error('network down'));
+    renderPage();
+    await waitFor(() => screen.getByTestId('record-error'));
+    expect(screen.getByText('network down')).toBeTruthy();
+    mockGetRecord.mockResolvedValue(makeRecord());
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+  });
+});
+
+describe('UsageRecordPage — call configuration combined by the policies (ROUT-841)', () => {
+  it('says the values were combined by the policies', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'medium', maxOutputTokens: 1675 }, valuesCombined: true } }));
+    renderPage();
+    expect(await screen.findByTestId('usage-call-config-combined')).toHaveTextContent('values combined from the policies');
+    expect(screen.getByText(/Max output tokens 1675/)).toBeTruthy();
+  });
+  it('tier-only records say nothing about a combination', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' } } }));
+    renderPage();
+    await screen.findByText(/Effort low/);
+    expect(screen.queryByTestId('usage-call-config-combined')).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
-import { routerUsesModel, normalizeCapabilities } from '@routerly/shared';
-import type { CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
+import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS } from '@routerly/shared';
+import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
 import { catalogFetcher } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
@@ -30,8 +30,29 @@ export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
     } : {}),
     ...(entry.contextWindow !== undefined ? { contextWindow: entry.contextWindow } : {}),
     ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
+    ...(entry.stripParams?.length ? { stripParams: entry.stripParams } : {}),
+    ...(capabilitySources(entry) ? { capabilitySources: capabilitySources(entry)! } : {}),
     ...(catalogLimits(entry).length ? { limits: catalogLimits(entry) } : {}),
   };
+}
+
+/** Capability sources of a catalog entry: only known keys with an http(s) URL (anything else, e.g. `javascript:`, is dropped); never invented. */
+function capabilitySources(entry: CatalogModel): Partial<Record<CapabilityKey, string>> | undefined {
+  const out: Partial<Record<CapabilityKey, string>> = {};
+  for (const k of CAPABILITY_KEYS) {
+    const v = entry.capabilitySources?.[k];
+    if (typeof v === 'string' && isHttpUrl(v.trim())) out[k] = v.trim();
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+function isHttpUrl(s: string): boolean {
+  try {
+    const u = new URL(s);
+    return (u.protocol === 'http:' || u.protocol === 'https:') && !!u.hostname;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -48,6 +69,51 @@ export function catalogLimits(entry: CatalogModel): Limit[] {
     if (r.success) out.push({ scope: 'global', ...r.data, reference: source.trim() } as Limit);
   }
   return out;
+}
+
+/** A catalog entry as the catalog browsers (Discovery, `model discover`, connection catalog) list it. */
+export function catalogListEntry(provider: string, m: CatalogModel) {
+  return {
+    id: m.id,
+    provider,
+    name: m.notes ?? m.id,
+    contextWindow: m.contextWindow ?? 0,
+    pricing: { inputPer1kTokens: m.input / 1000, outputPer1kTokens: m.output / 1000 },
+    local: provider === 'ollama',
+    embedding: m.capabilities?.embedding === true,
+    decision: isDecisionModel(m),
+  };
+}
+
+/** Upstream ids a connection already has (by connection + upstream id, the identity of an instance). */
+export function upstreamIdsOf(instances: ModelInstance[], connectionId: string): Set<string> {
+  return new Set(instances.filter(i => i.connectionId === connectionId)
+    .map(i => i.upstreamModelId === i.id ? defaultUpstreamModelId(i.id) : i.upstreamModelId));
+}
+
+/** Model instance created from a catalog entry; `source: 'catalog'` so sync keeps tracking it. */
+export function instanceFromCatalogEntry(
+  connectionId: string, id: string, entry: CatalogModel, state: { enabled: boolean; isNew?: true },
+): ModelInstance {
+  const d = toCatalogDefaults(entry);
+  return {
+    id,
+    connectionId,
+    upstreamModelId: entry.id,
+    cost: {
+      inputPerMillion: d.inputPerMillion!,
+      outputPerMillion: d.outputPerMillion!,
+      ...(d.cachePerMillion !== undefined ? { cachePerMillion: d.cachePerMillion } : {}),
+      ...(d.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: d.cacheWritePerMillion } : {}),
+      ...(d.pricingTiers !== undefined ? { pricingTiers: d.pricingTiers } : {}),
+    },
+    contextWindow: d.contextWindow ?? 0,
+    ...(d.capabilities !== undefined ? { capabilities: d.capabilities } : {}),
+    catalogDefaults: d,
+    enabled: state.enabled,
+    ...(state.isNew ? { isNew: true as const } : {}),
+    source: 'catalog',
+  };
 }
 
 export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean> {
@@ -184,7 +250,7 @@ export async function syncConnectionsFromCatalog(
 
       const upstreamOf = (i: ModelInstance) =>
         i.upstreamModelId === i.id ? defaultUpstreamModelId(i.id) : i.upstreamModelId;
-      const present = new Set(next.filter(i => i.connectionId === conn.id).map(upstreamOf));
+      const present = upstreamIdsOf(next, conn.id);
       const seen = new Set(conn.catalogSeen ?? []);
       const newlySeen: string[] = [];
 
@@ -197,25 +263,7 @@ export async function syncConnectionsFromCatalog(
           summary.skipped.push({ upstreamModelId: entry.id, reason: 'id_taken' });
           continue;
         }
-        const d = toCatalogDefaults(entry);
-        next.push({
-          id,
-          connectionId: conn.id,
-          upstreamModelId: entry.id,
-          cost: {
-            inputPerMillion: d.inputPerMillion!,
-            outputPerMillion: d.outputPerMillion!,
-            ...(d.cachePerMillion !== undefined ? { cachePerMillion: d.cachePerMillion } : {}),
-            ...(d.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: d.cacheWritePerMillion } : {}),
-            ...(d.pricingTiers !== undefined ? { pricingTiers: d.pricingTiers } : {}),
-          },
-          contextWindow: d.contextWindow ?? 0,
-          ...(d.capabilities !== undefined ? { capabilities: d.capabilities } : {}),
-          catalogDefaults: d,
-          enabled: false,
-          isNew: true,
-          source: 'catalog',
-        });
+        next.push(instanceFromCatalogEntry(conn.id, id, entry, { enabled: false, isNew: true }));
         summary.added.push(id);
         changed = true;
       }

@@ -13,6 +13,7 @@
  * Il chiamante non deve più occuparsi di nessuno di questi aspetti.
  */
 
+import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
   ChatCompletionRequest,
   ChatCompletionResponse,
@@ -132,11 +133,12 @@ function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | unde
   return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
 }
 
-function callOptions(ctx: LLMCallContext, modelId: string): CallOptions {
+function callOptions(ctx: LLMCallContext, connectionId: string | undefined, signal?: AbortSignal): CallOptions {
   return {
+    ...(signal ? { signal } : {}),
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
-    onResponseHeaders: (h) => { recordProviderQuota(modelId, h); ctx.onUpstreamHeaders?.(h); },
+    onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
   };
 }
@@ -339,7 +341,7 @@ export async function loadEffectiveModel(id: string): Promise<EffectiveModel | u
 /** Mappa callType → panel SSE per le trace entry */
 function getPanels(callType: CallType): { req: TracePanel; res: TracePanel } {
   // guardrail judge calls share the router panels (internal, not the user completion).
-  return callType === 'routing' || callType === 'guardrail' || callType === 'compaction'
+  return callType === 'routing' || callType === 'guardrail' || callType === 'compaction' || callType === 'rewrite'
     ? { req: 'router-request', res: 'router-response' }
     : { req: 'request', res: 'response' };
 }
@@ -502,7 +504,7 @@ export async function llmChat(
   const chatTimeoutMs = routerTimeoutMs(model, ctx);
   let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const call = adapter.chatCompletion(request, model, callOptions(ctx, model.id));
+    const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId));
     const response = chatTimeoutMs
       ? await Promise.race([
           call,
@@ -538,16 +540,12 @@ export async function llmChat(
       details: {
         modelId: model.id,
         ...(isExtraCall ? { callType } : {}),
-        inputTokens,
-        cachedInputTokens: cachedTokens,
-        outputTokens,
+        // No usage from the provider: the trace says "unknown", never a measured 0 (ROUT-663).
+        ...(response.usage === undefined
+          ? { tokensUnknown: true }
+          : { inputTokens, cachedInputTokens: cachedTokens, outputTokens, tokensPerSec, inputCostUsd, outputCostUsd, totalCostUsd }),
         latencyMs,
         ttftMs: latencyMs,  // non-streaming: tutta la latenza ≡ TTFT
-        tokensPerSec,
-        // Cost information
-        inputCostUsd,
-        outputCostUsd,
-        totalCostUsd,
         inputPerMillion: model.cost.inputPerMillion,
         outputPerMillion: model.cost.outputPerMillion,
       },
@@ -567,8 +565,9 @@ export async function llmChat(
     await trackUsage({
       routerId,
       model,
-      inputTokens: response.usage?.prompt_tokens ?? 0,
-      outputTokens: response.usage?.completion_tokens ?? 0,
+      inputTokens,
+      outputTokens,
+      ...(response.usage === undefined ? { tokensUnknown: true } : {}),
       ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
       ...(cacheCreationInputTokens > 0 ? { cacheCreationInputTokens } : {}),
       latencyMs,
@@ -595,9 +594,10 @@ export async function llmChat(
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
 
-    log?.warn({ err, modelId: model.id }, 'llm executor: chat call failed');
+    log?.warn({ error: msg, modelId: model.id }, 'llm executor: chat call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
 
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
@@ -696,7 +696,9 @@ export async function llmStream(
     ? request
     : { ...request, stream_options: { include_usage: true } };
 
-  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model.id))[Symbol.asyncIterator]();
+  // Aborted when the client drops mid-stream, so the upstream stops generating (ROUT-809).
+  const upstream = new AbortController();
+  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, upstream.signal))[Symbol.asyncIterator]();
 
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".
@@ -719,9 +721,10 @@ export async function llmStream(
   } catch (err: unknown) {
     void iter.return?.();
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     const isTtftTimeout = msg.startsWith('TTFT timeout');
-    log?.warn({ err, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
+    log?.warn({ error: msg, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
@@ -812,8 +815,9 @@ export async function llmStream(
       }
     } catch (err: unknown) {
       outcome = 'error';
-      errorMessage = err instanceof Error ? err.message : String(err);
-      log?.error({ err, modelId: model.id }, 'llm executor: stream error mid-stream');
+      redactErrorInPlace(err, [model.apiKey]);
+      errorMessage = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
+      log?.error({ error: errorMessage, modelId: model.id }, 'llm executor: stream error mid-stream');
       emit?.({
         panel: res,
         message: 'model:error',
@@ -826,9 +830,12 @@ export async function llmStream(
       handleProviderResult(model, false, fault, routerId, log);
       throw err;
     } finally {
+      if (ctx.clientGone?.()) upstream.abort();
       const latencyMs = Date.now() - t0;
       // ponytail: chars/4 estimate when the provider sent no usage (client did not ask for it)
-      if (outcome === 'success' && !usageSeen) {
+      // Web providers cannot report usage: the record says "unknown" rather than carrying an invented number.
+      const tokensUnknown = outcome === 'success' && !usageSeen && getProviderDescriptor(model.provider)?.supportLevel === 'web';
+      if (outcome === 'success' && !usageSeen && !tokensUnknown) {
         inputTokens = estimateTokens(JSON.stringify(request.messages ?? []));
         outputTokens = estimateTokens(contentAccum + thinkingAccum);
       }
@@ -846,16 +853,19 @@ export async function llmStream(
           message: 'model:success',
           details: {
             modelId: model.id,
-            inputTokens,
-            cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
-            outputTokens,
+            ...(tokensUnknown
+              ? { tokensUnknown: true }
+              : {
+                  inputTokens,
+                  cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
+                  outputTokens,
+                  tokensPerSec,
+                  inputCostUsd,
+                  outputCostUsd,
+                  totalCostUsd,
+                }),
             latencyMs,
             ttftMs,
-            tokensPerSec,
-            // Cost information
-            inputCostUsd,
-            outputCostUsd,
-            totalCostUsd,
             inputPerMillion: model.cost.inputPerMillion,
             outputPerMillion: model.cost.outputPerMillion,
           },
@@ -866,7 +876,10 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
-        routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),        outcome,
+        routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,
+        ...(tokensUnknown ? { tokensUnknown: true } : {}),
+        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
+        outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
         ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),
@@ -998,8 +1011,9 @@ export async function llmMessages(
     return response;
   } catch (err: unknown) {
     const latencyMs = Date.now() - t0;
-    const msg = err instanceof Error ? err.message : String(err);
-    log?.warn({ err, modelId: model.id }, 'llm executor: messages call failed');
+    redactErrorInPlace(err, [model.apiKey]);
+    const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
+    log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     await trackUsage({
       routerId,

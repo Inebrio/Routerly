@@ -7,12 +7,14 @@ import {
   removeAccount,
   renameAccount,
   switchAccount,
+  getHomeInfo,
   getCurrentAccount,
   getAccount,
   getDefaultServiceUrl,
 } from '../store.js';
 import { apiWith, api, ApiError } from '../api.js';
 import { ask } from '../prompt.js';
+import { ssoBrowserLogin } from '../lib/sso-login.js';
 
 interface LoginResponse {
   token: string;
@@ -50,6 +52,9 @@ Examples:
   # Login to a specific server with a custom alias
   routerly auth login --url http://prod.example.com --email admin@example.com --alias prod
 
+  # Single sign-on through the identity provider (opens the browser)
+  routerly auth login --sso --url http://prod.example.com
+
   # Login to a staging server
   routerly auth login --url http://staging.example.com --email dev@example.com --alias staging
 `)
@@ -58,8 +63,9 @@ Examples:
     .option('--password <password>', 'Account password')
     .option('--alias <alias>', 'Friendly name for this account (default: email address)')
     .option('--token <token>', 'Log in with a management API token (routerly token create) instead of email and password')
+    .option('--sso', 'Log in through the single sign-on identity provider (opens the browser)')
     .option('--overwrite', 'Non-interactive login (--email and --password given): replace the saved account when the email or alias already exists')
-    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; overwrite?: boolean }) => {
+    .action(async (opts: { url?: string; email?: string; password?: string; alias?: string; token?: string; sso?: boolean; overwrite?: boolean }) => {
       let { email, password } = opts;
       // With both --email and --password the command never prompts (scripts, CI).
       const scripted = Boolean(email && password);
@@ -76,6 +82,24 @@ Examples:
           console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
         } catch (err) {
           console.error(chalk.red(`Login failed: ${err instanceof ApiError ? err.message : `cannot reach server at ${serverUrl}: ${(err as Error).message}`}`));
+          process.exit(1);
+        }
+        return;
+      }
+
+      if (opts.sso) {
+        try {
+          const ticket = await ssoBrowserLogin(serverUrl, url => console.log(chalk.gray(`Open this address if the browser does not start:\n  ${url}`)));
+          const res = await apiWith<LoginResponse>({ alias: '', serverUrl, email: '', token: '', expiresAt: 0 }, 'POST', '/api/auth/sso/exchange', { ticket });
+          let expiresAt = Date.now() + 3600_000;
+          try { expiresAt = (JSON.parse(Buffer.from(res.token.split('.')[0]!, 'base64url').toString()) as { exp?: number }).exp ?? expiresAt; } catch { /* keep default */ }
+          const alias = opts.alias ?? res.user.email.split('@')[0]!.toLowerCase().replace(/[^a-z0-9._-]/g, '-');
+          await saveAccount({ alias, serverUrl, email: res.user.email, token: res.token, expiresAt, role: res.user.role, ...(res.refreshToken !== undefined ? { refreshToken: res.refreshToken } : {}) });
+          await switchAccount(alias);
+          console.log(chalk.green(`✓ Logged in as ${chalk.bold(res.user.email)} (role: ${res.user.role}) through single sign-on`));
+          console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
+        } catch (err) {
+          console.error(chalk.red(`Login failed: ${(err as Error).message}`));
           process.exit(1);
         }
         return;
@@ -382,6 +406,7 @@ Examples:
       }
       if (!current) {
         console.log(chalk.yellow('Not logged in. Run: routerly auth login'));
+        if (getHomeInfo().overridden) console.log(chalk.gray(`  Home:    ${getHomeInfo().home} (ROUTERLY_HOME)`));
         return;
       }
 
@@ -395,6 +420,7 @@ Examples:
             language: me.language ?? null,
             serverUrl: current.serverUrl,
             alias: current.alias,
+            home: getHomeInfo().home,
             expiresAt: current.expiresAt,
           }, null, 2));
           return;
@@ -402,6 +428,7 @@ Examples:
         console.log(chalk.bold(`${me.email}`) + chalk.gray(` (role: ${me.roleId})`));
         console.log(chalk.gray(`  Server:  ${current.serverUrl}`));
         console.log(chalk.gray(`  Account: ${current.alias}`));
+        if (getHomeInfo().overridden) console.log(chalk.gray(`  Home:    ${getHomeInfo().home} (ROUTERLY_HOME)`));
         console.log(chalk.gray(`  Expires: ${new Date(current.expiresAt).toLocaleString()}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {

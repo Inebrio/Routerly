@@ -1,16 +1,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 vi.mock('../api', () => ({
   getConnections: vi.fn(),
   deleteConnection: vi.fn(),
+  updateConnection: vi.fn(),
   getModels: vi.fn(),
+  getProviders: vi.fn(),
   deleteModel: vi.fn(),
   testModel: vi.fn(),
   getProviderHealth: vi.fn(),
   syncConnection: vi.fn(),
+  setModelsEnabled: vi.fn(),
+  runModelConformance: vi.fn(),
 }));
 
 const mockNavigate = vi.fn();
@@ -19,9 +23,7 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-vi.mock('../AuthContext', () => ({
-  useAuth: vi.fn(),
-}));
+vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 vi.mock('../components/ConfirmDialog', () => ({
   ConfirmDialog: ({ message, onConfirm, onCancel }: { message: string; onConfirm: () => void; onCancel: () => void }) => (
@@ -34,381 +36,290 @@ vi.mock('../components/ConfirmDialog', () => ({
 }));
 
 import { ConnectionsPage } from './ConnectionsPage';
-import { getConnections, deleteConnection, getModels, getProviderHealth, syncConnection } from '../api';
+import { ConnectionDetailPage } from './ConnectionDetailPage';
+import { getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, syncConnection, setModelsEnabled, deleteModel, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
 const mockDeleteConnection = vi.mocked(deleteConnection as (...a: unknown[]) => Promise<unknown>);
+const mockUpdateConnection = vi.mocked(updateConnection as (...a: unknown[]) => Promise<unknown>);
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
+const mockGetProviders = vi.mocked(getProviders as () => Promise<unknown>);
 const mockGetHealth = vi.mocked(getProviderHealth as () => Promise<unknown>);
 const mockSyncConnection = vi.mocked(syncConnection as (id: string) => Promise<unknown>);
+const mockSetEnabled = vi.mocked(setModelsEnabled as (...a: unknown[]) => Promise<unknown>);
+const mockDeleteModel = vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>);
+const mockConformance = vi.mocked(runModelConformance as (...a: unknown[]) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
 
-function makeConnection(overrides: Record<string, unknown> = {}) {
-  return {
-    id: 'c1', providerId: 'openai', label: 'My OpenAI', credentials: undefined,
-    endpoint: 'https://api.openai.com/v1', enabled: true, ...overrides,
-  };
-}
+const asRole = (perms: string[] | 'all') => mockUseAuth.mockReturnValue({
+  user: { id: 'u1', email: 'u@test.com', role: 'member' },
+  isLoading: false, login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
+  can: vi.fn((p: string) => perms === 'all' || perms.includes(p)),
+});
 
-function renderPage() {
-  return render(
-    <MemoryRouter>
-      <ConnectionsPage />
-    </MemoryRouter>
-  );
-}
+const makeConnection = (o: Record<string, unknown> = {}) => ({
+  id: 'c1', providerId: 'openai', label: 'My OpenAI', endpoint: 'https://api.openai.com/v1', enabled: true, catalogSync: true, ...o,
+});
+const model = (id: string, connectionId?: string, o: Record<string, unknown> = {}) => ({
+  id, name: id, provider: 'openai', endpoint: '', connectionId, cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 128000, ...o,
+});
+
+const renderList = () => render(<MemoryRouter><ConnectionsPage /></MemoryRouter>);
+const renderDetail = (id = 'c1') => render(
+  <MemoryRouter initialEntries={[`/dashboard/connections/${id}`]}>
+    <Routes><Route path="/dashboard/connections/:id" element={<ConnectionDetailPage />} /></Routes>
+  </MemoryRouter>,
+);
 
 beforeEach(() => {
   mockGetConnections.mockResolvedValue([]);
   mockGetModels.mockResolvedValue([]);
+  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }] }, custom: { endpoint: '', models: [] } });
   mockGetHealth.mockResolvedValue({ providers: [] });
   mockDeleteConnection.mockResolvedValue(undefined);
-  mockGetModels.mockResolvedValue([]);
-  mockUseAuth.mockReturnValue({
-    user: { id: 'u1', email: 'admin@test.com', role: 'admin' },
-    isLoading: false,
-    login: vi.fn(),
-    loginDirect: vi.fn(),
-    logout: vi.fn(),
-    updateUser: vi.fn(),
-    can: vi.fn().mockReturnValue(true),
-  });
+  asRole('all');
 });
-
 afterEach(() => vi.clearAllMocks());
 
-describe('ConnectionsPage — access control', () => {
-  it('shows access-denied state when lacking connections:read', async () => {
-    mockUseAuth.mockReturnValue({
-      user: { id: 'u1', email: 'user@test.com', role: 'member' },
-      isLoading: false,
-      login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
-      can: vi.fn().mockReturnValue(false),
-    });
-    renderPage();
+describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
+  beforeEach(() => {
+    mockGetConnections.mockResolvedValue([makeConnection({ providerName: undefined }), makeConnection({ id: 'c2', label: 'Off one', enabled: false, providerId: 'custom', providerName: 'Groq' })]);
+    mockGetModels.mockResolvedValue([
+      model('a', 'c1', { isNew: true }), model('b', 'c1', { unavailable: 'removed' }), model('lonely'),
+    ]);
+  });
+
+  it('denies without connections:read and fetches nothing', async () => {
+    asRole([]);
+    renderList();
     await waitFor(() => expect(screen.queryByText(/don't have permission/i)).not.toBeNull());
     expect(mockGetConnections).not.toHaveBeenCalled();
   });
-});
 
-describe('ConnectionsPage — list', () => {
-  it('shows empty state when no connections', async () => {
-    renderPage();
-    await waitFor(() => expect(screen.queryByText(/No connections yet/i)).not.toBeNull());
+  it('shows the empty state', async () => {
+    mockGetConnections.mockResolvedValue([]);
+    renderList();
+    await waitFor(() => expect(screen.queryByText(/no connections/i)).not.toBeNull());
   });
 
-  it('renders connection rows without exposing credentials', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-    expect(screen.getByText('openai')).not.toBeNull();
-    expect(screen.queryByText(/credential/i)).toBeNull();
-  });
-
-  it('shows the upstream provider name of a custom connection (T205)', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection({ providerId: 'custom', providerName: 'deepseek', label: 'DeepSeek' })]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('DeepSeek')).not.toBeNull());
-    expect(screen.getByText('custom')).not.toBeNull();
-    expect(screen.getByText('deepseek')).not.toBeNull();
-  });
-
-  it('shows an error state when loading fails', async () => {
+  it('shows an error when loading fails', async () => {
     mockGetConnections.mockRejectedValue(new Error('boom'));
-    renderPage();
+    renderList();
     await waitFor(() => expect(screen.queryByText('boom')).not.toBeNull());
   });
 
-  it('shows a fallback message when loading fails with a non-Error value', async () => {
-    mockGetConnections.mockRejectedValue('oops');
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('Failed to load connections')).not.toBeNull());
-  });
-});
-
-describe('ConnectionsPage — navigation to dedicated pages', () => {
-  it('navigates to the create page when clicking Add Connection', async () => {
-    const user = userEvent.setup();
-    renderPage();
-    await waitFor(() => expect(screen.queryByText(/No connections yet/i)).not.toBeNull());
-
-    await user.click(screen.getByRole('button', { name: /add connection/i }));
-
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/new');
+  it('each row links to its own page; no accordion, no ⋯ menu, no drawer', async () => {
+    renderList();
+    const link = await screen.findByRole('link', { name: 'My OpenAI' });
+    expect(link.getAttribute('href')).toBe('/dashboard/connections/c1');
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
+    expect(document.querySelector('.action-menu, .drawer')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Actions for/ })).toBeNull();
+    await waitFor(() => expect(screen.getByText(/2 models/)).not.toBeNull());
+    expect(screen.getByText(/1 new/)).not.toBeNull();
+    expect(screen.getByText('Groq')).not.toBeNull();
   });
 
-  it('navigates to the edit page when clicking the edit icon', async () => {
-    const user = userEvent.setup();
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    await user.click(screen.getByTitle('Edit'));
-
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1/edit');
+  it('primary actions are visible buttons or links to dedicated pages', async () => {
+    renderList();
+    expect((await screen.findByRole('link', { name: 'Edit My OpenAI' })).getAttribute('href')).toBe('/dashboard/connections/c1/edit');
+    expect(screen.getByRole('link', { name: 'Models My OpenAI' }).getAttribute('href')).toBe('/dashboard/connections/c1');
+    expect(screen.getByRole('link', { name: /Add connection/i }).getAttribute('href')).toBe('/dashboard/connections/new');
+    expect(screen.getByRole('button', { name: 'Disable My OpenAI' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Enable Off one' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove My OpenAI' })).not.toBeNull();
   });
 
-  it('opens the edit page when clicking the row', async () => {
-    const user = userEvent.setup();
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    await user.click(screen.getByText('My OpenAI'));
-
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1/edit');
+  it('enables/disables a connection from the row', async () => {
+    mockUpdateConnection.mockResolvedValue({ ...makeConnection(), enabled: false });
+    renderList();
+    await userEvent.click(await screen.findByRole('button', { name: 'Disable My OpenAI' }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', { enabled: false }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Enable My OpenAI' })).not.toBeNull());
   });
 
-  it('leaves the row inert without connections:manage', async () => {
-    mockUseAuth.mockReturnValue({
-      user: { id: 'u1', email: 'user@test.com', role: 'member' },
-      isLoading: false,
-      login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
-      can: vi.fn().mockImplementation((p: string) => p === 'connections:read'),
-    });
-    const user = userEvent.setup();
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    await user.click(screen.getByText('My OpenAI'));
-
-    expect(mockNavigate).not.toHaveBeenCalled();
-  });
-
-  it('does not render the add button without connections:manage', async () => {
-    mockUseAuth.mockReturnValue({
-      user: { id: 'u1', email: 'user@test.com', role: 'member' },
-      isLoading: false,
-      login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
-      can: vi.fn().mockImplementation((p: string) => p === 'connections:read'),
-    });
-    renderPage();
-    await waitFor(() => expect(screen.queryByText(/No connections yet/i)).not.toBeNull());
-    expect(screen.queryByRole('button', { name: /add connection/i })).toBeNull();
-  });
-
-  it('hides edit/delete actions without connections:manage', async () => {
-    mockUseAuth.mockReturnValue({
-      user: { id: 'u1', email: 'user@test.com', role: 'member' },
-      isLoading: false,
-      login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
-      can: vi.fn().mockImplementation((p: string) => p === 'connections:read'),
-    });
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    expect(screen.queryByTitle('Edit')).toBeNull();
-    expect(screen.queryByTitle('Remove')).toBeNull();
-    expect(screen.getByTitle('Models')).not.toBeNull();
-  });
-});
-
-describe('ConnectionsPage — remove connection', () => {
-  it('removes a connection after confirming', async () => {
-    const user = userEvent.setup();
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    await user.click(screen.getByTitle('Remove'));
-    await user.click(screen.getByText('Confirm'));
-
-    await waitFor(() => expect(mockDeleteConnection).toHaveBeenCalledWith('c1'));
-  });
-
-  it('cancels deletion without calling the API', async () => {
-    const user = userEvent.setup();
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    await user.click(screen.getByTitle('Remove'));
-    await user.click(screen.getByText('Cancel'));
-
+  it('removes after confirming; cancel does nothing; failure is shown', async () => {
+    renderList();
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove My OpenAI' }));
+    await userEvent.click(screen.getByText('Cancel'));
     expect(mockDeleteConnection).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('confirm-dialog')).toBeNull();
+    mockDeleteConnection.mockRejectedValueOnce(new Error('in use by 2 models'));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove My OpenAI' }));
+    await userEvent.click(screen.getByText('Confirm'));
+    await waitFor(() => expect(screen.queryByText('in use by 2 models')).not.toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: 'Remove My OpenAI' }));
+    await userEvent.click(screen.getByText('Confirm'));
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'My OpenAI' })).toBeNull());
   });
 
-  it('shows an error when deletion fails', async () => {
-    const user = userEvent.setup();
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    mockDeleteConnection.mockRejectedValue(new Error('delete failed'));
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    await user.click(screen.getByTitle('Remove'));
-    await user.click(screen.getByText('Confirm'));
-
-    await waitFor(() => expect(screen.queryByText('delete failed')).not.toBeNull());
-  });
-
-  it('scrolls the deletion error into view and shows the 409 usedBy message', async () => {
-    const user = userEvent.setup();
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    mockDeleteConnection.mockRejectedValue(new Error('Connection is used by model(s): gpt-4o'));
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    await user.click(screen.getByTitle('Remove'));
-    await user.click(screen.getByText('Confirm'));
-
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('used by model(s): gpt-4o');
-    expect(scroll).toHaveBeenCalled();
-  });
-
-  it('shows a fallback message when deletion fails with a non-Error value', async () => {
-    const user = userEvent.setup();
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    mockDeleteConnection.mockRejectedValue('oops');
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-
-    await user.click(screen.getByTitle('Remove'));
-    await user.click(screen.getByText('Confirm'));
-
-    await waitFor(() => expect(screen.queryByText('Failed to delete connection')).not.toBeNull());
-  });
-
-  it('shows a disabled connection status', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection(), makeConnection({ id: 'c2', label: 'Second', enabled: false })]);
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('My OpenAI')).not.toBeNull());
-    expect(screen.getByText('Disabled')).not.toBeNull();
-  });
-});
-
-describe('ConnectionsPage — provider/model tree', () => {
-  const model = (id: string, connectionId?: string) => ({
-    id, name: id, provider: 'openai', endpoint: '', connectionId,
-    cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 128000,
-  });
-
-  beforeEach(() => {
-    mockGetConnections.mockResolvedValue([makeConnection(), makeConnection({ id: 'c2', label: 'Empty one' })]);
-    mockGetModels.mockResolvedValue([model('gpt-a', 'c1'), model('lonely')]);
-  });
-
-  it('expands a connection to its models, with counts, and lists orphan models', async () => {
-    renderPage();
-    const toggle = await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    await waitFor(() => expect(screen.getByText('1 model')).not.toBeNull());
-    expect(screen.queryByText('gpt-a')).toBeNull();
-    await userEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByText('gpt-a')).not.toBeNull();
-    expect(screen.getByText('lonely')).not.toBeNull(); // orphan node is always visible
-    expect(screen.getByText(/Models without a connection \(1\)/)).not.toBeNull();
-  });
-
-  it('lists a model whose connectionId is missing from /connections as orphan (reduced permissions)', async () => {
-    mockGetModels.mockResolvedValue([model('gpt-a', 'c1'), model('ghost', 'conn-not-listed')]);
-    renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
-    expect(screen.getByText('ghost')).not.toBeNull();
-    expect(screen.getByText(/Models without a connection \(1\)/)).not.toBeNull();
-  });
-
-  it('empty connection shows the empty state and an add-model link', async () => {
-    renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of Empty one/ }));
-    expect(screen.getByText('No models on this connection yet.')).not.toBeNull();
-    expect(screen.getAllByRole('link', { name: /Add model/ })[0]?.getAttribute('href')).toBe('/dashboard/models/new?connection=c2');
-  });
-
-  it('without model:read there is no tree and models are not fetched', async () => {
-    mockUseAuth.mockReturnValue({
-      user: { id: 'u1', email: 'v@test.com', role: 'viewer' },
-      isLoading: false, login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
-      can: vi.fn((p: string) => p === 'connections:read'),
-    });
-    renderPage();
-    await screen.findByText('My OpenAI');
-    expect(screen.queryByRole('button', { name: /Show or hide models of My OpenAI/ })).toBeNull();
-    expect(mockGetModels).not.toHaveBeenCalled();
-  });
-
-  it('without model:write the model actions are read-only', async () => {
-    mockUseAuth.mockReturnValue({
-      user: { id: 'u1', email: 'v@test.com', role: 'viewer' },
-      isLoading: false, login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
-      can: vi.fn((p: string) => p === 'connections:read' || p === 'model:read'),
-    });
-    renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
-    expect(screen.getByText('gpt-a')).not.toBeNull();
-    expect(screen.queryByRole('link', { name: /Add model/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Remove gpt-a/ })).toBeNull();
-  });
-});
-
-describe('ConnectionsPage — catalog models and sync (ROUT-437)', () => {
-  const asRole = (perms: string[]) => mockUseAuth.mockReturnValue({
-    user: { id: 'u1', email: 'u@test.com', role: 'member' },
-    isLoading: false, login: vi.fn(), loginDirect: vi.fn(), logout: vi.fn(), updateUser: vi.fn(),
-    can: vi.fn((p: string) => perms.includes(p)),
-  });
-  const models = [
-    { id: 'a', connectionId: 'c1', isNew: true, cost: {} },
-    { id: 'b', connectionId: 'c1', isNew: true, cost: {} },
-    { id: 'c', connectionId: 'c1', unavailable: 'removed', cost: {} },
-    { id: 'd', connectionId: 'c2', cost: {} },
-  ];
-
-  it('shows total, new and unavailable counts next to the connection and links to the filtered models page', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: true })]);
-    mockGetModels.mockResolvedValue(models);
-    renderPage();
-    const count = await screen.findByText(/^3 models/);
-    expect(count.textContent).toContain('2 new');
-    expect(count.textContent).toContain('1 unavailable');
-    expect(screen.getByRole('link', { name: /Models My OpenAI/ }).getAttribute('href')).toBe('/dashboard/models?connection=c1');
-  });
-
-  it('shows the state of each model in the tree (enabled, new, unavailable with its reason)', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    mockGetModels.mockResolvedValue([
-      { id: 'on', connectionId: 'c1', cost: {} },
-      { id: 'fresh', connectionId: 'c1', isNew: true, enabled: false, cost: {} },
-      { id: 'gone', connectionId: 'c1', unavailable: 'deprecated', cost: {} },
-    ]);
-    renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: /Show or hide models of My OpenAI/ }));
-    expect(screen.getAllByText('Enabled')).toHaveLength(2); // connection and model
-    expect(screen.getByText('New')).not.toBeNull();
-    expect(screen.getByText(/^Unavailable \(/)).not.toBeNull();
-  });
-
-  it('operator syncs and sees the summary', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: true })]);
-    mockSyncConnection.mockResolvedValue({ added: ['x', 'y'], unavailable: [], restored: [], skipped: [], catalogAvailable: true });
-    renderPage();
-    await userEvent.click(await screen.findByTitle('Sync models from the catalog'));
-    expect(mockSyncConnection).toHaveBeenCalledWith('c1');
-    expect(await screen.findByText(/2 added/)).not.toBeNull();
-  });
-
-  it('disables Sync with a tooltip when catalog sync is off', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection()]);
-    renderPage();
-    const btn = await screen.findByTitle(/Catalog sync is off/);
-    expect((btn as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it('viewer sees counts but no Sync button', async () => {
+  it('without connections:manage: no add/edit/toggle/remove, only the link to the page', async () => {
     asRole(['connections:read', 'model:read']);
-    mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: true })]);
-    mockGetModels.mockResolvedValue(models);
-    renderPage();
-    await screen.findByText('My OpenAI');
-    expect(screen.queryByTitle('Sync models from the catalog')).toBeNull();
-    expect(screen.queryByTitle(/Catalog sync is off/)).toBeNull();
-    expect(screen.getByText(/^3 models/)).not.toBeNull();
+    renderList();
+    await screen.findByRole('link', { name: 'My OpenAI' });
+    expect(screen.queryByRole('link', { name: /Edit My OpenAI/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Remove|Disable|Enable/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Add connection/i })).toBeNull();
+  });
+
+  it('without model:read models are not fetched', async () => {
+    asRole(['connections:read']);
+    renderList();
+    await screen.findByRole('link', { name: 'My OpenAI' });
+    expect(mockGetModels).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Models without a connection/)).toBeNull();
+  });
+
+  it('filters by label and by model id; empty state when nothing matches', async () => {
+    renderList();
+    await screen.findByRole('link', { name: 'Off one' });
+    const box = screen.getByRole('searchbox');
+    await userEvent.type(box, 'off');
+    expect(screen.queryByRole('link', { name: 'My OpenAI' })).toBeNull();
+    await userEvent.clear(box);
+    await waitFor(() => expect(screen.getByText(/2 models/)).not.toBeNull());
+    await userEvent.type(box, 'a');
+    await userEvent.clear(box);
+    await userEvent.type(box, 'zzz');
+    expect(screen.queryByText(/No connection or model matches/)).not.toBeNull();
+  });
+
+  it('shows the worst model health on the row', async () => {
+    mockGetHealth.mockResolvedValue({ providers: [{ modelId: 'a', status: 'degraded' }, { modelId: 'b', status: 'healthy' }] });
+    renderList();
+    await waitFor(() => expect(screen.queryByText(/Degraded/)).not.toBeNull());
+  });
+
+  it('tells the user when models or health fail to load', async () => {
+    mockGetModels.mockRejectedValue(new Error('x'));
+    renderList();
+    await waitFor(() => expect(screen.queryByRole('alert')?.textContent).toContain('could not be loaded'));
+    expect(screen.getByRole('link', { name: 'My OpenAI' })).not.toBeNull();
+  });
+
+  it('models without a connection: visible actions, edit goes to the model page', async () => {
+    renderList();
+    await screen.findByText(/Models without a connection \(1\)/);
+    expect(screen.getByRole('link', { name: 'Edit lonely' }).getAttribute('href')).toBe('/dashboard/models/lonely?from=connection');
+    expect(screen.getByRole('button', { name: 'Test lonely' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Disable lonely' })).not.toBeNull();
+  });
+});
+
+describe('ConnectionDetailPage (ROUT-835): connection and models on their own page', () => {
+  beforeEach(() => {
+    mockGetConnections.mockResolvedValue([makeConnection(), makeConnection({ id: 'c2', label: 'Other' })]);
+    mockGetModels.mockResolvedValue([
+      model('gpt-a', 'c1'), model('gpt-new', 'c1', { isNew: true }), model('off', 'c1', { enabled: false }), model('elsewhere', 'c2'),
+    ]);
+  });
+
+  it('shows the connection and only its models, with counts', async () => {
+    renderDetail();
+    expect(await screen.findByRole('heading', { name: 'My OpenAI' })).not.toBeNull();
+    await waitFor(() => expect(screen.getByText('gpt-a')).not.toBeNull());
+    expect(screen.queryByText('elsewhere')).toBeNull();
+    expect(screen.getByText(/3 models/)).not.toBeNull();
+    expect(screen.getByText(/1 new/)).not.toBeNull();
+    expect(document.querySelector('.action-menu, .drawer, [aria-expanded]')).toBeNull();
+  });
+
+  it('every action is visible; edit/add/import go to dedicated pages with the way back', async () => {
+    renderDetail();
+    await screen.findByText('gpt-a');
+    expect(screen.getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe('/dashboard/connections/c1/edit');
+    expect(screen.getByRole('link', { name: /Add model/ }).getAttribute('href')).toBe('/dashboard/models/new?connection=c1&from=connection');
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Import from the catalog/ })).not.toBeNull());
+    expect(screen.getByRole('link', { name: /Import from the catalog/ }).getAttribute('href')).toBe('/dashboard/models/discover?connection=c1');
+    expect(screen.getByRole('button', { name: /Sync/ })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Disable' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Edit gpt-a' }).getAttribute('href')).toBe('/dashboard/models/gpt-a?from=connection&connection=c1');
+    expect(screen.getByRole('link', { name: /Back to Connections/ }).getAttribute('href')).toBe('/dashboard/connections');
+  });
+
+  it('toggles and removes a model from its row', async () => {
+    mockSetEnabled.mockResolvedValue({ models: [model('off', 'c1', { enabled: true })] });
+    mockDeleteModel.mockResolvedValue(undefined);
+    renderDetail();
+    await screen.findByText('off');
+    await userEvent.click(screen.getByRole('button', { name: 'Enable off' }));
+    await waitFor(() => expect(mockSetEnabled).toHaveBeenCalledWith(['off'], true));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove gpt-a' }));
+    await userEvent.click(screen.getByText('Confirm'));
+    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith('gpt-a'));
+    await waitFor(() => expect(screen.queryByText('gpt-a')).toBeNull());
+  });
+
+  it('clone and conformance check are on the model row (ROUT-839)', async () => {
+    mockConformance.mockResolvedValue({ status: 'conformant', verifiedAt: '2026-11-22T10:00:00Z', cases: [] });
+    renderDetail();
+    await screen.findByText('gpt-a');
+    expect(screen.getByRole('link', { name: 'Clone gpt-a' }).getAttribute('href')).toBe('/dashboard/models/new?clone=gpt-a&from=connection&connection=c1');
+    expect(screen.getAllByText('Unverified').length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('button', { name: 'Run conformance check gpt-a' }));
+    await waitFor(() => expect(mockConformance).toHaveBeenCalledWith('gpt-a'));
+    await waitFor(() => expect(screen.getByText(/^Conformant /)).not.toBeNull());
+  });
+
+  it('shows the conformance error on the row', async () => {
+    mockConformance.mockRejectedValue(new Error('boom'));
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: 'Run conformance check gpt-a' }));
+    await waitFor(() => expect(screen.getByText(/Conformance check failed: boom/)).not.toBeNull());
+  });
+
+  it('without model:write: no clone, no conformance check', async () => {
+    asRole(['connections:read', 'model:read']);
+    renderDetail();
+    await screen.findByText('gpt-a');
+    expect(screen.queryByRole('link', { name: /Clone/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /conformance/ })).toBeNull();
+  });
+
+  it('disables the connection', async () => {
+    mockUpdateConnection.mockResolvedValue({ ...makeConnection(), enabled: false });
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: 'Disable' }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', { enabled: false }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Enable' })).not.toBeNull());
+  });
+
+  it('syncs and shows the summary; Sync is disabled when catalog sync is off', async () => {
+    mockSyncConnection.mockResolvedValue({ catalogAvailable: true, added: ['x'], unavailable: [], restored: [], skipped: [] });
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: /Sync/ }));
+    await waitFor(() => expect(mockSyncConnection).toHaveBeenCalledWith('c1'));
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeNull());
+  });
+
+  it('Sync disabled when catalog sync is off', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: false })]);
+    renderDetail();
+    expect(((await screen.findByRole('button', { name: /Sync/ })) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('removes the connection after confirming and returns to the list', async () => {
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    await userEvent.click(screen.getByText('Confirm'));
+    await waitFor(() => expect(mockDeleteConnection).toHaveBeenCalledWith('c1'));
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections');
+  });
+
+  it('unknown id: not found; a direct link works because the page loads by id', async () => {
+    renderDetail('nope');
+    await waitFor(() => expect(screen.queryByText('Connection not found.')).not.toBeNull());
+  });
+
+  it('read-only roles see models but no connection or model actions', async () => {
+    asRole(['connections:read', 'model:read']);
+    renderDetail();
+    await screen.findByText('gpt-a');
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Remove|Sync/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Add model/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Test gpt-a' })).not.toBeNull();
+    expect(within(document.body).queryByRole('link', { name: 'Edit gpt-a' })).toBeNull();
   });
 });

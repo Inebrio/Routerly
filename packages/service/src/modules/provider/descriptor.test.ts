@@ -13,3 +13,13 @@ describe('providerDescriptorRegistry', () => {
     expect(isKnownProvider('not-a-provider')).toBe(false);
   });
 });
+
+describe('deepinfra (ROUT-689)', () => {
+  it('has a descriptor and a catalog entry with the default endpoint', async () => {
+    const { providersConf } = await import('@routerly/shared')
+    expect(getProviderDescriptor('deepinfra')?.protocol).toBe('openai')
+    const c = (providersConf as unknown as Record<string, { endpoint: string; models: { id: string; contextWindow: number }[] }>).deepinfra
+    expect(c?.endpoint).toBe('https://api.deepinfra.com/v1/openai')
+    expect(c?.models[0]?.contextWindow).toBe(1048576)
+  })
+})
