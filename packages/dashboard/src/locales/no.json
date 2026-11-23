@@ -4029,7 +4029,18 @@
       "edit": "Rediger",
       "delete": "Slett",
       "deleteConfirm": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak.",
-      "deleteConfirmChildren": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak, og undergrupper flyttes opp til forelderen."
+      "deleteConfirmChildren": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak, og undergrupper flyttes opp til forelderen.",
+      "intro": {
+        "title": "Hva forbruksgrupper brukes til",
+        "body": "En forbruksgruppe samler rutere i et team, et prosjekt eller en API-nøkkel under en felles øvre grense. Deres forbruk telles sammen, og når en gruppes grense er nådd, blir alle rutere i gruppen (og i dens undergrupper) nektet inntil vinduet tilbakestilles.",
+        "steps": {
+          "create": "Opprett en gruppe og gi den et navn; nest den under en overordnet gruppe for å modellere organisasjon > team.",
+          "assign": "Tildel rutere hvis forespørsler må telle mot gruppen.",
+          "limit": "Sett én eller flere grenser (kostnad, forespørsler eller tokener) over en periode eller et rullerende tidsvindu.",
+          "watch": "Overvåk forbruket her og åpne <usageLink>Bruk</usageLink> for å se forespørslene; sporet av en nektet forespørsel navngir gruppen som blokkerte den."
+        }
+      },
+      "emptyAction": "Opprett den første gruppen"
     },
     "form": {
       "newTitle": "Ny utgiftsgruppe",

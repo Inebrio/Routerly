@@ -4029,7 +4029,18 @@
       "edit": "Muokkaa",
       "delete": "Poista",
       "deleteConfirm": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia.",
-      "deleteConfirmChildren": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia, ja sen alaryhmät siirtyvät ylemmälle tasolle."
+      "deleteConfirmChildren": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia, ja sen alaryhmät siirtyvät ylemmälle tasolle.",
+      "intro": {
+        "title": "Mihin kustannusryhmät ovat tarkoitettu",
+        "body": "Kustannusryhmä kerää tiimin, projektin tai API-avaimen routerit yhden yhteisen katon alle. Niiden kulutus lasketaan yhdessä, ja kun ryhmän rajat täyttyvät, ryhmän jokainen router (sekä sen ala-ryhmien routerit) estetään käytöstä, kunnes ikkuna palautuu.",
+        "steps": {
+          "create": "Luo ryhmä ja anna sille nimi; sijoita se vanhemman ryhmän alle organisaation > tiimin mallintamiseksi.",
+          "assign": "Määritä ne routerit, joiden pyynnöt lasketaan ryhmään kuuluviksi.",
+          "limit": "Aseta yksi tai useampi raja (kustannukset, pyynnöt tai tokenit) jaksolle tai pyörivälle ikkunalle.",
+          "watch": "Seuraa kulutusta täällä ja avaa <usageLink>Käyttö</usageLink> nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
+        }
+      },
+      "emptyAction": "Luo ensimmäinen ryhmä"
     },
     "form": {
       "newTitle": "Uusi kulutusryhmä",

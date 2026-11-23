@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- Spend groups (ROUT-868): the page explains what groups are for and how to use them, the empty state offers "Create the first group", usage shows cost as money (`$12.35`, not the raw float) in dashboard and CLI, and the trace of a request refused by a group limit names the group (`group` in `budget:checked` and in the routing log). CLI `spend-groups` help and empty list explain the flow.
+
 ### Added
 - Call configuration (ROUT-865): model policies (`llm`, `decision`) accept `config.fallbackModelIds`, reserves tried in order with a per-attempt share of the policy's total `timeoutMs` and an aborted slow attempt (`AbortSignal` now reaches `llmChat` and decision models); trace `attempts`; the models are privacy destinations with role `call-config`; CLI `--policies llm=a>b>c@ms`; dashboard: shared `ModelFallbackList` (also used by the routing AI and semantic policies) and `AdvancedSettings` (also used by the router general tab and forms), "What to apply" instead of the Low/Medium/High blocks (`callSettingsFromSimple`/`simpleFromCallSettings` in shared), "Small chat model" renamed "AI assessment".
 - Dashboard: designed empty states (ROUT-863). New shared `EmptyState` component; the router Dashboard tab and the Overview explain what they show, why they are empty and the next step as a button (add provider/models, create router/token, send a test request, connect a client, show all time), tell "never used" from "nothing in this period" with the date of the last request, and no longer draw zero cards, empty tables or a red "0 errors". Passthrough routers show cost as "Not measured". CLI `report usage`/`savings` suggest `--period all` and how to connect a client when there is no call.

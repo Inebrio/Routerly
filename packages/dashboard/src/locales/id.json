@@ -4029,7 +4029,18 @@
       "edit": "Edit",
       "delete": "Hapus",
       "deleteConfirm": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi oleh grup ini.",
-      "deleteConfirmChildren": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi, dan grup anak pindah ke induknya."
+      "deleteConfirmChildren": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi, dan grup anak pindah ke induknya.",
+      "intro": {
+        "title": "Apa fungsi kelompok pengeluaran",
+        "body": "Kelompok belanja mengumpulkan router-router milik sebuah tim, sebuah proyek, atau kunci API di bawah satu batas atas bersama. Pengeluarannya dihitung bersama, dan ketika batas kelompok tercapai, setiap router dalam kelompok tersebut (dan kelompok anaknya) ditolak hingga periode itu selesai.",
+        "steps": {
+          "create": "Buat sebuah kelompok dan beri namanya; tempatkan di bawah kelompok induk untuk memodelkan organisasi > tim.",
+          "assign": "Tugaskan router-router yang permintaannya harus dihitung ke kelompok tersebut.",
+          "limit": "Tetapkan satu atau beberapa batas (biaya, permintaan, atau token) selama suatu periode atau jendela berkelanjutan.",
+          "watch": "Lihat pengeluaran di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamai kelompok yang memblokirnya."
+        }
+      },
+      "emptyAction": "Buat kelompok pertama"
     },
     "form": {
       "newTitle": "Grup pengeluaran baru",

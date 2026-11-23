@@ -4029,7 +4029,18 @@
       "edit": "Modifica",
       "delete": "Elimina",
       "deleteConfirm": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto.",
-      "deleteConfirmChildren": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto e i gruppi figli passano al suo genitore."
+      "deleteConfirmChildren": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto e i gruppi figli passano al suo genitore.",
+      "intro": {
+        "title": "A cosa servono i gruppi di spesa",
+        "body": "Un gruppo di spesa raccoglie i router di un team, di un progetto o di una chiave API sotto un unico tetto condiviso. La spesa viene contata insieme e, quando un limite del gruppo è raggiunto, tutti i router del gruppo (e dei gruppi figli) vengono rifiutati fino al reset della finestra.",
+        "steps": {
+          "create": "Crea un gruppo e dagli un nome; annidalo sotto un gruppo genitore per rappresentare organizzazione > team.",
+          "assign": "Assegna i router le cui richieste devono contare per il gruppo.",
+          "limit": "Imposta uno o più limiti (costo, richieste o token) su un periodo o su una finestra mobile.",
+          "watch": "Controlla la spesa qui e apri <usageLink>Utilizzo</usageLink> per vedere le richieste; la traccia di una richiesta rifiutata indica il gruppo che l'ha bloccata."
+        }
+      },
+      "emptyAction": "Crea il primo gruppo"
     },
     "form": {
       "newTitle": "Nuovo gruppo di spesa",

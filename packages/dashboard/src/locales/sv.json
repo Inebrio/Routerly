@@ -4029,7 +4029,18 @@
       "edit": "Redigera",
       "delete": "Ta bort",
       "deleteConfirm": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen.",
-      "deleteConfirmChildren": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen, och dess undergrupper flyttas upp till dess förälder."
+      "deleteConfirmChildren": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen, och dess undergrupper flyttas upp till dess förälder.",
+      "intro": {
+        "title": "Vad kostnadsgrupper är till för",
+        "body": "En kostnadsgrupp samlar routrar från ett team, ett projekt eller en API-nyckel under ett gemensamt tak. Deras kostnader räknas tillsammans och när en gruppgräns uppnås nekas varje router i gruppen (och i dess undergrupper) tills fönstret återställs.",
+        "steps": {
+          "create": "Skapa en grupp och ge den ett namn; placera den under en överordnad grupp för att modellera organisation > team.",
+          "assign": "Tilldela de routrar vars begäranden ska räknas mot gruppen.",
+          "limit": "Ställ in en eller flera begränsningar (kostnad, förfrågningar eller tokener) över en period eller ett rullande fönster.",
+          "watch": "Se förbrukningen här och öppna <usageLink>Användning</usageLink> för att se begärandena; spåret av en nekad begäran anger vilken grupp som blockerade den."
+        }
+      },
+      "emptyAction": "Skapa den första gruppen"
     },
     "form": {
       "newTitle": "Ny utgiftsgrupp",

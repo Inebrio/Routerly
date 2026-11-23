@@ -4029,7 +4029,18 @@
       "edit": "Düzenle",
       "delete": "Sil",
       "deleteConfirm": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak.",
-      "deleteConfirmChildren": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak ve alt gruplar üst gruba taşınacak."
+      "deleteConfirmChildren": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak ve alt gruplar üst gruba taşınacak.",
+      "intro": {
+        "title": "Harcamalar gruplarının amacı nedir",
+        "body": "Bir harcama grubu, bir takımın routerları, bir projenin routerları veya bir API anahtarının routerlarını tek paylaşılan bir tavan altında toplar. Harcamaları birlikte sayılır ve bir grup limiti aşıldığında, grubun tüm routerları (ve alt gruplarının routerları) pencere sıfırlandığında reddedilir.",
+        "steps": {
+          "create": "Bir grup oluşturun ve adını verin; organizasyon > takım yapısını modellemek için onu bir üst gruba yerleştirin.",
+          "assign": "Gruba sayılacak isteklerden sorumlu olan routerları atayın.",
+          "limit": "Bir dönem veya sürekli bir pencere üzerinde bir veya daha fazla limit (maliyet, istekler veya tokenlar) ayarlayın.",
+          "watch": "Harcamayı buradan izleyin ve istekleri görmek için <usageLink>Kullanım</usageLink> sayfasını açın; reddedilen bir isteğin izi, engelleyen grubun adını belirtir."
+        }
+      },
+      "emptyAction": "İlk grubu oluşturun"
     },
     "form": {
       "newTitle": "Yeni harcama grubu",

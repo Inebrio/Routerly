@@ -4029,7 +4029,18 @@
       "edit": "Szerkesztés",
       "delete": "Törlés",
       "deleteConfirm": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva.",
-      "deleteConfirmChildren": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva, a gyermekcsoportok pedig a szülőhöz kerülnek feljebb."
+      "deleteConfirmChildren": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva, a gyermekcsoportok pedig a szülőhöz kerülnek feljebb.",
+      "intro": {
+        "title": "Mire szolgálnak a költségcsoportok",
+        "body": "A költségcsoport egy csapat, egy projekt vagy egy API-kulcs routereit egy közös plafon alatt gyűjti. Költségüket összesen számolják, és amikor a csoport korlátja eléri a határt, a csoport összes routere (és gyermekcsoportjai) visszautasításra kerül, amíg az időablak vissza nem áll.",
+        "steps": {
+          "create": "Hozza létre egy csoportot, és adjon neki nevet; helyezze el egy szülőcsoport alatt, hogy a szervezet > csapat modellt alkosson.",
+          "assign": "Adja hozzá azokat a routereket, amelyek kérései a csoporthoz számítanak.",
+          "limit": "Állítson be egy vagy több korlátot (költség, kérések vagy tokenek) egy időtartamra vagy gördülő ablakra.",
+          "watch": "Itt figyelje a költést, és nyissa meg a(z) <usageLink>Használat</usageLink> oldalt a kérések megtekintéséhez; a megtagadott kérés nyomán megnevezi a blokkoló csoportot."
+        }
+      },
+      "emptyAction": "Hozza létre az első csoportot"
     },
     "form": {
       "newTitle": "Új kiadási csoport",

@@ -165,6 +165,10 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Experiments routes (`modules/api/experiments.ts`) still reply `{ error: 'Not found' }` and `'Forbidden'` (old shape) and `ExperimentsPage` still shows an icon row; spend groups follow the contract and show text row buttons, so experiments are not a reference for either. Status: open.
 - Spend groups — a group limit is measured on the whole usage log on each request (same cost model as model limits); no per-group cache. Fine at current volumes, to measure if the usage log grows. Status: to verify.
 
+## Added by ROUT-868 (spend groups, 23/11/2026)
+- Budget measure — `measure()` in `modules/budget/budget.ts` counts as 0 the cost of calls without a price, for model limits and group limits alike: a group can look under its ceiling while unpriced calls are not counted. Good looks like: the snapshot reports how many calls had no price and the dashboard/CLI say so. Status: open.
+- Usage deep link — `?router=<id>` opens one router; a group cannot open Usage on all its routers. Status: open.
+
 ## Added by ROUT-588 (MCP gateway, 20/11/2026)
 - MCP gateway limits are per server only; a limit per token (as models have) is not built. Good looks like: `limits` on the token's gateway scope, same `snapshotLimits`. Status: open.
 - MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket (DNS rebind between check and connect is not covered); `ponytail:` note in `modules/mcp/gateway/ssrf.ts`. Good looks like: a custom agent/`lookup` that refuses non-public addresses at connect. Status: open.
@@ -209,7 +213,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Playground toolbar — the token inputs and match badges in `TestPage.tsx` still use inline layout styles and literal colours (`#10b981`, `#f59e0b`); only the router select moved to the shared `.form-input--compact`. Good looks like: the token inputs adopt `.form-input--compact` and the badges use status variables. Status: open.
 
 ## Added by ROUT-863 (empty states, 23/11/2026)
-- Dashboard — `EmptyState` is adopted by the router Dashboard tab and the Overview only. The empty lists (Routers, Connections, Experiments, Spend groups) and `ExperimentMetricsTab` still use a bare `.empty-state` icon and one line, with no explanation of what the page is or a creation button. Where: `RoutersPage.tsx`, `ConnectionsPage.tsx`, `ExperimentsPage.tsx`, `SpendGroupsPage.tsx`, `pages/experiments/ExperimentMetricsTab.tsx`. Status: open.
+- Dashboard — `EmptyState` is adopted by the router Dashboard tab and the Overview only. The empty lists (Routers, Connections, Experiments) and `ExperimentMetricsTab` still use a bare `.empty-state` icon and one line, with no explanation of what the page is or a creation button. Where: `RoutersPage.tsx`, `ConnectionsPage.tsx`, `ExperimentsPage.tsx`, `pages/experiments/ExperimentMetricsTab.tsx`. Status: open (Spend groups adopted it in ROUT-868, 23/11/2026).
 - Dashboard — the router Dashboard tab default period is `{ from: '', to: '', label: 'This month' }`: the picker says "This month" but the request has no bounds, so the page shows all time. Where: `RouterDashboardTab.tsx` (`useFilterState` default). Status: open (not changed here: it changes what every router opens on).
 - Dashboard — the "never used" next step is derived from the router's own configuration and the counts the pages already read; it does not check provider credentials or that a model is enabled, so a router with a disabled target is offered "Send a test request". Status: open.
 

@@ -26,7 +26,7 @@ const upstream: Processor<ProxyContext> = {
         allowed,
         ms: Date.now() - startedAt,
         ...(violated.length > 0
-          ? { violated: violated.map((v) => ({ metric: v.metric, window: v.window, limit: v.value, current: v.current })) }
+          ? { violated: violated.map((v) => ({ metric: v.metric, window: v.window, limit: v.value, current: v.current, ...(v.group ? { group: v.group } : {}) })) }
           : {}),
       },
     })

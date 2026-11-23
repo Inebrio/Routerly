@@ -4029,7 +4029,18 @@
       "edit": "Hariri",
       "delete": "Futa",
       "deleteConfirm": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake.",
-      "deleteConfirmChildren": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake, na vikundi vidogo vitapanda kwenda kwa mzazi wake."
+      "deleteConfirmChildren": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake, na vikundi vidogo vitapanda kwenda kwa mzazi wake.",
+      "intro": {
+        "title": "Madhumuni ya vikundi vya matumizi",
+        "body": "Kundi la matumizi linakusanya routers za timu, mradi au ufunguo wa API chini ya mipaka moja iliyoshirikiwa. Matumizi yao yanahesabiwa pamoja na, pale kikomo cha kundi kinapofikiwa, kila router ya kundi (na ya makundi yake ya watoto) inakataliwa hadi dirisha litakapowekwa upya.",
+        "steps": {
+          "create": "Unda kikundi na upatie jina; weka chini ya kikundi cha mzazi ili kuiga muundo wa shirika > timu.",
+          "assign": "Weka routers ambazo maombi yao yanapaswa kuhesabiwa kwa kikundi.",
+          "limit": "Weka mipaka moja au zaidi (gharama, maombi au tokeni) kwa kipindi au dirisha linalozunguka.",
+          "watch": "Angalia matumizi hapa na fungua <usageLink>Matumizi</usageLink> ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
+        }
+      },
+      "emptyAction": "Unda kundi la kwanza"
     },
     "form": {
       "newTitle": "Kundi jipya la matumizi",
