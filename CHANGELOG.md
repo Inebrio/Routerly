@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+- `ProviderQuotaSource`: replaceable per-connection quota sources (provider-reported header, declared, measured) that return, per window, unit, limit, used, remaining, reset, read time, validity and origin, with expiry and degradation to the next source (`quota_source`/`stale`). New `GET /api/connections/{id}/quota`, CLI `connections quota`, and a "Current readings" table in the connection form; the connection quota block is now translated in every dashboard language. The header store keeps limit and remaining, not only a percentage (ROUT-570).
 - Provider DeepInfra (`deepinfra`): OpenAI-compatible, default endpoint `https://api.deepinfra.com/v1/openai`, entry in the model catalog (DeepSeek-V4-Flash-0731, 0.06/0.18 USD per 1M tokens, context 1048576) so it appears in the dashboard and `routerly model` pickers (ROUT-689).
 ### Fixed
 - Dashboard docs for Providers and Models now match the screens (Create lands on the connection page, visible buttons instead of the ⋯ menu, `/dashboard/health` opens Models > Health); removed the unused `connections.list.columns.*` strings from all locales; App tests pin the v0.6.0 provider/model URLs and redirects (ROUT-770).

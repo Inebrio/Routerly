@@ -113,6 +113,36 @@ export type QuotaOrigin = 'provider' | 'header' | 'declared' | 'measured';
 /** Kind of a quota window; derived from its key, see `quotaWindowKind`. */
 export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling';
 
+/** Unit of a quota window: share of the allowance, requests, tokens, money or provider-specific units. */
+export type QuotaUnit = 'percent' | 'requests' | 'tokens' | 'usd' | 'units';
+
+/**
+ * One reading of one provider quota window, whatever its source (ROUT-570).
+ * `remaining = limit - used`. `validUntil` absent = valid until replaced (measured).
+ */
+export interface QuotaReading {
+  /** Window key, the same as `Limit.providerWindow` (`unified-5h`, `requests`, ...). */
+  window: string;
+  kind: QuotaWindowKind;
+  unit: QuotaUnit;
+  limit: number;
+  used: number;
+  remaining: number;
+  /** When the provider resets the window (ISO); absent when unknown. */
+  resetsAt?: string;
+  /** When the value was read (ISO). */
+  readAt: string;
+  /** After this instant the reading is expired and the next source answers (ISO). */
+  validUntil?: string;
+  origin: QuotaOrigin;
+}
+
+/** The reading that answered for a window after the source chain; `origin` is the trace's `quota_source`. */
+export interface QuotaWindowStatus extends QuotaReading {
+  /** A preferred source had a value that was no longer valid, so a lower one answered. */
+  stale: boolean;
+}
+
 /** Operator-declared reading of one provider window (typed in from the provider's own page). */
 export interface DeclaredQuotaWindow {
   /** Window key, the same as `Limit.providerWindow` (`unified-5h`, `unified-7d`, `requests`, ...). */

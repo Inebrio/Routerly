@@ -188,4 +188,4 @@ For a decision provider (for example TypeSafe AI) the form shows a notice that t
 
 ## Real quota (connection form)
 
-Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Sources and expiry: [real-quota sources](../reference/quota-sources.md).
+Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Below it, on a saved connection, "Current readings" lists each window with used / limit, remaining, reset, source and a *stale* marker (what Routerly uses right now, after the three sources). Sources and expiry: [real-quota sources](../reference/quota-sources.md).

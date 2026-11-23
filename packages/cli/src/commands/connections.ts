@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import type { ProviderConnection, CatalogSyncSummary } from '@routerly/shared';
+import type { ProviderConnection, CatalogSyncSummary, QuotaWindowStatus } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
@@ -433,6 +433,41 @@ Then register one: routerly model add --id <name>/<model> --provider custom --co
         }
         const table = new Table({ head: ['Model', 'Owned by', 'Registered'].map(h => chalk.cyan(h)) });
         for (const m of res.models) table.push([m.id, m.ownedBy ?? chalk.gray('-'), m.configured ? chalk.green('yes') : chalk.gray('no')]);
+        console.log(table.toString());
+      } catch (err) {
+        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        else console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── connections quota ──
+  cmd.command('quota <idOrLabel>')
+    .description('Show the real-quota windows of a connection with their source (header, declared, measured) and whether it is stale')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly connections quota c1
+  routerly connections quota c1 --json
+Sources are tried in order: header, declared, measured. A value past its validity is skipped (stale).
+`)
+    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
+      try {
+        const conn = await resolveConnection(idOrLabel);
+        const res = await api<{ windows: QuotaWindowStatus[] }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota`);
+        if (opts.json) {
+          console.log(JSON.stringify(res, null, 2));
+          return;
+        }
+        if (res.windows.length === 0) {
+          console.log(chalk.yellow(`No quota window known for "${conn.label ?? idOrLabel}" (no header seen, nothing declared, no model limit with a provider window).`));
+          return;
+        }
+        const table = new Table({ head: ['Window', 'Kind', 'Used', 'Limit', 'Remaining', 'Resets', 'Source', 'Read'].map(h => chalk.cyan(h)) });
+        for (const w of res.windows) {
+          table.push([w.window, w.kind, `${+w.used.toFixed(4)} ${w.unit}`, `${w.limit}`, `${+w.remaining.toFixed(4)}`, w.resetsAt ?? chalk.gray('-'),
+            w.stale ? `${w.origin} ${chalk.yellow('(stale)')}` : w.origin, w.readAt]);
+        }
         console.log(table.toString());
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));

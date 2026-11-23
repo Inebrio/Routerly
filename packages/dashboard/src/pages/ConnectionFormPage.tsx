@@ -12,7 +12,7 @@ import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
-import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 
@@ -355,6 +355,7 @@ export function ConnectionFormPage() {
 
           <div className="form-section">
             <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} />
+            {isEditing && id && <QuotaReadings connectionId={id} />}
           </div>
 
           <div className="form-section">
