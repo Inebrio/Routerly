@@ -29,7 +29,8 @@
       "settings": "Asetukset",
       "connectApp": "Yhdistä sovellus",
       "help": "Ohje",
-      "signOut": "Kirjaudu ulos"
+      "signOut": "Kirjaudu ulos",
+      "spendGroups": "Kulutusryhmät"
     },
     "banner": {
       "permissionWarning": "Joillakin asetustiedostoilla on luvallinen pääsy ({{files}}). Käynnistys ja pyynnöt toimivat yhä. Korjaa se Asetukset → Turvallisuus -kohdasta, tai isäntäpalvelimen tiedostojärjestelmästä kun siihen on mahdollisuus.",
@@ -968,7 +969,9 @@
         "traceRead": "Jäljityksen sisältö – Näytä",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Kulutusryhmät – Luku",
+        "spendGroupsManage": "Kulutusryhmät – Hallinta"
       },
       "targetsHint": {
         "fixedEndpoint": "Tälle kanavatyypille kohteet eivät vaikuta toimitukseen (päätepiste on kiinteä). Ne suodattavat, mitkä tapahtumat kirjataan auditointilokiin per vastaanottaja.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Jäljityksen sisältö – Näytä",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Kulutusryhmät – Luku",
+      "spendGroupsManage": "Kulutusryhmät – Hallinta"
     },
     "errors": {
       "loadFailed": "Roolien lataaminen epäonnistui",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Takaisin MCP-palvelimiin"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Kulutusryhmät",
+      "subtitle": "Yksi raja usealle routerille: organisaatio > tiimi",
+      "noPermission": "Sinulla ei ole oikeutta tarkastella kulutusryhmiä.",
+      "count": "{{count}} kulutusryhmä",
+      "count_other": "{{count}} kulutusryhmää",
+      "newGroup": "Uusi kulutusryhmä",
+      "empty": "Ei kulutusryhmiä vielä. Luo sellainen rajoittaaksesi usean routerin kokonaiskulutusta.",
+      "columns": {
+        "name": "Ryhmä",
+        "routers": "Routerit",
+        "limits": "Rajaukset"
+      },
+      "noRouters": "Ei routereita",
+      "noLimits": "Ei rajoja: tämä ryhmä ei estä mitään",
+      "used": "käytetty: {{used}}",
+      "reached": "Raja saavutettu",
+      "edit": "Muokkaa",
+      "delete": "Poista",
+      "deleteConfirm": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia.",
+      "deleteConfirmChildren": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia, ja sen alaryhmät siirtyvät ylemmälle tasolle."
+    },
+    "form": {
+      "newTitle": "Uusi kulutusryhmä",
+      "editTitle": "Muokkaa kulutusryhmää",
+      "back": "Takaisin kulutusryhmiin",
+      "name": "Nimi",
+      "nameRequired": "Nimi on pakollinen",
+      "notFound": "Kulutusryhmää ei löytynyt. Se on voitu poistaa.",
+      "noManage": "Sinulla ei ole oikeuksia luoda kulutusryhmiä.",
+      "description": "Kuvaus",
+      "parent": "Ylätason ryhmä",
+      "parentNone": "Ei (ylätaso)",
+      "parentHint": "Ylätason ryhmän rajat koskevat myös tämän ryhmän routereita.",
+      "routers": "Routerit",
+      "routersPlaceholder": "Valitse routerit…",
+      "routersHint": "Router voi kuulua vain yhteen ryhmään. Orkestroijat ja passthrough-routerit eivät voi liittyä.",
+      "limits": "Rajaukset",
+      "limitsHint": "Rajoita ryhmän routereiden ja alaryhmien kokonaiskulutus (kaikki mallit). Kun jokin raja saavutetaan, kyseiset routerit estetään kunnes jakso nollautuu.",
+      "save": "Tallenna"
+    },
+    "errors": {
+      "loadFailed": "Kulutusryhmien lataus epäonnistui",
+      "saveFailed": "Kulutusryhmän tallennus epäonnistui",
+      "deleteFailed": "Kulutusryhmän poistaminen epäonnistui"
     }
   }
 }

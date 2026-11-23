@@ -29,7 +29,8 @@
       "settings": "Parametrlər",
       "connectApp": "Tətbiqi qoşun",
       "help": "Kömək",
-      "signOut": "Çıxış"
+      "signOut": "Çıxış",
+      "spendGroups": "Xərc qrupları"
     },
     "banner": {
       "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu Parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
@@ -968,7 +969,9 @@
         "traceRead": "İz məzmunu – Baxmaq",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Xərc qrupları – Baxmaq",
+        "spendGroupsManage": "Xərc qrupları – İdarə etmək"
       },
       "targetsHint": {
         "fixedEndpoint": "Bu kanal növü üçün hədəflər çatdırılmanı dəyişmir (endpoint sabitdir). Onlar hər alıcı üzrə audit izində hansı hadisələrin qeyd olunduğunu filtrləyir.",
@@ -3381,7 +3384,9 @@
       "traceRead": "İstiqamət məzmunu – Bax",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Xərc qrupları – Baxmaq",
+      "spendGroupsManage": "Xərc qrupları – İdarə etmək"
     },
     "errors": {
       "loadFailed": "Rolları yükləmək alınmadı",
@@ -3921,6 +3926,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "MCP serverlərinə qayıt"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Xərc qrupları",
+      "subtitle": "Bir neçə Router üçün bir limit: təşkilat > komanda",
+      "noPermission": "Xərc qruplarına baxmaq icazəniz yoxdur.",
+      "count": "{{count}} xərc qrupu",
+      "count_other": "{{count}} xərc qrupu",
+      "newGroup": "Yeni xərc qrupu",
+      "empty": "Hələ xərc qrupu yoxdur. Bir neçəsini birlikdə məhdudlaşdırmaq üçün yaradın.",
+      "columns": {
+        "name": "Qrup",
+        "routers": "Routerlər",
+        "limits": "Limitlər"
+      },
+      "noRouters": "Qrupda Router yoxdur",
+      "noLimits": "Limit yoxdur: bu qrup heç nəyi bloklamır",
+      "used": "istifadə olunub: {{used}}",
+      "reached": "Limit çatılıb",
+      "edit": "Redaktə et",
+      "delete": "Sil",
+      "deleteConfirm": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər artıq qüvvədə olmayacaq.",
+      "deleteConfirmChildren": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər qüvvədə olmayacaq, alt qrupları isə hərəkət edərək yuxarı səviyyəyə keçəcək."
+    },
+    "form": {
+      "newTitle": "Yeni xərc qrupu",
+      "editTitle": "Xərc qrupunu redaktə et",
+      "back": "Xərcləmə qruplarına qayıt",
+      "name": "Ad",
+      "nameRequired": "Ad mütləqdir",
+      "notFound": "Xərcləmə qrupu tapılmadı. Ola bilər ki, silinib.",
+      "noManage": "Xərcləmə qrupları yaratmağa icazəniz yoxdur.",
+      "description": "Təsvir",
+      "parent": "Üst qrup",
+      "parentNone": "Yox (əsas səviyyə)",
+      "parentHint": "Üst qrupun limitləri həmçinin bu qrupun Routerlərinə də aiddir.",
+      "routers": "Routerlər",
+      "routersPlaceholder": "Router seçin…",
+      "routersHint": "Bir Router yalnız bir qrupa aid ola bilər. Orchestrator və Passthrough Routerləri əlavə oluna bilməz.",
+      "limits": "Limitlər",
+      "limitsHint": "Qrupun və onun alt qruplarının Routerləri üzrə ümumi xərci (bütün modellər üzrə) məhdudlaşdırın. Limit çatanda bu Routerlər pəncərə yenilənənə qədər bloklanacaq.",
+      "save": "Yadda saxla"
+    },
+    "errors": {
+      "loadFailed": "Xərc qruplarını yükləmək mümkün olmadı",
+      "saveFailed": "Xərc qrupunu yadda saxlamaq mümkün olmadı",
+      "deleteFailed": "Xərc qrupunu silmək mümkün olmadı"
     }
   }
 }

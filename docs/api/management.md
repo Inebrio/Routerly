@@ -1129,6 +1129,64 @@ is not installed on the service host · `403` insufficient permissions
 
 ---
 
+## Spend Groups
+
+A ceiling shared by several routers (organisation > team). See
+[Budgets & Limits](../concepts/budgets-and-limits.md#spend-groups-organisation-and-team-budgets).
+Errors follow the management API contract `{ "error", "message", "fields"? }`.
+
+### List and read
+
+```
+GET /api/spend-groups
+GET /api/spend-groups/:id
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `spend-groups:read`)
+
+Each group carries `usage`: one entry per limit, in the same order, with `current`,
+`remaining` and `resetsAt`, summed over the successful calls of its routers and of every child group's routers.
+
+```json
+{
+  "id": "4b1c…", "name": "Acme", "parentId": null, "routerIds": ["proj-a"],
+  "limits": [{ "metric": "cost", "windowType": "period", "period": "monthly", "value": 500 }],
+  "usage": [{ "metric": "cost", "window": "monthly", "value": 500, "current": 120.5, "remaining": 379.5, "resetsAt": "2026-12-01T00:00:00.000Z" }],
+  "createdAt": "2026-11-20T09:00:00.000Z"
+}
+```
+
+### Create, update, delete
+
+```
+POST   /api/spend-groups
+PATCH  /api/spend-groups/:id
+DELETE /api/spend-groups/:id
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `spend-groups:manage`)
+
+```json
+{ "name": "Team A", "description": "Support", "parentId": "<group id>", "routerIds": ["proj-a", "proj-b"],
+  "limits": [{ "metric": "calls", "windowType": "period", "period": "daily", "value": 10000 }] }
+```
+
+`PATCH` takes any subset; `parentId: null` makes the group top-level; `routerIds` and `limits` replace the lists.
+`metric` is one of `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`.
+`DELETE` lifts the ceiling and moves child groups to the deleted group's parent.
+
+| Status | `error` | When |
+|--------|---------|------|
+| 400 | `validation_failed` | Malformed body, bad limit (`fields` lists them) |
+| 403 | `forbidden` | Missing permission |
+| 404 | `spend_group_not_found` / `router_not_found` | Unknown group, parent or router |
+| 409 | `spend_group_name_taken` / `spend_group_router_taken` | Duplicate name; router already in another group |
+| 422 | `spend_group_cycle` / `spend_group_router_unsupported` | Parent would become its own ancestor; orchestrator or passthrough router |
+
+Audit actions: `spend-group:create`, `spend-group:update`, `spend-group:delete`.
+
+---
+
 ## Experiments
 
 A/B tests that route each call to one of several routers. A variant is an

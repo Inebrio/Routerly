@@ -29,7 +29,8 @@
       "settings": "Innstillinger",
       "connectApp": "Koble til app",
       "help": "Hjelp",
-      "signOut": "Logg ut"
+      "signOut": "Logg ut",
+      "spendGroups": "Utgiftsgrupper"
     },
     "banner": {
       "permissionWarning": "Noen konfigurasjonsfiler har tillatende tilgang ({{files}}). Oppstart og forespørsler fungerer fortsatt. Fiks det fra Innstillinger → Sikkerhet, eller fra vertsfilsystemet når det passer.",
@@ -968,7 +969,9 @@
         "traceRead": "Sporinnhold – Vis",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Utgiftsgrupper – Les",
+        "spendGroupsManage": "Utgiftsgrupper – Administrer"
       },
       "targetsHint": {
         "fixedEndpoint": "For denne kanaltypen endrer ikke mål leveranse (sluttpunktet er fast). De filtrerer hvilke hendelser som er logget i revisjonsloggen per mottaker.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Sporingsinnhold – Vis",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Utgiftsgrupper – Les",
+      "spendGroupsManage": "Utgiftsgrupper – Administrer"
     },
     "errors": {
       "loadFailed": "Kunne ikke laste roller",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Tilbake til MCP-servere"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Utgiftsgrupper",
+      "subtitle": "Ett tak delt av flere Router: organisasjon > team",
+      "noPermission": "Du har ikke tillatelse til å se utgiftsgrupper.",
+      "count": "{{count}} utgiftsgruppe",
+      "count_other": "{{count}} utgiftsgrupper",
+      "newGroup": "Ny utgiftsgruppe",
+      "empty": "Ingen utgiftsgrupper ennå. Opprett en for å sette tak for flere Router sammen.",
+      "columns": {
+        "name": "Gruppe",
+        "routers": "Routere",
+        "limits": "Grenser"
+      },
+      "noRouters": "Ingen Router",
+      "noLimits": "Ingen grenser: denne gruppen blokkerer ingenting",
+      "used": "brukt: {{used}}",
+      "reached": "Grense nådd",
+      "edit": "Rediger",
+      "delete": "Slett",
+      "deleteConfirm": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak.",
+      "deleteConfirmChildren": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak, og undergrupper flyttes opp til forelderen."
+    },
+    "form": {
+      "newTitle": "Ny utgiftsgruppe",
+      "editTitle": "Rediger utgiftsgruppe",
+      "back": "Tilbake til forbruksgrupper",
+      "name": "Navn",
+      "nameRequired": "Navn er påkrevd",
+      "notFound": "Forbruksgruppen ble ikke funnet. Den kan ha blitt slettet.",
+      "noManage": "Du har ikke tillatelse til å opprette forbruksgrupper.",
+      "description": "Beskrivelse",
+      "parent": "Foreldregruppe",
+      "parentNone": "Ingen (øverste nivå)",
+      "parentHint": "Foreldrens grenser gjelder også Router i denne gruppen.",
+      "routers": "Routere",
+      "routersPlaceholder": "Velg Router…",
+      "routersHint": "En Router kan kun tilhøre én gruppe. Orkestratorer og passthrough Router kan ikke bli med.",
+      "limits": "Grenser",
+      "limitsHint": "Sett tak på det totale forbruket (alle modeller) til gruppens Router og eventuelle undergrupper. Når taket er nådd, blir disse Router nektet tilgang til vinduet tilbakestilles.",
+      "save": "Lagre"
+    },
+    "errors": {
+      "loadFailed": "Kunne ikke laste utgiftsgrupper",
+      "saveFailed": "Kunne ikke lagre utgiftsgruppen",
+      "deleteFailed": "Kunne ikke slette utgiftsgruppen"
     }
   }
 }

@@ -312,6 +312,8 @@ export interface CatalogDefaults {
   pricingTiers?: PricingTier[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
+  /** Request body parameters the model rejects; the OpenAI adapter removes them before forwarding. */
+  stripParams?: string[];
   /** Where each catalog capability value comes from (URL of the provider page). Absent key = source not declared. */
   capabilitySources?: Partial<Record<CapabilityKey, string>>;
   /** Usage limits the catalog declares for the model, each with its `reference` (source). Used when the model has no limits of its own. */
@@ -1453,6 +1455,8 @@ export type Permission =
   | 'optimizers:manage'
   | 'experiments:read'
   | 'experiments:manage'
+  | 'spend-groups:read'
+  | 'spend-groups:manage'
   /** See the MCP servers reached through the gateway. */
   | 'mcpgw:read'
   /** Add, edit, remove upstream MCP servers and choose which of their tools are offered. */

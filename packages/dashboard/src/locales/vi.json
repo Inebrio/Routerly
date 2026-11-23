@@ -29,7 +29,8 @@
       "settings": "Cài đặt",
       "connectApp": "Kết nối ứng dụng",
       "help": "Trợ giúp",
-      "signOut": "Đăng xuất"
+      "signOut": "Đăng xuất",
+      "spendGroups": "Nhóm chi tiêu"
     },
     "banner": {
       "permissionWarning": "Một số tệp cấu hình có quyền truy cập cho phép ({{files}})। Khởi động và yêu cầu vẫn hoạt động. Sửa nó từ Cài đặt → Bảo mật, hoặc từ hệ thống tệp máy chủ khi thuận tiện.",
@@ -968,7 +969,9 @@
         "traceRead": "Nội dung truy vết – Xem",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Nhóm chi tiêu – Xem",
+        "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
       },
       "targetsHint": {
         "fixedEndpoint": "Đối với loại kênh này, các mục tiêu không thay đổi phân phối (điểm cuối được sửa). Chúng lọc các sự kiện nào được ghi trong dấu vết kiểm toán cho mỗi người nhận.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Nội dung theo dõi – Xem",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Nhóm chi tiêu – Xem",
+      "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
     },
     "errors": {
       "loadFailed": "Không thể tải vai trò",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Quay lại máy chủ MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Nhóm chi tiêu",
+      "subtitle": "Một giới hạn chung cho nhiều Router: tổ chức > nhóm",
+      "noPermission": "Bạn không có quyền xem nhóm chi tiêu.",
+      "count": "{{count}} nhóm chi tiêu",
+      "count_other": "{{count}} nhóm chi tiêu",
+      "newGroup": "Tạo nhóm chi tiêu mới",
+      "empty": "Chưa có nhóm chi tiêu nào. Tạo nhóm để đặt giới hạn chi tiêu cho nhiều Router cùng lúc.",
+      "columns": {
+        "name": "Nhóm",
+        "routers": "Router",
+        "limits": "Giới hạn"
+      },
+      "noRouters": "Không có Router nào",
+      "noLimits": "Không giới hạn: nhóm này không chặn gì cả",
+      "used": "đã dùng: {{used}}",
+      "reached": "Đã đạt giới hạn",
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa",
+      "deleteConfirm": "Xóa nhóm chi tiêu \"{{name}}\"? Các Router của nhóm này sẽ không còn bị giới hạn nữa.",
+      "deleteConfirmChildren": "Xóa nhóm chi tiêu \"{{name}}\"? Các Router của nhóm này sẽ không còn bị giới hạn nữa, các nhóm con sẽ chuyển lên nhóm cha."
+    },
+    "form": {
+      "newTitle": "Tạo nhóm chi tiêu mới",
+      "editTitle": "Chỉnh sửa nhóm chi tiêu",
+      "back": "Quay lại nhóm chi tiêu",
+      "name": "Tên",
+      "nameRequired": "Tên là bắt buộc",
+      "notFound": "Không tìm thấy nhóm chi tiêu. Có thể nó đã bị xóa.",
+      "noManage": "Bạn không có quyền tạo nhóm chi tiêu.",
+      "description": "Mô tả",
+      "parent": "Nhóm cha",
+      "parentNone": "Không có (cấp cao nhất)",
+      "parentHint": "Giới hạn của nhóm cha cũng áp dụng cho các Router của nhóm này.",
+      "routers": "Router",
+      "routersPlaceholder": "Chọn Router…",
+      "routersHint": "Một Router chỉ thuộc một nhóm. Orchestrators và router passthrough không thể tham gia.",
+      "limits": "Giới hạn",
+      "limitsHint": "Giới hạn tổng chi tiêu (tất cả model) của các Router trong nhóm và các nhóm con. Khi đạt đến, các Router đó sẽ bị từ chối cho đến khi cửa sổ được làm mới.",
+      "save": "Lưu"
+    },
+    "errors": {
+      "loadFailed": "Tải nhóm chi tiêu thất bại",
+      "saveFailed": "Lưu nhóm chi tiêu thất bại",
+      "deleteFailed": "Xóa nhóm chi tiêu thất bại"
     }
   }
 }

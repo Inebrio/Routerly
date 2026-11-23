@@ -73,6 +73,15 @@ async function refreshTokens(tokens: CodexTokens): Promise<CodexTokens> {
   };
 }
 
+/** User-facing: the auth file path stays in the service log, never in the response. */
+export class OpenAIOAuthCredentialError extends Error {
+  readonly code = 'auth_file_unreadable';
+  constructor() {
+    super('openai-oauth: credenziali OAuth non disponibili (file di autenticazione assente o illeggibile). Ricollega la connessione.');
+    this.name = 'OpenAIOAuthCredentialError';
+  }
+}
+
 export async function resolveCodexToken(
   authFilePath: string,
   log: FastifyBaseLogger,
@@ -81,9 +90,10 @@ export async function resolveCodexToken(
   let auth: CodexAuth;
   try {
     auth = JSON.parse(await readFile(resolved, 'utf-8')) as CodexAuth;
-  } catch {
-    // Neutral message and code: the path and the fs error text must not reach the client.
-    throw Object.assign(new Error('openai-oauth auth file unreadable or invalid'), { code: 'auth_file_unreadable' });
+    if (!auth?.tokens?.access_token) throw new Error('missing tokens');
+  } catch (err) {
+    log.warn({ err, authFile: resolved }, 'openai-oauth auth file unavailable');
+    throw new OpenAIOAuthCredentialError();
   }
   let tokens = auth.tokens;
 

@@ -55,6 +55,7 @@ const sidebars: SidebarsConfig = {
         'dashboard/profiles',
         'dashboard/usage',
         'dashboard/experiments',
+        'dashboard/spend-groups',
         'dashboard/users-and-roles',
         'dashboard/settings',
         'dashboard/playground',

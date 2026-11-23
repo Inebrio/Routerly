@@ -57,6 +57,7 @@ import { connectionsRoutes, buildConnectionCredentials, validateLimits } from '.
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
+import { spendGroupsRoutes } from './spend-groups.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
@@ -161,6 +162,32 @@ export function listeningAddresses(host: string, port: number): string[] {
 const BCRYPT_ROUNDS = 12;
 
 const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
+
+const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'pricingTiers'] as const;
+
+/**
+ * ROUT-661: GET returns pricing as `cost: {...}`; accept the same shape on POST/PUT by hoisting it
+ * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns an error message or null.
+ */
+function hoistNestedCost(body: Record<string, unknown>): string | null {
+  if (body.cost === undefined) return null;
+  const cost = body.cost;
+  if (cost === null || typeof cost !== 'object' || Array.isArray(cost)) return 'cost must be an object';
+  for (const [key, value] of Object.entries(cost as Record<string, unknown>)) {
+    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return `cost.${key} is not supported`;
+    if (key === 'pricingTiers') {
+      if (!Array.isArray(value)) return 'cost.pricingTiers must be an array';
+    } else if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      return `cost.${key} must be a non-negative number`;
+    }
+    if (body[key] !== undefined && JSON.stringify(body[key]) !== JSON.stringify(value)) {
+      return `${key} given both flat and in cost with different values`;
+    }
+    body[key] = value;
+  }
+  delete body.cost;
+  return null;
+}
 
 /**
  * Catalog sync only skips fields pinned in fieldOverrides. A client that sends no `fieldOverrides`
@@ -654,6 +681,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(playgroundProxyRoutes);
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
+  await fastify.register(spendGroupsRoutes);
   await fastify.register(mcpServersRoutes);
   await fastify.register(mcpApiRoutes);
   await fastify.register(accessTokenRoutes);
@@ -1060,6 +1088,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const issue = parsedBody.error.issues[0]!;
       return reply.status(400).send({ error: `${issue.path.join('.') || 'body'}: ${issue.message}` });
     }
+    const costError = hoistNestedCost(req.body as Record<string, unknown>);
+    if (costError) return reply.status(400).send({ error: costError });
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -1201,6 +1231,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   }>('/api/models/:id', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
+    const costError = hoistNestedCost(req.body as Record<string, unknown>);
+    if (costError) return reply.status(400).send({ error: costError });
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -2128,6 +2160,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       deletedName = deleted.name;
       return routers.filter(p => p.id !== req.params.id);
     });
+    // A deleted router leaves its spend group (a dangling id would hide a membership nobody can see).
+    await updateConfig('spendGroups', groups => groups.some(g => g.routerIds.includes(req.params.id))
+      ? groups.map(g => ({ ...g, routerIds: g.routerIds.filter(id => id !== req.params.id) }))
+      : groups);
     void emitEvent('config.router_deleted', 'info', { routerId: req.params.id, name: deletedName }, { log: req.log });
     audit(req, 'router:delete', 'success', { id: req.params.id });
     return reply.status(204).send();

@@ -17,6 +17,8 @@ Model budget (global)
     └── Per-token budget (per model of the token)
 ```
 
+On top of these, a router can belong to a [spend group](#spend-groups-organisation-and-team-budgets): a ceiling shared by several routers.
+
 A request must pass **all** applicable budget checks before Routerly forwards it to a provider. If every candidate model of the router is over a limit, Routerly returns `429` with the error format of the lane the client used (see [What Happens When a Budget Is Exhausted](#what-happens-when-a-budget-is-exhausted)).
 
 :::caution Passthrough routers are not covered
@@ -49,21 +51,29 @@ Applies to requests a router sends to one of its models (`limits` on the model e
 
 ### Per-token budget
 
-Applies to requests made with a specific router token. Configured in the router's **Tokens** tab. Per-token limits are useful when different applications share a router and you want to isolate their spending.
+Applies to requests made with a specific router token. Configured in the router's **Tokens** tab. A token limit decides *which cap applies* to that token (it replaces the router or model limit), but the usage that fills it is counted over the router for that model, not over the calls of that single token. To keep two teams apart, give each team its own router.
 
-### Teams, organisations and SSO groups
+### Spend groups (organisation and team budgets)
 
-With [single sign-on](../guides/single-sign-on.md) an identity provider group can be mapped to a role and to the routers its members may use; that gives access, not a budget.
+A **spend group** is one ceiling shared by several routers. It has its own limits, a list of routers and an optional parent group, so you can model **organisation > team** (any depth, no cycles).
 
-There are no organisation or team budget objects. A **team** is a convention: one router (or a few) with one token per application. The team cap is the per-token, router or model limit above; nothing sums spend across several routers.
+- **What it counts.** The successful calls of its routers and of every child group's routers, on **all models**: a group limit is not per model. Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens` (not `provider_units`, which is per model). Windows and periods work as in [Window Types](#window-types).
+- **What it blocks.** When a limit of a group is reached, every router of that group and of its child groups is refused, with the same `429` as an exhausted model budget, streaming or not. A parent's limit therefore blocks the child routers; a child's limit never blocks its parent or its siblings.
+- **Membership.** A router is in at most one group. Orchestrators and Passthrough routers cannot join (Passthrough has no price to count, see above). Deleting a router removes it from its group; deleting a group lifts its ceiling and moves its child groups up to its parent.
+- **Margin rule.** Same as every other limit: the check is `spent >= cap` before the call, so one call can overshoot.
+- **Where.** Dashboard **Spend groups**, CLI `routerly spend-groups`, API `/api/spend-groups`. Permissions `spend-groups:read` and `spend-groups:manage`.
+
+A team is still, in the simplest case, a router with one token per application; a spend group is for when one team or organisation owns several routers and needs a single cap.
+
+With [single sign-on](../guides/single-sign-on.md) an identity provider group can be mapped to a role and to the routers its members may use; that gives access, not a budget. To cap the spend of those routers together, put them in a spend group.
 
 | Capability | Status |
 |------------|--------|
 | Limits on model, router (per model), token (per model) | Available, enforced on every request |
 | Parent/child inheritance between those levels (`replace`, `extend`, `disable`) | Available, see [Limit Modes](#limit-modes-per-router-and-per-token-budgets) |
-| Organisation / team spend groups with their own limits | Not available |
-| Team membership | Local only: a user is assigned to routers by an admin (`--routers`, `router member add`) |
-| Login with an identity provider and mapping of IdP groups to teams or budgets | Not available (dashboard users are local accounts) |
+| Organisation / team spend groups with their own limits | Available, see above |
+| Team membership | Assigned by an admin (`--routers`, `router member add`), or from an IdP group with single sign-on |
+| Login with an identity provider and mapping of IdP groups to teams | Available with [single sign-on](../guides/single-sign-on.md): an IdP group maps to a role and routers, not to a budget |
 
 Budgets and identity are independent: a limit never depends on who the user is or which IdP group they would belong to.
 
@@ -195,7 +205,7 @@ Routerly skips a model that is over any applicable limit and tries the next one.
 
 **Margin rule.** Routerly compares the spend already recorded in the window with the cap: a model is skipped when `spent >= cap`. It does not estimate the cost of the incoming request (no `max_tokens` projection). A small cap on a token (for example $0.05) is therefore consumed by the usage already recorded in the window: once recorded spend reaches the cap the traffic moves to the next model, even if one more call would cost less than the cap. A single call can still overshoot the cap, because the check happens before the call.
 
-Once the window resets (for example at the start of next month), requests are accepted again. Blocked requests do not appear in usage reports.
+Once the window resets (for example at the start of next month), requests are accepted again. Blocked requests appear in usage reports with outcome `blocked`, zero tokens and zero cost (`routerly report usage` adds `N blocked` to its summary).
 
 ---
 

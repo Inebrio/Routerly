@@ -29,7 +29,8 @@
       "settings": "Beállítások",
       "connectApp": "Alkalmazás csatlakoztatása",
       "help": "Segítség",
-      "signOut": "Kijelentkezés"
+      "signOut": "Kijelentkezés",
+      "spendGroups": "Kiadási csoportok"
     },
     "banner": {
       "permissionWarning": "Néhány konfigurációs fájlnak megengedő hozzáférése van ({{files}}). Az indítás és a kérések még mindig működnek. Javítsa ki a Beállítások → Biztonság menüből, vagy amikor kényelmes, a gazda fájlrendszeréből.",
@@ -968,7 +969,9 @@
         "traceRead": "Trace tartalom – Megtekintés",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Kiadási csoportok – Olvasás",
+        "spendGroupsManage": "Kiadási csoportok – Kezelés"
       },
       "targetsHint": {
         "fixedEndpoint": "Ennél a csatornatípusnál a célok nem befolyásolják az szállítást (a végpont rögzített). Az auditnaplóban szűrik az eseményeket címzenként.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Nyomkövetés tartalma – Megtekintés",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Kiadási csoportok – Olvasás",
+      "spendGroupsManage": "Kiadási csoportok – Kezelés"
     },
     "errors": {
       "loadFailed": "Az szerepkörök betöltése sikertelen",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Vissza az MCP-szerverekhez"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Kiadási csoportok",
+      "subtitle": "Egy plafon több Router számára: szervezet > csapat",
+      "noPermission": "Nincs jogosultságod a kiadási csoportok megtekintéséhez.",
+      "count": "{{count}} kiadási csoport",
+      "count_other": "{{count}} kiadási csoport",
+      "newGroup": "Új kiadási csoport",
+      "empty": "Még nincs kiadási csoport. Hozz létre egyet, hogy több Router költését együtt szabályozhasd.",
+      "columns": {
+        "name": "Csoport",
+        "routers": "Routerek",
+        "limits": "Limitok"
+      },
+      "noRouters": "Nincsenek routerek",
+      "noLimits": "Nincsenek limitek: ez a csoport semmit sem korlátoz",
+      "used": "felhasznált: {{used}}",
+      "reached": "Limit elérve",
+      "edit": "Szerkesztés",
+      "delete": "Törlés",
+      "deleteConfirm": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva.",
+      "deleteConfirmChildren": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva, a gyermekcsoportok pedig a szülőhöz kerülnek feljebb."
+    },
+    "form": {
+      "newTitle": "Új kiadási csoport",
+      "editTitle": "Kiadási csoport szerkesztése",
+      "back": "Vissza a költési csoportokhoz",
+      "name": "Név",
+      "nameRequired": "A név megadása kötelező",
+      "notFound": "A költési csoport nem található. Lehet, hogy törölték.",
+      "noManage": "Nincs jogosultságod költési csoportok létrehozásához.",
+      "description": "Leírás",
+      "parent": "Szülő csoport",
+      "parentNone": "Nincs (legfelső szint)",
+      "parentHint": "A szülő limitjei erre a csoport routereire is érvényesek.",
+      "routers": "Routerek",
+      "routersPlaceholder": "Routerek kiválasztása…",
+      "routersHint": "Egy router csak egy csoporthoz tartozhat. Orchestrator és Passthrough routerek nem csatlakozhatnak.",
+      "limits": "Limitok",
+      "limitsHint": "Korlátozza a csoport routereinek és gyermekeinek teljes költését (összes modell). Amikor a limit elérve, az érintett routerek el lesznek utasítva az időablak újraindulásáig.",
+      "save": "Mentés"
+    },
+    "errors": {
+      "loadFailed": "Nem sikerült betölteni a kiadási csoportokat",
+      "saveFailed": "Nem sikerült elmenteni a kiadási csoportot",
+      "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
     }
   }
 }

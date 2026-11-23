@@ -30,6 +30,7 @@ export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
     } : {}),
     ...(entry.contextWindow !== undefined ? { contextWindow: entry.contextWindow } : {}),
     ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
+    ...(entry.stripParams?.length ? { stripParams: entry.stripParams } : {}),
     ...(capabilitySources(entry) ? { capabilitySources: capabilitySources(entry)! } : {}),
     ...(catalogLimits(entry).length ? { limits: catalogLimits(entry) } : {}),
   };

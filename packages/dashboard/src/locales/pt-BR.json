@@ -29,7 +29,8 @@
       "settings": "Configurações",
       "connectApp": "Conectar app",
       "help": "Ajuda",
-      "signOut": "Sair"
+      "signOut": "Sair",
+      "spendGroups": "Grupos de gastos"
     },
     "banner": {
       "permissionWarning": "Alguns arquivos de configuração têm acesso permissivo ({{files}}). Inicialização e solicitações ainda funcionam. Corrija isso em Configurações → Segurança, ou do sistema de arquivos do host quando for conveniente.",
@@ -968,7 +969,9 @@
         "traceRead": "Conteúdo do rastro – Visualizar",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "Grupos de gastos – Leitura",
+        "spendGroupsManage": "Grupos de gastos – Gerenciar"
       },
       "targetsHint": {
         "fixedEndpoint": "Para este tipo de canal, os destinos não alteram a entrega (o endpoint é fixo). Eles filtram quais eventos são registrados no trilho de auditoria por destinatário.",
@@ -3381,7 +3384,9 @@
       "traceRead": "Conteúdo do trace – Visualizar",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "Grupos de gastos – Leitura",
+      "spendGroupsManage": "Grupos de gastos – Gerenciar"
     },
     "errors": {
       "loadFailed": "Falha ao carregar funções",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Voltar aos servidores MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "Grupos de gastos",
+      "subtitle": "Um limite compartilhado por vários routers: organização > equipe",
+      "noPermission": "Você não tem permissão para ver grupos de gastos.",
+      "count": "{{count}} grupo de gastos",
+      "count_other": "{{count}} grupos de gastos",
+      "newGroup": "Novo grupo de gastos",
+      "empty": "Nenhum grupo de gastos ainda. Crie um para limitar o gasto de vários routers juntos.",
+      "columns": {
+        "name": "Grupo",
+        "routers": "Routers",
+        "limits": "Limites"
+      },
+      "noRouters": "Nenhum router",
+      "noLimits": "Sem limites: este grupo não bloqueia nada",
+      "used": "usado: {{used}}",
+      "reached": "Limite atingido",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "deleteConfirm": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele.",
+      "deleteConfirmChildren": "Excluir grupo de gastos \"{{name}}\"? Seus routers não serão mais limitados por ele, e seus grupos filhos passarão para o pai."
+    },
+    "form": {
+      "newTitle": "Novo grupo de gastos",
+      "editTitle": "Editar grupo de gastos",
+      "back": "Voltar para grupos de gastos",
+      "name": "Nome",
+      "nameRequired": "O nome é obrigatório",
+      "notFound": "Grupo de gastos não encontrado. Ele pode ter sido excluído.",
+      "noManage": "Você não tem permissão para criar grupos de gastos.",
+      "description": "Descrição",
+      "parent": "Grupo pai",
+      "parentNone": "Nenhum (nível superior)",
+      "parentHint": "Os limites do pai também se aplicam aos routers deste grupo.",
+      "routers": "Routers",
+      "routersPlaceholder": "Selecione routers…",
+      "routersHint": "Um router pertence apenas a um grupo. Orquestradores e routers passthrough não podem participar.",
+      "limits": "Limites",
+      "limitsHint": "Limite o gasto total (todos os modelos) dos routers do grupo e de seus grupos filhos. Ao alcançar um limite, esses routers serão bloqueados até que a janela seja reiniciada.",
+      "save": "Salvar"
+    },
+    "errors": {
+      "loadFailed": "Falha ao carregar grupos de gastos",
+      "saveFailed": "Falha ao salvar o grupo de gastos",
+      "deleteFailed": "Falha ao excluir o grupo de gastos"
     }
   }
 }

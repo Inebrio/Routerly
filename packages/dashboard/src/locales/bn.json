@@ -29,7 +29,8 @@
       "settings": "সেটিংস",
       "connectApp": "অ্যাপ সংযোগ করুন",
       "help": "সহায়তা",
-      "signOut": "সাইন আউট"
+      "signOut": "সাইন আউট",
+      "spendGroups": "খরচ গ্রুপ"
     },
     "banner": {
       "permissionWarning": "কিছু কনফিগারেশন ফাইলের অনুমতিসুলভ অ্যাক্সেস রয়েছে ({{files}})। স্টার্টআপ এবং অনুরোধগুলি এখনও কাজ করে। এটি সেটিংস → নিরাপত্তা থেকে ঠিক করুন, বা সুবিধাজনক সময়ে হোস্ট ফাইলসিস্টেম থেকে ঠিক করুন।",
@@ -968,7 +969,9 @@
         "traceRead": "ট্রেস বিষয়বস্তু – দেখুন",
         "mcpgwRead": "MCP servers – Read",
         "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools"
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "খরচ গ্রুপ – পড়ুন",
+        "spendGroupsManage": "খরচ গ্রুপ – পরিচালনা করুন"
       },
       "targetsHint": {
         "fixedEndpoint": "এই চ্যানেল প্রকারের জন্য, লক্ষ্যগুলি সরবরাহ পরিবর্তন করে না (শেষ পয়েন্ট স্থির)। তারা প্রতিটি প্রাপকের অডিট ট্রেইল এ লগ করা হয় কোন ইভেন্ট ফিল্টার করে।",
@@ -3381,7 +3384,9 @@
       "traceRead": "ট্রেস সামগ্রী – দেখুন",
       "mcpgwRead": "MCP servers – Read",
       "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools"
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "খরচ গ্রুপ – পড়ুন",
+      "spendGroupsManage": "খরচ গ্রুপ – পরিচালনা করুন"
     },
     "errors": {
       "loadFailed": "ভূমিকা লোড করতে ব্যর্থ",
@@ -3922,6 +3927,54 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "MCP সার্ভারে ফিরে যান"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "খরচ গ্রুপ",
+      "subtitle": "একাধিক Router-এর জন্য একটি লিমিট: প্রতিষ্ঠান > টিম",
+      "noPermission": "আপনার খরচ গ্রুপ দেখার অনুমতি নেই।",
+      "count": "{{count}} খরচ গ্রুপ",
+      "count_other": "{{count}} খরচ গ্রুপ",
+      "newGroup": "নতুন খরচ গ্রুপ",
+      "empty": "এখনও কোনো খরচ গ্রুপ নেই। একাধিক Router-এর খরচ সীমাবদ্ধ করতে একটি তৈরি করুন।",
+      "columns": {
+        "name": "গ্রুপ",
+        "routers": "রাউটার",
+        "limits": "সীমা"
+      },
+      "noRouters": "কোনো Router নেই",
+      "noLimits": "কোনো সীমা নেই: এই গ্রুপ কিছুই ব্লক করছে না",
+      "used": "ব্যবহৃত: {{used}}",
+      "reached": "সীমা অতিক্রম হয়েছে",
+      "edit": "সম্পাদনা করুন",
+      "delete": "মুছে ফেলুন",
+      "deleteConfirm": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর Router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না।",
+      "deleteConfirmChildren": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর Router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না, এবং এর চাইল্ড গ্রুপসমূহ পেরেন্ট গ্রুপে চলে যাবে।"
+    },
+    "form": {
+      "newTitle": "নতুন খরচ গ্রুপ",
+      "editTitle": "খরচ গ্রুপ সম্পাদনা",
+      "back": "ব্যয় গ্রুপে ফেরত যান",
+      "name": "নাম",
+      "nameRequired": "নাম আবশ্যক",
+      "notFound": "ব্যয় গ্রুপ খুঁজে পাওয়া যায়নি। এটি মুছে ফেলা হয়েছে হতে পারে।",
+      "noManage": "আপনার ব্যয় গ্রুপ তৈরি করার অনুমতি নেই।",
+      "description": "বিবরণ",
+      "parent": "পেরেন্ট গ্রুপ",
+      "parentNone": "কোনোটি না (শীর্ষ স্তর)",
+      "parentHint": "পেরেন্টের সীমাসমূহ এই গ্রুপের Router-সমূহের ওপরও প্রযোজ্য।",
+      "routers": "রাউটার",
+      "routersPlaceholder": "Router নির্বাচন করুন…",
+      "routersHint": "একটি Router শুধুমাত্র একটিই গ্রুপে থাকতে পারে। Orchestrators ও Passthrough Router যোগ করা যাবে না।",
+      "limits": "সীমা",
+      "limitsHint": "গ্রুপের Router-সমূহ ও এর চাইল্ড গ্রুপসমূহের সম্মিলিত খরচ সীমাবদ্ধ করুন (সব মডেল মিলিয়ে)। যেকোনো একটিতে সীমা অতিক্রম হলে ঐসব Router-কে জানালা রিসেট না হওয়া পর্যন্ত অস্বীকার করা হবে।",
+      "save": "সংরক্ষণ করুন"
+    },
+    "errors": {
+      "loadFailed": "খরচ গ্রুপ লোড করতে ব্যর্থ",
+      "saveFailed": "খরচ গ্রুপ সংরক্ষণ করতে ব্যর্থ",
+      "deleteFailed": "খরচ গ্রুপ মুছে ফেলতে ব্যর্থ"
     }
   }
 }
