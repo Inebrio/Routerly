@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Tổng quan",
       "providers": "Nhà cung cấp",
+      "connections": "Kết nối",
       "models": "Mô hình",
       "profiles": "Hồ sơ",
       "routers": "Bộ định tuyến",

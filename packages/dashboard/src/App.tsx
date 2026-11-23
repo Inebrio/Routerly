@@ -13,6 +13,7 @@ import { PermissionGuardModal, type PermissionBlockedDetail } from './components
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { ProvidersLayout } from './pages/ProvidersLayout';
 import { ModelsPage } from './pages/ModelsPage';
 import { ModelFormPage } from './pages/ModelFormPage';
 import { RoutersPage } from './pages/RoutersPage';
@@ -67,7 +68,7 @@ import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
 
-import { LayoutDashboard, Cpu, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Layers } from 'lucide-react';
+import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Layers } from 'lucide-react';
 import { Logo } from './components/Logo';
 import { ProfileNotificationBadge } from './components/NotificationBell';
 
@@ -143,6 +144,7 @@ function ThemeCycleButton() {
 function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggle: () => void; version?: string | undefined }) {
   const { t } = useTranslation();
   const { user, logout, can } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const profileRowRef = useRef<HTMLDivElement>(null);
   // Clients has no permission gate (session-only); visibility instead depends on
@@ -160,8 +162,8 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
   // Routerly itself, so it sits in the footer next to Settings.
   const navItems = [
     { to: '/dashboard/overview', icon: <LayoutDashboard size={17} />, label: t('app.nav.overview') },
-    ...(can('connections:read') ? [{ to: '/dashboard/connections', icon: <Cloud size={17} />, label: t('app.nav.providers') }] : []),
-    { to: '/dashboard/models', icon: <Cpu size={17} />, label: t('app.nav.models') },
+    // One Provider entry: the Connections and Models tabs live inside it (ProvidersLayout).
+    { to: can('connections:read') ? '/dashboard/connections' : '/dashboard/models', icon: <Cloud size={17} />, label: t('app.nav.providers'), alsoActive: ['/dashboard/connections', '/dashboard/models'] },
     ...(can('profiles:read') ? [{ to: '/dashboard/profiles', icon: <Route size={17} />, label: t('app.nav.profiles') }] : []),
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
     ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups') }] : []),
@@ -190,7 +192,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
             key={item.to}
             to={item.to}
             title={collapsed ? item.label : undefined}
-            className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+            className={({ isActive }) => `nav-item${isActive || ('alsoActive' in item && item.alsoActive.some(p => location.pathname.startsWith(p))) ? ' active' : ''}`}
           >
             {item.icon}
             <span className="nav-label">{item.label}</span>
@@ -599,7 +601,9 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="overview" replace /> },
           { path: 'overview', element: <OverviewPage /> },
-          { path: 'models', element: <ModelsPage /> },
+          { element: <ProvidersLayout />, children: [
+            { path: 'models', element: <ModelsPage /> },
+            ] },
           { path: 'models/discover', element: <ModelDiscoveryPage /> },
           { path: 'models/new', element: <ModelFormPage /> },
           { path: 'models/:id', element: <ModelFormPage /> },

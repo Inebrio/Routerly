@@ -20,6 +20,7 @@
     "nav": {
       "overview": "نمای کلی",
       "providers": "ارائه‌دهندگان",
+      "connections": "اتصالات",
       "models": "مدل‌ها",
       "profiles": "پروفایل‌ها",
       "routers": "روترها",

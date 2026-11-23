@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Áttekintés",
       "providers": "Szolgáltatók",
+      "connections": "Kapcsolatok",
       "models": "Modellek",
       "profiles": "Profilok",
       "routers": "Útválasztók",

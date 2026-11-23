@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Přehled",
       "providers": "Poskytovatelé",
+      "connections": "Připojení",
       "models": "Modely",
       "profiles": "Profily",
       "routers": "Routery",
