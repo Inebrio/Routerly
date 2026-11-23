@@ -525,6 +525,7 @@ tbody tr {
 }
 
 tbody tr:hover { background: var(--bg-elevated); }
+tbody tr[tabindex]:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 
 tbody td {
   padding: 12px 16px;
