@@ -3988,11 +3988,10 @@
           "create": "Vytvořte skupinu a dejte jí název; zařaďte ji pod nadřazenou skupinu, abyste modelovali organizaci > tým.",
           "assign": "Přiřaďte routery, jejichž požadavky se musí počítat pro tuto skupinu.",
           "limit": "Nastavte jeden nebo více limitů (náklady, požadavky nebo tokeny) na určité období nebo v průběhu posuvného časového okna.",
-          "watch": "Sledujte výdaje zde a otevřete Usage, abyste viděli požadavky; stopa odmítnutého požadavku označuje skupinu, která ho zablokovala."
+          "watch": "Sledujte výdaje zde a otevřete <usageLink>Využití</usageLink>, abyste viděli požadavky; stopa odmítnutého požadavku označuje skupinu, která ho zablokovala."
         }
       },
-      "emptyAction": "Vytvořte první skupinu",
-      "emptyHint": "Zatím žádná skupina: nic se nepočítá a nic není blokováno."
+      "emptyAction": "Vytvořte první skupinu"
     },
     "form": {
       "newTitle": "Nová výdajová skupina",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation, Trans } from 'react-i18next';
 import { Plus, Pencil, Trash2, ShieldOff, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -85,7 +85,7 @@ export function SpendGroupsPage() {
       <h2 id="spend-groups-intro" style={{ fontSize: '1rem', margin: '0 0 6px' }}>{t('spendGroups.list.intro.title')}</h2>
       <p style={{ margin: '0 0 8px', fontSize: '0.88rem' }}>{t('spendGroups.list.intro.body')}</p>
       <ol style={{ margin: 0, paddingLeft: 20, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-        {(['create', 'assign', 'limit', 'watch'] as const).map(k => <li key={k}>{t(`spendGroups.list.intro.steps.${k}`)}</li>)}
+        {(['create', 'assign', 'limit', 'watch'] as const).map(k => <li key={k}><Trans i18nKey={`spendGroups.list.intro.steps.${k}`} components={{ usageLink: can('report:read') ? <Link to="/dashboard/usage" className="inline-link" /> : <span /> }} /></li>)}
       </ol>
     </section>
   );
@@ -124,9 +124,8 @@ export function SpendGroupsPage() {
               <div className="empty-state">
                 <Layers size={40} />
                 <p>{t('spendGroups.list.empty')}</p>
-                <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{t('spendGroups.list.emptyHint')}</p>
                 {canManage && (
-                  <Link to="/dashboard/spend-groups/new" className="btn btn-primary">
+                  <Link to="/dashboard/spend-groups/new" className="btn btn-primary" style={{ marginTop: 8 }}>
                     <Plus size={16} /> {t('spendGroups.list.emptyAction')}
                   </Link>
                 )}

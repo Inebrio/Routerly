@@ -3988,11 +3988,10 @@
           "create": "Tạo một nhóm và đặt tên cho nó; xếp nó dưới một nhóm cha để mô hình hóa tổ chức > nhóm.",
           "assign": "Gán các router mà các yêu cầu của chúng phải được tính vào nhóm.",
           "limit": "Đặt một hoặc nhiều giới hạn (chi phí, số yêu cầu hoặc token) trong một khoảng thời gian hoặc một cửa sổ lăn.",
-          "watch": "Theo dõi chi tiêu ở đây và mở Usage để xem các yêu cầu; dấu vết của một yêu cầu bị từ chối cho biết nhóm đã chặn nó."
+          "watch": "Theo dõi chi tiêu ở đây và mở <usageLink>Mức sử dụng</usageLink> để xem các yêu cầu; dấu vết của một yêu cầu bị từ chối cho biết nhóm đã chặn nó."
         }
       },
-      "emptyAction": "Tạo nhóm đầu tiên",
-      "emptyHint": "Chưa có nhóm nào: không có gì được tính và không có gì bị chặn."
+      "emptyAction": "Tạo nhóm đầu tiên"
     },
     "form": {
       "newTitle": "Tạo nhóm chi tiêu mới",

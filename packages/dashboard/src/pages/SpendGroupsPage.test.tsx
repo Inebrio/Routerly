@@ -90,6 +90,20 @@ describe('SpendGroupsPage', () => {
     expect(screen.getByText(/Assign the routers whose requests must count/)).toBeVisible();
   });
 
+  it('the intro links Usage, where the requests of the group are, only for who can read it', async () => {
+    setAuth(['spend-groups:read', 'report:read']);
+    renderAt(LIST);
+    expect(await screen.findByRole('link', { name: 'Usage' })).toHaveAttribute('href', '/dashboard/usage');
+  });
+
+  it('without report:read the intro names Usage as plain text', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt(LIST);
+    await screen.findByRole('heading', { name: 'What spend groups are for' });
+    expect(screen.queryByRole('link', { name: 'Usage' })).toBeNull();
+    expect(screen.getByText((_, el) => el?.tagName === 'LI' && /open Usage to see the requests/.test(el.textContent ?? ''))).toBeVisible();
+  });
+
   it('shows cost usage as money, not as a raw float', async () => {
     mockGroups.mockResolvedValue([{ ...org, limits: [{ metric: 'cost', windowType: 'period', period: 'monthly', value: 500 }], usage: [{ metric: 'cost', window: 'monthly', value: 500, current: 12.345678, remaining: 487.65 }] }]);
     renderAt(LIST);

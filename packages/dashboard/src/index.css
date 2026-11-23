@@ -769,6 +769,7 @@ td .badge {
   color: var(--text-muted);
 }
 .empty-state svg { margin-bottom: 16px; opacity: 0.4; }
+.empty-state .btn svg { margin-bottom: 0; opacity: 1; }
 .empty-state p { font-size: 0.9rem; }
 
 /* ─── Login Page ─────────────────────────────────────────────────────────── */
@@ -1137,6 +1138,8 @@ td .badge {
 }
 .md-content th { background: rgba(0,0,0,0.08); font-weight: 600; }
 .md-content a { color: var(--accent); text-decoration: underline; }
+/* Link inside running text (Trans components): the global `a` rule hides it. */
+.inline-link { color: var(--accent); text-decoration: underline; }
 .md-content hr { border: none; border-top: 1px solid var(--border); margin: 0.6em 0; }
 .md-content strong { font-weight: 600; }
 .md-content em { font-style: italic; }

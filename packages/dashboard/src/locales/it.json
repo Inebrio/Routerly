@@ -3988,11 +3988,10 @@
           "create": "Crea un gruppo e dagli un nome; annidalo sotto un gruppo genitore per rappresentare organizzazione > team.",
           "assign": "Assegna i router le cui richieste devono contare per il gruppo.",
           "limit": "Imposta uno o più limiti (costo, richieste o token) su un periodo o su una finestra mobile.",
-          "watch": "Controlla la spesa qui e apri Usage per vedere le richieste; la traccia di una richiesta rifiutata indica il gruppo che l'ha bloccata."
+          "watch": "Controlla la spesa qui e apri <usageLink>Utilizzo</usageLink> per vedere le richieste; la traccia di una richiesta rifiutata indica il gruppo che l'ha bloccata."
         }
       },
-      "emptyAction": "Crea il primo gruppo",
-      "emptyHint": "Nessun gruppo: non viene contato né bloccato nulla."
+      "emptyAction": "Crea il primo gruppo"
     },
     "form": {
       "newTitle": "Nuovo gruppo di spesa",

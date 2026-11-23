@@ -3988,11 +3988,10 @@
           "create": "Buat sebuah kelompok dan beri namanya; tempatkan di bawah kelompok induk untuk memodelkan organisasi > tim.",
           "assign": "Tugaskan router-router yang permintaannya harus dihitung ke kelompok tersebut.",
           "limit": "Tetapkan satu atau beberapa batas (biaya, permintaan, atau token) selama suatu periode atau jendela berkelanjutan.",
-          "watch": "Lihat pengeluaran di sini dan buka Usage untuk melihat permintaan; jejak permintaan yang ditolak menamai kelompok yang memblokirnya."
+          "watch": "Lihat pengeluaran di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamai kelompok yang memblokirnya."
         }
       },
-      "emptyAction": "Buat kelompok pertama",
-      "emptyHint": "Belum ada kelompok: tidak ada yang dihitung dan tidak ada yang diblokir."
+      "emptyAction": "Buat kelompok pertama"
     },
     "form": {
       "newTitle": "Grup pengeluaran baru",

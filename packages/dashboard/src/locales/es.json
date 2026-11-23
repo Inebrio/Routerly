@@ -3988,11 +3988,10 @@
           "create": "Crea un grupo y ponle un nombre; colócalo bajo un grupo padre para modelar organización > equipo.",
           "assign": "Asigna los routers cuyas solicitudes deben contar para el grupo.",
           "limit": "Establece uno o más límites (costo, solicitudes o tokens) sobre un período o una ventana móvil.",
-          "watch": "Vigila el gasto aquí y abre Usage para ver las solicitudes; el rastro de una solicitud denegada nombra al grupo que la bloqueó."
+          "watch": "Vigila el gasto aquí y abre <usageLink>Uso</usageLink> para ver las solicitudes; el rastro de una solicitud denegada nombra al grupo que la bloqueó."
         }
       },
-      "emptyAction": "Crear el primer grupo",
-      "emptyHint": "Aún no hay grupos: no se cuenta nada y nada está bloqueado."
+      "emptyAction": "Crear el primer grupo"
     },
     "form": {
       "newTitle": "Nuevo grupo de gasto",

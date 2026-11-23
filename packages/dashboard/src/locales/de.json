@@ -3988,11 +3988,10 @@
           "create": "Erstellen Sie eine Gruppe und geben Sie ihr einen Namen; verschachteln Sie sie unter einer Obergruppe, um Organisation > Team abzubilden.",
           "assign": "Weisen Sie die router zu, deren Anfragen gegen die Gruppe gezählt werden müssen.",
           "limit": "Legen Sie ein oder mehrere Limits fest (Kosten, Anfragen oder Tokens) über einen Zeitraum oder ein rollierendes Fenster.",
-          "watch": "Beobachten Sie die Ausgaben hier und öffnen Sie Usage, um die Anfragen zu sehen; die Spur einer abgelehnten Anfrage benennt die Gruppe, die sie blockiert hat."
+          "watch": "Beobachten Sie die Ausgaben hier und öffnen Sie <usageLink>Nutzung</usageLink>, um die Anfragen zu sehen; die Spur einer abgelehnten Anfrage benennt die Gruppe, die sie blockiert hat."
         }
       },
-      "emptyAction": "Erstellen Sie die erste Gruppe",
-      "emptyHint": "Noch keine Gruppe: Es wird nichts gezählt und nichts blockiert."
+      "emptyAction": "Erstellen Sie die erste Gruppe"
     },
     "form": {
       "newTitle": "Neue Ausgabegruppe",

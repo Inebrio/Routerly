@@ -3987,11 +3987,10 @@
           "create": "Bir qrup yaradın və ona ad verin; onu təşkilat > komanda quruluşunda ana qrupunun altında yerləşdirin.",
           "assign": "Qrup üçün hesablanacaq sorğulara görə routerləri təyin edin.",
           "limit": "Bir və ya bir neçə məhdudiyyət (xərclər, sorğular və ya tokenlər) müəyyən müddət ərzində və ya davamlı bir pəncərədə təyin edin.",
-          "watch": "Xərcləməni burada izləyin və sorğuları görmək üçün Usage-u açın; rədd edilmiş sorğunun izi onu bloklayan qrupu göstərir."
+          "watch": "Xərcləməni burada izləyin və sorğuları görmək üçün <usageLink>İstifadə</usageLink> bölməsini açın; rədd edilmiş sorğunun izi onu bloklayan qrupu göstərir."
         }
       },
-      "emptyAction": "İlk qrupu yaradın",
-      "emptyHint": "Hələ heç bir qrup yoxdur: heç nə sayılmır və heç nə bloklanmır."
+      "emptyAction": "İlk qrupu yaradın"
     },
     "form": {
       "newTitle": "Yeni xərc qrupu",

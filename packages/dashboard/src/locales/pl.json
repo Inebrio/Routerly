@@ -3988,11 +3988,10 @@
           "create": "Utwórz grupę i nadaj jej nazwę; umieść ją pod grupą nadrzędną, aby odzwierciedlić organizację > zespół.",
           "assign": "Przypisz routery, których żądania muszą być liczone w grupie.",
           "limit": "Ustaw jeden lub więcej limitów (koszty, żądania lub tokeny) na określony okres lub w przesuwającym się oknie.",
-          "watch": "Obserwuj wydatki tutaj i otwórz Usage, aby zobaczyć żądania; ślad odrzuconego żądania identyfikuje grupę, która je zablokowała."
+          "watch": "Obserwuj wydatki tutaj i otwórz <usageLink>Użycie</usageLink>, aby zobaczyć żądania; ślad odrzuconego żądania identyfikuje grupę, która je zablokowała."
         }
       },
-      "emptyAction": "Utwórz pierwszą grupę",
-      "emptyHint": "Na razie brak grupy: nic nie jest liczony i nic nie jest blokowane."
+      "emptyAction": "Utwórz pierwszą grupę"
     },
     "form": {
       "newTitle": "Nowa grupa wydatków",

@@ -3988,11 +3988,10 @@
           "create": "Opprett en gruppe og gi den et navn; nest den under en overordnet gruppe for å modellere organisasjon > team.",
           "assign": "Tildel rutere hvis forespørsler må telle mot gruppen.",
           "limit": "Sett én eller flere grenser (kostnad, forespørsler eller tokener) over en periode eller et rullerende tidsvindu.",
-          "watch": "Overvåk forbruket her og åpne Usage for å se forespørslene; sporet av en nektet forespørsel navngir gruppen som blokkerte den."
+          "watch": "Overvåk forbruket her og åpne <usageLink>Bruk</usageLink> for å se forespørslene; sporet av en nektet forespørsel navngir gruppen som blokkerte den."
         }
       },
-      "emptyAction": "Opprett den første gruppen",
-      "emptyHint": "Ingen gruppe ennå: ingenting telles og ingenting blokkeres."
+      "emptyAction": "Opprett den første gruppen"
     },
     "form": {
       "newTitle": "Ny utgiftsgruppe",

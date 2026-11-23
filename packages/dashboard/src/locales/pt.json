@@ -3988,11 +3988,10 @@
           "create": "Crie um grupo e dê-lhe um nome; aninhe-o sob um grupo pai para modelar organização > equipe.",
           "assign": "Atribua os routers cujas requisições devem contar para o grupo.",
           "limit": "Defina um ou mais limites (custo, requisições ou tokens) ao longo de um período ou de uma janela móvel.",
-          "watch": "Acompanhe os gastos aqui e abra Usage para ver as requisições; o rastro de uma requisição recusada identifica o grupo que a bloqueou."
+          "watch": "Acompanhe os gastos aqui e abra <usageLink>Utilização</usageLink> para ver as requisições; o rastro de uma requisição recusada identifica o grupo que a bloqueou."
         }
       },
-      "emptyAction": "Crie o primeiro grupo",
-      "emptyHint": "Nenhum grupo ainda: nada é contado e nada é bloqueado."
+      "emptyAction": "Crie o primeiro grupo"
     },
     "form": {
       "newTitle": "Novo grupo de gastos",

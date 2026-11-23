@@ -3988,11 +3988,10 @@
           "create": "Luo ryhmä ja anna sille nimi; sijoita se vanhemman ryhmän alle organisaation > tiimin mallintamiseksi.",
           "assign": "Määritä ne routerit, joiden pyynnöt lasketaan ryhmään kuuluviksi.",
           "limit": "Aseta yksi tai useampi raja (kustannukset, pyynnöt tai tokenit) jaksolle tai pyörivälle ikkunalle.",
-          "watch": "Seuraa kulutusta täällä ja avaa Usage nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
+          "watch": "Seuraa kulutusta täällä ja avaa <usageLink>Käyttö</usageLink> nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
         }
       },
-      "emptyAction": "Luo ensimmäinen ryhmä",
-      "emptyHint": "Ei ryhmää vielä: mitään ei lasketa ja mitään ei ole estetty."
+      "emptyAction": "Luo ensimmäinen ryhmä"
     },
     "form": {
       "newTitle": "Uusi kulutusryhmä",

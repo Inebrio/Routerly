@@ -3988,11 +3988,10 @@
           "create": "Bir grup oluşturun ve adını verin; organizasyon > takım yapısını modellemek için onu bir üst gruba yerleştirin.",
           "assign": "Gruba sayılacak isteklerden sorumlu olan routerları atayın.",
           "limit": "Bir dönem veya sürekli bir pencere üzerinde bir veya daha fazla limit (maliyet, istekler veya tokenlar) ayarlayın.",
-          "watch": "Harcamayı buradan izleyin ve istekleri görmek için Usage'ı açın; reddedilen bir isteğin izi, engelleyen grubun adını belirtir."
+          "watch": "Harcamayı buradan izleyin ve istekleri görmek için <usageLink>Kullanım</usageLink> sayfasını açın; reddedilen bir isteğin izi, engelleyen grubun adını belirtir."
         }
       },
-      "emptyAction": "İlk grubu oluşturun",
-      "emptyHint": "Henüz hiçbir grup yok: hiçbir şey sayılmıyor ve hiçbir şey engellenmiyor."
+      "emptyAction": "İlk grubu oluşturun"
     },
     "form": {
       "newTitle": "Yeni harcama grubu",

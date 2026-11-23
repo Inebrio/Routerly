@@ -3988,11 +3988,10 @@
           "create": "Crie um grupo e dê a ele um nome; aninhe-o sob um grupo pai para modelar organização > equipe.",
           "assign": "Atribua os roteadores cujas solicitações devem contar para o grupo.",
           "limit": "Defina um ou mais limites (custo, solicitações ou tokens) ao longo de um período ou de uma janela móvel.",
-          "watch": "Observe o gasto aqui e abra Usage para ver as solicitações; o rastro de uma solicitação recusada nomeia o grupo que a bloqueou."
+          "watch": "Observe o gasto aqui e abra <usageLink>Uso</usageLink> para ver as solicitações; o rastro de uma solicitação recusada nomeia o grupo que a bloqueou."
         }
       },
-      "emptyAction": "Criar o primeiro grupo",
-      "emptyHint": "Ainda não há grupo: nada é contado e nada é bloqueado."
+      "emptyAction": "Criar o primeiro grupo"
     },
     "form": {
       "newTitle": "Novo grupo de gastos",

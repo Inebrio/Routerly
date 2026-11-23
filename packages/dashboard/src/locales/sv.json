@@ -3988,11 +3988,10 @@
           "create": "Skapa en grupp och ge den ett namn; placera den under en överordnad grupp för att modellera organisation > team.",
           "assign": "Tilldela de routrar vars begäranden ska räknas mot gruppen.",
           "limit": "Ställ in en eller flera begränsningar (kostnad, förfrågningar eller tokener) över en period eller ett rullande fönster.",
-          "watch": "Se förbrukningen här och öppna Usage för att se begärandena; spåret av en nekad begäran anger vilken grupp som blockerade den."
+          "watch": "Se förbrukningen här och öppna <usageLink>Användning</usageLink> för att se begärandena; spåret av en nekad begäran anger vilken grupp som blockerade den."
         }
       },
-      "emptyAction": "Skapa den första gruppen",
-      "emptyHint": "Inga grupper ännu: inget räknas och inget blockeras"
+      "emptyAction": "Skapa den första gruppen"
     },
     "form": {
       "newTitle": "Ny utgiftsgrupp",

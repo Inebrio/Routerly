@@ -3988,11 +3988,10 @@
           "create": "Unda kikundi na upatie jina; weka chini ya kikundi cha mzazi ili kuiga muundo wa shirika > timu.",
           "assign": "Weka routers ambazo maombi yao yanapaswa kuhesabiwa kwa kikundi.",
           "limit": "Weka mipaka moja au zaidi (gharama, maombi au tokeni) kwa kipindi au dirisha linalozunguka.",
-          "watch": "Angalia matumizi hapa na fungua Usage ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
+          "watch": "Angalia matumizi hapa na fungua <usageLink>Matumizi</usageLink> ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
         }
       },
-      "emptyAction": "Unda kundi la kwanza",
-      "emptyHint": "Hakuna kundi bado: hakuna kilicho hesabika na hakuna kilichozuiliwa."
+      "emptyAction": "Unda kundi la kwanza"
     },
     "form": {
       "newTitle": "Kundi jipya la matumizi",

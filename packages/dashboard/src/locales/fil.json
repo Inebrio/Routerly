@@ -3988,11 +3988,10 @@
           "create": "Gumawa ng grupo at bigyan ito ng pangalan; ilagay ito sa ilalim ng isang magulang na grupo upang magsilbing modelo ng organisasyon > koponan.",
           "assign": "Itakda ang mga router kung saan ang kanilang mga kahilingan ay dapat bilangin para sa grupo.",
           "limit": "Magtakda ng isa o higit pang mga limitasyon (gastos, kahilingan o tokens) sa loob ng isang panahon o isang rolling window.",
-          "watch": "Subaybayan ang paggastos dito at buksan ang Usage upang makita ang mga kahilingan; ang bakas ng tinanggihang kahilingan ay tinutukoy ang grupong humarang."
+          "watch": "Subaybayan ang paggastos dito at buksan ang <usageLink>Paggamit</usageLink> upang makita ang mga kahilingan; ang bakas ng tinanggihang kahilingan ay tinutukoy ang grupong humarang."
         }
       },
-      "emptyAction": "Gumawa ng unang grupo",
-      "emptyHint": "Wala pang grupo: walang nabibilang at walang na-block."
+      "emptyAction": "Gumawa ng unang grupo"
     },
     "form": {
       "newTitle": "Bagong pangkat sa paggastos",

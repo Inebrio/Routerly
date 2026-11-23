@@ -3988,11 +3988,10 @@
           "create": "Créez un groupe et donnez-lui un nom ; placez-le sous un groupe parent pour modéliser l'organisation > équipe.",
           "assign": "Attribuez les routers dont les requêtes doivent être comptabilisées dans le groupe.",
           "limit": "Définissez une ou plusieurs limites (coût, requêtes ou jetons) sur une période ou une fenêtre glissante.",
-          "watch": "Surveillez les dépenses ici et ouvrez Usage pour voir les requêtes ; la trace d'une requête refusée indique le groupe qui l'a bloquée."
+          "watch": "Surveillez les dépenses ici et ouvrez <usageLink>Utilisation</usageLink> pour voir les requêtes ; la trace d'une requête refusée indique le groupe qui l'a bloquée."
         }
       },
-      "emptyAction": "Créer le premier groupe",
-      "emptyHint": "Aucun groupe pour le moment : rien n'est compté et rien n'est bloqué."
+      "emptyAction": "Créer le premier groupe"
     },
     "form": {
       "newTitle": "Nouveau groupe de dépense",

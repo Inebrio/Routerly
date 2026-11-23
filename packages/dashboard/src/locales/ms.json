@@ -3988,11 +3988,10 @@
           "create": "Cipta kumpulan dan beri namanya; letakkan di bawah kumpulan induk untuk memodelkan organisasi > pasukan.",
           "assign": "Tetapkan router yang permintaannya mesti dikira terhadap kumpulan tersebut.",
           "limit": "Tetapkan satu atau lebih had (kos, permintaan atau token) dalam tempoh atau jendela berputar.",
-          "watch": "Pantau perbelanjaan di sini dan buka Usage untuk melihat permintaan; jejak permintaan yang ditolak menamakan kumpulan yang menghalangnya."
+          "watch": "Pantau perbelanjaan di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamakan kumpulan yang menghalangnya."
         }
       },
-      "emptyAction": "Cipta kumpulan pertama",
-      "emptyHint": "Belum ada kumpulan: tiada perbelanjaan yang dikira dan tiada sekatan dikenakan."
+      "emptyAction": "Cipta kumpulan pertama"
     },
     "form": {
       "newTitle": "Kumpulan perbelanjaan baru",

@@ -3988,11 +3988,10 @@
           "create": "Hozza létre egy csoportot, és adjon neki nevet; helyezze el egy szülőcsoport alatt, hogy a szervezet > csapat modellt alkosson.",
           "assign": "Adja hozzá azokat a routereket, amelyek kérései a csoporthoz számítanak.",
           "limit": "Állítson be egy vagy több korlátot (költség, kérések vagy tokenek) egy időtartamra vagy gördülő ablakra.",
-          "watch": "Itt figyelje a költést, és nyissa meg Usage-t a kérések megtekintéséhez; a megtagadott kérés nyomán megnevezi a blokkoló csoportot."
+          "watch": "Itt figyelje a költést, és nyissa meg a(z) <usageLink>Használat</usageLink> oldalt a kérések megtekintéséhez; a megtagadott kérés nyomán megnevezi a blokkoló csoportot."
         }
       },
-      "emptyAction": "Hozza létre az első csoportot",
-      "emptyHint": "Még nincs csoport: semmi sem számít és semmi sem van blokkolva."
+      "emptyAction": "Hozza létre az első csoportot"
     },
     "form": {
       "newTitle": "Új kiadási csoport",

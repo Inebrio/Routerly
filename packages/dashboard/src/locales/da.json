@@ -3988,11 +3988,10 @@
           "create": "Opret en gruppe og giv den et navn; indsæt den under en overordnet gruppe for at modellere organisation > team.",
           "assign": "Tildel routerne, hvis forespørgsler skal tælle mod gruppen.",
           "limit": "Indstil en eller flere grænser (omkostninger, anmodninger eller tokener) over en periode eller et løbende vindue.",
-          "watch": "Overvåg udgifterne her og åbn Usage for at se anmodningerne; sporet af en afvist anmodning angiver den gruppe, der blokkerede den."
+          "watch": "Overvåg udgifterne her og åbn <usageLink>Forbrug</usageLink> for at se anmodningerne; sporet af en afvist anmodning angiver den gruppe, der blokkerede den."
         }
       },
-      "emptyAction": "Opret den første gruppe",
-      "emptyHint": "Endnu ingen gruppe: intet tælles og intet blokeres."
+      "emptyAction": "Opret den første gruppe"
     },
     "form": {
       "newTitle": "Ny forbrugsgruppe",

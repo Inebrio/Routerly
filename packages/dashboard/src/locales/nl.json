@@ -3988,11 +3988,10 @@
           "create": "Maak een groep aan en geef deze een naam; plaats deze onder een bovenliggende groep om organisatie > team te modelleren.",
           "assign": "Wijs de routers toe waarvan de verzoeken meegerekend moeten worden voor de groep.",
           "limit": "Stel een of meerdere limieten in (kosten, verzoeken of tokens) over een periode of een lopend venster.",
-          "watch": "Bekijk hier de uitgaven en open Usage om de verzoeken te zien; het spoor van een geweigerde aanvraag noemt de groep die het blokkeerde."
+          "watch": "Bekijk hier de uitgaven en open <usageLink>Gebruik</usageLink> om de verzoeken te zien; het spoor van een geweigerde aanvraag noemt de groep die het blokkeerde."
         }
       },
-      "emptyAction": "Maak de eerste groep aan",
-      "emptyHint": "Nog geen groep: er wordt niets meegerekend en niets geblokkeerd."
+      "emptyAction": "Maak de eerste groep aan"
     },
     "form": {
       "newTitle": "Nieuwe uitgaven groep",

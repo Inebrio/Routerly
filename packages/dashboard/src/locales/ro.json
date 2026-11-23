@@ -3988,11 +3988,10 @@
           "create": "Creează un grup și dă-i un nume; plasează-l sub un grup părinte pentru a modela organizația > echipă.",
           "assign": "Atribuie routerele a căror cereri trebuie să conteze în cadrul grupului.",
           "limit": "Setează una sau mai multe limite (cost, cereri sau tokeni) pe o perioadă sau într-o fereastră rulantă.",
-          "watch": "Urmărește cheltuielile aici și deschide Usage pentru a vedea cererile; traseul unei cereri respinse indică grupul care a blocat-o."
+          "watch": "Urmărește cheltuielile aici și deschide <usageLink>Utilizare</usageLink> pentru a vedea cererile; traseul unei cereri respinse indică grupul care a blocat-o."
         }
       },
-      "emptyAction": "Creează primul grup",
-      "emptyHint": "Încă nu există grupuri: nimic nu este numărat și nimic nu este blocat."
+      "emptyAction": "Creează primul grup"
     },
     "form": {
       "newTitle": "Grup de cheltuieli nou",
