@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Setări avansate",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "acum {{count}} secundă",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Aplicația mea",
         "passthroughPath": "Cale",
         "passthroughPathHint": "Devine parte din URL-ul pe care îl apelează clienții: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Setări avansate",
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Dacă un model nu trimite octetul de răspuns din prima în această durată, Routerly o anulează și încearcă următorul candidat. Cu streaming limitează așteptarea primului fragment; fără streaming limitează așteptarea întregului răspuns. Setează la 0 pentru a aștepta cât ia furnizorul.",
         "ttftTimeoutLocalWarning": "Modele locale (Ollama, custom): o pornire la rece poate depăși un timeout scurt și poate eșua cu \"Upstream provider error\". Recomandat: {{recommended}} ms sau mai mult.",
@@ -3589,11 +3589,6 @@
     "enable": "Activați Configurare apel",
     "disabled": "Configurare apel este dezactivată. Cererile sunt redirecționate cu parametrii trimiși de client.",
     "fromProfile": "Din profil",
-    "tierColumn": "Complexitate",
-    "unset": "Neconfigurat",
-    "clientPolicy": "Înlocuiți valoarea clientului pentru",
-    "keep": "Păstrați valoarea clientului",
-    "override": "Înlocuiți cu valoarea Router",
     "mediumFromTokens": "Mediu de la (tokeni de intrare)",
     "highFromTokens": "Ridicat de la (tokeni de intrare)",
     "thresholdsHint": "Tokenii de intrare estimați sub pragul Mediu sunt de complexitate Scăzută; de la pragul Ridicat sunt de complexitate Ridicată. Lăsați gol pentru valorile implicite (2000 și 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Editați profilul",
-    "clientPolicyHint": "Dezactivat: o valoare pe care clientul o trimite este păstrată. Activat: valoarea Router o înlocuiește.",
     "error": {
       "invalid_max_output_tokens": "Maxim tokeni ieșire trebuie să fie un întreg între {{min}} și {{max}}.",
       "invalid_thresholds": "Pragul Mediu trebuie să fie mai mic decât pragul Ridicat.",
@@ -3667,12 +3661,7 @@
       "when": "Folosiți‑o pentru a păstra cererile scurte ieftine și rapide și pentru a oferi cererilor lungi sau care folosesc instrumente mai mult spațiu."
     },
     "howTier": "Fiecare cerere este încadrată într‑un nivel pe baza tokenilor de intrare estimați: Scăzut sub {{mediumFromTokens}}, Mediu de la {{mediumFromTokens}} (sau orice cerere cu instrumente), Ridicat de la {{highFromTokens}}. Setările acelui nivel se aplică apelului.",
-    "tierRange": {
-      "low": "Sub {{mediumFromTokens}} tokeni, fără instrumente",
-      "medium": "De la {{mediumFromTokens}} tokeni, sau cu instrumente",
-      "high": "De la {{highFromTokens}} tokeni"
-    },
-    "clientPolicyExample": "Exemplu: clientul trimite maxim tokeni 1000 iar nivelul spune 512. Dezactivat: se trimite 1000 (clientul câștigă). Activat: se trimite 512 (Router câștigă).",
+    "tierRange": {},
     "preview": {
       "title": "Previzualizare",
       "tokens": "Tokeni de intrare ai cererii exemplu",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "tokeni de ieșire solicitați"
     },
     "warning": {
-      "low_tier_high_effort": "Nivelul Scăzut solicită Efort Ridicat, ceea ce contrazice rolul nivelului Scăzut. Verificați dacă este intenționat.",
-      "tier_inverted": "{{setting}}: {{lower}} este setat mai mare decât {{higher}}. Cererile mai mici primesc mai mult decât cele mai mari. Verificați că este intenționat.",
       "values_nothing_to_propose": "{{policy}} este în modul avansat, dar nicio coloană de nivel nu are o valoare: nu este nimic de propus, deci doar alege nivelul.",
       "values_single_cap": "{{policy}} este în modul avansat, dar doar un nivel setează Maxim tokeni ieșire ({{value}}): modelul nu îl poate modifica."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Un model mic și rapid de chat citește cererea și recomandă complexitatea. Costă un apel în plus (vizibil în Utilizare și în traseu). O întrebare scurtă poate necesita totuși mult raționament: această politică vede asta.",
         "decision": "Un model de decizie (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat."
       },
-      "model": "Model",
-      "modelPlaceholder": "Alegeți un model",
       "timeout": "Așteptați cel mult (ms)",
-      "moveUp": "Mutați {{name}} în sus",
-      "moveDown": "Mutați {{name}} în jos",
       "combine": "O politică care eșuează sau răspunde prea târziu este exclusă: cererea nu e niciodată eșuată, iar în lipsa unui răspuns utilizabil se folosește nivelul determinat de tokenii de intrare.",
       "mode": "Mod avansat: modelul propune valorile",
       "modeHint": {

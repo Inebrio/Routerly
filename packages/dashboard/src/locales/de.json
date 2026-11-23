@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Erweiterte Einstellungen",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "vor {{count}} Sekunde",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Meine App",
         "passthroughPath": "Pfad",
         "passthroughPathHint": "Wird Teil der URL, die Clients aufrufen: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Erweiterte Einstellungen",
         "ttftTimeout": "TTFT-Timeout (ms)",
         "ttftTimeoutHint": "Wenn ein Modell das erste Antwort-Byte nicht innerhalb dieser Zeit sendet, bricht Routerly ab und versucht den nächsten Kandidaten. Mit Streaming begrenzt es die Wartezeit auf den ersten Chunk, ohne Streaming die Wartezeit auf die gesamte Antwort. Auf 0 setzen, um so lange wie nötig zu warten.",
         "ttftTimeoutLocalWarning": "Lokale Modelle (Ollama, custom): Ein Kaltstart kann ein kurzes Timeout überschreiten und mit \"Upstream provider error\" fehlschlagen. Empfohlen: {{recommended}} ms oder mehr.",
@@ -3589,11 +3589,6 @@
     "enable": "Aufrufkonfiguration aktivieren",
     "disabled": "Aufrufkonfiguration ist deaktiviert. Anfragen werden mit den vom Client gesendeten Parametern weitergeleitet.",
     "fromProfile": "Vom Profil",
-    "tierColumn": "Komplexität",
-    "unset": "Nicht gesetzt",
-    "clientPolicy": "Clientwert ersetzen für",
-    "keep": "Clientwert behalten",
-    "override": "Mit Router-Wert überschreiben",
     "mediumFromTokens": "Mittel ab (Eingabe-Tokens)",
     "highFromTokens": "Hoch ab (Eingabe-Tokens)",
     "thresholdsHint": "Geschätzte Eingabe-Tokens unter der Mittel-Schwelle gelten als Niedrig, ab der Hoch-Schwelle als Hoch. Leer lassen für die Standardwerte (2000 und 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Profil bearbeiten",
-    "clientPolicyHint": "Aus: Ein vom Client bereits gesendeter Wert wird beibehalten. Ein: Der Router-Wert ersetzt ihn.",
     "error": {
       "invalid_max_output_tokens": "Max. Ausgabe-Tokens muss eine ganze Zahl zwischen {{min}} und {{max}} sein.",
       "invalid_thresholds": "Die Mittel-Schwelle muss niedriger sein als die Hoch-Schwelle.",
@@ -3667,12 +3661,7 @@
       "when": "Verwenden Sie sie, um kurze Anfragen günstig und schnell zu halten und langen oder Anfragen mit Werkzeugen mehr Raum zu geben."
     },
     "howTier": "Jede Anfrage wird anhand der geschätzten Eingabe-Tokens einer Stufe zugeordnet: Niedrig unter {{mediumFromTokens}}, Mittel ab {{mediumFromTokens}} (oder jede Anfrage mit Werkzeugen), Hoch ab {{highFromTokens}}. Die Einstellungen dieser Stufe werden auf den Aufruf angewendet.",
-    "tierRange": {
-      "low": "Unter {{mediumFromTokens}} Eingabe-Tokens, keine Werkzeuge",
-      "medium": "Ab {{mediumFromTokens}} Eingabe-Tokens oder mit Werkzeugen",
-      "high": "Ab {{highFromTokens}} Eingabe-Tokens"
-    },
-    "clientPolicyExample": "Beispiel: Der Client sendet Max. Ausgabe-Tokens 1000 und die Stufe sagt 512. Aus: 1000 wird gesendet (der Client gewinnt). Ein: 512 wird gesendet (der Router gewinnt).",
+    "tierRange": {},
     "preview": {
       "title": "Vorschau",
       "tokens": "Eingabe-Tokens der Beispielanfrage",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "angeforderte Ausgabe-Tokens"
     },
     "warning": {
-      "low_tier_high_effort": "Die Stufe Niedrig fordert Aufwand Hoch an, was dem Zweck von Niedrig widerspricht. Prüfen Sie, ob dies beabsichtigt ist.",
-      "tier_inverted": "{{setting}}: {{lower}} ist höher eingestellt als {{higher}}. Kleinere Anfragen erhalten mehr als größere. Prüfen Sie, ob dies beabsichtigt ist.",
       "values_nothing_to_propose": "{{policy}} ist im erweiterten Modus, aber keine Stufen-Spalte hat einen Wert: es gibt nichts vorzuschlagen, daher wird nur die Stufe gewählt.",
       "values_single_cap": "{{policy}} ist im erweiterten Modus, aber nur eine Stufe legt Max. Ausgabe-Tokens fest ({{value}}): das Modell kann es nicht ändern."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Ein kleines, schnelles Chat-Modell liest die Anfrage und empfiehlt die Komplexität. Es kostet einen zusätzlichen Aufruf (sichtbar in Nutzung und im Trace). Eine kurze Frage kann trotzdem viel Denkaufwand benötigen: diese Richtlinie erkennt das.",
         "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell."
       },
-      "model": "Modell",
-      "modelPlaceholder": "Wählen Sie ein Modell",
       "timeout": "Maximale Wartezeit (ms)",
-      "moveUp": "Verschiebe {{name}} nach oben",
-      "moveDown": "Verschiebe {{name}} nach unten",
       "combine": "Eine Richtlinie, die fehlschlägt oder zu spät antwortet, bleibt außen vor: die Anfrage wird niemals fehlschlagen, und ohne verwertbare Antwort wird die Stufe anhand der Eingabe-Tokens verwendet.",
       "mode": "Erweiterter Modus: das Modell schlägt die Werte vor",
       "modeHint": {

@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Ustawienia zaawansowane",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} sekundę temu",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Moja aplikacja",
         "passthroughPath": "Ścieżka",
         "passthroughPathHint": "Staje się częścią adresu URL wywoływanego przez klientów: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Ustawienia zaawansowane",
         "ttftTimeout": "Limit czasu TTFT (ms)",
         "ttftTimeoutHint": "Jeśli model nie wyśle pierwszego bajtu odpowiedzi w tym czasie, Routerly go przerywa i próbuje następnego kandydata. Przy strumieniowaniu ogranicza czekanie na pierwszy fragment; bez strumieniowania czekanie na całą odpowiedź. Ustaw na 0, aby czekać tak długo, jak zajmuje dostawca.",
         "ttftTimeoutLocalWarning": "Modele lokalne (Ollama, custom): zimny start może przekroczyć krótki limit czasu i zakończyć się błędem \"Upstream provider error\". Zalecane: {{recommended}} ms lub więcej.",
@@ -3589,11 +3589,6 @@
     "enable": "Włącz konfigurację wywołania",
     "disabled": "Konfiguracja wywołania jest wyłączona. Żądania są przekazywane z parametrami wysłanymi przez klienta.",
     "fromProfile": "Z profilu",
-    "tierColumn": "Złożoność",
-    "unset": "Nie ustawiono",
-    "clientPolicy": "Zastąp wartość klienta dla",
-    "keep": "Zachowaj wartość klienta",
-    "override": "Zastąp wartością Routera",
     "mediumFromTokens": "Średni od (tokeny wejściowe)",
     "highFromTokens": "Wysoki od (tokeny wejściowe)",
     "thresholdsHint": "Szacowane tokeny wejściowe poniżej progu Średni oznaczają niską złożoność; od progu Wysoki — wysoką. Pozostaw puste, aby użyć domyślnych wartości (2000 i 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Edytuj profil",
-    "clientPolicyHint": "Wyłączone: zachowana jest wartość, którą klient już wysyła. Włączone: wartość Routera ją zastępuje.",
     "error": {
       "invalid_max_output_tokens": "Maksymalna liczba tokenów wyjściowych musi być liczbą całkowitą między {{min}} a {{max}}.",
       "invalid_thresholds": "Próg Średni musi być niższy niż próg Wysoki.",
@@ -3667,12 +3661,7 @@
       "when": "Użyj jej, aby krótkie żądania były tanie i szybkie, a długim lub korzystającym z narzędzi dać więcej przestrzeni."
     },
     "howTier": "Każde żądanie jest przypisywane do poziomu na podstawie szacowanych tokenów wejściowych: Niski poniżej {{mediumFromTokens}}, Średni od {{mediumFromTokens}} (lub każde żądanie z narzędziami), Wysoki od {{highFromTokens}}. Ustawienia tego poziomu są stosowane do wywołania.",
-    "tierRange": {
-      "low": "Poniżej {{mediumFromTokens}} tokenów, bez narzędzi",
-      "medium": "Od {{mediumFromTokens}} tokenów lub z narzędziami",
-      "high": "Od {{highFromTokens}} tokenów"
-    },
-    "clientPolicyExample": "Przykład: klient wysyła maksymalnie 1000 tokenów, a poziom ustawia 512. Wyłączone: wysyłane jest 1000 (wygrywa klient). Włączone: wysyłane jest 512 (wygrywa Router).",
+    "tierRange": {},
     "preview": {
       "title": "Podgląd",
       "tokens": "Tokeny wejściowe przykładowego żądania",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "żądane tokeny wyjściowe"
     },
     "warning": {
-      "low_tier_high_effort": "Poziom Niski żąda Wysiłku Wysokiego, co jest sprzeczne z przeznaczeniem poziomu Niski. Sprawdź, czy to zamierzone.",
-      "tier_inverted": "{{setting}}: {{lower}} jest ustawione wyżej niż {{higher}}. Mniejsze żądania otrzymują więcej niż większe. Sprawdź, czy to zamierzone.",
       "values_nothing_to_propose": "{{policy}} jest w trybie zaawansowanym, ale żadna kolumna poziomu nie ma wartości: nie ma nic do zaproponowania, więc wybiera tylko poziom.",
       "values_single_cap": "{{policy}} jest w trybie zaawansowanym, ale tylko jeden poziom ustawia Maksymalna liczba tokenów wyjściowych ({{value}}): model nie może jej zmienić."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Mały, szybki model czatu czyta żądanie i rekomenduje złożoność. Kosztuje to dodatkowe wywołanie (widoczne w Użycie i w śledzeniu). Krótkie pytanie nadal może wymagać dużo rozumowania: ta polityka to wykrywa.",
         "decision": "Model decyzyjny (nie model czatu) klasyfikuje żądanie. Tańszy i szybszy niż model czatu."
       },
-      "model": "Model",
-      "modelPlaceholder": "Wybierz model",
       "timeout": "Czekaj maksymalnie (ms)",
-      "moveUp": "Przenieś {{name}} w górę",
-      "moveDown": "Przenieś {{name}} w dół",
       "combine": "Polityka, która zawiedzie lub odpowie za późno, jest pomijana: żądanie nigdy nie zostanie przerwane, a w braku użytecznej odpowiedzi używany jest poziom określony tokenami wejściowymi.",
       "mode": "Tryb zaawansowany: model proponuje wartości",
       "modeHint": {

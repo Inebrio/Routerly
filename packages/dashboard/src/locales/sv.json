@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Avancerade inställningar",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} sekund sedan",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Min app",
         "passthroughPath": "Sökväg",
         "passthroughPathHint": "Blir del av URL:en som klienter anropar: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Avancerade inställningar",
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Om en modell inte skickar den första svarsbyte inom denna tid avbryter Routerly den och försöker nästa kandidat. Med strömning begränsar den väntan på den första delen; utan strömning väntan på hela svaret. Ställ på 0 för att vänta så länge providern tar.",
         "ttftTimeoutLocalWarning": "Lokala modeller (Ollama, custom): en kallstart kan överskrida en kort timeout och misslyckas med \"Upstream provider error\". Rekommenderat: {{recommended}} ms eller mer.",
@@ -3589,11 +3589,6 @@
     "enable": "Aktivera anropskonfiguration",
     "disabled": "Anropskonfiguration är avstängd. Förfrågningar vidarebefordras med de parametrar klienten skickade.",
     "fromProfile": "Från profil",
-    "tierColumn": "Komplexitet",
-    "unset": "Ej inställt",
-    "clientPolicy": "Ersätt klientens värde för",
-    "keep": "Behåll klientvärde",
-    "override": "Ersätt med Routerns värde",
     "mediumFromTokens": "Medel från (ingångstokens)",
     "highFromTokens": "Hög från (ingångstokens)",
     "thresholdsHint": "Uppskattade ingångstokens under medelgränsen är låg komplexitet; från höggränsen är de hög. Lämna tomt för standardvärdena (2000 och 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Redigera profil",
-    "clientPolicyHint": "Av: ett värde som klienten redan skickar behålls. På: Routerns värde ersätter det.",
     "error": {
       "invalid_max_output_tokens": "Max antal outputtokens måste vara ett heltal mellan {{min}} och {{max}}.",
       "invalid_thresholds": "Medelgränsen måste vara lägre än höggränsen.",
@@ -3667,12 +3661,7 @@
       "when": "Använd det för att hålla korta förfrågningar billiga och snabba, och för att ge långa eller förfrågningar som använder verktyg mer utrymme."
     },
     "howTier": "Varje förfrågan placeras i en nivå utifrån uppskattade ingångstokens: Låg under {{mediumFromTokens}}, Medel från {{mediumFromTokens}} (eller varje förfrågan med verktyg), Hög från {{highFromTokens}}. Inställningarna för den nivån tillämpas på anropet.",
-    "tierRange": {
-      "low": "Under {{mediumFromTokens}} tokens, inga verktyg",
-      "medium": "Från {{mediumFromTokens}} tokens, eller med verktyg",
-      "high": "Från {{highFromTokens}} tokens"
-    },
-    "clientPolicyExample": "Exempel: klienten skickar max tokens 1000 och nivån säger 512. Av: 1000 skickas (klienten vinner). På: 512 skickas (Routern vinner).",
+    "tierRange": {},
     "preview": {
       "title": "Förhandsgranskning",
       "tokens": "Ingångstokens för exempelbegäran",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "begärda outputtokens"
     },
     "warning": {
-      "low_tier_high_effort": "Nivå Låg begär Ansträngning Hög, vilket är motsatsen till vad Låg är till för. Kontrollera att detta är avsiktligt.",
-      "tier_inverted": "{{setting}}: {{lower}} är inställt högre än {{higher}}. Mindre förfrågningar får mer än större. Kontrollera att detta är avsiktligt.",
       "values_nothing_to_propose": "{{policy}} är i avancerat läge, men ingen nivåkolumn har ett värde: det finns inget att föreslå, så den väljer bara nivån.",
       "values_single_cap": "{{policy}} är i avancerat läge, men bara en nivå sätter Max antal outputtokens ({{value}}): modellen kan inte ändra det."
     },
@@ -3706,11 +3693,7 @@
         "llm": "En liten, snabb chattmodell läser förfrågan och rekommenderar komplexiteten. Den kostar ett extra anrop (synligt i Användning och i spåret). En kort fråga kan fortfarande behöva mycket resonemang: denna regel ser det.",
         "decision": "En beslutsmodell (inte en chattmodell) klassificerar förfrågan. Billigare och snabbare än en chattmodell."
       },
-      "model": "Modell",
-      "modelPlaceholder": "Välj en modell",
       "timeout": "Vänta högst (ms)",
-      "moveUp": "Flytta upp {{name}}",
-      "moveDown": "Flytta ner {{name}}",
       "combine": "En regel som misslyckas eller svarar för sent utelämnas: förfrågan misslyckas aldrig, och utan användbart svar används ingångstokensnivån.",
       "mode": "Avancerat läge: modellen föreslår värdena",
       "modeHint": {

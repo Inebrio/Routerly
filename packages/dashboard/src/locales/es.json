@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Configuración avanzada",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "hace {{count}} segundo",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Mi App",
         "passthroughPath": "Ruta",
         "passthroughPathHint": "Pasa a formar parte de la URL que llaman los clientes: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Configuración avanzada",
         "ttftTimeout": "Tiempo límite de TTFT (ms)",
         "ttftTimeoutHint": "Si un modelo no envía el primer byte de respuesta dentro de este tiempo, Routerly lo cancela e intenta con el siguiente candidato. Con streaming limita la espera del primer fragmento; sin streaming limita la espera de la respuesta completa. Ponlo en 0 para esperar lo que el proveedor necesite.",
         "ttftTimeoutLocalWarning": "Modelos locales (Ollama, custom): un arranque en frío puede superar un tiempo límite corto y fallar con \"Upstream provider error\". Recomendado: {{recommended}} ms o más.",
@@ -3589,11 +3589,6 @@
     "enable": "Habilitar Configuración de la llamada",
     "disabled": "La Configuración de la llamada está desactivada. Las solicitudes se reenvían con los parámetros que envió el cliente.",
     "fromProfile": "Del perfil",
-    "tierColumn": "Complejidad",
-    "unset": "No establecido",
-    "clientPolicy": "Reemplazar el valor del cliente para",
-    "keep": "Mantener valor del cliente",
-    "override": "Sobrescribir con valor del Router",
     "mediumFromTokens": "Media desde (tokens de entrada)",
     "highFromTokens": "Alta desde (tokens de entrada)",
     "thresholdsHint": "Los tokens de entrada estimados por debajo del umbral medio son complejidad baja; desde el umbral alto son alta. Déjalos vacíos para los valores por defecto (2000 y 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Editar perfil",
-    "clientPolicyHint": "Desactivado: se mantiene un valor que el cliente ya envía. Activado: el valor del Router lo reemplaza.",
     "error": {
       "invalid_max_output_tokens": "Tokens máximos de salida debe ser un entero entre {{min}} y {{max}}.",
       "invalid_thresholds": "El umbral medio debe ser menor que el umbral alto.",
@@ -3667,12 +3661,7 @@
       "when": "Úsala para mantener las solicitudes cortas baratas y rápidas, y dar más margen a las solicitudes largas o que usan herramientas."
     },
     "howTier": "Cada solicitud se coloca en un nivel según sus tokens de entrada estimados: Baja por debajo de {{mediumFromTokens}}, Media desde {{mediumFromTokens}} (o cualquier solicitud con herramientas), Alta desde {{highFromTokens}}. Se aplican los ajustes de ese nivel a la llamada.",
-    "tierRange": {
-      "low": "Por debajo de {{mediumFromTokens}} tokens, sin herramientas",
-      "medium": "Desde {{mediumFromTokens}} tokens, o con herramientas",
-      "high": "Desde {{highFromTokens}} tokens"
-    },
-    "clientPolicyExample": "Ejemplo: el cliente envía max tokens 1000 y el nivel indica 512. Desactivado: se envía 1000 (gana el cliente). Activado: se envía 512 (gana el Router).",
+    "tierRange": {},
     "preview": {
       "title": "Vista previa",
       "tokens": "Tokens de entrada de la solicitud de ejemplo",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "tokens de salida solicitados"
     },
     "warning": {
-      "low_tier_high_effort": "El nivel Baja pide Esfuerzo Alta, que es lo opuesto a lo que busca Baja. Comprueba que esto sea intencionado.",
-      "tier_inverted": "{{setting}}: {{lower}} está configurado por encima de {{higher}}. Las solicitudes más pequeñas reciben más que las más grandes. Comprueba que esto sea intencionado.",
       "values_nothing_to_propose": "{{policy}} está en modo avanzado, pero ninguna columna de nivel tiene un valor: no hay nada que proponer, así que solo elige el nivel.",
       "values_single_cap": "{{policy}} está en modo avanzado, pero solo un nivel establece tokens máximos de salida ({{value}}): el modelo no puede cambiarlo."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Un modelo de chat pequeño y rápido lee la solicitud y recomienda la complejidad. Tiene el coste de una llamada extra (visible en Uso y en la traza). Una pregunta corta aún puede necesitar mucho razonamiento: esta política lo detecta.",
         "decision": "Un modelo de decisión (no de chat) clasifica la solicitud. Más barato y rápido que un modelo de chat."
       },
-      "model": "Modelo",
-      "modelPlaceholder": "Elige un modelo",
       "timeout": "Esperar como máximo (ms)",
-      "moveUp": "Mover {{name}} hacia arriba",
-      "moveDown": "Mover {{name}} hacia abajo",
       "combine": "Una política que falla o responde demasiado tarde se deja fuera: la solicitud nunca falla, y sin respuesta usable se usa el nivel por tokens de entrada.",
       "mode": "Modo avanzado: el modelo propone los valores",
       "modeHint": {

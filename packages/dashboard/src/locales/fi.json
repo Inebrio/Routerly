@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Lisäasetukset",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} sekunti sitten",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Sovellukseni",
         "passthroughPath": "Polku",
         "passthroughPathHint": "Tulee osaksi URL-osoitetta, jota asiakkaat kutsuvat: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Lisäasetukset",
         "ttftTimeout": "TTFT-aikakatkaisu (ms)",
         "ttftTimeoutHint": "Jos malli ei lähetä ensimmäistä vastaustavua tässä ajassa, Routerly keskeyttää sen ja kokeilee seuraavaa ehdokasta. Suoratoistossa se rajoittaa ensimmäisen osan odotusta; ilman suoratoistoa koko vastauksen odotusta. Aseta 0, jos haluat odottaa niin kauan kuin palveluntarjoaja tarvitsee.",
         "ttftTimeoutLocalWarning": "Paikalliset mallit (Ollama, custom): kylmäkäynnistys voi ylittää lyhyen aikakatkaisun ja epäonnistua virheeseen \"Upstream provider error\". Suositus: {{recommended}} ms tai enemmän.",
@@ -3589,11 +3589,6 @@
     "enable": "Ota puhelun asetukset käyttöön",
     "disabled": "Puhelun asetukset ovat pois käytöstä. Pyynnöt välitetään asiakkaan lähettämillä parametreilla.",
     "fromProfile": "Profiilista",
-    "tierColumn": "Monimutkaisuus",
-    "unset": "Ei määritetty",
-    "clientPolicy": "Korvaa asiakkaan arvo",
-    "keep": "Säilytä asiakkaan arvo",
-    "override": "Korvaa reitittimen arvolla",
     "mediumFromTokens": "Keskitaso alkaen (syöttötokenit)",
     "highFromTokens": "Korkea alkaen (syöttötokenit)",
     "thresholdsHint": "Arvioidut syöttötokenit keskikynnyksen alapuolella ovat matalaa monimutkaisuutta; korkean kynnyksen alkaen ne ovat korkeaa. Jätä tyhjäksi oletusarvoille (2000 ja 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Muokkaa profiilia",
-    "clientPolicyHint": "Pois päältä: asiakkaan jo lähettämä arvo säilytetään. Päällä: reitittimen arvo korvaa sen.",
     "error": {
       "invalid_max_output_tokens": "Suurin ulostulotokeneiden määrä on oltava kokonaisluku välillä {{min}}–{{max}}.",
       "invalid_thresholds": "Keskikynnyksen on oltava pienempi kuin korkean kynnyksen.",
@@ -3667,12 +3661,7 @@
       "when": "Käytä sitä pitämään lyhyet pyynnöt edullisina ja nopeina, ja antamaan pitkille tai työkaluja käyttäville pyynnöille enemmän tilaa."
     },
     "howTier": "Jokainen pyyntö sijoitetaan arvioitujen syöttötokenien perusteella tasolle: Matala alle {{mediumFromTokens}}, Keskitaso alkaen {{mediumFromTokens}} (tai mikä tahansa työkaluja käyttävä pyyntö), Korkea alkaen {{highFromTokens}}. Tämän tason asetuksia sovelletaan kutsuun.",
-    "tierRange": {
-      "low": "Alle {{mediumFromTokens}} tokenia, ei työkaluja",
-      "medium": "Alkaen {{mediumFromTokens}} tokenia tai työkaluja käyttävissä pyynnöissä",
-      "high": "Alkaen {{highFromTokens}} tokenista"
-    },
-    "clientPolicyExample": "Esimerkki: asiakas pyytää enintään 1000 ulostulotokenia ja taso määrää 512. Pois päältä: lähetetään 1000 (asiakkaan arvo voittaa). Päällä: lähetetään 512 (reitittimen arvo voittaa).",
+    "tierRange": {},
     "preview": {
       "title": "Esikatselu",
       "tokens": "Esimerkkipyynnön syöttötokenit",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "pyydetyt ulostulotokenit"
     },
     "warning": {
-      "low_tier_high_effort": "Matala-taso pyytää Panostus Korkea, mikä on vastoin Matala-tason tarkoitusta. Varmista, että tämä on tarkoitus.",
-      "tier_inverted": "{{setting}}: {{lower}} on asetettu korkeammaksi kuin {{higher}}. Pienemmät pyynnöt saavat enemmän kuin suuremmat. Varmista, että tämä on tarkoituksenmukaista.",
       "values_nothing_to_propose": "{{policy}} on edistyneessä tilassa, mutta yksikään tasosarake ei sisällä arvoa: ei ole mitään ehdotettavaa, joten se valitsee vain tason.",
       "values_single_cap": "{{policy}} on edistyneessä tilassa, mutta vain yksi taso asettaa suurimman ulostulotokeneiden määrän ({{value}}): malli ei voi muuttaa sitä."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Pieni, nopea keskustelumalli lukee pyynnön ja suosittelee monimutkaisuutta. Se aiheuttaa yhden lisäkutsun (näkyy Käytössä ja jäljityksessä). Lyhyt kysymys voi silti tarvita paljon päättelyä: tämä käytäntö huomaa sen.",
         "decision": "Päätösmalli (ei keskustelumalli) luokittelee pyynnön. Halvempi ja nopeampi kuin keskustelumalli."
       },
-      "model": "Malli",
-      "modelPlaceholder": "Valitse malli",
       "timeout": "Odota enintään (ms)",
-      "moveUp": "Siirrä {{name}} ylemmäs",
-      "moveDown": "Siirrä {{name}} alemmaksi",
       "combine": "Käytäntö, joka epäonnistuu tai vastaa liian myöhään, jätetään pois: pyyntöä ei koskaan epäonnistuteta, ja jos ei ole käytettävää vastausta, käytetään syöttötoken-tasoa.",
       "mode": "Edistynyt tila: malli ehdottaa arvoja",
       "modeHint": {

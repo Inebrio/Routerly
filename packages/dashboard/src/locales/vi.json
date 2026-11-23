@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Cài đặt nâng cao",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} giây trước",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Ứng dụng của tôi",
         "passthroughPath": "Đường dẫn",
         "passthroughPathHint": "Trở thành một phần của URL mà các khách hàng gọi: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Cài đặt nâng cao",
         "ttftTimeout": "Hết giờ TTFT (ms)",
         "ttftTimeoutHint": "Nếu mô hình không gửi byte phản hồi đầu tiên trong khoảng thời gian này, Routerly sẽ hủy bỏ nó và thử ứng cử viên tiếp theo. Khi streaming, giới hạn thời gian chờ phần đầu tiên; khi không streaming, giới hạn thời gian chờ toàn bộ phản hồi. Đặt thành 0 để chờ đợi bao lâu nhà cung cấp cần.",
         "ttftTimeoutLocalWarning": "Mô hình cục bộ (Ollama, custom): khởi động nguội có thể vượt quá thời gian chờ ngắn và thất bại với \"Upstream provider error\". Khuyến nghị: {{recommended}} ms trở lên.",
@@ -3589,11 +3589,6 @@
     "enable": "Bật cấu hình cuộc gọi",
     "disabled": "Cấu hình cuộc gọi tắt. Các yêu cầu được chuyển tiếp với các tham số mà máy khách gửi.",
     "fromProfile": "Từ hồ sơ",
-    "tierColumn": "Độ phức tạp",
-    "unset": "Chưa đặt",
-    "clientPolicy": "Thay giá trị từ máy khách cho",
-    "keep": "Giữ giá trị máy khách",
-    "override": "Ghi đè bằng giá trị của Router",
     "mediumFromTokens": "Trung bình từ (token đầu vào)",
     "highFromTokens": "Cao từ (token đầu vào)",
     "thresholdsHint": "Số token đầu vào ước tính thấp hơn ngưỡng Trung bình là độ phức tạp thấp; từ ngưỡng Cao là độ phức tạp cao. Để trống để dùng mặc định (2000 và 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Chỉnh sửa hồ sơ",
-    "clientPolicyHint": "Tắt: giá trị mà máy khách đã gửi được giữ. Bật: giá trị của Router thay thế.",
     "error": {
       "invalid_max_output_tokens": "Số token đầu ra tối đa phải là một số nguyên trong khoảng từ {{min}} đến {{max}}.",
       "invalid_thresholds": "Ngưỡng Trung bình phải thấp hơn ngưỡng Cao.",
@@ -3667,12 +3661,7 @@
       "when": "Dùng nó để giữ các yêu cầu ngắn chi phí thấp và nhanh, và để các yêu cầu dài hoặc dùng công cụ có nhiều không gian hơn."
     },
     "howTier": "Mỗi yêu cầu được xếp vào một cấp dựa trên ước tính token đầu vào: Thấp dưới {{mediumFromTokens}}, Trung bình từ {{mediumFromTokens}} (hoặc bất kỳ yêu cầu nào có công cụ), Cao từ {{highFromTokens}}. Các cài đặt của cấp đó được áp dụng cho cuộc gọi.",
-    "tierRange": {
-      "low": "Dưới {{mediumFromTokens}} token, không dùng công cụ",
-      "medium": "Từ {{mediumFromTokens}} token, hoặc có công cụ",
-      "high": "Từ {{highFromTokens}} token"
-    },
-    "clientPolicyExample": "Ví dụ: máy khách gửi số token tối đa 1000 và cấp yêu cầu 512. Tắt: gửi 1000 (máy khách thắng). Bật: gửi 512 (Router thắng).",
+    "tierRange": {},
     "preview": {
       "title": "Xem trước",
       "tokens": "Token đầu vào của yêu cầu ví dụ",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "token đầu ra được yêu cầu"
     },
     "warning": {
-      "low_tier_high_effort": "Cấp Thấp yêu cầu Nỗ lực Cao, điều này ngược lại với mục đích của Cấp Thấp. Kiểm tra xem điều này có đúng ý định không.",
-      "tier_inverted": "{{setting}}: {{lower}} được đặt cao hơn {{higher}}. Yêu cầu nhỏ hơn nhận nhiều hơn yêu cầu lớn hơn. Kiểm tra xem điều này có đúng ý định không.",
       "values_nothing_to_propose": "{{policy}} đang ở chế độ nâng cao, nhưng không có cột cấp nào có giá trị: không có gì để đề xuất, vì vậy nó chỉ chọn cấp.",
       "values_single_cap": "{{policy}} đang ở chế độ nâng cao, nhưng chỉ có một cấp đặt Số token đầu ra tối đa ({{value}}): mô hình không thể thay đổi nó."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Một mô hình hội thoại nhỏ và nhanh đọc yêu cầu và đề xuất độ phức tạp. Nó tiêu tốn một cuộc gọi phụ (hiển thị trong Mức sử dụng và trong truy vết). Một câu hỏi ngắn vẫn có thể cần nhiều suy luận: chínhsách này nhìn thấy điều đó.",
         "decision": "Một mô hình quyết định (không phải mô hình hội thoại) phân loại yêu cầu. Rẻ hơn và nhanh hơn mô hình hội thoại."
       },
-      "model": "Mô hình",
-      "modelPlaceholder": "Chọn một mô hình",
       "timeout": "Chờ tối đa (ms)",
-      "moveUp": "Di chuyển {{name}} lên",
-      "moveDown": "Di chuyển {{name}} xuống",
       "combine": "Một chínhsách bị lỗi hoặc trả lời quá muộn sẽ bị bỏ qua: yêu cầu không bao giờ bị lỗi, và nếu không có câu trả lời sử dụng được thì sẽ dùng cấp dựa trên token đầu vào.",
       "mode": "Chế độ nâng cao: mô hình đề xuất các giá trị",
       "modeHint": {

@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Geavanceerde instellingen",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} seconde geleden",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Mijn app",
         "passthroughPath": "Pad",
         "passthroughPathHint": "Wordt onderdeel van de URL die clients aanroepen: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Geavanceerde instellingen",
         "ttftTimeout": "TTFT-time-out (ms)",
         "ttftTimeoutHint": "Als een model niet de eerste responsebyte binnen deze tijd verzendt, zet Routerly het af en probeert de volgende kandidaat. Met streaming beperkt het de wachttijd op het eerste deel; zonder streaming de wachttijd op het volledige antwoord. Stel het op 0 in om zo lang te wachten als de provider duurt.",
         "ttftTimeoutLocalWarning": "Lokale modellen (Ollama, custom): een koude start kan een korte timeout overschrijden en mislukken met \"Upstream provider error\". Aanbevolen: {{recommended}} ms of meer.",
@@ -3589,11 +3589,6 @@
     "enable": "Oproepconfiguratie inschakelen",
     "disabled": "Oproepconfiguratie is uitgeschakeld. Verzoeken worden doorgestuurd met de parameters die de client heeft gestuurd.",
     "fromProfile": "Van profiel",
-    "tierColumn": "Complexiteit",
-    "unset": "Niet ingesteld",
-    "clientPolicy": "Vervang de waarde van de client voor",
-    "keep": "Waarde van de client behouden",
-    "override": "Overschrijf met Router-waarde",
     "mediumFromTokens": "Gemiddeld vanaf (invoertokens)",
     "highFromTokens": "Hoog vanaf (invoertokens)",
     "thresholdsHint": "Geschatte invoertokens onder de Gemiddeld-drempel zijn lage complexiteit; vanaf de Hoog-drempel zijn ze hoog. Laat leeg voor de standaardwaarden (2000 en 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Profiel bewerken",
-    "clientPolicyHint": "Uit: een door de client verzonden waarde wordt behouden. Aan: de waarde van de Router vervangt deze.",
     "error": {
       "invalid_max_output_tokens": "Max. uitvoer tokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
       "invalid_thresholds": "De Gemiddeld-drempel moet lager zijn dan de Hoog-drempel.",
@@ -3667,12 +3661,7 @@
       "when": "Gebruik het om korte verzoeken goedkoop en snel te houden, en lange verzoeken of verzoeken die hulpmiddelen gebruiken meer ruimte te geven."
     },
     "howTier": "Elk verzoek wordt ingedeeld in een niveau op basis van de geschatte invoertokens: Laag onder {{mediumFromTokens}}, Gemiddeld vanaf {{mediumFromTokens}} (of elk verzoek met hulpmiddelen), Hoog vanaf {{highFromTokens}}. De instellingen van dat niveau worden op de oproep toegepast.",
-    "tierRange": {
-      "low": "Onder {{mediumFromTokens}} invoertokens, geen hulpmiddelen",
-      "medium": "Vanaf {{mediumFromTokens}} invoertokens, of met hulpmiddelen",
-      "high": "Vanaf {{highFromTokens}} invoertokens"
-    },
-    "clientPolicyExample": "Voorbeeld: de client stuurt Max. uitvoer tokens 1000 en het niveau zegt 512. Uit: 1000 wordt gestuurd (de client wint). Aan: 512 wordt gestuurd (de Router wint).",
+    "tierRange": {},
     "preview": {
       "title": "Voorvertoning",
       "tokens": "Invoertokens van het voorbeeldverzoek",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "aangevraagde uitvoertokens"
     },
     "warning": {
-      "low_tier_high_effort": "Niveau Laag vraagt om Inspanning Hoog, wat het tegenovergestelde is van waarvoor Laag bedoeld is. Controleer of dit bedoeld is.",
-      "tier_inverted": "{{setting}}: {{lower}} is hoger ingesteld dan {{higher}}. Kleinere verzoeken krijgen meer dan grotere. Controleer of dit bedoeld is.",
       "values_nothing_to_propose": "{{policy}} staat in geavanceerde modus, maar geen enkele kolom per niveau heeft een waarde: er is niets om voor te stellen, dus het kiest alleen het niveau.",
       "values_single_cap": "{{policy}} staat in geavanceerde modus, maar slechts één niveau stelt Max. uitvoer tokens in ({{value}}): het model kan dit niet wijzigen."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Een klein, snel chatmodel leest het verzoek en adviseert de complexiteit. Het kost één extra oproep (zichtbaar in Gebruik en in de trace). Een korte vraag kan toch veel redenering vereisen: dit beleid ziet dat.",
         "decision": "Een beslissingsmodel (geen chatmodel) classificeert het verzoek. Goedkoper en sneller dan een chatmodel."
       },
-      "model": "Model",
-      "modelPlaceholder": "Kies een model",
       "timeout": "Wacht maximaal (ms)",
-      "moveUp": "Verplaats {{name}} omhoog",
-      "moveDown": "Verplaats {{name}} omlaag",
       "combine": "Een beleid dat faalt of te laat antwoordt wordt weggelaten: het verzoek wordt nooit geweigerd, en zonder bruikbaar antwoord wordt het niveau op basis van invoertokens gebruikt.",
       "mode": "Geavanceerde modus: het model doet voorstellen voor de waarden",
       "modeHint": {

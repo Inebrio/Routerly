@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "高级设置",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} 秒前",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "我的应用",
         "passthroughPath": "路径",
         "passthroughPathHint": "成为客户端调用的 URL 的一部分: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "高级设置",
         "ttftTimeout": "TTFT超时(毫秒)",
         "ttftTimeoutHint": "如果模型在此时间内未发送第一个响应字节，Routerly会中止它并尝试下一个候选。流式传输时限制等待第一个数据块的时间；非流式时限制等待完整响应的时间。设置为0以等待提供商需要的时间。",
         "ttftTimeoutLocalWarning": "本地模型（Ollama、custom）：冷启动可能超过较短的超时时间，并以 \"Upstream provider error\" 失败。建议：{{recommended}} 毫秒或更高。",
@@ -3589,11 +3589,6 @@
     "enable": "启用调用配置",
     "disabled": "调用配置已关闭。请求将使用客户端发送的参数转发。",
     "fromProfile": "来自配置文件",
-    "tierColumn": "复杂性",
-    "unset": "未设置",
-    "clientPolicy": "替换客户端的值：",
-    "keep": "保留客户端的值",
-    "override": "用路由器的值覆盖",
     "mediumFromTokens": "中 起始于（输入令牌）",
     "highFromTokens": "高 起始于（输入令牌）",
     "thresholdsHint": "估算的输入令牌数低于中阈值为低复杂性；达到高阈值则为高复杂性。留空以使用默认值（2000 和 16000）。",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "编辑配置文件",
-    "clientPolicyHint": "关：保留客户端已经发送的值。开：用路由器的值替换它。",
     "error": {
       "invalid_max_output_tokens": "最大输出令牌数必须是介于 {{min}} 与 {{max}} 之间的整数。",
       "invalid_thresholds": "中阈值必须低于高阈值。",
@@ -3667,12 +3661,7 @@
       "when": "用于让短请求保持低成本和快速，并为长请求或使用工具的请求提供更多空间。"
     },
     "howTier": "每个请求根据估算的输入令牌数被分配到一个层级：低：低于 {{mediumFromTokens}}；中：从 {{mediumFromTokens}} 起（或任何带工具的请求）；高：从 {{highFromTokens}} 起。调用时应用该层级的设置。",
-    "tierRange": {
-      "low": "低：少于 {{mediumFromTokens}} 个令牌，且无工具",
-      "medium": "中：从 {{mediumFromTokens}} 个令牌起，或使用工具",
-      "high": "高：从 {{highFromTokens}} 个令牌起"
-    },
-    "clientPolicyExample": "示例：客户端发送最大输出令牌数 1000，而层级规定 512。关：发送 1000（客户端胜出）。开：发送 512（路由器胜出）。",
+    "tierRange": {},
     "preview": {
       "title": "预览",
       "tokens": "示例请求的输入令牌数",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "请求的输出令牌数"
     },
     "warning": {
-      "low_tier_high_effort": "低层级要求推理努力为高，这与低层级的目的相悖。请确认这是有意的。",
-      "tier_inverted": "{{setting}}：{{lower}} 被设置得高于 {{higher}}。较小的请求得到的比更大的请求更多。请确认这是有意的。",
       "values_nothing_to_propose": "{{policy}} 处于高级模式，但没有任何层级列有值：没有可提议的内容，因此它只选择层级。",
       "values_single_cap": "{{policy}} 处于高级模式，但只有一个层级设置了最大输出令牌数（{{value}}）：模型无法更改它。"
     },
@@ -3706,11 +3693,7 @@
         "llm": "一个小型、快速的对话模型会读取请求并建议复杂性。它会产生一次额外调用（在 使用 和 跟踪 中可见）。一个简短的问题仍可能需要大量推理：该策略能识别到这一点。",
         "decision": "决策模型（非对话模型）对请求进行分类。比对话模型更便宜且更快。"
       },
-      "model": "模型",
-      "modelPlaceholder": "选择模型",
       "timeout": "最多等待（毫秒）",
-      "moveUp": "将 {{name}} 上移",
-      "moveDown": "将 {{name}} 下移",
       "combine": "失败或响应过慢的策略将被忽略：请求不会因此失败，若无可用答案则使用基于输入令牌的层级。",
       "mode": "高级模式：模型提议数值",
       "modeHint": {

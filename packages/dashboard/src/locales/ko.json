@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "고급 설정",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}}초 전",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "내 앱",
         "passthroughPath": "경로",
         "passthroughPathHint": "클라이언트가 호출하는 URL의 일부가 됩니다: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "고급 설정",
         "ttftTimeout": "TTFT 시간 제한(ms)",
         "ttftTimeoutHint": "모델이 이 시간 내에 첫 응답 바이트를 전송하지 않으면 Routerly은 중단하고 다음 후보를 시도합니다. 스트리밍에서는 첫 청크까지의 대기 시간을, 스트리밍이 아니면 전체 응답의 대기 시간을 제한합니다. 제공업체가 원하는 만큼 대기하려면 0으로 설정하세요.",
         "ttftTimeoutLocalWarning": "로컬 모델(Ollama, custom): 콜드 스타트가 짧은 타임아웃을 초과하여 \"Upstream provider error\" 오류로 실패할 수 있습니다. 권장: {{recommended}} ms 이상.",
@@ -3589,11 +3589,6 @@
     "enable": "호출 구성 활성화",
     "disabled": "호출 구성은 꺼져 있습니다. 요청은 클라이언트가 보낸 매개변수로 전달됩니다.",
     "fromProfile": "프로필에서",
-    "tierColumn": "복잡성",
-    "unset": "설정되지 않음",
-    "clientPolicy": "클라이언트의 값을 대체",
-    "keep": "클라이언트 값 유지",
-    "override": "라우터 값으로 대체",
     "mediumFromTokens": "중간부터 (입력 토큰 수)",
     "highFromTokens": "높음부터 (입력 토큰 수)",
     "thresholdsHint": "추정 입력 토큰 수가 중간 임계값 미만이면 복잡성은 낮음이며, 고임계값부터는 높음입니다. 비워두면 기본값(2000 및 16000)이 사용됩니다.",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "프로필 편집",
-    "clientPolicyHint": "꺼짐: 클라이언트가 이미 보낸 값이 유지됩니다. 켜짐: 라우터 값이 이를 대체합니다.",
     "error": {
       "invalid_max_output_tokens": "최대 출력 토큰 수는 {{min}}와 {{max}} 사이의 정수여야 합니다.",
       "invalid_thresholds": "중간 임계값은 고임계값보다 낮아야 합니다.",
@@ -3667,12 +3661,7 @@
       "when": "짧은 요청은 저렴하고 빠르게 유지하고, 길거나 도구를 사용하는 요청에는 더 많은 여유를 주려면 사용하세요."
     },
     "howTier": "각 요청은 추정 입력 토큰 수에 따라 티어에 배치됩니다: 낮음은 {{mediumFromTokens}} 미만, 중간은 {{mediumFromTokens}} 이상(또는 도구가 있는 모든 요청), 높음은 {{highFromTokens}} 이상. 해당 티어의 설정이 호출에 적용됩니다.",
-    "tierRange": {
-      "low": "{{mediumFromTokens}} 토큰 미만, 도구 없음",
-      "medium": "{{mediumFromTokens}} 토큰 이상 또는 도구 사용",
-      "high": "{{highFromTokens}} 토큰 이상"
-    },
-    "clientPolicyExample": "예: 클라이언트가 최대 토큰 수 1000을 보내고 티어가 512를 요구한다고 합시다. 꺼짐: 1000이 전송됩니다(클라이언트가 승). 켜짐: 512가 전송됩니다(라우터가 승).",
+    "tierRange": {},
     "preview": {
       "title": "미리보기",
       "tokens": "예시 요청의 입력 토큰 수",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "요청된 출력 토큰 수"
     },
     "warning": {
-      "low_tier_high_effort": "낮음 티어가 추론 노력 '높음'을 요구하고 있습니다. 이는 낮음의 의도와 반대입니다. 의도한 설정인지 확인하세요.",
-      "tier_inverted": "{{setting}}: {{lower}}가 {{higher}}보다 더 높게 설정되어 있습니다. 작은 요청이 큰 요청보다 더 많은 자원을 받습니다. 의도한 설정인지 확인하세요.",
       "values_nothing_to_propose": "{{policy}}가 고급 모드이지만 어떤 티어 열에도 값이 없습니다: 제안할 것이 없어 티어만 선택합니다.",
       "values_single_cap": "{{policy}}가 고급 모드이지만 한 티어만 최대 출력 토큰 수({{value}})를 설정했습니다: 모델이 이를 변경할 수 없습니다."
     },
@@ -3706,11 +3693,7 @@
         "llm": "작고 빠른 채팅 모델이 요청을 읽고 복잡도를 추천합니다. 추가 호출 하나의 비용이 듭니다(사용량과 트레이스에서 확인 가능). 짧은 질문이라도 많은 추론이 필요한 경우가 있습니다: 이 정책은 이를 감지합니다.",
         "decision": "결정 모델(채팅 모델 아님)은 요청을 분류합니다. 채팅 모델보다 저렴하고 빠릅니다."
       },
-      "model": "모델",
-      "modelPlaceholder": "모델 선택",
       "timeout": "최대 대기 시간(ms)",
-      "moveUp": "{{name}}을(를) 위로 이동",
-      "moveDown": "{{name}}을(를) 아래로 이동",
       "combine": "실패하거나 응답이 너무 늦은 정책은 제외됩니다: 요청이 실패하지 않으며, 사용 가능한 답변이 없으면 입력 토큰 티어가 사용됩니다.",
       "mode": "고급 모드: 모델이 값을 제안합니다",
       "modeHint": {

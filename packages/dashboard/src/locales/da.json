@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Avancerede indstillinger",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} sekund siden",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Min app",
         "passthroughPath": "Sti",
         "passthroughPathHint": "Bliver en del af den URL som klienter kalder: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Avancerede indstillinger",
         "ttftTimeout": "TTFT-timeout (ms)",
         "ttftTimeoutHint": "Hvis en model ikke sender den første svarbyte inden for denne tid, afbryder Routerly den og prøver den næste kandidat. Med streaming begrænser den ventetiden på den første del; uden streaming begrænser den ventetiden på hele svaret. Sæt den til 0 for at vente så længe, udbyderen tager.",
         "ttftTimeoutLocalWarning": "Lokale modeller (Ollama, custom): en koldstart kan overskride en kort timeout og fejle med \"Upstream provider error\". Anbefalet: {{recommended}} ms eller mere.",
@@ -3589,11 +3589,6 @@
     "enable": "Aktivér opkaldskonfiguration",
     "disabled": "Opkaldskonfigurationen er slået fra. Anmodninger videresendes med de parametre, klienten sendte.",
     "fromProfile": "Fra profil",
-    "tierColumn": "Kompleksitet",
-    "unset": "Ikke angivet",
-    "clientPolicy": "Erstat klientens værdi for",
-    "keep": "Behold klientværdien",
-    "override": "Overskriv med Router-værdien",
     "mediumFromTokens": "Mellem fra (indgående tokener)",
     "highFromTokens": "Høj fra (indgående tokener)",
     "thresholdsHint": "Estimerede indgående tokener under Mellem-tærsklen er lav kompleksitet; fra Høj-tærsklen er de høj. Lad stå tom for standardværdierne (2000 og 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Rediger profil",
-    "clientPolicyHint": "Fra: en værdi, som klienten allerede sender, bevares. Til: Router-værdien erstatter den.",
     "error": {
       "invalid_max_output_tokens": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
       "invalid_thresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
@@ -3667,12 +3661,7 @@
       "when": "Brug det til at holde korte anmodninger billige og hurtige, og for at give lange eller anmodninger, der bruger værktøjer, mere plads."
     },
     "howTier": "Hver anmodning placeres i et niveau ud fra estimerede indgående tokener: Lav under {{mediumFromTokens}}, Mellem fra {{mediumFromTokens}} (eller enhver anmodning, der bruger værktøjer), Høj fra {{highFromTokens}}. Indstillingerne for det niveau anvendes på kaldet.",
-    "tierRange": {
-      "low": "Under {{mediumFromTokens}} indgående tokener, ingen værktøjer",
-      "medium": "Fra {{mediumFromTokens}} indgående tokener, eller med værktøjer",
-      "high": "Fra {{highFromTokens}} indgående tokener"
-    },
-    "clientPolicyExample": "Eksempel: klienten sender max_tokens 1000 og niveauet siger 512. Fra: 1000 sendes (klienten vinder). Til: 512 sendes (Router vinder).",
+    "tierRange": {},
     "preview": {
       "title": "Forhåndsvisning",
       "tokens": "Indgående tokener i eksempelanmodningen",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "anmodede udgående tokener"
     },
     "warning": {
-      "low_tier_high_effort": "Niveauet Lav anmoder om Indsats Høj, hvilket er det modsatte af, hvad Lav er til. Tjek, at dette er tilsigtet.",
-      "tier_inverted": "{{setting}}: {{lower}} er indstillet højere end {{higher}}. Mindre anmodninger får mere end større. Tjek, at dette er tilsigtet.",
       "values_nothing_to_propose": "{{policy}} er i avanceret tilstand, men ingen niveau-kolonne har en værdi: der er intet at foreslå, så den vælger kun niveauet.",
       "values_single_cap": "{{policy}} er i avanceret tilstand, men kun ét niveau sætter Maks output-token ({{value}}): modellen kan ikke ændre det."
     },
@@ -3706,11 +3693,7 @@
         "llm": "En lille, hurtig chatmodel læser anmodningen og anbefaler kompleksiteten. Den koster et ekstra kald (synligt i Forbrug og i sporingen). Et kort spørgsmål kan stadig kræve megen ræsonnering: denne politik ser det.",
         "decision": "En beslutningsmodel (ikke en chatmodel) klassificerer anmodningen. Billigere og hurtigere end en chatmodel."
       },
-      "model": "Model",
-      "modelPlaceholder": "Vælg en model",
       "timeout": "Vent højst (ms)",
-      "moveUp": "Flyt {{name}} op",
-      "moveDown": "Flyt {{name}} ned",
       "combine": "En politik, der fejler eller svarer for sent, udelades: anmodningen fejler aldrig, og uden brugbart svar bruges niveauet baseret på indgående tokener.",
       "mode": "Avanceret tilstand: modellen foreslår værdierne",
       "modeHint": {

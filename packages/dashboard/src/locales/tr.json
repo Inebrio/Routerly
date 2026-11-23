@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Gelişmiş ayarlar",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} saniye önce",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Benim Uygulamam",
         "passthroughPath": "Yol",
         "passthroughPathHint": "İstemcilerin çağırdığı URL'nin bir parçası haline gelir: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Gelişmiş ayarlar",
         "ttftTimeout": "TTFT Zaman Aşımı (ms)",
         "ttftTimeoutHint": "Bir model bu süre içinde ilk yanıt baytını göndermezse, Routerly onu durdurur ve sonraki adayı dener. Akışta ilk parçanın beklenmesini, akış olmadan tüm yanıtın beklenmesini sınırlar. Sağlayıcının aldığı kadar uzun beklemek için 0'a ayarlayın.",
         "ttftTimeoutLocalWarning": "Yerel modeller (Ollama, custom): soğuk başlatma kısa bir zaman aşımını aşabilir ve \"Upstream provider error\" hatasıyla başarısız olabilir. Önerilen: {{recommended}} ms veya daha fazla.",
@@ -3589,11 +3589,6 @@
     "enable": "Çağrı yapılandırmasını etkinleştir",
     "disabled": "Çağrı yapılandırması kapalı. İstekler, istemcinin gönderdiği parametrelerle iletilir.",
     "fromProfile": "Profilden",
-    "tierColumn": "Karmaşıklık",
-    "unset": "Belirtilmedi",
-    "clientPolicy": "İstemcinin değerini değiştir",
-    "keep": "İstemci değerini koru",
-    "override": "Router değeriyle değiştir",
     "mediumFromTokens": "Orta eşiği (giriş tokenleri)",
     "highFromTokens": "Yüksek eşiği (giriş tokenleri)",
     "thresholdsHint": "Tahmini giriş tokenleri orta eşikten aşağıysa düşük karmaşıklık; yüksek eşikten itibaren yüksek. Varsayılanlar için boş bırakın (2000 ve 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Profili düzenle",
-    "clientPolicyHint": "Kapalı: istemcinin zaten gönderdiği değer korunur. Açık: Router değeri onun yerine geçer.",
     "error": {
       "invalid_max_output_tokens": "Maks çıktı tokenleri {{min}} ile {{max}} arasında bir tamsayı olmalıdır.",
       "invalid_thresholds": "Orta eşik, yüksek eşikten daha düşük olmalıdır.",
@@ -3667,12 +3661,7 @@
       "when": "Kısa istekleri ucuz ve hızlı tutmak, uzun veya araç kullanan isteklere daha fazla alan sağlamak için kullanın."
     },
     "howTier": "Her istek tahmini giriş tokenlerine göre bir seviyeye yerleştirilir: Düşük, {{mediumFromTokens}}'in altında; Orta, {{mediumFromTokens}}'ten itibaren (veya araç içeren herhangi bir istek); Yüksek, {{highFromTokens}}'ten itibaren. O seviyenin ayarları çağrıya uygulanır.",
-    "tierRange": {
-      "low": "{{mediumFromTokens}} tokeninin altında, araç yok",
-      "medium": "{{mediumFromTokens}} tokeninden itibaren veya araç ile",
-      "high": "{{highFromTokens}} tokeninden itibaren"
-    },
-    "clientPolicyExample": "Örnek: İstemci max token 1000 gönderiyor ve seviye 512 diyor. Kapalı: 1000 gönderilir (istemci kazanır). Açık: 512 gönderilir (Router kazanır).",
+    "tierRange": {},
     "preview": {
       "title": "Önizleme",
       "tokens": "Örnek isteğin giriş tokenleri",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "istenen çıktı tokenleri"
     },
     "warning": {
-      "low_tier_high_effort": "Düşük seviye Çaba Yüksek istiyor; bu Düşük'ün amacına ters. Bunun kasıtlı olduğunu kontrol edin.",
-      "tier_inverted": "{{setting}}: {{lower}} {{higher}}'den daha yüksek ayarlanmış. Daha küçük istekler, daha büyüklerden daha fazla alıyor. Bunun kasıtlı olduğunu kontrol edin.",
       "values_nothing_to_propose": "{{policy}} gelişmiş modda, fakat hiçbir seviye sütunu değer içermiyor: önerilecek bir şey yok, bu yüzden yalnızca seviyeyi seçer.",
       "values_single_cap": "{{policy}} gelişmiş modda, fakat yalnızca bir seviye Maks çıktı tokenleri ({{value}}) ayarlıyor: model bunu değiştiremez."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Küçük, hızlı bir sohbet modeli isteği okur ve karmaşıklığı önerir. Bir ekstra çağrı maliyeti vardır (Kullanım'da ve izde görünür). Kısa bir soru yine de çok fazla muhakeme gerektirebilir: bu kural bunu görür.",
         "decision": "Bir karar modeli (sohbet modeli değil) isteği sınıflandırır. Sohbet modeline göre daha ucuz ve hızlıdır."
       },
-      "model": "Model",
-      "modelPlaceholder": "Bir model seçin",
       "timeout": "En fazla bekle (ms)",
-      "moveUp": "{{name}} öğesini yukarı taşı",
-      "moveDown": "{{name}} öğesini aşağı taşı",
       "combine": "Başarısız olan veya çok geç yanıt veren bir kural dışlanır: istek hiçbir zaman başarısız olmaz ve kullanılabilir cevap yoksa giriş-token seviyesi kullanılır.",
       "mode": "Gelişmiş mod: model değerleri önerir",
       "modeHint": {

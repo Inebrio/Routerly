@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Əlavə parametrlər",
     "readOnlyNotice": "Bunu görə bilərsiniz, amma dəyişdirə bilməzsiniz: bu, {{permission}} icazəsini tələb edir.",
     "time": {
       "secondsAgo": "{{count}} saniyə əvvəl",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Mənim Tətbiqim",
         "passthroughPath": "Yol",
         "passthroughPathHint": "Müşterilerin çağırdığı URL'nin bir hissəsi olur: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Əlavə parametrlər",
         "ttftTimeout": "TTFT Zaman Aşımı (ms)",
         "ttftTimeoutHint": "Model bu vaxt ərzində ilk cavab baytını göndərmirsə, Routerly onu ləğv edir və növbəti namizədi sınayır. Axınla ilk hissənin gözləməsini, axınsız isə bütün cavabın gözləməsini məhdudlaşdırır. Provayderin istədiyi qədər gözləmək üçün 0-a təyin edin.",
         "ttftTimeoutLocalWarning": "Lokal modellər (Ollama, custom): soyuq başlanğıc qısa vaxt aşımını keçə və \"Upstream provider error\" xətası ilə uğursuz ola bilər. Tövsiyə olunur: {{recommended}} ms və ya daha çox.",
@@ -3588,11 +3588,6 @@
     "enable": "Çağrı konfiqurasiyasını aktiv et",
     "disabled": "Çağrı konfiqurasiyası deaktivdir. Sorğular müştərinin göndərdiyi parametrlərlə irəli göndərilir.",
     "fromProfile": "Profildən",
-    "tierColumn": "Çətinlik",
-    "unset": "Təyin edilməyib",
-    "clientPolicy": "Müştərinin dəyərini əvəz et",
-    "keep": "Müştərinin dəyərini saxla",
-    "override": "Router dəyəri ilə əvəz et",
     "mediumFromTokens": "Orta üçün (giriş tokenləri)",
     "highFromTokens": "Yüksək üçün (giriş tokenləri)",
     "thresholdsHint": "Təxminən giriş tokenləri orta həddin altında olduqda çətinlik Aşağıdır; yüksək hədddən etibarən Yüksəkdir. Varsayılanlar üçün boş buraxın (2000 və 16000).",
@@ -3651,7 +3646,6 @@
       }
     },
     "editProfile": "Profili redaktə et",
-    "clientPolicyHint": "Qapalı: müştərinin artıq göndərdiyi dəyər saxlanılır. Açıq: router dəyəri onu əvəz edir.",
     "error": {
       "invalid_max_output_tokens": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında tam ədəd olmalıdır.",
       "invalid_thresholds": "Orta hədd yüksək hədddən aşağı olmalıdır.",
@@ -3666,12 +3660,7 @@
       "when": "Qısa sorğuları ucuz və sürətli saxlamaq, uzun və ya alət istifadə edən sorğulara daha çox məkan vermək üçün istifadə edin."
     },
     "howTier": "Hər sorğu təxmin edilən giriş tokenlərinə əsasən bir səviyyəyə yerləşdirilir: Aşağı {{mediumFromTokens}}-dan aşağı, Orta {{mediumFromTokens}}-dan (və ya alətlərlə olan hər sorğu), Yüksək {{highFromTokens}}-dan. Həmin səviyyənin ayarları çağırışa tətbiq edilir.",
-    "tierRange": {
-      "low": "{{mediumFromTokens}} tokenindən aşağı, alətlər yoxdur",
-      "medium": "{{mediumFromTokens}} tokenindən etibarən, və ya alətlərlə",
-      "high": "{{highFromTokens}} tokenindən etibarən"
-    },
-    "clientPolicyExample": "Nümunə: müştəri max tokens 1000 göndərir və səviyyə 512 deyir. Qapalı: 1000 göndərilir (müştəri qalib gəlir). Açıq: 512 göndərilir (router qalib gəlir).",
+    "tierRange": {},
     "preview": {
       "title": "Önizləmə",
       "tokens": "Nümunə sorğunun giriş tokenləri",
@@ -3685,8 +3674,6 @@
       "outputTokensUnit": "istənən çıxış tokenləri"
     },
     "warning": {
-      "low_tier_high_effort": "Aşağı səviyyə Səy Yüksək tələb edir ki, bu da Aşağı səviyyənin məqsədinə ziddir. Bunun nəzərdə tutulduğundan əmin olun.",
-      "tier_inverted": "{{setting}}: {{lower}} {{higher}}-dən daha yüksək təyin edilib. Daha kiçik sorğular daha böyüklərdən daha çox alır. Bunun nəzərdə tutulduğundan əmin olun.",
       "values_nothing_to_propose": "{{policy}} qabaqcıl rejimdedir, amma heç bir səviyyə sütununda dəyər yoxdur: təklif edəcək heç nə yoxdur, ona görə yalnız səviyyəni seçir.",
       "values_single_cap": "{{policy}} qabaqcıl rejimdedir, amma yalnız bir səviyyə Maksimum çıxış tokenləri təyin edir ({{value}}): model onu dəyişdirə bilməz."
     },
@@ -3705,11 +3692,7 @@
         "llm": "Sorğunu oxuyan və çətinliyi tövsiyə edən kiçik, sürətli chat modelidir. Bir əlavə çağırış tələb edir (İstifadədə və izdə görünür). Qısa sual da çox düşüncə tələb edə bilər: bu siyasət bunu görür.",
         "decision": "Qərar modeli (chat modeli deyil) sorğunu təsnif edir. Chat modelindən daha ucuz və sürətlidir."
       },
-      "model": "Model",
-      "modelPlaceholder": "Bir model seçin",
       "timeout": "Ən çox gözləmə (ms)",
-      "moveUp": "{{name}}-i yuxarı apar",
-      "moveDown": "{{name}}-i aşağı apar",
       "combine": "Uğursuz olan və ya həddən gec cavab verən siyasət çıxarılır: sorğu heç vaxt uğursuz sayılmır və istifadə edilə biləcək cavab yoxdursa giriş-token səviyyəsi istifadə olunur.",
       "mode": "Qabaqcıl rejim: model dəyərləri təklif edir",
       "modeHint": {

@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Pengaturan lanjutan",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} detik yang lalu",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Aplikasi Saya",
         "passthroughPath": "Jalur",
         "passthroughPathHint": "Menjadi bagian dari URL yang dipanggil klien: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Pengaturan lanjutan",
         "ttftTimeout": "Batas Waktu TTFT (ms)",
         "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly membatalkannya dan mencoba kandidat berikutnya. Dengan streaming membatasi waktu tunggu bagian pertama; tanpa streaming membatasi waktu tunggu seluruh respons. Tetapkan ke 0 untuk menunggu penyedia selama yang diperlukan.",
         "ttftTimeoutLocalWarning": "Model lokal (Ollama, custom): cold start dapat melebihi batas waktu yang singkat dan gagal dengan \"Upstream provider error\". Disarankan: {{recommended}} ms atau lebih.",
@@ -3589,11 +3589,6 @@
     "enable": "Aktifkan konfigurasi panggilan",
     "disabled": "Konfigurasi panggilan nonaktif. Permintaan diteruskan dengan parameter yang dikirim klien.",
     "fromProfile": "Dari profil",
-    "tierColumn": "Kompleksitas",
-    "unset": "Belum diatur",
-    "clientPolicy": "Ganti nilai klien untuk",
-    "keep": "Pertahankan nilai klien",
-    "override": "Timpa dengan nilai Router",
     "mediumFromTokens": "Sedang dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
     "thresholdsHint": "Perkiraan token input di bawah ambang Sedang adalah kompleksitas Rendah; dari ambang Tinggi adalah Tinggi. Biarkan kosong untuk nilai default (2000 dan 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Sunting profil",
-    "clientPolicyHint": "Nonaktif: nilai yang sudah dikirim klien dipertahankan. Aktif: nilai Router menggantikannya.",
     "error": {
       "invalid_max_output_tokens": "Maks token keluaran harus bilangan bulat antara {{min}} dan {{max}}.",
       "invalid_thresholds": "Ambang Sedang harus lebih rendah dari ambang Tinggi.",
@@ -3667,12 +3661,7 @@
       "when": "Gunakan untuk menjaga agar permintaan pendek murah dan cepat, dan memberi permintaan panjang atau yang menggunakan alat lebih banyak ruang."
     },
     "howTier": "Setiap permintaan ditempatkan dalam tingkat berdasarkan perkiraan token input: Rendah di bawah {{mediumFromTokens}}, Sedang dari {{mediumFromTokens}} (atau permintaan mana pun dengan alat), Tinggi dari {{highFromTokens}}. Pengaturan tingkat tersebut diterapkan pada panggilan.",
-    "tierRange": {
-      "low": "Di bawah {{mediumFromTokens}} token, tanpa alat",
-      "medium": "Dari {{mediumFromTokens}} token, atau dengan alat",
-      "high": "Dari {{highFromTokens}} token"
-    },
-    "clientPolicyExample": "Contoh: klien mengirim maks token 1000 dan tingkat menyatakan 512. Nonaktif: 1000 dikirim (klien menang). Aktif: 512 dikirim (Router menang).",
+    "tierRange": {},
     "preview": {
       "title": "Pratinjau",
       "tokens": "Token input dari contoh permintaan",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "token keluaran yang diminta"
     },
     "warning": {
-      "low_tier_high_effort": "Tingkat Rendah meminta Upaya Tinggi, yang berlawanan dengan maksud Tingkat Rendah. Periksa apakah ini memang diinginkan.",
-      "tier_inverted": "{{setting}}: {{lower}} diatur lebih tinggi daripada {{higher}}. Permintaan yang lebih kecil mendapatkan lebih daripada yang lebih besar. Periksa apakah ini dimaksudkan.",
       "values_nothing_to_propose": "{{policy}} dalam mode lanjutan, tetapi tidak ada kolom tingkat yang memiliki nilai: tidak ada yang dapat diusulkan, jadi hanya memilih tingkat.",
       "values_single_cap": "{{policy}} dalam mode lanjutan, tetapi hanya satu tingkat yang menetapkan maks token keluaran ({{value}}): model tidak dapat mengubahnya."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Model obrolan kecil dan cepat membaca permintaan dan merekomendasikan kompleksitas. Ini memerlukan satu panggilan tambahan (terlihat di Penggunaan dan di jejak). Pertanyaan singkat masih bisa membutuhkan banyak penalaran: kebijakan ini melihat itu.",
         "decision": "Model keputusan (bukan model obrolan) mengklasifikasikan permintaan. Lebih murah dan lebih cepat daripada model obrolan."
       },
-      "model": "Model",
-      "modelPlaceholder": "Pilih model",
       "timeout": "Tunggu paling lama (ms)",
-      "moveUp": "Pindahkan {{name}} ke atas",
-      "moveDown": "Pindahkan {{name}} ke bawah",
       "combine": "Kebijakan yang gagal atau menjawab terlambat dikecualikan: permintaan tidak pernah gagal, dan tanpa jawaban yang dapat digunakan, tingkat token input digunakan.",
       "mode": "Mode lanjutan: model mengusulkan nilai",
       "modeHint": {

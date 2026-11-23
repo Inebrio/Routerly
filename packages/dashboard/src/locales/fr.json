@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Paramètres avancés",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} seconde",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Mon app",
         "passthroughPath": "Chemin",
         "passthroughPathHint": "Devient partie de l'URL appelée par les clients : <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Paramètres avancés",
         "ttftTimeout": "Délai d'attente TTFT (ms)",
         "ttftTimeoutHint": "Si un modèle n'envoie pas le premier octet de réponse dans ce délai, Routerly l'abandonne et essaie le candidat suivant. En streaming, il limite l'attente du premier fragment ; sans streaming, l'attente de la réponse complète. Définissez-le à 0 pour attendre aussi longtemps que le fournisseur.",
         "ttftTimeoutLocalWarning": "Modèles locaux (Ollama, custom) : un démarrage à froid peut dépasser un délai court et échouer avec \"Upstream provider error\". Recommandé : {{recommended}} ms ou plus.",
@@ -3589,11 +3589,6 @@
     "enable": "Activer la Configuration de l'appel",
     "disabled": "La Configuration de l'appel est désactivée. Les requêtes sont transmises avec les paramètres envoyés par le client.",
     "fromProfile": "Depuis le profil",
-    "tierColumn": "Complexité",
-    "unset": "Non défini",
-    "clientPolicy": "Remplacer la valeur du client pour",
-    "keep": "Conserver la valeur du client",
-    "override": "Remplacer par la valeur du routeur",
     "mediumFromTokens": "Moyenne à partir de (jetons d'entrée)",
     "highFromTokens": "Élevée à partir de (jetons d'entrée)",
     "thresholdsHint": "Les jetons d'entrée estimés en dessous du seuil moyen sont de faible complexité ; à partir du seuil élevé ils sont élevés. Laissez vide pour les valeurs par défaut (2000 et 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Modifier le profil",
-    "clientPolicyHint": "Désactivé : une valeur déjà envoyée par le client est conservée. Activé : la valeur du routeur la remplace.",
     "error": {
       "invalid_max_output_tokens": "Jetons max en sortie doit être un entier entre {{min}} et {{max}}.",
       "invalid_thresholds": "Le seuil moyen doit être inférieur au seuil élevé.",
@@ -3667,12 +3661,7 @@
       "when": "Utilisez-la pour garder les requêtes courtes bon marché et rapides, et donner aux requêtes longues ou utilisant des outils plus d'espace."
     },
     "howTier": "Chaque requête est placée dans un niveau selon ses jetons d'entrée estimés : Faible en dessous de {{mediumFromTokens}}, Moyenne à partir de {{mediumFromTokens}} (ou toute requête utilisant des outils), Élevée à partir de {{highFromTokens}}. Les paramètres de ce niveau sont appliqués à l'appel.",
-    "tierRange": {
-      "low": "En dessous de {{mediumFromTokens}} jetons, sans outils",
-      "medium": "À partir de {{mediumFromTokens}} jetons, ou avec outils",
-      "high": "À partir de {{highFromTokens}} jetons"
-    },
-    "clientPolicyExample": "Exemple : le client envoie max tokens 1000 et le niveau indique 512. Désactivé : 1000 est envoyé (le client gagne). Activé : 512 est envoyé (le routeur gagne).",
+    "tierRange": {},
     "preview": {
       "title": "Aperçu",
       "tokens": "Jetons d'entrée de la requête exemple",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "jetons de sortie demandés"
     },
     "warning": {
-      "low_tier_high_effort": "Le niveau Faible demande Effort Élevée, ce qui est contraire à l'objectif du niveau Faible. Vérifiez que c'est intentionnel.",
-      "tier_inverted": "{{setting}} : {{lower}} est fixé plus haut que {{higher}}. Les requêtes plus petites reçoivent plus que les plus grandes. Vérifiez que c'est intentionnel.",
       "values_nothing_to_propose": "{{policy}} est en mode avancé, mais aucune colonne de niveau n'a de valeur : il n'y a rien à proposer, donc elle ne choisit que le niveau.",
       "values_single_cap": "{{policy}} est en mode avancé, mais un seul niveau définit Jetons max en sortie ({{value}}) : le modèle ne peut pas le modifier."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Un petit modèle de chat rapide lit la requête et recommande la complexité. Il coûte un appel supplémentaire (visible dans Utilisation et dans la trace). Une courte question peut néanmoins nécessiter beaucoup de raisonnement : cette politique le voit.",
         "decision": "Un modèle de décision (pas un modèle de chat) classifie la requête. Moins cher et plus rapide qu'un modèle de chat."
       },
-      "model": "Modèle",
-      "modelPlaceholder": "Choisissez un modèle",
       "timeout": "Attendre au maximum (ms)",
-      "moveUp": "Monter {{name}}",
-      "moveDown": "Descendre {{name}}",
       "combine": "Une politique qui échoue ou répond trop tard est exclue : la requête n'est jamais échouée, et sans réponse exploitable le niveau basé sur les jetons d'entrée est utilisé.",
       "mode": "Mode avancé : le modèle propose les valeurs",
       "modeHint": {

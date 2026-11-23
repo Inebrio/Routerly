@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Mipangilio ya zamani",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "Sekunde {{count}} iliyopita",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Programu Yangu",
         "passthroughPath": "Njia",
         "passthroughPathHint": "Inakuwa sehemu ya URL inayoitwa na wateja: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Mipangilio ya zamani",
         "ttftTimeout": "TTFT Wakati wa Mwisho (ms)",
         "ttftTimeoutHint": "Kama modeli haitumi byte ya kwanza ya jibu katika wakati huu, Routerly inaacha na kujaribu wagombea wajao. Kwa utiririshaji hupunguza muda wa kusubiri sehemu ya kwanza; bila utiririshaji hupunguza muda wa kusubiri jibu zima. Weka kwenye 0 kusubiri kama mtoa huduma anachukua.",
         "ttftTimeoutLocalWarning": "Miundo ya ndani (Ollama, custom): uanzishaji baridi unaweza kuzidi muda mfupi wa kusubiri na kushindwa kwa \"Upstream provider error\". Inapendekezwa: {{recommended}} ms au zaidi.",
@@ -3589,11 +3589,6 @@
     "enable": "Washa usanidi wa simu",
     "disabled": "Usanidi wa simu umezimwa. Maombi yanapelekwa mbele kwa vigezo ambavyo mteja alivituma.",
     "fromProfile": "Kutoka kwa wasifu",
-    "tierColumn": "Ugumu",
-    "unset": "Haijawekwa",
-    "clientPolicy": "Badilisha thamani ya mteja kwa",
-    "keep": "Weka thamani ya mteja",
-    "override": "Badilisha na thamani ya Router",
     "mediumFromTokens": "Kati kuanzia (tokeni za ingizo)",
     "highFromTokens": "Juu kuanzia (tokeni za ingizo)",
     "thresholdsHint": "Tokeni za ingizo zilizokadiriwa chini ya kizingiti cha Kati ni ugumu Chini; kuanzia kizingiti cha Juu ni Juu. Acha tupu kwa chaguo-msingi (2000 na 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Hariri wasifu",
-    "clientPolicyHint": "Zima: thamani ambayo mteja tayari ametuma inahifadhiwa. Washa: thamani ya Router inachukua nafasi yake.",
     "error": {
       "invalid_max_output_tokens": "Max tokeo la tokeni lazima iwe nambari kamili kati ya {{min}} na {{max}}.",
       "invalid_thresholds": "Kizingiti cha Kati lazima kiwe chini kuliko kizingiti cha Juu.",
@@ -3667,12 +3661,7 @@
       "when": "Tumia kuweka maombi mafupi yenye gharama nafuu na haraka, na kutoa nafasi zaidi kwa maombi marefu au yanayotumia zana."
     },
     "howTier": "Kila ombi linawekwa katika ngazi kulingana na tokeni za ingizo zilizokadiriwa: Chini chini ya {{mediumFromTokens}}, Kati kuanzia {{mediumFromTokens}} (au ombi lolote lenye zana), Juu kuanzia {{highFromTokens}}. Mipangilio ya ngazi hiyo inatumika kwa simu.",
-    "tierRange": {
-      "low": "Chini ya {{mediumFromTokens}} tokeni, hakuna zana",
-      "medium": "Kuanzia {{mediumFromTokens}} tokeni, au ikiwa kuna zana",
-      "high": "Kuanzia {{highFromTokens}} tokeni"
-    },
-    "clientPolicyExample": "Mfano: mteja anatuma Max tokeo la tokeni 1000 na ngazi inasema 512. Zima: 1000 inatumwa (mteja anashinda). Washa: 512 inatumwa (Router anashinda).",
+    "tierRange": {},
     "preview": {
       "title": "Mapitio",
       "tokens": "Tokeni za ingizo za ombi la mfano",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "tokeni za pato zilizotakiwa"
     },
     "warning": {
-      "low_tier_high_effort": "Ngazi Chini inaomba Jitihada Juu, ambayo ni kinyume na kusudi la Chini. Hakikisha hili ndilo lililokusudiwa.",
-      "tier_inverted": "{{setting}}: {{lower}} imewekwa juu kuliko {{higher}}. Maombi madogo yanapata zaidi kuliko makubwa. Hakikisha hili ndilo lililokusudiwa.",
       "values_nothing_to_propose": "{{policy}} iko katika hali ya juu, lakini hakuna safu ya ngazi yenye thamani: hakuna la kupendekeza, kwa hivyo inachagua ngazi tu.",
       "values_single_cap": "{{policy}} iko katika hali ya juu, lakini ngazi moja tu imeweka Max tokeo la tokeni ({{value}}): modeli haiwezi kuibadilisha."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Modeli ndogo ya mazungumzo, haraka, husoma ombi na kupendekeza ugumu. Inagharimu simu moja ya ziada (inaonekana katika Matumizi na katika kiingizo cha ufuatiliaji). Swali fupi bado linaweza kuhitaji fikra nyingi: sera hii inaona hilo.",
         "decision": "Modeli ya uamuzi (si modeli ya mazungumzo) inaainisha ombi. Nafuu na haraka kuliko modeli ya mazungumzo."
       },
-      "model": "Modeli",
-      "modelPlaceholder": "Chagua modeli",
       "timeout": "Subiri kwa muda wa juu (ms)",
-      "moveUp": "Hamisha {{name}} juu",
-      "moveDown": "Hamisha {{name}} chini",
       "combine": "Sera inayoshindwa au kujibu kuchelewa imeachwa nje: ombi halatupwi kamwe, na bila jibu linalotumika ngazi ya tokeni za ingizo inatumika.",
       "mode": "Hali ya juu: modeli inapendekeza thamani",
       "modeHint": {

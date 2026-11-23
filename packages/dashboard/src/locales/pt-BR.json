@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Configurações avançadas",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "há {{count}} segundo",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Meu App",
         "passthroughPath": "Caminho",
         "passthroughPathHint": "Torna-se parte da URL chamada pelos clientes: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Configurações avançadas",
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Se um modelo não enviar o primeiro byte de resposta dentro deste tempo, Routerly o interrompe e tenta o próximo candidato. Com streaming limita a espera pelo primeiro trecho; sem streaming limita a espera pela resposta completa. Defina para 0 para esperar o tempo que o provedor levar.",
         "ttftTimeoutLocalWarning": "Modelos locais (Ollama, custom): uma inicialização a frio pode exceder um timeout curto e falhar com \"Upstream provider error\". Recomendado: {{recommended}} ms ou mais.",
@@ -3589,11 +3589,6 @@
     "enable": "Habilitar configuração da chamada",
     "disabled": "A configuração da chamada está desativada. As requisições são encaminhadas com os parâmetros enviados pelo cliente.",
     "fromProfile": "Do perfil",
-    "tierColumn": "Complexidade",
-    "unset": "Não definido",
-    "clientPolicy": "Substituir o valor do cliente para",
-    "keep": "Manter valor do cliente",
-    "override": "Substituir pelo valor do Router",
     "mediumFromTokens": "Média a partir de (tokens de entrada)",
     "highFromTokens": "Alta a partir de (tokens de entrada)",
     "thresholdsHint": "Tokens de entrada estimados abaixo do limite Média são considerados de complexidade Baixa; a partir do limite Alta são considerados de complexidade Alta. Deixe vazio para os padrões (2000 e 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Editar perfil",
-    "clientPolicyHint": "Desligado: um valor que o cliente já envia é mantido. Ligado: o valor do Router o substitui.",
     "error": {
       "invalid_max_output_tokens": "Máx. de tokens de saída deve ser um inteiro entre {{min}} e {{max}}.",
       "invalid_thresholds": "O limite Média deve ser menor que o limite Alta.",
@@ -3667,12 +3661,7 @@
       "when": "Use‑o para manter requisições curtas econômicas e rápidas, e para dar mais espaço a requisições longas ou que usam ferramentas."
     },
     "howTier": "Cada requisição é colocada em um nível a partir da estimativa de tokens de entrada: Baixa abaixo de {{mediumFromTokens}}, Média a partir de {{mediumFromTokens}} (ou qualquer requisição com ferramentas), Alta a partir de {{highFromTokens}}. As configurações desse nível são aplicadas à chamada.",
-    "tierRange": {
-      "low": "Abaixo de {{mediumFromTokens}} tokens, sem ferramentas",
-      "medium": "A partir de {{mediumFromTokens}} tokens, ou com ferramentas",
-      "high": "A partir de {{highFromTokens}} tokens"
-    },
-    "clientPolicyExample": "Exemplo: o cliente envia Máx. de tokens 1000 e o nível diz 512. Desligado: 1000 é enviado (o cliente vence). Ligado: 512 é enviado (o Router vence).",
+    "tierRange": {},
     "preview": {
       "title": "Visualização",
       "tokens": "Tokens de entrada da requisição de exemplo",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "tokens de saída solicitados"
     },
     "warning": {
-      "low_tier_high_effort": "O nível Baixa pede Esforço Alta, o que é o oposto do objetivo do nível Baixa. Verifique se isso é intencional.",
-      "tier_inverted": "{{setting}}: {{lower}} está definido maior que {{higher}}. Requisições menores recebem mais do que as maiores. Verifique se isso é intencional.",
       "values_nothing_to_propose": "{{policy}} está em modo avançado, mas nenhuma coluna de nível tem um valor: não há nada a propor, então ela apenas escolhe o nível.",
       "values_single_cap": "{{policy}} está em modo avançado, mas apenas um nível define Máx. de tokens de saída ({{value}}): o modelo não pode alterá‑lo."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Um modelo de chat pequeno e rápido lê a requisição e recomenda a complexidade. Custa uma chamada extra (visível em Uso e no rastreio). Uma pergunta curta ainda pode precisar de muito raciocínio: esta política percebe isso.",
         "decision": "Um modelo de decisão (não um modelo de chat) classifica a requisição. Mais barato e mais rápido que um modelo de chat."
       },
-      "model": "Modelo",
-      "modelPlaceholder": "Escolha um modelo",
       "timeout": "Aguardar no máximo (ms)",
-      "moveUp": "Mover {{name}} para cima",
-      "moveDown": "Mover {{name}} para baixo",
       "combine": "Uma política que falha ou responde com atraso é desconsiderada: a requisição nunca é abortada, e sem resposta utilizável é usado o nível de tokens de entrada.",
       "mode": "Modo avançado: o modelo propõe os valores",
       "modeHint": {

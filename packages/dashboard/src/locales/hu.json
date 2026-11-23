@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Speciális beállítások",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} másodperccel ezelőtt",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Saját Alkalmazás",
         "passthroughPath": "Elérési út",
         "passthroughPathHint": "Az ügyfelek által meghívott URL része lesz: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Speciális beállítások",
         "ttftTimeout": "TTFT Időkorlát (ms)",
         "ttftTimeoutHint": "Ha egy modell nem küldi az első válaszhelyét ezen időn belül, a Routerly leállítja és próbálja meg a következő jelöltet. Streamelésnél az első rész várakozását korlátozza, streamelés nélkül a teljes válaszét. Állítsa 0-ra, hogy egy olyan hosszú ideig várakozzon, ahogy a szolgáltató végez.",
         "ttftTimeoutLocalWarning": "Helyi modellek (Ollama, custom): a hidegindítás túllépheti a rövid időkorlátot, és \"Upstream provider error\" hibával meghiúsulhat. Ajánlott: {{recommended}} ms vagy több.",
@@ -3589,11 +3589,6 @@
     "enable": "Hívás konfiguráció engedélyezése",
     "disabled": "A hívás konfiguráció ki van kapcsolva. A kérések a kliens által küldött paraméterekkel továbbításra kerülnek.",
     "fromProfile": "Profilból",
-    "tierColumn": "Összetettség",
-    "unset": "Nincs beállítva",
-    "clientPolicy": "A kliens értékének felülírása",
-    "keep": "Kliens érték megtartása",
-    "override": "Felülírás Router értékével",
     "mediumFromTokens": "Közepes innen (bemeneti tokenek)",
     "highFromTokens": "Magas innen (bemeneti tokenek)",
     "thresholdsHint": "A becsült bemeneti tokenek a közepes küszöb alatt alacsony összetettségűnek számítanak; a magas küszöbtől magasnak. Hagyja üresen az alapértelmezett értékekhez (2000 és 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Profil szerkesztése",
-    "clientPolicyHint": "Ki: a kliens által már küldött érték megmarad. Be: a Router értéke felülírja.",
     "error": {
       "invalid_max_output_tokens": "A Maximális kimeneti tokenek értéke egész szám kell legyen {{min}} és {{max}} között.",
       "invalid_thresholds": "A közepes küszöbnek kisebbnek kell lennie, mint a magas küszöb.",
@@ -3667,12 +3661,7 @@
       "when": "Használja rövid kérések olcsón és gyorsan tartására, valamint hogy a hosszú vagy eszközöket használó kéréseknek több helyet biztosítson."
     },
     "howTier": "Minden kérés egy szintbe kerül a becsült bemeneti tokenek alapján: Alacsony a {{mediumFromTokens}} alatt, Közepes a {{mediumFromTokens}}-től (vagy bármely eszközt használó kérés), Magas a {{highFromTokens}}-től. Az adott szint beállításai kerülnek alkalmazásra a hívásnál.",
-    "tierRange": {
-      "low": "{{mediumFromTokens}} token alatt, eszközök nélkül",
-      "medium": "{{mediumFromTokens}} tokentől, vagy eszközökkel",
-      "high": "{{highFromTokens}} tokentől"
-    },
-    "clientPolicyExample": "Példa: a kliens 1000-et kér a Maximális kimeneti tokenekből, a szint pedig 512-t mond. Ki: 1000 kerül elküldésre (a kliens nyer). Be: 512 kerül elküldésre (a Router nyer).",
+    "tierRange": {},
     "preview": {
       "title": "Előnézet",
       "tokens": "A példakérés bemeneti tokenjei",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "kért kimeneti tokenek"
     },
     "warning": {
-      "low_tier_high_effort": "Az Alacsony szint Erőfeszítésként Magast kér, ami ellentétes azzal, amire az Alacsony szint való. Ellenőrizze, hogy ez szándékos-e.",
-      "tier_inverted": "{{setting}}: a(z) {{lower}} magasabbra van állítva, mint a(z) {{higher}}. A kisebb kérések többet kapnak, mint a nagyobbak. Ellenőrizze, hogy ez szándékos-e.",
       "values_nothing_to_propose": "{{policy}} irányelv haladó módban van, de egyetlen szint oszlopban sincs érték: nincs mit javasolni, így csak a szintet választja.",
       "values_single_cap": "{{policy}} irányelv haladó módban van, de csak egy szint állít be Maximális kimeneti tokeneket ({{value}}): a modell nem tudja megváltoztatni."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Egy kis, gyors csevegő modell elolvassa a kérést és ajánlja az összetettséget. Ez egy extra hívást jelent (látható a Használatban és a nyomkövetésben). Egy rövid kérdésnek mégis sok gondolkodásra lehet szüksége: ezt ez az irányelv érzékeli.",
         "decision": "Egy döntési modell (nem csevegő modell) osztályozza a kérést. Olcsóbb és gyorsabb, mint a csevegő modell."
       },
-      "model": "Modell",
-      "modelPlaceholder": "Válasszon modellt",
       "timeout": "Maximum várakozás (ms)",
-      "moveUp": "{{name}} feljebb mozgatása",
-      "moveDown": "{{name}} lejjebb mozgatása",
       "combine": "Egy olyan irányelv, amely hibázik vagy túl későn válaszol, ki lesz hagyva: a kérés soha nem lesz sikertelen, és ha nincs használható válasz, a bemeneti-token szerinti szintet használjuk.",
       "mode": "Haladó mód: a modell javasolja az értékeket",
       "modeHint": {

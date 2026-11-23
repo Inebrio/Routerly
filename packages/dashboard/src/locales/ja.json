@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "詳細設定",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}}秒前",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "マイアプリ",
         "passthroughPath": "パス",
         "passthroughPathHint": "クライアントが呼び出すURLの一部になります: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "詳細設定",
         "ttftTimeout": "TTFTタイムアウト(ms)",
         "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。ストリーミングでは最初のチャンクまでの待機時間を、非ストリーミングではレスポンス全体の待機時間を制限します。0に設定するとプロバイダーが費やす時間までを待機します。",
         "ttftTimeoutLocalWarning": "ローカルモデル（Ollama、custom）：コールドスタートは短いタイムアウトを超えることがあり、\"Upstream provider error\" で失敗します。推奨：{{recommended}} ms 以上。",
@@ -3589,11 +3589,6 @@
     "enable": "呼び出し設定を有効にする",
     "disabled": "呼び出し設定はオフです。リクエストはクライアントが送信したパラメータのまま転送されます。",
     "fromProfile": "プロファイルから",
-    "tierColumn": "複雑さ",
-    "unset": "未設定",
-    "clientPolicy": "クライアントの値を置き換える",
-    "keep": "クライアントの値を維持",
-    "override": "Routerの値で上書き",
     "mediumFromTokens": "中（入力トークンから）",
     "highFromTokens": "高（入力トークンから）",
     "thresholdsHint": "推定入力トークンが中の閾値未満は低と見なされ、中の閾値以上かつ高の閾値未満は中、高の閾値以上は高と見なされます。デフォルト（2000および16000）のままにするには空欄にしてください。",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "プロファイルを編集",
-    "clientPolicyHint": "オフ: クライアントが既に送信した値が維持されます。オン: Routerの値で置き換えられます。",
     "error": {
       "invalid_max_output_tokens": "最大出力トークンは{{min}}から{{max}}までの整数でなければなりません。",
       "invalid_thresholds": "中の閾値は高の閾値より小さくなければなりません。",
@@ -3667,12 +3661,7 @@
       "when": "短いリクエストは安価かつ高速にし、長いリクエストやツールを使うリクエストにはより余裕を与えるために使用してください。"
     },
     "howTier": "各リクエストは推定入力トークン数に基づいて階層に分類されます: 低は{{mediumFromTokens}}未満、 中は{{mediumFromTokens}}以上（またはツールを使用するリクエスト）、 高は{{highFromTokens}}以上。その階層の設定が呼び出しに適用されます。",
-    "tierRange": {
-      "low": "{{mediumFromTokens}}トークン未満、ツールなし",
-      "medium": "{{mediumFromTokens}}トークン以上、またはツールあり",
-      "high": "{{highFromTokens}}トークン以上"
-    },
-    "clientPolicyExample": "例: クライアントが max_tokens 1000 を送信し、階層が 512 を指定している場合。オフ: 1000 が送信されます（クライアントが優先）。オン: 512 が送信されます（Routerが優先）。",
+    "tierRange": {},
     "preview": {
       "title": "プレビュー",
       "tokens": "例のリクエストの入力トークン",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "要求された出力トークン"
     },
     "warning": {
-      "low_tier_high_effort": "階層 低 が推論強度 高 を要求しています。これは低階層の目的と逆です。意図した設定か確認してください。",
-      "tier_inverted": "{{setting}}: {{lower}} が {{higher}} より高く設定されています。小さいリクエストが大きいリクエストより多く受け取ることになります。意図した設定か確認してください。",
       "values_nothing_to_propose": "{{policy}} は詳細モードですが、どの階層列にも値が設定されていません: 提案できるものがないため、階層のみを選びます。",
       "values_single_cap": "{{policy}} は詳細モードですが、最大出力トークンを設定している階層が1つだけです（{{value}}）。モデルはこれを変更できません。"
     },
@@ -3706,11 +3693,7 @@
         "llm": "小型で高速なチャットモデルがリクエストを読み、複雑さを推奨します。追加の呼び出しが1回発生します（使用状況とトレースで確認できます）。短い質問でも多くの推論を必要とする場合があり、この方針はそれを検出します。",
         "decision": "判定モデル（チャットモデルではない）がリクエストを分類します。チャットモデルより安価で高速です。"
       },
-      "model": "モデル",
-      "modelPlaceholder": "モデルを選択",
       "timeout": "最大待機時間（ms）",
-      "moveUp": "{{name}} を上に移動",
-      "moveDown": "{{name}} を下に移動",
       "combine": "失敗するか回答が遅れた方針は除外されます: リクエストが失敗することはなく、使用可能な回答がなければ入力トークンに基づく階層が使用されます。",
       "mode": "詳細モード: モデルが値を提案します",
       "modeHint": {

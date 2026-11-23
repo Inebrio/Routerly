@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Pengaturan lanjutan",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} detik lalu",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Aplikasi Saya",
         "passthroughPath": "Laluan",
         "passthroughPathHint": "Menjadi sebahagian daripada URL yang dipanggil pelanggan: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Pengaturan lanjutan",
         "ttftTimeout": "Timeout TTFT (ms)",
         "ttftTimeoutHint": "Jika model tidak mengirim byte respons pertama dalam waktu ini, Routerly menghentikannya dan mencoba kandidat berikutnya. Dengan penstriman ia mengehadkan masa menunggu bahagian pertama; tanpa penstriman ia mengehadkan masa menunggu keseluruhan respons. Atur ke 0 untuk menunggu selama penyedia.",
         "ttftTimeoutLocalWarning": "Model tempatan (Ollama, custom): permulaan sejuk boleh melebihi had masa yang pendek dan gagal dengan \"Upstream provider error\". Disyorkan: {{recommended}} ms atau lebih.",
@@ -3589,11 +3589,6 @@
     "enable": "Aktifkan konfigurasi panggilan",
     "disabled": "Konfigurasi panggilan dimatikan. Permintaan diteruskan dengan parameter yang dihantar oleh klien.",
     "fromProfile": "Dari profil",
-    "tierColumn": "Kerumitan",
-    "unset": "Belum ditetapkan",
-    "clientPolicy": "Gantikan nilai klien untuk",
-    "keep": "Pertahankan nilai klien",
-    "override": "Gantikan dengan nilai Router",
     "mediumFromTokens": "Sederhana dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
     "thresholdsHint": "Token input dianggarkan di bawah ambang Sederhana adalah kerumitan Rendah; dari ambang Tinggi adalah kerumitan Tinggi. Biarkan kosong untuk nilai lalai (2000 dan 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Sunting profil",
-    "clientPolicyHint": "Dimatikan: nilai yang sudah dihantar oleh klien dikekalkan. Diaktifkan: nilai Router menggantikannya.",
     "error": {
       "invalid_max_output_tokens": "Token output maksimum mesti nombor bulat antara {{min}} dan {{max}}.",
       "invalid_thresholds": "Ambang Sederhana mesti lebih rendah daripada ambang Tinggi.",
@@ -3667,12 +3661,7 @@
       "when": "Gunakan ia untuk memastikan permintaan pendek kekal murah dan pantas, dan memberi permintaan panjang atau yang menggunakan alat lebih ruang."
     },
     "howTier": "Setiap permintaan diletakkan dalam tahap berdasarkan anggaran token inputnya: Rendah di bawah {{mediumFromTokens}}, Sederhana dari {{mediumFromTokens}} (atau sebarang permintaan dengan alat), Tinggi dari {{highFromTokens}}. Tetapan bagi tahap tersebut diterapkan pada panggilan.",
-    "tierRange": {
-      "low": "Di bawah {{mediumFromTokens}} token, tiada alat",
-      "medium": "Dari {{mediumFromTokens}} token, atau dengan alat",
-      "high": "Dari {{highFromTokens}} token"
-    },
-    "clientPolicyExample": "Contoh: klien menghantar maks token 1000 dan tahap menyatakan 512. Dimatikan: 1000 dihantar (klien menang). Diaktifkan: 512 dihantar (Router menang).",
+    "tierRange": {},
     "preview": {
       "title": "Pratonton",
       "tokens": "Token input bagi permintaan contoh",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "token output yang diminta"
     },
     "warning": {
-      "low_tier_high_effort": "Tahap Rendah meminta Usaha Tinggi, yang bertentangan dengan tujuan Tahap Rendah. Periksa bahawa ini dimaksudkan.",
-      "tier_inverted": "{{setting}}: {{lower}} ditetapkan lebih tinggi daripada {{higher}}. Permintaan yang lebih kecil mendapat lebih daripada yang lebih besar. Periksa bahawa ini dimaksudkan.",
       "values_nothing_to_propose": "{{policy}} berada dalam mod lanjutan, tetapi tiada lajur tahap mempunyai nilai: tiada apa untuk dicadangkan, jadi ia hanya memilih tahap.",
       "values_single_cap": "{{policy}} berada dalam mod lanjutan, tetapi hanya satu tahap menetapkan Token output maksimum ({{value}}): model tidak boleh mengubahnya."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Model sembang kecil dan pantas membaca permintaan dan mengesyorkan kerumitan. Ia memerlukan satu panggilan tambahan (terlihat di Penggunaan dan dalam jejak). Soalan pendek masih boleh memerlukan banyak penalaran: polisi ini melihat itu.",
         "decision": "Model keputusan (bukan model sembang) mengklasifikasikan permintaan. Lebih murah dan lebih pantas daripada model sembang."
       },
-      "model": "Model",
-      "modelPlaceholder": "Pilih model",
       "timeout": "Tunggu paling lama (ms)",
-      "moveUp": "Pindahkan {{name}} ke atas",
-      "moveDown": "Pindahkan {{name}} ke bawah",
       "combine": "Polisi yang gagal atau menjawab terlalu lambat dikeluarkan: permintaan tidak pernah gagal, dan tanpa jawapan yang boleh digunakan tahap token input digunakan.",
       "mode": "Mod lanjutan: model mencadangkan nilai",
       "modeHint": {

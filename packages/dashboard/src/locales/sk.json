@@ -49,6 +49,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Pokročilé nastavenia",
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "pred {{count}} sekundou",
@@ -1589,7 +1590,6 @@
         "routerNamePlaceholder": "Moja aplikácia",
         "passthroughPath": "Cesta",
         "passthroughPathHint": "Stáva sa súčasťou URL adresy, ktorú volajú klienti: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Pokročilé nastavenia",
         "ttftTimeout": "TTFT časový limit (ms)",
         "ttftTimeoutHint": "Ak model neposielá prvý bajt odpovede v tomto čase, Routerly ho zruší a skúsi ďalšieho kandidáta. Pri streamovaní obmedzuje čakanie na prvú časť; bez streamovania čakanie na celú odpoveď. Nastavte na 0, aby ste čakali tak dlho, ako to poskytovateľ trvá.",
         "ttftTimeoutLocalWarning": "Lokálne modely (Ollama, custom): studený štart môže prekročiť krátky časový limit a skončiť chybou \"Upstream provider error\". Odporúčané: {{recommended}} ms alebo viac.",
@@ -3589,11 +3589,6 @@
     "enable": "Povoliť konfiguráciu volania",
     "disabled": "Konfigurácia volania je vypnutá. Požiadavky sa zasielajú s parametrami, ktoré odoslal klient.",
     "fromProfile": "Z profilu",
-    "tierColumn": "Zložitosť",
-    "unset": "Nastavené nie je",
-    "clientPolicy": "Nahradiť hodnotu klienta pre",
-    "keep": "Ponechať hodnotu klienta",
-    "override": "Nahradiť hodnotou Routera",
     "mediumFromTokens": "Stredná od (vstupné tokeny)",
     "highFromTokens": "Vysoká od (vstupné tokeny)",
     "thresholdsHint": "Odhadované vstupné tokeny pod stredným prahom sa považujú za nízku zložitosť; od vysokého prahu za vysokú. Nechajte prázdne pre predvolené hodnoty (2000 a 16000).",
@@ -3652,7 +3647,6 @@
       }
     },
     "editProfile": "Upraviť profil",
-    "clientPolicyHint": "Vypnuté: hodnota, ktorú už klient posiela, sa ponechá. Zapnuté: hodnotu nahradí hodnota Routera.",
     "error": {
       "invalid_max_output_tokens": "Maximálny počet výstupných tokenov musí byť celé číslo medzi {{min}} a {{max}}.",
       "invalid_thresholds": "Stredný prah musí byť nižší ako vysoký prah.",
@@ -3667,12 +3661,7 @@
       "when": "Použite ju, aby boli krátke požiadavky lacné a rýchle a dlhé alebo používajúce nástroje požiadavky mali viac priestoru."
     },
     "howTier": "Každá požiadavka je zaradená do úrovne podľa odhadovaných vstupných tokenov: Nízka pod {{mediumFromTokens}}, Stredná od {{mediumFromTokens}} (alebo každá požiadavka s nástrojmi), Vysoká od {{highFromTokens}}. Nastavenia danej úrovne sa použijú pri volaní.",
-    "tierRange": {
-      "low": "Menej než {{mediumFromTokens}} tokenov, bez nástrojov",
-      "medium": "Od {{mediumFromTokens}} tokenov, alebo s nástrojmi",
-      "high": "Od {{highFromTokens}} tokenov"
-    },
-    "clientPolicyExample": "Príklad: klient pošle maximálny počet výstupných tokenov 1000 a úroveň hovorí 512. Vypnuté: odošle sa 1000 (klient vyhráva). Zapnuté: odošle sa 512 (Router vyhráva).",
+    "tierRange": {},
     "preview": {
       "title": "Náhľad",
       "tokens": "Vstupné tokeny príkladovej požiadavky",
@@ -3686,8 +3675,6 @@
       "outputTokensUnit": "požadované výstupné tokeny"
     },
     "warning": {
-      "low_tier_high_effort": "Úroveň Nízka žiada Úsilie Vysoká, čo je opak toho, na čo je Nízka určená. Skontrolujte, či je to zamýšľané.",
-      "tier_inverted": "{{setting}}: {{lower}} je nastavené vyššie ako {{higher}}. Menšie požiadavky dostávajú viac než väčšie. Skontrolujte, či je to zamýšľané.",
       "values_nothing_to_propose": "{{policy}} je v pokročilom režime, ale žiadny stĺpec úrovne nemá hodnotu: nie je čo navrhnúť, takže iba vyberie úroveň.",
       "values_single_cap": "{{policy}} je v pokročilom režime, ale len jedna úroveň nastavuje Maximálny počet výstupných tokenov ({{value}}): model to nemôže zmeniť."
     },
@@ -3706,11 +3693,7 @@
         "llm": "Malý, rýchly chatovací model prečíta požiadavku a odporučí zložitosť. Stojí to jedno ďalšie volanie (viditeľné v sekcii Používanie a v trase). Krátka otázka môže stále vyžadovať veľa uvažovania: táto politika to zistí.",
         "decision": "Rozhodovací model (nie chatovací) klasifikuje požiadavku. Lacnejší a rýchlejší než chatovací model."
       },
-      "model": "Model",
-      "modelPlaceholder": "Vyberte model",
       "timeout": "Čakať maximálne (ms)",
-      "moveUp": "Presunúť {{name}} nahor",
-      "moveDown": "Presunúť {{name}} nadol",
       "combine": "Politika, ktorá zlyhá alebo odpovie príliš neskoro, sa vynechá: požiadavka nikdy nie je zablokovaná, a ak nie je žiadna použiteľná odpoveď, použije sa úroveň podľa vstupných tokenov.",
       "mode": "Pokročilý režim: model navrhuje hodnoty",
       "modeHint": {
