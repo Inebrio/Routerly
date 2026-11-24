@@ -2309,7 +2309,13 @@
       "importFromCatalog": "استيراد من الكتالوج"
     },
     "detail": {
-      "notFound": "الاتصال غير موجود."
+      "notFound": "الاتصال غير موجود.",
+      "listing": {
+        "refresh": "تحديث قائمة المزودين",
+        "failed": "قائمة نماذج المزود غير متاحة: {{reason}}. لم يتم التحقق من وجودها لدى المزود.",
+        "unsupported": "لا تتوفر لدى هذا المزود قائمة نماذج يمكن لـ Routerly قراءتها: لا يمكن التحقق من وجودها لدى المزود.",
+        "syncSkipped": "تعذّر قراءة قائمة المزود ({{reason}}): لم يتم تغيير شيء."
+      }
     }
   },
   "models": {
@@ -2603,13 +2609,13 @@
       "columns": {
         "id": "المعرّف",
         "provider": "المزوّد",
-        "endpoint": "نقطة النهاية",
         "input": "الإدخال $/مليون",
         "output": "الإخراج $/مليون",
         "cache": "الذاكرة المؤقتة $/مليون",
         "context": "حجم السياق",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "نقطة النهاية"
       },
       "actions": {
         "test": "اختبار",
@@ -2619,11 +2625,11 @@
         "verify": "تشغيل فحص المطابقة"
       },
       "pagination": {
+        "total": "({{count}} نموذج)",
+        "total_other": "({{count}} نماذج)",
         "previous": "→ السابق",
         "next": "التالي ←",
-        "pageOf": "صفحة {{page}} من {{totalPages}}",
-        "total": "({{count}} نموذج)",
-        "total_other": "({{count}} نماذج)"
+        "pageOf": "صفحة {{page}} من {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "لا توجد نماذج مُعدّة.",
@@ -2680,11 +2686,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "غير متوفر من المزود"
         },
         "orphan": "Orphan",
         "orphanHint": "الاتصال المرتبط بهذا النموذج لم يعد موجودًا. لا يمكنه التوجيه: قم بإزالته.",
-        "usedBy": "يستخدمه: {{routers}}"
+        "usedBy": "يستخدمه: {{routers}}",
+        "offered": "معروض، لم يُضف"
       },
       "state": {
         "enable": "Enable",
@@ -2711,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "لم يتم التحقق بعد: شغّل فحص المطابقة لإثبات قدرات هذا النموذج.",
         "error": "فشل فحص المطابقة: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "قرار",
+        "unknown": "غير مصنف",
+        "realtime": "Realtime",
+        "audio": "صوتي",
+        "speech": "الكلام (TTS)",
+        "transcription": "نسخ",
+        "image": "صورة",
+        "video": "فيديو",
+        "moderation": "الاعتدال",
+        "responses_only": "Responses API فقط"
+      },
+      "unusable": "غير قابل للاستخدام من قِبل الموجّهات: {{kind}}",
+      "unusableBadge": "غير قابل للاستخدام",
+      "offeredNote": "في الكتالوج",
+      "notInCatalog": "غير موجود في الكتالوج: يجب إدخال السعر",
+      "addFromForm": "أضف من النموذج",
+      "columns": {
+        "kind": "النوع",
+        "lastTest": "آخر اختبار",
+        "actions": "إجراءات"
+      },
+      "filters": {
+        "allKinds": "كل الأنواع"
+      },
+      "test": {
+        "ok": "يعمل ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "غير متوفر من المزود",
+          "not_chat_model": "ليس نموذج Chat: يعمل فقط عبر API آخر",
+          "requires_audio": "يتطلب إدخالاً أو إخراجاً صوتياً",
+          "unsupported_parameter": "أحد معلمات الطلب غير مدعوم من هذا النموذج",
+          "auth_failed": "المزود رفض المفتاح",
+          "rate_limited": "تم تجاوز حد المعدل: حاول مرة أخرى لاحقًا",
+          "unreachable": "لا يمكن الوصول إلى المزود",
+          "not_testable": "لا يمكن اختباره ({{kind}})",
+          "upstream_error": "أعاد المزود خطأً"
+        }
+      },
+      "bulk": {
+        "test": "اختبار",
+        "testDone": "انتهى الاختبار: {{ok}} تعمل، {{failed}} فشلت، {{skipped}} غير قابلة للاختبار.",
+        "verify": "فحص المطابقة",
+        "verifyConfirm": "فحص المطابقة سيرسل عدة طلبات لكل من {{count}} نماذج Chat وسيستهلك توكنات. المتابعة؟",
+        "verifyDone": "انتهى فحص المطابقة: {{ok}} ناجح، {{failed}} فشل.",
+        "verifyNone": "فحص المطابقة يعمل فقط على نماذج Chat: لم يتم اختيار أيٍّ منها.",
+        "removeConfirm": "حذف النماذج {{count}} المحددة؟ الموجّهات التي تستخدمها ستفقدها.",
+        "add": "إضافة",
+        "addDone": "تمت الإضافة {{added}}، تم التخطي {{skipped}}.",
+        "addFailed": "فشل إضافة النماذج",
+        "formOnly": "النماذج غير الموجودة في الكتالوج تُضاف عبر النموذج"
+      },
+      "remove": {
+        "inUseOne": "النموذج \"{{id}}\" مستخدم هنا. هل تريد إزالته من هنا أيضًا وحذفه؟",
+        "inUseMany": "النماذج المحددة: {{total}}؛ المستخدمة هنا: {{count}}. هل تريد إزالتها من هنا أيضًا وحذف جميع النماذج المحددة؟",
+        "cascadeConfirm": "الإزالة من كل مكان والحذف",
+        "cascadeHint": "يُفتح كل اسم في علامة تبويب جديدة. عند التأكيد تُزال النماذج من هذه الموجّهات والملفات الشخصية والتجارب وتُحذف في عملية واحدة: إذا فشلت خطوة، لا يتغير شيء.",
+        "done": "النماذج المحذوفة: {{count}}.",
+        "doneCascade": "النماذج المحذوفة: {{count}}؛ الاستخدامات المُزالة: {{uses}}.",
+        "failed": "فشل الحذف: لم يتم تغيير أي شيء.",
+        "type": {
+          "router": "موجّه",
+          "orchestrator": "منسّق",
+          "passthrough": "موجّه تمرير",
+          "profile": "ملف شخصي",
+          "experiment": "تجربة"
+        }
       }
     }
   },
@@ -3390,7 +3470,11 @@
     "ssoBadge": "تسجيل الدخول الأحادي",
     "ssoBadgeHint": "تم إنشاؤه عبر تسجيل الدخول الأحادي: لا يمكنه تسجيل الدخول بكلمة مرور.",
     "suspendedBadge": "موقوف",
-    "suspendedHint": "لم تعد مجموعات مزوّد الهوية الخاصة به تتطابق مع أي دور. لا يمكنه استخدام Routerly حتى يسجّل الدخول مجددًا بمجموعة مرتبطة."
+    "suspendedHint": "لم تعد مجموعات مزوّد الهوية الخاصة به تتطابق مع أي دور. لا يمكنه استخدام Routerly حتى يسجّل الدخول مجددًا بمجموعة مرتبطة.",
+    "actions": {
+      "edit": "تعديل",
+      "delete": "إزالة"
+    }
   },
   "userEdit": {
     "title": "تعديل المستخدم",

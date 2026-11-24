@@ -261,10 +261,16 @@ Sets `enabled` on every listed model and clears its `isNew` mark. All-or-nothing
 ### Delete Model
 
 ```
-DELETE /api/models/:id
+DELETE /api/models/:id[?cascade=true]
+POST /api/models/delete   { "ids": ["openai/gpt-4o", "..."], "cascade": false }
+POST /api/models/usages   { "ids": ["openai/gpt-4o"] }
 ```
 
-**Errors**: `404` model not found · `409` `{ error, usedBy }` the model is still referenced by a router or router token (`usedBy` = router ids; nothing is deleted) · `403` insufficient permissions
+`usages` (requires `model:read`) answers `{ usages: [{ modelId, type, id, name }] }`: every router (`type` = `router`, `orchestrator`, `passthrough`; also through a router token or a policy), user profile (`profile`) and experiment (`experiment`) that uses one of the models. Shown before deleting.
+
+Delete (requires `model:write`) is all or nothing. Without `cascade`, a model in use answers `409` `{ error, code: "model_in_use", usedBy, usages }` and nothing is deleted. With `cascade` every use is removed first (list entries are dropped; a single-model slot such as a scoring or judge model takes its first fallback, or is cleared; an experiment judge on the model is removed), then the models: if a write fails the files already written are restored. The bulk form answers `200` `{ deleted, detached }`; the single form `204`. Each model is audited as `model:delete` with the `detached` uses. `DELETE /api/instances/:id` accepts the same `cascade` parameter.
+
+**Errors**: `400` invalid body · `404` `{ error, missing }` model not found (nothing deleted) · `409` model in use, see above · `403` insufficient permissions
 
 If the model owned its dedicated `conn-for-<id>` connection and no other model instance references it, the connection is deleted along with the model.
 
@@ -482,9 +488,9 @@ POST /api/connections/:id/sync
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage`)
 
-Loads and tracks the provider's catalog models for a connection with `catalogSync: true`. New models are created disabled with `isNew: true` and `source: "catalog"`; catalog models the catalog dropped or deprecated get `unavailable: "removed" | "deprecated"` (cleared when they return). `enabled` and values pinned in `fieldOverrides` are never changed. Audited as `catalog:sync`.
+Loads and tracks the provider's catalog models for a connection with `catalogSync: true`. New models are created disabled with `isNew: true` and `source: "catalog"`; catalog models the catalog dropped or deprecated get `unavailable: "removed" | "deprecated"` (cleared when they return). The provider decides what exists (ROUT-862): where the provider's own model list can be read (`GET /api/connections/:id/models`), a model becomes `new` only if it is in the catalog **and** the provider lists it **and** its kind is usable; an instance the provider does not list gets `unavailable: "not_offered"`, one whose kind no router can use (realtime, audio, image, responses-only...) gets `unavailable: "unsupported_kind"`. Both are disabled automatically like `removed` (event `config.model_unavailable`, restored when the provider lists it again, only if the sync disabled it). If the list cannot be read (network, 401, invalid answer) nothing is marked and the summary says why. `enabled` and values pinned in `fieldOverrides` are never changed. Audited as `catalog:sync`.
 
-**Response `200`:** `{ added: string[], unavailable: string[], restored: string[], skipped: [{ upstreamModelId, reason }], catalogAvailable: boolean }`
+**Response `200`:** `{ added: string[], unavailable: string[], restored: string[], skipped: [{ upstreamModelId, reason }], catalogAvailable: boolean, upstream?: [{ connectionId, status: "ok" | "unsupported" | "error", error?, count? }] }`
 
 **Errors**: `400` `catalog_sync_disabled` · `404` connection not found · `403`
 
@@ -500,7 +506,7 @@ GET /api/connections/:id/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 
-The non-deprecated catalog models of the connection's provider, each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
+The non-deprecated catalog models of the connection's provider, each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model, and `offered`: `true`/`false` when the provider's own list says it serves the model, `null` when that list cannot be read.
 
 **Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no catalog models: `custom`, `azure-openai`...; list the upstream with `GET /api/connections/:id/models`) · `403`
 
@@ -514,7 +520,7 @@ POST /api/connections/:id/models/import
 
 Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
 
-**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `already_present` | `id_taken`.
+**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `already_present` | `id_taken` | `not_offered` (the provider does not list it).
 
 **Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
 
@@ -526,11 +532,22 @@ GET /api/connections/:id/models
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`)
 
-Calls `GET <endpoint>/models` on the connection's upstream with the connection's key (the key is never returned) and a 10 s timeout.
+The models the provider itself says it serves, read with the connection's key (never returned) and a 10 s timeout, in the provider's own way: OpenAI-compatible `GET <endpoint>/models` (OpenAI, xAI, Groq, Mistral, Together, Fireworks, Cerebras, DeepInfra, DeepSeek, custom...), Anthropic (`x-api-key`, paged), Gemini (key, paged, `supportedGenerationMethods` give the kind) and Ollama (`/api/tags`). The answer is cached in memory for 10 minutes per connection; `?refresh=1` reads again (a sync or a connection change also drops it).
 
-**Response `200`:** `{ models: [{ id, ownedBy?, configured }], source: "upstream" }`; `configured` is true when a model with that upstream id is already registered on this connection.
+**Response `200`:** `{ models: [{ id, ownedBy?, kind, inCatalog, configured, instanceId? }], source: "upstream" }`. `kind` is what the model is for: `chat`, `embedding`, `decision`, `unknown` (no source says otherwise, treated as chat) are usable by a router; `realtime`, `audio`, `speech`, `transcription`, `image`, `video`, `moderation`, `responses_only` are not. Sources, in order: catalog capabilities, provider metadata, family rules on the id. `inCatalog`: the catalog can price it. `configured`/`instanceId`: already registered on this connection.
 
-**Errors**: `404` `not_found` · `422` `connection_has_no_endpoint` · `502` `upstream_unreachable` | `upstream_unauthorized` | `upstream_invalid_response` (upstream failures are 502, never 401, which means "session expired" on this API) · `403`
+**Errors**: `404` `not_found` · `422` `connection_listing_unsupported` (Bedrock, Vertex, Azure, OAuth and web providers have no list) | `connection_has_no_endpoint` · `502` `upstream_unreachable` | `upstream_unauthorized` | `upstream_invalid_response` (upstream failures are 502, never 401, which means "session expired" on this API) · `403`
+
+### Test Models
+
+```
+POST /api/models/test
+POST /api/connections/:id/models/test
+```
+
+**Auth**: `model:read` (the second also `connections:read`). Bodies: `{ "ids": [<model id>, ...] }` and `{ "upstreamIds": [<provider model id>, ...] }`, 1 to 200 each; 4 are probed at a time. The second tests models the provider offers that are **not added** (nothing is stored); `422` `connection_listing_unsupported` when the provider has no list. `POST /api/models/:id/test` tests one model.
+
+**Response `200`:** `{ results: [{ id | upstreamId, ok, latencyMs, code?, kind?, detail?, error? }] }`. The probe fits the kind: chat gets a short ping (budget 32 tokens; a reply cut by the limit counts as ok; `max_tokens` is swapped for `max_completion_tokens` when the provider asks), embedding an embeddings call, decision one yes/no question. Kinds a router cannot use are **not called**: `code: "not_testable"` with the `kind`, which is not an error. `code` for a failure: `model_not_offered`, `not_chat_model`, `requires_audio`, `unsupported_parameter`, `auth_failed`, `rate_limited`, `unreachable`, `upstream_error`; surfaces translate the code and show `detail` (the provider's raw text, also in `error` for older clients) only as secondary text.
 
 ### Delete Connection
 

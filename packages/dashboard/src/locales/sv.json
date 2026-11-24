@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Uppdatera leverantörslistan",
+        "failed": "Leverantörens modellista är inte tillgänglig: {{reason}}. Närvaro hos leverantören är inte verifierad.",
+        "unsupported": "Denna leverantör har ingen modellista som Routerly kan läsa: närvaro hos leverantören kan inte verifieras.",
+        "syncSkipped": "Leverantörslistan kunde inte läsas ({{reason}}): inget ändrades."
+      }
     }
   },
   "models": {
@@ -2603,13 +2609,13 @@
       "columns": {
         "id": "ID",
         "provider": "Leverantör",
-        "endpoint": "Slutpunkt",
         "input": "Inmatning $/1M",
         "output": "Utmatning $/1M",
         "cache": "Cache $/1M",
         "context": "Kontextstorlek",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Slutpunkt"
       },
       "actions": {
         "test": "Test",
@@ -2619,11 +2625,11 @@
         "verify": "Kör överensstämmelsekontroll"
       },
       "pagination": {
+        "total": "({{count}} modell)",
+        "total_other": "({{count}} modeller)",
         "previous": "← Föregående",
         "next": "Nästa →",
-        "pageOf": "Sida {{page}} av {{totalPages}}",
-        "total": "({{count}} modell)",
-        "total_other": "({{count}} modeller)"
+        "pageOf": "Sida {{page}} av {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Inga modeller konfigurerade.",
@@ -2680,10 +2686,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "inte tillgänglig hos leverantören"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Erbjuden, inte tillagd",
         "usedBy": "Används av: {{routers}}"
       },
       "state": {
@@ -2711,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Inte verifierad än: kör konformitetskontrollen för att bevisa denna modells kapabiliteter.",
         "error": "Konformitetskontroll misslyckades: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Beslut",
+        "unknown": "Oklassificerad",
+        "realtime": "Realtime",
+        "audio": "Ljud",
+        "speech": "Tal (TTS)",
+        "transcription": "Transkription",
+        "image": "Bild",
+        "video": "Video",
+        "moderation": "Moderering",
+        "responses_only": "Endast Responses API"
+      },
+      "unusable": "Kan inte användas av routrar: {{kind}}",
+      "unusableBadge": "Ej användbar",
+      "offeredNote": "I katalogen",
+      "notInCatalog": "Inte i katalogen: pris måste anges",
+      "addFromForm": "Lägg till från formuläret",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Senaste test",
+        "actions": "Åtgärder"
+      },
+      "filters": {
+        "allKinds": "Alla typer"
+      },
+      "test": {
+        "ok": "Fungerar ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Erbjuds inte av leverantören",
+          "not_chat_model": "Inte en Chat-modell: fungerar endast via en annan API",
+          "requires_audio": "Kräver ljudingång eller ljudutgång",
+          "unsupported_parameter": "En förfrågningsparameter accepteras inte av denna modell",
+          "auth_failed": "Leverantören avvisade nyckeln",
+          "rate_limited": "Hastighetsgräns nådd: försök igen senare",
+          "unreachable": "Leverantören är inte nåbar",
+          "not_testable": "Kan inte testas ({{kind}})",
+          "upstream_error": "Leverantören returnerade ett fel"
+        }
+      },
+      "bulk": {
+        "test": "Testa",
+        "testDone": "Testet klart: {{ok}} fungerande, {{failed}} misslyckades, {{skipped}} ej testbara.",
+        "verify": "Kontrollera överensstämmelse",
+        "verifyConfirm": "Konformitetskontrollen skickar flera förfrågningar till var och en av de {{count}} Chat-modellerna och använder tokens. Fortsätta?",
+        "verifyDone": "Konformitetskontrollen klar: {{ok}} utförda, {{failed}} misslyckades.",
+        "verifyNone": "Konformitetskontrollen körs endast på Chat-modeller: ingen är vald.",
+        "removeConfirm": "Ta bort de {{count}} valda modellerna? Routrar som använder dem förlorar dem.",
+        "add": "Lägg till",
+        "addDone": "Tillagt: {{added}}, hoppade över: {{skipped}}.",
+        "addFailed": "Det gick inte att lägga till modellerna",
+        "formOnly": "Modeller som inte finns i katalogen läggs till via formuläret"
+      },
+      "remove": {
+        "inUseOne": "Modellen \"{{id}}\" används här. Ta bort den även härifrån och radera den?",
+        "inUseMany": "Valda modeller: {{total}}; används här: {{count}}. Ta bort dem även härifrån och radera alla valda modeller?",
+        "cascadeConfirm": "Ta bort överallt och radera",
+        "cascadeHint": "Varje namn öppnas i en ny flik. Vid bekräftelse tas modellerna bort från dessa routrar, profiler och experiment och raderas i en enda åtgärd: om ett steg misslyckas ändras ingenting.",
+        "done": "Borttagna modeller: {{count}}.",
+        "doneCascade": "Borttagna modeller: {{count}}; borttagna användningar: {{uses}}.",
+        "failed": "Borttagningen misslyckades: inget ändrades.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrerare",
+          "passthrough": "Passthrough-router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },
@@ -3390,7 +3470,11 @@
     "ssoBadge": "Enkel inloggning",
     "ssoBadgeHint": "Skapat via enkel inloggning: det kan inte logga in med lösenord.",
     "suspendedBadge": "Spärrat",
-    "suspendedHint": "Identitetsleverantörens grupper matchar inte längre någon roll. Kontot kan inte använda Routerly förrän det loggar in igen med en mappad grupp."
+    "suspendedHint": "Identitetsleverantörens grupper matchar inte längre någon roll. Kontot kan inte använda Routerly förrän det loggar in igen med en mappad grupp.",
+    "actions": {
+      "edit": "Redigera",
+      "delete": "Ta bort"
+    }
   },
   "userEdit": {
     "title": "Redigera användare",
