@@ -1627,12 +1627,12 @@
         "moderationFallback": "モデレーション時のフォールバック",
         "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
         "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "クライアントが選択したモデル",
+        "honorRequestedModelHint": "一部のクライアントはユーザーにモデルを選ばせます。例えば Claude Desktop Cowork のピッカーです。オン：クライアントが選んだモデルに正確にリクエストを送ります（そのモデルがこのルーターのモデルの1つである場合）。そうでない場合はクライアントに「モデルが利用できません」エラーを返します。オフ：ルーティングがモデルを決定し、クライアントの選択はルーティングプロファイルが 'モデル設定ポリシー' を使っている場合にのみ有効です。routerly/ada は常にルーティング側がモデルを選択します。",
+        "honorRequestedModelToggle": "クライアントが選んだモデルを常に使う",
+        "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
+        "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
+        "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -3531,8 +3531,16 @@
       "title": "プロファイル",
       "subtitle": "再利用可能なルーティング、オプティマイザー、セキュリティ設定",
       "noPermission": "プロファイルを表示する権限がありません。",
-      "newProfile": "新しい{{kind}}プロファイル",
-      "empty": "{{kind}}プロファイルがまだありません。",
+      "newProfile": {
+        "routing": "新しいルーティングプロファイル",
+        "optimizer": "新しいオプティマイザープロファイル",
+        "security": "新しいセキュリティプロファイル"
+      },
+      "empty": {
+        "routing": "ルーティングプロファイルはまだありません。",
+        "optimizer": "オプティマイザープロファイルはまだありません。",
+        "security": "セキュリティプロファイルはまだありません。"
+      },
       "builtin": "ビルトイン",
       "custom": "カスタム",
       "view": "表示",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "プロファイルの読み込みに失敗しました",
         "deleteFailed": "プロファイル削除に失敗しました"
+      },
+      "summary": {
+        "routing": "有効なポリシー: {{n}} · {{selector}}",
+        "optimizer": "有効なステップ: {{n}}",
+        "security": "ガードレール: {{rules}} · PII ポリシー: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "自動",
+      "cheap": "安価",
+      "fast": "高速",
+      "coding": "コーディング",
+      "optimizer-safe": "安全",
+      "optimizer-balanced": "バランス",
+      "optimizer-aggressive": "積極的",
+      "balanced": "バランス",
+      "offline": "オフライン"
     },
     "form": {
       "backToProfiles": "プロファイルに戻る",
-      "newProfileTitle": "新しい{{kind}}プロファイル",
+      "newProfileTitle": {
+        "routing": "新しいルーティングプロファイル",
+        "optimizer": "新しいオプティマイザープロファイル",
+        "security": "新しいセキュリティプロファイル"
+      },
       "editProfileTitle": "{{label}}を編集",
       "builtinHint": "ビルトインプロファイルは編集できません。1つをクローンしてカスタマイズします。",
-      "assignHint": "{{article}} {{kind}}プロファイルは任意の数のルーターに割り当てることができます。",
+      "assignHint": "このプロファイルは任意の数のルーターに割り当てることができます。",
       "noPermission": "プロファイルを表示する権限がありません。",
       "label": "ラベル",
       "optimizers": "オプティマイザー",

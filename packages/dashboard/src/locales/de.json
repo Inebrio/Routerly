@@ -1627,12 +1627,12 @@
         "moderationFallback": "Fallback bei Moderation",
         "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
         "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Vom Client gewähltes Modell",
+        "honorRequestedModelHint": "Einige Clients lassen den Benutzer das Modell auswählen, zum Beispiel der Picker in Claude Desktop Cowork. Ein: Die Anfrage geht genau an das vom Client gewählte Modell, wenn es zu den Modellen dieses Routers gehört; andernfalls erhält der Client einen Fehler \"Modell nicht verfügbar\". Aus: Das Routing wählt das Modell, und die Wahl des Clients zählt nur, wenn das Routing-Profil die 'Modellpräferenz-Richtlinie' verwendet. 'routerly/ada' lässt immer das Routing wählen.",
+        "honorRequestedModelToggle": "Immer das vom Client gewählte Modell verwenden",
+        "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
+        "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
+        "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
@@ -3531,8 +3531,16 @@
       "title": "Profile",
       "subtitle": "Wiederverwendbare Routing-, Optimizer- und Sicherheitskonfigurationen",
       "noPermission": "Du hast keine Berechtigung, Profile anzuzeigen.",
-      "newProfile": "Neues {{kind}}-Profil",
-      "empty": "Noch keine {{kind}}-Profile.",
+      "newProfile": {
+        "routing": "Neues Routing-Profil",
+        "optimizer": "Neues Optimizer-Profil",
+        "security": "Neues Sicherheitsprofil"
+      },
+      "empty": {
+        "routing": "Es gibt noch keine Routing-Profile.",
+        "optimizer": "Es gibt noch keine Optimizer-Profile.",
+        "security": "Es gibt noch keine Sicherheitsprofile."
+      },
       "builtin": "Integriert",
       "custom": "Benutzerdefiniert",
       "view": "Anzeigen",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "Profile konnten nicht geladen werden",
         "deleteFailed": "Profil konnte nicht gelöscht werden"
+      },
+      "summary": {
+        "routing": "Aktive Richtlinien: {{n}} · {{selector}}",
+        "optimizer": "Aktive Schritte: {{n}}",
+        "security": "Schutzmaßnahmen: {{rules}} · PII-Richtlinien: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisch",
+      "cheap": "Günstig",
+      "fast": "Schnell",
+      "coding": "Programmierung",
+      "optimizer-safe": "Sicher",
+      "optimizer-balanced": "Ausgewogen",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Ausgewogen",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Zurück zu Profile",
-      "newProfileTitle": "Neues {{kind}}-Profil",
+      "newProfileTitle": {
+        "routing": "Neues Routing-Profil",
+        "optimizer": "Neues Optimizer-Profil",
+        "security": "Neues Sicherheitsprofil"
+      },
       "editProfileTitle": "{{label}} bearbeiten",
       "builtinHint": "Integrierte Profile können nicht bearbeitet werden. Klone eines, um es anzupassen.",
-      "assignHint": "{{article}} {{kind}}-Profil kann einer beliebigen Anzahl von Routern zugewiesen werden.",
+      "assignHint": "Dieses Profil kann einer beliebigen Anzahl von Routern zugewiesen werden.",
       "noPermission": "Du hast keine Berechtigung, Profile anzuzeigen.",
       "label": "Bezeichnung",
       "optimizers": "Optimizer",

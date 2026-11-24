@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { RouterEffectiveRouting, RoutingPolicy } from '@routerly/shared';
+import { profileLabel } from '../utils/profiles';
 
 /**
  * Label of each policy setting the service reads (`modules/routing/policies`), in the words of the
@@ -94,7 +95,7 @@ export function EffectivePolicies({ policies, compact = false, testId }: { polic
 /** Which routing and optimizer profile a router uses, and a notice when a bound profile no longer exists. */
 export function EffectiveProfiles({ eff, className }: { eff: RouterEffectiveRouting; className?: string }) {
   const { t } = useTranslation();
-  const ref = (r: NonNullable<RouterEffectiveRouting['routingProfile']>) => `${r.label} (v${r.version})`;
+  const ref = (r: NonNullable<RouterEffectiveRouting['routingProfile']>) => `${profileLabel(t, r)} (v${r.version})`;
   const rows: { key: string; label: string; value: string; warn?: boolean }[] = [];
   if (eff.routingProfile) rows.push({ key: 'r', label: t('routers.effective.routingProfile'), value: ref(eff.routingProfile) });
   else if (eff.unresolvedProfileId) rows.push({ key: 'ru', label: t('routers.effective.routingProfile'), value: t('routers.effective.unresolved', { id: eff.unresolvedProfileId }), warn: true });

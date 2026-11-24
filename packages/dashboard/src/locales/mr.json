@@ -1627,12 +1627,12 @@
         "moderationFallback": "मॉडरेशनवर पर्यायी मॉडेल",
         "moderationFallbackHint": "जेव्हा एखादा प्रदाता सामग्री धोरणामुळे विनंती नाकारतो (त्रुटीने किंवा उत्तरातील नकार चिन्हाने), तेव्हा या राउटरचे दुसरे मॉडेल वेगळ्या प्रदात्यावर वापरून पाहिले जाते (जास्तीत जास्त दोन). बंद: क्लायंटला मूळ नकार मिळतो. नाकारलेला प्रॉम्प्ट पर्यायी मॉडेलला पाठवला जातो.",
         "moderationFallbackToggle": "मॉडरेशन नकारावर मॉडेल बदला",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "क्लायंटने निवडलेला मॉडेल",
+        "honorRequestedModelHint": "काही क्लायंट वापरकर्त्याला मॉडेल निवडू देतात, उदाहरणार्थ Claude Desktop Cowork मधील पिकर. चालू: विनंती नेमके त्या मॉडेलकडे जाते जे क्लायंटने निवडले असेल, जर ते या Router च्या मॉडेलपैकी असेल; अन्यथा क्लायंटला \"मॉडेल उपलब्ध नाही\" ही त्रुटी मिळते. बंद: राउटिंग मॉडेल निवडते, आणि क्लायंटची निवड फक्त तेव्हाच मान्य केली जाते जेव्हा राउटिंग प्रोफाइल \"मॉडल पसंद नीति\" वापरते. \"routerly/ada\" नेहमीच राउटिंगला निवडण्याची सोय देते.",
+        "honorRequestedModelToggle": "क्लायंटने निवडलेला मॉडेल नेहमी वापरा",
+        "keepModelInToolLoop": "टूल वापरताना एकसारखे मॉडेल",
+        "keepModelInToolLoopHint": "जेव्हा मॉडेल एखादे टूल (उदा. वेब शोध) वापरते, तेव्हा क्लायंट ते चालवतो आणि त्याचा निकाल नवीन विनंती म्हणून पाठवतो, त्यामुळे एका उत्तरासाठी अनेक राउंड लागू शकतात. चालू: प्रत्येक राउंड त्या पहिल्यांदा निवडलेल्या मॉडेलकडे जातो, पुन्हा राउटिंग होत नाही; त्यामुळे उत्तर मध्यभागी मॉडेल बदलत नाही आणि वेगवान असते. जर ते मॉडेल उपलब्ध नसेल, तर पुन्हा राउटिंग करून मॉडेल निवडले जाईल. बंद: प्रत्येक राउंड पुन्हा राउटिंगमध्ये जाते आणि वेगळे मॉडेल उत्तर देऊ शकते.",
+        "keepModelInToolLoopToggle": "प्रत्येक राउंडसाठी समान मॉडेल ठेवा",
         "notificationChannels": "सूचना चॅनेल",
         "notificationChannelsHint": "या Router च्या इव्हेंट्सना जागतिक चॅनेलशिवाय या चॅनेल्सना देखील पाठवा.",
         "saveChanges": "बदल सेव्ह करा",
@@ -3531,8 +3531,16 @@
       "title": "Profiles",
       "subtitle": "पुनर्वापरण्यायोग्य राउटिंग, ऑप्टिमाइजर आणि सुरक्षा कॉन्फिगरेशन",
       "noPermission": "आपल्याकडे प्रोफाइल्स पाहण्याची अनुमती नाही।",
-      "newProfile": "नवीन {{kind}} प्रोफाइल",
-      "empty": "अद्याप कोणतेही {{kind}} प्रोफाइल्स नाहीत।",
+      "newProfile": {
+        "routing": "नवीन Routing प्रोफाइल तयार करा",
+        "optimizer": "नवीन Optimizer प्रोफाइल तयार करा",
+        "security": "नवीन Security प्रोफाइल तयार करा"
+      },
+      "empty": {
+        "routing": "अजून कोणतेही Routing प्रोफाइल नाहीत.",
+        "optimizer": "अजून कोणतेही Optimizer प्रोफाइल नाहीत.",
+        "security": "अजून कोणतेही Security प्रोफाइल नाहीत."
+      },
       "builtin": "Built-in",
       "custom": "Custom",
       "view": "View",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "प्रोफाइल्स लोड करणे अयशस्वी",
         "deleteFailed": "प्रोफाइल हटवणे अयशस्वी"
+      },
+      "summary": {
+        "routing": "सक्रिय धोरणे: {{n}} · {{selector}}",
+        "optimizer": "सक्रिय टप्पे: {{n}}",
+        "security": "सुरक्षा नियम: {{rules}} · PII धोरणे: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "स्वयंचलित",
+      "cheap": "स्वस्त",
+      "fast": "जलद",
+      "coding": "कोडिंग",
+      "optimizer-safe": "सुरक्षित",
+      "optimizer-balanced": "संतुलित",
+      "optimizer-aggressive": "आक्रमक",
+      "balanced": "संतुलित",
+      "offline": "ऑफलाइन"
     },
     "form": {
       "backToProfiles": "प्रोफाइल्सकडे परत",
-      "newProfileTitle": "नवीन {{kind}} प्रोफाइल",
+      "newProfileTitle": {
+        "routing": "नवीन Routing प्रोफाइल तयार करा",
+        "optimizer": "नवीन Optimizer प्रोफाइल तयार करा",
+        "security": "नवीन Security प्रोफाइल तयार करा"
+      },
       "editProfileTitle": "Edit {{label}}",
       "builtinHint": "बिल्ट-इन प्रोफाइल्स संपादित केले जाऊ शकत नाहीत. एक कस्टमाइज करण्यासाठी क्लोन करा।",
-      "assignHint": "{{article}} {{kind}} प्रोफाइल कोणत्याही संख्यांच्या राउटर्सना निर्धारित केला जाऊ शकतो।",
+      "assignHint": "ही प्रोफाइल कितीही Router ला नियुक्त केली जाऊ शकते.",
       "noPermission": "आपल्याकडे प्रोफाइल्स पाहण्याची अनुमती नाही।",
       "label": "Label",
       "optimizers": "Optimizers",

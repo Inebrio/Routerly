@@ -1627,12 +1627,12 @@
         "moderationFallback": "جایگزین هنگام رد نظارت",
         "moderationFallbackHint": "وقتی ارائه‌دهنده‌ای درخواستی را به دلیل خط‌مشی محتوا رد می‌کند (با خطا یا نشانگر رد در پاسخ)، مدل دیگری از این روتر نزد ارائه‌دهنده‌ای دیگر امتحان می‌شود (حداکثر دو). خاموش: کلاینت رد اصلی را دریافت می‌کند. پرامپت ردشده به مدل جایگزین فرستاده می‌شود.",
         "moderationFallbackToggle": "تغییر مدل هنگام رد نظارت",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "مدلی که کاربر انتخاب کرده است",
+        "honorRequestedModelHint": "برخی کلاینت‌ها به کاربر اجازه می‌دهند مدل را انتخاب کند، برای مثال انتخاب‌گر در Claude Desktop Cowork. روشن: درخواست دقیقاً به همان مدلی می‌رود که کلاینت انتخاب کرده است، اگر آن مدل جزو مدل‌های این Router باشد؛ در غیر این صورت کاربر خطای «مدل موجود نیست» را دریافت می‌کند. خاموش: مسیریابی مدل را انتخاب می‌کند و انتخاب کاربر فقط زمانی معتبر است که پروفایل مسیریابی از 'سیاست ترجیح مدل' استفاده کند. routerly/ada همیشه اجازه می‌دهد مسیریابی انتخاب کند.",
+        "honorRequestedModelToggle": "همیشه از مدلی که کاربر انتخاب کرده استفاده شود",
+        "keepModelInToolLoop": "همان مدل هنگام استفاده از ابزار",
+        "keepModelInToolLoopHint": "وقتی مدل از ابزاری استفاده می‌کند (مثلاً جستجوی وب)، کلاینت آن را اجرا کرده و نتیجه را به‌عنوان یک درخواست جدید ارسال می‌کند، بنابراین یک پاسخ می‌تواند چندین دور طول بکشد. روشن: هر دور به مدلی می‌رود که در دور اول انتخاب شده بود، بدون اینکه دوباره مسیریابی شود؛ بنابراین پاسخ در میانه کار مدل را تغییر نمی‌دهد و سریع‌تر است. اگر آن مدل دیگر در دسترس نباشد، مسیریابی دوباره انتخاب می‌کند. خاموش: هر دور دوباره مسیریابی می‌شود و ممکن است مدل متفاوتی پاسخ دهد.",
+        "keepModelInToolLoopToggle": "برای هر دور از همان مدل استفاده شود",
         "notificationChannels": "کانال‌های اطلاع‌رسانی",
         "notificationChannelsHint": "رویدادهای این روتور علاوه بر کانال‌های سراسری، به این کانال‌ها نیز ارسال می‌شوند.",
         "saveChanges": "ذخیره تغییرات",
@@ -3531,8 +3531,16 @@
       "title": "پروفایل‌ها",
       "subtitle": "پیکربندی‌های قابل استفاده مجدد مسیریابی، بهینه‌ساز و امنیت",
       "noPermission": "شما اجازه مشاهده پروفایل‌ها را ندارید.",
-      "newProfile": "پروفایل {{kind}} جدید",
-      "empty": "هنوز پروفایل {{kind}} وجود ندارد.",
+      "newProfile": {
+        "routing": "یک پروفایل مسیریابی جدید",
+        "optimizer": "یک پروفایل بهینه‌ساز جدید",
+        "security": "یک پروفایل امنیتی جدید"
+      },
+      "empty": {
+        "routing": "هنوز هیچ پروفایل مسیریابی وجود ندارد.",
+        "optimizer": "هنوز هیچ پروفایل بهینه‌ساز وجود ندارد.",
+        "security": "هنوز هیچ پروفایل امنیتی وجود ندارد."
+      },
       "builtin": "داخلی",
       "custom": "سفارشی",
       "view": "نمایش",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "بارگذاری پروفایل‌ها ناموفق بود",
         "deleteFailed": "حذف پروفایل ناموفق بود"
+      },
+      "summary": {
+        "routing": "سیاست‌های فعال: {{n}} · {{selector}}",
+        "optimizer": "گام‌های فعال: {{n}}",
+        "security": "محدودیت‌ها: {{rules}} · سیاست‌های PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "خودکار",
+      "cheap": "ارزان",
+      "fast": "سریع",
+      "coding": "کدنویسی",
+      "optimizer-safe": "ایمن",
+      "optimizer-balanced": "متعادل",
+      "optimizer-aggressive": "تهاجمی",
+      "balanced": "متعادل",
+      "offline": "آفلاین"
     },
     "form": {
       "backToProfiles": "بازگشت به پروفایل‌ها",
-      "newProfileTitle": "پروفایل {{kind}} جدید",
+      "newProfileTitle": {
+        "routing": "یک پروفایل مسیریابی جدید",
+        "optimizer": "یک پروفایل بهینه‌ساز جدید",
+        "security": "یک پروفایل امنیتی جدید"
+      },
       "editProfileTitle": "ویرایش {{label}}",
       "builtinHint": "پروفایل‌های داخلی نمی‌توانند ویرایش شوند. برای شخصی‌سازی یکی را کلون کنید.",
-      "assignHint": "{{article}} پروفایل {{kind}} می‌تواند به هر تعداد روتر تخصیص یابد.",
+      "assignHint": "این پروفایل را می‌توان به هر تعداد Router اختصاص داد.",
       "noPermission": "شما اجازه مشاهده پروفایل‌ها را ندارید.",
       "label": "برچسب",
       "optimizers": "بهینه‌سازها",

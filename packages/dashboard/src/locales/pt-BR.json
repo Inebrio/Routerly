@@ -1627,12 +1627,12 @@
         "moderationFallback": "Alternativa por moderação",
         "moderationFallbackHint": "Quando um provedor recusa uma solicitação por motivos de política de conteúdo (com um erro ou uma marca de recusa na resposta), outro modelo deste router em um provedor diferente é tentado (no máximo dois). Desligado: o cliente recebe a recusa original. O prompt recusado é enviado ao modelo substituto.",
         "moderationFallbackToggle": "Trocar de modelo em caso de recusa de moderação",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modelo escolhido pelo cliente",
+        "honorRequestedModelHint": "Alguns clientes permitem que o usuário escolha o modelo, por exemplo o seletor no Claude Desktop Cowork. Ativado: a requisição vai exatamente para o modelo escolhido pelo cliente, se ele for um dos modelos deste Router; caso contrário o cliente recebe um erro de \"modelo não disponível\". Desativado: o roteamento escolhe o modelo, e a escolha do cliente conta apenas se o perfil de roteamento usar a 'Política de Preferência de Modelo'. \"routerly/ada\" sempre permite que o roteamento escolha.",
+        "honorRequestedModelToggle": "Sempre usar o modelo escolhido pelo cliente",
+        "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
+        "keepModelInToolLoopHint": "Quando o modelo usa uma ferramenta (por exemplo uma busca na web), o cliente a executa e envia o resultado de volta como uma nova requisição, então uma resposta pode levar várias rodadas. Ativado: cada rodada é enviada para o modelo escolhido na primeira, sem rotear novamente, então a resposta não troca de modelo no meio do processo e fica mais rápida. Se esse modelo não estiver mais disponível, o roteamento escolhe novamente. Desativado: cada rodada é roteada novamente e um modelo diferente pode responder.",
+        "keepModelInToolLoopToggle": "Manter o mesmo modelo em todas as rodadas",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também envie eventos deste router para esses canais, além dos canais que correspondem globalmente.",
         "saveChanges": "Salvar Alterações",
@@ -3531,8 +3531,16 @@
       "title": "Perfis",
       "subtitle": "Configurações reutilizáveis de roteamento, otimizador e segurança",
       "noPermission": "Você não tem permissão para ver perfis.",
-      "newProfile": "Novo Perfil {{kind}}",
-      "empty": "Nenhum perfil {{kind}} ainda.",
+      "newProfile": {
+        "routing": "Novo perfil de Roteamento",
+        "optimizer": "Novo perfil de Otimizador",
+        "security": "Novo perfil de Segurança"
+      },
+      "empty": {
+        "routing": "Ainda não há perfis de Roteamento.",
+        "optimizer": "Ainda não há perfis de Otimizador.",
+        "security": "Ainda não há perfis de Segurança."
+      },
       "builtin": "Integrado",
       "custom": "Personalizado",
       "view": "Visualizar",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "Falha ao carregar perfis",
         "deleteFailed": "Falha ao excluir perfil"
+      },
+      "summary": {
+        "routing": "Políticas ativas: {{n}} · {{selector}}",
+        "optimizer": "Etapas ativas: {{n}}",
+        "security": "Regras de proteção: {{rules}} · Políticas de PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automático",
+      "cheap": "Econômico",
+      "fast": "Rápido",
+      "coding": "Programação",
+      "optimizer-safe": "Seguro",
+      "optimizer-balanced": "Equilibrado",
+      "optimizer-aggressive": "Agressivo",
+      "balanced": "Equilibrado",
+      "offline": "Desconectado"
     },
     "form": {
       "backToProfiles": "Voltar a Perfis",
-      "newProfileTitle": "Novo Perfil {{kind}}",
+      "newProfileTitle": {
+        "routing": "Novo perfil de Roteamento",
+        "optimizer": "Novo perfil de Otimizador",
+        "security": "Novo perfil de Segurança"
+      },
       "editProfileTitle": "Editar {{label}}",
       "builtinHint": "Perfis integrados não podem ser editados. Clone um para personalizá-lo.",
-      "assignHint": "{{article}} perfil {{kind}} pode ser atribuído a qualquer número de roteadores.",
+      "assignHint": "Este perfil pode ser atribuído a qualquer número de routers.",
       "noPermission": "Você não tem permissão para ver perfis.",
       "label": "Rótulo",
       "optimizers": "Otimizadores",

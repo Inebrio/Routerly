@@ -181,9 +181,9 @@
       }
     },
     "routingPolicies": {
-      "title": "Politiche di routing",
-      "subtitle": "Le politiche determinano come vengono instradate le richieste. Vengono eseguite dall'alto verso il basso.",
-      "removePolicy": "Rimuovi politica",
+      "title": "Policy di routing",
+      "subtitle": "Le policy determinano come vengono instradate le richieste. Vengono eseguite dall'alto verso il basso.",
+      "removePolicy": "Rimuovi policy",
       "disabledBadge": "Disabilitata",
       "removeIntent": "Rimuovi intent",
       "removeExample": "Rimuovi esempio",
@@ -204,19 +204,19 @@
       "additionalPromptInfoPlaceholder": "Istruzioni aggiuntive per il prompt di routing...",
       "addExamplePlaceholder": "Aggiungi esempio e premi Invio…",
       "addIntentPlaceholder": "Aggiungi intent e premi Invio…",
-      "addPolicyPlaceholder": "Aggiungi politica...",
+      "addPolicyPlaceholder": "Aggiungi policy...",
       "labels": {
-        "llm": "Politica di routing AI",
-        "rate-limit": "Politica di limitazione della frequenza",
-        "budget-remaining": "Politica budget residuo",
-        "semantic-intent": "Politica intent semantico",
-        "health": "Politica di salute",
-        "context": "Politica di contesto",
-        "capability": "Politica di capacità",
-        "performance": "Politica di performance",
-        "fairness": "Politica di equità",
-        "cheapest": "Politica più economico",
-        "model-preference": "Politica preferenza modello"
+        "llm": "Policy di routing AI",
+        "rate-limit": "Policy di limitazione della frequenza",
+        "budget-remaining": "Policy budget residuo",
+        "semantic-intent": "Policy intent semantico",
+        "health": "Policy di salute",
+        "context": "Policy di contesto",
+        "capability": "Policy di capacità",
+        "performance": "Policy di performance",
+        "fairness": "Policy di equità",
+        "cheapest": "Policy modello più economico",
+        "model-preference": "Policy preferenza modello"
       },
       "descriptions": {
         "context": "Valuta i modelli in base alla finestra di contesto disponibile. Assegna 0 ai modelli la cui finestra di contesto è inferiore alla lunghezza stimata della richiesta, per evitare errori di troncamento.",
@@ -229,7 +229,7 @@
         "fairness": "Distribuisce il traffico in modo uniforme penalizzando i modelli che hanno recentemente ricevuto più chiamate riuscite. Agisce come un round-robin morbido per evitare che il carico si concentri su un unico modello.",
         "budget-remaining": "Valuta i modelli in base al margine di budget residuo su tutti i limiti configurati. Favorisce i modelli con più margine prima di raggiungere le loro soglie, distribuendo il consumo in modo proattivo.",
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
-        "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la politica non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre politiche."
+        "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy."
       },
       "selectModel": "Seleziona modello",
       "context": {
@@ -268,9 +268,9 @@
       "embeddingModel": "Modello di embedding",
       "judgeModel": "Modello valutatore",
       "contentGuardrails": "Guardrail sui contenuti",
-      "piiPolicies": "Politiche PII",
-      "addSecurityPolicyPlaceholder": "Aggiungi politica di sicurezza...",
-      "removePolicyTooltip": "Rimuovi politica",
+      "piiPolicies": "Policy PII",
+      "addSecurityPolicyPlaceholder": "Aggiungi policy di sicurezza...",
+      "removePolicyTooltip": "Rimuovi policy",
       "deleteRuleAriaLabel": "Elimina regola",
       "embeddingModelPlaceholder": "Seleziona modello di embedding...",
       "fallbackModelsLabel": "Modelli di fallback (opzionale, provati in ordine)",
@@ -288,11 +288,11 @@
       "customInstructionsRequired": "Le istruzioni personalizzate sono obbligatorie.",
       "enabledLabel": "Attivato",
       "contentGuardrailsHint": "Controlla richieste e risposte rispetto alle regole configurate. Attivo quando è configurata almeno una regola.",
-      "securityPoliciesHeading": "Politiche di sicurezza",
-      "noSecurityPolicies": "Nessuna politica di sicurezza configurata.",
-      "piiPoliciesHint": "Rileva e oscura dati personali. Le politiche di oscuramento scelgono richiesta, risposta o entrambe; quelle reversibili oscurano la richiesta e ripristinano la risposta. Ogni politica controlla il proprio insieme di entità.",
-      "noPiiPolicies": "Nessuna politica PII configurata.",
-      "addPolicyButton": "+ Aggiungi politica",
+      "securityPoliciesHeading": "Policy di sicurezza",
+      "noSecurityPolicies": "Nessuna policy di sicurezza configurata.",
+      "piiPoliciesHint": "Rileva e oscura dati personali. Le policy di oscuramento scelgono richiesta, risposta o entrambe; quelle reversibili oscurano la richiesta e ripristinano la risposta. Ogni policy controlla il proprio insieme di entità.",
+      "noPiiPolicies": "Nessuna policy PII configurata.",
+      "addPolicyButton": "+ Aggiungi policy",
       "injectionWarningTitle": "Payload della richiesta modificato per iniezione",
       "injectionWarningBody": "Una o più regole iniettano la propria istruzione nel system prompt della richiesta in uscita, modificando il payload inviato al provider. Non viene eseguita nessuna chiamata al modello aggiuntiva e nulla viene bloccato; il modello che risponde applica l'istruzione da solo.",
       "streamingDisabledWarningTitle": "Streaming disattivato per questo router",
@@ -422,10 +422,10 @@
       "excludedByLimits": "ESCLUSO DAI LIMITI",
       "finalRanking": "CLASSIFICA FINALE",
       "noRankingData": "Nessun dato di classifica (il record potrebbe essere danneggiato o provenire da una versione precedente)",
-      "policyScores": "PUNTEGGI POLITICHE",
+      "policyScores": "PUNTEGGI POLICY",
       "weight": "Peso {{value}}",
       "allScores": "tutti i punteggi",
-      "noPolicyData": "Nessun dato di politica (il record potrebbe essere danneggiato o provenire da una versione precedente)",
+      "noPolicyData": "Nessun dato di policy (il record potrebbe essere danneggiato o provenire da una versione precedente)",
       "noPolicyScores": "Nessuna policy ha prodotto punteggi",
       "requestGuardrailBlocked": "GUARDRAIL RICHIESTA BLOCCATO",
       "requestGuardrailTriggered": "GUARDRAIL RICHIESTA ATTIVATO",
@@ -441,7 +441,7 @@
       "judgeResponse": "Risposta valutatore",
       "piiScrubbed": "PII OSCURATA",
       "piiScanned": "PII SCANSIONATA ({{target}})",
-      "policies": "Politiche",
+      "policies": "Policy",
       "entityTypes": "Tipi di entità",
       "customPatterns": "pattern personalizzati",
       "scanned": "scansionati",
@@ -1448,7 +1448,7 @@
       "columns": {
         "name": "Nome",
         "tokens": "Token",
-        "policies": "Politiche",
+        "policies": "Policy",
         "models": "Modelli"
       },
       "tokenCount": "1 token",
@@ -1627,12 +1627,12 @@
         "moderationFallback": "Passaggio su rifiuto di moderazione",
         "moderationFallbackHint": "Quando un provider rifiuta una richiesta per motivi di policy sui contenuti (con un errore o con un marcatore di rifiuto nella risposta), prova un altro modello di questo router su un provider diverso (al massimo due). Spento: il client riceve il rifiuto originale. Il prompt rifiutato viene inviato al modello sostitutivo.",
         "moderationFallbackToggle": "Passa a un altro modello se la moderazione rifiuta",
-        "honorRequestedModel": "Modello richiesto",
-        "honorRequestedModelHint": "Il modello indicato dal client (ad esempio quello scelto nel picker di Claude Desktop Cowork) viene servito esattamente com'è, solo tra i modelli di questo router; un nome che non è un modello del router riceve un errore 404. Spento: scelgono le policy di routing e il nome richiesto è solo una preferenza. \"routerly/ada\" usa sempre il routing automatico.",
-        "honorRequestedModelToggle": "Servi il modello indicato dal client",
-        "keepModelInToolLoop": "Loop di tool call",
-        "keepModelInToolLoopHint": "Mentre un client esegue un loop di tool call (rimanda i risultati dei tool), mantiene il modello scelto al primo round del turno e non rifà il routing: nessuna chiamata extra al modello di routing e nessun cambio di modello nel turno. Se quel modello non è più idoneo, vale il routing normale. Spento: ogni richiesta è instradata da sola.",
-        "keepModelInToolLoopToggle": "Mantieni il modello nei loop di tool call",
+        "honorRequestedModel": "Modello scelto dal client",
+        "honorRequestedModelHint": "Alcuni client fanno scegliere il modello all'utente, ad esempio il selettore di Claude Desktop Cowork. Acceso: la richiesta va proprio al modello scelto dal client, se è uno dei modelli di questo router; altrimenti il client riceve l'errore \"modello non disponibile\". Spento: il modello lo sceglie il routing, e la scelta del client conta solo se il profilo di routing usa la \"Policy preferenza modello\". Con \"routerly/ada\" sceglie sempre il routing.",
+        "honorRequestedModelToggle": "Usa sempre il modello scelto dal client",
+        "keepModelInToolLoop": "Stesso modello durante l'uso degli strumenti",
+        "keepModelInToolLoopHint": "Quando il modello usa uno strumento (ad esempio una ricerca web), il client lo esegue e rimanda il risultato con una nuova richiesta: una sola risposta può richiedere più giri. Acceso: tutti i giri vanno al modello scelto al primo, senza rifare il routing; la risposta non cambia modello a metà ed è più rapida. Se quel modello nel frattempo non è disponibile, il routing sceglie di nuovo. Spento: ogni giro è instradato da capo e può rispondere un modello diverso.",
+        "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i giri",
         "notificationChannels": "Canali di notifica",
         "notificationChannelsHint": "Invia gli eventi di questo router anche a questi canali, oltre a quelli che corrispondono globalmente.",
         "saveChanges": "Salva modifiche",
@@ -1673,18 +1673,18 @@
       },
       "form": {
         "routing": "Routing",
-        "routingHint": "Usa un profilo di routing condiviso o definisci politiche personalizzate per questo router. I modelli di destinazione restano configurabili in entrambi i casi.",
+        "routingHint": "Usa un profilo di routing condiviso o definisci policy personalizzate per questo router. I modelli di destinazione restano configurabili in entrambi i casi.",
         "profileMode": "Profilo",
         "customMode": "Personalizzato",
         "routingProfile": "Profilo di routing",
         "builtinSuffix": "(integrato)",
-        "profileHint": "Le politiche provengono dal profilo e seguono le sue modifiche. Modificale nella pagina Profili, oppure passa a Personalizzato per iniziare con una copia.",
+        "profileHint": "Le policy provengono dal profilo e seguono le sue modifiche. Modificale nella pagina Profili, oppure passa a Personalizzato per iniziare con una copia.",
         "saved": "Salvato!",
         "saveRoutingConfiguration": "Salva configurazione di routing"
       },
       "targetModels": {
         "heading": "Modelli di destinazione",
-        "hint": "Definisci il pool di modelli da cui le politiche filtrano e scelgono. I prompt opzionali indicano al router AI quando scegliere quale modello.",
+        "hint": "Definisci il pool di modelli da cui le policy filtrano e scelgono. I prompt opzionali indicano al router AI quando scegliere quale modello.",
         "endpointModel": "Modello endpoint",
         "selectModel": "Seleziona modello",
         "promptDefinition": "Definizione prompt",
@@ -1938,7 +1938,7 @@
     },
     "security": {
       "title": "Sicurezza",
-      "description": "Usa un profilo di sicurezza condiviso o definisci guardrail e politiche PII personalizzate per questo router.",
+      "description": "Usa un profilo di sicurezza condiviso o definisci guardrail e policy PII personalizzate per questo router.",
       "mode": {
         "profile": "Profilo",
         "custom": "Personalizzato"
@@ -1946,12 +1946,12 @@
       "profileSelect": {
         "ariaLabel": "Profilo di sicurezza",
         "builtinLabel": "{{label}} (integrato)",
-        "hint": "Guardrail e politiche PII provengono dal profilo e seguono le sue modifiche. Modificali nella pagina Profili, oppure passa a Personalizzato per iniziare con una copia.",
+        "hint": "Guardrail e policy PII provengono dal profilo e seguono le sue modifiche. Modificali nella pagina Profili, oppure passa a Personalizzato per iniziare con una copia.",
         "blockingSuffix": ", bloccante",
         "disabledSuffix": ", disattivato",
         "piiRedaction": "Oscuramento PII ({{target}})",
         "none": "Nessun profilo",
-        "noneHint": "Su questo router non si applica nessun guardrail né politica PII. Le regole salvate in Custom restano memorizzate ma non vengono usate."
+        "noneHint": "Su questo router non si applica nessun guardrail né policy PII. Le regole salvate in Personalizzato restano memorizzate ma non vengono usate."
       },
       "effective": {
         "title": "Si applica su questo router",
@@ -3359,7 +3359,7 @@
     "docs": {
       "title": "Documentazione",
       "subtitle": "Guide, riferimento API e documenti di configurazione",
-      "body": "La documentazione ufficiale copre tutto, dal primo avvio alle politiche di routing avanzate, configurazione dei provider, budget e il riferimento API completo.",
+      "body": "La documentazione ufficiale copre tutto, dal primo avvio alle policy di routing avanzate, configurazione dei provider, budget e il riferimento API completo.",
       "openLink": "Apri documentazione"
     },
     "issues": {
@@ -3398,7 +3398,7 @@
         },
         "routing": {
           "q": "Come funziona il routing dei modelli?",
-          "a": "Ogni router ha una politica di routing che decide quale modello riceve una richiesta. Le politiche includono round-robin, costo minimo, risposta più veloce, catene di fallback e altro. Le configuri per router in Router → Routing."
+          "a": "Ogni router ha una policy di routing che decide quale modello riceve una richiesta. Le policy includono round-robin, costo minimo, risposta più veloce, catene di fallback e altro. Le configuri per router in Router → Routing."
         },
         "addModel": {
           "q": "Come aggiungo un nuovo modello AI?",
@@ -3531,8 +3531,16 @@
       "title": "Profili",
       "subtitle": "Configurazioni riutilizzabili di routing, optimizer e sicurezza",
       "noPermission": "Non hai il permesso di visualizzare i profili.",
-      "newProfile": "Nuovo profilo {{kind}}",
-      "empty": "Nessun profilo {{kind}} ancora.",
+      "newProfile": {
+        "routing": "Nuovo profilo di routing",
+        "optimizer": "Nuovo profilo optimizer",
+        "security": "Nuovo profilo di sicurezza"
+      },
+      "empty": {
+        "routing": "Ancora nessun profilo di routing.",
+        "optimizer": "Ancora nessun profilo optimizer.",
+        "security": "Ancora nessun profilo di sicurezza."
+      },
       "builtin": "Integrato",
       "custom": "Personalizzato",
       "view": "Visualizza",
@@ -3543,7 +3551,7 @@
       "kindDescriptions": {
         "routing": "Quale modello risponde a una richiesta e cosa succede se non può farlo",
         "optimizer": "Cosa viene rimosso da un prompt prima di essere inviato",
-        "security": "Guardrail e politiche PII applicati al traffico"
+        "security": "Guardrail e policy PII applicati al traffico"
       },
       "columns": {
         "label": "Etichetta",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "Impossibile caricare i profili",
         "deleteFailed": "Impossibile eliminare il profilo"
+      },
+      "summary": {
+        "routing": "Policy attive: {{n}} · {{selector}}",
+        "optimizer": "Passi attivi: {{n}}",
+        "security": "Guardrail: {{rules}} · Policy PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatico",
+      "cheap": "Economico",
+      "fast": "Veloce",
+      "coding": "Programmazione",
+      "optimizer-safe": "Prudente",
+      "optimizer-balanced": "Bilanciato",
+      "optimizer-aggressive": "Aggressivo",
+      "balanced": "Bilanciato",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Torna ai profili",
-      "newProfileTitle": "Nuovo profilo {{kind}}",
+      "newProfileTitle": {
+        "routing": "Nuovo profilo di routing",
+        "optimizer": "Nuovo profilo optimizer",
+        "security": "Nuovo profilo di sicurezza"
+      },
       "editProfileTitle": "Modifica {{label}}",
       "builtinHint": "I profili integrati non possono essere modificati. Clonane uno per personalizzarlo.",
-      "assignHint": "{{article}} profilo {{kind}} può essere assegnato a un numero qualsiasi di router.",
+      "assignHint": "Questo profilo può essere assegnato a un numero qualsiasi di router.",
       "noPermission": "Non hai il permesso di visualizzare i profili.",
       "label": "Etichetta",
       "optimizers": "Optimizer",

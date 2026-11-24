@@ -1627,12 +1627,12 @@
         "moderationFallback": "审核拒绝时的回退",
         "moderationFallbackHint": "当提供商因内容政策拒绝请求时(返回错误或在回答中带有拒绝标记),将尝试此路由器中其他提供商的另一个模型(最多两个)。关闭:客户端收到原始拒绝。被拒绝的提示词会发送给替代模型。",
         "moderationFallbackToggle": "审核拒绝时切换模型",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "客户端选择的模型",
+        "honorRequestedModelHint": "某些客户端允许用户选择模型，例如 Claude Desktop Cowork 中的选择器。开启：如果客户端选择的模型是该 Router 的模型之一，请求将直接发送到该模型；否则客户端会收到“模型不可用”的错误。关闭：由路由决定模型，只有当路由配置文件使用 '模型偏好策略' 时，客户端的选择才会被考虑。routerly/ada 始终由路由选择模型。",
+        "honorRequestedModelToggle": "始终使用客户端所选模型",
+        "keepModelInToolLoop": "工具使用期间使用相同模型",
+        "keepModelInToolLoopHint": "当模型使用工具（例如网络搜索）时，客户端会运行该工具并将结果作为新请求发送回来，所以一个回答可能需要几轮。开启：每一轮都发送到第一轮选择的模型，不再重新路由，因此回答不会中途更换模型且更快。如果该模型不再可用，则重新进行路由。关闭：每一轮都会重新路由，可能由不同模型回答。",
+        "keepModelInToolLoopToggle": "为每一轮保持相同模型",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
@@ -3531,8 +3531,16 @@
       "title": "配置文件",
       "subtitle": "可重用的路由、优化器和安全配置",
       "noPermission": "您没有权限查看配置文件。",
-      "newProfile": "新建 {{kind}} 配置文件",
-      "empty": "还没有 {{kind}} 配置文件。",
+      "newProfile": {
+        "routing": "创建新的路由配置文件",
+        "optimizer": "创建新的优化器配置文件",
+        "security": "创建新的安全配置文件"
+      },
+      "empty": {
+        "routing": "还没有路由配置文件。",
+        "optimizer": "还没有优化器配置文件。",
+        "security": "还没有安全配置文件。"
+      },
       "builtin": "内置",
       "custom": "自定义",
       "view": "查看",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "未能加载配置文件",
         "deleteFailed": "未能删除配置文件"
+      },
+      "summary": {
+        "routing": "已激活的策略：{{n}} · {{selector}}",
+        "optimizer": "已启用的步骤：{{n}}",
+        "security": "防护措施：{{rules}} · PII 策略：{{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "自动",
+      "cheap": "节省",
+      "fast": "快速",
+      "coding": "编程",
+      "optimizer-safe": "安全",
+      "optimizer-balanced": "平衡",
+      "optimizer-aggressive": "激进",
+      "balanced": "平衡",
+      "offline": "离线"
     },
     "form": {
       "backToProfiles": "返回配置文件",
-      "newProfileTitle": "新建 {{kind}} 配置文件",
+      "newProfileTitle": {
+        "routing": "创建新的路由配置文件",
+        "optimizer": "创建新的优化器配置文件",
+        "security": "创建新的安全配置文件"
+      },
       "editProfileTitle": "编辑 {{label}}",
       "builtinHint": "内置配置文件无法编辑。克隆一个以定制它。",
-      "assignHint": "{{article}} {{kind}} 配置文件可以分配给任意数量的路由器。",
+      "assignHint": "此配置文件可以分配给任意数量的 Router。",
       "noPermission": "您没有权限查看配置文件。",
       "label": "标签",
       "optimizers": "优化器",

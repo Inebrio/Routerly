@@ -1627,12 +1627,12 @@
         "moderationFallback": "Reserv vid moderering",
         "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
         "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modell vald av klienten",
+        "honorRequestedModelHint": "Vissa klienter låter användaren välja modell, till exempel väljaren i Claude Desktop Cowork. På: förfrågan går till exakt den modell som klienten valde, om det är en av den här routerns modeller; annars får klienten ett felmeddelande \"modell inte tillgänglig\". Av: routningen väljer modellen, och klientens val räknas bara om routningsprofilen använder 'Modellpreferensprincip'. \"routerly/ada\" låter alltid routningen välja.",
+        "honorRequestedModelToggle": "Använd alltid klientens valda modell",
+        "keepModelInToolLoop": "Samma modell under verktygsanvändning",
+        "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
+        "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Skicka även denna routers händelser till dessa kanaler, utöver de kanaler som matchar globalt.",
         "saveChanges": "Spara ändringar",
@@ -3531,8 +3531,16 @@
       "title": "Profiler",
       "subtitle": "Återanvändbara routnings-, optimerar- och säkerhetskonfigurationer",
       "noPermission": "Du har inte behörighet att se profiler.",
-      "newProfile": "Ny {{kind}} profil",
-      "empty": "Inga {{kind}} profiler ännu.",
+      "newProfile": {
+        "routing": "Ny profil för Routning",
+        "optimizer": "Ny profil för Optimerare",
+        "security": "Ny profil för Säkerhet"
+      },
+      "empty": {
+        "routing": "Inga profiler för Routning ännu.",
+        "optimizer": "Inga profiler för Optimerare ännu.",
+        "security": "Inga profiler för Säkerhet ännu."
+      },
       "builtin": "Inbyggd",
       "custom": "Anpassad",
       "view": "Visa",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "Misslyckades att ladda profiler",
         "deleteFailed": "Misslyckades att ta bort profil"
+      },
+      "summary": {
+        "routing": "Aktiva principer: {{n}} · {{selector}}",
+        "optimizer": "Aktiva steg: {{n}}",
+        "security": "Skyddsåtgärder: {{rules}} · PII-policyer: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatisk",
+      "cheap": "Billig",
+      "fast": "Snabb",
+      "coding": "Kodning",
+      "optimizer-safe": "Säker",
+      "optimizer-balanced": "Balanserad",
+      "optimizer-aggressive": "Aggressiv",
+      "balanced": "Balanserad",
+      "offline": "Offline"
     },
     "form": {
       "backToProfiles": "Tillbaka till profiler",
-      "newProfileTitle": "Ny {{kind}} profil",
+      "newProfileTitle": {
+        "routing": "Ny profil för Routning",
+        "optimizer": "Ny profil för Optimerare",
+        "security": "Ny profil för Säkerhet"
+      },
       "editProfileTitle": "Redigera {{label}}",
       "builtinHint": "Inbyggda profiler kan inte redigeras. Klona en för att anpassa den.",
-      "assignHint": "{{article}} {{kind}} profil kan tilldelas till ett valfritt antal routrar.",
+      "assignHint": "Denna profil kan tilldelas valfritt antal routrar.",
       "noPermission": "Du har inte behörighet att se profiler.",
       "label": "Etikett",
       "optimizers": "Optimerare",

@@ -23,7 +23,7 @@ import {
 import {
   SecurityRulesEditor, normalizeGuardActions, validateSecurityRules, type RuleWithId,
 } from '../components/SecurityRulesEditor';
-import { KIND_LABELS } from './ProfilesPage';
+import { profileLabel } from '../utils/profiles';
 import { PROFILES_URL } from '../components/RouterSectionTabs';
 import { useAuth } from '../AuthContext';
 import { uuid } from '../utils/uuid';
@@ -127,7 +127,8 @@ export function ProfileFormPage() {
         }
         if (source) {
           fill(source, opts);
-          setLabel(isCreate ? t('profiles.form.copySuffix', { label: source.label }) : source.label);
+          const name = profileLabel(t, source);
+          setLabel(isCreate ? t('profiles.form.copySuffix', { label: name }) : name);
           setBuiltin(!isCreate && source.builtin);
         } else {
           setRows(mergeOptimizerRows([], opts));
@@ -192,11 +193,11 @@ export function ProfileFormPage() {
           <ArrowLeft size={16} />
           <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{t('profiles.form.backToProfiles')}</span>
         </button>
-        <h1>{isCreate ? t('profiles.form.newProfileTitle', { kind: KIND_LABELS[kind] }) : readOnly ? label : t('profiles.form.editProfileTitle', { label })}</h1>
+        <h1>{isCreate ? t(`profiles.form.newProfileTitle.${kind}`) : readOnly ? label : t('profiles.form.editProfileTitle', { label })}</h1>
         <p>
           {readOnly
             ? t('profiles.form.builtinHint')
-            : t('profiles.form.assignHint', { kind: KIND_LABELS[kind].toLowerCase(), article: kind === 'optimizer' ? 'An' : 'A' })}
+            : t('profiles.form.assignHint')}
         </p>
       </div>
 

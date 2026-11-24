@@ -1627,12 +1627,12 @@
         "moderationFallback": "Fallback sa moderation",
         "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
         "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modelo na pinili ng kliyente",
+        "honorRequestedModelHint": "May ilang kliyente na pinapayagan ang gumagamit na pumili ng modelo, halimbawa ang picker sa Claude Desktop Cowork. On: ang kahilingan ay ipinapadala eksaktong sa modelong pinili ng kliyente, kung ito ay isa sa mga modelo ng Router na ito; kung hindi, makakatanggap ang kliyente ng error na \"model not available\". Off: ang routing ang pipili ng modelo, at ang pagpili ng kliyente ay mabibilang lamang kung ang routing profile ay gumagamit ng 'Patakaran sa Kagustuhan ng Model'. \"routerly/ada\" ay palaging nagpapahintulot na piliin ng routing.",
+        "honorRequestedModelToggle": "Palaging gamitin ang modelong pinili ng kliyente",
+        "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
+        "keepModelInToolLoopHint": "Kapag ang modelo ay gumamit ng tool (halimbawa isang web search), pinapatakbo ito ng kliyente at isinusumite ang resulta bilang bagong kahilingan, kaya ang isang sagot ay maaaring tumagal ng ilang hakbang. On: bawat hakbang ay ipinapadala sa modelong pinili noong una, nang hindi inuulit ang routing, kaya hindi magbabago ang modelo sa kalagitnaan at mas mabilis ang tugon. Kung hindi na available ang modelong iyon, pipiliin muli ng routing. Off: bawat hakbang ay daraan muli sa routing at maaaring ibang modelo ang sasagot.",
+        "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga Pagbabago",
@@ -3531,8 +3531,16 @@
       "title": "Mga Profile",
       "subtitle": "Maaaring gamitin ulit ang mga konfigurasyon ng routing, optimizer at seguridad",
       "noPermission": "Walang ka permiso upang tingnan ang mga profile.",
-      "newProfile": "Bagong Profile ng {{kind}}",
-      "empty": "Walang profile ng {{kind}} pa.",
+      "newProfile": {
+        "routing": "Lumikha ng bagong Routing profile",
+        "optimizer": "Lumikha ng bagong Optimizer profile",
+        "security": "Lumikha ng bagong Seguridad profile"
+      },
+      "empty": {
+        "routing": "Wala pang Routing profile.",
+        "optimizer": "Wala pang Optimizer profile.",
+        "security": "Wala pang Seguridad profile."
+      },
       "builtin": "Built-in",
       "custom": "Custom",
       "view": "Tingnan",
@@ -3554,14 +3562,34 @@
       "errors": {
         "loadFailed": "Nabigong i-load ang mga profile",
         "deleteFailed": "Nabigong burahin ang profile"
+      },
+      "summary": {
+        "routing": "Aktibong patakaran: {{n}} · {{selector}}",
+        "optimizer": "Aktibong hakbang: {{n}}",
+        "security": "Mga pananggalang: {{rules}} · Mga patakaran sa PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "Awtomatiko",
+      "cheap": "Mura",
+      "fast": "Mabilis",
+      "coding": "Pagkodigo",
+      "optimizer-safe": "Ligtas",
+      "optimizer-balanced": "Balanseng",
+      "optimizer-aggressive": "Agresibo",
+      "balanced": "Balanseng",
+      "offline": "Hindi-konektado"
     },
     "form": {
       "backToProfiles": "Bumalik sa Mga Profile",
-      "newProfileTitle": "Bagong Profile ng {{kind}}",
+      "newProfileTitle": {
+        "routing": "Bagong Routing profile",
+        "optimizer": "Bagong Optimizer profile",
+        "security": "Bagong Seguridad profile"
+      },
       "editProfileTitle": "I-edit ang {{label}}",
       "builtinHint": "Hindi maaaring i-edit ang mga built-in na profile. I-clone ang isa upang i-customize ito.",
-      "assignHint": "Maaaring itakda ang {{article}} {{kind}} profile sa kahit ilang router.",
+      "assignHint": "Maaaring italaga ang profile na ito sa kahit ilang Router.",
       "noPermission": "Walang ka permiso upang tingnan ang mga profile.",
       "label": "Label",
       "optimizers": "Mga Optimizer",
