@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "Kimlik",
         "provider": "Sağlayıcı",
-        "endpoint": "Uç Nokta",
         "input": "Giriş $/1M",
         "output": "Çıkış $/1M",
         "cache": "Önbellek $/1M",

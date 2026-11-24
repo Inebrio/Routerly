@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Nhà cung cấp",
-        "endpoint": "Điểm cuối",
         "input": "Đầu vào $/1M",
         "output": "Đầu ra $/1M",
         "cache": "Bộ nhớ cache $/1M",

@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "فراہم کنندہ",
-        "endpoint": "اختتام",
         "input": "ان پٹ $/1M",
         "output": "آؤٹ پٹ $/1M",
         "cache": "کیش $/1M",

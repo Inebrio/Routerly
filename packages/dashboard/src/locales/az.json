@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Provayder",
-        "endpoint": "Endpoint",
         "input": "Giriş $/1M",
         "output": "Çıxış $/1M",
         "cache": "Keş $/1M",

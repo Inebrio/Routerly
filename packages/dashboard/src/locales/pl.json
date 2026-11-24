@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "Identyfikator",
         "provider": "Dostawca",
-        "endpoint": "Punkt końcowy",
         "input": "Wejście $/1M",
         "output": "Wyjście $/1M",
         "cache": "Pamięć $/1M",

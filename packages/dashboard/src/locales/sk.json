@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Poskytovateľ",
-        "endpoint": "Koncový bod",
         "input": "Vstup $/1M",
         "output": "Výstup $/1M",
         "cache": "Cache $/1M",

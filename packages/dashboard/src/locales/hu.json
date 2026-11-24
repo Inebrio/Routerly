@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "Azonosítója",
         "provider": "Szolgáltató",
-        "endpoint": "Végpont",
         "input": "Bemenet $/1M",
         "output": "Kimenet $/1M",
         "cache": "Gyorsítótár $/1M",

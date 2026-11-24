@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Penyedia",
-        "endpoint": "Endpoint",
         "input": "Masukan $/1M",
         "output": "Keluaran $/1M",
         "cache": "Cache $/1M",

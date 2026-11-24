@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Provider",
-        "endpoint": "Endpoint",
         "input": "इनपुट $/1M",
         "output": "आउटपुट $/1M",
         "cache": "कॅश $/1M",

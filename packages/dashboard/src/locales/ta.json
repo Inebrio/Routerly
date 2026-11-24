@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ஐडि",
         "provider": "வழங்குநர்",
-        "endpoint": "Endpoint",
         "input": "உள்ளீடு $/1M",
         "output": "வெளியீடு $/1M",
         "cache": "கேச் $/1M",

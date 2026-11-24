@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "제공업체",
-        "endpoint": "엔드포인트",
         "input": "입력 $/1M",
         "output": "출력 $/1M",
         "cache": "캐시 $/1M",

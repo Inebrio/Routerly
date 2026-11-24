@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "提供商",
-        "endpoint": "端点",
         "input": "输入 $/1M",
         "output": "输出 $/1M",
         "cache": "缓存 $/1M",

@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Anbieter",
-        "endpoint": "Endpunkt",
         "input": "Eingabe $/1M",
         "output": "Ausgabe $/1M",
         "cache": "Cache $/1M",

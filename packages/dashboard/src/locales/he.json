@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "מזהה",
         "provider": "ספק",
-        "endpoint": "נקודת קצה",
         "input": "קלט $/1M",
         "output": "פלט $/1M",
         "cache": "מטמון $/1M",

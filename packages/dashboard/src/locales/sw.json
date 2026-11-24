@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "Kitambulisho",
         "provider": "Mtoa Huduma",
-        "endpoint": "Ncha",
         "input": "Ingizo $/1M",
         "output": "Pato $/1M",
         "cache": "Kache $/1M",

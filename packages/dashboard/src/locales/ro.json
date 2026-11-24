@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Furnizor",
-        "endpoint": "Punct terminal",
         "input": "Intrare $/1M",
         "output": "Ieșire $/1M",
         "cache": "Cache $/1M",

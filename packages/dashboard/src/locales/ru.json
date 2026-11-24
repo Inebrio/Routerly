@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Провайдер",
-        "endpoint": "Конечная точка",
         "input": "Вход $/1M",
         "output": "Выход $/1M",
         "cache": "Кэш $/1M",

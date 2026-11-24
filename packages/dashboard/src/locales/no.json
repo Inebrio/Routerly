@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Leverandør",
-        "endpoint": "Sluttpunkt",
         "input": "Inndata $/1M",
         "output": "Utdata $/1M",
         "cache": "Hurtiglagring $/1M",

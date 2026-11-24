@@ -152,14 +152,21 @@ describe('ModelsPage — models list', () => {
     expect(screen.getAllByText('openai').length).toBeGreaterThan(0);
   });
 
-  it('links the model id to its own page and has no row click or per-row actions (ROUT-839)', async () => {
+  it('row click opens the model; row actions are icon buttons with a tooltip, as in Users and Routers (ROUT-862)', async () => {
     mockGetModels.mockResolvedValue([makeModel()]);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
     expect(screen.getByRole('link', { name: 'gpt-4o' }).getAttribute('href')).toBe('/dashboard/models/gpt-4o');
-    await userEvent.click(screen.getByText('gpt-4o').closest('tr')!);
+    await userEvent.click(screen.getByText('gpt-4o').closest('tr')!.querySelectorAll('td')[3]!);
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models/gpt-4o');
+    mockNavigate.mockClear();
+    for (const t of ['Edit', 'Clone', 'Remove', 'Test']) {
+      const b = screen.getByTitle(t);
+      expect(b.className).toContain('btn-icon');
+      expect(b.textContent).toBe('');
+    }
+    await userEvent.click(screen.getByTitle('Clone'));
     expect(mockNavigate).not.toHaveBeenCalled();
-    for (const t of ['Edit', 'Clone', 'Remove', 'Test', 'Run conformance check']) expect(screen.queryByTitle(t)).toBeNull();
     expect(screen.queryByRole('link', { name: /Add Model|Discover/i })).toBeNull();
     expect(screen.getByText(/from its provider page/)).toBeTruthy();
   });
@@ -252,8 +259,8 @@ describe('ModelsPage — models list', () => {
     renderPage();
     await waitFor(() => screen.getByText('no-data'));
     const cells = (id: string) => Array.from(screen.getByText(id).closest('tr')!.querySelectorAll('td')).map(td => td.textContent);
-    expect(cells('no-data').slice(6, 10)).toEqual(['—', '—', '—', '—']);
-    expect(cells('free').slice(6, 8)).toEqual(['$0', '$0']);
+    expect(cells('no-data').slice(5, 9)).toEqual(['—', '—', '—', '—']);
+    expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
   });
 
   it('sorts by provider when Provider header clicked', async () => {
@@ -599,7 +606,7 @@ describe('ModelsPage — health columns (merged table)', () => {
 // ── Sortable health + endpoint columns ────────────────────────────────────────
 
 describe('ModelsPage — sortable health and endpoint columns', () => {
-  it('Endpoint header is sortable in Models tab (renders sort icon)', async () => {
+  it('Provider header sorts by provider then endpoint; the endpoint is shown under the provider (ROUT-862)', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'b-model', endpoint: 'https://z.com/v1' }),
       makeModel({ id: 'a-model', endpoint: 'https://a.com/v1' }),
@@ -607,8 +614,8 @@ describe('ModelsPage — sortable health and endpoint columns', () => {
     // Endpoint sort lives under the Models tab (default tab)
     renderPage();
     await waitFor(() => screen.getByText('b-model'));
-    const endpointHeader = screen.getByText('Endpoint');
-    await userEvent.click(endpointHeader);
+    expect(screen.getByText('https://a.com/v1').getAttribute('title')).toBe('https://a.com/v1');
+    await userEvent.click(within(document.querySelector('thead')!).getByText('Provider'));
     const rows = Array.from(document.querySelectorAll('tbody tr'));
     // asc: a.com before z.com
     expect(rows[0]?.textContent).toContain('a-model');

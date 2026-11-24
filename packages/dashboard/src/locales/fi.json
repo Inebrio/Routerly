@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Palveluntarjoaja",
-        "endpoint": "Päätepiste",
         "input": "Syöte $/1M",
         "output": "Tuloste $/1M",
         "cache": "Välimuisti $/1M",

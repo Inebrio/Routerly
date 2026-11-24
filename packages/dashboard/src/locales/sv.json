@@ -2602,7 +2602,6 @@
       "columns": {
         "id": "ID",
         "provider": "Leverantör",
-        "endpoint": "Slutpunkt",
         "input": "Inmatning $/1M",
         "output": "Utmatning $/1M",
         "cache": "Cache $/1M",
