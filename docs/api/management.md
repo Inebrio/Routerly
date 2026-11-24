@@ -520,7 +520,7 @@ POST /api/connections/:id/models/import
 
 Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
 
-**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `already_present` | `id_taken` | `not_offered` (the provider does not list it).
+**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `not_verified` (the catalog lists the model but has not verified it) | `already_present` | `id_taken` | `not_offered` (the provider does not list it).
 
 **Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
 
@@ -2840,7 +2840,7 @@ GET /api/catalog/status
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `settings:read`)
 
-Returns per-repository status information.
+Returns per-repository status information. `totalModels` (non-deprecated), `verifiedModels` (the ones proposed) and `verifiedAt` (latest verification, `null` when none) are computed by the service once the repository has been read: see [verified models](../concepts/providers.md#verified-models-only).
 
 **Response `200`:**
 ```json
@@ -2852,7 +2852,10 @@ Returns per-repository status information.
       "resolvedFile": "providers/providers.20260630120000.json",
       "updatedAt": "2026-06-30T12:00:00.000Z",
       "lastChecked": "2026-06-30T14:30:00.000Z",
-      "error": null
+      "error": null,
+      "totalModels": 240,
+      "verifiedModels": 46,
+      "verifiedAt": "2026-11-24"
     },
     {
       "url": "https://your-org.com/catalog/",

@@ -1328,7 +1328,9 @@
       "checking": "Ellenőrzés…",
       "add": "Hozzáadás",
       "removeConfirm": "\"{{url}}\" adattár eltávolítása?",
-      "channelDefault": "A tároló alapértelmezése"
+      "channelDefault": "A tároló alapértelmezése",
+      "verifiedOf": "{{total}} modellből {{verified}} ellenőrizve. Utolsó ellenőrzés: {{date}}.",
+      "verifiedNone": "{{total}} modellből 0 ellenőrizve: egyetlen modellt sem javasol."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "A katalógus csak megerősített modelleket tartalmaz: egy valós hívás megválaszolva, a modell típusa megerősítve, és az árakat a szolgáltató hivatalos árazási listáján ellenőrizték. Utolsó ellenőrzés: {{date}}. Ha egy másik modell javaslatát szeretné, nyisson egy issue-t a github.com/Inebrio/Routerly-Providers oldalon.",
-    "noVerified": "A katalógusban még nincs ellenőrzött modell a(z) {{provider}} szolgáltatóhoz, ezért nem ajánl egyet sem. Modelleket a „Modell hozzáadása” gombbal adhat hozzá, amely közvetlenül a szolgáltatótól listázza őket. Ha modellt javasolna a katalógusba, nyisson egy issue-t itt: github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "A katalógus csak ellenőrzött modelleket sorol fel: egy valódi hívásra válasz érkezett, a modell típusa megerősítést nyert, az árakat pedig a szolgáltató hivatalos árlistáján ellenőrizték. Utolsó ellenőrzés: {{date}}.",
+    "noVerified": "A katalógusban még nincs ellenőrzött modell a(z) {{provider}} szolgáltatóhoz, ezért nem javasol egyet sem. Adjon hozzá modelleket a szolgáltató saját listájáról.",
+    "noneVerified": "Ez a katalógus nem tartalmaz ellenőrzött modellt: egyetlen modellt sem javasol. Modelleket ettől még hozzáadhat a szolgáltató saját listájáról.",
+    "propose": "Modell javaslata",
+    "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
   }
 }

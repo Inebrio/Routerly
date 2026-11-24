@@ -1328,7 +1328,9 @@
       "checking": "Inakuchukuza…",
       "add": "Ongeza",
       "removeConfirm": "Ondoa ambae \"{{url}}\"?",
-      "channelDefault": "Chaguo-msingi la hazina"
+      "channelDefault": "Chaguo-msingi la hazina",
+      "verifiedOf": "Miundo {{verified}} kati ya {{total}} imethibitishwa. Uthibitishaji wa mwisho: {{date}}.",
+      "verifiedNone": "Miundo 0 kati ya {{total}} imethibitishwa: hakuna muundo unaopendekezwa."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Menyu ya orodha inaonyesha tu mifano iliyothibitishwa: simu halisi ilijibiwa, aina ya modeli imethibitishwa na bei zimeshukiwa katika orodha rasmi ya bei ya muuzaji. Uhakiki wa mwisho: {{date}}. Ili kupendekeza mfano mwingine, fungua issue kwenye github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Katalogi bado haina modeli zilizothibitishwa kwa {{provider}}, kwa hiyo haipendekezi yoyote. Ongeza modeli kwa “Ongeza modeli”, inayoziorodhesha moja kwa moja kutoka kwa mtoa huduma. Ili kupendekeza modeli kwa katalogi, fungua issue kwenye github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalogi inaorodhesha miundo iliyothibitishwa pekee: simu halisi ilijibiwa, aina ya muundo ilithibitishwa na bei zilikaguliwa kwenye orodha rasmi ya bei ya mtoa huduma. Uthibitishaji wa mwisho: {{date}}.",
+    "noVerified": "Katalogi bado haina miundo iliyothibitishwa ya {{provider}}, kwa hivyo haipendekezi yoyote. Ongeza miundo kutoka kwenye orodha anayotoa mtoa huduma mwenyewe.",
+    "noneVerified": "Katalogi hii haina miundo iliyothibitishwa: hakuna muundo unaopendekezwa. Bado unaweza kuongeza miundo kutoka kwenye orodha anayotoa mtoa huduma mwenyewe.",
+    "propose": "Pendekeza muundo",
+    "syncNotVerified": "Miundo {{count}} ya katalogi haijathibitishwa na haikupendekezwa."
   }
 }

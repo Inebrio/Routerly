@@ -1328,7 +1328,9 @@
       "checking": "Denetleniyor…",
       "add": "Ekle",
       "removeConfirm": "\"{{url}}\" deposunu kaldır?",
-      "channelDefault": "Deponun varsayılanı"
+      "channelDefault": "Deponun varsayılanı",
+      "verifiedOf": "{{total}} modelden {{verified}} tanesi doğrulandı. Son doğrulama: {{date}}.",
+      "verifiedNone": "{{total}} modelden 0 tanesi doğrulandı: hiçbir model önerilmiyor."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog yalnızca doğrulanmış modelleri listeler: gerçek bir arama yanıtlandı, modellin tipi doğrulandı ve fiyatlar sağlayıcının resmi fiyat listesinde kontrol edildi. Son doğrulama: {{date}}. Başka bir model önermek için github.com/Inebrio/Routerly-Providers adresinde bir issue açın.",
-    "noVerified": "Katalogda {{provider}} için henüz doğrulanmış model yok, bu yüzden hiçbirini önermiyor. Modelleri doğrudan sağlayıcıdan listeleyen “Model ekle” ile ekleyin. Kataloğa bir model önermek için github.com/Inebrio/Routerly-Providers üzerinde bir issue açın."
+    "verifiedNotice": "Katalog yalnızca doğrulanmış modelleri listeler: gerçek bir çağrı yanıtlandı, model türü doğrulandı ve fiyatlar sağlayıcının resmi fiyat listesinde kontrol edildi. Son doğrulama: {{date}}.",
+    "noVerified": "Katalogda henüz {{provider}} için doğrulanmış model yok, bu yüzden hiçbir model önermiyor. Modelleri sağlayıcının kendi sunduğu listeden ekleyin.",
+    "noneVerified": "Bu katalogda doğrulanmış model yok: hiçbir model önerilmiyor. Yine de modelleri sağlayıcının kendi sunduğu listeden ekleyebilirsiniz.",
+    "propose": "Model öner",
+    "syncNotVerified": "{{count}} katalog modeli doğrulanmadı ve önerilmedi."
   }
 }

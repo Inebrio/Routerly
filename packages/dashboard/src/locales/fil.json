@@ -1328,7 +1328,9 @@
       "checking": "Sinusuri…",
       "add": "Idagdag",
       "removeConfirm": "Alisin ang repository \"{{url}}\"?",
-      "channelDefault": "Default ng repository"
+      "channelDefault": "Default ng repository",
+      "verifiedOf": "{{verified}} sa {{total}} modelo ang na-verify. Huling na-verify: {{date}}.",
+      "verifiedNone": "0 sa {{total}} modelo ang na-verify: walang iminumungkahing modelo."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Ang katalogo ay naglilista lamang ng mga na-verify na modelo: nasagot ang isang tunay na tawag, kinumpirma ang uri ng modelo at ang mga presyo ay nasuri sa opisyal na price list ng provider. Huling beripikasyon: {{date}}. Upang magmungkahi ng ibang modelo, magbukas ng isyu sa github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Wala pang beripikadong model ang katalogo para sa {{provider}}, kaya wala itong iminumungkahi. Magdagdag ng mga model gamit ang “Magdagdag ng modelo”, na naglilista ng mga ito mula mismo sa provider. Para magmungkahi ng model sa katalogo, magbukas ng issue sa github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Mga na-verify na modelo lang ang nakalista sa catalog: may sumagot na totoong tawag, nakumpirma ang uri ng modelo at nasuri ang mga presyo sa opisyal na listahan ng presyo ng provider. Huling na-verify: {{date}}.",
+    "noVerified": "Wala pang na-verify na modelo ang catalog para sa {{provider}}, kaya wala itong iminumungkahi. Magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "propose": "Magmungkahi ng modelo",
+    "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   }
 }

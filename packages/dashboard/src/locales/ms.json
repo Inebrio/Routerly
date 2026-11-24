@@ -1328,7 +1328,9 @@
       "checking": "Memeriksa…",
       "add": "Tambah",
       "removeConfirm": "Hapus repositori \"{{url}}\"?",
-      "channelDefault": "Lalai repositori"
+      "channelDefault": "Lalai repositori",
+      "verifiedOf": "{{verified}} daripada {{total}} model disahkan. Terakhir disahkan: {{date}}.",
+      "verifiedNone": "0 daripada {{total}} model disahkan: tiada model dicadangkan."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog hanya menyenaraikan model yang telah disahkan: panggilan sebenar dijawab, jenis model telah disahkan dan harga telah diperiksa dalam senarai harga rasmi penyedia. Semakan terakhir: {{date}}. Untuk mencadangkan model lain, buka isu di github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Katalog belum mempunyai model yang disahkan untuk {{provider}}, jadi ia tidak mencadangkan sebarang model. Tambah model dengan “Tambah model”, yang menyenaraikannya terus daripada pembekal. Untuk mencadangkan model kepada katalog, buka issue di github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalog hanya menyenaraikan model yang telah disahkan: panggilan sebenar dijawab, jenis model disahkan dan harga disemak pada senarai harga rasmi penyedia. Terakhir disahkan: {{date}}.",
+    "noVerified": "Katalog belum mempunyai model yang disahkan untuk {{provider}}, jadi tiada model dicadangkan. Tambah model daripada senarai yang ditawarkan oleh penyedia itu sendiri.",
+    "noneVerified": "Katalog ini tiada model yang disahkan: tiada model dicadangkan. Model masih boleh ditambah daripada senarai yang ditawarkan oleh penyedia itu sendiri.",
+    "propose": "Cadangkan model",
+    "syncNotVerified": "{{count}} model katalog belum disahkan dan tidak dicadangkan."
   }
 }

@@ -1328,7 +1328,9 @@
       "checking": "Kontrollerer…",
       "add": "Tilføj",
       "removeConfirm": "Fjern repository \"{{url}}\"?",
-      "channelDefault": "Repositoriets standard"
+      "channelDefault": "Repositoriets standard",
+      "verifiedOf": "{{verified}} af {{total}} modeller verificeret. Senest verificeret: {{date}}.",
+      "verifiedNone": "0 af {{total}} modeller verificeret: ingen model foreslås."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Kataloget viser kun bekræftede modeller: et ægte opkald blev besvaret, modellens type blev bekræftet, og priserne blev kontrolleret i leverandørens officielle prisliste. Sidst bekræftet: {{date}}. For at foreslå en anden model, opret en issue på github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Kataloget har endnu ingen verificerede modeller for {{provider}} og foreslår derfor ingen. Tilføj modeller med “Tilføj model”, som henter listen fra udbyderen selv. Opret et issue på github.com/Inebrio/Routerly-Providers for at foreslå en model til kataloget."
+    "verifiedNotice": "Kataloget viser kun verificerede modeller: et rigtigt kald blev besvaret, modeltypen blev bekræftet, og priserne blev kontrolleret i udbyderens officielle prisliste. Senest verificeret: {{date}}.",
+    "noVerified": "Kataloget har endnu ingen verificerede modeller for {{provider}}, så det foreslår ingen. Tilføj modeller fra den liste, udbyderen selv tilbyder.",
+    "noneVerified": "Dette katalog har ingen verificerede modeller: ingen model foreslås. Du kan stadig tilføje modeller fra den liste, udbyderen selv tilbyder.",
+    "propose": "Foreslå en model",
+    "syncNotVerified": "{{count}} katalogmodeller er ikke verificerede og blev ikke foreslået."
   }
 }

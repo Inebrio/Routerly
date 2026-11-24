@@ -199,6 +199,8 @@ export interface CatalogSyncSummary {
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
   /** How the provider's own model list went (ROUT-862): absent when no connection was checked. Only an `ok` list marks models. */
   upstream?: { connectionId: string; status: 'ok' | 'unsupported' | 'error'; error?: string; count?: number }[];
+  /** Catalog models the provider offers that are not verified, so not proposed (ROUT-870). Counted by the service. */
+  notVerified?: number;
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
 }

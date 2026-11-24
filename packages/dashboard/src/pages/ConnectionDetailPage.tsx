@@ -132,6 +132,7 @@ export function ConnectionDetailPage() {
       const sum = await syncConnection(c.id);
       setNotice(sum.catalogAvailable
         ? t('connections.list.sync.done', { label: c.label, added: sum.added.length, unavailable: sum.unavailable.length, restored: sum.restored.length, skipped: sum.skipped.length })
+          + (sum.notVerified ? ` ${t('catalog.syncNotVerified', { count: sum.notVerified })}` : '')
           + (sum.upstream?.some(u => u.status === 'error') ? ` ${t('connections.detail.listing.syncSkipped', { reason: sum.upstream.find(u => u.status === 'error')?.error ?? '' })}` : '')
         : t('connections.list.sync.catalogUnavailable', { label: c.label }));
       if (canReadModels) setModels(await getModels().catch(() => models));

@@ -1328,7 +1328,9 @@
       "checking": "Sprawdzanie…",
       "add": "Dodaj",
       "removeConfirm": "Usunąć repozytorium \"{{url}}\"?",
-      "channelDefault": "Domyślny repozytorium"
+      "channelDefault": "Domyślny repozytorium",
+      "verifiedOf": "Zweryfikowano {{verified}} z {{total}} modeli. Ostatnia weryfikacja: {{date}}.",
+      "verifiedNone": "Zweryfikowano 0 z {{total}} modeli: żaden model nie jest proponowany."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog zawiera tylko zweryfikowane modele: prawdziwe połączenie zostało obsłużone, typ modelu został potwierdzony, a ceny zostały sprawdzone w oficjalnej liście cen dostawcy. Ostatnia weryfikacja: {{date}}. Aby zaproponować inny model, otwórz zgłoszenie na github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Katalog nie ma jeszcze zweryfikowanych modeli dla {{provider}}, więc żadnego nie proponuje. Dodaj modele przez „Dodaj model”, które pobiera ich listę bezpośrednio od dostawcy. Aby zaproponować model do katalogu, otwórz zgłoszenie na github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalog zawiera tylko zweryfikowane modele: rzeczywiste wywołanie otrzymało odpowiedź, typ modelu został potwierdzony, a ceny sprawdzono w oficjalnym cenniku dostawcy. Ostatnia weryfikacja: {{date}}.",
+    "noVerified": "Katalog nie ma jeszcze zweryfikowanych modeli dla dostawcy {{provider}}, więc żadnych nie proponuje. Dodaj modele z listy udostępnianej przez samego dostawcę.",
+    "noneVerified": "Ten katalog nie zawiera zweryfikowanych modeli: żaden model nie jest proponowany. Nadal można dodawać modele z listy udostępnianej przez samego dostawcę.",
+    "propose": "Zaproponuj model",
+    "syncNotVerified": "{{count}} modeli z katalogu nie jest zweryfikowanych i nie zostało zaproponowanych."
   }
 }

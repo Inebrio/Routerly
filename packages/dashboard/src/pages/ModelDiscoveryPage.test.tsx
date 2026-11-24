@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -163,7 +163,7 @@ describe('ModelDiscoveryPage — loaded state', () => {
     renderPage();
     const note = await screen.findByRole('note');
     expect(note.textContent).toContain('lists only verified models');
-    expect(note.textContent).toContain('Routerly-Providers');
+    expect(within(note).getByRole('link', { name: 'Propose a model' }).getAttribute('href')).toBe('https://github.com/Inebrio/Routerly-Providers/issues/new');
     expect(note.textContent).not.toContain('Last verified: —');
   });
 

@@ -1328,7 +1328,9 @@
       "checking": "Kontrollerar…",
       "add": "Lägg till",
       "removeConfirm": "Ta bort arkiv \"{{url}}\"?",
-      "channelDefault": "Repositoriets standard"
+      "channelDefault": "Repositoriets standard",
+      "verifiedOf": "{{verified}} av {{total}} modeller verifierade. Senast verifierad: {{date}}.",
+      "verifiedNone": "0 av {{total}} modeller verifierade: ingen modell föreslås."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalogen listar endast verifierade modeller: ett verkligt samtal besvarades, modelltypen bekräftades och priserna kontrollerades i leverantörens officiella prislista. Senast verifierat: {{date}}. För att föreslå en annan modell, öppna ett ärende på github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Katalogen har ännu inga verifierade modeller för {{provider}} och föreslår därför inga. Lägg till modeller med ”Lägg till modell”, som listar dem direkt från leverantören. Öppna ett ärende på github.com/Inebrio/Routerly-Providers för att föreslå en modell till katalogen."
+    "verifiedNotice": "Katalogen visar bara verifierade modeller: ett verkligt anrop besvarades, modelltypen bekräftades och priserna kontrollerades mot leverantörens officiella prislista. Senast verifierad: {{date}}.",
+    "noVerified": "Katalogen har ännu inga verifierade modeller för {{provider}} och föreslår därför inga. Lägg till modeller från listan som leverantören själv erbjuder.",
+    "noneVerified": "Den här katalogen har inga verifierade modeller: ingen modell föreslås. Du kan ändå lägga till modeller från listan som leverantören själv erbjuder.",
+    "propose": "Föreslå en modell",
+    "syncNotVerified": "{{count}} katalogmodeller är inte verifierade och föreslogs inte."
   }
 }

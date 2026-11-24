@@ -1267,6 +1267,13 @@ export function SettingsCatalogTab() {
                   </div>
                 </div>
               )}
+              {editIdx !== idx && st?.totalModels !== undefined && (
+                <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  {st.verifiedAt
+                    ? t('settings.catalog.verifiedOf', { verified: st.verifiedModels, total: st.totalModels, date: fmtDate(st.verifiedAt) })
+                    : t('settings.catalog.verifiedNone', { total: st.totalModels })}
+                </div>
+              )}
             </div>
           );
         })}

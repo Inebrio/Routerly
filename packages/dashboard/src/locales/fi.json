@@ -1328,7 +1328,9 @@
       "checking": "Tarkistetaan…",
       "add": "Lisää",
       "removeConfirm": "Poistetaanko repositorio \"{{url}}\"?",
-      "channelDefault": "Repositorion oletus"
+      "channelDefault": "Repositorion oletus",
+      "verifiedOf": "{{verified}} / {{total}} mallia vahvistettu. Viimeksi vahvistettu: {{date}}.",
+      "verifiedNone": "0 / {{total}} mallia vahvistettu: yhtään mallia ei ehdoteta."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalogi sisältää ainoastaan varmennetut mallit: todellinen puhelu vastattu, mallin tyyppi on vahvistettu ja hinnat on tarkistettu toimittajan virallisesta hinnastosta. Viimeisin vahvistus: {{date}}. Ehdottaaksesi toisen mallin, lisää ongelma osoitteeseen github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Katalogissa ei ole vielä vahvistettuja malleja palvelulle {{provider}}, joten se ei ehdota yhtään. Lisää malleja toiminnolla ”Lisää malli”, joka hakee ne suoraan palveluntarjoajalta. Ehdota mallia katalogiin avaamalla issue osoitteessa github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Luettelossa on vain vahvistettuja malleja: todellinen kutsu sai vastauksen, mallin tyyppi vahvistettiin ja hinnat tarkistettiin palveluntarjoajan virallisesta hinnastosta. Viimeksi vahvistettu: {{date}}.",
+    "noVerified": "Luettelossa ei vielä ole vahvistettuja malleja palveluntarjoajalle {{provider}}, joten se ei ehdota yhtään. Lisää mallit palveluntarjoajan itse tarjoamasta luettelosta.",
+    "noneVerified": "Tässä luettelossa ei ole vahvistettuja malleja: yhtään mallia ei ehdoteta. Malleja voi silti lisätä palveluntarjoajan itse tarjoamasta luettelosta.",
+    "propose": "Ehdota mallia",
+    "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
   }
 }

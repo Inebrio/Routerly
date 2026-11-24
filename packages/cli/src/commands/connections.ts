@@ -399,6 +399,7 @@ Examples:
         if (sync.unavailable.length) console.log(`  Unavailable: ${sync.unavailable.join(', ')}`);
         if (sync.restored.length) console.log(`  Restored:    ${sync.restored.join(', ')}`);
         if (sync.skipped.length) console.log(`  Skipped:     ${sync.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+        if (sync.notVerified) console.log(chalk.gray(`  ${sync.notVerified} catalog model${sync.notVerified === 1 ? ' is' : 's are'} not verified and ${sync.notVerified === 1 ? 'was' : 'were'} not proposed.`));
         for (const u of sync.upstream ?? []) {
           if (u.status === 'error') console.log(chalk.yellow(`  Provider list not read (${u.error ?? 'error'}): presence not verified, nothing marked unavailable.`));
           else if (u.status === 'unsupported') console.log(chalk.gray('  This provider has no model list: presence is not verified.'));
@@ -549,6 +550,7 @@ Models already on the connection, unknown to the catalog or whose id is taken ar
           console.log(chalk.green(`✓ ${res.added.length} model${res.added.length === 1 ? '' : 's'} imported into "${conn.label ?? idOrLabel}"${opts.enable ? '' : ' (disabled)'}.`));
           if (res.added.length) console.log(`  Added:   ${res.added.join(', ')}`);
           if (res.skipped.length) console.log(`  Skipped: ${res.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+          if (res.skipped.some(s => s.reason === 'not_verified')) console.log(chalk.gray(`  not_verified: the catalog lists the model but has not verified it; add it with "routerly model add" instead. ${CATALOG_VERIFIED_NOTE}`));
         }
         nothing = res.added.length === 0;
       } catch (err) { fail(err); }

@@ -1328,7 +1328,9 @@
       "checking": "Controleren...",
       "add": "Toevoegen",
       "removeConfirm": "Repository \"{{url}}\" verwijderen?",
-      "channelDefault": "Standaard van de repository"
+      "channelDefault": "Standaard van de repository",
+      "verifiedOf": "{{verified}} van {{total}} modellen geverifieerd. Laatst geverifieerd: {{date}}.",
+      "verifiedNone": "0 van {{total}} modellen geverifieerd: er wordt geen model voorgesteld."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echt gesprek werd beantwoord, het modeltype is bevestigd en prijzen zijn gecontroleerd op de officiële prijslijst van de leverancier. Laatste verificatie: {{date}}. Om een ander model voor te stellen, open een issue op github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "De catalogus heeft nog geen geverifieerde modellen voor {{provider}} en stelt er dus geen voor. Voeg modellen toe met ‘Model toevoegen’, dat ze rechtstreeks van de provider ophaalt. Open een issue op github.com/Inebrio/Routerly-Providers om er een voor de catalogus voor te stellen."
+    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echte aanroep kreeg antwoord, het modeltype is bevestigd en de prijzen zijn gecontroleerd in de officiële prijslijst van de provider. Laatst geverifieerd: {{date}}.",
+    "noVerified": "De catalogus heeft nog geen geverifieerde modellen voor {{provider}} en stelt er dus geen voor. Voeg modellen toe uit de lijst die de provider zelf biedt.",
+    "noneVerified": "Deze catalogus heeft geen geverifieerde modellen: er wordt geen model voorgesteld. Je kunt nog steeds modellen toevoegen uit de lijst die de provider zelf biedt.",
+    "propose": "Een model voorstellen",
+    "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
   }
 }

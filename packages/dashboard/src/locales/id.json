@@ -1328,7 +1328,9 @@
       "checking": "Memeriksa…",
       "add": "Tambah",
       "removeConfirm": "Hapus repositori \"{{url}}\"?",
-      "channelDefault": "Bawaan repositori"
+      "channelDefault": "Bawaan repositori",
+      "verifiedOf": "{{verified}} dari {{total}} model terverifikasi. Terakhir diverifikasi: {{date}}.",
+      "verifiedNone": "0 dari {{total}} model terverifikasi: tidak ada model yang diusulkan."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog hanya mencantumkan model yang telah diverifikasi: panggilan nyata dijawab, tipe model telah dikonfirmasi, dan harga telah diperiksa di daftar harga resmi penyedia. Verifikasi terakhir: {{date}}. Untuk mengusulkan model lain, buka issue di github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Katalog belum memiliki model terverifikasi untuk {{provider}}, jadi tidak mengusulkan satu pun. Tambahkan model dengan “Tambah model”, yang mencantumkannya langsung dari penyedia. Untuk mengusulkan model ke katalog, buka issue di github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalog hanya mencantumkan model yang telah diverifikasi: panggilan nyata dijawab, tipe model dikonfirmasi, dan harga diperiksa pada daftar harga resmi penyedia. Terakhir diverifikasi: {{date}}.",
+    "noVerified": "Katalog belum memiliki model terverifikasi untuk {{provider}}, sehingga tidak mengusulkan model apa pun. Tambahkan model dari daftar yang ditawarkan penyedia itu sendiri.",
+    "noneVerified": "Katalog ini tidak memiliki model terverifikasi: tidak ada model yang diusulkan. Model tetap dapat ditambahkan dari daftar yang ditawarkan penyedia itu sendiri.",
+    "propose": "Usulkan model",
+    "syncNotVerified": "{{count}} model katalog belum diverifikasi dan tidak diusulkan."
   }
 }

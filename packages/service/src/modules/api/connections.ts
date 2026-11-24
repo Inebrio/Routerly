@@ -362,7 +362,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
           id: m.id,
           ...(m.ownedBy ? { ownedBy: m.ownedBy } : {}),
           kind: modelKind({ id: m.id, capabilities: entry?.capabilities }),
-          inCatalog: entry !== undefined && !entry.deprecated,
+          inCatalog: entry !== undefined && isProposable(entry), // verified entries only (ROUT-870)
           configured: instanceId !== undefined,
           ...(instanceId !== undefined ? { instanceId } : {}),
         };
@@ -389,7 +389,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
     const entries = new Map((catalog[connection.providerId]?.models ?? []).map(m => [normalizeUpstreamId(m.id), m]));
     const results = await mapLimit([...new Set(parsed.data.upstreamIds)], 4, async (upstreamId) => {
-      const entry = entries.get(normalizeUpstreamId(upstreamId));
+      // The catalog adds only verified data (ROUT-870): an unverified entry gives no price, like an id outside the catalog.
+      const found = entries.get(normalizeUpstreamId(upstreamId));
+      const entry = found && isProposable(found) ? found : undefined;
       const id = `${connection.label}/${upstreamId}`;
       const instance: ModelInstance = entry
         ? instanceFromCatalogEntry(connection.id, id, { ...entry, id: upstreamId }, { enabled: true })
@@ -512,15 +514,17 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Catalog of the connection's provider, with `present` = already on THIS connection (connection + upstream id).
   // A provider with no catalog (custom, azure-openai...) is a business-rule error: the models come from the upstream.
-  async function connectionCatalog(connectionId: string) {
+  async function connectionCatalog(connectionId: string, opts: { forImport?: boolean } = {}) {
     const connection = (await readConfig('connections')).find(c => c.id === connectionId);
     if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const models = (catalog[connection.providerId]?.models ?? []).filter(isProposable);
-    if (models.length === 0) {
+    const live = (catalog[connection.providerId]?.models ?? []).filter(m => !m.deprecated);
+    const models = live.filter(isProposable);
+    // An import names its models: one that exists but is not verified is answered per model (`not_verified`), not with this error.
+    if (models.length === 0 && !(opts.forImport && live.length > 0)) {
       return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no verified models for provider "${connection.providerId}" yet (it lists only verified models); list the upstream models with: routerly connections models ${connection.label}` } };
     }
-    return { connection, models };
+    return { connection, models, live };
   }
 
   /** Ids the provider serves, or undefined when its list cannot be read (never read as "serves nothing"). */
@@ -545,19 +549,19 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'connections:manage', reply) || !requirePerm(req, 'model:write', reply)) return;
     const parsed = z.object({ models: z.array(z.string().min(1)).min(1).max(2000), enabled: z.boolean().optional() }).strict().safeParse(req.body ?? {});
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid import request', parsed.error));
-    const res = await connectionCatalog(req.params.id);
+    const res = await connectionCatalog(req.params.id, { forImport: true });
     if ('status' in res) return reply.status(res.status).send(res.body);
-    const { connection, models } = res;
+    const { connection, models, live } = res;
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
-    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' | 'not_offered' }[] = [];
+    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'not_verified' | 'already_present' | 'id_taken' | 'not_offered' }[] = [];
     const offered = await offeredSet(connection);
     await updateConfig('instances', (instances) => {
       const next = [...instances];
       const present = upstreamIdsOf(next, connection.id);
       for (const upstreamModelId of new Set(parsed.data.models)) {
         const entry = models.find(m => m.id === upstreamModelId);
-        if (!entry) { skipped.push({ upstreamModelId, reason: 'not_in_catalog' }); continue; }
+        if (!entry) { skipped.push({ upstreamModelId, reason: live.some(m => m.id === upstreamModelId) ? 'not_verified' : 'not_in_catalog' }); continue; }
         if (present.has(upstreamModelId)) { skipped.push({ upstreamModelId, reason: 'already_present' }); continue; }
         if (offered && !offered.has(normalizeUpstreamId(upstreamModelId))) { skipped.push({ upstreamModelId, reason: 'not_offered' }); continue; }
         const id = `${connection.label}/${upstreamModelId}`;

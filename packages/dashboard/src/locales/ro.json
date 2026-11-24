@@ -1328,7 +1328,9 @@
       "checking": "Se verifică…",
       "add": "Adaugă",
       "removeConfirm": "Elimini depozitul \"{{url}}\"?",
-      "channelDefault": "Implicit al depozitului"
+      "channelDefault": "Implicit al depozitului",
+      "verifiedOf": "{{verified}} din {{total}} modele verificate. Ultima verificare: {{date}}.",
+      "verifiedNone": "0 din {{total}} modele verificate: nu se propune niciun model."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Catalogul listează doar modele verificate: un apel real a fost răspuns, tipul modelului a fost confirmat și prețurile au fost verificate în lista oficială de prețuri a furnizorului. Ultima verificare: {{date}}. Pentru a propune un alt model, deschideți un issue pe github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Catalogul nu are încă modele verificate pentru {{provider}}, așa că nu propune niciunul. Adaugă modele cu „Adaugă model”, care le listează direct de la furnizor. Pentru a propune unul în catalog, deschide un issue pe github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Catalogul listează doar modele verificate: un apel real a primit răspuns, tipul modelului a fost confirmat, iar prețurile au fost verificate în lista oficială de prețuri a furnizorului. Ultima verificare: {{date}}.",
+    "noVerified": "Catalogul nu are încă modele verificate pentru {{provider}}, așa că nu propune niciunul. Adăugați modele din lista oferită chiar de furnizor.",
+    "noneVerified": "Acest catalog nu are modele verificate: nu se propune niciun model. Puteți totuși adăuga modele din lista oferită chiar de furnizor.",
+    "propose": "Propune un model",
+    "syncNotVerified": "{{count}} modele din catalog nu sunt verificate și nu au fost propuse."
   }
 }

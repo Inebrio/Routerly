@@ -1328,7 +1328,9 @@
       "checking": "Kontroluje se…",
       "add": "Přidat",
       "removeConfirm": "Odstranit repozitář „{{url}}“?",
-      "channelDefault": "Výchozí repozitáře"
+      "channelDefault": "Výchozí repozitáře",
+      "verifiedOf": "Ověřeno {{verified}} z {{total}} modelů. Poslední ověření: {{date}}.",
+      "verifiedNone": "Ověřeno 0 z {{total}} modelů: žádný model se nenabízí."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog uvádí pouze ověřené modely: bylo zodpovězeno skutečné volání, typ modelu byl potvrzen a ceny byly ověřeny v oficiálním cenovém seznamu poskytovatele. Naposledy ověřeno: {{date}}. Pro navržení jiného modelu otevřete na github.com/Inebrio/Routerly-Providers issue.",
-    "noVerified": "Katalog zatím nemá pro {{provider}} žádné ověřené modely, a proto žádné nenabízí. Přidejte modely přes „Přidat model“, kde se vypíšou přímo od poskytovatele. Chcete-li navrhnout model do katalogu, založte issue na github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalog uvádí pouze ověřené modely: skutečné volání vrátilo odpověď, typ modelu byl potvrzen a ceny byly zkontrolovány v oficiálním ceníku poskytovatele. Poslední ověření: {{date}}.",
+    "noVerified": "Katalog zatím nemá žádné ověřené modely pro {{provider}}, proto žádné nenabízí. Přidejte modely ze seznamu, který nabízí sám poskytovatel.",
+    "noneVerified": "Tento katalog neobsahuje žádné ověřené modely: žádný model se nenabízí. Modely lze přesto přidat ze seznamu, který nabízí sám poskytovatel.",
+    "propose": "Navrhnout model",
+    "syncNotVerified": "{{count}} modelů katalogu není ověřeno a nebylo navrženo."
   }
 }

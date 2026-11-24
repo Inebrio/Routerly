@@ -623,6 +623,14 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])[0]).toMatchObject({ id: 'gpt-a', present: true });
   });
 
+  it('import says what not_verified means and where to add the model (ROUT-870)', async () => {
+    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_verified' }] }));
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
+    expect(out()).toContain('x (not_verified)');
+    expect(out()).toContain('routerly model add');
+  });
+
   it('import posts the models enabled and prints added and skipped', async () => {
     mockWithList(list, () => ({ added: ['openai/gpt-a'], skipped: [{ upstreamModelId: 'gpt-b', reason: 'already_present' }] }));
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai', 'gpt-a', 'gpt-b']);

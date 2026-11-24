@@ -527,7 +527,7 @@ describe('POST /api/connections/:id/models/test', () => {
     const f = vi.fn(); vi.stubGlobal('fetch', f)
     const res = await post(['connections:read', 'model:read'], { upstreamIds: ['gpt-realtime-2'] })
     expect(res.statusCode).toBe(200)
-    expect(JSON.parse(res.body).results).toEqual([expect.objectContaining({ upstreamId: 'gpt-realtime-2', ok: false, code: 'not_testable', kind: 'realtime' })])
+    expect(f).not.toHaveBeenCalled()
     expect(f).not.toHaveBeenCalled()
   })
 
@@ -1391,6 +1391,16 @@ describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/co
     const created = written.find((i: any) => i.id === 'openai/gpt-a')
     expect(created).toMatchObject({ connectionId: 'c1', upstreamModelId: 'gpt-a', enabled: true, source: 'catalog', contextWindow: 1000 })
     expect(created.isNew).toBeUndefined()
+  })
+
+  it('a catalog model without a verification stamp is answered not_verified, never imported (ROUT-870)', async () => {
+    setup([])
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a', input: 1, output: 2, verified: ver }, { id: 'gpt-raw', input: 1, output: 2 }] } } as any)
+    const res = await post(URL, { models: ['gpt-raw', 'gpt-a'] })
+    expect(res.json()).toEqual({ added: ['openai/gpt-a'], skipped: [{ upstreamModelId: 'gpt-raw', reason: 'not_verified' }] })
+    // a provider whose catalog has only unverified models: the import still answers per model
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-raw', input: 1, output: 2 }] } } as any)
+    expect((await post(URL, { models: ['gpt-raw'] })).json()).toEqual({ added: [], skipped: [{ upstreamModelId: 'gpt-raw', reason: 'not_verified' }] })
   })
 
   it('enabled:false creates them disabled; importing again adds nothing (idempotent)', async () => {

@@ -410,6 +410,13 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeNull());
   });
 
+  it('the sync result says how many catalog models are not verified and were not proposed (ROUT-870)', async () => {
+    mockSyncConnection.mockResolvedValue({ catalogAvailable: true, added: [], unavailable: [], restored: [], skipped: [], notVerified: 7 });
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: /Sync/ }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('7 catalog models are not verified and were not proposed.'));
+  });
+
   it('Sync disabled when catalog sync is off', async () => {
     mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: false })]);
     renderDetail();

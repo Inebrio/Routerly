@@ -1328,7 +1328,9 @@
       "checking": "Kontrola…",
       "add": "Pridať",
       "removeConfirm": "Odstrániť úložisko \"{{url}}\"?",
-      "channelDefault": "Predvolený repozitára"
+      "channelDefault": "Predvolený repozitára",
+      "verifiedOf": "Overených {{verified}} z {{total}} modelov. Posledné overenie: {{date}}.",
+      "verifiedNone": "Overených 0 z {{total}} modelov: žiadny model sa neponúka."
     },
     "about": {
       "headings": {
@@ -4163,7 +4165,10 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalóg zobrazuje iba overené modely: bol zodpovedaný skutočný hovor, typ modelu bol potvrdený a ceny boli overené v oficiálnom zozname cien poskytovateľa. Posledná kontrola: {{date}}. Ak chcete navrhnúť iný model, otvorte issue na github.com/Inebrio/Routerly-Providers.",
-    "noVerified": "Katalóg zatiaľ nemá pre {{provider}} žiadne overené modely, preto žiadne neponúka. Pridajte modely cez „Pridať model“, kde sa vypíšu priamo od poskytovateľa. Ak chcete navrhnúť model do katalógu, založte issue na github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalóg uvádza iba overené modely: skutočné volanie vrátilo odpoveď, typ modelu bol potvrdený a ceny boli skontrolované v oficiálnom cenníku poskytovateľa. Posledné overenie: {{date}}.",
+    "noVerified": "Katalóg zatiaľ nemá žiadne overené modely pre {{provider}}, preto žiadne neponúka. Pridajte modely zo zoznamu, ktorý ponúka samotný poskytovateľ.",
+    "noneVerified": "Tento katalóg neobsahuje žiadne overené modely: žiadny model sa neponúka. Modely možno aj tak pridať zo zoznamu, ktorý ponúka samotný poskytovateľ.",
+    "propose": "Navrhnúť model",
+    "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
   }
 }
