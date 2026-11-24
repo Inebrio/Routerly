@@ -107,6 +107,10 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
   if (items.length > RANKING_DECISION_MAX_CANDIDATES) {
     return { ok: false, reason: 'unavailable', message: `${items.length} candidates, the decision model ranks at most ${RANKING_DECISION_MAX_CANDIDATES}`, attempts, latencyMs: 0 };
   }
+  // Without a policy that tells the candidates apart the model would rank on its idea of the names: not a decision.
+  if (items.every(it => it.signals.length === 0)) {
+    return { ok: false, reason: 'uncertain', message: 'no policy tells the candidates apart: nothing to arbitrate', attempts, latencyMs: 0 };
+  }
   const state = rankingState(env.request, items);
   const questions = rankingQuestions(items);
   const ids = [config.model, ...(config.fallbackModelIds ?? [])];

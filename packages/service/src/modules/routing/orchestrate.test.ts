@@ -249,8 +249,18 @@ describe("scoreOrchestratorCandidates — 'decision-model' (ROUT-299)", () => {
     return { ok: true, result: { model: 'jev', inputTokens: 1, outputTokens: 1, latencyMs: 1, answers } };
   };
 
+  // r1 failing, r2 and r3 healthy: the health signal tells the candidates apart.
+  const history = () => {
+    const now = Date.now();
+    return [
+      usage({ orchestratorId: 'orc-1', routerId: 'r1', outcome: 'error', timestamp: new Date(now - 1000).toISOString() }),
+      usage({ orchestratorId: 'orc-1', routerId: 'r2', outcome: 'success', latencyMs: 10, timestamp: new Date(now - 1000).toISOString() }),
+      usage({ orchestratorId: 'orc-1', routerId: 'r3', outcome: 'success', latencyMs: 10, timestamp: new Date(now - 1000).toISOString() }),
+    ];
+  };
+
   it('orders the candidate routers by the decision scores and reports the decision', async () => {
-    mockReadUsageRecords.mockResolvedValue([]);
+    mockReadUsageRecords.mockResolvedValue(history());
     let trace: unknown;
     const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(vi.fn(async () => answer([0, 4, 2]))));
     expect(result.map(c => c.routerId)).toEqual(['r2', 'r3', 'r1']);
@@ -260,8 +270,20 @@ describe("scoreOrchestratorCandidates — 'decision-model' (ROUT-299)", () => {
   it('decision model down: default order (priority), served, trace says why', async () => {
     mockReadUsageRecords.mockResolvedValue([]);
     let trace: unknown;
-    const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(vi.fn(async () => ({ ok: false, error: 'down', latencyMs: 1, timedOut: false }))));
+    const decide = vi.fn(async () => ({ ok: false, error: 'down', latencyMs: 1, timedOut: false }));
+    mockReadUsageRecords.mockResolvedValue(history());
+    const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(decide));
+    expect(result.map(c => c.routerId)).toEqual(['r2', 'r3', 'r1']); // default: r1 has the worst health
+    expect(trace).toMatchObject({ defaultApplied: true, reason: 'unavailable', message: 'down' });
+  });
+
+  it('no history: every signal is equal, the decision model is not asked, priority order', async () => {
+    mockReadUsageRecords.mockResolvedValue([]);
+    let trace: unknown;
+    const decide = vi.fn();
+    const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(decide));
     expect(result.map(c => c.routerId)).toEqual(['r1', 'r2', 'r3']);
-    expect(trace).toMatchObject({ defaultApplied: true, reason: 'unavailable' });
+    expect(trace).toMatchObject({ defaultApplied: true, reason: 'uncertain', message: /nothing to arbitrate/ });
+    expect(decide).not.toHaveBeenCalled();
   });
 });

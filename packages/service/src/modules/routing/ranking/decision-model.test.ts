@@ -123,7 +123,7 @@ describe('decision-model ranking', () => {
 
   it('no decision model configured or not a decision model: default ranks', async () => {
     expect((await RANKING_MAP['decision-model'](input(vi.fn(), null).input)).decision).toMatchObject({ defaultApplied: true })
-    const out = await rankWithDecisionModel([{ id: 'a', signals: [] }, { id: 'b', signals: [] }], { model: 'a' }, { request, router, deps: { models: async () => [chat('a')], decide: vi.fn() as never, track: vi.fn(async () => {}) as never } })
+    const out = await rankWithDecisionModel([{ id: 'a', signals: [{ name: 'cheapest', value: 1 }] }, { id: 'b', signals: [{ name: 'cheapest', value: 0 }] }], { model: 'a' }, { request, router, deps: { models: async () => [chat('a')], decide: vi.fn() as never, track: vi.fn(async () => {}) as never } })
     expect(out).toMatchObject({ ok: false, reason: 'unavailable', message: 'model a is not a decision model' })
   })
 
@@ -145,6 +145,15 @@ describe('decision-model ranking', () => {
     await RANKING_MAP['decision-model'](inp)
     expect(decide.mock.calls[0]![1]).toContain('cheapest (2)')
     expect(decide.mock.calls[0]![1]).not.toContain('health')
+  })
+
+  it('every policy abstains: no call, default ranks, reason uncertain', async () => {
+    const decide = vi.fn()
+    const { input: inp } = input(decide)
+    inp.successfulResults = [{ type: 'health', weight: 1, routing: [{ model: 'a', point: 1 }, { model: 'b', point: 1 }, { model: 'c', point: 1 }] }]
+    const out = await RANKING_MAP['decision-model'](inp)
+    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'uncertain', message: /nothing to arbitrate/ })
+    expect(decide).not.toHaveBeenCalled()
   })
 
   it('router ranking passes each policy weight to the decision model', async () => {
