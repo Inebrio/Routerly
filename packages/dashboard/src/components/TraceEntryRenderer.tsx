@@ -118,7 +118,7 @@ const OPTIMIZER_COLORS: Record<string, string> = {
 const REWRITE_COLORS: Record<string, string> = { applied: '#34d399', skipped: '#94a3b8', fallback: '#f59e0b' };
 const COMPACTOR_COLORS: Record<string, string> = {
   'fits': '#94a3b8', 'compacted': '#4ade80', 'applied': '#4ade80', 'noop': '#94a3b8',
-  'target-missed': '#f59e0b', 'skipped-class': '#94a3b8', 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
+  'target-missed': '#f59e0b', 'skipped-class': '#94a3b8' /* stored records only: no longer produced since ROUT-866 */, 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
   'disabled': '#94a3b8', 'failed': '#ef4444',
 };
 

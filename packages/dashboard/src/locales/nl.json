@@ -1998,82 +1998,62 @@
       },
       "mode": "Wanneer samen te vatten",
       "modes": {
-        "never": "Never",
+        "never": "Nooit",
         "if-needed": "Alleen indien nodig",
         "over-threshold": "Boven de drempel",
-        "always": "Always"
+        "always": "Altijd"
       },
       "target": "Doel (% van het venster van het gekozen model)",
       "summaryModel": "Samenvattingsmodel",
       "noSummaryModel": "Geen samenvattingsmodel",
-      "classes": "Toegestane verliesklassen",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Verliesvrij",
+        "recoverable": "Herstelbaar",
+        "lossy": "Met verlies"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Beleidsregels",
         "subtitle": "(van minst tot meest destructief, stopt zodra onder doel)",
-        "empty": "Geen beleid. Voeg er hieronder een toe.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} inschakelen",
         "keep": "Behoud laatste",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Beleid toevoegen",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Aan",
+        "off": "Uit",
+        "keepHint": "Recente items blijven ongewijzigd. Standaard: automatisch."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Opslaan",
+      "saving": "Opslaan...",
+      "saved": "Opgeslagen",
       "errors": {
         "loadFailed": "Modellen laden mislukt",
         "saveFailed": "Fout bij opslaan compactor",
         "targetRange": "Doel moet een heel getal zijn tussen 10 en 100.",
         "summaryModelRequired": "Kies een samenvattingsmodel: het LLM-samenvattingsbeleid is ingeschakeld."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Beleidsregels worden nooit uitgevoerd.",
+        "if-needed": "Beleidsregels draaien alleen als het verzoek niet in het venster past.",
+        "over-threshold": "Beleidsregels draaien als het verzoek boven het doel komt.",
+        "always": "Beleidsregels draaien bij elk verzoek."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Standaard: Alleen indien nodig.",
+      "targetHint": "Standaard {{value}}. Compactie stopt zodra het verzoek onder dit aandeel van het venster zit.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Toolresultaten wissen",
+          "description": "Vervangt de inhoud van oude toolresultaten door een korte placeholder. De agent kan de tool opnieuw uitvoeren."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Inkorten",
+          "description": "Verdicht oude beurten tot een compacte vorm en laat de recente ongemoeid."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM-samenvatting",
+          "description": "Vat de oudste beurten samen met een model. Kost één extra aanroep, gecachet voor de sessie."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Oudste afkappen",
+          "description": "Verwijdert de oudste beurten tot het verzoek binnen het doel past."
         }
       }
     },

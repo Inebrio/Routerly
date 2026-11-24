@@ -1998,82 +1998,62 @@
       },
       "mode": "Kailan paiikliin",
       "modes": {
-        "never": "Never",
+        "never": "Hindi kailanman",
         "if-needed": "Kung kinakailangan lamang",
         "over-threshold": "Lampas sa target",
-        "always": "Always"
+        "always": "Palagi"
       },
       "target": "Target (% ng window ng piniling modelo)",
       "summaryModel": "Modelo ng buod",
       "noSummaryModel": "Walang modelo ng buod",
-      "classes": "Mga pinapayagang klase ng pagkawala",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Walang nawawala",
+        "recoverable": "Mababawi",
+        "lossy": "May nawawala"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Mga Patakaran",
         "subtitle": "(pinakamaliit hanggang pinaka-destruktibo, humihinto kapag nasa ilalim ng target)",
-        "empty": "Walang mga patakaran. Magdagdag sa ibaba.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "I-enable ang {{label}}",
         "keep": "Panatilihin ang huli",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Magdagdag ng patakaran",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "awtomatiko",
+        "on": "Naka-on",
+        "off": "Naka-off",
+        "keepHint": "Hindi gagalawin ang mga kamakailang item. Default: awtomatiko."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "I-save",
+      "saving": "Sine-save...",
+      "saved": "Na-save",
       "errors": {
         "loadFailed": "Nabigong mag-load ng mga modelo",
         "saveFailed": "Error sa pag-save ng compactor",
         "targetRange": "Ang target ay dapat isang buong bilang mula 10 hanggang 100.",
         "summaryModelRequired": "Pumili ng modelo ng buod: naka-enable ang patakaran ng LLM summary."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Hindi kailanman tatakbo ang mga patakaran.",
+        "if-needed": "Tatakbo lang ang mga patakaran kapag hindi kasya ang request sa window.",
+        "over-threshold": "Tatakbo ang mga patakaran kapag lumampas ang request sa target.",
+        "always": "Tatakbo ang mga patakaran sa bawat request."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Default: Kung kinakailangan lamang.",
+      "targetHint": "Default {{value}}. Hihinto ang compaction kapag mas mababa na ang request sa bahaging ito ng window.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "I-clear ang resulta ng tool",
+          "description": "Pinapalitan ng maikling placeholder ang nilalaman ng mga lumang resulta ng tool. Maaaring patakbuhin muli ng agent ang tool."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Paikliin",
+          "description": "Pinaiikli ang mga lumang turn at iniiwang buo ang mga kamakailan."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Buod ng LLM",
+          "description": "Binubuod ang pinakalumang mga turn gamit ang isang modelo. May dagdag na isang tawag, naka-cache para sa session."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Putulin ang pinakaluma",
+          "description": "Tinatanggal ang pinakalumang mga turn hanggang kumasya ang request sa target."
         }
       }
     },

@@ -1987,7 +1987,7 @@
       "pendingNone": "Osparad ändring: denna router kommer att använda ingen profil. Inget tillämpas förrän du sparar."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Kompaktor",
       "description": "Anpassar förfrågan till kontextfönstret hos den modell som valts för varje försök. Körs efter routing, separat från optimerare.",
       "noPermission": "Du har inte behörighet att se kompaktorn.",
       "offHint": "Förfrågningar skickas som de är. Aktivera för att komprimera förfrågningar som inte får plats i kontextfönstret för vald modell.",
@@ -1998,82 +1998,62 @@
       },
       "mode": "När ska kompaktorn köras",
       "modes": {
-        "never": "Never",
+        "never": "Aldrig",
         "if-needed": "Endast om det behövs",
         "over-threshold": "Över målet",
-        "always": "Always"
+        "always": "Alltid"
       },
       "target": "Mål (% av vald modells fönster)",
       "summaryModel": "Sammanfattningsmodell",
       "noSummaryModel": "Ingen sammanfattningsmodell",
-      "classes": "Tillåtna förlustklasser",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Förlustfri",
+        "recoverable": "Återställbar",
+        "lossy": "Med förlust"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Policyer",
         "subtitle": "(minst till mest destruktiv, stoppar när under målet)",
-        "empty": "Inga policyer. Lägg till en nedan.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Aktivera {{label}}",
         "keep": "Behåll senaste",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Lägg till policy",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "På",
+        "off": "Av",
+        "keepHint": "Senaste objekten lämnas orörda. Standard: automatiskt."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Spara",
+      "saving": "Sparar...",
+      "saved": "Sparat",
       "errors": {
         "loadFailed": "Det gick inte att ladda modeller",
         "saveFailed": "Fel vid sparning av compactor",
         "targetRange": "Målet måste vara ett heltal från 10 till 100.",
         "summaryModelRequired": "Välj en sammanfattningsmodell: LLM-sammanfattningspolicyn är aktiverad."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Policyer körs aldrig.",
+        "if-needed": "Policyer körs bara när begäran inte ryms i fönstret.",
+        "over-threshold": "Policyer körs när begäran överskrider målet.",
+        "always": "Policyer körs vid varje begäran."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Standard: Endast om det behövs.",
+      "targetHint": "Standard {{value}}. Kompakteringen slutar när begäran är under denna andel av fönstret.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Rensa verktygsresultat",
+          "description": "Ersätter innehållet i gamla verktygsresultat med en kort platshållare. Agenten kan köra verktyget igen."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Förtäta",
+          "description": "Förtätar gamla vändor till en kompakt form och lämnar de senaste intakta."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM-sammanfattning",
+          "description": "Sammanfattar de äldsta vändorna med en modell. Kostar ett extra anrop, cachas för sessionen."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Korta av äldsta",
+          "description": "Tar bort de äldsta vändorna tills begäran ryms inom målet."
         }
       }
     },

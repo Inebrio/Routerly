@@ -1987,7 +1987,7 @@
       "pendingNone": "تغییر ذخیره‌نشده: این Router از هیچ پروفایلی استفاده نخواهد کرد. تا زمانی که ذخیره نکنید، هیچ تغییری اعمال نمی‌شود."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "کامپکتور",
       "description": "درخواست را در پنجره متن مدل انتخاب‌شده جا می‌دهد. پس از مسیریابی اجرا می‌شود و جدا از بهینه‌سازها است.",
       "noPermission": "شما اجازه مشاهده کمپاکتور را ندارید.",
       "offHint": "درخواست‌ها به همان صورت ارسال می‌شوند. آن را فعال کنید تا درخواست‌هایی که در پنجره متن مدل جا نمی‌شوند، کوچک شوند.",
@@ -1998,82 +1998,62 @@
       },
       "mode": "زمان انجام compact",
       "modes": {
-        "never": "Never",
+        "never": "هرگز",
         "if-needed": "تنها در صورت نیاز",
         "over-threshold": "بیش از حد هدف",
-        "always": "Always"
+        "always": "همیشه"
       },
       "target": "هدف (درصد پنجره مدل انتخابی)",
       "summaryModel": "مدل خلاصه‌ساز",
       "noSummaryModel": "مدل خلاصه‌ساز ندارد",
-      "classes": "دسته‌های مجاز از دست دادن",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "بدون اتلاف",
+        "recoverable": "قابل بازیابی",
+        "lossy": "با اتلاف"
       },
       "policies": {
-        "title": "Policies",
+        "title": "سیاست‌ها",
         "subtitle": "(از کمترین تا بیشترین تخریب، وقتی زیر هدف است متوقف می‌شود)",
-        "empty": "هیچ سیاستی وجود ندارد. یک مورد را اضافه کنید.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "فعال‌سازی {{label}}",
         "keep": "نگهداری آخرین",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ افزودن سیاست",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "خودکار",
+        "on": "روشن",
+        "off": "خاموش",
+        "keepHint": "موارد اخیر دست‌نخورده می‌مانند. پیش‌فرض: خودکار."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "ذخیره",
+      "saving": "در حال ذخیره...",
+      "saved": "ذخیره شد",
       "errors": {
         "loadFailed": "بارگذاری مدل‌ها ناموفق بود",
         "saveFailed": "خطا در ذخیره compactor",
         "targetRange": "هدف باید عدد صحیحی از ۱۰ تا ۱۰۰ باشد.",
         "summaryModelRequired": "یک مدل خلاصه‌ساز انتخاب کنید: سیاست خلاصه‌سازی LLM فعال است."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "سیاست‌ها هرگز اجرا نمی‌شوند.",
+        "if-needed": "سیاست‌ها فقط وقتی اجرا می‌شوند که درخواست در پنجره جا نشود.",
+        "over-threshold": "سیاست‌ها وقتی اجرا می‌شوند که درخواست از هدف بیشتر شود.",
+        "always": "سیاست‌ها برای هر درخواست اجرا می‌شوند."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "پیش‌فرض: فقط در صورت نیاز.",
+      "targetHint": "پیش‌فرض {{value}}. فشرده‌سازی وقتی درخواست زیر این سهم از پنجره برسد متوقف می‌شود.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "پاک کردن نتایج ابزار",
+          "description": "محتوای نتایج قدیمی ابزار را با یک جایگزین کوتاه عوض می‌کند. عامل می‌تواند ابزار را دوباره اجرا کند."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "فشرده‌سازی",
+          "description": "نوبت‌های قدیمی را به شکل فشرده درمی‌آورد و نوبت‌های اخیر را دست‌نخورده نگه می‌دارد."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "خلاصه LLM",
+          "description": "قدیمی‌ترین نوبت‌ها را با یک مدل خلاصه می‌کند. یک فراخوانی اضافه هزینه دارد و برای نشست کش می‌شود."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "حذف قدیمی‌ترین‌ها",
+          "description": "قدیمی‌ترین نوبت‌ها را حذف می‌کند تا درخواست در هدف جا شود."
         }
       }
     },

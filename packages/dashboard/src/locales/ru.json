@@ -1998,82 +1998,62 @@
       },
       "mode": "Когда сжимать",
       "modes": {
-        "never": "Never",
+        "never": "Никогда",
         "if-needed": "Только при необходимости",
         "over-threshold": "При превышении порога",
-        "always": "Always"
+        "always": "Всегда"
       },
       "target": "Цель (% окна выбранной модели)",
       "summaryModel": "Модель для резюме",
       "noSummaryModel": "Нет модели для резюме",
-      "classes": "Разрешённые классы потерь",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Без потерь",
+        "recoverable": "Восстановимо",
+        "lossy": "С потерями"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Политики",
         "subtitle": "(от наименее до наиболее разрушительных, останавливается по достижении цели)",
-        "empty": "Нет политик. Добавьте ниже.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Включить: {{label}}",
         "keep": "Сохранить последние",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Добавить политику",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "авто",
+        "on": "Вкл.",
+        "off": "Выкл.",
+        "keepHint": "Последние элементы остаются нетронутыми. По умолчанию: автоматически."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Сохранить",
+      "saving": "Сохранение...",
+      "saved": "Сохранено",
       "errors": {
         "loadFailed": "Не удалось загрузить модели",
         "saveFailed": "Ошибка при сохранении компактора",
         "targetRange": "Цель должна быть целым числом от 10 до 100.",
         "summaryModelRequired": "Выберите модель для резюме: включена политика свёртывания LLM."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Политики никогда не запускаются.",
+        "if-needed": "Политики запускаются, только если запрос не помещается в окно.",
+        "over-threshold": "Политики запускаются, когда запрос превышает цель.",
+        "always": "Политики запускаются при каждом запросе."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "По умолчанию: Только при необходимости.",
+      "targetHint": "По умолчанию {{value}}. Сжатие останавливается, когда запрос занимает меньше этой доли окна.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Очистить результаты инструментов",
+          "description": "Заменяет содержимое старых результатов инструментов короткой заглушкой. Агент может запустить инструмент снова."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Уплотнить",
+          "description": "Уплотняет старые реплики в компактный вид и оставляет недавние без изменений."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Сводка LLM",
+          "description": "Суммирует самые старые реплики с помощью модели. Стоит один дополнительный вызов, кэшируется на сессию."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Обрезать самые старые",
+          "description": "Удаляет самые старые реплики, пока запрос не поместится в цель."
         }
       }
     },

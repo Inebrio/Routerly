@@ -1987,7 +1987,7 @@
       "pendingNone": "असंरक्षित परिवर्तन: यह Router कोई प्रोफ़ाइल उपयोग नहीं करेगा। कुछ भी लागू नहीं होगा जब तक आप इसे सेव न करें।"
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "कॉम्पैक्टर",
       "description": "प्रत्येक प्रयास के लिए चुने गए मॉडल के संदर्भ विंडो में अनुरोध को फिट करता है। राउटिंग के बाद चलता है, ऑप्टिमाइज़र से अलग।",
       "noPermission": "आपके पास compactor देखने की अनुमति नहीं है।",
       "offHint": "अनुरोध बिना बदले भेजे जाते हैं। इसे सक्षम करें ताकि चुने गए मॉडल की संदर्भ विंडो में न फिट होने वाले अनुरोध संकुचित किए जा सकें।",
@@ -1998,82 +1998,62 @@
       },
       "mode": "कब संकुचित करें",
       "modes": {
-        "never": "Never",
+        "never": "कभी नहीं",
         "if-needed": "केवल जरूरत होने पर",
         "over-threshold": "लक्षित से ऊपर",
-        "always": "Always"
+        "always": "हमेशा"
       },
       "target": "लक्षित (% चुने गए मॉडल की विंडो का)",
       "summaryModel": "सारांश मॉडल",
       "noSummaryModel": "कोई सारांश मॉडल नहीं",
-      "classes": "अनुमत हानि वर्ग",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "बिना हानि",
+        "recoverable": "पुनर्प्राप्त करने योग्य",
+        "lossy": "हानि के साथ"
       },
       "policies": {
-        "title": "Policies",
+        "title": "नीतियाँ",
         "subtitle": "(सबसे कम से सबसे अधिक विनाशकारी, लक्ष्य से नीचे होने पर रुकता है)",
-        "empty": "कोई नीतियाँ नहीं। नीचे जोड़ें।",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} चालू करें",
         "keep": "अंतिम रखें",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ नीति जोड़ें",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "स्वचालित",
+        "on": "चालू",
+        "off": "बंद",
+        "keepHint": "हाल के आइटम अछूते रहते हैं। डिफ़ॉल्ट: स्वचालित।"
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "सहेजें",
+      "saving": "सहेजा जा रहा है...",
+      "saved": "सहेजा गया",
       "errors": {
         "loadFailed": "मॉडल लोड करने में विफल",
         "saveFailed": "Compactor सहेजने में त्रुटि",
         "targetRange": "लक्षित 10 से 100 तक का पूर्णांक होना चाहिए।",
         "summaryModelRequired": "एक सारांश मॉडल चुनें: LLM सारांश नीति सक्षम है।"
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "नीतियाँ कभी नहीं चलतीं।",
+        "if-needed": "नीतियाँ तभी चलती हैं जब अनुरोध विंडो में फिट नहीं होता।",
+        "over-threshold": "नीतियाँ तब चलती हैं जब अनुरोध लक्षित से ऊपर चला जाता है।",
+        "always": "नीतियाँ हर अनुरोध पर चलती हैं।"
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "डिफ़ॉल्ट: केवल जरूरत होने पर।",
+      "targetHint": "डिफ़ॉल्ट {{value}}। अनुरोध के विंडो के इस हिस्से से नीचे आते ही संकुचन रुक जाता है।",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "टूल परिणाम साफ़ करें",
+          "description": "पुराने टूल परिणामों की सामग्री को एक छोटे स्टब से बदल देता है। एजेंट टूल को फिर से चला सकता है।"
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "संक्षिप्त करें",
+          "description": "पुराने टर्न को संक्षिप्त रूप में बदलता है और हाल वाले जस के तस रखता है।"
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM सारांश",
+          "description": "मॉडल से सबसे पुराने टर्न का सारांश बनाता है। एक अतिरिक्त कॉल का खर्च, सत्र के लिए कैश किया जाता है।"
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "सबसे पुराने काटें",
+          "description": "अनुरोध के लक्षित में फिट होने तक सबसे पुराने टर्न हटाता है।"
         }
       }
     },
