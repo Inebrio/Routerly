@@ -2465,31 +2465,40 @@
         "legendNo": "درخواست‌هایی که به آن نیاز دارند از این مدل می‌گذرند",
         "items": {
           "tools": {
-            "label": "فراخوانی ابزار"
+            "label": "فراخوانی ابزار",
+            "hint": "فراخوانی توابع و ابزارها"
           },
           "thinking": {
-            "label": "تفکر"
+            "label": "تفکر",
+            "hint": "خروجی استدلال گسترده"
           },
           "vision": {
-            "label": "بینایی"
+            "label": "بینایی",
+            "hint": "ورودی‌های تصویری"
           },
           "json": {
-            "label": "خروجی JSON"
+            "label": "خروجی JSON",
+            "hint": "پاسخ‌های ساختاریافته JSON"
           },
           "embedding": {
-            "label": "امبدینگ"
+            "label": "امبدینگ",
+            "hint": "امبدینگ برداری به‌جای گفتگو"
           },
           "streaming": {
-            "label": "استریم"
+            "label": "استریم",
+            "hint": "استریم توکن‌ها"
           },
           "audio": {
-            "label": "صوت"
+            "label": "صوت",
+            "hint": "ورودی و خروجی صوتی"
           },
           "reasoningEffort": {
-            "label": "تلاش استدلال"
+            "label": "تلاش استدلال",
+            "hint": "تنظیم تلاش استدلال را می‌پذیرد"
           },
           "verbosity": {
-            "label": "اطناب"
+            "label": "اطناب",
+            "hint": "تنظیم اطناب را می‌پذیرد"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "همه ارائه‌دهندگان",
         "allConnections": "همه اتصالات",
         "searchPlaceholder": "فیلتر مدل‌ها…",
-        "allStatuses": "تمام وضعیت‌ها"
+        "allStatuses": "تمام وضعیت‌ها",
+        "allCapabilities": "همه قابلیت‌ها",
+        "undeclaredCapabilities": "قابلیت‌های اعلام‌نشده"
       },
       "discover": "کشف",
       "addModel": "افزودن مدل",

@@ -2465,31 +2465,40 @@
         "legendNo": "nilalaktawan ng mga request na nangangailangan nito ang modelong ito",
         "items": {
           "tools": {
-            "label": "Pag-tawag ng tool"
+            "label": "Pag-tawag ng tool",
+            "hint": "Mga tawag sa function at tool"
           },
           "thinking": {
-            "label": "Pag-iisip"
+            "label": "Pag-iisip",
+            "hint": "Pinalawig na output ng pangangatwiran"
           },
           "vision": {
-            "label": "Paningin"
+            "label": "Paningin",
+            "hint": "Mga input na larawan"
           },
           "json": {
-            "label": "JSON output"
+            "label": "JSON output",
+            "hint": "Mga nakabalangkas na tugon sa JSON"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Mga vector embedding sa halip na chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Pag-stream ng token"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Mga input at output na audio"
           },
           "reasoningEffort": {
-            "label": "Pagsisikap sa pangangatwiran"
+            "label": "Pagsisikap sa pangangatwiran",
+            "hint": "Tumatanggap ng setting ng pagsisikap sa pangangatwiran"
           },
           "verbosity": {
-            "label": "Pagkamasalita"
+            "label": "Pagkamasalita",
+            "hint": "Tumatanggap ng setting ng pagkamasalita"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "Lahat ng provider",
         "allConnections": "Lahat ng koneksyon",
         "searchPlaceholder": "I-filter ang mga model…",
-        "allStatuses": "Lahat ng status"
+        "allStatuses": "Lahat ng status",
+        "allCapabilities": "Lahat ng kakayahan",
+        "undeclaredCapabilities": "Mga kakayahang hindi idineklara"
       },
       "discover": "Tuklasin",
       "addModel": "Magdagdag ng Model",

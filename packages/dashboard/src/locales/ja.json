@@ -2465,31 +2465,40 @@
         "legendNo": "これが必要なリクエストはこのモデルをスキップ",
         "items": {
           "tools": {
-            "label": "ツール呼び出し"
+            "label": "ツール呼び出し",
+            "hint": "関数とツールの呼び出し"
           },
           "thinking": {
-            "label": "思考"
+            "label": "思考",
+            "hint": "拡張推論の出力"
           },
           "vision": {
-            "label": "ビジョン"
+            "label": "ビジョン",
+            "hint": "画像入力"
           },
           "json": {
-            "label": "JSON出力"
+            "label": "JSON出力",
+            "hint": "構造化されたJSON応答"
           },
           "embedding": {
-            "label": "エンベディング"
+            "label": "エンベディング",
+            "hint": "チャットではなくベクトル埋め込み"
           },
           "streaming": {
-            "label": "ストリーミング"
+            "label": "ストリーミング",
+            "hint": "トークンのストリーミング"
           },
           "audio": {
-            "label": "音声"
+            "label": "音声",
+            "hint": "音声の入力と出力"
           },
           "reasoningEffort": {
-            "label": "推論の強度"
+            "label": "推論の強度",
+            "hint": "推論強度の設定を受け付ける"
           },
           "verbosity": {
-            "label": "詳細度"
+            "label": "詳細度",
+            "hint": "詳細度の設定を受け付ける"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "すべてのプロバイダー",
         "allConnections": "すべての接続",
         "searchPlaceholder": "モデルをフィルター...",
-        "allStatuses": "すべてのステータス"
+        "allStatuses": "すべてのステータス",
+        "allCapabilities": "すべての機能",
+        "undeclaredCapabilities": "未宣言の機能"
       },
       "discover": "発見",
       "addModel": "モデルを追加",

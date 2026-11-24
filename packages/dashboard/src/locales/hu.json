@@ -2465,31 +2465,40 @@
         "legendNo": "az ezt igénylő kérések kihagyják ezt a modellt",
         "items": {
           "tools": {
-            "label": "Eszközhívás"
+            "label": "Eszközhívás",
+            "hint": "Függvény- és eszközhívások"
           },
           "thinking": {
-            "label": "Gondolkodás"
+            "label": "Gondolkodás",
+            "hint": "Kiterjesztett érvelési kimenet"
           },
           "vision": {
-            "label": "Látás"
+            "label": "Látás",
+            "hint": "Képbemenetek"
           },
           "json": {
-            "label": "JSON kimenet"
+            "label": "JSON kimenet",
+            "hint": "Strukturált JSON válaszok"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektoros embeddingek csevegés helyett"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Tokenek streamelése"
           },
           "audio": {
-            "label": "Hang"
+            "label": "Hang",
+            "hint": "Hangbemenetek és -kimenetek"
           },
           "reasoningEffort": {
-            "label": "Érvelési erőfeszítés"
+            "label": "Érvelési erőfeszítés",
+            "hint": "Elfogadja az érvelési erőfeszítés beállítást"
           },
           "verbosity": {
-            "label": "Bőbeszédűség"
+            "label": "Bőbeszédűség",
+            "hint": "Elfogadja a bőbeszédűség beállítást"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "Az összes szolgáltató",
         "allConnections": "Az összes kapcsolat",
         "searchPlaceholder": "Modellek szűrése…",
-        "allStatuses": "Minden állapot"
+        "allStatuses": "Minden állapot",
+        "allCapabilities": "Minden képesség",
+        "undeclaredCapabilities": "Nem deklarált képességek"
       },
       "discover": "Felfedezés",
       "addModel": "Modell Hozzáadása",

@@ -2465,31 +2465,40 @@
         "legendNo": "جن درخواستوں کو اس کی ضرورت ہو وہ اس ماڈل کو چھوڑ دیتی ہیں",
         "items": {
           "tools": {
-            "label": "ٹول کالنگ"
+            "label": "ٹول کالنگ",
+            "hint": "فنکشن اور ٹول کالز"
           },
           "thinking": {
-            "label": "سوچ"
+            "label": "سوچ",
+            "hint": "توسیع شدہ استدلال کا آؤٹ پٹ"
           },
           "vision": {
-            "label": "بصارت"
+            "label": "بصارت",
+            "hint": "تصویری ان پٹ"
           },
           "json": {
-            "label": "JSON آؤٹ پٹ"
+            "label": "JSON آؤٹ پٹ",
+            "hint": "ساختہ JSON جوابات"
           },
           "embedding": {
-            "label": "ایمبیڈنگ"
+            "label": "ایمبیڈنگ",
+            "hint": "چیٹ کی بجائے ویکٹر ایمبیڈنگز"
           },
           "streaming": {
-            "label": "سٹریمنگ"
+            "label": "سٹریمنگ",
+            "hint": "ٹوکن سٹریمنگ"
           },
           "audio": {
-            "label": "آڈیو"
+            "label": "آڈیو",
+            "hint": "آڈیو ان پٹ اور آؤٹ پٹ"
           },
           "reasoningEffort": {
-            "label": "استدلال کی کوشش"
+            "label": "استدلال کی کوشش",
+            "hint": "استدلال کی کوشش کی ترتیب قبول کرتا ہے"
           },
           "verbosity": {
-            "label": "تفصیل کی سطح"
+            "label": "تفصیل کی سطح",
+            "hint": "تفصیل کی سطح کی ترتیب قبول کرتا ہے"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "تمام فراہم کنندگان",
         "allConnections": "تمام کنکشنز",
         "searchPlaceholder": "ماڈلز فلٹر کریں...",
-        "allStatuses": "تمام حیثیتیں"
+        "allStatuses": "تمام حیثیتیں",
+        "allCapabilities": "تمام صلاحیتیں",
+        "undeclaredCapabilities": "غیر اعلان شدہ صلاحیتیں"
       },
       "discover": "دریافت",
       "addModel": "ماڈل شامل کریں",

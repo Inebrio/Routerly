@@ -2465,31 +2465,40 @@
         "legendNo": "permintaan yang memerlukannya melangkau model ini",
         "items": {
           "tools": {
-            "label": "Panggilan alat"
+            "label": "Panggilan alat",
+            "hint": "Panggilan fungsi dan alat"
           },
           "thinking": {
-            "label": "Pemikiran"
+            "label": "Pemikiran",
+            "hint": "Output penaakulan lanjutan"
           },
           "vision": {
-            "label": "Penglihatan"
+            "label": "Penglihatan",
+            "hint": "Input imej"
           },
           "json": {
-            "label": "Output JSON"
+            "label": "Output JSON",
+            "hint": "Respons JSON berstruktur"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embedding vektor selain sembang"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Penstriman token"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Input dan output audio"
           },
           "reasoningEffort": {
-            "label": "Usaha penaakulan"
+            "label": "Usaha penaakulan",
+            "hint": "Menerima tetapan usaha penaakulan"
           },
           "verbosity": {
-            "label": "Keterperincian"
+            "label": "Keterperincian",
+            "hint": "Menerima tetapan keterperincian"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "Semua penyedia",
         "allConnections": "Semua koneksi",
         "searchPlaceholder": "Filter model…",
-        "allStatuses": "Semua status"
+        "allStatuses": "Semua status",
+        "allCapabilities": "Semua keupayaan",
+        "undeclaredCapabilities": "Keupayaan belum diisytiharkan"
       },
       "discover": "Temukan",
       "addModel": "Tambah Model",

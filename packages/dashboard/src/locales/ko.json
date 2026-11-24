@@ -2465,31 +2465,40 @@
         "legendNo": "이 기능이 필요한 요청은 이 모델을 건너뜀",
         "items": {
           "tools": {
-            "label": "도구 호출"
+            "label": "도구 호출",
+            "hint": "함수 및 도구 호출"
           },
           "thinking": {
-            "label": "사고"
+            "label": "사고",
+            "hint": "확장된 추론 출력"
           },
           "vision": {
-            "label": "비전"
+            "label": "비전",
+            "hint": "이미지 입력"
           },
           "json": {
-            "label": "JSON 출력"
+            "label": "JSON 출력",
+            "hint": "구조화된 JSON 응답"
           },
           "embedding": {
-            "label": "임베딩"
+            "label": "임베딩",
+            "hint": "채팅 대신 벡터 임베딩"
           },
           "streaming": {
-            "label": "스트리밍"
+            "label": "스트리밍",
+            "hint": "토큰 스트리밍"
           },
           "audio": {
-            "label": "오디오"
+            "label": "오디오",
+            "hint": "오디오 입력 및 출력"
           },
           "reasoningEffort": {
-            "label": "추론 강도"
+            "label": "추론 강도",
+            "hint": "추론 강도 설정을 지원"
           },
           "verbosity": {
-            "label": "상세도"
+            "label": "상세도",
+            "hint": "상세도 설정을 지원"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "모든 제공업체",
         "allConnections": "모든 연결",
         "searchPlaceholder": "모델 필터링…",
-        "allStatuses": "모든 상태"
+        "allStatuses": "모든 상태",
+        "allCapabilities": "모든 기능",
+        "undeclaredCapabilities": "선언되지 않은 기능"
       },
       "discover": "검색",
       "addModel": "모델 추가",

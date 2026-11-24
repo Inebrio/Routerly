@@ -2465,31 +2465,40 @@
         "legendNo": "الطلبات التي تحتاجها تتجاوز هذا النموذج",
         "items": {
           "tools": {
-            "label": "استدعاء الأدوات"
+            "label": "استدعاء الأدوات",
+            "hint": "استدعاءات الدوال والأدوات"
           },
           "thinking": {
-            "label": "التفكير"
+            "label": "التفكير",
+            "hint": "مخرجات استدلال موسّعة"
           },
           "vision": {
-            "label": "الرؤية"
+            "label": "الرؤية",
+            "hint": "مدخلات الصور"
           },
           "json": {
-            "label": "مخرجات JSON"
+            "label": "مخرجات JSON",
+            "hint": "ردود JSON منظمة"
           },
           "embedding": {
-            "label": "التضمين"
+            "label": "التضمين",
+            "hint": "متجهات تضمين بدلاً من المحادثة"
           },
           "streaming": {
-            "label": "البث"
+            "label": "البث",
+            "hint": "بث الرموز تدريجياً"
           },
           "audio": {
-            "label": "الصوت"
+            "label": "الصوت",
+            "hint": "مدخلات ومخرجات صوتية"
           },
           "reasoningEffort": {
-            "label": "جهد الاستدلال"
+            "label": "جهد الاستدلال",
+            "hint": "يقبل إعداد جهد الاستدلال"
           },
           "verbosity": {
-            "label": "الإسهاب"
+            "label": "الإسهاب",
+            "hint": "يقبل إعداد الإسهاب"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "كل المزوّدين",
         "allConnections": "كل الاتصالات",
         "searchPlaceholder": "تصفية النماذج…",
-        "allStatuses": "كل الحالات"
+        "allStatuses": "كل الحالات",
+        "allCapabilities": "كل القدرات",
+        "undeclaredCapabilities": "قدرات غير معلنة"
       },
       "discover": "اكتشاف",
       "addModel": "إضافة نموذج",

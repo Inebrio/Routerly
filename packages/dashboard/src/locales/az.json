@@ -2465,31 +2465,40 @@
         "legendNo": "bunu tələb edən sorğular bu modeli keçir",
         "items": {
           "tools": {
-            "label": "Alət çağırışı"
+            "label": "Alət çağırışı",
+            "hint": "Funksiya və alət çağırışları"
           },
           "thinking": {
-            "label": "Düşünmə"
+            "label": "Düşünmə",
+            "hint": "Genişləndirilmiş əsaslandırma çıxışı"
           },
           "vision": {
-            "label": "Görmə"
+            "label": "Görmə",
+            "hint": "Şəkil girişləri"
           },
           "json": {
-            "label": "JSON çıxışı"
+            "label": "JSON çıxışı",
+            "hint": "Strukturlaşdırılmış JSON cavabları"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Çat əvəzinə vektor embedding-ləri"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Tokenlərin axınla ötürülməsi"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Audio giriş və çıxışları"
           },
           "reasoningEffort": {
-            "label": "Əsaslandırma səyi"
+            "label": "Əsaslandırma səyi",
+            "hint": "Əsaslandırma səyi parametrini qəbul edir"
           },
           "verbosity": {
-            "label": "Ətraflılıq"
+            "label": "Ətraflılıq",
+            "hint": "Ətraflılıq parametrini qəbul edir"
           }
         }
       },
@@ -2571,7 +2580,9 @@
         "allProviders": "Bütün provayderlər",
         "allConnections": "Bütün bağlantılar",
         "searchPlaceholder": "Modelləri filtrlə…",
-        "allStatuses": "Bütün statuslar"
+        "allStatuses": "Bütün statuslar",
+        "allCapabilities": "Bütün imkanlar",
+        "undeclaredCapabilities": "Bəyan edilməmiş imkanlar"
       },
       "discover": "Kəşf et",
       "addModel": "Model Əlavə Et",
