@@ -2485,31 +2485,40 @@
         "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
         "items": {
           "tools": {
-            "label": "Gọi công cụ"
+            "label": "Gọi công cụ",
+            "hint": "Lệnh gọi hàm và công cụ"
           },
           "thinking": {
-            "label": "Suy luận"
+            "label": "Suy luận",
+            "hint": "Đầu ra suy luận mở rộng"
           },
           "vision": {
-            "label": "Thị giác"
+            "label": "Thị giác",
+            "hint": "Đầu vào hình ảnh"
           },
           "json": {
-            "label": "Đầu ra JSON"
+            "label": "Đầu ra JSON",
+            "hint": "Phản hồi JSON có cấu trúc"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embedding vector thay vì chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Truyền token theo luồng"
           },
           "audio": {
-            "label": "Âm thanh"
+            "label": "Âm thanh",
+            "hint": "Đầu vào và đầu ra âm thanh"
           },
           "reasoningEffort": {
-            "label": "Mức nỗ lực suy luận"
+            "label": "Mức nỗ lực suy luận",
+            "hint": "Chấp nhận cài đặt mức nỗ lực suy luận"
           },
           "verbosity": {
-            "label": "Độ chi tiết"
+            "label": "Độ chi tiết",
+            "hint": "Chấp nhận cài đặt độ chi tiết"
           }
         }
       },
@@ -2591,7 +2600,9 @@
         "allProviders": "Tất cả nhà cung cấp",
         "allConnections": "Tất cả kết nối",
         "searchPlaceholder": "Lọc mô hình…",
-        "allStatuses": "Tất cả trạng thái"
+        "allStatuses": "Tất cả trạng thái",
+        "allCapabilities": "Tất cả khả năng",
+        "undeclaredCapabilities": "Khả năng chưa khai báo"
       },
       "discover": "Khám phá",
       "addModel": "Thêm mô hình",

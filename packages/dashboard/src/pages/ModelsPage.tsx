@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Trash2, Server, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, RotateCcw, ShieldOff, Power, PowerOff } from 'lucide-react';
 import { SubTabs } from '../components/SubTabs';
-import { isModelRoutable, listedPrice } from '@routerly/shared';
+import { isModelRoutable, listedPrice, CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import { getModels, deleteModel, getProviderHealth, resetResilience, getConnections, getRouters, setModelsEnabled, routerReferencesModel, type Model, type ProviderHealth, type ResilienceState, type Connection, type Router } from '../api';
 import { useRowSelection } from '../hooks/useRowSelection';
 import { useAuth } from '../AuthContext';
@@ -21,6 +21,13 @@ const STATUS_FILTERS: ModelStatus[] = ['enabled', 'disabled', 'new', 'unavailabl
 
 // Filter semantics differ from the display status: `new` matches every isNew model,
 // `unavailable` any unavailable one, `enabled` the routable ones.
+/** A chat model with at least one capability nobody declared (decision models have none to declare). */
+function hasUndeclaredCapabilities(m: Model): boolean {
+  const caps = normalizeCapabilities(m.capabilities as Parameters<typeof normalizeCapabilities>[0]) ?? {};
+  if (caps.decision) return false;
+  return CAPABILITY_KEYS.some(k => k !== 'decision' && caps[k] === undefined);
+}
+
 function matchesStatus(m: Model, f: ModelStatus): boolean {
   switch (f) {
     case 'new': return m.isNew === true;
@@ -177,6 +184,7 @@ export function ModelsPage() {
   });
   // Set by the connection form after the catalog loaded models into a new connection.
   const loadedCount = Number(searchParams.get('loaded')) || 0;
+  const [capFilter, setCapFilter] = useState(() => searchParams.get('capabilities') ?? '');
   const [routers, setRouters] = useState<Router[]>([]);
   const { selected, toggle: toggleSelected, clear: clearSelected, isPageSelected, togglePage } = useRowSelection();
   const [stateBusy, setStateBusy] = useState(false);
@@ -244,6 +252,15 @@ export function ModelsPage() {
     } finally {
       setStateBusy(false);
     }
+  }
+
+  function updateCapFilter(v: string) {
+    setCapFilter(v);
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (v) next.set('capabilities', v); else next.delete('capabilities');
+      return next;
+    }, { replace: true });
   }
 
   function updateConnectionFilter(v: string) {
@@ -358,10 +375,11 @@ export function ModelsPage() {
       if (providerFilter && m.provider !== providerFilter) return false;
       if (connectionFilter && m.connectionId !== connectionFilter) return false;
       if (statusFilter && !matchesStatus(m, statusFilter)) return false;
+      if (capFilter === 'undeclared' && !hasUndeclaredCapabilities(m)) return false;
       if (!q) return true;
       return m.id.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q) || (m.endpoint ?? '').toLowerCase().includes(q);
     });
-  }, [models, search, providerFilter, connectionFilter, statusFilter]);
+  }, [models, search, providerFilter, connectionFilter, statusFilter, capFilter]);
 
   const sorted = useMemo(() => {
     return [...filtered].sort((a, b) => {
@@ -495,6 +513,13 @@ export function ModelsPage() {
                   onChange={updateStatusFilter}
                   placeholder={t('models.page.filters.allStatuses')}
                   style={{ width: 150 }}
+                />
+                <SearchableSelect
+                  options={[{ value: '', label: t('models.page.filters.allCapabilities') }, { value: 'undeclared', label: t('models.page.filters.undeclaredCapabilities') }]}
+                  value={capFilter}
+                  onChange={updateCapFilter}
+                  placeholder={t('models.page.filters.allCapabilities')}
+                  style={{ width: 180 }}
                 />
                 <div style={{ position: 'relative' }}>
                   <Search size={14} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />

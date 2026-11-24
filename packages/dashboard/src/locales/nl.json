@@ -2485,31 +2485,40 @@
         "legendNo": "verzoeken die het nodig hebben slaan dit model over",
         "items": {
           "tools": {
-            "label": "Tool-aanroepen"
+            "label": "Tool-aanroepen",
+            "hint": "Functie- en tool-aanroepen"
           },
           "thinking": {
-            "label": "Denken"
+            "label": "Denken",
+            "hint": "Uitgebreide redeneeruitvoer"
           },
           "vision": {
-            "label": "Visie"
+            "label": "Visie",
+            "hint": "Afbeeldingsinvoer"
           },
           "json": {
-            "label": "JSON-uitvoer"
+            "label": "JSON-uitvoer",
+            "hint": "Gestructureerde JSON-antwoorden"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vector-embeddings in plaats van chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token-streaming"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Audio-invoer en -uitvoer"
           },
           "reasoningEffort": {
-            "label": "Redeneerinspanning"
+            "label": "Redeneerinspanning",
+            "hint": "Accepteert de instelling voor redeneerinspanning"
           },
           "verbosity": {
-            "label": "Uitgebreidheid"
+            "label": "Uitgebreidheid",
+            "hint": "Accepteert de instelling voor uitgebreidheid"
           }
         }
       },
@@ -2591,7 +2600,9 @@
         "allProviders": "Alle providers",
         "allConnections": "Alle verbindingen",
         "searchPlaceholder": "Modellen filteren...",
-        "allStatuses": "Alle statussen"
+        "allStatuses": "Alle statussen",
+        "allCapabilities": "Alle mogelijkheden",
+        "undeclaredCapabilities": "Niet-gedeclareerde mogelijkheden"
       },
       "discover": "Ontdekken",
       "addModel": "Model toevoegen",

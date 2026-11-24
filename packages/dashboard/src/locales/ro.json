@@ -2485,31 +2485,40 @@
         "legendNo": "cererile care au nevoie de asta ocolesc acest model",
         "items": {
           "tools": {
-            "label": "Apelarea instrumentelor"
+            "label": "Apelarea instrumentelor",
+            "hint": "Apeluri de funcții și instrumente"
           },
           "thinking": {
-            "label": "Gândire"
+            "label": "Gândire",
+            "hint": "Ieșire de raționament extins"
           },
           "vision": {
-            "label": "Viziune"
+            "label": "Viziune",
+            "hint": "Intrări de imagine"
           },
           "json": {
-            "label": "Ieșire JSON"
+            "label": "Ieșire JSON",
+            "hint": "Răspunsuri JSON structurate"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embeddinguri vectoriale în loc de chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Transmiterea token-urilor"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Intrări și ieșiri audio"
           },
           "reasoningEffort": {
-            "label": "Efort de raționament"
+            "label": "Efort de raționament",
+            "hint": "Acceptă setarea efortului de raționament"
           },
           "verbosity": {
-            "label": "Verbozitate"
+            "label": "Verbozitate",
+            "hint": "Acceptă setarea verbozității"
           }
         }
       },
@@ -2591,7 +2600,9 @@
         "allProviders": "Toți furnizorii",
         "allConnections": "Toate conexiunile",
         "searchPlaceholder": "Filtrează modele…",
-        "allStatuses": "Toate stările"
+        "allStatuses": "Toate stările",
+        "allCapabilities": "Toate capabilitățile",
+        "undeclaredCapabilities": "Capabilități nedeclarate"
       },
       "discover": "Descoperă",
       "addModel": "Adaugă model",
