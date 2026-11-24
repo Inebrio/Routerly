@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "لم يتم إجراء أي فحص للتحديثات بعد.",
       "updateCheckDisabled": "تم تعطيل فحص التحديثات على هذه النسخة.",
-      "updateCheckFailed": "فشل فحص التحديث: {{error}}",
+      "noReleaseChannel": "هذا التثبيت لا يتبع قناة إصدارات: لا توجد تحديثات للتحقق منها. اختر قناة أعلاه لتلقي التحديثات.",
+      "chooseChannel": "اختر قناة",
+      "retry": "إعادة المحاولة",
+      "releasesUnavailable": "قائمة الإصدارات غير متاحة: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "لم يُنشر أي إصدار للقناة «{{channel}}» بعد.",
+        "rate_limited": "تم بلوغ حد طلبات GitHub. حاول مرة أخرى بعد بضع دقائق.",
+        "network": "تعذّر الوصول إلى GitHub. تحقق من الاتصال وحاول مرة أخرى."
+      },
       "checkForUpdates": "التحقق من التحديثات",
       "checking": "جارٍ التحقق…",
       "updateTo": "التحديث إلى v{{version}}",

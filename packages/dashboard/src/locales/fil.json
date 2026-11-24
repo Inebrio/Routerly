@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Walang update check na isinagawa pa.",
       "updateCheckDisabled": "Hindi pinagana ang tsek ng update sa instance na ito.",
-      "updateCheckFailed": "Nabigong i-check ang update: {{error}}",
+      "noReleaseChannel": "Hindi sumusunod ang installation na ito sa anumang release channel: walang update na susuriin. Pumili ng channel sa itaas para makatanggap ng mga update.",
+      "chooseChannel": "Pumili ng channel",
+      "retry": "Subukan ulit",
+      "releasesUnavailable": "Hindi available ang listahan ng bersyon: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Wala pang nailathalang release para sa channel na \"{{channel}}\".",
+        "rate_limited": "Naabot na ang limitasyon ng request ng GitHub. Subukan muli sa loob ng ilang minuto.",
+        "network": "Hindi maabot ang GitHub. Suriin ang koneksyon at subukan muli."
+      },
       "checkForUpdates": "Suriin ang mga update",
       "checking": "Sinusuri…",
       "updateTo": "I-update sa v{{version}}",

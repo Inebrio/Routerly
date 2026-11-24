@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Hələ yenilənmə yoxlanılmayıb.",
       "updateCheckDisabled": "Bu nümunədə yeniləmə yoxlaması deaktiv edilib.",
-      "updateCheckFailed": "Yeniləmə yoxlaması uğursuz oldu: {{error}}",
+      "noReleaseChannel": "Bu quraşdırma heç bir buraxılış kanalını izləmir: yoxlanacaq yeniləmə yoxdur. Yeniləmələri almaq üçün yuxarıdan kanal seçin.",
+      "chooseChannel": "Kanal seçin",
+      "retry": "Yenidən cəhd et",
+      "releasesUnavailable": "Versiya siyahısı əlçatan deyil: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "\"{{channel}}\" kanalı üçün hələ heç bir buraxılış dərc olunmayıb.",
+        "rate_limited": "GitHub sorğu limitinə çatıldı. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
+        "network": "GitHub-a qoşulmaq mümkün deyil. Bağlantını yoxlayıb yenidən cəhd edin."
+      },
       "checkForUpdates": "Yenilənmələri yoxla",
       "checking": "Yoxlanılır…",
       "updateTo": "v{{version}}-ə yenilə",

@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Nicio verificare de actualizare efectuată încă.",
       "updateCheckDisabled": "Verificarea actualizărilor este dezactivată pe această instanță.",
-      "updateCheckFailed": "Verificarea actualizărilor a eșuat: {{error}}",
+      "noReleaseChannel": "Această instalare nu urmează niciun canal de lansare: nu există actualizări de verificat. Alege mai sus un canal pentru a primi actualizări.",
+      "chooseChannel": "Alege un canal",
+      "retry": "Reîncearcă",
+      "releasesUnavailable": "Lista versiunilor nu este disponibilă: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Pentru canalul „{{channel}}” nu a fost publicată încă nicio versiune.",
+        "rate_limited": "S-a atins limita de cereri GitHub. Încearcă din nou peste câteva minute.",
+        "network": "Nu se poate contacta GitHub. Verifică conexiunea și încearcă din nou."
+      },
       "checkForUpdates": "Caută actualizări",
       "checking": "Se verifică…",
       "updateTo": "Actualizează la v{{version}}",

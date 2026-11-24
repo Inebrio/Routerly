@@ -75,7 +75,7 @@ interface GithubRelease {
 }
 
 /** GitHub answered with a non-200 status, or did not answer at all (`status` undefined). */
-class GithubError extends Error {
+export class GithubError extends Error {
   constructor(message: string, readonly status?: number, readonly rateLimited = false) { super(message); }
 }
 
@@ -338,7 +338,7 @@ export class UpdateChecker {
   }
 
   /** Version each named channel points to; a channel that fails to resolve is left out. `failure` is the first error met. */
-  private async channelVersions(): Promise<{ versions: Record<string, string>; failure?: UpdateErrorCode }> {
+  private async channelVersions(): Promise<{ versions: Record<string, string>; failure?: UpdateErrorCode | undefined }> {
     const out: Record<string, string> = {};
     let failure: UpdateErrorCode | undefined;
     // `latest` and `current` are the same lookup: resolve once to spare the GitHub rate limit.
@@ -363,7 +363,8 @@ export class UpdateChecker {
     let extra: string[] = [];
     let listFailure: UpdateErrorCode | undefined;
     try {
-      for (const r of await fetchAllReleases()) {
+      const list = await fetchAllReleases();
+      for (const r of Array.isArray(list) ? list : []) {
         if (r.draft) continue;
         const tag = r.tag_name;
         if (!parseSemver(tag) && !excluded.has(tag) && !tag.startsWith('channel-')) extra.push(tag);

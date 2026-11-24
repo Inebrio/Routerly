@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Nog geen updatecontrole uitgevoerd.",
       "updateCheckDisabled": "De updatecontrole is uitgeschakeld op deze instantie.",
-      "updateCheckFailed": "Updatecontrole mislukt: {{error}}",
+      "noReleaseChannel": "Deze installatie volgt geen releasekanaal: er zijn geen updates om te controleren. Kies hierboven een kanaal om updates te ontvangen.",
+      "chooseChannel": "Kies een kanaal",
+      "retry": "Opnieuw proberen",
+      "releasesUnavailable": "Versielijst niet beschikbaar: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Voor kanaal \"{{channel}}\" is nog geen release gepubliceerd.",
+        "rate_limited": "Verzoeklimiet van GitHub bereikt. Probeer het over enkele minuten opnieuw.",
+        "network": "GitHub is niet bereikbaar. Controleer de verbinding en probeer het opnieuw."
+      },
       "checkForUpdates": "Op updates controleren",
       "checking": "Controleren...",
       "updateTo": "Update naar v{{version}}",

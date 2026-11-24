@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Päivitystä ei ole vielä tarkistettu.",
       "updateCheckDisabled": "Päivitystarkistus on poistettu käytöstä tässä instanssissa.",
-      "updateCheckFailed": "Päivitystarkistus epäonnistui: {{error}}",
+      "noReleaseChannel": "Tämä asennus ei seuraa julkaisukanavaa: tarkistettavia päivityksiä ei ole. Valitse yllä kanava saadaksesi päivityksiä.",
+      "chooseChannel": "Valitse kanava",
+      "retry": "Yritä uudelleen",
+      "releasesUnavailable": "Versioluettelo ei ole saatavilla: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Kanavalle ”{{channel}}” ei ole vielä julkaistu versiota.",
+        "rate_limited": "GitHubin pyyntöraja on saavutettu. Yritä uudelleen muutaman minuutin kuluttua.",
+        "network": "GitHubiin ei saada yhteyttä. Tarkista yhteys ja yritä uudelleen."
+      },
       "checkForUpdates": "Tarkista päivitykset",
       "checking": "Tarkistetaan…",
       "updateTo": "Päivitä versioon v{{version}}",

@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Ingen opdateringskontrol udført endnu.",
       "updateCheckDisabled": "Opdateringstjek er deaktiveret på denne instans.",
-      "updateCheckFailed": "Opdateringstjek mislykkedes: {{error}}",
+      "noReleaseChannel": "Denne installation følger ingen udgivelseskanal: der er ingen opdateringer at kontrollere. Vælg en kanal ovenfor for at modtage opdateringer.",
+      "chooseChannel": "Vælg en kanal",
+      "retry": "Prøv igen",
+      "releasesUnavailable": "Versionslisten er ikke tilgængelig: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Der er endnu ikke udgivet nogen version for kanalen \"{{channel}}\".",
+        "rate_limited": "GitHubs grænse for forespørgsler er nået. Prøv igen om nogle minutter.",
+        "network": "GitHub kan ikke nås. Tjek forbindelsen, og prøv igen."
+      },
       "checkForUpdates": "Kontroller for opdateringer",
       "checking": "Kontrollerer…",
       "updateTo": "Opdater til v{{version}}",
