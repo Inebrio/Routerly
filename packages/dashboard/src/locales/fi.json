@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Päivitystä ei ole vielä tarkistettu.",
       "updateCheckDisabled": "Päivitystarkistus on poistettu käytöstä tässä instanssissa.",
-      "updateCheckFailed": "Päivitystarkistus epäonnistui: {{error}}",
+      "noReleaseChannel": "Tämä asennus ei seuraa julkaisukanavaa: tarkistettavia päivityksiä ei ole. Valitse yllä kanava saadaksesi päivityksiä.",
+      "chooseChannel": "Valitse kanava",
+      "retry": "Yritä uudelleen",
+      "releasesUnavailable": "Versioluettelo ei ole saatavilla: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Kanavalle ”{{channel}}” ei ole vielä julkaistu versiota.",
+        "rate_limited": "GitHubin pyyntöraja on saavutettu. Yritä uudelleen muutaman minuutin kuluttua.",
+        "network": "GitHubiin ei saada yhteyttä. Tarkista yhteys ja yritä uudelleen."
+      },
       "checkForUpdates": "Tarkista päivitykset",
       "checking": "Tarkistetaan…",
       "updateTo": "Päivitä versioon v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Käytössä: {{count}}",
+        "enabled_other": "Käytössä: {{count}}",
+        "newToEnable": "Uusia käyttöönotettavia: {{count}}",
+        "newToEnable_other": "Uusia käyttöönotettavia: {{count}}"
       },
       "sync": {
         "done": "{{label}} synkronoitu: {{added}} lisätty, {{unavailable}} ei saatavilla, {{restored}} palautettu, {{skipped}} ohitettu.",
         "catalogUnavailable": "{{label}}: katalogi ei ole tällä hetkellä saatavilla, mitään ei muutettu.",
         "failed": "Katalogin synkronointi epäonnistui"
       },
-      "disableConfirm": "Poistetaanko yhteys \"{{label}}\" käytöstä? Kaikki sen mallit lakkaavat olemasta käytössä reitittimissä ja portissa, kunnes otat sen uudelleen käyttöön. Mallit, tunnistetiedot ja asetukset säilyvät. Reitittimet ilman muita vaihtoehtoja vastaavat virheellä."
+      "disableConfirm": "Poistetaanko yhteys \"{{label}}\" käytöstä? Kaikki sen mallit lakkaavat olemasta käytössä reitittimissä ja portissa, kunnes otat sen uudelleen käyttöön. Mallit, tunnistetiedot ja asetukset säilyvät. Reitittimet ilman muita vaihtoehtoja vastaavat virheellä.",
+      "columns": {
+        "modelsHint": "Malleja yhteensä, montako on käytössä ja montako uutta odottaa käyttöönottoa.",
+        "usageHint": "Tämän yhteyden mallien vastaanottamat pyynnöt kuluvan kuukauden alusta."
+      }
     },
     "form": {
       "backToConnections": "Takaisin yhteyksiin",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "sama kuin A",
       "unknownToken": "Tuntematon token"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Liitä token"
     },
     "presets": {
       "button": "Esiasetukset",

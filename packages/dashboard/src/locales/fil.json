@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Walang update check na isinagawa pa.",
       "updateCheckDisabled": "Hindi pinagana ang tsek ng update sa instance na ito.",
-      "updateCheckFailed": "Nabigong i-check ang update: {{error}}",
+      "noReleaseChannel": "Hindi sumusunod ang installation na ito sa anumang release channel: walang update na susuriin. Pumili ng channel sa itaas para makatanggap ng mga update.",
+      "chooseChannel": "Pumili ng channel",
+      "retry": "Subukan ulit",
+      "releasesUnavailable": "Hindi available ang listahan ng bersyon: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Wala pang nailathalang release para sa channel na \"{{channel}}\".",
+        "rate_limited": "Naabot na ang limitasyon ng request ng GitHub. Subukan muli sa loob ng ilang minuto.",
+        "network": "Hindi maabot ang GitHub. Suriin ang koneksyon at subukan muli."
+      },
       "checkForUpdates": "Suriin ang mga update",
       "checking": "Sinusuri…",
       "updateTo": "I-update sa v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Naka-enable: {{count}}",
+        "enabled_other": "Naka-enable: {{count}}",
+        "newToEnable": "Bago na ie-enable: {{count}}",
+        "newToEnable_other": "Bago na ie-enable: {{count}}"
       },
       "sync": {
         "done": "Na-sync ang {{label}}: {{added}} nadagdag, {{unavailable}} hindi magagamit, {{restored}} naibalik, {{skipped}} nilaktawan.",
         "catalogUnavailable": "{{label}}: hindi ngayon available ang katalogo, walang nagbago.",
         "failed": "Nabigong mag-sync ang katalogo"
       },
-      "disableConfirm": "Huwag paganahin ang koneksyon \"{{label}}\"? Lahat ng mga modelo nito ay ititigil sa paggamit ng mga routers at gateway hanggang sa muli mo itong paganahin. Ang mga modelo, kredensyal, at mga setting ay nananatili. Ang mga routers na walang ibang kandidato ay sasagot ng error."
+      "disableConfirm": "Huwag paganahin ang koneksyon \"{{label}}\"? Lahat ng mga modelo nito ay ititigil sa paggamit ng mga routers at gateway hanggang sa muli mo itong paganahin. Ang mga modelo, kredensyal, at mga setting ay nananatili. Ang mga routers na walang ibang kandidato ay sasagot ng error.",
+      "columns": {
+        "modelsHint": "Kabuuang model, ilan ang naka-enable at ilang bago ang naghihintay ma-enable.",
+        "usageHint": "Mga request na natanggap ng mga model ng koneksyong ito mula simula ng kasalukuyang buwan."
+      }
     },
     "form": {
       "backToConnections": "Bumalik sa Mga Koneksyon",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "kapareho ng A",
       "unknownToken": "Hindi kilalang token"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Mag-paste ng token"
     },
     "presets": {
       "button": "Mga Preset",

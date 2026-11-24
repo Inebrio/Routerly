@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Chưa thực hiện kiểm tra cập nhật.",
       "updateCheckDisabled": "Kiểm tra cập nhật đã bị tắt trên phiên bản này.",
-      "updateCheckFailed": "Kiểm tra cập nhật thất bại: {{error}}",
+      "noReleaseChannel": "Bản cài đặt này không theo kênh phát hành nào: không có bản cập nhật để kiểm tra. Hãy chọn một kênh ở trên để nhận cập nhật.",
+      "chooseChannel": "Chọn kênh",
+      "retry": "Thử lại",
+      "releasesUnavailable": "Không có danh sách phiên bản: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Chưa có bản phát hành nào cho kênh \"{{channel}}\".",
+        "rate_limited": "Đã đạt giới hạn yêu cầu của GitHub. Hãy thử lại sau vài phút.",
+        "network": "Không thể kết nối tới GitHub. Hãy kiểm tra kết nối và thử lại."
+      },
       "checkForUpdates": "Kiểm tra cập nhật",
       "checking": "Đang kiểm tra…",
       "updateTo": "Cập nhật thành v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Đã bật: {{count}}",
+        "enabled_other": "Đã bật: {{count}}",
+        "newToEnable": "Mới cần bật: {{count}}",
+        "newToEnable_other": "Mới cần bật: {{count}}"
       },
       "sync": {
         "done": "{{label}} đã đồng bộ: thêm {{added}}, không khả dụng {{unavailable}}, khôi phục {{restored}}, bỏ qua {{skipped}}.",
         "catalogUnavailable": "{{label}}: danh mục hiện không khả dụng, không có thay đổi.",
         "failed": "Đồng bộ danh mục thất bại"
       },
-      "disableConfirm": "Vô hiệu hóa kết nối \"{{label}}\"? Tất cả các mô hình của nó sẽ ngừng được các bộ định tuyến và cổng sử dụng cho đến khi bạn bật lại. Mô hình, thông tin xác thực và cài đặt vẫn được giữ nguyên. Các bộ định tuyến không có ứng viên khác sẽ trả lời với lỗi."
+      "disableConfirm": "Vô hiệu hóa kết nối \"{{label}}\"? Tất cả các mô hình của nó sẽ ngừng được các bộ định tuyến và cổng sử dụng cho đến khi bạn bật lại. Mô hình, thông tin xác thực và cài đặt vẫn được giữ nguyên. Các bộ định tuyến không có ứng viên khác sẽ trả lời với lỗi.",
+      "columns": {
+        "modelsHint": "Tổng số mô hình, bao nhiêu đã bật và bao nhiêu mô hình mới đang chờ bật.",
+        "usageHint": "Số yêu cầu mà các mô hình của kết nối này nhận được từ đầu tháng hiện tại."
+      }
     },
     "form": {
       "backToConnections": "Quay lại kết nối",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "giống như A",
       "unknownToken": "Token chưa biết"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Dán token"
     },
     "presets": {
       "button": "Cài sẵn",

@@ -7,7 +7,7 @@ import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
-export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra'] as const;
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute'] as const;
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -186,7 +186,7 @@ export function isVerifiedCatalogModel(m: { deprecated?: boolean | undefined; ve
 }
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
-export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai'] as const;
+export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute'] as const;
 
 /** Result of one catalog sync run on a connection (or the total of a run). */
 export interface CatalogSyncSummary {
@@ -964,7 +964,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
 // Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
-  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
+  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom', 'omniroute',
   'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity', 'zerogpu', 'deepinfra',
 ])
 
@@ -1303,7 +1303,7 @@ export interface PlaygroundPreset {
 export const DEFAULT_ROUTER_TIMEOUT_MS = 30000;
 
 /** Providers that run on local/slow hardware: a cold model can exceed the default TTFT timeout (ROUT-505). */
-export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom'];
+export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom', 'omniroute'];
 /** Timeout suggested to routers that include a local provider. */
 export const RECOMMENDED_LOCAL_TIMEOUT_MS = 30000;
 
@@ -1748,6 +1748,8 @@ export interface AvailableReleases {
   channels: string[];
   /** Version each named channel points to right now (e.g. { stable: '0.6.0' }); a channel that cannot be resolved is omitted */
   channelVersions?: Record<string, string>;
+  /** Set when GitHub could not be queried (nothing resolved): why, so clients explain the empty list */
+  errorCode?: UpdateErrorCode;
   /** Semver version tags (e.g. 'v0.2.0', 'v0.1.5') */
   versions: string[];
 }
@@ -1769,12 +1771,19 @@ export interface UpdateInfo {
   /**
    * Outcome of the check: `ok` (compared against the channel), `disabled`
    * (checking is switched off on this instance, no request was made) or
-   * `error` (the request failed; `latestVersion` is empty and `available` false).
+   * `error` (the request failed; `latestVersion` is empty and `available` false) or
+   * `no_channel` (the configured channel is not a release channel, e.g. a local
+   * build: nothing to check, no request was made, not a failure).
    */
-  status: 'ok' | 'disabled' | 'error';
-  /** Failure reason, present only when `status` is `error` */
+  status: 'ok' | 'disabled' | 'error' | 'no_channel';
+  /** Failure kind, present only when `status` is `error`: lets clients translate the message */
+  errorCode?: UpdateErrorCode;
+  /** Failure reason in English (logs, CLI --json), present only when `status` is `error` */
   error?: string;
 }
+
+/** Why an update lookup failed: channel without release (404), GitHub limit, network. */
+export type UpdateErrorCode = 'channel_not_found' | 'rate_limited' | 'network';
 
 // ─── Notification config types ────────────────────────────────────────────────
 

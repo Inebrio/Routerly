@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Aún no se ha realizado ninguna comprobación de actualizaciones.",
       "updateCheckDisabled": "La comprobación de actualizaciones está deshabilitada en esta instancia.",
-      "updateCheckFailed": "Error en la comprobación de actualizaciones: {{error}}",
+      "noReleaseChannel": "Esta instalación no sigue ningún canal de publicación: no hay actualizaciones que comprobar. Elige un canal arriba para recibir actualizaciones.",
+      "chooseChannel": "Elegir un canal",
+      "retry": "Reintentar",
+      "releasesUnavailable": "Lista de versiones no disponible: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Aún no hay ninguna versión publicada para el canal «{{channel}}».",
+        "rate_limited": "Se alcanzó el límite de solicitudes de GitHub. Inténtalo de nuevo en unos minutos.",
+        "network": "No se puede conectar con GitHub. Comprueba la conexión e inténtalo de nuevo."
+      },
       "checkForUpdates": "Buscar actualizaciones",
       "checking": "Comprobando…",
       "updateTo": "Actualizar a v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Habilitados: {{count}}",
+        "enabled_other": "Habilitados: {{count}}",
+        "newToEnable": "Nuevos por habilitar: {{count}}",
+        "newToEnable_other": "Nuevos por habilitar: {{count}}"
       },
       "sync": {
         "done": "{{label}} sincronizado: {{added}} añadidos, {{unavailable}} no disponibles, {{restored}} restaurados, {{skipped}} omitidos.",
         "catalogUnavailable": "{{label}}: el catálogo no está disponible en este momento, no se hicieron cambios.",
         "failed": "Error al sincronizar el catálogo"
       },
-      "disableConfirm": "¿Desactivar conexión \"{{label}}\"? Todos sus modelos dejan de ser usados por los routers y el gateway hasta que la actives de nuevo. Los modelos, credenciales y configuraciones se mantienen. Los routers sin otro candidato responderán con un error."
+      "disableConfirm": "¿Desactivar conexión \"{{label}}\"? Todos sus modelos dejan de ser usados por los routers y el gateway hasta que la actives de nuevo. Los modelos, credenciales y configuraciones se mantienen. Los routers sin otro candidato responderán con un error.",
+      "columns": {
+        "modelsHint": "Modelos totales, cuántos están habilitados y cuántos nuevos esperan habilitarse.",
+        "usageHint": "Solicitudes recibidas por los modelos de esta conexión desde el inicio del mes actual."
+      }
     },
     "form": {
       "backToConnections": "Volver a Conexiones",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "igual que A",
       "unknownToken": "Token desconocido"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Pegar un token"
     },
     "presets": {
       "button": "Plantillas",

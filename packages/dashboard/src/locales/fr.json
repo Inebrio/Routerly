@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Aucune vérification de mise à jour n'a été effectuée pour l'instant.",
       "updateCheckDisabled": "La vérification des mises à jour est désactivée sur cette instance.",
-      "updateCheckFailed": "Échec de la vérification des mises à jour : {{error}}",
+      "noReleaseChannel": "Cette installation ne suit aucun canal de publication : il n'y a aucune mise à jour à vérifier. Choisissez un canal ci-dessus pour recevoir les mises à jour.",
+      "chooseChannel": "Choisir un canal",
+      "retry": "Réessayer",
+      "releasesUnavailable": "Liste des versions indisponible : {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Aucune version n'est encore publiée pour le canal « {{channel}} ».",
+        "rate_limited": "Limite de requêtes GitHub atteinte. Réessayez dans quelques minutes.",
+        "network": "Impossible de joindre GitHub. Vérifiez la connexion et réessayez."
+      },
       "checkForUpdates": "Vérifier les mises à jour",
       "checking": "Vérification en cours...",
       "updateTo": "Mettre à jour vers v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Activés : {{count}}",
+        "enabled_other": "Activés : {{count}}",
+        "newToEnable": "Nouveaux à activer : {{count}}",
+        "newToEnable_other": "Nouveaux à activer : {{count}}"
       },
       "sync": {
         "done": "{{label}} synchronisé : {{added}} ajouté(s), {{unavailable}} indisponible(s), {{restored}} restauré(s), {{skipped}} ignoré(s).",
         "catalogUnavailable": "{{label}} : le catalogue n’est pas disponible pour le moment, rien n’a changé.",
         "failed": "Échec de la synchronisation du catalogue"
       },
-      "disableConfirm": "Désactiver la connexion \"{{label}}\" ? Tous ses modèles cessent d'être utilisés par les routeurs et la passerelle jusqu'à ce que vous la réactiviez. Les modèles, identifiants et paramètres sont conservés. Les routeurs sans autre candidat répondront par une erreur."
+      "disableConfirm": "Désactiver la connexion \"{{label}}\" ? Tous ses modèles cessent d'être utilisés par les routeurs et la passerelle jusqu'à ce que vous la réactiviez. Les modèles, identifiants et paramètres sont conservés. Les routeurs sans autre candidat répondront par une erreur.",
+      "columns": {
+        "modelsHint": "Nombre total de modèles, combien sont activés et combien de nouveaux attendent d'être activés.",
+        "usageHint": "Requêtes reçues par les modèles de cette connexion depuis le début du mois en cours."
+      }
     },
     "form": {
       "backToConnections": "Retour aux connexions",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "identique à A",
       "unknownToken": "Jeton inconnu"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Coller un jeton"
     },
     "presets": {
       "button": "Préréglages",

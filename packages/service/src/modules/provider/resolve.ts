@@ -1,5 +1,5 @@
 import { getProviderDescriptor } from './descriptor.js';
-import { normalizeCapabilities, type ModelInstance, type ProviderConnection, type EffectiveModel, type Provider, type PrivacyMetadata } from '@routerly/shared';
+import { normalizeCapabilities, providersConf, type ModelInstance, type ProviderConnection, type EffectiveModel, type Provider, type PrivacyMetadata } from '@routerly/shared';
 
 /** Registry id "openai/gpt-4o" → upstream name "gpt-4o". Ids without a slash are returned as-is. */
 export function defaultUpstreamModelId(id: string): string {
@@ -24,7 +24,13 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   deepinfra: 'https://api.deepinfra.com/v1/openai',
   zerogpu: 'https://api.zerogpu.ai/v1',
   typesafe: 'https://api.typesafe.ai/v1',
+  omniroute: providersConf.omniroute.endpoint,
 };
+
+/** Endpoint a connection talks to: its own, or the default of its provider (CLI/API-created ones may have none). */
+export function connectionEndpoint(connection: Pick<ProviderConnection, 'providerId' | 'endpoint'>): string | undefined {
+  return connection.endpoint || DEFAULT_ENDPOINTS[connection.providerId];
+}
 
 /**
  * Resolve a ModelInstance + ProviderConnection into an EffectiveModel (ModelConfig-shaped).
@@ -44,7 +50,7 @@ export function resolveEffectiveModel(
     name: upstreamModelId,
     provider: connection.providerId as Provider,
     connectionId: connection.id,
-    endpoint: connection.endpoint || DEFAULT_ENDPOINTS[connection.providerId],
+    endpoint: connectionEndpoint(connection),
     ...((connection.credentials as Partial<EffectiveModel>) || {}),
     upstreamModelId,
     cost: instance.cost,

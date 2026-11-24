@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import { CAPABILITY_KEYS, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel } from '@routerly/shared';
+import { CAPABILITY_KEYS, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel, providersConf } from '@routerly/shared';
 import type { ModelCapabilities, ProviderRepo } from '@routerly/shared';
 import VERIFIED_REGISTRY from './verified.json' with { type: 'json' };
 
@@ -58,6 +58,10 @@ const BUILTIN_CATALOG: ProviderCatalog = {
       capabilities: { decision: true },
     }],
   },
+  // OmniRoute (ROUT-616): endpoint from the shared providers.json, no models (aliases `auto/*` have no price, the
+  // user picks them from the live /v1/models list). Same reason as typesafe for not being in the remote catalog yet:
+  // 0.6.0 services do not know the provider (publication: ROUT-876).
+  omniroute: { endpoint: providersConf.omniroute.endpoint, models: [] },
 };
 
 // ponytail: models the provider has shut down (requests return 404) but a remote catalog may still list

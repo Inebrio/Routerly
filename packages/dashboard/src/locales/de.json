@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Noch keine Update-Prüfung durchgeführt.",
       "updateCheckDisabled": "Update-Überprüfung ist auf dieser Instanz deaktiviert.",
-      "updateCheckFailed": "Update-Überprüfung fehlgeschlagen: {{error}}",
+      "noReleaseChannel": "Diese Installation folgt keinem Release-Kanal: Es gibt keine Updates zu prüfen. Wähle oben einen Kanal, um Updates zu erhalten.",
+      "chooseChannel": "Kanal wählen",
+      "retry": "Erneut versuchen",
+      "releasesUnavailable": "Versionsliste nicht verfügbar: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Für den Kanal „{{channel}}“ ist noch kein Release veröffentlicht.",
+        "rate_limited": "Anfragelimit von GitHub erreicht. Versuche es in einigen Minuten erneut.",
+        "network": "GitHub ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut."
+      },
       "checkForUpdates": "Nach Updates suchen",
       "checking": "Wird geprüft…",
       "updateTo": "Auf v{{version}} aktualisieren",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktiviert: {{count}}",
+        "enabled_other": "Aktiviert: {{count}}",
+        "newToEnable": "Neu zu aktivieren: {{count}}",
+        "newToEnable_other": "Neu zu aktivieren: {{count}}"
       },
       "sync": {
         "done": "{{label}} synchronisiert: {{added}} hinzugefügt, {{unavailable}} nicht verfügbar, {{restored}} wiederhergestellt, {{skipped}} übersprungen.",
         "catalogUnavailable": "{{label}}: Der Katalog ist derzeit nicht verfügbar, keine Änderungen.",
         "failed": "Katalog-Synchronisierung fehlgeschlagen"
       },
-      "disableConfirm": "Verbindung \"{{label}}\" deaktivieren? Alle zugehörigen Modelle werden von Routern und dem Gateway nicht mehr verwendet, bis Sie sie wieder aktivieren. Modelle, Anmeldedaten und Einstellungen bleiben erhalten. Router ohne andere Kandidaten antworten mit einem Fehler."
+      "disableConfirm": "Verbindung \"{{label}}\" deaktivieren? Alle zugehörigen Modelle werden von Routern und dem Gateway nicht mehr verwendet, bis Sie sie wieder aktivieren. Modelle, Anmeldedaten und Einstellungen bleiben erhalten. Router ohne andere Kandidaten antworten mit einem Fehler.",
+      "columns": {
+        "modelsHint": "Modelle insgesamt, wie viele aktiviert sind und wie viele neue auf Aktivierung warten.",
+        "usageHint": "Anfragen an die Modelle dieser Verbindung seit Beginn des aktuellen Monats."
+      }
     },
     "form": {
       "backToConnections": "Zurück zu Verbindungen",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "wie A",
       "unknownToken": "Unbekannter Token"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Token einfügen"
     },
     "presets": {
       "button": "Vorlagen",

@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Még nem végeztek frissítés ellenőrzést.",
       "updateCheckDisabled": "A frissítés-ellenőrzés ki van kapcsolva ezen az példányon.",
-      "updateCheckFailed": "Frissítés-ellenőrzés sikertelen: {{error}}",
+      "noReleaseChannel": "Ez a telepítés nem követ kiadási csatornát: nincs ellenőrizendő frissítés. Válassz fent egy csatornát a frissítések fogadásához.",
+      "chooseChannel": "Csatorna kiválasztása",
+      "retry": "Újrapróbálkozás",
+      "releasesUnavailable": "A verziólista nem érhető el: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "A(z) „{{channel}}” csatornához még nincs közzétett kiadás.",
+        "rate_limited": "Elérted a GitHub kéréskorlátját. Próbáld újra néhány perc múlva.",
+        "network": "A GitHub nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra."
+      },
       "checkForUpdates": "Frissítések keresése",
       "checking": "Ellenőrzés…",
       "updateTo": "Frissítés v{{version}}-ra",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Engedélyezve: {{count}}",
+        "enabled_other": "Engedélyezve: {{count}}",
+        "newToEnable": "Újak engedélyezésre: {{count}}",
+        "newToEnable_other": "Újak engedélyezésre: {{count}}"
       },
       "sync": {
         "done": "{{label}} szinkronizálva: {{added}} hozzáadva, {{unavailable}} nem elérhető, {{restored}} visszaállítva, {{skipped}} kihagyva.",
         "catalogUnavailable": "{{label}}: a katalógus jelenleg nem elérhető, semmi sem változott.",
         "failed": "Katalógus szinkronizálás sikertelen"
       },
-      "disableConfirm": "Letiltja a \"{{label}}\" kapcsolatot? Az összes modellje leáll az útválasztók és a gateway használatával, amíg újra nem engedélyezi. A modellek, hitelesítő adatok és beállítások megmaradnak. Az útválasztók, amelyeknek nincs más jelöltje, hibával válaszolnak."
+      "disableConfirm": "Letiltja a \"{{label}}\" kapcsolatot? Az összes modellje leáll az útválasztók és a gateway használatával, amíg újra nem engedélyezi. A modellek, hitelesítő adatok és beállítások megmaradnak. Az útválasztók, amelyeknek nincs más jelöltje, hibával válaszolnak.",
+      "columns": {
+        "modelsHint": "Összes modell, hány engedélyezett és hány új vár engedélyezésre.",
+        "usageHint": "A kapcsolat modelljei által az aktuális hónap eleje óta kapott kérések."
+      }
     },
     "form": {
       "backToConnections": "Vissza a Kapcsolatokhoz",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "ugyanaz mint A",
       "unknownToken": "Ismeretlen token"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Token beillesztése"
     },
     "presets": {
       "button": "Előbeállítások",

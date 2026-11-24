@@ -112,6 +112,7 @@ A connection can declare whether its plan retains prompts, trains on them and wh
 | Cohere | `cohere` | API key | OpenAI-compatible endpoint |
 | xAI (Grok) | `xai` | API key | OpenAI-compatible endpoint |
 | Ollama | `ollama` | None | Local inference; set `baseUrl` to your Ollama host |
+| OmniRoute | `omniroute` | API key (optional) | Gateway to many providers; endpoint defaults to `http://localhost:20128/v1`, see the OmniRoute guide |
 | TypeSafe AI | `typesafe` | API key | Decision model (see [Decision providers](./decision-providers.md)); not a chat provider |
 | Custom | `custom` | Optional | Any OpenAI-compatible endpoint |
 

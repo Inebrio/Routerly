@@ -239,7 +239,7 @@ describe('CatalogFetcher', () => {
       // We need to call fetchRepo directly — access via get() returning empty
       const result = await fetcher.get('0.2.0');
       // The repo errored due to checksum mismatch, so only the built-in entry remains
-      expect(Object.keys(result)).toEqual(['typesafe']);
+      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute']);
     });
 
     it('accepts a correct checksum', async () => {
@@ -325,7 +325,7 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([]);
       // get() silently returns empty on all-failed repos
       const result = await fetcher.get('0.2.0');
-      expect(Object.keys(result)).toEqual(['typesafe']);
+      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute']);
     });
   });
 
@@ -515,6 +515,18 @@ describe('CatalogFetcher', () => {
       fetcher = await freshFetcher();
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       expect((await fetcher.get('0.2.0'))['typesafe']?.endpoint).toBe('https://r/v1');
+    });
+
+    it('lists the built-in omniroute entry: default endpoint, no priced models; remote prevails (ROUT-616)', async () => {
+      mockFetch({ 'providers.json': { ok: true, body: CATALOG } });
+      let fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect((await fetcher.get('0.2.0'))['omniroute']).toEqual({ endpoint: 'http://localhost:20128/v1', models: [] });
+
+      mockFetch({ 'providers.json': { ok: true, body: JSON.stringify({ omniroute: { endpoint: 'https://r/v1', models: [] } }) } });
+      fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect((await fetcher.get('0.2.0'))['omniroute']?.endpoint).toBe('https://r/v1');
     });
   });
 

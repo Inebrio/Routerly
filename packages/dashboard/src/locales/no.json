@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Ingen oppdateringssjekk gjennomført ennå.",
       "updateCheckDisabled": "Oppdateringssjekk er deaktivert på denne instansen.",
-      "updateCheckFailed": "Oppdateringssjekk mislyktes: {{error}}",
+      "noReleaseChannel": "Denne installasjonen følger ingen utgivelseskanal: det er ingen oppdateringer å sjekke. Velg en kanal ovenfor for å motta oppdateringer.",
+      "chooseChannel": "Velg en kanal",
+      "retry": "Prøv igjen",
+      "releasesUnavailable": "Versjonslisten er ikke tilgjengelig: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Ingen versjon er publisert for kanalen «{{channel}}» ennå.",
+        "rate_limited": "GitHubs grense for forespørsler er nådd. Prøv igjen om noen minutter.",
+        "network": "Kan ikke nå GitHub. Sjekk tilkoblingen og prøv igjen."
+      },
       "checkForUpdates": "Se etter oppdateringer",
       "checking": "Sjekker…",
       "updateTo": "Oppdater til v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktivert: {{count}}",
+        "enabled_other": "Aktivert: {{count}}",
+        "newToEnable": "Nye som kan aktiveres: {{count}}",
+        "newToEnable_other": "Nye som kan aktiveres: {{count}}"
       },
       "sync": {
         "done": "{{label}} synkronisert: {{added}} lagt til, {{unavailable}} utilgjengelig, {{restored}} gjenopprettet, {{skipped}} hoppet over.",
         "catalogUnavailable": "{{label}}: katalogen er ikke tilgjengelig nå, ingenting er endret.",
         "failed": "Synkronisering av katalog mislyktes"
       },
-      "disableConfirm": "Deaktiver tilkobling \"{{label}}\"? Alle modellene stopper å bli brukt av rutere og gatewayen inntil du aktiverer den igjen. Modeller, legitimasjon og innstillinger beholdes. Rutere uten andre kandidater vil svare med en feil."
+      "disableConfirm": "Deaktiver tilkobling \"{{label}}\"? Alle modellene stopper å bli brukt av rutere og gatewayen inntil du aktiverer den igjen. Modeller, legitimasjon og innstillinger beholdes. Rutere uten andre kandidater vil svare med en feil.",
+      "columns": {
+        "modelsHint": "Totalt antall modeller, hvor mange som er aktivert og hvor mange nye som venter på aktivering.",
+        "usageHint": "Forespørsler mottatt av modellene i denne tilkoblingen siden starten av inneværende måned."
+      }
     },
     "form": {
       "backToConnections": "Tilbake til forbindelser",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "samme som A",
       "unknownToken": "Ukjent token"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Lim inn et token"
     },
     "presets": {
       "button": "Forhåndsinnstillinger",

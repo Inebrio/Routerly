@@ -1,11 +1,12 @@
 import { routerUsesModel } from '@routerly/shared';
+import type { UpdateErrorCode } from '@routerly/shared';
 import type { QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
 const BASE = '/api';
 
-export function authHeaders(): Record<string, string> {
+function authHeaders(): Record<string, string> {
   const token = localStorage.getItem('lr_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -974,7 +975,8 @@ export interface UpdateInfo {
   channel: string;
   releaseUrl?: string;
   checkedAt: string;
-  status: 'ok' | 'disabled' | 'error';
+  status: 'ok' | 'disabled' | 'error' | 'no_channel';
+  errorCode?: UpdateErrorCode;
   error?: string;
 }
 
@@ -1017,6 +1019,8 @@ export interface AvailableReleases {
   versions: string[];
   /** Version each named channel currently points to; unresolved channels are omitted. */
   channelVersions?: Record<string, string>;
+  /** Set when GitHub could not be queried: why the version list is empty. */
+  errorCode?: UpdateErrorCode;
 }
 export const getAvailableReleases = () => request<AvailableReleases>('/system/releases');
 
@@ -1178,9 +1182,6 @@ export const createPlaygroundPreset = (routerId: string, data: { name: string; s
 
 export const deletePlaygroundPreset = (routerId: string, presetId: string) =>
   request<void>(`/routers/${routerId}/playground-presets/${presetId}`, { method: 'DELETE' });
-
-/** Playground chat of a router: the service adds the router's token, the browser never sees it (ROUT-589). */
-export const playgroundChatUrl = (routerId: string) => `${BASE}/routers/${encodeURIComponent(routerId)}/playground/chat/completions`;
 
 // ── Audit ─────────────────────────────────────────────────────────────────────
 

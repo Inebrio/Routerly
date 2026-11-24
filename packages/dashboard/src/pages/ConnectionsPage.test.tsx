@@ -12,6 +12,7 @@ vi.mock('../api', () => ({
   deleteModel: vi.fn(),
   testModel: vi.fn(),
   getProviderHealth: vi.fn(),
+  getUsage: vi.fn(),
   syncConnection: vi.fn(),
   setModelsEnabled: vi.fn(),
   runModelConformance: vi.fn(),
@@ -37,7 +38,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 
 import { ConnectionsPage } from './ConnectionsPage';
 import { ConnectionDetailPage } from './ConnectionDetailPage';
-import { getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, syncConnection, setModelsEnabled, deleteModel, runModelConformance } from '../api';
+import { getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModel, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -50,6 +51,7 @@ const mockSyncConnection = vi.mocked(syncConnection as (id: string) => Promise<u
 const mockSetEnabled = vi.mocked(setModelsEnabled as (...a: unknown[]) => Promise<unknown>);
 const mockDeleteModel = vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>);
 const mockConformance = vi.mocked(runModelConformance as (...a: unknown[]) => Promise<unknown>);
+const mockGetUsage = vi.mocked(getUsage as (...a: unknown[]) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
 
 const asRole = (perms: string[] | 'all') => mockUseAuth.mockReturnValue({
@@ -77,6 +79,7 @@ beforeEach(() => {
   mockGetModels.mockResolvedValue([]);
   mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a', verified: { at: '2026-11-24', how: ['call', 'type', 'price'] } }] }, custom: { endpoint: '', models: [] } });
   mockGetHealth.mockResolvedValue({ providers: [] });
+  mockGetUsage.mockResolvedValue({ byModel: {} });
   mockDeleteConnection.mockResolvedValue(undefined);
   asRole('all');
 });
@@ -86,7 +89,7 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
   beforeEach(() => {
     mockGetConnections.mockResolvedValue([makeConnection({ providerName: undefined }), makeConnection({ id: 'c2', label: 'Off one', enabled: false, providerId: 'custom', providerName: 'Groq' })]);
     mockGetModels.mockResolvedValue([
-      model('a', 'c1', { isNew: true }), model('b', 'c1', { unavailable: 'removed' }), model('lonely'),
+      model('a', 'c1', { isNew: true, enabled: false }), model('b', 'c1', { unavailable: 'removed' }), model('lonely'),
     ]);
   });
 
@@ -117,18 +120,54 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     expect(document.querySelector('.action-menu, .drawer')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Actions for/ })).toBeNull();
     await waitFor(() => expect(screen.getByText(/2 models/)).not.toBeNull());
-    expect(screen.getByText(/1 new/)).not.toBeNull();
-    expect(screen.getByText('Groq')).not.toBeNull();
+    // Models column: total, enabled, new to enable (never a health label such as «No data»).
+    expect(screen.getByText(/1 new to enable/)).not.toBeNull();
+    expect(screen.getByText(/Enabled: 0|0 enabled/i)).not.toBeNull();
+    expect(screen.queryByText(/No data/i)).toBeNull();
+  });
+
+  it('ROUT-861: custom provider is one badge «Custom · name», usage header carries unit and period', async () => {
+    renderList();
+    await screen.findByRole('link', { name: 'My OpenAI' });
+    const badge = document.querySelector('.badge-custom');
+    expect(badge?.textContent).toMatch(/ · Groq$/);
+    expect(document.querySelectorAll('td .badge + span').length).toBe(0);
+    const usage = [...document.querySelectorAll('th')].find(th => /Calls · Month/i.test(th.textContent ?? ''));
+    expect(usage?.getAttribute('title')).toMatch(/start of the current month/i);
   });
 
   it('primary actions are visible buttons or links to dedicated pages', async () => {
     renderList();
     expect((await screen.findByRole('link', { name: 'Edit My OpenAI' })).getAttribute('href')).toBe('/dashboard/connections/c1/edit');
-    expect(screen.getByRole('link', { name: 'Models My OpenAI' }).getAttribute('href')).toBe('/dashboard/connections/c1');
     expect(screen.getByRole('link', { name: /Add connection/i }).getAttribute('href')).toBe('/dashboard/connections/new');
     expect(screen.getByRole('button', { name: 'Disable connection My OpenAI' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Enable connection Off one' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Remove My OpenAI' })).not.toBeNull();
+  });
+
+  it('ROUT-861: standard table with headers, row click and Enter open the connection, sorting, monthly usage', async () => {
+    mockGetUsage.mockResolvedValue({ byModel: { a: { calls: 5 }, b: { calls: 7 } } });
+    renderList();
+    await screen.findByRole('link', { name: 'My OpenAI' });
+    const heads = screen.getAllByRole('columnheader').map(h => h.textContent);
+    expect(heads).toEqual(['Name', 'Type', 'Endpoint', 'Models', 'Calls · month', 'Status', '']);
+    const row = screen.getByRole('link', { name: 'My OpenAI' }).closest('tr') as HTMLElement;
+    await waitFor(() => expect(within(row).getByText('12')).not.toBeNull());
+    await userEvent.click(row);
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1');
+    mockNavigate.mockClear();
+    row.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1');
+    // an action in the row does not open it
+    mockNavigate.mockClear();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove My OpenAI' }));
+    expect(mockNavigate).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Cancel'));
+    // sort by name descending
+    await userEvent.click(screen.getByRole('columnheader', { name: 'Name' }));
+    const names = () => screen.getAllByRole('row').slice(1).map(r => within(r).getAllByRole('link')[0]?.textContent);
+    expect(names()).toEqual(['Off one', 'My OpenAI']);
   });
 
   it('enables/disables a connection from the row', async () => {
@@ -188,10 +227,11 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     expect(screen.queryByText(/No connection or model matches/)).not.toBeNull();
   });
 
-  it('shows the worst model health on the row', async () => {
-    mockGetHealth.mockResolvedValue({ providers: [{ modelId: 'a', status: 'degraded' }, { modelId: 'b', status: 'healthy' }] });
+  it('ROUT-861: the Models column never shows the health label (e.g. «No data»)', async () => {
+    mockGetHealth.mockResolvedValue({ providers: [{ modelId: 'a', status: 'degraded' }, { modelId: 'b', status: 'nodata' }] });
     renderList();
-    await waitFor(() => expect(screen.queryByText(/Degraded/)).not.toBeNull());
+    await screen.findByText(/1 new to enable/);
+    expect(screen.queryByText(/Degraded|No data/)).toBeNull();
   });
 
   it('tells the user when models or health fail to load', async () => {

@@ -5,6 +5,7 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
+import { connectionEndpoint } from '../provider/resolve.js';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
@@ -329,19 +330,20 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
     const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
     if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
-    if (!connection.endpoint) {
+    const endpoint = connectionEndpoint(connection);
+    if (!endpoint) {
       return reply.status(422).send({ error: 'connection_has_no_endpoint', message: 'This connection has no endpoint to list models from' });
     }
     const apiKey = typeof connection.credentials?.apiKey === 'string' ? connection.credentials.apiKey : '';
     let res: Response;
     try {
-      res = await fetch(`${connection.endpoint.replace(/\/+$/, '')}/models`, {
+      res = await fetch(`${endpoint.replace(/\/+$/, '')}/models`, {
         headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
         signal: AbortSignal.timeout(10_000),
       });
     } catch (err) {
       req.log.warn({ connectionId: connection.id, err: err instanceof Error ? err.message : String(err) }, 'upstream model list failed');
-      return reply.status(502).send({ error: 'upstream_unreachable', message: `Cannot reach ${connection.endpoint}: ${err instanceof Error ? err.message : String(err)}` });
+      return reply.status(502).send({ error: 'upstream_unreachable', message: `Cannot reach ${endpoint}: ${err instanceof Error ? err.message : String(err)}` });
     }
     if (res.status === 401 || res.status === 403) {
       return reply.status(502).send({ error: 'upstream_unauthorized', message: `The upstream rejected the connection's key (HTTP ${res.status})` });

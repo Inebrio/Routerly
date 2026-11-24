@@ -8,6 +8,7 @@ import {
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
+import { ProviderBadge } from '../components/ProviderBadge';
 import { ModelRows } from '../components/ModelRows';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
@@ -142,8 +143,7 @@ export function ConnectionDetailPage() {
         {back}
         <h1>{conn.label}</h1>
         <p>
-          <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
-          {conn.providerName && <span style={{ marginInlineStart: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>}
+          <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
           <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || '—'}</span>
           <span style={{ marginInlineStart: 10, color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
             {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}

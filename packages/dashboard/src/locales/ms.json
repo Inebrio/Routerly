@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Tidak ada pemeriksaan pembaruan yang dilakukan.",
       "updateCheckDisabled": "Semakan kemas kini dilumpuhkan pada instans ini.",
-      "updateCheckFailed": "Semakan kemas kini gagal: {{error}}",
+      "noReleaseChannel": "Pemasangan ini tidak mengikuti saluran keluaran: tiada kemas kini untuk disemak. Pilih saluran di atas untuk menerima kemas kini.",
+      "chooseChannel": "Pilih saluran",
+      "retry": "Coba Lagi",
+      "releasesUnavailable": "Senarai versi tidak tersedia: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Belum ada keluaran diterbitkan untuk saluran \"{{channel}}\".",
+        "rate_limited": "Had permintaan GitHub dicapai. Cuba lagi dalam beberapa minit.",
+        "network": "Tidak dapat menghubungi GitHub. Semak sambungan dan cuba lagi."
+      },
       "checkForUpdates": "Periksa pembaruan",
       "checking": "Memeriksa…",
       "updateTo": "Perbarui ke v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Didayakan: {{count}}",
+        "enabled_other": "Didayakan: {{count}}",
+        "newToEnable": "Baharu untuk didayakan: {{count}}",
+        "newToEnable_other": "Baharu untuk didayakan: {{count}}"
       },
       "sync": {
         "done": "{{label}} disegerakkan: {{added}} ditambah, {{unavailable}} tidak tersedia, {{restored}} dipulihkan, {{skipped}} diabaikan.",
         "catalogUnavailable": "{{label}}: katalog tidak tersedia sekarang, tiada perubahan dibuat.",
         "failed": "Segerakan katalog gagal"
       },
-      "disableConfirm": "Lumpuhkan sambungan \"{{label}}\"? Semua modelnya berhenti digunakan oleh penghala dan pintu masuk sehingga anda mengaktifkannya semula. Model, kelayakan dan tetapan disimpan. Penghala yang tiada calon lain akan menjawab dengan ralat."
+      "disableConfirm": "Lumpuhkan sambungan \"{{label}}\"? Semua modelnya berhenti digunakan oleh penghala dan pintu masuk sehingga anda mengaktifkannya semula. Model, kelayakan dan tetapan disimpan. Penghala yang tiada calon lain akan menjawab dengan ralat.",
+      "columns": {
+        "modelsHint": "Jumlah model, berapa yang didayakan dan berapa yang baharu menunggu untuk didayakan.",
+        "usageHint": "Permintaan yang diterima oleh model sambungan ini sejak awal bulan semasa."
+      }
     },
     "form": {
       "backToConnections": "Kembali ke Koneksi",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "sama seperti A",
       "unknownToken": "Token tidak diketahui"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Tampal token"
     },
     "presets": {
       "button": "Preset",

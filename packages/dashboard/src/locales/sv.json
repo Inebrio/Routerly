@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Ingen uppdateringskontroll utförd ännu.",
       "updateCheckDisabled": "Uppdateringskontroll är inaktiverad på denna instans.",
-      "updateCheckFailed": "Uppdateringskontroll misslyckades: {{error}}",
+      "noReleaseChannel": "Den här installationen följer ingen utgivningskanal: det finns inga uppdateringar att kontrollera. Välj en kanal ovan för att få uppdateringar.",
+      "chooseChannel": "Välj en kanal",
+      "retry": "Försök igen",
+      "releasesUnavailable": "Versionslistan är inte tillgänglig: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Ingen version har publicerats för kanalen ”{{channel}}” ännu.",
+        "rate_limited": "GitHubs gräns för förfrågningar är nådd. Försök igen om några minuter.",
+        "network": "Det går inte att nå GitHub. Kontrollera anslutningen och försök igen."
+      },
       "checkForUpdates": "Sök efter uppdateringar",
       "checking": "Kontrollerar…",
       "updateTo": "Uppdatera till v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktiverade: {{count}}",
+        "enabled_other": "Aktiverade: {{count}}",
+        "newToEnable": "Nya att aktivera: {{count}}",
+        "newToEnable_other": "Nya att aktivera: {{count}}"
       },
       "sync": {
         "done": "{{label}} synkroniserad: {{added}} tillagd, {{unavailable}} otillgänglig, {{restored}} återställd, {{skipped}} hoppas över.",
         "catalogUnavailable": "{{label}}: katalogen är inte tillgänglig just nu, inget ändrat.",
         "failed": "Katalogsynk misslyckades"
       },
-      "disableConfirm": "Inaktivera anslutning \"{{label}}\"? Alla dess modeller slutar användas av routrar och gateway tills du aktiverar den igen. Modeller, autentiseringsuppgifter och inställningar behålls. Routrar utan andra kandidater svarar med ett fel."
+      "disableConfirm": "Inaktivera anslutning \"{{label}}\"? Alla dess modeller slutar användas av routrar och gateway tills du aktiverar den igen. Modeller, autentiseringsuppgifter och inställningar behålls. Routrar utan andra kandidater svarar med ett fel.",
+      "columns": {
+        "modelsHint": "Totalt antal modeller, hur många som är aktiverade och hur många nya som väntar på aktivering.",
+        "usageHint": "Anrop som den här anslutningens modeller tagit emot sedan början av innevarande månad."
+      }
     },
     "form": {
       "backToConnections": "Tillbaka till anslutningar",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "samma som A",
       "unknownToken": "Okänd token"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Klistra in en token"
     },
     "presets": {
       "button": "Preset",

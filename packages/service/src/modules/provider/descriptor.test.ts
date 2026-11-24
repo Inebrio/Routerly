@@ -8,6 +8,11 @@ describe('providerDescriptorRegistry', () => {
     expect(d?.supportLevel).toBe('native');
   });
 
+  it('describes omniroute as a generic OpenAI-compatible server (ROUT-616)', () => {
+    expect(isKnownProvider('omniroute')).toBe(true);
+    expect(getProviderDescriptor('omniroute')).toMatchObject({ label: 'OmniRoute', protocol: 'openai', supportLevel: 'compatible' });
+  });
+
   it('reports unknown ids', () => {
     expect(isKnownProvider('anthropic')).toBe(true);
     expect(isKnownProvider('not-a-provider')).toBe(false);

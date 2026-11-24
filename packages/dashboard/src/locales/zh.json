@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "尚未执行更新检查。",
       "updateCheckDisabled": "此实例已禁用更新检查。",
-      "updateCheckFailed": "更新检查失败：{{error}}",
+      "noReleaseChannel": "此安装未跟随任何发布渠道，因此没有可检查的更新。请在上方选择一个渠道以接收更新。",
+      "chooseChannel": "选择渠道",
+      "retry": "重试",
+      "releasesUnavailable": "无法获取版本列表：{{reason}}",
+      "updateErrors": {
+        "channel_not_found": "渠道“{{channel}}”尚未发布任何版本。",
+        "rate_limited": "已达到 GitHub 请求上限。请几分钟后重试。",
+        "network": "无法连接到 GitHub。请检查网络连接后重试。"
+      },
       "checkForUpdates": "检查更新",
       "checking": "检查中...",
       "updateTo": "更新到 v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "已启用：{{count}}",
+        "enabled_other": "已启用：{{count}}",
+        "newToEnable": "待启用的新模型：{{count}}",
+        "newToEnable_other": "待启用的新模型：{{count}}"
       },
       "sync": {
         "done": "{{label}} 已同步：新增 {{added}}，不可用 {{unavailable}}，恢复 {{restored}}，跳过 {{skipped}}。",
         "catalogUnavailable": "{{label}}：目录当前不可用，未做任何更改。",
         "failed": "目录同步失败"
       },
-      "disableConfirm": "禁用连接 \"{{label}}\"？其所有模型将停止被路由器和网关使用，直到您再次启用。模型、凭据和设置将被保留。没有其他候选模型的路由器将返回错误。"
+      "disableConfirm": "禁用连接 \"{{label}}\"？其所有模型将停止被路由器和网关使用，直到您再次启用。模型、凭据和设置将被保留。没有其他候选模型的路由器将返回错误。",
+      "columns": {
+        "modelsHint": "模型总数、已启用数量以及等待启用的新模型数量。",
+        "usageHint": "自本月初起此连接的模型收到的请求数。"
+      }
     },
     "form": {
       "backToConnections": "返回连接",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "与A相同",
       "unknownToken": "未知令牌"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "粘贴令牌"
     },
     "presets": {
       "button": "预设",

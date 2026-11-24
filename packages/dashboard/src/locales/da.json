@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Ingen opdateringskontrol udført endnu.",
       "updateCheckDisabled": "Opdateringstjek er deaktiveret på denne instans.",
-      "updateCheckFailed": "Opdateringstjek mislykkedes: {{error}}",
+      "noReleaseChannel": "Denne installation følger ingen udgivelseskanal: der er ingen opdateringer at kontrollere. Vælg en kanal ovenfor for at modtage opdateringer.",
+      "chooseChannel": "Vælg en kanal",
+      "retry": "Prøv igen",
+      "releasesUnavailable": "Versionslisten er ikke tilgængelig: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Der er endnu ikke udgivet nogen version for kanalen \"{{channel}}\".",
+        "rate_limited": "GitHubs grænse for forespørgsler er nået. Prøv igen om nogle minutter.",
+        "network": "GitHub kan ikke nås. Tjek forbindelsen, og prøv igen."
+      },
       "checkForUpdates": "Kontroller for opdateringer",
       "checking": "Kontrollerer…",
       "updateTo": "Opdater til v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktiveret: {{count}}",
+        "enabled_other": "Aktiveret: {{count}}",
+        "newToEnable": "Nye til aktivering: {{count}}",
+        "newToEnable_other": "Nye til aktivering: {{count}}"
       },
       "sync": {
         "done": "{{label}} synkroniseret: {{added}} tilføjet, {{unavailable}} utilgængelig, {{restored}} gendannet, {{skipped}} sprunget over.",
         "catalogUnavailable": "{{label}}: kataloget er ikke tilgængeligt lige nu, intet ændret.",
         "failed": "Katalogsynkronisering mislykkedes"
       },
-      "disableConfirm": "Deaktiver forbindelse \"{{label}}\"? Alle dens modeller stopper med at blive brugt af routere og gateway, indtil du aktiverer den igen. Modeller, legitimationsoplysninger og indstillinger bevares. Routere uden andre kandidater svarer med en fejl."
+      "disableConfirm": "Deaktiver forbindelse \"{{label}}\"? Alle dens modeller stopper med at blive brugt af routere og gateway, indtil du aktiverer den igen. Modeller, legitimationsoplysninger og indstillinger bevares. Routere uden andre kandidater svarer med en fejl.",
+      "columns": {
+        "modelsHint": "Modeller i alt, hvor mange der er aktiveret, og hvor mange nye der venter på aktivering.",
+        "usageHint": "Kald modtaget af denne forbindelses modeller siden starten af den aktuelle måned."
+      }
     },
     "form": {
       "backToConnections": "Tilbage til forbindelser",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "samme som A",
       "unknownToken": "Ukendt token"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Indsæt et token"
     },
     "presets": {
       "button": "Forudindstillinger",

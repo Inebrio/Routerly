@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Nenhuma verificação de atualização foi realizada ainda.",
       "updateCheckDisabled": "A verificação de atualizações está desativada nesta instância.",
-      "updateCheckFailed": "Falha na verificação de atualizações: {{error}}",
+      "noReleaseChannel": "Esta instalação não segue nenhum canal de lançamento: não há atualizações para verificar. Escolha um canal acima para receber atualizações.",
+      "chooseChannel": "Escolher um canal",
+      "retry": "Tentar Novamente",
+      "releasesUnavailable": "Lista de versões indisponível: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Ainda não há nenhuma versão publicada para o canal \"{{channel}}\".",
+        "rate_limited": "Limite de requisições do GitHub atingido. Tente novamente em alguns minutos.",
+        "network": "Não foi possível acessar o GitHub. Verifique a conexão e tente novamente."
+      },
       "checkForUpdates": "Verificar atualizações",
       "checking": "Verificando…",
       "updateTo": "Atualizar para v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Habilitados: {{count}}",
+        "enabled_other": "Habilitados: {{count}}",
+        "newToEnable": "Novos para habilitar: {{count}}",
+        "newToEnable_other": "Novos para habilitar: {{count}}"
       },
       "sync": {
         "done": "{{label}} sincronizado: {{added}} adicionados, {{unavailable}} indisponíveis, {{restored}} restaurados, {{skipped}} ignorados.",
         "catalogUnavailable": "{{label}}: o catálogo não está disponível no momento, nada foi alterado.",
         "failed": "Falha na sincronização do catálogo"
       },
-      "disableConfirm": "Desativar conexão \"{{label}}\"? Todos os seus modelos param de ser usados por roteadores e pelo gateway até que você a ative novamente. Modelos, credenciais e configurações são mantidos. Roteadores sem outro candidato responderão com um erro."
+      "disableConfirm": "Desativar conexão \"{{label}}\"? Todos os seus modelos param de ser usados por roteadores e pelo gateway até que você a ative novamente. Modelos, credenciais e configurações são mantidos. Roteadores sem outro candidato responderão com um erro.",
+      "columns": {
+        "modelsHint": "Total de modelos, quantos estão habilitados e quantos novos aguardam habilitação.",
+        "usageHint": "Requisições recebidas pelos modelos desta conexão desde o início do mês atual."
+      }
     },
     "form": {
       "backToConnections": "Voltar a Conexões",
@@ -3221,10 +3237,6 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "mesmo que A",
       "unknownToken": "Token desconhecido"
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Colar um token"
     },
     "presets": {
       "button": "Predefinições",
