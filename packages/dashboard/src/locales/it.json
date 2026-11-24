@@ -2471,31 +2471,40 @@
         "legendNo": "le richieste che la richiedono saltano questo modello",
         "items": {
           "tools": {
-            "label": "Chiamata a strumenti"
+            "label": "Chiamata a strumenti",
+            "hint": "Chiamate a funzioni e strumenti"
           },
           "thinking": {
-            "label": "Ragionamento"
+            "label": "Ragionamento",
+            "hint": "Output di ragionamento esteso"
           },
           "vision": {
-            "label": "Visione"
+            "label": "Visione",
+            "hint": "Input di immagini"
           },
           "json": {
-            "label": "Output JSON"
+            "label": "Output JSON",
+            "hint": "Risposte JSON strutturate"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embedding vettoriali invece della chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Streaming dei token"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Input e output audio"
           },
           "reasoningEffort": {
-            "label": "Sforzo di ragionamento"
+            "label": "Sforzo di ragionamento",
+            "hint": "Accetta l'impostazione di sforzo di ragionamento"
           },
           "verbosity": {
-            "label": "Verbosità"
+            "label": "Verbosità",
+            "hint": "Accetta l'impostazione di verbosità"
           }
         }
       },
@@ -2577,7 +2586,9 @@
         "allProviders": "Tutti i provider",
         "allConnections": "Tutte le connessioni",
         "searchPlaceholder": "Filtra modelli…",
-        "allStatuses": "Tutti gli stati"
+        "allStatuses": "Tutti gli stati",
+        "allCapabilities": "Tutte le capacità",
+        "undeclaredCapabilities": "Capacità non dichiarate"
       },
       "discover": "Scopri",
       "addModel": "Aggiungi modello",

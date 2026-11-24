@@ -2471,31 +2471,40 @@
         "legendNo": "os pedidos que precisam disto ignoram este modelo",
         "items": {
           "tools": {
-            "label": "Chamada de ferramentas"
+            "label": "Chamada de ferramentas",
+            "hint": "Chamadas de funções e ferramentas"
           },
           "thinking": {
-            "label": "Raciocínio"
+            "label": "Raciocínio",
+            "hint": "Saída de raciocínio alargado"
           },
           "vision": {
-            "label": "Visão"
+            "label": "Visão",
+            "hint": "Entradas de imagem"
           },
           "json": {
-            "label": "Saída JSON"
+            "label": "Saída JSON",
+            "hint": "Respostas JSON estruturadas"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embeddings vetoriais em vez de chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Transmissão de tokens"
           },
           "audio": {
-            "label": "Áudio"
+            "label": "Áudio",
+            "hint": "Entradas e saídas de áudio"
           },
           "reasoningEffort": {
-            "label": "Esforço de raciocínio"
+            "label": "Esforço de raciocínio",
+            "hint": "Aceita a definição de esforço de raciocínio"
           },
           "verbosity": {
-            "label": "Verbosidade"
+            "label": "Verbosidade",
+            "hint": "Aceita a definição de verbosidade"
           }
         }
       },
@@ -2577,7 +2586,9 @@
         "allProviders": "Todos os fornecedores",
         "allConnections": "Todas as ligações",
         "searchPlaceholder": "Filtrar modelos…",
-        "allStatuses": "Todos os estados"
+        "allStatuses": "Todos os estados",
+        "allCapabilities": "Todas as capacidades",
+        "undeclaredCapabilities": "Capacidades não declaradas"
       },
       "discover": "Descobrir",
       "addModel": "Adicionar Modelo",

@@ -221,6 +221,21 @@ describe('ModelsPage — models list', () => {
     expect(screen.getByText('claude-3')).toBeTruthy();
   });
 
+  it('capability filter shows models with undeclared capabilities (ROUT-836)', async () => {
+    const all = { tools: true, thinking: false, vision: true, json: true, embedding: false, streaming: true, audio: false, reasoningEffort: true, verbosity: true };
+    mockGetModels.mockResolvedValue([
+      makeModel({ id: 'declared-all', capabilities: all }),
+      makeModel({ id: 'partial', capabilities: { vision: true } }),
+      makeModel({ id: 'bare', capabilities: null }),
+    ]);
+    renderPage();
+    await waitFor(() => screen.getByText('bare'));
+    await userEvent.selectOptions(screen.getByTestId('searchable-All capabilities'), 'undeclared');
+    await waitFor(() => expect(screen.queryByText('declared-all')).toBeNull());
+    expect(screen.getByText('partial')).toBeTruthy();
+    expect(screen.getByText('bare')).toBeTruthy();
+  });
+
   it('shows "X of Y models" when filter is active', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'gpt-4o', provider: 'openai' }),

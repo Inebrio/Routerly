@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Trash2, Edit2, Copy, Server, Search, X, Power, PowerOff, FlaskConical, ShieldCheck, Plus } from 'lucide-react';
-import { isModelRoutable, listedPrice, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
+import { isModelRoutable, listedPrice, CAPABILITY_KEYS, normalizeCapabilities, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
 import {
   deleteModels, getModelUsages, runModelConformance, setModelsEnabled, testModels, testConnectionModels, importCatalogModels, type Model,
 } from '../api';
@@ -29,6 +29,13 @@ export interface OfferedRow {
 
 export type StatusFilter = ModelStatus | 'offered';
 export const STATUS_FILTERS: StatusFilter[] = ['enabled', 'disabled', 'new', 'unavailable', 'orphan', 'offered'];
+
+/** A chat model with at least one capability nobody declared (decision models have none to declare). */
+function hasUndeclaredCapabilities(m: Model): boolean {
+  const caps = normalizeCapabilities(m.capabilities as Parameters<typeof normalizeCapabilities>[0]) ?? {};
+  if (caps.decision) return false;
+  return CAPABILITY_KEYS.some(k => k !== 'decision' && caps[k] === undefined);
+}
 
 // Filter semantics differ from the display status: `new` matches every isNew model, `unavailable` any unavailable one,
 // `enabled` the routable ones.
@@ -96,6 +103,7 @@ export function ModelTable({
   const { selected, toggle, clear, isPageSelected, togglePage } = useRowSelection();
   const [search, setSearch] = useState('');
   const [kindFilter, setKindFilter] = useState<ModelKind | ''>('');
+  const [capFilter, setCapFilter] = useState('');
   const [sortKey, setSortKey] = useState<SortKey | ''>('');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [page, setPage] = useState(1);
@@ -117,11 +125,12 @@ export function ModelTable({
     const q = search.trim().toLowerCase();
     return rows.filter(r => {
       if (kindFilter && r.kind !== kindFilter) return false;
+      if (capFilter === 'undeclared' && !(r.model && hasUndeclaredCapabilities(r.model))) return false;
       if (statusFilter === 'offered' ? !r.offered : statusFilter && (!r.model || !matchesStatus(r.model, statusFilter))) return false;
       if (!q) return true;
       return r.id.toLowerCase().includes(q) || (r.model?.provider ?? '').toLowerCase().includes(q) || (r.model?.endpoint ?? '').toLowerCase().includes(q);
     });
-  }, [rows, search, kindFilter, statusFilter]);
+  }, [rows, search, kindFilter, capFilter, statusFilter]);
 
   const sorted = useMemo(() => {
     const val = (r: Row, k: SortKey): number | string => {
@@ -149,7 +158,7 @@ export function ModelTable({
     });
   }, [filtered, sortKey, sortDir]);
 
-  useEffect(() => { setPage(1); clear(); }, [search, kindFilter, statusFilter]);
+  useEffect(() => { setPage(1); clear(); }, [search, kindFilter, capFilter, statusFilter]);
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   useEffect(() => { if (page > totalPages) setPage(Math.max(1, totalPages)); }, [page, totalPages]);
   const paginated = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -331,6 +340,13 @@ export function ModelTable({
             onChange={v => setKindFilter(v as ModelKind | '')}
             placeholder={t('models.table.filters.allKinds')}
             style={{ width: 160 }}
+          />
+          <SearchableSelect
+            options={[{ value: '', label: t('models.page.filters.allCapabilities') }, { value: 'undeclared', label: t('models.page.filters.undeclaredCapabilities') }]}
+            value={capFilter}
+            onChange={setCapFilter}
+            placeholder={t('models.page.filters.allCapabilities')}
+            style={{ width: 180 }}
           />
           <div style={{ position: 'relative' }}>
             <Search size={14} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />

@@ -2471,31 +2471,40 @@
         "legendNo": "förfrågningar som kräver det hoppar över modellen",
         "items": {
           "tools": {
-            "label": "Verktygsanrop"
+            "label": "Verktygsanrop",
+            "hint": "Funktions- och verktygsanrop"
           },
           "thinking": {
-            "label": "Tänkande"
+            "label": "Tänkande",
+            "hint": "Utökad resonemangsutdata"
           },
           "vision": {
-            "label": "Syn"
+            "label": "Syn",
+            "hint": "Bildinmatning"
           },
           "json": {
-            "label": "JSON-utdata"
+            "label": "JSON-utdata",
+            "hint": "Strukturerade JSON-svar"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektorinbäddningar i stället för chatt"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Tokenströmning"
           },
           "audio": {
-            "label": "Ljud"
+            "label": "Ljud",
+            "hint": "Ljudinmatning och -utmatning"
           },
           "reasoningEffort": {
-            "label": "Resonemangsansträngning"
+            "label": "Resonemangsansträngning",
+            "hint": "Godtar inställningen för resonemangsansträngning"
           },
           "verbosity": {
-            "label": "Mångordighet"
+            "label": "Mångordighet",
+            "hint": "Godtar inställningen för mångordighet"
           }
         }
       },
@@ -2577,7 +2586,9 @@
         "allProviders": "Alla leverantörer",
         "allConnections": "Alla anslutningar",
         "searchPlaceholder": "Filtrera modeller…",
-        "allStatuses": "Alla statusar"
+        "allStatuses": "Alla statusar",
+        "allCapabilities": "Alla förmågor",
+        "undeclaredCapabilities": "Ej deklarerade förmågor"
       },
       "discover": "Upptäck",
       "addModel": "Lägg till modell",

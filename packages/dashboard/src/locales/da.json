@@ -2471,31 +2471,40 @@
         "legendNo": "forespørgsler, der kræver det, springer denne model over",
         "items": {
           "tools": {
-            "label": "Værktøjskald"
+            "label": "Værktøjskald",
+            "hint": "Funktions- og værktøjskald"
           },
           "thinking": {
-            "label": "Tænkning"
+            "label": "Tænkning",
+            "hint": "Udvidet ræsonnementsoutput"
           },
           "vision": {
-            "label": "Syn"
+            "label": "Syn",
+            "hint": "Billedinput"
           },
           "json": {
-            "label": "JSON-output"
+            "label": "JSON-output",
+            "hint": "Strukturerede JSON-svar"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektor-embeddings i stedet for chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token-streaming"
           },
           "audio": {
-            "label": "Lyd"
+            "label": "Lyd",
+            "hint": "Lydinput og -output"
           },
           "reasoningEffort": {
-            "label": "Ræsonnementsindsats"
+            "label": "Ræsonnementsindsats",
+            "hint": "Accepterer indstillingen for ræsonnementsindsats"
           },
           "verbosity": {
-            "label": "Ordrigdom"
+            "label": "Ordrigdom",
+            "hint": "Accepterer indstillingen for ordrigdom"
           }
         }
       },
@@ -2577,7 +2586,9 @@
         "allProviders": "Alle udbydere",
         "allConnections": "Alle forbindelser",
         "searchPlaceholder": "Filtrer modeller…",
-        "allStatuses": "Alle statusser"
+        "allStatuses": "Alle statusser",
+        "allCapabilities": "Alle egenskaber",
+        "undeclaredCapabilities": "Ikke-erklærede egenskaber"
       },
       "discover": "Udforsk",
       "addModel": "Tilføj model",

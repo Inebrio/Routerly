@@ -2471,31 +2471,40 @@
         "legendNo": "bunu gerektiren istekler bu modeli atlar",
         "items": {
           "tools": {
-            "label": "Araç çağırma"
+            "label": "Araç çağırma",
+            "hint": "Fonksiyon ve araç çağrıları"
           },
           "thinking": {
-            "label": "Düşünme"
+            "label": "Düşünme",
+            "hint": "Genişletilmiş akıl yürütme çıktısı"
           },
           "vision": {
-            "label": "Görü"
+            "label": "Görü",
+            "hint": "Görsel girdileri"
           },
           "json": {
-            "label": "JSON çıktısı"
+            "label": "JSON çıktısı",
+            "hint": "Yapılandırılmış JSON yanıtları"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Sohbet yerine vektör embedding'leri"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token akışı"
           },
           "audio": {
-            "label": "Ses"
+            "label": "Ses",
+            "hint": "Ses girdileri ve çıktıları"
           },
           "reasoningEffort": {
-            "label": "Akıl yürütme eforu"
+            "label": "Akıl yürütme eforu",
+            "hint": "Akıl yürütme eforu ayarını kabul eder"
           },
           "verbosity": {
-            "label": "Ayrıntı düzeyi"
+            "label": "Ayrıntı düzeyi",
+            "hint": "Ayrıntı düzeyi ayarını kabul eder"
           }
         }
       },
@@ -2577,7 +2586,9 @@
         "allProviders": "Tüm sağlayıcılar",
         "allConnections": "Tüm bağlantılar",
         "searchPlaceholder": "Modelleri filtrele…",
-        "allStatuses": "Tüm durumlar"
+        "allStatuses": "Tüm durumlar",
+        "allCapabilities": "Tüm yetenekler",
+        "undeclaredCapabilities": "Bildirilmemiş yetenekler"
       },
       "discover": "Keşfet",
       "addModel": "Model Ekle",
