@@ -25,6 +25,7 @@ routerly router rewrite clear my-api              # removes them
 | `backend` | `llm` | Only `llm` today: a chat model already configured in Routerly |
 | `modelId` | required when enabled | The rewriting model. Use a local model (Ollama) or an OpenAI-compatible connection whose serving adds no watermark |
 | `intensity` | `light` | `light`, `medium`, `strong`: how far the wording may move |
+| `fallbackModelIds` | none | Reserve models, tried in order when the main one is unavailable, times out, errors or returns nothing (same logic as the routing policies). Each model gets its own `timeoutMs`; a result that fails the checks (protected values lost, too long...) does not move on to the next model |
 | `timeoutMs` | 30000 | Time allowed to the model call |
 | `maxInputChars` | 20000 | Longer answers are not rewritten |
 | `maxOutputChars` | 30000 | A longer rewrite is discarded |

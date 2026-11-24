@@ -148,6 +148,7 @@ export const rewriteConfigSchema = z.object({
   enabled: z.boolean(),
   backend: z.enum(REWRITE_BACKENDS).optional(),
   modelId: z.string().min(1).optional(),
+  fallbackModelIds: z.array(z.string().min(1)).max(10).optional(),
   intensity: z.enum(REWRITE_INTENSITIES).optional(),
   timeoutMs: z.number().int().min(1000).max(300_000).optional(),
   maxInputChars: z.number().int().min(100).max(1_000_000).optional(),
@@ -157,6 +158,8 @@ export const rewriteConfigSchema = z.object({
   streamBufferTimeoutMs: z.number().int().min(1000).max(600_000).optional(),
 }).superRefine((cfg, ctx) => {
   if (cfg.enabled && !cfg.modelId) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelId is required when the rewrite is enabled', path: ['modelId'] });
+  const fb = cfg.fallbackModelIds ?? [];
+  if (new Set(fb).size !== fb.length || (cfg.modelId && fb.includes(cfg.modelId))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fallbackModelIds must not repeat a model or the main model', path: ['fallbackModelIds'] });
 });
 
 /** Config of the `context` routing policy (ContextPolicyConfig). Shared by router and profile validation. */

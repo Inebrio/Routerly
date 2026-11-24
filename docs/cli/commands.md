@@ -865,6 +865,7 @@ Create or modify the rewrite. Only the options you pass change. At least one opt
 |--------|-------------|
 | `--enable` / `--disable` | Turn it on (needs `--model`) or off; the settings are kept |
 | `--model <id>` | Chat model that rewrites (local/Ollama or OpenAI-compatible, no watermark in its serving) |
+| `--fallback-models <ids>` | Comma-separated reserve models, tried in this order when the main one fails, is too slow or returns nothing (empty string clears) |
 | `--intensity <level>` | `light` (default), `medium`, `strong` |
 | `--timeout <ms>` | Model call timeout (default 30000) |
 | `--max-input <chars>` / `--max-output <chars>` | Longest answer rewritten (20000) / longest rewrite accepted (30000) |
