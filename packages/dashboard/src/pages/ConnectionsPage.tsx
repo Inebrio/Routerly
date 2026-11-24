@@ -1,22 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Boxes, Plug, ShieldOff, Search, X, Power, PowerOff, Telescope } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Plus, Trash2, Edit2, Plug, ShieldOff, Search, X, Power, PowerOff, Telescope, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import {
-  getConnections, deleteConnection, updateConnection, getModels, getProviderHealth,
+  getConnections, deleteConnection, updateConnection, getModels, getProviderHealth, getUsage,
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ModelRows, HEALTH_COLOR } from '../components/ModelRows';
+import { Pagination } from '../components/Pagination';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
 // Worst first: a connection shows the most severe health among its models.
 const HEALTH_SEVERITY: ProviderHealth['status'][] = ['unavailable', 'degraded', 'cooldown', 'healthy', 'nodata'];
 
-/** List of connections: one row each, opening the connection page (`/connections/:id`). Actions are visible buttons. */
+const PAGE_SIZE = 20;
+type SortKey = 'name' | 'type' | 'models' | 'usage' | 'status';
+
+/** List of connections as the portal's standard table: the row opens the connection page (`/connections/:id`), row actions are icons with a tooltip. */
 export function ConnectionsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
   const canRead = can('connections:read');
@@ -33,6 +38,10 @@ export function ConnectionsPage() {
   const [search, setSearch] = useState('');
   const [confirmDelete, setConfirmDelete] = useState<Connection | null>(null);
   const [confirmDisable, setConfirmDisable] = useState<Connection | null>(null);
+  const [calls, setCalls] = useState<Map<string, number>>(new Map());
+  const [sortKey, setSortKey] = useState<SortKey>('name');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [page, setPage] = useState(1);
 
   useEffect(() => { if (canRead) void load(); else setLoading(false); }, [canRead]);
 
@@ -46,6 +55,12 @@ export function ConnectionsPage() {
       if (canReadModels) getModels().then(setModels).catch(enrichFailed);
       if (canReadModels && canReadHealth) {
         getProviderHealth().then(({ providers }) => setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
+      }
+      // Monthly calls per model (one request, no records): summed per connection below.
+      if (canReadModels && canReadHealth) {
+        getUsage('monthly', undefined, undefined, undefined, 1, 1)
+          .then(u => setCalls(new Map(Object.entries(u.byModel).map(([id, e]) => [id, e.calls]))))
+          .catch(enrichFailed);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : t('connections.list.errors.loadFailed'));
@@ -87,6 +102,37 @@ export function ConnectionsPage() {
         || (canReadModels && modelsOf(c.id).some(m => m.id.toLowerCase().includes(q))))
     : connections;
   const visibleOrphans = q ? orphans.filter(m => m.id.toLowerCase().includes(q)) : orphans;
+
+  const callsOf = (connId: string) => modelsOf(connId).reduce((n, m) => n + (calls.get(m.id) ?? 0), 0);
+  const sortVal = (c: Connection): string | number => {
+    switch (sortKey) {
+      case 'type': return providerLabel(c.providerId).toLowerCase();
+      case 'models': return modelsOf(c.id).length;
+      case 'usage': return callsOf(c.id);
+      case 'status': return c.enabled ? 0 : 1;
+      default: return c.label.toLowerCase();
+    }
+  };
+  const sorted = [...visibleConnections].sort((a, b) => {
+    const x = sortVal(a); const y = sortVal(b);
+    return (x < y ? -1 : x > y ? 1 : 0) * (sortDir === 'asc' ? 1 : -1);
+  });
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const pageRows = sorted.slice((Math.min(page, totalPages) - 1) * PAGE_SIZE, Math.min(page, totalPages) * PAGE_SIZE);
+  function handleSort(k: SortKey) {
+    if (k === sortKey) setSortDir(d => (d === 'asc' ? 'desc' : 'asc')); else { setSortKey(k); setSortDir('asc'); }
+    setPage(1);
+  }
+  const sortTh = (k: SortKey, label: string) => (
+    <th style={{ cursor: 'pointer', userSelect: 'none' }} tabIndex={0} aria-sort={k === sortKey ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+      onClick={() => handleSort(k)}
+      onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleSort(k); } }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+        {label}
+        {k !== sortKey ? <ChevronsUpDown size={12} style={{ opacity: 0.4 }} /> : sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+      </span>
+    </th>
+  );
 
   /** Worst health among the models of a connection; nothing when no model reports health. */
   function connectionHealth(connId: string): ProviderHealth['status'] | null {
@@ -163,45 +209,63 @@ export function ConnectionsPage() {
             ) : visibleConnections.length === 0 && visibleOrphans.length === 0 ? (
               <div className="empty-state"><Search size={40} /><p>{t('connections.tree.noMatch')}</p></div>
             ) : (
-              <ul className="tree">
-                {visibleConnections.map(conn => (
-                  <li key={conn.id} className="tree-node">
-                    <div className="tree-row">
-                      <div className="tree-main">
-                        <span className="tree-title">
-                          <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}`} className="tree-label">{conn.label}</Link>
-                          {canReadModels && renderCount(conn.id)}
-                        </span>
-                      </div>
-                      <div className="tree-meta">
-                        <span>
-                          <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
-                          {/* A custom connection is only telling once it says what it points at (T205) */}
-                          {conn.providerName && (
-                            <span style={{ marginInlineStart: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>
-                          )}
-                        </span>
-                        <span className="mono tree-endpoint">{conn.endpoint || '—'}</span>
-                        <span style={{ color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
-                          {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
-                        </span>
-                      </div>
-                      <div className="tree-actions">
-                        <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}`} className="btn btn-sm btn-secondary" aria-label={`${t('connections.list.actions.models')} ${conn.label}`}><Boxes size={14} /> {t('connections.list.actions.models')}</Link>
-                        {canManage && (
-                          <>
-                            <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} className="btn btn-sm btn-secondary" aria-label={`${t('connections.list.actions.edit')} ${conn.label}`}><Edit2 size={14} /> {t('connections.list.actions.edit')}</Link>
-                            <button type="button" className="btn btn-sm btn-secondary" title={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(conn) : void handleToggle(conn))} aria-label={`${conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')} ${conn.label}`}>
-                              {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')}
-                            </button>
-                            <button type="button" className="btn btn-sm btn-danger" onClick={() => setConfirmDelete(conn)} aria-label={`${t('connections.list.actions.remove')} ${conn.label}`}><Trash2 size={14} /> {t('connections.list.actions.remove')}</button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <>
+                {sorted.length > 0 && (
+                  <div className="table-wrap" style={{ overflowX: 'auto' }}>
+                    <table className="table-compact">
+                      <thead>
+                        <tr>
+                          {sortTh('name', t('routers.list.columns.name'))}
+                          {sortTh('type', t('settings.notifications.list.columns.type'))}
+                          <th>{t('models.page.columns.endpoint')}</th>
+                          {canReadModels && sortTh('models', t('routers.list.columns.models'))}
+                          {canReadModels && canReadHealth && sortTh('usage', t('app.nav.usage'))}
+                          {sortTh('status', t('models.page.columns.status'))}
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pageRows.map(conn => {
+                          const open = () => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}`);
+                          return (
+                            <tr key={conn.id} style={{ cursor: 'pointer' }} tabIndex={0} onClick={open}
+                              onKeyDown={e => { if (e.target === e.currentTarget && e.key === 'Enter') open(); }}>
+                              <td><Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}`} className="tree-label" onClick={e => e.stopPropagation()}>{conn.label}</Link></td>
+                              <td>
+                                <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
+                                {/* A custom connection is only telling once it says what it points at (T205) */}
+                                {conn.providerName && (
+                                  <span style={{ marginInlineStart: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>
+                                )}
+                              </td>
+                              <td className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.endpoint || '—'}</td>
+                              {canReadModels && <td>{renderCount(conn.id)}</td>}
+                              {canReadModels && canReadHealth && (
+                                <td title={`${t('common.limitRows.metric.calls')} · ${t('common.limitRows.rollingUnit.month')}`}>{callsOf(conn.id)}</td>
+                              )}
+                              <td style={{ color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
+                                {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
+                              </td>
+                              <td style={{ whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
+                                {canManage && (
+                                  <span style={{ display: 'inline-flex', gap: 6 }}>
+                                    <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} className="btn-icon" title={t('connections.list.actions.edit')} aria-label={`${t('connections.list.actions.edit')} ${conn.label}`}><Edit2 size={15} /></Link>
+                                    <button type="button" className="btn-icon" title={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(conn) : void handleToggle(conn))} aria-label={`${conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')} ${conn.label}`}>
+                                      {conn.enabled ? <PowerOff size={15} /> : <Power size={15} />}
+                                    </button>
+                                    <button type="button" className="btn-icon danger" title={t('connections.list.actions.remove')} onClick={() => setConfirmDelete(conn)} aria-label={`${t('connections.list.actions.remove')} ${conn.label}`}><Trash2 size={15} /></button>
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <Pagination page={Math.min(page, totalPages)} totalPages={totalPages} onPage={setPage} total={t('connections.list.count', { count: sorted.length })} />
+              </>
             )}
             {canReadModels && visibleOrphans.length > 0 && (
               <div className="tree-orphans">
