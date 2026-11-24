@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Modelul \"{{id}}\" este folosit aici. Îl scoateți și de aici și îl ștergeți?",
-        "inUseMany": "{{count}} din cele {{total}} modele selectate sunt folosite aici. Le scoateți și de aici și ștergeți toate cele {{total}}?",
+        "inUseMany": "Modele selectate: {{total}}; folosite aici: {{count}}. Le scoateți și de aici și ștergeți toate modelele selectate?",
         "cascadeConfirm": "Scoate peste tot și șterge",
         "cascadeHint": "Fiecare nume se deschide într-o filă nouă. La confirmare, modelele sunt scoase din aceste routere, profiluri și experimente și șterse într-o singură operațiune: dacă un pas eșuează, nu se schimbă nimic.",
         "done": "Modele eliminate: {{count}}.",

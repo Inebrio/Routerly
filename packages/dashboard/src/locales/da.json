@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Modellen \"{{id}}\" bruges her. Fjern den også herfra og slet den?",
-        "inUseMany": "{{count}} af de {{total}} valgte modeller bruges her. Fjern dem også herfra og slet alle {{total}}?",
+        "inUseMany": "Valgte modeller: {{total}}; brugt her: {{count}}. Fjern dem også herfra og slet alle de valgte modeller?",
         "cascadeConfirm": "Fjern overalt og slet",
         "cascadeHint": "Hvert navn åbner i en ny fane. Ved bekræftelse fjernes modellerne fra disse routere, profiler og eksperimenter og slettes i én handling: hvis et trin fejler, ændres intet.",
         "done": "Fjernede modeller: {{count}}.",

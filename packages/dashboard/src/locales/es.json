@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "El modelo \"{{id}}\" se usa aquí. ¿Quitarlo también de aquí y eliminarlo?",
-        "inUseMany": "{{count}} de los {{total}} modelos seleccionados se usan aquí. ¿Quitarlos también de aquí y eliminar los {{total}}?",
+        "inUseMany": "Modelos seleccionados: {{total}}; usados aquí: {{count}}. ¿Quitarlos también de aquí y eliminar todos los modelos seleccionados?",
         "cascadeConfirm": "Quitar de todas partes y eliminar",
         "cascadeHint": "Cada nombre se abre en una pestaña nueva. Al confirmar, los modelos se quitan de estos routers, perfiles y experimentos y se eliminan en una sola operación: si un paso falla, no cambia nada.",
         "done": "Modelos eliminados: {{count}}.",

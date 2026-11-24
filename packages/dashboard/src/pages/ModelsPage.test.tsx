@@ -1620,7 +1620,7 @@ describe('ModelsPage — shared model table (ROUT-862)', () => {
     await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: /Remove/ }));
     expect(screen.getByText(/Remove the 2 selected models/)).toBeTruthy();
     await userEvent.click(screen.getByText('Confirm'));
-    expect(await screen.findByText('1 of the 2 selected models are used here. Remove them from these too and delete all 2?')).toBeTruthy();
+    expect(await screen.findByText('Selected models: 2; used here: 1. Remove them from these too and delete all the selected models?')).toBeTruthy();
     expect(mockGetModelUsages).toHaveBeenCalledWith(['chat-ok', 'rt']);
     expect(mockDeleteModel).not.toHaveBeenCalled();
     expect(screen.getByRole('link', { name: 'Assistente clienti' }).getAttribute('href')).toBe('/dashboard/routers/r1');

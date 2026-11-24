@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "A(z) \"{{id}}\" modell itt használatban van. Innen is eltávolítja és törli?",
-        "inUseMany": "A kiválasztott {{total}} modellből {{count}} itt használatban van. Innen is eltávolítja őket és törli mind a {{total}} modellt?",
+        "inUseMany": "Kiválasztott modellek: {{total}}; itt használatban: {{count}}. Innen is eltávolítja őket és törli az összes kiválasztott modellt?",
         "cascadeConfirm": "Eltávolítás mindenhonnan és törlés",
         "cascadeHint": "Minden név új lapon nyílik meg. Megerősítéskor a modellek kikerülnek ezekből a routerekből, profilokból és kísérletekből, és egyetlen művelettel törlődnek: ha egy lépés sikertelen, semmi sem változik.",
         "done": "Eltávolított modellek: {{count}}.",

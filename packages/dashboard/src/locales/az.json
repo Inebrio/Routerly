@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "\"{{id}}\" modeli burada istifadə olunur. Buradan da çıxarılıb silinsin?",
-        "inUseMany": "Seçilmiş {{total}} modeldən {{count}} burada istifadə olunur. Buradan da çıxarılıb {{total}} modelin hamısı silinsin?",
+        "inUseMany": "Seçilmiş modellər: {{total}}; burada istifadə olunan: {{count}}. Buradan da çıxarılıb seçilmiş bütün modellər silinsin?",
         "cascadeConfirm": "Hər yerdən çıxar və sil",
         "cascadeHint": "Hər ad yeni tabda açılır. Təsdiqləndikdə modellər bu routerlərdən, profillərdən və eksperimentlərdən çıxarılır və bir əməliyyatla silinir: bir addım uğursuz olarsa, heç nə dəyişmir.",
         "done": "Silinən modellər: {{count}}.",

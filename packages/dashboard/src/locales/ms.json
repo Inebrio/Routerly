@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" digunakan di sini. Keluarkan juga dari sini dan padam?",
-        "inUseMany": "{{count}} daripada {{total}} model yang dipilih digunakan di sini. Keluarkan juga dari sini dan padam kesemua {{total}}?",
+        "inUseMany": "Model dipilih: {{total}}; digunakan di sini: {{count}}. Keluarkan juga dari sini dan padam semua model yang dipilih?",
         "cascadeConfirm": "Keluarkan di semua tempat dan padam",
         "cascadeHint": "Setiap nama dibuka dalam tab baharu. Apabila disahkan, model dikeluarkan daripada penghala, profil dan eksperimen ini dan dipadam dalam satu operasi: jika satu langkah gagal, tiada apa yang berubah.",
         "done": "Model dipadam: {{count}}.",

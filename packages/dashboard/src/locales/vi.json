@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Mô hình \"{{id}}\" đang được dùng ở đây. Gỡ khỏi các nơi này và xóa?",
-        "inUseMany": "{{count}} trong {{total}} mô hình đã chọn đang được dùng ở đây. Gỡ khỏi các nơi này và xóa cả {{total}}?",
+        "inUseMany": "Mô hình đã chọn: {{total}}; đang dùng ở đây: {{count}}. Gỡ khỏi các nơi này và xóa tất cả mô hình đã chọn?",
         "cascadeConfirm": "Gỡ khỏi mọi nơi và xóa",
         "cascadeHint": "Mỗi tên mở trong một thẻ mới. Khi xác nhận, các mô hình được gỡ khỏi các router, hồ sơ và thử nghiệm này rồi bị xóa trong một thao tác duy nhất: nếu một bước thất bại, không có gì thay đổi.",
         "done": "Đã xóa mô hình: {{count}}.",

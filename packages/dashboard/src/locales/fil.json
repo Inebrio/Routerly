@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Ginagamit dito ang model na \"{{id}}\". Alisin din ito rito at burahin?",
-        "inUseMany": "{{count}} sa {{total}} napiling model ang ginagamit dito. Alisin din ang mga ito rito at burahin ang lahat ng {{total}}?",
+        "inUseMany": "Mga napiling model: {{total}}; ginagamit dito: {{count}}. Alisin din ang mga ito rito at burahin ang lahat ng napiling model?",
         "cascadeConfirm": "Alisin sa lahat at burahin",
         "cascadeHint": "Bawat pangalan ay bubukas sa bagong tab. Sa pagkumpirma, aalisin ang mga model sa mga router, profile at eksperimentong ito at buburahin sa iisang operasyon: kapag pumalya ang isang hakbang, walang magbabago.",
         "done": "Mga model na inalis: {{count}}.",

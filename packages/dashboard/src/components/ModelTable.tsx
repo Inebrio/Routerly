@@ -517,7 +517,7 @@ function UsageList({ usages, showModel }: { usages: ModelUsage[]; showModel: boo
           <li key={`${u.modelId}:${u.type}:${u.id}`} style={{ marginBottom: 4 }}>
             {showModel && <><code>{u.modelId}</code>{' — '}</>}
             {t(`models.table.remove.type.${u.type}`)}{' '}
-            <Link to={USAGE_HREF[u.type](u.id)} target="_blank" rel="noopener">{u.name}</Link>
+            <Link to={USAGE_HREF[u.type](u.id)} className="inline-link" target="_blank" rel="noopener">{u.name}</Link>
           </li>
         ))}
       </ul>

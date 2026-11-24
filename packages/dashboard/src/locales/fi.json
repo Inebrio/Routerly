@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Mallia \"{{id}}\" käytetään täällä. Poistetaanko se myös täältä ja poistetaan malli?",
-        "inUseMany": "{{count}}/{{total}} valitusta mallista on käytössä täällä. Poistetaanko ne myös täältä ja poistetaan kaikki {{total}}?",
+        "inUseMany": "Valitut mallit: {{total}}; käytössä täällä: {{count}}. Poistetaanko ne myös täältä ja poistetaan kaikki valitut mallit?",
         "cascadeConfirm": "Poista kaikkialta ja poista malli",
         "cascadeHint": "Jokainen nimi avautuu uuteen välilehteen. Vahvistettaessa mallit poistetaan näistä reitittimistä, profiileista ja kokeista ja poistetaan yhdellä toiminnolla: jos jokin vaihe epäonnistuu, mitään ei muuteta.",
         "done": "Poistetut mallit: {{count}}.",

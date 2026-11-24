@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Het model \"{{id}}\" wordt hier gebruikt. Ook hier verwijderen en het model verwijderen?",
-        "inUseMany": "{{count}} van de {{total}} geselecteerde modellen worden hier gebruikt. Ook hier verwijderen en alle {{total}} verwijderen?",
+        "inUseMany": "Geselecteerde modellen: {{total}}; hier gebruikt: {{count}}. Ook hier weghalen en alle geselecteerde modellen verwijderen?",
         "cascadeConfirm": "Overal weghalen en verwijderen",
         "cascadeHint": "Elke naam opent in een nieuw tabblad. Na bevestiging worden de modellen uit deze routers, profielen en experimenten gehaald en in één bewerking verwijderd: als een stap mislukt, verandert er niets.",
         "done": "Verwijderde modellen: {{count}}.",

@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" sa tu používa. Odstrániť ho aj odtiaľto a vymazať?",
-        "inUseMany": "{{count}} z {{total}} vybraných modelov sa tu používa. Odstrániť ich aj odtiaľto a vymazať všetkých {{total}}?",
+        "inUseMany": "Vybrané modely: {{total}}; použité tu: {{count}}. Odstrániť ich aj odtiaľto a vymazať všetky vybrané modely?",
         "cascadeConfirm": "Odstrániť všade a vymazať",
         "cascadeHint": "Každý názov sa otvorí na novej karte. Po potvrdení sa modely odstránia z týchto routerov, profilov a experimentov a vymažú jednou operáciou: ak niektorý krok zlyhá, nič sa nezmení.",
         "done": "Odstránené modely: {{count}}.",

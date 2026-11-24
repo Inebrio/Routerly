@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Modeli \"{{id}}\" inatumika hapa. Iondoe pia hapa na uifute?",
-        "inUseMany": "Modeli {{count}} kati ya {{total}} zilizochaguliwa zinatumika hapa. Ziondoe pia hapa na ufute zote {{total}}?",
+        "inUseMany": "Modeli zilizochaguliwa: {{total}}; zinazotumika hapa: {{count}}. Ziondoe pia hapa na ufute modeli zote zilizochaguliwa?",
         "cascadeConfirm": "Ondoa kila mahali na ufute",
         "cascadeHint": "Kila jina hufunguka katika kichupo kipya. Ukithibitisha, modeli huondolewa kwenye ruta, wasifu na majaribio haya na kufutwa kwa operesheni moja: hatua ikishindwa, hakuna kinachobadilika.",
         "done": "Modeli zilizoondolewa: {{count}}.",

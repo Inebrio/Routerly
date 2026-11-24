@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "\"{{id}}\" modeli burada kullanılıyor. Buradan da kaldırılıp silinsin mi?",
-        "inUseMany": "Seçilen {{total}} modelden {{count}} tanesi burada kullanılıyor. Buradan da kaldırılıp {{total}} modelin tümü silinsin mi?",
+        "inUseMany": "Seçilen modeller: {{total}}; burada kullanılan: {{count}}. Buradan da kaldırılıp seçilen tüm modeller silinsin mi?",
         "cascadeConfirm": "Her yerden kaldır ve sil",
         "cascadeHint": "Her ad yeni bir sekmede açılır. Onaylandığında modeller bu yönlendiricilerden, profillerden ve deneylerden kaldırılır ve tek işlemde silinir: bir adım başarısız olursa hiçbir şey değişmez.",
         "done": "Kaldırılan modeller: {{count}}.",

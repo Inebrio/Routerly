@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "The model \"{{id}}\" is used here. Remove it from these too and delete it?",
-        "inUseMany": "{{count}} of the {{total}} selected models are used here. Remove them from these too and delete all {{total}}?",
+        "inUseMany": "Selected models: {{total}}; used here: {{count}}. Remove them from these too and delete all the selected models?",
         "cascadeConfirm": "Remove everywhere and delete",
         "cascadeHint": "Each name opens in a new tab. On confirm the models leave these routers, profiles and experiments and are deleted in one operation: if a step fails, nothing changes.",
         "done": "Models removed: {{count}}.",

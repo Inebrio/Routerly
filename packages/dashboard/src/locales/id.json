@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" digunakan di sini. Lepaskan juga dari sini lalu hapus?",
-        "inUseMany": "{{count}} dari {{total}} model terpilih digunakan di sini. Lepaskan juga dari sini lalu hapus semua {{total}}?",
+        "inUseMany": "Model terpilih: {{total}}; digunakan di sini: {{count}}. Lepaskan juga dari sini lalu hapus semua model terpilih?",
         "cascadeConfirm": "Lepaskan di mana-mana dan hapus",
         "cascadeHint": "Setiap nama terbuka di tab baru. Saat dikonfirmasi, model dilepas dari router, profil, dan eksperimen ini lalu dihapus dalam satu operasi: jika satu langkah gagal, tidak ada yang berubah.",
         "done": "Model dihapus: {{count}}.",

@@ -2787,7 +2787,7 @@
       },
       "remove": {
         "inUseOne": "Modellen \"{{id}}\" används här. Ta bort den även härifrån och radera den?",
-        "inUseMany": "{{count}} av de {{total}} valda modellerna används här. Ta bort dem även härifrån och radera alla {{total}}?",
+        "inUseMany": "Valda modeller: {{total}}; används här: {{count}}. Ta bort dem även härifrån och radera alla valda modeller?",
         "cascadeConfirm": "Ta bort överallt och radera",
         "cascadeHint": "Varje namn öppnas i en ny flik. Vid bekräftelse tas modellerna bort från dessa routrar, profiler och experiment och raderas i en enda åtgärd: om ett steg misslyckas ändras ingenting.",
         "done": "Borttagna modeller: {{count}}.",
