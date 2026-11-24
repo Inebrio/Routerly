@@ -16,6 +16,7 @@ vi.mock('../api', () => ({
   createUser: vi.fn(),
   deleteUser: vi.fn(),
   reset2faForUser: vi.fn(),
+  getSsoProviders: vi.fn(),
 }));
 
 // ponytail: mock SearchableSelect as a plain <select> so selectOptions/getByRole('combobox') tests keep working
@@ -54,10 +55,11 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { UsersPage } from './UsersPage';
-import { getUsers, createUser, deleteUser, reset2faForUser, getRouters } from '../api';
+import { getUsers, createUser, deleteUser, reset2faForUser, getRouters, getSsoProviders } from '../api';
 const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
 
 const mockGetUsers      = vi.mocked(getUsers as () => Promise<unknown>);
+const mockSsoProviders  = vi.mocked(getSsoProviders as () => Promise<unknown>);
 const mockCreateUser    = vi.mocked(createUser as (...a: unknown[]) => Promise<unknown>);
 const mockDeleteUser    = vi.mocked(deleteUser as (...a: unknown[]) => Promise<unknown>);
 const mockReset2fa      = vi.mocked(reset2faForUser as (...a: unknown[]) => Promise<unknown>);
@@ -84,6 +86,7 @@ function renderPage() {
 beforeEach(() => {
   mockCan = true;
   mockGetUsers.mockResolvedValue([]);
+  mockSsoProviders.mockResolvedValue([]);
   mockGetRouters.mockResolvedValue([]);
   mockCreateUser.mockResolvedValue(makeUser());
   mockDeleteUser.mockResolvedValue(undefined);
@@ -126,16 +129,33 @@ describe('UsersPage — loaded state', () => {
     expect(screen.queryByText('admin')).not.toBeNull();
   });
 
-  it('marks SSO accounts and, separately, suspended ones (ROUT-626)', async () => {
+  it('marks SSO accounts with the name of their system: active, off, deleted; suspended and no-email accounts say so (ROUT-626)', async () => {
+    mockSsoProviders.mockResolvedValue([
+      { id: 'kc', label: 'Keycloak', type: 'keycloak', enabled: true },
+      { id: 'old', label: 'Old IdP', type: 'oidc', enabled: false },
+    ]);
     mockGetUsers.mockResolvedValue([
-      makeUser({ id: 'a', email: 'ann@corp', source: 'oidc' }),
-      makeUser({ id: 'b', email: 'bob@corp', source: 'oidc', suspendedAt: '2026-11-22T10:00:00.000Z' }),
+      makeUser({ id: 'a', email: 'ann@corp', source: 'sso', ssoProviderId: 'kc' }),
+      makeUser({ id: 'b', email: 'bob@corp', source: 'sso', ssoProviderId: 'old', suspendedAt: '2026-11-22T10:00:00.000Z' }),
+      makeUser({ id: 'd', email: 'x@gone.sso.invalid', source: 'sso', ssoProviderId: 'gone' }),
+      makeUser({ id: 'e', email: 'legacy@corp', source: 'oidc' }),
       makeUser({ id: 'c', email: 'loc@x' }),
     ]);
     renderPage();
     await waitFor(() => expect(screen.queryByText('ann@corp')).not.toBeNull());
-    expect(screen.getAllByText('Single sign-on')).toHaveLength(2);
+    expect(await screen.findByText('SSO · Keycloak')).toBeTruthy();
+    expect(screen.getByText('SSO · Old IdP (off)')).toBeTruthy();
+    expect(screen.getAllByText('SSO · Sign-in system deleted')).toHaveLength(2); // 'gone' and the legacy source 'oidc' with no migrated system
+    expect(screen.getByText('no email from the sign-in system')).toBeTruthy();
     expect(screen.getAllByText('Suspended')).toHaveLength(1);
+    expect(screen.queryByText('loc@x')).not.toBeNull();
+  });
+
+  it('a viewer who cannot read the settings sees the system id, not a false "deleted"', async () => {
+    mockSsoProviders.mockRejectedValue(new Error('403'));
+    mockGetUsers.mockResolvedValue([makeUser({ id: 'a', email: 'ann@corp', source: 'sso', ssoProviderId: 'kc' })]);
+    renderPage();
+    expect(await screen.findByText('SSO · kc')).toBeTruthy();
   });
 
   it('shows singular "1 user" in toolbar', async () => {

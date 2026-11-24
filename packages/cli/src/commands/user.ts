@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import type { UserConfig } from '@routerly/shared';
+import { isSsoAccount, ssoProviderIdOf, type UserConfig } from '@routerly/shared';
 
 export function makeUserCommand(): Command {
   const cmd = new Command('user').description('Manage dashboard users');
@@ -16,7 +16,7 @@ Examples:
   # Show all dashboard users with their roles and router access
   routerly user list
 
-  # Machine-readable output (id, email, roleId, routerIds, language)
+  # Machine-readable output (id, email, roleId, routerIds, language, source, ssoProviderId)
   routerly user list --json
 `)
     .action(async (opts: { json?: boolean }) => {
@@ -30,6 +30,8 @@ Examples:
             roleId: u.roleId,
             routerIds: u.routerIds,
             language: u.language ?? null,
+            source: isSsoAccount(u) ? 'sso' : 'local',
+            ssoProviderId: ssoProviderIdOf(u) ?? null,
           })), null, 2));
           return;
         }
@@ -38,10 +40,10 @@ Examples:
           return;
         }
         const table = new Table({
-          head: ['ID', 'Email', 'Role', 'Routers'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Email', 'Role', 'Routers', 'Access'].map(h => chalk.cyan(h)),
         });
         for (const u of users) {
-          table.push([u.id, u.email, u.roleId, u.routerIds.join(', ') || 'all']);
+          table.push([u.id, u.email, u.roleId, u.routerIds.join(', ') || 'all', isSsoAccount(u) ? `SSO: ${ssoProviderIdOf(u) ?? '?'}` : 'local']);
         }
         console.log(table.toString());
       } catch (err) {

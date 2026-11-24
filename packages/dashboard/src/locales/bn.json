@@ -1400,46 +1400,8 @@
       "roles": "ভূমিকা",
       "audit": "অডিট লগ",
       "about": "সম্পর্কে",
-      "mcpServers": "MCP servers"
-    },
-    "sso": {
-      "title": "সিঙ্গেল সাইন-অন (OIDC)",
-      "intro": "আপনার আইডেন্টিটি প্রোভাইডারের মাধ্যমে ব্যবহারকারীদের সাইন ইন করতে দিন। প্রথম লগইনে অ্যাকাউন্ট তৈরি হয়; ভূমিকা ও রাউটার প্রোভাইডারের পাঠানো গ্রুপ থেকে আসে। লোকাল অ্যাকাউন্ট আগের মতোই কাজ করবে।",
-      "enabled": "সিঙ্গেল সাইন-অন চালু করুন",
-      "enabledHint": "লগইন পৃষ্ঠায় “সিঙ্গেল সাইন-অন দিয়ে সাইন ইন করুন” বোতাম যোগ করে।",
-      "issuer": "ইস্যুয়ার URL",
-      "clientId": "ক্লায়েন্ট ID",
-      "clientSecret": "ক্লায়েন্ট সিক্রেট",
-      "secretKept": "সংরক্ষিত — রাখতে চাইলে খালি রাখুন",
-      "secretNone": "নেই (পাবলিক ক্লায়েন্ট, PKCE)",
-      "removeSecret": "সংরক্ষিত সিক্রেট মুছুন",
-      "redirectUri": "রিডাইরেক্ট URI",
-      "redirectUriHint": "আইডেন্টিটি প্রোভাইডারে এই ঠিকানাটি অনুমোদিত রিডাইরেক্ট হিসেবে নিবন্ধন করুন।",
-      "groupsClaim": "গ্রুপ ক্লেইম",
-      "groupsClaimHint": "ব্যবহারকারীর গ্রুপগুলোর তালিকা থাকা ID টোকেনের ক্লেইম।",
-      "defaultRole": "কোনো গ্রুপ না মিললে ভূমিকা",
-      "defaultRoleNone": "কিছু নয় — লগইন প্রত্যাখ্যান করুন",
-      "defaultRoleHint": "ভূমিকা নির্ধারণ করা থাকলে, কোনো ম্যাপ করা গ্রুপ না থাকা ব্যবহারকারীরা প্রতিটি রাউটারে সেটি পাবেন।",
-      "mappings": "গ্রুপ ম্যাপিং",
-      "mappingsHint": "প্রথম মিলে যাওয়া নিয়ম ভূমিকা নির্ধারণ করে; মিলে যাওয়া সব নিয়ম একসাথে রাউটার নির্ধারণ করে। রাউটার ছাড়া কোনো নিয়ম সব রাউটার দেয়। প্রতিটি লগইনে ভূমিকা ও রাউটার হালনাগাদ হয়।",
-      "noMappings": "এখনো কোনো নিয়ম নেই: ডিফল্ট ভূমিকা নির্ধারণ না করা পর্যন্ত কেউ সাইন ইন করতে পারবে না।",
-      "group": "আইডেন্টিটি প্রোভাইডার গ্রুপ",
-      "role": "ভূমিকা",
-      "allRouters": "সব রাউটার",
-      "addRule": "নিয়ম যোগ করুন",
-      "removeRule": "{{group}}-এর নিয়ম মুছুন",
-      "save": "সংরক্ষণ করুন",
-      "test": "সংযোগ পরীক্ষা করুন",
-      "saved": "সিঙ্গেল সাইন-অন সেটিংস সংরক্ষিত হয়েছে।",
-      "testOk": "{{issuer}} সাড়া দিচ্ছে এবং একটি বৈধ ডিসকভারি ডকুমেন্ট প্রকাশ করছে।",
-      "errors": {
-        "loadFailed": "সিঙ্গেল সাইন-অন সেটিংস লোড করা যায়নি",
-        "saveFailed": "সিঙ্গেল সাইন-অন সেটিংস সংরক্ষণ করা যায়নি",
-        "testFailed": "আইডেন্টিটি প্রোভাইডারের সাথে যোগাযোগ করা যায়নি"
-      },
-      "sessionMaxHours": "সেশনের মেয়াদ (ঘণ্টা)",
-      "sessionMaxHoursHint": "আইডেন্টিটি প্রোভাইডারে লগইনের পর এই ঘণ্টা পার হলে ব্যবহারকারীদের সেখানে আবার সাইন ইন করতে হবে। প্রোভাইডারে গ্রুপ পরিবর্তন ও অপসারণ তখন কার্যকর হয় (ইতিমধ্যে খোলা সেশন আরও এক ঘণ্টা পর্যন্ত চলতে পারে)। ১ থেকে ৭২০।",
-      "publicUrlWarning": "রিডাইরেক্ট URI localhost ব্যবহার করছে, কিন্তু আপনি এই মেশিনে নেই। আগে সেটিংস › সাধারণ-এ পাবলিক URL সেট করুন (CLI: routerly service configure --public-url), তারপর এখানে দেখানো রিডাইরেক্ট URI আইডেন্টিটি প্রোভাইডারে নিবন্ধন করুন।"
+      "mcpServers": "MCP servers",
+      "access": "অ্যাক্সেস"
     }
   },
   "routers": {
@@ -2934,8 +2896,14 @@
         "sso_no_group": "আপনার আইডেন্টিটি প্রোভাইডার গ্রুপ কোনো ভূমিকার সাথে ম্যাপ করা নেই। অ্যাডমিনিস্ট্রেটরকে আপনাকে অ্যাক্সেস দিতে বলুন।",
         "sso_disabled": "সিঙ্গেল সাইন-অন চালু নেই।",
         "sso_reauth_required": "আপনার সিঙ্গেল সাইন-অন সেশন শেষ হয়েছে। আপনার আইডেন্টিটি প্রোভাইডার দিয়ে আবার সাইন ইন করুন।",
-        "account_suspended": "এই অ্যাকাউন্ট স্থগিত: এর আইডেন্টিটি প্রোভাইডার গ্রুপ আর কোনো ভূমিকার সাথে মেলে না। অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।"
-      }
+        "account_suspended": "এই অ্যাকাউন্ট স্থগিত: এর আইডেন্টিটি প্রোভাইডার গ্রুপ আর কোনো ভূমিকার সাথে মেলে না। অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।",
+        "sso_failed": "Single sign-on ব্যর্থ হয়েছে।",
+        "sso_domain_not_allowed": "এই অ্যাকাউন্টটি অনুমোদিত নয়: শুধুমাত্র নির্ধারিত ডোমেইনের Google Workspace অ্যাকাউন্টগুলোই সাইন ইন করতে পারবে।",
+        "sso_groups_overage": "আপনি 너무 많은 গ্রুপে আছেন, তাই identity provider সবগুলো তালিকাভুক্ত করতে পারছে না। প্রশাসককে গ্রুপ কমাতে বলুন।",
+        "local_login_disabled": "পাসওয়ার্ড লগইন বন্ধ আছে: single sign-on দিয়ে সাইন ইন করুন।"
+      },
+      "signInWith": "{{name}} দিয়ে সাইন ইন করুন",
+      "onlySso": "পাসওয়ার্ড লগইন বন্ধ আছে: single sign-on দিয়ে সাইন ইন করুন।"
     }
   },
   "setup": {
@@ -3403,7 +3371,10 @@
     "ssoBadge": "সিঙ্গেল সাইন-অন",
     "ssoBadgeHint": "সিঙ্গেল সাইন-অন দিয়ে তৈরি: পাসওয়ার্ড দিয়ে সাইন ইন করা যাবে না।",
     "suspendedBadge": "স্থগিত",
-    "suspendedHint": "এর আইডেন্টিটি প্রোভাইডার গ্রুপ আর কোনো ভূমিকার সাথে মেলে না। ম্যাপ করা গ্রুপ নিয়ে আবার সাইন ইন না করা পর্যন্ত এটি Routerly ব্যবহার করতে পারবে না।"
+    "suspendedHint": "এর আইডেন্টিটি প্রোভাইডার গ্রুপ আর কোনো ভূমিকার সাথে মেলে না। ম্যাপ করা গ্রুপ নিয়ে আবার সাইন ইন না করা পর্যন্ত এটি Routerly ব্যবহার করতে পারবে না।",
+    "ssoProviderDeleted": "সাইন-ইন সিস্টেম মুছে ফেলা হয়েছে",
+    "ssoProviderOff": "(বন্ধ)",
+    "noEmail": "সাইন-ইন সিস্টেম থেকে কোনো ইমেল পাওয়া যায়নি"
   },
   "userEdit": {
     "title": "ব্যবহারকারী সম্পাদনা করুন",
@@ -3419,7 +3390,7 @@
       "loadFailed": "ব্যবহারকারী লোড করতে ব্যর্থ",
       "saveFailed": "সংরক্ষণ করতে ব্যর্থ"
     },
-    "ssoManaged": "এই অ্যাকাউন্ট সিঙ্গেল সাইন-অন দ্বারা পরিচালিত। ইমেইল, ভূমিকা ও রাউটার প্রতিটি লগইনে আইডেন্টিটি প্রোভাইডার গ্রুপ অনুসরণ করে; গ্রুপ ম্যাপিং পরিবর্তন করতে সেটিংস › নিরাপত্তা-তে যান।",
+    "ssoManaged": "এই অ্যাকাউন্টটি {{name}} দ্বারা পরিচালিত। ইমেল, ভূমিকা এবং রাউটারগুলো প্রত্যেক লগইনে identity provider-এর পাঠানো গ্রুপ থেকে নেওয়া হয়; গ্রুপ ম্যানপিং Settings › Access-এ পরিবর্তন করুন।",
     "suspended": "এই অ্যাকাউন্ট স্থগিত: শেষ সিঙ্গেল সাইন-অন লগইন প্রত্যাখ্যাত হয়েছে কারণ এর গ্রুপ কোনো ভূমিকার সাথে মেলে না। দেখানো ভূমিকা ও রাউটার সর্বশেষ জানা তথ্য। পরবর্তী সফল সিঙ্গেল সাইন-অন লগইনের পর এটি আবার কাজ করবে।"
   },
   "roles": {
@@ -4109,6 +4080,191 @@
       "loadFailed": "খরচ গ্রুপ লোড করতে ব্যর্থ",
       "saveFailed": "খরচ গ্রুপ সংরক্ষণ করতে ব্যর্থ",
       "deleteFailed": "খরচ গ্রুপ মুছে ফেলতে ব্যর্থ"
+    }
+  },
+  "access": {
+    "title": "অ্যাক্সেস",
+    "intro": "সাইন-ইন সিস্টেম (single sign-on) ব্যবহার করে মানুষ আপনার identity provider দিয়ে লগইন করতে পারে। অ্যাকাউন্টগুলো প্রথম লগইনে তৈরি হয়; ভূমিকা ও রাউটারগুলো provider থেকে পাঠানো গ্রুপ থেকে আসে। একাধিক সিস্টেম একসাথে চালু রাখা যাবে।",
+    "add": "সাইন-ইন সিস্টেম যোগ করুন",
+    "readOnly": "শুধু পড়া: পরিবর্তন করতে আপনাকে Settings write অনুমতি লাগবে।",
+    "noPermission": "আপনার সাইন-ইন সিস্টেম দেখার অনুমতি নেই।",
+    "emptyTitle": "এখনো কোনো সাইন-ইন সিস্টেম নেই",
+    "empty": "Keycloak, Microsoft Entra ID, Google, GitHub বা যেকোন OpenID Connect provider দিয়ে মানুষ যাতে সাইন ইন করতে পারে একটি সিস্টেম যোগ করুন।",
+    "columns": {
+      "name": "নাম",
+      "type": "ধরন",
+      "state": "অবস্থা",
+      "accounts": "অ্যাকাউন্টসমূহ",
+      "lastTest": "শেষ পরীক্ষা"
+    },
+    "state": {
+      "enabled": "সক্রিয়",
+      "disabled": "বন্ধ"
+    },
+    "test": {
+      "never": "কখনো পরীক্ষা করা হয়নি",
+      "ok": "পাস হয়েছে",
+      "failed": "ব্যর্থ"
+    },
+    "edit": "সম্পাদনা",
+    "view": "দেখুন",
+    "enable": "চালু করুন",
+    "disable": "বন্ধ করুন",
+    "delete": "মুছুন",
+    "close": "বন্ধ",
+    "save": "সংরক্ষণ",
+    "saving": "সংরক্ষণ করা হচ্ছে…",
+    "confirmDelete": "সাইন-ইন সিস্টেম \"{{name}}\" মুছে ফেলতে চান? এর {{count}} টি সংযুক্ত অ্যাকাউন্ট স্থগিত হবে এবং আর সাইন ইন করতে পারবে না।",
+    "errors": {
+      "loadFailed": "সাইন-ইন সিস্টেম লোড করা যায়নি।",
+      "saveFailed": "সংরক্ষণ করা যায়নি।",
+      "deleteFailed": "সাইন-ইন সিস্টেম মুছতে ব্যর্থ হয়েছে।",
+      "testFailed": "পরীক্ষা চালানো যায়নি।"
+    },
+    "local": {
+      "title": "ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন",
+      "on": "চালু",
+      "off": "বন্ধ",
+      "toggle": "শুধু SSO",
+      "toggleHint": "ইমেল ও পাসওয়ার্ড লগইন বন্ধ করুন: নিচের সাইন-ইন সিস্টেমগুলোই সাইন ইন করতে পারবে।",
+      "reason": {
+        "providers": "এখনই উপলব্ধ নয়: প্রথমে একটি সাইন-ইন সিস্টেম চালু করে তার সংযোগ পরীক্ষা চালান।",
+        "accounts": "এখনই উপলব্ধ নয়: একজন প্রশাসক (Settings write অনুমতি সহ) সক্রিয়, পরীক্ষিত সাইন-ইন সিস্টেমে সাইন ইন করে থাকতে হবে, যাতে কেউ পাসওয়ার্ড লগইন আবার চালু করতে পারে।"
+      },
+      "recovery": "যদি identity provider কাজ বন্ধ করে দেয়, তাহলে সার্ভিস চলমান মেশিন থেকে পাসওয়ার্ড লগইন আবার চালু করুন:",
+      "confirm": "লোকাল অ্যাকাউন্টগুলো আর ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করতে পারবে না, শুধুমাত্র: {{systems}} দ্বারা। যদি identity provider ব্যর্থ হয়, সার্ভিস মেশিন থেকে \"routerly auth local-login enable --recovery\" চালিয়ে পাসওয়ার্ড লগইন আবার চালু করা যাবে। চালিয়ে যেতে চান?",
+      "confirmLabel": "পাসওয়ার্ড লগইন বন্ধ করুন"
+    },
+    "group": {
+      "cloud": "ক্লাউড পরিচয়",
+      "enterprise": "এন্টারপ্রাইজ ও নিজে-হোস্ট করা",
+      "developer": "ডেভেলপাররা",
+      "standard": "মানক প্রোটোকল"
+    },
+    "ruleKind": {
+      "group": "IdP গ্রুপ",
+      "domain": "Google Workspace ডোমেইন",
+      "org": "GitHub organization বা org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID (Azure AD) টেন্যান্টের কর্মস্থলের অ্যাকাউন্ট দিয়ে সাইন ইন করুন।",
+        "register": "Microsoft Entra admin center-এ: App registrations › New registration, platform Web, এবং এই ঠিকানাটি redirect URI হিসেবে পেস্ট করুন। Certificates & secrets-এ একটি client secret তৈরি করুন। Token configuration-এ groups claim (security groups) যোগ করুন: নিয়মগুলো গ্রুপ object ID-এর সাথে মেলে।"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C user flow দিয়ে গ্রাহক সাইন-ইন।",
+        "register": "আপনার B2C টেন্যান্টে একটি ওয়েব অ্যাপ রেজিস্টার করুন এবং এই ঠিকানাটি redirect URI হিসেবে দিন এবং একটি client secret তৈরি করুন। B2C নিজে থেকে groups পাঠায় না: user flow-এ একটি custom attribute যোগ করুন এবং Advanced settings-এ এর claim নাম দিন; এটি ছাড়া কেবল ডিফল্ট ভূমিকাই প্রযোজ্য হবে।"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito user pool দিয়ে সাইন ইন।",
+        "register": "User pool-এ: App integration › App client, authorization code grant সহ এবং এই ঠিকানাটি callback URL হিসেবে দিন। Groups আসে cognito:groups claim-এ।"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "আপনার কোম্পানির ডোমেইনের Google অ্যাকাউন্ট দিয়ে সাইন ইন। ব্যক্তিগত Google অ্যাকাউন্ট সবসময় প্রত্যাখ্যান করা হয়।",
+        "register": "Google Cloud console-এ: APIs & Services › Credentials › OAuth client ID (Web application), এবং এই ঠিকানাটি authorized redirect URI হিসেবে পেস্ট করুন। নিয়মগুলো অ্যাকাউন্টের Workspace ডোমেইনের সাথে মেলে।"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "আপনার Keycloak সার্ভারের একটি realm দিয়ে সাইন ইন।",
+        "register": "Realm-এ: Clients › Create client (OpenID Connect), Client authentication secret-এর জন্য চালু রাখুন, এবং Valid redirect URIs-এ এই ঠিকানাটি যোগ করুন। গ্রুপ পাঠানোর জন্য \"Group Membership\" mapper যোগ করুন এবং \"Full group path\" বন্ধ রাখুন।"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta authorization server দিয়ে সাইন ইন।",
+        "register": "Okta-তে: Applications › Create App Integration (OIDC, Web application) এই ঠিকানাকে sign-in redirect URI হিসেবে ব্যবহার করে তৈরি করুন। Authorization server-এ একটি groups claim যোগ করুন (regex দিয়ে filter) যাতে groups টোকেনে পৌঁছায়।"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub দিয়ে সাইন ইন। নিয়মগুলো organization (\"org\") ও teams (\"org/team\") সঙ্গে মেলে; অ্যাকাউন্টটির একটি verified primary email থাকতে হবে।",
+        "register": "GitHub-এ: Settings › Developer settings › OAuth Apps › New OAuth App, এই ঠিকানাটি authorization callback URL হিসেবে দিন এবং একটি client secret তৈরি করুন। OAuth অ্যাপ সীমাবদ্ধ থাকা organization-গুলো লগইনের সময় দেখা যায় না যদি তারা এই অ্যাপটি অনুমোদন না করে।"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "যেকোনো identity provider যা OpenID Connect discovery document প্রকাশ করে।",
+        "register": "আপনার provider-এ একটি confidential বা public client রেজিস্টার করুন এবং এই ঠিকানাটি redirect URI হিসেবে দিন। Groups অবশ্যই ID token-এ থাকতে হবে (ডিফল্টে claim \"groups\")।"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "একটি provider যা সাধারণ OAuth 2.0 কথা বলে (কোনো ID token নেই): ব্যক্তিকে userinfo endpoint দ্বারা শনাক্ত করা হয়।",
+        "register": "আপনার provider-এ একটি client রেজিস্টার করুন এই ঠিকানাটি redirect URI হিসেবে দিয়ে, তারপর এর authorization, token ও userinfo endpoints এবং userinfo উত্তরের ক্ষেত্রগুলোর নামগুলো লিখুন।"
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta domain",
+      "authServer": "Authorization server",
+      "allowedDomains": "অনুমোদিত ডোমেইন",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C tenant name",
+      "policy": "User flow (policy)",
+      "region": "AWS region",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id field",
+      "emailField": "Email field",
+      "nameField": "Name field",
+      "groupsField": "Groups field"
+    },
+    "fieldHint": {
+      "tenantId": "টেন্যান্ট GUID, \"common\" বা কোনো ডোমেইন নাম নয়।",
+      "allowedDomains": "কমা দ্বারা পৃথক। কেবল এই ডোমেইনের Google Workspace অ্যাকাউন্টগুলোই সাইন ইন করতে পারবে।",
+      "idField": "userinfo উত্তরটির সেই ক্ষেত্র যা ব্যক্তিকে শনাক্ত করে; এটা কখনই বদলে যায় না।",
+      "groupsField": "ঐচ্ছিক। না দিলে কেবল ডিফল্ট ভূমিকাই প্রযোজ্য হবে।"
+    },
+    "form": {
+      "back": "অ্যাক্সেস-এ ফিরে যান",
+      "titleNew": "সাইন-ইন সিস্টেম যোগ করুন",
+      "titleEdit": "সাইন-ইন সিস্টেম {{name}}",
+      "pickType": "Provider টাইপ",
+      "pickTypeFirst": "প্রথমে একটি provider টাইপ চয়ন করুন।",
+      "label": "নাম",
+      "labelHint": "লগইন বাটনে প্রদর্শিত হবে, উদাহরণ: \"Sign in with Company SSO\"।",
+      "id": "আইডেন্টিফায়ার",
+      "idHint": "নিচু হাতের অক্ষর, সংখ্যা এবং হাইফেন। পরে পরিবর্তন করা যাবে না।",
+      "lockedHint": "অ্যাকাউন্টগুলো লিঙ্ক করা অবস্থায় লক থাকে। ভিন্ন identity provider যুক্ত করতে নতুন সাইন-ইন সিস্টেম তৈরি করুন।",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "সংরক্ষিত: রাখতে খালি রাখুন",
+      "secretNone": "None (public client, PKCE)",
+      "removeSecret": "সংরক্ষিত secret অপসারণ",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "এই ঠিকানায় localhost ব্যবহার করা হয়েছে, তাই provider মানুষকে ভুল স্থানে ফিরিয়ে পাঠাবে। প্রথমে সার্ভিসের public URL সেট করুন (Settings › General)।",
+      "enabled": "সক্রিয়",
+      "enabledHint": "এই সিস্টেমের জন্য লগইন পেজে একটি বাটন যোগ করে।",
+      "test": "সংযোগ পরীক্ষা",
+      "testing": "পরীক্ষা করা হচ্ছে…",
+      "testOk": "সংযোগ ঠিক আছে",
+      "testFailed": "সংযোগ ব্যর্থ",
+      "testHintOidc": "provider-এর discovery document পড়ে। এটি লগইন চেষ্টা করে না।",
+      "testHintOauth": "শুধুমাত্র provider-এর endpoints উত্তর দেয় কিনা চেক করে। এটি লগইন চেষ্টা করে না।",
+      "mappings": "গ্রুপ ম্যাপিং",
+      "mappingsHint": {
+        "group": "একটি IdP গ্রুপের সদস্যরা একটি ভূমিকা ও রাউটার পায়। নিয়মগুলো এই ক্রমে পরীক্ষা করা হয়: প্রথম মিলটি ভূমিকা দেয়, সব মিল মিলিয়ে রাউটারগুলো দেয়।",
+        "domain": "Google Workspace ডোমেইনের ব্যবহারকারীরা একটি ভূমিকা ও রাউটার পায়। নিয়মগুলো এই ক্রমে পরীক্ষা করা হয়: প্রথম মিলটি ভূমিকা দেয়, সব মিল মিলিয়ে রাউটারগুলো দেয়।",
+        "org": "GitHub organization (\"org\") বা team (\"org/team\")-এর সদস্যরা একটি ভূমিকা ও রাউটার পায়। নিয়মগুলো এই ক্রমে পরীক্ষা করা হয়: প্রথম মিলটি ভূমিকা দেয়, সব মিল মিলিয়ে রাউটারগুলো দেয়।"
+      },
+      "noMappings": "এখনো কোনো নিয়ম নেই।",
+      "addRule": "নিয়ম যোগ করুন",
+      "removeRule": "{{group}}-এর নিয়ম মুছুন",
+      "role": "ভূমিকা",
+      "allRouters": "সকল রাউটার",
+      "defaultRole": "ডিফল্ট ভূমিকা",
+      "defaultRoleNone": "কিছুই নেই: কোনো মিল না হলে ব্যক্তিকে প্রত্যাখ্যান করুন",
+      "defaultRoleHint": "যদি কোনো মিল না হয় একজন ব্যক্তি এই ভূমিকা সব রাউটারেই পাবে; না থাকলে লগইন প্রত্যাখ্যান করা হবে।",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Groups তালিকাভুক্ত করার claim (বা userinfo field)। টাইপের ডিফল্ট ফাঁকা রাখুন।",
+      "scopes": "Scopes",
+      "scopesHint": "স্পেস-বিচ্ছিন্ন। টাইপের ডিফল্ট ফাঁকা রাখুন।",
+      "sessionMaxHours": "সেশন সময়কাল (ঘণ্টা)",
+      "sessionMaxHoursHint": "Identity provider লগইন থেকে কতক্ষণ পর্যন্ত একটি সেশন নবায়ন করা যাবে, 1 থেকে 720। তারপর নতুন লগইন প্রয়োজন। ডিফল্ট 12।"
     }
   }
 }

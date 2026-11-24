@@ -10,7 +10,6 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { writeToClipboard } from '../utils/clipboard';
 import { isCaptureMode } from '../utils/captureMode';
-import { SsoSettings } from '../components/SsoSettings';
 import { useAuth } from '../AuthContext';
 import { SUPPORTED_LANGUAGES } from '../locales/languages';
 
@@ -1821,7 +1820,6 @@ export function SettingsSecurityTab() {
         </button>
       </div>
     </form>
-    <SsoSettings />
     </>
   );
 }
@@ -1833,6 +1831,7 @@ const TABS = [
   { path: 'security',      labelKey: 'settings.tabs.security' },
   { path: 'notifications', labelKey: 'settings.tabs.notifications' },
   { path: 'integrations',  labelKey: 'settings.tabs.integrations' },
+  { path: 'access',        labelKey: 'settings.tabs.access' },
   { path: 'mcp-servers',   labelKey: 'settings.tabs.mcpServers' },
   { path: 'catalog',       labelKey: 'settings.tabs.catalog' },
   { path: 'users',         labelKey: 'settings.tabs.users' },

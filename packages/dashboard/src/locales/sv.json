@@ -1400,46 +1400,8 @@
       "roles": "Roller",
       "audit": "Granskningslogg",
       "about": "Om",
-      "mcpServers": "MCP servers"
-    },
-    "sso": {
-      "title": "Enkel inloggning (OIDC)",
-      "intro": "Låt användare logga in med din identitetsleverantör. Konton skapas vid första inloggningen; roll och routrar kommer från de grupper som leverantören skickar. Lokala konton fortsätter att fungera.",
-      "enabled": "Aktivera enkel inloggning",
-      "enabledHint": "Lägger till en knapp ”Logga in med enkel inloggning” på inloggningssidan.",
-      "issuer": "Issuer-URL",
-      "clientId": "Klient-ID",
-      "clientSecret": "Klienthemlighet",
-      "secretKept": "Sparad — lämna tomt för att behålla den",
-      "secretNone": "Ingen (publik klient, PKCE)",
-      "removeSecret": "Ta bort den sparade hemligheten",
-      "redirectUri": "Redirect-URI",
-      "redirectUriHint": "Registrera den här adressen hos identitetsleverantören som en tillåten omdirigering.",
-      "groupsClaim": "Gruppanspråk",
-      "groupsClaimHint": "Anspråket i ID-token som listar användarens grupper.",
-      "defaultRole": "Roll när ingen grupp matchar",
-      "defaultRoleNone": "Ingen — avvisa inloggningen",
-      "defaultRoleHint": "Med en roll angiven får användare utan mappad grupp den på varje router.",
-      "mappings": "Gruppmappning",
-      "mappingsHint": "Den första matchande regeln ger rollen; alla matchande regler tillsammans ger routrarna. En regel utan router ger alla routrar. Roll och routrar uppdateras vid varje inloggning.",
-      "noMappings": "Ingen regel ännu: ingen kan logga in om inte en standardroll är angiven.",
-      "group": "Identitetsleverantörens grupp",
-      "role": "Roll",
-      "allRouters": "Alla routrar",
-      "addRule": "Lägg till regel",
-      "removeRule": "Ta bort regeln för {{group}}",
-      "save": "Spara",
-      "test": "Testa anslutning",
-      "saved": "Inställningarna för enkel inloggning har sparats.",
-      "testOk": "{{issuer}} svarar och publicerar ett giltigt discovery-dokument.",
-      "errors": {
-        "loadFailed": "Det gick inte att läsa in inställningarna för enkel inloggning",
-        "saveFailed": "Det gick inte att spara inställningarna för enkel inloggning",
-        "testFailed": "Det gick inte att nå identitetsleverantören"
-      },
-      "sessionMaxHours": "Sessionslängd (timmar)",
-      "sessionMaxHoursHint": "Efter så många timmar från inloggningen hos identitetsleverantören måste användare logga in där igen. Gruppändringar och borttagningar hos leverantören träder då i kraft (den redan öppna sessionen kan vara upp till en timme till). Från 1 till 720.",
-      "publicUrlWarning": "Redirect-URI:n använder localhost, men du sitter inte på den här datorn. Ange först den publika URL:en i Inställningar › Allmänt (CLI: routerly service configure --public-url) och registrera sedan redirect-URI:n som visas här hos identitetsleverantören."
+      "mcpServers": "MCP servers",
+      "access": "Åtkomst"
     }
   },
   "routers": {
@@ -2934,8 +2896,14 @@
         "sso_no_group": "Grupperna från din identitetsleverantör är inte mappade till någon roll. Be din administratör ge dig åtkomst.",
         "sso_disabled": "Enkel inloggning är inte aktiverad.",
         "sso_reauth_required": "Din session för enkel inloggning har avslutats. Logga in igen med din identitetsleverantör.",
-        "account_suspended": "Det här kontot är spärrat: identitetsleverantörens grupper matchar inte längre någon roll. Fråga din administratör."
-      }
+        "account_suspended": "Det här kontot är spärrat: identitetsleverantörens grupper matchar inte längre någon roll. Fråga din administratör.",
+        "sso_failed": "Single sign-on misslyckades.",
+        "sso_domain_not_allowed": "Det här kontot är inte tillåtet: endast Google Workspace-konton från godkända domäner kan logga in.",
+        "sso_groups_overage": "Du tillhör för många grupper för att identitetsleverantören ska kunna lista dem. Be administratören minska antalet.",
+        "local_login_disabled": "Lösenordsinloggning är avstängd: logga in med single sign-on."
+      },
+      "signInWith": "Logga in med {{name}}",
+      "onlySso": "Lösenordsinloggning är avstängd: logga in med single sign-on."
     }
   },
   "setup": {
@@ -3403,7 +3371,10 @@
     "ssoBadge": "Enkel inloggning",
     "ssoBadgeHint": "Skapat via enkel inloggning: det kan inte logga in med lösenord.",
     "suspendedBadge": "Spärrat",
-    "suspendedHint": "Identitetsleverantörens grupper matchar inte längre någon roll. Kontot kan inte använda Routerly förrän det loggar in igen med en mappad grupp."
+    "suspendedHint": "Identitetsleverantörens grupper matchar inte längre någon roll. Kontot kan inte använda Routerly förrän det loggar in igen med en mappad grupp.",
+    "ssoProviderDeleted": "Inloggningssystem borttaget",
+    "ssoProviderOff": "(av)",
+    "noEmail": "ingen e-post från inloggningssystemet"
   },
   "userEdit": {
     "title": "Redigera användare",
@@ -3419,7 +3390,7 @@
       "loadFailed": "Misslyckades att ladda användare",
       "saveFailed": "Misslyckades att spara"
     },
-    "ssoManaged": "Det här kontot hanteras via enkel inloggning. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra gruppmappningen i Inställningar › Säkerhet.",
+    "ssoManaged": "Detta konto hanteras av {{name}}. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra grupptilldelningen i Inställningar › Åtkomst.",
     "suspended": "Det här kontot är spärrat: den senaste inloggningen med enkel inloggning avvisades eftersom dess grupper inte matchar någon roll. Visad roll och routrar är de senast kända. Kontot fungerar igen efter nästa lyckade inloggning med enkel inloggning."
   },
   "roles": {
@@ -4109,6 +4080,191 @@
       "loadFailed": "Misslyckades att ladda utgiftsgrupper",
       "saveFailed": "Misslyckades att spara utgiftsgruppen",
       "deleteFailed": "Misslyckades att ta bort utgiftsgruppen"
+    }
+  },
+  "access": {
+    "title": "Åtkomst",
+    "intro": "Inloggningssystem (single sign-on) låter användare logga in med er identitetsleverantör. Konton skapas vid första inloggningen; roll och routrar hämtas från de grupper leverantören skickar. Flera system kan vara aktiva samtidigt.",
+    "add": "Lägg till inloggningssystem",
+    "readOnly": "Endast läsning: du behöver skrivrättighet för Inställningar för att ändra detta.",
+    "noPermission": "Du har inte behörighet att se inloggningssystemen.",
+    "emptyTitle": "Inga inloggningssystem ännu",
+    "empty": "Lägg till ett för att låta användare logga in med Keycloak, Microsoft Entra ID, Google, GitHub eller någon OpenID Connect-leverantör.",
+    "columns": {
+      "name": "Namn",
+      "type": "Typ",
+      "state": "Status",
+      "accounts": "Konton",
+      "lastTest": "Senast test"
+    },
+    "state": {
+      "enabled": "Aktiv",
+      "disabled": "Av"
+    },
+    "test": {
+      "never": "Aldrig testad",
+      "ok": "Lyckades",
+      "failed": "Misslyckades"
+    },
+    "edit": "Redigera",
+    "view": "Visa",
+    "enable": "Aktivera",
+    "disable": "Inaktivera",
+    "delete": "Ta bort",
+    "close": "Stäng",
+    "save": "Spara",
+    "saving": "Sparar…",
+    "confirmDelete": "Ta bort inloggningssystemet \"{{name}}\"? Dess {{count}} länkade konto(n) kommer att avstängas och kan inte längre logga in.",
+    "errors": {
+      "loadFailed": "Kunde inte ladda inloggningssystemen.",
+      "saveFailed": "Kunde inte spara.",
+      "deleteFailed": "Kunde inte ta bort inloggningssystemet.",
+      "testFailed": "Testet kunde inte köras."
+    },
+    "local": {
+      "title": "Logga in med e-post och lösenord",
+      "on": "På",
+      "off": "Av",
+      "toggle": "Endast SSO",
+      "toggleHint": "Stäng av e‑post- och lösenordsinloggningen: endast inloggningssystemen nedan kan då logga in.",
+      "reason": {
+        "providers": "Ej tillgängligt ännu: slå på ett inloggningssystem och kör dess anslutningstest först.",
+        "accounts": "Ej tillgängligt ännu: en administratör (med skrivrätt för Inställningar) måste ha loggat in via ett aktivt, testat inloggningssystem så att någon kan återaktivera lösenordsinloggningen."
+      },
+      "recovery": "Om identitetsleverantören slutar fungera kan du återaktivera lösenordsinloggningen från maskinen där tjänsten körs:",
+      "confirm": "Lokala konton kommer inte längre kunna logga in med e‑post och lösenord, endast via: {{systems}}. Om identitetsleverantören fallerar kan du återaktivera lösenordsinloggningen från tjänstemaskinen med \"routerly auth local-login enable --recovery\". Fortsätt?",
+      "confirmLabel": "Stäng av lösenordsinloggning"
+    },
+    "group": {
+      "cloud": "Molnidentitet",
+      "enterprise": "Företag och självhostat",
+      "developer": "Utvecklare",
+      "standard": "Standardprotokoll"
+    },
+    "ruleKind": {
+      "group": "IdP-grupp",
+      "domain": "Google Workspace-domän",
+      "org": "GitHub-organisation eller org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Logga in med arbetskonton i en Microsoft Entra ID (Azure AD)-tenant.",
+        "register": "I Microsoft Entra admin center: App registrations › New registration, välj plattform Web och klistra in denna adress som redirect URI. Skapa ett client secret under Certificates & secrets. Under Token configuration lägg till claimen groups (security groups): reglerna matchar gruppens objekt-ID:n."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Kundinloggning via en Azure AD B2C user flow.",
+        "register": "I din B2C-tenant registrera en webapplikation med denna adress som redirect URI och skapa ett client secret. B2C skickar inte groups av sig själv: lägg till ett custom attribute i user flow och ange dess claim-namn under Advanced settings; utan det gäller bara standardrollen."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Logga in med en Amazon Cognito user pool.",
+        "register": "I user pool: App integration › App client, med authorization code grant och denna adress som callback URL. Grupperna kommer i cognito:groups-claimen."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Logga in med Google-konton från era företagsdomäner. Personliga Google-konton nekas alltid.",
+        "register": "I Google Cloud-konsolen: APIs & Services › Credentials › OAuth client ID (Web application), klistra in denna adress som authorized redirect URI. Reglerna matchar Workspace-domänen för kontot."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Logga in med en realm på din Keycloak-server.",
+        "register": "I realmen: Clients › Create client (OpenID Connect), slå på Client authentication för en secret, och lägg till denna adress i Valid redirect URIs. För att skicka grupper lägg till mappningen \"Group Membership\" med \"Full group path\" avstängd."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Logga in med en Okta authorization server.",
+        "register": "I Okta: Applications › Create App Integration (OIDC, Web application) med denna adress som sign-in redirect URI. Lägg till en groups-claim i authorization servern (filtrera med regex) så att grupper når tokenet."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Logga in med GitHub. Reglerna matchar organisationer (\"org\") och teams (\"org/team\"); kontot behöver en verifierad primär e-post.",
+        "register": "I GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, ange denna adress som authorization callback URL och skapa ett client secret. Organisationer som begränsar OAuth-appar syns inte vid inloggning om de inte godkänner den här appen."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Vilken identitetsleverantör som helst som publicerar ett OpenID Connect discovery-dokument.",
+        "register": "Registrera en confidential eller public client hos din leverantör med denna adress som redirect URI. Grupper måste finnas i ID-token (claimen \"groups\" som standard)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "En leverantör som använder vanlig OAuth 2.0 (ingen ID-token): personen identifieras via userinfo-endpointen.",
+        "register": "Registrera en client hos din leverantör med denna adress som redirect URI, och ange sedan dess authorization-, token- och userinfo-endpoints samt namnen på fälten i userinfo-svaret."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta-domän",
+      "authServer": "Authorization server",
+      "allowedDomains": "Tillåtna domäner",
+      "tenantId": "Tenant-ID",
+      "tenant": "B2C-tenantnamn",
+      "policy": "User flow (policy)",
+      "region": "AWS-region",
+      "userPoolId": "User pool-ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "ID-fält",
+      "emailField": "E-postfält",
+      "nameField": "Namnfält",
+      "groupsField": "Groups-fält"
+    },
+    "fieldHint": {
+      "tenantId": "Tenantens GUID, inte \"common\" eller ett domännamn.",
+      "allowedDomains": "Kommaseparerade. Endast Google Workspace-konton från dessa domäner kan logga in.",
+      "idField": "Fält i userinfo-svaret som identifierar personen; det ändras aldrig.",
+      "groupsField": "Valfritt. Utan det gäller endast standardrollen."
+    },
+    "form": {
+      "back": "Tillbaka till Åtkomst",
+      "titleNew": "Lägg till inloggningssystem",
+      "titleEdit": "Inloggningssystem {{name}}",
+      "pickType": "Leverantörstyp",
+      "pickTypeFirst": "Välj först en leverantörstyp.",
+      "label": "Namn",
+      "labelHint": "Visas på inloggningsknappen, till exempel \"Sign in with Company SSO\".",
+      "id": "Identifierare",
+      "idHint": "Gemener, siffror och bindestreck. Kan inte ändras senare.",
+      "lockedHint": "Låst medan konton är länkade. För att koppla en annan identitetsleverantör, skapa ett nytt inloggningssystem.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Sparat: lämna tomt för att behålla det.",
+      "secretNone": "Ingen (public client, PKCE)",
+      "removeSecret": "Ta bort det sparade client secretet",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "Denna adress använder localhost, så leverantören skulle skicka tillbaka folk till fel plats. Ange tjänstens publika URL först (Inställningar › Allmänt).",
+      "enabled": "Aktiv",
+      "enabledHint": "Lägger till en knapp för detta system på inloggningssidan.",
+      "test": "Testa anslutning",
+      "testing": "Testar…",
+      "testOk": "Anslutning OK",
+      "testFailed": "Anslutningen misslyckades",
+      "testHintOidc": "Läser leverantörens discovery-dokument. Försöker inte logga in.",
+      "testHintOauth": "Kontrollerar endast att leverantörens endpoints svarar. Försöker inte logga in.",
+      "mappings": "Grupptilldelning",
+      "mappingsHint": {
+        "group": "Medlemmar i en IdP-grupp får en roll och routrar. Regler kontrolleras i följande ordning: första träffen ger rollen, alla träffar tillsammans ger routrarna.",
+        "domain": "Personer i en Google Workspace-domän får en roll och routrar. Regler kontrolleras i följande ordning: första träffen ger rollen, alla träffar tillsammans ger routrarna.",
+        "org": "Medlemmar i en GitHub-organisation (\"org\") eller team (\"org/team\") får en roll och routrar. Regler kontrolleras i följande ordning: första träffen ger rollen, alla träffar tillsammans ger routrarna."
+      },
+      "noMappings": "Ingen regel ännu.",
+      "addRule": "Lägg till regel",
+      "removeRule": "Ta bort regeln för {{group}}",
+      "role": "Roll",
+      "allRouters": "Alla routrar",
+      "defaultRole": "Standardroll",
+      "defaultRoleNone": "Ingen: neka personer utan matchande regel",
+      "defaultRoleHint": "En person utan matchande regel får denna roll på alla routrar; utan den nekas inloggning.",
+      "groupsClaim": "Groups-claim",
+      "groupsClaimHint": "Claim (eller userinfo-fält) som listar grupperna. Lämna tomt för typens standard.",
+      "scopes": "Scopes",
+      "scopesHint": "Mellanslagsseparerade. Lämna tomt för typens standard.",
+      "sessionMaxHours": "Sessionslängd (timmar)",
+      "sessionMaxHoursHint": "Hur länge en session kan förnyas efter inloggning via identitetsleverantören, 1–720. Därefter krävs en ny inloggning. Standard 12."
     }
   }
 }

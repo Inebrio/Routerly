@@ -627,3 +627,13 @@ describe('only SSO (local login off)', () => {
     expect((await put(a, 'enabled', h)).json().localLogin).toBe('enabled')
   })
 })
+
+describe('redirect URI before the first system exists', () => {
+  it('is served to settings:read with the localhost warning', async () => {
+    const a = await app()
+    store['ssoProviders'] = []
+    const r = await a.inject({ method: 'GET', url: '/api/sso/redirect-uri', headers: { authorization: 'Bearer jwt-v' } })
+    expect(r.json()).toEqual({ redirectUri: 'http://rtr.test/api/auth/sso/callback', publicUrlWarning: false })
+    expect((await a.inject({ method: 'GET', url: '/api/sso/redirect-uri' })).statusCode).toBe(401)
+  })
+})

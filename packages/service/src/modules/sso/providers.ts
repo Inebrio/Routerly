@@ -88,6 +88,13 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
   const find = async (id: string) => (await readConfig('ssoProviders')).find((p) => p.id === id)
   const present = async (req: FastifyRequest, p: SsoProvider) => { const uri = await redirectUri(); return providerView(p, await readConfig('users'), uri, localhostWarning(uri, req)) }
 
+  /** The address to register at the identity provider: needed before the first system exists (the form shows it). */
+  fastify.get('/api/sso/redirect-uri', async (req, reply) => {
+    if (!can(req, 'settings:read', reply)) return
+    const uri = await redirectUri()
+    return reply.send({ redirectUri: uri, publicUrlWarning: localhostWarning(uri, req) })
+  })
+
   fastify.get('/api/sso/providers', async (req, reply) => {
     if (!can(req, 'settings:read', reply)) return
     const [list, users, uri] = await Promise.all([readConfig('ssoProviders'), readConfig('users'), redirectUri()])

@@ -1400,46 +1400,8 @@
       "roles": "Rôles",
       "audit": "Journal d'audit",
       "about": "À propos",
-      "mcpServers": "MCP servers"
-    },
-    "sso": {
-      "title": "Authentification unique (OIDC)",
-      "intro": "Permettez aux utilisateurs de se connecter avec votre fournisseur d’identité. Les comptes sont créés à la première connexion ; le rôle et les routeurs proviennent des groupes envoyés par le fournisseur. Les comptes locaux continuent de fonctionner.",
-      "enabled": "Activer l’authentification unique",
-      "enabledHint": "Ajoute un bouton “Se connecter avec l’authentification unique” à la page de connexion.",
-      "issuer": "URL de l’émetteur",
-      "clientId": "ID client",
-      "clientSecret": "Secret client",
-      "secretKept": "Enregistré — laissez vide pour le conserver",
-      "secretNone": "Aucun (client public, PKCE)",
-      "removeSecret": "Supprimer le secret enregistré",
-      "redirectUri": "URI de redirection",
-      "redirectUriHint": "Enregistrez cette adresse auprès du fournisseur d’identité comme redirection autorisée.",
-      "groupsClaim": "Claim des groupes",
-      "groupsClaimHint": "Claim du jeton ID qui liste les groupes de l’utilisateur.",
-      "defaultRole": "Rôle si aucun groupe ne correspond",
-      "defaultRoleNone": "Aucun — refuser la connexion",
-      "defaultRoleHint": "Si un rôle est défini, les utilisateurs sans groupe associé l’obtiennent sur tous les routeurs.",
-      "mappings": "Association des groupes",
-      "mappingsHint": "La première règle correspondante donne le rôle ; toutes les règles correspondantes ensemble donnent les routeurs. Une règle sans routeur donne accès à tous les routeurs. Le rôle et les routeurs sont mis à jour à chaque connexion.",
-      "noMappings": "Aucune règle pour l’instant : personne ne peut se connecter sans rôle par défaut.",
-      "group": "Groupe du fournisseur d’identité",
-      "role": "Rôle",
-      "allRouters": "Tous les routeurs",
-      "addRule": "Ajouter une règle",
-      "removeRule": "Supprimer la règle pour {{group}}",
-      "save": "Enregistrer",
-      "test": "Tester la connexion",
-      "saved": "Paramètres d’authentification unique enregistrés.",
-      "testOk": "{{issuer}} répond et publie un document de découverte valide.",
-      "errors": {
-        "loadFailed": "Impossible de charger les paramètres d’authentification unique",
-        "saveFailed": "Impossible d’enregistrer les paramètres d’authentification unique",
-        "testFailed": "Le fournisseur d’identité est injoignable"
-      },
-      "sessionMaxHours": "Durée de session (heures)",
-      "sessionMaxHoursHint": "Passé ce nombre d’heures après la connexion auprès du fournisseur d’identité, les utilisateurs doivent s’y reconnecter. Les changements et suppressions de groupes chez le fournisseur prennent alors effet (la session déjà ouverte peut durer jusqu’à une heure de plus). De 1 à 720.",
-      "publicUrlWarning": "L’URI de redirection utilise localhost, mais vous n’êtes pas sur cette machine. Définissez d’abord l’URL publique dans Paramètres › Général (CLI : routerly service configure --public-url), puis enregistrez auprès du fournisseur d’identité l’URI de redirection affichée ici."
+      "mcpServers": "MCP servers",
+      "access": "Accès"
     }
   },
   "routers": {
@@ -2934,8 +2896,14 @@
         "sso_no_group": "Les groupes de votre fournisseur d’identité ne sont associés à aucun rôle. Demandez l’accès à votre administrateur.",
         "sso_disabled": "L’authentification unique n’est pas activée.",
         "sso_reauth_required": "Votre session d’authentification unique est terminée. Reconnectez-vous avec votre fournisseur d’identité.",
-        "account_suspended": "Ce compte est suspendu : les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Contactez votre administrateur."
-      }
+        "account_suspended": "Ce compte est suspendu : les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Contactez votre administrateur.",
+        "sso_failed": "Connexion SSO échouée.",
+        "sso_domain_not_allowed": "Ce compte n'est pas autorisé : seuls les comptes Google Workspace des domaines autorisés peuvent se connecter.",
+        "sso_groups_overage": "Vous appartenez à trop de groupes pour que le fournisseur d'identité puisse les lister. Demandez à l'administrateur de les réduire.",
+        "local_login_disabled": "La connexion par mot de passe est désactivée : utilisez le SSO."
+      },
+      "signInWith": "Se connecter avec {{name}}",
+      "onlySso": "La connexion par mot de passe est désactivée : connectez-vous via SSO."
     }
   },
   "setup": {
@@ -3403,7 +3371,10 @@
     "ssoBadge": "Authentification unique",
     "ssoBadgeHint": "Créé par authentification unique : il ne peut pas se connecter avec un mot de passe.",
     "suspendedBadge": "Suspendu",
-    "suspendedHint": "Les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Il ne peut pas utiliser Routerly tant qu’il ne se reconnecte pas avec un groupe associé."
+    "suspendedHint": "Les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Il ne peut pas utiliser Routerly tant qu’il ne se reconnecte pas avec un groupe associé.",
+    "ssoProviderDeleted": "Système d'authentification supprimé",
+    "ssoProviderOff": "(désactivé)",
+    "noEmail": "pas d'e-mail reçu du système d'authentification"
   },
   "userEdit": {
     "title": "Modifier l'utilisateur",
@@ -3419,7 +3390,7 @@
       "loadFailed": "Impossible de charger l'utilisateur",
       "saveFailed": "Impossible d'enregistrer"
     },
-    "ssoManaged": "Ce compte est géré par l’authentification unique. L’e-mail, le rôle et les routeurs suivent les groupes du fournisseur d’identité à chaque connexion ; modifiez l’association des groupes dans Paramètres › Sécurité.",
+    "ssoManaged": "Ce compte est géré par {{name}}. L'e-mail, le rôle et les routeurs suivent les groupes du fournisseur d'identité à chaque connexion ; modifiez le mappage des groupes dans Paramètres › Accès.",
     "suspended": "Ce compte est suspendu : la dernière connexion par authentification unique a été refusée car ses groupes ne correspondent à aucun rôle. Le rôle et les routeurs affichés sont les derniers connus. Il refonctionne après la prochaine connexion réussie par authentification unique."
   },
   "roles": {
@@ -4109,6 +4080,191 @@
       "loadFailed": "Échec du chargement des groupes de dépense",
       "saveFailed": "Échec de l’enregistrement du groupe de dépense",
       "deleteFailed": "Échec de la suppression du groupe de dépense"
+    }
+  },
+  "access": {
+    "title": "Accès",
+    "intro": "Les systèmes de connexion (SSO) permettent aux utilisateurs de se connecter via votre fournisseur d'identité. Les comptes sont créés au premier accès ; le rôle et les routeurs sont déterminés par les groupes envoyés par le fournisseur. Plusieurs systèmes peuvent être actifs simultanément.",
+    "add": "Ajouter un système de connexion",
+    "readOnly": "Lecture seule : vous avez besoin de la permission d'écriture sur Paramètres pour modifier ceci.",
+    "noPermission": "Vous n'avez pas la permission de voir les systèmes de connexion.",
+    "emptyTitle": "Pas encore de système de connexion",
+    "empty": "Ajoutez-en un pour permettre la connexion via Keycloak, Microsoft Entra ID, Google, GitHub ou tout fournisseur OpenID Connect.",
+    "columns": {
+      "name": "Nom",
+      "type": "Type",
+      "state": "État",
+      "accounts": "Comptes",
+      "lastTest": "Dernier test"
+    },
+    "state": {
+      "enabled": "Actif",
+      "disabled": "Désactivé"
+    },
+    "test": {
+      "never": "Jamais testé",
+      "ok": "Réussi",
+      "failed": "Échec"
+    },
+    "edit": "Modifier",
+    "view": "Voir",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "delete": "Supprimer",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "confirmDelete": "Supprimer le système de connexion \"{{name}}\" ? Ses {{count}} compte(s) liés seront suspendus et ne pourront plus se connecter.",
+    "errors": {
+      "loadFailed": "Impossible de charger les systèmes de connexion.",
+      "saveFailed": "Impossible d'enregistrer.",
+      "deleteFailed": "Impossible de supprimer le système de connexion.",
+      "testFailed": "Le test n'a pas pu être exécuté."
+    },
+    "local": {
+      "title": "Connexion par e-mail et mot de passe",
+      "on": "Activé",
+      "off": "Désactivé",
+      "toggle": "Uniquement SSO",
+      "toggleHint": "Désactivez la connexion par e-mail et mot de passe : seuls les systèmes de connexion ci‑dessous pourront se connecter.",
+      "reason": {
+        "providers": "Indisponible pour l'instant : activez un système de connexion et lancez d'abord son test de connexion.",
+        "accounts": "Indisponible pour l'instant : un administrateur (avec la permission d'écriture sur Paramètres) doit s'être connecté via un système de connexion actif et testé, afin que quelqu'un puisse réactiver la connexion par mot de passe."
+      },
+      "recovery": "Si le fournisseur d'identité tombe en panne, réactivez la connexion par mot de passe depuis la machine où le service s'exécute :",
+      "confirm": "Les comptes locaux ne pourront plus se connecter par e-mail et mot de passe, seulement via : {{systems}}. Si le fournisseur d'identité échoue, vous pouvez réactiver la connexion par mot de passe depuis la machine du service avec \"routerly auth local-login enable --recovery\". Continuer ?",
+      "confirmLabel": "Désactiver la connexion par mot de passe"
+    },
+    "group": {
+      "cloud": "Identité Cloud",
+      "enterprise": "Entreprise et auto-hébergé",
+      "developer": "Développeurs",
+      "standard": "Protocoles standard"
+    },
+    "ruleKind": {
+      "group": "Groupe IdP",
+      "domain": "Domaine Google Workspace",
+      "org": "Organisation GitHub ou org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Connexion avec des comptes professionnels d'un locataire Microsoft Entra ID (Azure AD).",
+        "register": "Dans le centre d'administration Microsoft Entra : App registrations › New registration, platform Web, et collez cette adresse comme redirect URI. Créez un client secret sous Certificates & secrets. Sous Token configuration, ajoutez la claim groups (security groups) : les règles correspondent aux ID d'objet des groupes."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Connexion des clients via un user flow Azure AD B2C.",
+        "register": "Dans votre locataire B2C, enregistrez une application web avec cette adresse comme redirect URI et créez un client secret. B2C n'envoie pas les groupes par défaut : ajoutez un attribut personnalisé au user flow et saisissez son nom de claim dans Paramètres avancés ; sans cela, seul le rôle par défaut s'applique."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Connexion via un pool d'utilisateurs Amazon Cognito.",
+        "register": "Dans le user pool : App integration › App client, avec le grant authorization code et cette adresse comme callback URL. Les groupes arrivent dans la claim cognito:groups."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Connexion avec des comptes Google de vos domaines d'entreprise. Les comptes Google personnels sont toujours refusés.",
+        "register": "Dans la console Google Cloud : APIs & Services › Credentials › OAuth client ID (Web application), et collez cette adresse comme URI de redirection autorisée. Les règles correspondent au domaine Workspace du compte."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Connexion avec un realm de votre serveur Keycloak.",
+        "register": "Dans le realm : Clients › Create client (OpenID Connect), activez Client authentication pour un secret, et ajoutez cette adresse à Valid redirect URIs. Pour envoyer les groupes ajoutez le mapper \"Group Membership\" avec \"Full group path\" désactivé."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Connexion via un serveur d'autorisation Okta.",
+        "register": "Dans Okta : Applications › Create App Integration (OIDC, Web application) avec cette adresse comme sign-in redirect URI. Ajoutez une groups claim au serveur d'autorisation (filtrage par regex) pour que les groupes atteignent le token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Connexion via GitHub. Les règles correspondent aux organisations (\"org\") et équipes (\"org/team\") ; le compte doit avoir un e-mail principal vérifié.",
+        "register": "Dans GitHub : Settings › Developer settings › OAuth Apps › New OAuth App, avec cette adresse comme authorization callback URL, et créez un client secret. Les organisations qui restreignent les OAuth apps ne sont pas visibles lors du login à moins qu'elles n'approuvent cette app."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Tout fournisseur d'identité publiant un document de découverte OpenID Connect.",
+        "register": "Enregistrez un client confidentiel ou public chez votre fournisseur avec cette adresse comme redirect URI. Les groupes doivent être dans l'ID token (claim \"groups\" par défaut)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Un fournisseur compatible OAuth 2.0 (sans ID token) : la personne est identifiée via l'endpoint userinfo.",
+        "register": "Enregistrez un client chez votre fournisseur avec cette adresse comme redirect URI, puis indiquez ses endpoints authorization, token et userinfo et les noms des champs dans la réponse userinfo."
+      }
+    },
+    "field": {
+      "issuer": "URL de l'émetteur",
+      "serverUrl": "URL du serveur",
+      "realm": "Realm",
+      "domain": "Domaine Okta",
+      "authServer": "Serveur d'autorisation",
+      "allowedDomains": "Domaines autorisés",
+      "tenantId": "Tenant ID",
+      "tenant": "Nom du tenant B2C",
+      "policy": "User flow (policy)",
+      "region": "Région AWS",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "URL d'autorisation",
+      "tokenUrl": "URL du token",
+      "userinfoUrl": "URL userinfo",
+      "idField": "Champ Id",
+      "emailField": "Champ e-mail",
+      "nameField": "Champ Nom",
+      "groupsField": "Champ groupes"
+    },
+    "fieldHint": {
+      "tenantId": "Le GUID du tenant, pas \"common\" ni un nom de domaine.",
+      "allowedDomains": "Séparés par des virgules. Seuls les comptes Google Workspace de ces domaines peuvent se connecter.",
+      "idField": "Champ de la réponse userinfo qui identifie la personne ; il ne change jamais.",
+      "groupsField": "Optionnel. Sans cela, seul le rôle par défaut s'applique."
+    },
+    "form": {
+      "back": "Retour à la page Accès",
+      "titleNew": "Ajouter un système de connexion",
+      "titleEdit": "Système de connexion {{name}}",
+      "pickType": "Type de fournisseur",
+      "pickTypeFirst": "Choisissez d'abord un type de fournisseur.",
+      "label": "Nom",
+      "labelHint": "Affiché sur le bouton de connexion, par exemple «Se connecter avec le SSO de l'entreprise».",
+      "id": "Identifiant",
+      "idHint": "Lettres minuscules, chiffres et tirets. Ne peut pas être modifié ensuite.",
+      "lockedHint": "Verrouillé tant que des comptes sont liés. Pour connecter un autre fournisseur d'identité, créez un nouveau système de connexion.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Enregistré : laissez vide pour le conserver",
+      "secretNone": "Aucun (client public, PKCE)",
+      "removeSecret": "Supprimer le secret enregistré",
+      "redirectUri": "URI de redirection",
+      "publicUrlWarning": "Cette adresse utilise localhost, le fournisseur renverrait donc les utilisateurs au mauvais endroit. Définissez d'abord l'URL publique du service (Paramètres › Général).",
+      "enabled": "Actif",
+      "enabledHint": "Ajoute un bouton pour ce système sur la page de connexion.",
+      "test": "Tester la connexion",
+      "testing": "Test en cours…",
+      "testOk": "Connexion OK",
+      "testFailed": "Échec de la connexion",
+      "testHintOidc": "Lit le document de découverte du fournisseur. Ne tente pas de connexion.",
+      "testHintOauth": "Vérifie seulement que les endpoints du fournisseur répondent. Ne tente pas de connexion.",
+      "mappings": "Mappage de groupes",
+      "mappingsHint": {
+        "group": "Les membres d'un groupe IdP obtiennent un rôle et des routeurs. Les règles sont évaluées dans cet ordre : la première correspondance attribue le rôle, toutes les correspondances fournissent ensemble les routeurs.",
+        "domain": "Les utilisateurs d'un domaine Google Workspace obtiennent un rôle et des routeurs. Les règles sont évaluées dans cet ordre : la première correspondance attribue le rôle, toutes les correspondances fournissent ensemble les routeurs.",
+        "org": "Les membres d'une organisation GitHub (\"org\") ou d'une équipe (\"org/team\") obtiennent un rôle et des routeurs. Les règles sont évaluées dans cet ordre : la première correspondance attribue le rôle, toutes les correspondances fournissent ensemble les routeurs."
+      },
+      "noMappings": "Aucune règle pour l'instant.",
+      "addRule": "Ajouter une règle",
+      "removeRule": "Supprimer la règle pour {{group}}",
+      "role": "Rôle",
+      "allRouters": "Tous les routeurs",
+      "defaultRole": "Rôle par défaut",
+      "defaultRoleNone": "Aucun : refuser les personnes sans règle correspondante",
+      "defaultRoleHint": "Une personne sans règle correspondante reçoit ce rôle sur chaque routeur ; sans rôle par défaut, la connexion est refusée.",
+      "groupsClaim": "Claim des groupes",
+      "groupsClaimHint": "Claim (ou champ userinfo) qui liste les groupes. Laisser vide pour la valeur par défaut du type.",
+      "scopes": "Scopes",
+      "scopesHint": "Séparés par des espaces. Laisser vide pour la valeur par défaut du type.",
+      "sessionMaxHours": "Durée de session (heures)",
+      "sessionMaxHoursHint": "Durée maximale de renouvellement d'une session après la connexion au fournisseur d'identité, de 1 à 720 heures. Ensuite, une nouvelle connexion est requise. Par défaut : 12."
     }
   }
 }

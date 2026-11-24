@@ -46,7 +46,7 @@ function renderLogin(search = '') {
 
 beforeEach(() => {
   mockCheckSetup.mockResolvedValue({ needsSetup: false });
-  mockSsoStatus.mockResolvedValue({ enabled: false });
+  mockSsoStatus.mockResolvedValue({ enabled: false, localLogin: 'enabled', providers: [] });
   mockUseAuth.mockReturnValue({
     user: null,
     isLoading: false,
@@ -327,19 +327,30 @@ describe('LoginPage — 2FA flow', () => {
 });
 
 describe('single sign-on (ROUT-626)', () => {
-  it('shows the SSO button only when enabled, pointing to the service start address', async () => {
-    mockSsoStatus.mockResolvedValue({ enabled: true });
+  it('one button per active system, named by the administrator, pointing to the service start address with the provider', async () => {
+    mockSsoStatus.mockResolvedValue({ enabled: true, localLogin: 'enabled', providers: [{ id: 'kc', label: 'Corp Keycloak', type: 'keycloak' }, { id: 'ms', label: 'Microsoft', type: 'microsoft' }] });
     renderLogin('?to=/dashboard/models');
-    const link = await screen.findByRole('link', { name: /single sign-on/i });
-    const href = link.getAttribute('href')!;
-    expect(href.startsWith('/api/auth/sso/start?return=')).toBe(true);
+    const kc = await screen.findByRole('link', { name: /sign in with corp keycloak/i });
+    expect(screen.getByRole('link', { name: /sign in with microsoft/i })).toBeTruthy();
+    const href = kc.getAttribute('href')!;
+    expect(href.startsWith('/api/auth/sso/start?provider=kc&return=')).toBe(true);
     expect(decodeURIComponent(href.split('return=')[1]!)).toBe('/dashboard/login?to=%2Fdashboard%2Fmodels');
+    expect(screen.getByLabelText(/email/i)).toBeTruthy();
   });
 
-  it('no SSO button when disabled', async () => {
+  it('no SSO button when no system is active', async () => {
     renderLogin();
     await screen.findByLabelText(/email/i);
-    expect(screen.queryByRole('link', { name: /single sign-on/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /sign in with/i })).toBeNull();
+  });
+
+  it('only SSO: no email and password form, a line says why, the buttons stay', async () => {
+    mockSsoStatus.mockResolvedValue({ enabled: true, localLogin: 'disabled', providers: [{ id: 'kc', label: 'Corp', type: 'keycloak' }] });
+    renderLogin();
+    expect(await screen.findByText(/password login is turned off/i)).toBeTruthy();
+    expect(screen.queryByLabelText(/email/i)).toBeNull();
+    expect(screen.queryByLabelText(/password/i)).toBeNull();
+    expect(screen.getByRole('link', { name: /sign in with corp/i })).toBeTruthy();
   });
 
   it('exchanges the ticket for a session, keeps the refresh token and goes to the page', async () => {
@@ -362,7 +373,7 @@ describe('single sign-on (ROUT-626)', () => {
   });
 
   it('an unknown reason keeps the service message after the generic title', async () => {
-    renderLogin('?sso_error=sso_failed&sso_message=id_token%20signature%20is%20not%20valid');
+    renderLogin('?sso_error=sso_weird&sso_message=id_token%20signature%20is%20not%20valid');
     expect(await screen.findByText('Single sign-on failed: id_token signature is not valid')).toBeTruthy();
   });
 

@@ -1400,46 +1400,8 @@
       "roles": "भूमिकाएं",
       "audit": "ऑडिट लॉग",
       "about": "के बारे में",
-      "mcpServers": "MCP servers"
-    },
-    "sso": {
-      "title": "सिंगल साइन-ऑन (OIDC)",
-      "intro": "लोगों को अपने आइडेंटिटी प्रोवाइडर से साइन इन करने दें। खाते पहले लॉगिन पर बनते हैं; भूमिका और राउटर प्रोवाइडर द्वारा भेजे गए समूहों से आते हैं। स्थानीय खाते पहले की तरह काम करते रहेंगे।",
-      "enabled": "सिंगल साइन-ऑन चालू करें",
-      "enabledHint": "लॉगिन पेज पर “सिंगल साइन-ऑन से साइन इन करें” बटन जोड़ता है।",
-      "issuer": "Issuer का URL",
-      "clientId": "क्लाइंट ID",
-      "clientSecret": "क्लाइंट सीक्रेट",
-      "secretKept": "सहेजा गया है — रखने के लिए खाली छोड़ें",
-      "secretNone": "कोई नहीं (पब्लिक क्लाइंट, PKCE)",
-      "removeSecret": "सहेजा गया सीक्रेट हटाएं",
-      "redirectUri": "रीडायरेक्ट URI",
-      "redirectUriHint": "इस पते को आइडेंटिटी प्रोवाइडर पर अनुमत रीडायरेक्ट के रूप में पंजीकृत करें।",
-      "groupsClaim": "समूह क्लेम",
-      "groupsClaimHint": "ID टोकन का वह क्लेम जिसमें उपयोगकर्ता के समूहों की सूची होती है।",
-      "defaultRole": "कोई समूह मेल न खाने पर भूमिका",
-      "defaultRoleNone": "कोई नहीं — लॉगिन अस्वीकार करें",
-      "defaultRoleHint": "भूमिका सेट होने पर, किसी मैप किए गए समूह के बिना उपयोगकर्ताओं को वह हर राउटर पर मिलती है।",
-      "mappings": "समूह मैपिंग",
-      "mappingsHint": "मेल खाने वाला पहला नियम भूमिका देता है; मेल खाने वाले सभी नियम मिलकर राउटर देते हैं। बिना राउटर वाला नियम हर राउटर देता है। भूमिका और राउटर हर लॉगिन पर अपडेट होते हैं।",
-      "noMappings": "अभी कोई नियम नहीं है: डिफ़ॉल्ट भूमिका सेट न होने पर कोई साइन इन नहीं कर सकता।",
-      "group": "आइडेंटिटी प्रोवाइडर समूह",
-      "role": "भूमिका",
-      "allRouters": "सभी राउटर",
-      "addRule": "नियम जोड़ें",
-      "removeRule": "{{group}} का नियम हटाएं",
-      "save": "सहेजें",
-      "test": "कनेक्शन जांचें",
-      "saved": "सिंगल साइन-ऑन सेटिंग्स सहेजी गईं।",
-      "testOk": "{{issuer}} उत्तर देता है और एक मान्य डिस्कवरी दस्तावेज़ प्रकाशित करता है।",
-      "errors": {
-        "loadFailed": "सिंगल साइन-ऑन सेटिंग्स लोड नहीं हो सकीं",
-        "saveFailed": "सिंगल साइन-ऑन सेटिंग्स सहेजी नहीं जा सकीं",
-        "testFailed": "आइडेंटिटी प्रोवाइडर तक पहुंचा नहीं जा सका"
-      },
-      "sessionMaxHours": "सत्र की अवधि (घंटे)",
-      "sessionMaxHoursHint": "आइडेंटिटी प्रोवाइडर पर लॉगिन के इतने घंटे बाद लोगों को वहां दोबारा साइन इन करना होगा। प्रोवाइडर पर समूह में किए गए बदलाव और हटाए गए समूह तभी लागू होते हैं (पहले से खुला सत्र एक घंटा और चल सकता है)। 1 से 720 तक।",
-      "publicUrlWarning": "Redirect URI में localhost है, लेकिन आप इस मशीन पर नहीं हैं। पहले सेटिंग्स › सामान्य में Public URL सेट करें (CLI: routerly service configure --public-url), फिर यहां दिखाई गई Redirect URI को आइडेंटिटी प्रोवाइडर पर पंजीकृत करें।"
+      "mcpServers": "MCP servers",
+      "access": "पहुंच"
     }
   },
   "routers": {
@@ -2934,8 +2896,14 @@
         "sso_no_group": "आपके आइडेंटिटी प्रोवाइडर के समूह किसी भूमिका से मैप नहीं हैं। अपने एडमिनिस्ट्रेटर से पहुंच देने के लिए कहें।",
         "sso_disabled": "सिंगल साइन-ऑन चालू नहीं है।",
         "sso_reauth_required": "आपका सिंगल साइन-ऑन सत्र समाप्त हो गया है। अपने आइडेंटिटी प्रोवाइडर से दोबारा साइन इन करें।",
-        "account_suspended": "यह खाता निलंबित है: इसके आइडेंटिटी प्रोवाइडर समूह अब किसी भूमिका से मेल नहीं खाते। अपने एडमिनिस्ट्रेटर से पूछें।"
-      }
+        "account_suspended": "यह खाता निलंबित है: इसके आइडेंटिटी प्रोवाइडर समूह अब किसी भूमिका से मेल नहीं खाते। अपने एडमिनिस्ट्रेटर से पूछें।",
+        "sso_failed": "SSO असफल रहा।",
+        "sso_domain_not_allowed": "यह खाता अनुमति प्राप्त नहीं है: केवल अनुमत डोमेन्स के Google Workspace खाते ही साइन इन कर सकते हैं।",
+        "sso_groups_overage": "आप बहुत से समूहों के सदस्य हैं, इसलिए पहचान प्रदाता उन्हें सूचीबद्ध नहीं कर सकता। प्रशासक से उन्हें कम करने के लिए कहें।",
+        "local_login_disabled": "पासवर्ड लॉगिन बंद है: SSO से साइन इन करें।"
+      },
+      "signInWith": "{{name}} के साथ साइन इन करें",
+      "onlySso": "पासवर्ड लॉगिन बंद है: SSO से साइन इन करें।"
     }
   },
   "setup": {
@@ -3403,7 +3371,10 @@
     "ssoBadge": "सिंगल साइन-ऑन",
     "ssoBadgeHint": "सिंगल साइन-ऑन से बनाया गया: यह पासवर्ड से साइन इन नहीं कर सकता।",
     "suspendedBadge": "निलंबित",
-    "suspendedHint": "इसके आइडेंटिटी प्रोवाइडर समूह अब किसी भूमिका से मेल नहीं खाते। जब तक यह किसी मैप किए गए समूह के साथ दोबारा साइन इन नहीं करता, तब तक यह Routerly का उपयोग नहीं कर सकता।"
+    "suspendedHint": "इसके आइडेंटिटी प्रोवाइडर समूह अब किसी भूमिका से मेल नहीं खाते। जब तक यह किसी मैप किए गए समूह के साथ दोबारा साइन इन नहीं करता, तब तक यह Routerly का उपयोग नहीं कर सकता।",
+    "ssoProviderDeleted": "साइन-इन सिस्टम हटाया गया",
+    "ssoProviderOff": "(बंद)",
+    "noEmail": "साइन-इन सिस्टम से ईमेल नहीं मिला"
   },
   "userEdit": {
     "title": "उपयोगकर्ता संपादित करें",
@@ -3419,7 +3390,7 @@
       "loadFailed": "उपयोगकर्ता लोड करने में विफल",
       "saveFailed": "सहेजने में विफल"
     },
-    "ssoManaged": "यह खाता सिंगल साइन-ऑन द्वारा प्रबंधित है। ईमेल, भूमिका और राउटर हर लॉगिन पर आइडेंटिटी प्रोवाइडर के समूहों के अनुसार बदलते हैं; समूह मैपिंग सेटिंग्स › सुरक्षा में बदलें।",
+    "ssoManaged": "यह खाता {{name}} द्वारा प्रबंधित है। ईमेल, भूमिका और राउटर प्रत्येक लॉगिन पर पहचान प्रदाता के समूहों के अनुसार होते हैं; समूह मैपिंग बदलने के लिए Settings › Access में जाएँ।",
     "suspended": "यह खाता निलंबित है: पिछला सिंगल साइन-ऑन लॉगिन अस्वीकार कर दिया गया क्योंकि इसके समूह किसी भूमिका से मेल नहीं खाते। दिखाई गई भूमिका और राउटर आखिरी ज्ञात हैं। अगले सफल सिंगल साइन-ऑन लॉगिन के बाद यह फिर काम करेगा।"
   },
   "roles": {
@@ -4109,6 +4080,191 @@
       "loadFailed": "खर्च समूह लोड करने में विफल",
       "saveFailed": "खर्च समूह सहेजने में विफल",
       "deleteFailed": "खर्च समूह हटाने में विफल"
+    }
+  },
+  "access": {
+    "title": "पहुंच",
+    "intro": "साइन-इन सिस्टम (SSO) उपयोगकर्ताओं को आपके पहचान प्रदाता के साथ साइन इन करने देते हैं। खाते पहली बार लॉगिन पर बनाए जाते हैं; भूमिका और राउटर प्रदाता द्वारा भेजे गए समूहों से मिलते हैं। आप एक साथ कई सिस्टम सक्रिय रख सकते हैं।",
+    "add": "साइन-इन सिस्टम जोड़ें",
+    "readOnly": "केवल पढ़ें: बदलने के लिए आपको Settings लिखने की अनुमति चाहिए।",
+    "noPermission": "आपके पास साइन-इन सिस्टम देखने की अनुमति नहीं है।",
+    "emptyTitle": "अभी कोई साइन-इन सिस्टम नहीं",
+    "empty": "लोगों को Keycloak, Microsoft Entra ID, Google, GitHub या किसी भी OpenID Connect प्रदाता से साइन इन करने देने के लिए एक जोड़ें।",
+    "columns": {
+      "name": "नाम",
+      "type": "प्रकार",
+      "state": "स्थिति",
+      "accounts": "खाते",
+      "lastTest": "अंतिम परीक्षण"
+    },
+    "state": {
+      "enabled": "सक्रिय",
+      "disabled": "बंद"
+    },
+    "test": {
+      "never": "कभी परीक्षण नहीं हुआ",
+      "ok": "पास",
+      "failed": "विफल"
+    },
+    "edit": "संपादित करें",
+    "view": "देखें",
+    "enable": "चालू करें",
+    "disable": "बंद करें",
+    "delete": "हटाएं",
+    "close": "बंद करें",
+    "save": "सहेजें",
+    "saving": "सहेजा जा रहा है…",
+    "confirmDelete": "साइन-इन सिस्टम \"{{name}}\" हटाएं? इसके {{count}} जुड़े खाते निलंबित हो जाएंगे और वे अब साइन इन नहीं कर पाएँगे।",
+    "errors": {
+      "loadFailed": "साइन-इन सिस्टम लोड नहीं हो सके।",
+      "saveFailed": "सहेजा नहीं जा सका।",
+      "deleteFailed": "साइन-इन सिस्टम हटाया नहीं जा सका।",
+      "testFailed": "परीक्षण चलाया नहीं जा सका।"
+    },
+    "local": {
+      "title": "ईमेल और पासवर्ड से साइन इन करें",
+      "on": "चालू",
+      "off": "बंद",
+      "toggle": "केवल SSO",
+      "toggleHint": "ईमेल और पासवर्ड लॉगिन बंद करें: केवल नीचे दिए गए साइन-इन सिस्टम साइन इन कर सकेंगे।",
+      "reason": {
+        "providers": "अभी उपलब्ध नहीं: एक साइन-इन सिस्टम चालू करें और पहले उसका कनेक्शन परीक्षण चलाएँ।",
+        "accounts": "अभी उपलब्ध नहीं: एक व्यवस्थापक (जिसके पास Settings लिखने की अनुमति हो) ने सक्रिय, परीक्षण किए गए साइन-इन सिस्टम के माध्यम से साइन इन किया होना चाहिए, ताकि कोई पासवर्ड लॉगिन फिर से चालू कर सके।"
+      },
+      "recovery": "यदि पहचान प्रदाता काम करना बंद कर दे, तो उस मशीन से जहाँ सेवा चलती है पासवर्ड लॉगिन फिर से चालू करें:",
+      "confirm": "लोकल खाते अब ईमेल और पासवर्ड से साइन इन नहीं कर पाएँगे, केवल इन माध्यमों से: {{systems}}। यदि पहचान प्रदाता विफल हो जाए तो आप सेवा मशीन पर \"routerly auth local-login enable --recovery\" से पासवर्ड लॉगिन फिर से चालू कर सकते हैं। जारी रखें?",
+      "confirmLabel": "पासवर्ड लॉगिन बंद करें"
+    },
+    "group": {
+      "cloud": "क्लाउड पहचान",
+      "enterprise": "एंटरप्राइज़ और सेल्फ-होस्टेड",
+      "developer": "डेवलपर्स",
+      "standard": "मानक प्रोटोकॉल"
+    },
+    "ruleKind": {
+      "group": "IdP समूह",
+      "domain": "Google Workspace डोमेन",
+      "org": "GitHub संगठन या org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID (Azure AD) टेनेंट के वर्क अकाउंट से साइन इन करें।",
+        "register": "Microsoft Entra admin center में: App registrations › New registration, platform Web चुनें और इस पते को redirect URI के रूप में पेस्ट करें। Certificates & secrets में एक client secret बनाएं। Token configuration में groups claim (security groups) जोड़ें: नियम समूह ऑब्जेक्ट IDs से मेल खाते हैं।"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C user flow के माध्यम से ग्राहक साइन-इन।",
+        "register": "अपने B2C टेनेंट में एक वेब एप्लिकेशन रजिस्टर करें, इस पते को redirect URI के रूप में दें और एक client secret बनाएं। B2C अपने आप groups नहीं भेजता: user flow में एक custom attribute जोड़ें और उसके claim नाम को Advanced settings में दर्ज करें; इसके बिना केवल डिफ़ॉल्ट रोल लागू होगा।"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito user pool से साइन इन करें।",
+        "register": "user pool में: App integration › App client, authorization code grant चुनें और इस पते को callback URL के रूप में दें। Groups cognito:groups claim में आते हैं।"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "आपके कंपनी के डोमेन के Google खातों से साइन इन करें। व्यक्तिगत Google खाते हमेशा अस्वीकार किए जाते हैं।",
+        "register": "Google Cloud console में: APIs & Services › Credentials › OAuth client ID (Web application) चुनें, और इस पते को authorized redirect URI के रूप में पेस्ट करें। नियम खाते के Workspace डोमेन से मेल खाते हैं।"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "अपने Keycloak सर्वर के किसी realm से साइन इन करें।",
+        "register": "realm में: Clients › Create client (OpenID Connect), Client authentication को secret के लिए ऑन करें, और इस पते को Valid redirect URIs में जोड़ें। Groups भेजने के लिए mapper \"Group Membership\" जोड़ें और \"Full group path\" बंद रखें।"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta authorization server से साइन इन करें।",
+        "register": "Okta में: Applications › Create App Integration (OIDC, Web application) चुनें और इस पते को sign-in redirect URI के रूप में दें। Authorization server में एक groups claim जोड़ें (regex से फ़िल्टर) ताकि groups टोकन तक पहुँचें।"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub से साइन इन करें। नियम organizations (\"org\") और teams (\"org/team\") से मेल खाते हैं; खाते के पास सत्यापित प्राथमिक ईमेल होना चाहिए।",
+        "register": "GitHub में: Settings › Developer settings › OAuth Apps › New OAuth App चुनें, इस पते को authorization callback URL के रूप में दें, और एक client secret बनाएं। जिन Organizations ने OAuth apps पर प्रतिबंध लगाया है वे लॉगिन में दिखाई नहीं देंगी जब तक वे इस ऐप को अनुमोदित न करें।"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "कोई भी identity provider जो OpenID Connect discovery document प्रकाशित करता है।",
+        "register": "अपने प्रदाता पर एक confidential या public client रजिस्टर करें और इस पते को redirect URI दें। Groups को ID token में होना चाहिए (डिफ़ॉल्ट रूप से claim \"groups\")।"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "एक प्रदाता जो सामान्य OAuth 2.0 (कोई ID token नहीं) बोलता है: व्यक्ति की पहचान userinfo endpoint द्वारा होती है।",
+        "register": "अपने प्रदाता पर एक client रजिस्टर करें और इस पते को redirect URI दें, फिर उसके authorization, token और userinfo endpoints तथा userinfo उत्तर में फ़ील्ड के नाम दर्ज करें।"
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "सर्वर URL",
+      "realm": "Realm",
+      "domain": "Okta डोमेन",
+      "authServer": "Authorization server",
+      "allowedDomains": "अनुमत डोमेन्स",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C टेनेंट नाम",
+      "policy": "User flow (policy)",
+      "region": "AWS region",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id field",
+      "emailField": "Email field",
+      "nameField": "Name field",
+      "groupsField": "Groups field"
+    },
+    "fieldHint": {
+      "tenantId": "टेनेंट GUID, न कि \"common\" या डोमेन नाम।",
+      "allowedDomains": "कॉमा से अलग करें। केवल इन डोमेनों के Google Workspace खाते साइन इन कर सकते हैं।",
+      "idField": "userinfo उत्तर में वह फ़ील्ड जो व्यक्ति की पहचान करती है; यह कभी नहीं बदलता।",
+      "groupsField": "वैकल्पिक। इसके बिना केवल डिफ़ॉल्ट रोल लागू होगा।"
+    },
+    "form": {
+      "back": "Access पर वापस जाएँ",
+      "titleNew": "साइन-इन सिस्टम जोड़ें",
+      "titleEdit": "साइन-इन सिस्टम {{name}}",
+      "pickType": "प्रदाता प्रकार",
+      "pickTypeFirst": "पहले एक प्रदाता प्रकार चुनें।",
+      "label": "नाम",
+      "labelHint": "लॉगिन बटन पर दिखेगा, उदाहरण के लिए \"Sign in with Company SSO\".",
+      "id": "पहचानकर्ता",
+      "idHint": "छोटे अक्षर, अंक और डैश। बाद में बदला नहीं जा सकता।",
+      "lockedHint": "खाते जुड़ने पर लॉक हो जाता है। अलग identity provider कनेक्ट करने के लिए नया साइन-इन सिस्टम बनाएं।",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "संग्रहीत: इसे बनाए रखने के लिए खाली छोड़ें",
+      "secretNone": "कोई नहीं (public client, PKCE)",
+      "removeSecret": "संग्रहीत secret हटाएँ",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "यह पता localhost का उपयोग करता है, इसलिए प्रदाता लोगों को गलत जगह वापस भेजेगा। पहले सेवा का public URL सेट करें (Settings › General)।",
+      "enabled": "सक्रिय",
+      "enabledHint": "इस सिस्टम के लिए लॉगिन पेज पर एक बटन जोड़ता है।",
+      "test": "कनेक्शन परीक्षण",
+      "testing": "परीक्षण चल रहा है…",
+      "testOk": "कनेक्शन ठीक है",
+      "testFailed": "कनेक्शन विफल",
+      "testHintOidc": "प्रदाता का discovery document पढ़ता है। यह लॉगिन का प्रयास नहीं करता।",
+      "testHintOauth": "केवल जांचता है कि प्रदाता के endpoints उत्तर दे रहे हैं। यह लॉगिन का प्रयास नहीं करता।",
+      "mappings": "समूह मैपिंग",
+      "mappingsHint": {
+        "group": "किसी IdP समूह के सदस्य एक रोल और राउटर प्राप्त करते हैं। नियम इस क्रम में जाँचे जाते हैं: पहला मेल भूमिका देता है, सभी मिलकर राउटर देते हैं।",
+        "domain": "Google Workspace डोमेन के लोग भूमिका और राउटर प्राप्त करते हैं। नियम इस क्रम में जाँचे जाते हैं: पहला मेल भूमिका देता है, सभी मिलकर राउटर देते हैं।",
+        "org": "GitHub organization (\"org\") या team (\"org/team\") के सदस्य भूमिका और राउटर पाते हैं। नियम इस क्रम में जाँचे जाते हैं: पहला मेल भूमिका देता है, सभी मिलकर राउटर देते हैं।"
+      },
+      "noMappings": "कोई नियम नहीं।",
+      "addRule": "नियम जोड़ें",
+      "removeRule": "{{group}} के लिए नियम हटाएँ",
+      "role": "भूमिका",
+      "allRouters": "सभी राउटर",
+      "defaultRole": "डिफ़ॉल्ट भूमिका",
+      "defaultRoleNone": "कोई नहीं: कोई मिलान नियम न होने पर व्यक्ति को अस्वीकार करें",
+      "defaultRoleHint": "जिसका कोई मिलान नियम नहीं है, उसे हर राउटर पर यह भूमिका मिलती है; इसके बिना लॉगिन अस्वीकार कर दिया जाता है।",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "वह claim (या userinfo फ़ील्ड) जो समूहों को सूचीबद्ध करता है। टाइप के डिफ़ॉल्ट के लिए खाली छोड़ें।",
+      "scopes": "Scopes",
+      "scopesHint": "स्पेस से अलग। टाइप के डिफ़ॉल्ट के लिए खाली छोड़ें।",
+      "sessionMaxHours": "सत्र अवधि (घंटे)",
+      "sessionMaxHoursHint": "पहचान प्रदाता लॉगिन के बाद सत्र कितने समय तक नवीनीकृत हो सकता है, 1 से 720 घंटे। इसके बाद नया लॉगिन आवश्यक होगा। डिफ़ॉल्ट 12।"
     }
   }
 }

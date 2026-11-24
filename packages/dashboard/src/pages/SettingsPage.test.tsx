@@ -31,7 +31,6 @@ vi.mock('../api', () => ({
 
 // ponytail: mock SearchableSelect as a plain <select>; aria-label mirrors placeholder so
 // getByLabelText keeps working now that SearchableSelect has no id/htmlFor association.
-vi.mock('../components/SsoSettings', () => ({ SsoSettings: () => null }));
 
 vi.mock('../components/SearchableSelect', () => ({
   SearchableSelect: ({
