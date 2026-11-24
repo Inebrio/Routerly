@@ -213,7 +213,7 @@ export {
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, listedPrice,
   isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
 } from './types/config.js';
-export type { CatalogSyncSummary, SsoConfig, SsoGroupMapping } from './types/config.js';
+export type { CatalogSyncSummary } from './types/config.js';
 export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
 export { PROVIDERS } from './types/config.js';
@@ -302,3 +302,7 @@ export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './typ
 
 export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView } from './types/mcp-gateway.js';
 export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR } from './types/mcp-gateway.js';
+
+// Single sign-on catalogue (ROUT-626)
+export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIssuer, ssoOAuthEndpoints, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
+export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, LegacySsoConfig, SsoParamIssue } from './types/sso.js';

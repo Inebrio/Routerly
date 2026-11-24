@@ -19,6 +19,7 @@ export const CONFIG_PATHS = {
   experiments: join(base, 'config', 'experiments.json'),
   spendGroups: join(base, 'config', 'spend-groups.json'),
   mcpServers: join(base, 'config', 'mcp-servers.json'),
+  ssoProviders: join(base, 'config', 'sso-providers.json'),
   usage: join(base, 'data', 'usage.ndjson'),
   activity: join(base, 'data', 'activity.ndjson'),
   usageLegacyJson: join(base, 'data', 'usage.json'),

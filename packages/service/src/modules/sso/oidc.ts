@@ -19,7 +19,7 @@ export class OidcError extends Error {
 export const DISCOVERY_TIMEOUT_MS = 3_000
 const IDP_TIMEOUT_MS = 5_000
 
-async function getJson(url: string, init?: RequestInit, timeoutMs = IDP_TIMEOUT_MS): Promise<Record<string, unknown>> {
+export async function getJson(url: string, init?: RequestInit, timeoutMs = IDP_TIMEOUT_MS): Promise<Record<string, unknown>> {
   let res: Response
   try {
     res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) })
@@ -36,13 +36,14 @@ async function getJson(url: string, init?: RequestInit, timeoutMs = IDP_TIMEOUT_
   return (await res.json().catch(() => { throw new OidcError(`${new URL(url).pathname} did not return JSON`) })) as Record<string, unknown>
 }
 
-export async function discover(issuer: string, timeoutMs = DISCOVERY_TIMEOUT_MS): Promise<OidcMetadata> {
+/** `checkIssuer: false` for providers whose discovery document names the tenant by GUID (Azure AD B2C): the id_token is then checked against the document's issuer. */
+export async function discover(issuer: string, timeoutMs = DISCOVERY_TIMEOUT_MS, opts: { checkIssuer?: boolean } = {}): Promise<OidcMetadata> {
   const url = `${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`
   const m = await getJson(url, undefined, timeoutMs)
   for (const k of ['issuer', 'authorization_endpoint', 'token_endpoint', 'jwks_uri']) {
     if (typeof m[k] !== 'string') throw new OidcError(`discovery document has no ${k}`)
   }
-  if ((m['issuer'] as string).replace(/\/+$/, '') !== issuer.replace(/\/+$/, '')) throw new OidcError('issuer in the discovery document differs from the configured one')
+  if (opts.checkIssuer !== false && (m['issuer'] as string).replace(/\/+$/, '') !== issuer.replace(/\/+$/, '')) throw new OidcError('issuer in the discovery document differs from the configured one')
   return m as unknown as OidcMetadata
 }
 
@@ -51,10 +52,10 @@ export function pkcePair() {
   return { verifier, challenge: b64u(createHash('sha256').update(verifier).digest()) }
 }
 
-export function authorizationUrl(meta: OidcMetadata, p: { clientId: string; redirectUri: string; state: string; nonce: string; challenge: string }): string {
+export function authorizationUrl(meta: OidcMetadata, p: { clientId: string; redirectUri: string; state: string; nonce: string; challenge: string; scope?: string }): string {
   const u = new URL(meta.authorization_endpoint)
   u.search = new URLSearchParams({
-    response_type: 'code', client_id: p.clientId, redirect_uri: p.redirectUri, scope: 'openid email profile',
+    response_type: 'code', client_id: p.clientId, redirect_uri: p.redirectUri, scope: p.scope ?? 'openid email profile',
     state: p.state, nonce: p.nonce, code_challenge: p.challenge, code_challenge_method: 'S256',
   }).toString()
   return u.toString()

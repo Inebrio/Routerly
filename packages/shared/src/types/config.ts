@@ -3,6 +3,7 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
+import type { LegacySsoConfig } from './sso.js';
 import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
@@ -1466,39 +1467,16 @@ export interface UserConfig {
   backupCodes?: string[];
   /** Dashboard display-language preference. Absent means "never chosen". Dashboard-owned list. */
   language?: string;
-  /** Where the account comes from. Absent = local (password). `oidc` = created and kept in sync by SSO (ROUT-626). */
-  source?: 'local' | 'oidc';
-  /** OIDC `sub` claim: the intrinsic identity of an SSO account (the email is display only and may change at the IdP). */
+  /** Where the account comes from. Absent = local (password). `sso` = created and kept in sync by a sign-in system (ROUT-626); `oidc` is the old value, read only through `isSsoAccount`. */
+  source?: 'local' | 'sso' | 'oidc';
+  /** SSO accounts: the sign-in system (`SsoProvider.id`) the identity belongs to. Kept as history when the system is deleted. */
+  ssoProviderId?: string;
+  /** SSO accounts: the intrinsic identity at the IdP (OIDC `sub`, GitHub numeric id). With `ssoProviderId` it is the identity key; the email is display only. */
   externalId?: string;
-  /** SSO accounts: when the last IdP login succeeded (ISO). The session cannot be refreshed past `sso.sessionMaxHours` from here. */
+  /** SSO accounts: when the last IdP login succeeded (ISO). The session cannot be refreshed past the system's `sessionMaxHours` from here. */
   ssoLoginAt?: string;
   /** SSO accounts: set when the IdP login was refused (no mapped group). Every session and token answers 401 `account_suspended` until the next successful SSO login. */
   suspendedAt?: string;
-}
-
-/** One rule: members of the IdP group get this role and these routers (empty = every router). */
-export interface SsoGroupMapping {
-  group: string;
-  roleId: string;
-  routerIds: string[];
-}
-
-/** OIDC single sign-on (authorization code + PKCE). Stored in `settings.sso`; managed via `/api/sso/config`. */
-export interface SsoConfig {
-  enabled: boolean;
-  /** Issuer URL; `<issuer>/.well-known/openid-configuration` must be reachable. */
-  issuer: string;
-  clientId: string;
-  /** Absent = public client (PKCE only). Never returned by the API (`clientSecretSet`). */
-  clientSecret?: string;
-  /** Claim that lists the user's groups. Default `groups`. */
-  groupsClaim?: string;
-  /** Rules in order: the first matching rule gives the role, matching rules together give the routers. */
-  mappings: SsoGroupMapping[];
-  /** Role for a user whose groups match no rule. Absent = login refused (`sso_no_group`). */
-  defaultRoleId?: string;
-  /** Hours an SSO session can be refreshed after the IdP login; then a new IdP login is required. Default 12, 1-720. */
-  sessionMaxHours?: number;
 }
 
 export interface RoleConfig {
@@ -1720,8 +1698,12 @@ export interface Settings {
   usageRetention?: UsageRetentionConfig;
   /** Hours captured prompt/response text is kept in traces. Absent = 24. 0 = never stored (live side channel only). */
   traceContentRetentionHours?: number;
-  /** OIDC single sign-on (ROUT-626). */
-  sso?: SsoConfig;
+  /** Old single OIDC config: read only by the migration to `sso-providers.json` (ROUT-626), then removed. */
+  sso?: LegacySsoConfig;
+  /** `disabled` = only single sign-on can log in (ROUT-626). Absent = `enabled`. */
+  localLogin?: 'enabled' | 'disabled';
+  /** Set by `routerly auth local-login enable --recovery`; the service records it in the audit log and clears it. */
+  localLoginRecoveredAt?: string;
 }
 
 /** Retention/rotation policy for the usage history (RTR-06). Both knobs optional and independent. */
