@@ -539,6 +539,9 @@ Examples:
   # Ollama local model (no API key, no cost)
   routerly model add --id llama3 --provider ollama --input-price 0 --output-price 0
 
+  # OmniRoute alias (list them: routerly connections models <connection>)
+  routerly model add --id omniroute/auto/best-coding --provider omniroute --connection omniroute --input-price 0 --output-price 0
+
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
   routerly model add --id jev-latest --provider typesafe --api-key <key>
 
@@ -618,6 +621,7 @@ Examples:
         gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/',
         ollama: 'http://localhost:11434/v1',
         typesafe: 'https://api.typesafe.ai/v1',
+        omniroute: 'http://localhost:20128/v1',
         'azure-openai': '',
         bedrock: '',
         vertex: '',

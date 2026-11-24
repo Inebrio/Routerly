@@ -12,6 +12,7 @@ vi.mock('../api', () => ({
   deleteModel: vi.fn(),
   testModel: vi.fn(),
   getProviderHealth: vi.fn(),
+  getUsage: vi.fn(),
   syncConnection: vi.fn(),
   setModelsEnabled: vi.fn(),
   runModelConformance: vi.fn(),
@@ -42,7 +43,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 
 import { ConnectionsPage } from './ConnectionsPage';
 import { ConnectionDetailPage } from './ConnectionDetailPage';
-import { getConnectionModels, getConnectionCatalog, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, syncConnection, setModelsEnabled, deleteModel, runModelConformance } from '../api';
+import { getConnectionModels, getConnectionCatalog, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModel, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -55,6 +56,7 @@ const mockSyncConnection = vi.mocked(syncConnection as (id: string) => Promise<u
 const mockSetEnabled = vi.mocked(setModelsEnabled as (...a: unknown[]) => Promise<unknown>);
 const mockDeleteModel = vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>);
 const mockConformance = vi.mocked(runModelConformance as (...a: unknown[]) => Promise<unknown>);
+const mockGetUsage = vi.mocked(getUsage as (...a: unknown[]) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
 
 const asRole = (perms: string[] | 'all') => mockUseAuth.mockReturnValue({
@@ -84,6 +86,7 @@ beforeEach(() => {
   mockGetModels.mockResolvedValue([]);
   mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }] }, custom: { endpoint: '', models: [] } });
   mockGetHealth.mockResolvedValue({ providers: [] });
+  mockGetUsage.mockResolvedValue({ byModel: {} });
   mockDeleteConnection.mockResolvedValue(undefined);
   asRole('all');
 });
@@ -131,11 +134,35 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
   it('primary actions are visible buttons or links to dedicated pages', async () => {
     renderList();
     expect((await screen.findByRole('link', { name: 'Edit My OpenAI' })).getAttribute('href')).toBe('/dashboard/connections/c1/edit');
-    expect(screen.getByRole('link', { name: 'Models My OpenAI' }).getAttribute('href')).toBe('/dashboard/connections/c1');
     expect(screen.getByRole('link', { name: /Add connection/i }).getAttribute('href')).toBe('/dashboard/connections/new');
     expect(screen.getByRole('button', { name: 'Disable connection My OpenAI' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Enable connection Off one' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Remove My OpenAI' })).not.toBeNull();
+  });
+
+  it('ROUT-861: standard table with headers, row click and Enter open the connection, sorting, monthly usage', async () => {
+    mockGetUsage.mockResolvedValue({ byModel: { a: { calls: 5 }, b: { calls: 7 } } });
+    renderList();
+    await screen.findByRole('link', { name: 'My OpenAI' });
+    const heads = Array.from(document.querySelectorAll('table')[0]!.querySelectorAll('th')).map(h => h.textContent);
+    expect(heads).toEqual(['Name', 'Type', 'Endpoint', 'Models', 'Usage', 'Status', '']);
+    const row = screen.getByRole('link', { name: 'My OpenAI' }).closest('tr') as HTMLElement;
+    await waitFor(() => expect(within(row).getByText('12')).not.toBeNull());
+    await userEvent.click(row);
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1');
+    mockNavigate.mockClear();
+    row.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1');
+    // an action in the row does not open it
+    mockNavigate.mockClear();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove My OpenAI' }));
+    expect(mockNavigate).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Cancel'));
+    // sort by name descending
+    await userEvent.click(within(document.querySelectorAll('table')[0] as HTMLElement).getByRole('columnheader', { name: 'Name' }));
+    const names = () => within(document.querySelectorAll('table')[0] as HTMLElement).getAllByRole('row').slice(1).map(r => within(r).getAllByRole('link')[0]?.textContent);
+    expect(names()).toEqual(['Off one', 'My OpenAI']);
   });
 
   it('enables/disables a connection from the row', async () => {

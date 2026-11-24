@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Zatím nebyla provedena žádná kontrola aktualizací.",
       "updateCheckDisabled": "Kontrola aktualizací je na této instanci zakázaná.",
-      "updateCheckFailed": "Kontrola aktualizací selhala: {{error}}",
+      "noReleaseChannel": "Tato instalace nesleduje žádný kanál vydání: není co kontrolovat. Vyberte výše kanál, abyste dostávali aktualizace.",
+      "chooseChannel": "Vybrat kanál",
+      "retry": "Zkusit znovu",
+      "releasesUnavailable": "Seznam verzí není k dispozici: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Pro kanál „{{channel}}“ zatím nebylo zveřejněno žádné vydání.",
+        "rate_limited": "Byl dosažen limit požadavků GitHubu. Zkuste to znovu za několik minut.",
+        "network": "GitHub není dostupný. Zkontrolujte připojení a zkuste to znovu."
+      },
       "checkForUpdates": "Zkontrolovat aktualizace",
       "checking": "Kontroluje se…",
       "updateTo": "Aktualizovat na v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Povoleno: {{count}}",
+        "enabled_other": "Povoleno: {{count}}",
+        "newToEnable": "Nových k povolení: {{count}}",
+        "newToEnable_other": "Nových k povolení: {{count}}"
       },
       "sync": {
         "done": "{{label}} synchronizováno: {{added}} přidáno, {{unavailable}} nedostupné, {{restored}} obnovené, {{skipped}} přeskočené.",
         "catalogUnavailable": "{{label}}: katalog není momentálně dostupný, nic se nezměnilo.",
         "failed": "Synchronizace katalogu selhala"
       },
-      "disableConfirm": "Zakázat připojení \"{{label}}\"? Všechny jeho modely přestanou být používány routery a bránou dokud je znovu nepovolíte. Modely, přihlašovací údaje a nastavení zůstanou zachovány. Routery bez jiného kandidáta odpoví chybou."
+      "disableConfirm": "Zakázat připojení \"{{label}}\"? Všechny jeho modely přestanou být používány routery a bránou dokud je znovu nepovolíte. Modely, přihlašovací údaje a nastavení zůstanou zachovány. Routery bez jiného kandidáta odpoví chybou.",
+      "columns": {
+        "modelsHint": "Celkem modelů, kolik je povoleno a kolik nových čeká na povolení.",
+        "usageHint": "Požadavky přijaté modely tohoto připojení od začátku aktuálního měsíce."
+      }
     },
     "form": {
       "backToConnections": "Zpět na Připojení",
@@ -2607,7 +2623,8 @@
         "cache": "Mezipaměť $/1M",
         "context": "Velikost kontextu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Koncový bod"
       },
       "actions": {
         "test": "Test",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} model)",
-        "total_other": "({{count}} modelů)"
+        "total_other": "({{count}} modelů)",
+        "previous": "← Předchozí",
+        "next": "Další →",
+        "pageOf": "Stránka {{page}} z {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Nejsou nastaveny žádné modely.",

@@ -6,7 +6,7 @@ sidebar_position: 6
 
 # Use OmniRoute as an upstream
 
-[OmniRoute](https://omniroute.online) is an open-source gateway that exposes many model providers behind one OpenAI-compatible endpoint. Routerly treats it as a source of models, like any other OpenAI-compatible provider: you register it as a `custom` connection, and routing, budgets, guardrails, roles and usage reporting apply to its models as usual.
+[OmniRoute](https://omniroute.online) is an open-source gateway that exposes many model providers behind one OpenAI-compatible endpoint. Routerly treats it as a source of models, like any other OpenAI-compatible provider: you register it as an `omniroute` connection (provider **OmniRoute** in the list), and routing, budgets, guardrails, roles and usage reporting apply to its models as usual.
 
 ## Prerequisites
 
@@ -19,13 +19,14 @@ sidebar_position: 6
 CLI:
 
 ```bash
-routerly connections add --provider-id custom --provider-name omniroute --label "OmniRoute" \
-  --endpoint http://localhost:20128/v1 --api-key "$OMNIROUTE_KEY"
+routerly connections add --provider-id omniroute --label "OmniRoute" --api-key "$OMNIROUTE_KEY"
 ```
 
-Dashboard: **Connections › Add**, provider **Custom**, provider name `omniroute`, the endpoint above and the API key. Then use **Test** on the connection.
+The endpoint defaults to `http://localhost:20128/v1`; pass `--endpoint` for another address. The key is optional if your instance runs without authentication.
 
-Models created on this connection get the `omniroute/` ID prefix (for example `omniroute/auto`); the part after the prefix is the model id OmniRoute receives.
+Dashboard: **Connections › Add**, provider **OmniRoute** (under Self-hosted). The endpoint is filled in, edit it if needed, then add the API key. Then use **Test** on the connection.
+
+Models created on this connection get the `omniroute/` ID prefix (for example `omniroute/auto` or `omniroute/auto/best-coding`); the part after the prefix is the model id OmniRoute receives. If the id is taken (a second OmniRoute connection), the form proposes `omniroute/auto_1`. Connections created earlier as `custom` with provider name `omniroute` keep working unchanged.
 
 ## Add models
 
@@ -35,10 +36,10 @@ List what OmniRoute offers, then register the models you want to route to. Route
 routerly connections models omniroute
 ```
 
-In the dashboard, **Models › Add**, provider **Custom**, **Preconfigured**, your connection: the **Model** field is a searchable list of the same models.
+In the dashboard, **Models › Add**, provider **OmniRoute**, **Preconfigured**, your connection: the **Model** field is a searchable list of the same models.
 
 ```bash
-routerly model add --id omniroute/auto --provider custom --connection omniroute \
+routerly model add --id omniroute/auto --provider omniroute --connection omniroute \
   --input-price 0 --output-price 0
 ```
 

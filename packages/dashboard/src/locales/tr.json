@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Henüz hiçbir güncelleme kontrolü yapılmadı.",
       "updateCheckDisabled": "Güncelleme kontrolü bu örnekte devre dışı.",
-      "updateCheckFailed": "Güncelleme kontrolü başarısız oldu: {{error}}",
+      "noReleaseChannel": "Bu kurulum herhangi bir sürüm kanalını izlemiyor: kontrol edilecek güncelleme yok. Güncelleme almak için yukarıdan bir kanal seçin.",
+      "chooseChannel": "Kanal seçin",
+      "retry": "Yeniden Dene",
+      "releasesUnavailable": "Sürüm listesi kullanılamıyor: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "\"{{channel}}\" kanalı için henüz yayımlanmış bir sürüm yok.",
+        "rate_limited": "GitHub istek sınırına ulaşıldı. Birkaç dakika sonra tekrar deneyin.",
+        "network": "GitHub'a ulaşılamıyor. Bağlantıyı kontrol edip tekrar deneyin."
+      },
       "checkForUpdates": "Güncellemeleri denetle",
       "checking": "Denetleniyor…",
       "updateTo": "v{{version}} olarak güncelle",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Etkin: {{count}}",
+        "enabled_other": "Etkin: {{count}}",
+        "newToEnable": "Etkinleştirilecek yeni: {{count}}",
+        "newToEnable_other": "Etkinleştirilecek yeni: {{count}}"
       },
       "sync": {
         "done": "{{label}} eşitlendi: {{added}} eklendi, {{unavailable}} kullanılamıyor, {{restored}} geri yüklenmiş, {{skipped}} atlanmış.",
         "catalogUnavailable": "{{label}}: katalog şu anda mevcut değil, değişiklik yapılmadı.",
         "failed": "Katalog senkronizasyonu başarısız oldu"
       },
-      "disableConfirm": "\"{{label}}\" bağlantısı devre dışı bırakılsın mı? Tüm modelleri, tekrar etkinleştirilene kadar yönlendiriciler ve geçit tarafından kullanılmaz. Modeller, kimlik bilgileri ve ayarlar saklanır. Başka aday modeli olmayan yönlendiriciler hata ile yanıt verir."
+      "disableConfirm": "\"{{label}}\" bağlantısı devre dışı bırakılsın mı? Tüm modelleri, tekrar etkinleştirilene kadar yönlendiriciler ve geçit tarafından kullanılmaz. Modeller, kimlik bilgileri ve ayarlar saklanır. Başka aday modeli olmayan yönlendiriciler hata ile yanıt verir.",
+      "columns": {
+        "modelsHint": "Toplam model sayısı, kaçının etkin olduğu ve kaç yeni modelin etkinleştirilmeyi beklediği.",
+        "usageHint": "Bu bağlantının modellerinin geçerli ayın başından beri aldığı istekler."
+      }
     },
     "form": {
       "backToConnections": "Bağlantılara Geri Dön",
@@ -2607,7 +2623,8 @@
         "cache": "Önbellek $/1M",
         "context": "Bağlam Boyutu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Uç Nokta"
       },
       "actions": {
         "test": "Test",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} model)",
-        "total_other": "({{count}} modeller)"
+        "total_other": "({{count}} modeller)",
+        "previous": "← Önceki",
+        "next": "Sonraki →",
+        "pageOf": "Sayfa {{page}} / {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Hiçbir model yapılandırılmadı.",

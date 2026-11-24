@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "अभी तक कोई अपडेट जांच नहीं की गई।",
       "updateCheckDisabled": "इस इंस्टेंस पर अपडेट जांच अक्षम है।",
-      "updateCheckFailed": "अपडेट जांच विफल: {{error}}",
+      "noReleaseChannel": "यह इंस्टॉलेशन किसी रिलीज़ चैनल को फ़ॉलो नहीं करता: जाँचने के लिए कोई अपडेट नहीं है। अपडेट पाने के लिए ऊपर से कोई चैनल चुनें।",
+      "chooseChannel": "चैनल चुनें",
+      "retry": "पुनः प्रयास करें",
+      "releasesUnavailable": "संस्करण सूची उपलब्ध नहीं है: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "चैनल \"{{channel}}\" के लिए अभी तक कोई रिलीज़ प्रकाशित नहीं हुई है।",
+        "rate_limited": "GitHub अनुरोध सीमा पूरी हो गई है। कुछ मिनट बाद फिर कोशिश करें।",
+        "network": "GitHub तक पहुँचा नहीं जा सका। कनेक्शन जाँचें और फिर कोशिश करें।"
+      },
       "checkForUpdates": "अपडेट के लिए जांचें",
       "checking": "जांच हो रही है...",
       "updateTo": "v{{version}} को अपडेट करें",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "सक्षम: {{count}}",
+        "enabled_other": "सक्षम: {{count}}",
+        "newToEnable": "सक्षम करने के लिए नए: {{count}}",
+        "newToEnable_other": "सक्षम करने के लिए नए: {{count}}"
       },
       "sync": {
         "done": "{{label}} सिंक हो गया: {{added}} जोड़े गए, {{unavailable}} अनुपलब्ध, {{restored}} पुनर्स्थापित, {{skipped}} छोड़ दिए गए।",
         "catalogUnavailable": "{{label}}: कैटलॉग फिलहाल उपलब्ध नहीं है, कुछ नहीं बदला।",
         "failed": "कैटलॉग सिंक विफल"
       },
-      "disableConfirm": "\"{{label}}\" कनेक्शन अक्षम करें? इसके सभी मॉडल राउटर और गेटवे द्वारा तब तक उपयोग नहीं किए जाएंगे जब तक आप इसे फिर से सक्षम न करें। मॉडल, क्रेडेंशियल और सेटिंग्स सुरक्षित रहती हैं। बिना दूसरे उम्मीदवार वाले राउटर एक त्रुटि के साथ जवाब देंगे।"
+      "disableConfirm": "\"{{label}}\" कनेक्शन अक्षम करें? इसके सभी मॉडल राउटर और गेटवे द्वारा तब तक उपयोग नहीं किए जाएंगे जब तक आप इसे फिर से सक्षम न करें। मॉडल, क्रेडेंशियल और सेटिंग्स सुरक्षित रहती हैं। बिना दूसरे उम्मीदवार वाले राउटर एक त्रुटि के साथ जवाब देंगे।",
+      "columns": {
+        "modelsHint": "कुल मॉडल, कितने सक्षम हैं और कितने नए सक्षम होने की प्रतीक्षा में हैं।",
+        "usageHint": "चालू माह की शुरुआत से इस कनेक्शन के मॉडलों को मिले अनुरोध।"
+      }
     },
     "form": {
       "backToConnections": "कनेक्शन पर वापस जाएं",
@@ -2607,7 +2623,8 @@
         "cache": "कैश $/1M",
         "context": "संदर्भ आकार",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "एंडपॉइंट"
       },
       "actions": {
         "test": "परीक्षण",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} मॉडल)",
-        "total_other": "({{count}} मॉडल)"
+        "total_other": "({{count}} मॉडल)",
+        "previous": "← पिछला",
+        "next": "अगला →",
+        "pageOf": "पृष्ठ {{page}} का {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "कोई मॉडल कॉन्फ़िगर नहीं किए गए।",

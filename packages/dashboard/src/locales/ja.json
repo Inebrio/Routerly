@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "更新確認がまだ実行されていません。",
       "updateCheckDisabled": "このインスタンスでは更新チェックが無効になっています。",
-      "updateCheckFailed": "更新チェックに失敗しました：{{error}}",
+      "noReleaseChannel": "このインストールはリリースチャネルに従っていないため、確認する更新はありません。更新を受け取るには、上でチャネルを選択してください。",
+      "chooseChannel": "チャネルを選択",
+      "retry": "再試行",
+      "releasesUnavailable": "バージョン一覧を取得できません: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "チャネル「{{channel}}」にはまだリリースが公開されていません。",
+        "rate_limited": "GitHub のリクエスト上限に達しました。数分後にもう一度お試しください。",
+        "network": "GitHub に接続できません。接続を確認して、もう一度お試しください。"
+      },
       "checkForUpdates": "更新を確認",
       "checking": "確認中...",
       "updateTo": "v{{version}}に更新",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "有効: {{count}}",
+        "enabled_other": "有効: {{count}}",
+        "newToEnable": "有効化待ちの新規: {{count}}",
+        "newToEnable_other": "有効化待ちの新規: {{count}}"
       },
       "sync": {
         "done": "{{label}} が同期されました: 追加 {{added}}、利用不可 {{unavailable}}、復元 {{restored}}、スキップ {{skipped}}。",
         "catalogUnavailable": "{{label}}: カタログは現在利用できません。変更はありません。",
         "failed": "カタログ同期に失敗しました"
       },
-      "disableConfirm": "\"{{label}}\"接続を無効にしますか？ すべてのモデルは、再度有効にするまでルーターとゲートウェイで使用されなくなります。モデル、資格情報、設定は保持されます。他に候補がないルーターはエラーで応答します。"
+      "disableConfirm": "\"{{label}}\"接続を無効にしますか？ すべてのモデルは、再度有効にするまでルーターとゲートウェイで使用されなくなります。モデル、資格情報、設定は保持されます。他に候補がないルーターはエラーで応答します。",
+      "columns": {
+        "modelsHint": "モデルの総数、有効な数、有効化待ちの新規モデル数。",
+        "usageHint": "今月初めからこの接続のモデルが受けたリクエスト数。"
+      }
     },
     "form": {
       "backToConnections": "接続に戻る",
@@ -2607,7 +2623,8 @@
         "cache": "キャッシュ $/1M",
         "context": "コンテキストサイズ",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "エンドポイント"
       },
       "actions": {
         "test": "テスト",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}}モデル)",
-        "total_other": "({{count}}モデル)"
+        "total_other": "({{count}}モデル)",
+        "previous": "← 前へ",
+        "next": "次へ →",
+        "pageOf": "ページ{{page}}/{{totalPages}}"
       },
       "health": {
         "emptyNoModels": "構成されたモデルがありません。",

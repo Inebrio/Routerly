@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Kuchukuza kuboreshwa hakutengenezwa bado.",
       "updateCheckDisabled": "Uhakiki wa sasisho umezimwa kwenye toleo hili.",
-      "updateCheckFailed": "Uhakiki wa sasisho ulifeli: {{error}}",
+      "noReleaseChannel": "Usakinishaji huu haufuati chaneli yoyote ya matoleo: hakuna masasisho ya kukagua. Chagua chaneli hapo juu ili kupokea masasisho.",
+      "chooseChannel": "Chagua chaneli",
+      "retry": "Jaribio Tena",
+      "releasesUnavailable": "Orodha ya matoleo haipatikani: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Bado hakuna toleo lililochapishwa kwa chaneli \"{{channel}}\".",
+        "rate_limited": "Kikomo cha maombi ya GitHub kimefikiwa. Jaribu tena baada ya dakika chache.",
+        "network": "Haiwezekani kufikia GitHub. Kagua muunganisho kisha ujaribu tena."
+      },
       "checkForUpdates": "Kuchukuza kwa kuboreshwa",
       "checking": "Inakuchukuza…",
       "updateTo": "Kuboreshwa kuwa v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Zilizowezeshwa: {{count}}",
+        "enabled_other": "Zilizowezeshwa: {{count}}",
+        "newToEnable": "Mpya za kuwezesha: {{count}}",
+        "newToEnable_other": "Mpya za kuwezesha: {{count}}"
       },
       "sync": {
         "done": "{{label}} imesasishwa: {{added}} imeongezwa, {{unavailable}} haipatikani, {{restored}} imerejeshwa, {{skipped}} ilirukwa.",
         "catalogUnavailable": "{{label}}: katalogi haipatikani kwa sasa, hakuna kilichobadilika.",
         "failed": "Usasishaji wa katalogi umefanikiwa"
       },
-      "disableConfirm": "Zima muunganisho \"{{label}}\"? Mifano yake yote haitatumika tena na Routerly na lango mpaka utaizima tena. Mifano, sifa, na mipangilio vinahifadhiwa. Router zisizo na wagombea wengine zitaleta kosa."
+      "disableConfirm": "Zima muunganisho \"{{label}}\"? Mifano yake yote haitatumika tena na Routerly na lango mpaka utaizima tena. Mifano, sifa, na mipangilio vinahifadhiwa. Router zisizo na wagombea wengine zitaleta kosa.",
+      "columns": {
+        "modelsHint": "Jumla ya miundo, ingapi imewezeshwa na ingapi mipya inasubiri kuwezeshwa.",
+        "usageHint": "Maombi yaliyopokelewa na miundo ya muunganisho huu tangu mwanzo wa mwezi huu."
+      }
     },
     "form": {
       "backToConnections": "Kurudi kwenye Muunganisho",
@@ -2607,7 +2623,8 @@
         "cache": "Kache $/1M",
         "context": "Ukubwa wa Muktadha",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Ncha"
       },
       "actions": {
         "test": "Jaribio",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} modeli)",
-        "total_other": "({{count}} modeli)"
+        "total_other": "({{count}} modeli)",
+        "previous": "← Ililopita",
+        "next": "Ijayo →",
+        "pageOf": "Ukurasa {{page}} wa {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Hakuna modeli iliyosanidiwa.",

@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Hələ yenilənmə yoxlanılmayıb.",
       "updateCheckDisabled": "Bu nümunədə yeniləmə yoxlaması deaktiv edilib.",
-      "updateCheckFailed": "Yeniləmə yoxlaması uğursuz oldu: {{error}}",
+      "noReleaseChannel": "Bu quraşdırma heç bir buraxılış kanalını izləmir: yoxlanacaq yeniləmə yoxdur. Yeniləmələri almaq üçün yuxarıdan kanal seçin.",
+      "chooseChannel": "Kanal seçin",
+      "retry": "Yenidən cəhd et",
+      "releasesUnavailable": "Versiya siyahısı əlçatan deyil: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "\"{{channel}}\" kanalı üçün hələ heç bir buraxılış dərc olunmayıb.",
+        "rate_limited": "GitHub sorğu limitinə çatıldı. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
+        "network": "GitHub-a qoşulmaq mümkün deyil. Bağlantını yoxlayıb yenidən cəhd edin."
+      },
       "checkForUpdates": "Yenilənmələri yoxla",
       "checking": "Yoxlanılır…",
       "updateTo": "v{{version}}-ə yenilə",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktiv: {{count}}",
+        "enabled_other": "Aktiv: {{count}}",
+        "newToEnable": "Aktivləşdirilməli yeni: {{count}}",
+        "newToEnable_other": "Aktivləşdirilməli yeni: {{count}}"
       },
       "sync": {
         "done": "{{label}} sinxronlaşdırıldı: {{added}} əlavə edildi, {{unavailable}} əlçatmaz, {{restored}} bərpa edildi, {{skipped}} keçildi.",
         "catalogUnavailable": "{{label}}: kataloq indi əlçatmazdır, heç nə dəyişmədi.",
         "failed": "Kataloq sinxronizasiyası uğursuz oldu"
       },
-      "disableConfirm": "\"{{label}}\" əlaqəsini söndürmək istəyirsiniz? Bütün modelləri yenidən aktivləşdirənə qədər routerlər və qapı vasitəsilə istifadə olunmayacaq. Modellər, etimadnamələr və parametrlər saxlanılır. Digər namizəd olmayan routerlər cavab olaraq səhv verəcək."
+      "disableConfirm": "\"{{label}}\" əlaqəsini söndürmək istəyirsiniz? Bütün modelləri yenidən aktivləşdirənə qədər routerlər və qapı vasitəsilə istifadə olunmayacaq. Modellər, etimadnamələr və parametrlər saxlanılır. Digər namizəd olmayan routerlər cavab olaraq səhv verəcək.",
+      "columns": {
+        "modelsHint": "Ümumi model sayı, aktiv olanlar və aktivləşdirilməyi gözləyən yenilər.",
+        "usageHint": "Bu bağlantının modellərinin cari ayın əvvəlindən aldığı sorğuların sayı."
+      }
     },
     "form": {
       "backToConnections": "Bağlantılara qayıt",
@@ -2607,7 +2623,8 @@
         "cache": "Keş $/1M",
         "context": "Kontekst Ölçüsü",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Sına",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "(cəmi {{count}} model)",
-        "total_other": "(cəmi {{count}} model)"
+        "total_other": "(cəmi {{count}} model)",
+        "previous": "← Əvvəlki",
+        "next": "Növbəti →",
+        "pageOf": "Səhifə {{page}} / {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Model konfiqurasiya edilməyib.",

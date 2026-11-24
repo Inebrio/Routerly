@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Nicio verificare de actualizare efectuată încă.",
       "updateCheckDisabled": "Verificarea actualizărilor este dezactivată pe această instanță.",
-      "updateCheckFailed": "Verificarea actualizărilor a eșuat: {{error}}",
+      "noReleaseChannel": "Această instalare nu urmează niciun canal de lansare: nu există actualizări de verificat. Alege mai sus un canal pentru a primi actualizări.",
+      "chooseChannel": "Alege un canal",
+      "retry": "Reîncearcă",
+      "releasesUnavailable": "Lista versiunilor nu este disponibilă: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Pentru canalul „{{channel}}” nu a fost publicată încă nicio versiune.",
+        "rate_limited": "S-a atins limita de cereri GitHub. Încearcă din nou peste câteva minute.",
+        "network": "Nu se poate contacta GitHub. Verifică conexiunea și încearcă din nou."
+      },
       "checkForUpdates": "Caută actualizări",
       "checking": "Se verifică…",
       "updateTo": "Actualizează la v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Activate: {{count}}",
+        "enabled_other": "Activate: {{count}}",
+        "newToEnable": "Noi de activat: {{count}}",
+        "newToEnable_other": "Noi de activat: {{count}}"
       },
       "sync": {
         "done": "{{label}} sincronizat: {{added}} adăugate, {{unavailable}} indisponibile, {{restored}} restaurate, {{skipped}} sărite.",
         "catalogUnavailable": "{{label}}: catalogul nu este disponibil momentan, nimic nu s-a schimbat.",
         "failed": "Sincronizare catalog eșuată"
       },
-      "disableConfirm": "Dezactivezi conexiunea \"{{label}}\"? Toate modelele sale nu vor mai fi folosite de routere și gateway până când o vei activa din nou. Modelele, acreditările și setările sunt păstrate. Routerele fără alți candidați vor răspunde cu o eroare."
+      "disableConfirm": "Dezactivezi conexiunea \"{{label}}\"? Toate modelele sale nu vor mai fi folosite de routere și gateway până când o vei activa din nou. Modelele, acreditările și setările sunt păstrate. Routerele fără alți candidați vor răspunde cu o eroare.",
+      "columns": {
+        "modelsHint": "Numărul total de modele, câte sunt activate și câte noi așteaptă activarea.",
+        "usageHint": "Cereri primite de modelele acestei conexiuni de la începutul lunii curente."
+      }
     },
     "form": {
       "backToConnections": "Înapoi la conexiuni",
@@ -2607,7 +2623,8 @@
         "cache": "Cache $/1M",
         "context": "Dimensiune context",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Punct terminal"
       },
       "actions": {
         "test": "Test",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} model)",
-        "total_other": "({{count}} modele)"
+        "total_other": "({{count}} modele)",
+        "previous": "← Anterior",
+        "next": "Următor →",
+        "pageOf": "Pagina {{page}} din {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Niciun model configurat.",

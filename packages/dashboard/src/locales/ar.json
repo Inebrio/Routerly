@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "لم يتم إجراء أي فحص للتحديثات بعد.",
       "updateCheckDisabled": "تم تعطيل فحص التحديثات على هذه النسخة.",
-      "updateCheckFailed": "فشل فحص التحديث: {{error}}",
+      "noReleaseChannel": "هذا التثبيت لا يتبع قناة إصدارات: لا توجد تحديثات للتحقق منها. اختر قناة أعلاه لتلقي التحديثات.",
+      "chooseChannel": "اختر قناة",
+      "retry": "إعادة المحاولة",
+      "releasesUnavailable": "قائمة الإصدارات غير متاحة: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "لم يُنشر أي إصدار للقناة «{{channel}}» بعد.",
+        "rate_limited": "تم بلوغ حد طلبات GitHub. حاول مرة أخرى بعد بضع دقائق.",
+        "network": "تعذّر الوصول إلى GitHub. تحقق من الاتصال وحاول مرة أخرى."
+      },
       "checkForUpdates": "التحقق من التحديثات",
       "checking": "جارٍ التحقق…",
       "updateTo": "التحديث إلى v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "المفعّلة: {{count}}",
+        "enabled_other": "المفعّلة: {{count}}",
+        "newToEnable": "جديدة للتفعيل: {{count}}",
+        "newToEnable_other": "جديدة للتفعيل: {{count}}"
       },
       "sync": {
         "done": "{{label}} تمت المزامنة: {{added}} مضاف، {{unavailable}} غير متوفر، {{restored}} مستعاد، {{skipped}} تم تخطيه.",
         "catalogUnavailable": "{{label}}: الكتالوج غير متاح الآن، لم يتم تغيير شيء.",
         "failed": "فشل مزامنة الكتالوج"
       },
-      "disableConfirm": "هل تريد تعطيل الاتصال \"{{label}}\"؟ جميع نماذجه تتوقف عن الاستخدام بواسطة أجهزة التوجيه والبوابة حتى تقوم بتمكينه مرة أخرى. يتم الاحتفاظ بالنماذج والبيانات الاعتمادية والإعدادات. سترد أجهزة التوجيه التي لا تحتوي على مرشح آخر بخطأ."
+      "disableConfirm": "هل تريد تعطيل الاتصال \"{{label}}\"؟ جميع نماذجه تتوقف عن الاستخدام بواسطة أجهزة التوجيه والبوابة حتى تقوم بتمكينه مرة أخرى. يتم الاحتفاظ بالنماذج والبيانات الاعتمادية والإعدادات. سترد أجهزة التوجيه التي لا تحتوي على مرشح آخر بخطأ.",
+      "columns": {
+        "modelsHint": "إجمالي النماذج، عدد المفعّلة، وعدد الجديدة التي تنتظر التفعيل.",
+        "usageHint": "عدد الطلبات التي تلقتها نماذج هذا الاتصال منذ بداية الشهر الحالي."
+      }
     },
     "form": {
       "backToConnections": "العودة إلى الاتصالات",
@@ -2607,7 +2623,8 @@
         "cache": "الذاكرة المؤقتة $/مليون",
         "context": "حجم السياق",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "نقطة النهاية"
       },
       "actions": {
         "test": "اختبار",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} نموذج)",
-        "total_other": "({{count}} نماذج)"
+        "total_other": "({{count}} نماذج)",
+        "previous": "→ السابق",
+        "next": "التالي ←",
+        "pageOf": "صفحة {{page}} من {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "لا توجد نماذج مُعدّة.",

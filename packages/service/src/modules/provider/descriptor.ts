@@ -222,6 +222,17 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'omniroute',
+  value: {
+    id: 'omniroute',
+    label: 'OmniRoute',
+    protocol: 'openai',
+    supportLevel: 'compatible',
+    nativeCapabilities: {},
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'openai-oauth',
   value: {
     id: 'openai-oauth',

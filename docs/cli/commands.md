@@ -3699,7 +3699,7 @@ routerly update check [--json]
 |--------|-------------|
 | `--json` | Print output as JSON for scripting |
 
-Prints the current version, the latest version available on the active channel, and when the last check was performed. Exit code `0` when the check completes. When update checking is disabled on the instance or the check fails (network error, rate limit), the reason is printed to stderr and the exit code is `1`; with `--json` the full JSON is printed and the exit code is also `1` for `disabled` or `error` (the `status` field tells which). A missing channel pointer (GitHub answers 404 or 403) and an unreachable GitHub each get a single clear message.
+Prints the current version, the latest version available on the active channel, and when the last check was performed. Exit code `0` when the check completes. When update checking is disabled on the instance or the check fails (network error, rate limit), the reason is printed to stderr and the exit code is `1`; with `--json` the full JSON is printed and the exit code is also `1` for `disabled` or `error` (the `status` field tells which). A missing channel pointer (`channel_not_found`), the GitHub request limit (`rate_limited`) and an unreachable GitHub (`network`) each get a single clear message, and `--json` carries the same `errorCode`. When the configured channel is not a release channel (for example `custom` from a local build) the status is `no_channel`: nothing is checked, the exit code is `0`, and the message asks you to pick a channel with `routerly update channel <name>`.
 
 ```bash
 routerly update check

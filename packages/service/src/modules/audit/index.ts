@@ -9,7 +9,7 @@ import { logAudit } from './logger.js';
  * container.
  */
 export const auditModule = defineModule({
-  manifest: { id: 'audit', version: '0.6.0', dependsOn: { config: '^0.6.0' } },
+  manifest: { id: 'audit', version: '0.6.1', dependsOn: { config: '^0.6.1' } },
   register({ container }) {
     container.register(AUDIT, { logAudit });
   },

@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "No update check performed yet.",
       "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "noReleaseChannel": "This installation does not follow a release channel: there are no updates to check. Pick a channel above to receive updates.",
+      "chooseChannel": "Choose a channel",
+      "retry": "Retry",
+      "releasesUnavailable": "Version list unavailable: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "No release is published for channel \"{{channel}}\" yet.",
+        "rate_limited": "GitHub request limit reached. Try again in a few minutes.",
+        "network": "Cannot reach GitHub. Check the connection and try again."
+      },
       "checkForUpdates": "Check for updates",
       "checking": "Checking…",
       "updateTo": "Update to v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "{{count}} enabled",
+        "enabled_other": "{{count}} enabled",
+        "newToEnable": "{{count}} new to enable",
+        "newToEnable_other": "{{count}} new to enable"
       },
       "sync": {
         "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
         "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
         "failed": "Catalog sync failed"
       },
-      "disableConfirm": "Disable connection \"{{label}}\"? All its models stop being used by routers and the gateway until you enable it again. Models, credentials and settings are kept. Routers with no other candidate will answer with an error."
+      "disableConfirm": "Disable connection \"{{label}}\"? All its models stop being used by routers and the gateway until you enable it again. Models, credentials and settings are kept. Routers with no other candidate will answer with an error.",
+      "columns": {
+        "modelsHint": "Total models, how many are enabled and how many new ones wait to be enabled.",
+        "usageHint": "Requests received by this connection's models since the start of the current month."
+      }
     },
     "form": {
       "backToConnections": "Back to Connections",
@@ -2607,7 +2623,8 @@
         "cache": "Cache $/1M",
         "context": "Context Size",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Test",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} model)",
-        "total_other": "({{count}} models)"
+        "total_other": "({{count}} models)",
+        "previous": "← Previous",
+        "next": "Next →",
+        "pageOf": "Page {{page}} of {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "No models configured.",

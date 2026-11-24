@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "아직 업데이트 확인이 수행되지 않았습니다.",
       "updateCheckDisabled": "이 인스턴스에서 업데이트 확인이 비활성화되어 있습니다.",
-      "updateCheckFailed": "업데이트 확인 실패: {{error}}",
+      "noReleaseChannel": "이 설치는 릴리스 채널을 따르지 않으므로 확인할 업데이트가 없습니다. 업데이트를 받으려면 위에서 채널을 선택하세요.",
+      "chooseChannel": "채널 선택",
+      "retry": "다시 시도",
+      "releasesUnavailable": "버전 목록을 불러올 수 없습니다: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "\"{{channel}}\" 채널에는 아직 게시된 릴리스가 없습니다.",
+        "rate_limited": "GitHub 요청 한도에 도달했습니다. 몇 분 후에 다시 시도하세요.",
+        "network": "GitHub에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
+      },
       "checkForUpdates": "업데이트 확인",
       "checking": "확인 중…",
       "updateTo": "v{{version}}으로 업데이트",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "활성: {{count}}",
+        "enabled_other": "활성: {{count}}",
+        "newToEnable": "활성화 대기 신규: {{count}}",
+        "newToEnable_other": "활성화 대기 신규: {{count}}"
       },
       "sync": {
         "done": "{{label}} 동기화됨: {{added}} 추가, {{unavailable}} 사용 불가, {{restored}} 복구, {{skipped}} 건너뜀.",
         "catalogUnavailable": "{{label}}: 카탈로그를 현재 사용할 수 없습니다. 변경 사항 없음.",
         "failed": "카탈로그 동기화 실패"
       },
-      "disableConfirm": "\"{{label}}\" 연결을 끄시겠습니까? 다시 켤 때까지 모든 모델이 라우터 및 게이트웨이에서 사용되지 않습니다. 모델, 자격 증명 및 설정은 유지됩니다. 다른 후보가 없는 라우터는 오류로 응답합니다."
+      "disableConfirm": "\"{{label}}\" 연결을 끄시겠습니까? 다시 켤 때까지 모든 모델이 라우터 및 게이트웨이에서 사용되지 않습니다. 모델, 자격 증명 및 설정은 유지됩니다. 다른 후보가 없는 라우터는 오류로 응답합니다.",
+      "columns": {
+        "modelsHint": "전체 모델 수, 활성화된 수, 활성화를 기다리는 신규 모델 수.",
+        "usageHint": "이번 달 초부터 이 연결의 모델이 받은 요청 수."
+      }
     },
     "form": {
       "backToConnections": "연결로 돌아가기",
@@ -2607,7 +2623,8 @@
         "cache": "캐시 $/1M",
         "context": "문맥 크기",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "엔드포인트"
       },
       "actions": {
         "test": "테스트",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}}개 모델)",
-        "total_other": "({{count}}개 모델)"
+        "total_other": "({{count}}개 모델)",
+        "previous": "← 이전",
+        "next": "다음 →",
+        "pageOf": "페이지 {{page}}/{{totalPages}}"
       },
       "health": {
         "emptyNoModels": "구성된 모델이 없습니다.",

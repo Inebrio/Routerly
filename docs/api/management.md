@@ -3680,7 +3680,7 @@ GET /api/system/update-check
 
 Requires authentication. Forces an immediate check against the GitHub Releases API and returns the result. This also updates the cached value returned by `GET /api/system/info`.
 
-**Response:** same shape as `updateInfo` above (`UpdateInfo` object).
+**Response:** same shape as `updateInfo` above (`UpdateInfo` object). `status` is `ok`, `disabled`, `no_channel` (the configured channel is not a release channel, e.g. `custom`: no request is made) or `error`; on `error`, `errorCode` is `channel_not_found`, `rate_limited` or `network` and `error` holds an English message.
 
 ```json
 {

@@ -117,7 +117,7 @@ describe('RouterLayout — loaded state', () => {
     );
     await waitFor(() => {
       const tab = screen.getByText('Dashboard').closest('a')!;
-      expect(tab.getAttribute('style')).toContain('var(--primary)');
+      expect(tab.className).toContain('active');
     });
   });
 

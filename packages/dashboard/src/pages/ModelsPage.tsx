@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Server, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, RotateCcw, ShieldOff } from 'lucide-react';
 import { getModels, getProviderHealth, resetResilience, getConnections, getRouters, routerReferencesModel, type Model, type ProviderHealth, type ResilienceState, type Connection, type Router } from '../api';
+import { SubTabs } from '../components/SubTabs';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -341,14 +342,6 @@ export function ModelsPage() {
     </th>
   );
 
-  const tabStyle = (t: 'models' | 'health'): React.CSSProperties => ({
-    padding: '0 4px 12px',
-    fontSize: '0.9rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer',
-    color: tab === t ? 'var(--primary)' : 'var(--text-secondary)',
-    borderBottom: tab === t ? '2px solid var(--primary)' : '2px solid transparent',
-    transition: 'color 0.15s',
-    marginBottom: -1,
-  });
 
   if (!canRead) {
     return (
@@ -364,10 +357,8 @@ export function ModelsPage() {
     <>
       <div className="page-body">
         <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('models.page.subtitle')}</p>
-        <div role="tablist" style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginBottom: 20 }}>
-          <button role="tab" aria-selected={tab === 'models'} style={tabStyle('models')} onClick={() => setTab('models')}>{t('models.page.tabs.models')}</button>
-          <button role="tab" aria-selected={tab === 'health'} style={tabStyle('health')} onClick={() => setTab('health')}>{t('models.page.tabs.health')}</button>
-        </div>
+        <div style={{ marginBottom: 20 }}><SubTabs label={t('app.nav.models')} value={tab} onChange={setTab}
+          tabs={[{ key: 'models', label: t('models.page.tabs.models') }, { key: 'health', label: t('models.page.tabs.health') }]} /></div>
         {tab === 'models' && (
           <>
             {loadedCount > 0 && (

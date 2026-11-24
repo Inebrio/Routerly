@@ -25,7 +25,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Usage and Timeline — two views of the same calls with different permissions — one source of truth (ROUT-846: merged into one live Calls list, tabs and per-record table removed; MCP `get_usage_summary` and the CLI `report usage` still read per-record `/api/usage`, a second view for scripts)  (the router Logs view was removed in ROUT-712: router entry opens Usage filtered; Timeline merged into Usage as a tab, ROUT-778; the per-call cost formatter is shared, `formatCallCost` in `utils/traceUtils.ts`, ROUT-563).
 - Profiles — fake "none" options in call config, checkpoints, test page — clearable controls (`SearchableSelect` now has `clearable`). Optimizer and security corrected by ROUT-696 (built-in "none" presets removed; `null` = no profile).
 - Settings › Catalog — reorder with arrows — shared sortable list.
-- Tabs — three mechanisms (nested routes, an `initialTab` prop in Profile, a query string in Models) — nested routes. ROUT-859: i tab di sezione (Router, Provider) usano il componente condiviso `components/SectionTabs` (nested routes, URL = tab); SettingsPage, RouterLayout, ExperimentLayout e i tab interni Modelli/Salute (`?tab=`) non lo usano ancora.
+- Tabs — three mechanisms (nested routes, an `initialTab` prop in Profile, a query string in Models) — nested routes. ROUT-859/860: tre livelli con stile proprio (titolo > tab principali `components/SectionTabs`, forti, nested routes, URL = tab > sotto-tab `components/SubTabs`, segmentati, con badge per i contatori). Li usano Router, Profili, Provider, Modelli/Salute e il dettaglio router; SettingsPage, ExperimentLayout e i tab di ProfilePage hanno ancora tab con stile inline.
 - Permissions — several router tabs and menu entries not filtered. The Model and Connection forms are read-only (locked fieldset, no save, reason shown) without `model:write` / `connections:manage` (ROUT-767).
 - Silent errors — swallowed errors on data loads and actions in many files — visible, actionable messages.
 - Unsaved-changes guard missing on several forms.
@@ -163,6 +163,10 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Multi-select tables — `useRowSelection` (ROUT-768) is adopted by Models and Model Discovery only; other lists with ad-hoc selection should adopt it. Status: open.
 - Bulk bar of ModelsPage uses `var(--surface)`, which is not defined (see ROUT-635); the Discovery import bar uses `--bg-surface`. Status: open.
 - i18n — the new `models.discovery.import.*` and `connections.tree.importFromCatalog` keys are translated only in `en` and `it`; the other locales carry English text. Status: open.
+
+## Added by ROUT-616 (OmniRoute provider, 23/11/2026)
+- Provider descriptors — `fireworks` and `cerebras` have an adapter and a default endpoint but no descriptor (not in `GET /api/providers/descriptors`, so no tile in the connection form and the raw id as label); `omniroute` has one and is the reference for the OpenAI-compatible hosted ones. Tracked as ROUT-875. Status: open.
+- Remote provider catalog — `omniroute` (like `typesafe`) lives only in the built-in catalog, because the resolver reads the `default` channel first and 0.6.0 services reject unknown providers. Publication and checksum of `index.json`: ROUT-876. Status: open.
 
 ## Added by ROUT-689 (provider deepinfra, 20/11/2026)
 - Providers fireworks and cerebras (ROUT-367) have an adapter and default endpoint but no provider descriptor and no entry in `providers.json`, so they do not show in the catalog picker; deepinfra was added complete. Status: open. Where: `provider/descriptor.ts`, `shared/src/conf/providers.json`.

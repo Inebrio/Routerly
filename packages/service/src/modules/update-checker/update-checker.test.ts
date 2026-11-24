@@ -16,7 +16,7 @@ vi.mock('../notifications/emitter.js', () => ({
   emitEvent: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { UpdateChecker, describeCheckError } from './update-checker.js';
+import { UpdateChecker, describeCheckError, classifyCheckError, GithubError } from './update-checker.js';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 
@@ -217,7 +217,8 @@ describe('UpdateChecker.check()', () => {
     const result = await checker.check();
 
     expect(result.status).toBe('error');
-    expect(result.error).toBe('Cannot reach GitHub (api.github.com): Network failure');
+    expect(result.errorCode).toBe('network');
+    expect(result.error).toBe('Cannot reach GitHub: check the network connection and try again.');
     expect(result.available).toBe(false);
     expect(result.currentVersion).toBe('0.1.5');
     expect(result.latestVersion).toBe('');
@@ -230,7 +231,7 @@ describe('UpdateChecker.check()', () => {
     const result = await checker.check();
 
     expect(result.status).toBe('error');
-    expect(result.error).toContain('404');
+    expect(result.errorCode).toBe('channel_not_found');
     expect(result.available).toBe(false);
   });
 
@@ -551,7 +552,7 @@ describe('UpdateChecker channel resolution against pre-releases and legacy point
     prime(checker, '0.4.0', 'develop');
     const result = await checker.check();
     expect(result.status).toBe('error');
-    expect(result.error).toContain('404');
+    expect(result.errorCode).toBe('channel_not_found');
   });
 });
 
@@ -842,12 +843,67 @@ describe('UpdateChecker — system.update_available announcement (RA-15)', () =>
 
 describe('describeCheckError', () => {
   it('uses one message for a missing channel pointer (404 and 403)', () => {
-    const a = describeCheckError(new Error('GitHub API returned 404 for channel "stable"'), 'stable');
-    const b = describeCheckError(new Error('GitHub API returned 403 for channel "stable"'), 'stable');
-    expect(a).toContain('No release is published for channel "stable"');
-    expect(b).toContain('No release is published for channel "stable"');
+    const a = describeCheckError(new GithubError('x', 404), 'stable');
+    const b = describeCheckError(new GithubError('x', 403), 'stable');
+    expect(a).toBe('No release is published for channel "stable" yet.');
+    expect(b).toBe(a);
+    expect(classifyCheckError(new GithubError('x', 404))).toBe('channel_not_found');
   });
-  it('names the host when GitHub is unreachable', () => {
-    expect(describeCheckError(new Error('getaddrinfo ENOTFOUND api.github.com'), 'latest')).toBe('Cannot reach GitHub (api.github.com): getaddrinfo ENOTFOUND api.github.com');
+  it('tells a rate limit from a missing channel', () => {
+    expect(classifyCheckError(new GithubError('x', 403, true))).toBe('rate_limited');
+    expect(classifyCheckError(new GithubError('x', 429, true))).toBe('rate_limited');
+    expect(describeCheckError(new GithubError('x', 429, true), 'latest')).toMatch(/rate limit/);
+  });
+  it('never leaks a raw network error', () => {
+    expect(classifyCheckError(new Error('getaddrinfo ENOTFOUND api.github.com'))).toBe('network');
+    expect(describeCheckError(new Error('getaddrinfo ENOTFOUND api.github.com'), 'latest')).toBe('Cannot reach GitHub: check the network connection and try again.');
+  });
+});
+
+describe('channels without a release (ROUT-874)', () => {
+  it('"custom" is no_channel: no request, no error', async () => {
+    mockRequest.mockClear();
+    const c = new UpdateChecker();
+    c.start('0.6.1', 'custom');
+    const r = await c.check();
+    expect(r.status).toBe('no_channel');
+    expect(r.error).toBeUndefined();
+    expect(r.currentVersion).toBe('0.6.1');
+    expect(mockRequest).not.toHaveBeenCalled();
+    expect(c.getLastResult()!.status).toBe('no_channel');
+    c.stop();
+  });
+
+  it('a 403 with no quota left is rate_limited', async () => {
+    mockRequest.mockImplementation((_o: unknown, cb: (res: MockRes) => void) => {
+      const req = new EventEmitter() as ReqLike;
+      req.end = () => {
+        const res = new EventEmitter() as MockRes & { headers: Record<string, string> };
+        res.statusCode = 403; res.headers = { 'x-ratelimit-remaining': '0' };
+        cb(res); res.emit('end');
+      };
+      req.destroy = () => {};
+      return req;
+    });
+    const c = new UpdateChecker();
+    c.start('0.6.1', 'stable');
+    const r = await c.check();
+    expect(r.errorCode).toBe('rate_limited');
+    c.stop();
+  });
+
+  it('getAvailableReleases reports errorCode when nothing resolves and never caches the failure', async () => {
+    stubGithubError();
+    const c = new UpdateChecker();
+    c.start('0.6.1', 'latest');
+    expect((await c.getAvailableReleases()).errorCode).toBe('network');
+    stubGithubOk({ tag_name: 'v0.6.0', html_url: '', prerelease: false, draft: false, name: '' });
+    const ok = await c.getAvailableReleases();
+    expect(ok.errorCode).toBeUndefined();
+    expect(Object.keys(ok.channelVersions ?? {}).length).toBeGreaterThan(0);
+    mockRequest.mockClear();
+    expect(await c.getAvailableReleases()).toBe(ok); // cached: no new requests
+    expect(mockRequest).not.toHaveBeenCalled();
+    c.stop();
   });
 });

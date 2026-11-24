@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Kontrola aktualizácie ešte nebola vykonaná.",
       "updateCheckDisabled": "Kontrola aktualizácií je na tejto inštancii zakázaná.",
-      "updateCheckFailed": "Kontrola aktualizácií zlyhala: {{error}}",
+      "noReleaseChannel": "Táto inštalácia nesleduje žiadny kanál vydaní: nie je čo kontrolovať. Vyberte vyššie kanál, aby ste dostávali aktualizácie.",
+      "chooseChannel": "Vybrať kanál",
+      "retry": "Skúsiť znova",
+      "releasesUnavailable": "Zoznam verzií nie je k dispozícii: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Pre kanál „{{channel}}“ zatiaľ nebolo zverejnené žiadne vydanie.",
+        "rate_limited": "Bol dosiahnutý limit požiadaviek GitHubu. Skúste to znova o niekoľko minút.",
+        "network": "GitHub nie je dostupný. Skontrolujte pripojenie a skúste to znova."
+      },
       "checkForUpdates": "Skontrolovať aktualizácie",
       "checking": "Kontrola…",
       "updateTo": "Aktualizovať na v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Povolených: {{count}}",
+        "enabled_other": "Povolených: {{count}}",
+        "newToEnable": "Nových na povolenie: {{count}}",
+        "newToEnable_other": "Nových na povolenie: {{count}}"
       },
       "sync": {
         "done": "{{label}} synchronizované: {{added}} pridaných, {{unavailable}} nedostupných, {{restored}} obnovených, {{skipped}} preskočených.",
         "catalogUnavailable": "{{label}}: katalóg momentálne nie je k dispozícii, nič sa nezmenilo.",
         "failed": "Synchronizácia katalógu zlyhala"
       },
-      "disableConfirm": "Vypnúť pripojenie \"{{label}}\"? Všetky jeho modely prestanú byť používané routermi a bránou, kým ho znova nezapnete. Modely, poverenia a nastavenia zostávajú zachované. Routery bez iného kandidáta odpovedia chybou."
+      "disableConfirm": "Vypnúť pripojenie \"{{label}}\"? Všetky jeho modely prestanú byť používané routermi a bránou, kým ho znova nezapnete. Modely, poverenia a nastavenia zostávajú zachované. Routery bez iného kandidáta odpovedia chybou.",
+      "columns": {
+        "modelsHint": "Celkový počet modelov, koľko je povolených a koľko nových čaká na povolenie.",
+        "usageHint": "Požiadavky prijaté modelmi tohto pripojenia od začiatku aktuálneho mesiaca."
+      }
     },
     "form": {
       "backToConnections": "Späť na Pripojenia",
@@ -2607,7 +2623,8 @@
         "cache": "Cache $/1M",
         "context": "Veľkosť kontextu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Koncový bod"
       },
       "actions": {
         "test": "Test",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} model)",
-        "total_other": "({{count}} modelov)"
+        "total_other": "({{count}} modelov)",
+        "previous": "← Predchádzajúce",
+        "next": "Ďalší →",
+        "pageOf": "Strana {{page}} z {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Žiadne modely nie sú nakonfigurované.",

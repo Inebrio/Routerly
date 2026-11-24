@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Nessun controllo aggiornamenti effettuato ancora.",
       "updateCheckDisabled": "Il controllo aggiornamenti è disattivato su questa istanza.",
-      "updateCheckFailed": "Controllo aggiornamenti non riuscito: {{error}}",
+      "noReleaseChannel": "Questa installazione non segue un canale di rilascio: nessun aggiornamento da controllare. Scegli un canale qui sopra per ricevere gli aggiornamenti.",
+      "chooseChannel": "Scegli un canale",
+      "retry": "Riprova",
+      "releasesUnavailable": "Elenco versioni non disponibile: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Per il canale «{{channel}}» non è ancora stata pubblicata nessuna release.",
+        "rate_limited": "Limite di richieste a GitHub raggiunto. Riprova tra qualche minuto.",
+        "network": "Impossibile raggiungere GitHub. Controlla la connessione e riprova."
+      },
       "checkForUpdates": "Controlla aggiornamenti",
       "checking": "Verifica in corso…",
       "updateTo": "Aggiorna alla v{{version}}",
@@ -2178,14 +2186,22 @@
         "new": "{{count}} nuovo",
         "new_other": "{{count}} nuovi",
         "unavailable": "{{count}} non disponibile",
-        "unavailable_other": "{{count}} non disponibili"
+        "unavailable_other": "{{count}} non disponibili",
+        "enabled": "{{count}} abilitato",
+        "enabled_other": "{{count}} abilitati",
+        "newToEnable": "{{count}} nuovo da abilitare",
+        "newToEnable_other": "{{count}} nuovi da abilitare"
       },
       "sync": {
         "done": "{{label}} sincronizzata: {{added}} aggiunti, {{unavailable}} non disponibili, {{restored}} ripristinati, {{skipped}} saltati.",
         "catalogUnavailable": "{{label}}: il catalogo non è disponibile al momento, nulla è cambiato.",
         "failed": "Sincronizzazione col catalogo non riuscita"
       },
-      "disableConfirm": "Disabilitare la connessione \"{{label}}\"? Tutti i suoi modelli non saranno più usati da router e gateway finché non la riabiliti. Modelli, credenziali e impostazioni restano. I router senza altri candidati risponderanno con un errore."
+      "disableConfirm": "Disabilitare la connessione \"{{label}}\"? Tutti i suoi modelli non saranno più usati da router e gateway finché non la riabiliti. Modelli, credenziali e impostazioni restano. I router senza altri candidati risponderanno con un errore.",
+      "columns": {
+        "modelsHint": "Modelli totali, quanti abilitati e quanti nuovi in attesa di essere abilitati.",
+        "usageHint": "Chiamate ricevute dai modelli di questa connessione dal primo del mese corrente."
+      }
     },
     "form": {
       "backToConnections": "Torna alle connessioni",
@@ -2607,7 +2623,8 @@
         "cache": "Cache $/1M",
         "context": "Dimensione contesto",
         "status": "Stato",
-        "conformance": "Conformità"
+        "conformance": "Conformità",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Test",
@@ -2618,7 +2635,10 @@
       },
       "pagination": {
         "total": "({{count}} modello)",
-        "total_other": "({{count}} modelli)"
+        "total_other": "({{count}} modelli)",
+        "previous": "← Precedente",
+        "next": "Successivo →",
+        "pageOf": "Pagina {{page}} di {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Nessun modello configurato.",

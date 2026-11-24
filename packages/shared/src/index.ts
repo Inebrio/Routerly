@@ -98,6 +98,7 @@ export type {
   UsageRecord,
   UsageByModelEntry,
   UpdateInfo,
+  UpdateErrorCode,
   AvailableReleases,
   Integration,
   IntegrationType,
