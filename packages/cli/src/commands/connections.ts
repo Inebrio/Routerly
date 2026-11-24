@@ -140,7 +140,7 @@ Examples:
   )
     .option('--enabled', 'Enable immediately (default: true)')
     .option('--no-enabled', 'Add disabled')
-    .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom and azure-openai)')
+    .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom, omniroute and azure-openai)')
     .option('--no-catalog-sync', 'Do not load models from the catalog')
     .option('--json', 'Output the created connection as JSON (includes the "sync" summary: added/unavailable/restored/skipped)')
     .addHelpText('after', `
@@ -154,6 +154,7 @@ Examples:
     --credentials-json '{"apiKey":"sk-ant-..."}'
   routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \\
     --endpoint https://api.deepseek.com/v1 --api-key sk-...
+  routerly connections add --provider-id omniroute --label "OmniRoute" --api-key sk-omni-...   # endpoint defaults to http://localhost:20128/v1
   routerly connections add --provider-id openai --api-key sk-... \\
     --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 `)
@@ -418,7 +419,7 @@ Examples:
 Examples:
   routerly connections models omniroute
   routerly connections models omniroute --json
-Then register one: routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price 0 --output-price 0
+Then register one: routerly model add --id <name>/<model> --provider <custom|omniroute> --connection <connection> --input-price 0 --output-price 0
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
       try {

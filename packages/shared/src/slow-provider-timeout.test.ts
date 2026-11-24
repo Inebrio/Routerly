@@ -7,6 +7,10 @@ describe('slowProviderTimeoutWarning', () => {
     expect(slowProviderTimeoutWarning(undefined, ['custom/x'])).toBe(false); // default is 30 s (ROUT-555)
     expect(slowProviderTimeoutWarning(2000, ['custom/x'])).toBe(true);
   });
+  it('warns for omniroute like custom (ROUT-616)', () => {
+    expect(slowProviderTimeoutWarning(5000, ['omniroute/auto'])).toBe(true);
+    expect(slowProviderTimeoutWarning(30000, ['omniroute/auto'])).toBe(false);
+  });
   it('no warning for cloud only, off, or high timeout', () => {
     expect(slowProviderTimeoutWarning(2000, ['openai/gpt-4o'])).toBe(false);
     expect(slowProviderTimeoutWarning(0, ['ollama/llama3'])).toBe(false);
