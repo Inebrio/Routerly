@@ -2485,40 +2485,31 @@
         "legendNo": "żądania wymagające tego pomijają ten model",
         "items": {
           "tools": {
-            "label": "Wywołania narzędzi",
-            "hint": "Wywołania funkcji i narzędzi"
+            "label": "Wywołania narzędzi"
           },
           "thinking": {
-            "label": "Rozumowanie",
-            "hint": "Rozszerzone dane wyjściowe rozumowania"
+            "label": "Rozumowanie"
           },
           "vision": {
-            "label": "Wizja",
-            "hint": "Wejścia obrazowe"
+            "label": "Wizja"
           },
           "json": {
-            "label": "Wyjście JSON",
-            "hint": "Ustrukturyzowane odpowiedzi JSON"
+            "label": "Wyjście JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Osadzenia wektorowe zamiast czatu"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Strumieniowanie tokenów"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Wejścia i wyjścia audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Wysiłek rozumowania",
-            "hint": "Akceptuje ustawienie wysiłku rozumowania"
+            "label": "Wysiłek rozumowania"
           },
           "verbosity": {
-            "label": "Szczegółowość",
-            "hint": "Akceptuje ustawienie szczegółowości"
+            "label": "Szczegółowość"
           }
         }
       },

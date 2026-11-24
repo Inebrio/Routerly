@@ -2485,40 +2485,31 @@
         "legendNo": "forespørsler som trenger det hopper over denne modellen",
         "items": {
           "tools": {
-            "label": "Verktøykall",
-            "hint": "Funksjons- og verktøykall"
+            "label": "Verktøykall"
           },
           "thinking": {
-            "label": "Tenkning",
-            "hint": "Utvidet resonnementsutdata"
+            "label": "Tenkning"
           },
           "vision": {
-            "label": "Syn",
-            "hint": "Bildeinndata"
+            "label": "Syn"
           },
           "json": {
-            "label": "JSON-utdata",
-            "hint": "Strukturerte JSON-svar"
+            "label": "JSON-utdata"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektor-embeddings i stedet for chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Token-streaming"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Lyd",
-            "hint": "Lydinndata og -utdata"
+            "label": "Lyd"
           },
           "reasoningEffort": {
-            "label": "Resonnementsinnsats",
-            "hint": "Godtar innstillingen for resonnementsinnsats"
+            "label": "Resonnementsinnsats"
           },
           "verbosity": {
-            "label": "Ordrikhet",
-            "hint": "Godtar innstillingen for ordrikhet"
+            "label": "Ordrikhet"
           }
         }
       },

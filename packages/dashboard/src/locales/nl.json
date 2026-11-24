@@ -2485,40 +2485,31 @@
         "legendNo": "verzoeken die het nodig hebben slaan dit model over",
         "items": {
           "tools": {
-            "label": "Tool-aanroepen",
-            "hint": "Functie- en tool-aanroepen"
+            "label": "Tool-aanroepen"
           },
           "thinking": {
-            "label": "Denken",
-            "hint": "Uitgebreide redeneeruitvoer"
+            "label": "Denken"
           },
           "vision": {
-            "label": "Visie",
-            "hint": "Afbeeldingsinvoer"
+            "label": "Visie"
           },
           "json": {
-            "label": "JSON-uitvoer",
-            "hint": "Gestructureerde JSON-antwoorden"
+            "label": "JSON-uitvoer"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vector-embeddings in plaats van chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Token-streaming"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Audio-invoer en -uitvoer"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Redeneerinspanning",
-            "hint": "Accepteert de instelling voor redeneerinspanning"
+            "label": "Redeneerinspanning"
           },
           "verbosity": {
-            "label": "Uitgebreidheid",
-            "hint": "Accepteert de instelling voor uitgebreidheid"
+            "label": "Uitgebreidheid"
           }
         }
       },

@@ -2485,40 +2485,31 @@
         "legendNo": "requests that need it skip this model",
         "items": {
           "tools": {
-            "label": "Tool calling",
-            "hint": "Function and tool calls"
+            "label": "Tool calling"
           },
           "thinking": {
-            "label": "Thinking",
-            "hint": "Extended reasoning output"
+            "label": "Thinking"
           },
           "vision": {
-            "label": "Vision",
-            "hint": "Image inputs"
+            "label": "Vision"
           },
           "json": {
-            "label": "JSON output",
-            "hint": "Structured JSON responses"
+            "label": "JSON output"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vector embeddings instead of chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Token streaming"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Audio inputs and outputs"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Reasoning effort",
-            "hint": "Accepts the reasoning effort setting"
+            "label": "Reasoning effort"
           },
           "verbosity": {
-            "label": "Verbosity",
-            "hint": "Accepts the verbosity setting"
+            "label": "Verbosity"
           }
         }
       },

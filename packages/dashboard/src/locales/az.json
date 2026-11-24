@@ -2485,40 +2485,31 @@
         "legendNo": "bunu tələb edən sorğular bu modeli keçir",
         "items": {
           "tools": {
-            "label": "Alət çağırışı",
-            "hint": "Funksiya və alət çağırışları"
+            "label": "Alət çağırışı"
           },
           "thinking": {
-            "label": "Düşünmə",
-            "hint": "Genişləndirilmiş əsaslandırma çıxışı"
+            "label": "Düşünmə"
           },
           "vision": {
-            "label": "Görmə",
-            "hint": "Şəkil girişləri"
+            "label": "Görmə"
           },
           "json": {
-            "label": "JSON çıxışı",
-            "hint": "Strukturlaşdırılmış JSON cavabları"
+            "label": "JSON çıxışı"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Çat əvəzinə vektor embedding-ləri"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Tokenlərin axınla ötürülməsi"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Audio giriş və çıxışları"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Əsaslandırma səyi",
-            "hint": "Əsaslandırma səyi parametrini qəbul edir"
+            "label": "Əsaslandırma səyi"
           },
           "verbosity": {
-            "label": "Ətraflılıq",
-            "hint": "Ətraflılıq parametrini qəbul edir"
+            "label": "Ətraflılıq"
           }
         }
       },

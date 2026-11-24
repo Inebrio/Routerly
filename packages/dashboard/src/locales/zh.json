@@ -2485,40 +2485,31 @@
         "legendNo": "需要该能力的请求会跳过此模型",
         "items": {
           "tools": {
-            "label": "工具调用",
-            "hint": "函数和工具调用"
+            "label": "工具调用"
           },
           "thinking": {
-            "label": "思考",
-            "hint": "扩展推理输出"
+            "label": "思考"
           },
           "vision": {
-            "label": "视觉",
-            "hint": "图像输入"
+            "label": "视觉"
           },
           "json": {
-            "label": "JSON 输出",
-            "hint": "结构化 JSON 响应"
+            "label": "JSON 输出"
           },
           "embedding": {
-            "label": "嵌入",
-            "hint": "向量嵌入，而非聊天"
+            "label": "嵌入"
           },
           "streaming": {
-            "label": "流式传输",
-            "hint": "Token 流式输出"
+            "label": "流式传输"
           },
           "audio": {
-            "label": "音频",
-            "hint": "音频输入和输出"
+            "label": "音频"
           },
           "reasoningEffort": {
-            "label": "推理强度",
-            "hint": "接受推理强度设置"
+            "label": "推理强度"
           },
           "verbosity": {
-            "label": "详细程度",
-            "hint": "接受详细程度设置"
+            "label": "详细程度"
           }
         }
       },

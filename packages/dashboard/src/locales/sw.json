@@ -2485,40 +2485,31 @@
         "legendNo": "maombi yanayoihitaji huruka modeli hii",
         "items": {
           "tools": {
-            "label": "Kuita zana",
-            "hint": "Miito ya kazi na zana"
+            "label": "Kuita zana"
           },
           "thinking": {
-            "label": "Kufikiri",
-            "hint": "Matokeo ya hoja ya kina"
+            "label": "Kufikiri"
           },
           "vision": {
-            "label": "Uonaji",
-            "hint": "Ingizo la picha"
+            "label": "Uonaji"
           },
           "json": {
-            "label": "Matokeo ya JSON",
-            "hint": "Majibu ya JSON yaliyopangwa"
+            "label": "Matokeo ya JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding za vekta badala ya gumzo"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Utiririshaji wa tokeni"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Sauti",
-            "hint": "Ingizo na matokeo ya sauti"
+            "label": "Sauti"
           },
           "reasoningEffort": {
-            "label": "Juhudi ya hoja",
-            "hint": "Inakubali mpangilio wa juhudi ya hoja"
+            "label": "Juhudi ya hoja"
           },
           "verbosity": {
-            "label": "Wingi wa maneno",
-            "hint": "Inakubali mpangilio wa wingi wa maneno"
+            "label": "Wingi wa maneno"
           }
         }
       },

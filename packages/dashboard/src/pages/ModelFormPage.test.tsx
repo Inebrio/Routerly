@@ -208,7 +208,18 @@ afterEach(() => { vi.clearAllMocks(); denied.length = 0; });
 
 // ── Prefill from discovery ─────────────────────────────────────────────────────
 
-const capRadio = (group: string, opt: string) => within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: opt });
+// ROUT-836: capabilities are two multi-selects (Yes / No); not declared = in neither.
+const capBox = (v: 'Yes' | 'No') => screen.getByRole('button', { name: v });
+const capState = (cap: string): 'Yes' | 'No' | 'Not declared' =>
+  within(capBox('Yes')).queryByText(cap) ? 'Yes' : within(capBox('No')).queryByText(cap) ? 'No' : 'Not declared';
+async function capSet(user: ReturnType<typeof userEvent.setup>, cap: string, v: 'Yes' | 'No') {
+  await user.click(capBox(v));
+  await user.click(await screen.findByRole('option', { name: cap }));
+  fireEvent.mouseDown(document.body);
+}
+async function capClear(user: ReturnType<typeof userEvent.setup>, cap: string) {
+  await user.click(screen.getByRole('button', { name: `Remove ${cap}` }));
+}
 
 describe('ModelFormPage — decision provider (ROUT-244)', () => {
   it('shows the decision-model notice for a provider whose descriptor is decision-capable', async () => {
@@ -544,7 +555,7 @@ describe('ModelFormPage — navigation state.catalogEntry', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    expect(capRadio('Embedding', 'Yes').getAttribute('aria-checked')).toBe('true');
+    expect(capState('Embedding')).toBe('Yes');
   });
 });
 
@@ -1322,7 +1333,7 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.click(capRadio('Embedding', 'Yes'));
+    await capSet(user, 'Embedding', 'Yes');
 
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
@@ -1334,12 +1345,23 @@ describe('ModelFormPage — save create', () => {
     const user = userEvent.setup();
     renderPage('/dashboard/models/new');
     await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Reasoning effort' })).getByRole('radio', { name: 'Yes' }));
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Verbosity' })).getByRole('radio', { name: 'No' }));
+    await capSet(user, 'Reasoning effort', 'Yes');
+    await capSet(user, 'Verbosity', 'No');
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({ reasoningEffort: true, verbosity: false });
+  });
+
+  it('moving a capability from Yes to No removes it from Yes (ROUT-836)', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
+    await capSet(user, 'Vision', 'Yes');
+    expect(capState('Vision')).toBe('Yes');
+    await capSet(user, 'Vision', 'No');
+    expect(capState('Vision')).toBe('No');
+    expect(within(capBox('Yes')).queryByText('Vision')).toBeNull();
   });
 
   it('sends every declared capability, including an explicit No', async () => {
@@ -1351,8 +1373,8 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Tool calling' })).getByRole('radio', { name: 'No' }));
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Vision' })).getByRole('radio', { name: 'Yes' }));
+    await capSet(user, 'Tool calling', 'No');
+    await capSet(user, 'Vision', 'Yes');
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
@@ -1920,7 +1942,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
       expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
     });
 
-    await waitFor(() => expect(capRadio('Embedding', 'Yes').getAttribute('aria-checked')).toBe('true'));
+    await waitFor(() => expect(capState('Embedding')).toBe('Yes'));
   });
 
   it('ROUT-413: editing a model and choosing "not declared" sends empty capabilities (clears them)', async () => {
@@ -1929,9 +1951,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
       id: 'openai/gpt-5.2', provider: 'openai', capabilities: { vision: true },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    const grp = await screen.findByRole('radiogroup', { name: 'Vision' });
-    await waitFor(() => expect(within(grp).getByRole('radio', { name: 'Yes' }).getAttribute('aria-checked')).toBe('true'));
-    await user.click(within(grp).getByRole('radio', { name: 'Not declared' }));
+    await screen.findByRole('button', { name: 'Remove Vision' });
+    expect(capState('Vision')).toBe('Yes');
+    await capClear(user, 'Vision');
     await user.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
@@ -1941,8 +1963,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
   it('ROUT-413: a model whose API capabilities are null opens with every capability "not declared"', async () => {
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', provider: 'openai', capabilities: null })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    const grp = await screen.findByRole('radiogroup', { name: 'Vision' });
-    expect(within(grp).getByRole('radio', { name: 'Not declared' }).getAttribute('aria-checked')).toBe('true');
+    await screen.findByRole('button', { name: 'Yes' });
+    expect(capState('Vision')).toBe('Not declared');
+    expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
   });
 
   it('shows the catalog source of a capability, or that it is not declared', async () => {
@@ -1976,7 +1999,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { vision: 'https://docs.example/v' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await screen.findByRole('radiogroup', { name: 'Vision' });
+    await screen.findByRole('button', { name: 'Yes' });
     expect(screen.getByText(/Catalog:/).textContent).toContain('Yes');
     expect(document.body.textContent).not.toContain('{"vision"');
   });
@@ -1988,8 +2011,8 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    const grp = await screen.findByRole('radiogroup', { name: 'Tool calling' });
-    await waitFor(() => expect(within(grp).getByRole('radio', { name: 'Yes' }).getAttribute('aria-checked')).toBe('true'));
+    await screen.findByRole('button', { name: 'Remove Tool calling' });
+    expect(capState('Tool calling')).toBe('Yes');
     expect(screen.getByRole('link', { name: 'docs.example' })).toBeTruthy();
     expect(screen.getByText('Override')).toBeTruthy();
   });
@@ -2244,7 +2267,7 @@ describe('ModelFormPage — capabilities', () => {
       if (all[0]!.value !== 'anthropic') throw new Error('not yet');
     });
 
-    await waitFor(() => expect(capRadio('Embedding', 'Yes').getAttribute('aria-checked')).toBe('true'));
+    await waitFor(() => expect(capState('Embedding')).toBe('Yes'));
   });
 
   it('checking embedding checkbox in form sets override', async () => {
@@ -2256,11 +2279,11 @@ describe('ModelFormPage — capabilities', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.click(capRadio('Embedding', 'Yes'));
+    await capSet(user, 'Embedding', 'Yes');
 
     // Back to undeclared
-    await user.click(capRadio('Embedding', 'Not declared'));
-    expect(capRadio('Embedding', 'Not declared').getAttribute('aria-checked')).toBe('true');
+    await capClear(user, 'Embedding');
+    expect(capState('Embedding')).toBe('Not declared');
   });
 });
 

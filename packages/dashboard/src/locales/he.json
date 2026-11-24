@@ -2485,40 +2485,31 @@
         "legendNo": "בקשות שצריכות זאת מדלגות על מודל זה",
         "items": {
           "tools": {
-            "label": "קריאה לכלים",
-            "hint": "קריאות לפונקציות ולכלים"
+            "label": "קריאה לכלים"
           },
           "thinking": {
-            "label": "חשיבה",
-            "hint": "פלט הנמקה מורחב"
+            "label": "חשיבה"
           },
           "vision": {
-            "label": "ראייה",
-            "hint": "קלט תמונות"
+            "label": "ראייה"
           },
           "json": {
-            "label": "פלט JSON",
-            "hint": "תשובות JSON מובנות"
+            "label": "פלט JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "הטמעות וקטוריות במקום צ'אט"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "הזרמת טוקנים"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "שמע",
-            "hint": "קלט ופלט שמע"
+            "label": "שמע"
           },
           "reasoningEffort": {
-            "label": "מאמץ הנמקה",
-            "hint": "מקבל את הגדרת מאמץ ההנמקה"
+            "label": "מאמץ הנמקה"
           },
           "verbosity": {
-            "label": "מילוליות",
-            "hint": "מקבל את הגדרת המילוליות"
+            "label": "מילוליות"
           }
         }
       },

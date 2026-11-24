@@ -2485,40 +2485,31 @@
         "legendNo": "permintaan yang membutuhkannya melewati model ini",
         "items": {
           "tools": {
-            "label": "Pemanggilan tool",
-            "hint": "Panggilan fungsi dan tool"
+            "label": "Pemanggilan tool"
           },
           "thinking": {
-            "label": "Berpikir",
-            "hint": "Keluaran penalaran yang diperluas"
+            "label": "Berpikir"
           },
           "vision": {
-            "label": "Visi",
-            "hint": "Input gambar"
+            "label": "Visi"
           },
           "json": {
-            "label": "Keluaran JSON",
-            "hint": "Respons JSON terstruktur"
+            "label": "Keluaran JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vektor, bukan chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Streaming token"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Input dan output audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Upaya penalaran",
-            "hint": "Menerima pengaturan upaya penalaran"
+            "label": "Upaya penalaran"
           },
           "verbosity": {
-            "label": "Verbositas",
-            "hint": "Menerima pengaturan verbositas"
+            "label": "Verbositas"
           }
         }
       },

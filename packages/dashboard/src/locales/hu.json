@@ -2485,40 +2485,31 @@
         "legendNo": "az ezt igénylő kérések kihagyják ezt a modellt",
         "items": {
           "tools": {
-            "label": "Eszközhívás",
-            "hint": "Függvény- és eszközhívások"
+            "label": "Eszközhívás"
           },
           "thinking": {
-            "label": "Gondolkodás",
-            "hint": "Kiterjesztett érvelési kimenet"
+            "label": "Gondolkodás"
           },
           "vision": {
-            "label": "Látás",
-            "hint": "Képbemenetek"
+            "label": "Látás"
           },
           "json": {
-            "label": "JSON kimenet",
-            "hint": "Strukturált JSON válaszok"
+            "label": "JSON kimenet"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektoros embeddingek csevegés helyett"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Tokenek streamelése"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Hang",
-            "hint": "Hangbemenetek és -kimenetek"
+            "label": "Hang"
           },
           "reasoningEffort": {
-            "label": "Érvelési erőfeszítés",
-            "hint": "Elfogadja az érvelési erőfeszítés beállítást"
+            "label": "Érvelési erőfeszítés"
           },
           "verbosity": {
-            "label": "Bőbeszédűség",
-            "hint": "Elfogadja a bőbeszédűség beállítást"
+            "label": "Bőbeszédűség"
           }
         }
       },

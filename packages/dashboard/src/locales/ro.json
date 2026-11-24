@@ -2485,40 +2485,31 @@
         "legendNo": "cererile care au nevoie de asta ocolesc acest model",
         "items": {
           "tools": {
-            "label": "Apelarea instrumentelor",
-            "hint": "Apeluri de funcții și instrumente"
+            "label": "Apelarea instrumentelor"
           },
           "thinking": {
-            "label": "Gândire",
-            "hint": "Ieșire de raționament extins"
+            "label": "Gândire"
           },
           "vision": {
-            "label": "Viziune",
-            "hint": "Intrări de imagine"
+            "label": "Viziune"
           },
           "json": {
-            "label": "Ieșire JSON",
-            "hint": "Răspunsuri JSON structurate"
+            "label": "Ieșire JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embeddinguri vectoriale în loc de chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Transmiterea token-urilor"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Intrări și ieșiri audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Efort de raționament",
-            "hint": "Acceptă setarea efortului de raționament"
+            "label": "Efort de raționament"
           },
           "verbosity": {
-            "label": "Verbozitate",
-            "hint": "Acceptă setarea verbozității"
+            "label": "Verbozitate"
           }
         }
       },
