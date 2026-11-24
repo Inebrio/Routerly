@@ -502,7 +502,13 @@
         "outputPerMillion": "Utdatapris per million"
       },
       "noChange": "Ingen endring fra forrige trinn",
-      "changesFromPrevious": "Endringer fra forrige trinn"
+      "changesFromPrevious": "Endringer fra forrige trinn",
+      "decisionBy": "Rangert av beslutningsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standardalgoritme brukt: {{reason}}",
+      "decisionReason": {
+        "unavailable": "beslutningsmodellen svarte ikke ({{message}})",
+        "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -513,9 +519,16 @@
           "label": "Default",
           "description": "Vektet gjennomsnitt av policypoeng, beste poeng først.",
           "orchestratorDescription": "Vektet gjennomsnitt av policykvalitetspoeng ordner kandidatrouterne."
+        },
+        "decision-model": {
+          "label": "Beslutningsmodell",
+          "description": "En beslutningsmodell mottar forespørselen og resultatene fra alle policyene, og rangerer alle kandidatene. Hvis den ikke kan svare eller er for usikker, rangerer standardalgoritmen i stedet.",
+          "orchestratorDescription": "En beslutningsmodell mottar forespørselen og signalene fra hver kandidatrouter (helse, rate, rettferdighet, ytelse, budsjett) og rangerer dem. Hvis den ikke kan svare eller er for usikker, rangerer standardalgoritmen i stedet."
         }
       },
-      "fromProfileHint": "Vises fra den tildelte rutingsprofilen. Endre den på profilsiden."
+      "fromProfileHint": "Vises fra den tildelte rutingsprofilen. Endre den på profilsiden.",
+      "decisionModels": "Beslutningsmodell og reserver",
+      "noDecisionModel": "Ingen beslutningsmodell tilgjengelig. Legg til en i Modeller."
     },
     "clear": "Tøm",
     "sortable": {

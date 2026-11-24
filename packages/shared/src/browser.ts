@@ -9,13 +9,13 @@ export { providersConf };
 
 // Static notification event list and secret-field map (safe for browser — plain data)
 export {
-  RANKING_ALGORITHMS, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, DEFAULT_CALL_POLICIES, effectiveCallPolicies, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport, isCompletionCall, blocksResponseStreaming,
+  RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, DEFAULT_CALL_POLICIES, effectiveCallPolicies, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport, isCompletionCall, blocksResponseStreaming,
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, listedPrice,
   isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
   UPDATE_CHANNELS, normalizeUpdateChannel,
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
-export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, SsoConfig, SsoGroupMapping } from './types/config.js';
+export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, SsoConfig, SsoGroupMapping } from './types/config.js';
 
 // Readable catalog for those events (T51) — plain data plus pure functions
 export {

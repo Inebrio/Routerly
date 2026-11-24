@@ -502,7 +502,13 @@
         "outputPerMillion": "Uitvoerprijs per miljoen"
       },
       "noChange": "Geen wijziging ten opzichte van de vorige stap",
-      "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap"
+      "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap",
+      "decisionBy": "Gerangschikt door beslissingsmodel {{model}}, vertrouwen {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standaardalgoritme toegepast: {{reason}}",
+      "decisionReason": {
+        "unavailable": "het beslissingsmodel gaf geen antwoord ({{message}})",
+        "uncertain": "het beslissingsmodel was te onzeker (vertrouwen {{confidence}}%)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking-algoritme",
@@ -513,9 +519,16 @@
           "label": "Default",
           "description": "Gewogen gemiddelde van de beleidscores, beste score eerst.",
           "orchestratorDescription": "Gewogen gemiddelde van de kwaliteitscores van het beleid bepaalt de volgorde van kandidaat-routers."
+        },
+        "decision-model": {
+          "label": "Beslissingsmodel",
+          "description": "Een beslissingsmodel ontvangt het verzoek en de resultaten van alle policies en rangschikt elke kandidaat. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme.",
+          "orchestratorDescription": "Een beslissingsmodel ontvangt het verzoek en de signalen van elke kandidaat-router (health, rate, fairness, performance, budget) en rangschikt ze. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme."
         }
       },
-      "fromProfileHint": "Getoond op basis van het toegewezen routeringsprofiel. Wijzig dit op de profielpagina."
+      "fromProfileHint": "Getoond op basis van het toegewezen routeringsprofiel. Wijzig dit op de profielpagina.",
+      "decisionModels": "Beslissingsmodel en reserves",
+      "noDecisionModel": "Geen beslissingsmodel beschikbaar. Voeg er een toe in Models."
     },
     "clear": "Wissen",
     "sortable": {

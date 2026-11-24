@@ -1660,6 +1660,29 @@ describe('ranking algorithm (ROUT-298)', () => {
     expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(true);
   });
 
+  it('routing update sends the decision model, reserves and timeout (ROUT-299)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-algorithm', 'decision-model', '--ranking-model', 'jev', '--ranking-fallback-models', 'jev2, jev3', '--ranking-timeout-ms', '4000']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
+    expect(putCall![2]).toMatchObject({ rankingAlgorithm: 'decision-model', rankingDecision: { model: 'jev', fallbackModelIds: ['jev2', 'jev3'], timeoutMs: 4000 } });
+  });
+
+  it('routing update: reserves alone keep the stored decision model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rankingDecision: { model: 'jev' } }]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-fallback-models', 'jev2']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
+    expect(putCall![2]).toMatchObject({ rankingDecision: { model: 'jev', fallbackModelIds: ['jev2'] } });
+  });
+
+  it('routing show --json and text carry the decision model', async () => {
+    const eff = { routingProfile: null, optimizerProfile: null, policies: [], policiesSource: 'router' as const, rankingAlgorithm: 'decision-model' as const, rankingDecision: { model: 'jev', fallbackModelIds: ['jev2'] } };
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, effectiveRouting: eff }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toMatchObject({ rankingAlgorithm: 'decision-model', rankingDecision: { model: 'jev' } });
+  });
+
   it('routing update rejects an unknown algorithm without calling the API', async () => {
     await expect(
       makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-algorithm', 'jev']),

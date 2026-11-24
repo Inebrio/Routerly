@@ -133,6 +133,9 @@ export const routePreviewTool: McpToolEntry = {
       const scores = new Map<string, number>()
       const ordered = await scoreOrchestratorCandidates(orch.id, refs, liveRouters, orch.policies, rankingAlgorithm, (ranked) =>
         ranked.forEach((r) => scores.set(r.candidate.routerId, +r.quality.toFixed(4))),
+        rankingAlgorithm === 'decision-model' && orch.rankingDecision
+          ? { config: orch.rankingDecision, env: { request: { model: inp.model ?? '', messages: inp.messages ?? [] }, router: orch } }
+          : undefined,
       )
       const kept = new Set(ordered.map((c) => c.routerId))
       return jsonResult({

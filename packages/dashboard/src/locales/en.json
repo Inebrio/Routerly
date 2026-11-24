@@ -502,7 +502,13 @@
         "outputPerMillion": "Output price per million"
       },
       "noChange": "No change from the previous step",
-      "changesFromPrevious": "Changes from the previous step"
+      "changesFromPrevious": "Changes from the previous step",
+      "decisionBy": "Ranked by decision model {{model}}, confidence {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Default algorithm applied: {{reason}}",
+      "decisionReason": {
+        "unavailable": "the decision model did not answer ({{message}})",
+        "uncertain": "the decision model was too unsure (confidence {{confidence}}%)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -513,9 +519,16 @@
           "label": "Default",
           "description": "Weighted mean of the policy scores, best score first.",
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+        },
+        "decision-model": {
+          "label": "Decision model",
+          "description": "A decision model receives the request and the results of all the policies, and ranks every candidate. If it cannot answer or is too unsure, the default algorithm ranks instead.",
+          "orchestratorDescription": "A decision model receives the request and the signals of each candidate router (health, rate, fairness, performance, budget) and ranks them. If it cannot answer or is too unsure, the default algorithm ranks instead."
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
+      "decisionModels": "Decision model and reserves",
+      "noDecisionModel": "No decision model available. Add one in Models."
     },
     "clear": "Clear",
     "sortable": {

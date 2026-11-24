@@ -502,7 +502,13 @@
         "outputPerMillion": "Milyon başına çıktı fiyatı"
       },
       "noChange": "Önceki adıma göre değişiklik yok",
-      "changesFromPrevious": "Önceki adıma göre değişiklikler"
+      "changesFromPrevious": "Önceki adıma göre değişiklikler",
+      "decisionBy": "Sıralama karar modeli {{model}} tarafından yapıldı, güven {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Varsayılan algoritma uygulandı: {{reason}}",
+      "decisionReason": {
+        "unavailable": "karar modeli yanıt vermedi ({{message}})",
+        "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Sıralama algoritması",
@@ -513,9 +519,16 @@
           "label": "Default",
           "description": "Politika puanlarının ağırlıklı ortalaması, en iyi puan önce.",
           "orchestratorDescription": "Politika kalite puanlarının ağırlıklı ortalaması aday Router’ları sıralar."
+        },
+        "decision-model": {
+          "label": "Karar modeli",
+          "description": "Bir karar modeli isteği ve tüm politika sonuçlarını alır ve her adayı sıralar. Yanıt veremezse veya çok güvensizse, varsayılan algoritma sıralama yapar.",
+          "orchestratorDescription": "Bir karar modeli isteği ve her aday yönlendiricinin (sağlık, oran, adillik, performans, bütçe) sinyallerini alır ve onları sıralar. Yanıt veremezse veya çok güvensizse, varsayılan algoritma sıralama yapar."
         }
       },
-      "fromProfileHint": "Atanmış yönlendirme profilinden gösteriliyor. Profili sayfasında değiştirebilirsiniz."
+      "fromProfileHint": "Atanmış yönlendirme profilinden gösteriliyor. Profili sayfasında değiştirebilirsiniz.",
+      "decisionModels": "Karar modeli ve rezervler",
+      "noDecisionModel": "Kullanılabilir bir karar modeli yok. Modeller bölümüne ekleyin."
     },
     "clear": "Temizle",
     "sortable": {

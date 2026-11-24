@@ -607,10 +607,24 @@ export interface RoutingPolicy {
 export const SELECTOR_TYPES = ['argmax', 'weighted-random'] as const;
 export type SelectorType = typeof SELECTOR_TYPES[number];
 
-/** Registered ranking algorithms. ROUT-299 appends 'decision-model'. Order = display order. */
-export const RANKING_ALGORITHMS = ['default'] as const;
+/** Registered ranking algorithms. Order = display order. */
+export const RANKING_ALGORITHMS = ['default', 'decision-model'] as const;
 export type RankingAlgorithmId = typeof RANKING_ALGORITHMS[number];
 export const DEFAULT_RANKING_ALGORITHM: RankingAlgorithmId = 'default';
+
+/**
+ * Settings of the 'decision-model' ranking algorithm (ROUT-299): the decision model that arbitrates between the
+ * policy results, the reserves tried in order when it fails or is too slow, and the budget of the whole decision.
+ * Stored next to `rankingAlgorithm`; ignored when another algorithm is selected.
+ */
+export interface RankingDecisionConfig {
+  model: string;
+  fallbackModelIds?: string[] | undefined;
+  timeoutMs?: number | undefined;
+}
+
+/** Decision model asked below this mean confidence is "too uncertain": the default algorithm ranks instead. */
+export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
 
 export type FallbackStrategyType = 'next-best' | 'retry-after-cooldown' | 'abort';
 
@@ -999,6 +1013,8 @@ export interface RoutingProfile extends ProfileBase {
   privacyRequirements?: PrivacyRequirements;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Settings of the 'decision-model' algorithm. */
+  rankingDecision?: RankingDecisionConfig;
   /** Capture prompt/answer text of the routing and judge calls made with this profile. Off by default; never inherited. */
   traceContent?: boolean;
 }
@@ -1042,6 +1058,7 @@ export interface RouterEffectiveRouting {
   policies: RoutingPolicy[];
   policiesSource: 'profile' | 'router';
   rankingAlgorithm: RankingAlgorithmId;
+  rankingDecision?: RankingDecisionConfig;
   unresolvedProfileId?: string;
   unresolvedOptimizerProfileId?: string;
 }
@@ -1349,6 +1366,8 @@ export interface RouterConfig {
   effectiveRouting?: RouterEffectiveRouting;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Settings of the 'decision-model' algorithm; ignored when a routing profile is bound. */
+  rankingDecision?: RankingDecisionConfig;
   models: RouterModelRef[];
   /** TTFT timeout per model attempt (ms). If the first response byte hasn't arrived
    *  within this time, the attempt is aborted and the next candidate is tried.

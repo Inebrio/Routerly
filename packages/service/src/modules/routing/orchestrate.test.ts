@@ -230,3 +230,30 @@ describe('scoreOrchestratorCandidates', () => {
     expect(onRanked).not.toHaveBeenCalled();
   });
 });
+
+describe("scoreOrchestratorCandidates — 'decision-model' (ROUT-299)", () => {
+  const live = [router('r1'), router('r2'), router('r3')];
+  const cands = [candidate('r1'), candidate('r2'), candidate('r3')];
+  const model = { id: 'jev', name: 'jev', provider: 'typesafe', endpoint: 'https://x', cost: { inputPerMillion: 0, outputPerMillion: 0 }, capabilities: { decision: true } } as never;
+  const env = (decide: unknown) => ({
+    config: { model: 'jev' },
+    env: { request: { model: 'x', messages: [{ role: 'user', content: 'ciao' }] } as never, router: router('orc-1', 'orchestrator'), deps: { decide: decide as never, models: async () => [model], track: vi.fn(async () => {}) as never } },
+  });
+  const answer = (scores: number[]) => ({ ok: true, result: { model: 'jev', inputTokens: 1, outputTokens: 1, latencyMs: 1, answers: Object.fromEntries(scores.map((s, i) => [`c${i}`, { type: 'score', score: s, confidence: 0.9, probabilities: {} }])) } });
+
+  it('orders the candidate routers by the decision scores and reports the decision', async () => {
+    mockReadUsageRecords.mockResolvedValue([]);
+    let trace: unknown;
+    const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(vi.fn(async () => answer([1, 5, 3]))));
+    expect(result.map(c => c.routerId)).toEqual(['r2', 'r3', 'r1']);
+    expect(trace).toMatchObject({ model: 'jev', defaultApplied: false });
+  });
+
+  it('decision model down: default order (priority), served, trace says why', async () => {
+    mockReadUsageRecords.mockResolvedValue([]);
+    let trace: unknown;
+    const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(vi.fn(async () => ({ ok: false, error: 'down', latencyMs: 1, timedOut: false }))));
+    expect(result.map(c => c.routerId)).toEqual(['r1', 'r2', 'r3']);
+    expect(trace).toMatchObject({ defaultApplied: true, reason: 'unavailable' });
+  });
+});

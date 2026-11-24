@@ -502,7 +502,13 @@
         "outputPerMillion": "Utdatapris per miljon"
       },
       "noChange": "Ingen ändring från föregående steg",
-      "changesFromPrevious": "Ändringar från föregående steg"
+      "changesFromPrevious": "Ändringar från föregående steg",
+      "decisionBy": "Rangordnad av beslutsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standardalgoritm tillämpad: {{reason}}",
+      "decisionReason": {
+        "unavailable": "beslutsmodellen svarade inte ({{message}})",
+        "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rankningsalgoritm",
@@ -513,9 +519,16 @@
           "label": "Default",
           "description": "Viktat medelvärde av policyscore, bästa score först.",
           "orchestratorDescription": "Viktat medelvärde av policykvalitetsscore ordnar kandidat-routers."
+        },
+        "decision-model": {
+          "label": "Beslutsmodell",
+          "description": "En beslutsmodell tar emot förfrågan och resultaten från alla policies och rangordnar varje kandidat. Om den inte kan svara eller är för osäker används istället standardalgoritmen.",
+          "orchestratorDescription": "En beslutsmodell tar emot förfrågan och signalerna från varje kandidat-router (hälsa, hastighet, rättvisa, prestanda, budget) och rangordnar dem. Om den inte kan svara eller är för osäker används istället standardalgoritmen."
         }
       },
-      "fromProfileHint": "Visas från den tilldelade routningsprofilen. Ändra det på profilsidan."
+      "fromProfileHint": "Visas från den tilldelade routningsprofilen. Ändra det på profilsidan.",
+      "decisionModels": "Beslutsmodell och reserver",
+      "noDecisionModel": "Ingen beslutsmodell tillgänglig. Lägg till en under Modeller."
     },
     "clear": "Rensa",
     "sortable": {

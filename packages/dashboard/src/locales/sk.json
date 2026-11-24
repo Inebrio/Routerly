@@ -502,7 +502,13 @@
         "outputPerMillion": "Cena výstupu za milión"
       },
       "noChange": "Bez zmeny oproti predchádzajúcemu kroku",
-      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku"
+      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku",
+      "decisionBy": "Zoradené podľa rozhodovacieho modelu {{model}}, istota {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Použitý predvolený algoritmus: {{reason}}",
+      "decisionReason": {
+        "unavailable": "rozhodovací model neodpovedal ({{message}})",
+        "uncertain": "rozhodovací model bol príliš neistý (istota {{confidence}}%)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",
@@ -513,9 +519,16 @@
           "label": "Default",
           "description": "Vážený priemer skóre politík, prvé najlepšie skóre.",
           "orchestratorDescription": "Vážený priemer kvality politík určuje poradie kandidátskych routerov."
+        },
+        "decision-model": {
+          "label": "Rozhodovací model",
+          "description": "Rozhodovací model prijme požiadavku a výsledky všetkých politík a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus.",
+          "orchestratorDescription": "Rozhodovací model prijme požiadavku a signály pre každý kandidátsky router (health, rate, fairness, performance, budget) a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus."
         }
       },
-      "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu."
+      "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu.",
+      "decisionModels": "Rozhodovací model a rezervy",
+      "noDecisionModel": "Nie je k dispozícii žiadny rozhodovací model. Pridajte jeden v Models."
     },
     "clear": "Vymazať",
     "sortable": {

@@ -502,7 +502,13 @@
         "outputPerMillion": "Milyon üçün çıxış qiyməti"
       },
       "noChange": "Əvvəlki addımdan dəyişiklik yoxdur",
-      "changesFromPrevious": "Əvvəlki addımdan dəyişikliklər"
+      "changesFromPrevious": "Əvvəlki addımdan dəyişikliklər",
+      "decisionBy": "Qərar modeli {{model}} tərəfindən sıralandı, etibar {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standart alqoritm tətbiq edildi: {{reason}}",
+      "decisionReason": {
+        "unavailable": "qərar modeli cavab vermədi ({{message}})",
+        "uncertain": "qərar modeli çox əmin deyildi (etibar {{confidence}}%)"
+      }
     },
     "rankingAlgorithm": {
       "title": "Sıralama alqoritmi",
@@ -513,9 +519,16 @@
           "label": "Default",
           "description": "Siyasət ballarının çəkili orta qiyməti, ən yüksək bal əvvəl.",
           "orchestratorDescription": "Siyasət keyfiyyət ballarının çəkili ortalaması namizədləri Router-ları ardıcıllıqla yerləşdirir."
+        },
+        "decision-model": {
+          "label": "Qərar modeli",
+          "description": "Qərar modeli sorğunu və bütün siyasətlərin nəticələrini alır və hər bir namizədi sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır.",
+          "orchestratorDescription": "Qərar modeli sorğunu və hər bir namizəd Routerin siqnallarını (sağlamlıq, sürət, ədalətlilik, performans, büdcə) alır və onları sıralayır. Cavab verə bilmədikdə və ya kifayət qədər əmin olmadıqda, əvəzinə standart alqoritm sıralayır."
         }
       },
-      "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz."
+      "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz.",
+      "decisionModels": "Qərar modeli və ehtiyatlar",
+      "noDecisionModel": "Heç bir qərar modeli mövcud deyil. Birini Modellər bölməsinə əlavə edin."
     },
     "clear": "Təmizlə",
     "sortable": {
