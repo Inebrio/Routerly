@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
 
 vi.mock('./fetcher.js', () => ({
@@ -18,6 +18,11 @@ vi.mock('../config/loader.js', () => {
   return { readConfig, writeConfig, updateConfig };
 });
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn(() => Promise.resolve()) }));
+vi.mock('../provider/upstream-models.js', async (orig) => {
+  const actual = await orig<typeof import('../provider/upstream-models.js')>();
+  // Default: the provider has no list (behaviour of every pre-ROUT-862 test); the provider-list describe turns it on.
+  return { ...actual, listUpstreamModels: vi.fn(actual.listUpstreamModels), listingSupported: vi.fn(() => false) };
+});
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn(() => Promise.resolve()) }));
 
 import { catalogFetcher } from './fetcher.js';
@@ -25,6 +30,7 @@ import { readConfig, writeConfig } from '../config/loader.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, toCatalogDefaults, catalogLimits } from './sync.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { logAudit } from '../audit/logger.js';
+import { listUpstreamModels, listingSupported, UpstreamListError } from '../provider/upstream-models.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
 
 const mockGet = vi.mocked(catalogFetcher.get);
@@ -544,7 +550,7 @@ describe('syncConnectionsFromCatalog', () => {
       ));
       const summary = await syncConnectionsFromCatalog('0.6.0');
 
-      expect(summary).toEqual({ added: ['openai/gpt-4o', 'openai/gpt-4.1-nano'], unavailable: [], restored: [], skipped: [], catalogAvailable: true });
+      expect(summary).toEqual({ added: ['openai/gpt-4o', 'openai/gpt-4.1-nano'], unavailable: [], restored: [], skipped: [], catalogAvailable: true, upstream: [{ connectionId: 'c1', status: 'unsupported' }] });
       const [a, b] = state.instances;
       expect(a).toEqual({
         id: 'openai/gpt-4o', connectionId: 'c1', upstreamModelId: 'gpt-4o',
@@ -600,7 +606,7 @@ describe('syncConnectionsFromCatalog', () => {
       mockWriteConfig.mockClear();
       mockAudit.mockClear();
       const again = await syncConnectionsFromCatalog('0.6.0');
-      expect(again).toEqual({ added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: true });
+      expect(again).toEqual({ added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: true, upstream: [{ connectionId: 'c1', status: 'unsupported' }] });
       expect(mockWriteConfig).not.toHaveBeenCalled();
       expect(mockAudit).not.toHaveBeenCalled();
     });
@@ -795,7 +801,7 @@ describe('syncConnectionsFromCatalog', () => {
       await syncConnectionsFromCatalog('0.6.0');
       expect(mockAudit).toHaveBeenCalledWith({
         userId: 'system', email: 'system', endpoint: 'catalog-sync', action: 'catalog:sync', result: 'success',
-        details: { added: ['openai/gpt-4o'], unavailable: [], restored: [], skipped: [], catalogAvailable: true },
+        details: { added: ['openai/gpt-4o'], unavailable: [], restored: [], skipped: [], catalogAvailable: true, upstream: [{ connectionId: 'c1', status: 'unsupported' }] },
       });
     });
 
@@ -855,5 +861,56 @@ describe('toCatalogDefaults capabilitySources', () => {
     } as never });
     expect(out.capabilitySources).toEqual({ streaming: 'http://ok.example/p' });
     expect(toCatalogDefaults({ ...base, capabilitySources: { vision: 'javascript:alert(1)' } as never })).not.toHaveProperty('capabilitySources');
+  });
+});
+
+
+// ROUT-862: the provider decides what exists; the catalog only enriches.
+describe('syncConnectionsFromCatalog with the provider list', () => {
+  const mockList = vi.mocked(listUpstreamModels);
+  beforeEach(() => { vi.mocked(listingSupported).mockReturnValue(true); })
+  afterEach(() => { vi.mocked(listingSupported).mockReturnValue(false); })
+  const offered = (...ids: string[]) => mockList.mockResolvedValue(ids.map(id => ({ id, kind: undefined })));
+
+  it('creates as new only catalog entries the provider offers, of a usable kind', async () => {
+    const state = seed({ connections: [conn()] });
+    mockGet.mockResolvedValue(cat(
+      { id: 'gpt-4o', input: 5, output: 15 }, { id: 'gpt-6.2-astra-law', input: 1, output: 2 },
+      { id: 'gpt-realtime-2', input: 1, output: 2 }, { id: 'text-embedding-3-small', input: 0.1, output: 0 },
+    ));
+    offered('gpt-4o', 'gpt-realtime-2', 'text-embedding-3-small');
+    const summary = await syncConnectionsFromCatalog('0.6.0');
+    expect(summary.added).toEqual(['openai/gpt-4o', 'openai/text-embedding-3-small']);
+    expect(summary.upstream).toEqual([{ connectionId: 'c1', status: 'ok', count: 3 }]);
+    expect(state.instances.every(i => i.isNew)).toBe(true);
+  });
+
+  it('flags a catalog instance the provider does not offer, and one of an unusable kind; restores when they return', async () => {
+    const gone = inst({ id: 'openai/gpt-6-cyber', upstreamModelId: 'gpt-6-cyber', source: 'catalog', enabled: true });
+    const rt = inst({ id: 'openai/gpt-realtime-2', upstreamModelId: 'gpt-realtime-2', source: 'catalog', enabled: true });
+    const ok = inst({ id: 'openai/gpt-4o', upstreamModelId: 'gpt-4o', source: 'catalog', enabled: true });
+    const state = seed({ connections: [conn({ catalogSeen: ['gpt-6-cyber', 'gpt-realtime-2', 'gpt-4o'] })], instances: [gone, rt, ok] });
+    mockGet.mockResolvedValue(cat({ id: 'gpt-6-cyber', input: 1, output: 2 }, { id: 'gpt-realtime-2', input: 1, output: 2 }, { id: 'gpt-4o', input: 5, output: 15 }));
+    offered('gpt-4o', 'gpt-realtime-2');
+    const summary = await syncConnectionsFromCatalog('0.6.0');
+    expect(summary.unavailable.sort()).toEqual(['openai/gpt-6-cyber', 'openai/gpt-realtime-2']);
+    expect(state.instances.find(i => i.id === 'openai/gpt-6-cyber')).toMatchObject({ unavailable: 'not_offered', enabled: false, autoDisabled: true });
+    expect(state.instances.find(i => i.id === 'openai/gpt-realtime-2')).toMatchObject({ unavailable: 'unsupported_kind', enabled: false, autoDisabled: true });
+    expect(state.instances.find(i => i.id === 'openai/gpt-4o')).not.toHaveProperty('unavailable');
+    offered('gpt-4o', 'gpt-6-cyber', 'gpt-realtime-2');
+    const back = await syncConnectionsFromCatalog('0.6.0');
+    expect(back.restored).toEqual(['openai/gpt-6-cyber']);
+    expect(state.instances.find(i => i.id === 'openai/gpt-6-cyber')).not.toHaveProperty('unavailable');
+  });
+
+  it('changes nothing when the provider list fails: no model is marked unavailable', async () => {
+    const ok = inst({ id: 'openai/gpt-4o', upstreamModelId: 'gpt-4o', source: 'catalog', enabled: true });
+    const state = seed({ connections: [conn({ catalogSeen: ['gpt-4o'] })], instances: [ok] });
+    mockGet.mockResolvedValue(cat({ id: 'gpt-4o', input: 5, output: 15 }, { id: 'new-one', input: 1, output: 2 }));
+    mockList.mockRejectedValue(new UpstreamListError('upstream_unauthorized', 'key rejected'));
+    const summary = await syncConnectionsFromCatalog('0.6.0');
+    expect(summary.upstream).toEqual([{ connectionId: 'c1', status: 'error', error: 'key rejected' }]);
+    expect(summary.unavailable).toEqual([]);
+    expect(state.instances).toEqual([ok]);
   });
 });

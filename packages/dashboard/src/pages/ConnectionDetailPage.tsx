@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2, Edit2, RefreshCw, Telescope, Power, PowerOff, ShieldOff } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Edit2, RefreshCw, Telescope, Power, PowerOff, ShieldOff, ListRestart } from 'lucide-react';
 import {
-  getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, syncConnection,
-  type Connection, type Model, type ProviderHealth,
+  getConnections, deleteConnection, updateConnection, getModels, getProviders, syncConnection, getConnectionModels, getConnectionCatalog,
+  type ApiError, type Connection, type Model, type UpstreamModelRow, type ConnectionCatalogEntry,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
+import { ModelTable, type OfferedRow, type StatusFilter } from '../components/ModelTable';
 import { ProviderBadge } from '../components/ProviderBadge';
-import { ModelRows } from '../components/ModelRows';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { isVerifiedCatalogModel } from '@routerly/shared';
@@ -25,14 +25,18 @@ export function ConnectionDetailPage() {
   const canManage = can('connections:manage');
   const canReadModels = can('model:read');
   const canWriteModels = can('model:write');
-  const canReadHealth = can('report:read');
 
   const [conn, setConn] = useState<Connection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [models, setModels] = useState<Model[]>([]);
-  const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
+  const [statusFilter, setStatusFilter] = useState<StatusFilter | ''>('');
+  // What the provider says it serves: absent until read; `listing` carries why it cannot be (honest state, never "nothing offered").
+  const [upstream, setUpstream] = useState<UpstreamModelRow[] | null>(null);
+  const [listing, setListing] = useState<{ kind: 'ok' | 'unsupported' | 'error'; reason?: string }>({ kind: 'ok' });
+  const [catalog, setCatalog] = useState<ConnectionCatalogEntry[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
   const [hasCatalog, setHasCatalog] = useState(false);
   const [catalogListed, setCatalogListed] = useState(false);
   const [verifiedDates, setVerifiedDates] = useState<Array<string | undefined>>([]);
@@ -61,13 +65,29 @@ export function ConnectionDetailPage() {
             setHasCatalog(verified.length > 0);
             setVerifiedDates(verified.map(m => m.verified?.at));
           }).catch(() => {});
-          if (canReadHealth) getProviderHealth().then(({ providers }) => live && setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
+          if (live) void loadUpstream(found, false);
         }
       })
       .catch(e => live && setError(e instanceof Error ? e.message : t('connections.list.errors.loadFailed')))
       .finally(() => live && setLoading(false));
     return () => { live = false; };
   }, [id, canRead]);
+
+  // The provider's own list (cached 10 min by the service) and the catalog entries that price it.
+  async function loadUpstream(c: Connection, refresh: boolean) {
+    setRefreshing(true);
+    try {
+      const [res, cat] = await Promise.all([
+        getConnectionModels(c.id, refresh),
+        getConnectionCatalog(c.id).catch(() => [] as ConnectionCatalogEntry[]),
+      ]);
+      setUpstream(res.models); setCatalog(cat); setListing({ kind: 'ok' });
+    } catch (e) {
+      setUpstream(null);
+      const unsupported = (e as ApiError).code === 'connection_listing_unsupported';
+      setListing({ kind: unsupported ? 'unsupported' : 'error', reason: e instanceof Error ? e.message : '' });
+    } finally { setRefreshing(false); }
+  }
 
   const back = (
     <Link to="/dashboard/connections" className="btn-icon" style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
@@ -97,8 +117,14 @@ export function ConnectionDetailPage() {
   }
 
   const own = models.filter(m => m.connectionId === conn.id);
-  const fresh = own.filter(m => m.isNew).length;
-  const unavailable = own.filter(m => m.unavailable).length;
+  const entryOf = new Map(catalog.map(e => [e.id.replace(/^models\//, '').replace(/:latest$/, ''), e]));
+  const offered: OfferedRow[] = (upstream ?? []).filter(u => !u.configured).map(u => {
+    const e = entryOf.get(u.id.replace(/^models\//, '').replace(/:latest$/, ''));
+    return {
+      id: u.id, kind: u.kind, inCatalog: u.inCatalog,
+      ...(e ? { input: e.pricing.inputPer1kTokens * 1000, output: e.pricing.outputPer1kTokens * 1000, ...(e.contextWindow ? { context: e.contextWindow } : {}) } : {}),
+    };
+  });
 
   async function handleSync(c: Connection) {
     setSyncing(true); setError(''); setNotice('');
@@ -106,8 +132,10 @@ export function ConnectionDetailPage() {
       const sum = await syncConnection(c.id);
       setNotice(sum.catalogAvailable
         ? t('connections.list.sync.done', { label: c.label, added: sum.added.length, unavailable: sum.unavailable.length, restored: sum.restored.length, skipped: sum.skipped.length })
+          + (sum.upstream?.some(u => u.status === 'error') ? ` ${t('connections.detail.listing.syncSkipped', { reason: sum.upstream.find(u => u.status === 'error')?.error ?? '' })}` : '')
         : t('connections.list.sync.catalogUnavailable', { label: c.label }));
       if (canReadModels) setModels(await getModels().catch(() => models));
+      await loadUpstream(c, true);
     } catch (e) {
       setError(e instanceof Error ? e.message : t('connections.list.sync.failed'));
     } finally {
@@ -174,21 +202,33 @@ export function ConnectionDetailPage() {
         {canReadModels && (
           <>
             <div className="toolbar">
-              <span className="toolbar-title">
-                {t('connections.tree.modelCount', { count: own.length })}
-                {fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.new', { count: fresh })}</span>}
-                {unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: unavailable })}</span>}
-              </span>
-              {canWriteModels && (
-                <div className="toolbar-actions">
-                  <Link to={`/dashboard/models/new?connection=${encodeURIComponent(conn.id)}&from=connection`} className="btn btn-primary"><Plus size={14} /> {t('connections.tree.addModel')}</Link>
-                  {hasCatalog && canManage && (
+              <div className="toolbar-actions">
+                <button type="button" className="btn btn-secondary" disabled={refreshing} onClick={() => void loadUpstream(conn, true)}>
+                  {refreshing ? <span className="spinner" aria-hidden="true" /> : <ListRestart size={14} />} {t('connections.detail.listing.refresh')}
+                </button>
+                {canWriteModels && <Link to={`/dashboard/models/new?connection=${encodeURIComponent(conn.id)}&from=connection`} className="btn btn-primary"><Plus size={14} /> {t('connections.tree.addModel')}</Link>}
+                {canWriteModels && (
+                  // The provider's list covers the import; the catalog browser stays for providers whose list cannot be read.
+                  hasCatalog && canManage && listing.kind !== 'ok' && (
                     <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(conn.id)}`} className="btn btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
-                  )}
-                </div>
-              )}
+                  )
+                )}
+              </div>
             </div>
-            <ModelRows models={own} health={health} canWrite={canWriteModels} connectionId={conn.id} connectionEnabled={conn.enabled} onModelsChange={fn => setModels(fn)} onError={setError} />
+            {listing.kind === 'error' && <div role="status" className="notice-info" style={{ marginBottom: 12 }}>{t('connections.detail.listing.failed', { reason: listing.reason ?? '' })}</div>}
+            {listing.kind === 'unsupported' && <div role="status" className="notice-info" style={{ marginBottom: 12 }}>{t('connections.detail.listing.unsupported')}</div>}
+            <ModelTable
+              models={own}
+              offered={offered}
+              connectionId={conn.id}
+              statusFilter={statusFilter}
+              onStatusFilter={setStatusFilter}
+              canWrite={canWriteModels}
+              from={{ connectionId: conn.id }}
+              onModelsChange={fn => setModels(fn)}
+              onAdded={() => { void getModels().then(setModels).catch(() => {}); void loadUpstream(conn, false); }}
+              onError={setError}
+            />
           </>
         )}
       </div>

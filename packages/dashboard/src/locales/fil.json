@@ -1998,82 +1998,62 @@
       },
       "mode": "Kailan paiikliin",
       "modes": {
-        "never": "Never",
+        "never": "Hindi kailanman",
         "if-needed": "Kung kinakailangan lamang",
         "over-threshold": "Lampas sa target",
-        "always": "Always"
+        "always": "Palagi"
       },
       "target": "Target (% ng window ng piniling modelo)",
       "summaryModel": "Modelo ng buod",
       "noSummaryModel": "Walang modelo ng buod",
-      "classes": "Mga pinapayagang klase ng pagkawala",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Walang nawawala",
+        "recoverable": "Mababawi",
+        "lossy": "May nawawala"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Mga Patakaran",
         "subtitle": "(pinakamaliit hanggang pinaka-destruktibo, humihinto kapag nasa ilalim ng target)",
-        "empty": "Walang mga patakaran. Magdagdag sa ibaba.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "I-enable ang {{label}}",
         "keep": "Panatilihin ang huli",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Magdagdag ng patakaran",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "awtomatiko",
+        "on": "Naka-on",
+        "off": "Naka-off",
+        "keepHint": "Hindi gagalawin ang mga kamakailang item. Default: awtomatiko."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "I-save",
+      "saving": "Sine-save...",
+      "saved": "Na-save",
       "errors": {
         "loadFailed": "Nabigong mag-load ng mga modelo",
         "saveFailed": "Error sa pag-save ng compactor",
         "targetRange": "Ang target ay dapat isang buong bilang mula 10 hanggang 100.",
         "summaryModelRequired": "Pumili ng modelo ng buod: naka-enable ang patakaran ng LLM summary."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Hindi kailanman tatakbo ang mga patakaran.",
+        "if-needed": "Tatakbo lang ang mga patakaran kapag hindi kasya ang request sa window.",
+        "over-threshold": "Tatakbo ang mga patakaran kapag lumampas ang request sa target.",
+        "always": "Tatakbo ang mga patakaran sa bawat request."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Default: Kung kinakailangan lamang.",
+      "targetHint": "Default {{value}}. Hihinto ang compaction kapag mas mababa na ang request sa bahaging ito ng window.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "I-clear ang resulta ng tool",
+          "description": "Pinapalitan ng maikling placeholder ang nilalaman ng mga lumang resulta ng tool. Maaaring patakbuhin muli ng agent ang tool."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Paikliin",
+          "description": "Pinaiikli ang mga lumang turn at iniiwang buo ang mga kamakailan."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Buod ng LLM",
+          "description": "Binubuod ang pinakalumang mga turn gamit ang isang modelo. May dagdag na isang tawag, naka-cache para sa session."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Putulin ang pinakaluma",
+          "description": "Tinatanggal ang pinakalumang mga turn hanggang kumasya ang request sa target."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "I-refresh ang listahan ng provider",
+        "failed": "Hindi magagamit ang listahan ng mga modelo ng provider: {{reason}}. Hindi napapatunayan ang presensya sa provider.",
+        "unsupported": "Walang listahan ng modelo na mababasa ng Routerly para sa provider na ito: hindi mapapatunayan ang presensya sa provider.",
+        "syncSkipped": "Hindi mabasa ang listahan ng provider ({{reason}}): walang nabago."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "nilalaktawan ng mga request na nangangailangan nito ang modelong ito",
         "items": {
           "tools": {
-            "label": "Pag-tawag ng tool",
-            "hint": "Mga tawag sa function at tool"
+            "label": "Pag-tawag ng tool"
           },
           "thinking": {
-            "label": "Pag-iisip",
-            "hint": "Pinalawig na output ng pangangatwiran"
+            "label": "Pag-iisip"
           },
           "vision": {
-            "label": "Paningin",
-            "hint": "Mga input na larawan"
+            "label": "Paningin"
           },
           "json": {
-            "label": "JSON output",
-            "hint": "Mga nakabalangkas na tugon sa JSON"
+            "label": "JSON output"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Mga vector embedding sa halip na chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Pag-stream ng token"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Mga input at output na audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Pagsisikap sa pangangatwiran",
-            "hint": "Tumatanggap ng setting ng pagsisikap sa pangangatwiran"
+            "label": "Pagsisikap sa pangangatwiran"
           },
           "verbosity": {
-            "label": "Pagkamasalita",
-            "hint": "Tumatanggap ng setting ng pagkamasalita"
+            "label": "Pagkamasalita"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provider",
-        "endpoint": "Endpoint",
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Sukat ng Konteksto",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Test",
@@ -2628,11 +2605,11 @@
         "verify": "Patakbuhin ang pagsuri ng pagsunod"
       },
       "pagination": {
+        "total": "({{count}} modelo)",
+        "total_other": "({{count}} na model)",
         "previous": "← Nauna",
         "next": "Susunod →",
-        "pageOf": "Pahina {{page}} ng {{totalPages}}",
-        "total": "({{count}} modelo)",
-        "total_other": "({{count}} na model)"
+        "pageOf": "Pahina {{page}} ng {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Walang nakakonfigureng model.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "hindi available sa provider"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Inalok, hindi pa idinagdag",
         "usedBy": "Ginagamit ng: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Hindi pa nasusuri: patakbuhin ang pagsuri ng pagsunod para patunayan ang kakayahan ng modelong ito.",
         "error": "Nabigo ang pagsuri ng pagsunod: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Desisyon",
+        "unknown": "Hindi naka-kategorya",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Pagsasalita (TTS)",
+        "transcription": "Transkripsyon",
+        "image": "Larawan",
+        "video": "Video",
+        "moderation": "Moderasyon",
+        "responses_only": "Responses API lamang"
+      },
+      "unusable": "Hindi magagamit ng mga router: {{kind}}",
+      "unusableBadge": "Hindi magagamit",
+      "offeredNote": "Nasa katalogo",
+      "notInCatalog": "Hindi nasa katalogo: kailangang ilagay ang presyo",
+      "addFromForm": "Idagdag mula sa form",
+      "columns": {
+        "kind": "Uri",
+        "lastTest": "Huling pagsubok",
+        "actions": "Mga aksyon"
+      },
+      "filters": {
+        "allKinds": "Lahat ng uri"
+      },
+      "test": {
+        "ok": "Gumagana ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Hindi inaalok ng provider",
+          "not_chat_model": "Hindi Chat model: gumagana lang ito sa pamamagitan ng ibang API",
+          "requires_audio": "Kailangan ng audio input o output",
+          "unsupported_parameter": "Ang isang parameter ng request ay hindi tinatanggap ng modelong ito",
+          "auth_failed": "Tinanggihan ng provider ang key",
+          "rate_limited": "Naabot ang rate limit: subukang muli mamaya",
+          "unreachable": "Hindi maaabot ang provider",
+          "not_testable": "Hindi masusubukan ({{kind}})",
+          "upstream_error": "Nagbalik ng error ang provider"
+        }
+      },
+      "bulk": {
+        "test": "Subukan",
+        "testDone": "Natapos ang pagsubok: {{ok}} gumagana, {{failed}} nabigo, {{skipped}} hindi masusubukan.",
+        "verify": "Suriin ang pagsunod",
+        "verifyConfirm": "Magpapadala ang pagsusuri ng pagsunod ng ilang request sa bawat isa sa {{count}} Chat models at gagamit ng tokens. Magpapatuloy?",
+        "verifyDone": "Tapos na ang pagsusuri ng pagsunod: {{ok}} matagumpay, {{failed}} nabigo.",
+        "verifyNone": "Ang pagsusuri ng pagsunod ay tumatakbo lamang sa Chat models: walang napili.",
+        "removeConfirm": "Alisin ang {{count}} napiling model? Mawawala ang mga ito sa mga router na gumagamit sa kanila.",
+        "add": "Magdagdag",
+        "addDone": "Idinagdag: {{added}}, nilaktawan: {{skipped}}.",
+        "addFailed": "Nabigo ang pagdagdag ng mga modelo.",
+        "formOnly": "Ang mga modelong hindi nasa katalogo ay idinadagdag mula sa form"
+      },
+      "remove": {
+        "inUseOne": "Ginagamit dito ang model na \"{{id}}\". Alisin din ito rito at burahin?",
+        "inUseMany": "Mga napiling model: {{total}}; ginagamit dito: {{count}}. Alisin din ang mga ito rito at burahin ang lahat ng napiling model?",
+        "cascadeConfirm": "Alisin sa lahat at burahin",
+        "cascadeHint": "Bawat pangalan ay bubukas sa bagong tab. Sa pagkumpirma, aalisin ang mga model sa mga router, profile at eksperimentong ito at buburahin sa iisang operasyon: kapag pumalya ang isang hakbang, walang magbabago.",
+        "done": "Mga model na inalis: {{count}}.",
+        "doneCascade": "Mga model na inalis: {{count}}; mga paggamit na inalis: {{uses}}.",
+        "failed": "Hindi naalis: walang binago.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Passthrough router",
+          "profile": "Profile",
+          "experiment": "Eksperimento"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "SSO",
     "ssoBadgeHint": "Ginawa ng single sign-on: hindi ito makakapag-sign in gamit ang password.",
     "suspendedBadge": "Naka-suspend",
-    "suspendedHint": "Hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Hindi nito magagamit ang Routerly hanggang sa mag-sign in itong muli gamit ang naka-map na grupo."
+    "suspendedHint": "Hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Hindi nito magagamit ang Routerly hanggang sa mag-sign in itong muli gamit ang naka-map na grupo.",
+    "actions": {
+      "edit": "I-edit",
+      "delete": "Alisin"
+    }
   },
   "userEdit": {
     "title": "I-edit ang User",

@@ -1998,82 +1998,62 @@
       },
       "mode": "Kiedy kompresować",
       "modes": {
-        "never": "Never",
+        "never": "Nigdy",
         "if-needed": "Tylko jeśli potrzebne",
         "over-threshold": "Powyżej docelowego poziomu",
-        "always": "Always"
+        "always": "Zawsze"
       },
       "target": "Cel (% okna wybranego modelu)",
       "summaryModel": "Model podsumowujący",
       "noSummaryModel": "Brak modelu podsumowującego",
-      "classes": "Dozwolone klasy strat",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Bez utraty",
+        "recoverable": "Odwracalne",
+        "lossy": "Z utratą"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Zasady",
         "subtitle": "(od najmniej do najbardziej destrukcyjnych, zatrzymuje się, gdy jest poniżej celu)",
-        "empty": "Brak polityk. Dodaj poniżej.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Włącz: {{label}}",
         "keep": "Zachowaj ostatnią",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Dodaj politykę",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Wł.",
+        "off": "Wył.",
+        "keepHint": "Ostatnie elementy pozostają nietknięte. Domyślnie: automatycznie."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Zapisz",
+      "saving": "Zapisywanie...",
+      "saved": "Zapisano",
       "errors": {
         "loadFailed": "Nie udało się załadować modeli",
         "saveFailed": "Błąd zapisu kompaktora",
         "targetRange": "Cel musi być liczbą całkowitą od 10 do 100.",
         "summaryModelRequired": "Wybierz model podsumowujący: włączona jest polityka podsumowania LLM."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Zasady nigdy się nie uruchamiają.",
+        "if-needed": "Zasady uruchamiają się tylko, gdy request nie mieści się w oknie.",
+        "over-threshold": "Zasady uruchamiają się, gdy request przekracza cel.",
+        "always": "Zasady uruchamiają się przy każdym requeście."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Domyślnie: Tylko w razie potrzeby.",
+      "targetHint": "Domyślnie {{value}}. Kompaktowanie kończy się, gdy request mieści się poniżej tej części okna.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Wyczyść wyniki narzędzi",
+          "description": "Zastępuje treść starych wyników narzędzi krótkim zamiennikiem. Agent może uruchomić narzędzie ponownie."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Skondensuj",
+          "description": "Kondensuje stare tury do zwartej formy i pozostawia ostatnie bez zmian."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Podsumowanie LLM",
+          "description": "Podsumowuje najstarsze tury za pomocą modelu. Kosztuje jedno dodatkowe wywołanie, buforowane na czas sesji."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Utnij najstarsze",
+          "description": "Usuwa najstarsze tury, aż request zmieści się w celu."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Odśwież listę dostawców",
+        "failed": "Lista modeli dostawcy jest niedostępna: {{reason}}. Obecność u dostawcy nie została zweryfikowana.",
+        "unsupported": "Ten dostawca nie udostępnia listy modeli czytelnej przez Routerly: obecność u dostawcy nie może być zweryfikowana.",
+        "syncSkipped": "Listy dostawcy nie można było odczytać ({{reason}}): nic nie zostało zmienione."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "żądania wymagające tego pomijają ten model",
         "items": {
           "tools": {
-            "label": "Wywołania narzędzi",
-            "hint": "Wywołania funkcji i narzędzi"
+            "label": "Wywołania narzędzi"
           },
           "thinking": {
-            "label": "Rozumowanie",
-            "hint": "Rozszerzone dane wyjściowe rozumowania"
+            "label": "Rozumowanie"
           },
           "vision": {
-            "label": "Wizja",
-            "hint": "Wejścia obrazowe"
+            "label": "Wizja"
           },
           "json": {
-            "label": "Wyjście JSON",
-            "hint": "Ustrukturyzowane odpowiedzi JSON"
+            "label": "Wyjście JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Osadzenia wektorowe zamiast czatu"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Strumieniowanie tokenów"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Wejścia i wyjścia audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Wysiłek rozumowania",
-            "hint": "Akceptuje ustawienie wysiłku rozumowania"
+            "label": "Wysiłek rozumowania"
           },
           "verbosity": {
-            "label": "Szczegółowość",
-            "hint": "Akceptuje ustawienie szczegółowości"
+            "label": "Szczegółowość"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "Identyfikator",
         "provider": "Dostawca",
-        "endpoint": "Punkt końcowy",
         "input": "Wejście $/1M",
         "output": "Wyjście $/1M",
         "cache": "Pamięć $/1M",
         "context": "Rozmiar kontekstu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Punkt końcowy"
       },
       "actions": {
         "test": "Test",
@@ -2628,11 +2605,11 @@
         "verify": "Uruchom kontrolę zgodności"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modeli)",
         "previous": "← Poprzednia",
         "next": "Następna →",
-        "pageOf": "Strona {{page}} z {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modeli)"
+        "pageOf": "Strona {{page}} z {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Brak skonfigurowanych modeli.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "niedostępny u dostawcy"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferowany, nie dodany",
         "usedBy": "Używany przez: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Jeszcze nie zweryfikowano: uruchom kontrolę zgodności, aby potwierdzić możliwości tego modelu.",
         "error": "Kontrola zgodności nie powiodła się: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decyzja",
+        "unknown": "Niesklasyfikowany",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Mowa (TTS)",
+        "transcription": "Transkrypcja",
+        "image": "Obraz",
+        "video": "Wideo",
+        "moderation": "Moderacja",
+        "responses_only": "Tylko Responses API"
+      },
+      "unusable": "Nieobsługiwany przez routery: {{kind}}",
+      "unusableBadge": "Nieobsługiwany",
+      "offeredNote": "W katalogu",
+      "notInCatalog": "Nie w katalogu: trzeba wprowadzić cenę",
+      "addFromForm": "Dodaj z formularza",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Ostatni test",
+        "actions": "Akcje"
+      },
+      "filters": {
+        "allKinds": "Wszystkie typy"
+      },
+      "test": {
+        "ok": "Działa ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nie oferowany przez dostawcę",
+          "not_chat_model": "Nie jest modelem Chat: działa tylko przez inne API",
+          "requires_audio": "Wymaga wejścia lub wyjścia audio",
+          "unsupported_parameter": "Parametr żądania nieobsługiwany przez model",
+          "auth_failed": "Dostawca odrzucił klucz",
+          "rate_limited": "Osiągnięto limit: spróbuj później",
+          "unreachable": "Dostawca niedostępny",
+          "not_testable": "Nie do przetestowania ({{kind}})",
+          "upstream_error": "Dostawca zwrócił błąd"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test zakończony: {{ok}} działa, {{failed}} nie powiodło się, {{skipped}} nie do przetestowania.",
+        "verify": "Sprawdź zgodność",
+        "verifyConfirm": "Sprawdzenie zgodności wysyła kilka żądań do każdego z {{count}} modeli Chat i zużywa tokeny. Kontynuować?",
+        "verifyDone": "Sprawdzenie zgodności zakończone: {{ok}} pomyślnie, {{failed}} nie powiodło się.",
+        "verifyNone": "Sprawdzenie zgodności działa tylko na modelach Chat: żaden nie jest wybrany.",
+        "removeConfirm": "Usunąć {{count}} zaznaczonych modeli? Routery, które z nich korzystają, je stracą.",
+        "add": "Dodaj",
+        "addDone": "Dodano {{added}}, pominięto {{skipped}}.",
+        "addFailed": "Dodawanie modeli nie powiodło się",
+        "formOnly": "Modele spoza katalogu są dodawane z formularza"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" jest tu używany. Usunąć go również stąd i usunąć model?",
+        "inUseMany": "Wybrane modele: {{total}}; używane tutaj: {{count}}. Usunąć je również stąd i usunąć wszystkie wybrane modele?",
+        "cascadeConfirm": "Usuń wszędzie i usuń model",
+        "cascadeHint": "Każda nazwa otwiera się w nowej karcie. Po potwierdzeniu modele zostaną usunięte z tych routerów, profili i eksperymentów oraz usunięte w jednej operacji: jeśli któryś krok się nie powiedzie, nic się nie zmieni.",
+        "done": "Usunięte modele: {{count}}.",
+        "doneCascade": "Usunięte modele: {{count}}; usunięte użycia: {{uses}}.",
+        "failed": "Usuwanie nie powiodło się: nic nie zostało zmienione.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkiestrator",
+          "passthrough": "Router passthrough",
+          "profile": "Profil",
+          "experiment": "Eksperyment"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "Logowanie jednokrotne",
     "ssoBadgeHint": "Utworzone przez logowanie jednokrotne: nie może logować się hasłem.",
     "suspendedBadge": "Zawieszone",
-    "suspendedHint": "Grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Nie może korzystać z Routerly, dopóki nie zaloguje się ponownie z użyciem zmapowanej grupy."
+    "suspendedHint": "Grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Nie może korzystać z Routerly, dopóki nie zaloguje się ponownie z użyciem zmapowanej grupy.",
+    "actions": {
+      "edit": "Edytuj",
+      "delete": "Usuń"
+    }
   },
   "userEdit": {
     "title": "Edytuj użytkownika",

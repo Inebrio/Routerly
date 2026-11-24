@@ -1987,7 +1987,7 @@
       "pendingNone": "El nem mentett változtatás: ez a router nem fog profilt használni. Mentésig semmi nem lép életbe."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Tömörítő",
       "description": "Az adott próbálkozáshoz választott modell kontextusablakába illeszti a kérést. Routing után, az optimalizálóktól külön fut.",
       "noPermission": "Nincs jogosultságod megtekinteni a kompaktort.",
       "offHint": "A kéréseket úgy küldi el, ahogy vannak. Kapcsold be, hogy a nem illeszkedő kéréseket tömörítse a választott modell kontextusablakához.",
@@ -1998,82 +1998,62 @@
       },
       "mode": "Mikor tömörítsen",
       "modes": {
-        "never": "Never",
+        "never": "Soha",
         "if-needed": "Csak ha szükséges",
         "over-threshold": "A célérték felett",
-        "always": "Always"
+        "always": "Mindig"
       },
       "target": "Cél (% a választott modell ablakából)",
       "summaryModel": "Összefoglaló modell",
       "noSummaryModel": "Nincs összefoglaló modell",
-      "classes": "Engedélyezett veszteség kategóriák",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Veszteségmentes",
+        "recoverable": "Visszaállítható",
+        "lossy": "Veszteséges"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Szabályzatok",
         "subtitle": "(legkevésbétől leginkább pusztító, leáll, ha a célérték alá kerül)",
-        "empty": "Nincs szabályzat. Adj hozzá lent.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} engedélyezése",
         "keep": "Utolsó megtartása",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Szabályzat hozzáadása",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Be",
+        "off": "Ki",
+        "keepHint": "A legutóbbi elemek érintetlenül maradnak. Alapértelmezés: automatikus."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Mentés",
+      "saving": "Mentés...",
+      "saved": "Mentve",
       "errors": {
         "loadFailed": "Modellek betöltése sikertelen",
         "saveFailed": "Hiba a kompaktor mentésekor",
         "targetRange": "A célértéknek 10 és 100 közötti egész számnak kell lennie.",
         "summaryModelRequired": "Válassz összefoglaló modellt: engedélyezve van az LLM összefoglaló szabályzat."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "A szabályzatok soha nem futnak.",
+        "if-needed": "A szabályzatok csak akkor futnak, ha a kérés nem fér bele az ablakba.",
+        "over-threshold": "A szabályzatok akkor futnak, ha a kérés meghaladja a célértéket.",
+        "always": "A szabályzatok minden kérésnél futnak."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Alapértelmezés: csak ha szükséges.",
+      "targetHint": "Alapértelmezés: {{value}}. A tömörítés leáll, amint a kérés az ablaknak e hányada alá kerül.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Eszközeredmények törlése",
+          "description": "A régi eszközeredmények tartalmát rövid helyettesítő szöveggel váltja fel. Az ügynök újra futtathatja az eszközt."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Sűrítés",
+          "description": "A régi fordulókat tömör formába sűríti, a legutóbbiakat érintetlenül hagyja."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM-összegzés",
+          "description": "Egy modellel összegzi a legrégebbi fordulókat. Egy extra hívásba kerül, a munkamenet idejére gyorsítótárazva."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Legrégebbiek levágása",
+          "description": "Elhagyja a legrégebbi fordulókat, amíg a kérés bele nem fér a célértékbe."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Szolgáltatók listájának frissítése",
+        "failed": "A szolgáltató modell-listája nem elérhető: {{reason}}. A szolgáltatónál való jelenlét nincs ellenőrizve.",
+        "unsupported": "Ennek a szolgáltatónak nincs olyan modell-listája, amelyet a Routerly el tud olvasni: a szolgáltatónál való jelenlét nem ellenőrizhető.",
+        "syncSkipped": "A szolgáltató listája nem olvasható ({{reason}}): semmi sem változott."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "az ezt igénylő kérések kihagyják ezt a modellt",
         "items": {
           "tools": {
-            "label": "Eszközhívás",
-            "hint": "Függvény- és eszközhívások"
+            "label": "Eszközhívás"
           },
           "thinking": {
-            "label": "Gondolkodás",
-            "hint": "Kiterjesztett érvelési kimenet"
+            "label": "Gondolkodás"
           },
           "vision": {
-            "label": "Látás",
-            "hint": "Képbemenetek"
+            "label": "Látás"
           },
           "json": {
-            "label": "JSON kimenet",
-            "hint": "Strukturált JSON válaszok"
+            "label": "JSON kimenet"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektoros embeddingek csevegés helyett"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Tokenek streamelése"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Hang",
-            "hint": "Hangbemenetek és -kimenetek"
+            "label": "Hang"
           },
           "reasoningEffort": {
-            "label": "Érvelési erőfeszítés",
-            "hint": "Elfogadja az érvelési erőfeszítés beállítást"
+            "label": "Érvelési erőfeszítés"
           },
           "verbosity": {
-            "label": "Bőbeszédűség",
-            "hint": "Elfogadja a bőbeszédűség beállítást"
+            "label": "Bőbeszédűség"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "Azonosítója",
         "provider": "Szolgáltató",
-        "endpoint": "Végpont",
         "input": "Bemenet $/1M",
         "output": "Kimenet $/1M",
         "cache": "Gyorsítótár $/1M",
         "context": "Kontextus Méret",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Végpont"
       },
       "actions": {
         "test": "Teszt",
@@ -2628,11 +2605,11 @@
         "verify": "Megfelelőség ellenőrzése"
       },
       "pagination": {
+        "total": "({{count}} modell)",
+        "total_other": "({{count}} modell)",
         "previous": "← Előző",
         "next": "Következő →",
-        "pageOf": "{{page}}. oldal / {{totalPages}}",
-        "total": "({{count}} modell)",
-        "total_other": "({{count}} modell)"
+        "pageOf": "{{page}}. oldal / {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Nincsenek konfigurált modellek.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "a szolgáltatónál nem elérhető"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Felajánlott, nincs hozzáadva",
         "usedBy": "Felhasználók: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Még nincs ellenőrizve: futtasd le a megfelelőség vizsgálatot a modell képességeinek igazolásához.",
         "error": "Megfelelőség ellenőrzés sikertelen: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Döntés",
+        "unknown": "Nincs besorolva",
+        "realtime": "Realtime",
+        "audio": "Hang",
+        "speech": "Beszéd (TTS)",
+        "transcription": "Átírás",
+        "image": "Kép",
+        "video": "Videó",
+        "moderation": "Moderálás",
+        "responses_only": "Csak Responses API"
+      },
+      "unusable": "Routerek számára nem használható: {{kind}}",
+      "unusableBadge": "Nem használható",
+      "offeredNote": "A katalógusban",
+      "notInCatalog": "Nincs a katalógusban: meg kell adni az árat",
+      "addFromForm": "Űrlapról hozzáad",
+      "columns": {
+        "kind": "Típus",
+        "lastTest": "Utolsó teszt",
+        "actions": "Műveletek"
+      },
+      "filters": {
+        "allKinds": "Minden típus"
+      },
+      "test": {
+        "ok": "Működik ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "A szolgáltató nem kínálja",
+          "not_chat_model": "Nem Chat modell: csak más API-n keresztül működik",
+          "requires_audio": "Audio bemenetet vagy kimenetet igényel",
+          "unsupported_parameter": "Egy kérésparamétert ez a modell nem fogad el",
+          "auth_failed": "A szolgáltató elutasította a kulcsot",
+          "rate_limited": "Kéréskorlát elérve: próbáld meg később",
+          "unreachable": "A szolgáltató nem elérhető",
+          "not_testable": "Nem tesztelhető ({{kind}})",
+          "upstream_error": "A szolgáltató hibát adott vissza"
+        }
+      },
+      "bulk": {
+        "test": "Teszt",
+        "testDone": "Teszt befejezve: {{ok}} működik, {{failed}} sikertelen, {{skipped}} nem tesztelhető.",
+        "verify": "Megfelelőség ellenőrzése",
+        "verifyConfirm": "A megfelelőség-ellenőrzés több kérést küld mindegyik {{count}} Chat modellhez és tokeneket használ. Folytatod?",
+        "verifyDone": "Megfelelőség-ellenőrzés befejeződött: {{ok}} sikeres, {{failed}} sikertelen.",
+        "verifyNone": "A megfelelőség-ellenőrzés csak Chat modelleken fut: egy sem lett kiválasztva.",
+        "removeConfirm": "Eltávolítod a kiválasztott {{count}} modellt? Az őket használó routerek elveszítik őket.",
+        "add": "Hozzáad",
+        "addDone": "Hozzáadva: {{added}}, kihagyva: {{skipped}}.",
+        "addFailed": "A modellek hozzáadása sikertelen",
+        "formOnly": "A katalógusban nem szereplő modelleket űrlapról adjuk hozzá"
+      },
+      "remove": {
+        "inUseOne": "A(z) \"{{id}}\" modell itt használatban van. Innen is eltávolítja és törli?",
+        "inUseMany": "Kiválasztott modellek: {{total}}; itt használatban: {{count}}. Innen is eltávolítja őket és törli az összes kiválasztott modellt?",
+        "cascadeConfirm": "Eltávolítás mindenhonnan és törlés",
+        "cascadeHint": "Minden név új lapon nyílik meg. Megerősítéskor a modellek kikerülnek ezekből a routerekből, profilokból és kísérletekből, és egyetlen művelettel törlődnek: ha egy lépés sikertelen, semmi sem változik.",
+        "done": "Eltávolított modellek: {{count}}.",
+        "doneCascade": "Eltávolított modellek: {{count}}; eltávolított használatok: {{uses}}.",
+        "failed": "Az eltávolítás sikertelen: semmi sem változott.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchesztrátor",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Kísérlet"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "Egyszeri bejelentkezés",
     "ssoBadgeHint": "Egyszeri bejelentkezéssel jött létre: jelszóval nem tud bejelentkezni.",
     "suspendedBadge": "Felfüggesztve",
-    "suspendedHint": "Az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Amíg újra be nem jelentkezik egy hozzárendelt csoporttal, nem használhatja a Routerlyt."
+    "suspendedHint": "Az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Amíg újra be nem jelentkezik egy hozzárendelt csoporttal, nem használhatja a Routerlyt.",
+    "actions": {
+      "edit": "Szerkesztés",
+      "delete": "Eltávolítás"
+    }
   },
   "userEdit": {
     "title": "Felhasználó Szerkesztése",

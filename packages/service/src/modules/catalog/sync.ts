@@ -1,10 +1,11 @@
-import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS } from '@routerly/shared';
+import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
 import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { defaultUpstreamModelId } from '../provider/resolve.js';
+import { listUpstreamModels, listingSupported, normalizeUpstreamId, UpstreamListError, invalidateUpstreamModels } from '../provider/upstream-models.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { logAudit } from '../audit/logger.js';
 import { limitSchema } from '../budget/limit-schema.js';
@@ -217,7 +218,7 @@ export interface CatalogSyncOptions {
   actor?: { id: string; email: string; endpoint: string };
 }
 
-type Unavailability = { modelId: string; connectionId: string; reason: 'removed' | 'deprecated' };
+type Unavailability = { modelId: string; connectionId: string; reason: NonNullable<ModelInstance['unavailable']> };
 
 /**
  * Loads and tracks the catalog models of every connection with `catalogSync` on: new catalog
@@ -234,6 +235,25 @@ export async function syncConnectionsFromCatalog(
   // A failing repo leaves only the built-in catalog: applying it would wrongly drop repo-only models.
   if (catalogFetcher.getStatus().some(s => s.enabled && s.error)) return summary;
 
+  // What each provider says it serves. Only a list that was read counts: an error or an unsupported provider marks nothing (L3).
+  const offeredBy = new Map<string, Set<string>>();
+  const listFailed = new Set<string>();
+  const allConnections = await readConfig('connections');
+  const synced = allConnections.filter(c => c.catalogSync === true && (opts.connectionId === undefined || c.id === opts.connectionId));
+  invalidateUpstreamModels(opts.connectionId);
+  await Promise.all(synced.map(async (c) => {
+    if (!catalog[c.providerId]?.models?.length) return;
+    if (!listingSupported(c)) { (summary.upstream ??= []).push({ connectionId: c.id, status: 'unsupported' }); return; }
+    try {
+      const list = await listUpstreamModels(c, { refresh: true });
+      offeredBy.set(c.id, new Set(list.map(m => normalizeUpstreamId(m.id))));
+      (summary.upstream ??= []).push({ connectionId: c.id, status: 'ok', count: list.length });
+    } catch (err) {
+      listFailed.add(c.id);
+      (summary.upstream ??= []).push({ connectionId: c.id, status: 'error', error: err instanceof UpstreamListError ? err.message : String(err) });
+    }
+  }));
+
   const seenAdds = new Map<string, string[]>();
   const nowUnavailable: Unavailability[] = [];
   const nowRestored: { modelId: string; connectionId: string }[] = [];
@@ -248,15 +268,21 @@ export async function syncConnectionsFromCatalog(
       const providerEntry = catalog[conn.providerId];
       if (!providerEntry?.models?.length) continue;
       summary.catalogAvailable = true;
+      if (listFailed.has(conn.id)) continue; // the provider could not be asked: add nothing, mark nothing
 
       const upstreamOf = (i: ModelInstance) =>
         i.upstreamModelId === i.id ? defaultUpstreamModelId(i.id) : i.upstreamModelId;
       const present = upstreamIdsOf(next, conn.id);
       const seen = new Set(conn.catalogSeen ?? []);
       const newlySeen: string[] = [];
+      const offered = offeredBy.get(conn.id);
+      const usable = (id: string, caps: { embedding?: boolean; decision?: boolean } | null | undefined) => isUsableKind(modelKind({ id, capabilities: caps }));
 
       for (const entry of providerEntry.models) {
         if (!isProposable(entry) || seen.has(entry.id)) continue;
+        // The provider decides what exists: a catalog entry it does not offer, or of a kind no router can use, is never a "new" model.
+        if (offered && !offered.has(normalizeUpstreamId(entry.id))) continue;
+        if (!usable(entry.id, entry.capabilities)) continue;
         newlySeen.push(entry.id);
         if (present.has(entry.id)) continue;
         const id = `${conn.label}/${entry.id}`;
@@ -274,7 +300,10 @@ export async function syncConnectionsFromCatalog(
       next.forEach((inst, idx) => {
         if (inst.connectionId !== conn.id || inst.source !== 'catalog') return;
         const entry = byUpstream.get(upstreamOf(inst));
-        const want: ModelInstance['unavailable'] = !entry ? 'removed' : entry.deprecated ? 'deprecated' : undefined;
+        const up = upstreamOf(inst);
+        const want: ModelInstance['unavailable'] = !entry ? 'removed' : entry.deprecated ? 'deprecated'
+          : offered && !offered.has(normalizeUpstreamId(up)) ? 'not_offered'
+          : offered && !usable(up, inst.capabilities) ? 'unsupported_kind' : undefined;
         if (want === inst.unavailable) return;
         const { unavailable: was, autoDisabled: wasAuto, ...rest } = inst;
         if (want) {

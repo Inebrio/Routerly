@@ -123,3 +123,20 @@ describe('MultiSelect — hover styles', () => {
     expect(typeof option.style.background).toBe('string');
   });
 });
+
+describe('MultiSelect — keyboard and names (ROUT-836)', () => {
+  it('opens with Enter, picks with Enter, removes a chip with Enter, exposes aria-label', async () => {
+    const onChange = vi.fn();
+    render(<MultiSelect options={options} value={['b']} onChange={onChange} ariaLabel="Letters" />);
+    const trigger = screen.getByRole('button', { name: 'Letters' });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    screen.getByRole('option', { name: 'Alpha' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith(['b', 'a']);
+    screen.getByRole('button', { name: 'Remove Beta' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith([]);
+  });
+});

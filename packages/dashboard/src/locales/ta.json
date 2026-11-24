@@ -1987,7 +1987,7 @@
       "pendingNone": "சேமிக்கப்படாத மாற்றம்: இந்த Router எந்த சுயவிவரத்தையும் பயன்படுத்தாது. நீங்கள் சேமிக்கும் வரை எதுவும் நிகழாது."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "காம்பாக்டர்",
       "description": "ஒவ்வொரு முயற்சிக்கும் தேர்ந்தெடுக்கப்பட்ட மாதிரிக்கு விண்ணப்பத்தைக் கூறு காண்பி பொருந்தச் செய்கிறது. ரவுடிங் பின்னர், ஆர்டர் செய்வோரிலிருந்து தனியாக இயங்குகிறது.",
       "noPermission": "தற்போது நீங்கள் குறைக்கும் கருவியை காண விருப்பம் இல்லை.",
       "offHint": "விண்ணப்பங்கள் அப்படியே அனுப்பப்படுகின்றன. தேர்ந்தெடுக்கப்பட்ட மாதிரியின் கூறு காண்பிற்கு பொருந்தாத விண்ணப்பங்களை குறைக்க இது இயக்கு.",
@@ -1998,82 +1998,62 @@
       },
       "mode": "எப்போது குறைக்க வேண்டும்",
       "modes": {
-        "never": "Never",
+        "never": "ஒருபோதும் இல்லை",
         "if-needed": "தேவைப்பட்டால் மட்டுமே",
         "over-threshold": "குறியீட்டுக்கு மேல்",
-        "always": "Always"
+        "always": "எப்போதும்"
       },
       "target": "இலக்கு (தேர்ந்த மாதிரியின் விண்டோவின் %)",
       "summaryModel": "சுருக்க மாதிரி",
       "noSummaryModel": "சுருக்க மாதிரி இல்லை",
-      "classes": "அனுமதிக்கப்பட்ட இழப்பு வகைகள்",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "இழப்பு இல்லை",
+        "recoverable": "மீட்கக்கூடியது",
+        "lossy": "இழப்புடன்"
       },
       "policies": {
-        "title": "Policies",
+        "title": "கொள்கைகள்",
         "subtitle": "(குறைந்தது முதல் அதிக அழிப்பிற்கு, இலக்குக்கு கீழ் நேரத்தில் நிறுத்தும்)",
-        "empty": "கட்டளைகள் இல்லை. கீழே ஒன்று சேர்க்கவும்.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} ஐ இயக்கு",
         "keep": "கடைசியை வைக்கவும்",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ கொள்கையை சேர்க்கவும்",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "தானியங்கி",
+        "on": "இயக்கம்",
+        "off": "நிறுத்தம்",
+        "keepHint": "சமீபத்திய உருப்படிகள் தொடப்படாமல் இருக்கும். இயல்புநிலை: தானியங்கி."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "சேமி",
+      "saving": "சேமிக்கிறது...",
+      "saved": "சேமிக்கப்பட்டது",
       "errors": {
         "loadFailed": "மாதிரிகள் ஏற்றப்படுவதில் தோல்வி",
         "saveFailed": "குறைப்பான் சேமிப்பதில் பிழை",
         "targetRange": "இலக்கு 10 నుంచి 100 வரையிலான முழு எண் ஆக இருக்க வேண்டும்.",
         "summaryModelRequired": "சுருக்க மாதிரியை தேர்ந்து கொள்ளவும்: LLM சுருக்கக் கொள்கை இயங்குகிறது."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "கொள்கைகள் ஒருபோதும் இயங்காது.",
+        "if-needed": "கோரிக்கை சாளரத்தில் பொருந்தாதபோது மட்டுமே கொள்கைகள் இயங்கும்.",
+        "over-threshold": "கோரிக்கை இலக்கை மீறும்போது கொள்கைகள் இயங்கும்.",
+        "always": "ஒவ்வொரு கோரிக்கையிலும் கொள்கைகள் இயங்கும்."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "இயல்புநிலை: தேவைப்பட்டால் மட்டும்.",
+      "targetHint": "இயல்புநிலை {{value}}. கோரிக்கை சாளரத்தின் இந்த பங்கிற்கு கீழ் வந்ததும் சுருக்கம் நிற்கும்.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "கருவி முடிவுகளை அழி",
+          "description": "பழைய கருவி முடிவுகளின் உள்ளடக்கத்தை சிறிய இடமாற்றியால் மாற்றும். ஏஜென்ட் கருவியை மீண்டும் இயக்கலாம்."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "சுருக்கு",
+          "description": "பழைய சுற்றுகளை சுருக்கமான வடிவில் மாற்றி, சமீபத்தியவற்றை அப்படியே வைக்கும்."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM சுருக்கம்",
+          "description": "மாடலைக் கொண்டு மிகப் பழைய சுற்றுகளைச் சுருக்கும். ஒரு கூடுதல் அழைப்பு ஆகும், அமர்வுக்கு கேஷ் செய்யப்படும்."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "பழையதை வெட்டு",
+          "description": "கோரிக்கை இலக்கில் பொருந்தும் வரை மிகப் பழைய சுற்றுகளை நீக்கும்."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "ப்ரொவைடர் பட்டியலை புதுப்பிக்கவும்",
+        "failed": "ப்ரொவைடர் மாடல் பட்டியல் கிடைக்கவில்லை: {{reason}}. ப்ரொவைடரில் இருப்பு சரிபார்க்கப்படவில்லை.",
+        "unsupported": "இந்த ப்ரொவைடரின் எந்தமாலும Routerly வாசிக்கக்கூடிய மாடல் பட்டியல் இல்லை: ப்ரொவைடரில்நிலை சரிபார்க்கப்படமுடியாது.",
+        "syncSkipped": "ப்ரொவைடர் பட்டியலை வாசிக்க முடியவில்லை ({{reason}}): எதுவும மாற்றப்படவில்லை."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்",
         "items": {
           "tools": {
-            "label": "கருவி அழைப்பு",
-            "hint": "செயல்பாடு மற்றும் கருவி அழைப்புகள்"
+            "label": "கருவி அழைப்பு"
           },
           "thinking": {
-            "label": "சிந்தனை",
-            "hint": "விரிவான காரணமறிதல் வெளியீடு"
+            "label": "சிந்தனை"
           },
           "vision": {
-            "label": "பார்வை",
-            "hint": "படம் உள்ளீடுகள்"
+            "label": "பார்வை"
           },
           "json": {
-            "label": "JSON வெளியீடு",
-            "hint": "கட்டமைக்கப்பட்ட JSON பதில்கள்"
+            "label": "JSON வெளியீடு"
           },
           "embedding": {
-            "label": "எம்பெடிங்",
-            "hint": "அரட்டைக்குப் பதிலாக வெக்டர் எம்பெடிங்"
+            "label": "எம்பெடிங்"
           },
           "streaming": {
-            "label": "ஸ்ட்ரீமிங்",
-            "hint": "டோக்கன் ஸ்ட்ரீமிங்"
+            "label": "ஸ்ட்ரீமிங்"
           },
           "audio": {
-            "label": "ஆடியோ",
-            "hint": "ஆடியோ உள்ளீடு மற்றும் வெளியீடு"
+            "label": "ஆடியோ"
           },
           "reasoningEffort": {
-            "label": "காரணமறிதல் முயற்சி",
-            "hint": "காரணமறிதல் முயற்சி அமைப்பை ஏற்கிறது"
+            "label": "காரணமறிதல் முயற்சி"
           },
           "verbosity": {
-            "label": "விரிவுத்தன்மை",
-            "hint": "விரிவுத்தன்மை அமைப்பை ஏற்கிறது"
+            "label": "விரிவுத்தன்மை"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ஐडि",
         "provider": "வழங்குநர்",
-        "endpoint": "Endpoint",
         "input": "உள்ளீடு $/1M",
         "output": "வெளியீடு $/1M",
         "cache": "கேச் $/1M",
         "context": "சூழல் அளவு",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "சோதனை",
@@ -2628,11 +2605,11 @@
         "verify": "அணுகுமுறை சரிபார்க்கவும்"
       },
       "pagination": {
+        "total": "({{count}} मаदेल)",
+        "total_other": "({{count}} माదेल)",
         "previous": "← முந்தைய",
         "next": "அடுத்த →",
-        "pageOf": "பக்கம் {{page}} {{totalPages}} இல்",
-        "total": "({{count}} मаदेल)",
-        "total_other": "({{count}} माదेल)"
+        "pageOf": "பக்கம் {{page}} {{totalPages}} இல்"
       },
       "health": {
         "emptyNoModels": "எந்த माथेल அமைप்पु।",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ப்ரொவைடரில் கிடைக்கவில்லை"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "வழங்கப்படுகிறது, சேர்க்கப்படவில்லை",
         "usedBy": "பயன்படுத்தப்படுகிறது: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "இன்னும் சரிபார்க்கப்படவில்லை: இந்த மாடலின் திறன்களை நிரூபிக்க அணுகுமுறை சோதனையை இயக்கவும்.",
         "error": "அணுகுமுறை சோதனை தோல்வி: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "தீர்மானம்",
+        "unknown": "வகைப்படுத்தப்படவில்லை",
+        "realtime": "Realtime",
+        "audio": "ஒலி",
+        "speech": "குரல் (TTS)",
+        "transcription": "ஒலி எழுத்தாக்கம்",
+        "image": "படம்",
+        "video": "வீடியோ",
+        "moderation": "உள்ளடக்க பரிசீலனை",
+        "responses_only": "Responses API மட்டும்"
+      },
+      "unusable": "ரூட்டர்களால் பயன்படுத்த இயலாது: {{kind}}",
+      "unusableBadge": "பயன்படுத்த இயலாது",
+      "offeredNote": "கட்டாலாகில் உள்ளது",
+      "notInCatalog": "கட்டாலாகில் இல்லை: விலையை உள்ளிட வேண்டும்",
+      "addFromForm": "படிவத்திலிருந்து சேர்க்கவும்",
+      "columns": {
+        "kind": "வகை",
+        "lastTest": "கடைசி சோதனை",
+        "actions": "செயல்கள்"
+      },
+      "filters": {
+        "allKinds": "அனைத்து வகைகள்"
+      },
+      "test": {
+        "ok": "செயல்படுகிறது ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "ப்ரொவைடர் வழங்கவில்லை",
+          "not_chat_model": "Chat மாடல் இல்லை: இது மற்றொரு API வழியாக மட்டுமே வேலை செய்கிறது",
+          "requires_audio": "ஒலி உள்ளீடு அல்லது வெளியீடு தேவை",
+          "unsupported_parameter": "இந்த மாடல் ஒரு கோரிக்கை பராமீட்டரை ஏற்கவில்லை",
+          "auth_failed": "ப்ரொவைடர் சாவியை நிராகரித்தது",
+          "rate_limited": "விகித வரம்பு எட்டியுள்ளது: பின்னர் மீண்டும் முயற்சிக்கவும்",
+          "unreachable": "ப்ரொவைடரை அணுக முடியவில்லை",
+          "not_testable": "சோதிக்க முடியாது ({{kind}})",
+          "upstream_error": "ப்ரொவைடர் பிழை வழங்கியது"
+        }
+      },
+      "bulk": {
+        "test": "சோதனை",
+        "testDone": "சோதனை முடிந்தது: {{ok}} செயலில், {{failed}} தோல்வி, {{skipped}} சோதிக்க முடியாது.",
+        "verify": "ஒத்திசைவு சரிபார்க்கவும்",
+        "verifyConfirm": "ஒத்திசைவு சோதனை ஒவ்வொரு {{count}} Chat மாடலுக்கும் பல கோரிக்கைகள் அனுப்பி டோக்கன்களை பயன்படுத்தும். தொடரவா?",
+        "verifyDone": "ஒத்திசைவு சோதனை முடிந்தது: {{ok}} முடிந்தது, {{failed}} தோல்வியடைந்தது.",
+        "verifyNone": "ஒத்திசைவு சோதனை Chat மாடல்களில் மட்டும் இயங்கும்: எதுவும் தேர்ந்தெடுக்கப்படவில்லை.",
+        "removeConfirm": "தேர்ந்தெடுக்கப்பட்ட {{count}} மாடல்களை நீக்கவா? அவற்றைப் பயன்படுத்தும் ரூட்டர்கள் அவற்றை இழக்கும்.",
+        "add": "சேர்",
+        "addDone": "சேர்க்கப்பட்டது: {{added}}, தவிர்க்கப்பட்டது: {{skipped}}.",
+        "addFailed": "மாடல்களை சேர்ப்பதில் தோல்வி",
+        "formOnly": "கட்டாலாகில் இல்லாத மாடல்கள் படிவத்திலிருந்து சேர்க்கப்படுகின்றன"
+      },
+      "remove": {
+        "inUseOne": "மாடல் \"{{id}}\" இங்கு பயன்படுத்தப்படுகிறது. இங்கிருந்தும் நீக்கி அழிக்கவா?",
+        "inUseMany": "தேர்ந்தெடுத்த மாடல்கள்: {{total}}; இங்கு பயன்படுத்தப்படுபவை: {{count}}. இங்கிருந்தும் நீக்கி தேர்ந்தெடுத்த அனைத்து மாடல்களையும் அழிக்கவா?",
+        "cascadeConfirm": "எல்லா இடத்திலிருந்தும் நீக்கி அழி",
+        "cascadeHint": "ஒவ்வொரு பெயரும் புதிய தாவலில் திறக்கும். உறுதிசெய்தால் மாடல்கள் இந்த ரவுட்டர்கள், சுயவிவரங்கள், சோதனைகளிலிருந்து நீக்கப்பட்டு ஒரே செயலில் அழிக்கப்படும்: ஏதேனும் படி தோல்வியடைந்தால் எதுவும் மாறாது.",
+        "done": "நீக்கப்பட்ட மாடல்கள்: {{count}}.",
+        "doneCascade": "நீக்கப்பட்ட மாடல்கள்: {{count}}; நீக்கப்பட்ட பயன்பாடுகள்: {{uses}}.",
+        "failed": "நீக்க முடியவில்லை: எதுவும் மாற்றப்படவில்லை.",
+        "type": {
+          "router": "ரவுட்டர்",
+          "orchestrator": "ஒருங்கிணைப்பாளர்",
+          "passthrough": "Passthrough ரவுட்டர்",
+          "profile": "சுயவிவரம்",
+          "experiment": "சோதனை"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "ஒற்றை உள்நுழைவு",
     "ssoBadgeHint": "ஒற்றை உள்நுழைவு மூலம் உருவாக்கப்பட்டது: கடவுச்சொல் மூலம் உள்நுழைய முடியாது.",
     "suspendedBadge": "இடைநிறுத்தப்பட்டது",
-    "suspendedHint": "இதன் அடையாள வழங்குநர் குழுக்கள் இனி எந்தப் பங்குடனும் பொருந்தவில்லை. வரைபடமாக்கப்பட்ட குழுவுடன் மீண்டும் உள்நுழையும் வரை இது Routerly ஐப் பயன்படுத்த முடியாது."
+    "suspendedHint": "இதன் அடையாள வழங்குநர் குழுக்கள் இனி எந்தப் பங்குடனும் பொருந்தவில்லை. வரைபடமாக்கப்பட்ட குழுவுடன் மீண்டும் உள்நுழையும் வரை இது Routerly ஐப் பயன்படுத்த முடியாது.",
+    "actions": {
+      "edit": "தொகு",
+      "delete": "அகற்று"
+    }
   },
   "userEdit": {
     "title": "उपयोगकर्ता संपादित करें",

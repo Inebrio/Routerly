@@ -1987,7 +1987,7 @@
       "pendingNone": "సేవ్ చేయని మార్పు: ఈ రౌటర్ ప్రొఫైల్ ఉపయోగించదు. మీరు సేవ్ చేయాక మాత్రమే ఏదైనా వర్తిస్తుంది."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "కాంపాక్టర్",
       "description": "ప్రతి ప్రయత్నం కోసం ఎంచుకున్న మోడల్ యొక్క కాంటెక్స్ విండోలో అభ్యర్థనని సరిపోల్చుతుంది. రౌటింగ్ తర్వాత, ఆప్టిమైజర్ల నుండి వేరుగా నడుస్తుంది.",
       "noPermission": "మీకు కంపాక్టర్ చూడడానికి అనుమతి లేదు.",
       "offHint": "అభ్యర్థనలు ఇలానే పంపబడుతాయి. ఎంచుకున్న మోడల్ యొక్క కాంటెక్స్ విండోకి సరిపోని అభ్యర్థనలను కంపాక్ట్ చేయడానికి దీనిని ఎనేబుల్ చేయండి.",
@@ -1998,82 +1998,62 @@
       },
       "mode": "ఎప్పుడైతే కంపాక్ట్ చేయాలి",
       "modes": {
-        "never": "Never",
+        "never": "ఎప్పుడూ కాదు",
         "if-needed": "అవసరమైతే మాత్రమే",
         "over-threshold": "లక్ష్యాన్ని మించి",
-        "always": "Always"
+        "always": "ఎల్లప్పుడూ"
       },
       "target": "లక్ష్యం (ఎంచుకున్న మోడల్ విండో శాతం)",
       "summaryModel": "సారాంశ మోడల్",
       "noSummaryModel": "సారాంశ మోడల్ లేదు",
-      "classes": "అనుమతించబడిన నష్టం తరగతులు",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "నష్టం లేనిది",
+        "recoverable": "తిరిగి పొందగలిగేది",
+        "lossy": "నష్టంతో కూడినది"
       },
       "policies": {
-        "title": "Policies",
+        "title": "పాలసీలు",
         "subtitle": "(కనిష్టం నుంచి అత్యధికం దృష్టిలో, లక్ష్య కంటే తక్కువైపోతే నిలిపివేస్తుంది)",
-        "empty": "నియమాలు లేవు. కింద ఒకటి జోడించండి.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} ప్రారంభించండి",
         "keep": "చివరిలా ఉంచండి",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ నియమం జోడించండి",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "ఆటో",
+        "on": "ఆన్",
+        "off": "ఆఫ్",
+        "keepHint": "ఇటీవలి అంశాలు మార్పు లేకుండా ఉంటాయి. డిఫాల్ట్: ఆటోమేటిక్."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "సేవ్ చేయండి",
+      "saving": "సేవ్ అవుతోంది...",
+      "saved": "సేవ్ అయింది",
       "errors": {
         "loadFailed": "మోడల్స్ లోడ్ చేయడంలో విఫలం",
         "saveFailed": "కంపాక్టర్ సేవ్ చేయడంలో లోపం",
         "targetRange": "లక్ష్యం 10 నుండి 100 మధ్య పూర్తి సంఖ్య కావాలి.",
         "summaryModelRequired": "సారాంశ మోడల్ ఎంచుకోండి: LLM సారాంశ విధానం ఎనేబుల్ అయింది."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "పాలసీలు ఎప్పుడూ నడవవు.",
+        "if-needed": "రిక్వెస్ట్ విండోలో ఇమడనప్పుడు మాత్రమే పాలసీలు నడుస్తాయి.",
+        "over-threshold": "రిక్వెస్ట్ లక్ష్యాన్ని మించినప్పుడు పాలసీలు నడుస్తాయి.",
+        "always": "ప్రతి రిక్వెస్ట్‌కు పాలసీలు నడుస్తాయి."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "డిఫాల్ట్: అవసరమైతే మాత్రమే.",
+      "targetHint": "డిఫాల్ట్ {{value}}. రిక్వెస్ట్ విండోలోని ఈ వాటా కంటే తక్కువ అయ్యాక కాంపాక్షన్ ఆగుతుంది.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "టూల్ ఫలితాలను తొలగించండి",
+          "description": "పాత టూల్ ఫలితాల కంటెంట్‌ను చిన్న ప్లేస్‌హోల్డర్‌తో భర్తీ చేస్తుంది. ఏజెంట్ టూల్‌ను మళ్లీ నడపగలదు."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "సంక్షిప్తం చేయండి",
+          "description": "పాత టర్న్‌లను సంక్షిప్త రూపంలోకి మారుస్తుంది, ఇటీవలి వాటిని మార్చకుండా ఉంచుతుంది."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM సారాంశం",
+          "description": "పాత టర్న్‌లను మోడల్‌తో సంగ్రహిస్తుంది. ఒక అదనపు కాల్ ఖర్చవుతుంది, సెషన్ కోసం క్యాష్ అవుతుంది."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "పాతవాటిని కత్తిరించండి",
+          "description": "రిక్వెస్ట్ లక్ష్యానికి సరిపోయే వరకు పాత టర్న్‌లను తొలగిస్తుంది."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "ప్రొవైడర్ జాబితాను నవీకరించండి",
+        "failed": "ప్రొవైడర్ మోడల్ జాబితా అందుబాటులో లేదు: {{reason}}. ప్రొవైడర్ వద్ద ఉనికి నిర్ధారించబడలేదు.",
+        "unsupported": "ఈ ప్రొవైడర్‌కు Routerly చదవగల మోడల్ జాబితా లేదు: ప్రొవైడర్ వద్ద ఉనికి నిర్ధారించలేం.",
+        "syncSkipped": "ప్రొవైడర్ జాబితా చదవలేకపోయాం ({{reason}}): ఎటువంటి మార్పు చేయబడలేదు."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "ఇది అవసరమైన అభ్యర్థనలు ఈ మోడల్‌ను దాటవేస్తాయి",
         "items": {
           "tools": {
-            "label": "టూల్ కాలింగ్",
-            "hint": "ఫంక్షన్ మరియు టూల్ కాల్స్"
+            "label": "టూల్ కాలింగ్"
           },
           "thinking": {
-            "label": "ఆలోచన",
-            "hint": "విస్తృత తార్కిక అవుట్‌పుట్"
+            "label": "ఆలోచన"
           },
           "vision": {
-            "label": "విజన్",
-            "hint": "చిత్ర ఇన్‌పుట్‌లు"
+            "label": "విజన్"
           },
           "json": {
-            "label": "JSON అవుట్‌పుట్",
-            "hint": "నిర్మాణాత్మక JSON ప్రతిస్పందనలు"
+            "label": "JSON అవుట్‌పుట్"
           },
           "embedding": {
-            "label": "ఎంబెడ్డింగ్",
-            "hint": "చాట్‌కు బదులుగా వెక్టర్ ఎంబెడ్డింగ్‌లు"
+            "label": "ఎంబెడ్డింగ్"
           },
           "streaming": {
-            "label": "స్ట్రీమింగ్",
-            "hint": "టోకెన్ స్ట్రీమింగ్"
+            "label": "స్ట్రీమింగ్"
           },
           "audio": {
-            "label": "ఆడియో",
-            "hint": "ఆడియో ఇన్‌పుట్‌లు మరియు అవుట్‌పుట్‌లు"
+            "label": "ఆడియో"
           },
           "reasoningEffort": {
-            "label": "తార్కిక ప్రయత్నం",
-            "hint": "తార్కిక ప్రయత్న సెట్టింగ్‌ను అంగీకరిస్తుంది"
+            "label": "తార్కిక ప్రయత్నం"
           },
           "verbosity": {
-            "label": "వివరణ స్థాయి",
-            "hint": "వివరణ స్థాయి సెట్టింగ్‌ను అంగీకరిస్తుంది"
+            "label": "వివరణ స్థాయి"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "ప్రదాత",
-        "endpoint": "ఎండ్‌పాయింట్",
         "input": "ఇన్‌పుట్ $/1M",
         "output": "అవుట్‌పుట్ $/1M",
         "cache": "కేష్ $/1M",
         "context": "సందర్భం సైజ్",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "ఎండ్‌పాయింట్"
       },
       "actions": {
         "test": "పరీక్ష",
@@ -2628,11 +2605,11 @@
         "verify": "అనుకూలత తనిఖీ నిర్వహించండి"
       },
       "pagination": {
+        "total": "({{count}} మోడల్)",
+        "total_other": "({{count}} మోడల్‌లు)",
         "previous": "← మునుపటి",
         "next": "తదుపరి →",
-        "pageOf": "{{totalPages}} నుండి {{page}} పేజీ",
-        "total": "({{count}} మోడల్)",
-        "total_other": "({{count}} మోడల్‌లు)"
+        "pageOf": "{{totalPages}} నుండి {{page}} పేజీ"
       },
       "health": {
         "emptyNoModels": "ఎటువంటి మోడల్‌లు ఆర్డర చేయబడలేదు.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ప్రొవైడర్ వద్ద అందుబాటులో లేదు"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "అందుబాటులో ఉంది, జోడించబడలేదు",
         "usedBy": "వాడుతుంది: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "ఇప్పటికే ధృవీకరించబడలేదు: ఈ మోడల్ సామర్థ్యాలను నిరూపించేందుకు అనుకూలత తనిఖీను నడిపించండి.",
         "error": "అనుకూలత తనిఖీ విఫలమైంది: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "నిర్ణయం",
+        "unknown": "వర్గీకరించబడలేదు",
+        "realtime": "Realtime",
+        "audio": "ఆడియో",
+        "speech": "స్పీచ్ (TTS)",
+        "transcription": "లిప్యంతరం",
+        "image": "చిత్రం",
+        "video": "వీడియో",
+        "moderation": "మోడరేషన్",
+        "responses_only": "Responses API మాత్రమే"
+      },
+      "unusable": "రౌటర్లకు ఉపయోగించలేవు: {{kind}}",
+      "unusableBadge": "ఉపయోగించలేనిది",
+      "offeredNote": "కేటలాగ్‌లో ఉంది",
+      "notInCatalog": "కేటలాగ్‌లో లేదు: ధరను నమోదు చేయాలి",
+      "addFromForm": "ఫారమ్ నుండి జోడించు",
+      "columns": {
+        "kind": "రకం",
+        "lastTest": "చివరి పరీక్ష",
+        "actions": "చర్యలు"
+      },
+      "filters": {
+        "allKinds": "అన్ని రకాలు"
+      },
+      "test": {
+        "ok": "పనిచేసింది ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "ప్రొవైడర్ అందించలేదు",
+          "not_chat_model": "ఇది Chat మోడల్ కాదు: ఇది ఇతర API ద్వారా మాత్రమే పనిచేస్తుంది",
+          "requires_audio": "ఆడియో ఇన్‌పుట్ లేదా ఔట్‌పుట్ అవసరం",
+          "unsupported_parameter": "ఈ మోడల్ అభ్యర్థన పరామితిని అంగీకరించదు",
+          "auth_failed": "ప్రొవైడర్ కీని తిరస్కరించింది",
+          "rate_limited": "రేట్ లిమిట్ చేరింది: తర్వాత మళ్లీ ప్రయత్నించండి",
+          "unreachable": "ప్రొవైడర్‌కి చేరుకోలేకపోయింది",
+          "not_testable": "పరీక్ష చేయలేని ఉంది ({{kind}})",
+          "upstream_error": "ప్రొవైడర్ నుంచి లోపం వచ్చింది"
+        }
+      },
+      "bulk": {
+        "test": "పరీక్షించండి",
+        "testDone": "పరీక్ష ముగిసింది: {{ok}} పనిచేసినవి, {{failed}} విఫలమైనవి, {{skipped}} పరీక్షించలేనివి.",
+        "verify": "అనుకూలత తనిఖీ చేయండి",
+        "verifyConfirm": "అనుకూలత తనిఖీ {{count}} Chat మోడళ్లకు ప్రతి ఒక్కదానికి పలు అభ్యర్థనలు పంపి టోకెన్లు ఉపయోగిస్తుంది. కొనసాగవచ్చా?",
+        "verifyDone": "అనుకూలత తనిఖీ ముగిసింది: {{ok}} విజయవంతం, {{failed}} విఫలమయ్యాయి.",
+        "verifyNone": "అనుకూలత తనిఖీ కేవలం Chat మోడల్స్‌పై నడుస్తుంది: ఎటువంటి ఎంపిక లేదు.",
+        "removeConfirm": "ఎంపిక చేసిన {{count}} మోడళ్లను తొలగించాలా? వాటిని ఉపయోగించే రౌటర్లు అవి కోల్పోతాయి.",
+        "add": "జోడించు",
+        "addDone": "జోడించబడినవి {{added}}, మినహాయించబడినవి {{skipped}}.",
+        "addFailed": "మోడళ్లను జోడించడం విఫలమైంది",
+        "formOnly": "కేటలాగ్‌లో లేని మోడళ్లు ఫారమ్ నుండి జోడించబడతాయి"
+      },
+      "remove": {
+        "inUseOne": "మోడల్ \"{{id}}\" ఇక్కడ వాడుకలో ఉంది. ఇక్కడ నుండి కూడా తీసివేసి తొలగించాలా?",
+        "inUseMany": "ఎంచుకున్న మోడళ్లు: {{total}}; ఇక్కడ వాడుకలో: {{count}}. ఇక్కడ నుండి కూడా తీసివేసి ఎంచుకున్న అన్ని మోడళ్లను తొలగించాలా?",
+        "cascadeConfirm": "అన్ని చోట్ల నుండి తీసివేసి తొలగించు",
+        "cascadeHint": "ప్రతి పేరు కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది. నిర్ధారిస్తే మోడళ్లు ఈ రౌటర్లు, ప్రొఫైళ్లు, ప్రయోగాల నుండి తీసివేయబడి ఒకే చర్యలో తొలగించబడతాయి: ఏ దశ విఫలమైనా ఏదీ మారదు.",
+        "done": "తొలగించిన మోడళ్లు: {{count}}.",
+        "doneCascade": "తొలగించిన మోడళ్లు: {{count}}; తీసివేసిన వాడకాలు: {{uses}}.",
+        "failed": "తొలగింపు విఫలమైంది: ఏదీ మార్చబడలేదు.",
+        "type": {
+          "router": "రౌటర్",
+          "orchestrator": "ఆర్కెస్ట్రేటర్",
+          "passthrough": "Passthrough రౌటర్",
+          "profile": "ప్రొఫైల్",
+          "experiment": "ప్రయోగం"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "సింగిల్ సైన్-ఆన్",
     "ssoBadgeHint": "సింగిల్ సైన్-ఆన్ ద్వారా సృష్టించబడింది: పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయలేము.",
     "suspendedBadge": "నిలిపివేయబడింది",
-    "suspendedHint": "దీని ఐడెంటిటీ ప్రొవైడర్ గ్రూపులు ఇకపై ఏ పాత్రకూ సరిపోలడం లేదు. మ్యాప్ చేసిన గ్రూప్‌తో మళ్లీ సైన్ ఇన్ చేసే వరకు ఇది Routerlyను ఉపయోగించలేదు."
+    "suspendedHint": "దీని ఐడెంటిటీ ప్రొవైడర్ గ్రూపులు ఇకపై ఏ పాత్రకూ సరిపోలడం లేదు. మ్యాప్ చేసిన గ్రూప్‌తో మళ్లీ సైన్ ఇన్ చేసే వరకు ఇది Routerlyను ఉపయోగించలేదు.",
+    "actions": {
+      "edit": "సవరించండు",
+      "delete": "తీసివేయండు"
+    }
   },
   "userEdit": {
     "title": "ఆర్డర సవరించండు",

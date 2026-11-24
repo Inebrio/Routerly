@@ -1998,82 +1998,62 @@
       },
       "mode": "Kapan memampatkan",
       "modes": {
-        "never": "Never",
+        "never": "Tidak pernah",
         "if-needed": "Hanya jika diperlukan",
         "over-threshold": "Di atas target",
-        "always": "Always"
+        "always": "Selalu"
       },
       "target": "Target (% dari jendela model yang dipilih)",
       "summaryModel": "Model ringkasan",
       "noSummaryModel": "Tidak ada model ringkasan",
-      "classes": "Kelas kehilangan yang diizinkan",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Tanpa kehilangan",
+        "recoverable": "Dapat dipulihkan",
+        "lossy": "Dengan kehilangan"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Kebijakan",
         "subtitle": "(dari yang paling ringan ke paling merusak, berhenti saat di bawah target)",
-        "empty": "Tidak ada kebijakan. Tambahkan di bawah.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Aktifkan {{label}}",
         "keep": "Simpan terakhir",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Tambah kebijakan",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "otomatis",
+        "on": "Aktif",
+        "off": "Nonaktif",
+        "keepHint": "Item terbaru dibiarkan utuh. Default: otomatis."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Simpan",
+      "saving": "Menyimpan...",
+      "saved": "Tersimpan",
       "errors": {
         "loadFailed": "Gagal memuat model",
         "saveFailed": "Kesalahan saat menyimpan compactor",
         "targetRange": "Target harus berupa angka bulat dari 10 sampai 100.",
         "summaryModelRequired": "Pilih model ringkasan: kebijakan ringkasan LLM diaktifkan."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Kebijakan tidak pernah dijalankan.",
+        "if-needed": "Kebijakan dijalankan hanya saat permintaan tidak muat di jendela.",
+        "over-threshold": "Kebijakan dijalankan saat permintaan melebihi target.",
+        "always": "Kebijakan dijalankan pada setiap permintaan."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Default: Hanya jika perlu.",
+      "targetHint": "Default {{value}}. Pemadatan berhenti setelah permintaan berada di bawah porsi jendela ini.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Hapus hasil tool",
+          "description": "Mengganti isi hasil tool lama dengan stub singkat. Agen dapat menjalankan tool itu lagi."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Ringkas",
+          "description": "Meringkas giliran lama ke bentuk padat dan membiarkan giliran terbaru tetap utuh."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Ringkasan LLM",
+          "description": "Merangkum giliran paling lama dengan model. Butuh satu panggilan tambahan, di-cache selama sesi."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Potong yang terlama",
+          "description": "Membuang giliran paling lama sampai permintaan muat dalam target."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Segarkan daftar penyedia",
+        "failed": "Daftar model penyedia tidak tersedia: {{reason}}. Keberadaan di penyedia tidak diverifikasi.",
+        "unsupported": "Penyedia ini tidak memiliki daftar model yang dapat dibaca oleh Routerly: keberadaan di penyedia tidak dapat diverifikasi.",
+        "syncSkipped": "Daftar penyedia tidak dapat dibaca ({{reason}}): tidak ada yang diubah."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "permintaan yang membutuhkannya melewati model ini",
         "items": {
           "tools": {
-            "label": "Pemanggilan tool",
-            "hint": "Panggilan fungsi dan tool"
+            "label": "Pemanggilan tool"
           },
           "thinking": {
-            "label": "Berpikir",
-            "hint": "Keluaran penalaran yang diperluas"
+            "label": "Berpikir"
           },
           "vision": {
-            "label": "Visi",
-            "hint": "Input gambar"
+            "label": "Visi"
           },
           "json": {
-            "label": "Keluaran JSON",
-            "hint": "Respons JSON terstruktur"
+            "label": "Keluaran JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vektor, bukan chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Streaming token"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Input dan output audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Upaya penalaran",
-            "hint": "Menerima pengaturan upaya penalaran"
+            "label": "Upaya penalaran"
           },
           "verbosity": {
-            "label": "Verbositas",
-            "hint": "Menerima pengaturan verbositas"
+            "label": "Verbositas"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Penyedia",
-        "endpoint": "Endpoint",
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Ukuran Konteks",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Test",
@@ -2628,11 +2605,11 @@
         "verify": "Jalankan pemeriksaan konformitas"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} model)",
         "previous": "← Sebelumnya",
         "next": "Berikutnya →",
-        "pageOf": "Halaman {{page}} dari {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} model)"
+        "pageOf": "Halaman {{page}} dari {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Tidak ada model yang dikonfigurasi.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "tidak tersedia di penyedia"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Ditawarkan, belum ditambahkan",
         "usedBy": "Digunakan oleh: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Belum diverifikasi: jalankan pemeriksaan konformitas untuk membuktikan kemampuan model ini.",
         "error": "Pemeriksaan konformitas gagal: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Keputusan",
+        "unknown": "Tidak diklasifikasikan",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Ucapan (TTS)",
+        "transcription": "Transkripsi",
+        "image": "Gambar",
+        "video": "Video",
+        "moderation": "Moderasi",
+        "responses_only": "Hanya Responses API"
+      },
+      "unusable": "Tidak dapat digunakan oleh router: {{kind}}",
+      "unusableBadge": "Tidak dapat digunakan",
+      "offeredNote": "Di katalog",
+      "notInCatalog": "Tidak ada di katalog: harga harus diisi",
+      "addFromForm": "Tambahkan dari formulir",
+      "columns": {
+        "kind": "Tipe",
+        "lastTest": "Tes terakhir",
+        "actions": "Aksi"
+      },
+      "filters": {
+        "allKinds": "Semua tipe"
+      },
+      "test": {
+        "ok": "Berfungsi ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Tidak ditawarkan oleh penyedia",
+          "not_chat_model": "Bukan model Chat: hanya berfungsi melalui API lain",
+          "requires_audio": "Memerlukan input atau output audio",
+          "unsupported_parameter": "Parameter permintaan tidak diterima oleh model ini",
+          "auth_failed": "Penyedia menolak kunci",
+          "rate_limited": "Batas permintaan tercapai: coba lagi nanti",
+          "unreachable": "Penyedia tidak dapat dihubungi",
+          "not_testable": "Tidak dapat diuji ({{kind}})",
+          "upstream_error": "Penyedia mengembalikan kesalahan"
+        }
+      },
+      "bulk": {
+        "test": "Tes",
+        "testDone": "Tes selesai: {{ok}} berfungsi, {{failed}} gagal, {{skipped}} tidak dapat diuji.",
+        "verify": "Periksa kesesuaian",
+        "verifyConfirm": "Pemeriksaan kesesuaian mengirim beberapa permintaan ke masing-masing dari {{count}} model Chat dan menggunakan token. Lanjutkan?",
+        "verifyDone": "Pemeriksaan kesesuaian selesai: {{ok}} berhasil, {{failed}} gagal.",
+        "verifyNone": "Pemeriksaan kesesuaian hanya dijalankan pada model Chat: tidak ada yang dipilih.",
+        "removeConfirm": "Hapus {{count}} model terpilih? Router yang menggunakannya akan kehilangan model tersebut.",
+        "add": "Tambahkan",
+        "addDone": "Ditambahkan {{added}}, diabaikan {{skipped}}.",
+        "addFailed": "Gagal menambahkan model",
+        "formOnly": "Model yang tidak ada di katalog ditambahkan dari formulir"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" digunakan di sini. Lepaskan juga dari sini lalu hapus?",
+        "inUseMany": "Model terpilih: {{total}}; digunakan di sini: {{count}}. Lepaskan juga dari sini lalu hapus semua model terpilih?",
+        "cascadeConfirm": "Lepaskan di mana-mana dan hapus",
+        "cascadeHint": "Setiap nama terbuka di tab baru. Saat dikonfirmasi, model dilepas dari router, profil, dan eksperimen ini lalu dihapus dalam satu operasi: jika satu langkah gagal, tidak ada yang berubah.",
+        "done": "Model dihapus: {{count}}.",
+        "doneCascade": "Model dihapus: {{count}}; penggunaan dilepas: {{uses}}.",
+        "failed": "Penghapusan gagal: tidak ada yang diubah.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Router passthrough",
+          "profile": "Profil",
+          "experiment": "Eksperimen"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "SSO",
     "ssoBadgeHint": "Dibuat melalui single sign-on: tidak dapat masuk dengan kata sandi.",
     "suspendedBadge": "Ditangguhkan",
-    "suspendedHint": "Grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Akun ini tidak dapat menggunakan Routerly sampai masuk lagi dengan grup yang dipetakan."
+    "suspendedHint": "Grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Akun ini tidak dapat menggunakan Routerly sampai masuk lagi dengan grup yang dipetakan.",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Hapus"
+    }
   },
   "userEdit": {
     "title": "Edit Pengguna",

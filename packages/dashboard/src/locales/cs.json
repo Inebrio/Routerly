@@ -1998,82 +1998,62 @@
       },
       "mode": "Kdy komprimovat",
       "modes": {
-        "never": "Never",
+        "never": "Nikdy",
         "if-needed": "Pouze pokud je to potřeba",
         "over-threshold": "Přes cíl",
-        "always": "Always"
+        "always": "Vždy"
       },
       "target": "Cíl (% okna zvoleného modelu)",
       "summaryModel": "Summarizační model",
       "noSummaryModel": "Žádný summarizační model",
-      "classes": "Povolené třídy ztrát",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Bez ztráty",
+        "recoverable": "Obnovitelné",
+        "lossy": "Se ztrátou"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Zásady",
         "subtitle": "(od nejméně po nejvíce destruktivní, zastaví se pod cílem)",
-        "empty": "Žádné zásady. Přidejte níže.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Povolit {{label}}",
         "keep": "Ponechat poslední",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Přidat zásadu",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Zap.",
+        "off": "Vyp.",
+        "keepHint": "Poslední položky zůstanou nedotčené. Výchozí: automaticky."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Uložit",
+      "saving": "Ukládání...",
+      "saved": "Uloženo",
       "errors": {
         "loadFailed": "Nepodařilo se načíst modely",
         "saveFailed": "Chyba při ukládání kompaktoru",
         "targetRange": "Cíl musí být celé číslo od 10 do 100.",
         "summaryModelRequired": "Vyberte model shrnutí: je povolena zásada LLM shrnutí."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Zásady se nikdy nespustí.",
+        "if-needed": "Zásady se spustí, jen když se požadavek nevejde do okna.",
+        "over-threshold": "Zásady se spustí, když požadavek překročí cíl.",
+        "always": "Zásady se spustí při každém požadavku."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Výchozí: Jen v případě potřeby.",
+      "targetHint": "Výchozí {{value}}. Komprese se zastaví, jakmile je požadavek pod tímto podílem okna.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Vymazat výsledky nástrojů",
+          "description": "Nahradí obsah starých výsledků nástrojů krátkou zástupnou zprávou. Agent může nástroj spustit znovu."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Zhustit",
+          "description": "Zhustí staré tahy do kompaktní podoby a ty nedávné ponechá beze změny."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Shrnutí pomocí LLM",
+          "description": "Shrne nejstarší tahy pomocí modelu. Stojí jedno volání navíc, v rámci relace se ukládá do mezipaměti."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Oříznout nejstarší",
+          "description": "Odstraňuje nejstarší tahy, dokud se požadavek nevejde do cíle."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Aktualizovat seznam poskytovatelů",
+        "failed": "Seznam modelů poskytovatele není dostupný: {{reason}}. Přítomnost u poskytovatele nelze ověřit.",
+        "unsupported": "Tento poskytovatel nemá seznam modelů, který by Routerly mohl číst: přítomnost u poskytovatele nelze ověřit.",
+        "syncSkipped": "Seznam poskytovatele se nepodařilo načíst ({{reason}}): nic nebylo změněno."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "požadavky, které to vyžadují, tento model přeskočí",
         "items": {
           "tools": {
-            "label": "Volání nástrojů",
-            "hint": "Volání funkcí a nástrojů"
+            "label": "Volání nástrojů"
           },
           "thinking": {
-            "label": "Uvažování",
-            "hint": "Rozšířený výstup uvažování"
+            "label": "Uvažování"
           },
           "vision": {
-            "label": "Vidění",
-            "hint": "Obrazové vstupy"
+            "label": "Vidění"
           },
           "json": {
-            "label": "Výstup JSON",
-            "hint": "Strukturované odpovědi JSON"
+            "label": "Výstup JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektorové embeddingy místo chatu"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Streamování tokenů"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Zvukové vstupy a výstupy"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Úsilí uvažování",
-            "hint": "Přijímá nastavení úsilí uvažování"
+            "label": "Úsilí uvažování"
           },
           "verbosity": {
-            "label": "Podrobnost",
-            "hint": "Přijímá nastavení podrobnosti"
+            "label": "Podrobnost"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Poskytovatel",
-        "endpoint": "Koncový bod",
         "input": "Vstup $/1M",
         "output": "Výstup $/1M",
         "cache": "Mezipaměť $/1M",
         "context": "Velikost kontextu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Koncový bod"
       },
       "actions": {
         "test": "Test",
@@ -2628,11 +2605,11 @@
         "verify": "Spustit kontrolu shody"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modelů)",
         "previous": "← Předchozí",
         "next": "Další →",
-        "pageOf": "Stránka {{page}} z {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modelů)"
+        "pageOf": "Stránka {{page}} z {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Nejsou nastaveny žádné modely.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "není dostupný u poskytovatele"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Nabízeno, nepřidáno",
         "usedBy": "Používají: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Dosud neověřeno: spusťte kontrolu shody pro ověření schopností tohoto modelu.",
         "error": "Kontrola shody selhala: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Rozhodnutí",
+        "unknown": "Nezařazeno",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Řeč (TTS)",
+        "transcription": "Přepis",
+        "image": "Obrázek",
+        "video": "Video",
+        "moderation": "Moderace",
+        "responses_only": "Pouze Responses API"
+      },
+      "unusable": "Nepoužitelné pro routery: {{kind}}",
+      "unusableBadge": "Nepoužitelné",
+      "offeredNote": "V katalogu",
+      "notInCatalog": "Není v katalogu: je třeba zadat cenu",
+      "addFromForm": "Přidat z formuláře",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Poslední test",
+        "actions": "Akce"
+      },
+      "filters": {
+        "allKinds": "Všechny typy"
+      },
+      "test": {
+        "ok": "Funguje ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Poskytovatel nenabízí",
+          "not_chat_model": "Není Chat modelem: funguje pouze přes jiné API",
+          "requires_audio": "Vyžaduje zvukový vstup nebo výstup",
+          "unsupported_parameter": "Model nepřijímá některý parametr požadavku",
+          "auth_failed": "Poskytovatel zamítl klíč",
+          "rate_limited": "Překročen limit požadavků: zkuste to později",
+          "unreachable": "Poskytovatel nedostupný",
+          "not_testable": "Nelze otestovat ({{kind}})",
+          "upstream_error": "Poskytovatel vrátil chybu"
+        }
+      },
+      "bulk": {
+        "test": "Otestovat",
+        "testDone": "Test dokončen: {{ok}} funguje, {{failed}} selhalo, {{skipped}} nelze otestovat.",
+        "verify": "Ověřit shodu",
+        "verifyConfirm": "Kontrola shody pošle každému ze {{count}} Chat modelů několik požadavků a spotřebuje tokeny. Pokračovat?",
+        "verifyDone": "Kontrola shody dokončena: {{ok}} úspěšných, {{failed}} selhalo.",
+        "verifyNone": "Kontrola shody se provádí pouze na Chat modelech: žádný není vybrán.",
+        "removeConfirm": "Odebrat {{count}} vybraných modelů? Routery, které je používají, o ně přijdou.",
+        "add": "Přidat",
+        "addDone": "Přidáno {{added}}, přeskočeno {{skipped}}.",
+        "addFailed": "Přidání modelů selhalo",
+        "formOnly": "Modely, které nejsou v katalogu, se přidávají přes formulář"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" se zde používá. Odebrat jej i odsud a smazat?",
+        "inUseMany": "Vybrané modely: {{total}}; použité zde: {{count}}. Odebrat je i odsud a smazat všechny vybrané modely?",
+        "cascadeConfirm": "Odebrat všude a smazat",
+        "cascadeHint": "Každý název se otevře na nové kartě. Po potvrzení budou modely odebrány z těchto routerů, profilů a experimentů a smazány jednou operací: pokud některý krok selže, nic se nezmění.",
+        "done": "Odebrané modely: {{count}}.",
+        "doneCascade": "Odebrané modely: {{count}}; odebraná použití: {{uses}}.",
+        "failed": "Odebrání se nezdařilo: nic nebylo změněno.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrátor",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "Jednotné přihlášení",
     "ssoBadgeHint": "Vytvořeno jednotným přihlášením: nelze se přihlásit heslem.",
     "suspendedBadge": "Pozastaveno",
-    "suspendedHint": "Skupiny jeho poskytovatele identity již neodpovídají žádné roli. Nemůže používat Routerly, dokud se znovu nepřihlásí s namapovanou skupinou."
+    "suspendedHint": "Skupiny jeho poskytovatele identity již neodpovídají žádné roli. Nemůže používat Routerly, dokud se znovu nepřihlásí s namapovanou skupinou.",
+    "actions": {
+      "edit": "Upravit",
+      "delete": "Odstranit"
+    }
   },
   "userEdit": {
     "title": "Upravit uživatele",

@@ -1987,7 +1987,7 @@
       "pendingNone": "Yadda saxlanılmamış dəyişiklik: bu router heç bir profil istifadə etməyəcək. Heç nə tətbiq olunmur ta ki, yadda saxlayasan."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Kompaktor",
       "description": "Hər cəhd üçün seçilmiş modelin kontekst pəncərəsinə sorğunu sığdırır. Yönləndirmədən sonra işləyir, optimizatorlardan ayrı.",
       "noPermission": "Sıxıcını görmək üçün icazəniz yoxdur.",
       "offHint": "Sorğular olduğu kimi göndərilir. Seçilmiş modelin kontekst pəncərəsinə sığmayan sorğuları sıxmaq üçün aktiv et.",
@@ -1998,51 +1998,37 @@
       },
       "mode": "Nə vaxt sıxmaq",
       "modes": {
-        "never": "Never",
+        "never": "Heç vaxt",
         "if-needed": "Yalnız lazım olduqda",
         "over-threshold": "Hədəfdən şişdikdə",
-        "always": "Always"
+        "always": "Həmişə"
       },
       "target": "Hədəf (seçilmiş modelin pəncərəsinin faizi)",
       "summaryModel": "Xülasə modeli",
       "noSummaryModel": "Xülasə modeli yoxdur",
-      "classes": "İcazə verilən zərər sinifləri",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "İtkisiz",
+        "recoverable": "Bərpa oluna bilən",
+        "lossy": "İtkili"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Siyasətlər",
         "subtitle": "(ən azdan ən çox dağıdıcıya, hədəf altında dayandırır)",
-        "empty": "Siyasət yoxdur. Aşağıda əlavə edin.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} aktiv et",
         "keep": "Sonuncunu saxla",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Siyasət əlavə et",
-        "on": "On",
-        "off": "Off",
+        "keepAuto": "avto",
+        "on": "Aktiv",
+        "off": "Deaktiv",
         "keepHint": "Son elementlər dəyişmədən saxlanılır. Əsas dəyər: avtomatik."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Yadda saxla",
+      "saving": "Yadda saxlanılır...",
+      "saved": "Yadda saxlanıldı",
       "errors": {
         "loadFailed": "Modelləri yükləmək mümkün olmadı",
         "saveFailed": "Sıxıcıyı yadda saxlamaq xətası",
         "targetRange": "Hədəf 10-dan 100-ə qədər tam ədəd olmalıdır.",
         "summaryModelRequired": "Xülasə modelini seçin: LLM xülasə siyasəti aktivdir."
-      },
-      "sections": {
-        "check": {
-          "title": "Sorğu yoxlaması",
-          "note": "Hər cəhd üçün kompaktlaşdırmadan əvvəl işləyir."
-        },
-        "when": {
-          "title": "Nə zaman və nə qədər",
-          "note": "Aşağıdakı siyasətlərin nə zaman işə düşəcəyini və sorğunu nə qədər kiçiltəcəyini təyin edir."
-        }
       },
       "modeHints": {
         "never": "Siyasətlər heç vaxt işə düşmür.",
@@ -2052,19 +2038,13 @@
       },
       "modeDefault": "Əsas dəyər: yalnız lazım olduqda.",
       "targetHint": "Əsas dəyər {{value}}. Sorğu bu pəncərənin payından kiçik olduğunda kompaktlaşdırma dayanır.",
-      "classesNote": "Siyasət hansı növ dəyişikliklər edə bilər. Aktiv olmayan sinfə aid siyasətlər atlanır. Əsas dəyər: Zərərsiz və Bərpa oluna bilən.",
-      "classHints": {
-        "lossless": "Məlumat itirilmir.",
-        "recoverable": "Məlumat silinir, amma agent yenidən əldə edə bilər, məsələn aləti yenidən işlədərək.",
-        "lossy": "Məlumat tamamilə itir."
-      },
       "policy": {
         "clear-tool-results": {
           "label": "Alət nəticələrini təmizləyin",
           "description": "Köhnə alət nəticələrinin məzmununu qısa bir nümunə ilə əvəz edir. Agent yenidən aləti işlədə bilər."
         },
         "condense": {
-          "label": "Condense",
+          "label": "Sıxlaşdır",
           "description": "Köhnə dönüşlər kompakt formada yekunlaşdırılır və sonuncular olduğu kimi saxlanılır."
         },
         "llm-summary": {
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Kataloqdan idxal et"
     },
     "detail": {
-      "notFound": "Bağlantı tapılmadı."
+      "notFound": "Bağlantı tapılmadı.",
+      "listing": {
+        "refresh": "Provayder siyahısını yenilə",
+        "failed": "Provayder model siyahısı əlçatan deyil: {{reason}}. Provayderdə mövcudluğu təsdiqlənmədi.",
+        "unsupported": "Bu provayderdə Routerly tərəfindən oxunan model siyahısı yoxdur: provayderdə mövcudluq təsdiqlənə bilməz.",
+        "syncSkipped": "Provayder siyahısı oxuna bilmədi ({{reason}}): heç nə dəyişdirilmədi."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "bunu tələb edən sorğular bu modeli keçir",
         "items": {
           "tools": {
-            "label": "Alət çağırışı",
-            "hint": "Funksiya və alət çağırışları"
+            "label": "Alət çağırışı"
           },
           "thinking": {
-            "label": "Düşünmə",
-            "hint": "Genişləndirilmiş əsaslandırma çıxışı"
+            "label": "Düşünmə"
           },
           "vision": {
-            "label": "Görmə",
-            "hint": "Şəkil girişləri"
+            "label": "Görmə"
           },
           "json": {
-            "label": "JSON çıxışı",
-            "hint": "Strukturlaşdırılmış JSON cavabları"
+            "label": "JSON çıxışı"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Çat əvəzinə vektor embedding-ləri"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Tokenlərin axınla ötürülməsi"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Audio giriş və çıxışları"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Əsaslandırma səyi",
-            "hint": "Əsaslandırma səyi parametrini qəbul edir"
+            "label": "Əsaslandırma səyi"
           },
           "verbosity": {
-            "label": "Ətraflılıq",
-            "hint": "Ətraflılıq parametrini qəbul edir"
+            "label": "Ətraflılıq"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provayder",
-        "endpoint": "Endpoint",
         "input": "Giriş $/1M",
         "output": "Çıxış $/1M",
         "cache": "Keş $/1M",
         "context": "Kontekst Ölçüsü",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Sına",
@@ -2628,11 +2605,11 @@
         "verify": "Uyğunluq yoxlamasını işə sal"
       },
       "pagination": {
+        "total": "(cəmi {{count}} model)",
+        "total_other": "(cəmi {{count}} model)",
         "previous": "← Əvvəlki",
         "next": "Növbəti →",
-        "pageOf": "Səhifə {{page}} / {{totalPages}}",
-        "total": "(cəmi {{count}} model)",
-        "total_other": "(cəmi {{count}} model)"
+        "pageOf": "Səhifə {{page}} / {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Model konfiqurasiya edilməyib.",
@@ -2689,11 +2666,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "provayderdə mövcud deyil"
         },
         "orphan": "Orphan",
         "orphanHint": "Bu modelin bağlantısı artıq mövcud deyil. O yönləndirə bilmir: onu silin.",
-        "usedBy": "İstifadə edənlər: {{routers}}"
+        "usedBy": "İstifadə edənlər: {{routers}}",
+        "offered": "Təklif olunur, əlavə edilməyib"
       },
       "state": {
         "enable": "Enable",
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Hələ təsdiqlənməyib: bu modelin imkanlarını sübut etmək üçün uyğunluq yoxlamasını işə salın.",
         "error": "Uyğunluq yoxlaması uğursuz oldu: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Qərar",
+        "unknown": "Təsnif olunmamış",
+        "realtime": "Realtime",
+        "audio": "Səs",
+        "speech": "Nitq (TTS)",
+        "transcription": "Transkripsiya",
+        "image": "Şəkil",
+        "video": "Video",
+        "moderation": "Moderasiya",
+        "responses_only": "Yalnız Responses API"
+      },
+      "unusable": "Routerlər üçün istifadə edilə bilməz: {{kind}}",
+      "unusableBadge": "İstifadə edilə bilməz",
+      "offeredNote": "Kataloqda",
+      "notInCatalog": "Kataloqda deyil: qiymət daxil edilməlidir",
+      "addFromForm": "Formdan əlavə et",
+      "columns": {
+        "kind": "Növ",
+        "lastTest": "Son test",
+        "actions": "Əməliyyatlar"
+      },
+      "filters": {
+        "allKinds": "Bütün növlər"
+      },
+      "test": {
+        "ok": "İşləyir ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Provayder tərəfindən təklif edilmir",
+          "not_chat_model": "Chat modeli deyil: yalnız başqa bir API vasitəsilə işləyir",
+          "requires_audio": "Səs girişinə və ya çıxışına ehtiyac var",
+          "unsupported_parameter": "Sorğu parametri bu model tərəfindən qəbul edilmir",
+          "auth_failed": "Provayder açarı rədd etdi",
+          "rate_limited": "Limit keçildi: sonra yenidən cəhd edin",
+          "unreachable": "Provayderə çatmaq mümkün deyil",
+          "not_testable": "Sınaq edilə bilməz ({{kind}})",
+          "upstream_error": "Provayder xəta qaytardı"
+        }
+      },
+      "bulk": {
+        "test": "Sına",
+        "testDone": "Test tamamlandı: {{ok}} işləyir, {{failed}} uğursuz oldu, {{skipped}} sınaq edilə bilmədi.",
+        "verify": "Uyğunluğu yoxla",
+        "verifyConfirm": "Uyğunluq yoxlaması {{count}} Chat modelinin hər birinə bir neçə sorğu göndərəcək və tokenlərdən istifadə edəcək. Davam edirsiniz?",
+        "verifyDone": "Uyğunluq yoxlaması tamamlandı: {{ok}} uğurlu, {{failed}} uğursuz.",
+        "verifyNone": "Uyğunluq yoxlaması yalnız Chat modellərində işləyir: heç biri seçilməyib.",
+        "removeConfirm": "Seçilmiş {{count}} modeli silmək istəyirsiniz? Onlardan istifadə edən routerlər onları itirəcək.",
+        "add": "Əlavə et",
+        "addDone": "Əlavə olundu: {{added}}, keçildi: {{skipped}}.",
+        "addFailed": "Modellərin əlavə edilməsi uğursuz oldu",
+        "formOnly": "Kataloqda olmayan modellər form vasitəsilə əlavə edilir"
+      },
+      "remove": {
+        "inUseOne": "\"{{id}}\" modeli burada istifadə olunur. Buradan da çıxarılıb silinsin?",
+        "inUseMany": "Seçilmiş modellər: {{total}}; burada istifadə olunan: {{count}}. Buradan da çıxarılıb seçilmiş bütün modellər silinsin?",
+        "cascadeConfirm": "Hər yerdən çıxar və sil",
+        "cascadeHint": "Hər ad yeni tabda açılır. Təsdiqləndikdə modellər bu routerlərdən, profillərdən və eksperimentlərdən çıxarılır və bir əməliyyatla silinir: bir addım uğursuz olarsa, heç nə dəyişmir.",
+        "done": "Silinən modellər: {{count}}.",
+        "doneCascade": "Silinən modellər: {{count}}; çıxarılan istifadələr: {{uses}}.",
+        "failed": "Silmə uğursuz oldu: heç nə dəyişdirilmədi.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Eksperiment"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "Vahid giriş",
     "ssoBadgeHint": "Vahid giriş ilə yaradılıb: parolla daxil ola bilməz.",
     "suspendedBadge": "Dayandırılıb",
-    "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz."
+    "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz.",
+    "actions": {
+      "edit": "Redaktə et",
+      "delete": "Sil"
+    }
   },
   "userEdit": {
     "title": "İstifadəçini Redaktə Et",

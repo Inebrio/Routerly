@@ -1987,7 +1987,7 @@
       "pendingNone": "Alteração não salva: este roteador não usará perfil algum. Nada será aplicado até você salvar."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Compactador",
       "description": "Adapta a requisição à janela de contexto do modelo escolhido para cada tentativa. Executa após o roteamento, separado dos otimizadores.",
       "noPermission": "Você não tem permissão para visualizar o compactador.",
       "offHint": "As requisições são enviadas como estão. Ative para compactar requisições que não cabem na janela de contexto do modelo escolhido.",
@@ -1998,82 +1998,62 @@
       },
       "mode": "Quando compactar",
       "modes": {
-        "never": "Never",
+        "never": "Nunca",
         "if-needed": "Somente se necessário",
         "over-threshold": "Acima do alvo",
-        "always": "Always"
+        "always": "Sempre"
       },
       "target": "Alvo (% da janela do modelo escolhido)",
       "summaryModel": "Modelo resumido",
       "noSummaryModel": "Sem modelo resumido",
-      "classes": "Classes de perda permitidas",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Sem perda",
+        "recoverable": "Recuperável",
+        "lossy": "Com perda"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Políticas",
         "subtitle": "(do menos ao mais destrutivo, para quando estivar abaixo do alvo)",
-        "empty": "Sem políticas. Adicione uma abaixo.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Ativar {{label}}",
         "keep": "Manter última",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Adicionar política",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Ligada",
+        "off": "Desligada",
+        "keepHint": "Itens recentes ficam intactos. Padrão: automático."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "saved": "Salvo",
       "errors": {
         "loadFailed": "Falha ao carregar modelos",
         "saveFailed": "Erro ao salvar compactador",
         "targetRange": "O alvo deve ser um número inteiro entre 10 e 100.",
         "summaryModelRequired": "Escolha um modelo resumido: a política de resumo LLM está ativada."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "As políticas nunca são executadas.",
+        "if-needed": "As políticas só são executadas quando a requisição não cabe na janela.",
+        "over-threshold": "As políticas são executadas quando a requisição ultrapassa o alvo.",
+        "always": "As políticas são executadas em toda requisição."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Padrão: Somente se necessário.",
+      "targetHint": "Padrão {{value}}. A compactação para quando a requisição fica abaixo desta parte da janela.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Limpar resultados de ferramentas",
+          "description": "Substitui o conteúdo de resultados antigos de ferramentas por um stub curto. O agente pode executar a ferramenta de novo."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Condensar",
+          "description": "Condensa os turnos antigos em uma forma compacta e mantém os recentes intactos."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Resumo por LLM",
+          "description": "Resume os turnos mais antigos com um modelo. Custa uma chamada extra, com cache na sessão."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Truncar os mais antigos",
+          "description": "Descarta os turnos mais antigos até a requisição caber no alvo."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Atualizar lista de provedores",
+        "failed": "A lista de modelos do provedor não está disponível: {{reason}}. A presença no provedor não foi verificada.",
+        "unsupported": "Este provedor não tem uma lista de modelos que o Routerly possa ler: a presença no provedor não pode ser verificada.",
+        "syncSkipped": "A lista do provedor não pôde ser lida ({{reason}}): nada foi alterado."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "requisições que precisam disso pulam este modelo",
         "items": {
           "tools": {
-            "label": "Chamada de ferramentas",
-            "hint": "Chamadas de funções e ferramentas"
+            "label": "Chamada de ferramentas"
           },
           "thinking": {
-            "label": "Raciocínio",
-            "hint": "Saída de raciocínio estendido"
+            "label": "Raciocínio"
           },
           "vision": {
-            "label": "Visão",
-            "hint": "Entradas de imagem"
+            "label": "Visão"
           },
           "json": {
-            "label": "Saída JSON",
-            "hint": "Respostas JSON estruturadas"
+            "label": "Saída JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embeddings vetoriais em vez de chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Transmissão de tokens"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Áudio",
-            "hint": "Entradas e saídas de áudio"
+            "label": "Áudio"
           },
           "reasoningEffort": {
-            "label": "Esforço de raciocínio",
-            "hint": "Aceita a configuração de esforço de raciocínio"
+            "label": "Esforço de raciocínio"
           },
           "verbosity": {
-            "label": "Verbosidade",
-            "hint": "Aceita a configuração de verbosidade"
+            "label": "Verbosidade"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provedor",
-        "endpoint": "Endpoint",
         "input": "Entrada $/1M",
         "output": "Saída $/1M",
         "cache": "Cache $/1M",
         "context": "Tamanho do Contexto",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Testar",
@@ -2628,11 +2605,11 @@
         "verify": "Executar verificação de conformidade"
       },
       "pagination": {
+        "total": "({{count}} modelo)",
+        "total_other": "({{count}} modelos)",
         "previous": "← Anterior",
         "next": "Próximo →",
-        "pageOf": "Página {{page}} de {{totalPages}}",
-        "total": "({{count}} modelo)",
-        "total_other": "({{count}} modelos)"
+        "pageOf": "Página {{page}} de {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Nenhum modelo configurado.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "não disponível no provedor"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferecido, não adicionado",
         "usedBy": "Usado por: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ainda não verificado: execute a verificação de conformidade para comprovar as capacidades deste modelo.",
         "error": "Falha na verificação de conformidade: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decisão",
+        "unknown": "Não classificado",
+        "realtime": "Realtime",
+        "audio": "Áudio",
+        "speech": "Voz (TTS)",
+        "transcription": "Transcrição",
+        "image": "Imagem",
+        "video": "Vídeo",
+        "moderation": "Moderação",
+        "responses_only": "Somente Responses API"
+      },
+      "unusable": "Não utilizável por roteadores: {{kind}}",
+      "unusableBadge": "Não utilizável",
+      "offeredNote": "No catálogo",
+      "notInCatalog": "Não está no catálogo: é preciso inserir o preço",
+      "addFromForm": "Adicionar via formulário",
+      "columns": {
+        "kind": "Tipo",
+        "lastTest": "Último teste",
+        "actions": "Ações"
+      },
+      "filters": {
+        "allKinds": "Todos os tipos"
+      },
+      "test": {
+        "ok": "Funciona ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Não oferecido pelo provedor",
+          "not_chat_model": "Não é um modelo Chat: funciona apenas por outra API",
+          "requires_audio": "Requer entrada ou saída de áudio",
+          "unsupported_parameter": "Um parâmetro da requisição não é aceito por este modelo",
+          "auth_failed": "O provedor rejeitou a chave",
+          "rate_limited": "Limite de requisições atingido: tente novamente mais tarde",
+          "unreachable": "Provedor inacessível",
+          "not_testable": "Não testável ({{kind}})",
+          "upstream_error": "O provedor retornou um erro"
+        }
+      },
+      "bulk": {
+        "test": "Testar",
+        "testDone": "Teste finalizado: {{ok}} funcionando, {{failed}} falharam, {{skipped}} não testáveis.",
+        "verify": "Verificar conformidade",
+        "verifyConfirm": "A verificação de conformidade envia várias requisições para cada um dos {{count}} modelos Chat e consome tokens. Continuar?",
+        "verifyDone": "Verificação de conformidade concluída: {{ok}} bem-sucedidos, {{failed}} falharam.",
+        "verifyNone": "A verificação de conformidade roda apenas em modelos Chat: nenhum selecionado.",
+        "removeConfirm": "Remover os {{count}} modelos selecionados? Roteadores que os usam perderão acesso a eles.",
+        "add": "Adicionar",
+        "addDone": "Adicionados {{added}}, ignorados {{skipped}}.",
+        "addFailed": "Falha ao adicionar os modelos",
+        "formOnly": "Modelos não presentes no catálogo são adicionados via formulário"
+      },
+      "remove": {
+        "inUseOne": "O modelo \"{{id}}\" é usado aqui. Removê-lo também daqui e excluí-lo?",
+        "inUseMany": "Modelos selecionados: {{total}}; usados aqui: {{count}}. Removê-los também daqui e excluir todos os modelos selecionados?",
+        "cascadeConfirm": "Remover de todos os lugares e excluir",
+        "cascadeHint": "Cada nome abre em uma nova aba. Ao confirmar, os modelos saem desses roteadores, perfis e experimentos e são excluídos em uma única operação: se uma etapa falhar, nada muda.",
+        "done": "Modelos removidos: {{count}}.",
+        "doneCascade": "Modelos removidos: {{count}}; usos removidos: {{uses}}.",
+        "failed": "A remoção falhou: nada foi alterado.",
+        "type": {
+          "router": "Roteador",
+          "orchestrator": "Orquestrador",
+          "passthrough": "Roteador passthrough",
+          "profile": "Perfil",
+          "experiment": "Experimento"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "Login único",
     "ssoBadgeHint": "Criada por login único: não pode entrar com senha.",
     "suspendedBadge": "Suspensa",
-    "suspendedHint": "Os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Ela não pode usar o Routerly até entrar novamente com um grupo mapeado."
+    "suspendedHint": "Os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Ela não pode usar o Routerly até entrar novamente com um grupo mapeado.",
+    "actions": {
+      "edit": "Editar",
+      "delete": "Remover"
+    }
   },
   "userEdit": {
     "title": "Editar Usuário",

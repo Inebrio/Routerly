@@ -1987,7 +1987,7 @@
       "pendingNone": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: router นี้จะไม่ใช้โปรไฟล์ใด ๆ ไม่มีอะไรถูกใช้จนกว่าคุณจะบันทึก"
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "คอมแพกเตอร์",
       "description": "ปรับคำขอให้พอดีกับหน้าต่างบริบทของโมเดลที่เลือกสำหรับแต่ละการลองทำงาน รันหลังจากการ routing แยกจาก optimizers",
       "noPermission": "คุณไม่มีสิทธิ์ดู compactor",
       "offHint": "คำขอจะถูกส่งตามที่เป็น เปิดใช้งานเพื่อบีบอัดคำขอที่ไม่พอดีกับหน้าต่างบริบทของโมเดลที่เลือก",
@@ -1998,82 +1998,62 @@
       },
       "mode": "เมื่อใดที่บีบอัด",
       "modes": {
-        "never": "Never",
+        "never": "ไม่เลย",
         "if-needed": "เฉพาะเมื่อจำเป็น",
         "over-threshold": "เกินเกณฑ์เป้าหมาย",
-        "always": "Always"
+        "always": "เสมอ"
       },
       "target": "เป้าหมาย (% ของหน้าต่างโมเดลที่เลือก)",
       "summaryModel": "โมเดลสรุป",
       "noSummaryModel": "ไม่มีโมเดลสรุป",
-      "classes": "ชนิดการสูญเสียที่อนุญาต",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "ไม่สูญเสียข้อมูล",
+        "recoverable": "กู้คืนได้",
+        "lossy": "สูญเสียข้อมูล"
       },
       "policies": {
-        "title": "Policies",
+        "title": "นโยบาย",
         "subtitle": "(น้อยที่สุดจนถึงรุนแรงที่สุด หยุดเมื่อถึงเป้าหมาย)",
-        "empty": "ไม่มีนโยบาย เพิ่มลงด้านล่าง",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "เปิดใช้ {{label}}",
         "keep": "เก็บอันสุดท้าย",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ เพิ่มนโยบาย",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "อัตโนมัติ",
+        "on": "เปิด",
+        "off": "ปิด",
+        "keepHint": "รายการล่าสุดจะไม่ถูกแตะต้อง ค่าเริ่มต้น: อัตโนมัติ"
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "บันทึก",
+      "saving": "กำลังบันทึก...",
+      "saved": "บันทึกแล้ว",
       "errors": {
         "loadFailed": "โหลดโมเดลล้มเหลว",
         "saveFailed": "เกิดข้อผิดพลาดในการบันทึก compactor",
         "targetRange": "เป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 10 ถึง 100",
         "summaryModelRequired": "เลือกโมเดลสรุป: นโยบาย LLM summary ถูกเปิดใช้งาน"
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "นโยบายจะไม่ทำงานเลย",
+        "if-needed": "นโยบายทำงานเฉพาะเมื่อคำขอไม่พอดีกับหน้าต่าง",
+        "over-threshold": "นโยบายทำงานเมื่อคำขอเกินเป้าหมาย",
+        "always": "นโยบายทำงานทุกคำขอ"
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "ค่าเริ่มต้น: เฉพาะเมื่อจำเป็น",
+      "targetHint": "ค่าเริ่มต้น {{value}} การบีบอัดจะหยุดเมื่อคำขอต่ำกว่าสัดส่วนนี้ของหน้าต่าง",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "ล้างผลลัพธ์ของเครื่องมือ",
+          "description": "แทนที่เนื้อหาของผลลัพธ์เครื่องมือเก่าด้วยข้อความสั้นๆ เอเจนต์สามารถเรียกใช้เครื่องมือซ้ำได้"
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "ย่อเนื้อหา",
+          "description": "ย่อเทิร์นเก่าให้กระชับและคงเทิร์นล่าสุดไว้ตามเดิม"
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "สรุปด้วย LLM",
+          "description": "สรุปเทิร์นเก่าที่สุดด้วยโมเดล มีค่าใช้จ่ายเรียกเพิ่มหนึ่งครั้ง และแคชไว้ตลอดเซสชัน"
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "ตัดส่วนเก่าที่สุด",
+          "description": "ลบเทิร์นเก่าที่สุดจนกว่าคำขอจะพอดีกับเป้าหมาย"
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "รีเฟรชรายการผู้ให้บริการ",
+        "failed": "รายการโมเดลของผู้ให้บริการไม่พร้อมใช้งาน: {{reason}}. ไม่สามารถยืนยันการมีอยู่ที่ผู้ให้บริการได้.",
+        "unsupported": "ผู้ให้บริการนี้ไม่มีรายการโมเดลที่ Routerly อ่านได้: ไม่สามารถยืนยันการมีอยู่ที่ผู้ให้บริการได้.",
+        "syncSkipped": "ไม่สามารถอ่านรายการผู้ให้บริการได้ ({{reason}}): ไม่มีการเปลี่ยนแปลงใดๆ."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "คำขอที่ต้องใช้สิ่งนี้จะข้ามโมเดลนี้",
         "items": {
           "tools": {
-            "label": "การเรียกใช้เครื่องมือ",
-            "hint": "การเรียกฟังก์ชันและเครื่องมือ"
+            "label": "การเรียกใช้เครื่องมือ"
           },
           "thinking": {
-            "label": "การคิด",
-            "hint": "ผลลัพธ์การให้เหตุผลแบบขยาย"
+            "label": "การคิด"
           },
           "vision": {
-            "label": "การมองเห็น",
-            "hint": "อินพุตรูปภาพ"
+            "label": "การมองเห็น"
           },
           "json": {
-            "label": "เอาต์พุต JSON",
-            "hint": "การตอบกลับ JSON แบบมีโครงสร้าง"
+            "label": "เอาต์พุต JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "เวกเตอร์ embedding แทนการแชต"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "การสตรีมโทเค็น"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "เสียง",
-            "hint": "อินพุตและเอาต์พุตเสียง"
+            "label": "เสียง"
           },
           "reasoningEffort": {
-            "label": "ระดับการให้เหตุผล",
-            "hint": "รองรับการตั้งค่าระดับการให้เหตุผล"
+            "label": "ระดับการให้เหตุผล"
           },
           "verbosity": {
-            "label": "ความละเอียดของคำตอบ",
-            "hint": "รองรับการตั้งค่าความละเอียดของคำตอบ"
+            "label": "ความละเอียดของคำตอบ"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "ผู้ให้บริการ",
-        "endpoint": "จุดสิ้นสุด",
         "input": "อินพุต $/1M",
         "output": "เอาต์พุต $/1M",
         "cache": "แคช $/1M",
         "context": "ขนาดบริบท",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "จุดสิ้นสุด"
       },
       "actions": {
         "test": "ทดสอบ",
@@ -2628,11 +2605,11 @@
         "verify": "รันทดสอบความถูกต้อง"
       },
       "pagination": {
+        "total": "({{count}} รุ่น)",
+        "total_other": "({{count}} รุ่น)",
         "previous": "← ก่อนหน้า",
         "next": "ถัดไป →",
-        "pageOf": "หน้า {{page}} ของ {{totalPages}}",
-        "total": "({{count}} รุ่น)",
-        "total_other": "({{count}} รุ่น)"
+        "pageOf": "หน้า {{page}} ของ {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "ไม่มีรุ่นที่ตั้งค่าไว้",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ผู้ให้บริการไม่มีให้บริการนี้"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "มีในผู้ให้บริการ แต่ยังไม่ได้เพิ่ม",
         "usedBy": "ใช้งานโดย: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "ยังไม่ได้ตรวจสอบ: รันทดสอบความถูกต้องเพื่อพิสูจน์ความสามารถของโมเดลนี้",
         "error": "การทดสอบความถูกต้องล้มเหลว: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "ตัดสินใจ",
+        "unknown": "ไม่ได้จัดประเภท",
+        "realtime": "Realtime",
+        "audio": "เสียง",
+        "speech": "เสียงพูด (TTS)",
+        "transcription": "ถอดเสียง",
+        "image": "ภาพ",
+        "video": "วิดีโอ",
+        "moderation": "การตรวจสอบเนื้อหา",
+        "responses_only": "เฉพาะ Responses API"
+      },
+      "unusable": "ไม่สามารถใช้กับเราเตอร์ได้: {{kind}}",
+      "unusableBadge": "ไม่สามารถใช้ได้",
+      "offeredNote": "อยู่ในแคตาล็อก",
+      "notInCatalog": "ไม่อยู่ในแคตาล็อก: ต้องใส่ราคา",
+      "addFromForm": "เพิ่มจากแบบฟอร์ม",
+      "columns": {
+        "kind": "ประเภท",
+        "lastTest": "ทดสอบล่าสุด",
+        "actions": "การดำเนินการ"
+      },
+      "filters": {
+        "allKinds": "ทุกประเภท"
+      },
+      "test": {
+        "ok": "ใช้งานได้ ({{ms}} มิลลิวินาที)",
+        "code": {
+          "model_not_offered": "ผู้ให้บริการไม่เสนอโมเดลนี้",
+          "not_chat_model": "ไม่ใช่โมเดล Chat: ใช้งานได้ผ่าน API อื่นเท่านั้น",
+          "requires_audio": "ต้องการอินพุตหรือเอาต์พุตเสียง",
+          "unsupported_parameter": "พารามิเตอร์คำขอไม่รองรับโดยโมเดลนี้",
+          "auth_failed": "ผู้ให้บริการปฏิเสธคีย์",
+          "rate_limited": "ถึงขีดจำกัดคำขอ: โปรดลองใหม่ภายหลัง",
+          "unreachable": "ไม่สามารถติดต่อผู้ให้บริการได้",
+          "not_testable": "ไม่สามารถทดสอบได้ ({{kind}})",
+          "upstream_error": "ผู้ให้บริการตอบกลับด้วยข้อผิดพลาด"
+        }
+      },
+      "bulk": {
+        "test": "ทดสอบ",
+        "testDone": "การทดสอบเสร็จสิ้น: {{ok}} ใช้งานได้, {{failed}} ล้มเหลว, {{skipped}} ไม่สามารถทดสอบได้.",
+        "verify": "ตรวจสอบความสอดคล้อง",
+        "verifyConfirm": "การตรวจสอบความสอดคล้องจะส่งคำขอหลายรายการไปยังโมเดล Chat ทั้ง {{count}} ตัว และจะใช้โทเค็น ดำเนินการต่อหรือไม่?",
+        "verifyDone": "การตรวจสอบความสอดคล้องเสร็จสิ้น: {{ok}} ผ่าน, {{failed}} ล้มเหลว.",
+        "verifyNone": "การตรวจสอบความสอดคล้องทำงานเฉพาะกับโมเดล Chat: ไม่มีโมเดลที่ถูกเลือก.",
+        "removeConfirm": "ลบ {{count}} โมเดลที่เลือกหรือไม่? เราเตอร์ที่ใช้งานจะสูญเสียโมเดลเหล่านี้.",
+        "add": "เพิ่ม",
+        "addDone": "เพิ่มแล้ว {{added}}, ข้าม {{skipped}}.",
+        "addFailed": "การเพิ่มโมเดลล้มเหลว",
+        "formOnly": "โมเดลที่ไม่อยู่ในแคตาล็อกจะถูกเพิ่มผ่านแบบฟอร์ม"
+      },
+      "remove": {
+        "inUseOne": "โมเดล \"{{id}}\" ถูกใช้งานที่นี่ ต้องการนำออกจากที่นี่ด้วยและลบหรือไม่?",
+        "inUseMany": "โมเดลที่เลือก: {{total}}; ถูกใช้งานที่นี่: {{count}} ต้องการนำออกจากที่นี่ด้วยและลบโมเดลที่เลือกทั้งหมดหรือไม่?",
+        "cascadeConfirm": "นำออกทุกที่และลบ",
+        "cascadeHint": "แต่ละชื่อเปิดในแท็บใหม่ เมื่อยืนยัน โมเดลจะถูกนำออกจากเราเตอร์ โปรไฟล์ และการทดลองเหล่านี้ และถูกลบในการดำเนินการเดียว: หากขั้นตอนใดล้มเหลว จะไม่มีอะไรเปลี่ยนแปลง",
+        "done": "โมเดลที่ลบ: {{count}}",
+        "doneCascade": "โมเดลที่ลบ: {{count}}; การใช้งานที่นำออก: {{uses}}",
+        "failed": "ลบไม่สำเร็จ: ไม่มีการเปลี่ยนแปลงใด ๆ",
+        "type": {
+          "router": "เราเตอร์",
+          "orchestrator": "ออร์เคสเตรเตอร์",
+          "passthrough": "เราเตอร์ Passthrough",
+          "profile": "โปรไฟล์",
+          "experiment": "การทดลอง"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "การลงชื่อเข้าใช้ครั้งเดียว",
     "ssoBadgeHint": "สร้างโดยการลงชื่อเข้าใช้ครั้งเดียว: ไม่สามารถลงชื่อเข้าใช้ด้วยรหัสผ่านได้",
     "suspendedBadge": "ถูกระงับ",
-    "suspendedHint": "กลุ่มของผู้ให้บริการระบุตัวตนไม่ตรงกับบทบาทใดอีกต่อไป จะใช้ Routerly ไม่ได้จนกว่าจะลงชื่อเข้าใช้อีกครั้งด้วยกลุ่มที่แมปไว้"
+    "suspendedHint": "กลุ่มของผู้ให้บริการระบุตัวตนไม่ตรงกับบทบาทใดอีกต่อไป จะใช้ Routerly ไม่ได้จนกว่าจะลงชื่อเข้าใช้อีกครั้งด้วยกลุ่มที่แมปไว้",
+    "actions": {
+      "edit": "แก้ไข",
+      "delete": "ลบ"
+    }
   },
   "userEdit": {
     "title": "แก้ไขผู้ใช้",

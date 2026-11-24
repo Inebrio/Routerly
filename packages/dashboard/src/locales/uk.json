@@ -1998,82 +1998,62 @@
       },
       "mode": "Коли стискати",
       "modes": {
-        "never": "Never",
+        "never": "Ніколи",
         "if-needed": "Тільки за потребою",
         "over-threshold": "Понад цільове значення",
-        "always": "Always"
+        "always": "Завжди"
       },
       "target": "Ціль (% від вікна обраної моделі)",
       "summaryModel": "Модель для узагальнення",
       "noSummaryModel": "Без моделі узагальнення",
-      "classes": "Допустимі класи втрат",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Без втрат",
+        "recoverable": "Відновлюване",
+        "lossy": "З втратами"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Політики",
         "subtitle": "(від найменш до найбільш руйнівних, припиняє при досягненні цілі)",
-        "empty": "Політик немає. Додайте нижче.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Увімкнути: {{label}}",
         "keep": "Залишити останню",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Додати політику",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "авто",
+        "on": "Увімк.",
+        "off": "Вимк.",
+        "keepHint": "Останні елементи залишаються недоторканими. За замовчуванням: автоматично."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Зберегти",
+      "saving": "Збереження...",
+      "saved": "Збережено",
       "errors": {
         "loadFailed": "Не вдалося завантажити моделі",
         "saveFailed": "Помилка збереження компактора",
         "targetRange": "Ціль має бути цілим числом від 10 до 100.",
         "summaryModelRequired": "Виберіть модель узагальнення: увімкнено політику підсумовування LLM."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Політики ніколи не запускаються.",
+        "if-needed": "Політики запускаються, лише якщо запит не вміщується у вікно.",
+        "over-threshold": "Політики запускаються, коли запит перевищує ціль.",
+        "always": "Політики запускаються для кожного запиту."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "За замовчуванням: Лише за потреби.",
+      "targetHint": "За замовчуванням {{value}}. Стиснення зупиняється, коли запит займає менше за цю частку вікна.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Очистити результати інструментів",
+          "description": "Замінює вміст старих результатів інструментів короткою заглушкою. Агент може запустити інструмент знову."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Ущільнити",
+          "description": "Ущільнює старі репліки до компактного вигляду й залишає недавні без змін."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Підсумок LLM",
+          "description": "Підсумовує найстаріші репліки за допомогою моделі. Коштує один додатковий виклик, кешується на сесію."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Обрізати найстаріші",
+          "description": "Видаляє найстаріші репліки, доки запит не вміститься в ціль."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Оновити список постачальників",
+        "failed": "Список моделей постачальника недоступний: {{reason}}. Наявність у постачальника не перевірена.",
+        "unsupported": "У цього постачальника немає списку моделей, який Routerly може прочитати: наявність у постачальника не може бути перевірена.",
+        "syncSkipped": "Не вдалося прочитати список постачальника ({{reason}}): нічого не змінено."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "запити, яким це потрібно, пропускають цю модель",
         "items": {
           "tools": {
-            "label": "Виклик інструментів",
-            "hint": "Виклики функцій та інструментів"
+            "label": "Виклик інструментів"
           },
           "thinking": {
-            "label": "Міркування",
-            "hint": "Розширений вивід міркувань"
+            "label": "Міркування"
           },
           "vision": {
-            "label": "Зір",
-            "hint": "Вхідні зображення"
+            "label": "Зір"
           },
           "json": {
-            "label": "Вивід JSON",
-            "hint": "Структуровані відповіді JSON"
+            "label": "Вивід JSON"
           },
           "embedding": {
-            "label": "Ембедінги",
-            "hint": "Векторні ембедінги замість чату"
+            "label": "Ембедінги"
           },
           "streaming": {
-            "label": "Стримінг",
-            "hint": "Потокова передача токенів"
+            "label": "Стримінг"
           },
           "audio": {
-            "label": "Аудіо",
-            "hint": "Аудіовхід і аудіовихід"
+            "label": "Аудіо"
           },
           "reasoningEffort": {
-            "label": "Зусилля міркування",
-            "hint": "Приймає параметр зусилля міркування"
+            "label": "Зусилля міркування"
           },
           "verbosity": {
-            "label": "Докладність",
-            "hint": "Приймає параметр докладності"
+            "label": "Докладність"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Постачальник",
-        "endpoint": "Кінцева точка",
         "input": "Вхід $/1M",
         "output": "Вихід $/1M",
         "cache": "Кеш $/1M",
         "context": "Розмір контексту",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Кінцева точка"
       },
       "actions": {
         "test": "Тестування",
@@ -2628,11 +2605,11 @@
         "verify": "Запустити перевірку відповідності"
       },
       "pagination": {
+        "total": "({{count}} модель)",
+        "total_other": "({{count}} моделей)",
         "previous": "← Попередня",
         "next": "Наступна →",
-        "pageOf": "Сторінка {{page}} з {{totalPages}}",
-        "total": "({{count}} модель)",
-        "total_other": "({{count}} моделей)"
+        "pageOf": "Сторінка {{page}} з {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Жоден модель не налаштована.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "недоступна у постачальника"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Доступна, не додана",
         "usedBy": "Використовують: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ще не перевірено: запустіть перевірку відповідності, щоб підтвердити можливості цієї моделі.",
         "error": "Перевірка відповідності не вдалася: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Рішення",
+        "unknown": "Некласифікований",
+        "realtime": "Realtime",
+        "audio": "Аудіо",
+        "speech": "Мова (TTS)",
+        "transcription": "Транскрипція",
+        "image": "Зображення",
+        "video": "Відео",
+        "moderation": "Модерація",
+        "responses_only": "Тільки Responses API"
+      },
+      "unusable": "Не придатні для роутерів: {{kind}}",
+      "unusableBadge": "Непридатне",
+      "offeredNote": "У каталозі",
+      "notInCatalog": "Немає в каталозі: потрібно ввести ціну",
+      "addFromForm": "Додати через форму",
+      "columns": {
+        "kind": "Тип",
+        "lastTest": "Останній тест",
+        "actions": "Дії"
+      },
+      "filters": {
+        "allKinds": "Усі типи"
+      },
+      "test": {
+        "ok": "Працює ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Не пропонується у постачальника",
+          "not_chat_model": "Не є моделлю Chat: працює лише через інший API",
+          "requires_audio": "Потрібен аудіовхід або аудіовихід",
+          "unsupported_parameter": "Параметр запиту не підтримується цією моделлю",
+          "auth_failed": "Постачальник відхилив ключ",
+          "rate_limited": "Досягнуто ліміт запитів: спробуйте пізніше",
+          "unreachable": "Постачальник недоступний",
+          "not_testable": "Не тестується ({{kind}})",
+          "upstream_error": "Постачальник повернув помилку"
+        }
+      },
+      "bulk": {
+        "test": "Тест",
+        "testDone": "Тест завершено: {{ok}} працює, {{failed}} не вдалося, {{skipped}} не тестовано.",
+        "verify": "Перевірити відповідність",
+        "verifyConfirm": "Перевірка відповідності надсилає кілька запитів до кожної з {{count}} моделей Chat і використовує токени. Продовжити?",
+        "verifyDone": "Перевірка відповідності завершена: {{ok}} успішно, {{failed}} не вдалося.",
+        "verifyNone": "Перевірка відповідності виконується лише на моделях Chat: жодна не вибрана.",
+        "removeConfirm": "Видалити {{count}} вибраних моделей? Роутери, які їх використовують, втратять до них доступ.",
+        "add": "Додати",
+        "addDone": "Додано {{added}}, пропущено {{skipped}}.",
+        "addFailed": "Не вдалося додати моделі",
+        "formOnly": "Моделі, яких немає в каталозі, додаються через форму"
+      },
+      "remove": {
+        "inUseOne": "Модель \"{{id}}\" використовується тут. Прибрати її і звідси та видалити?",
+        "inUseMany": "Вибрано моделей: {{total}}; використовуються тут: {{count}}. Прибрати їх і звідси та видалити всі вибрані моделі?",
+        "cascadeConfirm": "Прибрати звідусіль і видалити",
+        "cascadeHint": "Кожна назва відкривається в новій вкладці. Після підтвердження моделі прибираються з цих роутерів, профілів і експериментів та видаляються однією операцією: якщо якийсь крок не вдався, нічого не змінюється.",
+        "done": "Видалено моделей: {{count}}.",
+        "doneCascade": "Видалено моделей: {{count}}; прибрано використань: {{uses}}.",
+        "failed": "Не вдалося видалити: нічого не змінено.",
+        "type": {
+          "router": "Роутер",
+          "orchestrator": "Оркестратор",
+          "passthrough": "Passthrough-роутер",
+          "profile": "Профіль",
+          "experiment": "Експеримент"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "Єдиний вхід",
     "ssoBadgeHint": "Створено через єдиний вхід: увійти за паролем неможливо.",
     "suspendedBadge": "Призупинено",
-    "suspendedHint": "Групи його постачальника ідентифікації більше не відповідають жодній ролі. Він не може користуватися Routerly, доки знову не увійде із зіставленою групою."
+    "suspendedHint": "Групи його постачальника ідентифікації більше не відповідають жодній ролі. Він не може користуватися Routerly, доки знову не увійде із зіставленою групою.",
+    "actions": {
+      "edit": "Редагувати",
+      "delete": "Видалити"
+    }
   },
   "userEdit": {
     "title": "Редагувати користувача",

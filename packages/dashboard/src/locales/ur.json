@@ -1987,7 +1987,7 @@
       "pendingNone": "غیر محفوظ تبدیلی: یہ روٹر کوئی پروفائل استعمال نہیں کرے گا۔ آپ کے محفوظ کرنے تک کچھ بھی لاگو نہیں ہوتا۔"
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "کومپیکٹر",
       "description": "ماڈل کے منتخب کردہ ہر کوشش کے لئے درخواست کو سیاق و سباق کی ونڈو میں فٹ کرتا ہے۔ راؤٹنگ کے بعد چلتا ہے، آپٹمائزرز سے الگ۔",
       "noPermission": "آپ کو کمپیکٹر دیکھنے کی اجازت نہیں ہے۔",
       "offHint": "درخواستیں جتنی ہیں ویسی بھیجی جائیں گی۔ اسے فعال کریں تاکہ وہ درخواستیں کمپیکٹ کر سکے جو منتخب کردہ ماڈل کی سیاق و سباق کی ونڈو میں فٹ نہیں ہوتیں۔",
@@ -1998,82 +1998,62 @@
       },
       "mode": "کمپیکٹ کب کریں",
       "modes": {
-        "never": "Never",
+        "never": "کبھی نہیں",
         "if-needed": "صرف ضرورت پڑنے پر",
         "over-threshold": "ہدف سے زیادہ ہونے پر",
-        "always": "Always"
+        "always": "ہمیشہ"
       },
       "target": "ہدف (% منتخب کردہ ماڈل کی ونڈو کا)",
       "summaryModel": "خلاصے کا ماڈل",
       "noSummaryModel": "کوئی خلاصہ ماڈل نہیں",
-      "classes": "اجازت یافتہ نقصان کی کلاسز",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "بغیر نقصان",
+        "recoverable": "قابلِ بازیابی",
+        "lossy": "نقصان کے ساتھ"
       },
       "policies": {
-        "title": "Policies",
+        "title": "پالیسیاں",
         "subtitle": "(کم سے زیادہ تباہ کن، ہدف کے نیچے پہنچ کر رک جاتا ہے)",
-        "empty": "کوئی پالیسیاں نہیں۔ نیچے ایک شامل کریں۔",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} فعال کریں",
         "keep": "آخری رکھیں",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ پالیسی شامل کریں",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "خودکار",
+        "on": "آن",
+        "off": "آف",
+        "keepHint": "حالیہ آئٹمز جوں کے توں رہتے ہیں۔ ڈیفالٹ: خودکار۔"
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "محفوظ کریں",
+      "saving": "محفوظ ہو رہا ہے...",
+      "saved": "محفوظ ہو گیا",
       "errors": {
         "loadFailed": "ماڈلز لوڈ کرنے میں ناکامی",
         "saveFailed": "کمپیکٹر محفوظ کرنے میں خرابی",
         "targetRange": "ہدف 10 سے 100 کے درمیان پورا عدد ہونا چاہیے۔",
         "summaryModelRequired": "خلاصہ ماڈل منتخب کریں: LLM خلاصہ پالیسی فعال ہے۔"
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "پالیسیاں کبھی نہیں چلتیں۔",
+        "if-needed": "پالیسیاں صرف تب چلتی ہیں جب درخواست ونڈو میں نہ سمائے۔",
+        "over-threshold": "پالیسیاں تب چلتی ہیں جب درخواست ہدف سے بڑھ جائے۔",
+        "always": "پالیسیاں ہر درخواست پر چلتی ہیں۔"
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "ڈیفالٹ: صرف ضرورت پڑنے پر۔",
+      "targetHint": "ڈیفالٹ {{value}}۔ درخواست کے ونڈو کے اس حصے سے کم ہوتے ہی کمپیکشن رک جاتی ہے۔",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "ٹول کے نتائج صاف کریں",
+          "description": "پرانے ٹول نتائج کے مواد کو مختصر پلیس ہولڈر سے بدل دیتا ہے۔ ایجنٹ ٹول دوبارہ چلا سکتا ہے۔"
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "مختصر کریں",
+          "description": "پرانے ٹرنز کو مختصر شکل میں بدلتا ہے اور حالیہ ٹرنز کو برقرار رکھتا ہے۔"
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM خلاصہ",
+          "description": "سب سے پرانے ٹرنز کا ماڈل سے خلاصہ بناتا ہے۔ ایک اضافی کال لگتی ہے، سیشن کے لیے کیش ہوتی ہے۔"
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "سب سے پرانے کاٹیں",
+          "description": "درخواست ہدف میں سمانے تک سب سے پرانے ٹرنز ہٹاتا ہے۔"
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "پرووائیڈر کی فہرست تازہ کریں",
+        "failed": "پرووائیڈر ماڈل کی فہرست دستیاب نہیں ہے: {{reason}}. پرووائیڈر پر موجودگی کی تصدیق نہیں ہوئی.",
+        "unsupported": "اس پرووائیڈر کے پاس ایسی ماڈل فہرست نہیں ہے جسے Routerly پڑھ سکے: پرووائیڈر پر موجودگی کی تصدیق ممکن نہیں.",
+        "syncSkipped": "پرووائیڈر فہرست پڑھی نہیں جا سکی ({{reason}}): کچھ تبدیل نہیں ہوا."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "جن درخواستوں کو اس کی ضرورت ہو وہ اس ماڈل کو چھوڑ دیتی ہیں",
         "items": {
           "tools": {
-            "label": "ٹول کالنگ",
-            "hint": "فنکشن اور ٹول کالز"
+            "label": "ٹول کالنگ"
           },
           "thinking": {
-            "label": "سوچ",
-            "hint": "توسیع شدہ استدلال کا آؤٹ پٹ"
+            "label": "سوچ"
           },
           "vision": {
-            "label": "بصارت",
-            "hint": "تصویری ان پٹ"
+            "label": "بصارت"
           },
           "json": {
-            "label": "JSON آؤٹ پٹ",
-            "hint": "ساختہ JSON جوابات"
+            "label": "JSON آؤٹ پٹ"
           },
           "embedding": {
-            "label": "ایمبیڈنگ",
-            "hint": "چیٹ کی بجائے ویکٹر ایمبیڈنگز"
+            "label": "ایمبیڈنگ"
           },
           "streaming": {
-            "label": "سٹریمنگ",
-            "hint": "ٹوکن سٹریمنگ"
+            "label": "سٹریمنگ"
           },
           "audio": {
-            "label": "آڈیو",
-            "hint": "آڈیو ان پٹ اور آؤٹ پٹ"
+            "label": "آڈیو"
           },
           "reasoningEffort": {
-            "label": "استدلال کی کوشش",
-            "hint": "استدلال کی کوشش کی ترتیب قبول کرتا ہے"
+            "label": "استدلال کی کوشش"
           },
           "verbosity": {
-            "label": "تفصیل کی سطح",
-            "hint": "تفصیل کی سطح کی ترتیب قبول کرتا ہے"
+            "label": "تفصیل کی سطح"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "فراہم کنندہ",
-        "endpoint": "اختتام",
         "input": "ان پٹ $/1M",
         "output": "آؤٹ پٹ $/1M",
         "cache": "کیش $/1M",
         "context": "سیاق و سباق کا سائز",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "اختتام"
       },
       "actions": {
         "test": "ٹیسٹ کریں",
@@ -2628,11 +2605,11 @@
         "verify": "مطابقت چیک چلائیں"
       },
       "pagination": {
+        "total": "({{count}} ماڈل)",
+        "total_other": "({{count}} ماڈلز)",
         "previous": "← پچھلا",
         "next": "اگلا →",
-        "pageOf": "صفحہ {{page}} میں {{totalPages}}",
-        "total": "({{count}} ماڈل)",
-        "total_other": "({{count}} ماڈلز)"
+        "pageOf": "صفحہ {{page}} میں {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "کوئی ماڈلز کنفیگر شدہ نہیں۔",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "پرووائیڈر پر دستیاب نہیں"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "پیش کیا گیا، شامل نہیں",
         "usedBy": "استعمال کنندہ: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "ابھی تک تصدیق نہیں ہوئی: اس ماڈل کی صلاحیتیں ثابت کرنے کے لیے مطابقت چیک چلائیں۔",
         "error": "مطابقت چیک ناکام: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "فیصلہ",
+        "unknown": "غیر درجہ بند",
+        "realtime": "Realtime",
+        "audio": "آڈیو",
+        "speech": "تقریر (TTS)",
+        "transcription": "ٹرانسکرپشن",
+        "image": "تصویر",
+        "video": "ویڈیو",
+        "moderation": "نظارت",
+        "responses_only": "صرف Responses API"
+      },
+      "unusable": "روٹرز کے لیے قابل استعمال نہیں: {{kind}}",
+      "unusableBadge": "قابل استعمال نہیں",
+      "offeredNote": "کیٹلاگ میں",
+      "notInCatalog": "کیٹلاگ میں نہیں: قیمت درج کرنا ضروری ہے",
+      "addFromForm": "فارم سے شامل کریں",
+      "columns": {
+        "kind": "قسم",
+        "lastTest": "آخری جانچ",
+        "actions": "عملیات"
+      },
+      "filters": {
+        "allKinds": "تمام اقسام"
+      },
+      "test": {
+        "ok": "کام کرتا ہے ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "پرووائیڈر پر دستیاب نہیں",
+          "not_chat_model": "Chat ماڈل نہیں: یہ صرف کسی اور API کے ذریعے کام کرتا ہے",
+          "requires_audio": "آڈیو ان پٹ یا آؤٹ پٹ درکار ہے",
+          "unsupported_parameter": "ماڈل درخواست کا ایک پیرامیٹر قبول نہیں کرتا",
+          "auth_failed": "پرووائیڈر نے کلید مسترد کر دی",
+          "rate_limited": "ریٹ لمٹ پہنچ گئی: بعد میں دوبارہ کوشش کریں",
+          "unreachable": "پرووائیڈر دستیاب نہیں",
+          "not_testable": "قابل جانچ نہیں ({{kind}})",
+          "upstream_error": "پرووائیڈر نے خرابی واپس کی"
+        }
+      },
+      "bulk": {
+        "test": "جانچ",
+        "testDone": "جانچ مکمل: {{ok}} کام کر رہے، {{failed}} ناکام، {{skipped}} قابل جانچ نہیں.",
+        "verify": "مطابقت چیک کریں",
+        "verifyConfirm": "مطابقت جانچ ہر {{count}} Chat ماڈل کو متعدد درخواستیں بھیجتی ہے اور ٹوکنز استعمال کرتی ہے۔ جاری رکھنا ہے؟",
+        "verifyDone": "مطابقت کی جانچ مکمل: {{ok}} کامیاب، {{failed}} ناکام.",
+        "verifyNone": "مطابقت جانچ صرف Chat ماڈلز پر چلتی ہے: کوئی منتخب نہیں ہے.",
+        "removeConfirm": "کیا {{count}} منتخب ماڈلز کو ہٹایا جائے؟ جو روٹرز انہیں استعمال کرتے ہیں وہ انہیں کھو دیں گے.",
+        "add": "شامل کریں",
+        "addDone": "شامل کیے گئے: {{added}}، چھوڑ دیے گئے: {{skipped}}.",
+        "addFailed": "ماڈلز شامل کرنا ناکام رہا",
+        "formOnly": "کیٹلاگ میں نہ ہونے والے ماڈلز فارم سے شامل کیے جاتے ہیں"
+      },
+      "remove": {
+        "inUseOne": "ماڈل \"{{id}}\" یہاں استعمال ہو رہا ہے۔ کیا اسے یہاں سے بھی ہٹا کر حذف کر دیں؟",
+        "inUseMany": "منتخب ماڈلز: {{total}}؛ یہاں استعمال میں: {{count}}۔ کیا انہیں یہاں سے بھی ہٹا کر تمام منتخب ماڈلز حذف کر دیں؟",
+        "cascadeConfirm": "ہر جگہ سے ہٹائیں اور حذف کریں",
+        "cascadeHint": "ہر نام نئے ٹیب میں کھلتا ہے۔ تصدیق پر ماڈلز ان راؤٹرز، پروفائلز اور تجربات سے ہٹا کر ایک ہی عمل میں حذف کر دیے جاتے ہیں: اگر کوئی مرحلہ ناکام ہو تو کچھ نہیں بدلتا۔",
+        "done": "حذف شدہ ماڈلز: {{count}}۔",
+        "doneCascade": "حذف شدہ ماڈلز: {{count}}؛ ہٹائے گئے استعمالات: {{uses}}۔",
+        "failed": "حذف ناکام: کچھ تبدیل نہیں ہوا۔",
+        "type": {
+          "router": "راؤٹر",
+          "orchestrator": "آرکیسٹریٹر",
+          "passthrough": "Passthrough راؤٹر",
+          "profile": "پروفائل",
+          "experiment": "تجربہ"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "سنگل سائن آن",
     "ssoBadgeHint": "سنگل سائن آن سے بنایا گیا: یہ پاس ورڈ سے سائن اِن نہیں کر سکتا۔",
     "suspendedBadge": "معطل",
-    "suspendedHint": "اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ جب تک یہ میپ شدہ گروپ کے ساتھ دوبارہ سائن اِن نہ کرے، Routerly استعمال نہیں کر سکتا۔"
+    "suspendedHint": "اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ جب تک یہ میپ شدہ گروپ کے ساتھ دوبارہ سائن اِن نہ کرے، Routerly استعمال نہیں کر سکتا۔",
+    "actions": {
+      "edit": "ترمیم کریں",
+      "delete": "ہٹائیں"
+    }
   },
   "userEdit": {
     "title": "صارف ترمیم کریں",

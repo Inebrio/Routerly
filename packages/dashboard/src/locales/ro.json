@@ -1998,82 +1998,62 @@
       },
       "mode": "Când să compactezi",
       "modes": {
-        "never": "Never",
+        "never": "Niciodată",
         "if-needed": "Doar dacă este nevoie",
         "over-threshold": "Peste țintă",
-        "always": "Always"
+        "always": "Întotdeauna"
       },
       "target": "Țintă (% din fereastra modelului ales)",
       "summaryModel": "Model sumarizare",
       "noSummaryModel": "Niciun model sumarizare",
-      "classes": "Clase de pierdere permise",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Fără pierderi",
+        "recoverable": "Recuperabil",
+        "lossy": "Cu pierderi"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Politici",
         "subtitle": "(de la cel mai puțin la cel mai distructiv, se oprește când este sub țintă)",
-        "empty": "Fără politici. Adaugă una mai jos.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Activează {{label}}",
         "keep": "Păstrează ultima",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Adaugă politică",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Activă",
+        "off": "Inactivă",
+        "keepHint": "Elementele recente rămân neatinse. Implicit: automat."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Salvează",
+      "saving": "Se salvează...",
+      "saved": "Salvat",
       "errors": {
         "loadFailed": "Încărcare modele eșuată",
         "saveFailed": "Eroare la salvarea compactorului",
         "targetRange": "Ținta trebuie să fie un număr întreg între 10 și 100.",
         "summaryModelRequired": "Alege un model sumar: politica de sumarizare LLM este activată."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Politicile nu rulează niciodată.",
+        "if-needed": "Politicile rulează doar când cererea nu încape în fereastră.",
+        "over-threshold": "Politicile rulează când cererea depășește ținta.",
+        "always": "Politicile rulează la fiecare cerere."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Implicit: Doar dacă este nevoie.",
+      "targetHint": "Implicit {{value}}. Compactarea se oprește când cererea scade sub această parte din fereastră.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Șterge rezultatele instrumentelor",
+          "description": "Înlocuiește conținutul rezultatelor vechi ale instrumentelor cu un substituent scurt. Agentul poate rula din nou instrumentul."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Condensează",
+          "description": "Condensează turele vechi într-o formă compactă și le păstrează intacte pe cele recente."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Rezumat LLM",
+          "description": "Rezumă cele mai vechi ture cu un model. Costă un apel suplimentar, păstrat în cache pe durata sesiunii."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Trunchiază cele mai vechi",
+          "description": "Elimină cele mai vechi ture până când cererea încape în țintă."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Reîmprospătează lista furnizorilor",
+        "failed": "Lista de modele a furnizorului nu este disponibilă: {{reason}}. Prezența la furnizor nu este verificată.",
+        "unsupported": "Acest furnizor nu are o listă de modele pe care Routerly să o poată citi: prezența la furnizor nu poate fi verificată.",
+        "syncSkipped": "Lista furnizorului nu a putut fi citită ({{reason}}): nu s-a schimbat nimic."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "cererile care au nevoie de asta ocolesc acest model",
         "items": {
           "tools": {
-            "label": "Apelarea instrumentelor",
-            "hint": "Apeluri de funcții și instrumente"
+            "label": "Apelarea instrumentelor"
           },
           "thinking": {
-            "label": "Gândire",
-            "hint": "Ieșire de raționament extins"
+            "label": "Gândire"
           },
           "vision": {
-            "label": "Viziune",
-            "hint": "Intrări de imagine"
+            "label": "Viziune"
           },
           "json": {
-            "label": "Ieșire JSON",
-            "hint": "Răspunsuri JSON structurate"
+            "label": "Ieșire JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embeddinguri vectoriale în loc de chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Transmiterea token-urilor"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Intrări și ieșiri audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Efort de raționament",
-            "hint": "Acceptă setarea efortului de raționament"
+            "label": "Efort de raționament"
           },
           "verbosity": {
-            "label": "Verbozitate",
-            "hint": "Acceptă setarea verbozității"
+            "label": "Verbozitate"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Furnizor",
-        "endpoint": "Punct terminal",
         "input": "Intrare $/1M",
         "output": "Ieșire $/1M",
         "cache": "Cache $/1M",
         "context": "Dimensiune context",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Punct terminal"
       },
       "actions": {
         "test": "Test",
@@ -2628,11 +2605,11 @@
         "verify": "Execută verificarea de conformitate"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modele)",
         "previous": "← Anterior",
         "next": "Următor →",
-        "pageOf": "Pagina {{page}} din {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modele)"
+        "pageOf": "Pagina {{page}} din {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Niciun model configurat.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "nu este disponibil la furnizor"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferit, neadăugat",
         "usedBy": "Folosit de: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Neverificat încă: rulează verificarea de conformitate pentru a demonstra capabilitățile acestui model.",
         "error": "Verificarea de conformitate a eșuat: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decizie",
+        "unknown": "Neclasificat",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Vorbire (TTS)",
+        "transcription": "Transcriere",
+        "image": "Imagine",
+        "video": "Video",
+        "moderation": "Moderare",
+        "responses_only": "Doar Responses API"
+      },
+      "unusable": "Nu poate fi folosit de routere: {{kind}}",
+      "unusableBadge": "Neutilizabil",
+      "offeredNote": "În catalog",
+      "notInCatalog": "Nu este în catalog: trebuie introdus prețul",
+      "addFromForm": "Adaugă din formular",
+      "columns": {
+        "kind": "Tip",
+        "lastTest": "Ultimul test",
+        "actions": "Acțiuni"
+      },
+      "filters": {
+        "allKinds": "Toate tipurile"
+      },
+      "test": {
+        "ok": "Funcționează ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nu este oferit de furnizor",
+          "not_chat_model": "Nu este un model Chat: funcționează doar printr-o altă API",
+          "requires_audio": "Necesită intrare sau ieșire audio",
+          "unsupported_parameter": "Un parametru de cerere nu este acceptat de acest model",
+          "auth_failed": "Furnizorul a respins cheia",
+          "rate_limited": "Limita de cereri a fost atinsă: încearcă din nou mai târziu",
+          "unreachable": "Furnizorul nu este accesibil",
+          "not_testable": "Nu poate fi testat ({{kind}})",
+          "upstream_error": "Furnizorul a returnat o eroare"
+        }
+      },
+      "bulk": {
+        "test": "Testează",
+        "testDone": "Test finalizat: {{ok}} funcționează, {{failed}} au eșuat, {{skipped}} netestabile.",
+        "verify": "Verifică conformitatea",
+        "verifyConfirm": "Verificarea conformității trimite mai multe cereri fiecăruia dintre cele {{count}} modele Chat și consumă token-uri. Continui?",
+        "verifyDone": "Verificarea conformității s-a încheiat: {{ok}} reușite, {{failed}} eșuate.",
+        "verifyNone": "Verificarea conformității se rulează doar pe modelele Chat: niciunul nu este selectat.",
+        "removeConfirm": "Eliminați cele {{count}} modele selectate? Routerele care le folosesc le vor pierde.",
+        "add": "Adaugă",
+        "addDone": "Adăugate {{added}}, omise {{skipped}}.",
+        "addFailed": "Adăugarea modelelor a eșuat",
+        "formOnly": "modelele care nu sunt în catalog sunt adăugate din formular"
+      },
+      "remove": {
+        "inUseOne": "Modelul \"{{id}}\" este folosit aici. Îl scoateți și de aici și îl ștergeți?",
+        "inUseMany": "Modele selectate: {{total}}; folosite aici: {{count}}. Le scoateți și de aici și ștergeți toate modelele selectate?",
+        "cascadeConfirm": "Scoate peste tot și șterge",
+        "cascadeHint": "Fiecare nume se deschide într-o filă nouă. La confirmare, modelele sunt scoase din aceste routere, profiluri și experimente și șterse într-o singură operațiune: dacă un pas eșuează, nu se schimbă nimic.",
+        "done": "Modele eliminate: {{count}}.",
+        "doneCascade": "Modele eliminate: {{count}}; utilizări eliminate: {{uses}}.",
+        "failed": "Eliminarea a eșuat: nu s-a modificat nimic.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Router passthrough",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "Autentificare unică",
     "ssoBadgeHint": "Creat prin autentificare unică: nu se poate conecta cu parolă.",
     "suspendedBadge": "Suspendat",
-    "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat."
+    "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat.",
+    "actions": {
+      "edit": "Editează",
+      "delete": "Elimină"
+    }
   },
   "userEdit": {
     "title": "Editează utilizator",

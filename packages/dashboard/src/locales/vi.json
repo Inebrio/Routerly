@@ -1998,82 +1998,62 @@
       },
       "mode": "Khi nén",
       "modes": {
-        "never": "Never",
+        "never": "Không bao giờ",
         "if-needed": "Chỉ khi cần",
         "over-threshold": "Vượt mục tiêu",
-        "always": "Always"
+        "always": "Luôn luôn"
       },
       "target": "Mục tiêu (% cửa sổ mô hình được chọn)",
       "summaryModel": "Mô hình tóm tắt",
       "noSummaryModel": "Không có mô hình tóm tắt",
-      "classes": "Lớp mất mát cho phép",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Không mất dữ liệu",
+        "recoverable": "Có thể khôi phục",
+        "lossy": "Có mất dữ liệu"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Chính sách",
         "subtitle": "(từ ít đến nhiều phá hủy, dừng khi dưới mục tiêu)",
-        "empty": "Không có chính sách nào. Thêm bên dưới.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Bật {{label}}",
         "keep": "Giữ cuối cùng",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Thêm chính sách",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "tự động",
+        "on": "Bật",
+        "off": "Tắt",
+        "keepHint": "Các mục gần đây được giữ nguyên. Mặc định: tự động."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Lưu",
+      "saving": "Đang lưu...",
+      "saved": "Đã lưu",
       "errors": {
         "loadFailed": "Tải mô hình thất bại",
         "saveFailed": "Lỗi lưu compactor",
         "targetRange": "Mục tiêu phải là số nguyên từ 10 đến 100.",
         "summaryModelRequired": "Chọn mô hình tóm tắt: chính sách tóm tắt LLM được bật."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Chính sách không bao giờ chạy.",
+        "if-needed": "Chính sách chỉ chạy khi yêu cầu không vừa cửa sổ.",
+        "over-threshold": "Chính sách chạy khi yêu cầu vượt mục tiêu.",
+        "always": "Chính sách chạy ở mọi yêu cầu."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Mặc định: Chỉ khi cần.",
+      "targetHint": "Mặc định {{value}}. Việc nén dừng khi yêu cầu nhỏ hơn tỷ lệ này của cửa sổ.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Xóa kết quả công cụ",
+          "description": "Thay nội dung kết quả công cụ cũ bằng một đoạn thay thế ngắn. Agent có thể chạy lại công cụ."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Cô đọng",
+          "description": "Cô đọng các lượt cũ thành dạng gọn và giữ nguyên các lượt gần đây."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Tóm tắt bằng LLM",
+          "description": "Tóm tắt các lượt cũ nhất bằng một mô hình. Tốn thêm một lệnh gọi, được lưu cache trong phiên."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Cắt phần cũ nhất",
+          "description": "Bỏ các lượt cũ nhất cho đến khi yêu cầu vừa mục tiêu."
         }
       }
     },
@@ -2309,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Làm mới danh sách nhà cung cấp",
+        "failed": "Danh sách mô hình của nhà cung cấp không khả dụng: {{reason}}. Không xác minh được sự tồn tại tại nhà cung cấp.",
+        "unsupported": "Nhà cung cấp này không có danh sách mô hình mà Routerly có thể đọc: không thể xác minh sự tồn tại tại nhà cung cấp.",
+        "syncSkipped": "Không thể đọc danh sách nhà cung cấp ({{reason}}): không có gì thay đổi."
+      }
     }
   },
   "models": {
@@ -2485,40 +2471,31 @@
         "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
         "items": {
           "tools": {
-            "label": "Gọi công cụ",
-            "hint": "Lệnh gọi hàm và công cụ"
+            "label": "Gọi công cụ"
           },
           "thinking": {
-            "label": "Suy luận",
-            "hint": "Đầu ra suy luận mở rộng"
+            "label": "Suy luận"
           },
           "vision": {
-            "label": "Thị giác",
-            "hint": "Đầu vào hình ảnh"
+            "label": "Thị giác"
           },
           "json": {
-            "label": "Đầu ra JSON",
-            "hint": "Phản hồi JSON có cấu trúc"
+            "label": "Đầu ra JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vector thay vì chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Truyền token theo luồng"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Âm thanh",
-            "hint": "Đầu vào và đầu ra âm thanh"
+            "label": "Âm thanh"
           },
           "reasoningEffort": {
-            "label": "Mức nỗ lực suy luận",
-            "hint": "Chấp nhận cài đặt mức nỗ lực suy luận"
+            "label": "Mức nỗ lực suy luận"
           },
           "verbosity": {
-            "label": "Độ chi tiết",
-            "hint": "Chấp nhận cài đặt độ chi tiết"
+            "label": "Độ chi tiết"
           }
         }
       },
@@ -2612,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Nhà cung cấp",
-        "endpoint": "Điểm cuối",
         "input": "Đầu vào $/1M",
         "output": "Đầu ra $/1M",
         "cache": "Bộ nhớ cache $/1M",
         "context": "Kích thước ngữ cảnh",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Điểm cuối"
       },
       "actions": {
         "test": "Thử",
@@ -2628,11 +2605,11 @@
         "verify": "Chạy kiểm tra phù hợp"
       },
       "pagination": {
+        "total": "({{count}} mô hình)",
+        "total_other": "({{count}} mô hình)",
         "previous": "← Trước",
         "next": "Tiếp theo →",
-        "pageOf": "Trang {{page}} của {{totalPages}}",
-        "total": "({{count}} mô hình)",
-        "total_other": "({{count}} mô hình)"
+        "pageOf": "Trang {{page}} của {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Không có mô hình được cấu hình.",
@@ -2689,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "không có tại nhà cung cấp"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Được cung cấp, chưa được thêm",
         "usedBy": "Được sử dụng bởi: {{routers}}"
       },
       "state": {
@@ -2720,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Chưa xác minh: chạy kiểm tra phù hợp để chứng minh khả năng của mô hình này.",
         "error": "Kiểm tra phù hợp thất bại: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Quyết định",
+        "unknown": "Chưa phân loại",
+        "realtime": "Realtime",
+        "audio": "Âm thanh",
+        "speech": "Giọng nói (TTS)",
+        "transcription": "Phiên âm",
+        "image": "Hình ảnh",
+        "video": "Video",
+        "moderation": "Kiểm duyệt",
+        "responses_only": "Chỉ Responses API"
+      },
+      "unusable": "Không thể sử dụng cho các router: {{kind}}",
+      "unusableBadge": "Không dùng được",
+      "offeredNote": "Có trong danh mục",
+      "notInCatalog": "Không có trong danh mục: phải nhập giá",
+      "addFromForm": "Thêm từ biểu mẫu",
+      "columns": {
+        "kind": "Loại",
+        "lastTest": "Lần kiểm tra cuối",
+        "actions": "Hành động"
+      },
+      "filters": {
+        "allKinds": "Tất cả loại"
+      },
+      "test": {
+        "ok": "Hoạt động ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nhà cung cấp không hỗ trợ",
+          "not_chat_model": "Không phải mô hình Chat: chỉ hoạt động qua API khác",
+          "requires_audio": "Cần đầu vào hoặc đầu ra âm thanh",
+          "unsupported_parameter": "Một tham số yêu cầu không được mô hình này chấp nhận",
+          "auth_failed": "Nhà cung cấp từ chối khóa",
+          "rate_limited": "Vượt giới hạn tốc độ: thử lại sau",
+          "unreachable": "Không thể liên hệ nhà cung cấp",
+          "not_testable": "Không thể kiểm tra ({{kind}})",
+          "upstream_error": "Nhà cung cấp trả về lỗi"
+        }
+      },
+      "bulk": {
+        "test": "Kiểm tra",
+        "testDone": "Kiểm tra hoàn tất: {{ok}} hoạt động, {{failed}} thất bại, {{skipped}} không thể kiểm tra.",
+        "verify": "Kiểm tra tương thích",
+        "verifyConfirm": "Việc kiểm tra tương thích sẽ gửi nhiều yêu cầu đến mỗi trong số {{count}} mô hình Chat và sẽ tiêu tốn token. Tiếp tục?",
+        "verifyDone": "Kiểm tra tương thích hoàn tất: {{ok}} thành công, {{failed}} thất bại.",
+        "verifyNone": "Kiểm tra tương thích chỉ chạy trên mô hình Chat: không có mô hình nào được chọn.",
+        "removeConfirm": "Xóa {{count}} mô hình được chọn? Các router đang dùng sẽ mất chúng.",
+        "add": "Thêm",
+        "addDone": "Đã thêm {{added}}, bỏ qua {{skipped}}.",
+        "addFailed": "Thêm mô hình không thành công",
+        "formOnly": "Các mô hình không có trong danh mục sẽ được thêm từ biểu mẫu"
+      },
+      "remove": {
+        "inUseOne": "Mô hình \"{{id}}\" đang được dùng ở đây. Gỡ khỏi các nơi này và xóa?",
+        "inUseMany": "Mô hình đã chọn: {{total}}; đang dùng ở đây: {{count}}. Gỡ khỏi các nơi này và xóa tất cả mô hình đã chọn?",
+        "cascadeConfirm": "Gỡ khỏi mọi nơi và xóa",
+        "cascadeHint": "Mỗi tên mở trong một thẻ mới. Khi xác nhận, các mô hình được gỡ khỏi các router, hồ sơ và thử nghiệm này rồi bị xóa trong một thao tác duy nhất: nếu một bước thất bại, không có gì thay đổi.",
+        "done": "Đã xóa mô hình: {{count}}.",
+        "doneCascade": "Đã xóa mô hình: {{count}}; đã gỡ lượt dùng: {{uses}}.",
+        "failed": "Xóa thất bại: không có gì bị thay đổi.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Bộ điều phối",
+          "passthrough": "Router passthrough",
+          "profile": "Hồ sơ",
+          "experiment": "Thử nghiệm"
+        }
       }
     }
   },
@@ -3399,7 +3450,11 @@
     "ssoBadge": "Đăng nhập một lần",
     "ssoBadgeHint": "Được tạo bởi đăng nhập một lần: không thể đăng nhập bằng mật khẩu.",
     "suspendedBadge": "Bị tạm ngưng",
-    "suspendedHint": "Các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Tài khoản không thể dùng Routerly cho đến khi đăng nhập lại với một nhóm đã được ánh xạ."
+    "suspendedHint": "Các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Tài khoản không thể dùng Routerly cho đến khi đăng nhập lại với một nhóm đã được ánh xạ.",
+    "actions": {
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa"
+    }
   },
   "userEdit": {
     "title": "Chỉnh sửa người dùng",
