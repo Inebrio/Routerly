@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Tidak ada pemeriksaan pembaruan yang dilakukan.",
       "updateCheckDisabled": "Semakan kemas kini dilumpuhkan pada instans ini.",
-      "updateCheckFailed": "Semakan kemas kini gagal: {{error}}",
+      "noReleaseChannel": "Pemasangan ini tidak mengikuti saluran keluaran: tiada kemas kini untuk disemak. Pilih saluran di atas untuk menerima kemas kini.",
+      "chooseChannel": "Pilih saluran",
+      "retry": "Coba Lagi",
+      "releasesUnavailable": "Senarai versi tidak tersedia: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Belum ada keluaran diterbitkan untuk saluran \"{{channel}}\".",
+        "rate_limited": "Had permintaan GitHub dicapai. Cuba lagi dalam beberapa minit.",
+        "network": "Tidak dapat menghubungi GitHub. Semak sambungan dan cuba lagi."
+      },
       "checkForUpdates": "Periksa pembaruan",
       "checking": "Memeriksa…",
       "updateTo": "Perbarui ke v{{version}}",
@@ -2158,14 +2166,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Didayakan: {{count}}",
+        "enabled_other": "Didayakan: {{count}}",
+        "newToEnable": "Baharu untuk didayakan: {{count}}",
+        "newToEnable_other": "Baharu untuk didayakan: {{count}}"
       },
       "sync": {
         "done": "{{label}} disegerakkan: {{added}} ditambah, {{unavailable}} tidak tersedia, {{restored}} dipulihkan, {{skipped}} diabaikan.",
         "catalogUnavailable": "{{label}}: katalog tidak tersedia sekarang, tiada perubahan dibuat.",
         "failed": "Segerakan katalog gagal"
       },
-      "disableConfirm": "Lumpuhkan sambungan \"{{label}}\"? Semua modelnya berhenti digunakan oleh penghala dan pintu masuk sehingga anda mengaktifkannya semula. Model, kelayakan dan tetapan disimpan. Penghala yang tiada calon lain akan menjawab dengan ralat."
+      "disableConfirm": "Lumpuhkan sambungan \"{{label}}\"? Semua modelnya berhenti digunakan oleh penghala dan pintu masuk sehingga anda mengaktifkannya semula. Model, kelayakan dan tetapan disimpan. Penghala yang tiada calon lain akan menjawab dengan ralat.",
+      "columns": {
+        "modelsHint": "Jumlah model, berapa yang didayakan dan berapa yang baharu menunggu untuk didayakan.",
+        "usageHint": "Permintaan yang diterima oleh model sambungan ini sejak awal bulan semasa."
+      }
     },
     "form": {
       "backToConnections": "Kembali ke Koneksi",
@@ -2273,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Segarkan senarai penyedia",
+        "failed": "Senarai model penyedia tidak tersedia: {{reason}}. Kehadiran di penyedia tidak disahkan.",
+        "unsupported": "Penyedia ini tiada senarai model yang Routerly boleh baca: kehadiran di penyedia tidak dapat disahkan.",
+        "syncSkipped": "Senarai penyedia tidak dapat dibaca ({{reason}}): tiada perubahan dibuat."
+      }
     }
   },
   "models": {
@@ -2449,40 +2471,31 @@
         "legendNo": "permintaan yang memerlukannya melangkau model ini",
         "items": {
           "tools": {
-            "label": "Panggilan alat",
-            "hint": "Panggilan fungsi dan alat"
+            "label": "Panggilan alat"
           },
           "thinking": {
-            "label": "Pemikiran",
-            "hint": "Output penaakulan lanjutan"
+            "label": "Pemikiran"
           },
           "vision": {
-            "label": "Penglihatan",
-            "hint": "Input imej"
+            "label": "Penglihatan"
           },
           "json": {
-            "label": "Output JSON",
-            "hint": "Respons JSON berstruktur"
+            "label": "Output JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vektor selain sembang"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Penstriman token"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Input dan output audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Usaha penaakulan",
-            "hint": "Menerima tetapan usaha penaakulan"
+            "label": "Usaha penaakulan"
           },
           "verbosity": {
-            "label": "Keterperincian",
-            "hint": "Menerima tetapan keterperincian"
+            "label": "Keterperincian"
           }
         }
       },
@@ -2576,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Penyedia",
-        "endpoint": "Endpoint",
         "input": "Masukan $/1M",
         "output": "Keluaran $/1M",
         "cache": "Cache $/1M",
         "context": "Ukuran Konteks",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Tes",
@@ -2592,11 +2605,11 @@
         "verify": "Jalankan semakan kesesuaian"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} model)",
         "previous": "← Sebelumnya",
         "next": "Berikutnya →",
-        "pageOf": "Halaman {{page}} dari {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} model)"
+        "pageOf": "Halaman {{page}} dari {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Tidak ada model yang dikonfigurasi.",
@@ -2653,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "tidak tersedia di penyedia"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Ditawarkan, belum ditambah",
         "usedBy": "Digunakan oleh: {{routers}}"
       },
       "state": {
@@ -2684,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Belum disahkan: jalankan semakan kesesuaian untuk buktikan kebolehan model ini.",
         "error": "Semakan kesesuaian gagal: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Keputusan",
+        "unknown": "Tidak diklasifikasikan",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Ucapan (TTS)",
+        "transcription": "Transkripsi",
+        "image": "Imej",
+        "video": "Video",
+        "moderation": "Moderasi",
+        "responses_only": "Hanya Responses API"
+      },
+      "unusable": "Tidak boleh digunakan oleh router: {{kind}}",
+      "unusableBadge": "Tidak boleh digunakan",
+      "offeredNote": "Dalam katalog",
+      "notInCatalog": "Tidak dalam katalog: harga mesti dimasukkan",
+      "addFromForm": "Tambah dari borang",
+      "columns": {
+        "kind": "Jenis",
+        "lastTest": "Ujian terakhir",
+        "actions": "Tindakan"
+      },
+      "filters": {
+        "allKinds": "Semua jenis"
+      },
+      "test": {
+        "ok": "Berfungsi ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Tidak ditawarkan oleh penyedia",
+          "not_chat_model": "Bukan model Chat: ia berfungsi hanya melalui API lain",
+          "requires_audio": "Memerlukan input atau output audio",
+          "unsupported_parameter": "Parameter permintaan tidak diterima oleh model ini",
+          "auth_failed": "Penyedia menolak kunci",
+          "rate_limited": "Had kadar dicapai: cuba lagi nanti",
+          "unreachable": "Penyedia tidak dapat dihubungi",
+          "not_testable": "Tidak boleh diuji ({{kind}})",
+          "upstream_error": "Penyedia mengembalikan ralat"
+        }
+      },
+      "bulk": {
+        "test": "Uji",
+        "testDone": "Ujian selesai: {{ok}} berfungsi, {{failed}} gagal, {{skipped}} tidak boleh diuji.",
+        "verify": "Periksa pematuhan",
+        "verifyConfirm": "Pemeriksaan pematuhan akan menghantar beberapa permintaan ke setiap {{count}} model Chat dan menggunakan token. Teruskan?",
+        "verifyDone": "Pemeriksaan pematuhan selesai: {{ok}} berjaya, {{failed}} gagal.",
+        "verifyNone": "Pemeriksaan pematuhan hanya dijalankan pada model Chat: tiada yang dipilih.",
+        "removeConfirm": "Buang {{count}} model terpilih? Router yang menggunakannya akan kehilangan akses kepada model tersebut.",
+        "add": "Tambah",
+        "addDone": "Ditambah {{added}}, diabaikan {{skipped}}.",
+        "addFailed": "Gagal menambah model",
+        "formOnly": "model yang tidak dalam katalog ditambah melalui borang"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" digunakan di sini. Keluarkan juga dari sini dan padam?",
+        "inUseMany": "Model dipilih: {{total}}; digunakan di sini: {{count}}. Keluarkan juga dari sini dan padam semua model yang dipilih?",
+        "cascadeConfirm": "Keluarkan di semua tempat dan padam",
+        "cascadeHint": "Setiap nama dibuka dalam tab baharu. Apabila disahkan, model dikeluarkan daripada penghala, profil dan eksperimen ini dan dipadam dalam satu operasi: jika satu langkah gagal, tiada apa yang berubah.",
+        "done": "Model dipadam: {{count}}.",
+        "doneCascade": "Model dipadam: {{count}}; penggunaan dikeluarkan: {{uses}}.",
+        "failed": "Pemadaman gagal: tiada apa yang diubah.",
+        "type": {
+          "router": "Penghala",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Penghala passthrough",
+          "profile": "Profil",
+          "experiment": "Eksperimen"
+        }
       }
     }
   },
@@ -3202,10 +3289,6 @@
       "placeholderB": "sama seperti A",
       "unknownToken": "Token tidak diketahui"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Tampal token"
-    },
     "presets": {
       "button": "Preset",
       "panelTitle": "Preset",
@@ -3367,7 +3450,11 @@
     "ssoBadge": "Log masuk tunggal",
     "ssoBadgeHint": "Dicipta melalui log masuk tunggal: ia tidak boleh log masuk dengan kata laluan.",
     "suspendedBadge": "Digantung",
-    "suspendedHint": "Kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Ia tidak boleh menggunakan Routerly sehingga ia log masuk semula dengan kumpulan yang dipetakan."
+    "suspendedHint": "Kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Ia tidak boleh menggunakan Routerly sehingga ia log masuk semula dengan kumpulan yang dipetakan.",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Hapus"
+    }
   },
   "userEdit": {
     "title": "Edit Pengguna",

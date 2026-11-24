@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "No update check performed yet.",
       "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "noReleaseChannel": "This installation does not follow a release channel: there are no updates to check. Pick a channel above to receive updates.",
+      "chooseChannel": "Choose a channel",
+      "retry": "Retry",
+      "releasesUnavailable": "Version list unavailable: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "No release is published for channel \"{{channel}}\" yet.",
+        "rate_limited": "GitHub request limit reached. Try again in a few minutes.",
+        "network": "Cannot reach GitHub. Check the connection and try again."
+      },
       "checkForUpdates": "Check for updates",
       "checking": "Checking…",
       "updateTo": "Update to v{{version}}",
@@ -2158,14 +2166,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "{{count}} enabled",
+        "enabled_other": "{{count}} enabled",
+        "newToEnable": "{{count}} new to enable",
+        "newToEnable_other": "{{count}} new to enable"
       },
       "sync": {
         "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
         "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
         "failed": "Catalog sync failed"
       },
-      "disableConfirm": "Disable connection \"{{label}}\"? All its models stop being used by routers and the gateway until you enable it again. Models, credentials and settings are kept. Routers with no other candidate will answer with an error."
+      "disableConfirm": "Disable connection \"{{label}}\"? All its models stop being used by routers and the gateway until you enable it again. Models, credentials and settings are kept. Routers with no other candidate will answer with an error.",
+      "columns": {
+        "modelsHint": "Total models, how many are enabled and how many new ones wait to be enabled.",
+        "usageHint": "Requests received by this connection's models since the start of the current month."
+      }
     },
     "form": {
       "backToConnections": "Back to Connections",
@@ -2273,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Refresh the provider list",
+        "failed": "The provider model list is not available: {{reason}}. Presence at the provider is not verified.",
+        "unsupported": "This provider has no model list Routerly can read: presence at the provider cannot be verified.",
+        "syncSkipped": "The provider list could not be read ({{reason}}): nothing was changed."
+      }
     }
   },
   "models": {
@@ -2449,40 +2471,31 @@
         "legendNo": "requests that need it skip this model",
         "items": {
           "tools": {
-            "label": "Tool calling",
-            "hint": "Function and tool calls"
+            "label": "Tool calling"
           },
           "thinking": {
-            "label": "Thinking",
-            "hint": "Extended reasoning output"
+            "label": "Thinking"
           },
           "vision": {
-            "label": "Vision",
-            "hint": "Image inputs"
+            "label": "Vision"
           },
           "json": {
-            "label": "JSON output",
-            "hint": "Structured JSON responses"
+            "label": "JSON output"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vector embeddings instead of chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Token streaming"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Audio inputs and outputs"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Reasoning effort",
-            "hint": "Accepts the reasoning effort setting"
+            "label": "Reasoning effort"
           },
           "verbosity": {
-            "label": "Verbosity",
-            "hint": "Accepts the verbosity setting"
+            "label": "Verbosity"
           }
         }
       },
@@ -2576,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provider",
-        "endpoint": "Endpoint",
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Context Size",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Test",
@@ -2592,11 +2605,11 @@
         "verify": "Run conformance check"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} models)",
         "previous": "← Previous",
         "next": "Next →",
-        "pageOf": "Page {{page}} of {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} models)"
+        "pageOf": "Page {{page}} of {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "No models configured.",
@@ -2653,11 +2666,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "not available at the provider"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "usedBy": "Used by: {{routers}}"
+        "usedBy": "Used by: {{routers}}",
+        "offered": "Offered, not added"
       },
       "state": {
         "enable": "Enable",
@@ -2684,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
         "error": "Conformance check failed: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decision",
+        "unknown": "Unclassified",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Speech (TTS)",
+        "transcription": "Transcription",
+        "image": "Image",
+        "video": "Video",
+        "moderation": "Moderation",
+        "responses_only": "Responses API only"
+      },
+      "unusable": "Not usable by routers: {{kind}}",
+      "unusableBadge": "Not usable",
+      "offeredNote": "In the catalog",
+      "notInCatalog": "Not in the catalog: the price must be entered",
+      "addFromForm": "Add from the form",
+      "columns": {
+        "kind": "Type",
+        "lastTest": "Last test",
+        "actions": "Actions"
+      },
+      "filters": {
+        "allKinds": "All types"
+      },
+      "test": {
+        "ok": "Works ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Not offered by the provider",
+          "not_chat_model": "Not a chat model: it works only through another API",
+          "requires_audio": "Needs audio input or output",
+          "unsupported_parameter": "A request parameter is not accepted by this model",
+          "auth_failed": "The provider rejected the key",
+          "rate_limited": "Rate limit reached: try again later",
+          "unreachable": "Provider not reachable",
+          "not_testable": "Not testable ({{kind}})",
+          "upstream_error": "The provider returned an error"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test finished: {{ok}} working, {{failed}} failed, {{skipped}} not testable.",
+        "verify": "Check conformance",
+        "verifyConfirm": "The conformance check sends several requests to each of the {{count}} chat models and uses tokens. Continue?",
+        "verifyDone": "Conformance check finished: {{ok}} done, {{failed}} failed.",
+        "verifyNone": "The conformance check runs only on chat models: none is selected.",
+        "removeConfirm": "Remove the {{count}} selected models? Routers that use them lose them.",
+        "add": "Add",
+        "addDone": "Added {{added}}, skipped {{skipped}}.",
+        "addFailed": "Adding the models failed",
+        "formOnly": "models not in the catalog are added from the form"
+      },
+      "remove": {
+        "inUseOne": "The model \"{{id}}\" is used here. Remove it from these too and delete it?",
+        "inUseMany": "Selected models: {{total}}; used here: {{count}}. Remove them from these too and delete all the selected models?",
+        "cascadeConfirm": "Remove everywhere and delete",
+        "cascadeHint": "Each name opens in a new tab. On confirm the models leave these routers, profiles and experiments and are deleted in one operation: if a step fails, nothing changes.",
+        "done": "Models removed: {{count}}.",
+        "doneCascade": "Models removed: {{count}}; uses removed: {{uses}}.",
+        "failed": "Removal failed: nothing was changed.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Passthrough router",
+          "profile": "Profile",
+          "experiment": "Experiment"
+        }
       }
     }
   },
@@ -3202,10 +3289,6 @@
       "placeholderB": "same as A",
       "unknownToken": "Unknown token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Paste a token"
-    },
     "presets": {
       "button": "Presets",
       "panelTitle": "Presets",
@@ -3367,7 +3450,11 @@
     "ssoBadge": "Single sign-on",
     "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password.",
     "suspendedBadge": "Suspended",
-    "suspendedHint": "Its identity provider groups no longer match any role. It cannot use Routerly until it signs in again with a mapped group."
+    "suspendedHint": "Its identity provider groups no longer match any role. It cannot use Routerly until it signs in again with a mapped group.",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Remove"
+    }
   },
   "userEdit": {
     "title": "Edit User",

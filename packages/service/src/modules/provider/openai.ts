@@ -12,6 +12,10 @@ import type { ProviderAdapter } from './types.js';
 import { forwardableResponseHeaders, type CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
 
+// Ids the upstream rejected max_tokens for: learned from a 400 `unsupported_parameter`, so aliases no family rule covers
+// work from the second call on (and on the first, thanks to the one retry).
+const COMPLETION_TOKENS_LEARNED = new Set<string>();
+
 export class OpenAIAdapter implements ProviderAdapter {
   protected getClient(model: ModelConfig): OpenAI {
     const apiKey = model.apiKey ?? '';
@@ -37,10 +41,26 @@ export class OpenAIAdapter implements ProviderAdapter {
   // Family rules live in @routerly/shared (openai-models). Only models that reject max_tokens (o-series, gpt-5 and later) get max_completion_tokens;
   // every other model receives the client's body untouched (wire transparency).
   private normalizeTokenLimit(req: ChatCompletionRequest, upstreamModel: string): Omit<ChatCompletionRequest, 'max_tokens'> | ChatCompletionRequest {
-    if (!usesCompletionTokens(upstreamModel)) return req;
+    if (!usesCompletionTokens(upstreamModel) && !COMPLETION_TOKENS_LEARNED.has(upstreamModel)) return req;
     const { max_tokens, max_completion_tokens, ...rest } = req;
     const resolved = max_completion_tokens ?? max_tokens;
     return resolved != null ? { ...rest, max_completion_tokens: resolved } : rest;
+  }
+
+  /** One call; a 400 `unsupported_parameter` on `max_tokens` is retried once with `max_completion_tokens`, and remembered. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private async create(client: OpenAI, body: Record<string, any>, upstreamModel: string, opts?: CallOptions): Promise<{ data: any; response: Response }> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const send = (b: Record<string, any>) => (client.chat.completions.create(b as any, this.requestOptions(opts)) as any).withResponse();
+    try {
+      return await send(body);
+    } catch (err) {
+      const e = err as { status?: number; code?: string; param?: string };
+      if (e?.status !== 400 || e.code !== 'unsupported_parameter' || e.param !== 'max_tokens' || body.max_tokens == null) throw err;
+      COMPLETION_TOKENS_LEARNED.add(upstreamModel);
+      const { max_tokens, ...rest } = body;
+      return send({ ...rest, max_completion_tokens: max_tokens });
+    }
   }
 
   // Strip the SDK's identity headers so only the client's own reach the provider.
@@ -97,8 +117,7 @@ export class OpenAIAdapter implements ProviderAdapter {
     // `stream` is forwarded exactly as the client sent it (absent stays absent).
     const { stream: _s, ...body } = rest;
     const sent = request.stream === false ? { ...body, stream: false } : body;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, response } = await (client.chat.completions.create({ ...sent, model: upstreamModel } as any, this.requestOptions(opts)) as any).withResponse();
+    const { data, response } = await this.create(client, { ...sent, model: upstreamModel }, upstreamModel, opts);
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
 
     return data as unknown as ChatCompletionResponse;
@@ -113,8 +132,7 @@ export class OpenAIAdapter implements ProviderAdapter {
     const upstreamModel = this.getUpstreamModelId(model);
     const rest = this.withCallSettings(this.normalizeForModel(request, upstreamModel, model), opts);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: stream, response } = await (client.chat.completions.create({ ...rest, model: upstreamModel, stream: true } as any, this.requestOptions(opts)) as any).withResponse();
+    const { data: stream, response } = await this.create(client, { ...rest, model: upstreamModel, stream: true }, upstreamModel, opts);
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
     for await (const chunk of stream) {
       yield chunk as unknown as StreamChunk;

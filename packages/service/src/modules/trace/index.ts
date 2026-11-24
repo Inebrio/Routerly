@@ -145,7 +145,7 @@ export function startTrace(events: EventBus, init: { routerId: string; correlati
 }
 
 export const traceModule: RouterlyModule = defineModule({
-  manifest: { id: 'trace', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0', api: '^0.6.0' } },
+  manifest: { id: 'trace', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1', api: '^0.6.1' } },
   async register({ container, events }) {
     // The console gets the whole trace, live. The level is read once at boot and
     // kept in console.ts; PUT /api/settings updates it, so there is no config

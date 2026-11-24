@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "更新確認がまだ実行されていません。",
       "updateCheckDisabled": "このインスタンスでは更新チェックが無効になっています。",
-      "updateCheckFailed": "更新チェックに失敗しました：{{error}}",
+      "noReleaseChannel": "このインストールはリリースチャネルに従っていないため、確認する更新はありません。更新を受け取るには、上でチャネルを選択してください。",
+      "chooseChannel": "チャネルを選択",
+      "retry": "再試行",
+      "releasesUnavailable": "バージョン一覧を取得できません: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "チャネル「{{channel}}」にはまだリリースが公開されていません。",
+        "rate_limited": "GitHub のリクエスト上限に達しました。数分後にもう一度お試しください。",
+        "network": "GitHub に接続できません。接続を確認して、もう一度お試しください。"
+      },
       "checkForUpdates": "更新を確認",
       "checking": "確認中...",
       "updateTo": "v{{version}}に更新",
@@ -2158,14 +2166,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "有効: {{count}}",
+        "enabled_other": "有効: {{count}}",
+        "newToEnable": "有効化待ちの新規: {{count}}",
+        "newToEnable_other": "有効化待ちの新規: {{count}}"
       },
       "sync": {
         "done": "{{label}} が同期されました: 追加 {{added}}、利用不可 {{unavailable}}、復元 {{restored}}、スキップ {{skipped}}。",
         "catalogUnavailable": "{{label}}: カタログは現在利用できません。変更はありません。",
         "failed": "カタログ同期に失敗しました"
       },
-      "disableConfirm": "\"{{label}}\"接続を無効にしますか？ すべてのモデルは、再度有効にするまでルーターとゲートウェイで使用されなくなります。モデル、資格情報、設定は保持されます。他に候補がないルーターはエラーで応答します。"
+      "disableConfirm": "\"{{label}}\"接続を無効にしますか？ すべてのモデルは、再度有効にするまでルーターとゲートウェイで使用されなくなります。モデル、資格情報、設定は保持されます。他に候補がないルーターはエラーで応答します。",
+      "columns": {
+        "modelsHint": "モデルの総数、有効な数、有効化待ちの新規モデル数。",
+        "usageHint": "今月初めからこの接続のモデルが受けたリクエスト数。"
+      }
     },
     "form": {
       "backToConnections": "接続に戻る",
@@ -2273,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "プロバイダー一覧を更新",
+        "failed": "プロバイダーのモデル一覧を取得できません：{{reason}}。プロバイダー上の存在は確認されていません。",
+        "unsupported": "このプロバイダーにはRouterlyが読み取れるモデル一覧がありません：プロバイダー上の存在は確認できません。",
+        "syncSkipped": "プロバイダー一覧を読み取れませんでした ({{reason}})：何も変更されませんでした。"
+      }
     }
   },
   "models": {
@@ -2449,40 +2471,31 @@
         "legendNo": "これが必要なリクエストはこのモデルをスキップ",
         "items": {
           "tools": {
-            "label": "ツール呼び出し",
-            "hint": "関数とツールの呼び出し"
+            "label": "ツール呼び出し"
           },
           "thinking": {
-            "label": "思考",
-            "hint": "拡張推論の出力"
+            "label": "思考"
           },
           "vision": {
-            "label": "ビジョン",
-            "hint": "画像入力"
+            "label": "ビジョン"
           },
           "json": {
-            "label": "JSON出力",
-            "hint": "構造化されたJSON応答"
+            "label": "JSON出力"
           },
           "embedding": {
-            "label": "エンベディング",
-            "hint": "チャットではなくベクトル埋め込み"
+            "label": "エンベディング"
           },
           "streaming": {
-            "label": "ストリーミング",
-            "hint": "トークンのストリーミング"
+            "label": "ストリーミング"
           },
           "audio": {
-            "label": "音声",
-            "hint": "音声の入力と出力"
+            "label": "音声"
           },
           "reasoningEffort": {
-            "label": "推論の強度",
-            "hint": "推論強度の設定を受け付ける"
+            "label": "推論の強度"
           },
           "verbosity": {
-            "label": "詳細度",
-            "hint": "詳細度の設定を受け付ける"
+            "label": "詳細度"
           }
         }
       },
@@ -2576,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "プロバイダー",
-        "endpoint": "エンドポイント",
         "input": "入力 $/1M",
         "output": "出力 $/1M",
         "cache": "キャッシュ $/1M",
         "context": "コンテキストサイズ",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "エンドポイント"
       },
       "actions": {
         "test": "テスト",
@@ -2592,11 +2605,11 @@
         "verify": "適合性チェックを実行"
       },
       "pagination": {
+        "total": "({{count}}モデル)",
+        "total_other": "({{count}}モデル)",
         "previous": "← 前へ",
         "next": "次へ →",
-        "pageOf": "ページ{{page}}/{{totalPages}}",
-        "total": "({{count}}モデル)",
-        "total_other": "({{count}}モデル)"
+        "pageOf": "ページ{{page}}/{{totalPages}}"
       },
       "health": {
         "emptyNoModels": "構成されたモデルがありません。",
@@ -2653,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "プロバイダーで利用できません"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "提供中（未追加）",
         "usedBy": "使用元: {{routers}}"
       },
       "state": {
@@ -2684,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "未検証: 適合性チェックを実行してこのモデルの能力を確認してください。",
         "error": "適合性チェックに失敗しました: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "意思決定",
+        "unknown": "未分類",
+        "realtime": "Realtime",
+        "audio": "オーディオ",
+        "speech": "音声 (TTS)",
+        "transcription": "文字起こし",
+        "image": "画像",
+        "video": "動画",
+        "moderation": "モデレーション",
+        "responses_only": "Responses APIのみ"
+      },
+      "unusable": "ルーターで使用不可: {{kind}}",
+      "unusableBadge": "使用不可",
+      "offeredNote": "カタログにあり",
+      "notInCatalog": "カタログにありません：価格を入力する必要があります",
+      "addFromForm": "フォームから追加",
+      "columns": {
+        "kind": "種類",
+        "lastTest": "最終テスト",
+        "actions": "操作"
+      },
+      "filters": {
+        "allKinds": "すべての種類"
+      },
+      "test": {
+        "ok": "動作 ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "プロバイダーで提供されていません",
+          "not_chat_model": "Chatモデルではありません：別のAPI経由でのみ動作します",
+          "requires_audio": "音声の入力または出力が必要です",
+          "unsupported_parameter": "リクエストのパラメータがこのモデルで受け付けられません",
+          "auth_failed": "プロバイダーがキーを拒否しました",
+          "rate_limited": "レート制限に達しました：しばらくしてから再試行してください",
+          "unreachable": "プロバイダーに接続できません",
+          "not_testable": "テスト不可 ({{kind}})",
+          "upstream_error": "プロバイダーがエラーを返しました"
+        }
+      },
+      "bulk": {
+        "test": "テスト",
+        "testDone": "テスト完了：{{ok}} 稼働、{{failed}} 失敗、{{skipped}} テスト不可。",
+        "verify": "準拠チェック",
+        "verifyConfirm": "準拠チェックは{{count}}のChatモデルそれぞれに複数のリクエストを送信し、トークンを消費します。続行しますか？",
+        "verifyDone": "準拠チェック完了：{{ok}} 成功、{{failed}} 失敗。",
+        "verifyNone": "準拠チェックはChatモデルのみ実行します：選択されていません。",
+        "removeConfirm": "選択した{{count}}モデルを削除しますか？それらを使用しているルーターは利用できなくなります。",
+        "add": "追加",
+        "addDone": "追加済み：{{added}}、スキップ：{{skipped}}。",
+        "addFailed": "モデルの追加に失敗しました",
+        "formOnly": "カタログにないモデルはフォームから追加されます"
+      },
+      "remove": {
+        "inUseOne": "モデル \"{{id}}\" はここで使われています。ここからも外して削除しますか?",
+        "inUseMany": "選択したモデル: {{total}} 件、ここで使用中: {{count}} 件。ここからも外して、選択したモデルをすべて削除しますか?",
+        "cascadeConfirm": "すべてから外して削除",
+        "cascadeHint": "各名前は新しいタブで開きます。確定すると、モデルはこれらのルーター、プロファイル、実験から外され、1 回の操作で削除されます。途中で失敗した場合は何も変更されません。",
+        "done": "削除したモデル: {{count}}",
+        "doneCascade": "削除したモデル: {{count}}、外した使用箇所: {{uses}}",
+        "failed": "削除に失敗しました。何も変更されていません。",
+        "type": {
+          "router": "ルーター",
+          "orchestrator": "オーケストレーター",
+          "passthrough": "パススルールーター",
+          "profile": "プロファイル",
+          "experiment": "実験"
+        }
       }
     }
   },
@@ -3202,10 +3289,6 @@
       "placeholderB": "Aと同じ",
       "unknownToken": "不明なトークン"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "トークンを貼り付け"
-    },
     "presets": {
       "button": "プリセット",
       "panelTitle": "プリセット",
@@ -3367,7 +3450,11 @@
     "ssoBadge": "シングルサインオン",
     "ssoBadgeHint": "シングルサインオンで作成されたため、パスワードではサインインできません。",
     "suspendedBadge": "停止中",
-    "suspendedHint": "ID プロバイダーのグループがどのロールにも一致しなくなりました。マッピングされたグループで再度サインインするまで、Routerly を使用できません。"
+    "suspendedHint": "ID プロバイダーのグループがどのロールにも一致しなくなりました。マッピングされたグループで再度サインインするまで、Routerly を使用できません。",
+    "actions": {
+      "edit": "編集",
+      "delete": "削除"
+    }
   },
   "userEdit": {
     "title": "ユーザーを編集",

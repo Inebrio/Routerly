@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Ingen oppdateringssjekk gjennomført ennå.",
       "updateCheckDisabled": "Oppdateringssjekk er deaktivert på denne instansen.",
-      "updateCheckFailed": "Oppdateringssjekk mislyktes: {{error}}",
+      "noReleaseChannel": "Denne installasjonen følger ingen utgivelseskanal: det er ingen oppdateringer å sjekke. Velg en kanal ovenfor for å motta oppdateringer.",
+      "chooseChannel": "Velg en kanal",
+      "retry": "Prøv igjen",
+      "releasesUnavailable": "Versjonslisten er ikke tilgjengelig: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Ingen versjon er publisert for kanalen «{{channel}}» ennå.",
+        "rate_limited": "GitHubs grense for forespørsler er nådd. Prøv igjen om noen minutter.",
+        "network": "Kan ikke nå GitHub. Sjekk tilkoblingen og prøv igjen."
+      },
       "checkForUpdates": "Se etter oppdateringer",
       "checking": "Sjekker…",
       "updateTo": "Oppdater til v{{version}}",
@@ -2158,14 +2166,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktivert: {{count}}",
+        "enabled_other": "Aktivert: {{count}}",
+        "newToEnable": "Nye som kan aktiveres: {{count}}",
+        "newToEnable_other": "Nye som kan aktiveres: {{count}}"
       },
       "sync": {
         "done": "{{label}} synkronisert: {{added}} lagt til, {{unavailable}} utilgjengelig, {{restored}} gjenopprettet, {{skipped}} hoppet over.",
         "catalogUnavailable": "{{label}}: katalogen er ikke tilgjengelig nå, ingenting er endret.",
         "failed": "Synkronisering av katalog mislyktes"
       },
-      "disableConfirm": "Deaktiver tilkobling \"{{label}}\"? Alle modellene stopper å bli brukt av rutere og gatewayen inntil du aktiverer den igjen. Modeller, legitimasjon og innstillinger beholdes. Rutere uten andre kandidater vil svare med en feil."
+      "disableConfirm": "Deaktiver tilkobling \"{{label}}\"? Alle modellene stopper å bli brukt av rutere og gatewayen inntil du aktiverer den igjen. Modeller, legitimasjon og innstillinger beholdes. Rutere uten andre kandidater vil svare med en feil.",
+      "columns": {
+        "modelsHint": "Totalt antall modeller, hvor mange som er aktivert og hvor mange nye som venter på aktivering.",
+        "usageHint": "Forespørsler mottatt av modellene i denne tilkoblingen siden starten av inneværende måned."
+      }
     },
     "form": {
       "backToConnections": "Tilbake til forbindelser",
@@ -2273,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Oppdater leverandørliste",
+        "failed": "Leverandørens modelliste er ikke tilgjengelig: {{reason}}. Tilstedeværelse hos leverandøren er ikke verifisert.",
+        "unsupported": "Denne leverandøren har ingen modelliste Routerly kan lese: tilstedeværelse hos leverandøren kan ikke verifiseres.",
+        "syncSkipped": "Leverandørlisten kunne ikke leses ({{reason}}): ingenting ble endret."
+      }
     }
   },
   "models": {
@@ -2449,40 +2471,31 @@
         "legendNo": "forespørsler som trenger det hopper over denne modellen",
         "items": {
           "tools": {
-            "label": "Verktøykall",
-            "hint": "Funksjons- og verktøykall"
+            "label": "Verktøykall"
           },
           "thinking": {
-            "label": "Tenkning",
-            "hint": "Utvidet resonnementsutdata"
+            "label": "Tenkning"
           },
           "vision": {
-            "label": "Syn",
-            "hint": "Bildeinndata"
+            "label": "Syn"
           },
           "json": {
-            "label": "JSON-utdata",
-            "hint": "Strukturerte JSON-svar"
+            "label": "JSON-utdata"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektor-embeddings i stedet for chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Token-streaming"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Lyd",
-            "hint": "Lydinndata og -utdata"
+            "label": "Lyd"
           },
           "reasoningEffort": {
-            "label": "Resonnementsinnsats",
-            "hint": "Godtar innstillingen for resonnementsinnsats"
+            "label": "Resonnementsinnsats"
           },
           "verbosity": {
-            "label": "Ordrikhet",
-            "hint": "Godtar innstillingen for ordrikhet"
+            "label": "Ordrikhet"
           }
         }
       },
@@ -2576,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Leverandør",
-        "endpoint": "Sluttpunkt",
         "input": "Inndata $/1M",
         "output": "Utdata $/1M",
         "cache": "Hurtiglagring $/1M",
         "context": "Kontekststørrelse",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Sluttpunkt"
       },
       "actions": {
         "test": "Test",
@@ -2592,11 +2605,11 @@
         "verify": "Kjør samsvarssjekk"
       },
       "pagination": {
+        "total": "({{count}} modell)",
+        "total_other": "({{count}} modeller)",
         "previous": "← Forrige",
         "next": "Neste →",
-        "pageOf": "Side {{page}} av {{totalPages}}",
-        "total": "({{count}} modell)",
-        "total_other": "({{count}} modeller)"
+        "pageOf": "Side {{page}} av {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Ingen modeller konfigurert.",
@@ -2653,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ikke tilgjengelig hos leverandøren"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Tilgjengelig, ikke lagt til",
         "usedBy": "Brukes av: {{routers}}"
       },
       "state": {
@@ -2684,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ikke verifisert ennå: kjør samsvarssjekken for å bevise modellens egenskaper.",
         "error": "Samsvarssjekk mislyktes: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Beslutning",
+        "unknown": "Uklassifisert",
+        "realtime": "Realtime",
+        "audio": "Lyd",
+        "speech": "Tale (TTS)",
+        "transcription": "Transkripsjon",
+        "image": "Bilde",
+        "video": "Video",
+        "moderation": "Moderering",
+        "responses_only": "Kun Responses API"
+      },
+      "unusable": "Kan ikke brukes av rutere: {{kind}}",
+      "unusableBadge": "Ikke brukbar",
+      "offeredNote": "I katalogen",
+      "notInCatalog": "Ikke i katalogen: prisen må legges inn",
+      "addFromForm": "Legg til fra skjema",
+      "columns": {
+        "kind": "Type",
+        "lastTest": "Siste test",
+        "actions": "Handlinger"
+      },
+      "filters": {
+        "allKinds": "Alle typer"
+      },
+      "test": {
+        "ok": "Fungerer ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Ikke tilbudt av leverandøren",
+          "not_chat_model": "Ikke en Chat-modell: fungerer bare via en annen API",
+          "requires_audio": "Trenger lydinngang eller -utgang",
+          "unsupported_parameter": "En parameter i forespørselen godtas ikke av denne modellen",
+          "auth_failed": "Leverandøren avviste nøkkelen",
+          "rate_limited": "Begrensning nådd: prøv igjen senere",
+          "unreachable": "Leverandøren er ikke tilgjengelig",
+          "not_testable": "Ikke testbar ({{kind}})",
+          "upstream_error": "Leverandøren returnerte en feil"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test ferdig: {{ok}} fungerer, {{failed}} feilet, {{skipped}} ikke testbare.",
+        "verify": "Sjekk samsvar",
+        "verifyConfirm": "Samsvarssjekken sender flere forespørsler til hver av de {{count}} Chat-modellene og bruker tokens. Fortsette?",
+        "verifyDone": "Samsvarssjekk fullført: {{ok}} vellykket, {{failed}} feilet.",
+        "verifyNone": "Samsvarssjekken kjører bare på Chat-modeller: ingen er valgt.",
+        "removeConfirm": "Fjern de {{count}} valgte modellene? Rutere som bruker dem mister dem.",
+        "add": "Legg til",
+        "addDone": "Lagt til {{added}}, hoppet over {{skipped}}.",
+        "addFailed": "Å legge til modellene mislyktes",
+        "formOnly": "Modeller som ikke er i katalogen legges til via skjemaet"
+      },
+      "remove": {
+        "inUseOne": "Modellen \"{{id}}\" brukes her. Fjerne den også herfra og slette den?",
+        "inUseMany": "Valgte modeller: {{total}}; brukt her: {{count}}. Fjerne dem også herfra og slette alle de valgte modellene?",
+        "cascadeConfirm": "Fjern overalt og slett",
+        "cascadeHint": "Hvert navn åpnes i en ny fane. Ved bekreftelse fjernes modellene fra disse ruterne, profilene og eksperimentene og slettes i én operasjon: hvis et trinn feiler, endres ingenting.",
+        "done": "Fjernede modeller: {{count}}.",
+        "doneCascade": "Fjernede modeller: {{count}}; fjernede bruk: {{uses}}.",
+        "failed": "Fjerning mislyktes: ingenting ble endret.",
+        "type": {
+          "router": "Ruter",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Passthrough-ruter",
+          "profile": "Profil",
+          "experiment": "Eksperiment"
+        }
       }
     }
   },
@@ -3202,10 +3289,6 @@
       "placeholderB": "samme som A",
       "unknownToken": "Ukjent token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Lim inn et token"
-    },
     "presets": {
       "button": "Forhåndsinnstillinger",
       "panelTitle": "Forhåndsinnstillinger",
@@ -3367,7 +3450,11 @@
     "ssoBadge": "Enkel pålogging",
     "ssoBadgeHint": "Opprettet via enkel pålogging: kan ikke logge inn med passord.",
     "suspendedBadge": "Suspendert",
-    "suspendedHint": "Gruppene hos identitetsleverandøren samsvarer ikke lenger med noen rolle. Kontoen kan ikke bruke Routerly før den logger inn på nytt med en tilordnet gruppe."
+    "suspendedHint": "Gruppene hos identitetsleverandøren samsvarer ikke lenger med noen rolle. Kontoen kan ikke bruke Routerly før den logger inn på nytt med en tilordnet gruppe.",
+    "actions": {
+      "edit": "Rediger",
+      "delete": "Fjern"
+    }
   },
   "userEdit": {
     "title": "Rediger bruker",

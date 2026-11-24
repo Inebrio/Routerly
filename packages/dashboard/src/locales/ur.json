@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "ابھی کوئی اپ ڈیٹ چیک نہیں کیا گیا۔",
       "updateCheckDisabled": "اس انسٹانس پر اپڈیٹ چیک غیر فعال ہے۔",
-      "updateCheckFailed": "اپڈیٹ چیک ناکام ہوگیا: {{error}}",
+      "noReleaseChannel": "یہ انسٹالیشن کسی ریلیز چینل کو فالو نہیں کرتی: جانچنے کے لیے کوئی اپ ڈیٹ نہیں۔ اپ ڈیٹس حاصل کرنے کے لیے اوپر سے چینل منتخب کریں۔",
+      "chooseChannel": "چینل منتخب کریں",
+      "retry": "دوبارہ کوشش کریں",
+      "releasesUnavailable": "ورژن کی فہرست دستیاب نہیں: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "چینل \"{{channel}}\" کے لیے ابھی تک کوئی ریلیز شائع نہیں ہوئی۔",
+        "rate_limited": "GitHub کی درخواستوں کی حد پوری ہو گئی۔ چند منٹ بعد دوبارہ کوشش کریں۔",
+        "network": "GitHub تک رسائی ممکن نہیں۔ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
+      },
       "checkForUpdates": "اپ ڈیٹس کے لیے چیک کریں",
       "checking": "چیک کیا جا رہا ہے...",
       "updateTo": "v{{version}} پر اپ ڈیٹ کریں",
@@ -2158,14 +2166,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "فعال: {{count}}",
+        "enabled_other": "فعال: {{count}}",
+        "newToEnable": "فعال کرنے کے لیے نئے: {{count}}",
+        "newToEnable_other": "فعال کرنے کے لیے نئے: {{count}}"
       },
       "sync": {
         "done": "{{label}} ہم آہنگ ہوا: {{added}} شامل کیے گئے، {{unavailable}} دستیاب نہیں، {{restored}} بحال، {{skipped}} چھوڑ دیے گئے۔",
         "catalogUnavailable": "{{label}}: کیٹلاگ اس وقت دستیاب نہیں، کوئی تبدیلی نہیں ہوئی۔",
         "failed": "کیٹلاگ ہم آہنگی ناکام ہوگئی"
       },
-      "disableConfirm": "کنکشن \"{{label}}\" کو بند کریں؟ اس کے تمام ماڈلز روٹرز اور گیٹ وے کے ذریعے استعمال ہونا بند ہو جائیں گے یہاں تک کہ آپ اسے دوبارہ فعال کریں۔ ماڈلز، اسناد اور ترتیبات محفوظ ہیں۔ جن روٹرز کے پاس کوئی دوسرا امیدوار نہیں ہوگا وہ غلطی کے ساتھ جواب دیں گے۔"
+      "disableConfirm": "کنکشن \"{{label}}\" کو بند کریں؟ اس کے تمام ماڈلز روٹرز اور گیٹ وے کے ذریعے استعمال ہونا بند ہو جائیں گے یہاں تک کہ آپ اسے دوبارہ فعال کریں۔ ماڈلز، اسناد اور ترتیبات محفوظ ہیں۔ جن روٹرز کے پاس کوئی دوسرا امیدوار نہیں ہوگا وہ غلطی کے ساتھ جواب دیں گے۔",
+      "columns": {
+        "modelsHint": "کل ماڈلز، کتنے فعال ہیں اور کتنے نئے فعال ہونے کے منتظر ہیں۔",
+        "usageHint": "موجودہ مہینے کے آغاز سے اس کنکشن کے ماڈلز کو موصول درخواستیں۔"
+      }
     },
     "form": {
       "backToConnections": "کنکشنز پر واپس",
@@ -2273,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "پرووائیڈر کی فہرست تازہ کریں",
+        "failed": "پرووائیڈر ماڈل کی فہرست دستیاب نہیں ہے: {{reason}}. پرووائیڈر پر موجودگی کی تصدیق نہیں ہوئی.",
+        "unsupported": "اس پرووائیڈر کے پاس ایسی ماڈل فہرست نہیں ہے جسے Routerly پڑھ سکے: پرووائیڈر پر موجودگی کی تصدیق ممکن نہیں.",
+        "syncSkipped": "پرووائیڈر فہرست پڑھی نہیں جا سکی ({{reason}}): کچھ تبدیل نہیں ہوا."
+      }
     }
   },
   "models": {
@@ -2449,40 +2471,31 @@
         "legendNo": "جن درخواستوں کو اس کی ضرورت ہو وہ اس ماڈل کو چھوڑ دیتی ہیں",
         "items": {
           "tools": {
-            "label": "ٹول کالنگ",
-            "hint": "فنکشن اور ٹول کالز"
+            "label": "ٹول کالنگ"
           },
           "thinking": {
-            "label": "سوچ",
-            "hint": "توسیع شدہ استدلال کا آؤٹ پٹ"
+            "label": "سوچ"
           },
           "vision": {
-            "label": "بصارت",
-            "hint": "تصویری ان پٹ"
+            "label": "بصارت"
           },
           "json": {
-            "label": "JSON آؤٹ پٹ",
-            "hint": "ساختہ JSON جوابات"
+            "label": "JSON آؤٹ پٹ"
           },
           "embedding": {
-            "label": "ایمبیڈنگ",
-            "hint": "چیٹ کی بجائے ویکٹر ایمبیڈنگز"
+            "label": "ایمبیڈنگ"
           },
           "streaming": {
-            "label": "سٹریمنگ",
-            "hint": "ٹوکن سٹریمنگ"
+            "label": "سٹریمنگ"
           },
           "audio": {
-            "label": "آڈیو",
-            "hint": "آڈیو ان پٹ اور آؤٹ پٹ"
+            "label": "آڈیو"
           },
           "reasoningEffort": {
-            "label": "استدلال کی کوشش",
-            "hint": "استدلال کی کوشش کی ترتیب قبول کرتا ہے"
+            "label": "استدلال کی کوشش"
           },
           "verbosity": {
-            "label": "تفصیل کی سطح",
-            "hint": "تفصیل کی سطح کی ترتیب قبول کرتا ہے"
+            "label": "تفصیل کی سطح"
           }
         }
       },
@@ -2576,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "فراہم کنندہ",
-        "endpoint": "اختتام",
         "input": "ان پٹ $/1M",
         "output": "آؤٹ پٹ $/1M",
         "cache": "کیش $/1M",
         "context": "سیاق و سباق کا سائز",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "اختتام"
       },
       "actions": {
         "test": "ٹیسٹ کریں",
@@ -2592,11 +2605,11 @@
         "verify": "مطابقت چیک چلائیں"
       },
       "pagination": {
+        "total": "({{count}} ماڈل)",
+        "total_other": "({{count}} ماڈلز)",
         "previous": "← پچھلا",
         "next": "اگلا →",
-        "pageOf": "صفحہ {{page}} میں {{totalPages}}",
-        "total": "({{count}} ماڈل)",
-        "total_other": "({{count}} ماڈلز)"
+        "pageOf": "صفحہ {{page}} میں {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "کوئی ماڈلز کنفیگر شدہ نہیں۔",
@@ -2653,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "پرووائیڈر پر دستیاب نہیں"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "پیش کیا گیا، شامل نہیں",
         "usedBy": "استعمال کنندہ: {{routers}}"
       },
       "state": {
@@ -2684,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "ابھی تک تصدیق نہیں ہوئی: اس ماڈل کی صلاحیتیں ثابت کرنے کے لیے مطابقت چیک چلائیں۔",
         "error": "مطابقت چیک ناکام: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "فیصلہ",
+        "unknown": "غیر درجہ بند",
+        "realtime": "Realtime",
+        "audio": "آڈیو",
+        "speech": "تقریر (TTS)",
+        "transcription": "ٹرانسکرپشن",
+        "image": "تصویر",
+        "video": "ویڈیو",
+        "moderation": "نظارت",
+        "responses_only": "صرف Responses API"
+      },
+      "unusable": "روٹرز کے لیے قابل استعمال نہیں: {{kind}}",
+      "unusableBadge": "قابل استعمال نہیں",
+      "offeredNote": "کیٹلاگ میں",
+      "notInCatalog": "کیٹلاگ میں نہیں: قیمت درج کرنا ضروری ہے",
+      "addFromForm": "فارم سے شامل کریں",
+      "columns": {
+        "kind": "قسم",
+        "lastTest": "آخری جانچ",
+        "actions": "عملیات"
+      },
+      "filters": {
+        "allKinds": "تمام اقسام"
+      },
+      "test": {
+        "ok": "کام کرتا ہے ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "پرووائیڈر پر دستیاب نہیں",
+          "not_chat_model": "Chat ماڈل نہیں: یہ صرف کسی اور API کے ذریعے کام کرتا ہے",
+          "requires_audio": "آڈیو ان پٹ یا آؤٹ پٹ درکار ہے",
+          "unsupported_parameter": "ماڈل درخواست کا ایک پیرامیٹر قبول نہیں کرتا",
+          "auth_failed": "پرووائیڈر نے کلید مسترد کر دی",
+          "rate_limited": "ریٹ لمٹ پہنچ گئی: بعد میں دوبارہ کوشش کریں",
+          "unreachable": "پرووائیڈر دستیاب نہیں",
+          "not_testable": "قابل جانچ نہیں ({{kind}})",
+          "upstream_error": "پرووائیڈر نے خرابی واپس کی"
+        }
+      },
+      "bulk": {
+        "test": "جانچ",
+        "testDone": "جانچ مکمل: {{ok}} کام کر رہے، {{failed}} ناکام، {{skipped}} قابل جانچ نہیں.",
+        "verify": "مطابقت چیک کریں",
+        "verifyConfirm": "مطابقت جانچ ہر {{count}} Chat ماڈل کو متعدد درخواستیں بھیجتی ہے اور ٹوکنز استعمال کرتی ہے۔ جاری رکھنا ہے؟",
+        "verifyDone": "مطابقت کی جانچ مکمل: {{ok}} کامیاب، {{failed}} ناکام.",
+        "verifyNone": "مطابقت جانچ صرف Chat ماڈلز پر چلتی ہے: کوئی منتخب نہیں ہے.",
+        "removeConfirm": "کیا {{count}} منتخب ماڈلز کو ہٹایا جائے؟ جو روٹرز انہیں استعمال کرتے ہیں وہ انہیں کھو دیں گے.",
+        "add": "شامل کریں",
+        "addDone": "شامل کیے گئے: {{added}}، چھوڑ دیے گئے: {{skipped}}.",
+        "addFailed": "ماڈلز شامل کرنا ناکام رہا",
+        "formOnly": "کیٹلاگ میں نہ ہونے والے ماڈلز فارم سے شامل کیے جاتے ہیں"
+      },
+      "remove": {
+        "inUseOne": "ماڈل \"{{id}}\" یہاں استعمال ہو رہا ہے۔ کیا اسے یہاں سے بھی ہٹا کر حذف کر دیں؟",
+        "inUseMany": "منتخب ماڈلز: {{total}}؛ یہاں استعمال میں: {{count}}۔ کیا انہیں یہاں سے بھی ہٹا کر تمام منتخب ماڈلز حذف کر دیں؟",
+        "cascadeConfirm": "ہر جگہ سے ہٹائیں اور حذف کریں",
+        "cascadeHint": "ہر نام نئے ٹیب میں کھلتا ہے۔ تصدیق پر ماڈلز ان راؤٹرز، پروفائلز اور تجربات سے ہٹا کر ایک ہی عمل میں حذف کر دیے جاتے ہیں: اگر کوئی مرحلہ ناکام ہو تو کچھ نہیں بدلتا۔",
+        "done": "حذف شدہ ماڈلز: {{count}}۔",
+        "doneCascade": "حذف شدہ ماڈلز: {{count}}؛ ہٹائے گئے استعمالات: {{uses}}۔",
+        "failed": "حذف ناکام: کچھ تبدیل نہیں ہوا۔",
+        "type": {
+          "router": "راؤٹر",
+          "orchestrator": "آرکیسٹریٹر",
+          "passthrough": "Passthrough راؤٹر",
+          "profile": "پروفائل",
+          "experiment": "تجربہ"
+        }
       }
     }
   },
@@ -3202,10 +3289,6 @@
       "placeholderB": "A جیسے",
       "unknownToken": "نامعلوم ٹوکن"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "ٹوکن چسپاں کریں"
-    },
     "presets": {
       "button": "پریسیٹس",
       "panelTitle": "پریسیٹس",
@@ -3367,7 +3450,11 @@
     "ssoBadge": "سنگل سائن آن",
     "ssoBadgeHint": "سنگل سائن آن سے بنایا گیا: یہ پاس ورڈ سے سائن اِن نہیں کر سکتا۔",
     "suspendedBadge": "معطل",
-    "suspendedHint": "اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ جب تک یہ میپ شدہ گروپ کے ساتھ دوبارہ سائن اِن نہ کرے، Routerly استعمال نہیں کر سکتا۔"
+    "suspendedHint": "اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ جب تک یہ میپ شدہ گروپ کے ساتھ دوبارہ سائن اِن نہ کرے، Routerly استعمال نہیں کر سکتا۔",
+    "actions": {
+      "edit": "ترمیم کریں",
+      "delete": "ہٹائیں"
+    }
   },
   "userEdit": {
     "title": "صارف ترمیم کریں",

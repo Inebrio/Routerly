@@ -20,15 +20,18 @@ Health status is shown inline in the same table as configuration. The **Health**
 ### Filtering and Search
 
 - **Provider filter** -- dropdown to show models for a single provider (OpenAI, Anthropic, Ollama, etc.) or all providers.
+- **Status filter** -- Enabled, Disabled, New, Unavailable, Orphan.
+- **Type filter** -- chat, embedding, realtime, audio, image... (only the types present).
 - **Search** -- text search by model ID, filtered live as you type.
 
-Results are paginated at 20 models per page.
+Results are paginated at 20 models per page with the shared pager. The same table (ROUT-862) is used on the provider page, where it also lists what the provider offers and you did not add.
 
 ### Model List Columns
 
 | Column | Description |
 |--------|-------------|
 | **ID** | Provider model identifier |
+| **Type** | What the model is for (chat, embedding, realtime, audio, image...). Types a router cannot use are marked |
 | **Provider** | Provider badge |
 | **Endpoint** | Base URL used for this model |
 | **Input $/1M** | Input token price in USD |
@@ -44,7 +47,7 @@ Results are paginated at 20 models per page.
 
 Health columns show a dash when no data is available for the window. The health data refreshes automatically every 30 seconds (visible in the subtitle bar).
 
-Rows are not clickable and carry no action buttons; the model id is a link to the model's own page. The only per-row button is **Remove** on orphan models (no connection, so no provider page to remove them from). Rows on the Health tab have only the per-row resilience reset button.
+Rows are not clickable; the model id is a link to the model's own page. Each row has visible buttons: **Test**, and with `model:write` **Edit**, **Enable** / **Disable**, **Verify**, **Clone** and **Remove** (orphan models only have **Remove**). Select rows for the bar of bulk actions: **Enable**, **Disable**, **Test**, **Verify** (asks to confirm, it consumes tokens) and **Remove** (asks to confirm with the count, the outcome is per model). Rows on the Health tab have only the per-row resilience reset button.
 
 Click any column header to sort.
 
@@ -166,11 +169,11 @@ A connection with **Catalog sync** on loads its provider's models from the Route
 
 - **Enabled** / **Disabled** - routing on or off.
 - **New** - loaded from the catalog, not yet reviewed. Enabling or disabling the model clears the mark.
-- **Unavailable**, with the reason (removed / deprecated) next to the badge - the catalog dropped or deprecated the model. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again.
+- **Unavailable**, with the reason (removed / deprecated / not offered by the provider / unusable type) next to the badge - the catalog dropped or deprecated the model, the provider does not list it, or it is of a type no router can use (realtime, audio, image, responses-only). A model the provider does not list is never proposed as New. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again.
 
 Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
 
-The provider page has the per-model **Enable/Disable** button next to Edit and Remove; the Models page does the same for many models at once.
+Both pages have the per-model **Enable/Disable** button and the bulk bar.
 
 Viewers without `model:write` see the statuses but not the controls.
 

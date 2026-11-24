@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Nessun controllo aggiornamenti effettuato ancora.",
       "updateCheckDisabled": "Il controllo aggiornamenti è disattivato su questa istanza.",
-      "updateCheckFailed": "Controllo aggiornamenti non riuscito: {{error}}",
+      "noReleaseChannel": "Questa installazione non segue un canale di rilascio: nessun aggiornamento da controllare. Scegli un canale qui sopra per ricevere gli aggiornamenti.",
+      "chooseChannel": "Scegli un canale",
+      "retry": "Riprova",
+      "releasesUnavailable": "Elenco versioni non disponibile: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Per il canale «{{channel}}» non è ancora stata pubblicata nessuna release.",
+        "rate_limited": "Limite di richieste a GitHub raggiunto. Riprova tra qualche minuto.",
+        "network": "Impossibile raggiungere GitHub. Controlla la connessione e riprova."
+      },
       "checkForUpdates": "Controlla aggiornamenti",
       "checking": "Verifica in corso…",
       "updateTo": "Aggiorna alla v{{version}}",
@@ -2158,14 +2166,22 @@
         "new": "{{count}} nuovo",
         "new_other": "{{count}} nuovi",
         "unavailable": "{{count}} non disponibile",
-        "unavailable_other": "{{count}} non disponibili"
+        "unavailable_other": "{{count}} non disponibili",
+        "enabled": "{{count}} abilitato",
+        "enabled_other": "{{count}} abilitati",
+        "newToEnable": "{{count}} nuovo da abilitare",
+        "newToEnable_other": "{{count}} nuovi da abilitare"
       },
       "sync": {
         "done": "{{label}} sincronizzata: {{added}} aggiunti, {{unavailable}} non disponibili, {{restored}} ripristinati, {{skipped}} saltati.",
         "catalogUnavailable": "{{label}}: il catalogo non è disponibile al momento, nulla è cambiato.",
         "failed": "Sincronizzazione col catalogo non riuscita"
       },
-      "disableConfirm": "Disabilitare la connessione \"{{label}}\"? Tutti i suoi modelli non saranno più usati da router e gateway finché non la riabiliti. Modelli, credenziali e impostazioni restano. I router senza altri candidati risponderanno con un errore."
+      "disableConfirm": "Disabilitare la connessione \"{{label}}\"? Tutti i suoi modelli non saranno più usati da router e gateway finché non la riabiliti. Modelli, credenziali e impostazioni restano. I router senza altri candidati risponderanno con un errore.",
+      "columns": {
+        "modelsHint": "Modelli totali, quanti abilitati e quanti nuovi in attesa di essere abilitati.",
+        "usageHint": "Chiamate ricevute dai modelli di questa connessione dal primo del mese corrente."
+      }
     },
     "form": {
       "backToConnections": "Torna alle connessioni",
@@ -2273,7 +2289,13 @@
       "importFromCatalog": "Importa dal catalogo"
     },
     "detail": {
-      "notFound": "Connessione non trovata."
+      "notFound": "Connessione non trovata.",
+      "listing": {
+        "refresh": "Aggiorna l’elenco del provider",
+        "failed": "L’elenco dei modelli del provider non è disponibile: {{reason}}. La presenza presso il provider non è verificata.",
+        "unsupported": "Questo provider non ha un elenco di modelli leggibile da Routerly: la presenza presso il provider non è verificabile.",
+        "syncSkipped": "L’elenco del provider non è stato letto ({{reason}}): nulla è stato modificato."
+      }
     }
   },
   "models": {
@@ -2449,40 +2471,31 @@
         "legendNo": "le richieste che la richiedono saltano questo modello",
         "items": {
           "tools": {
-            "label": "Chiamata a strumenti",
-            "hint": "Chiamate a funzioni e strumenti"
+            "label": "Chiamata a strumenti"
           },
           "thinking": {
-            "label": "Ragionamento",
-            "hint": "Output di ragionamento esteso"
+            "label": "Ragionamento"
           },
           "vision": {
-            "label": "Visione",
-            "hint": "Input di immagini"
+            "label": "Visione"
           },
           "json": {
-            "label": "Output JSON",
-            "hint": "Risposte JSON strutturate"
+            "label": "Output JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vettoriali invece della chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Streaming dei token"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Input e output audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Sforzo di ragionamento",
-            "hint": "Accetta l'impostazione di sforzo di ragionamento"
+            "label": "Sforzo di ragionamento"
           },
           "verbosity": {
-            "label": "Verbosità",
-            "hint": "Accetta l'impostazione di verbosità"
+            "label": "Verbosità"
           }
         }
       },
@@ -2576,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provider",
-        "endpoint": "Endpoint",
         "input": "Ingresso $/1M",
         "output": "Uscita $/1M",
         "cache": "Cache $/1M",
         "context": "Dimensione contesto",
         "status": "Stato",
-        "conformance": "Conformità"
+        "conformance": "Conformità",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Test",
@@ -2592,11 +2605,11 @@
         "verify": "Esegui verifica di conformità"
       },
       "pagination": {
+        "total": "({{count}} modello)",
+        "total_other": "({{count}} modelli)",
         "previous": "← Precedente",
         "next": "Successivo →",
-        "pageOf": "Pagina {{page}} di {{totalPages}}",
-        "total": "({{count}} modello)",
-        "total_other": "({{count}} modelli)"
+        "pageOf": "Pagina {{page}} di {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Nessun modello configurato.",
@@ -2653,11 +2666,13 @@
         "unavailable": "Non disponibile",
         "reason": {
           "removed": "rimosso",
-          "deprecated": "deprecato"
+          "deprecated": "deprecato",
+          "not_offered": "non disponibile presso il provider"
         },
         "orphan": "Orfano",
         "orphanHint": "La connessione di questo modello non esiste più. Non può instradare: rimuovilo.",
-        "usedBy": "Usato da: {{routers}}"
+        "usedBy": "Usato da: {{routers}}",
+        "offered": "Offerto, non aggiunto"
       },
       "state": {
         "enable": "Abilita",
@@ -2684,6 +2699,78 @@
         "failedCases": "Falliti: {{cases}}",
         "notRun": "Non ancora verificato: esegui la verifica di conformità per provare le capacità del modello.",
         "error": "Verifica di conformità fallita: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decisione",
+        "unknown": "Non classificato",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Voce (TTS)",
+        "transcription": "Trascrizione",
+        "image": "Immagini",
+        "video": "Video",
+        "moderation": "Moderazione",
+        "responses_only": "Solo API Responses"
+      },
+      "unusable": "Non utilizzabile dai router: {{kind}}",
+      "unusableBadge": "Non utilizzabile",
+      "offeredNote": "Nel catalogo",
+      "notInCatalog": "Non nel catalogo: il prezzo va inserito",
+      "addFromForm": "Aggiungi dal modulo",
+      "columns": {
+        "kind": "Tipo",
+        "lastTest": "Ultimo test",
+        "actions": "Azioni"
+      },
+      "filters": {
+        "allKinds": "Tutti i tipi"
+      },
+      "test": {
+        "ok": "Funziona ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Non offerto dal provider",
+          "not_chat_model": "Non è un modello chat: funziona solo con un’altra API",
+          "requires_audio": "Richiede audio in ingresso o in uscita",
+          "unsupported_parameter": "Un parametro della richiesta non è accettato da questo modello",
+          "auth_failed": "Il provider ha rifiutato la chiave",
+          "rate_limited": "Limite di richieste raggiunto: riprova più tardi",
+          "unreachable": "Provider non raggiungibile",
+          "not_testable": "Non testabile ({{kind}})",
+          "upstream_error": "Il provider ha risposto con un errore"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test concluso: {{ok}} funzionanti, {{failed}} falliti, {{skipped}} non testabili.",
+        "verify": "Verifica conformità",
+        "verifyConfirm": "La verifica di conformità invia più richieste a ciascuno dei {{count}} modelli chat e consuma token. Continuare?",
+        "verifyDone": "Verifica di conformità conclusa: {{ok}} eseguite, {{failed}} fallite.",
+        "verifyNone": "La verifica di conformità vale solo per i modelli chat: nessuno è selezionato.",
+        "removeConfirm": "Rimuovere i {{count}} modelli selezionati? I router che li usano li perdono.",
+        "add": "Aggiungi",
+        "addDone": "Aggiunti {{added}}, saltati {{skipped}}.",
+        "addFailed": "Aggiunta dei modelli non riuscita",
+        "formOnly": "i modelli non nel catalogo si aggiungono dal modulo"
+      },
+      "remove": {
+        "inUseOne": "Il modello \"{{id}}\" è usato qui. Toglierlo anche da qui ed eliminarlo?",
+        "inUseMany": "Modelli selezionati: {{total}}; usati qui: {{count}}. Toglierli anche da qui ed eliminare tutti i modelli selezionati?",
+        "cascadeConfirm": "Togli ovunque ed elimina",
+        "cascadeHint": "Ogni nome si apre in una nuova scheda. Alla conferma i modelli vengono tolti da questi router, profili ed esperimenti ed eliminati in un'unica operazione: se un passo non riesce, non cambia nulla.",
+        "done": "Modelli rimossi: {{count}}.",
+        "doneCascade": "Modelli rimossi: {{count}}; utilizzi tolti: {{uses}}.",
+        "failed": "Rimozione non riuscita: non è stato modificato nulla.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Router passthrough",
+          "profile": "Profilo",
+          "experiment": "Esperimento"
+        }
       }
     }
   },
@@ -3202,10 +3289,6 @@
       "placeholderB": "come A",
       "unknownToken": "Token non riconosciuto"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Incolla un token"
-    },
     "presets": {
       "button": "Template",
       "panelTitle": "Template",
@@ -3367,7 +3450,11 @@
     "ssoBadge": "SSO",
     "ssoBadgeHint": "Creato dal single sign-on: non può accedere con una password.",
     "suspendedBadge": "Sospeso",
-    "suspendedHint": "I suoi gruppi sul provider di identità non corrispondono più a nessun ruolo. Non può usare Routerly finché non rifà l'accesso con un gruppo associato."
+    "suspendedHint": "I suoi gruppi sul provider di identità non corrispondono più a nessun ruolo. Non può usare Routerly finché non rifà l'accesso con un gruppo associato.",
+    "actions": {
+      "edit": "Modifica",
+      "delete": "Rimuovi"
+    }
   },
   "userEdit": {
     "title": "Modifica utente",

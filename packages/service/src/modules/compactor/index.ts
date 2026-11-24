@@ -204,8 +204,8 @@ export const compactorApply: Processor<ProxyContext> = {
 export const compactorModule: RouterlyModule = defineModule({
   manifest: {
     id: 'compactor',
-    version: '0.6.0',
-    dependsOn: { 'reverse-proxy': '^0.6.0' },
+    version: '0.6.1',
+    dependsOn: { 'reverse-proxy': '^0.6.1' },
   },
   register({ container }) {
     container.resolve(PROXY_PIPELINE).contribute(compactorApply)

@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "હજુ કોઈ અપડેટ તપાસ કરવામાં આવી નથી.",
       "updateCheckDisabled": "આ સંસ્થાનમાં અપડેટ ચેક અક્ષમ છે.",
-      "updateCheckFailed": "અપડેટ ચેક નિષ્ફળ: {{error}}",
+      "noReleaseChannel": "આ ઇન્સ્ટોલેશન કોઈ રિલીઝ ચેનલને અનુસરતું નથી: તપાસવા માટે કોઈ અપડેટ નથી. અપડેટ મેળવવા ઉપરથી ચેનલ પસંદ કરો.",
+      "chooseChannel": "ચેનલ પસંદ કરો",
+      "retry": "પુનઃપ્રયાસ",
+      "releasesUnavailable": "સંસ્કરણની યાદી ઉપલબ્ધ નથી: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "ચેનલ \"{{channel}}\" માટે હજી કોઈ રિલીઝ પ્રકાશિત થઈ નથી.",
+        "rate_limited": "GitHub વિનંતીની મર્યાદા પૂરી થઈ ગઈ. થોડી મિનિટ પછી ફરી પ્રયાસ કરો.",
+        "network": "GitHub સુધી પહોંચી શકાતું નથી. કનેક્શન તપાસો અને ફરી પ્રયાસ કરો."
+      },
       "checkForUpdates": "અપડેટ તપાસો",
       "checking": "તપાસી રહ્યા છીએ…",
       "updateTo": "v{{version}} માટે અપડેટ કરો",
@@ -2158,14 +2166,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "સક્રિય: {{count}}",
+        "enabled_other": "સક્રિય: {{count}}",
+        "newToEnable": "સક્રિય કરવા માટે નવા: {{count}}",
+        "newToEnable_other": "સક્રિય કરવા માટે નવા: {{count}}"
       },
       "sync": {
         "done": "{{label}} સમન્વયિત થયું: {{added}} ઉમેરાયું, {{unavailable}} ઉપલબ્ધ નથી, {{restored}} પુનઃસ્થાપિત, {{skipped}} σχολાંગેલા.",
         "catalogUnavailable": "{{label}}: કૅટલૉગ હાલમાં ઉપલબ્ધ નથી, કંઈ બદલાયું નથી.",
         "failed": "કૅટલૉગ સમન્વયન નિષ્ફળ ગયું"
       },
-      "disableConfirm": "\"{{label}}\" કનેક્શન غیرفعال કરવું? તેની તમામ મોડેલ્સ રૂટરો અને ગેટવે દ્વારા ઉપયોગ થવું બંધ કરી દે છે જ્યાં સુધી તમે તેને ફરીથી સક્રિય ન કરો. મોડેલ્સ, પ્રમાણપત્રો અને સેટિંગ્સ જાળવવામાં આવે છે. બીજો કોઈ ઉમેદવાર ન હોય તો રૂટરો ત્રુટિ સાથે જવાબ આપે છે."
+      "disableConfirm": "\"{{label}}\" કનેક્શન غیرفعال કરવું? તેની તમામ મોડેલ્સ રૂટરો અને ગેટવે દ્વારા ઉપયોગ થવું બંધ કરી દે છે જ્યાં સુધી તમે તેને ફરીથી સક્રિય ન કરો. મોડેલ્સ, પ્રમાણપત્રો અને સેટિંગ્સ જાળવવામાં આવે છે. બીજો કોઈ ઉમેદવાર ન હોય તો રૂટરો ત્રુટિ સાથે જવાબ આપે છે.",
+      "columns": {
+        "modelsHint": "કુલ મોડેલ, કેટલા સક્રિય છે અને કેટલા નવા સક્રિયકરણની રાહ જુએ છે.",
+        "usageHint": "ચાલુ મહિનાની શરૂઆતથી આ કનેક્શનના મોડેલોને મળેલી વિનંતીઓ."
+      }
     },
     "form": {
       "backToConnections": "કનેક્શન્સ પર પાછલું",
@@ -2273,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "પ્રદાતા સૂચિ તાજી કરો",
+        "failed": "પ્રદાતા મોડેલ સૂચિ ઉપલબ્ધ નથી: {{reason}}. પ્રદાતા પર હાજરી ચકાસાઈ નથી.",
+        "unsupported": "આ પ્રદાતા પાસે એવી મોડેલ સૂચિ નથી જેને Routerly વાંચી શકે: પ્રદાતા પર હાજરી ચકાસી શકાતી નથી.",
+        "syncSkipped": "પ્રદાતા સૂચિ વાંચી શકાઈ ન હતી ({{reason}}): કશું બદલાયું નથી."
+      }
     }
   },
   "models": {
@@ -2449,40 +2471,31 @@
         "legendNo": "જે વિનંતીઓને આની જરૂર હોય તે આ મોડેલને છોડી દે છે",
         "items": {
           "tools": {
-            "label": "ટૂલ કોલિંગ",
-            "hint": "ફંક્શન અને ટૂલ કોલ"
+            "label": "ટૂલ કોલિંગ"
           },
           "thinking": {
-            "label": "વિચારણા",
-            "hint": "વિસ્તૃત તર્ક આઉટપુટ"
+            "label": "વિચારણા"
           },
           "vision": {
-            "label": "વિઝન",
-            "hint": "છબી ઇનપુટ"
+            "label": "વિઝન"
           },
           "json": {
-            "label": "JSON આઉટપુટ",
-            "hint": "સંરચિત JSON જવાબો"
+            "label": "JSON આઉટપુટ"
           },
           "embedding": {
-            "label": "એમ્બેડિંગ",
-            "hint": "ચેટને બદલે વેક્ટર એમ્બેડિંગ"
+            "label": "એમ્બેડિંગ"
           },
           "streaming": {
-            "label": "સ્ટ્રીમિંગ",
-            "hint": "ટોકન સ્ટ્રીમિંગ"
+            "label": "સ્ટ્રીમિંગ"
           },
           "audio": {
-            "label": "ઑડિયો",
-            "hint": "ઑડિયો ઇનપુટ અને આઉટપુટ"
+            "label": "ઑડિયો"
           },
           "reasoningEffort": {
-            "label": "તર્ક પ્રયાસ",
-            "hint": "તર્ક પ્રયાસ સેટિંગ સ્વીકારે છે"
+            "label": "તર્ક પ્રયાસ"
           },
           "verbosity": {
-            "label": "શબ્દાળુતા",
-            "hint": "શબ્દાળુતા સેટિંગ સ્વીકારે છે"
+            "label": "શબ્દાળુતા"
           }
         }
       },
@@ -2576,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "પ્રદાતા",
-        "endpoint": "એન્ડપોઇન્ટ",
         "input": "ઇનપુટ $/1M",
         "output": "આઉટપુટ $/1M",
         "cache": "કેશ $/1M",
         "context": "સંદર્ભ કદ",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "એન્ડપોઇન્ટ"
       },
       "actions": {
         "test": "પરીક્ષણ",
@@ -2592,11 +2605,11 @@
         "verify": "અનુરૂપતા તપાસ ચલાવો"
       },
       "pagination": {
+        "total": "({{count}} મોડલ)",
+        "total_other": "({{count}} મોડલ્સ)",
         "previous": "← પાછલું",
         "next": "આગલું →",
-        "pageOf": "પૃષ્ઠ {{page}} નું {{totalPages}}",
-        "total": "({{count}} મોડલ)",
-        "total_other": "({{count}} મોડલ્સ)"
+        "pageOf": "પૃષ્ઠ {{page}} નું {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "કોઈ મોડલ્સ ગઠીત નથી.",
@@ -2653,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "પ્રદાતા પાસે उपलब्ध નથી"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "પ્રદાન છે, ઉમેરાયું નથી",
         "usedBy": "વાપરનારા: {{routers}}"
       },
       "state": {
@@ -2684,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "હજી ચકાસેલા નથી: આ મોડલની ક્ષમતાઓનું પુરાવો કરવા અનુરૂપતા તપાસ ચલાવો.",
         "error": "અનુરૂપતા તપાસ નિષ્ફળ: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "નિર્ણય",
+        "unknown": "અવર્ગીકૃત",
+        "realtime": "Realtime",
+        "audio": "ઓડિયો",
+        "speech": "વાણી (TTS)",
+        "transcription": "ટ્રાન્સક્રિપ્શન",
+        "image": "છબી",
+        "video": "વિડિઓ",
+        "moderation": "મોડરેશન",
+        "responses_only": "ફક્ત Responses API"
+      },
+      "unusable": "રાઉટર્સ માટે ઉપયોગ યોગ્ય નથી: {{kind}}",
+      "unusableBadge": "ઉપયોગ અયોગ્ય",
+      "offeredNote": "સૂચિમાં છે",
+      "notInCatalog": "સૂચિમાં નથી: કિંમત દાખલ કરવી જરૂરી છે",
+      "addFromForm": "ફોર્મથી ઉમેરો",
+      "columns": {
+        "kind": "પ્રકાર",
+        "lastTest": "છેલ્લું પરીક્ષણ",
+        "actions": "ક્રિયાઓ"
+      },
+      "filters": {
+        "allKinds": "બધા પ્રકાર"
+      },
+      "test": {
+        "ok": "ચાલે છે ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "પ્રદાતા દ્વારા ઉપલબ્ધ નથી",
+          "not_chat_model": "Chat મોડેલ નથી: તે ફક્ત અન્ય API દ્વારા કામ કરે છે",
+          "requires_audio": "ઓડિયો ઇનપુટ અથવા આઉટપુટ જરૂરી છે",
+          "unsupported_parameter": "આ વિનંતીના પેરામીટર આ મોડેલ દ્વારા સ્વીકારવામાં આવતાં નથી",
+          "auth_failed": "પ્રદાતાએ કી નકારી દીધી",
+          "rate_limited": "દર સીમા પહોંચી: পরে ફરી પ્રયાસ કરો",
+          "unreachable": "પ્રદાતા પહોંચતા નથી",
+          "not_testable": "પરીક્ષણ શક્ય નથી ({{kind}})",
+          "upstream_error": "પ્રદાતા તરફથી ભૂલ થઈ"
+        }
+      },
+      "bulk": {
+        "test": "પરીક્ષણ",
+        "testDone": "પરીક્ષણ પૂર્ણ: {{ok}} કાર્યરત, {{failed}} નિષ્ફળ, {{skipped}} પરીક્ષણલાયક નથી.",
+        "verify": "અનુરૂપતા તપાસો",
+        "verifyConfirm": "અનુરૂપતા ચકાસણી દરેક {{count}} Chat મોડેલ પર અનેક વિનંતીઓ મોકલે છે અને ટોકન્સ વાપરે છે. ચાલુ રાખવુ?",
+        "verifyDone": "અનુરૂપતા તપાસ પૂર્ણ: {{ok}} સફળ, {{failed}} નિષ્ફળ.",
+        "verifyNone": "અનુરૂપતા તપાસ ફક્ત Chat મોડેલ પર થાય છે: કોઈ પસંદ થયેલ નથી.",
+        "removeConfirm": "પસંદ કરેલા {{count}} મોડેલ્સ કાઢી નાખવા? જે રાઉટર્સ તેમને ઉપયોગ કરે છે તે ગુમાવી દેશે.",
+        "add": "ઉમેરો",
+        "addDone": "ઉમેર્યા {{added}}, છોડાયા {{skipped}}.",
+        "addFailed": "મોડેલ્સ ઉમેરવામાં નિષ્ફળતા",
+        "formOnly": "સૂચીમાં ન હોય તેવા મોડેલ્સ ફોર્મથી ઉમેરવામાં આવે છે"
+      },
+      "remove": {
+        "inUseOne": "મોડેલ \"{{id}}\" અહીં વપરાય છે. તેને અહીંથી પણ દૂર કરીને કાઢી નાખવું?",
+        "inUseMany": "પસંદ કરેલા મોડેલ: {{total}}; અહીં વપરાયેલા: {{count}}. તેમને અહીંથી પણ દૂર કરીને બધા પસંદ કરેલા મોડેલ કાઢી નાખવા?",
+        "cascadeConfirm": "બધેથી દૂર કરો અને કાઢી નાખો",
+        "cascadeHint": "દરેક નામ નવા ટેબમાં ખુલે છે. પુષ્ટિ કરતાં મોડેલ આ રાઉટર, પ્રોફાઇલ અને પ્રયોગોમાંથી દૂર થાય છે અને એક જ કામગીરીમાં કાઢી નખાય છે: કોઈ પગલું નિષ્ફળ જાય તો કંઈ બદલાતું નથી.",
+        "done": "કાઢી નાખેલા મોડેલ: {{count}}.",
+        "doneCascade": "કાઢી નાખેલા મોડેલ: {{count}}; દૂર કરેલા ઉપયોગ: {{uses}}.",
+        "failed": "કાઢી નાખવામાં નિષ્ફળ: કંઈ બદલાયું નથી.",
+        "type": {
+          "router": "રાઉટર",
+          "orchestrator": "ઓર્કેસ્ટ્રેટર",
+          "passthrough": "Passthrough રાઉટર",
+          "profile": "પ્રોફાઇલ",
+          "experiment": "પ્રયોગ"
+        }
       }
     }
   },
@@ -3202,10 +3289,6 @@
       "placeholderB": "A જેવું જ",
       "unknownToken": "અજ્ઞાત ટોકન"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "ટોકન પેસ્ટ કરો"
-    },
     "presets": {
       "button": "પ્રીસેટ્સ",
       "panelTitle": "પ્રીસેટ્સ",
@@ -3367,7 +3450,11 @@
     "ssoBadge": "સિંગલ સાઇન-ઓન",
     "ssoBadgeHint": "સિંગલ સાઇન-ઓનથી બનાવેલું: તે પાસવર્ડથી સાઇન ઇન કરી શકતું નથી.",
     "suspendedBadge": "સસ્પેન્ડ",
-    "suspendedHint": "તેના આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ હવે કોઈ રોલ સાથે મેળ ખાતા નથી. મેપ કરેલા ગ્રુપ સાથે ફરી સાઇન ઇન ન કરે ત્યાં સુધી તે Routerly વાપરી શકતું નથી."
+    "suspendedHint": "તેના આઇડેન્ટિટી પ્રોવાઇડર ગ્રુપ હવે કોઈ રોલ સાથે મેળ ખાતા નથી. મેપ કરેલા ગ્રુપ સાથે ફરી સાઇન ઇન ન કરે ત્યાં સુધી તે Routerly વાપરી શકતું નથી.",
+    "actions": {
+      "edit": "સંપાદિત કરો",
+      "delete": "દૂર કરો"
+    }
   },
   "userEdit": {
     "title": "વપરાશકર્તા સંપાદિત કરો",

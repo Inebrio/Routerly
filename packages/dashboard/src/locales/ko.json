@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "아직 업데이트 확인이 수행되지 않았습니다.",
       "updateCheckDisabled": "이 인스턴스에서 업데이트 확인이 비활성화되어 있습니다.",
-      "updateCheckFailed": "업데이트 확인 실패: {{error}}",
+      "noReleaseChannel": "이 설치는 릴리스 채널을 따르지 않으므로 확인할 업데이트가 없습니다. 업데이트를 받으려면 위에서 채널을 선택하세요.",
+      "chooseChannel": "채널 선택",
+      "retry": "다시 시도",
+      "releasesUnavailable": "버전 목록을 불러올 수 없습니다: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "\"{{channel}}\" 채널에는 아직 게시된 릴리스가 없습니다.",
+        "rate_limited": "GitHub 요청 한도에 도달했습니다. 몇 분 후에 다시 시도하세요.",
+        "network": "GitHub에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
+      },
       "checkForUpdates": "업데이트 확인",
       "checking": "확인 중…",
       "updateTo": "v{{version}}으로 업데이트",
@@ -2158,14 +2166,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "활성: {{count}}",
+        "enabled_other": "활성: {{count}}",
+        "newToEnable": "활성화 대기 신규: {{count}}",
+        "newToEnable_other": "활성화 대기 신규: {{count}}"
       },
       "sync": {
         "done": "{{label}} 동기화됨: {{added}} 추가, {{unavailable}} 사용 불가, {{restored}} 복구, {{skipped}} 건너뜀.",
         "catalogUnavailable": "{{label}}: 카탈로그를 현재 사용할 수 없습니다. 변경 사항 없음.",
         "failed": "카탈로그 동기화 실패"
       },
-      "disableConfirm": "\"{{label}}\" 연결을 끄시겠습니까? 다시 켤 때까지 모든 모델이 라우터 및 게이트웨이에서 사용되지 않습니다. 모델, 자격 증명 및 설정은 유지됩니다. 다른 후보가 없는 라우터는 오류로 응답합니다."
+      "disableConfirm": "\"{{label}}\" 연결을 끄시겠습니까? 다시 켤 때까지 모든 모델이 라우터 및 게이트웨이에서 사용되지 않습니다. 모델, 자격 증명 및 설정은 유지됩니다. 다른 후보가 없는 라우터는 오류로 응답합니다.",
+      "columns": {
+        "modelsHint": "전체 모델 수, 활성화된 수, 활성화를 기다리는 신규 모델 수.",
+        "usageHint": "이번 달 초부터 이 연결의 모델이 받은 요청 수."
+      }
     },
     "form": {
       "backToConnections": "연결로 돌아가기",
@@ -2273,7 +2289,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "프로바이더 목록 새로고침",
+        "failed": "프로바이더 모델 목록을 사용할 수 없습니다: {{reason}}. 프로바이더에서의 존재 여부가 확인되지 않았습니다.",
+        "unsupported": "이 프로바이더는 Routerly가 읽을 수 있는 모델 목록이 없습니다: 프로바이더에서의 존재 여부를 확인할 수 없습니다.",
+        "syncSkipped": "프로바이더 목록을 읽을 수 없음 ({{reason}}): 변경된 내용이 없습니다."
+      }
     }
   },
   "models": {
@@ -2449,40 +2471,31 @@
         "legendNo": "이 기능이 필요한 요청은 이 모델을 건너뜀",
         "items": {
           "tools": {
-            "label": "도구 호출",
-            "hint": "함수 및 도구 호출"
+            "label": "도구 호출"
           },
           "thinking": {
-            "label": "사고",
-            "hint": "확장된 추론 출력"
+            "label": "사고"
           },
           "vision": {
-            "label": "비전",
-            "hint": "이미지 입력"
+            "label": "비전"
           },
           "json": {
-            "label": "JSON 출력",
-            "hint": "구조화된 JSON 응답"
+            "label": "JSON 출력"
           },
           "embedding": {
-            "label": "임베딩",
-            "hint": "채팅 대신 벡터 임베딩"
+            "label": "임베딩"
           },
           "streaming": {
-            "label": "스트리밍",
-            "hint": "토큰 스트리밍"
+            "label": "스트리밍"
           },
           "audio": {
-            "label": "오디오",
-            "hint": "오디오 입력 및 출력"
+            "label": "오디오"
           },
           "reasoningEffort": {
-            "label": "추론 강도",
-            "hint": "추론 강도 설정을 지원"
+            "label": "추론 강도"
           },
           "verbosity": {
-            "label": "상세도",
-            "hint": "상세도 설정을 지원"
+            "label": "상세도"
           }
         }
       },
@@ -2576,13 +2589,13 @@
       "columns": {
         "id": "ID",
         "provider": "제공업체",
-        "endpoint": "엔드포인트",
         "input": "입력 $/1M",
         "output": "출력 $/1M",
         "cache": "캐시 $/1M",
         "context": "문맥 크기",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "엔드포인트"
       },
       "actions": {
         "test": "테스트",
@@ -2592,11 +2605,11 @@
         "verify": "적합성 검사 실행"
       },
       "pagination": {
+        "total": "({{count}}개 모델)",
+        "total_other": "({{count}}개 모델)",
         "previous": "← 이전",
         "next": "다음 →",
-        "pageOf": "페이지 {{page}}/{{totalPages}}",
-        "total": "({{count}}개 모델)",
-        "total_other": "({{count}}개 모델)"
+        "pageOf": "페이지 {{page}}/{{totalPages}}"
       },
       "health": {
         "emptyNoModels": "구성된 모델이 없습니다.",
@@ -2653,10 +2666,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "프로바이더에서 제공되지 않음"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "제공됨(미추가)",
         "usedBy": "사용처: {{routers}}"
       },
       "state": {
@@ -2684,6 +2699,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "아직 검증되지 않았습니다: 이 모델의 기능을 증명하려면 적합성 검사를 실행하세요.",
         "error": "적합성 검사 실패: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "결정",
+        "unknown": "미분류",
+        "realtime": "Realtime",
+        "audio": "오디오",
+        "speech": "음성 (TTS)",
+        "transcription": "전사",
+        "image": "이미지",
+        "video": "비디오",
+        "moderation": "콘텐츠 심사",
+        "responses_only": "Responses API 전용"
+      },
+      "unusable": "라우터에서 사용 불가: {{kind}}",
+      "unusableBadge": "사용 불가",
+      "offeredNote": "카탈로그에 있음",
+      "notInCatalog": "카탈로그에 없음: 가격을 입력해야 함",
+      "addFromForm": "폼에서 추가",
+      "columns": {
+        "kind": "유형",
+        "lastTest": "최근 테스트",
+        "actions": "작업"
+      },
+      "filters": {
+        "allKinds": "모든 유형"
+      },
+      "test": {
+        "ok": "작동함 ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "프로바이더에서 제공되지 않음",
+          "not_chat_model": "Chat 모델이 아님: 다른 API를 통해서만 작동",
+          "requires_audio": "오디오 입력 또는 출력 필요",
+          "unsupported_parameter": "요청 파라미터가 이 모델에서 지원되지 않음",
+          "auth_failed": "프로바이더가 키를 거부함",
+          "rate_limited": "요청 한도 초과: 나중에 다시 시도하세요",
+          "unreachable": "프로바이더에 연결할 수 없음",
+          "not_testable": "테스트 불가 ({{kind}})",
+          "upstream_error": "프로바이더가 오류를 반환함"
+        }
+      },
+      "bulk": {
+        "test": "테스트",
+        "testDone": "테스트 완료: {{ok}} 정상, {{failed}} 실패, {{skipped}} 테스트 불가.",
+        "verify": "적합성 검사",
+        "verifyConfirm": "적합성 검사는 {{count}}개의 Chat 모델에 여러 요청을 보내며 토큰을 사용합니다. 계속할까요?",
+        "verifyDone": "적합성 검사 완료: {{ok}} 성공, {{failed}} 실패.",
+        "verifyNone": "적합성 검사는 Chat 모델에서만 실행됩니다: 선택된 모델이 없습니다.",
+        "removeConfirm": "선택된 {{count}}개의 모델을 제거하시겠습니까? 이를 사용하는 라우터는 더 이상 사용할 수 없습니다.",
+        "add": "추가",
+        "addDone": "추가됨: {{added}}, 건너뜀: {{skipped}}.",
+        "addFailed": "모델 추가 실패",
+        "formOnly": "카탈로그에 없는 모델은 폼에서 추가됩니다"
+      },
+      "remove": {
+        "inUseOne": "모델 \"{{id}}\"이(가) 여기에서 사용 중입니다. 여기에서도 제거하고 삭제할까요?",
+        "inUseMany": "선택한 모델: {{total}}개, 여기에서 사용 중: {{count}}개. 여기에서도 제거하고 선택한 모델을 모두 삭제할까요?",
+        "cascadeConfirm": "모든 곳에서 제거하고 삭제",
+        "cascadeHint": "각 이름은 새 탭에서 열립니다. 확인하면 모델이 이 라우터, 프로필, 실험에서 제거되고 한 번의 작업으로 삭제됩니다. 한 단계라도 실패하면 아무것도 변경되지 않습니다.",
+        "done": "삭제된 모델: {{count}}",
+        "doneCascade": "삭제된 모델: {{count}}, 제거된 사용처: {{uses}}",
+        "failed": "삭제 실패: 아무것도 변경되지 않았습니다.",
+        "type": {
+          "router": "라우터",
+          "orchestrator": "오케스트레이터",
+          "passthrough": "패스스루 라우터",
+          "profile": "프로필",
+          "experiment": "실험"
+        }
       }
     }
   },
@@ -3202,10 +3289,6 @@
       "placeholderB": "A와 동일",
       "unknownToken": "알 수 없는 토큰"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "토큰 붙여넣기"
-    },
     "presets": {
       "button": "프리셋",
       "panelTitle": "프리셋",
@@ -3367,7 +3450,11 @@
     "ssoBadge": "싱글 사인온",
     "ssoBadgeHint": "싱글 사인온으로 생성되어 비밀번호로는 로그인할 수 없습니다.",
     "suspendedBadge": "정지됨",
-    "suspendedHint": "ID 공급자 그룹이 더 이상 어떤 역할과도 일치하지 않습니다. 매핑된 그룹으로 다시 로그인하기 전에는 Routerly를 사용할 수 없습니다."
+    "suspendedHint": "ID 공급자 그룹이 더 이상 어떤 역할과도 일치하지 않습니다. 매핑된 그룹으로 다시 로그인하기 전에는 Routerly를 사용할 수 없습니다.",
+    "actions": {
+      "edit": "편집",
+      "delete": "제거"
+    }
   },
   "userEdit": {
     "title": "사용자 편집",

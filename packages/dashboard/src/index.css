@@ -730,8 +730,6 @@ td .badge {
   outline: none;
 }
 
-/* Compact control for dense toolbars (Playground token/router bar, ROUT-589). */
-.form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
 
 .form-input:disabled, .form-input.disabled {
   opacity: 0.6;
@@ -1429,14 +1427,6 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .toggle-text { display: flex; flex-direction: column; gap: 2px; }
 .toggle-hint { font-size: 0.75rem; color: var(--text-muted); }
 
-.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.segmented-item { background: var(--bg-elevated); color: var(--text-secondary); border: 0; border-inline-end: 1px solid var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
-.segmented-item:last-child { border-inline-end: 0; }
-.segmented-item.is-active { background: var(--primary); color: #fff; font-weight: 600; }
-.segmented-item:disabled { cursor: default; opacity: 0.6; }
-.segmented-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.tri-state { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
-.tri-state-effective { font-size: 0.75rem; color: var(--text-muted); }
 
 .select-clear { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; padding: 2px; margin-inline-start: 4px; color: var(--text-muted); cursor: pointer; border-radius: 4px; }
 .select-clear:hover, .select-clear:focus-visible { color: var(--text-primary); background: var(--surface-active); }
@@ -1507,6 +1497,9 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .tree-meta { flex: 2 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; }
 .tree-endpoint { font-size: 0.72rem; color: var(--text-muted); overflow-wrap: anywhere; }
 .tree-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-inline-start: auto; }
+/* Row actions inside a dense table (ModelTable, ROUT-862): one line of icon buttons, as in Users and Routers. */
+table.table-compact td .tree-actions { flex-wrap: nowrap; justify-content: flex-end; gap: 0; }
+table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .tree-models { padding: 4px 14px 10px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .tree-model { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; }
 .tree-model + .tree-model { border-top: 1px solid var(--border); }
@@ -1543,24 +1536,26 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 
 /* ─── Model form › Capabilities (ROUT-836) ─── */
 .capability-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
-.capability-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; }
-.capability-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
-.capability-row:last-child { border-bottom: 0; }
-.capability-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; }
-.capability-name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
-.capability-hint, .capability-source { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
-.capability-source a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
-.capability-row .segmented-item { min-width: 104px; text-align: center; }
-.segmented-item.is-unset, .segmented-item.is-no { background: var(--bg-elevated); color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--text-muted); font-weight: 600; }
+.capability-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.capability-catalog { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.capability-catalog p { margin: 0 0 4px; }
+.capability-source + .capability-source::before { content: ' · '; }
+.capability-catalog a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 720px) { .capability-pickers { grid-template-columns: 1fr; } }
+
+/* Clickable table row (useRowLink): hover as the other rows, keyboard focus visible. */
+tr.row-link { cursor: pointer; }
+tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* ── Tab hierarchy (ROUT-860): page title > section tabs (strong) > sub-tabs (quiet) ── */
 .section-tabs {
-  display: flex; gap: 28px; margin-top: 16px; border-bottom: 1px solid var(--border);
-  overflow-x: auto; white-space: nowrap; scrollbar-width: thin;
+  display: flex; gap: 28px; margin-top: 16px; box-shadow: inset 0 -1px 0 var(--border);
+  overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
+.section-tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
 .section-tab {
   display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-  padding: 0 2px 12px; margin-bottom: -1px; text-decoration: none;
+  padding: 0 2px 12px; text-decoration: none;
   font-size: 1.125rem; font-weight: 600; color: var(--text-secondary);
   border-bottom: 3px solid transparent; transition: color 0.15s;
 }
@@ -1570,7 +1565,7 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .section-tab.disabled:hover { color: var(--text-muted); }
 .sub-tabs {
   display: inline-flex; gap: 2px; margin: 16px 0 0; padding: 3px; max-width: 100%;
-  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; white-space: nowrap;
+  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
 .sub-tab {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
