@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "מופעלים: {{count}}",
+        "enabled_other": "מופעלים: {{count}}",
+        "newToEnable": "חדשים להפעלה: {{count}}",
+        "newToEnable_other": "חדשים להפעלה: {{count}}"
       },
       "sync": {
         "done": "{{label}} סונכרן: {{added}} נוסף, {{unavailable}} לא זמין, {{restored}} שוחזר, {{skipped}} דלג.",
         "catalogUnavailable": "{{label}}: הקטלוג אינו זמין כרגע, לא שונה דבר.",
         "failed": "סנכרון קטלוג נכשל"
       },
-      "disableConfirm": "השבת את החיבור \"{{label}}\"? כל המודלים שלו מפסיקים להפעיל רוטרים ושער עד שתפעיל אותו מחדש. המודלים, האישורים וההגדרות נשמרים. רוטרים ללא מועמד אחר יענו בשגיאה."
+      "disableConfirm": "השבת את החיבור \"{{label}}\"? כל המודלים שלו מפסיקים להפעיל רוטרים ושער עד שתפעיל אותו מחדש. המודלים, האישורים וההגדרות נשמרים. רוטרים ללא מועמד אחר יענו בשגיאה.",
+      "columns": {
+        "modelsHint": "סך הדגמים, כמה מופעלים וכמה חדשים ממתינים להפעלה.",
+        "usageHint": "בקשות שהתקבלו בדגמי החיבור הזה מתחילת החודש הנוכחי."
+      }
     },
     "form": {
       "backToConnections": "חזרה לחיבורים",

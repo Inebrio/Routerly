@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "{{count}} enabled",
+        "enabled_other": "{{count}} enabled",
+        "newToEnable": "{{count}} new to enable",
+        "newToEnable_other": "{{count}} new to enable"
       },
       "sync": {
         "done": "{{label}} synced: {{added}} added, {{unavailable}} unavailable, {{restored}} restored, {{skipped}} skipped.",
         "catalogUnavailable": "{{label}}: the catalog is not available right now, nothing changed.",
         "failed": "Catalog sync failed"
       },
-      "disableConfirm": "Disable connection \"{{label}}\"? All its models stop being used by routers and the gateway until you enable it again. Models, credentials and settings are kept. Routers with no other candidate will answer with an error."
+      "disableConfirm": "Disable connection \"{{label}}\"? All its models stop being used by routers and the gateway until you enable it again. Models, credentials and settings are kept. Routers with no other candidate will answer with an error.",
+      "columns": {
+        "modelsHint": "Total models, how many are enabled and how many new ones wait to be enabled.",
+        "usageHint": "Requests received by this connection's models since the start of the current month."
+      }
     },
     "form": {
       "backToConnections": "Back to Connections",

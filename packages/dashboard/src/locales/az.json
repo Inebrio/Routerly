@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktiv: {{count}}",
+        "enabled_other": "Aktiv: {{count}}",
+        "newToEnable": "Aktivləşdirilməli yeni: {{count}}",
+        "newToEnable_other": "Aktivləşdirilməli yeni: {{count}}"
       },
       "sync": {
         "done": "{{label}} sinxronlaşdırıldı: {{added}} əlavə edildi, {{unavailable}} əlçatmaz, {{restored}} bərpa edildi, {{skipped}} keçildi.",
         "catalogUnavailable": "{{label}}: kataloq indi əlçatmazdır, heç nə dəyişmədi.",
         "failed": "Kataloq sinxronizasiyası uğursuz oldu"
       },
-      "disableConfirm": "\"{{label}}\" əlaqəsini söndürmək istəyirsiniz? Bütün modelləri yenidən aktivləşdirənə qədər routerlər və qapı vasitəsilə istifadə olunmayacaq. Modellər, etimadnamələr və parametrlər saxlanılır. Digər namizəd olmayan routerlər cavab olaraq səhv verəcək."
+      "disableConfirm": "\"{{label}}\" əlaqəsini söndürmək istəyirsiniz? Bütün modelləri yenidən aktivləşdirənə qədər routerlər və qapı vasitəsilə istifadə olunmayacaq. Modellər, etimadnamələr və parametrlər saxlanılır. Digər namizəd olmayan routerlər cavab olaraq səhv verəcək.",
+      "columns": {
+        "modelsHint": "Ümumi model sayı, aktiv olanlar və aktivləşdirilməyi gözləyən yenilər.",
+        "usageHint": "Bu bağlantının modellərinin cari ayın əvvəlindən aldığı sorğuların sayı."
+      }
     },
     "form": {
       "backToConnections": "Bağlantılara qayıt",

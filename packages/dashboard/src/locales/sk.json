@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Povolených: {{count}}",
+        "enabled_other": "Povolených: {{count}}",
+        "newToEnable": "Nových na povolenie: {{count}}",
+        "newToEnable_other": "Nových na povolenie: {{count}}"
       },
       "sync": {
         "done": "{{label}} synchronizované: {{added}} pridaných, {{unavailable}} nedostupných, {{restored}} obnovených, {{skipped}} preskočených.",
         "catalogUnavailable": "{{label}}: katalóg momentálne nie je k dispozícii, nič sa nezmenilo.",
         "failed": "Synchronizácia katalógu zlyhala"
       },
-      "disableConfirm": "Vypnúť pripojenie \"{{label}}\"? Všetky jeho modely prestanú byť používané routermi a bránou, kým ho znova nezapnete. Modely, poverenia a nastavenia zostávajú zachované. Routery bez iného kandidáta odpovedia chybou."
+      "disableConfirm": "Vypnúť pripojenie \"{{label}}\"? Všetky jeho modely prestanú byť používané routermi a bránou, kým ho znova nezapnete. Modely, poverenia a nastavenia zostávajú zachované. Routery bez iného kandidáta odpovedia chybou.",
+      "columns": {
+        "modelsHint": "Celkový počet modelov, koľko je povolených a koľko nových čaká na povolenie.",
+        "usageHint": "Požiadavky prijaté modelmi tohto pripojenia od začiatku aktuálneho mesiaca."
+      }
     },
     "form": {
       "backToConnections": "Späť na Pripojenia",

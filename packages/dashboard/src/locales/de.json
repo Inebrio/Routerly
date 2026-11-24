@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktiviert: {{count}}",
+        "enabled_other": "Aktiviert: {{count}}",
+        "newToEnable": "Neu zu aktivieren: {{count}}",
+        "newToEnable_other": "Neu zu aktivieren: {{count}}"
       },
       "sync": {
         "done": "{{label}} synchronisiert: {{added}} hinzugefügt, {{unavailable}} nicht verfügbar, {{restored}} wiederhergestellt, {{skipped}} übersprungen.",
         "catalogUnavailable": "{{label}}: Der Katalog ist derzeit nicht verfügbar, keine Änderungen.",
         "failed": "Katalog-Synchronisierung fehlgeschlagen"
       },
-      "disableConfirm": "Verbindung \"{{label}}\" deaktivieren? Alle zugehörigen Modelle werden von Routern und dem Gateway nicht mehr verwendet, bis Sie sie wieder aktivieren. Modelle, Anmeldedaten und Einstellungen bleiben erhalten. Router ohne andere Kandidaten antworten mit einem Fehler."
+      "disableConfirm": "Verbindung \"{{label}}\" deaktivieren? Alle zugehörigen Modelle werden von Routern und dem Gateway nicht mehr verwendet, bis Sie sie wieder aktivieren. Modelle, Anmeldedaten und Einstellungen bleiben erhalten. Router ohne andere Kandidaten antworten mit einem Fehler.",
+      "columns": {
+        "modelsHint": "Modelle insgesamt, wie viele aktiviert sind und wie viele neue auf Aktivierung warten.",
+        "usageHint": "Anfragen an die Modelle dieser Verbindung seit Beginn des aktuellen Monats."
+      }
     },
     "form": {
       "backToConnections": "Zurück zu Verbindungen",

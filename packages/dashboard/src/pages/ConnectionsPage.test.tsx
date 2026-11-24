@@ -89,7 +89,7 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
   beforeEach(() => {
     mockGetConnections.mockResolvedValue([makeConnection({ providerName: undefined }), makeConnection({ id: 'c2', label: 'Off one', enabled: false, providerId: 'custom', providerName: 'Groq' })]);
     mockGetModels.mockResolvedValue([
-      model('a', 'c1', { isNew: true }), model('b', 'c1', { unavailable: 'removed' }), model('lonely'),
+      model('a', 'c1', { isNew: true, enabled: false }), model('b', 'c1', { unavailable: 'removed' }), model('lonely'),
     ]);
   });
 
@@ -120,8 +120,20 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     expect(document.querySelector('.action-menu, .drawer')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Actions for/ })).toBeNull();
     await waitFor(() => expect(screen.getByText(/2 models/)).not.toBeNull());
-    expect(screen.getByText(/1 new/)).not.toBeNull();
-    expect(screen.getByText('Groq')).not.toBeNull();
+    // Models column: total, enabled, new to enable (never a health label such as «No data»).
+    expect(screen.getByText(/1 new to enable/)).not.toBeNull();
+    expect(screen.getByText(/Enabled: 0|0 enabled/i)).not.toBeNull();
+    expect(screen.queryByText(/No data/i)).toBeNull();
+  });
+
+  it('ROUT-861: custom provider is one badge «Custom · name», usage header carries unit and period', async () => {
+    renderList();
+    await screen.findByRole('link', { name: 'My OpenAI' });
+    const badge = document.querySelector('.badge-custom');
+    expect(badge?.textContent).toMatch(/ · Groq$/);
+    expect(document.querySelectorAll('td .badge + span').length).toBe(0);
+    const usage = [...document.querySelectorAll('th')].find(th => /Calls · Month/i.test(th.textContent ?? ''));
+    expect(usage?.getAttribute('title')).toMatch(/start of the current month/i);
   });
 
   it('primary actions are visible buttons or links to dedicated pages', async () => {
@@ -138,7 +150,7 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     renderList();
     await screen.findByRole('link', { name: 'My OpenAI' });
     const heads = screen.getAllByRole('columnheader').map(h => h.textContent);
-    expect(heads).toEqual(['Name', 'Type', 'Endpoint', 'Models', 'Usage', 'Status', '']);
+    expect(heads).toEqual(['Name', 'Type', 'Endpoint', 'Models', 'Calls · month', 'Status', '']);
     const row = screen.getByRole('link', { name: 'My OpenAI' }).closest('tr') as HTMLElement;
     await waitFor(() => expect(within(row).getByText('12')).not.toBeNull());
     await userEvent.click(row);
@@ -215,10 +227,11 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     expect(screen.queryByText(/No connection or model matches/)).not.toBeNull();
   });
 
-  it('shows the worst model health on the row', async () => {
-    mockGetHealth.mockResolvedValue({ providers: [{ modelId: 'a', status: 'degraded' }, { modelId: 'b', status: 'healthy' }] });
+  it('ROUT-861: the Models column never shows the health label (e.g. «No data»)', async () => {
+    mockGetHealth.mockResolvedValue({ providers: [{ modelId: 'a', status: 'degraded' }, { modelId: 'b', status: 'nodata' }] });
     renderList();
-    await waitFor(() => expect(screen.queryByText(/Degraded/)).not.toBeNull());
+    await screen.findByText(/1 new to enable/);
+    expect(screen.queryByText(/Degraded|No data/)).toBeNull();
   });
 
   it('tells the user when models or health fail to load', async () => {

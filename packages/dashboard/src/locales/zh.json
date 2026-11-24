@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "已启用：{{count}}",
+        "enabled_other": "已启用：{{count}}",
+        "newToEnable": "待启用的新模型：{{count}}",
+        "newToEnable_other": "待启用的新模型：{{count}}"
       },
       "sync": {
         "done": "{{label}} 已同步：新增 {{added}}，不可用 {{unavailable}}，恢复 {{restored}}，跳过 {{skipped}}。",
         "catalogUnavailable": "{{label}}：目录当前不可用，未做任何更改。",
         "failed": "目录同步失败"
       },
-      "disableConfirm": "禁用连接 \"{{label}}\"？其所有模型将停止被路由器和网关使用，直到您再次启用。模型、凭据和设置将被保留。没有其他候选模型的路由器将返回错误。"
+      "disableConfirm": "禁用连接 \"{{label}}\"？其所有模型将停止被路由器和网关使用，直到您再次启用。模型、凭据和设置将被保留。没有其他候选模型的路由器将返回错误。",
+      "columns": {
+        "modelsHint": "模型总数、已启用数量以及等待启用的新模型数量。",
+        "usageHint": "自本月初起此连接的模型收到的请求数。"
+      }
     },
     "form": {
       "backToConnections": "返回连接",

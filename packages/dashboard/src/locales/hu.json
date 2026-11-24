@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Engedélyezve: {{count}}",
+        "enabled_other": "Engedélyezve: {{count}}",
+        "newToEnable": "Újak engedélyezésre: {{count}}",
+        "newToEnable_other": "Újak engedélyezésre: {{count}}"
       },
       "sync": {
         "done": "{{label}} szinkronizálva: {{added}} hozzáadva, {{unavailable}} nem elérhető, {{restored}} visszaállítva, {{skipped}} kihagyva.",
         "catalogUnavailable": "{{label}}: a katalógus jelenleg nem elérhető, semmi sem változott.",
         "failed": "Katalógus szinkronizálás sikertelen"
       },
-      "disableConfirm": "Letiltja a \"{{label}}\" kapcsolatot? Az összes modellje leáll az útválasztók és a gateway használatával, amíg újra nem engedélyezi. A modellek, hitelesítő adatok és beállítások megmaradnak. Az útválasztók, amelyeknek nincs más jelöltje, hibával válaszolnak."
+      "disableConfirm": "Letiltja a \"{{label}}\" kapcsolatot? Az összes modellje leáll az útválasztók és a gateway használatával, amíg újra nem engedélyezi. A modellek, hitelesítő adatok és beállítások megmaradnak. Az útválasztók, amelyeknek nincs más jelöltje, hibával válaszolnak.",
+      "columns": {
+        "modelsHint": "Összes modell, hány engedélyezett és hány új vár engedélyezésre.",
+        "usageHint": "A kapcsolat modelljei által az aktuális hónap eleje óta kapott kérések."
+      }
     },
     "form": {
       "backToConnections": "Vissza a Kapcsolatokhoz",

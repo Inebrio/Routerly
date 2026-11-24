@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Ativados: {{count}}",
+        "enabled_other": "Ativados: {{count}}",
+        "newToEnable": "Novos por ativar: {{count}}",
+        "newToEnable_other": "Novos por ativar: {{count}}"
       },
       "sync": {
         "done": "{{label}} sincronizado: {{added}} adicionados, {{unavailable}} indisponíveis, {{restored}} restaurados, {{skipped}} ignorados.",
         "catalogUnavailable": "{{label}}: o catálogo não está disponível no momento, nada foi alterado.",
         "failed": "Falha na sincronização do catálogo"
       },
-      "disableConfirm": "Desativar conexão \"{{label}}\"? Todos os seus modelos deixarão de ser usados pelos roteadores e pelo gateway até que você a ative novamente. Modelos, credenciais e configurações são mantidos. Roteadores sem outro candidato responderão com um erro."
+      "disableConfirm": "Desativar conexão \"{{label}}\"? Todos os seus modelos deixarão de ser usados pelos roteadores e pelo gateway até que você a ative novamente. Modelos, credenciais e configurações são mantidos. Roteadores sem outro candidato responderão com um erro.",
+      "columns": {
+        "modelsHint": "Total de modelos, quantos estão ativados e quantos novos aguardam ativação.",
+        "usageHint": "Pedidos recebidos pelos modelos desta ligação desde o início do mês atual."
+      }
     },
     "form": {
       "backToConnections": "Voltar às Ligações",

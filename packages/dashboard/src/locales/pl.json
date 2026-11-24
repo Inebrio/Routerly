@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Włączone: {{count}}",
+        "enabled_other": "Włączone: {{count}}",
+        "newToEnable": "Nowe do włączenia: {{count}}",
+        "newToEnable_other": "Nowe do włączenia: {{count}}"
       },
       "sync": {
         "done": "{{label}} zsynchronizowany: dodano {{added}}, niedostępnych {{unavailable}}, przywrócono {{restored}}, pominięto {{skipped}}.",
         "catalogUnavailable": "{{label}}: katalog jest obecnie niedostępny, bez zmian.",
         "failed": "Synchronizacja katalogu nie powiodła się"
       },
-      "disableConfirm": "Wyłączyć połączenie \"{{label}}\"? Wszystkie jego modele przestaną być używane przez routery i bramę, dopóki nie włączysz go ponownie. Modele, poświadczenia i ustawienia zostaną zachowane. Routery bez innych kandydatów odpowiedzą błędem."
+      "disableConfirm": "Wyłączyć połączenie \"{{label}}\"? Wszystkie jego modele przestaną być używane przez routery i bramę, dopóki nie włączysz go ponownie. Modele, poświadczenia i ustawienia zostaną zachowane. Routery bez innych kandydatów odpowiedzą błędem.",
+      "columns": {
+        "modelsHint": "Liczba wszystkich modeli, ile jest włączonych i ile nowych czeka na włączenie.",
+        "usageHint": "Żądania odebrane przez modele tego połączenia od początku bieżącego miesiąca."
+      }
     },
     "form": {
       "backToConnections": "Powrót do połączeń",
