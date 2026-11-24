@@ -512,7 +512,7 @@ thead th {
 
 /* Dense tables with many columns (Models Health) must fit a 1280px viewport without clipping. */
 table.table-compact thead th,
-table.table-compact tbody td { padding-inline: 5px; }
+table.table-compact tbody td { padding-inline: 6px; }
 table.table-compact thead th { white-space: normal; }
 table.table-compact .mono { overflow-wrap: anywhere; }
 /* Status badges of a dense row wrap inside their cell instead of widening the table (ROUT-471). */
