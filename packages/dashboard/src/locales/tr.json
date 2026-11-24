@@ -1979,7 +1979,7 @@
       "pendingNone": "Kaydedilmemiş değişiklik: bu router hiçbir profil kullanmayacak. Kaydedene kadar hiçbir şey uygulanmaz."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Sıkıştırıcı",
       "description": "İsteği, her deneme için seçilen modelin bağlam penceresine sığdırır. Yönlendirmeden sonra ve optimize edicilerden ayrı olarak çalışır.",
       "noPermission": "Kompaktörü görüntüleme izniniz yok.",
       "offHint": "İstekler olduğu gibi gönderilir. Seçilen modelin bağlam penceresine sığmayan istekleri kompakte etmek için etkinleştirin.",
@@ -1990,82 +1990,62 @@
       },
       "mode": "Ne zaman kompakte edilecek",
       "modes": {
-        "never": "Never",
+        "never": "Asla",
         "if-needed": "Yalnızca gerekirse",
         "over-threshold": "Hedefin üzerinde",
-        "always": "Always"
+        "always": "Her zaman"
       },
       "target": "Hedef (seçilen modelin penceresinin %’si)",
       "summaryModel": "Özet modeli",
       "noSummaryModel": "Özet modeli yok",
-      "classes": "İzin verilen kayıp sınıfları",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Kayıpsız",
+        "recoverable": "Geri alınabilir",
+        "lossy": "Kayıplı"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Politikalar",
         "subtitle": "(en azdan en yıkıcıya, hedef altındaysa durur)",
-        "empty": "Politika yok. Aşağıdan ekleyin.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} etkinleştir",
         "keep": "Sonuncuyu tut",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Politika ekle",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "otomatik",
+        "on": "Açık",
+        "off": "Kapalı",
+        "keepHint": "Son öğelere dokunulmaz. Varsayılan: otomatik."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor...",
+      "saved": "Kaydedildi",
       "errors": {
         "loadFailed": "Modeller yüklenemedi",
         "saveFailed": "Kompaktör kaydedilirken hata oluştu",
         "targetRange": "Hedef 10 ile 100 arasında tam sayı olmalıdır.",
         "summaryModelRequired": "Bir özet modeli seçin: LLM özet politikası etkin."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Politikalar hiç çalışmaz.",
+        "if-needed": "Politikalar yalnızca istek pencereye sığmadığında çalışır.",
+        "over-threshold": "Politikalar istek hedefi aştığında çalışır.",
+        "always": "Politikalar her istekte çalışır."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Varsayılan: Yalnızca gerekirse.",
+      "targetHint": "Varsayılan {{value}}. İstek pencerenin bu payının altına inince sıkıştırma durur.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Araç sonuçlarını temizle",
+          "description": "Eski araç sonuçlarının içeriğini kısa bir yer tutucuyla değiştirir. Ajan aracı yeniden çalıştırabilir."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Özetle",
+          "description": "Eski turları sıkı bir biçimde özetler, yenilere dokunmaz."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM özeti",
+          "description": "En eski turları bir modelle özetler. Fazladan bir çağrı maliyeti vardır, oturum boyunca önbelleğe alınır."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "En eskileri kes",
+          "description": "İstek hedefe sığana kadar en eski turları siler."
         }
       }
     },

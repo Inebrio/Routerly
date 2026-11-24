@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Compactor (ROUT-866): «Allowed loss classes» (`compactor.allowedClasses`) is removed: it duplicated the policy switches and could leave a policy on that never ran. Only each policy's switch counts; the class stays as a badge. On update a one-time migration (backup of `routers.json`, registry `config/migrations.json`) switches off the policies the old setting blocked and drops the field, so behavior does not change. `PUT/POST /api/routers` with `allowedClasses` now answers 400; `routerly router compactor set --classes` is gone. Dashboard tab Compactor: mode and the four policies in view (always all four, no add/remove), context check, target % and «Keep last» in Advanced settings; all its texts are translated in every language.
 - Dashboard (ROUT-860): gerarchia visiva a tre livelli nelle pagine Router, Profili, Provider e nel dettaglio router: tab principali forti (`SectionTabs`, riga scorrevole) e sotto-tab segmentati con contatori a badge (`SubTabs`), un solo componente condiviso per livello.
 - Spend groups (ROUT-868): the page explains what groups are for and how to use them, the empty state offers "Create the first group", usage shows cost as money (`$12.35`, not the raw float) in dashboard and CLI, and the trace of a request refused by a group limit names the group (`group` in `budget:checked` and in the routing log). CLI `spend-groups` help and empty list explain the flow.
 

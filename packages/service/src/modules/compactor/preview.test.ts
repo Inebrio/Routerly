@@ -39,10 +39,9 @@ describe('previewCompactorDecision', () => {
     expect(preview(cfg(), 20_000, 10_000, false)).toMatchObject({ decision: 'would-compact', fits: false, wouldCompact: true })
   })
 
-  it('a lossy-only policy list is not possible under the default classes', () => {
+  it('a lossy-only policy list is possible: no class gate', () => {
     const lossy = cfg({ policies: [{ id: 'truncate-oldest', enabled: true }] })
-    expect(preview(lossy, 20_000, 10_000, false).decision).toBe('would-skip')
-    expect(preview({ ...lossy, allowedClasses: ['lossless', 'recoverable', 'lossy'] }, 20_000, 10_000, false).decision).toBe('would-compact')
+    expect(preview(lossy, 20_000, 10_000, false).decision).toBe('would-compact')
   })
 
   it('no enabled policy, or mode never -> not possible', () => {

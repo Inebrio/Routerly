@@ -15268,7 +15268,7 @@ describe('Optimizers API', () => {
     const bad = [
       { ...compactorBody, mode: 'sometimes' },
       { ...compactorBody, targetPercent: 5 },
-      { ...compactorBody, allowedClasses: ['nuclear'] },
+      { ...compactorBody, allowedClasses: ['lossless'] },
       { ...compactorBody, policies: [{ id: 'condense', enabled: true }, { id: 'condense', enabled: false }] },
       { ...compactorBody, policies: [{ id: 'nope', enabled: true }] },
       { ...compactorBody, policies: [{ id: 'condense', enabled: true, keep: -1 }] },

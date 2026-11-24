@@ -1990,82 +1990,62 @@
       },
       "mode": "מתי לכווץ",
       "modes": {
-        "never": "Never",
+        "never": "אף פעם",
         "if-needed": "רק אם צריך",
         "over-threshold": "מעבר למטרה",
-        "always": "Always"
+        "always": "תמיד"
       },
       "target": "מטרה (% מחלון הדגם הנבחר)",
       "summaryModel": "דגם סיכום",
       "noSummaryModel": "אין דגם סיכום",
-      "classes": "סוגי אובדן מותרים",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "ללא אובדן",
+        "recoverable": "ניתן לשחזור",
+        "lossy": "עם אובדן"
       },
       "policies": {
-        "title": "Policies",
+        "title": "מדיניות",
         "subtitle": "(מהפחות להרסני ביותר, מפסיק כשמתחת למטרה)",
-        "empty": "אין מדיניות. הוסף אחת למטה.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "הפעל {{label}}",
         "keep": "השאר אחרון",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ הוסף מדיניות",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "אוטומטי",
+        "on": "פעיל",
+        "off": "כבוי",
+        "keepHint": "פריטים אחרונים נשארים ללא שינוי. ברירת מחדל: אוטומטי."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "שמירה",
+      "saving": "שומר...",
+      "saved": "נשמר",
       "errors": {
         "loadFailed": "טעינת הדגמים נכשלה",
         "saveFailed": "שגיאה בשמירת המכווץ",
         "targetRange": "המטרה חייבת להיות מספר שלם בין 10 ל-100.",
         "summaryModelRequired": "בחר דגם סיכום: מדיניות סיכום LLM מופעלת."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "המדיניות לעולם לא רצה.",
+        "if-needed": "המדיניות רצה רק כשהבקשה אינה נכנסת בחלון.",
+        "over-threshold": "המדיניות רצה כשהבקשה חורגת מהיעד.",
+        "always": "המדיניות רצה בכל בקשה."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "ברירת מחדל: רק אם נדרש.",
+      "targetHint": "ברירת מחדל {{value}}. הדחיסה נעצרת כשהבקשה מתחת לחלק הזה של החלון.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "ניקוי תוצאות כלים",
+          "description": "מחליף את התוכן של תוצאות כלים ישנות בתחליף קצר. הסוכן יכול להריץ את הכלי שוב."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "צמצום",
+          "description": "מצמצם סבבים ישנים לצורה קומפקטית ומשאיר את האחרונים שלמים."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "סיכום LLM",
+          "description": "מסכם את הסבבים הישנים ביותר באמצעות מודל. עולה קריאה נוספת אחת, נשמר במטמון למשך ההפעלה."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "קיצוץ הישנים",
+          "description": "מסיר את הסבבים הישנים ביותר עד שהבקשה נכנסת ליעד."
         }
       }
     },

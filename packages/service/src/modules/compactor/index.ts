@@ -1,10 +1,10 @@
-import { COMPACTOR_CATALOG, type CompactorCallStat, type CompactorConfig, type Message } from '@routerly/shared'
+import { type CompactorCallStat, type CompactorConfig, type Message } from '@routerly/shared'
 import { defineModule, type Processor, type RouterlyModule } from '../../core/index.js'
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { hasLaterCandidate } from '../reverse-proxy/candidate-loop.js'
 import { estimateInputTokens } from '../routing/request-content.js'
-import { DEFAULT_CLASSES, DEFAULT_TARGET_PERCENT } from './preview.js'
+import { DEFAULT_TARGET_PERCENT } from './preview.js'
 import { POLICIES } from './policies/index.js'
 import type { PolicyReport } from './policies/types.js'
 import { stripThinking } from './policies/thinking.js'
@@ -24,7 +24,6 @@ async function runPolicies(
   start: number,
   target: number | undefined,
 ): Promise<{ after: number; steps: StepStat[]; applied: boolean; summary?: CompactorCallStat['summary'] }> {
-  const allowed = cfg.allowedClasses ?? DEFAULT_CLASSES
   const overhead = estimateInputTokens({ ...ctx.request, messages: [] })
   const budget = target === undefined ? Infinity : target - overhead
   const steps: StepStat[] = []
@@ -45,10 +44,6 @@ async function runPolicies(
     if (cfg.mode !== 'always' && target !== undefined && after <= target) break
     const stat = (outcome: StepStat['outcome'], tokensAfter = after): StepStat => ({ id: step.id, outcome, tokensBefore: after, tokensAfter })
 
-    if (!allowed.includes(COMPACTOR_CATALOG[step.id].klass)) {
-      report(stat('skipped-class'), { reason: `class-not-allowed:${COMPACTOR_CATALOG[step.id].klass}` })
-      continue
-    }
     const run = POLICIES[step.id]
     if (!run) {
       report(stat('noop'), { reason: 'not-implemented' })

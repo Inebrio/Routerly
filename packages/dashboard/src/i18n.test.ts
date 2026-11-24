@@ -110,3 +110,32 @@ describe('ROUT-864 texts translated in every locale', () => {
     expect(Object.values(read('it.json')).filter(v => /politic[ah]e?/i.test(v))).toEqual([]);
   });
 });
+
+// ROUT-866: the Compactor tab (routers.compactor.*) is translated in every locale, no removed keys left.
+describe('Compactor tab translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const inScope = (k: string) => k.startsWith('routers.compactor.');
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  /** locale -> keys whose text is the same word in that language. */
+  const SAME_AS_ENGLISH: Record<string, string[]> = {
+    // "auto" is the native word in these languages.
+    ...Object.fromEntries(['cs', 'da', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ms', 'nl', 'no', 'pl', 'pt', 'pt-BR', 'ro', 'sk', 'sv'].map(c => [c, ['routers.compactor.policies.keepAuto']])),
+  };
+  /** "Compactor" is the product's module name (DO_NOT_TRANSLATE-like), kept where the language has no better word. */
+  const PRODUCT_TERMS = ['routers.compactor.title'];
+  it('removed keys are gone from English', () => {
+    expect(en.map(([k]) => k).filter(k => /\.(classes|classesNote|classHints\..*|sections\..*|policies\.(add|remove|empty))$/.test(k))).toEqual([]);
+  });
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no Compactor text left in English`, () => {
+      const loc = read(file);
+      const allowed = new Set([...PRODUCT_TERMS, ...(SAME_AS_ENGLISH[code] ?? [])]);
+      expect(en.filter(([k, v]) => loc[k] === v && !allowed.has(k)).map(([k]) => k)).toEqual([]);
+      expect(Object.keys(loc).filter(k => inScope(k) && !en.some(([e]) => e === k))).toEqual([]);
+    });
+  }
+});

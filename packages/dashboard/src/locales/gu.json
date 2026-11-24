@@ -1979,7 +1979,7 @@
       "pendingNone": "અસેવાયેલ બદલાવો: આ રાઉટર કોઈ પ્રોફાઇલ વાપરશે નહીં. તમે સેવ સુધી કઈ જ લાગુ નથી."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "કોમ્પેક્ટર",
       "description": "પ્રત્યેક પ્રયાસ માટે પસંદ કરેલા મોડેલની સંદર્ભ વિન્ડોમાં વિનંતિ ફીટ કરે છે. રાઉટિંગ બાદ ચાલે છે, ઓપ્ટિમાઇઝર્સથી અલગ.",
       "noPermission": "તમે કમ્પેક્ટર જોવા માટે પરવાનગી ندارો.",
       "offHint": "વિનંતિઓ અવિનય જેવી જ મોકલવામાં આવે છે. તેને સક્રિય કરો જેથી અંતર્ગત વિન્ડો માટે ફિટ ન થતી વિનંતિઓ સંકુચિત થાય.",
@@ -1990,82 +1990,62 @@
       },
       "mode": "ક્યારે સંકુચિત કરવું",
       "modes": {
-        "never": "Never",
+        "never": "ક્યારેય નહીં",
         "if-needed": "જ્યારે જરૂર હોય ત્યારે જ",
         "over-threshold": "લક્ષ્ય કરતાં વધારે",
-        "always": "Always"
+        "always": "હંમેશા"
       },
       "target": "લક્ષ્ય (ચૂકાયેલ મોડલની વિન્ડોની ટકાવારી)",
       "summaryModel": "સારાંશ મોડેલ",
       "noSummaryModel": "કોઈ સારાંશ મોડેલ નથી",
-      "classes": "અનુમત લોસ વર્ગો",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "નુકસાન વિના",
+        "recoverable": "પાછું મેળવી શકાય તેવું",
+        "lossy": "નુકસાન સાથે"
       },
       "policies": {
-        "title": "Policies",
+        "title": "નીતિઓ",
         "subtitle": "(ઘટમાંથી વધતી ક્રમમાં, લક્ષ્યથી નીચે થાય ત્યારે રોકે છે)",
-        "empty": "કોઈ નીતિઓ નથી. નીચે એક ઉમેરો.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} સક્ષમ કરો",
         "keep": "છેલ્લું રાખો",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ નીતિ ઉમેરો",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "ઓટો",
+        "on": "ચાલુ",
+        "off": "બંધ",
+        "keepHint": "તાજેતરની આઇટમ્સ અસ્પૃશ્ય રહે છે. ડિફોલ્ટ: આપમેળે."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "સાચવો",
+      "saving": "સાચવી રહ્યું છે...",
+      "saved": "સાચવ્યું",
       "errors": {
         "loadFailed": "મોડલ લોડ કરવામાં નિષ્ફળ",
         "saveFailed": "કમ્પેક્ટર સાચવવામાં ભૂલ",
         "targetRange": "લક્ષ્ય 10 થી 100 વચ્ચેનું પૂર્ણાંક હોવું જોઈએ.",
         "summaryModelRequired": "સારાંશ મોડેલ પસંદ કરો: LLM સારાંશ નીતિ સક્રિય છે."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "નીતિઓ ક્યારેય ચાલતી નથી.",
+        "if-needed": "વિનંતી વિન્ડોમાં સમાય નહીં ત્યારે જ નીતિઓ ચાલે છે.",
+        "over-threshold": "વિનંતી લક્ષ્યથી વધી જાય ત્યારે નીતિઓ ચાલે છે.",
+        "always": "દરેક વિનંતી પર નીતિઓ ચાલે છે."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "ડિફોલ્ટ: ફક્ત જરૂર પડે ત્યારે.",
+      "targetHint": "ડિફોલ્ટ {{value}}. વિનંતી વિન્ડોના આ હિસ્સાથી નીચે આવે ત્યારે સંકોચન અટકે છે.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "ટૂલ પરિણામો સાફ કરો",
+          "description": "જૂના ટૂલ પરિણામોની સામગ્રીને ટૂંકા સ્ટબથી બદલે છે. એજન્ટ ટૂલ ફરી ચલાવી શકે છે."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "સંક્ષિપ્ત કરો",
+          "description": "જૂના ટર્નને સંક્ષિપ્ત સ્વરૂપમાં ફેરવે છે અને તાજેતરના ટર્ન જેમ છે તેમ રાખે છે."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM સારાંશ",
+          "description": "મોડેલ વડે સૌથી જૂના ટર્નનો સારાંશ બનાવે છે. એક વધારાનો કૉલ લાગે છે, સત્ર માટે કેશ થાય છે."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "સૌથી જૂના કાપો",
+          "description": "વિનંતી લક્ષ્યમાં સમાય ત્યાં સુધી સૌથી જૂના ટર્ન દૂર કરે છે."
         }
       }
     },

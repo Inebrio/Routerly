@@ -28,8 +28,6 @@ export interface CompactorConfig {
   mode: CompactorMode;
   /** Percent of the context window to aim for, 10..100. Default 80. */
   targetPercent?: number;
-  /** Policy classes allowed to run. Default `['lossless', 'recoverable']`. */
-  allowedClasses?: OptimizerClass[];
   /** Model used by `llm-summary`. Required, and must exist in the config models, only when that policy is enabled. */
   summaryModelId?: string;
   /** Ordered, no duplicate ids. List order = execution order. */
@@ -76,7 +74,7 @@ export interface CompactorCallStat {
   outcome: 'fits' | 'compacted' | 'target-missed' | 'skipped' | 'unchecked' | 'disabled';
   steps: {
     id: CompactorPolicyId;
-    outcome: 'applied' | 'noop' | 'skipped-class' | 'failed';
+    outcome: 'applied' | 'noop' | 'skipped-class' /* stored records only, no longer produced (ROUT-866) */ | 'failed';
     tokensBefore: number;
     tokensAfter: number;
     cached?: boolean;

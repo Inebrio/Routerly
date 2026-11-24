@@ -1979,7 +1979,7 @@
       "pendingNone": "غیر محفوظ تبدیلی: یہ روٹر کوئی پروفائل استعمال نہیں کرے گا۔ آپ کے محفوظ کرنے تک کچھ بھی لاگو نہیں ہوتا۔"
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "کومپیکٹر",
       "description": "ماڈل کے منتخب کردہ ہر کوشش کے لئے درخواست کو سیاق و سباق کی ونڈو میں فٹ کرتا ہے۔ راؤٹنگ کے بعد چلتا ہے، آپٹمائزرز سے الگ۔",
       "noPermission": "آپ کو کمپیکٹر دیکھنے کی اجازت نہیں ہے۔",
       "offHint": "درخواستیں جتنی ہیں ویسی بھیجی جائیں گی۔ اسے فعال کریں تاکہ وہ درخواستیں کمپیکٹ کر سکے جو منتخب کردہ ماڈل کی سیاق و سباق کی ونڈو میں فٹ نہیں ہوتیں۔",
@@ -1990,82 +1990,62 @@
       },
       "mode": "کمپیکٹ کب کریں",
       "modes": {
-        "never": "Never",
+        "never": "کبھی نہیں",
         "if-needed": "صرف ضرورت پڑنے پر",
         "over-threshold": "ہدف سے زیادہ ہونے پر",
-        "always": "Always"
+        "always": "ہمیشہ"
       },
       "target": "ہدف (% منتخب کردہ ماڈل کی ونڈو کا)",
       "summaryModel": "خلاصے کا ماڈل",
       "noSummaryModel": "کوئی خلاصہ ماڈل نہیں",
-      "classes": "اجازت یافتہ نقصان کی کلاسز",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "بغیر نقصان",
+        "recoverable": "قابلِ بازیابی",
+        "lossy": "نقصان کے ساتھ"
       },
       "policies": {
-        "title": "Policies",
+        "title": "پالیسیاں",
         "subtitle": "(کم سے زیادہ تباہ کن، ہدف کے نیچے پہنچ کر رک جاتا ہے)",
-        "empty": "کوئی پالیسیاں نہیں۔ نیچے ایک شامل کریں۔",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} فعال کریں",
         "keep": "آخری رکھیں",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ پالیسی شامل کریں",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "خودکار",
+        "on": "آن",
+        "off": "آف",
+        "keepHint": "حالیہ آئٹمز جوں کے توں رہتے ہیں۔ ڈیفالٹ: خودکار۔"
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "محفوظ کریں",
+      "saving": "محفوظ ہو رہا ہے...",
+      "saved": "محفوظ ہو گیا",
       "errors": {
         "loadFailed": "ماڈلز لوڈ کرنے میں ناکامی",
         "saveFailed": "کمپیکٹر محفوظ کرنے میں خرابی",
         "targetRange": "ہدف 10 سے 100 کے درمیان پورا عدد ہونا چاہیے۔",
         "summaryModelRequired": "خلاصہ ماڈل منتخب کریں: LLM خلاصہ پالیسی فعال ہے۔"
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "پالیسیاں کبھی نہیں چلتیں۔",
+        "if-needed": "پالیسیاں صرف تب چلتی ہیں جب درخواست ونڈو میں نہ سمائے۔",
+        "over-threshold": "پالیسیاں تب چلتی ہیں جب درخواست ہدف سے بڑھ جائے۔",
+        "always": "پالیسیاں ہر درخواست پر چلتی ہیں۔"
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "ڈیفالٹ: صرف ضرورت پڑنے پر۔",
+      "targetHint": "ڈیفالٹ {{value}}۔ درخواست کے ونڈو کے اس حصے سے کم ہوتے ہی کمپیکشن رک جاتی ہے۔",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "ٹول کے نتائج صاف کریں",
+          "description": "پرانے ٹول نتائج کے مواد کو مختصر پلیس ہولڈر سے بدل دیتا ہے۔ ایجنٹ ٹول دوبارہ چلا سکتا ہے۔"
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "مختصر کریں",
+          "description": "پرانے ٹرنز کو مختصر شکل میں بدلتا ہے اور حالیہ ٹرنز کو برقرار رکھتا ہے۔"
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM خلاصہ",
+          "description": "سب سے پرانے ٹرنز کا ماڈل سے خلاصہ بناتا ہے۔ ایک اضافی کال لگتی ہے، سیشن کے لیے کیش ہوتی ہے۔"
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "سب سے پرانے کاٹیں",
+          "description": "درخواست ہدف میں سمانے تک سب سے پرانے ٹرنز ہٹاتا ہے۔"
         }
       }
     },

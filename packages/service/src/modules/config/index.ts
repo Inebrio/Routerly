@@ -3,6 +3,8 @@ import { CONFIG_STORE } from '../../core/tokens.js'
 import { readConfig, writeConfig, appendUsageRecord } from './loader.js'
 import { migrateModelsToConnections } from './migrate-connections.js'
 import { migrateAccessTokens } from './migrate-access-tokens.js'
+import { migrateCompactorClasses } from './migrate-compactor-classes.js'
+import { runOnce } from './run-once.js'
 import {
   migrateProjectConfigs,
   migrateSettings,
@@ -92,6 +94,10 @@ export const configModule = defineModule({
        
       console.log(`[startup] folded ${tokensMigrated} MCP/API token(s) into user.accessTokens (users.json backed up)`)
     }
+    await runOnce('compactor-classes-rout-866', async () => {
+      const n = await migrateCompactorClasses()
+      if (n > 0) console.log(`[startup] compactor: removed allowedClasses on ${n} router(s), blocked policies switched off (routers.json backed up)`)
+    })
     // migrateUsageToNdjson() deliberately does NOT run here: this migrate()
     // is wrapped by the kernel in a best-effort try/catch that logs and
     // continues startup on failure (kernel.ts), but a corrupted legacy

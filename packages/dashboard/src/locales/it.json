@@ -1998,24 +1998,20 @@
       "target": "Target (% della finestra del modello scelto)",
       "summaryModel": "Modello per il riassunto",
       "noSummaryModel": "Nessun modello",
-      "classes": "Classi di perdita consentite",
       "class": {
-        "lossless": "Lossless",
+        "lossless": "Senza perdita",
         "recoverable": "Recuperabile",
         "lossy": "Con perdita"
       },
       "policies": {
         "title": "Policy",
         "subtitle": "Trascina per riordinare, attiva/disattiva per abilitare. Vengono eseguite dall'alto in basso, dalla meno alla più distruttiva, e si fermano appena la richiesta è sotto il target.",
-        "empty": "Nessuna policy. Aggiungine una sotto.",
         "enableAria": "Abilita {{label}}",
         "keep": "Mantieni ultimi",
         "keepAuto": "auto",
-        "remove": "Rimuovi {{label}}",
-        "add": "+ Aggiungi policy",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Attiva",
+        "off": "Disattiva",
+        "keepHint": "Elementi recenti lasciati intatti. Predefinito: automatico."
       },
       "save": "Salva",
       "saving": "Salvataggio...",
@@ -2024,48 +2020,32 @@
         "loadFailed": "Impossibile caricare i modelli",
         "saveFailed": "Errore nel salvataggio del compactor",
         "targetRange": "Il target deve essere un intero da 10 a 100.",
-        "summaryModelRequired": "Scegli un modello per il riassunto: la policy LLM summary è attiva."
-      },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
+        "summaryModelRequired": "Scegli un modello per il riassunto: la policy Riassunto LLM è attiva."
       },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Le policy non vengono mai eseguite.",
+        "if-needed": "Le policy vengono eseguite solo quando la richiesta non entra nella finestra.",
+        "over-threshold": "Le policy vengono eseguite quando la richiesta supera il target.",
+        "always": "Le policy vengono eseguite a ogni richiesta."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Predefinito: Solo se necessario.",
+      "targetHint": "Predefinito {{value}}. La compattazione si ferma quando la richiesta scende sotto questa quota della finestra.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Svuota risultati dei tool",
+          "description": "Sostituisce il contenuto dei vecchi risultati dei tool con un breve segnaposto. L'agente può rieseguire il tool."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Condensa",
+          "description": "Condensa i turni meno recenti in forma compatta e lascia intatti quelli recenti."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Riassunto LLM",
+          "description": "Riassume i turni più vecchi con un modello. Costa una chiamata in più, messa in cache per la sessione."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Tronca i più vecchi",
+          "description": "Elimina i turni più vecchi finché la richiesta non rientra nel target."
         }
       }
     },

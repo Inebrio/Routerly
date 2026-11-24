@@ -1979,7 +1979,7 @@
       "pendingNone": "Cambio sin guardar: este router no usará ningún perfil. No se aplica nada hasta que guardes."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Compactador",
       "description": "Ajusta la solicitud al tamaño del contexto del modelo elegido para cada intento. Se ejecuta tras el enrutamiento, separado de los optimizadores.",
       "noPermission": "No tienes permiso para ver el compactador.",
       "offHint": "Las solicitudes se envían tal cual. Actívalo para compactar solicitudes que no caben en la ventana de contexto del modelo elegido.",
@@ -1990,82 +1990,62 @@
       },
       "mode": "Cuándo compactar",
       "modes": {
-        "never": "Never",
+        "never": "Nunca",
         "if-needed": "Solo si es necesario",
         "over-threshold": "Por encima del objetivo",
-        "always": "Always"
+        "always": "Siempre"
       },
       "target": "Objetivo (% de la ventana del modelo elegido)",
       "summaryModel": "Modelo de resumen",
       "noSummaryModel": "Sin modelo de resumen",
-      "classes": "Clases de pérdida permitidas",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Sin pérdida",
+        "recoverable": "Recuperable",
+        "lossy": "Con pérdida"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Políticas",
         "subtitle": "(de menos a más destructiva, se detiene cuando está bajo el objetivo)",
-        "empty": "No hay políticas. Añade una abajo.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Activar {{label}}",
         "keep": "Conservar última",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Añadir política",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Activada",
+        "off": "Desactivada",
+        "keepHint": "Elementos recientes que no se tocan. Por defecto: automático."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "saved": "Guardado",
       "errors": {
         "loadFailed": "Error al cargar modelos",
         "saveFailed": "Error al guardar el compactador",
         "targetRange": "El objetivo debe ser un número entero entre 10 y 100.",
         "summaryModelRequired": "Elige un modelo de resumen: la política LLM summary está activada."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Las políticas nunca se ejecutan.",
+        "if-needed": "Las políticas se ejecutan solo cuando la solicitud no cabe en la ventana.",
+        "over-threshold": "Las políticas se ejecutan cuando la solicitud supera el objetivo.",
+        "always": "Las políticas se ejecutan en cada solicitud."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Por defecto: solo si es necesario.",
+      "targetHint": "Por defecto {{value}}. La compactación se detiene cuando la solicitud queda por debajo de esta parte de la ventana.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Borrar resultados de herramientas",
+          "description": "Sustituye el contenido de los resultados antiguos de herramientas por un marcador breve. El agente puede volver a ejecutar la herramienta."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Condensar",
+          "description": "Condensa los turnos antiguos en una forma compacta y deja intactos los recientes."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Resumen con LLM",
+          "description": "Resume los turnos más antiguos con un modelo. Cuesta una llamada extra, almacenada en caché durante la sesión."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Truncar los más antiguos",
+          "description": "Elimina los turnos más antiguos hasta que la solicitud cabe en el objetivo."
         }
       }
     },

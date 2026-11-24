@@ -922,7 +922,6 @@ Create or modify the compactor. Only the options you pass change; a router witho
 |--------|-------------|
 | `--mode <mode>` | `never`, `if-needed`, `over-threshold` or `always` |
 | `--target <percent>` | Percent of the model's context window to aim for, integer 10 to 100 (default 80) |
-| `--classes <list>` | Comma-separated policy classes allowed to run: `lossless`, `recoverable`, `lossy` (default `lossless,recoverable`) |
 | `--summary-model <id>` | Model used by the `llm-summary` policy |
 | `--context-check <on\|off>` | Skip an attempt whose model cannot hold the request (default `on`) |
 | `--enable <policy>` | Enable a policy, appended to the list if absent. Repeatable. Policies: `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest` |
@@ -934,7 +933,7 @@ Create or modify the compactor. Only the options you pass change; a router witho
 ```bash
 routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
 routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
-routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
 ```
 
 Output: `✓ Compactor saved for "my-api" (mode if-needed).` Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
