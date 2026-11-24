@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Obnoviť zoznam poskytovateľov",
-        "failed": "Zoznam modelov u poskytovateľa nie je dostupný: {{reason}}. Prítomnosť u poskytovateľa nebola overená.",
-        "unsupported": "Tento poskytovateľ nemá zoznam modelov, ktorý by Routerly vedel čítať: prítomnosť u poskytovateľa nemožno overiť.",
-        "syncSkipped": "Zoznam poskytovateľa sa nedal načítať ({{reason}}): nič sa nezmenilo."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Predvolba modelu",
         "customModelOption": "— názov vlastného modelu —",
         "customModelPlaceholder": "napr. my-fine-tuned-model",
-        "upstreamLoading": "Načítavajú sa modely tohto pripojenia…",
-        "upstreamSelectPlaceholder": "Vyberte model pripojenia",
-        "upstreamRegistered": "už je registrovaný",
-        "upstreamEmpty": "Upstream nezobrazuje žiadne modely: napíšte názov modelu.",
-        "upstreamError": "Nepodarilo sa získať zoznam modelov tohto pripojenia: {{message}}",
-        "upstreamRetry": "Skúsiť znova",
         "upstreamPriceNote": "Modely bez zverejnenej ceny (napríklad aliasy) možno registrovať s cenou 0: ich náklady sa potom nesledovali."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Ponúkané, nepridané",
-        "usedBy": "Používa: {{routers}}"
+        "usedBy": "Používa: {{routers}}",
+        "byTest": "zistené testom"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Iba Responses API"
       },
       "unusable": "Nepoužiteľné pre routery: {{kind}}",
-      "unusableBadge": "Nepoužiteľné",
-      "offeredNote": "V katalógu",
-      "notInCatalog": "Nie je v katalógu: je potrebné zadať cenu",
-      "addFromForm": "Pridať z formulára",
       "columns": {
         "kind": "Typ",
         "lastTest": "Posledný test",
@@ -2751,10 +2735,8 @@
         "verifyDone": "Kontrola súladu dokončená: {{ok}} úspešných, {{failed}} zlyhalo.",
         "verifyNone": "Kontrola súladu beží iba na modeloch Chat: žiadny nie je vybraný.",
         "removeConfirm": "Odstrániť {{count}} vybrané modely? Routery, ktoré ich používajú, o ne prídu.",
-        "add": "Pridať",
-        "addDone": "Pridané {{added}}, preskočené {{skipped}}.",
-        "addFailed": "Pridanie modelov zlyhalo",
-        "formOnly": "Modely, ktoré nie sú v katalógu, sa pridajú z formulára"
+        "testMarked": "Testom vypnuté: {{count}}.",
+        "testEndpoint": "Všetky modely pripojenia {{connection}} vracajú 404: skontrolujte endpoint pripojenia."
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" sa tu používa. Odstrániť ho aj odtiaľto a vymazať?",

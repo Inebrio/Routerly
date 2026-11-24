@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Reîmprospătează lista furnizorilor",
-        "failed": "Lista de modele a furnizorului nu este disponibilă: {{reason}}. Prezența la furnizor nu este verificată.",
-        "unsupported": "Acest furnizor nu are o listă de modele pe care Routerly să o poată citi: prezența la furnizor nu poate fi verificată.",
-        "syncSkipped": "Lista furnizorului nu a putut fi citită ({{reason}}): nu s-a schimbat nimic."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Preset model",
         "customModelOption": "— nume model personalizat —",
         "customModelPlaceholder": "ex. modelul-meu-fine-tuned",
-        "upstreamLoading": "Se încarcă modelele acestei conexiuni…",
-        "upstreamSelectPlaceholder": "Alege un model al conexiunii",
-        "upstreamRegistered": "deja înregistrat",
-        "upstreamEmpty": "Lista upstream nu conține modele: tastează numele modelului.",
-        "upstreamError": "Nu s-au putut lista modelele acestei conexiuni: {{message}}",
-        "upstreamRetry": "Reîncearcă",
         "upstreamPriceNote": "Modelele fără un preț publicat (cum ar fi aliasurile) pot fi înregistrate cu preț 0: costul lor nu este urmărit."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Oferit, neadăugat",
-        "usedBy": "Folosit de: {{routers}}"
+        "usedBy": "Folosit de: {{routers}}",
+        "byTest": "detectat de test"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Doar Responses API"
       },
       "unusable": "Nu poate fi folosit de routere: {{kind}}",
-      "unusableBadge": "Neutilizabil",
-      "offeredNote": "În catalog",
-      "notInCatalog": "Nu este în catalog: trebuie introdus prețul",
-      "addFromForm": "Adaugă din formular",
       "columns": {
         "kind": "Tip",
         "lastTest": "Ultimul test",
@@ -2751,10 +2735,8 @@
         "verifyDone": "Verificarea conformității s-a încheiat: {{ok}} reușite, {{failed}} eșuate.",
         "verifyNone": "Verificarea conformității se rulează doar pe modelele Chat: niciunul nu este selectat.",
         "removeConfirm": "Eliminați cele {{count}} modele selectate? Routerele care le folosesc le vor pierde.",
-        "add": "Adaugă",
-        "addDone": "Adăugate {{added}}, omise {{skipped}}.",
-        "addFailed": "Adăugarea modelelor a eșuat",
-        "formOnly": "modelele care nu sunt în catalog sunt adăugate din formular"
+        "testMarked": "Dezactivate de test: {{count}}.",
+        "testEndpoint": "Toate modelele din {{connection}} răspund 404: verifică endpoint-ul conexiunii."
       },
       "remove": {
         "inUseOne": "Modelul \"{{id}}\" este folosit aici. Îl scoateți și de aici și îl ștergeți?",

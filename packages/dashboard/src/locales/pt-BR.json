@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Atualizar lista de provedores",
-        "failed": "A lista de modelos do provedor não está disponível: {{reason}}. A presença no provedor não foi verificada.",
-        "unsupported": "Este provedor não tem uma lista de modelos que o Routerly possa ler: a presença no provedor não pode ser verificada.",
-        "syncSkipped": "A lista do provedor não pôde ser lida ({{reason}}): nada foi alterado."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Predefinição de Modelo",
         "customModelOption": "— nome de modelo personalizado —",
         "customModelPlaceholder": "ex. meu-modelo-ajustado",
-        "upstreamLoading": "Carregando os modelos desta conexão…",
-        "upstreamSelectPlaceholder": "Escolha um modelo da conexão",
-        "upstreamRegistered": "já registrado",
-        "upstreamEmpty": "O upstream não lista modelos: digite o nome do modelo.",
-        "upstreamError": "Não foi possível listar os modelos desta conexão: {{message}}",
-        "upstreamRetry": "Tentar novamente",
         "upstreamPriceNote": "Modelos sem preço publicado (como aliases) podem ser registrados com preço 0: seu custo não é rastreado."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Oferecido, não adicionado",
-        "usedBy": "Usado por: {{routers}}"
+        "usedBy": "Usado por: {{routers}}",
+        "byTest": "detectado pelo teste"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Somente Responses API"
       },
       "unusable": "Não utilizável por roteadores: {{kind}}",
-      "unusableBadge": "Não utilizável",
-      "offeredNote": "No catálogo",
-      "notInCatalog": "Não está no catálogo: é preciso inserir o preço",
-      "addFromForm": "Adicionar via formulário",
       "columns": {
         "kind": "Tipo",
         "lastTest": "Último teste",
@@ -2751,10 +2735,8 @@
         "verifyDone": "Verificação de conformidade concluída: {{ok}} bem-sucedidos, {{failed}} falharam.",
         "verifyNone": "A verificação de conformidade roda apenas em modelos Chat: nenhum selecionado.",
         "removeConfirm": "Remover os {{count}} modelos selecionados? Roteadores que os usam perderão acesso a eles.",
-        "add": "Adicionar",
-        "addDone": "Adicionados {{added}}, ignorados {{skipped}}.",
-        "addFailed": "Falha ao adicionar os modelos",
-        "formOnly": "Modelos não presentes no catálogo são adicionados via formulário"
+        "testMarked": "Desativados pelo teste: {{count}}.",
+        "testEndpoint": "Todos os modelos de {{connection}} respondem 404: verifique o endpoint da conexão."
       },
       "remove": {
         "inUseOne": "O modelo \"{{id}}\" é usado aqui. Removê-lo também daqui e excluí-lo?",

@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Refresh the provider list",
-        "failed": "The provider model list is not available: {{reason}}. Presence at the provider is not verified.",
-        "unsupported": "This provider has no model list Routerly can read: presence at the provider cannot be verified.",
-        "syncSkipped": "The provider list could not be read ({{reason}}): nothing was changed."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Model Preset",
         "customModelOption": "— custom model name —",
         "customModelPlaceholder": "e.g. my-fine-tuned-model",
-        "upstreamLoading": "Loading the models of this connection…",
-        "upstreamSelectPlaceholder": "Choose a model of the connection",
-        "upstreamRegistered": "already registered",
-        "upstreamEmpty": "The upstream lists no models: type the model name.",
-        "upstreamError": "Could not list the models of this connection: {{message}}",
-        "upstreamRetry": "Retry",
         "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
@@ -2672,7 +2660,7 @@
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
         "usedBy": "Used by: {{routers}}",
-        "offered": "Offered, not added"
+        "byTest": "detected by a test"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Responses API only"
       },
       "unusable": "Not usable by routers: {{kind}}",
-      "unusableBadge": "Not usable",
-      "offeredNote": "In the catalog",
-      "notInCatalog": "Not in the catalog: the price must be entered",
-      "addFromForm": "Add from the form",
       "columns": {
         "kind": "Type",
         "lastTest": "Last test",
@@ -2751,10 +2735,8 @@
         "verifyDone": "Conformance check finished: {{ok}} done, {{failed}} failed.",
         "verifyNone": "The conformance check runs only on chat models: none is selected.",
         "removeConfirm": "Remove the {{count}} selected models? Routers that use them lose them.",
-        "add": "Add",
-        "addDone": "Added {{added}}, skipped {{skipped}}.",
-        "addFailed": "Adding the models failed",
-        "formOnly": "models not in the catalog are added from the form"
+        "testMarked": "Disabled by the test: {{count}}.",
+        "testEndpoint": "Every model of {{connection}} answers 404: check the connection's endpoint."
       },
       "remove": {
         "inUseOne": "The model \"{{id}}\" is used here. Remove it from these too and delete it?",

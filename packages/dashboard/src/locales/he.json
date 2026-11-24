@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "רענן את רשימת הספקים",
-        "failed": "רשימת המודלים של הספק אינה זמינה: {{reason}}. הנוכחות אצל הספק לא אומתה.",
-        "unsupported": "לספק זה אין רשימת מודלים ש-Routerly יכול לקרוא: לא ניתן לאמת את הנוכחות אצל הספק.",
-        "syncSkipped": "לא ניתן לקרוא את רשימת הספק ({{reason}}): לא בוצעו שינויים."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "תבנית מודל",
         "customModelOption": "— שם מודל מותאם אישית —",
         "customModelPlaceholder": "לדוגמה my-fine-tuned-model",
-        "upstreamLoading": "טוען את דגמי החיבור הזה…",
-        "upstreamSelectPlaceholder": "בחר דגם של החיבור",
-        "upstreamRegistered": "כבר רשום",
-        "upstreamEmpty": "לא מופיעים דגמים במעלה הזרם: הקלד את שם הדגם.",
-        "upstreamError": "לא ניתן לרשום את דגמי החיבור: {{message}}",
-        "upstreamRetry": "נסה שוב",
         "upstreamPriceNote": "מודלים ללא מחיר פומבי (כגון כינויים) יכולים להירשם עם מחיר 0: העלות שלהם לא תתועד."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "מוצע, לא נוסף",
-        "usedBy": "בשימוש על ידי: {{routers}}"
+        "usedBy": "בשימוש על ידי: {{routers}}",
+        "byTest": "זוהה בבדיקה"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Responses API בלבד"
       },
       "unusable": "לא ניתן לשימוש בראוטרים: {{kind}}",
-      "unusableBadge": "לא לשימוש",
-      "offeredNote": "בקטלוג",
-      "notInCatalog": "לא בקטלוג: יש להזין מחיר",
-      "addFromForm": "הוסף מהטופס",
       "columns": {
         "kind": "סוג",
         "lastTest": "בדיקה אחרונה",
@@ -2751,10 +2735,8 @@
         "verifyDone": "בדיקת התאימות הושלמה: {{ok}} עברו, {{failed}} נכשלו.",
         "verifyNone": "בדיקת התאימות פועלת רק על דגמי Chat: לא נבחר אף אחד.",
         "removeConfirm": "להסיר את {{count}} המודלים הנבחרים? ראוטרים שמשתמשים בהם יאבדו אותם.",
-        "add": "הוסף",
-        "addDone": "נוספו {{added}}, דלגו {{skipped}}.",
-        "addFailed": "הוספת המודלים נכשלה",
-        "formOnly": "מודלים שאינם בקטלוג נוספים דרך הטופס"
+        "testMarked": "כובו בבדיקה: {{count}}.",
+        "testEndpoint": "כל המודלים של {{connection}} מחזירים 404: בדקו את ה-endpoint של החיבור."
       },
       "remove": {
         "inUseOne": "המודל \"{{id}}\" נמצא בשימוש כאן. להסיר אותו גם מכאן ולמחוק אותו?",

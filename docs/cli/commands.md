@@ -238,21 +238,13 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
 
-### `routerly connections models`
-
-```
-routerly connections models <idOrLabel> [--refresh] [--json]
-```
-
-List the models the provider itself says it serves (needs `connections:read`; read per provider family, cached 10 minutes, `--refresh` reads again). The table shows the model id, its **type** (chat, embedding, realtime, audio, image...; the unusable ones are marked), the owner, whether the catalog prices it and whether it is already registered on this connection. Providers with no list (Bedrock, Vertex, Azure, OAuth, web) answer with a message that points to `connections catalog`. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
-
 ### `routerly connections catalog`
 
 ```
 routerly connections catalog <id|label> [--json]
 ```
 
-Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) and whether the provider offers it (`offered`: yes / no / unknown). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: use `routerly connections models` for its upstream models.
+Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
 
 ### `routerly connections import`
 

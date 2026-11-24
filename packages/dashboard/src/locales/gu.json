@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "પ્રદાતા સૂચિ તાજી કરો",
-        "failed": "પ્રદાતા મોડેલ સૂચિ ઉપલબ્ધ નથી: {{reason}}. પ્રદાતા પર હાજરી ચકાસાઈ નથી.",
-        "unsupported": "આ પ્રદાતા પાસે એવી મોડેલ સૂચિ નથી જેને Routerly વાંચી શકે: પ્રદાતા પર હાજરી ચકાસી શકાતી નથી.",
-        "syncSkipped": "પ્રદાતા સૂચિ વાંચી શકાઈ ન હતી ({{reason}}): કશું બદલાયું નથી."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "મોડલ પ્રીસેટ",
         "customModelOption": "— કસ્ટમ મોડલ નામ —",
         "customModelPlaceholder": "દા.ત. મારા-સુશોધિત-મોડલ",
-        "upstreamLoading": "આ કનેક્શનના મોડલ લોડ કરી રહ્યા છીએ...",
-        "upstreamSelectPlaceholder": "કનેક્શનનું મોડલ પસંદ કરો",
-        "upstreamRegistered": "પહેલાંજ નોંધાયેલ",
-        "upstreamEmpty": "અપસ્ટ્રીમ પાસે કોઈ મોડલ નથી: મોડલ નામ ટાઇપ કરો.",
-        "upstreamError": "આ કનેક્શનના મોડલની યાદી બનાવી શક્યા નથી: {{message}}",
-        "upstreamRetry": "ફરી પ્રયત્ન કરો",
         "upstreamPriceNote": "પ્રકાશિત કિંમત વગરના મોડલો (જેમ કે એનાલોગ્સ) કિંમત 0 સાથે નોંધાવી શકાય છે: તેમનો ખર્ચ પછી ટ્રેક નથી થતો."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "પ્રદાન છે, ઉમેરાયું નથી",
-        "usedBy": "વાપરનારા: {{routers}}"
+        "usedBy": "વાપરનારા: {{routers}}",
+        "byTest": "પરીક્ષણ દ્વારા શોધાયું"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "ફક્ત Responses API"
       },
       "unusable": "રાઉટર્સ માટે ઉપયોગ યોગ્ય નથી: {{kind}}",
-      "unusableBadge": "ઉપયોગ અયોગ્ય",
-      "offeredNote": "સૂચિમાં છે",
-      "notInCatalog": "સૂચિમાં નથી: કિંમત દાખલ કરવી જરૂરી છે",
-      "addFromForm": "ફોર્મથી ઉમેરો",
       "columns": {
         "kind": "પ્રકાર",
         "lastTest": "છેલ્લું પરીક્ષણ",
@@ -2751,10 +2735,8 @@
         "verifyDone": "અનુરૂપતા તપાસ પૂર્ણ: {{ok}} સફળ, {{failed}} નિષ્ફળ.",
         "verifyNone": "અનુરૂપતા તપાસ ફક્ત Chat મોડેલ પર થાય છે: કોઈ પસંદ થયેલ નથી.",
         "removeConfirm": "પસંદ કરેલા {{count}} મોડેલ્સ કાઢી નાખવા? જે રાઉટર્સ તેમને ઉપયોગ કરે છે તે ગુમાવી દેશે.",
-        "add": "ઉમેરો",
-        "addDone": "ઉમેર્યા {{added}}, છોડાયા {{skipped}}.",
-        "addFailed": "મોડેલ્સ ઉમેરવામાં નિષ્ફળતા",
-        "formOnly": "સૂચીમાં ન હોય તેવા મોડેલ્સ ફોર્મથી ઉમેરવામાં આવે છે"
+        "testMarked": "પરીક્ષણ દ્વારા નિષ્ક્રિય: {{count}}.",
+        "testEndpoint": "{{connection}}ના બધા મોડેલ 404 આપે છે: કનેક્શનનો endpoint તપાસો."
       },
       "remove": {
         "inUseOne": "મોડેલ \"{{id}}\" અહીં વપરાય છે. તેને અહીંથી પણ દૂર કરીને કાઢી નાખવું?",

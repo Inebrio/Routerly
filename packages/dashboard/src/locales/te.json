@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "ప్రొవైడర్ జాబితాను నవీకరించండి",
-        "failed": "ప్రొవైడర్ మోడల్ జాబితా అందుబాటులో లేదు: {{reason}}. ప్రొవైడర్ వద్ద ఉనికి నిర్ధారించబడలేదు.",
-        "unsupported": "ఈ ప్రొవైడర్‌కు Routerly చదవగల మోడల్ జాబితా లేదు: ప్రొవైడర్ వద్ద ఉనికి నిర్ధారించలేం.",
-        "syncSkipped": "ప్రొవైడర్ జాబితా చదవలేకపోయాం ({{reason}}): ఎటువంటి మార్పు చేయబడలేదు."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "మోడల్ ప్రీసెట్",
         "customModelOption": "— కస్టమ్ మోడల్ నామం —",
         "customModelPlaceholder": "ఉదాహరణకు my-fine-tuned-model",
-        "upstreamLoading": "ఈ కనెక్షన్ యొక్క మోడల్స్ లోడ్ అవుతున్నాయి...",
-        "upstreamSelectPlaceholder": "కనెక్షన్ యొక్క మోడల్ ఎంచుకోండి",
-        "upstreamRegistered": "ఇప్పుడే నమోదు చేశారు",
-        "upstreamEmpty": "అప్‍స్ట్రీమ్ మోడల్స్ జాబితా లేదు: మోడల్ పేరు టైప్ చేయండి.",
-        "upstreamError": "ఈ కనెక్షన్ యొక్క మోడల్స్ జాబితా పొందలేకపోయాం: {{message}}",
-        "upstreamRetry": "మళ్లీ ప్రయత్నించండి",
         "upstreamPriceNote": "ప్రచురించబడని ధర ఉన్న మోడళ్లు (ఉదా: అలియాసులు) ధర 0తో నమోదు చేయవచ్చు: వాటి ఖర్చు తరువాత ట్రాక్ చేయబడదు."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "అందుబాటులో ఉంది, జోడించబడలేదు",
-        "usedBy": "వాడుతుంది: {{routers}}"
+        "usedBy": "వాడుతుంది: {{routers}}",
+        "byTest": "పరీక్షలో గుర్తించబడింది"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Responses API మాత్రమే"
       },
       "unusable": "రౌటర్లకు ఉపయోగించలేవు: {{kind}}",
-      "unusableBadge": "ఉపయోగించలేనిది",
-      "offeredNote": "కేటలాగ్‌లో ఉంది",
-      "notInCatalog": "కేటలాగ్‌లో లేదు: ధరను నమోదు చేయాలి",
-      "addFromForm": "ఫారమ్ నుండి జోడించు",
       "columns": {
         "kind": "రకం",
         "lastTest": "చివరి పరీక్ష",
@@ -2751,10 +2735,8 @@
         "verifyDone": "అనుకూలత తనిఖీ ముగిసింది: {{ok}} విజయవంతం, {{failed}} విఫలమయ్యాయి.",
         "verifyNone": "అనుకూలత తనిఖీ కేవలం Chat మోడల్స్‌పై నడుస్తుంది: ఎటువంటి ఎంపిక లేదు.",
         "removeConfirm": "ఎంపిక చేసిన {{count}} మోడళ్లను తొలగించాలా? వాటిని ఉపయోగించే రౌటర్లు అవి కోల్పోతాయి.",
-        "add": "జోడించు",
-        "addDone": "జోడించబడినవి {{added}}, మినహాయించబడినవి {{skipped}}.",
-        "addFailed": "మోడళ్లను జోడించడం విఫలమైంది",
-        "formOnly": "కేటలాగ్‌లో లేని మోడళ్లు ఫారమ్ నుండి జోడించబడతాయి"
+        "testMarked": "పరీక్ష ద్వారా నిలిపివేయబడినవి: {{count}}.",
+        "testEndpoint": "{{connection}} లోని అన్ని మోడల్స్ 404 ఇస్తున్నాయి: కనెక్షన్ endpoint ను తనిఖీ చేయండి."
       },
       "remove": {
         "inUseOne": "మోడల్ \"{{id}}\" ఇక్కడ వాడుకలో ఉంది. ఇక్కడ నుండి కూడా తీసివేసి తొలగించాలా?",

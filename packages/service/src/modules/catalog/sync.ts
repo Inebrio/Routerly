@@ -5,7 +5,6 @@ import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { defaultUpstreamModelId } from '../provider/resolve.js';
-import { listUpstreamModels, listingSupported, normalizeUpstreamId, UpstreamListError, invalidateUpstreamModels } from '../provider/upstream-models.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { logAudit } from '../audit/logger.js';
 import { limitSchema } from '../budget/limit-schema.js';
@@ -219,6 +218,23 @@ export interface CatalogSyncOptions {
 
 type Unavailability = { modelId: string; connectionId: string; reason: NonNullable<ModelInstance['unavailable']> };
 
+/** Event for models that stopped or resumed routing, with the routers that use them (shared by the sync and the model test). */
+export async function notifyAvailability(
+  nowUnavailable: Unavailability[],
+  nowRestored: { modelId: string; connectionId: string }[],
+): Promise<void> {
+  if (!nowUnavailable.length && !nowRestored.length) return;
+  const routers = await readConfig('routers').catch(() => []);
+  const usedBy = (modelId: string) =>
+    routers.filter(r => routerUsesModel(r, modelId)).map(r => ({ id: r.id, name: r.name ?? r.id }));
+  for (const u of nowUnavailable) {
+    void emitEvent('config.model_unavailable', 'warning', { ...u, routers: usedBy(u.modelId) }).catch(() => {});
+  }
+  for (const r of nowRestored) {
+    void emitEvent('config.model_restored', 'info', { ...r, routers: usedBy(r.modelId) }).catch(() => {});
+  }
+}
+
 /**
  * Loads and tracks the catalog models of every connection with `catalogSync` on: new catalog
  * models are created disabled + new, catalog-sourced models the catalog dropped or deprecated
@@ -234,25 +250,6 @@ export async function syncConnectionsFromCatalog(
   // A failing repo leaves only the built-in catalog: applying it would wrongly drop repo-only models.
   if (catalogFetcher.getStatus().some(s => s.enabled && s.error)) return summary;
 
-  // What each provider says it serves. Only a list that was read counts: an error or an unsupported provider marks nothing (L3).
-  const offeredBy = new Map<string, Set<string>>();
-  const listFailed = new Set<string>();
-  const allConnections = await readConfig('connections');
-  const synced = allConnections.filter(c => c.catalogSync === true && (opts.connectionId === undefined || c.id === opts.connectionId));
-  invalidateUpstreamModels(opts.connectionId);
-  await Promise.all(synced.map(async (c) => {
-    if (!catalog[c.providerId]?.models?.length) return;
-    if (!listingSupported(c)) { (summary.upstream ??= []).push({ connectionId: c.id, status: 'unsupported' }); return; }
-    try {
-      const list = await listUpstreamModels(c, { refresh: true });
-      offeredBy.set(c.id, new Set(list.map(m => normalizeUpstreamId(m.id))));
-      (summary.upstream ??= []).push({ connectionId: c.id, status: 'ok', count: list.length });
-    } catch (err) {
-      listFailed.add(c.id);
-      (summary.upstream ??= []).push({ connectionId: c.id, status: 'error', error: err instanceof UpstreamListError ? err.message : String(err) });
-    }
-  }));
-
   const seenAdds = new Map<string, string[]>();
   const nowUnavailable: Unavailability[] = [];
   const nowRestored: { modelId: string; connectionId: string }[] = [];
@@ -267,20 +264,17 @@ export async function syncConnectionsFromCatalog(
       const providerEntry = catalog[conn.providerId];
       if (!providerEntry?.models?.length) continue;
       summary.catalogAvailable = true;
-      if (listFailed.has(conn.id)) continue; // the provider could not be asked: add nothing, mark nothing
 
       const upstreamOf = (i: ModelInstance) =>
         i.upstreamModelId === i.id ? defaultUpstreamModelId(i.id) : i.upstreamModelId;
       const present = upstreamIdsOf(next, conn.id);
       const seen = new Set(conn.catalogSeen ?? []);
       const newlySeen: string[] = [];
-      const offered = offeredBy.get(conn.id);
       const usable = (id: string, caps: { embedding?: boolean; decision?: boolean } | null | undefined) => isUsableKind(modelKind({ id, capabilities: caps }));
 
       for (const entry of providerEntry.models) {
         if (entry.deprecated || seen.has(entry.id)) continue;
-        // The provider decides what exists: a catalog entry it does not offer, or of a kind no router can use, is never a "new" model.
-        if (offered && !offered.has(normalizeUpstreamId(entry.id))) continue;
+        // A kind no router can use is never a "new" model.
         if (!usable(entry.id, entry.capabilities)) continue;
         newlySeen.push(entry.id);
         if (present.has(entry.id)) continue;
@@ -299,12 +293,14 @@ export async function syncConnectionsFromCatalog(
       next.forEach((inst, idx) => {
         if (inst.connectionId !== conn.id || inst.source !== 'catalog') return;
         const entry = byUpstream.get(upstreamOf(inst));
-        const up = upstreamOf(inst);
+        // removed/deprecated always win. A mark set by a test (or a legacy not_offered, which only a test could
+        // have proven) stays until a test succeeds: the sync does not lift it and does not produce not_offered.
+        const keep = inst.unavailableBy === 'test' || inst.unavailable === 'not_offered';
         const want: ModelInstance['unavailable'] = !entry ? 'removed' : entry.deprecated ? 'deprecated'
-          : offered && !offered.has(normalizeUpstreamId(up)) ? 'not_offered'
-          : offered && !usable(up, inst.capabilities) ? 'unsupported_kind' : undefined;
+          : keep ? inst.unavailable
+          : !usable(upstreamOf(inst), inst.capabilities) ? 'unsupported_kind' : undefined;
         if (want === inst.unavailable) return;
-        const { unavailable: was, autoDisabled: wasAuto, ...rest } = inst;
+        const { unavailable: was, autoDisabled: wasAuto, unavailableBy: _by, ...rest } = inst;
         if (want) {
           next[idx] = {
             ...rest, unavailable: want,
@@ -334,17 +330,7 @@ export async function syncConnectionsFromCatalog(
     }));
   }
 
-  if (nowUnavailable.length || nowRestored.length) {
-    const routers = await readConfig('routers').catch(() => []);
-    const usedBy = (modelId: string) =>
-      routers.filter(r => routerUsesModel(r, modelId)).map(r => ({ id: r.id, name: r.name ?? r.id }));
-    for (const u of nowUnavailable) {
-      void emitEvent('config.model_unavailable', 'warning', { ...u, routers: usedBy(u.modelId) }).catch(() => {});
-    }
-    for (const r of nowRestored) {
-      void emitEvent('config.model_restored', 'info', { ...r, routers: usedBy(r.modelId) }).catch(() => {});
-    }
-  }
+  await notifyAvailability(nowUnavailable, nowRestored);
 
   if (summary.added.length || summary.unavailable.length || summary.restored.length || summary.skipped.length) {
     await logAudit({

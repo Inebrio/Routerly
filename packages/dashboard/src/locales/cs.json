@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Aktualizovat seznam poskytovatelů",
-        "failed": "Seznam modelů poskytovatele není dostupný: {{reason}}. Přítomnost u poskytovatele nelze ověřit.",
-        "unsupported": "Tento poskytovatel nemá seznam modelů, který by Routerly mohl číst: přítomnost u poskytovatele nelze ověřit.",
-        "syncSkipped": "Seznam poskytovatele se nepodařilo načíst ({{reason}}): nic nebylo změněno."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Přednastavení modelu",
         "customModelOption": "— vlastní název modelu —",
         "customModelPlaceholder": "např. my-fine-tuned-model",
-        "upstreamLoading": "Načítají se modely tohoto připojení…",
-        "upstreamSelectPlaceholder": "Vyberte model připojení",
-        "upstreamRegistered": "již registrováno",
-        "upstreamEmpty": "Upstream neuvádí žádné modely: napište název modelu.",
-        "upstreamError": "Nepodařilo se vypsat modely tohoto připojení: {{message}}",
-        "upstreamRetry": "Zkusit znovu",
         "upstreamPriceNote": "Modely bez zveřejněné ceny (např. aliasy) lze registrovat s cenou 0: jejich náklady se pak nesledují."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Nabízeno, nepřidáno",
-        "usedBy": "Používají: {{routers}}"
+        "usedBy": "Používají: {{routers}}",
+        "byTest": "zjištěno testem"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Pouze Responses API"
       },
       "unusable": "Nepoužitelné pro routery: {{kind}}",
-      "unusableBadge": "Nepoužitelné",
-      "offeredNote": "V katalogu",
-      "notInCatalog": "Není v katalogu: je třeba zadat cenu",
-      "addFromForm": "Přidat z formuláře",
       "columns": {
         "kind": "Typ",
         "lastTest": "Poslední test",
@@ -2751,10 +2735,8 @@
         "verifyDone": "Kontrola shody dokončena: {{ok}} úspěšných, {{failed}} selhalo.",
         "verifyNone": "Kontrola shody se provádí pouze na Chat modelech: žádný není vybrán.",
         "removeConfirm": "Odebrat {{count}} vybraných modelů? Routery, které je používají, o ně přijdou.",
-        "add": "Přidat",
-        "addDone": "Přidáno {{added}}, přeskočeno {{skipped}}.",
-        "addFailed": "Přidání modelů selhalo",
-        "formOnly": "Modely, které nejsou v katalogu, se přidávají přes formulář"
+        "testMarked": "Testem vypnuto: {{count}}.",
+        "testEndpoint": "Všechny modely připojení {{connection}} vracejí 404: zkontrolujte endpoint připojení."
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" se zde používá. Odebrat jej i odsud a smazat?",

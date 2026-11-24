@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "프로바이더 목록 새로고침",
-        "failed": "프로바이더 모델 목록을 사용할 수 없습니다: {{reason}}. 프로바이더에서의 존재 여부가 확인되지 않았습니다.",
-        "unsupported": "이 프로바이더는 Routerly가 읽을 수 있는 모델 목록이 없습니다: 프로바이더에서의 존재 여부를 확인할 수 없습니다.",
-        "syncSkipped": "프로바이더 목록을 읽을 수 없음 ({{reason}}): 변경된 내용이 없습니다."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "모델 프리셋",
         "customModelOption": "— 사용자 정의 모델 이름 —",
         "customModelPlaceholder": "예: my-fine-tuned-model",
-        "upstreamLoading": "이 연결의 모델 불러오는 중…",
-        "upstreamSelectPlaceholder": "연결의 모델 선택",
-        "upstreamRegistered": "이미 등록됨",
-        "upstreamEmpty": "상류에 모델이 없습니다: 모델 이름을 입력하세요.",
-        "upstreamError": "이 연결의 모델 목록을 가져올 수 없습니다: {{message}}",
-        "upstreamRetry": "재시도",
         "upstreamPriceNote": "출시 가격이 없는 모델(예: 별칭)은 가격 0으로 등록할 수 있습니다. 이 경우 비용은 추적되지 않습니다."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "제공됨(미추가)",
-        "usedBy": "사용처: {{routers}}"
+        "usedBy": "사용처: {{routers}}",
+        "byTest": "테스트에서 감지됨"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Responses API 전용"
       },
       "unusable": "라우터에서 사용 불가: {{kind}}",
-      "unusableBadge": "사용 불가",
-      "offeredNote": "카탈로그에 있음",
-      "notInCatalog": "카탈로그에 없음: 가격을 입력해야 함",
-      "addFromForm": "폼에서 추가",
       "columns": {
         "kind": "유형",
         "lastTest": "최근 테스트",
@@ -2751,10 +2735,8 @@
         "verifyDone": "적합성 검사 완료: {{ok}} 성공, {{failed}} 실패.",
         "verifyNone": "적합성 검사는 Chat 모델에서만 실행됩니다: 선택된 모델이 없습니다.",
         "removeConfirm": "선택된 {{count}}개의 모델을 제거하시겠습니까? 이를 사용하는 라우터는 더 이상 사용할 수 없습니다.",
-        "add": "추가",
-        "addDone": "추가됨: {{added}}, 건너뜀: {{skipped}}.",
-        "addFailed": "모델 추가 실패",
-        "formOnly": "카탈로그에 없는 모델은 폼에서 추가됩니다"
+        "testMarked": "테스트로 비활성화: {{count}}.",
+        "testEndpoint": "{{connection}}의 모든 모델이 404를 반환합니다. 연결의 endpoint를 확인하세요."
       },
       "remove": {
         "inUseOne": "모델 \"{{id}}\"이(가) 여기에서 사용 중입니다. 여기에서도 제거하고 삭제할까요?",

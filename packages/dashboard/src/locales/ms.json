@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Segarkan senarai penyedia",
-        "failed": "Senarai model penyedia tidak tersedia: {{reason}}. Kehadiran di penyedia tidak disahkan.",
-        "unsupported": "Penyedia ini tiada senarai model yang Routerly boleh baca: kehadiran di penyedia tidak dapat disahkan.",
-        "syncSkipped": "Senarai penyedia tidak dapat dibaca ({{reason}}): tiada perubahan dibuat."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Preset Model",
         "customModelOption": "— nama model khusus —",
         "customModelPlaceholder": "mis. model-fine-tuned-saya",
-        "upstreamLoading": "Memuat model sambungan ini…",
-        "upstreamSelectPlaceholder": "Pilih model sambungan",
-        "upstreamRegistered": "sudah didaftarkan",
-        "upstreamEmpty": "Sumber tiada model: taip nama model.",
-        "upstreamError": "Tidak dapat menyenaraikan model sambungan ini: {{message}}",
-        "upstreamRetry": "Cuba semula",
         "upstreamPriceNote": "Model tanpa harga diterbitkan (seperti alias) boleh didaftarkan dengan harga 0: kosnya tidak dikesan."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Ditawarkan, belum ditambah",
-        "usedBy": "Digunakan oleh: {{routers}}"
+        "usedBy": "Digunakan oleh: {{routers}}",
+        "byTest": "dikesan oleh ujian"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Hanya Responses API"
       },
       "unusable": "Tidak boleh digunakan oleh router: {{kind}}",
-      "unusableBadge": "Tidak boleh digunakan",
-      "offeredNote": "Dalam katalog",
-      "notInCatalog": "Tidak dalam katalog: harga mesti dimasukkan",
-      "addFromForm": "Tambah dari borang",
       "columns": {
         "kind": "Jenis",
         "lastTest": "Ujian terakhir",
@@ -2751,10 +2735,8 @@
         "verifyDone": "Pemeriksaan pematuhan selesai: {{ok}} berjaya, {{failed}} gagal.",
         "verifyNone": "Pemeriksaan pematuhan hanya dijalankan pada model Chat: tiada yang dipilih.",
         "removeConfirm": "Buang {{count}} model terpilih? Router yang menggunakannya akan kehilangan akses kepada model tersebut.",
-        "add": "Tambah",
-        "addDone": "Ditambah {{added}}, diabaikan {{skipped}}.",
-        "addFailed": "Gagal menambah model",
-        "formOnly": "model yang tidak dalam katalog ditambah melalui borang"
+        "testMarked": "Dinyahaktifkan oleh ujian: {{count}}.",
+        "testEndpoint": "Semua model {{connection}} menjawab 404: semak endpoint sambungan."
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" digunakan di sini. Keluarkan juga dari sini dan padam?",

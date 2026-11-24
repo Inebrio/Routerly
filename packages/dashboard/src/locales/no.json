@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Oppdater leverandørliste",
-        "failed": "Leverandørens modelliste er ikke tilgjengelig: {{reason}}. Tilstedeværelse hos leverandøren er ikke verifisert.",
-        "unsupported": "Denne leverandøren har ingen modelliste Routerly kan lese: tilstedeværelse hos leverandøren kan ikke verifiseres.",
-        "syncSkipped": "Leverandørlisten kunne ikke leses ({{reason}}): ingenting ble endret."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Modellforhåndsinnstilling",
         "customModelOption": "- egendefinert modellnavn -",
         "customModelPlaceholder": "f.eks. min-finjustert-modell",
-        "upstreamLoading": "Laster modellene til denne forbindelsen…",
-        "upstreamSelectPlaceholder": "Velg en modell fra forbindelsen",
-        "upstreamRegistered": "allerede registrert",
-        "upstreamEmpty": "Tilkoblingen har ingen modeller: skriv inn modellnavnet.",
-        "upstreamError": "Kunne ikke liste modellene til denne forbindelsen: {{message}}",
-        "upstreamRetry": "Prøv igjen",
         "upstreamPriceNote": "Modeller uten publisert pris (som aliaser) kan registreres med prisen 0: deres kostnad spores da ikke."
       },
       "connection": {
@@ -2671,8 +2659,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Tilgjengelig, ikke lagt til",
-        "usedBy": "Brukes av: {{routers}}"
+        "usedBy": "Brukes av: {{routers}}",
+        "byTest": "oppdaget av testen"
       },
       "state": {
         "enable": "Enable",
@@ -2717,10 +2705,6 @@
         "responses_only": "Kun Responses API"
       },
       "unusable": "Kan ikke brukes av rutere: {{kind}}",
-      "unusableBadge": "Ikke brukbar",
-      "offeredNote": "I katalogen",
-      "notInCatalog": "Ikke i katalogen: prisen må legges inn",
-      "addFromForm": "Legg til fra skjema",
       "columns": {
         "kind": "Type",
         "lastTest": "Siste test",
@@ -2751,10 +2735,8 @@
         "verifyDone": "Samsvarssjekk fullført: {{ok}} vellykket, {{failed}} feilet.",
         "verifyNone": "Samsvarssjekken kjører bare på Chat-modeller: ingen er valgt.",
         "removeConfirm": "Fjern de {{count}} valgte modellene? Rutere som bruker dem mister dem.",
-        "add": "Legg til",
-        "addDone": "Lagt til {{added}}, hoppet over {{skipped}}.",
-        "addFailed": "Å legge til modellene mislyktes",
-        "formOnly": "Modeller som ikke er i katalogen legges til via skjemaet"
+        "testMarked": "Deaktivert av testen: {{count}}.",
+        "testEndpoint": "Alle modeller i {{connection}} svarer 404: sjekk endepunktet til tilkoblingen."
       },
       "remove": {
         "inUseOne": "Modellen \"{{id}}\" brukes her. Fjerne den også herfra og slette den?",
