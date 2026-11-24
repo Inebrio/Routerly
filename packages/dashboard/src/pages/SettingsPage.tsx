@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Save, Plus, Trash2, ChevronDown, ChevronRight, ChevronUp, Globe, BarChart2, GitBranch, Activity, TrendingUp, Database, Webhook, Dog, Copy, Check, Shield, Lock, AlertTriangle, CheckCircle2, ShieldOff } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
+import { SectionTabs } from '../components/SectionTabs';
 import { getSettings, updateSettings, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, getIntegrations, createIntegration, updateIntegration, deleteIntegration, testIntegration, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
 import { isValidUpdateChannel } from '@routerly/shared';
@@ -1845,32 +1846,11 @@ export function SettingsPage() {
   const { t } = useTranslation();
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <h1>{t('settings.title')}</h1>
         <p>{t('settings.subtitle')}</p>
 
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 16 }}>
-          {TABS.map(tab => (
-            <NavLink
-              key={tab.path}
-              to={tab.path}
-              style={({ isActive }) => ({
-                padding: '0 4px 12px',
-                display: 'flex',
-                alignItems: 'center',
-                fontSize: '0.9rem',
-                fontWeight: 500,
-                color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
-                borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',
-                textDecoration: 'none',
-                transition: 'all 0.2s',
-                marginBottom: -1,
-              })}
-            >
-              {t(tab.labelKey)}
-            </NavLink>
-          ))}
-        </div>
+        <SectionTabs label={t('settings.title')} tabs={TABS.map(tab => ({ to: tab.path, label: t(tab.labelKey) }))} />
       </div>
 
       <div className="page-body" style={{ paddingTop: 32 }}>

@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connexion",
-          "routing": "routage",
-          "recipients": "destinataires"
+          "connection": "Connexion",
+          "routing": "Routage",
+          "recipients": "Destinataires"
         },
         "sections": {
           "channelSettings": "Paramètres du canal",

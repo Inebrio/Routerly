@@ -1231,10 +1231,13 @@ td .badge {
   border-bottom: 1px solid #E2E8F0;
 }
 [data-theme="light"] .page-header p { font-size: 14px; color: #64748B; }
+/* A header with tabs draws no line of its own: the tab row owns the single line. */
+[data-theme="light"] .page-header:has(.section-tabs) { padding-bottom: 0; border-bottom: none; }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header { padding-bottom: 20px; border-bottom: 1px solid #E2E8F0; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header p { font-size: 14px; color: #64748B; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header:has(.section-tabs) { padding-bottom: 0; border-bottom: none; }
 }
 
 /* ─── Tables (light) — fix testo visibilità ──────────────────────────────── */
@@ -1553,14 +1556,31 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .capability-row .segmented-item { min-width: 104px; text-align: center; }
 .segmented-item.is-unset, .segmented-item.is-no { background: var(--bg-elevated); color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--text-muted); font-weight: 600; }
 
+/* Row actions stay in a real table cell so the row border and hover run to the last column. */
+.cell-actions { text-align: end; white-space: nowrap; }
+.cell-actions > * { vertical-align: middle; }
+.cell-actions > * + * { margin-inline-start: 6px; }
+
 /* ── Tab hierarchy (ROUT-860): page title > section tabs (strong) > sub-tabs (quiet) ── */
 .section-tabs {
-  display: flex; gap: 28px; margin-top: 16px; border-bottom: 1px solid var(--border);
-  overflow-x: auto; white-space: nowrap; scrollbar-width: thin;
+  display: flex; gap: 28px; margin-top: 16px; box-shadow: inset 0 -1px 0 var(--border);
+  overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
+/* No system scrollbar on tab rows (useTabRowScroll keeps them reachable); fade marks the side with more tabs. */
+.section-tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
+.section-tabs[data-more-start], .section-tabs[data-more-end], .sub-tabs[data-more-start], .sub-tabs[data-more-end] {
+  -webkit-mask-image: linear-gradient(var(--fade-dir, to right), transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%), linear-gradient(#000, #000);
+  mask-image: linear-gradient(var(--fade-dir, to right), transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% 100%, 100% 1px; mask-size: 100% 100%, 100% 1px;
+  -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.section-tabs[data-more-start], .sub-tabs[data-more-start] { --fade-start: 32px; }
+.section-tabs[data-more-end], .sub-tabs[data-more-end] { --fade-end: 32px; }
+[dir="rtl"] .section-tabs, [dir="rtl"] .sub-tabs { --fade-dir: to left; }
 .section-tab {
   display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-  padding: 0 2px 12px; margin-bottom: -1px; text-decoration: none;
+  padding: 0 2px 12px; text-decoration: none;
   font-size: 1.125rem; font-weight: 600; color: var(--text-secondary);
   border-bottom: 3px solid transparent; transition: color 0.15s;
 }
@@ -1570,7 +1590,7 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .section-tab.disabled:hover { color: var(--text-muted); }
 .sub-tabs {
   display: inline-flex; gap: 2px; margin: 16px 0 0; padding: 3px; max-width: 100%;
-  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; white-space: nowrap;
+  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
 .sub-tab {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;

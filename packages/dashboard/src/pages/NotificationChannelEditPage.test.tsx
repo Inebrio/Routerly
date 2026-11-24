@@ -155,9 +155,9 @@ describe('NotificationChannelEditPage — form rendering', () => {
 
   it('shows 3 form tabs', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'connection' }));
-    expect(screen.getByRole('button', { name: 'routing' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'recipients' })).toBeTruthy();
+    await waitFor(() => screen.getByRole('tab', { name: 'Connection' }));
+    expect(screen.getByRole('tab', { name: 'Routing' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Recipients' })).toBeTruthy();
   });
 
   it('shows connection tab by default with ChannelEditFields', async () => {
@@ -167,15 +167,15 @@ describe('NotificationChannelEditPage — form rendering', () => {
 
   it('switches to routing tab', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'routing' }));
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     expect(screen.getByTestId('routing-edit-fields')).toBeTruthy();
   });
 
   it('switches to recipients tab', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     expect(screen.getByTestId('recipients-edit-fields')).toBeTruthy();
   });
 
@@ -285,8 +285,8 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('deletes empty events array on submit (lines 79-80)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'routing' }));
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     await userEvent.click(screen.getByTestId('set-events-empty'));
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
@@ -296,8 +296,8 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('keeps non-empty events array (line 79 branch not taken)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'routing' }));
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     await userEvent.click(screen.getByTestId('set-events-full'));
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
@@ -307,8 +307,8 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('sends targets: null when all inner arrays empty (clears recipients)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-empty'));
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
@@ -318,8 +318,8 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('keeps targets when roles non-empty (lines 85, 88)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-full'));
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
@@ -329,8 +329,8 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('keeps targets when permissions non-empty (line 86)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-permissions'));
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
@@ -340,8 +340,8 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('keeps targets when users non-empty (line 87)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-users'));
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());

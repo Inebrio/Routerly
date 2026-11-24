@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "anslutning",
-          "routing": "routning",
-          "recipients": "mottagare"
+          "connection": "Anslutning",
+          "routing": "Routning",
+          "recipients": "Mottagare"
         },
         "sections": {
           "channelSettings": "Kanalinställningar",

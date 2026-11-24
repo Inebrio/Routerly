@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "връзка",
-          "routing": "маршрутизиране",
-          "recipients": "получатели"
+          "connection": "Връзка",
+          "routing": "Маршрутизиране",
+          "recipients": "Получатели"
         },
         "sections": {
           "channelSettings": "Настройки на канала",

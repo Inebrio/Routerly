@@ -101,6 +101,15 @@ describe('RoutersPage — loaded state', () => {
     await waitFor(() => expect(screen.queryByText('Alpha')).not.toBeNull());
   });
 
+  it('keeps the actions in a real table cell so the row line runs to the end', async () => {
+    mockGetRouters.mockResolvedValue([makeRouter({ id: 'p1', name: 'Alpha' })]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('Alpha')).not.toBeNull());
+    const cell = document.querySelector('td.cell-actions') as HTMLElement;
+    expect(cell).not.toBeNull();
+    expect(cell.style.display).toBe('');
+  });
+
   it('shows singular "1 router" in toolbar', async () => {
     mockGetRouters.mockResolvedValue([makeRouter()]);
     renderPage();

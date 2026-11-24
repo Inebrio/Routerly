@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "연결",
+          "routing": "라우팅",
+          "recipients": "수신자"
         },
         "sections": {
           "channelSettings": "채널 설정",

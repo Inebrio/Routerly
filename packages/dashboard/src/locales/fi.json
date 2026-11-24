@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "yhteys",
-          "routing": "reititys",
-          "recipients": "vastaanottajat"
+          "connection": "Yhteys",
+          "routing": "Reititys",
+          "recipients": "Vastaanottajat"
         },
         "sections": {
           "channelSettings": "Kanavan asetukset",

@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "Koneksyon",
+          "routing": "Pagruruta",
+          "recipients": "Mga tatanggap"
         },
         "sections": {
           "channelSettings": "Mga Setting ng Channel",

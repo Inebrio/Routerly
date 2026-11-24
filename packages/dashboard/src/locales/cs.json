@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "připojení",
-          "routing": "směrování",
-          "recipients": "příjemci"
+          "connection": "Připojení",
+          "routing": "Směrování",
+          "recipients": "Příjemci"
         },
         "sections": {
           "channelSettings": "Nastavení kanálu",

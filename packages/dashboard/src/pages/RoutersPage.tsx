@@ -58,7 +58,7 @@ export function RoutersPage() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <h1>{t('routers.list.title')}</h1>
         <p>{t('routers.list.subtitle')}</p>
         <RouterSectionTabs />
@@ -112,7 +112,7 @@ export function RoutersPage() {
                     <td style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
                       {p.models.map(m => m.modelId).join(', ')}
                     </td>
-                    <td style={{ display: 'flex', gap: 6 }} onClick={e => e.stopPropagation()}>
+                    <td className="cell-actions" onClick={e => e.stopPropagation()}>
                       {/* The row opens the router Dashboard; the pencil goes straight to the settings form. */}
                       <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/${p.id}/general`)} title={t('routers.list.editRouter')}>
                         <Pencil size={15} />
