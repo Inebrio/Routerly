@@ -3206,10 +3206,6 @@
       "placeholderB": "A सारखेच",
       "unknownToken": "अज्ञात टोकन"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "टोकन पेस्ट करा"
-    },
     "presets": {
       "button": "Presets",
       "panelTitle": "Presets",

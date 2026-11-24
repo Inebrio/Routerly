@@ -3206,10 +3206,6 @@
       "placeholderB": "samme som A",
       "unknownToken": "Ukjent token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Lim inn et token"
-    },
     "presets": {
       "button": "Forhåndsinnstillinger",
       "panelTitle": "Forhåndsinnstillinger",

@@ -214,10 +214,6 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Usage list — `timeline.pagination.total` ("N requests") was English text in locales other than `en` (found by ROUT-855). Status: fixed by ROUT-855 (return 2): translated in all 41 locales together with `common.pagination.previous`/`next`; `languages.test.ts` guards it.
 - CLI — no live view of requests in progress (the dashboard has it: `GET /api/traces/:id` now says `open`, `GET /api/traces/stream`). Status: open (parity follow-up of ROUT-855).
 
-## Added by ROUT-589 (Playground router selector, 22/11/2026)
-- i18n — `locales/ta.json` (Tamil) contains Hindi (Devanagari) text in many keys, e.g. `playground.token.unknownToken` = "अज्ञात टोकन"; about 7,500 Devanagari characters in the file. Good looks like: Tamil script throughout. Where: `packages/dashboard/src/locales/ta.json`. Status: open.
-- Playground toolbar — the token inputs and match badges in `TestPage.tsx` still use inline layout styles and literal colours (`#10b981`, `#f59e0b`); only the router select moved to the shared `.form-input--compact`. Good looks like: the token inputs adopt `.form-input--compact` and the badges use status variables. Status: open.
-
 ## Added by ROUT-863 (empty states, 23/11/2026)
 - Dashboard — `EmptyState` is adopted by the router Dashboard tab and the Overview only. The empty lists (Routers, Connections, Experiments) and `ExperimentMetricsTab` still use a bare `.empty-state` icon and one line, with no explanation of what the page is or a creation button. Where: `RoutersPage.tsx`, `ConnectionsPage.tsx`, `ExperimentsPage.tsx`, `pages/experiments/ExperimentMetricsTab.tsx`. Status: open (Spend groups adopted it in ROUT-868, 23/11/2026).
 - Dashboard — the router Dashboard tab default period is `{ from: '', to: '', label: 'This month' }`: the picker says "This month" but the request has no bounds, so the page shows all time. Where: `RouterDashboardTab.tsx` (`useFilterState` default). Status: open (not changed here: it changes what every router opens on).

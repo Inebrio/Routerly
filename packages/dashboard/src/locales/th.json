@@ -3206,10 +3206,6 @@
       "placeholderB": "เดียวกับ A",
       "unknownToken": "โทเค็นที่ไม่รู้จัก"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "วางโทเค็น"
-    },
     "presets": {
       "button": "พรีเซ็ต",
       "panelTitle": "พรีเซ็ต",

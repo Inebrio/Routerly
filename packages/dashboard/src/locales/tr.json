@@ -3206,10 +3206,6 @@
       "placeholderB": "A ile aynı",
       "unknownToken": "Bilinmeyen jeton"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Bir jeton yapıştırın"
-    },
     "presets": {
       "button": "Ön Ayarlar",
       "panelTitle": "Ön Ayarlar",

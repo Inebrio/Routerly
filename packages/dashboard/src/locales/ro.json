@@ -3206,10 +3206,6 @@
       "placeholderB": "același ca A",
       "unknownToken": "Token necunoscut"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Lipiți un token"
-    },
     "presets": {
       "button": "Preseturi",
       "panelTitle": "Preseturi",

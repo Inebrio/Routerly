@@ -3206,10 +3206,6 @@
       "placeholderB": "kapareho ng A",
       "unknownToken": "Hindi kilalang token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Mag-paste ng token"
-    },
     "presets": {
       "button": "Mga Preset",
       "panelTitle": "Mga Preset",

@@ -3206,10 +3206,6 @@
       "placeholderB": "zelfde als A",
       "unknownToken": "Onbekend token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Plak een token"
-    },
     "presets": {
       "button": "Voorinstellingen",
       "panelTitle": "Voorinstellingen",

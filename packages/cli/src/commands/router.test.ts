@@ -4774,21 +4774,6 @@ describe('pii add --mode', () => {
   });
 });
 
-describe('router chat (ROUT-589)', () => {
-  it('posts to the playground proxy and prints the answer, never handling a token', async () => {
-    mockApi.mockImplementation(async (method: string, path: string) => {
-      if (path === '/api/routers') return [{ id: 'r1', name: 'my-api', models: [{ modelId: 'openai/gpt-4o' }] }];
-      return { choices: [{ message: { content: 'hello there' } }] };
-    });
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    await makeCmd().parseAsync(['node', 'x', 'chat', 'my-api', 'hi']);
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/routers/r1/playground/chat/completions',
-      { model: 'openai/gpt-4o', messages: [{ role: 'user', content: 'hi' }], stream: false });
-    expect(log).toHaveBeenCalledWith('hello there');
-    log.mockRestore();
-  });
-});
-
 // ─── router rewrite (ROUT-562) ───────────────────────────────────────────────
 
 describe('router rewrite', () => {

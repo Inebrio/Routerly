@@ -3206,10 +3206,6 @@
       "placeholderB": "与A相同",
       "unknownToken": "未知令牌"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "粘贴令牌"
-    },
     "presets": {
       "button": "预设",
       "panelTitle": "预设",

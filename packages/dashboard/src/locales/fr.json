@@ -3206,10 +3206,6 @@
       "placeholderB": "identique à A",
       "unknownToken": "Jeton inconnu"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Coller un jeton"
-    },
     "presets": {
       "button": "Préréglages",
       "panelTitle": "Préréglages",

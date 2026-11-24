@@ -3206,10 +3206,6 @@
       "placeholderB": "giống như A",
       "unknownToken": "Token chưa biết"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Dán token"
-    },
     "presets": {
       "button": "Cài sẵn",
       "panelTitle": "Cài sẵn",

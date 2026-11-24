@@ -3206,10 +3206,6 @@
       "placeholderB": "samma som A",
       "unknownToken": "Okänd token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Klistra in en token"
-    },
     "presets": {
       "button": "Preset",
       "panelTitle": "Preset",
