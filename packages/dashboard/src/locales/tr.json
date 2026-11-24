@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Etkin: {{count}}",
+        "enabled_other": "Etkin: {{count}}",
+        "newToEnable": "Etkinleştirilecek yeni: {{count}}",
+        "newToEnable_other": "Etkinleştirilecek yeni: {{count}}"
       },
       "sync": {
         "done": "{{label}} eşitlendi: {{added}} eklendi, {{unavailable}} kullanılamıyor, {{restored}} geri yüklenmiş, {{skipped}} atlanmış.",
         "catalogUnavailable": "{{label}}: katalog şu anda mevcut değil, değişiklik yapılmadı.",
         "failed": "Katalog senkronizasyonu başarısız oldu"
       },
-      "disableConfirm": "\"{{label}}\" bağlantısı devre dışı bırakılsın mı? Tüm modelleri, tekrar etkinleştirilene kadar yönlendiriciler ve geçit tarafından kullanılmaz. Modeller, kimlik bilgileri ve ayarlar saklanır. Başka aday modeli olmayan yönlendiriciler hata ile yanıt verir."
+      "disableConfirm": "\"{{label}}\" bağlantısı devre dışı bırakılsın mı? Tüm modelleri, tekrar etkinleştirilene kadar yönlendiriciler ve geçit tarafından kullanılmaz. Modeller, kimlik bilgileri ve ayarlar saklanır. Başka aday modeli olmayan yönlendiriciler hata ile yanıt verir.",
+      "columns": {
+        "modelsHint": "Toplam model sayısı, kaçının etkin olduğu ve kaç yeni modelin etkinleştirilmeyi beklediği.",
+        "usageHint": "Bu bağlantının modellerinin geçerli ayın başından beri aldığı istekler."
+      }
     },
     "form": {
       "backToConnections": "Bağlantılara Geri Dön",

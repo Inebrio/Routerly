@@ -2186,14 +2186,22 @@
         "new": "{{count}} nuovo",
         "new_other": "{{count}} nuovi",
         "unavailable": "{{count}} non disponibile",
-        "unavailable_other": "{{count}} non disponibili"
+        "unavailable_other": "{{count}} non disponibili",
+        "enabled": "{{count}} abilitato",
+        "enabled_other": "{{count}} abilitati",
+        "newToEnable": "{{count}} nuovo da abilitare",
+        "newToEnable_other": "{{count}} nuovi da abilitare"
       },
       "sync": {
         "done": "{{label}} sincronizzata: {{added}} aggiunti, {{unavailable}} non disponibili, {{restored}} ripristinati, {{skipped}} saltati.",
         "catalogUnavailable": "{{label}}: il catalogo non è disponibile al momento, nulla è cambiato.",
         "failed": "Sincronizzazione col catalogo non riuscita"
       },
-      "disableConfirm": "Disabilitare la connessione \"{{label}}\"? Tutti i suoi modelli non saranno più usati da router e gateway finché non la riabiliti. Modelli, credenziali e impostazioni restano. I router senza altri candidati risponderanno con un errore."
+      "disableConfirm": "Disabilitare la connessione \"{{label}}\"? Tutti i suoi modelli non saranno più usati da router e gateway finché non la riabiliti. Modelli, credenziali e impostazioni restano. I router senza altri candidati risponderanno con un errore.",
+      "columns": {
+        "modelsHint": "Modelli totali, quanti abilitati e quanti nuovi in attesa di essere abilitati.",
+        "usageHint": "Chiamate ricevute dai modelli di questa connessione dal primo del mese corrente."
+      }
     },
     "form": {
       "backToConnections": "Torna alle connessioni",

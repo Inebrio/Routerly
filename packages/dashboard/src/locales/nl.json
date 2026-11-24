@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Ingeschakeld: {{count}}",
+        "enabled_other": "Ingeschakeld: {{count}}",
+        "newToEnable": "Nieuw in te schakelen: {{count}}",
+        "newToEnable_other": "Nieuw in te schakelen: {{count}}"
       },
       "sync": {
         "done": "{{label}} gesynchroniseerd: {{added}} toegevoegd, {{unavailable}} niet beschikbaar, {{restored}} hersteld, {{skipped}} overgeslagen.",
         "catalogUnavailable": "{{label}}: de catalogus is momenteel niet beschikbaar, er is niets veranderd.",
         "failed": "Catalogussynchronisatie mislukt"
       },
-      "disableConfirm": "Verbinding \"{{label}}\" uitschakelen? Al zijn modellen worden niet meer gebruikt door routers en de gateway totdat je het opnieuw inschakelt. Modellen, inloggegevens en instellingen blijven behouden. Routers zonder andere kandidaat zullen met een fout antwoorden."
+      "disableConfirm": "Verbinding \"{{label}}\" uitschakelen? Al zijn modellen worden niet meer gebruikt door routers en de gateway totdat je het opnieuw inschakelt. Modellen, inloggegevens en instellingen blijven behouden. Routers zonder andere kandidaat zullen met een fout antwoorden.",
+      "columns": {
+        "modelsHint": "Totaal aantal modellen, hoeveel er zijn ingeschakeld en hoeveel nieuwe op inschakeling wachten.",
+        "usageHint": "Verzoeken aan de modellen van deze verbinding sinds het begin van de huidige maand."
+      }
     },
     "form": {
       "backToConnections": "Terug naar verbindingen",

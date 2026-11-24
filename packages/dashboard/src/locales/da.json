@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Aktiveret: {{count}}",
+        "enabled_other": "Aktiveret: {{count}}",
+        "newToEnable": "Nye til aktivering: {{count}}",
+        "newToEnable_other": "Nye til aktivering: {{count}}"
       },
       "sync": {
         "done": "{{label}} synkroniseret: {{added}} tilføjet, {{unavailable}} utilgængelig, {{restored}} gendannet, {{skipped}} sprunget over.",
         "catalogUnavailable": "{{label}}: kataloget er ikke tilgængeligt lige nu, intet ændret.",
         "failed": "Katalogsynkronisering mislykkedes"
       },
-      "disableConfirm": "Deaktiver forbindelse \"{{label}}\"? Alle dens modeller stopper med at blive brugt af routere og gateway, indtil du aktiverer den igen. Modeller, legitimationsoplysninger og indstillinger bevares. Routere uden andre kandidater svarer med en fejl."
+      "disableConfirm": "Deaktiver forbindelse \"{{label}}\"? Alle dens modeller stopper med at blive brugt af routere og gateway, indtil du aktiverer den igen. Modeller, legitimationsoplysninger og indstillinger bevares. Routere uden andre kandidater svarer med en fejl.",
+      "columns": {
+        "modelsHint": "Modeller i alt, hvor mange der er aktiveret, og hvor mange nye der venter på aktivering.",
+        "usageHint": "Kald modtaget af denne forbindelses modeller siden starten af den aktuelle måned."
+      }
     },
     "form": {
       "backToConnections": "Tilbage til forbindelser",

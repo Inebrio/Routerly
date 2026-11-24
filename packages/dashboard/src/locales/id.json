@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Diaktifkan: {{count}}",
+        "enabled_other": "Diaktifkan: {{count}}",
+        "newToEnable": "Baru untuk diaktifkan: {{count}}",
+        "newToEnable_other": "Baru untuk diaktifkan: {{count}}"
       },
       "sync": {
         "done": "{{label}} disinkronkan: {{added}} ditambahkan, {{unavailable}} tidak tersedia, {{restored}} dipulihkan, {{skipped}} dilewati.",
         "catalogUnavailable": "{{label}}: katalog tidak tersedia saat ini, tidak ada yang berubah.",
         "failed": "Sinkronisasi katalog gagal"
       },
-      "disableConfirm": "Nonaktifkan koneksi \"{{label}}\"? Semua modelnya berhenti digunakan oleh router dan gateway sampai Anda mengaktifkannya kembali. Model, kredensial, dan pengaturan tetap disimpan. Router tanpa kandidat lain akan menjawab dengan kesalahan."
+      "disableConfirm": "Nonaktifkan koneksi \"{{label}}\"? Semua modelnya berhenti digunakan oleh router dan gateway sampai Anda mengaktifkannya kembali. Model, kredensial, dan pengaturan tetap disimpan. Router tanpa kandidat lain akan menjawab dengan kesalahan.",
+      "columns": {
+        "modelsHint": "Total model, berapa yang aktif, dan berapa yang baru menunggu diaktifkan.",
+        "usageHint": "Permintaan yang diterima model koneksi ini sejak awal bulan berjalan."
+      }
     },
     "form": {
       "backToConnections": "Kembali ke Koneksi",

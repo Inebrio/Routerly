@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Käytössä: {{count}}",
+        "enabled_other": "Käytössä: {{count}}",
+        "newToEnable": "Uusia käyttöönotettavia: {{count}}",
+        "newToEnable_other": "Uusia käyttöönotettavia: {{count}}"
       },
       "sync": {
         "done": "{{label}} synkronoitu: {{added}} lisätty, {{unavailable}} ei saatavilla, {{restored}} palautettu, {{skipped}} ohitettu.",
         "catalogUnavailable": "{{label}}: katalogi ei ole tällä hetkellä saatavilla, mitään ei muutettu.",
         "failed": "Katalogin synkronointi epäonnistui"
       },
-      "disableConfirm": "Poistetaanko yhteys \"{{label}}\" käytöstä? Kaikki sen mallit lakkaavat olemasta käytössä reitittimissä ja portissa, kunnes otat sen uudelleen käyttöön. Mallit, tunnistetiedot ja asetukset säilyvät. Reitittimet ilman muita vaihtoehtoja vastaavat virheellä."
+      "disableConfirm": "Poistetaanko yhteys \"{{label}}\" käytöstä? Kaikki sen mallit lakkaavat olemasta käytössä reitittimissä ja portissa, kunnes otat sen uudelleen käyttöön. Mallit, tunnistetiedot ja asetukset säilyvät. Reitittimet ilman muita vaihtoehtoja vastaavat virheellä.",
+      "columns": {
+        "modelsHint": "Malleja yhteensä, montako on käytössä ja montako uutta odottaa käyttöönottoa.",
+        "usageHint": "Tämän yhteyden mallien vastaanottamat pyynnöt kuluvan kuukauden alusta."
+      }
     },
     "form": {
       "backToConnections": "Takaisin yhteyksiin",

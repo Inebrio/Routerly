@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Activate: {{count}}",
+        "enabled_other": "Activate: {{count}}",
+        "newToEnable": "Noi de activat: {{count}}",
+        "newToEnable_other": "Noi de activat: {{count}}"
       },
       "sync": {
         "done": "{{label}} sincronizat: {{added}} adăugate, {{unavailable}} indisponibile, {{restored}} restaurate, {{skipped}} sărite.",
         "catalogUnavailable": "{{label}}: catalogul nu este disponibil momentan, nimic nu s-a schimbat.",
         "failed": "Sincronizare catalog eșuată"
       },
-      "disableConfirm": "Dezactivezi conexiunea \"{{label}}\"? Toate modelele sale nu vor mai fi folosite de routere și gateway până când o vei activa din nou. Modelele, acreditările și setările sunt păstrate. Routerele fără alți candidați vor răspunde cu o eroare."
+      "disableConfirm": "Dezactivezi conexiunea \"{{label}}\"? Toate modelele sale nu vor mai fi folosite de routere și gateway până când o vei activa din nou. Modelele, acreditările și setările sunt păstrate. Routerele fără alți candidați vor răspunde cu o eroare.",
+      "columns": {
+        "modelsHint": "Numărul total de modele, câte sunt activate și câte noi așteaptă activarea.",
+        "usageHint": "Cereri primite de modelele acestei conexiuni de la începutul lunii curente."
+      }
     },
     "form": {
       "backToConnections": "Înapoi la conexiuni",
