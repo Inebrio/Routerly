@@ -3238,10 +3238,6 @@
       "placeholderB": "come A",
       "unknownToken": "Token non riconosciuto"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Incolla un token"
-    },
     "presets": {
       "button": "Template",
       "panelTitle": "Template",

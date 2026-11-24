@@ -3238,10 +3238,6 @@
       "placeholderB": "samme som A",
       "unknownToken": "Ukendt token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Indsæt et token"
-    },
     "presets": {
       "button": "Forudindstillinger",
       "panelTitle": "Forudindstillinger",

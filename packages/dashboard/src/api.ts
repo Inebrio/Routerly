@@ -6,7 +6,7 @@ export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason,
 
 const BASE = '/api';
 
-export function authHeaders(): Record<string, string> {
+function authHeaders(): Record<string, string> {
   const token = localStorage.getItem('lr_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -1179,9 +1179,6 @@ export const createPlaygroundPreset = (routerId: string, data: { name: string; s
 
 export const deletePlaygroundPreset = (routerId: string, presetId: string) =>
   request<void>(`/routers/${routerId}/playground-presets/${presetId}`, { method: 'DELETE' });
-
-/** Playground chat of a router: the service adds the router's token, the browser never sees it (ROUT-589). */
-export const playgroundChatUrl = (routerId: string) => `${BASE}/routers/${encodeURIComponent(routerId)}/playground/chat/completions`;
 
 // ── Audit ─────────────────────────────────────────────────────────────────────
 

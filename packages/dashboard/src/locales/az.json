@@ -3238,10 +3238,6 @@
       "placeholderB": "A ilə eyni",
       "unknownToken": "Naməlum token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Token yapışdırın"
-    },
     "presets": {
       "button": "Şablonlar",
       "panelTitle": "Şablonlar",

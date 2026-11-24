@@ -3238,10 +3238,6 @@
       "placeholderB": "Aと同じ",
       "unknownToken": "不明なトークン"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "トークンを貼り付け"
-    },
     "presets": {
       "button": "プリセット",
       "panelTitle": "プリセット",

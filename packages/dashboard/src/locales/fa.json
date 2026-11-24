@@ -3238,10 +3238,6 @@
       "placeholderB": "مانند A",
       "unknownToken": "توکن ناشناخته"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "یک توکن جای‌گذاری کنید"
-    },
     "presets": {
       "button": "پیش‌تنظیم‌ها",
       "panelTitle": "پیش‌تنظیم‌ها",

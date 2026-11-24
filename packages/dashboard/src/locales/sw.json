@@ -3238,10 +3238,6 @@
       "placeholderB": "sawa na A",
       "unknownToken": "Ishara yasiyojulikana"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Bandika ishara"
-    },
     "presets": {
       "button": "Kuanzisha",
       "panelTitle": "Kuanzisha",

@@ -3238,10 +3238,6 @@
       "placeholderB": "ugyanaz mint A",
       "unknownToken": "Ismeretlen token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Token beillesztése"
-    },
     "presets": {
       "button": "Előbeállítások",
       "panelTitle": "Előbeállítások",

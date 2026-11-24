@@ -3238,10 +3238,6 @@
       "placeholderB": "те саме, що й A",
       "unknownToken": "Невідомий токен"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Вставте токен"
-    },
     "presets": {
       "button": "Попередні налаштування",
       "panelTitle": "Попередні налаштування",
