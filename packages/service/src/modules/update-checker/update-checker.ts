@@ -11,10 +11,11 @@
  */
 
 import { request as httpsRequest } from 'node:https';
-import type { UpdateInfo, AvailableReleases } from '@routerly/shared';
+import type { UpdateInfo, AvailableReleases, UpdateErrorCode } from '@routerly/shared';
 import {
   normalizeUpdateChannel,
   UPDATE_CHANNELS,
+  isValidUpdateChannel,
 } from '@routerly/shared';
 import { readConfig, writeConfig, type UpdateAnnouncement } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
@@ -23,6 +24,7 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 const GITHUB_OWNER = 'Inebrio';
 const GITHUB_REPO  = 'Routerly';
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const RELEASES_TTL_MS = 10 * 60 * 1000;
 
 // ─── Semver comparison (no external deps) ─────────────────────────────────────
 
@@ -72,6 +74,11 @@ interface GithubRelease {
   draft: boolean;
 }
 
+/** GitHub answered with a non-200 status, or did not answer at all (`status` undefined). */
+class GithubError extends Error {
+  constructor(message: string, readonly status?: number, readonly rateLimited = false) { super(message); }
+}
+
 function githubGet<T>(path: string, failure: (status: number | undefined) => string): Promise<T> {
   return new Promise((resolve, reject) => {
     const options = {
@@ -94,13 +101,14 @@ function githubGet<T>(path: string, failure: (status: number | undefined) => str
             resolve(JSON.parse(Buffer.concat(chunks).toString('utf-8')) as T);
           } catch (e) { reject(e); }
         } else {
-          reject(new Error(failure(res.statusCode)));
+          const limited = res.statusCode === 429 || (res.statusCode === 403 && res.headers['x-ratelimit-remaining'] === '0');
+          reject(new GithubError(failure(res.statusCode), res.statusCode, limited));
         }
       });
     });
 
     req.on('error', reject);
-    req.on('timeout', () => { req.destroy(); reject(new Error('GitHub API request timed out')); });
+    req.on('timeout', () => { req.destroy(); reject(new GithubError('GitHub API request timed out')); });
     req.end();
   });
 }
@@ -156,12 +164,21 @@ async function fetchRelease(channel: string): Promise<GithubRelease> {
   }
 }
 
-/** One clear message per failure kind: missing channel pointer (GitHub answers 404 or 403 alike) vs GitHub unreachable. */
+/** Failure kind: GitHub limit (429, or 403 with no quota left), channel without release (404/403), anything else is network. */
+export function classifyCheckError(err: unknown): UpdateErrorCode {
+  if (err instanceof GithubError) {
+    if (err.rateLimited) return 'rate_limited';
+    if (err.status === 404 || err.status === 403) return 'channel_not_found';
+  }
+  return 'network';
+}
+
+/** English message per failure kind (logs, CLI --json). Clients show their own translation of the code. */
 export function describeCheckError(err: unknown, channel: string): string {
-  const msg = err instanceof Error ? err.message : String(err);
-  if (/returned (403|404)\b/.test(msg)) return `No release is published for channel "${channel}" yet (GitHub answered ${/returned (\d+)/.exec(msg)![1]}).`;
-  if (/^GitHub API (returned|request timed out)/.test(msg)) return msg;
-  return `Cannot reach GitHub (${GITHUB_API_HOST}): ${msg}`;
+  const code = classifyCheckError(err);
+  if (code === 'rate_limited') return 'GitHub rate limit reached: try again later.';
+  if (code === 'channel_not_found') return `No release is published for channel "${channel}" yet.`;
+  return 'Cannot reach GitHub: check the network connection and try again.';
 }
 
 // ─── Singleton ────────────────────────────────────────────────────────────────
@@ -212,6 +229,12 @@ export class UpdateChecker {
   async check(): Promise<UpdateInfo> {
     const channel = this._channel;
     if (!this._enabled) return this.disabledInfo();
+    // Local builds / legacy values (e.g. "custom") follow no release channel: nothing to ask GitHub.
+    if (!isValidUpdateChannel(channel)) {
+      const none: UpdateInfo = { ...this.disabledInfo(), checkedAt: new Date().toISOString(), status: 'no_channel' };
+      this._result = none;
+      return none;
+    }
     try {
       const release = await fetchRelease(channel);
       const latestVersion = releaseVersion(release);
@@ -237,10 +260,11 @@ export class UpdateChecker {
         channel,
         checkedAt: new Date().toISOString(),
         status: 'error',
+        errorCode: classifyCheckError(err),
         error: describeCheckError(err, channel),
       };
       // Keep a previous good result cached (it still drives the update banner)
-      if (!this._result) this._result = failed;
+      if (!this._result || this._result.status !== 'ok') this._result = failed;
       return failed;
     }
   }
@@ -313,35 +337,44 @@ export class UpdateChecker {
     }
   }
 
-  /** Version each named channel points to; a channel that fails to resolve is left out. */
-  private async channelVersions(): Promise<Record<string, string>> {
+  /** Version each named channel points to; a channel that fails to resolve is left out. `failure` is the first error met. */
+  private async channelVersions(): Promise<{ versions: Record<string, string>; failure?: UpdateErrorCode }> {
     const out: Record<string, string> = {};
+    let failure: UpdateErrorCode | undefined;
     // `latest` and `current` are the same lookup: resolve once to spare the GitHub rate limit.
     await Promise.all(UPDATE_CHANNELS.filter(ch => ch !== 'latest').map(async ch => {
-      try { out[ch] = releaseVersion(await fetchRelease(ch)); } catch { /* unresolved: omitted */ }
+      try { out[ch] = releaseVersion(await fetchRelease(ch)); } catch (err) { failure ??= classifyCheckError(err); }
     }));
     if (out['current']) out['latest'] = out['current'];
-    return out;
+    return { versions: out, failure };
   }
 
-  /** Fetch available channels from GitHub Releases, always including the base set. */
+  private _releases: { at: number; value: AvailableReleases } | null = null;
+
+  /**
+   * Fetch available channels from GitHub Releases, always including the base set.
+   * A complete answer is cached for RELEASES_TTL_MS (opening the tab costs ~9 anonymous
+   * requests, GitHub allows 60/hour); a failed lookup is never cached and carries `errorCode`.
+   */
   async getAvailableReleases(): Promise<AvailableReleases> {
+    if (this._releases && Date.now() - this._releases.at < RELEASES_TTL_MS) return this._releases.value;
     const base: string[] = [...UPDATE_CHANNELS];
     const excluded = new Set<string>(UPDATE_CHANNELS);
+    let extra: string[] = [];
+    let listFailure: UpdateErrorCode | undefined;
     try {
-      const releases = await fetchAllReleases();
-      const extra: string[] = [];
-      for (const r of releases) {
+      for (const r of await fetchAllReleases()) {
         if (r.draft) continue;
         const tag = r.tag_name;
-        if (!parseSemver(tag) && !excluded.has(tag) && !tag.startsWith('channel-')) {
-          extra.push(tag);
-        }
+        if (!parseSemver(tag) && !excluded.has(tag) && !tag.startsWith('channel-')) extra.push(tag);
       }
-      return { channels: [...base, ...extra], versions: [], channelVersions: await this.channelVersions() };
-    } catch {
-      return { channels: base, versions: [], channelVersions: await this.channelVersions() };
-    }
+    } catch (err) { listFailure = classifyCheckError(err); extra = []; }
+    const { versions, failure } = await this.channelVersions();
+    const value: AvailableReleases = { channels: [...base, ...extra], versions: [], channelVersions: versions };
+    const errorCode = Object.keys(versions).length === 0 ? (failure ?? listFailure) : undefined;
+    if (errorCode) value.errorCode = errorCode;
+    else if (!listFailure && !failure) this._releases = { at: Date.now(), value };
+    return value;
   }
 
   /** Return the last cached result, or null if no check has completed yet. */

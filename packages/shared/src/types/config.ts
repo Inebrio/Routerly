@@ -1740,6 +1740,8 @@ export interface AvailableReleases {
   channels: string[];
   /** Version each named channel points to right now (e.g. { stable: '0.6.0' }); a channel that cannot be resolved is omitted */
   channelVersions?: Record<string, string>;
+  /** Set when GitHub could not be queried (nothing resolved): why, so clients explain the empty list */
+  errorCode?: UpdateErrorCode;
   /** Semver version tags (e.g. 'v0.2.0', 'v0.1.5') */
   versions: string[];
 }
@@ -1761,12 +1763,19 @@ export interface UpdateInfo {
   /**
    * Outcome of the check: `ok` (compared against the channel), `disabled`
    * (checking is switched off on this instance, no request was made) or
-   * `error` (the request failed; `latestVersion` is empty and `available` false).
+   * `error` (the request failed; `latestVersion` is empty and `available` false) or
+   * `no_channel` (the configured channel is not a release channel, e.g. a local
+   * build: nothing to check, no request was made, not a failure).
    */
-  status: 'ok' | 'disabled' | 'error';
-  /** Failure reason, present only when `status` is `error` */
+  status: 'ok' | 'disabled' | 'error' | 'no_channel';
+  /** Failure kind, present only when `status` is `error`: lets clients translate the message */
+  errorCode?: UpdateErrorCode;
+  /** Failure reason in English (logs, CLI --json), present only when `status` is `error` */
   error?: string;
 }
+
+/** Why an update lookup failed: channel without release (404), GitHub limit, network. */
+export type UpdateErrorCode = 'channel_not_found' | 'rate_limited' | 'network';
 
 // ─── Notification config types ────────────────────────────────────────────────
 
