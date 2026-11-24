@@ -59,9 +59,13 @@ profiles, stored as `rankingAlgorithm`. Two values exist:
 | `decision-model` | A [decision model](decision-providers.md) is the arbiter: it receives the request and the result of every policy for every candidate, scores each candidate, and the profile's selector turns those scores into the full order. |
 
 `decision-model` reads its settings from `rankingDecision`
-(`{ model, fallbackModelIds?, timeoutMs? }`): the decision model, the reserves
-tried in order when it fails or is too slow, and the time budget of the whole
-decision (default 8000 ms). It is available wherever the algorithm is: Routers,
+(`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`): the decision model,
+the reserves tried in order when it fails or is too slow, the time budget of the
+whole decision (default 8000 ms) and the minimum mean confidence (0..1, default
+0.25) below which the answer counts as too uncertain and the default algorithm
+ranks. The default is calibrated on `jev-latest`, whose mean confidence over the
+score questions is 0.3-0.8 on ordinary requests; raise it to accept only
+confident rankings, set 0 to always use the model's ranking. It is available wherever the algorithm is: Routers,
 passthrough Routers, routing profiles and Orchestrators (there it arbitrates
 between the signals of each candidate Router: health, rate, fairness,
 performance and budget). It is different from the `decision` policy of the call
@@ -70,7 +74,7 @@ the models.
 
 **It never fails the request.** If the decision model does not answer on any
 attempt, answers nonsense, is not allowed by the privacy requirements, or its
-mean confidence is below 0.5, the ranking is made with the `default` algorithm
+mean confidence is below `minConfidence`, the ranking is made with the `default` algorithm
 and the trace says why (`decision.defaultApplied`, `decision.reason`).
 
 **Latency, cost and data.** One extra call to the decision model for every

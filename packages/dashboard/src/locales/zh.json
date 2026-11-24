@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "显示来自分配的路由配置文件。请在配置文件页面更改。",
       "decisionModels": "决策模型与保留项",
+      "minConfidence": "最低置信度",
+      "minConfidenceHint": "决策模型的平均置信度低于此值时，由默认算法对候选项排序。默认值：{{value}}%。",
       "noDecisionModel": "没有可用的决策模型。请在“模型”中添加一个。"
     },
     "clear": "清除",

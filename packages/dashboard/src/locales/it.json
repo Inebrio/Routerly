@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Mostrato dal profilo di routing assegnato. Modificalo nella pagina del profilo.",
       "decisionModels": "Modello decisionale e riserve",
+      "minConfidence": "Sicurezza minima",
+      "minConfidenceHint": "Sotto questa sicurezza media del modello decisionale, la classifica la stila l'algoritmo predefinito. Predefinita: {{value}}%.",
       "noDecisionModel": "Nessun modello decisionale disponibile. Aggiungine uno in Modelli."
     },
     "clear": "Cancella",

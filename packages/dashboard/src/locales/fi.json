@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Näytetään määritellystä reititysprofiilista. Muuta profiilisivulla.",
       "decisionModels": "Päätösmalli ja varaukset",
+      "minConfidence": "Vähimmäisvarmuus",
+      "minConfidenceHint": "Jos päätösmallin keskimääräinen varmuus jää tämän alle, oletusalgoritmi järjestää ehdokkaat. Oletus: {{value}} %.",
       "noDecisionModel": "Päätösmallia ei ole saatavilla. Lisää yksi kohdassa Models."
     },
     "clear": "Tyhjennä",

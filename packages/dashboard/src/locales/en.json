@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
       "decisionModels": "Decision model and reserves",
+      "minConfidence": "Minimum confidence",
+      "minConfidenceHint": "Below this mean confidence of the decision model, the default algorithm ranks the candidates instead. Default: {{value}}%.",
       "noDecisionModel": "No decision model available. Add one in Models."
     },
     "clear": "Clear",

@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Visas från den tilldelade routningsprofilen. Ändra det på profilsidan.",
       "decisionModels": "Beslutsmodell och reserver",
+      "minConfidence": "Lägsta säkerhet",
+      "minConfidenceHint": "Under beslutsmodellens genomsnittliga säkerhet rangordnar standardalgoritmen kandidaterna. Standard: {{value}} %.",
       "noDecisionModel": "Ingen beslutsmodell tillgänglig. Lägg till en under Modeller."
     },
     "clear": "Rensa",

@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "할당된 라우팅 프로필에서 표시됩니다. 프로필 페이지에서 변경하세요.",
       "decisionModels": "결정 모델 및 예비",
+      "minConfidence": "최소 신뢰도",
+      "minConfidenceHint": "결정 모델의 평균 신뢰도가 이보다 낮으면 기본 알고리즘이 후보 순위를 정합니다. 기본값: {{value}}%.",
       "noDecisionModel": "사용 가능한 결정 모델이 없습니다. 모델에서 하나 추가하세요."
     },
     "clear": "지우기",

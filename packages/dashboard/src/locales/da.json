@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Vises fra den tildelte routingprofil. Skift det på profilsiden.",
       "decisionModels": "Beslutningsmodel og reserver",
+      "minConfidence": "Mindste sikkerhed",
+      "minConfidenceHint": "Under denne gennemsnitlige sikkerhed for beslutningsmodellen rangerer standardalgoritmen kandidaterne. Standard: {{value}} %.",
       "noDecisionModel": "Ingen beslutningsmodel tilgængelig. Tilføj en i Models."
     },
     "clear": "Ryd",

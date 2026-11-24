@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Hiển thị từ hồ sơ định tuyến được gán. Thay đổi nó trên trang hồ sơ.",
       "decisionModels": "Mô hình quyết định và dự phòng",
+      "minConfidence": "Độ tin cậy tối thiểu",
+      "minConfidenceHint": "Nếu độ tin cậy trung bình của mô hình quyết định thấp hơn mức này, thuật toán mặc định sẽ xếp hạng các ứng viên. Mặc định: {{value}}%.",
       "noDecisionModel": "Không có mô hình quyết định nào. Thêm một mô hình trong Models."
     },
     "clear": "Xóa",

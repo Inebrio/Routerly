@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Getoond op basis van het toegewezen routeringsprofiel. Wijzig dit op de profielpagina.",
       "decisionModels": "Beslissingsmodel en reserves",
+      "minConfidence": "Minimale zekerheid",
+      "minConfidenceHint": "Onder deze gemiddelde zekerheid van het beslismodel rangschikt het standaardalgoritme de kandidaten. Standaard: {{value}}%.",
       "noDecisionModel": "Geen beslissingsmodel beschikbaar. Voeg er een toe in Models."
     },
     "clear": "Wissen",

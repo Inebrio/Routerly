@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Təyin olunmuş yönləndirmə profilindən göstərilir. Onu profil səhifəsində dəyişdirə bilərsiniz.",
       "decisionModels": "Qərar modeli və ehtiyatlar",
+      "minConfidence": "Minimum etibarlılıq",
+      "minConfidenceHint": "Qərar modelinin orta etibarlılığı bundan aşağı olduqda namizədləri standart alqoritm sıralayır. Standart: {{value}}%.",
       "noDecisionModel": "Heç bir qərar modeli mövcud deyil. Birini Modellər bölməsinə əlavə edin."
     },
     "clear": "Təmizlə",

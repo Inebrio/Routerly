@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Inavyoonyeshwa kutoka kwenye wasifu wa routi uliopo. Badilisha kwenye ukurasa wa wasifu.",
       "decisionModels": "Mfano wa maamuzi na akiba",
+      "minConfidence": "Uhakika wa chini",
+      "minConfidenceHint": "Uhakika wa wastani wa modeli ya maamuzi ukiwa chini ya hapa, algoriti chaguomsingi hupanga wagombea. Chaguomsingi: {{value}}%.",
       "noDecisionModel": "Hakuna mfano wa maamuzi upo. Ongeza moja kwenye Modeli."
     },
     "clear": "Futa",

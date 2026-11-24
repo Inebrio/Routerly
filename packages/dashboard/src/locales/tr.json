@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Atanmış yönlendirme profilinden gösteriliyor. Profili sayfasında değiştirebilirsiniz.",
       "decisionModels": "Karar modeli ve rezervler",
+      "minConfidence": "Asgari güven",
+      "minConfidenceHint": "Karar modelinin ortalama güveni bunun altındaysa adayları varsayılan algoritma sıralar. Varsayılan: %{{value}}.",
       "noDecisionModel": "Kullanılabilir bir karar modeli yok. Modeller bölümüne ekleyin."
     },
     "clear": "Temizle",

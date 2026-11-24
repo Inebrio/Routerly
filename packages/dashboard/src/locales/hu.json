@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "A hozzárendelt útválasztási profilból jelenik meg. Változtasd meg a profil oldalán.",
       "decisionModels": "Döntési modell és tartalékok",
+      "minConfidence": "Minimális bizonyosság",
+      "minConfidenceHint": "A döntési modell ennél kisebb átlagos bizonyossága esetén az alapértelmezett algoritmus rangsorolja a jelölteket. Alapértelmezés: {{value}}%.",
       "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a Modellek oldalon."
     },
     "clear": "Törlés",

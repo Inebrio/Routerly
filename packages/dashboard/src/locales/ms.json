@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Dipaparkan dari profil penghalaan yang ditetapkan. Tukarkannya pada halaman profil.",
       "decisionModels": "Model keputusan dan rizab",
+      "minConfidence": "Keyakinan minimum",
+      "minConfidenceHint": "Di bawah keyakinan purata model keputusan ini, algoritma lalai yang menyusun calon. Lalai: {{value}}%.",
       "noDecisionModel": "Tiada model keputusan tersedia. Tambah satu di Models."
     },
     "clear": "Kosongkan",

@@ -626,10 +626,16 @@ export interface RankingDecisionConfig {
   model: string;
   fallbackModelIds?: string[] | undefined;
   timeoutMs?: number | undefined;
+  /** Mean confidence (0..1) below which the answer is "too uncertain" and the default algorithm ranks. Absent = RANKING_DECISION_MIN_CONFIDENCE. */
+  minConfidence?: number | undefined;
 }
 
-/** Decision model asked below this mean confidence is "too uncertain": the default algorithm ranks instead. */
-export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
+/**
+ * Default of `rankingDecision.minConfidence`. Calibrated on jev-latest (24/11/2026): on real requests with five
+ * candidates its mean confidence over the score questions was 0.31-0.77, also when the answer was clearly sensible,
+ * so 0.5 discarded most usable rankings. 0.25 discards only answers close to an even spread over the five levels.
+ */
+export const RANKING_DECISION_MIN_CONFIDENCE = 0.25;
 
 export type FallbackStrategyType = 'next-best' | 'retry-after-cooldown' | 'abort';
 

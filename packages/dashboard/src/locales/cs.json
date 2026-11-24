@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Zobrazeno z přiřazeného směrovacího profilu. Změňte to na stránce profilu.",
       "decisionModels": "Rozhodovací modely a rezervy",
+      "minConfidence": "Minimální jistota",
+      "minConfidenceHint": "Pod touto průměrnou jistotou rozhodovacího modelu seřadí kandidáty výchozí algoritmus. Výchozí: {{value}} %.",
       "noDecisionModel": "Žádný rozhodovací model není k dispozici. Přidejte jeden v Models."
     },
     "clear": "Vymazat",

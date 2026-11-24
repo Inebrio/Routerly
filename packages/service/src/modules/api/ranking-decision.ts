@@ -9,6 +9,7 @@ export const rankingDecisionSchema = z.object({
   model: z.string().min(1),
   fallbackModelIds: z.array(z.string().min(1)).max(10).optional(),
   timeoutMs: z.number().int().min(500).max(120_000).optional(),
+  minConfidence: z.number().min(0).max(1).optional(),
 }).strict().optional();
 
 /**

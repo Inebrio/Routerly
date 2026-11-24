@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Affiché d’après le profil de routage assigné. Modifiez-le sur la page du profil.",
       "decisionModels": "Modèle de décision et réserves",
+      "minConfidence": "Confiance minimale",
+      "minConfidenceHint": "En dessous de cette confiance moyenne du modèle de décision, l'algorithme par défaut classe les candidats. Par défaut : {{value}} %.",
       "noDecisionModel": "Aucun modèle de décision disponible. Ajoutez-en un dans Modèles."
     },
     "clear": "Effacer",

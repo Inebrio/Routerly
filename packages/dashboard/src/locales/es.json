@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Mostrado desde el perfil de enrutamiento asignado. Cámbialo en la página de perfiles.",
       "decisionModels": "Modelo de decisión y reservas",
+      "minConfidence": "Confianza mínima",
+      "minConfidenceHint": "Por debajo de esta confianza media del modelo de decisión, el algoritmo predeterminado ordena los candidatos. Predeterminado: {{value}} %.",
       "noDecisionModel": "No hay modelo de decisión disponible. Añade uno en Modelos."
     },
     "clear": "Borrar",

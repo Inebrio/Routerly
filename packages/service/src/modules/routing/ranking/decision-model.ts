@@ -144,7 +144,8 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
     for (let k = 0; k < items.length; k++) {
       const a = outcome.result.answers[qid(k)];
       if (a?.type !== 'score' || !Number.isFinite(a.score)) { valid = false; break; }
-      scores.set(items[k]!.id, Math.min(1, Math.max(0, (a.score - 1) / 4)));
+      // Jev scores on the criteria index, 0..length-1 (its probabilities are keyed '0'..'4'), as an expected value.
+      scores.set(items[k]!.id, Math.min(1, Math.max(0, a.score / (SCORE_CRITERIA.length - 1))));
       confidenceSum += Number.isFinite(a.confidence) ? a.confidence : 0;
     }
     if (!valid) {
@@ -154,9 +155,10 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
     }
     const confidence = +(confidenceSum / items.length).toFixed(4);
     attempts.push({ model: model.id, status: 'ok', latencyMs: Date.now() - a0 });
-    if (confidence < RANKING_DECISION_MIN_CONFIDENCE) {
+    const minConfidence = config.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE;
+    if (confidence < minConfidence) {
       // Too uncertain to arbitrate: a reserve would only be asked the same question, so stop here.
-      return { ok: false, reason: 'uncertain', message: `confidence ${confidence} below ${RANKING_DECISION_MIN_CONFIDENCE}`, confidence, attempts, latencyMs: Date.now() - t0 };
+      return { ok: false, reason: 'uncertain', message: `confidence ${confidence} below ${minConfidence}`, confidence, attempts, latencyMs: Date.now() - t0 };
     }
     const { inputTokens, outputTokens } = outcome.result;
     return {

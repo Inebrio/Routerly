@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Afișat din profilul de rutare asignat. Modifică-l pe pagina profilului.",
       "decisionModels": "Model de decizie și rezerve",
+      "minConfidence": "Încredere minimă",
+      "minConfidenceHint": "Sub această încredere medie a modelului de decizie, algoritmul implicit ordonează candidații. Implicit: {{value}}%.",
       "noDecisionModel": "Nu există niciun model de decizie disponibil. Adaugă unul în Modele."
     },
     "clear": "Șterge",

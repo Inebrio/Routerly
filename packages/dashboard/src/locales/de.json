@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Angezeigt aus dem zugewiesenen Routing-Profil. Ändere es auf der Profilseite.",
       "decisionModels": "Entscheidungsmodell und Reserven",
+      "minConfidence": "Mindestsicherheit",
+      "minConfidenceHint": "Liegt die mittlere Sicherheit des Entscheidungsmodells darunter, ordnet der Standardalgorithmus die Kandidaten. Standard: {{value}} %.",
       "noDecisionModel": "Kein Entscheidungsmodell verfügbar. Fügen Sie eines unter Modelle hinzu."
     },
     "clear": "Leeren",

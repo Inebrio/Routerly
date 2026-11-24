@@ -244,7 +244,7 @@ describe("scoreOrchestratorCandidates — 'decision-model' (ROUT-299)", () => {
   it('orders the candidate routers by the decision scores and reports the decision', async () => {
     mockReadUsageRecords.mockResolvedValue([]);
     let trace: unknown;
-    const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(vi.fn(async () => answer([1, 5, 3]))));
+    const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(vi.fn(async () => answer([0, 4, 2]))));
     expect(result.map(c => c.routerId)).toEqual(['r2', 'r3', 'r1']);
     expect(trace).toMatchObject({ model: 'jev', defaultApplied: false });
   });

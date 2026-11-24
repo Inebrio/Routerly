@@ -33,6 +33,31 @@ describe('RankingAlgorithmField — decision model (ROUT-299)', () => {
     expect(screen.queryByRole('button', { name: /add fallback model/i })).toBeNull();
   });
 
+  it('edits the minimum confidence as a percentage, keeps the models, empty goes back to the default', () => {
+    const onDecisionChange = vi.fn();
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'jev', fallbackModelIds: ['jev2'] }} onChange={vi.fn()} onDecisionChange={onDecisionChange} />);
+    const input = screen.getByLabelText('Minimum confidence') as HTMLInputElement;
+    expect(input.value).toBe('25');
+    fireEvent.change(input, { target: { value: '40' } });
+    expect(onDecisionChange).toHaveBeenLastCalledWith({ model: 'jev', fallbackModelIds: ['jev2'], minConfidence: 0.4 });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(onDecisionChange).toHaveBeenLastCalledWith({ model: 'jev', fallbackModelIds: ['jev2'] });
+  });
+
+  it('changing the models keeps the minimum confidence', async () => {
+    const onDecisionChange = vi.fn();
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'jev', minConfidence: 0.4 }} onChange={vi.fn()} onDecisionChange={onDecisionChange} />);
+    const add = await screen.findByRole('button', { name: /add fallback model/i });
+    await waitFor(() => expect(add).not.toBeDisabled());
+    fireEvent.click(add);
+    expect(onDecisionChange).toHaveBeenCalledWith({ model: 'jev', fallbackModelIds: ['jev2'], minConfidence: 0.4 });
+  });
+
+  it('read-only shows the minimum confidence', () => {
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'jev', minConfidence: 0.4 }} readOnly source="profile" />);
+    expect(screen.getByTestId('ranking-min-confidence-value')).toHaveTextContent('40%');
+  });
+
   it('rankingDecisionDiffers compares the settings', () => {
     expect(rankingDecisionDiffers({ model: 'a' }, { model: 'a' })).toBe(false);
     expect(rankingDecisionDiffers({ model: 'a' }, undefined)).toBe(true);

@@ -43,7 +43,7 @@ function input(decide: unknown, cfg: RankingDecisionConfig | null = config): { i
 
 describe('decision-model ranking', () => {
   it('ranks by the decision model scores, full order, and records the routing cost', async () => {
-    const { input: inp, track } = input(vi.fn(async () => answers([2, 5, 3])))
+    const { input: inp, track } = input(vi.fn(async () => answers([1, 4, 2])))
     const out = await RANKING_MAP['decision-model'](inp)
     expect(out.models.map(m => m.model)).toEqual(['b', 'c', 'a'])
     expect(out.scored.map(s => [s.model, s.score])).toEqual([['a', 0.25], ['b', 1], ['c', 0.5]])
@@ -64,20 +64,42 @@ describe('decision-model ranking', () => {
   it('a reserve answers when the main model fails', async () => {
     const decide = vi.fn()
       .mockResolvedValueOnce({ ok: false, error: 'boom', latencyMs: 1, timedOut: false })
-      .mockResolvedValueOnce(answers([1, 1, 5]))
+      .mockResolvedValueOnce(answers([0, 0, 4]))
     const out = await RANKING_MAP['decision-model'](input(decide).input)
     expect(out.models[0]!.model).toBe('c')
     expect(out.decision).toMatchObject({ model: 'jev2', defaultApplied: false })
   })
 
   it('too uncertain: default ranks, reason uncertain', async () => {
-    const out = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([1, 5, 3], 0.2))).input)
+    const out = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([0, 4, 2], 0.2))).input)
     expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'uncertain', confidence: 0.2 })
     expect(out.models.map(m => m.model)).toEqual(['a', 'b', 'c'])
   })
 
+  it('real jev-latest answer (score 0..4 as expected value, confidence 0.31-0.47) ranks with the default threshold', async () => {
+    const decide = vi.fn(async (): Promise<SafeDecision> => ({
+      ok: true,
+      result: { model: 'jev-latest', inputTokens: 300, outputTokens: 15, latencyMs: 180, answers: {
+        c0: { type: 'score', score: 0.97, confidence: 0.31, probabilities: { '0': 0.15, '1': 0.75, '2': 0.08, '3': 0.02, '4': 0 } },
+        c1: { type: 'score', score: 3.72, confidence: 0.47, probabilities: { '0': 0, '1': 0, '2': 0.02, '3': 0.23, '4': 0.75 } },
+        c2: { type: 'score', score: 2.26, confidence: 0.32, probabilities: { '0': 0.01, '1': 0.15, '2': 0.45, '3': 0.35, '4': 0.04 } },
+      } },
+    }))
+    const out = await RANKING_MAP['decision-model'](input(decide).input)
+    expect(out.decision).toMatchObject({ defaultApplied: false, model: 'jev' })
+    expect(out.models.map(m => m.model)).toEqual(['b', 'c', 'a'])
+    expect(out.scored.find(s => s.model === 'b')!.score).toBeCloseTo(0.93, 2)
+  })
+
+  it('minConfidence from the configuration overrides the default threshold', async () => {
+    const strict = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([0, 4, 2], 0.4)), { model: 'jev', minConfidence: 0.5 }).input)
+    expect(strict.decision).toMatchObject({ defaultApplied: true, reason: 'uncertain', message: 'confidence 0.4 below 0.5' })
+    const loose = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([0, 4, 2], 0.2)), { model: 'jev', minConfidence: 0 }).input)
+    expect(loose.decision).toMatchObject({ defaultApplied: false })
+  })
+
   it('answer missing a candidate is unusable: default ranks', async () => {
-    const out = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([5, 5]))).input)
+    const out = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([4, 4]))).input)
     expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'unavailable' })
   })
 

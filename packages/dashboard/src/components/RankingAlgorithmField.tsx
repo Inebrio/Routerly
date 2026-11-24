@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
+import { RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, RANKING_DECISION_MIN_CONFIDENCE, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
 import DecisionEgressNotice from './DecisionEgressNotice';
@@ -13,7 +13,14 @@ export const rankingDecisionDiffers = (a: RankingDecisionConfig | undefined, b: 
 
 const toIds = (d: RankingDecisionConfig | undefined): string[] => (d ? [d.model, ...(d.fallbackModelIds ?? [])] : []);
 const fromIds = (ids: string[], keep: RankingDecisionConfig | undefined): RankingDecisionConfig | undefined =>
-  ids.length === 0 ? undefined : { model: ids[0]!, ...(ids.length > 1 ? { fallbackModelIds: ids.slice(1) } : {}), ...(keep?.timeoutMs !== undefined ? { timeoutMs: keep.timeoutMs } : {}) };
+  ids.length === 0 ? undefined : {
+    model: ids[0]!,
+    ...(ids.length > 1 ? { fallbackModelIds: ids.slice(1) } : {}),
+    ...(keep?.timeoutMs !== undefined ? { timeoutMs: keep.timeoutMs } : {}),
+    ...(keep?.minConfidence !== undefined ? { minConfidence: keep.minConfidence } : {}),
+  };
+/** Confidence as the trace shows it: a whole percentage. */
+const asPercent = (v: number): number => Math.round(v * 100);
 
 interface Props {
   value: RankingAlgorithmId | undefined;
@@ -73,7 +80,14 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
         <div style={{ marginTop: 14, maxWidth: 420 }} data-testid="ranking-decision-models">
           <label className="form-label">{t('common.rankingAlgorithm.decisionModels')}</label>
           {readOnly ? (
-            <p style={{ fontSize: '0.85rem', margin: 0 }}>{toIds(decision).join(' › ') || t('common.rankingAlgorithm.noDecisionModel')}</p>
+            <>
+              <p style={{ fontSize: '0.85rem', margin: 0 }}>{toIds(decision).join(' › ') || t('common.rankingAlgorithm.noDecisionModel')}</p>
+              {decision && (
+                <p style={{ fontSize: '0.85rem', margin: '8px 0 0' }} data-testid="ranking-min-confidence-value">
+                  {t('common.rankingAlgorithm.minConfidence')}: {asPercent(decision.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE)}%
+                </p>
+              )}
+            </>
           ) : (
             <>
               <ModelFallbackList
@@ -85,6 +99,25 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
                 testId="ranking-decision-fallback"
               />
               {decisionOptions.length === 0 && <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 8 }}>{t('common.rankingAlgorithm.noDecisionModel')}</p>}
+              {decision && (
+                <div style={{ marginTop: 14 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <label className="form-label" style={{ margin: 0 }} htmlFor="ranking-min-confidence">{t('common.rankingAlgorithm.minConfidence')}</label>
+                    <input id="ranking-min-confidence" className="form-input" type="number" min={0} max={100} step={5} style={{ width: 100 }}
+                      value={asPercent(decision.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE)}
+                      onChange={e => {
+                        // An emptied field goes back to the default threshold.
+                        const v = e.target.value === '' ? NaN : Number(e.target.value);
+                        const { minConfidence: _drop, ...rest } = decision;
+                        onDecisionChange?.(Number.isFinite(v) ? { ...rest, minConfidence: Math.min(100, Math.max(0, v)) / 100 } : rest);
+                      }} />
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>%</span>
+                  </div>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                    {t('common.rankingAlgorithm.minConfidenceHint', { value: asPercent(RANKING_DECISION_MIN_CONFIDENCE) })}
+                  </p>
+                </div>
+              )}
               <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
             </>
           )}

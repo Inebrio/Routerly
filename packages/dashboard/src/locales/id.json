@@ -528,6 +528,8 @@
       },
       "fromProfileHint": "Ditampilkan dari profil routing yang ditetapkan. Ubah di halaman profil.",
       "decisionModels": "Model keputusan dan cadangan",
+      "minConfidence": "Keyakinan minimum",
+      "minConfidenceHint": "Di bawah keyakinan rata-rata model keputusan ini, algoritme bawaan yang mengurutkan kandidat. Bawaan: {{value}}%.",
       "noDecisionModel": "Tidak ada model keputusan tersedia. Tambahkan satu di Models."
     },
     "clear": "Hapus",
