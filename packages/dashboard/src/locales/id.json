@@ -3238,10 +3238,6 @@
       "placeholderB": "sama seperti A",
       "unknownToken": "Token tidak dikenal"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Tempel token"
-    },
     "presets": {
       "button": "Preset",
       "panelTitle": "Preset",

@@ -3238,10 +3238,6 @@
       "placeholderB": "مثل أ",
       "unknownToken": "رمز غير معروف"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "الصق رمزًا"
-    },
     "presets": {
       "button": "القوالب",
       "panelTitle": "القوالب",

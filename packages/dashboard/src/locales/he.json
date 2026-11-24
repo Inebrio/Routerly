@@ -3238,10 +3238,6 @@
       "placeholderB": "כמו A",
       "unknownToken": "טוקן לא ידוע"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "הדבק טוקן"
-    },
     "presets": {
       "button": "תבניות",
       "panelTitle": "תבניות",
