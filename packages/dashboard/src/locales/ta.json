@@ -3238,10 +3238,6 @@
       "placeholderB": "A जैसा ही",
       "unknownToken": "अज्ञात टोकन"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "டோக்கனை ஒட்டவும்"
-    },
     "presets": {
       "button": "प्रीसेट",
       "panelTitle": "प्रीसेट",
