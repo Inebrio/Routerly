@@ -3318,10 +3318,6 @@
       "placeholderB": "wie A",
       "unknownToken": "Unbekannter Token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Token einfügen"
-    },
     "presets": {
       "button": "Vorlagen",
       "panelTitle": "Vorlagen",

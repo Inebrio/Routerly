@@ -3318,10 +3318,6 @@
       "placeholderB": "A جیسے",
       "unknownToken": "نامعلوم ٹوکن"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "ٹوکن چسپاں کریں"
-    },
     "presets": {
       "button": "پریسیٹس",
       "panelTitle": "پریسیٹس",

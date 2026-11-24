@@ -3318,10 +3318,6 @@
       "placeholderB": "то же самое, что A",
       "unknownToken": "Неизвестный токен"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Вставьте токен"
-    },
     "presets": {
       "button": "Предустановки",
       "panelTitle": "Предустановки",

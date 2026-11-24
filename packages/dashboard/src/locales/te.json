@@ -3318,10 +3318,6 @@
       "placeholderB": "A గా సేమ",
       "unknownToken": "తెలియని టోకెన్"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "టోకెన్‌ను అతికించండి"
-    },
     "presets": {
       "button": "ప్రీసెట్‌లు",
       "panelTitle": "ప్రీసెట్‌లు",

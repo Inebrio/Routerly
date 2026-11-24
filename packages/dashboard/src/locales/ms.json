@@ -3318,10 +3318,6 @@
       "placeholderB": "sama seperti A",
       "unknownToken": "Token tidak diketahui"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Tampal token"
-    },
     "presets": {
       "button": "Preset",
       "panelTitle": "Preset",

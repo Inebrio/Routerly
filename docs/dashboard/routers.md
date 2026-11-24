@@ -455,7 +455,7 @@ Events are recorded in the in-app inbox regardless of channel scope, so narrowin
 
 ## Usage
 
-The router page header has two buttons instead of tabs: **Usage** and **Playground**. **Usage** opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The button appears only to users with the `report:read` permission. **Playground** opens the [Playground](./playground.md) with this router preselected (`/dashboard/test?router=<id>`): it is picked in the router selector, so you can send right away without pasting a token (if the router has no token you can use, its name, models and presets are loaded and you paste a token to send). Neither button appears while a router is being created.
+The router page header has two buttons instead of tabs: **Usage** and **Playground**. **Usage** opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The button appears only to users with the `report:read` permission. **Playground** opens the [Playground](./playground.md) with this router preselected (`/dashboard/test?router=<id>`): its name, models and presets are loaded, and you paste one of its tokens to send. Neither button appears while a router is being created.
 
 The router filter is applied once and then kept with the other Usage filters in the browser; clear it from the **Router** filter to see every router again. Old links to `/dashboard/routers/<id>/logs` redirect to the same filtered page.
 

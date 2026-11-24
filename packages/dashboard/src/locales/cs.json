@@ -3318,10 +3318,6 @@
       "placeholderB": "stejný jako A",
       "unknownToken": "Neznámý token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Vložte token"
-    },
     "presets": {
       "button": "Předvolby",
       "panelTitle": "Předvolby",

@@ -3318,10 +3318,6 @@
       "placeholderB": "sama kuin A",
       "unknownToken": "Tuntematon token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Liitä token"
-    },
     "presets": {
       "button": "Esiasetukset",
       "panelTitle": "Esiasetukset",

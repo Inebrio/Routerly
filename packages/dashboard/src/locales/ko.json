@@ -3318,10 +3318,6 @@
       "placeholderB": "A와 동일",
       "unknownToken": "알 수 없는 토큰"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "토큰 붙여넣기"
-    },
     "presets": {
       "button": "프리셋",
       "panelTitle": "프리셋",
