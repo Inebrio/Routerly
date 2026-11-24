@@ -2310,40 +2310,31 @@
         "legendNo": "これが必要なリクエストはこのモデルをスキップ",
         "items": {
           "tools": {
-            "label": "ツール呼び出し",
-            "hint": "関数とツールの呼び出し"
+            "label": "ツール呼び出し"
           },
           "thinking": {
-            "label": "思考",
-            "hint": "拡張推論の出力"
+            "label": "思考"
           },
           "vision": {
-            "label": "ビジョン",
-            "hint": "画像入力"
+            "label": "ビジョン"
           },
           "json": {
-            "label": "JSON出力",
-            "hint": "構造化されたJSON応答"
+            "label": "JSON出力"
           },
           "embedding": {
-            "label": "エンベディング",
-            "hint": "チャットではなくベクトル埋め込み"
+            "label": "エンベディング"
           },
           "streaming": {
-            "label": "ストリーミング",
-            "hint": "トークンのストリーミング"
+            "label": "ストリーミング"
           },
           "audio": {
-            "label": "音声",
-            "hint": "音声の入力と出力"
+            "label": "音声"
           },
           "reasoningEffort": {
-            "label": "推論の強度",
-            "hint": "推論強度の設定を受け付ける"
+            "label": "推論の強度"
           },
           "verbosity": {
-            "label": "詳細度",
-            "hint": "詳細度の設定を受け付ける"
+            "label": "詳細度"
           }
         }
       },

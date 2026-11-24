@@ -2310,40 +2310,31 @@
         "legendNo": "Anfragen, die es brauchen, überspringen dieses Modell",
         "items": {
           "tools": {
-            "label": "Tool-Aufrufe",
-            "hint": "Funktions- und Tool-Aufrufe"
+            "label": "Tool-Aufrufe"
           },
           "thinking": {
-            "label": "Denken",
-            "hint": "Erweiterte Reasoning-Ausgabe"
+            "label": "Denken"
           },
           "vision": {
-            "label": "Bildverständnis",
-            "hint": "Bildeingaben"
+            "label": "Bildverständnis"
           },
           "json": {
-            "label": "JSON-Ausgabe",
-            "hint": "Strukturierte JSON-Antworten"
+            "label": "JSON-Ausgabe"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektor-Embeddings statt Chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Token-Streaming"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Audio-Ein- und -Ausgabe"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Reasoning-Aufwand",
-            "hint": "Akzeptiert die Einstellung für den Reasoning-Aufwand"
+            "label": "Reasoning-Aufwand"
           },
           "verbosity": {
-            "label": "Ausführlichkeit",
-            "hint": "Akzeptiert die Einstellung für die Ausführlichkeit"
+            "label": "Ausführlichkeit"
           }
         }
       },

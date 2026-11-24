@@ -2310,40 +2310,31 @@
         "legendNo": "tätä vaativat pyynnöt ohittavat tämän mallin",
         "items": {
           "tools": {
-            "label": "Työkalukutsut",
-            "hint": "Funktio- ja työkalukutsut"
+            "label": "Työkalukutsut"
           },
           "thinking": {
-            "label": "Ajattelu",
-            "hint": "Laajennettu päättelyn tuloste"
+            "label": "Ajattelu"
           },
           "vision": {
-            "label": "Näkö",
-            "hint": "Kuvasyötteet"
+            "label": "Näkö"
           },
           "json": {
-            "label": "JSON-tuloste",
-            "hint": "Jäsennellyt JSON-vastaukset"
+            "label": "JSON-tuloste"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektoriupotukset keskustelun sijaan"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Tokenien suoratoisto"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Ääni",
-            "hint": "Äänisyötteet ja -tulosteet"
+            "label": "Ääni"
           },
           "reasoningEffort": {
-            "label": "Päättelyn vaativuus",
-            "hint": "Hyväksyy päättelyn vaativuuden asetuksen"
+            "label": "Päättelyn vaativuus"
           },
           "verbosity": {
-            "label": "Sanallisuus",
-            "hint": "Hyväksyy sanallisuusasetuksen"
+            "label": "Sanallisuus"
           }
         }
       },

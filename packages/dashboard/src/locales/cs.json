@@ -2310,40 +2310,31 @@
         "legendNo": "požadavky, které to vyžadují, tento model přeskočí",
         "items": {
           "tools": {
-            "label": "Volání nástrojů",
-            "hint": "Volání funkcí a nástrojů"
+            "label": "Volání nástrojů"
           },
           "thinking": {
-            "label": "Uvažování",
-            "hint": "Rozšířený výstup uvažování"
+            "label": "Uvažování"
           },
           "vision": {
-            "label": "Vidění",
-            "hint": "Obrazové vstupy"
+            "label": "Vidění"
           },
           "json": {
-            "label": "Výstup JSON",
-            "hint": "Strukturované odpovědi JSON"
+            "label": "Výstup JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektorové embeddingy místo chatu"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Streamování tokenů"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Zvukové vstupy a výstupy"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Úsilí uvažování",
-            "hint": "Přijímá nastavení úsilí uvažování"
+            "label": "Úsilí uvažování"
           },
           "verbosity": {
-            "label": "Podrobnost",
-            "hint": "Přijímá nastavení podrobnosti"
+            "label": "Podrobnost"
           }
         }
       },

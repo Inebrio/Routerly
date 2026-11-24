@@ -2310,40 +2310,31 @@
         "legendNo": "förfrågningar som kräver det hoppar över modellen",
         "items": {
           "tools": {
-            "label": "Verktygsanrop",
-            "hint": "Funktions- och verktygsanrop"
+            "label": "Verktygsanrop"
           },
           "thinking": {
-            "label": "Tänkande",
-            "hint": "Utökad resonemangsutdata"
+            "label": "Tänkande"
           },
           "vision": {
-            "label": "Syn",
-            "hint": "Bildinmatning"
+            "label": "Syn"
           },
           "json": {
-            "label": "JSON-utdata",
-            "hint": "Strukturerade JSON-svar"
+            "label": "JSON-utdata"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektorinbäddningar i stället för chatt"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Tokenströmning"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Ljud",
-            "hint": "Ljudinmatning och -utmatning"
+            "label": "Ljud"
           },
           "reasoningEffort": {
-            "label": "Resonemangsansträngning",
-            "hint": "Godtar inställningen för resonemangsansträngning"
+            "label": "Resonemangsansträngning"
           },
           "verbosity": {
-            "label": "Mångordighet",
-            "hint": "Godtar inställningen för mångordighet"
+            "label": "Mångordighet"
           }
         }
       },

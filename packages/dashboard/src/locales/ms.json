@@ -2310,40 +2310,31 @@
         "legendNo": "permintaan yang memerlukannya melangkau model ini",
         "items": {
           "tools": {
-            "label": "Panggilan alat",
-            "hint": "Panggilan fungsi dan alat"
+            "label": "Panggilan alat"
           },
           "thinking": {
-            "label": "Pemikiran",
-            "hint": "Output penaakulan lanjutan"
+            "label": "Pemikiran"
           },
           "vision": {
-            "label": "Penglihatan",
-            "hint": "Input imej"
+            "label": "Penglihatan"
           },
           "json": {
-            "label": "Output JSON",
-            "hint": "Respons JSON berstruktur"
+            "label": "Output JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vektor selain sembang"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Penstriman token"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Input dan output audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Usaha penaakulan",
-            "hint": "Menerima tetapan usaha penaakulan"
+            "label": "Usaha penaakulan"
           },
           "verbosity": {
-            "label": "Keterperincian",
-            "hint": "Menerima tetapan keterperincian"
+            "label": "Keterperincian"
           }
         }
       },

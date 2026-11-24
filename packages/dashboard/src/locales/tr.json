@@ -2310,40 +2310,31 @@
         "legendNo": "bunu gerektiren istekler bu modeli atlar",
         "items": {
           "tools": {
-            "label": "Araç çağırma",
-            "hint": "Fonksiyon ve araç çağrıları"
+            "label": "Araç çağırma"
           },
           "thinking": {
-            "label": "Düşünme",
-            "hint": "Genişletilmiş akıl yürütme çıktısı"
+            "label": "Düşünme"
           },
           "vision": {
-            "label": "Görü",
-            "hint": "Görsel girdileri"
+            "label": "Görü"
           },
           "json": {
-            "label": "JSON çıktısı",
-            "hint": "Yapılandırılmış JSON yanıtları"
+            "label": "JSON çıktısı"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Sohbet yerine vektör embedding'leri"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Token akışı"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Ses",
-            "hint": "Ses girdileri ve çıktıları"
+            "label": "Ses"
           },
           "reasoningEffort": {
-            "label": "Akıl yürütme eforu",
-            "hint": "Akıl yürütme eforu ayarını kabul eder"
+            "label": "Akıl yürütme eforu"
           },
           "verbosity": {
-            "label": "Ayrıntı düzeyi",
-            "hint": "Ayrıntı düzeyi ayarını kabul eder"
+            "label": "Ayrıntı düzeyi"
           }
         }
       },

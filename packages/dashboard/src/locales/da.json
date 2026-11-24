@@ -2310,40 +2310,31 @@
         "legendNo": "forespørgsler, der kræver det, springer denne model over",
         "items": {
           "tools": {
-            "label": "Værktøjskald",
-            "hint": "Funktions- og værktøjskald"
+            "label": "Værktøjskald"
           },
           "thinking": {
-            "label": "Tænkning",
-            "hint": "Udvidet ræsonnementsoutput"
+            "label": "Tænkning"
           },
           "vision": {
-            "label": "Syn",
-            "hint": "Billedinput"
+            "label": "Syn"
           },
           "json": {
-            "label": "JSON-output",
-            "hint": "Strukturerede JSON-svar"
+            "label": "JSON-output"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektor-embeddings i stedet for chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Token-streaming"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Lyd",
-            "hint": "Lydinput og -output"
+            "label": "Lyd"
           },
           "reasoningEffort": {
-            "label": "Ræsonnementsindsats",
-            "hint": "Accepterer indstillingen for ræsonnementsindsats"
+            "label": "Ræsonnementsindsats"
           },
           "verbosity": {
-            "label": "Ordrigdom",
-            "hint": "Accepterer indstillingen for ordrigdom"
+            "label": "Ordrigdom"
           }
         }
       },

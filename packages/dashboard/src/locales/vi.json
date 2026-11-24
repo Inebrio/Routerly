@@ -2310,40 +2310,31 @@
         "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
         "items": {
           "tools": {
-            "label": "Gọi công cụ",
-            "hint": "Lệnh gọi hàm và công cụ"
+            "label": "Gọi công cụ"
           },
           "thinking": {
-            "label": "Suy luận",
-            "hint": "Đầu ra suy luận mở rộng"
+            "label": "Suy luận"
           },
           "vision": {
-            "label": "Thị giác",
-            "hint": "Đầu vào hình ảnh"
+            "label": "Thị giác"
           },
           "json": {
-            "label": "Đầu ra JSON",
-            "hint": "Phản hồi JSON có cấu trúc"
+            "label": "Đầu ra JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vector thay vì chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Truyền token theo luồng"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Âm thanh",
-            "hint": "Đầu vào và đầu ra âm thanh"
+            "label": "Âm thanh"
           },
           "reasoningEffort": {
-            "label": "Mức nỗ lực suy luận",
-            "hint": "Chấp nhận cài đặt mức nỗ lực suy luận"
+            "label": "Mức nỗ lực suy luận"
           },
           "verbosity": {
-            "label": "Độ chi tiết",
-            "hint": "Chấp nhận cài đặt độ chi tiết"
+            "label": "Độ chi tiết"
           }
         }
       },

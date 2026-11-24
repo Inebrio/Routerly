@@ -2310,40 +2310,31 @@
         "legendNo": "nilalaktawan ng mga request na nangangailangan nito ang modelong ito",
         "items": {
           "tools": {
-            "label": "Pag-tawag ng tool",
-            "hint": "Mga tawag sa function at tool"
+            "label": "Pag-tawag ng tool"
           },
           "thinking": {
-            "label": "Pag-iisip",
-            "hint": "Pinalawig na output ng pangangatwiran"
+            "label": "Pag-iisip"
           },
           "vision": {
-            "label": "Paningin",
-            "hint": "Mga input na larawan"
+            "label": "Paningin"
           },
           "json": {
-            "label": "JSON output",
-            "hint": "Mga nakabalangkas na tugon sa JSON"
+            "label": "JSON output"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Mga vector embedding sa halip na chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Pag-stream ng token"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Mga input at output na audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Pagsisikap sa pangangatwiran",
-            "hint": "Tumatanggap ng setting ng pagsisikap sa pangangatwiran"
+            "label": "Pagsisikap sa pangangatwiran"
           },
           "verbosity": {
-            "label": "Pagkamasalita",
-            "hint": "Tumatanggap ng setting ng pagkamasalita"
+            "label": "Pagkamasalita"
           }
         }
       },
