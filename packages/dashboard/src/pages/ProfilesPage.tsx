@@ -102,7 +102,7 @@ export function ProfilesPage() {
         <SubTabs label={t('app.nav.profiles')} value={kind} onChange={setKind}
           tabs={KINDS.map(k => ({ key: k, label: kindLabel(t, k), count: loading ? undefined : profiles.filter(p => p.kind === k).length }))} />
       </div>
-      <div className="page-body" style={{ paddingTop: 24 }}>
+      <div className="page-body">
         {error && <div className="form-error" style={{ marginBottom: 20 }}>{error}</div>}
 
         {loading ? (

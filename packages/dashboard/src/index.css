@@ -1590,6 +1590,9 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
   display: inline-flex; gap: 2px; margin: 16px 0 0; padding: 3px; max-width: 100%;
   background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
+/* Sub-tabs under the section tabs: same space above (tab line) and below (page content), 24px. */
+.section-tabs + .sub-tabs { margin-top: 24px; }
+.page-header:has(> .section-tabs + .sub-tabs) { margin-bottom: 24px; }
 .sub-tab {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   padding: 5px 12px; border: none; border-radius: 6px; background: none; cursor: pointer;

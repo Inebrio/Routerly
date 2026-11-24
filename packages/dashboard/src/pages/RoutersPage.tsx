@@ -66,7 +66,7 @@ export function RoutersPage() {
           tabs={KIND_TABS.map(k => ({ key: k, label: t(`routers.general.kind.${k}.label`), count: loading ? undefined : routers.filter(r => (r.kind ?? 'router') === k).length }))} />
       </div>
       {err && <div className="form-error" style={{ margin: '0 20px' }}>{err}</div>}
-      <div className="page-body" style={{ paddingTop: 24 }}>
+      <div className="page-body">
         <div className="toolbar">
           <span className="toolbar-title">{visibleRouters.length === 1 ? t('routers.list.count') : t('routers.list.count_other', { count: visibleRouters.length })}</span>
           {canWrite && newButton && (
