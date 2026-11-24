@@ -1562,12 +1562,13 @@ tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
 
 /* ── Tab hierarchy (ROUT-860): page title > section tabs (strong) > sub-tabs (quiet) ── */
 .section-tabs {
-  display: flex; gap: 28px; margin-top: 16px; border-bottom: 1px solid var(--border);
-  overflow-x: auto; white-space: nowrap; scrollbar-width: thin;
+  display: flex; gap: 28px; margin-top: 16px; box-shadow: inset 0 -1px 0 var(--border);
+  overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
+.section-tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
 .section-tab {
   display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-  padding: 0 2px 12px; margin-bottom: -1px; text-decoration: none;
+  padding: 0 2px 12px; text-decoration: none;
   font-size: 1.125rem; font-weight: 600; color: var(--text-secondary);
   border-bottom: 3px solid transparent; transition: color 0.15s;
 }
@@ -1577,7 +1578,7 @@ tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
 .section-tab.disabled:hover { color: var(--text-muted); }
 .sub-tabs {
   display: inline-flex; gap: 2px; margin: 16px 0 0; padding: 3px; max-width: 100%;
-  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; white-space: nowrap;
+  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
 .sub-tab {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
