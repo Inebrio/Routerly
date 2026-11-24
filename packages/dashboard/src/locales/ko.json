@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "활성: {{count}}",
+        "enabled_other": "활성: {{count}}",
+        "newToEnable": "활성화 대기 신규: {{count}}",
+        "newToEnable_other": "활성화 대기 신규: {{count}}"
       },
       "sync": {
         "done": "{{label}} 동기화됨: {{added}} 추가, {{unavailable}} 사용 불가, {{restored}} 복구, {{skipped}} 건너뜀.",
         "catalogUnavailable": "{{label}}: 카탈로그를 현재 사용할 수 없습니다. 변경 사항 없음.",
         "failed": "카탈로그 동기화 실패"
       },
-      "disableConfirm": "\"{{label}}\" 연결을 끄시겠습니까? 다시 켤 때까지 모든 모델이 라우터 및 게이트웨이에서 사용되지 않습니다. 모델, 자격 증명 및 설정은 유지됩니다. 다른 후보가 없는 라우터는 오류로 응답합니다."
+      "disableConfirm": "\"{{label}}\" 연결을 끄시겠습니까? 다시 켤 때까지 모든 모델이 라우터 및 게이트웨이에서 사용되지 않습니다. 모델, 자격 증명 및 설정은 유지됩니다. 다른 후보가 없는 라우터는 오류로 응답합니다.",
+      "columns": {
+        "modelsHint": "전체 모델 수, 활성화된 수, 활성화를 기다리는 신규 모델 수.",
+        "usageHint": "이번 달 초부터 이 연결의 모델이 받은 요청 수."
+      }
     },
     "form": {
       "backToConnections": "연결로 돌아가기",

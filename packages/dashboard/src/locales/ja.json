@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "有効: {{count}}",
+        "enabled_other": "有効: {{count}}",
+        "newToEnable": "有効化待ちの新規: {{count}}",
+        "newToEnable_other": "有効化待ちの新規: {{count}}"
       },
       "sync": {
         "done": "{{label}} が同期されました: 追加 {{added}}、利用不可 {{unavailable}}、復元 {{restored}}、スキップ {{skipped}}。",
         "catalogUnavailable": "{{label}}: カタログは現在利用できません。変更はありません。",
         "failed": "カタログ同期に失敗しました"
       },
-      "disableConfirm": "\"{{label}}\"接続を無効にしますか？ すべてのモデルは、再度有効にするまでルーターとゲートウェイで使用されなくなります。モデル、資格情報、設定は保持されます。他に候補がないルーターはエラーで応答します。"
+      "disableConfirm": "\"{{label}}\"接続を無効にしますか？ すべてのモデルは、再度有効にするまでルーターとゲートウェイで使用されなくなります。モデル、資格情報、設定は保持されます。他に候補がないルーターはエラーで応答します。",
+      "columns": {
+        "modelsHint": "モデルの総数、有効な数、有効化待ちの新規モデル数。",
+        "usageHint": "今月初めからこの接続のモデルが受けたリクエスト数。"
+      }
     },
     "form": {
       "backToConnections": "接続に戻る",

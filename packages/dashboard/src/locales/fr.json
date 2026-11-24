@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Activés : {{count}}",
+        "enabled_other": "Activés : {{count}}",
+        "newToEnable": "Nouveaux à activer : {{count}}",
+        "newToEnable_other": "Nouveaux à activer : {{count}}"
       },
       "sync": {
         "done": "{{label}} synchronisé : {{added}} ajouté(s), {{unavailable}} indisponible(s), {{restored}} restauré(s), {{skipped}} ignoré(s).",
         "catalogUnavailable": "{{label}} : le catalogue n’est pas disponible pour le moment, rien n’a changé.",
         "failed": "Échec de la synchronisation du catalogue"
       },
-      "disableConfirm": "Désactiver la connexion \"{{label}}\" ? Tous ses modèles cessent d'être utilisés par les routeurs et la passerelle jusqu'à ce que vous la réactiviez. Les modèles, identifiants et paramètres sont conservés. Les routeurs sans autre candidat répondront par une erreur."
+      "disableConfirm": "Désactiver la connexion \"{{label}}\" ? Tous ses modèles cessent d'être utilisés par les routeurs et la passerelle jusqu'à ce que vous la réactiviez. Les modèles, identifiants et paramètres sont conservés. Les routeurs sans autre candidat répondront par une erreur.",
+      "columns": {
+        "modelsHint": "Nombre total de modèles, combien sont activés et combien de nouveaux attendent d'être activés.",
+        "usageHint": "Requêtes reçues par les modèles de cette connexion depuis le début du mois en cours."
+      }
     },
     "form": {
       "backToConnections": "Retour aux connexions",

@@ -2186,14 +2186,22 @@
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Zilizowezeshwa: {{count}}",
+        "enabled_other": "Zilizowezeshwa: {{count}}",
+        "newToEnable": "Mpya za kuwezesha: {{count}}",
+        "newToEnable_other": "Mpya za kuwezesha: {{count}}"
       },
       "sync": {
         "done": "{{label}} imesasishwa: {{added}} imeongezwa, {{unavailable}} haipatikani, {{restored}} imerejeshwa, {{skipped}} ilirukwa.",
         "catalogUnavailable": "{{label}}: katalogi haipatikani kwa sasa, hakuna kilichobadilika.",
         "failed": "Usasishaji wa katalogi umefanikiwa"
       },
-      "disableConfirm": "Zima muunganisho \"{{label}}\"? Mifano yake yote haitatumika tena na Routerly na lango mpaka utaizima tena. Mifano, sifa, na mipangilio vinahifadhiwa. Router zisizo na wagombea wengine zitaleta kosa."
+      "disableConfirm": "Zima muunganisho \"{{label}}\"? Mifano yake yote haitatumika tena na Routerly na lango mpaka utaizima tena. Mifano, sifa, na mipangilio vinahifadhiwa. Router zisizo na wagombea wengine zitaleta kosa.",
+      "columns": {
+        "modelsHint": "Jumla ya miundo, ingapi imewezeshwa na ingapi mipya inasubiri kuwezeshwa.",
+        "usageHint": "Maombi yaliyopokelewa na miundo ya muunganisho huu tangu mwanzo wa mwezi huu."
+      }
     },
     "form": {
       "backToConnections": "Kurudi kwenye Muunganisho",
