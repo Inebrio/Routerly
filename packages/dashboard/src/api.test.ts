@@ -689,21 +689,12 @@ describe('updateModel', () => {
   });
 });
 
-describe('deleteModels / getModelUsages', () => {
-  it('POST /models/delete with ids and cascade', async () => {
-    const { deleteModels } = await api();
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { deleted: ['m1'], detached: [] }));
-    await deleteModels(['m1'], true);
-    const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
-    expect(url).toContain('/models/delete');
-    expect(init.method).toBe('POST');
-    expect(JSON.parse(init.body)).toEqual({ ids: ['m1'], cascade: true });
-  });
-
-  it('POST /models/usages returns the usages list', async () => {
-    const { getModelUsages } = await api();
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { usages: [{ modelId: 'm1', type: 'router', id: 'r1', name: 'R' }] }));
-    expect(await getModelUsages(['m1'])).toEqual([{ modelId: 'm1', type: 'router', id: 'r1', name: 'R' }]);
+describe('deleteModel', () => {
+  it('DELETE /models/:id', async () => {
+    const { deleteModel } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 204, ok: true, text: vi.fn() } as unknown as Response);
+    await deleteModel('m1');
+    expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('DELETE');
   });
 });
 

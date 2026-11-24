@@ -8,10 +8,10 @@ function generation(id: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** gpt-5 and later, o-series and the `chat-latest` aliases: reject max_tokens, need max_completion_tokens. */
+/** gpt-5 and later, plus o-series: reject max_tokens, need max_completion_tokens. */
 export function usesCompletionTokens(id: string): boolean {
   const g = generation(id);
-  return /^o\d/.test(id) || (g !== null && g >= 5) || /(^|-)chat-latest$/.test(id);
+  return /^o\d/.test(id) || (g !== null && g >= 5);
 }
 
 /** Reasoning-capable (accepts reasoning_effort): o-series and gpt-5+ except *-chat. */

@@ -458,7 +458,7 @@ describe('GET /api/connections/:id/models', () => {
   }
   async function get(headers: any, id = 'c1') {
     const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: `/api/connections/${id}/models?refresh=1`, headers })
+    const res = await app.inject({ method: 'GET', url: `/api/connections/${id}/models`, headers })
     await app.close()
     return res
   }
@@ -469,7 +469,7 @@ describe('GET /api/connections/:id/models', () => {
     vi.stubGlobal('fetch', f)
     const res = await get(setup())
     expect(res.statusCode).toBe(200)
-    expect(JSON.parse(res.body)).toEqual({ source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', kind: 'unknown', inCatalog: false, configured: true, instanceId: 'omniroute/auto' }, { id: 'auto/best-coding', kind: 'unknown', inCatalog: false, configured: false }] })
+    expect(JSON.parse(res.body)).toEqual({ source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', configured: true }, { id: 'auto/best-coding', configured: false }] })
     expect(f).toHaveBeenCalledWith('http://up.test/v1/models', expect.objectContaining({ headers: { Authorization: 'Bearer sk-secret' } }))
     expect(res.body).not.toContain('sk-secret')
   })
@@ -493,7 +493,7 @@ describe('GET /api/connections/:id/models', () => {
     expect((await get(setup(), 'nope')).statusCode).toBe(404)
     const res = await get(setup('connections:read', [{ ...conn, endpoint: undefined }]))
     expect(res.statusCode).toBe(422)
-    expect(JSON.parse(res.body).error).toBe('connection_listing_unsupported')
+    expect(JSON.parse(res.body).error).toBe('connection_has_no_endpoint')
     expect((await get(setup('model:read'))).statusCode).toBe(403)
   })
 
@@ -503,41 +503,6 @@ describe('GET /api/connections/:id/models', () => {
     const res = await get(setup('connections:read', [{ ...conn, providerId: 'omniroute', providerName: undefined, endpoint: undefined }]))
     expect(res.statusCode).toBe(200)
     expect(f).toHaveBeenCalledWith('http://localhost:20128/v1/models', expect.anything())
-  })
-})
-
-describe('POST /api/connections/:id/models/test', () => {
-  const conn = { id: 'c1', providerId: 'openai', label: 'openai', endpoint: 'http://up.test/v1', credentials: { apiKey: 'sk-secret' }, enabled: true }
-  async function post(perms: string[], payload: Record<string, unknown>, connections: any[] = [conn]) {
-    const app = await buildApp()
-    mockReadConfig.mockImplementation(async (type: string) => {
-      if (type === 'users') return [testUser]
-      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: perms }]
-      if (type === 'connections') return connections
-      return []
-    })
-    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
-    const res = await app.inject({ method: 'POST', url: '/api/connections/c1/models/test', headers: { authorization: 'Bearer valid-jwt-token' }, payload })
-    await app.close()
-    return res
-  }
-  afterEach(() => vi.unstubAllGlobals())
-
-  it('tests an offered id without adding it: a realtime id is not_testable and makes no upstream call', async () => {
-    const f = vi.fn(); vi.stubGlobal('fetch', f)
-    const res = await post(['connections:read', 'model:read'], { upstreamIds: ['gpt-realtime-2'] })
-    expect(res.statusCode).toBe(200)
-    expect(JSON.parse(res.body).results).toEqual([expect.objectContaining({ upstreamId: 'gpt-realtime-2', ok: false, code: 'not_testable', kind: 'realtime' })])
-    expect(f).not.toHaveBeenCalled()
-  })
-
-  it('403 without model:read, 400 on a bad body, 404 unknown connection, 422 for a provider without a list', async () => {
-    expect((await post(['connections:read'], { upstreamIds: ['x'] })).statusCode).toBe(403)
-    expect((await post(['connections:read', 'model:read'], { upstreamIds: [] })).statusCode).toBe(400)
-    expect((await post(['connections:read', 'model:read'], { upstreamIds: ['x'] }, [])).statusCode).toBe(404)
-    const res = await post(['connections:read', 'model:read'], { upstreamIds: ['x'] }, [{ ...conn, providerId: 'bedrock' }])
-    expect(res.statusCode).toBe(422)
-    expect(JSON.parse(res.body).error).toBe('connection_listing_unsupported')
   })
 })
 

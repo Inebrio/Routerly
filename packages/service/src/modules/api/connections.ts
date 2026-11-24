@@ -5,7 +5,8 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
-import { modelKind, suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
+import { connectionEndpoint } from '../provider/resolve.js';
+import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -20,10 +21,6 @@ import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
-import { listUpstreamModels, listingSupported, normalizeUpstreamId, UpstreamListError, invalidateUpstreamModels } from '../provider/upstream-models.js';
-import { testModelConfig } from '../provider/model-test.js';
-import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
-import { mapLimit } from '../../lib/map-limit.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -327,76 +324,44 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send({ windows: await getConnectionQuotaWindows(req.params.id) });
   });
 
-  // Models the provider says it serves (ROUT-862), read with the connection's key (never returned), cached 10 minutes
-  // (`?refresh=1` forces a read). Each id carries its kind, whether the catalog knows it and the instance that already
-  // has it. Upstream failures are 502, not 401: a 401 from the management API means "session expired".
-  async function upstreamView(connection: ProviderConnection, refresh: boolean) {
-    const [list, instances, catalog] = await Promise.all([
-      listUpstreamModels(connection, { refresh }),
-      readConfig('instances'),
-      catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog),
-    ]);
-    const entries = new Map((catalog[connection.providerId]?.models ?? []).map(m => [normalizeUpstreamId(m.id), m]));
-    const have = new Map(instances.filter(i => i.connectionId === connection.id)
-      .map(i => [normalizeUpstreamId(i.upstreamModelId === i.id ? defaultUpstreamModelId(i.id) : i.upstreamModelId ?? ''), i.id]));
-    return { list, entries, have };
-  }
-
-  const listingFailure = (err: unknown) => {
-    if (!(err instanceof UpstreamListError)) throw err;
-    const status = err.code === 'connection_listing_unsupported' ? 422 : 502;
-    return { status, body: { error: err.code, message: err.message } };
-  };
-
-  fastify.get<{ Params: { id: string }; Querystring: { refresh?: string } }>('/api/connections/:id/models', async (req, reply) => {
+  // Models the connection's upstream offers (GET <endpoint>/models, OpenAI-compatible). The key is read here,
+  // never returned. Upstream failures are 502, not 401: a 401 from the management API means "session expired".
+  fastify.get<{ Params: { id: string } }>('/api/connections/:id/models', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
     const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
     if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    const endpoint = connectionEndpoint(connection);
+    if (!endpoint) {
+      return reply.status(422).send({ error: 'connection_has_no_endpoint', message: 'This connection has no endpoint to list models from' });
+    }
+    const apiKey = typeof connection.credentials?.apiKey === 'string' ? connection.credentials.apiKey : '';
+    let res: Response;
     try {
-      const { list, entries, have } = await upstreamView(connection, req.query.refresh === '1' || req.query.refresh === 'true');
-      const models = list.map(m => {
-        const key = normalizeUpstreamId(m.id);
-        const entry = entries.get(key);
-        const instanceId = have.get(key);
-        return {
-          id: m.id,
-          ...(m.ownedBy ? { ownedBy: m.ownedBy } : {}),
-          kind: modelKind({ id: m.id, capabilities: entry?.capabilities }),
-          inCatalog: entry !== undefined && !entry.deprecated,
-          configured: instanceId !== undefined,
-          ...(instanceId !== undefined ? { instanceId } : {}),
-        };
+      res = await fetch(`${endpoint.replace(/\/+$/, '')}/models`, {
+        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+        signal: AbortSignal.timeout(10_000),
       });
-      return reply.send({ models, source: 'upstream' });
     } catch (err) {
-      const f = listingFailure(err);
-      req.log.warn({ connectionId: connection.id, err: f.body.message }, 'upstream model list failed');
-      return reply.status(f.status).send(f.body);
+      req.log.warn({ connectionId: connection.id, err: err instanceof Error ? err.message : String(err) }, 'upstream model list failed');
+      return reply.status(502).send({ error: 'upstream_unreachable', message: `Cannot reach ${endpoint}: ${err instanceof Error ? err.message : String(err)}` });
     }
-  });
-
-  // Test models the provider offers that are not (yet) instances: same probe as `POST /api/models/test`, built from the
-  // catalog entry when there is one, else from connection + id. Nothing is stored.
-  fastify.post<{ Params: { id: string }; Body: unknown }>('/api/connections/:id/models/test', async (req, reply) => {
-    if (!requirePerm(req, 'connections:read', reply) || !requirePerm(req, 'model:read', reply)) return;
-    const parsed = z.object({ upstreamIds: z.array(z.string().min(1)).min(1).max(200) }).strict().safeParse(req.body ?? {});
-    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid test request', parsed.error));
-    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
-    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
-    if (!listingSupported(connection)) {
-      return reply.status(422).send({ error: 'connection_listing_unsupported', message: `The provider "${connection.providerId}" has no model list: test the configured models instead` });
+    if (res.status === 401 || res.status === 403) {
+      return reply.status(502).send({ error: 'upstream_unauthorized', message: `The upstream rejected the connection's key (HTTP ${res.status})` });
     }
-    const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const entries = new Map((catalog[connection.providerId]?.models ?? []).map(m => [normalizeUpstreamId(m.id), m]));
-    const results = await mapLimit([...new Set(parsed.data.upstreamIds)], 4, async (upstreamId) => {
-      const entry = entries.get(normalizeUpstreamId(upstreamId));
-      const id = `${connection.label}/${upstreamId}`;
-      const instance: ModelInstance = entry
-        ? instanceFromCatalogEntry(connection.id, id, { ...entry, id: upstreamId }, { enabled: true })
-        : { id, connectionId: connection.id, upstreamModelId: upstreamId, cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 0 };
-      return { upstreamId, ...(await testModelConfig(resolveEffectiveModel(instance, connection), req.log)) };
-    });
-    return reply.send({ results });
+    const body = res.ok ? await res.json().catch(() => undefined) as { data?: unknown } | undefined : undefined;
+    if (!body || !Array.isArray(body.data)) {
+      return reply.status(502).send({ error: 'upstream_invalid_response', message: `The upstream did not return an OpenAI-style model list (HTTP ${res.status})` });
+    }
+    const registered = new Set((await readConfig('instances')).filter(i => i.connectionId === connection.id)
+      .map(i => i.upstreamModelId ?? ''));
+    const models = (body.data as { id?: unknown; owned_by?: unknown }[])
+      .filter(m => typeof m.id === 'string' && m.id !== '')
+      .map(m => ({
+        id: m.id as string,
+        ...(typeof m.owned_by === 'string' ? { ownedBy: m.owned_by } : {}),
+        configured: registered.has(m.id as string),
+      }));
+    return reply.send({ models, source: 'upstream' });
   });
 
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
@@ -436,7 +401,6 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/connections/:id', async (req, reply) => {
-    invalidateUpstreamModels(req.params.id); // endpoint or key may change: the cached list is no longer this connection's
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = connectionPatchSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
@@ -523,19 +487,12 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return { connection, models };
   }
 
-  /** Ids the provider serves, or undefined when its list cannot be read (never read as "serves nothing"). */
-  async function offeredSet(connection: ProviderConnection): Promise<Set<string> | undefined> {
-    try { return new Set((await listUpstreamModels(connection)).map(m => normalizeUpstreamId(m.id))); } catch { return undefined; }
-  }
-
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/catalog', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply) || !requirePerm(req, 'model:read', reply)) return;
     const res = await connectionCatalog(req.params.id);
     if ('status' in res) return reply.status(res.status).send(res.body);
     const have = upstreamIdsOf(await readConfig('instances'), res.connection.id);
-    const offered = await offeredSet(res.connection);
-    // `offered`: does the provider serve it (true/false), or null when the provider's list cannot be read.
-    return reply.send(res.models.map(m => ({ ...catalogListEntry(res.connection.providerId, m), present: have.has(m.id), offered: offered ? offered.has(normalizeUpstreamId(m.id)) : null })));
+    return reply.send(res.models.map(m => ({ ...catalogListEntry(res.connection.providerId, m), present: have.has(m.id) })));
   });
 
   // Import chosen catalog models into one connection (the user picked them: enabled unless `enabled: false`, not "new").
@@ -550,8 +507,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const { connection, models } = res;
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
-    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' | 'not_offered' }[] = [];
-    const offered = await offeredSet(connection);
+    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
     await updateConfig('instances', (instances) => {
       const next = [...instances];
       const present = upstreamIdsOf(next, connection.id);
@@ -559,7 +515,6 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
         const entry = models.find(m => m.id === upstreamModelId);
         if (!entry) { skipped.push({ upstreamModelId, reason: 'not_in_catalog' }); continue; }
         if (present.has(upstreamModelId)) { skipped.push({ upstreamModelId, reason: 'already_present' }); continue; }
-        if (offered && !offered.has(normalizeUpstreamId(upstreamModelId))) { skipped.push({ upstreamModelId, reason: 'not_offered' }); continue; }
         const id = `${connection.label}/${upstreamModelId}`;
         if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }
         next.push(instanceFromCatalogEntry(connection.id, id, entry, { enabled }));
@@ -620,9 +575,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(updated);
   });
 
-  fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/instances/:id', async (req, reply) => {
+  fastify.delete<{ Params: { id: string } }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const res = await deleteInstance(req.params.id, req.query.cascade === 'true' || req.query.cascade === '1');
+    const res = await deleteInstance(req.params.id);
     if (!res.ok) return reply.status(res.status).send(res.body);
     audit(req, 'instance:delete', 'success', { id: req.params.id });
     return reply.status(204).send();

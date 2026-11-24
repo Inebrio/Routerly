@@ -82,8 +82,6 @@ vi.mock('../auth/totp.js', () => ({
   generateBackupCodes: vi.fn(() => ({ plain: ['CODE1', 'CODE2'], hashed: ['hash1', 'hash2'] })),
   hashBackupCode: vi.fn((code: string) => `hashed_${code}`),
 }))
-// Provider model lists are covered in connections.test.ts and sync.test.ts; here no provider has one (pre-ROUT-862 behaviour).
-vi.mock('../provider/upstream-models.js', async (orig) => ({ ...(await orig<typeof import('../provider/upstream-models.js')>()), listingSupported: vi.fn(() => false) }))
 vi.mock('../catalog/fetcher.js', () => ({
   catalogFetcher: {
     get: vi.fn().mockResolvedValue({
@@ -1545,109 +1543,6 @@ describe('DELETE /api/models/:id', () => {
     expect(res.json().error).toContain('My Router')
     expect(res.json().usedBy).toEqual(['r1'])
     expect(mockWriteConfig).not.toHaveBeenCalled()
-  })
-
-  describe('cascade delete (ROUT-862)', () => {
-    const inst = (id: string) => ({ id, connectionId: 'c', upstreamModelId: id, cost: {}, contextWindow: 0 })
-    const routers = () => [
-      { id: 'r1', name: 'Assistente clienti', models: [{ modelId: 'openai/used' }, { modelId: 'openai/keep' }], tokens: [],
-        policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'openai/used', fallbackModelIds: ['openai/keep'] } }] },
-      { id: 'r2', name: 'Supporto', kind: 'router', models: [{ modelId: 'openai/used' }], tokens: [{ id: 't', models: [{ modelId: 'openai/used' }] }] },
-      { id: 'r3', name: 'Altro', models: [{ modelId: 'openai/keep' }], tokens: [] },
-    ]
-    const seedCascade = (store: Record<string, unknown>) => {
-      setupAdminAuth()
-      mockReadConfig.mockImplementation(async (t: string) => {
-        if (t === 'users') return [adminUser]
-        if (t === 'roles') return []
-        return store[t] ?? []
-      })
-      mockWriteConfig.mockClear()
-      mockWriteConfig.mockResolvedValue(undefined)
-    }
-    const written = (key: string) => mockWriteConfig.mock.calls.filter(c => c[0] === key).map(c => c[1])
-
-    it('lists where a model is used, with router names and kinds', async () => {
-      seedCascade({ instances: [inst('openai/used')], routers: routers(),
-        profiles: [{ id: 'p1', kind: 'routing', label: 'Economico', policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'openai/used' } }] }] })
-      const app = await buildApp()
-      const res = await app.inject({ method: 'POST', url: '/api/models/usages', headers: adminAuthHeaders(), payload: { ids: ['openai/used'] } })
-      await app.close()
-      expect(res.statusCode).toBe(200)
-      expect(res.json().usages).toEqual([
-        { modelId: 'openai/used', type: 'router', id: 'r1', name: 'Assistente clienti' },
-        { modelId: 'openai/used', type: 'router', id: 'r2', name: 'Supporto' },
-        { modelId: 'openai/used', type: 'profile', id: 'p1', name: 'Economico' },
-      ])
-    })
-
-    it('without cascade refuses with the structured usages and writes nothing', async () => {
-      seedCascade({ instances: [inst('openai/used')], routers: routers() })
-      const app = await buildApp()
-      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused', headers: adminAuthHeaders() })
-      await app.close()
-      expect(res.statusCode).toBe(409)
-      expect(res.json().code).toBe('model_in_use')
-      expect(res.json().usages.map((u: { id: string }) => u.id)).toEqual(['r1', 'r2'])
-      expect(mockWriteConfig).not.toHaveBeenCalled()
-    })
-
-    it('with cascade removes the model from both routers, then deletes it', async () => {
-      seedCascade({ instances: [inst('openai/used'), inst('openai/keep')], routers: routers() })
-      const app = await buildApp()
-      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused?cascade=true', headers: adminAuthHeaders() })
-      await app.close()
-      expect(res.statusCode).toBe(204)
-      const [r1, r2, r3] = written('routers')[0] as any[]
-      expect(r1.models).toEqual([{ modelId: 'openai/keep' }])
-      // the scoring model slot is taken over by its first fallback
-      expect(r1.policies[0].config).toEqual({ routingModelId: 'openai/keep' })
-      expect(r1.name).toBe('Assistente clienti')
-      expect(r2.models).toEqual([])
-      expect(r2.tokens[0].models).toEqual([])
-      expect(r3).toEqual(routers()[2])
-      expect(written('instances')[0]).toEqual([inst('openai/keep')])
-    })
-
-    it('bulk delete: one 409 summary for all models, then one cascade', async () => {
-      const store = { instances: [inst('openai/used'), inst('openai/keep'), inst('openai/free')], routers: routers(),
-        experiments: [{ id: 'e1', name: 'A/B', variants: [], tokens: [], judge: { enabled: true, modelId: 'openai/free', criteria: [], sampleRate: 1 } }] }
-      seedCascade(store)
-      const app = await buildApp()
-      const refused = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/used', 'openai/free'] } })
-      expect(refused.statusCode).toBe(409)
-      expect(refused.json().usages.map((u: { modelId: string; id: string }) => `${u.modelId}@${u.id}`)).toEqual(['openai/used@r1', 'openai/used@r2', 'openai/free@e1'])
-      expect(mockWriteConfig).not.toHaveBeenCalled()
-      const res = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/used', 'openai/free'], cascade: true } })
-      await app.close()
-      expect(res.statusCode).toBe(200)
-      expect(res.json().deleted).toEqual(['openai/used', 'openai/free'])
-      expect((written('experiments')[0] as any[])[0].judge).toBeUndefined()
-      expect(written('instances')[0]).toEqual([inst('openai/keep')])
-    })
-
-    it('rolls back the routers when deleting the model fails: no partial change', async () => {
-      const store = { instances: [inst('openai/used')], routers: routers() }
-      seedCascade(store)
-      mockWriteConfig.mockImplementation(async (key: string) => { if (key === 'instances') throw new Error('disk full') })
-      const app = await buildApp()
-      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused?cascade=true', headers: adminAuthHeaders() })
-      await app.close()
-      expect(res.statusCode).toBe(500)
-      const routerWrites = written('routers')
-      expect(routerWrites).toHaveLength(2)
-      expect(routerWrites[1]).toEqual(routers())
-    })
-
-    it('bulk delete answers 404 naming a missing id and writes nothing', async () => {
-      seedCascade({ instances: [inst('openai/keep')] })
-      const app = await buildApp()
-      const res = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/keep', 'nope'] } })
-      await app.close()
-      expect(res.statusCode).toBe(404)
-      expect(res.json().missing).toEqual(['nope'])
-      expect(mockWriteConfig).not.toHaveBeenCalled()
-    })
   })
 
   it('returns 404 for nonexistent model', async () => {
@@ -16548,42 +16443,5 @@ describe('PUT /api/routers/:id — keepModelInToolLoop (ROUT-764)', () => {
     const res = await put({ keepModelInToolLoop: 'yes' })
     expect(res.statusCode).toBe(400)
     expect(res.json().fields).toEqual([{ path: 'keepModelInToolLoop', message: 'expected a boolean' }])
-  })
-})
-
-// ─── POST /api/models/test (ROUT-862) ─────────────────────────────────────────
-
-describe('POST /api/models/test', () => {
-  it('tests several models, one result per id; unusable kinds are not_testable, unknown ids reported, errors classified', async () => {
-    setupAdminAuth()
-    const cost = { inputPerMillion: 1, outputPerMillion: 1 }
-    const instances = [
-      { id: 'o/gpt-5', connectionId: 'c', upstreamModelId: 'gpt-5', cost, contextWindow: 0 },
-      { id: 'o/gpt-realtime-2', connectionId: 'c', upstreamModelId: 'gpt-realtime-2', cost, contextWindow: 0 },
-      { id: 'o/gone', connectionId: 'c', upstreamModelId: 'gone', cost, contextWindow: 0 },
-    ]
-    mockReadConfig.mockImplementation(async (t: string) => {
-      if (t === 'users') return [adminUser]
-      if (t === 'roles') return []
-      if (t === 'instances') return instances
-      if (t === 'connections') return [{ id: 'c', providerId: 'openai', endpoint: 'https://api.openai.com/v1', credentials: { apiKey: 'k' } }]
-      return []
-    })
-    mockChatCompletion.mockReset()
-    mockChatCompletion.mockImplementation(async (r: { model: string }) => {
-      if (r.model === 'gone') throw Object.assign(new Error('404 The model `gone` does not exist'), { status: 404 })
-      return { choices: [] }
-    })
-    const app = await buildApp()
-    const res = await app.inject({ method: 'POST', url: '/api/models/test', headers: adminAuthHeaders(), payload: { ids: ['o/gpt-5', 'o/gpt-realtime-2', 'o/gone', 'nope'] } })
-    const bad = await app.inject({ method: 'POST', url: '/api/models/test', headers: adminAuthHeaders(), payload: { ids: [] } })
-    await app.close()
-    expect(res.statusCode).toBe(200)
-    const byId = Object.fromEntries(res.json().results.map((r: { id: string }) => [r.id, r]))
-    expect(byId['o/gpt-5']).toMatchObject({ ok: true })
-    expect(byId['o/gpt-realtime-2']).toMatchObject({ ok: false, code: 'not_testable', kind: 'realtime' })
-    expect(byId['o/gone']).toMatchObject({ ok: false, code: 'model_not_offered' })
-    expect(byId['nope']).toMatchObject({ ok: false })
-    expect(bad.statusCode).toBe(400)
   })
 })

@@ -189,8 +189,6 @@ export interface CatalogSyncSummary {
   /** Model instance ids whose unavailable flag was cleared. */
   restored: string[];
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
-  /** How the provider's own model list went (ROUT-862): absent when no connection was checked. Only an `ok` list marks models. */
-  upstream?: { connectionId: string; status: 'ok' | 'unsupported' | 'error'; error?: string; count?: number }[];
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
 }
@@ -296,13 +294,10 @@ export interface ModelInstance {
   /** Catalog-added and the operator has not acted on it yet (implies disabled). */
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
-  unavailable?: ModelUnavailable;
+  unavailable?: 'removed' | 'deprecated';
   /** Catalog sync disabled this model because it became unavailable; sync re-enables it on return. */
   autoDisabled?: boolean;
 }
-
-/** Why a catalog model cannot route: gone from the catalog, deprecated, not offered by the provider, or of a kind the gateway cannot serve. */
-export type ModelUnavailable = 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
 
 /** A model is routable unless the operator disabled it or the catalog no longer offers it. */
 export function isModelRoutable(m: { enabled?: boolean; unavailable?: unknown }): boolean {
@@ -532,7 +527,7 @@ export interface ModelConfig {
   /** Catalog-added and the operator has not acted on it yet (implies disabled). */
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
-  unavailable?: ModelUnavailable;
+  unavailable?: 'removed' | 'deprecated';
   /** The model's connection no longer exists (GET /api/models only): it cannot route; remove it. */
   orphan?: true;
 }
@@ -1420,17 +1415,6 @@ export interface RouterConfig {
   privacyRequirements?: PrivacyRequirements;
   /** Passthrough only. Ordered; first match wins. Evaluated only on the token-authenticated lanes. */
   exceptions?: PassthroughException[];
-}
-
-/**
- * One place a model is used, as reported before deleting it: a router of any kind,
- * a user profile or an experiment. Deleting with cascade removes the model from it.
- */
-export interface ModelUsage {
-  modelId: string;
-  type: RouterKind | 'profile' | 'experiment';
-  id: string;
-  name: string;
 }
 
 /** True when the router references the model directly or through one of its tokens. */

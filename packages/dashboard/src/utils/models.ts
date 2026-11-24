@@ -1,4 +1,4 @@
-import { isDecisionModel, modelKind, isUsableKind, type ModelKind as UpstreamKind } from '@routerly/shared';
+import { isDecisionModel } from '@routerly/shared';
 import type { Model } from '../api';
 import type { SelectOption } from '../components/SearchableSelect';
 
@@ -25,12 +25,3 @@ export function modelStatus(m: Model): ModelStatus {
   if (m.isNew && m.enabled === false) return 'new';
   return m.enabled === false ? 'disabled' : 'enabled';
 }
-
-/** What a model is for (chat, embedding, realtime...): the shared `modelKind` on the model's upstream id and capabilities. */
-export const kindOf = (m: Model): UpstreamKind => modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
-export { isUsableKind };
-
-export const HEALTH_COLOR: Record<ProviderHealthStatus, string> = {
-  healthy: 'var(--success)', degraded: 'var(--warning)', unavailable: 'var(--danger)', cooldown: 'var(--text-muted)', nodata: 'var(--text-muted)',
-};
-type ProviderHealthStatus = 'healthy' | 'degraded' | 'unavailable' | 'cooldown' | 'nodata';

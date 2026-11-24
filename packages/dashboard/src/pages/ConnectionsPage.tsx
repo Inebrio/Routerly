@@ -7,14 +7,12 @@ import {
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { ModelTable, type StatusFilter } from '../components/ModelTable';
+import { ModelRows } from '../components/ModelRows';
 import { Pagination } from '../components/Pagination';
-import { RowAction } from '../components/RowAction';
-import { useRowLink } from '../hooks/useRowLink';
 import { ProviderBadge } from '../components/ProviderBadge';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
-import { HEALTH_COLOR, modelStatus } from '../utils/models';
+import { modelStatus } from '../utils/models';
 
 const PAGE_SIZE = 20;
 type SortKey = 'name' | 'type' | 'models' | 'usage' | 'status';
@@ -22,7 +20,7 @@ type SortKey = 'name' | 'type' | 'models' | 'usage' | 'status';
 /** List of connections as the portal's standard table: the row opens the connection page (`/connections/:id`), row actions are icons with a tooltip. */
 export function ConnectionsPage() {
   const { t } = useTranslation();
-  const rowLink = useRowLink();
+  const navigate = useNavigate();
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
   const canRead = can('connections:read');
@@ -38,7 +36,6 @@ export function ConnectionsPage() {
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
   const [search, setSearch] = useState('');
   const [confirmDelete, setConfirmDelete] = useState<Connection | null>(null);
-  const [orphanStatus, setOrphanStatus] = useState<StatusFilter | ''>('');
   const [confirmDisable, setConfirmDisable] = useState<Connection | null>(null);
   const [calls, setCalls] = useState<Map<string, number>>(new Map());
   const [sortKey, setSortKey] = useState<SortKey>('name');
@@ -222,10 +219,11 @@ export function ConnectionsPage() {
                       </thead>
                       <tbody>
                         {pageRows.map(conn => {
-                          const href = `/dashboard/connections/${encodeURIComponent(conn.id)}`;
+                          const open = () => navigate(`/dashboard/connections/${encodeURIComponent(conn.id)}`);
                           return (
-                            <tr key={conn.id} {...rowLink(href)}>
-                              <td><Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}`} className="tree-label">{conn.label}</Link></td>
+                            <tr key={conn.id} style={{ cursor: 'pointer' }} tabIndex={0} onClick={open}
+                              onKeyDown={e => { if (e.target === e.currentTarget && e.key === 'Enter') open(); }}>
+                              <td><Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}`} className="tree-label" onClick={e => e.stopPropagation()}>{conn.label}</Link></td>
                               <td>
                                 <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
                               </td>
@@ -237,12 +235,14 @@ export function ConnectionsPage() {
                               <td style={{ color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
                                 {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
                               </td>
-                              <td style={{ whiteSpace: 'nowrap' }}>
+                              <td style={{ whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
                                 {canManage && (
                                   <span style={{ display: 'inline-flex', gap: 6 }}>
-                                    <RowAction to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} label={t('connections.list.actions.edit')} name={`${t('connections.list.actions.edit')} ${conn.label}`} icon={<Edit2 size={14} />} />
-                                    <RowAction label={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(conn) : void handleToggle(conn))} name={`${conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')} ${conn.label}`} icon={conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} />
-                                    <RowAction danger label={t('connections.list.actions.remove')} onClick={() => setConfirmDelete(conn)} name={`${t('connections.list.actions.remove')} ${conn.label}`} icon={<Trash2 size={14} />} />
+                                    <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} className="btn-icon" title={t('connections.list.actions.edit')} aria-label={`${t('connections.list.actions.edit')} ${conn.label}`}><Edit2 size={15} /></Link>
+                                    <button type="button" className="btn-icon" title={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(conn) : void handleToggle(conn))} aria-label={`${conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')} ${conn.label}`}>
+                                      {conn.enabled ? <PowerOff size={15} /> : <Power size={15} />}
+                                    </button>
+                                    <button type="button" className="btn-icon danger" title={t('connections.list.actions.remove')} onClick={() => setConfirmDelete(conn)} aria-label={`${t('connections.list.actions.remove')} ${conn.label}`}><Trash2 size={15} /></button>
                                   </span>
                                 )}
                               </td>
@@ -259,7 +259,7 @@ export function ConnectionsPage() {
             {canReadModels && visibleOrphans.length > 0 && (
               <div className="tree-orphans">
                 <h3>{t('connections.tree.orphans', { count: orphans.length })}</h3>
-                <ModelTable models={visibleOrphans} statusFilter={orphanStatus} onStatusFilter={setOrphanStatus} canWrite={canWriteModels} from={{}} onModelsChange={fn => setModels(fn)} onError={setError} />
+                <ModelRows models={visibleOrphans} health={health} canWrite={canWriteModels} onModelsChange={fn => setModels(fn)} onError={setError} />
                 {canWriteModels && (
                   <div className="tree-add">
                     <Link to="/dashboard/models/new?from=connection" className="btn btn-sm"><Plus size={14} /> {t('connections.tree.addModel')}</Link>

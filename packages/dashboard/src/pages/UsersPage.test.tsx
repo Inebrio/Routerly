@@ -202,18 +202,16 @@ describe('UsersPage — loaded state', () => {
 // ── Navigation ────────────────────────────────────────────────────────────────
 
 describe('UsersPage — navigation', () => {
-  it('opens the user on row click and Enter; the edit action is a labelled link', async () => {
+  it('navigates to user edit page on pencil click', async () => {
     mockGetUsers.mockResolvedValue([makeUser({ id: 'u1' })]);
     renderPage();
     await waitFor(() => expect(screen.queryByText('alice@x.com')).not.toBeNull());
-    await userEvent.click(screen.getByText('alice@x.com'));
+    // Pencil button has no title; it is the btn-icon without danger class that wraps a Pencil icon
+    const btnIcons = Array.from(document.querySelectorAll('button.btn-icon:not(.danger)'))
+      .filter(b => !b.getAttribute('title'));
+    expect(btnIcons.length).toBeGreaterThan(0);
+    await userEvent.click(btnIcons[0] as HTMLElement);
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/settings/users/u1');
-    navigateFn.mockClear();
-    const row = screen.getByText('alice@x.com').closest('tr') as HTMLElement;
-    row.focus();
-    await userEvent.keyboard('{Enter}');
-    expect(navigateFn).toHaveBeenCalledWith('/dashboard/settings/users/u1');
-    expect(document.querySelector('a.btn-icon[href="/dashboard/settings/users/u1"]')).toBeTruthy();
   });
 
   it('opens the user edit page on row click', async () => {

@@ -2309,13 +2309,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Ververs de providerlijst",
-        "failed": "De lijst met modellen van de provider is niet beschikbaar: {{reason}}. Aanwezigheid bij de provider is niet geverifieerd.",
-        "unsupported": "Deze provider heeft geen modellenlijst die Routerly kan lezen: aanwezigheid bij de provider kan niet worden geverifieerd.",
-        "syncSkipped": "De lijst met modellen van de provider kon niet worden gelezen ({{reason}}): er is niets gewijzigd."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2609,13 +2603,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provider",
+        "endpoint": "Eindpunt",
         "input": "Invoer $/1M",
         "output": "Uitvoer $/1M",
         "cache": "Cache $/1M",
         "context": "Contextgrootte",
         "status": "Status",
-        "conformance": "Conformance",
-        "endpoint": "Eindpunt"
+        "conformance": "Conformance"
       },
       "actions": {
         "test": "Test",
@@ -2625,11 +2619,11 @@
         "verify": "Conformiteitscontrole uitvoeren"
       },
       "pagination": {
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modellen)",
         "previous": "← Vorige",
         "next": "Volgende →",
-        "pageOf": "Pagina {{page}} van {{totalPages}}"
+        "pageOf": "Pagina {{page}} van {{totalPages}}",
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modellen)"
       },
       "health": {
         "emptyNoModels": "Geen modellen geconfigureerd.",
@@ -2686,12 +2680,10 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated",
-          "not_offered": "niet beschikbaar bij de provider"
+          "deprecated": "deprecated"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Aangeboden, niet toegevoegd",
         "usedBy": "Gebruikt door: {{routers}}"
       },
       "state": {
@@ -2719,78 +2711,6 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Nog niet geverifieerd: voer de conformiteitscontrole uit om de mogelijkheden van dit model te bewijzen.",
         "error": "Conformiteitscontrole mislukt: {{error}}"
-      }
-    },
-    "table": {
-      "kind": {
-        "chat": "Chat",
-        "embedding": "Embedding",
-        "decision": "Beslissing",
-        "unknown": "Niet geclassificeerd",
-        "realtime": "Realtime",
-        "audio": "Audio",
-        "speech": "Spraak (TTS)",
-        "transcription": "Transcriptie",
-        "image": "Afbeelding",
-        "video": "Video",
-        "moderation": "Moderatie",
-        "responses_only": "Alleen Responses API"
-      },
-      "unusable": "Niet bruikbaar door routers: {{kind}}",
-      "unusableBadge": "Niet bruikbaar",
-      "offeredNote": "In de catalogus",
-      "notInCatalog": "Niet in de catalogus: voer de prijs in",
-      "addFromForm": "Toevoegen via formulier",
-      "columns": {
-        "kind": "Type",
-        "lastTest": "Laatste test",
-        "actions": "Acties"
-      },
-      "filters": {
-        "allKinds": "Alle typen"
-      },
-      "test": {
-        "ok": "Werkt ({{ms}} ms)",
-        "code": {
-          "model_not_offered": "Niet aangeboden door de provider",
-          "not_chat_model": "Geen Chat-model: het werkt alleen via een andere API",
-          "requires_audio": "Vereist audio-invoer of -uitvoer",
-          "unsupported_parameter": "Een aanvraagparameter wordt door dit model niet geaccepteerd",
-          "auth_failed": "De provider heeft de sleutel afgewezen",
-          "rate_limited": "Rate limit bereikt: probeer het later opnieuw",
-          "unreachable": "Provider niet bereikbaar",
-          "not_testable": "Niet testbaar ({{kind}})",
-          "upstream_error": "De provider gaf een fout terug"
-        }
-      },
-      "bulk": {
-        "test": "Test",
-        "testDone": "Test voltooid: {{ok}} werkend, {{failed}} mislukt, {{skipped}} niet testbaar.",
-        "verify": "Controleer naleving",
-        "verifyConfirm": "De conformiteitscontrole stuurt meerdere verzoeken naar elk van de {{count}} Chat-modellen en gebruikt tokens. Doorgaan?",
-        "verifyDone": "Conformiteitscontrole voltooid: {{ok}} geslaagd, {{failed}} mislukt.",
-        "verifyNone": "De conformiteitscontrole draait alleen op Chat-modellen: er is geen geselecteerd.",
-        "removeConfirm": "Verwijder de {{count}} geselecteerde modellen? Routers die ze gebruiken verliezen ze.",
-        "add": "Toevoegen",
-        "addDone": "Toegevoegd {{added}}, overgeslagen {{skipped}}.",
-        "addFailed": "Het toevoegen van de modellen is mislukt",
-        "formOnly": "Modellen die niet in de catalogus staan, worden via het formulier toegevoegd"
-      },
-      "remove": {
-        "inUseOne": "Het model \"{{id}}\" wordt hier gebruikt. Ook hier verwijderen en het model verwijderen?",
-        "inUseMany": "Geselecteerde modellen: {{total}}; hier gebruikt: {{count}}. Ook hier weghalen en alle geselecteerde modellen verwijderen?",
-        "cascadeConfirm": "Overal weghalen en verwijderen",
-        "cascadeHint": "Elke naam opent in een nieuw tabblad. Na bevestiging worden de modellen uit deze routers, profielen en experimenten gehaald en in één bewerking verwijderd: als een stap mislukt, verandert er niets.",
-        "done": "Verwijderde modellen: {{count}}.",
-        "doneCascade": "Verwijderde modellen: {{count}}; weggehaalde gebruiken: {{uses}}.",
-        "failed": "Verwijderen mislukt: er is niets gewijzigd.",
-        "type": {
-          "router": "Router",
-          "orchestrator": "Orchestrator",
-          "passthrough": "Passthrough-router",
-          "profile": "Profiel",
-          "experiment": "Experiment"
-        }
       }
     }
   },
@@ -3470,11 +3390,7 @@
     "ssoBadge": "Eenmalige aanmelding",
     "ssoBadgeHint": "Aangemaakt via eenmalige aanmelding: kan niet inloggen met een wachtwoord.",
     "suspendedBadge": "Geblokkeerd",
-    "suspendedHint": "De groepen van de identiteitsprovider komen niet meer overeen met een rol. Het account kan Routerly niet gebruiken totdat het opnieuw inlogt met een gekoppelde groep.",
-    "actions": {
-      "edit": "Bewerken",
-      "delete": "Verwijderen"
-    }
+    "suspendedHint": "De groepen van de identiteitsprovider komen niet meer overeen met een rol. Het account kan Routerly niet gebruiken totdat het opnieuw inlogt met een gekoppelde groep."
   },
   "userEdit": {
     "title": "Gebruiker bewerken",

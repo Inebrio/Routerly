@@ -1497,9 +1497,6 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .tree-meta { flex: 2 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; }
 .tree-endpoint { font-size: 0.72rem; color: var(--text-muted); overflow-wrap: anywhere; }
 .tree-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-inline-start: auto; }
-/* Row actions inside a dense table (ModelTable, ROUT-862): one line of icon buttons, as in Users and Routers. */
-table.table-compact td .tree-actions { flex-wrap: nowrap; justify-content: flex-end; gap: 0; }
-table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .tree-models { padding: 4px 14px 10px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .tree-model { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; }
 .tree-model + .tree-model { border-top: 1px solid var(--border); }
@@ -1542,10 +1539,6 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .capability-source + .capability-source::before { content: ' · '; }
 .capability-catalog a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 720px) { .capability-pickers { grid-template-columns: 1fr; } }
-
-/* Clickable table row (useRowLink): hover as the other rows, keyboard focus visible. */
-tr.row-link { cursor: pointer; }
-tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* ── Tab hierarchy (ROUT-860): page title > section tabs (strong) > sub-tabs (quiet) ── */
 .section-tabs {
