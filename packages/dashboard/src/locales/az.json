@@ -3448,7 +3448,11 @@
     "ssoBadge": "Vahid giriş",
     "ssoBadgeHint": "Vahid giriş ilə yaradılıb: parolla daxil ola bilməz.",
     "suspendedBadge": "Dayandırılıb",
-    "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz."
+    "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz.",
+    "actions": {
+      "edit": "Redaktə et",
+      "delete": "Sil"
+    }
   },
   "userEdit": {
     "title": "İstifadəçini Redaktə Et",

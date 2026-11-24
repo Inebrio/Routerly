@@ -3448,7 +3448,11 @@
     "ssoBadge": "Enkel inloggning",
     "ssoBadgeHint": "Skapat via enkel inloggning: det kan inte logga in med lösenord.",
     "suspendedBadge": "Spärrat",
-    "suspendedHint": "Identitetsleverantörens grupper matchar inte längre någon roll. Kontot kan inte använda Routerly förrän det loggar in igen med en mappad grupp."
+    "suspendedHint": "Identitetsleverantörens grupper matchar inte längre någon roll. Kontot kan inte använda Routerly förrän det loggar in igen med en mappad grupp.",
+    "actions": {
+      "edit": "Redigera",
+      "delete": "Ta bort"
+    }
   },
   "userEdit": {
     "title": "Redigera användare",

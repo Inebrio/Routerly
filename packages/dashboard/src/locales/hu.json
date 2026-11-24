@@ -3448,7 +3448,11 @@
     "ssoBadge": "Egyszeri bejelentkezés",
     "ssoBadgeHint": "Egyszeri bejelentkezéssel jött létre: jelszóval nem tud bejelentkezni.",
     "suspendedBadge": "Felfüggesztve",
-    "suspendedHint": "Az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Amíg újra be nem jelentkezik egy hozzárendelt csoporttal, nem használhatja a Routerlyt."
+    "suspendedHint": "Az identitásszolgáltatói csoportjai már egyetlen szerepkörrel sem egyeznek. Amíg újra be nem jelentkezik egy hozzárendelt csoporttal, nem használhatja a Routerlyt.",
+    "actions": {
+      "edit": "Szerkesztés",
+      "delete": "Eltávolítás"
+    }
   },
   "userEdit": {
     "title": "Felhasználó Szerkesztése",

@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Tables (ROUT-862): Models, Users and Audit share the same sortable header, icon row actions with tooltip, row that opens on click and Enter, empty state and pagination; price tiers in the model form read as text, not JSON, and numbers follow the language.
 - Spend groups (ROUT-868): the page explains what groups are for and how to use them, the empty state offers "Create the first group", usage shows cost as money (`$12.35`, not the raw float) in dashboard and CLI, and the trace of a request refused by a group limit names the group (`group` in `budget:checked` and in the routing log). CLI `spend-groups` help and empty list explain the flow.
 
 ### Added

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, Edit2, Copy, Server, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, Power, PowerOff, FlaskConical, ShieldCheck, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Trash2, Edit2, Copy, Server, Search, X, Power, PowerOff, FlaskConical, ShieldCheck, Plus } from 'lucide-react';
 import { isModelRoutable, listedPrice, MODEL_KINDS, type ModelKind, type ModelTestResult } from '@routerly/shared';
 import {
   deleteModel, runModelConformance, setModelsEnabled, testModels, testConnectionModels, importCatalogModels, type Model,
@@ -9,6 +9,10 @@ import {
 import { useRowSelection } from '../hooks/useRowSelection';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Pagination } from './Pagination';
+import { EmptyState } from './EmptyState';
+import { RowAction } from './RowAction';
+import { SortableTh, type SortDir } from './SortableTh';
+import { useRowLink } from '../hooks/useRowLink';
 import { SearchableSelect } from './SearchableSelect';
 import { modelStatus, kindOf, isUsableKind, MODEL_STATUS_BADGE, type ModelStatus } from '../utils/models';
 import { useProviderLabels } from '../hooks/useProviderLabels';
@@ -41,7 +45,6 @@ function matchesStatus(m: Model, f: StatusFilter): boolean {
 
 type Row = { key: string; id: string; kind: ModelKind; model?: Model; offered?: OfferedRow };
 type SortKey = 'id' | 'kind' | 'provider' | 'input' | 'output' | 'cache' | 'context';
-type SortDir = 'asc' | 'desc';
 type TestState = 'loading' | ModelTestResult;
 type Confirm = { message: string; onConfirm: () => void } | null;
 
@@ -52,12 +55,6 @@ const numOrInfinity = (v: number | null | undefined) => v ?? Infinity;
 const NOWRAP: CSSProperties = { whiteSpace: 'nowrap' };
 const wrapId = (id: string) => { const i = id.lastIndexOf('/') + 1; return i ? <><span style={NOWRAP}>{id.slice(0, i)}</span><wbr /><span style={NOWRAP}>{id.slice(i)}</span></> : <span style={NOWRAP}>{id}</span>; };
 const price = (v: number | null | undefined) => (v != null ? `$${v}` : <span className="text-muted">—</span>);
-
-function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
-  if (!active) return <ChevronsUpDown size={13} style={{ opacity: 0.35, marginLeft: 4, flexShrink: 0 }} />;
-  const Icon = dir === 'asc' ? ChevronUp : ChevronDown;
-  return <Icon size={13} style={{ marginLeft: 4, flexShrink: 0, color: 'var(--accent)' }} />;
-}
 
 interface Props {
   models: Model[];
@@ -168,14 +165,7 @@ export function ModelTable({
     if (k === sortKey) setSortDir(d => (d === 'asc' ? 'desc' : 'asc'));
     else { setSortKey(k); setSortDir('asc'); }
   }
-  const th = (label: string, k: SortKey) => (
-    <th style={{ cursor: 'pointer', userSelect: 'none' }} aria-sort={k === sortKey ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-      <span style={{ display: 'inline-flex', alignItems: 'center' }} role="button" tabIndex={0} onClick={() => handleSort(k)}
-        onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleSort(k); } }}>
-        {label}<SortIcon active={k === sortKey} dir={sortDir} />
-      </span>
-    </th>
-  );
+  const th = (label: string, k: SortKey) => <SortableTh label={label} active={k === sortKey} dir={sortDir} onSort={() => handleSort(k)} />;
 
   const fail = (e: unknown, fallback: string) => onError(e instanceof Error ? e.message : fallback);
 
@@ -294,7 +284,7 @@ export function ModelTable({
   }
 
   const btn = 'btn btn-sm btn-secondary';
-  const navigate = useNavigate();
+  const rowLink = useRowLink();
   const label = (action: string, id: string) => `${action} ${id}`;
   const colSpan = 9 + (showProvider ? 1 : 0);
   const unusableNote = (r: Row) => t('models.table.unusable', { kind: t(`models.table.kind.${r.kind}`) });
@@ -378,9 +368,9 @@ export function ModelTable({
       {loading ? (
         <div className="loading-center"><div className="spinner" /></div>
       ) : rows.length === 0 ? (
-        <div className="empty-state"><Server size={40} /><p>{t('models.page.empty.noModels')}</p></div>
+        <EmptyState icon={<Server size={40} />} title={t('models.page.empty.noModels')} />
       ) : sorted.length === 0 ? (
-        <div className="empty-state"><Search size={40} /><p>{t('models.page.empty.noMatches')}</p></div>
+        <EmptyState icon={<Search size={40} />} title={t('models.page.empty.noMatches')} />
       ) : (
         <>
           <div className="table-wrap" style={{ overflowX: 'auto' }}>
@@ -412,8 +402,7 @@ export function ModelTable({
                   const href = m && !m.orphan ? `/dashboard/models/${encodeURIComponent(m.id)}${fromQ}` : undefined;
                   return (
                     // Row click opens the model as in Routers and Users; clicks on the row's own controls keep their action.
-                    <tr key={r.key} style={href ? { cursor: 'pointer' } : undefined}
-                      onClick={href ? e => { if (!(e.target as HTMLElement).closest('a,button,input,label')) navigate(href); } : undefined}>
+                    <tr key={r.key} {...rowLink(href)}>
                       <td><input type="checkbox" aria-label={t('models.page.state.selectRow', { id: r.id })} checked={selected.has(r.key)} onChange={() => toggle(r.key)} /></td>
                       <td>
                         {href ? <Link to={href} className="mono">{wrapId(m!.id)}</Link> : <span className="mono">{wrapId(r.id)}</span>}
@@ -452,31 +441,29 @@ export function ModelTable({
                       <td style={{ textAlign: 'right' }}>
                         <div className="tree-actions" aria-label={r.id}>
                           {usable && !m?.orphan && (
-                            <button type="button" className="btn-icon" disabled={busy || tests[r.key] === 'loading'} onClick={() => void runTests([r])} title={t('models.page.actions.test')} aria-label={label(t('models.page.actions.test'), r.id)}><FlaskConical size={14} /></button>
+                            <RowAction disabled={busy || tests[r.key] === 'loading'} onClick={() => void runTests([r])} label={t('models.page.actions.test')} name={label(t('models.page.actions.test'), r.id)} icon={<FlaskConical size={14} />} />
                           )}
                           {canWrite && href && (
-                            <Link to={href} className="btn-icon" title={t('models.page.actions.edit')} aria-label={label(t('models.page.actions.edit'), r.id)}><Edit2 size={14} /></Link>
+                            <RowAction to={href} label={t('models.page.actions.edit')} name={label(t('models.page.actions.edit'), r.id)} icon={<Edit2 size={14} />} />
                           )}
                           {canWrite && m && !m.orphan && (
                             <>
-                              <button type="button" className="btn-icon" disabled={busy} onClick={() => void applyEnabled([m.id], m.enabled === false)} title={m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')} aria-label={label(m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow'), r.id)}>
-                                {m.enabled === false ? <Power size={14} /> : <PowerOff size={14} />}
-                              </button>
+                              <RowAction disabled={busy} onClick={() => void applyEnabled([m.id], m.enabled === false)} label={m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow')} name={label(m.enabled === false ? t('models.page.state.enableRow') : t('models.page.state.disableRow'), r.id)} icon={m.enabled === false ? <Power size={14} /> : <PowerOff size={14} />} />
                               {usable && (r.kind === 'chat' || r.kind === 'unknown') && (
-                                <button type="button" className="btn-icon" disabled={busy || checking[m.id]} onClick={() => void runConformanceFor([r])} title={t('models.page.actions.verify')} aria-label={label(t('models.page.actions.verify'), r.id)}><ShieldCheck size={14} /></button>
+                                <RowAction disabled={busy || checking[m.id]} onClick={() => void runConformanceFor([r])} label={t('models.page.actions.verify')} name={label(t('models.page.actions.verify'), r.id)} icon={<ShieldCheck size={14} />} />
                               )}
                             </>
                           )}
                           {canWrite && m && !m.orphan && (
-                            <Link to={`/dashboard/models/new?clone=${encodeURIComponent(m.id)}${from ? `&from=connection${conn}` : ''}`} className="btn-icon" title={t('models.page.actions.clone')} aria-label={label(t('models.page.actions.clone'), r.id)}><Copy size={14} /></Link>
+                            <RowAction to={`/dashboard/models/new?clone=${encodeURIComponent(m.id)}${from ? `&from=connection${conn}` : ''}`} label={t('models.page.actions.clone')} name={label(t('models.page.actions.clone'), r.id)} icon={<Copy size={14} />} />
                           )}
                           {canWrite && m && (
-                            <button type="button" className="btn-icon danger" disabled={busy} onClick={() => ask(t('models.page.deleteConfirm', { id: m.id }), () => void removeModels([r]))} title={t('models.page.actions.remove')} aria-label={label(t('models.page.actions.remove'), r.id)}><Trash2 size={14} /></button>
+                            <RowAction danger disabled={busy} onClick={() => ask(t('models.page.deleteConfirm', { id: m.id }), () => void removeModels([r]))} label={t('models.page.actions.remove')} name={label(t('models.page.actions.remove'), r.id)} icon={<Trash2 size={14} />} />
                           )}
                           {canWrite && o && usable && connectionId && (
                             o.inCatalog
-                              ? <button type="button" className="btn-icon" disabled={busy} onClick={() => void addOffered([r])} title={t('models.table.bulk.add')} aria-label={label(t('models.table.bulk.add'), r.id)}><Plus size={14} /></button>
-                              : <Link className="btn-icon" to={`/dashboard/models/new?connection=${encodeURIComponent(connectionId)}&modelId=${encodeURIComponent(r.id)}&from=connection`} title={t('models.table.addFromForm')} aria-label={label(t('models.table.addFromForm'), r.id)}><Plus size={14} /></Link>
+                              ? <RowAction disabled={busy} onClick={() => void addOffered([r])} label={t('models.table.bulk.add')} name={label(t('models.table.bulk.add'), r.id)} icon={<Plus size={14} />} />
+                              : <RowAction to={`/dashboard/models/new?connection=${encodeURIComponent(connectionId)}&modelId=${encodeURIComponent(r.id)}&from=connection`} label={t('models.table.addFromForm')} name={label(t('models.table.addFromForm'), r.id)} icon={<Plus size={14} />} />
                           )}
                         </div>
                       </td>

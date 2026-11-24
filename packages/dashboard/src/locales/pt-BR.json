@@ -3448,7 +3448,11 @@
     "ssoBadge": "Login único",
     "ssoBadgeHint": "Criada por login único: não pode entrar com senha.",
     "suspendedBadge": "Suspensa",
-    "suspendedHint": "Os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Ela não pode usar o Routerly até entrar novamente com um grupo mapeado."
+    "suspendedHint": "Os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Ela não pode usar o Routerly até entrar novamente com um grupo mapeado.",
+    "actions": {
+      "edit": "Editar",
+      "delete": "Remover"
+    }
   },
   "userEdit": {
     "title": "Editar Usuário",

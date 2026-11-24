@@ -3448,7 +3448,11 @@
     "ssoBadge": "Log masuk tunggal",
     "ssoBadgeHint": "Dicipta melalui log masuk tunggal: ia tidak boleh log masuk dengan kata laluan.",
     "suspendedBadge": "Digantung",
-    "suspendedHint": "Kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Ia tidak boleh menggunakan Routerly sehingga ia log masuk semula dengan kumpulan yang dipetakan."
+    "suspendedHint": "Kumpulan penyedia identitinya tidak lagi sepadan dengan sebarang peranan. Ia tidak boleh menggunakan Routerly sehingga ia log masuk semula dengan kumpulan yang dipetakan.",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Hapus"
+    }
   },
   "userEdit": {
     "title": "Edit Pengguna",

@@ -3448,7 +3448,11 @@
     "ssoBadge": "Logowanie jednokrotne",
     "ssoBadgeHint": "Utworzone przez logowanie jednokrotne: nie może logować się hasłem.",
     "suspendedBadge": "Zawieszone",
-    "suspendedHint": "Grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Nie może korzystać z Routerly, dopóki nie zaloguje się ponownie z użyciem zmapowanej grupy."
+    "suspendedHint": "Grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Nie może korzystać z Routerly, dopóki nie zaloguje się ponownie z użyciem zmapowanej grupy.",
+    "actions": {
+      "edit": "Edytuj",
+      "delete": "Usuń"
+    }
   },
   "userEdit": {
     "title": "Edytuj użytkownika",

@@ -3448,7 +3448,11 @@
     "ssoBadge": "SSO",
     "ssoBadgeHint": "Dibuat melalui single sign-on: tidak dapat masuk dengan kata sandi.",
     "suspendedBadge": "Ditangguhkan",
-    "suspendedHint": "Grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Akun ini tidak dapat menggunakan Routerly sampai masuk lagi dengan grup yang dipetakan."
+    "suspendedHint": "Grup penyedia identitasnya tidak lagi cocok dengan peran mana pun. Akun ini tidak dapat menggunakan Routerly sampai masuk lagi dengan grup yang dipetakan.",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Hapus"
+    }
   },
   "userEdit": {
     "title": "Edit Pengguna",

@@ -3448,7 +3448,11 @@
     "ssoBadge": "Enkel pålogging",
     "ssoBadgeHint": "Opprettet via enkel pålogging: kan ikke logge inn med passord.",
     "suspendedBadge": "Suspendert",
-    "suspendedHint": "Gruppene hos identitetsleverandøren samsvarer ikke lenger med noen rolle. Kontoen kan ikke bruke Routerly før den logger inn på nytt med en tilordnet gruppe."
+    "suspendedHint": "Gruppene hos identitetsleverandøren samsvarer ikke lenger med noen rolle. Kontoen kan ikke bruke Routerly før den logger inn på nytt med en tilordnet gruppe.",
+    "actions": {
+      "edit": "Rediger",
+      "delete": "Fjern"
+    }
   },
   "userEdit": {
     "title": "Rediger bruker",

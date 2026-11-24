@@ -3448,7 +3448,11 @@
     "ssoBadge": "Kuingia mara moja",
     "ssoBadgeHint": "Imeundwa kwa kuingia mara moja: haiwezi kuingia kwa nenosiri.",
     "suspendedBadge": "Imesimamishwa",
-    "suspendedHint": "Vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Haiwezi kutumia Routerly hadi iingie tena na kikundi kilichopangiwa."
+    "suspendedHint": "Vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Haiwezi kutumia Routerly hadi iingie tena na kikundi kilichopangiwa.",
+    "actions": {
+      "edit": "Hariri",
+      "delete": "Ondoa"
+    }
   },
   "userEdit": {
     "title": "Hariri Mtumiaji",

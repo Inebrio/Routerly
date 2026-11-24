@@ -3448,7 +3448,11 @@
     "ssoBadge": "Jednotné prihlasovanie",
     "ssoBadgeHint": "Vytvorený jednotným prihlasovaním: nemôže sa prihlásiť heslom.",
     "suspendedBadge": "Pozastavený",
-    "suspendedHint": "Skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Nemôže používať Routerly, kým sa znova neprihlási s priradenou skupinou."
+    "suspendedHint": "Skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Nemôže používať Routerly, kým sa znova neprihlási s priradenou skupinou.",
+    "actions": {
+      "edit": "Upraviť",
+      "delete": "Odstrániť"
+    }
   },
   "userEdit": {
     "title": "Upraviť používateľa",

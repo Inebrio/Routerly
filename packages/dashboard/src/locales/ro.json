@@ -3448,7 +3448,11 @@
     "ssoBadge": "Autentificare unică",
     "ssoBadgeHint": "Creat prin autentificare unică: nu se poate conecta cu parolă.",
     "suspendedBadge": "Suspendat",
-    "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat."
+    "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat.",
+    "actions": {
+      "edit": "Editează",
+      "delete": "Elimină"
+    }
   },
   "userEdit": {
     "title": "Editează utilizator",

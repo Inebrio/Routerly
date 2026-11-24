@@ -3448,7 +3448,11 @@
     "ssoBadge": "Inicio de sesión único",
     "ssoBadgeHint": "Creada mediante inicio de sesión único: no puede iniciar sesión con contraseña.",
     "suspendedBadge": "Suspendida",
-    "suspendedHint": "Sus grupos del proveedor de identidad ya no coinciden con ningún rol. No puede usar Routerly hasta que vuelva a iniciar sesión con un grupo asignado."
+    "suspendedHint": "Sus grupos del proveedor de identidad ya no coinciden con ningún rol. No puede usar Routerly hasta que vuelva a iniciar sesión con un grupo asignado.",
+    "actions": {
+      "edit": "Editar",
+      "delete": "Eliminar"
+    }
   },
   "userEdit": {
     "title": "Editar usuario",

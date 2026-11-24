@@ -1554,3 +1554,7 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .capability-source a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
 .capability-row .segmented-item { min-width: 104px; text-align: center; }
 .segmented-item.is-unset, .segmented-item.is-no { background: var(--bg-elevated); color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--text-muted); font-weight: 600; }
+
+/* Clickable table row (useRowLink): hover as the other rows, keyboard focus visible. */
+tr.row-link { cursor: pointer; }
+tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

@@ -3448,7 +3448,11 @@
     "ssoBadge": "Jednotné přihlášení",
     "ssoBadgeHint": "Vytvořeno jednotným přihlášením: nelze se přihlásit heslem.",
     "suspendedBadge": "Pozastaveno",
-    "suspendedHint": "Skupiny jeho poskytovatele identity již neodpovídají žádné roli. Nemůže používat Routerly, dokud se znovu nepřihlásí s namapovanou skupinou."
+    "suspendedHint": "Skupiny jeho poskytovatele identity již neodpovídají žádné roli. Nemůže používat Routerly, dokud se znovu nepřihlásí s namapovanou skupinou.",
+    "actions": {
+      "edit": "Upravit",
+      "delete": "Odstranit"
+    }
   },
   "userEdit": {
     "title": "Upravit uživatele",

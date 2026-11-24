@@ -3448,7 +3448,11 @@
     "ssoBadge": "Authentification unique",
     "ssoBadgeHint": "Créé par authentification unique : il ne peut pas se connecter avec un mot de passe.",
     "suspendedBadge": "Suspendu",
-    "suspendedHint": "Les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Il ne peut pas utiliser Routerly tant qu’il ne se reconnecte pas avec un groupe associé."
+    "suspendedHint": "Les groupes de son fournisseur d’identité ne correspondent plus à aucun rôle. Il ne peut pas utiliser Routerly tant qu’il ne se reconnecte pas avec un groupe associé.",
+    "actions": {
+      "edit": "Modifier",
+      "delete": "Supprimer"
+    }
   },
   "userEdit": {
     "title": "Modifier l'utilisateur",

@@ -3448,7 +3448,11 @@
     "ssoBadge": "Eenmalige aanmelding",
     "ssoBadgeHint": "Aangemaakt via eenmalige aanmelding: kan niet inloggen met een wachtwoord.",
     "suspendedBadge": "Geblokkeerd",
-    "suspendedHint": "De groepen van de identiteitsprovider komen niet meer overeen met een rol. Het account kan Routerly niet gebruiken totdat het opnieuw inlogt met een gekoppelde groep."
+    "suspendedHint": "De groepen van de identiteitsprovider komen niet meer overeen met een rol. Het account kan Routerly niet gebruiken totdat het opnieuw inlogt met een gekoppelde groep.",
+    "actions": {
+      "edit": "Bewerken",
+      "delete": "Verwijderen"
+    }
   },
   "userEdit": {
     "title": "Gebruiker bewerken",

@@ -3448,7 +3448,11 @@
     "ssoBadge": "Enkeltlogin",
     "ssoBadgeHint": "Oprettet via enkeltlogin: kan ikke logge ind med adgangskode.",
     "suspendedBadge": "Suspenderet",
-    "suspendedHint": "Dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Den kan ikke bruge Routerly, før den logger ind igen med en tilknyttet gruppe."
+    "suspendedHint": "Dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Den kan ikke bruge Routerly, før den logger ind igen med en tilknyttet gruppe.",
+    "actions": {
+      "edit": "Rediger",
+      "delete": "Fjern"
+    }
   },
   "userEdit": {
     "title": "Rediger bruger",

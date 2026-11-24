@@ -3448,7 +3448,11 @@
     "ssoBadge": "Kertakirjautuminen",
     "ssoBadgeHint": "Luotu kertakirjautumisella: ei voi kirjautua salasanalla.",
     "suspendedBadge": "Jäädytetty",
-    "suspendedHint": "Sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Se ei voi käyttää Routerlyä, ennen kuin se kirjautuu uudelleen yhdistetyllä ryhmällä."
+    "suspendedHint": "Sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Se ei voi käyttää Routerlyä, ennen kuin se kirjautuu uudelleen yhdistetyllä ryhmällä.",
+    "actions": {
+      "edit": "Muokkaa",
+      "delete": "Poista"
+    }
   },
   "userEdit": {
     "title": "Muokkaa käyttäjää",

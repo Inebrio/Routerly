@@ -3448,7 +3448,11 @@
     "ssoBadge": "Einmalanmeldung",
     "ssoBadgeHint": "Per Einmalanmeldung erstellt: Anmeldung mit Passwort nicht möglich.",
     "suspendedBadge": "Gesperrt",
-    "suspendedHint": "Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Das Konto kann Routerly erst wieder nutzen, wenn es sich erneut mit einer zugeordneten Gruppe anmeldet."
+    "suspendedHint": "Die Gruppen beim Identitätsanbieter passen zu keiner Rolle mehr. Das Konto kann Routerly erst wieder nutzen, wenn es sich erneut mit einer zugeordneten Gruppe anmeldet.",
+    "actions": {
+      "edit": "Bearbeiten",
+      "delete": "Entfernen"
+    }
   },
   "userEdit": {
     "title": "Benutzer bearbeiten",

@@ -3448,7 +3448,11 @@
     "ssoBadge": "Início de sessão único",
     "ssoBadgeHint": "Criada por início de sessão único: não pode iniciar sessão com palavra-passe.",
     "suspendedBadge": "Suspensa",
-    "suspendedHint": "Os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Não pode usar o Routerly até iniciar sessão novamente com um grupo mapeado."
+    "suspendedHint": "Os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Não pode usar o Routerly até iniciar sessão novamente com um grupo mapeado.",
+    "actions": {
+      "edit": "Editar",
+      "delete": "Remover"
+    }
   },
   "userEdit": {
     "title": "Editar Utilizador",

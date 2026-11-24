@@ -3448,7 +3448,11 @@
     "ssoBadge": "싱글 사인온",
     "ssoBadgeHint": "싱글 사인온으로 생성되어 비밀번호로는 로그인할 수 없습니다.",
     "suspendedBadge": "정지됨",
-    "suspendedHint": "ID 공급자 그룹이 더 이상 어떤 역할과도 일치하지 않습니다. 매핑된 그룹으로 다시 로그인하기 전에는 Routerly를 사용할 수 없습니다."
+    "suspendedHint": "ID 공급자 그룹이 더 이상 어떤 역할과도 일치하지 않습니다. 매핑된 그룹으로 다시 로그인하기 전에는 Routerly를 사용할 수 없습니다.",
+    "actions": {
+      "edit": "편집",
+      "delete": "제거"
+    }
   },
   "userEdit": {
     "title": "사용자 편집",

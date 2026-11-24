@@ -3448,7 +3448,11 @@
     "ssoBadge": "Tek oturum açma",
     "ssoBadgeHint": "Tek oturum açma ile oluşturuldu: parola ile oturum açamaz.",
     "suspendedBadge": "Askıya alındı",
-    "suspendedHint": "Kimlik sağlayıcı grupları artık hiçbir role uymuyor. Eşlenmiş bir grupla yeniden oturum açana kadar Routerly'yi kullanamaz."
+    "suspendedHint": "Kimlik sağlayıcı grupları artık hiçbir role uymuyor. Eşlenmiş bir grupla yeniden oturum açana kadar Routerly'yi kullanamaz.",
+    "actions": {
+      "edit": "Düzenle",
+      "delete": "Kaldır"
+    }
   },
   "userEdit": {
     "title": "Kullanıcıyı Düzenle",

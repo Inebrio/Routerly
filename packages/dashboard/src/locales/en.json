@@ -3448,7 +3448,11 @@
     "ssoBadge": "Single sign-on",
     "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password.",
     "suspendedBadge": "Suspended",
-    "suspendedHint": "Its identity provider groups no longer match any role. It cannot use Routerly until it signs in again with a mapped group."
+    "suspendedHint": "Its identity provider groups no longer match any role. It cannot use Routerly until it signs in again with a mapped group.",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Remove"
+    }
   },
   "userEdit": {
     "title": "Edit User",

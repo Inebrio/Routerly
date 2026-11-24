@@ -3448,7 +3448,11 @@
     "ssoBadge": "SSO",
     "ssoBadgeHint": "Ginawa ng single sign-on: hindi ito makakapag-sign in gamit ang password.",
     "suspendedBadge": "Naka-suspend",
-    "suspendedHint": "Hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Hindi nito magagamit ang Routerly hanggang sa mag-sign in itong muli gamit ang naka-map na grupo."
+    "suspendedHint": "Hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Hindi nito magagamit ang Routerly hanggang sa mag-sign in itong muli gamit ang naka-map na grupo.",
+    "actions": {
+      "edit": "I-edit",
+      "delete": "Alisin"
+    }
   },
   "userEdit": {
     "title": "I-edit ang User",

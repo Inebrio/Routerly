@@ -3448,7 +3448,11 @@
     "ssoBadge": "单点登录",
     "ssoBadgeHint": "通过单点登录创建：无法使用密码登录。",
     "suspendedBadge": "已暂停",
-    "suspendedHint": "其身份提供商组不再匹配任何角色。在使用已映射的组重新登录之前，它无法使用 Routerly。"
+    "suspendedHint": "其身份提供商组不再匹配任何角色。在使用已映射的组重新登录之前，它无法使用 Routerly。",
+    "actions": {
+      "edit": "编辑",
+      "delete": "删除"
+    }
   },
   "userEdit": {
     "title": "编辑用户",
