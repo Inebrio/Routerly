@@ -23,6 +23,11 @@ export function classifyTestError(err: unknown): ModelTestCode {
   return 'upstream_error';
 }
 
+/** OpenAI answers 400 when a reasoning model (o3, gpt-5) spends the ping budget thinking: the model exists and serves, so the test passes. */
+export function isOutputLimitError(err: unknown): boolean {
+  return /max_tokens or model output limit was reached/i.test(`${(err as { message?: string })?.message ?? err}`);
+}
+
 export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: object, m: string) => void }): Promise<ModelTestResult> {
   const t0 = Date.now();
   const upstream = model.upstreamModelId ?? model.id;
@@ -42,11 +47,12 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
     } else if (isDecisionModel(model)) {
       await decide(model, 'Hello', { probe: { type: 'noul', instructions: 'Is this text a greeting?' } });
     } else {
-      // A 200 that stopped on the length limit is still a working model.
+      // A 200 that stopped on the length limit is still a working model (the 400 variant is handled in the catch).
       await getProviderAdapter(model).chatCompletion({ model: upstream, messages: [{ role: 'user', content: 'ping' }], max_tokens: PING_MAX_TOKENS }, model);
     }
     return { ok: true, latencyMs: Date.now() - t0, kind };
   } catch (err) {
+    if (isOutputLimitError(err)) return { ok: true, latencyMs: Date.now() - t0, kind };
     const detail = err instanceof Error ? err.message : String(err);
     log?.warn({ modelId: model.id, err: detail }, 'model test failed');
     return { ok: false, latencyMs: Date.now() - t0, code: classifyTestError(err), kind, detail, error: detail };

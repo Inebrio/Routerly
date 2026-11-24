@@ -34,6 +34,13 @@ describe('testModelConfig', () => {
     expect(chat.mock.calls[0]![0]).toMatchObject({ max_tokens: PING_MAX_TOKENS });
     expect(PING_MAX_TOKENS).toBe(32);
   });
+  it('a 400 output-limit answer from a reasoning model is a passed test, not upstream_error', async () => {
+    const msg = '400 Could not finish the message because max_tokens or model output limit was reached. Please try again with higher max_tokens.';
+    chat.mockRejectedValueOnce(Object.assign(new Error(msg), { status: 400 }));
+    const r = await testModelConfig(model('o3'));
+    expect(r).toMatchObject({ ok: true, kind: 'chat' });
+    expect(r.code).toBeUndefined();
+  });
   it('does not call the upstream for a kind the gateway cannot serve', async () => {
     chat.mockClear();
     for (const [id, kind] of [['gpt-realtime-2', 'realtime'], ['gpt-audio', 'audio'], ['gpt-5-pro', 'responses_only']] as const) {
