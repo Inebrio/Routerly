@@ -56,16 +56,20 @@ profiles, stored as `rankingAlgorithm`. Two values exist:
 | Id | Behaviour |
 |----|-----------|
 | `default` | Weighted mean of the policy scores (a policy that gives every model the same score abstains), then the profile's selector picks the order. |
-| `decision-model` | A [decision model](decision-providers.md) is the arbiter: it receives the request and the result of every policy for every candidate, scores each candidate, and the profile's selector turns those scores into the full order. |
+| `decision-model` | A [decision model](decision-providers.md) is the arbiter: it receives the request, the policies in order of weight and the result of every policy for every candidate, and says for every pair of candidates which one should serve the request. A candidate's score is its mean probability of winning its pairs; the profile's selector turns those scores into the full order. |
 
 `decision-model` reads its settings from `rankingDecision`
 (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`): the decision model,
 the reserves tried in order when it fails or is too slow, the time budget of the
-whole decision (default 8000 ms) and the minimum mean confidence (0..1, default
-0.25) below which the answer counts as too uncertain and the default algorithm
-ranks. The default is calibrated on `jev-latest`, whose mean confidence over the
-score questions is 0.3-0.8 on ordinary requests; raise it to accept only
-confident rankings, set 0 to always use the model's ranking. It is available wherever the algorithm is: Routers,
+whole decision (default 8000 ms) and the minimum mean confidence over the pair
+questions (0..1, default 0.5) below which the answer counts as too uncertain and
+the default algorithm ranks. The default is calibrated on `jev-latest`: 0.69-0.97
+when the policies tell the candidates apart, 0.10-0.26 when the candidates look
+the same. Raise it to accept only confident rankings, set 0 to always use the
+model's ranking. With fewer than two or more than ten candidates the decision
+model is not asked (nothing to arbitrate, or too many pairs: 10 candidates are
+45 pair questions in one call) and the default algorithm ranks; the trace says
+why. It is available wherever the algorithm is: Routers,
 passthrough Routers, routing profiles and Orchestrators (there it arbitrates
 between the signals of each candidate Router: health, rate, fairness,
 performance and budget). It is different from the `decision` policy of the call
@@ -78,7 +82,8 @@ mean confidence is below `minConfidence`, the ranking is made with the `default`
 and the trace says why (`decision.defaultApplied`, `decision.reason`).
 
 **Latency, cost and data.** One extra call to the decision model for every
-routed request while the algorithm is selected. The call is recorded as a
+routed request while the algorithm is selected (measured on `jev-latest`: about
+0.2 s and 1.3k input tokens with five candidates, 0.4 s and 3.5k with ten). The call is recorded as a
 `routing` call, so its cost appears in the reports as routing cost, separate
 from the client's spend. The request text and the policy results are sent to
 the decision-model service (see the egress notice on the model's connection).

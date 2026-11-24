@@ -631,11 +631,10 @@ export interface RankingDecisionConfig {
 }
 
 /**
- * Default of `rankingDecision.minConfidence`. Calibrated on jev-latest (24/11/2026): on real requests with five
- * candidates its mean confidence over the score questions was 0.31-0.77, also when the answer was clearly sensible,
- * so 0.5 discarded most usable rankings. 0.25 discards only answers close to an even spread over the five levels.
+ * Default of `rankingDecision.minConfidence`, the mean confidence over the pair questions. Calibrated on jev-latest
+ * (24/11/2026): 0.69-0.97 when the policies tell the candidates apart, 0.10-0.26 when the candidates are identical.
  */
-export const RANKING_DECISION_MIN_CONFIDENCE = 0.25;
+export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
 
 export type FallbackStrategyType = 'next-best' | 'retry-after-cooldown' | 'abort';
 

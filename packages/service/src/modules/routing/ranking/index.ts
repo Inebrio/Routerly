@@ -116,9 +116,13 @@ const decisionModelRanking: RankingFn = async input => {
     ({ ...defaultRankingSync(input), decision: { ...d, defaultApplied: true } });
   if (!decision || !env) return fallback({ reason: 'unavailable', message: 'no decision model configured', attempts: [], latencyMs: 0 });
 
+  // Same abstention as the default: a policy that gives every candidate one score has no preference, and shown to
+  // the decision model it only drowns the policies that do (jev-latest then ranked on its own idea of the models).
+  const { abstained } = weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults);
+  const informative = successfulResults.filter(r => !abstained.includes(r.type));
   const items = scoringCandidates.map(c => ({
     id: c.model.id,
-    signals: successfulResults.map(r => ({ name: r.type, weight: r.weight, value: r.routing.find(x => x.model === c.model.id)?.point ?? 0.5 })),
+    signals: informative.map(r => ({ name: r.type, weight: r.weight, value: r.routing.find(x => x.model === c.model.id)?.point ?? 0.5 })),
   }));
   const out = await rankWithDecisionModel(items, decision, env);
   if (!out.ok) return fallback({ reason: out.reason, message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });

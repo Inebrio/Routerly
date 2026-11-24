@@ -759,7 +759,7 @@ routerly router routing update <router> [options]
 | `--ranking-model <id>` | Decision model used by `--ranking-algorithm decision-model` |
 | `--ranking-fallback-models <ids>` | Comma-separated reserve decision models, tried in order |
 | `--ranking-timeout-ms <ms>` | Time budget of the whole ranking decision (default 8000) |
-| `--ranking-min-confidence <0..1>` | Mean confidence below which the default algorithm ranks instead (default 0.25); outside 0..1 exits 1 without writing |
+| `--ranking-min-confidence <0..1>` | Mean confidence below which the default algorithm ranks instead (default 0.5); outside 0..1 exits 1 without writing |
 
 If the router is bound to a routing profile, the profile's algorithm applies; the command still saves the router's value and prints `warning: router uses profile "<label>"; its ranking algorithm applies` to stderr.
 

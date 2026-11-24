@@ -239,7 +239,15 @@ describe("scoreOrchestratorCandidates — 'decision-model' (ROUT-299)", () => {
     config: { model: 'jev' },
     env: { request: { model: 'x', messages: [{ role: 'user', content: 'ciao' }] } as never, router: router('orc-1', 'orchestrator'), deps: { decide: decide as never, models: async () => [model], track: vi.fn(async () => {}) as never } },
   });
-  const answer = (scores: number[]) => ({ ok: true, result: { model: 'jev', inputTokens: 1, outputTokens: 1, latencyMs: 1, answers: Object.fromEntries(scores.map((s, i) => [`c${i}`, { type: 'score', score: s, confidence: 0.9, probabilities: {} }])) } });
+  // Pair answers: the candidate with the higher strength wins its pair.
+  const answer = (strength: number[]) => {
+    const answers: Record<string, unknown> = {};
+    for (let i = 0; i < strength.length; i++) for (let j = i + 1; j < strength.length; j++) {
+      const w = strength[i]! >= strength[j]! ? `c${i}` : `c${j}`;
+      answers[`p${i}_${j}`] = { type: 'choice', choice: w, confidence: 0.9, probabilities: {} };
+    }
+    return { ok: true, result: { model: 'jev', inputTokens: 1, outputTokens: 1, latencyMs: 1, answers } };
+  };
 
   it('orders the candidate routers by the decision scores and reports the decision', async () => {
     mockReadUsageRecords.mockResolvedValue([]);

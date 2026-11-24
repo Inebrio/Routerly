@@ -10,14 +10,14 @@ const chat = (id: string, provider: ModelConfig['provider'] = 'openai'): ModelCo
 })
 const decisionModel = (id: string): ModelConfig => ({ ...chat(id, 'typesafe'), capabilities: { decision: true } } as ModelConfig)
 
-function answers(scores: number[], confidence = 0.9): SafeDecision {
-  return {
-    ok: true,
-    result: {
-      model: 'jev', inputTokens: 100, outputTokens: 5, latencyMs: 12,
-      answers: Object.fromEntries(scores.map((s, i) => [`c${i}`, { type: 'score' as const, score: s, confidence, probabilities: {} }])),
-    },
+/** Pair answers from a strength per candidate: i beats j with probability s_i / (s_i + s_j). */
+function answers(strength: number[], confidence = 0.9): SafeDecision {
+  const out: Record<string, { type: 'choice'; choice: string; confidence: number; probabilities: Record<string, number> }> = {}
+  for (let i = 0; i < strength.length; i++) for (let j = i + 1; j < strength.length; j++) {
+    const pi = strength[i]! + strength[j]! > 0 ? strength[i]! / (strength[i]! + strength[j]!) : 0.5
+    out[`p${i}_${j}`] = { type: 'choice', choice: pi >= 0.5 ? `c${i}` : `c${j}`, confidence, probabilities: { [`c${i}`]: pi, [`c${j}`]: 1 - pi } }
   }
+  return { ok: true, result: { model: 'jev', inputTokens: 100, outputTokens: 5, latencyMs: 12, answers: out } }
 }
 
 const router = { id: 'r', name: 'r', models: [] } as never
@@ -46,7 +46,7 @@ describe('decision-model ranking', () => {
     const { input: inp, track } = input(vi.fn(async () => answers([1, 4, 2])))
     const out = await RANKING_MAP['decision-model'](inp)
     expect(out.models.map(m => m.model)).toEqual(['b', 'c', 'a'])
-    expect(out.scored.map(s => [s.model, s.score])).toEqual([['a', 0.25], ['b', 1], ['c', 0.5]])
+    expect(out.scored.map(s => [s.model, s.score])).toEqual([['a', 0.2667], ['b', 0.7333], ['c', 0.5]])
     expect(out.decision).toMatchObject({ model: 'jev', defaultApplied: false, confidence: 0.9 })
     expect(track).toHaveBeenCalledWith(expect.objectContaining({ callType: 'routing', inputTokens: 100, outputTokens: 5, outcome: 'success' }))
   })
@@ -76,48 +76,75 @@ describe('decision-model ranking', () => {
     expect(out.models.map(m => m.model)).toEqual(['a', 'b', 'c'])
   })
 
-  it('real jev-latest answer (score 0..4 as expected value, confidence 0.31-0.47) ranks with the default threshold', async () => {
+  it('real jev-latest pair answers (probabilities only on the two options) rank by win rate', async () => {
+    const pair = (choice: string, confidence: number, probabilities: Record<string, number>) => ({ type: 'choice' as const, choice, confidence, probabilities })
     const decide = vi.fn(async (): Promise<SafeDecision> => ({
       ok: true,
-      result: { model: 'jev-latest', inputTokens: 300, outputTokens: 15, latencyMs: 180, answers: {
-        c0: { type: 'score', score: 0.97, confidence: 0.31, probabilities: { '0': 0.15, '1': 0.75, '2': 0.08, '3': 0.02, '4': 0 } },
-        c1: { type: 'score', score: 3.72, confidence: 0.47, probabilities: { '0': 0, '1': 0, '2': 0.02, '3': 0.23, '4': 0.75 } },
-        c2: { type: 'score', score: 2.26, confidence: 0.32, probabilities: { '0': 0.01, '1': 0.15, '2': 0.45, '3': 0.35, '4': 0.04 } },
+      result: { model: 'jev-latest', inputTokens: 1300, outputTokens: 100, latencyMs: 180, answers: {
+        p0_1: pair('c1', 0.94, { c0: 0.03, c1: 0.97 }),
+        p0_2: pair('c2', 0.71, { c0: 0.15, c2: 0.85 }),
+        p1_2: pair('c1', 0.88, { c1: 0.94, c2: 0.06 }),
       } },
     }))
     const out = await RANKING_MAP['decision-model'](input(decide).input)
-    expect(out.decision).toMatchObject({ defaultApplied: false, model: 'jev' })
+    expect(out.decision).toMatchObject({ defaultApplied: false, model: 'jev', confidence: 0.8433 })
     expect(out.models.map(m => m.model)).toEqual(['b', 'c', 'a'])
-    expect(out.scored.find(s => s.model === 'b')!.score).toBeCloseTo(0.93, 2)
+    expect(out.scored.find(s => s.model === 'b')!.score).toBeCloseTo(0.955, 3)
+  })
+
+  it('asks one choice per pair, each option with the policy results', async () => {
+    const decide = vi.fn(async (_m: unknown, _s: string, _q: unknown) => answers([1, 4, 2]))
+    await RANKING_MAP['decision-model'](input(decide).input)
+    const q = decide.mock.calls[0]![2] as Record<string, { type: string; criteria: Record<string, string> }>
+    expect(Object.keys(q)).toEqual(['p0_1', 'p0_2', 'p1_2'])
+    expect(q['p0_1']).toMatchObject({ type: 'choice', criteria: { c0: 'a: cheapest excellent (1.00)', c1: 'b: cheapest fair (0.50)' } })
+  })
+
+  it('fewer than two or more than ten candidates: no call, default ranks and the trace says why', async () => {
+    const decide = vi.fn()
+    const env = { request, router, deps: { models: async () => [decisionModel('jev')], decide: decide as never, track: vi.fn(async () => {}) as never } }
+    expect(await rankWithDecisionModel([{ id: 'a', signals: [] }], { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'unavailable', message: /fewer than two/ })
+    const many = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}`, signals: [] }))
+    expect(await rankWithDecisionModel(many, { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'unavailable', message: /at most 10/ })
+    expect(decide).not.toHaveBeenCalled()
   })
 
   it('minConfidence from the configuration overrides the default threshold', async () => {
-    const strict = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([0, 4, 2], 0.4)), { model: 'jev', minConfidence: 0.5 }).input)
-    expect(strict.decision).toMatchObject({ defaultApplied: true, reason: 'uncertain', message: 'confidence 0.4 below 0.5' })
+    const strict = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([0, 4, 2], 0.6)), { model: 'jev', minConfidence: 0.7 }).input)
+    expect(strict.decision).toMatchObject({ defaultApplied: true, reason: 'uncertain', message: 'confidence 0.6 below 0.7' })
     const loose = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([0, 4, 2], 0.2)), { model: 'jev', minConfidence: 0 }).input)
     expect(loose.decision).toMatchObject({ defaultApplied: false })
   })
 
-  it('answer missing a candidate is unusable: default ranks', async () => {
+  it('answer missing a pair is unusable: default ranks', async () => {
     const out = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([4, 4]))).input)
     expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'unavailable' })
   })
 
   it('no decision model configured or not a decision model: default ranks', async () => {
     expect((await RANKING_MAP['decision-model'](input(vi.fn(), null).input)).decision).toMatchObject({ defaultApplied: true })
-    const out = await rankWithDecisionModel([{ id: 'a', signals: [] }], { model: 'a' }, { request, router, deps: { models: async () => [chat('a')], decide: vi.fn() as never, track: vi.fn(async () => {}) as never } })
-    expect(out).toMatchObject({ ok: false, reason: 'unavailable' })
+    const out = await rankWithDecisionModel([{ id: 'a', signals: [] }, { id: 'b', signals: [] }], { model: 'a' }, { request, router, deps: { models: async () => [chat('a')], decide: vi.fn() as never, track: vi.fn(async () => {}) as never } })
+    expect(out).toMatchObject({ ok: false, reason: 'unavailable', message: 'model a is not a decision model' })
   })
 
   it('state lists every candidate with every policy result', () => {
     const s = rankingState(request, [{ id: 'm1', label: 'Model 1', signals: [{ name: 'cheapest', value: 1 }] }])
-    expect(s).toContain('c0 = Model 1: cheapest=1.00')
+    expect(s).toContain('c0 = Model 1: cheapest excellent (1.00)')
     expect(s).toContain('scrivi codice')
   })
 
   it('state lists the policies by weight, most important first', () => {
     const s = rankingState(request, [{ id: 'm1', signals: [{ name: 'health', value: 1, weight: 1 }, { name: 'cheapest', value: 0.2, weight: 4 }] }])
     expect(s).toContain('most important first (weight): cheapest (4), health (1)')
+  })
+
+  it('a policy that gives every candidate the same score abstains and is not sent, as in the default', async () => {
+    const decide = vi.fn(async (_m: unknown, _state: string) => answers([1, 4, 2]))
+    const { input: inp } = input(decide)
+    inp.successfulResults.push({ type: 'health', weight: 1, routing: [{ model: 'a', point: 1 }, { model: 'b', point: 1 }, { model: 'c', point: 1 }] })
+    await RANKING_MAP['decision-model'](inp)
+    expect(decide.mock.calls[0]![1]).toContain('cheapest (2)')
+    expect(decide.mock.calls[0]![1]).not.toContain('health')
   })
 
   it('router ranking passes each policy weight to the decision model', async () => {

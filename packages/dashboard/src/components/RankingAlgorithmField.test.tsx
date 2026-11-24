@@ -37,7 +37,7 @@ describe('RankingAlgorithmField — decision model (ROUT-299)', () => {
     const onDecisionChange = vi.fn();
     render(<RankingAlgorithmField value="decision-model" decision={{ model: 'jev', fallbackModelIds: ['jev2'] }} onChange={vi.fn()} onDecisionChange={onDecisionChange} />);
     const input = screen.getByLabelText('Minimum confidence') as HTMLInputElement;
-    expect(input.value).toBe('25');
+    expect(input.value).toBe('50');
     fireEvent.change(input, { target: { value: '40' } });
     expect(onDecisionChange).toHaveBeenLastCalledWith({ model: 'jev', fallbackModelIds: ['jev2'], minConfidence: 0.4 });
     fireEvent.change(input, { target: { value: '' } });

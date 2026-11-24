@@ -5,7 +5,7 @@ import { readUsageRecords } from '../usage/usageStore.js';
 import { readConfig } from '../config/loader.js';
 import { isOrchestratorCandidateAllowed, getOrchestratorCandidateLimitSnapshot, type LimitSnapshot } from '../budget/budget.js';
 import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js';
-import { resolveRankingAlgorithm, type RankingDecisionTrace } from './ranking/index.js';
+import { resolveRankingAlgorithm, weightedPolicyMean, type RankingDecisionTrace } from './ranking/index.js';
 import { rankWithDecisionModel, type DecisionRankEnv } from './ranking/decision-model.js';
 import { decayWeightedErrorScore, decayWeightedLatencyAverage, relativeLatencyScore, ratioScore, shareScore } from './policies/scoring.js';
 import { privacyRefusal } from './privacy.js';
@@ -87,8 +87,13 @@ const ORCHESTRATOR_RANKING: Record<RankingAlgorithmId, (scored: OrchestratorScor
   'decision-model': async (scored, decision, labels) => {
     const unavailable = (d: Omit<RankingDecisionTrace, 'defaultApplied'>) => ({ ranked: byQuality(scored), decision: { ...d, defaultApplied: true } });
     if (!decision) return unavailable({ reason: 'unavailable', message: 'no decision model configured', attempts: [], latencyMs: 0 });
+    // Same abstention as the model ranking: a signal equal for every candidate router tells them nothing apart.
+    const names = [...new Set(scored.flatMap(s => s.signals.map(x => x.name)))];
+    const { abstained } = weightedPolicyMean(scored.map(s => s.candidate.routerId), names.map(name => ({
+      type: name, weight: 1, routing: scored.map(s => ({ model: s.candidate.routerId, point: s.signals.find(x => x.name === name)?.value ?? 1 })),
+    })));
     const out = await rankWithDecisionModel(
-      scored.map(s => ({ id: s.candidate.routerId, label: labels?.get(s.candidate.routerId) ?? s.candidate.routerId, signals: s.signals })),
+      scored.map(s => ({ id: s.candidate.routerId, label: labels?.get(s.candidate.routerId) ?? s.candidate.routerId, signals: s.signals.filter(x => !abstained.includes(x.name)) })),
       decision.config,
       decision.env,
     );

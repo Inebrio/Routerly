@@ -18,20 +18,20 @@ import { lastUserText, stripSystemReminders } from '../request-content.js';
 
 /**
  * Ranking by a decision model (ROUT-299). The model is the arbiter between the policy results: it receives the
- * request and, for every candidate, what each policy said, and answers one score question per candidate. The
- * scores become the candidate scores that the profile's selector turns into the order. Used for models (router,
+ * request and, for every candidate, what each policy said, and answers one choice question per pair of candidates
+ * ("which of these two should serve the request"). A candidate's score is its mean probability of winning its
+ * pairs, and the profile's selector turns the scores into the order. Pairs, not one score per candidate: asked on
+ * its own a candidate is judged without the others and jev-latest ignored the policies (measured 24/11/2026). Used for models (router,
  * passthrough, profiles) and for the candidate routers of an orchestrator: same function, different items.
  * Never throws: with no usable answer the caller ranks with the default algorithm and says so in the trace.
  */
 
 const MAX_CONTENT_CHARS = 3000;
-const SCORE_CRITERIA = [
-  'poor fit: clearly worse than the other candidates for this request',
-  'weak fit',
-  'acceptable fit',
-  'good fit',
-  'best fit: the candidate to prefer for this request',
-];
+/**
+ * Pairs grow as n(n-1)/2: 10 candidates are 45 questions in one call (about 0.4 s, 3.5k input tokens on jev-latest).
+ * ponytail: above this the default algorithm ranks; arbitrate only the default top 10 if bigger routers need it.
+ */
+export const RANKING_DECISION_MAX_CANDIDATES = 10;
 
 export interface RankItem {
   id: string;
@@ -60,14 +60,27 @@ export type DecisionRankOutcome =
   | { ok: true; scores: Map<string, number>; confidence: number; model: string; attempts: RankAttempt[]; latencyMs: number; inputTokens: number; outputTokens: number}
   | { ok: false; reason: 'unavailable' | 'uncertain'; message: string; confidence?: number; attempts: RankAttempt[]; latencyMs: number };
 
-/** Question id of a candidate: the model answers by name, so ids are indexed to stay valid whatever the model id contains. */
+/** Option id of a candidate: indexed so ids stay valid whatever the model id contains. */
 const qid = (i: number): string => `c${i}`;
+/**
+ * A policy result in words and number. jev-latest does not compare bare numbers: with "cheapest=0.10" it chose by
+ * position (the first option won every pair) and by its own idea of the model names; with words it follows the
+ * results and, when the policies disagree, the request (measured 24/11/2026).
+ */
+const inWords = (v: number): string => v >= 0.8 ? 'excellent' : v >= 0.6 ? 'good' : v >= 0.4 ? 'fair' : v >= 0.2 ? 'poor' : 'very poor';
+const describe = (it: RankItem): string =>
+  `${it.label ?? it.id}: ${it.signals.length > 0 ? it.signals.map(s => `${s.name} ${inWords(s.value)} (${s.value.toFixed(2)})`).join(', ') : 'no policy signal'}`;
+const pairs = (n: number): [number, number][] => {
+  const out: [number, number][] = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) out.push([i, j]);
+  return out;
+};
 
 export function rankingState(request: ChatCompletionRequest, items: RankItem[]): string {
   const text = stripSystemReminders(lastUserText(request)).slice(0, MAX_CONTENT_CHARS);
   const tools = Array.isArray(request.tools) ? request.tools.length : 0;
-  const rows = items.map((it, i) => `${qid(i)} = ${it.label ?? it.id}: ${it.signals.length > 0 ? it.signals.map(s => `${s.name}=${s.value.toFixed(2)}`).join(', ') : 'no policy signal'}`);
-  // Without the weights Jev ranks on its own idea of the models and ignores the operator's priorities (measured 24/11/2026).
+  const rows = items.map((it, i) => `${qid(i)} = ${describe(it)}`);
+  // The weights tell the model which results matter most, as they do for the default algorithm.
   const policies = [...(items[0]?.signals ?? [])].sort((a, b) => (b.weight ?? 1) - (a.weight ?? 1));
   const head = policies.length > 0
     ? `Policies configured by the operator, most important first (weight): ${policies.map(p => `${p.name} (${p.weight ?? 1})`).join(', ')}. ` +
@@ -76,11 +89,12 @@ export function rankingState(request: ChatCompletionRequest, items: RankItem[]):
   return `Request (${request.messages?.length ?? 0} messages, ${tools} tools):\n${text}\n\n${head}Candidates with the result of each policy (0 = worst, 1 = best):\n${rows.join('\n')}`;
 }
 
-export function rankingQuestions(items: RankItem[]): Record<string, { type: 'score'; instructions: string; criteria: string[] }> {
-  return Object.fromEntries(items.map((it, i) => [qid(i), {
-    type: 'score' as const,
-    instructions: `How well does candidate ${qid(i)} (${it.label ?? it.id}) fit this request, given what the policies said about every candidate?`,
-    criteria: SCORE_CRITERIA,
+/** One choice per pair; each option carries the candidate's policy results, which is what keeps the answer on them. */
+export function rankingQuestions(items: RankItem[]): Record<string, { type: 'choice'; instructions: string; criteria: Record<string, string> }> {
+  return Object.fromEntries(pairs(items.length).map(([i, j]) => [`p${i}_${j}`, {
+    type: 'choice' as const,
+    instructions: 'Which of these two candidates should serve this request?',
+    criteria: { [qid(i)]: describe(items[i]!), [qid(j)]: describe(items[j]!) },
   }]));
 }
 
@@ -89,6 +103,10 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
   const decide = env.deps?.decide ?? decideSafe;
   const track = env.deps?.track ?? trackUsage;
   const attempts: RankAttempt[] = [];
+  if (items.length < 2) return { ok: false, reason: 'unavailable', message: 'fewer than two candidates: nothing to arbitrate', attempts, latencyMs: 0 };
+  if (items.length > RANKING_DECISION_MAX_CANDIDATES) {
+    return { ok: false, reason: 'unavailable', message: `${items.length} candidates, the decision model ranks at most ${RANKING_DECISION_MAX_CANDIDATES}`, attempts, latencyMs: 0 };
+  }
   const state = rankingState(env.request, items);
   const questions = rankingQuestions(items);
   const ids = [config.model, ...(config.fallbackModelIds ?? [])];
@@ -144,22 +162,27 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
       env.log?.warn({ model: model.id, error: outcome.error }, 'ranking: decision model attempt failed');
       continue;
     }
-    const scores = new Map<string, number>();
+    const wins = new Array<number>(items.length).fill(0);
+    const asked = pairs(items.length);
     let confidenceSum = 0;
     let valid = true;
-    for (let k = 0; k < items.length; k++) {
-      const a = outcome.result.answers[qid(k)];
-      if (a?.type !== 'score' || !Number.isFinite(a.score)) { valid = false; break; }
-      // Jev scores on the criteria index, 0..length-1 (its probabilities are keyed '0'..'4'), as an expected value.
-      scores.set(items[k]!.id, Math.min(1, Math.max(0, a.score / (SCORE_CRITERIA.length - 1))));
+    for (const [i, j] of asked) {
+      const a = outcome.result.answers[`p${i}_${j}`];
+      if (a?.type !== 'choice' || (a.choice !== qid(i) && a.choice !== qid(j))) { valid = false; break; }
+      // Probability that i beats j; without a usable distribution the choice itself counts.
+      const pi = a.probabilities?.[qid(i)], pj = a.probabilities?.[qid(j)];
+      const p = Number.isFinite(pi) && Number.isFinite(pj) && pi! + pj! > 0 ? pi! / (pi! + pj!) : a.choice === qid(i) ? 1 : 0;
+      wins[i]! += p;
+      wins[j]! += 1 - p;
       confidenceSum += Number.isFinite(a.confidence) ? a.confidence : 0;
     }
     if (!valid) {
-      lastMessage = 'unusable answer (a candidate has no score)';
+      lastMessage = 'unusable answer (a pair has no choice)';
       attempts.push({ model: model.id, status: 'failed', reason: lastMessage, latencyMs: Date.now() - a0 });
       continue;
     }
-    const confidence = +(confidenceSum / items.length).toFixed(4);
+    const scores = new Map(items.map((it, k) => [it.id, wins[k]! / (items.length - 1)]));
+    const confidence = +(confidenceSum / asked.length).toFixed(4);
     attempts.push({ model: model.id, status: 'ok', latencyMs: Date.now() - a0 });
     const minConfidence = config.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE;
     if (confidence < minConfidence) {
