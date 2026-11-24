@@ -12,7 +12,7 @@ export default function CatalogVerifiedNotice({ dates, provider }: { dates: Arra
   const { t, i18n } = useTranslation();
   const latest = dates.filter((d): d is string => !!d).sort().pop();
   const text = latest
-    ? t('catalog.verifiedNotice', { date: new Date(latest).toLocaleDateString(i18n.language) })
+    ? t('catalog.verifiedNotice', { date: new Date(latest).toLocaleDateString(i18n.language, { timeZone: 'UTC' }) })
     : provider ? t('catalog.noVerified', { provider }) : t('catalog.noneVerified');
   return (
     <div className="notice-info" role="note" style={{ marginBottom: 16 }}>
