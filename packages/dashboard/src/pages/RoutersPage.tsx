@@ -63,7 +63,7 @@ export function RoutersPage() {
         <p>{t('routers.list.subtitle')}</p>
         <RouterSectionTabs />
         <SubTabs label={t('routers.list.title')} value={tab} onChange={setTab}
-          tabs={KIND_TABS.map(k => ({ key: k, label: t(`routers.general.kind.${k}.label`) }))} />
+          tabs={KIND_TABS.map(k => ({ key: k, label: t(`routers.general.kind.${k}.label`), count: loading ? undefined : routers.filter(r => (r.kind ?? 'router') === k).length }))} />
       </div>
       {err && <div className="form-error" style={{ margin: '0 20px' }}>{err}</div>}
       <div className="page-body" style={{ paddingTop: 24 }}>

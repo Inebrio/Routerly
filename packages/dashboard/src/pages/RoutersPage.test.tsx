@@ -110,6 +110,14 @@ describe('RoutersPage — loaded state', () => {
     expect(cell.style.display).toBe('');
   });
 
+  it('counts the routers of each kind on its tab, zero included (same badge as Profiles)', async () => {
+    mockGetRouters.mockResolvedValue([makeRouter({ id: 'p1', name: 'A' }), makeRouter({ id: 'p2', name: 'B', kind: 'router' }), makeRouter({ id: 'p3', name: 'C', kind: 'orchestrator' })]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('A')).not.toBeNull());
+    const tabs = screen.getAllByRole('tab').filter(el => el.querySelector('.tab-badge'));
+    expect(tabs.map(el => el.querySelector('.tab-badge')!.textContent)).toEqual(['2', '1', '0']);
+  });
+
   it('shows singular "1 router" in toolbar', async () => {
     mockGetRouters.mockResolvedValue([makeRouter()]);
     renderPage();
