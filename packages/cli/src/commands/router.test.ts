@@ -4655,13 +4655,14 @@ describe('router compactor', () => {
     expect(out.join('\n')).toContain('Compactor not configured (mode never, context check on)');
   });
 
-  it('show prints mode, target, classes and the ordered policies', async () => {
+  it('show prints mode, target and the ordered policies', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
     await run('show', 'my-api');
     const text = out.join('\n');
     expect(text).toContain('if-needed');
     expect(text).toContain('70%');
-    expect(text).toContain('lossless, recoverable');
+    expect(text).not.toContain('Classes');
+    expect(text).toContain('(recoverable)');
     expect(text.indexOf('clear-tool-results')).toBeLessThan(text.indexOf('condense'));
     expect(text).toContain('keep=5');
   });
@@ -4669,12 +4670,12 @@ describe('router compactor', () => {
   it('set starts from mode never and no policies, then applies the options', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
-    await run('set', 'my-api', '--mode', 'always', '--target', '60', '--classes', 'lossless,lossy', '--context-check', 'off', '--summary-model', 'openai/gpt-4o-mini', '--enable', 'condense', '--enable', 'truncate-oldest');
+    await run('set', 'my-api', '--mode', 'always', '--target', '60', '--context-check', 'off', '--summary-model', 'openai/gpt-4o-mini', '--enable', 'condense', '--enable', 'truncate-oldest');
     expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
     expect(putBody()).toEqual({
       name: 'my-api', models: [],
       compactor: {
-        mode: 'always', targetPercent: 60, allowedClasses: ['lossless', 'lossy'], contextCheck: false,
+        mode: 'always', targetPercent: 60, contextCheck: false,
         summaryModelId: 'openai/gpt-4o-mini',
         policies: [{ id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }],
       },
@@ -4724,7 +4725,6 @@ describe('router compactor', () => {
     [['--target', '5'], '--target must be an integer from 10 to 100'],
     [['--target', '101'], '--target must be an integer from 10 to 100'],
     [['--target', 'abc'], '--target must be an integer from 10 to 100'],
-    [['--classes', 'lossless,heavy'], '--classes must be'],
     [['--context-check', 'maybe'], '--context-check must be on or off'],
     [['--enable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
     [['--disable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],

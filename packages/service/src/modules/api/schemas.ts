@@ -124,7 +124,8 @@ export const compactorConfigSchema = z.object({
   contextCheck: z.boolean().optional(),
   mode: z.enum(['never', 'if-needed', 'over-threshold', 'always']),
   targetPercent: z.number().min(10).max(100).optional(),
-  allowedClasses: z.array(z.enum(['lossless', 'recoverable', 'lossy'])).optional(),
+  // ROUT-866: removed. Rejected, not dropped in silence: turn the policies on or off instead.
+  allowedClasses: z.unknown().optional().refine((v) => v === undefined, { message: 'removed: turn the policies on or off instead' }),
   summaryModelId: z.string().min(1).optional(),
   policies: z.array(z.object({
     id: z.enum(COMPACTOR_POLICY_IDS),

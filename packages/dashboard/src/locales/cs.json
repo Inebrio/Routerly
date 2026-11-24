@@ -2013,82 +2013,62 @@
       },
       "mode": "Kdy komprimovat",
       "modes": {
-        "never": "Never",
+        "never": "Nikdy",
         "if-needed": "Pouze pokud je to potřeba",
         "over-threshold": "Přes cíl",
-        "always": "Always"
+        "always": "Vždy"
       },
       "target": "Cíl (% okna zvoleného modelu)",
       "summaryModel": "Summarizační model",
       "noSummaryModel": "Žádný summarizační model",
-      "classes": "Povolené třídy ztrát",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Bez ztráty",
+        "recoverable": "Obnovitelné",
+        "lossy": "Se ztrátou"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Zásady",
         "subtitle": "(od nejméně po nejvíce destruktivní, zastaví se pod cílem)",
-        "empty": "Žádné zásady. Přidejte níže.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Povolit {{label}}",
         "keep": "Ponechat poslední",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Přidat zásadu",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Zap.",
+        "off": "Vyp.",
+        "keepHint": "Poslední položky zůstanou nedotčené. Výchozí: automaticky."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Uložit",
+      "saving": "Ukládání...",
+      "saved": "Uloženo",
       "errors": {
         "loadFailed": "Nepodařilo se načíst modely",
         "saveFailed": "Chyba při ukládání kompaktoru",
         "targetRange": "Cíl musí být celé číslo od 10 do 100.",
         "summaryModelRequired": "Vyberte model shrnutí: je povolena zásada LLM shrnutí."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Zásady se nikdy nespustí.",
+        "if-needed": "Zásady se spustí, jen když se požadavek nevejde do okna.",
+        "over-threshold": "Zásady se spustí, když požadavek překročí cíl.",
+        "always": "Zásady se spustí při každém požadavku."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Výchozí: Jen v případě potřeby.",
+      "targetHint": "Výchozí {{value}}. Komprese se zastaví, jakmile je požadavek pod tímto podílem okna.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Vymazat výsledky nástrojů",
+          "description": "Nahradí obsah starých výsledků nástrojů krátkou zástupnou zprávou. Agent může nástroj spustit znovu."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Zhustit",
+          "description": "Zhustí staré tahy do kompaktní podoby a ty nedávné ponechá beze změny."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Shrnutí pomocí LLM",
+          "description": "Shrne nejstarší tahy pomocí modelu. Stojí jedno volání navíc, v rámci relace se ukládá do mezipaměti."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Oříznout nejstarší",
+          "description": "Odstraňuje nejstarší tahy, dokud se požadavek nevejde do cíle."
         }
       }
     },

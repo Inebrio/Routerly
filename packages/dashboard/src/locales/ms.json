@@ -2013,82 +2013,62 @@
       },
       "mode": "Bila hendak mampatkan",
       "modes": {
-        "never": "Never",
+        "never": "Tidak pernah",
         "if-needed": "Hanya jika perlu",
         "over-threshold": "Melebihi sasaran",
-        "always": "Always"
+        "always": "Sentiasa"
       },
       "target": "Sasaran (% tetingkap model terpilih)",
       "summaryModel": "Model ringkasan",
       "noSummaryModel": "Tiada model ringkasan",
-      "classes": "Kelas kehilangan yang dibenarkan",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Tanpa kehilangan",
+        "recoverable": "Boleh dipulihkan",
+        "lossy": "Dengan kehilangan"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Dasar",
         "subtitle": "(paling sedikit ke paling merosakkan, berhenti apabila di bawah sasaran)",
-        "empty": "Tiada polisi. Tambah satu di bawah.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Dayakan {{label}}",
         "keep": "Simpan terakhir",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Tambah polisi",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Hidup",
+        "off": "Mati",
+        "keepHint": "Item terkini tidak diubah. Lalai: automatik."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Simpan",
+      "saving": "Menyimpan...",
+      "saved": "Disimpan",
       "errors": {
         "loadFailed": "Gagal memuatkan model",
         "saveFailed": "Ralat menyimpan compactor",
         "targetRange": "Sasaran mesti nombor bulat dari 10 hingga 100.",
         "summaryModelRequired": "Pilih model ringkasan: polisi ringkasan LLM diaktifkan."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Dasar tidak pernah dijalankan.",
+        "if-needed": "Dasar dijalankan hanya apabila permintaan tidak muat dalam tetingkap.",
+        "over-threshold": "Dasar dijalankan apabila permintaan melebihi sasaran.",
+        "always": "Dasar dijalankan pada setiap permintaan."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Lalai: Hanya jika perlu.",
+      "targetHint": "Lalai {{value}}. Pemadatan berhenti apabila permintaan berada di bawah bahagian tetingkap ini.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Kosongkan hasil alat",
+          "description": "Menggantikan kandungan hasil alat lama dengan pemegang tempat ringkas. Ejen boleh menjalankan semula alat itu."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Ringkaskan",
+          "description": "Meringkaskan giliran lama ke bentuk padat dan membiarkan yang terkini kekal utuh."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Ringkasan LLM",
+          "description": "Meringkaskan giliran tertua dengan model. Menggunakan satu panggilan tambahan, dicache untuk sesi."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Potong yang tertua",
+          "description": "Menggugurkan giliran tertua sehingga permintaan muat dalam sasaran."
         }
       }
     },

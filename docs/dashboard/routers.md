@@ -357,15 +357,17 @@ Fit requests into the context window of the model chosen for each attempt. Shown
 
 The tab has the same layout as Call configuration: title, a note, and an **Enable compactor** switch. With the switch off the router has no compactor: requests are sent as they are and only the context check runs. There is no separate Enable or Turn off button.
 
-When enabled, settings are grouped by purpose. Each group has a note, and defaults are shown next to the field:
+When enabled, the tab shows two blocks and a collapsed **Advanced settings** section:
 
-| Group | Field | Meaning |
+| Block | Field | Meaning |
 |-------|-------|---------|
-| **Request check** | **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
-| **When and how much** | **When to compact** | `Never`, `Only if needed`, `Over the target` or `Always`. Default: Only if needed |
+| **When to compact** | selector | `Never`, `Only if needed`, `Over the target` or `Always`, with a hint for the chosen value. Default: Only if needed |
+| **Policies** | one row per policy | Each row has a switch, a class badge (Lossless, Recoverable, Lossy), the state and a description. Drag a row to reorder: policies run top to bottom and stop once the request is under the target. **LLM summary** also has its **Summary model**, enabled only when the policy is on |
+| **Advanced settings** | **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
 | | **Target (% of the chosen model's window)** | Whole number from 10 to 100. Default 80 |
-| **Allowed loss classes** | Lossless, Recoverable, Lossy | One switch each, with what the class means. Lossy is off by default |
-| **Policies** | one row per policy | Run top to bottom, least to most destructive. Each row has a switch, state, class badge, description, a **Keep last** field (default automatic), move up and down, and remove. **LLM summary** also has its **Summary model**, enabled only when the policy is on. **+ Add policy** adds a missing one |
+| | **Keep last** | One field per policy: recent items left untouched. Empty means automatic |
+
+There is no per-class switch: the policy list is the only control, and a policy that is on is allowed to run. The Advanced settings section opens by itself when a value in it differs from the default or is not valid.
 
 **Save** stores the compactor; switching off and saving removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
 

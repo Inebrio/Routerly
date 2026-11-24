@@ -8,7 +8,7 @@ import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RA
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
-import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { instancesById, modelStatus } from '../lib/model-status.js';
 
@@ -1697,7 +1697,6 @@ Examples:
 // ─── compactor ───────────────────────────────────────────────────────────────
 
 const COMPACTOR_MODES: readonly CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
-const COMPACTOR_CLASSES: readonly OptimizerClass[] = ['lossless', 'recoverable', 'lossy'];
 
 function collect(value: string, previous: string[] = []): string[] {
   return [...previous, value];
@@ -1709,7 +1708,7 @@ function pickPolicyId(flag: string, raw: string): CompactorPolicyId {
 }
 
 interface CompactorSetOpts {
-  mode?: string; target?: string; classes?: string; summaryModel?: string; contextCheck?: string;
+  mode?: string; target?: string; summaryModel?: string; contextCheck?: string;
   enable?: string[]; disable?: string[]; order?: string; keep?: string[]; json?: boolean;
 }
 
@@ -1724,12 +1723,6 @@ function applyCompactorOptions(stored: CompactorConfig | undefined, opts: Compac
     const n = Number(opts.target);
     if (!Number.isInteger(n) || n < 10 || n > 100) cliFail('Error: --target must be an integer from 10 to 100 (percent of the context window).');
     cfg.targetPercent = n;
-  }
-  if (opts.classes !== undefined) {
-    const classes = opts.classes.split(',').map(c => c.trim()).filter(Boolean);
-    const bad = classes.find(c => !(COMPACTOR_CLASSES as readonly string[]).includes(c));
-    if (!classes.length || bad) cliFail(`Error: --classes must be a comma-separated list of: ${COMPACTOR_CLASSES.join(', ')}${bad ? `. Got "${bad}"` : ''}.`);
-    cfg.allowedClasses = [...new Set(classes)] as OptimizerClass[];
   }
   if (opts.summaryModel !== undefined) cfg.summaryModelId = opts.summaryModel;
   if (opts.contextCheck !== undefined) {
@@ -1773,7 +1766,6 @@ function printCompactor(cfg: CompactorConfig | undefined): void {
   console.log(`  ${label('Mode:')}${cfg.mode}`);
   console.log(`  ${label('Context check:')}${cfg.contextCheck === false ? chalk.yellow('off') : 'on'}`);
   console.log(`  ${label('Target:')}${cfg.targetPercent ?? 80}% of the context window`);
-  console.log(`  ${label('Classes:')}${(cfg.allowedClasses ?? ['lossless', 'recoverable']).join(', ')}`);
   if (cfg.summaryModelId) console.log(`  ${label('Summary model:')}${cfg.summaryModelId}`);
   console.log(`  ${label('Policies:')}${cfg.policies.length ? '' : chalk.gray('(none)')}`);
   cfg.policies.forEach((p, i) => {
@@ -1818,7 +1810,6 @@ Examples:
     .description('Create or modify the router compactor (only the options you pass change)')
     .option('--mode <mode>', `When to compact: ${COMPACTOR_MODES.join(', ')}`)
     .option('--target <percent>', 'Percent of the model context window to aim for (10-100, default 80)')
-    .option('--classes <list>', `Policy classes allowed to run, comma-separated: ${COMPACTOR_CLASSES.join(', ')}`)
     .option('--summary-model <id>', 'Model used by the llm-summary policy')
     .option('--context-check <on|off>', 'Skip an attempt whose model cannot hold the request (default on)')
     .option('--enable <policy>', `Enable a policy, appended if absent (repeatable): ${COMPACTOR_POLICY_IDS.join(', ')}`, collect)
@@ -1830,7 +1821,7 @@ Examples:
 Examples:
   routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
   routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
-  routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+  routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
   routerly router compactor set my-api --order condense,clear-tool-results --disable truncate-oldest
 `)
     .action(async (nameOrId: string, opts: CompactorSetOpts) => {

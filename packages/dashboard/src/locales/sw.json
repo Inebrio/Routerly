@@ -2002,7 +2002,7 @@
       "pendingNone": "Mabadiliko ambayo hayajahifadhiwa: router hii haitatumia wasifu wowote. Hakuna kitu kinachotumika hadi uhifadhi."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Kibana",
       "description": "Inaingiza ombi ndani ya dirisha la muktadha wa mfano uliochaguliwa kwa kila jaribio. Inaendeshwa baada ya kupangilia maeneo, tofauti na wabunifu.",
       "noPermission": "Huna ruhusa ya kuona kitenganishi.",
       "offHint": "Maombi hutumwa kama yalivyo. Washa ili kutenganisha maombi ambayo hayafai ndani ya dirisha la muktadha la mfano uliochaguliwa.",
@@ -2013,82 +2013,62 @@
       },
       "mode": "Lini kutenganisha",
       "modes": {
-        "never": "Never",
+        "never": "Kamwe",
         "if-needed": "Ili kama inahitajika tu",
         "over-threshold": "Zaidi ya lengo",
-        "always": "Always"
+        "always": "Daima"
       },
       "target": "Lengo (% ya dirisha la mfano uliyochaguliwa)",
       "summaryModel": "Mfano wa muhtasari",
       "noSummaryModel": "Hakuna mfano wa muhtasari",
-      "classes": "Darasa za upotevu zinazoruhusiwa",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Bila hasara",
+        "recoverable": "Inaweza kurejeshwa",
+        "lossy": "Yenye hasara"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Sera",
         "subtitle": "(kutoka kidogo hadi kibaya zaidi, hushindwa wakati iko chini ya lengo)",
-        "empty": "Hakuna sera. Ongeza moja hapa chini.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Washa {{label}}",
         "keep": "Hifadhi ya mwisho",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Ongeza sera",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "otomatiki",
+        "on": "Imewashwa",
+        "off": "Imezimwa",
+        "keepHint": "Vipengee vya hivi karibuni haviguswi. Chaguo-msingi: otomatiki."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Hifadhi",
+      "saving": "Inahifadhi...",
+      "saved": "Imehifadhiwa",
       "errors": {
         "loadFailed": "Imeshindikana kupakia mifano",
         "saveFailed": "Kosa la kuhifadhi kitenganishi",
         "targetRange": "Lengo lazima liwe nambari kamili kutoka 10 hadi 100.",
         "summaryModelRequired": "Chagua mfano wa muhtasari: sera ya muhtasari wa LLM imewashwa."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Sera hazitaendeshwa kamwe.",
+        "if-needed": "Sera huendeshwa tu ombi likizidi dirisha.",
+        "over-threshold": "Sera huendeshwa ombi likivuka lengo.",
+        "always": "Sera huendeshwa kwa kila ombi."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Chaguo-msingi: Inapohitajika tu.",
+      "targetHint": "Chaguo-msingi {{value}}. Ubanaji husimama ombi likishuka chini ya sehemu hii ya dirisha.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Futa matokeo ya zana",
+          "description": "Hubadilisha maudhui ya matokeo ya zana ya zamani na kishikilia mahali kifupi. Wakala anaweza kuendesha zana tena."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Fupisha",
+          "description": "Hufupisha awamu za zamani kuwa umbo dogo na kuacha za hivi karibuni zikiwa kamili."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Muhtasari wa LLM",
+          "description": "Hufupisha awamu za zamani zaidi kwa modeli. Hugharimu simu moja ya ziada, huhifadhiwa kwenye akiba kwa kipindi."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Kata za zamani zaidi",
+          "description": "Huondoa awamu za zamani zaidi hadi ombi lilingane na lengo."
         }
       }
     },

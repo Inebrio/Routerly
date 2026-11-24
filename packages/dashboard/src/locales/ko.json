@@ -2002,7 +2002,7 @@
       "pendingNone": "저장되지 않은 변경 사항: 이 라우터는 프로필 없이 사용됩니다. 저장할 때까지 아무 것도 적용되지 않습니다."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "컴팩터",
       "description": "각 시도마다 선택된 모델의 컨텍스트 창에 요청을 맞춥니다. 라우팅 후 최적화 프로그램과 별도로 실행됩니다.",
       "noPermission": "컴팩터를 볼 권한이 없습니다.",
       "offHint": "요청이 있는 그대로 전송됩니다. 선택한 모델의 컨텍스트 창에 맞지 않는 요청을 압축하려면 활성화하세요.",
@@ -2013,82 +2013,62 @@
       },
       "mode": "언제 압축할지",
       "modes": {
-        "never": "Never",
+        "never": "안 함",
         "if-needed": "필요할 때만",
         "over-threshold": "목표 초과 시",
-        "always": "Always"
+        "always": "항상"
       },
       "target": "목표(선택된 모델 창의 % 비율)",
       "summaryModel": "요약 모델",
       "noSummaryModel": "요약 모델 없음",
-      "classes": "허용된 손실 클래스",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "손실 없음",
+        "recoverable": "복구 가능",
+        "lossy": "손실 있음"
       },
       "policies": {
-        "title": "Policies",
+        "title": "정책",
         "subtitle": "(파괴가 적은 순서, 목표 달성 시 중지)",
-        "empty": "정책 없음. 아래에 추가하세요.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} 사용",
         "keep": "마지막 유지",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ 정책 추가",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "자동",
+        "on": "켜짐",
+        "off": "꺼짐",
+        "keepHint": "최근 항목은 그대로 둡니다. 기본값: 자동."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "저장",
+      "saving": "저장 중...",
+      "saved": "저장됨",
       "errors": {
         "loadFailed": "모델 불러오기 실패",
         "saveFailed": "컴팩터 저장 오류",
         "targetRange": "목표는 10에서 100까지의 정수여야 합니다.",
         "summaryModelRequired": "요약 모델을 선택하세요: LLM 요약 정책이 활성화되어 있습니다."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "정책을 실행하지 않습니다.",
+        "if-needed": "요청이 윈도우에 맞지 않을 때만 정책을 실행합니다.",
+        "over-threshold": "요청이 목표를 넘을 때 정책을 실행합니다.",
+        "always": "모든 요청에서 정책을 실행합니다."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "기본값: 필요할 때만.",
+      "targetHint": "기본값 {{value}}. 요청이 윈도우의 이 비율 이하가 되면 압축을 멈춥니다.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "도구 결과 지우기",
+          "description": "오래된 도구 결과의 내용을 짧은 자리표시자로 바꿉니다. 에이전트가 도구를 다시 실행할 수 있습니다."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "응축",
+          "description": "오래된 턴을 간결한 형태로 응축하고 최근 턴은 그대로 둡니다."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM 요약",
+          "description": "가장 오래된 턴을 모델로 요약합니다. 호출이 한 번 더 들며 세션 동안 캐시됩니다."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "오래된 것부터 잘라내기",
+          "description": "요청이 목표에 맞을 때까지 가장 오래된 턴을 제거합니다."
         }
       }
     },

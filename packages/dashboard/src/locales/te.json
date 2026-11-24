@@ -2002,7 +2002,7 @@
       "pendingNone": "సేవ్ చేయని మార్పు: ఈ రౌటర్ ప్రొఫైల్ ఉపయోగించదు. మీరు సేవ్ చేయాక మాత్రమే ఏదైనా వర్తిస్తుంది."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "కాంపాక్టర్",
       "description": "ప్రతి ప్రయత్నం కోసం ఎంచుకున్న మోడల్ యొక్క కాంటెక్స్ విండోలో అభ్యర్థనని సరిపోల్చుతుంది. రౌటింగ్ తర్వాత, ఆప్టిమైజర్ల నుండి వేరుగా నడుస్తుంది.",
       "noPermission": "మీకు కంపాక్టర్ చూడడానికి అనుమతి లేదు.",
       "offHint": "అభ్యర్థనలు ఇలానే పంపబడుతాయి. ఎంచుకున్న మోడల్ యొక్క కాంటెక్స్ విండోకి సరిపోని అభ్యర్థనలను కంపాక్ట్ చేయడానికి దీనిని ఎనేబుల్ చేయండి.",
@@ -2013,82 +2013,62 @@
       },
       "mode": "ఎప్పుడైతే కంపాక్ట్ చేయాలి",
       "modes": {
-        "never": "Never",
+        "never": "ఎప్పుడూ కాదు",
         "if-needed": "అవసరమైతే మాత్రమే",
         "over-threshold": "లక్ష్యాన్ని మించి",
-        "always": "Always"
+        "always": "ఎల్లప్పుడూ"
       },
       "target": "లక్ష్యం (ఎంచుకున్న మోడల్ విండో శాతం)",
       "summaryModel": "సారాంశ మోడల్",
       "noSummaryModel": "సారాంశ మోడల్ లేదు",
-      "classes": "అనుమతించబడిన నష్టం తరగతులు",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "నష్టం లేనిది",
+        "recoverable": "తిరిగి పొందగలిగేది",
+        "lossy": "నష్టంతో కూడినది"
       },
       "policies": {
-        "title": "Policies",
+        "title": "పాలసీలు",
         "subtitle": "(కనిష్టం నుంచి అత్యధికం దృష్టిలో, లక్ష్య కంటే తక్కువైపోతే నిలిపివేస్తుంది)",
-        "empty": "నియమాలు లేవు. కింద ఒకటి జోడించండి.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} ప్రారంభించండి",
         "keep": "చివరిలా ఉంచండి",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ నియమం జోడించండి",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "ఆటో",
+        "on": "ఆన్",
+        "off": "ఆఫ్",
+        "keepHint": "ఇటీవలి అంశాలు మార్పు లేకుండా ఉంటాయి. డిఫాల్ట్: ఆటోమేటిక్."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "సేవ్ చేయండి",
+      "saving": "సేవ్ అవుతోంది...",
+      "saved": "సేవ్ అయింది",
       "errors": {
         "loadFailed": "మోడల్స్ లోడ్ చేయడంలో విఫలం",
         "saveFailed": "కంపాక్టర్ సేవ్ చేయడంలో లోపం",
         "targetRange": "లక్ష్యం 10 నుండి 100 మధ్య పూర్తి సంఖ్య కావాలి.",
         "summaryModelRequired": "సారాంశ మోడల్ ఎంచుకోండి: LLM సారాంశ విధానం ఎనేబుల్ అయింది."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "పాలసీలు ఎప్పుడూ నడవవు.",
+        "if-needed": "రిక్వెస్ట్ విండోలో ఇమడనప్పుడు మాత్రమే పాలసీలు నడుస్తాయి.",
+        "over-threshold": "రిక్వెస్ట్ లక్ష్యాన్ని మించినప్పుడు పాలసీలు నడుస్తాయి.",
+        "always": "ప్రతి రిక్వెస్ట్‌కు పాలసీలు నడుస్తాయి."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "డిఫాల్ట్: అవసరమైతే మాత్రమే.",
+      "targetHint": "డిఫాల్ట్ {{value}}. రిక్వెస్ట్ విండోలోని ఈ వాటా కంటే తక్కువ అయ్యాక కాంపాక్షన్ ఆగుతుంది.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "టూల్ ఫలితాలను తొలగించండి",
+          "description": "పాత టూల్ ఫలితాల కంటెంట్‌ను చిన్న ప్లేస్‌హోల్డర్‌తో భర్తీ చేస్తుంది. ఏజెంట్ టూల్‌ను మళ్లీ నడపగలదు."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "సంక్షిప్తం చేయండి",
+          "description": "పాత టర్న్‌లను సంక్షిప్త రూపంలోకి మారుస్తుంది, ఇటీవలి వాటిని మార్చకుండా ఉంచుతుంది."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM సారాంశం",
+          "description": "పాత టర్న్‌లను మోడల్‌తో సంగ్రహిస్తుంది. ఒక అదనపు కాల్ ఖర్చవుతుంది, సెషన్ కోసం క్యాష్ అవుతుంది."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "పాతవాటిని కత్తిరించండి",
+          "description": "రిక్వెస్ట్ లక్ష్యానికి సరిపోయే వరకు పాత టర్న్‌లను తొలగిస్తుంది."
         }
       }
     },

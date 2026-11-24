@@ -2002,7 +2002,7 @@
       "pendingNone": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: router นี้จะไม่ใช้โปรไฟล์ใด ๆ ไม่มีอะไรถูกใช้จนกว่าคุณจะบันทึก"
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "คอมแพกเตอร์",
       "description": "ปรับคำขอให้พอดีกับหน้าต่างบริบทของโมเดลที่เลือกสำหรับแต่ละการลองทำงาน รันหลังจากการ routing แยกจาก optimizers",
       "noPermission": "คุณไม่มีสิทธิ์ดู compactor",
       "offHint": "คำขอจะถูกส่งตามที่เป็น เปิดใช้งานเพื่อบีบอัดคำขอที่ไม่พอดีกับหน้าต่างบริบทของโมเดลที่เลือก",
@@ -2013,82 +2013,62 @@
       },
       "mode": "เมื่อใดที่บีบอัด",
       "modes": {
-        "never": "Never",
+        "never": "ไม่เลย",
         "if-needed": "เฉพาะเมื่อจำเป็น",
         "over-threshold": "เกินเกณฑ์เป้าหมาย",
-        "always": "Always"
+        "always": "เสมอ"
       },
       "target": "เป้าหมาย (% ของหน้าต่างโมเดลที่เลือก)",
       "summaryModel": "โมเดลสรุป",
       "noSummaryModel": "ไม่มีโมเดลสรุป",
-      "classes": "ชนิดการสูญเสียที่อนุญาต",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "ไม่สูญเสียข้อมูล",
+        "recoverable": "กู้คืนได้",
+        "lossy": "สูญเสียข้อมูล"
       },
       "policies": {
-        "title": "Policies",
+        "title": "นโยบาย",
         "subtitle": "(น้อยที่สุดจนถึงรุนแรงที่สุด หยุดเมื่อถึงเป้าหมาย)",
-        "empty": "ไม่มีนโยบาย เพิ่มลงด้านล่าง",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "เปิดใช้ {{label}}",
         "keep": "เก็บอันสุดท้าย",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ เพิ่มนโยบาย",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "อัตโนมัติ",
+        "on": "เปิด",
+        "off": "ปิด",
+        "keepHint": "รายการล่าสุดจะไม่ถูกแตะต้อง ค่าเริ่มต้น: อัตโนมัติ"
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "บันทึก",
+      "saving": "กำลังบันทึก...",
+      "saved": "บันทึกแล้ว",
       "errors": {
         "loadFailed": "โหลดโมเดลล้มเหลว",
         "saveFailed": "เกิดข้อผิดพลาดในการบันทึก compactor",
         "targetRange": "เป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 10 ถึง 100",
         "summaryModelRequired": "เลือกโมเดลสรุป: นโยบาย LLM summary ถูกเปิดใช้งาน"
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "นโยบายจะไม่ทำงานเลย",
+        "if-needed": "นโยบายทำงานเฉพาะเมื่อคำขอไม่พอดีกับหน้าต่าง",
+        "over-threshold": "นโยบายทำงานเมื่อคำขอเกินเป้าหมาย",
+        "always": "นโยบายทำงานทุกคำขอ"
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "ค่าเริ่มต้น: เฉพาะเมื่อจำเป็น",
+      "targetHint": "ค่าเริ่มต้น {{value}} การบีบอัดจะหยุดเมื่อคำขอต่ำกว่าสัดส่วนนี้ของหน้าต่าง",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "ล้างผลลัพธ์ของเครื่องมือ",
+          "description": "แทนที่เนื้อหาของผลลัพธ์เครื่องมือเก่าด้วยข้อความสั้นๆ เอเจนต์สามารถเรียกใช้เครื่องมือซ้ำได้"
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "ย่อเนื้อหา",
+          "description": "ย่อเทิร์นเก่าให้กระชับและคงเทิร์นล่าสุดไว้ตามเดิม"
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "สรุปด้วย LLM",
+          "description": "สรุปเทิร์นเก่าที่สุดด้วยโมเดล มีค่าใช้จ่ายเรียกเพิ่มหนึ่งครั้ง และแคชไว้ตลอดเซสชัน"
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "ตัดส่วนเก่าที่สุด",
+          "description": "ลบเทิร์นเก่าที่สุดจนกว่าคำขอจะพอดีกับเป้าหมาย"
         }
       }
     },

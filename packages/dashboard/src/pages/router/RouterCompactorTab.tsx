@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ShieldOff, X } from 'lucide-react';
+import { Check, ShieldOff } from 'lucide-react';
 import {
   COMPACTOR_CATALOG,
   COMPACTOR_POLICY_IDS,
@@ -16,17 +16,22 @@ import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { SortableList } from '../../components/SortableList';
+import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { Toggle } from '../../components/Toggle';
 
 const MODES: CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
-const CLASSES: OptimizerClass[] = ['lossless', 'recoverable', 'lossy'];
-const DEFAULT_CLASSES: OptimizerClass[] = ['lossless', 'recoverable'];
 
 /** What "Enable" starts from: every policy listed, least to most destructive, the lossy ones off. */
 const STARTER_POLICIES: CompactorPolicyStep[] = COMPACTOR_POLICY_IDS.map(id => ({
   id,
   enabled: COMPACTOR_CATALOG[id].klass !== 'lossy',
 }));
+
+/** The stored list completed with the policies not listed yet (off, after the others): all of them are always visible and orderable, like CallConfigEditor. */
+const allPolicies = (list: CompactorPolicyStep[]): CompactorPolicyStep[] => [
+  ...list,
+  ...COMPACTOR_POLICY_IDS.filter(id => !list.some(p => p.id === id)).map((id): CompactorPolicyStep => ({ id, enabled: false })),
+];
 
 const DEFAULT_TARGET = 80;
 const fieldLabel = { fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' } as const;
@@ -45,7 +50,6 @@ export function RouterCompactorTab() {
   const [contextCheck, setContextCheck] = useState(true);
   const [mode, setMode] = useState<CompactorMode>('if-needed');
   const [target, setTarget] = useState('80');
-  const [classes, setClasses] = useState<OptimizerClass[]>(DEFAULT_CLASSES);
   const [summaryModelId, setSummaryModelId] = useState('');
   const [policies, setPolicies] = useState<CompactorPolicyStep[]>([]);
   const [models, setModels] = useState<Model[]>([]);
@@ -71,9 +75,8 @@ export function RouterCompactorTab() {
     setContextCheck(c?.contextCheck ?? true);
     setMode(c?.mode ?? 'if-needed');
     setTarget(String(c?.targetPercent ?? 80));
-    setClasses(c?.allowedClasses ?? DEFAULT_CLASSES);
     setSummaryModelId(c?.summaryModelId ?? '');
-    setPolicies(c?.policies ?? STARTER_POLICIES);
+    setPolicies(allPolicies(c?.policies ?? STARTER_POLICIES));
   }, [router?.compactor]);
 
   if (!canRead) {
@@ -97,7 +100,8 @@ export function RouterCompactorTab() {
   const targetNum = Number(target);
   const targetValid = Number.isInteger(targetNum) && targetNum >= 10 && targetNum <= 100;
   const summaryMissing = summaryOn && summaryModelId === '';
-  const missing = COMPACTOR_POLICY_IDS.filter(id => !policies.some(p => p.id === id));
+  // A custom value must be visible: the advanced section opens by itself (no hidden state).
+  const advancedNeedsAttention = !targetValid || !contextCheck || targetNum !== DEFAULT_TARGET || policies.some(p => p.keep !== undefined);
   const disabled = !canManage;
 
   const patchPolicy = (idx: number, patch: Partial<CompactorPolicyStep>) =>
@@ -108,8 +112,6 @@ export function RouterCompactorTab() {
       const { keep: _keep, ...rest } = p;
       return value === '' ? rest : { ...rest, keep: Number(value) };
     }));
-  const toggleClass = (k: OptimizerClass) =>
-    setClasses(prev => (prev.includes(k) ? prev.filter(c => c !== k) : [...prev, k]));
 
   async function save() {
     /* v8 ignore next */
@@ -122,7 +124,6 @@ export function RouterCompactorTab() {
           contextCheck,
           mode,
           targetPercent: targetNum,
-          allowedClasses: classes,
           ...(summaryModelId ? { summaryModelId } : {}),
           policies,
         }
@@ -162,77 +163,23 @@ export function RouterCompactorTab() {
 
       {enabled && (
         <>
-          <div className="form-group" data-testid="compactor-section-check">
-            <label className="form-label">{t('routers.compactor.sections.check.title')}</label>
-            <p className="call-config-note">{t('routers.compactor.sections.check.note')}</p>
-            <Toggle
-              checked={contextCheck}
-              disabled={disabled}
-              label={t('routers.compactor.contextCheck.label')}
-              hint={t('routers.compactor.contextCheck.hint')}
-              onChange={setContextCheck}
-            />
-          </div>
-
           <div className="form-group" data-testid="compactor-section-when">
-            <label className="form-label">{t('routers.compactor.sections.when.title')}</label>
-            <p className="call-config-note">{t('routers.compactor.sections.when.note')}</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
-              <div>
-                <span style={fieldLabel}>{t('routers.compactor.mode')}</span>
-                <SearchableSelect
-                  ariaLabel={t('routers.compactor.mode')}
-                  value={mode}
-                  onChange={v => setMode(v as CompactorMode)}
-                  disabled={disabled}
-                  options={modeOptions}
-                />
-                <div style={hint}>{t(`routers.compactor.modeHints.${mode}`)} {t('routers.compactor.modeDefault')}</div>
-              </div>
-              <div>
-                <label htmlFor="compactor-target" style={fieldLabel}>{t('routers.compactor.target')}</label>
-                <input
-                  id="compactor-target"
-                  type="number"
-                  min={10}
-                  max={100}
-                  step={1}
-                  className="form-input"
-                  style={{ width: '100%', boxSizing: 'border-box' }}
-                  value={target}
-                  disabled={disabled}
-                  onChange={e => setTarget(e.target.value)}
-                />
-                {targetValid
-                  ? <div style={hint}>{t('routers.compactor.targetHint', { value: DEFAULT_TARGET })}</div>
-                  : <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.compactor.errors.targetRange')}</div>}
-              </div>
-            </div>
-          </div>
-
-          <div className="form-group" data-testid="compactor-section-classes">
-            <label className="form-label">{t('routers.compactor.classes')}</label>
-            <p className="call-config-note">{t('routers.compactor.classesNote')}</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {CLASSES.map(k => (
-                <Toggle
-                  key={k}
-                  checked={classes.includes(k)}
-                  disabled={disabled}
-                  label={t(`routers.compactor.class.${k}`)}
-                  hint={t(`routers.compactor.classHints.${k}`)}
-                  onChange={() => toggleClass(k)}
-                />
-              ))}
+            <label className="form-label">{t('routers.compactor.mode')}</label>
+            <div style={{ maxWidth: 420 }}>
+              <SearchableSelect
+                ariaLabel={t('routers.compactor.mode')}
+                value={mode}
+                onChange={v => setMode(v as CompactorMode)}
+                disabled={disabled}
+                options={modeOptions}
+              />
+              <div style={hint}>{t(`routers.compactor.modeHints.${mode}`)} {t('routers.compactor.modeDefault')}</div>
             </div>
           </div>
 
           <div className="form-group" data-testid="compactor-section-policies">
             <label className="form-label">{t('routers.compactor.policies.title')}</label>
             <p className="call-config-note">{t('routers.compactor.policies.subtitle')}</p>
-            {policies.length === 0 && (
-              <div className="empty-state" style={{ padding: '12px 0' }}><p>{t('routers.compactor.policies.empty')}</p></div>
-            )}
             <SortableList
               items={policies}
               getKey={p => p.id}
@@ -256,24 +203,6 @@ export function RouterCompactorTab() {
                       </span>
                     </div>
                     <div style={{ ...hint, marginTop: 2 }}>{polDesc(p.id)}</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                      <label htmlFor={`compactor-keep-${p.id}`} style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
-                        {t('routers.compactor.policies.keep')}
-                      </label>
-                      <input
-                        id={`compactor-keep-${p.id}`}
-                        type="number"
-                        min={0}
-                        step={1}
-                        className="form-input"
-                        placeholder={t('routers.compactor.policies.keepAuto')}
-                        disabled={disabled}
-                        style={{ width: 84, padding: '4px 8px', fontSize: '0.8rem' }}
-                        value={p.keep ?? ''}
-                        onChange={e => setKeep(idx, e.target.value)}
-                      />
-                      <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{t('routers.compactor.policies.keepHint')}</span>
-                    </div>
                     {p.id === 'llm-summary' && (
                       <div style={{ marginTop: 8, maxWidth: 360 }}>
                         <span style={fieldLabel}>{t('routers.compactor.summaryModel')}</span>
@@ -292,32 +221,64 @@ export function RouterCompactorTab() {
                   </div>
                 );
               }}
-              renderActions={(p, idx) => !disabled && (
-                <button
-                  type="button"
-                  className="btn-icon"
-                  aria-label={t('routers.compactor.policies.remove', { label: polName(p.id) })}
-                  onClick={() => setPolicies(prev => prev.filter((_, i) => i !== idx))}
-                ><X size={15} /></button>
-              )}
             />
-            {!disabled && missing.length > 0 && (
-              <div style={{ marginTop: 12, maxWidth: 280 }}>
-                <SearchableSelect
-                  ariaLabel={t('routers.compactor.policies.add')}
-                  value=""
-                  placeholder={t('routers.compactor.policies.add')}
-                  onChange={id => id && setPolicies(prev => [...prev, { id: id as CompactorPolicyId, enabled: false }])}
-                  options={missing.map(id => ({ value: id, label: polName(id) }))}
-                />
-              </div>
-            )}
           </div>
+
+          <AdvancedSettings forceOpen={advancedNeedsAttention} testId="compactor-advanced">
+            <div data-testid="compactor-section-check" style={{ marginBottom: 16 }}>
+              <Toggle
+                checked={contextCheck}
+                disabled={disabled}
+                label={t('routers.compactor.contextCheck.label')}
+                hint={t('routers.compactor.contextCheck.hint')}
+                onChange={setContextCheck}
+              />
+            </div>
+            <div style={{ marginBottom: 16, maxWidth: 280 }}>
+              <label htmlFor="compactor-target" style={fieldLabel}>{t('routers.compactor.target')}</label>
+              <input
+                id="compactor-target"
+                type="number"
+                min={10}
+                max={100}
+                step={1}
+                className="form-input"
+                style={{ width: '100%', boxSizing: 'border-box' }}
+                value={target}
+                disabled={disabled}
+                onChange={e => setTarget(e.target.value)}
+              />
+              {targetValid
+                ? <div style={hint}>{t('routers.compactor.targetHint', { value: DEFAULT_TARGET })}</div>
+                : <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.compactor.errors.targetRange')}</div>}
+            </div>
+            <div data-testid="compactor-keep">
+              <span style={fieldLabel}>{t('routers.compactor.policies.keep')}</span>
+              <div style={hint}>{t('routers.compactor.policies.keepHint')}</div>
+              {policies.map((p, idx) => (
+                <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                  <label htmlFor={`compactor-keep-${p.id}`} className="form-label" style={{ margin: 0, minWidth: 160 }}>{polName(p.id)}</label>
+                  <input
+                    id={`compactor-keep-${p.id}`}
+                    type="number"
+                    min={0}
+                    step={1}
+                    className="form-input"
+                    placeholder={t('routers.compactor.policies.keepAuto')}
+                    disabled={disabled}
+                    style={{ width: 110 }}
+                    value={p.keep ?? ''}
+                    onChange={e => setKeep(idx, e.target.value)}
+                  />
+                </div>
+              ))}
+            </div>
+          </AdvancedSettings>
         </>
       )}
 
       {canManage && (enabled || stored) && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 24 }}>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? t('routers.compactor.saving') : t('routers.compactor.save')}
           </button>

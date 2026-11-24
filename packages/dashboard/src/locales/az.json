@@ -2002,7 +2002,7 @@
       "pendingNone": "Yadda saxlanılmamış dəyişiklik: bu router heç bir profil istifadə etməyəcək. Heç nə tətbiq olunmur ta ki, yadda saxlayasan."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Kompaktor",
       "description": "Hər cəhd üçün seçilmiş modelin kontekst pəncərəsinə sorğunu sığdırır. Yönləndirmədən sonra işləyir, optimizatorlardan ayrı.",
       "noPermission": "Sıxıcını görmək üçün icazəniz yoxdur.",
       "offHint": "Sorğular olduğu kimi göndərilir. Seçilmiş modelin kontekst pəncərəsinə sığmayan sorğuları sıxmaq üçün aktiv et.",
@@ -2013,51 +2013,37 @@
       },
       "mode": "Nə vaxt sıxmaq",
       "modes": {
-        "never": "Never",
+        "never": "Heç vaxt",
         "if-needed": "Yalnız lazım olduqda",
         "over-threshold": "Hədəfdən şişdikdə",
-        "always": "Always"
+        "always": "Həmişə"
       },
       "target": "Hədəf (seçilmiş modelin pəncərəsinin faizi)",
       "summaryModel": "Xülasə modeli",
       "noSummaryModel": "Xülasə modeli yoxdur",
-      "classes": "İcazə verilən zərər sinifləri",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "İtkisiz",
+        "recoverable": "Bərpa oluna bilən",
+        "lossy": "İtkili"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Siyasətlər",
         "subtitle": "(ən azdan ən çox dağıdıcıya, hədəf altında dayandırır)",
-        "empty": "Siyasət yoxdur. Aşağıda əlavə edin.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "{{label}} aktiv et",
         "keep": "Sonuncunu saxla",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Siyasət əlavə et",
-        "on": "On",
-        "off": "Off",
+        "keepAuto": "avto",
+        "on": "Aktiv",
+        "off": "Deaktiv",
         "keepHint": "Son elementlər dəyişmədən saxlanılır. Əsas dəyər: avtomatik."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Yadda saxla",
+      "saving": "Yadda saxlanılır...",
+      "saved": "Yadda saxlanıldı",
       "errors": {
         "loadFailed": "Modelləri yükləmək mümkün olmadı",
         "saveFailed": "Sıxıcıyı yadda saxlamaq xətası",
         "targetRange": "Hədəf 10-dan 100-ə qədər tam ədəd olmalıdır.",
         "summaryModelRequired": "Xülasə modelini seçin: LLM xülasə siyasəti aktivdir."
-      },
-      "sections": {
-        "check": {
-          "title": "Sorğu yoxlaması",
-          "note": "Hər cəhd üçün kompaktlaşdırmadan əvvəl işləyir."
-        },
-        "when": {
-          "title": "Nə zaman və nə qədər",
-          "note": "Aşağıdakı siyasətlərin nə zaman işə düşəcəyini və sorğunu nə qədər kiçiltəcəyini təyin edir."
-        }
       },
       "modeHints": {
         "never": "Siyasətlər heç vaxt işə düşmür.",
@@ -2067,19 +2053,13 @@
       },
       "modeDefault": "Əsas dəyər: yalnız lazım olduqda.",
       "targetHint": "Əsas dəyər {{value}}. Sorğu bu pəncərənin payından kiçik olduğunda kompaktlaşdırma dayanır.",
-      "classesNote": "Siyasət hansı növ dəyişikliklər edə bilər. Aktiv olmayan sinfə aid siyasətlər atlanır. Əsas dəyər: Zərərsiz və Bərpa oluna bilən.",
-      "classHints": {
-        "lossless": "Məlumat itirilmir.",
-        "recoverable": "Məlumat silinir, amma agent yenidən əldə edə bilər, məsələn aləti yenidən işlədərək.",
-        "lossy": "Məlumat tamamilə itir."
-      },
       "policy": {
         "clear-tool-results": {
           "label": "Alət nəticələrini təmizləyin",
           "description": "Köhnə alət nəticələrinin məzmununu qısa bir nümunə ilə əvəz edir. Agent yenidən aləti işlədə bilər."
         },
         "condense": {
-          "label": "Condense",
+          "label": "Sıxlaşdır",
           "description": "Köhnə dönüşlər kompakt formada yekunlaşdırılır və sonuncular olduğu kimi saxlanılır."
         },
         "llm-summary": {

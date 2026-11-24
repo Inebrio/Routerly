@@ -1968,7 +1968,6 @@ A router of kind `router` may carry an optional `compactor` block, accepted by b
   "compactor": {
     "mode": "if-needed",
     "targetPercent": 80,
-    "allowedClasses": ["lossless", "recoverable"],
     "policies": [
       { "id": "clear-tool-results", "enabled": true, "keep": 3 },
       { "id": "condense", "enabled": true }
@@ -1981,7 +1980,7 @@ A router of kind `router` may carry an optional `compactor` block, accepted by b
 - `mode` (required): `never`, `if-needed`, `over-threshold` or `always`.
 - `contextCheck` (optional): boolean, default `true`. `false` turns off the per-attempt context check.
 - `targetPercent` (optional): 10 to 100, default 80.
-- `allowedClasses` (optional): array of `lossless`, `recoverable`, `lossy`; default `["lossless","recoverable"]`.
+- `allowedClasses`: removed (ROUT-866). A request that carries it gets `400` (`compactor.allowedClasses: removed: turn the policies on or off instead`). Turn the policies on or off with `policies[].enabled`.
 - `summaryModelId` (optional): model id for `llm-summary`; required, and must be a known model, when that policy is enabled.
 - `policies` (required): ordered array of `{ id, enabled, keep? }`, `id` one of `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest`, no duplicates; `keep` is an integer >= 0.
 
@@ -2556,7 +2555,7 @@ The Playground sends `x-routerly-capture: live`: the text reaches the viewer's l
 | `pii:evaluated` | After every PII scrubbing pass, on the request and on the response, whether or not anything was redacted | `{ target, mode?, policies: { configured, active }, entities: string[], customPatterns, scanned, redacted: string[], counts: Record<string, number>, ms }`. `entities` is what was looked for, `redacted` what was found, `counts` how many of each. `scanned` is how many message contents were scanned: multimodal parts are skipped, so a clean pass still says what it looked at. |
 | `pii:scrubbed` | When at least one PII entity was detected and replaced | `{ entities: string[], counts }`. Entity types that were replaced. Also emitted alongside `pii:evaluated` on a hit. |
 | `compactor:check` | Once per attempt of a router | `{ outcome, modelId, contextWindow?, estimatedTokens, target?, reason?, tokensBefore?, tokensAfter?, thinkingStripped? }`. `outcome` is `fits`, `compacted`, `target-missed`, `skipped`, `unchecked` or `disabled`. |
-| `compactor:step` | Once per compactor policy visited, when compaction triggered | `{ id, outcome, tokensBefore, tokensAfter, reason? }`. `outcome` is `applied`, `noop`, `skipped-class`, `failed` or `skipped`. |
+| `compactor:step` | Once per compactor policy visited, when compaction triggered | `{ id, outcome, tokensBefore, tokensAfter, reason? }`. `outcome` is `applied`, `noop`, `failed` or `skipped` (`skipped-class` only on records stored before ROUT-866). |
 | `optimizer:step` | Once per configured optimizer step, whatever it did | `{ id, outcome, klass?, tokensBefore?, tokensAfter?, saved?, ms?, reason? }`. `outcome` is `applied`, `unchanged`, `skipped` or `rolled-back`; `reason` says why (`disabled`, `not-registered`, `unsupported-request`, `safety-gate`, `invalid-result`, `threw: …`). |
 | `budget:checked` | Before every upstream attempt, per candidate model | `{ model, allowed, ms, violated?: [{ metric, window, limit, current }] }`. A candidate refused here is dropped and the router moves to the next one. |
 | `egress:sent` | Last entry of the request: what was written back to the client | `{ protocol, kind, status?, encoding?, frames?, bytes?, error? }`. `kind` is `json`, `stream`, `block` or `passthrough`. |
