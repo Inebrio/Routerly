@@ -37,8 +37,8 @@ export interface RankItem {
   id: string;
   /** Readable name shown to the model instead of the id. */
   label?: string;
-  /** What each policy (or signal) said about this candidate, 0..1, 1 = best. */
-  signals: { name: string; value: number }[];
+  /** What each policy (or signal) said about this candidate, 0..1, 1 = best; weight as in the default algorithm (absent = 1). */
+  signals: { name: string; value: number; weight?: number }[];
 }
 
 export interface DecisionRankEnv {
@@ -67,7 +67,13 @@ export function rankingState(request: ChatCompletionRequest, items: RankItem[]):
   const text = stripSystemReminders(lastUserText(request)).slice(0, MAX_CONTENT_CHARS);
   const tools = Array.isArray(request.tools) ? request.tools.length : 0;
   const rows = items.map((it, i) => `${qid(i)} = ${it.label ?? it.id}: ${it.signals.length > 0 ? it.signals.map(s => `${s.name}=${s.value.toFixed(2)}`).join(', ') : 'no policy signal'}`);
-  return `Request (${request.messages?.length ?? 0} messages, ${tools} tools):\n${text}\n\nCandidates with the result of each policy (0 = worst, 1 = best):\n${rows.join('\n')}`;
+  // Without the weights Jev ranks on its own idea of the models and ignores the operator's priorities (measured 24/11/2026).
+  const policies = [...(items[0]?.signals ?? [])].sort((a, b) => (b.weight ?? 1) - (a.weight ?? 1));
+  const head = policies.length > 0
+    ? `Policies configured by the operator, most important first (weight): ${policies.map(p => `${p.name} (${p.weight ?? 1})`).join(', ')}. ` +
+      'They are the ranking criteria: a candidate that scores better on the more important policies fits better.\n\n'
+    : '';
+  return `Request (${request.messages?.length ?? 0} messages, ${tools} tools):\n${text}\n\n${head}Candidates with the result of each policy (0 = worst, 1 = best):\n${rows.join('\n')}`;
 }
 
 export function rankingQuestions(items: RankItem[]): Record<string, { type: 'score'; instructions: string; criteria: string[] }> {

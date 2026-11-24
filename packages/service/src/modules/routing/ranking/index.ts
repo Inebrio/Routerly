@@ -118,7 +118,7 @@ const decisionModelRanking: RankingFn = async input => {
 
   const items = scoringCandidates.map(c => ({
     id: c.model.id,
-    signals: successfulResults.map(r => ({ name: r.type, value: r.routing.find(x => x.model === c.model.id)?.point ?? 0.5 })),
+    signals: successfulResults.map(r => ({ name: r.type, weight: r.weight, value: r.routing.find(x => x.model === c.model.id)?.point ?? 0.5 })),
   }));
   const out = await rankWithDecisionModel(items, decision, env);
   if (!out.ok) return fallback({ reason: out.reason, message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });

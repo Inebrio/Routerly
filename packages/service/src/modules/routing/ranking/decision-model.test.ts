@@ -114,4 +114,15 @@ describe('decision-model ranking', () => {
     expect(s).toContain('c0 = Model 1: cheapest=1.00')
     expect(s).toContain('scrivi codice')
   })
+
+  it('state lists the policies by weight, most important first', () => {
+    const s = rankingState(request, [{ id: 'm1', signals: [{ name: 'health', value: 1, weight: 1 }, { name: 'cheapest', value: 0.2, weight: 4 }] }])
+    expect(s).toContain('most important first (weight): cheapest (4), health (1)')
+  })
+
+  it('router ranking passes each policy weight to the decision model', async () => {
+    const decide = vi.fn(async (_m: unknown, _state: string) => answers([1, 4, 2]))
+    await RANKING_MAP['decision-model'](input(decide).input)
+    expect(decide.mock.calls[0]![1]).toContain('cheapest (2)')
+  })
 })
