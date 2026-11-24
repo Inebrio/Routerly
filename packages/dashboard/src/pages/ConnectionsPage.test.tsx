@@ -75,7 +75,7 @@ const renderDetail = (id = 'c1') => render(
 beforeEach(() => {
   mockGetConnections.mockResolvedValue([]);
   mockGetModels.mockResolvedValue([]);
-  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }] }, custom: { endpoint: '', models: [] } });
+  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a', verified: { at: '2026-11-24', how: ['call', 'type', 'price'] } }] }, custom: { endpoint: '', models: [] } });
   mockGetHealth.mockResolvedValue({ providers: [] });
   mockDeleteConnection.mockResolvedValue(undefined);
   asRole('all');
@@ -240,6 +240,22 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     expect(screen.getByRole('button', { name: 'Remove' })).not.toBeNull();
     expect(screen.getByRole('link', { name: 'Edit gpt-a' }).getAttribute('href')).toBe('/dashboard/models/gpt-a?from=connection&connection=c1');
     expect(screen.getByRole('link', { name: /Back to Connections/ }).getAttribute('href')).toBe('/dashboard/connections');
+  });
+
+  it('catalog with no verified model for the provider: no import, the notice says so and points to Add model (ROUT-870)', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }, { id: 'gpt-b', verified: { at: '2026-11-24', how: ['call', 'type'] } }] } });
+    renderDetail();
+    const note = await screen.findByRole('note');
+    await waitFor(() => expect(note.textContent).toMatch(/no verified models for (OpenAI|openai)/));
+    expect(note.textContent).toContain('Add model');
+    expect(screen.queryByRole('link', { name: /Import from the catalog/ })).toBeNull();
+  });
+
+  it('verified catalog: the notice gives the date of the last verification (ROUT-870)', async () => {
+    renderDetail();
+    const note = await screen.findByRole('note');
+    await waitFor(() => expect(note.textContent).toContain('lists only verified models'));
+    expect(note.textContent).not.toContain('—');
   });
 
   it('toggles and removes a model from its row', async () => {

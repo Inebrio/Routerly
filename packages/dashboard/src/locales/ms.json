@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog hanya menyenaraikan model yang telah disahkan: panggilan sebenar dijawab, jenis model telah disahkan dan harga telah diperiksa dalam senarai harga rasmi penyedia. Semakan terakhir: {{date}}. Untuk mencadangkan model lain, buka isu di github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalog hanya menyenaraikan model yang telah disahkan: panggilan sebenar dijawab, jenis model telah disahkan dan harga telah diperiksa dalam senarai harga rasmi penyedia. Semakan terakhir: {{date}}. Untuk mencadangkan model lain, buka isu di github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "Katalog belum mempunyai model yang disahkan untuk {{provider}}, jadi ia tidak mencadangkan sebarang model. Tambah model dengan “Tambah model”, yang menyenaraikannya terus daripada pembekal. Untuk mencadangkan model kepada katalog, buka issue di github.com/Inebrio/Routerly-Providers."
   }
 }

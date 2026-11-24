@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Der Katalog listet nur verifizierte Modelle auf: Ein echter Anruf wurde beantwortet, der Modelltyp wurde bestätigt und die Preise wurden in der offiziellen Preisliste des Anbieters überprüft. Zuletzt überprüft: {{date}}. Um ein weiteres Modell vorzuschlagen, öffnen Sie ein Issue auf github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Der Katalog listet nur verifizierte Modelle auf: Ein echter Anruf wurde beantwortet, der Modelltyp wurde bestätigt und die Preise wurden in der offiziellen Preisliste des Anbieters überprüft. Zuletzt überprüft: {{date}}. Um ein weiteres Modell vorzuschlagen, öffnen Sie ein Issue auf github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "Der Katalog enthält für {{provider}} noch keine verifizierten Modelle und schlägt daher keine vor. Füge Modelle mit „Modell hinzufügen“ hinzu; dort werden sie direkt vom Anbieter aufgelistet. Um ein Modell für den Katalog vorzuschlagen, eröffne ein Issue auf github.com/Inebrio/Routerly-Providers."
   }
 }

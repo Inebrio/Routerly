@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalogen viser kun verifiserte modeller: et virkelig anrop ble besvart, modelltypen ble bekreftet og prisene ble kontrollert på leverandørens offisielle prisliste. Sist verifisert: {{date}}. For å foreslå en annen modell, åpne en issue på github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalogen viser kun verifiserte modeller: et virkelig anrop ble besvart, modelltypen ble bekreftet og prisene ble kontrollert på leverandørens offisielle prisliste. Sist verifisert: {{date}}. For å foreslå en annen modell, åpne en issue på github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "Katalogen har ennå ingen verifiserte modeller for {{provider}} og foreslår derfor ingen. Legg til modeller med «Legg til modell», som henter listen fra leverandøren selv. Opprett en sak på github.com/Inebrio/Routerly-Providers for å foreslå en modell til katalogen."
   }
 }

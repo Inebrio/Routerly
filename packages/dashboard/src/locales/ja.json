@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "カタログには検証済みのモデルのみが掲載されています：実際の通話に対応済み、モデルのタイプが確認され、価格が提供者の公式価格リストで確認されました。最終確認日: {{date}}。別のモデルを提案するには、github.com/Inebrio/Routerly-Providers にイシューを開いてください。"
+    "verifiedNotice": "カタログには検証済みのモデルのみが掲載されています：実際の通話に対応済み、モデルのタイプが確認され、価格が提供者の公式価格リストで確認されました。最終確認日: {{date}}。別のモデルを提案するには、github.com/Inebrio/Routerly-Providers にイシューを開いてください。",
+    "noVerified": "カタログには {{provider}} の検証済みモデルがまだないため、提案はありません。「モデルを追加」からモデルを追加してください。プロバイダー自身の一覧から選べます。カタログにモデルを提案するには github.com/Inebrio/Routerly-Providers で issue を作成してください。"
   }
 }

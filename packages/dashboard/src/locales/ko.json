@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "카탈로그는 검증된 모델만 나열합니다: 실제 전화에 응답, 모델 유형이 확인되었고 가격이 공급자의 공식 가격표에서 확인되었습니다. 마지막으로 확인된 날짜: {{date}}. 다른 모델을 제안하려면 github.com/Inebrio/Routerly-Providers에서 이슈를 여세요."
+    "verifiedNotice": "카탈로그는 검증된 모델만 나열합니다: 실제 전화에 응답, 모델 유형이 확인되었고 가격이 공급자의 공식 가격표에서 확인되었습니다. 마지막으로 확인된 날짜: {{date}}. 다른 모델을 제안하려면 github.com/Inebrio/Routerly-Providers에서 이슈를 여세요.",
+    "noVerified": "카탈로그에 아직 {{provider}}의 검증된 모델이 없어 제안하는 모델이 없습니다. 공급자에서 직접 목록을 가져오는 “모델 추가”로 모델을 추가하세요. 카탈로그에 모델을 제안하려면 github.com/Inebrio/Routerly-Providers에 이슈를 등록하세요."
   }
 }

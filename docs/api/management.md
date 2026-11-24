@@ -165,7 +165,7 @@ GET /api/models/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:read`; `settings:read` is not needed)
 
-Returns the known models per provider, each flagged `isConfigured` when already registered. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
+Returns the verified, non-deprecated catalog models per provider (see [verified models](../concepts/providers.md#verified-models-only)), each flagged `isConfigured` when already registered and carrying `verified: { at, how }`. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
 
 ### List Models
 
@@ -500,9 +500,9 @@ GET /api/connections/:id/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 
-The non-deprecated catalog models of the connection's provider, each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
+The verified, non-deprecated catalog models of the connection's provider (see [verified models](../concepts/providers.md#verified-models-only)), each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
 
-**Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no catalog models: `custom`, `azure-openai`...; list the upstream with `GET /api/connections/:id/models`) · `403`
+**Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no verified catalog models: `custom`, `azure-openai`, or a provider not verified yet; list the upstream with `GET /api/connections/:id/models`) · `403`
 
 ### Import Catalog Models into a Connection
 

@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Le catalogue répertorie uniquement les modèles vérifiés : un appel réel a été répondu, le type de modèle a été confirmé et les prix ont été vérifiés sur la liste officielle des prix du fournisseur. Dernière vérification : {{date}}. Pour proposer un autre modèle, ouvrez un issue sur github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Le catalogue répertorie uniquement les modèles vérifiés : un appel réel a été répondu, le type de modèle a été confirmé et les prix ont été vérifiés sur la liste officielle des prix du fournisseur. Dernière vérification : {{date}}. Pour proposer un autre modèle, ouvrez un issue sur github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "Le catalogue n’a encore aucun modèle vérifié pour {{provider}} et n’en propose donc aucun. Ajoutez des modèles avec « Ajouter un modèle », qui les liste depuis le fournisseur lui-même. Pour en proposer un au catalogue, ouvrez une demande sur github.com/Inebrio/Routerly-Providers."
   }
 }

@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog hanya mencantumkan model yang telah diverifikasi: panggilan nyata dijawab, tipe model telah dikonfirmasi, dan harga telah diperiksa di daftar harga resmi penyedia. Verifikasi terakhir: {{date}}. Untuk mengusulkan model lain, buka issue di github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalog hanya mencantumkan model yang telah diverifikasi: panggilan nyata dijawab, tipe model telah dikonfirmasi, dan harga telah diperiksa di daftar harga resmi penyedia. Verifikasi terakhir: {{date}}. Untuk mengusulkan model lain, buka issue di github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "Katalog belum memiliki model terverifikasi untuk {{provider}}, jadi tidak mengusulkan satu pun. Tambahkan model dengan “Tambah model”, yang mencantumkannya langsung dari penyedia. Untuk mengusulkan model ke katalog, buka issue di github.com/Inebrio/Routerly-Providers."
   }
 }

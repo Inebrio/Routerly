@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Ang katalogo ay naglilista lamang ng mga na-verify na modelo: nasagot ang isang tunay na tawag, kinumpirma ang uri ng modelo at ang mga presyo ay nasuri sa opisyal na price list ng provider. Huling beripikasyon: {{date}}. Upang magmungkahi ng ibang modelo, magbukas ng isyu sa github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Ang katalogo ay naglilista lamang ng mga na-verify na modelo: nasagot ang isang tunay na tawag, kinumpirma ang uri ng modelo at ang mga presyo ay nasuri sa opisyal na price list ng provider. Huling beripikasyon: {{date}}. Upang magmungkahi ng ibang modelo, magbukas ng isyu sa github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "Wala pang beripikadong model ang katalogo para sa {{provider}}, kaya wala itong iminumungkahi. Magdagdag ng mga model gamit ang “Magdagdag ng modelo”, na naglilista ng mga ito mula mismo sa provider. Para magmungkahi ng model sa katalogo, magbukas ng issue sa github.com/Inebrio/Routerly-Providers."
   }
 }

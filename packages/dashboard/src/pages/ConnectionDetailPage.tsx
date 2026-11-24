@@ -11,6 +11,7 @@ import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
 import { ModelRows } from '../components/ModelRows';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
+import { isVerifiedCatalogModel } from '@routerly/shared';
 
 /** One connection and its models (`/connections/:id`). Every action is a visible button; forms are separate pages. */
 export function ConnectionDetailPage() {
@@ -32,6 +33,7 @@ export function ConnectionDetailPage() {
   const [models, setModels] = useState<Model[]>([]);
   const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
   const [hasCatalog, setHasCatalog] = useState(false);
+  const [catalogListed, setCatalogListed] = useState(false);
   const [verifiedDates, setVerifiedDates] = useState<Array<string | undefined>>([]);
   const [syncing, setSyncing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -53,8 +55,10 @@ export function ConnectionDetailPage() {
           getProviders().then(p => {
             if (!live) return;
             const entries = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated);
-            setHasCatalog(entries.length > 0);
-            setVerifiedDates(entries.map(m => m.verified?.at));
+            const verified = entries.filter(isVerifiedCatalogModel);
+            setCatalogListed(entries.length > 0);
+            setHasCatalog(verified.length > 0);
+            setVerifiedDates(verified.map(m => m.verified?.at));
           }).catch(() => {});
           if (canReadHealth) getProviderHealth().then(({ providers }) => live && setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
         }
@@ -150,7 +154,7 @@ export function ConnectionDetailPage() {
         {error && <div className="form-error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         {notice && <div role="status" className="form-error" style={{ marginBottom: 20, background: 'rgba(16,185,129,0.08)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.2)' }}>{notice}</div>}
 
-        {(hasCatalog || conn.catalogSync) && <CatalogVerifiedNotice dates={verifiedDates} />}
+        {(catalogListed || conn.catalogSync) && <CatalogVerifiedNotice dates={verifiedDates} provider={providerLabel(conn.providerId)} />}
 
         {canManage && (
           <div className="toolbar" style={{ marginBottom: 16 }}>

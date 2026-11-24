@@ -83,13 +83,13 @@ vi.mock('../auth/totp.js', () => ({
   hashBackupCode: vi.fn((code: string) => `hashed_${code}`),
 }))
 vi.mock('../catalog/fetcher.js', () => ({
-  isProposable: (m: { deprecated?: boolean; verified?: unknown }) => !m.deprecated && m.verified !== undefined,
+  isProposable: (m: { deprecated?: boolean; verified?: { how: string[] } }) => !m.deprecated && ['call', 'type', 'price'].every(k => m.verified?.how.includes(k)),
   catalogFetcher: {
     get: vi.fn().mockResolvedValue({
-      openai:    { endpoint: 'https://api.openai.com/v1',    models: [{ verified: { at: '2026-11-23', how: ['call'] }, id: 'gpt-4o',     input: 5,    output: 15,   contextWindow: 128000 }, { verified: { at: '2026-11-23', how: ['call'] }, id: 'gpt-4o-mini', input: 0.15, output: 0.6, contextWindow: 128000 }] },
-      anthropic: { endpoint: 'https://api.anthropic.com',    models: [{ verified: { at: '2026-11-23', how: ['call'] }, id: 'claude-sonnet-4-5', input: 3, output: 15, contextWindow: 200000 }] },
-      gemini:    { endpoint: 'https://generativelanguage.google.com', models: [{ verified: { at: '2026-11-23', how: ['call'] }, id: 'gemini-2.0-flash', input: 0.1, output: 0.4, contextWindow: 1048576 }] },
-      ollama:    { endpoint: 'http://localhost:11434/v1',    models: [{ verified: { at: '2026-11-23', how: ['call'] }, id: 'llama3', input: 0, output: 0, contextWindow: 8192 }] },
+      openai:    { endpoint: 'https://api.openai.com/v1',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gpt-4o',     input: 5,    output: 15,   contextWindow: 128000 }, { verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gpt-4o-mini', input: 0.15, output: 0.6, contextWindow: 128000 }] },
+      anthropic: { endpoint: 'https://api.anthropic.com',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'claude-sonnet-4-5', input: 3, output: 15, contextWindow: 200000 }] },
+      gemini:    { endpoint: 'https://generativelanguage.google.com', models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gemini-2.0-flash', input: 0.1, output: 0.4, contextWindow: 1048576 }] },
+      ollama:    { endpoint: 'http://localhost:11434/v1',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'llama3', input: 0, output: 0, contextWindow: 8192 }] },
     }),
     setRepos: vi.fn(),
     invalidate: vi.fn(),

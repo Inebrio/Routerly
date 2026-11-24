@@ -4095,6 +4095,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "The catalog lists only verified models: a real call answered, the model type was confirmed and prices were checked on the provider's official price list. Last verified: {{date}}. To propose another model, open an issue on github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "The catalog lists only verified models: a real call answered, the model type was confirmed and prices were checked on the provider's official price list. Last verified: {{date}}. To propose another model, open an issue on github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "The catalog has no verified models for {{provider}} yet, so it proposes none. Add models with “Add model”, which lists them from the provider itself. To propose one for the catalog, open an issue on github.com/Inebrio/Routerly-Providers."
   }
 }

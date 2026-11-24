@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
 
 vi.mock('./fetcher.js', () => ({
-  isProposable: (m: { deprecated?: boolean; verified?: unknown }) => !m.deprecated && m.verified !== undefined,
+  isProposable: (m: { deprecated?: boolean; verified?: { how: string[] } }) => !m.deprecated && ['call', 'type', 'price'].every(k => m.verified?.how.includes(k)),
   catalogFetcher: { get: vi.fn(), getStatus: vi.fn() },
 }));
 vi.mock('../config/loader.js', () => {

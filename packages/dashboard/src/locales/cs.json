@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalog uvádí pouze ověřené modely: bylo zodpovězeno skutečné volání, typ modelu byl potvrzen a ceny byly ověřeny v oficiálním cenovém seznamu poskytovatele. Naposledy ověřeno: {{date}}. Pro navržení jiného modelu otevřete na github.com/Inebrio/Routerly-Providers issue."
+    "verifiedNotice": "Katalog uvádí pouze ověřené modely: bylo zodpovězeno skutečné volání, typ modelu byl potvrzen a ceny byly ověřeny v oficiálním cenovém seznamu poskytovatele. Naposledy ověřeno: {{date}}. Pro navržení jiného modelu otevřete na github.com/Inebrio/Routerly-Providers issue.",
+    "noVerified": "Katalog zatím nemá pro {{provider}} žádné ověřené modely, a proto žádné nenabízí. Přidejte modely přes „Přidat model“, kde se vypíšou přímo od poskytovatele. Chcete-li navrhnout model do katalogu, založte issue na github.com/Inebrio/Routerly-Providers."
   }
 }

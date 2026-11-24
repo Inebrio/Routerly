@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "目录仅列出经过验证的模型：已回应真实电话，已确认模型类型，价格也已在供应商的官方价格表中核对。上一次核验：{{date}}。如要提议其他模型，请在 github.com/Inebrio/Routerly-Providers 上创建 issue。"
+    "verifiedNotice": "目录仅列出经过验证的模型：已回应真实电话，已确认模型类型，价格也已在供应商的官方价格表中核对。上一次核验：{{date}}。如要提议其他模型，请在 github.com/Inebrio/Routerly-Providers 上创建 issue。",
+    "noVerified": "目录中还没有 {{provider}} 的已验证模型，因此不会推荐任何模型。请通过“添加模型”添加模型，它会直接从提供商列出模型。如需向目录推荐模型，请在 github.com/Inebrio/Routerly-Providers 提交 issue。"
   }
 }

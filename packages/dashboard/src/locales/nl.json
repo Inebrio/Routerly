@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echt gesprek werd beantwoord, het modeltype is bevestigd en prijzen zijn gecontroleerd op de officiële prijslijst van de leverancier. Laatste verificatie: {{date}}. Om een ander model voor te stellen, open een issue op github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echt gesprek werd beantwoord, het modeltype is bevestigd en prijzen zijn gecontroleerd op de officiële prijslijst van de leverancier. Laatste verificatie: {{date}}. Om een ander model voor te stellen, open een issue op github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "De catalogus heeft nog geen geverifieerde modellen voor {{provider}} en stelt er dus geen voor. Voeg modellen toe met ‘Model toevoegen’, dat ze rechtstreeks van de provider ophaalt. Open een issue op github.com/Inebrio/Routerly-Providers om er een voor de catalogus voor te stellen."
   }
 }

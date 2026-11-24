@@ -564,16 +564,42 @@ describe('sanitizeCatalog (ROUT-647)', () => {
 });
 
 describe('verified record (ROUT-870)', () => {
-  it('keeps a valid record, drops a malformed one; isProposable needs it', async () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+
+  it('keeps a valid record, drops a malformed one; isProposable needs call, type and price', async () => {
     const { sanitizeCatalog, isProposable } = await import('./fetcher.js');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const out = sanitizeCatalog({ p: { endpoint: 'e', models: [
-      { id: 'ok', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'price'] } },
+      { id: 'ok', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
+      { id: 'no-price', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'type'] } },
       { id: 'bad-how', input: 1, output: 1, verified: { at: '2026-11-23', how: ['guess'] } },
       { id: 'bad-date', input: 1, output: 1, verified: { at: 'x', how: ['call'] } },
       { id: 'none', input: 1, output: 1 },
+      { id: 'old', input: 1, output: 1, deprecated: true, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
     ] } });
     warn.mockRestore();
-    expect(out.p!.models.map(isProposable)).toEqual([true, false, false, false]);
+    expect(out.p!.models.map(isProposable)).toEqual([true, false, false, false, false, false]);
+  });
+
+  it('get() stamps remote entries from the shipped registry; a record of the remote entry wins; ghost models stay unverified', async () => {
+    const registry = (await import('./verified.json', { with: { type: 'json' } })).default as Record<string, Record<string, { at: string; how: string[] }>>;
+    const body = JSON.stringify({ openai: { endpoint: 'https://api.openai.com/v1', models: [
+      { id: 'gpt-4o', input: 2.5, output: 10 },
+      { id: 'gpt-4o-mini', input: 0.15, output: 0.6, verified: { at: '2030-01-01', how: ['call'] } },
+      { id: 'gpt-6.2-astra-law', input: 1, output: 1 },
+      { id: 'constructor', input: 1, output: 1 },
+    ] } });
+    mockFetch({ 'index.json': { ok: false }, 'providers.json': { ok: true, body } });
+    const { isProposable } = await import('./fetcher.js');
+    const fetcher = await freshFetcher();
+    const models = (await fetcher.get('0.6.1')).openai!.models;
+    const byId = Object.fromEntries(models.map(m => [m.id, m]));
+    expect(byId['gpt-4o']!.verified).toEqual(registry.openai!['gpt-4o']);
+    expect(isProposable(byId['gpt-4o']!)).toBe(true);
+    expect(byId['gpt-4o-mini']!.verified).toEqual({ at: '2030-01-01', how: ['call'] });
+    expect(isProposable(byId['gpt-4o-mini']!)).toBe(false);
+    expect(byId['gpt-6.2-astra-law']!.verified).toBeUndefined();
+    expect(byId['gpt-6.2-astra-law']!.deprecated).toBe(true);
+    expect(byId['constructor']!.verified).toBeUndefined();
   });
 });

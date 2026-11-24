@@ -480,7 +480,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
     const models = (catalog[connection.providerId]?.models ?? []).filter(isProposable);
     if (models.length === 0) {
-      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; list the upstream models with: routerly connections models ${connection.label}` } };
+      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no verified models for provider "${connection.providerId}" yet (it lists only verified models); list the upstream models with: routerly connections models ${connection.label}` } };
     }
     return { connection, models };
   }

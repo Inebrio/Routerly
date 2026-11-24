@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Danh mục chỉ liệt kê các mô hình đã xác minh: một cuộc gọi thực sự đã được trả lời, loại mô hình đã được xác nhận và giá cả đã được kiểm tra trên danh sách giá chính thức của nhà cung cấp. Đã xác minh lần cuối: {{date}}. Để đề xuất một mô hình khác, hãy mở một issue trên github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Danh mục chỉ liệt kê các mô hình đã xác minh: một cuộc gọi thực sự đã được trả lời, loại mô hình đã được xác nhận và giá cả đã được kiểm tra trên danh sách giá chính thức của nhà cung cấp. Đã xác minh lần cuối: {{date}}. Để đề xuất một mô hình khác, hãy mở một issue trên github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "Danh mục chưa có mô hình nào đã xác minh cho {{provider}}, vì vậy không đề xuất mô hình nào. Thêm mô hình bằng “Thêm model”, nơi liệt kê trực tiếp từ nhà cung cấp. Để đề xuất một mô hình cho danh mục, hãy mở issue trên github.com/Inebrio/Routerly-Providers."
   }
 }

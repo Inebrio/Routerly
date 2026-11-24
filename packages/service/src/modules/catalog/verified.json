@@ -1,0 +1,374 @@
+{
+  "anthropic": {
+    "claude-fable-5-2": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-haiku-5-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-sonnet-5-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-opus-5-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-fable-5-1": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-opus-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-fable-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-opus-4-8": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-opus-4-7": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-opus-4-6": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-opus-4-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-sonnet-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-sonnet-4-6": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-sonnet-4-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "claude-haiku-4-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    }
+  },
+  "deepseek": {
+    "deepseek-flash": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type"
+      ]
+    },
+    "deepseek-v4-pro": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type"
+      ]
+    }
+  },
+  "openai": {
+    "gpt-6.2-sol": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-6.2-astra": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-6.1-sol": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-6-luna": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-6-sol": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5-search-api": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "chat-latest": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-6-astra": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.6-luna": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.6-terra": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.6-sol": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.4": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.4-mini": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.4-nano": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.2": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5.1": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5-mini": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-5-nano": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-4.1": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-4.1-mini": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-4o": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-4o-mini": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "o3": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "text-embedding-3-large": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "text-embedding-3-small": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "text-embedding-ada-002": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    },
+    "gpt-6.1-terra": {
+      "at": "2026-11-24",
+      "how": [
+        "call",
+        "type",
+        "price"
+      ]
+    }
+  }
+}

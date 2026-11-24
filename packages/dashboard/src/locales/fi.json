@@ -4096,6 +4096,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Katalogi sisältää ainoastaan varmennetut mallit: todellinen puhelu vastattu, mallin tyyppi on vahvistettu ja hinnat on tarkistettu toimittajan virallisesta hinnastosta. Viimeisin vahvistus: {{date}}. Ehdottaaksesi toisen mallin, lisää ongelma osoitteeseen github.com/Inebrio/Routerly-Providers."
+    "verifiedNotice": "Katalogi sisältää ainoastaan varmennetut mallit: todellinen puhelu vastattu, mallin tyyppi on vahvistettu ja hinnat on tarkistettu toimittajan virallisesta hinnastosta. Viimeisin vahvistus: {{date}}. Ehdottaaksesi toisen mallin, lisää ongelma osoitteeseen github.com/Inebrio/Routerly-Providers.",
+    "noVerified": "Katalogissa ei ole vielä vahvistettuja malleja palvelulle {{provider}}, joten se ei ehdota yhtään. Lisää malleja toiminnolla ”Lisää malli”, joka hakee ne suoraan palveluntarjoajalta. Ehdota mallia katalogiin avaamalla issue osoitteessa github.com/Inebrio/Routerly-Providers."
   }
 }

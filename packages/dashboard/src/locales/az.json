@@ -4095,6 +4095,7 @@
     }
   },
   "catalog": {
-    "verifiedNotice": "Kataloq yalnız təsdiqlənmiş modelləri göstərir: gerçək zəngə cavab verildi, model növü təsdiq edildi və qiymətlər provayderin rəsmi qiymət siyahısında yoxlanıldı. Son yoxlanış: {{date}}. Başqa bir model təklif etmək üçün github.com/Inebrio/Routerly-Providers ünvanında issue açın."
+    "verifiedNotice": "Kataloq yalnız təsdiqlənmiş modelləri göstərir: gerçək zəngə cavab verildi, model növü təsdiq edildi və qiymətlər provayderin rəsmi qiymət siyahısında yoxlanıldı. Son yoxlanış: {{date}}. Başqa bir model təklif etmək üçün github.com/Inebrio/Routerly-Providers ünvanında issue açın.",
+    "noVerified": "Kataloqda {{provider}} üçün hələ təsdiqlənmiş model yoxdur, buna görə heç birini təklif etmir. Modelləri birbaşa provayderdən siyahıya alan “Model əlavə et” ilə əlavə edin. Kataloqa model təklif etmək üçün github.com/Inebrio/Routerly-Providers üzərində issue açın."
   }
 }

@@ -32,6 +32,22 @@ When fetching the catalog, Routerly applies the following resolution order:
 
 Each catalog file is timestamped as an immutable snapshot (format: `providers/providers.YYYYMMDDHHMMSS.json`) and verified with SHA-256 checksums after download.
 
+### Verified models only
+
+The catalog proposes and imports only **verified** models (ROUT-870). A model is verified when a real call answered on the endpoint of its type (chat or embeddings), so the type is confirmed, and its input/output prices match the provider's official price list. The record is `verified: { at: "<date>", how: ["call", "type", "price"] }`. A catalog file can carry it on each model; until the published Routerly-Providers file does, the records ship with Routerly (`packages/service/src/modules/catalog/verified.json`), and a record in the catalog file wins.
+
+- Models that are not verified are not proposed as new by catalog sync, are not listed by `GET /api/models/catalog`, `GET /api/connections/:id/catalog`, `routerly model discover` or `routerly connections catalog`, and cannot be imported. Models already imported keep being tracked.
+- When a provider has no verified model yet, the connection page says so. Add models with **Add model**, which lists them from the provider itself (`routerly connections models <connection>`).
+- The dashboard (import from the catalog, connection page) and the CLI say that the catalog lists only verified models, when it was last verified and how to propose another model (an issue on github.com/Inebrio/Routerly-Providers).
+
+The check is repeatable. It makes one real call per model with the key in `<PROVIDER>_API_KEY` and lists the models that no longer answer, and the prices that differ from the official list:
+
+```bash
+node scripts/catalog-verify.mjs <catalog.json|URL> [--provider openai] [--prices official-prices.json] [--registry packages/service/src/modules/catalog/verified.json] [--write]
+```
+
+`--prices` takes the prices read on the official lists (`{ provider: { model: { input, output, source } } }`); `--registry` rewrites the shipped records of the providers checked; `--write` stamps the catalog file to publish. A provider without a key is skipped and its models stay unverified.
+
 ### Caching and Refresh
 
 The catalog is cached in memory for 6 hours after the first fetch. If any enabled repository fails to load, the cache lasts only 1 minute, so the next request retries; data already loaded for that repository keeps being served meanwhile. Each fetch times out after 10 seconds. All repositories are fetched together in a single batch. To force an immediate refresh, use the command below; if GitHub is unreachable at that moment, the previously loaded data keeps being served and the error shows in the repository status.

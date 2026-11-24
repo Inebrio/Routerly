@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import { CAPABILITY_KEYS } from '@routerly/shared';
+import { CAPABILITY_KEYS, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel } from '@routerly/shared';
 import type { ModelCapabilities, ProviderRepo } from '@routerly/shared';
+import VERIFIED_REGISTRY from './verified.json' with { type: 'json' };
 
 interface IndexJson {
   schemaVersion: number;
@@ -69,13 +70,13 @@ const SHUT_DOWN_MODELS: Record<string, string[]> = {
     'gpt-6.2-astra-law', 'gpt-5.5-cyber-preview', 'gpt-6-rosalind'],
 };
 
-/** How a catalog model was verified: real call answered, model type confirmed, prices checked on the official list. */
-export const VERIFICATION_KINDS = ['call', 'type', 'price'] as const;
+/** A model the catalog proposes and imports (see isVerifiedCatalogModel). Tracking of models already imported ignores this. */
+export const isProposable = (m: ProviderCatalog[string]['models'][number]): boolean => isVerifiedCatalogModel(m);
 
-/** A model the catalog proposes and imports: verified and not deprecated. Tracking of models already imported ignores this. */
-export function isProposable(m: ProviderCatalog[string]['models'][number]): boolean {
-  return !m.deprecated && m.verified !== undefined;
-}
+// ponytail: verification records shipped with the product (written by `scripts/catalog-verify.mjs --registry`),
+// because the remote catalog does not carry `verified` yet. A record the remote entry carries wins; move the records
+// to Routerly-Providers and empty this file once the published catalog file is stamped.
+const VERIFIED: Record<string, Record<string, { at: string; how: string[] }>> = VERIFIED_REGISTRY;
 
 const KNOWN_FLAGS: ReadonlySet<string> = new Set([...CAPABILITY_KEYS, 'functionCalling']);
 
@@ -106,7 +107,7 @@ export function sanitizeCatalog(raw: unknown): ProviderCatalog {
       if (v !== undefined) {
         const o = v as { at?: unknown; how?: unknown };
         const ok = typeof v === 'object' && v !== null && typeof o.at === 'string' && !Number.isNaN(Date.parse(o.at))
-          && Array.isArray(o.how) && o.how.length > 0 && o.how.every(h => (VERIFICATION_KINDS as readonly string[]).includes(h as string));
+          && Array.isArray(o.how) && o.how.length > 0 && o.how.every(h => (CATALOG_VERIFICATION_KINDS as readonly string[]).includes(h as string));
         if (!ok) { console.warn(`${where}: verified ignored (expected {at: date, how: call|type|price[]})`); delete m.verified; }
       }
       const sp = m.stripParams as unknown;
@@ -226,11 +227,15 @@ class CatalogFetcher {
       const cat = this.repoCatalog.get(repo.url);
       if (cat && repo.enabled) Object.assign(merged, cat);
     }
-    for (const [provider, ids] of Object.entries(SHUT_DOWN_MODELS)) {
-      const entry = merged[provider];
-      if (!entry) continue;
+    for (const [provider, entry] of Object.entries(merged)) {
+      const shutDown = SHUT_DOWN_MODELS[provider] ?? [];
+      const records = VERIFIED[provider] ?? {};
       // copy, never mutate the cached repo catalog
-      merged[provider] = { ...entry, models: entry.models.map(m => ids.includes(m.id) ? { ...m, deprecated: true } : m) };
+      merged[provider] = { ...entry, models: entry.models.map(m => {
+        const off = shutDown.includes(m.id);
+        const record = !m.verified && Object.hasOwn(records, m.id) ? records[m.id] : undefined;
+        return off || record ? { ...m, ...(off ? { deprecated: true } : {}), ...(record ? { verified: record } : {}) } : m;
+      }) };
     }
     if (generation !== this.generation) return this.get(routerlyVersion);
     this.cache = { data: merged, expiresAt: now + (failed ? RETRY_TTL_MS : CACHE_TTL_MS), checkedAt };
