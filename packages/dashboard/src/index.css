@@ -525,6 +525,7 @@ tbody tr {
 }
 
 tbody tr:hover { background: var(--bg-elevated); }
+tbody tr[tabindex]:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 
 tbody td {
   padding: 12px 16px;
@@ -729,7 +730,10 @@ td .badge {
   outline: none;
 }
 
-.form-input:disabled {
+/* Compact control for dense toolbars (Playground token/router bar, ROUT-589). */
+.form-input--compact { width: 180px; padding: 5px 10px; font-size: 0.82rem; }
+
+.form-input:disabled, .form-input.disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -744,6 +748,7 @@ td .badge {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
 
 /* ─── Token Box ──────────────────────────────────────────────────────────── */
 .token-box {
@@ -765,7 +770,12 @@ td .badge {
   color: var(--text-muted);
 }
 .empty-state svg { margin-bottom: 16px; opacity: 0.4; }
+.empty-state .btn svg { margin-bottom: 0; opacity: 1; }
 .empty-state p { font-size: 0.9rem; }
+.empty-state-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 8px; }
+.empty-state .empty-state-desc { max-width: 560px; margin: 0 auto; color: var(--text-secondary); line-height: 1.5; }
+.empty-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+.empty-state-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 24px; }
 
 /* ─── Login Page ─────────────────────────────────────────────────────────── */
 .login-page {
@@ -1133,6 +1143,8 @@ td .badge {
 }
 .md-content th { background: rgba(0,0,0,0.08); font-weight: 600; }
 .md-content a { color: var(--accent); text-decoration: underline; }
+/* Link inside running text (Trans components): the global `a` rule hides it. */
+.inline-link { color: var(--accent); text-decoration: underline; }
 .md-content hr { border: none; border-top: 1px solid var(--border); margin: 0.6em 0; }
 .md-content strong { font-weight: 600; }
 .md-content em { font-style: italic; }
@@ -1375,6 +1387,12 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
   50%       { opacity: 0.6; }
 }
 
+/* Trace text to read in full (prompt, thinking, answer, injected text): scrolls in place, never folded (ROUT-855). */
+.trace-block {
+  margin: 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.trace-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 /* ─── Playground turn card (TraceSummary, collapsible) ───────────────────── */
 .trace-turn > summary { list-style: none; cursor: pointer; }
 .trace-turn > summary::-webkit-details-marker { display: none; }
@@ -1423,10 +1441,19 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .call-config-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .call-config-field > .form-label { font-size: 0.75rem; margin: 0; }
 .call-config-policies { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.call-config-policy { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--bg-surface); }
+.call-config-policy-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.call-config-policy-order { display: inline-flex; gap: 2px; }
+.call-config-policy-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .call-config-thresholds { display: flex; flex-wrap: wrap; gap: 12px; }
+.call-config-policy-mode { grid-column: 1 / -1; }
 .call-config-thresholds > div { width: 170px; max-width: 100%; }
 .call-config-note { font-size: 0.75rem; color: var(--text-muted); margin: 0; line-height: 1.45; }
 .call-config-warning { font-size: 0.78rem; color: var(--warning-text); background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: 6px; padding: 8px 12px; line-height: 1.45; }
+.call-config-intro { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0 0 12px; }
+.call-config-intro p { margin: 0 0 6px; }
+.call-config-preview-inputs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.call-config-preview-inputs .form-input { width: 120px; }
 .call-config-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
 .call-config-heading > .form-label { margin: 0; }
 .call-config-note { margin: 4px 0 12px; }
@@ -1495,6 +1522,16 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
   box-shadow: none;
 }
 
+/* Login: separator before the single sign-on button (ROUT-626) */
+.login-divider {
+  display: flex; align-items: center; gap: 10px; margin: 16px 0 12px;
+  color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Settings › Security › Single sign-on: one rule per IdP group (ROUT-626) */
+.sso-rule { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(160px, 1.4fr); gap: 8px; align-items: start; flex: 1; min-width: 0; }
+@media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }
 
 /* ─── Model form › Capabilities (ROUT-836) ─── */
 .capability-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
@@ -1504,3 +1541,41 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .capability-source + .capability-source::before { content: ' · '; }
 .capability-catalog a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 720px) { .capability-pickers { grid-template-columns: 1fr; } }
+
+/* ── Tab hierarchy (ROUT-860): page title > section tabs (strong) > sub-tabs (quiet) ── */
+.section-tabs {
+  display: flex; gap: 28px; margin-top: 16px; box-shadow: inset 0 -1px 0 var(--border);
+  overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
+}
+.section-tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
+.section-tab {
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  padding: 0 2px 12px; text-decoration: none;
+  font-size: 1.125rem; font-weight: 600; color: var(--text-secondary);
+  border-bottom: 3px solid transparent; transition: color 0.15s;
+}
+.section-tab:hover { color: var(--text-primary); }
+.section-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.section-tab.disabled { color: var(--text-muted); cursor: not-allowed; }
+.section-tab.disabled:hover { color: var(--text-muted); }
+.sub-tabs {
+  display: inline-flex; gap: 2px; margin: 16px 0 0; padding: 3px; max-width: 100%;
+  background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
+}
+.sub-tab {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 5px 12px; border: none; border-radius: 6px; background: none; cursor: pointer;
+  font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); transition: color 0.15s, background 0.15s;
+}
+.sub-tab:hover { color: var(--text-primary); }
+.sub-tab.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+.tab-badge {
+  min-width: 18px; padding: 0 6px; border-radius: 9px; text-align: center;
+  font-size: 0.6875rem; font-weight: 600; line-height: 18px;
+  background: var(--border); color: var(--text-secondary);
+}
+.sub-tab.active .tab-badge { background: var(--primary); color: #fff; }
+@media (max-width: 640px) {
+  .section-tabs { gap: 20px; }
+  .section-tab { font-size: 1rem; }
+}

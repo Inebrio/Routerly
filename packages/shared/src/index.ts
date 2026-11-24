@@ -97,6 +97,7 @@ export type {
   UsageRecord,
   UsageByModelEntry,
   UpdateInfo,
+  UpdateErrorCode,
   AvailableReleases,
   Integration,
   IntegrationType,
@@ -212,19 +213,19 @@ export {
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, listedPrice,
   isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
 } from './types/config.js';
-export type { CatalogSyncSummary } from './types/config.js';
-export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind } from './types/config.js';
+export type { CatalogSyncSummary, SsoConfig, SsoGroupMapping } from './types/config.js';
+export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
 export { PROVIDERS } from './types/config.js';
 
 // Call configuration (effort / max output tokens / verbosity by request complexity)
 export {
   CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS,
-  validateCallConfig, effectiveCallThresholds, callSettingSupport, defaultCallSettingSupport,
+  validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, DEFAULT_CALL_POLICIES, effectiveCallPolicies, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport,
 } from './types/config.js';
 export type {
-  CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
-  CallSkipReason, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode,
+  CallPolicy, CallPolicyType, CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
+  CallSkipReason, CallSimple, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallPolicyMode, CallValueRanges, CallValueAdjust,
 } from './types/config.js';
 export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterProfileRef } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
@@ -287,6 +288,10 @@ export type {
   ExperimentMetrics,
 } from './types/experiments.js';
 
+// Spend groups: a shared ceiling over several routers (ROUT-625)
+export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
+export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+
 // Static configuration data
 import providersConf from './conf/providers.json' with { type: 'json' };
 export { providersConf };
@@ -294,3 +299,6 @@ export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 
 export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './types/openai-models.js';
+
+export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView } from './types/mcp-gateway.js';
+export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR } from './types/mcp-gateway.js';

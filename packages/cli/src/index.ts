@@ -24,10 +24,13 @@ import { makeResilienceCommand } from './commands/resilience.js';
 import { makeProfilesCommand } from './commands/profiles.js';
 import { makeOptimizersCommand } from './commands/optimizers.js';
 import { makeExperimentsCommand } from './commands/experiments.js';
+import { makeSpendGroupsCommand } from './commands/spend-groups.js';
 import { makeClientsCommand } from './commands/clients.js';
 import { makeMcpCommand } from './commands/mcp.js';
+import { makeMcpServerCommand } from './commands/mcp-server.js';
 import { makeTokenCommand } from './commands/token.js';
 import { makePermissionsCommand } from './commands/permissions.js';
+import { makeSsoCommand } from './commands/sso.js';
 
 const program = new Command();
 
@@ -55,12 +58,15 @@ program.addCommand(makeIntegrationsCommand());
 program.addCommand(makeCatalogCommand());
 program.addCommand(makeModulesCommand());
 program.addCommand(makeConnectionsCommand());
+program.addCommand(makeSsoCommand());
 program.addCommand(makeResilienceCommand());
 program.addCommand(makeProfilesCommand());
 program.addCommand(makeOptimizersCommand());
 program.addCommand(makeExperimentsCommand());
+program.addCommand(makeSpendGroupsCommand());
 program.addCommand(makeClientsCommand());
 program.addCommand(makeMcpCommand());
+program.addCommand(makeMcpServerCommand());
 program.addCommand(makeTokenCommand());
 program.addCommand(makePermissionsCommand());
 

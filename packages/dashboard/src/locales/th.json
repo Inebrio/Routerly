@@ -20,6 +20,7 @@
     "nav": {
       "overview": "ภาพรวม",
       "providers": "ผู้ให้บริการ",
+      "connections": "การเชื่อมต่อ",
       "models": "รุ่น",
       "profiles": "โปรไฟล์",
       "routers": "เราเตอร์",
@@ -29,7 +30,8 @@
       "settings": "การตั้งค่า",
       "connectApp": "เชื่อมต่ออ่านเป็น",
       "help": "ช่วยเหลือ",
-      "signOut": "ออกจากระบบ"
+      "signOut": "ออกจากระบบ",
+      "spendGroups": "กลุ่มการใช้จ่าย"
     },
     "banner": {
       "permissionWarning": "ไฟล์การตั้งค่าบางไฟล์มีการเข้าถึงที่ได้รับอนุญาต ({{files}})। การเริ่มต้นและคำขอยังคงใช้งานได้ ซ่อมแซมจากการตั้งค่า → ความปลอดภัย หรือจากระบบไฟล์ของโฮสต์เมื่อสะดวก",
@@ -134,7 +136,7 @@
         "outputTokens": "{{value}} โทเค็นเอาต์พุต",
         "totalTokens": "{{value}} โทเค็นทั้งหมด",
         "everyRolling": "{{metric}} ทุก {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} ต่อ {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -156,6 +158,8 @@
       "usdThisPeriod": "USD ช่วงนี้",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "ไม่รวม {{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
+      "tokensUnknown_other": "ไม่รวม {{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} บันทึก ({{percent}}%) เมื่อเทียบกับการใช้ {{model}} เสมอ",
       "tokens": "โทเค็น",
@@ -399,11 +403,8 @@
         "semanticIntent": "ความตั้งใจเชิงความหมาย",
         "modelPreference": "การตั้งค่ารุ่น"
       },
-      "rawDetails": "รายละเอียดดิบ",
-      "technicalDetails": "รายละเอียดทางเทคนิค",
       "systemPrompt": "พรอมต์ระบบ",
       "responseText": "ข้อความตอบกลับ",
-      "capturedText": "ข้อความที่จับได้",
       "responseJson": "JSON การตอบกลับ",
       "cacheEmbeddingCall": "เรียกการฝังแคช",
       "fallbackAttempt": "ความพยายามสำรอง #{{attempt}}",
@@ -418,7 +419,6 @@
       "similarity": "ความคล้ายคลึง",
       "embedding": "การฝังตัว",
       "cacheMiss": "แคชพลาด",
-      "details": "รายละเอียด",
       "excludedByLimits": "ยกเว้นตามขีดจำกัด",
       "finalRanking": "การจัดอันดับสุดท้าย",
       "noRankingData": "ไม่มีข้อมูลการจัดอันดับ (เรกคอร์ดอาจเสียหายหรือมาจากเวอร์ชันเก่า)",
@@ -468,6 +468,7 @@
       "policiesFailed": "นโยบายล้มเหลวและถูกละเว้นจากการจัดอันดับ",
       "rankingAlgorithm": "อัลกอริทึมการจัดอันดับ",
       "orchestratorRecap": "การจัดอันดับ ORCHESTRATOR",
+      "capturedText": "ข้อความที่จับได้",
       "compactor": {
         "check": "ตรวจสอบ COMPACTOR",
         "step": "COMPACTOR {{id}}",
@@ -488,7 +489,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "สตรีมมิง",
+        "messages": "ข้อความ",
+        "maxTokens": "โทเค็นสูงสุด",
+        "temperature": "อุณหภูมิ",
+        "cachedTokens": "โทเค็นในแคช",
+        "inputCost": "ต้นทุนอินพุต",
+        "outputCost": "ต้นทุนเอาต์พุต",
+        "inputPerMillion": "ราคาอินพุตต่อล้าน",
+        "outputPerMillion": "ราคาเอาต์พุตต่อล้าน"
+      },
+      "noChange": "ไม่มีการเปลี่ยนแปลงจากขั้นตอนก่อนหน้า",
+      "changesFromPrevious": "การเปลี่ยนแปลงจากขั้นตอนก่อนหน้า"
     },
     "rankingAlgorithm": {
       "title": "อัลกอริทึมการจัดอันดับ",
@@ -508,6 +522,27 @@
       "drag": "ลากเพื่อจัดลำดับใหม่",
       "moveUp": "เลื่อนรายการที่ {{n}} ขึ้น",
       "moveDown": "เลื่อนรายการที่ {{n}} ลง"
+    },
+    "pagination": {
+      "previous": "ก่อนหน้า",
+      "next": "ถัดไป",
+      "pageOf": "หน้า {{page}} จาก {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "ไม่มีคำขอในช่วงเวลานี้",
+      "periodDescDate": "มีคำขอในช่วงเวลาอื่น โดยล่าสุดเมื่อ {{date}}.",
+      "periodDescGeneric": "ลองเลือกช่วงเวลาที่กว้างขึ้นเพื่อดูคำขอก่อนหน้า.",
+      "showAll": "แสดงตลอดเวลา",
+      "openUsage": "เปิด Usage",
+      "sendTest": "ส่งคำขอทดสอบ",
+      "connectClient": "เชื่อมต่อไคลเอนต์",
+      "needsPermission": "คุณไม่มีสิทธิ์สำหรับขั้นตอนนี้: โปรดขอจากผู้ดูแลระบบ."
+    },
+    "advancedSettings": "การตั้งค่าขั้นสูง",
+    "modelFallback": {
+      "hint": "โมเดลตัวแรกคือโมเดลหลัก ส่วนที่เหลือเป็นสำรอง จะถูกลองตามลำดับหากโมเดลหลักล้มเหลวหรือช้าเกินไป",
+      "primary": "หลัก",
+      "remove": "ลบโมเดล"
     }
   },
   "profile": {
@@ -839,9 +874,9 @@
         "noLimit": "ไม่มีขีดจำกัด",
         "maxAgeDays": "อายุสูงสุด (วัน)",
         "maxSizeMb": "ขนาดสูงสุด (MB)",
+        "retentionHint": "ประวัติการใช้/การเรียกเก็บเงินที่เก่ากว่าจำนวนวันนี้หรือเกินขนาดนี้จะถูกลบออกจากบันทึกที่ใช้งาน ปล่อยให้ว่างเปล่าทั้งสองเพื่อไม่มีขีดจำกัดการเก็บรักษา",
         "traceContentRetention": "เก็บข้อความที่จับภาพไว้ (ชั่วโมง)",
-        "traceContentRetentionHint": "ระยะเวลาที่ข้อความ prompt และตอบกลับที่จับภาพไว้ในแทรซจะถูกเก็บก่อนลบโดยอัตโนมัติ ค่าเริ่มต้น 24 ชั่วโมง 0 = ไม่เก็บ เมื่อคุณลดค่า ข้อความเก่าจะถูกลบภายในหนึ่งนาที",
-        "retentionHint": "ประวัติการใช้/การเรียกเก็บเงินที่เก่ากว่าจำนวนวันนี้หรือเกินขนาดนี้จะถูกลบออกจากบันทึกที่ใช้งาน ปล่อยให้ว่างเปล่าทั้งสองเพื่อไม่มีขีดจำกัดการเก็บรักษา"
+        "traceContentRetentionHint": "ระยะเวลาที่ข้อความ prompt และตอบกลับที่จับภาพไว้ในแทรซจะถูกเก็บก่อนลบโดยอัตโนมัติ ค่าเริ่มต้น 24 ชั่วโมง 0 = ไม่เก็บ เมื่อคุณลดค่า ข้อความเก่าจะถูกลบภายในหนึ่งนาที"
       },
       "internationalization": {
         "heading": "การสากลภาษา",
@@ -965,7 +1000,12 @@
         "experimentsRead": "การทดลอง - อ่าน",
         "experimentsManage": "การทดลอง - จัดการ",
         "traceCapture": "เนื้อหาแทรซ – เปิดใช้งานและลบ",
-        "traceRead": "เนื้อหาแทรซ – ดู"
+        "traceRead": "เนื้อหาแทรซ – ดู",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "กลุ่มการใช้จ่าย – อ่าน",
+        "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ"
       },
       "targetsHint": {
         "fixedEndpoint": "สำหรับประเภทช่องนี้ เป้าหมายจะไม่เปลี่ยนการส่งมอบ (จุดสิ้นสุดได้รับการแก้ไข) พวกเขากรองเหตุการณ์ที่ถูกบันทึกในการติดตามสอบสวนต่อผู้รับ",
@@ -1311,7 +1351,15 @@
       },
       "noCheckPerformed": "ยังไม่มีการตรวจสอบการอัปเดต",
       "updateCheckDisabled": "การตรวจสอบอัปเดตถูกปิดใช้งานในอินสแตนซ์นี้",
-      "updateCheckFailed": "การตรวจสอบอัปเดตล้มเหลว: {{error}}",
+      "noReleaseChannel": "การติดตั้งนี้ไม่ได้ติดตามช่องทางการเผยแพร่ใด จึงไม่มีอัปเดตให้ตรวจสอบ เลือกช่องทางด้านบนเพื่อรับอัปเดต",
+      "chooseChannel": "เลือกช่องทาง",
+      "retry": "ลองใหม่",
+      "releasesUnavailable": "ไม่สามารถแสดงรายการเวอร์ชันได้: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "ยังไม่มีการเผยแพร่รุ่นสำหรับช่องทาง \"{{channel}}\"",
+        "rate_limited": "ถึงขีดจำกัดคำขอของ GitHub แล้ว ลองอีกครั้งในอีกไม่กี่นาที",
+        "network": "เข้าถึง GitHub ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+      },
       "checkForUpdates": "ตรวจสอบการอัปเดต",
       "checking": "กำลังตรวจสอบ…",
       "updateTo": "อัปเดตเป็น v{{version}}",
@@ -1351,7 +1399,47 @@
       "users": "ผู้ใช้",
       "roles": "บทบาท",
       "audit": "บันทึกการตรวจสอบ",
-      "about": "เกี่ยวกับ"
+      "about": "เกี่ยวกับ",
+      "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "การลงชื่อเข้าใช้ครั้งเดียว (OIDC)",
+      "intro": "ให้ผู้ใช้ลงชื่อเข้าใช้ผ่านผู้ให้บริการระบุตัวตนของคุณ บัญชีจะถูกสร้างเมื่อเข้าสู่ระบบครั้งแรก ส่วนบทบาทและเราเตอร์จะมาจากกลุ่มที่ผู้ให้บริการส่งมา บัญชีภายในยังคงใช้งานได้ตามปกติ",
+      "enabled": "เปิดใช้งานการลงชื่อเข้าใช้ครั้งเดียว",
+      "enabledHint": "เพิ่มปุ่ม “ลงชื่อเข้าใช้ด้วย SSO” ในหน้าเข้าสู่ระบบ",
+      "issuer": "URL ผู้ออกโทเค็น (Issuer)",
+      "clientId": "ID ไคลเอนต์",
+      "clientSecret": "ความลับของไคลเอนต์",
+      "secretKept": "บันทึกแล้ว — เว้นว่างไว้เพื่อคงค่าเดิม",
+      "secretNone": "ไม่มี (ไคลเอนต์สาธารณะ, PKCE)",
+      "removeSecret": "ลบความลับที่บันทึกไว้",
+      "redirectUri": "URI เปลี่ยนเส้นทาง",
+      "redirectUriHint": "ลงทะเบียนที่อยู่นี้กับผู้ให้บริการระบุตัวตนเป็นที่อยู่เปลี่ยนเส้นทางที่อนุญาต",
+      "groupsClaim": "Claim ของกลุ่ม",
+      "groupsClaimHint": "Claim ใน ID token ที่ระบุรายชื่อกลุ่มของผู้ใช้",
+      "defaultRole": "บทบาทเมื่อไม่มีกลุ่มที่ตรงกัน",
+      "defaultRoleNone": "ไม่มี — ปฏิเสธการเข้าสู่ระบบ",
+      "defaultRoleHint": "เมื่อกำหนดบทบาทไว้ ผู้ใช้ที่ไม่มีกลุ่มที่แมปไว้จะได้รับบทบาทนั้นในทุกเราเตอร์",
+      "mappings": "การแมปกลุ่ม",
+      "mappingsHint": "กฎแรกที่ตรงกันจะกำหนดบทบาท ส่วนกฎทั้งหมดที่ตรงกันรวมกันจะกำหนดเราเตอร์ กฎที่ไม่ระบุเราเตอร์จะให้ทุกเราเตอร์ บทบาทและเราเตอร์จะอัปเดตทุกครั้งที่เข้าสู่ระบบ",
+      "noMappings": "ยังไม่มีกฎ: จะไม่มีใครเข้าสู่ระบบได้ เว้นแต่จะกำหนดบทบาทเริ่มต้นไว้",
+      "group": "กลุ่มของผู้ให้บริการระบุตัวตน",
+      "role": "บทบาท",
+      "allRouters": "ทุกเราเตอร์",
+      "addRule": "เพิ่มกฎ",
+      "removeRule": "ลบกฎของ {{group}}",
+      "save": "บันทึก",
+      "test": "ทดสอบการเชื่อมต่อ",
+      "saved": "บันทึกการตั้งค่าการลงชื่อเข้าใช้ครั้งเดียวแล้ว",
+      "testOk": "{{issuer}} ตอบสนองและเผยแพร่เอกสาร discovery ที่ถูกต้อง",
+      "errors": {
+        "loadFailed": "ไม่สามารถโหลดการตั้งค่าการลงชื่อเข้าใช้ครั้งเดียวได้",
+        "saveFailed": "ไม่สามารถบันทึกการตั้งค่าการลงชื่อเข้าใช้ครั้งเดียวได้",
+        "testFailed": "ไม่สามารถเชื่อมต่อกับผู้ให้บริการระบุตัวตนได้"
+      },
+      "sessionMaxHours": "ระยะเวลาเซสชัน (ชั่วโมง)",
+      "sessionMaxHoursHint": "เมื่อครบจำนวนชั่วโมงนี้นับจากการเข้าสู่ระบบกับผู้ให้บริการระบุตัวตน ผู้ใช้ต้องลงชื่อเข้าใช้ที่นั่นอีกครั้ง การเปลี่ยนแปลงและการลบกลุ่มที่ผู้ให้บริการจะมีผลในตอนนั้น (เซสชันที่เปิดอยู่แล้วอาจอยู่ต่อได้อีกสูงสุดหนึ่งชั่วโมง) ตั้งแต่ 1 ถึง 720",
+      "publicUrlWarning": "URI เปลี่ยนเส้นทางใช้ localhost แต่คุณไม่ได้อยู่บนเครื่องนี้ ให้ตั้งค่า URL สาธารณะก่อนที่ การตั้งค่า › ทั่วไป (CLI: routerly service configure --public-url) จากนั้นลงทะเบียน URI เปลี่ยนเส้นทางที่แสดงที่นี่กับผู้ให้บริการระบุตัวตน"
     }
   },
   "routers": {
@@ -1374,6 +1462,7 @@
       "tokenCount": "1 โทเค็น",
       "tokenCount_other": "{{count}} โทเค็น",
       "editRouter": "แก้ไขเราเตอร์",
+      "connectRouter": "How to connect",
       "deleteRouter": "ลบเราเตอร์",
       "deleteConfirm": "ลบเราเตอร์นี้?",
       "errors": {
@@ -1384,6 +1473,7 @@
       "notFound": "ไม่พบเราเตอร์",
       "tabs": {
         "dashboard": "แดชบอร์ด",
+        "connect": "Connect",
         "general": "ทั่วไป",
         "orchestrator": "ผู้บัญชาการ",
         "routing": "การกำหนดเส้นทาง",
@@ -1391,10 +1481,9 @@
         "security": "ความปลอดภัย",
         "token": "โทเค็น",
         "users": "ผู้ใช้",
-        "usage": "การใช้งาน",
-        "test": "ทดสอบ",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "การตั้งค่าการเรียก"
       },
       "backToRouters": "กลับไปเราเตอร์",
       "backToRoutersTitle": "กลับไปเราเตอร์",
@@ -1406,7 +1495,6 @@
     },
     "dashboard": {
       "period": "ช่วงเวลา",
-      "noTraffic": "ไม่มีการรับส่งข้อมูลสำหรับเราเตอร์นี้ในช่วงเวลาที่เลือก",
       "stats": {
         "savings": "เงินโสต",
         "vsPrefix": "vs",
@@ -1422,7 +1510,9 @@
         "reliability": "ความน่าเชื่อถือ",
         "errorsAndBlocked": "{{errors}} ข้อผิดพลาด · {{blocked}} ถูกบล็อก",
         "errorsAndBlocked_one": "{{errors}} ข้อผิดพลาด · {{blocked}} ถูกบล็อก",
-        "errorsAndBlocked_other": "{{errors}} ข้อผิดพลาด · {{blocked}} ถูกบล็อก"
+        "errorsAndBlocked_other": "{{errors}} ข้อผิดพลาด · {{blocked}} ถูกบล็อก",
+        "notMeasuredValue": "ยังไม่ได้วัด",
+        "passthroughHint": "Passthrough จะส่งต่อการตอบกลับโดยไม่อ่านโทเค็น"
       },
       "tokens": {
         "input": "โทเค็นอินพุต:",
@@ -1460,7 +1550,8 @@
           "cost": "ต้นทุน",
           "p95Latency": "p95 ความล่าช้า",
           "errors": "ข้อผิดพลาด"
-        }
+        },
+        "empty": "ไม่มีการเรียกใดไปถึงโมเดล: ทั้งหมดถูกบล็อกหรือเกิดข้อผิดพลาดก่อนส่ง."
       },
       "compactor": {
         "heading": "สิ่งที่ compactor ทำ",
@@ -1471,6 +1562,16 @@
           "summaryCost": "ค่าใช้จ่ายสรุป"
         },
         "hint": "โทเค็นที่ถูกลบออกจากคำขอที่ไม่พอดีกับหน้าต่างโมเดล ค่าใช้จ่ายสรุปคือค่าใช้จ่ายจากการเรียกสรุปของ compactor เอง; สรุปที่แคชไว้ไม่มีค่าใช้จ่ายใดๆ"
+      },
+      "emptyState": {
+        "neverTitle": "router นี้ยังไม่ได้รับคำขอใดๆ",
+        "neverDesc": "ที่นี่คุณจะเห็นต้นทุนและการประหยัดจากการกำหนดเส้นทาง เวลาตอบกลับ ความน่าเชื่อถือ และโมเดลที่ได้รับทราฟฟิก ทันทีที่ไคลเอนต์ส่งคำขอไปยัง router นี้.",
+        "noTargets": "ก่อนอื่น router ต้องมีโมเดลสำหรับส่งคำขอไปยัง.",
+        "noToken": "ก่อนอื่น สร้างโทเค็นที่ไคลเอนต์ใช้เรียก router นี้.",
+        "readyToSend": "ส่งคำขอทดสอบหรือเชื่อมต่อไคลเอนต์เพื่อเติมหน้านี้.",
+        "configureRouting": "ตั้งค่าการกำหนดเส้นทาง",
+        "configureOrchestrator": "ตั้งค่า orchestrator",
+        "createToken": "สร้างโทเค็น"
       }
     },
     "general": {
@@ -1525,7 +1626,6 @@
         "routerNamePlaceholder": "แอปของฉัน",
         "passthroughPath": "เส้นทาง",
         "passthroughPathHint": "กลายเป็นส่วนหนึ่งของ URL ที่ไคลเอนต์เรียก: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "การตั้งค่าขั้นสูง",
         "ttftTimeout": "หมดเวลารอ TTFT (มิลลิวินาที)",
         "ttftTimeoutHint": "หากรุ่นไม่ส่งไบต์การตอบสนองแรกภายในเวลานี้ Routerly ยกเลิกและลองผู้สมัครรายถัดไป เมื่อสตรีมจะจำกัดเวลารอส่วนแรก เมื่อไม่สตรีมจะจำกัดเวลารอคำตอบทั้งหมด ตั้งค่าเป็น 0 เพื่อรอตราบใจผู้ให้บริการจนถึง",
         "ttftTimeoutLocalWarning": "โมเดลภายในเครื่อง (Ollama, custom): การเริ่มแบบเย็นอาจเกินกว่าระยะหมดเวลาที่สั้นและล้มเหลวด้วย \"Upstream provider error\" แนะนำ: {{recommended}} ms ขึ้นไป",
@@ -1535,12 +1635,12 @@
         "moderationFallback": "โมเดลสำรองเมื่อถูกปฏิเสธด้านการกลั่นกรอง",
         "moderationFallbackHint": "เมื่อผู้ให้บริการปฏิเสธคำขอด้วยเหตุผลด้านนโยบายเนื้อหา (ด้วยข้อผิดพลาดหรือเครื่องหมายการปฏิเสธในคำตอบ) จะลองใช้โมเดลอื่นของเราเตอร์นี้จากผู้ให้บริการรายอื่น (ไม่เกินสองตัว) ปิด: ไคลเอนต์จะได้รับการปฏิเสธเดิม พรอมต์ที่ถูกปฏิเสธจะถูกส่งไปยังโมเดลทดแทน",
         "moderationFallbackToggle": "เปลี่ยนโมเดลเมื่อถูกปฏิเสธด้านการกลั่นกรอง",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "โมเดลที่ลูกค้าเลือก",
+        "honorRequestedModelHint": "ไคลเอนต์บางตัวให้ผู้ใช้เลือกโมเดล เช่น ตัวเลือกใน Claude Desktop Cowork. เปิด: คำขอจะถูกส่งไปยังโมเดลที่ลูกค้าเลือกเท่านั้น หากเป็นหนึ่งในโมเดลของ Router นี้; หากไม่ใช่ ลูกค้าจะได้รับข้อผิดพลาด \"โมเดลไม่พร้อมใช้งาน\". ปิด: การกำหนดเส้นทางจะเลือกโมเดลเอง และการเลือกของลูกค้าจะมีผลเฉพาะเมื่อโปรไฟล์การกำหนดเส้นทางใช้ 'นโยบายการตั้งค่ารุ่น'. \"routerly/ada\" จะปล่อยให้การกำหนดเส้นทางเป็นผู้เลือกเสมอ.",
+        "honorRequestedModelToggle": "ใช้โมเดลที่ลูกค้าเลือกเสมอ",
+        "keepModelInToolLoop": "ใช้โมเดลเดียวกันขณะใช้เครื่องมือ",
+        "keepModelInToolLoopHint": "เมื่อโมเดลใช้เครื่องมือ (เช่น การค้นหาเว็บ) ไคลเอนต์จะเรียกเครื่องมือนั้นและส่งผลลัพธ์กลับมาเป็นคำขอใหม่ ดังนั้นคำตอบหนึ่งชุดอาจต้องผ่านหลายรอบ. เปิด: ทุก ๆ รอบจะถูกส่งไปยังโมเดลที่เลือกในรอบแรกโดยไม่ทำการกำหนดเส้นทางซ้ำ ทำให้โมเดลไม่เปลี่ยนกลางคันและเร็วขึ้น หากโมเดลนั้นไม่สามารถใช้งานได้อีก การกำหนดเส้นทางจะเลือกใหม่. ปิด: ทุก ๆ รอบจะถูกกำหนดเส้นทางใหม่อีกครั้งและอาจมีโมเดลอื่นมาตอบ.",
+        "keepModelInToolLoopToggle": "ใช้โมเดลเดียวกันสำหรับทุก ๆ รอบ",
         "notificationChannels": "ช่องทางแจ้งเตือน",
         "notificationChannelsHint": "ส่งเหตุการณ์ของ Router นี้ไปยังช่องทางเหล่านี้ด้วย นอกเหนือจากช่องทางที่ตั้งค่าแบบทั่วโลกแล้ว",
         "saveChanges": "บันทึกการเปลี่ยนแปลง",
@@ -1651,10 +1751,10 @@
         "ariaLabel": "โปรไฟล์ตัวปรับปรุง",
         "builtinLabel": "{{label}} (ในตัว)",
         "hint": "ขั้นตอนมาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
-        "none": "ไม่มีโปรไฟล์",
-        "noneHint": "ไม่มีการรัน optimizer บน router นี้ ขั้นตอนที่บันทึกไว้ภายใต้ Custom จะยังคงอยู่แต่ไม่ได้ถูกใช้งาน",
         "disabledSuffix": "(ปิดใช้งาน)",
-        "thresholdSuffix": ", เกณฑ์ {{threshold}}"
+        "thresholdSuffix": ", เกณฑ์ {{threshold}}",
+        "none": "ไม่มีโปรไฟล์",
+        "noneHint": "ไม่มีการรัน optimizer บน router นี้ ขั้นตอนที่บันทึกไว้ภายใต้ Custom จะยังคงอยู่แต่ไม่ได้ถูกใช้งาน"
       },
       "customHint": "ลากเพื่อเรียงลำดับใหม่ สลับเพื่อเปิดใช้งาน ตัวปรับปรุงบางตัวใช้เกณฑ์ในการควบคุมว่าพวกเขาตัดแต่งหรือไม่",
       "saveButton": "บันทึกตัวปรับปรุง",
@@ -1855,11 +1955,11 @@
         "ariaLabel": "โปรไฟล์ความปลอดภัย",
         "builtinLabel": "{{label}} (ในตัว)",
         "hint": "ป้องกันและนโยบาย PII มาจากโปรไฟล์และปฏิบัติตามการเปลี่ยนแปลง แก้ไขพวกเขาบนหน้าโปรไฟล์ หรือสลับไปที่ Custom เพื่อเริ่มต้นจากสำเนาของพวกเขา",
-        "none": "ไม่มีโปรไฟล์",
-        "noneHint": "ไม่มี guardrail หรือ นโยบาย PII ที่ใช้กับ router นี้ กฎที่บันทึกไว้ใน Custom จะยังคงอยู่แต่ไม่ได้ใช้งาน",
         "blockingSuffix": ", การปิดกั้น",
         "disabledSuffix": ", ปิดใช้งาน",
-        "piiRedaction": "การแก้ไข PII ({{target}})"
+        "piiRedaction": "การแก้ไข PII ({{target}})",
+        "none": "ไม่มีโปรไฟล์",
+        "noneHint": "ไม่มี guardrail หรือ นโยบาย PII ที่ใช้กับ router นี้ กฎที่บันทึกไว้ใน Custom จะยังคงอยู่แต่ไม่ได้ใช้งาน"
       },
       "effective": {
         "title": "Applies on this router",
@@ -1875,54 +1975,23 @@
         "noProfileAvailable": "ไม่มีโปรไฟล์ความปลอดภัย สร้างหนึ่งจากหน้าโปรไฟล์"
       }
     },
-    "test": {
-      "defaultSystemMessage": "คุณเป็นผู้ช่วย AI ที่มีประโยชน์",
-      "errors": {
-        "unknown": "เกิดข้อผิดพลาดที่ไม่รู้จัก",
-        "onlyImages": "เฉพาะไฟล์แนบรูปภาพที่รองรับในปัจจุบันสำหรับรุ่นวิสัยทัศน์"
-      },
-      "title": "สนทนาทดสอบ",
-      "subtitle": "ส่งแบบสอบถามทดสอบผ่านเกตเวย์การกำหนดเส้นทาง",
-      "routerToken": "โทเค็นเราเตอร์:",
-      "hideToken": "ซ่อนโทเค็น",
-      "showToken": "แสดงโทเค็น",
-      "recognizedToken": "โทเค็นที่รู้จัก",
-      "unrecognizedToken": "โทเค็นไม่รู้จัก",
-      "noMessages": "ยังไม่มีข้อความ",
-      "enterTokenHint": "โปรดป้อนโทเค็นเราเตอร์ด้านบนเพื่อส่งข้อความ",
-      "typeMessageHint": "พิมพ์ข้อความด้านล่างเพื่อเริ่มต้นการทดสอบ",
-      "reasoning": "เหตุผล",
-      "attachedAlt": "แนบ",
-      "attachmentAlt": "ไฟล์แนบ",
-      "attachImage": "แนบรูปภาพ",
-      "typeMessagePlaceholder": "พิมพ์ข้อความ...",
-      "stopGeneration": "หยุดการสร้าง",
-      "sendEnter": "ส่ง (Enter)",
-      "debugLog": "บันทึกการแก้จุดบกพร่อง",
-      "clear": "ล้าง",
-      "noRequestSent": "ยังไม่ได้ส่งคำขอ",
-      "turnTraceLog": "เปิดเผยบันทึก #{{turn}} · {{count}} เหตุการณ์",
-      "turnTraceLog_other": "เปิดเผยบันทึก #{{turn}} · {{count}} เหตุการณ์"
-    },
     "profileDraft": {
       "pendingCustom": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: Router นี้จะใช้การตั้งค่าที่กำหนดเองของตัวเอง ยังไม่มีอะไรบังคับใช้จนกว่าคุณจะบันทึก",
-      "pendingNone": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: router นี้จะไม่ใช้โปรไฟล์ใด ๆ ไม่มีอะไรถูกใช้จนกว่าคุณจะบันทึก",
       "pendingProfile": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: Router นี้จะใช้โปรไฟล์ “{{label}}” ยังไม่มีอะไรบังคับใช้จนกว่าคุณจะบันทึก",
       "discard": "ละทิ้งการเปลี่ยนแปลง",
       "startFromAria": "เริ่มการตั้งค่ากำหนดเองจากโปรไฟล์",
       "startFromPlaceholder": "เริ่มจากโปรไฟล์…",
       "startFromButton": "คัดลอกเป็นกำหนดเอง",
       "replaceConfirm": "นี่จะแทนที่การตั้งค่ากำหนดเองในตัวแก้ไขด้วยสำเนาของโปรไฟล์ การตั้งค่าที่เก็บไว้จะเปลี่ยนแปลงเมื่อคุณบันทึกเท่านั้น",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: router นี้จะไม่ใช้โปรไฟล์ใด ๆ ไม่มีอะไรถูกใช้จนกว่าคุณจะบันทึก"
     },
     "compactor": {
       "title": "Compactor",
       "description": "ปรับคำขอให้พอดีกับหน้าต่างบริบทของโมเดลที่เลือกสำหรับแต่ละการลองทำงาน รันหลังจากการ routing แยกจาก optimizers",
       "noPermission": "คุณไม่มีสิทธิ์ดู compactor",
-      "off": "ปิด Compactor",
       "offHint": "คำขอจะถูกส่งตามที่เป็น เปิดใช้งานเพื่อบีบอัดคำขอที่ไม่พอดีกับหน้าต่างบริบทของโมเดลที่เลือก",
       "enable": "เปิด Compactor",
-      "turnOff": "ปิดใช้งาน",
       "contextCheck": {
         "label": "ตรวจสอบบริบท",
         "hint": "ข้ามผู้สมัครที่หน้าต่างไม่สามารถรองรับคำขอได้ (ไม่มีการเรียก provider)"
@@ -1951,7 +2020,10 @@
         "keep": "เก็บอันสุดท้าย",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ เพิ่มนโยบาย"
+        "add": "+ เพิ่มนโยบาย",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +2033,48 @@
         "saveFailed": "เกิดข้อผิดพลาดในการบันทึก compactor",
         "targetRange": "เป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 10 ถึง 100",
         "summaryModelRequired": "เลือกโมเดลสรุป: นโยบาย LLM summary ถูกเปิดใช้งาน"
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1973,10 +2087,6 @@
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "You don't have permission to view the response rewrite.",
-      "off": "Rewrite off",
-      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
-      "enable": "Enable rewrite",
-      "turnOff": "Turn off",
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
@@ -2004,7 +2114,43 @@
         "saveFailed": "Error saving rewrite",
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
+    },
+    "callConfig": {
+      "save": "บันทึกการตั้งค่าการเรียก",
+      "saving": "กำลังบันทึก...",
+      "saved": "บันทึกแล้ว",
+      "saveFailed": "ไม่สามารถบันทึกการตั้งค่าการเรียกได้"
     }
   },
   "connections": {
@@ -2021,13 +2167,6 @@
         "loadFailed": "ไม่สามารถโหลดการเชื่อมต่อ",
         "deleteFailed": "ไม่สามารถลบการเชื่อมต่อ"
       },
-      "columns": {
-        "label": "ป้ายกำกับ",
-        "provider": "ผู้ให้บริการ",
-        "endpoint": "จุดสิ้นสุด",
-        "status": "สถานะ",
-        "models": "Models"
-      },
       "status": {
         "enabled": "เปิดใช้งาน",
         "disabled": "ปิดใช้งาน"
@@ -2037,24 +2176,38 @@
         "edit": "แก้ไข",
         "remove": "ลบ",
         "sync": "ซิงค์โมเดลจากแคตตาล็อก",
-        "syncOff": "การซิงค์แค็ตตาล็อกถูกปิดสำหรับการเชื่อมต่อนี้ เปิดใช้งานได้ที่การตั้งค่าการเชื่อมต่อ"
+        "syncOff": "การซิงค์แค็ตตาล็อกถูกปิดสำหรับการเชื่อมต่อนี้ เปิดใช้งานได้ที่การตั้งค่าการเชื่อมต่อ",
+        "disable": "ปิดการเชื่อมต่อ",
+        "enable": "เปิดการเชื่อมต่อ",
+        "disableHint": "ปิดการเชื่อมต่อนี้: โมเดลทั้งหมดของผู้ให้บริการนี้จะหยุดการกำหนดเส้นทางและการดำเนินการ ไม่มีการลบข้อมูล; คุณสามารถเปิดใช้งานอีกครั้งได้",
+        "enableHint": "เปิดการเชื่อมต่อนี้อีกครั้ง: โมเดลที่เปิดใช้งานจะกลับเข้าสู่การกำหนดเส้นทาง"
       },
       "counts": {
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "เปิดใช้งาน: {{count}}",
+        "enabled_other": "เปิดใช้งาน: {{count}}",
+        "newToEnable": "ใหม่ที่รอเปิดใช้งาน: {{count}}",
+        "newToEnable_other": "ใหม่ที่รอเปิดใช้งาน: {{count}}"
       },
       "sync": {
         "done": "{{label}} ซิงค์แล้ว: เพิ่ม {{added}} รายการ, ไม่พร้อมใช้งาน {{unavailable}} รายการ, กู้คืน {{restored}} รายการ, ข้าม {{skipped}} รายการ",
         "catalogUnavailable": "{{label}}: แค็ตตาล็อกไม่พร้อมใช้งานในขณะนี้ ไม่มีการเปลี่ยนแปลงใดๆ",
         "failed": "การซิงค์แค็ตตาล็อกล้มเหลว"
+      },
+      "disableConfirm": "ปิดการเชื่อมต่อ \"{{label}}\" ใช่หรือไม่? โมเดลทั้งหมดของมันจะหยุดถูกใช้โดยเราเตอร์และเกตเวย์จนกว่าคุณจะเปิดใช้งานอีกครั้ง โมเดล, ข้อมูลรับรอง และการตั้งค่าจะถูกเก็บไว้ เราเตอร์ที่ไม่มีตัวเลือกอื่นจะตอบกลับด้วยข้อผิดพลาด",
+      "columns": {
+        "modelsHint": "จำนวนโมเดลทั้งหมด จำนวนที่เปิดใช้งาน และจำนวนโมเดลใหม่ที่รอเปิดใช้งาน",
+        "usageHint": "คำขอที่โมเดลของการเชื่อมต่อนี้ได้รับตั้งแต่ต้นเดือนปัจจุบัน"
       }
     },
     "form": {
       "backToConnections": "กลับไปการเชื่อมต่อ",
       "editTitle": "แก้ไขการเชื่อมต่อ",
       "addTitle": "เพิ่มการเชื่อมต่อ",
+      "createNoPermission": "บทบาทของคุณไม่สามารถสร้างการเชื่อมต่อได้ (ต้องมี connections:manage)",
       "enabled": "เปิดใช้งาน",
       "editSubtitle": "อัปเดตการตั้งค่าบัญชีผู้ให้บริการ",
       "addSubtitle": "ลงทะเบียนบัญชีผู้ให้บริการใหม่",
@@ -2098,25 +2251,47 @@
         "hint": "เพิ่มโมเดลแค็ตตาล็อกจากผู้ให้บริการในช่องทางนี้ ปิดใช้งานไว้ เปิดใช้งานโมเดลที่คุณต้องการใช้งาน"
       },
       "quota": {
-        "title": "Real quota",
-        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
-        "header": "Read the provider's limit headers",
-        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
-        "headerMaxAge": "Header reading valid for (seconds)",
-        "headerMaxAgePlaceholder": "Until the provider's reset",
-        "declared": "Declared windows",
-        "declaredEmpty": "No window declared.",
-        "window": "Window",
-        "unit": "Unit",
-        "unit_percent": "Percent used",
-        "unit_units": "Units",
-        "used": "Used",
-        "limit": "Limit",
-        "limitRequired": "The limit is required for units.",
-        "resetsAt": "Resets at (UTC, optional)",
-        "declaredAt": "Read at {{at}} UTC",
-        "remove": "Remove",
-        "add": "Add a window"
+        "title": "โควต้าจริง",
+        "desc": "ที่ Routerly อ่านโควต้าคงเหลือของบัญชีนี้ตามลำดับ: หัวข้อจำกัดจากผู้ให้บริการ ก่อน ตามด้วยค่าที่คุณระบุ แล้วการวัดของ Routerly เอง แหล่งข้อมูลที่ไม่ได้ใช้งานจะไม่มีผล",
+        "header": "อ่านหัวข้อจำกัดของผู้ให้บริการ",
+        "headerHint": "ดึงมาจากทุกการตอบกลับ ไม่ว่าจะเป็นแบบสตรีมมิ่งหรือไม่ ไม่มีการเรียกข้อมูลเพิ่มเติมจากผู้ให้บริการ",
+        "headerMaxAge": "การอ่านหัวข้อมีความถูกต้องเป็นเวลา (วินาที)",
+        "headerMaxAgePlaceholder": "จนกว่าจะรีเซ็ตโดยผู้ให้บริการ",
+        "declared": "หน้าต่างที่ระบุ",
+        "declaredEmpty": "ยังไม่ระบุหน้าต่าง",
+        "window": "หน้าต่าง",
+        "unit": "หน่วย",
+        "unit_percent": "เปอร์เซ็นต์ที่ใช้",
+        "unit_units": "หน่วย",
+        "used": "ใช้งาน",
+        "limit": "ขีดจำกัด",
+        "limitRequired": "ขีดจำกัดจำเป็นสำหรับหน่วย",
+        "resetsAt": "รีเซ็ตที่ (UTC, ไม่บังคับ)",
+        "declaredAt": "อ่านที่ {{at}} UTC",
+        "remove": "ลบ",
+        "add": "เพิ่มหน้าต่าง",
+        "live": {
+          "title": "ค่าการอ่านปัจจุบัน",
+          "desc": "ค่าการอ่านที่ Routerly ใช้ในปัจจุบันสำหรับแต่ละหน้าต่าง ตามแหล่งข้อมูลด้านบน ค่าเก่าหมายถึงแหล่งข้อมูลที่ชอบหมดอายุและแหล่งถัดมาก็ตอบกลับ",
+          "loading": "กำลังโหลดการอ่าน...",
+          "error": "ไม่สามารถโหลดการอ่านได้",
+          "empty": "ยังไม่มีหน้าต่างที่ทราบ: ไม่พบ header ของ limit, ยังไม่ระบุอะไร และไม่มีขีดจำกัดโมเดลร่วมกับหน้าต่างผู้ให้บริการ",
+          "window": "หน้าต่าง",
+          "usage": "ใช้งาน / ขีดจำกัด",
+          "remaining": "ที่เหลือ",
+          "resets": "รีเซ็ต",
+          "source": "แหล่งที่มา",
+          "stale": "ล้าสมัย",
+          "unit_percent": "%",
+          "unit_requests": "คำขอ",
+          "unit_tokens": "โทเคน",
+          "unit_usd": "USD",
+          "unit_units": "หน่วย",
+          "origin_provider": "ผู้ให้บริการ",
+          "origin_header": "ส่วนหัวการตอบสนอง",
+          "origin_declared": "ประกาศ",
+          "origin_measured": "วัดโดย Routerly"
+        }
       }
     },
     "tree": {
@@ -2400,7 +2575,7 @@
     },
     "page": {
       "title": "รุ่น",
-      "subtitle": "ผู้ให้บริการ LLM ลงทะเบียนกับ Routerly",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "คุณไม่มีสิทธิ์ดูโมเดล",
       "tabs": {
         "models": "รุ่น",
@@ -2507,9 +2682,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "ใช้งานโดย: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "ใช้งานโดย: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2710,6 +2885,17 @@
     "connectCard": {
       "title": "เชื่อมต่อไคลเอนต์",
       "desc": "ชี้ Claude Code Codex Cursor และ {{count}} มากขึ้นที่เกตเวย์นี้"
+    },
+    "empty": {
+      "title": "Routerly ยังไม่ได้จัดการคำขอใดๆ",
+      "desc": "ที่นี่คุณจะเห็นต้นทุน โทเค็น การประหยัด ความน่าเชื่อถือ และโมเดลที่ถูกใช้งานบ่อยที่สุด ทันทีที่ไคลเอนต์ส่งคำขอไปยัง router.",
+      "noProvider": "ก่อนอื่น เพิ่มผู้ให้บริการ.",
+      "noModels": "ก่อนอื่น เพิ่มโมเดลที่คุณต้องการจะส่งคำขอไปยัง.",
+      "noRouter": "ก่อนอื่น สร้าง router.",
+      "ready": "ส่งคำขอทดสอบเพื่อเติมหน้านี้.",
+      "addProvider": "เพิ่มผู้ให้บริการ",
+      "addModels": "เพิ่มโมเดล",
+      "createRouter": "สร้าง router"
     }
   },
   "login": {
@@ -2729,6 +2915,18 @@
       "verify": "ยืนยัน",
       "useAuthenticatorInstead": "ใช้แอปตัวยืนยันตัวตนแทน",
       "useBackupInstead": "ใช้รหัสสำรองแทน"
+    },
+    "sso": {
+      "button": "ลงชื่อเข้าใช้ด้วย SSO",
+      "or": "หรือ",
+      "failed": "การลงชื่อเข้าใช้ครั้งเดียวล้มเหลว",
+      "errors": {
+        "sso_unreachable": "ผู้ให้บริการระบุตัวตนไม่ตอบสนอง ลองใหม่อีกครั้งในอีกไม่กี่นาที หรือติดต่อผู้ดูแลระบบของคุณ",
+        "sso_no_group": "กลุ่มของผู้ให้บริการระบุตัวตนของคุณไม่ได้ถูกแมปกับบทบาทใดเลย โปรดขอให้ผู้ดูแลระบบให้สิทธิ์การเข้าถึงแก่คุณ",
+        "sso_disabled": "ไม่ได้เปิดใช้งานการลงชื่อเข้าใช้ครั้งเดียว",
+        "sso_reauth_required": "เซสชันการลงชื่อเข้าใช้ครั้งเดียวของคุณสิ้นสุดแล้ว โปรดลงชื่อเข้าใช้อีกครั้งผ่านผู้ให้บริการระบุตัวตนของคุณ",
+        "account_suspended": "บัญชีนี้ถูกระงับ: กลุ่มของผู้ให้บริการระบุตัวตนไม่ตรงกับบทบาทใดอีกต่อไป โปรดสอบถามผู้ดูแลระบบของคุณ"
+      }
     }
   },
   "setup": {
@@ -2877,28 +3075,8 @@
         "bestCostPerformance": "ต้นทุน-ประสิทธิภาพที่ดีที่สุด",
         "deleted": "deleted"
       },
-      "showMoreModels": "แสดง {{count}} รุ่นเพิ่มเติม",
-      "showMoreModels_other": "แสดง {{count}} รุ่นเพิ่มเติม",
-      "showFewerModels": "แสดงรุ่นน้อยลง",
       "recentCalls": {
         "title": "การโทรล่าสุด",
-        "empty": "ไม่มีเรกคอร์ดการใช้งานสำหรับช่วงนี้",
-        "pending": "Pending",
-        "columns": {
-          "time": "เวลา",
-          "router": "เราเตอร์",
-          "model": "รุ่น",
-          "type": "ประเภท",
-          "caller": "ผู้เรียกใช้",
-          "in": "ใน",
-          "out": "ออก",
-          "cost": "ต้นทุน",
-          "latency": "ความล่าช้า",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "สถานะ",
-          "callConfig": "คอนฟิกการเรียก"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2908,10 +3086,6 @@
         "next": "ถัดไป",
         "pageOf": "หน้า {{page}} ของ {{totalPages}}",
         "totalRecords": "({{count}} เรกคอร์ดทั้งหมด)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2924,6 +3098,7 @@
       },
       "sections": {
         "identity": "ข้อมูลประจำตัว",
+        "tokensUnknown": "ไม่มีข้อมูล",
         "tokensAndCost": "โทเค็น & ต้นทุน",
         "performanceAndOutcome": "ประสิทธิภาพและผลลัพธ์",
         "traceLog": "บันทึกการติดตาม",
@@ -2995,18 +3170,11 @@
       "timeout": "Timeout",
       "budget_exceeded": "เกินงบประมาณ"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "ไม่มีคำขอที่ตรงกับตัวกรองเหล่านี้",
       "loadFailedPrefix": "ไม่สามารถโหลดไทม์ไลน์ได้:",
       "retry": "Retry",
-      "expand": "แสดงเหตุการณ์",
-      "collapse": "ซ่อนเหตุการณ์",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3023,14 +3191,27 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} เข้า / {{out}} ออก",
-      "blockedBy": "ถูกบล็อกจาก {{rule}}",
-      "openRecord": "เปิดบันทึกการใช้งาน"
+      "blockedBy": "ถูกบล็อกจาก {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "หน้า {{page}} จาก {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} คำขอ"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -3047,6 +3228,10 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "เดียวกับ A",
       "unknownToken": "โทเค็นที่ไม่รู้จัก"
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "วางโทเค็น"
     },
     "presets": {
       "button": "พรีเซ็ต",
@@ -3205,7 +3390,11 @@
     "errors": {
       "loadFailed": "ไม่สามารถโหลดผู้ใช้",
       "addFailed": "ข้อผิดพลาด"
-    }
+    },
+    "ssoBadge": "การลงชื่อเข้าใช้ครั้งเดียว",
+    "ssoBadgeHint": "สร้างโดยการลงชื่อเข้าใช้ครั้งเดียว: ไม่สามารถลงชื่อเข้าใช้ด้วยรหัสผ่านได้",
+    "suspendedBadge": "ถูกระงับ",
+    "suspendedHint": "กลุ่มของผู้ให้บริการระบุตัวตนไม่ตรงกับบทบาทใดอีกต่อไป จะใช้ Routerly ไม่ได้จนกว่าจะลงชื่อเข้าใช้อีกครั้งด้วยกลุ่มที่แมปไว้"
   },
   "userEdit": {
     "title": "แก้ไขผู้ใช้",
@@ -3220,7 +3409,9 @@
     "errors": {
       "loadFailed": "ไม่สามารถโหลดผู้ใช้",
       "saveFailed": "ไม่สามารถบันทึก"
-    }
+    },
+    "ssoManaged": "บัญชีนี้จัดการโดยการลงชื่อเข้าใช้ครั้งเดียว อีเมล บทบาท และเราเตอร์จะเป็นไปตามกลุ่มของผู้ให้บริการระบุตัวตนทุกครั้งที่เข้าสู่ระบบ หากต้องการเปลี่ยนการแมปกลุ่ม ไปที่ การตั้งค่า › ความปลอดภัย",
+    "suspended": "บัญชีนี้ถูกระงับ: การลงชื่อเข้าใช้ครั้งเดียวครั้งล่าสุดถูกปฏิเสธเพราะกลุ่มไม่ตรงกับบทบาทใด บทบาทและเราเตอร์ที่แสดงเป็นค่าล่าสุดที่ทราบ บัญชีจะใช้งานได้อีกครั้งหลังลงชื่อเข้าใช้ครั้งเดียวสำเร็จ"
   },
   "roles": {
     "toolbarTitle": "จัดการบทบาทและสิทธิอนุญาต บทบาทในตัวไม่สามารถแก้ไขได้",
@@ -3265,7 +3456,12 @@
       "experimentsRead": "การทดลอง - อ่าน",
       "experimentsManage": "การทดลอง - จัดการ",
       "traceCapture": "เนื้อหา Trace – เปิดใช้งานและลบ",
-      "traceRead": "เนื้อหา Trace – ดู"
+      "traceRead": "เนื้อหา Trace – ดู",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "กลุ่มการใช้จ่าย – อ่าน",
+      "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ"
     },
     "errors": {
       "loadFailed": "ไม่สามารถโหลดบทบาท",
@@ -3280,8 +3476,16 @@
       "title": "โปรไฟล์",
       "subtitle": "การกำหนดค่าการกำหนดเส้นทาง ตัวปรับปรุง และความปลอดภัยที่นำกลับมา",
       "noPermission": "คุณไม่มีสิทธิอนุญาตให้ดูโปรไฟล์",
-      "newProfile": "โปรไฟล์ {{kind}} ใหม่",
-      "empty": "ยังไม่มีโปรไฟล์ {{kind}}",
+      "newProfile": {
+        "routing": "สร้างโปรไฟล์การกำหนดเส้นทางใหม่",
+        "optimizer": "สร้างโปรไฟล์ตัวปรับปรุงใหม่",
+        "security": "สร้างโปรไฟล์ความปลอดภัยใหม่"
+      },
+      "empty": {
+        "routing": "ยังไม่มีโปรไฟล์การกำหนดเส้นทางอยู่ในขณะนี้.",
+        "optimizer": "ยังไม่มีโปรไฟล์ตัวปรับปรุงอยู่ในขณะนี้.",
+        "security": "ยังไม่มีโปรไฟล์ความปลอดภัยอยู่ในขณะนี้."
+      },
       "builtin": "ในตัว",
       "custom": "ที่กำหนดเอง",
       "view": "ดู",
@@ -3303,14 +3507,34 @@
       "errors": {
         "loadFailed": "ไม่สามารถโหลดโปรไฟล์",
         "deleteFailed": "ไม่สามารถลบโปรไฟล์"
+      },
+      "summary": {
+        "routing": "นโยบายที่เปิดใช้งาน: {{n}} · {{selector}}",
+        "optimizer": "ขั้นตอนที่เปิดใช้งาน: {{n}}",
+        "security": "มาตรการป้องกัน: {{rules}} · นโยบาย PII: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "อัตโนมัติ",
+      "cheap": "ประหยัด",
+      "fast": "เร็ว",
+      "coding": "โค้ด",
+      "optimizer-safe": "ปลอดภัย",
+      "optimizer-balanced": "สมดุล",
+      "optimizer-aggressive": "ก้าวร้าว",
+      "balanced": "สมดุล",
+      "offline": "ออฟไลน์"
     },
     "form": {
       "backToProfiles": "กลับไปโปรไฟล์",
-      "newProfileTitle": "โปรไฟล์ {{kind}} ใหม่",
+      "newProfileTitle": {
+        "routing": "สร้างโปรไฟล์การกำหนดเส้นทางใหม่",
+        "optimizer": "สร้างโปรไฟล์ตัวปรับปรุงใหม่",
+        "security": "สร้างโปรไฟล์ความปลอดภัยใหม่"
+      },
       "editProfileTitle": "แก้ไข {{label}}",
       "builtinHint": "โปรไฟล์ในตัวไม่สามารถแก้ไขได้ โคลนหนึ่งเพื่อปรับแต่ง",
-      "assignHint": "{{article}} {{kind}} โปรไฟล์สามารถกำหนดให้เรื่อเตอร์จำนวนใด ๆ ได้",
+      "assignHint": "โปรไฟล์นี้สามารถกำหนดให้กับ Router ได้หลายตัว",
       "noPermission": "คุณไม่มีสิทธิอนุญาตให้ดูโปรไฟล์",
       "label": "ป้ายกำกับ",
       "optimizers": "ตัวปรับปรุง",
@@ -3439,59 +3663,156 @@
   },
   "callConfig": {
     "title": "การตั้งค่าการเรียก",
-    "hint": "ให้ Router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง",
-    "fromProfileHint": "แสดงการตั้งค่าของโปรไฟล์เส้นทางที่กำหนด แก้ไขได้ในหน้าที่เกี่ยวกับโปรไฟล์",
-    "enable": "เปิดใช้งานการตั้งค่าการเรียก",
-    "disabled": "การตั้งค่าการเรียกถูกปิด คำขอจะถูกส่งต่อโดยใช้พารามิเตอร์ที่ลูกค้าส่งมา",
+    "fromProfileHint": "แสดงการตั้งค่าของโปรไฟล์การกำหนดเส้นทางที่ถูกมอบหมาย แก้ไขได้ที่หน้าโปรไฟล์",
+    "enable": "เปิดการตั้งค่าการเรียก",
+    "disabled": "การตั้งค่าการเรียกปิดอยู่ คำขอจะถูกส่งต่อโดยใช้พารามิเตอร์ที่ไคลเอนต์ส่งมา",
     "fromProfile": "จากโปรไฟล์",
-    "tierColumn": "Complexity",
-    "unset": "ไม่ได้ตั้งค่า",
-    "clientPolicy": "แทนที่ค่าของไคลเอนต์สำหรับ",
-    "keep": "เก็บค่าของลูกค้าไว้",
-    "override": "ใช้ค่า Router แทน",
-    "mediumFromTokens": "กลางจาก (โทเคนอินพุต)",
-    "highFromTokens": "สูงจาก (โทเคนอินพุต)",
-    "thresholdsHint": "โทเคนอินพุตที่ต่ำกว่าค่ากลางโดยประมาณถือว่ามีความซับซ้อนต่ำ; เกินค่าความสูงถือว่าสูง ทิ้งไว้เปล่าสำหรับค่าเริ่มต้น (2000 และ 16000)",
-    "hardCapWarning": "output tokens สูงสุดเป็นขีดจำกัดตายตัว: คำตอบที่ยาวเกินจะถูกตัด (finish_reason length / stop_reason max_tokens) บน Anthropic ยังจำกัดการคิด (thinking) ด้วย",
-    "invalidMax": "จำนวนโทเคนเอาต์พุตสูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} ถึง {{max}}",
-    "invalidThresholds": "ค่ากลางต้องน้อยกว่าค่าสูง",
+    "mediumFromTokens": "ปานกลาง เริ่มที่ (โทเคนนำเข้า)",
+    "highFromTokens": "สูง เริ่มที่ (โทเคนนำเข้า)",
+    "thresholdsHint": "โทเคนนำเข้าที่ประมาณการที่ต่ำกว่าขีดปานกลางถือเป็นความซับซ้อนต่ำ; ตั้งแต่ขีดสูงขึ้นไปถือเป็นความซับซ้อนสูง ปล่อยว่างเพื่อใช้ค่าเริ่มต้น (2000 และ 16000)",
+    "hardCapWarning": "จำนวนโทเคนเอาต์พุตสูงสุดเป็นขีดจำกัดเข้มงวด: การตอบที่ยาวกว่าจะถูกตัด (finish_reason length / stop_reason max_tokens). ใน Anthropic จะจำกัด thinking ด้วย",
+    "invalidMax": "จำนวนโทเคนเอาต์พุตสูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} และ {{max}}.",
+    "invalidThresholds": "ค่าปานกลางต้องต่ำกว่าค่าสูง",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "ต่ำ",
+      "medium": "ปานกลาง",
+      "high": "สูง"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "ความพยายาม",
       "maxOutputTokens": "จำนวนโทเคนเอาต์พุตสูงสุด",
-      "verbosity": "Verbosity"
+      "verbosity": "ความยาวคำตอบ"
     },
     "reason": {
-      "client_kept": "เก็บค่าของลูกค้าไว้",
-      "unsupported": "โมเดลไม่รองรับ",
-      "invalid": "ค่าไม่ถูกต้อง"
+      "client_kept": "เก็บค่าของไคลเอนต์",
+      "unsupported": "ไม่รองรับโดยโมเดล",
+      "invalid": "ค่าที่ไม่ถูกต้อง"
     },
     "trace": {
-      "title": "การตั้งค่า CALL",
-      "tier": "tier",
+      "title": "การตั้งค่าการเรียก",
+      "tier": "ระดับ",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "โปรไฟล์"
       },
-      "inputTokens": "โทเคนอินพุต (ประมาณ)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "โทเคนนำเข้า (ประมาณการ)",
+      "tools": "เครื่องมือ",
+      "messages": "ข้อความ",
+      "thresholds": "ขีด",
+      "desired": "ค่าที่ตั้งไว้",
+      "skipped": "ถูกข้าม",
       "none": "ไม่มีการตั้งค่า",
-      "yes": "yes",
-      "no": "no"
+      "yes": "ใช่",
+      "no": "ไม่",
+      "policyStatus": {
+        "failed": "ล้มเหลว",
+        "timeout": "หมดเวลา"
+      },
+      "policyWeight": "น้ำหนัก {{weight}}",
+      "fallback": "ไม่มีนโยบายตอบ: ใช้ระดับโทเคนนำเข้า",
+      "outputTokens": "โทเคนเอาต์พุตที่ร้องขอ",
+      "outputThresholds": "ขีดเอาต์พุต",
+      "modeValues": "โหมดขั้นสูง",
+      "proposal": "ข้อเสนอ",
+      "adjusted": {
+        "clamped": "ปรับให้อยู่ในช่วง",
+        "rejected": "ถูกปฏิเสธ",
+        "not_managed": "ละเลย (ไม่ได้จัดการ)"
+      },
+      "valuesCombined": "รวมมาจากนโยบาย",
+      "warning": {
+        "low_tier_high_effort": "ระดับ ต่ำ ระบุความพยายามเป็น สูง: นำไปใช้ ไม่ได้บล็อก ตรวจสอบข้อเสนอในโหมดขั้นสูงหรือคอลัมน์ระดับ"
+      },
+      "attemptStatus": {
+        "ok": "ตอบกลับ",
+        "failed": "ล้มเหลว",
+        "timeout": "ช้าเกินไป",
+        "skipped": "ข้าม"
+      },
+      "attempts": "โมเดลที่ลองใช้งาน"
     },
     "editProfile": "แก้ไขโปรไฟล์",
-    "clientPolicyHint": "ปิด: คงค่าที่ไคลเอนต์ส่งมาอยู่แล้วไว้ เปิด: ใช้ค่าของเราเตอร์แทน",
     "error": {
-      "invalid_max_output_tokens": "output tokens สูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} ถึง {{max}}",
-      "invalid_thresholds": "เกณฑ์ปานกลางต้องต่ำกว่าเกณฑ์สูง"
+      "invalid_max_output_tokens": "จำนวนโทเคนเอาต์พุตสูงสุดต้องเป็นจำนวนเต็มระหว่าง {{min}} และ {{max}}.",
+      "invalid_thresholds": "ค่าปานกลางต้องต่ำกว่าค่าสูง",
+      "duplicate_policy": "แต่ละนโยบายสามารถปรากฏได้เพียงครั้งเดียว",
+      "policy_model_required": "เลือกโมเดลสำหรับนโยบายที่อิงโมเดลทุกตัวที่เปิดใช้งาน",
+      "invalid_policy_timeout": "เวลารอคอยต้องอยู่ระหว่าง 500 และ 60000 มิลลิวินาที",
+      "invalid_policy_mode": "โหมดขั้นสูงใช้ได้เฉพาะกับนโยบายที่อิงโมเดลเท่านั้น",
+      "invalid_policy_fallback": "โมเดลสำรองต้องไม่ซ้ำกันและต้องไม่ซ้ำกับโมเดลหลัก"
+    },
+    "intro": {
+      "what": "การตั้งค่าการเรียกจะกำหนดว่าโมเดลที่เลือกจะถูกเรียกอย่างไร: ความพยายาม, จำนวนโทเคนเอาต์พุตสูงสุด และความยาวคำตอบ ตามขนาดโดยประมาณของแต่ละคำขอ",
+      "notPolicy": "มันไม่ใช่นโยบายการกำหนดเส้นทาง (นโยบายเลือกว่าโมเดลใดตอบ) และไม่ทำงานโดยอัตโนมัติ: จะไม่ทำอะไรจนกว่าคุณจะเปิดใช้งานและกรอกการตั้งค่าอย่างน้อยหนึ่งรายการด้านล่าง โดยค่าเริ่มต้นปิดอยู่",
+      "when": "ใช้เพื่อให้คำขอสั้น ๆ ถูกและเร็ว และให้คำขอยาวหรือที่ใช้เครื่องมือมีพื้นที่มากขึ้น"
+    },
+    "howTier": "แต่ละคำขอจะถูกจัดเป็นระดับตามจำนวนโทเคนนำเข้าที่ประเมิน: ระดับ ต่ำ สำหรับต่ำกว่า {{mediumFromTokens}}; ระดับ ปานกลาง สำหรับตั้งแต่ {{mediumFromTokens}} (หรือคำขอที่มีเครื่องมือใด ๆ); ระดับ สูง สำหรับตั้งแต่ {{highFromTokens}}. การตั้งค่าของระดับนั้นจะถูกนำไปใช้กับการเรียก",
+    "tierRange": {},
+    "preview": {
+      "title": "ตัวอย่าง",
+      "tokens": "โทเคนนำเข้าของคำขอตัวอย่าง",
+      "tokensUnit": "โทเคนนำเข้า",
+      "tools": "มีเครื่องมือ",
+      "invalid": "กรอกจำนวนโทเคน ตั้งแต่ 0 ขึ้นไป",
+      "result": "คำขอที่มี {{tokens}} โทเคนอยู่ในระดับ {{tier}} ถูกเรียกด้วย:",
+      "mechanicalOnly": "ตัวอย่างนี้ใช้เฉพาะขีดโทเคน: นโยบายที่อิงโมเดล (ทั้งสองโหมด) จะอ่านคำขอจริงและไม่ได้จำลองที่นี่ ลองในสนามเด็กเล่นและตรวจสอบในการใช้งาน",
+      "outputTokens": "โทเคนเอาต์พุตที่คำขอตัวอย่างร้องขอ",
+      "outputTokensPlaceholder": "ไม่บังคับ",
+      "outputTokensUnit": "โทเคนเอาต์พุตที่ร้องขอ"
+    },
+    "warning": {
+      "values_nothing_to_propose": "{{policy}} อยู่ในโหมดขั้นสูง แต่ไม่มีการตั้งค่าใดถูกใช้: จึงไม่มีค่าที่จะเสนอและจะเลือกได้เพียงระดับเท่านั้น",
+      "values_single_cap": "{{policy}} อยู่ในโหมดขั้นสูง แต่ขีดจำกัดผลลัพธ์มีค่าเริ่มต้นและสิ้นสุดเท่ากัน ({{value}}): โมเดลจึงเปลี่ยนแปลงค่าไม่ได้"
+    },
+    "evidence": "หากต้องการดูว่าทำงานอย่างไร ให้เปิดการเรียกในการใช้งาน: รายละเอียดการเรียกจะแสดงระดับ แหล่งที่มา (Router หรือ โปรไฟล์) และการตั้งค่าที่ถูกนำไปใช้หรือถูกข้าม และรายการแทรซ \"router:call-config\" จะแสดงว่าระดับถูกตัดสินอย่างไร",
+    "evidenceLink": "เปิดการเรียกของ Router นี้ในการใช้งาน",
+    "policies": {
+      "title": "นโยบายที่กำหนดความซับซ้อน",
+      "intro": "เช่นเดียวกับนโยบายการกำหนดเส้นทาง นโยบายเหล่านี้จัดเป็นรายการเรียงลำดับ: ตัวแรกมีน้ำหนักมากที่สุด ตัวสุดท้ายมีน้ำหนักน้อยที่สุด นโยบายที่เปิดใช้งานทั้งหมดจะทำงานพร้อมกัน แล้วคำตอบของพวกเขาจะถูกรวมด้วยการให้คะแนนถ่วงน้ำหนักแบบเดียวกับที่การกำหนดเส้นทางใช้",
+      "type": {
+        "tokens": "โทเคนนำเข้า",
+        "llm": "การประเมินโดย AI",
+        "decision": "โมเดลตัดสินใจ"
+      },
+      "hint": {
+        "tokens": "แบบเชิงกล: นับโทเค็นนำเข้าที่ประมาณการไว้เทียบกับเกณฑ์สองค่าด้านล่าง ใช้งานได้ทันที ฟรี และพร้อมเป็นฐานที่ปลอดภัยเสมอ",
+        "llm": "โมเดล AI จะอ่านคำขอและประเมินความซับซ้อน ต้องใช้การเรียกหนึ่งครั้งต่อคำขอ ดังนั้นเลือกโมเดลที่เร็วและราคาถูก; เพิ่มโมเดลสำรองเผื่อกรณีล้มเหลว",
+        "decision": "โมเดลตัดสินใจ (ไม่ใช่โมเดลแชท) จะจำแนกคำขอ ถูกกว่าและเร็วกว่ามอเดลแชท"
+      },
+      "timeout": "รอสูงสุด (มิลลิวินาที)",
+      "combine": "นโยบายที่ล้มเหลวหรือตอบช้าเกินไปจะถูกตัดออก: คำขอจะไม่ถูกล้มเหลว และหากไม่มีคำตอบที่ใช้ได้ จะใช้ระดับจากโทเคนนำเข้า",
+      "mode": "โหมดขั้นสูง: โมเดลเสนอค่า",
+      "modeHint": {
+        "tier": "ปิด: โมเดลจะเลือกเพียงระดับเท่านั้น การตั้งค่าที่นำไปใช้คือการตั้งค่าที่เปิดอยู่ด้านล่าง",
+        "values": "เปิด: โมเดลยังเสนอความพยายาม จำนวนโทเคนเอาต์พุตสูงสุด และความยาวคำตอบ ภายในช่วงของค่าที่คุณกรอกในคอลัมน์ระดับ ข้อเสนอจะถูกรวมกับนโยบายอื่นตามตำแหน่ง เช่นเดียวกับการรวมระดับ"
+      },
+      "modeRange": "จำนวนโทเคนเอาต์พุตสูงสุดระหว่าง {{min}} และ {{max}}.",
+      "models": "โมเดล (หลักและสำรอง)",
+      "timeoutHint": "เวลารวมที่กฎนี้สามารถรอได้ แบ่งใช้งานร่วมกันระหว่างโมเดลหลักและสำรอง"
+    },
+    "mediumFromOutputTokens": "ปานกลาง เริ่มที่ (โทเคนเอาต์พุตที่ร้องขอ)",
+    "highFromOutputTokens": "สูง เริ่มที่ (โทเคนเอาต์พุตที่ร้องขอ)",
+    "outputThresholdUnused": "ไม่ได้ใช้",
+    "outputThresholdsHint": "ไม่จำเป็น พวกนี้นับโทเคนเอาต์พุตที่ไคลเอนต์ขอ (จำนวนโทเคนสูงสุด): ระดับที่สูงกว่าระหว่างอินพุตและเอาต์พุตจะถูกใช้ ปล่อยว่างเพื่อให้นับเฉพาะโทเคนนำเข้าเท่านั้น",
+    "howTierOutput": "โทเคนเอาต์พุตที่ไคลเอนต์ขอจะถูกนับด้วย ({{rules}} โทเคนเอาต์พุต). จะใช้ระดับที่สูงกว่าทั้งสอง",
+    "valuesCombined": "ค่าที่ถูกรวมจากนโยบาย",
+    "hint": "ให้ Router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง",
+    "apply": {
+      "title": "การตั้งค่าที่จะนำไปใช้",
+      "intro": "เลือกการตั้งค่าที่ Router จะกำหนดในแต่ละการเรียก ระดับที่กฎกำหนด (ต่ำ กลาง สูง) จะเป็นตัวกำหนดค่า; การตั้งค่าที่ปิดอยู่จะไม่ถูกแตะต้อง",
+      "setting": "นำ {{setting}} ไปใช้",
+      "override": "แทนที่ค่าที่ลูกค้าส่งมา",
+      "hint": {
+        "effort": "ระดับความพยายาม (ต่ำ กลาง สูง) ตามที่กฎกำหนด",
+        "maxOutputTokens": "ค่าจำกัดจะปรับจากค่าต่ำสุดไปสูงสุดด้านล่างเมื่อระดับเปลี่ยนจากต่ำเป็นสูง",
+        "verbosity": "คำตอบแบบสั้น ปกติ หรือละเอียด ตามระดับที่กฎกำหนด"
+      },
+      "cap": {
+        "min": "จาก (โทเค็น)",
+        "max": "ถึง (โทเค็น)"
+      },
+      "custom": "การตั้งค่านี้ใช้ค่าต่อระดับที่ตั้งไว้ก่อนหน้านี้: {{list}} การบันทึกจากแดชบอร์ดจะทำให้ค่าดังกล่าวเป็นอัตโนมัติ",
+      "makeAuto": "ทำให้เป็นอัตโนมัติ"
     }
   },
   "privacy": {
@@ -3525,13 +3846,20 @@
       "reference": "การอ้างอิง",
       "regionPlaceholder": "เช่น eu, us, eu-west-1",
       "referencePlaceholder": "URL หรือบันทึก (ไม่ใช่ความลับ)",
-      "expiresPlaceholder": "ค่าเริ่มต้น: 365 วันหลังตรวจสอบ"
+      "expiresPlaceholder": "ค่าเริ่มต้น: 365 วันหลังตรวจสอบ",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "สิ่งที่ผู้ให้บริการรับรองสำหรับการเชื่อมต่อนี้ คุณสมบัติที่ไม่ได้ตั้งค่าถือว่าไม่ทราบและไม่เคยเป็นไปตามข้อกำหนด",
       "inherited": "สืบทอดมาจากการเชื่อมต่อ: {{value}}",
       "inheritedNone": "ไม่ได้ประกาศบนการเชื่อมต่อ (ไม่ทราบ)",
-      "ownHint": "การประกาศค่าที่นี่จะเขียนทับการเชื่อมต่อสำหรับโมเดลนี้"
+      "ownHint": "การประกาศค่าที่นี่จะเขียนทับการเชื่อมต่อสำหรับโมเดลนี้",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "แก้ไขข้อผิดพลาดเมตาดาต้าความเป็นส่วนตัวก่อนบันทึก",
@@ -3560,7 +3888,8 @@
       "none": "ไม่มีข้อกำหนด: ปลายทางทุกแห่งมีสิทธิ์",
       "fromProfile": "จากโปรไฟล์",
       "fromProfileHint": "โปรไฟล์ที่ผูก \"{{label}}\" เพิ่มข้อกำหนดเหล่านี้ ซึ่งจะถูกรวมกับข้อกำหนดของ Router โดยใช้เงื่อนไขที่เข้มงวดที่สุด",
-      "mergeNote": "ข้อกำหนดของ Router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด"
+      "mergeNote": "ข้อกำหนดของ Router และโปรไฟล์ที่ผูกถูกผสานรวม; ใช้เงื่อนไขที่เข้มงวดที่สุด",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "ความเหมาะสมของปลายทาง",
@@ -3582,9 +3911,17 @@
         "candidate": "ผู้สมัคร",
         "routing-llm": "Routing LLM",
         "guardrail": "ระบบป้องกัน",
-        "semantic-intent": "ความหมายตามเจตนา"
+        "semantic-intent": "ความหมายตามเจตนา",
+        "call-config": "การตั้งค่าการเรียก"
       },
-      "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์"
+      "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "ไม่ทราบระยะเวลาการเก็บข้อมูล",
@@ -3610,6 +3947,16 @@
       "excluded": "ถูกยกเว้น",
       "none": "ไม่มี",
       "call": "เรียก"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
@@ -3626,5 +3973,133 @@
   },
   "decision": {
     "egressNotice": "ผู้ให้บริการนี้ตอบคำถามเกี่ยวกับเนื้อหา ดังนั้นข้อความของคำขอและการตอบกลับที่ฟีเจอร์ส่งไปจะถูกแชร์กับบุคคลที่สามนั้น ใช้เฉพาะเมื่อสัญญาณข้อมูลของคุณอนุญาตเท่านั้น"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "ดู",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "กลับไปที่เซิร์ฟเวอร์ MCP"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "กลุ่มการใช้จ่าย",
+      "subtitle": "แบ่งขีดจำกัดร่วมกัน: องค์กร > ทีม",
+      "noPermission": "คุณไม่มีสิทธิ์ดูข้อมูลกลุ่มการใช้จ่าย",
+      "count": "{{count}} กลุ่มการใช้จ่าย",
+      "count_other": "{{count}} กลุ่มการใช้จ่าย",
+      "newGroup": "สร้างกลุ่มการใช้จ่ายใหม่",
+      "empty": "ยังไม่มีกลุ่มการใช้จ่าย สร้างเพื่อตั้งขีดจำกัดรวมสำหรับหลาย router ด้วยกัน",
+      "columns": {
+        "name": "กลุ่ม",
+        "routers": "Router",
+        "limits": "ขีดจำกัด"
+      },
+      "noRouters": "ไม่มี router",
+      "noLimits": "ไม่มีขีดจำกัด: กลุ่มนี้ไม่บล็อกอะไร",
+      "used": "ใช้งานแล้ว: {{used}}",
+      "reached": "ถึงขีดจำกัดแล้ว",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "deleteConfirm": "ลบกลุ่มการใช้จ่าย \"{{name}}\"? router ในกลุ่มนี้จะไม่ถูกจำกัดโดยมันอีกต่อไป",
+      "deleteConfirmChildren": "ลบกลุ่มการใช้จ่าย \"{{name}}\"? router ในกลุ่มนี้จะไม่ถูกจำกัดโดยมัน และกลุ่มลูกจะถูกย้ายขึ้นไปที่กลุ่มแม่",
+      "intro": {
+        "title": "กลุ่มการใช้จ่ายมีไว้เพื่ออะไร",
+        "body": "กลุ่มการใช้จ่ายรวบรวม router ของทีม, โครงการ หรือคีย์ API ภายใต้วงเงินร่วมเดียวกัน การใช้จ่ายของพวกเขาจะถูกรวมกันและเมื่อถึงขีดจำกัดของกลุ่ม ทุก router ของกลุ่ม (และกลุ่มย่อยของมัน) จะถูกปฏิเสธจนกว่าหน้าต่างจะรีเซ็ต.",
+        "steps": {
+          "create": "สร้างกลุ่มขึ้นมาและตั้งชื่อให้มัน; วางไว้ใต้กลุ่มแม่เพื่อจำลององค์กร > ทีม.",
+          "assign": "กำหนด routers ที่คำขอของพวกเขาจะนับรวมกับกลุ่ม.",
+          "limit": "ตั้งค่าขีดจำกัดอย่างน้อยหนึ่งรายการ (ค่าใช้จ่าย, คำขอ หรือโทเค็น) ในช่วงเวลาหนึ่งหรือหน้าต่างเลื่อน.",
+          "watch": "ดูการใช้จ่ายที่นี่และเปิด <usageLink>การใช้งาน</usageLink> เพื่อดูคำขอ; ร่องรอยของคำขอที่ถูกปฏิเสธระบุชื่อกลุ่มที่บล็อกมัน."
+        }
+      },
+      "emptyAction": "สร้างกลุ่มแรก"
+    },
+    "form": {
+      "newTitle": "สร้างกลุ่มการใช้จ่ายใหม่",
+      "editTitle": "แก้ไขกลุ่มการใช้จ่าย",
+      "back": "กลับไปที่กลุ่มการใช้จ่าย",
+      "name": "ชื่อ",
+      "nameRequired": "จำเป็นต้องกรอกชื่อ",
+      "notFound": "ไม่พบกลุ่มการใช้จ่าย อาจถูกลบไปแล้ว",
+      "noManage": "คุณไม่มีสิทธิ์ในการสร้างกลุ่มการใช้จ่าย",
+      "description": "คำอธิบาย",
+      "parent": "กลุ่มแม่",
+      "parentNone": "ไม่มี (ระดับสูงสุด)",
+      "parentHint": "ขีดจำกัดของกลุ่มแม่จะใช้กับ router ในกลุ่มนี้ด้วย",
+      "routers": "Router",
+      "routersPlaceholder": "เลือก router…",
+      "routersHint": "router 1 ตัวอยู่ได้ใน 1 กลุ่มเท่านั้น Orchestrators และ Passthrough Router เข้าร่วมไม่ได้",
+      "limits": "ขีดจำกัด",
+      "limitsHint": "จำกัดการใช้จ่ายรวม (ทุกรุ่น) ของ router ในกลุ่มและกลุ่มลูก เมื่อถึงขีดจำกัด router เหล่านั้นจะถูกปฏิเสธจนกว่าจะรีเซ็ตรอบใหม่",
+      "save": "บันทึก"
+    },
+    "errors": {
+      "loadFailed": "โหลดกลุ่มการใช้จ่ายไม่สำเร็จ",
+      "saveFailed": "บันทึกกลุ่มการใช้จ่ายไม่สำเร็จ",
+      "deleteFailed": "ลบกลุ่มการใช้จ่ายไม่สำเร็จ"
+    }
   }
 }

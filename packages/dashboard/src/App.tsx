@@ -13,13 +13,13 @@ import { PermissionGuardModal, type PermissionBlockedDetail } from './components
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { ProvidersLayout } from './pages/ProvidersLayout';
 import { ModelsPage } from './pages/ModelsPage';
 import { ModelFormPage } from './pages/ModelFormPage';
 import { RoutersPage } from './pages/RoutersPage';
 import { RouterLayout } from './pages/router/RouterLayout';
 import { RouterDashboardTab } from './pages/router/RouterDashboardTab';
 import { RouterGeneralTab } from './pages/router/RouterGeneralTab';
-import { RouterTestTab } from './pages/router/RouterTestTab';
 import { RouterFormRouter } from './pages/router/RouterFormRouter';
 import { RouterFormOrchestrator } from './pages/router/RouterFormOrchestrator';
 import { RouterFormPassthrough } from './pages/router/RouterFormPassthrough';
@@ -27,6 +27,8 @@ import { RouterRoutingTab } from './pages/router/RouterRoutingTab';
 import { RouterOptimizerTab } from './pages/router/RouterOptimizerTab';
 import { RouterCompactorTab } from './pages/router/RouterCompactorTab';
 import { RouterRewriteTab } from './pages/router/RouterRewriteTab';
+import { RouterCallConfigTab } from './pages/router/RouterCallConfigTab';
+import { RouterConnectTab } from './pages/router/RouterConnectTab';
 import { RouterTokenTab } from './pages/router/RouterTokenTab';
 import { RouterUsersTab } from './pages/router/RouterUsersTab';
 import { RouterSecurityTab } from './pages/router/RouterSecurityTab';
@@ -38,6 +40,8 @@ import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { McpServersPage } from './pages/McpServersPage';
+import { McpServerFormPage } from './pages/McpServerFormPage';
 import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsIntegrationsTab, SettingsCatalogTab } from './pages/SettingsPage';
 import { NotificationChannelListPage } from './pages/NotificationChannelListPage';
 import { NotificationChannelEditPage } from './pages/NotificationChannelEditPage';
@@ -57,12 +61,14 @@ import { ProfileFormPage } from './pages/ProfileFormPage';
 import { ConnectPage, useClientsEnabled } from './pages/ConnectPage';
 import { ConnectClientPage } from './pages/ConnectClientPage';
 import { ExperimentsPage, useExperimentsEnabled } from './pages/ExperimentsPage';
+import { SpendGroupsPage } from './pages/SpendGroupsPage';
+import { SpendGroupFormPage } from './pages/SpendGroupFormPage';
 import { ExperimentLayout } from './pages/experiment/ExperimentLayout';
 import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
 
-import { LayoutDashboard, Cpu, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split } from 'lucide-react';
+import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Layers } from 'lucide-react';
 import { Logo } from './components/Logo';
 import { ProfileNotificationBadge } from './components/NotificationBell';
 
@@ -135,9 +141,19 @@ function ThemeCycleButton() {
   );
 }
 
+function RedirectKeepSearch({ to }: { to: string }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
+}
+function RedirectProfile() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/routers/profiles/${id}`} replace />;
+}
+
 function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggle: () => void; version?: string | undefined }) {
   const { t } = useTranslation();
   const { user, logout, can } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const profileRowRef = useRef<HTMLDivElement>(null);
   // Clients has no permission gate (session-only); visibility instead depends on
@@ -155,10 +171,10 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
   // Routerly itself, so it sits in the footer next to Settings.
   const navItems = [
     { to: '/dashboard/overview', icon: <LayoutDashboard size={17} />, label: t('app.nav.overview') },
-    ...(can('connections:read') ? [{ to: '/dashboard/connections', icon: <Cloud size={17} />, label: t('app.nav.providers') }] : []),
-    { to: '/dashboard/models', icon: <Cpu size={17} />, label: t('app.nav.models') },
-    ...(can('profiles:read') ? [{ to: '/dashboard/profiles', icon: <Route size={17} />, label: t('app.nav.profiles') }] : []),
+    // One Provider entry: the Connections and Models tabs live inside it (ProvidersLayout).
+    { to: can('connections:read') ? '/dashboard/connections' : '/dashboard/models', icon: <Cloud size={17} />, label: t('app.nav.providers'), alsoActive: ['/dashboard/connections', '/dashboard/models'] },
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
+    ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups') }] : []),
     ...(experimentsEnabled ? [{ to: '/dashboard/experiments', icon: <Split size={17} />, label: t('app.nav.experiments') }] : []),
     ...(can('report:read') ? [{ to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') }] : []),
     { to: '/dashboard/test', icon: <FlaskConical size={17} />, label: t('app.nav.playground') },
@@ -184,7 +200,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
             key={item.to}
             to={item.to}
             title={collapsed ? item.label : undefined}
-            className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+            className={({ isActive }) => `nav-item${isActive || ('alsoActive' in item && item.alsoActive.some(p => location.pathname.startsWith(p))) ? ' active' : ''}`}
           >
             {item.icon}
             <span className="nav-label">{item.label}</span>
@@ -260,6 +276,12 @@ let permissionWarningFiles: string[] = [];
 function LogsRedirect() {
   const { id } = useParams<{ id: string }>();
   return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
+}
+
+/** The old router Test tab: the Playground with the router preselected. */
+function TestRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/test?router=${id}`} replace />;
 }
 
 export function __resetPermissionCheckForTests() {
@@ -587,17 +609,27 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="overview" replace /> },
           { path: 'overview', element: <OverviewPage /> },
-          { path: 'models', element: <ModelsPage /> },
+          // Provider section: the two list pages are its tabs; detail/form pages stay outside.
+          {
+            element: <ProvidersLayout />,
+            children: [
+              { path: 'connections', element: <ConnectionsPage /> },
+              { path: 'models', element: <ModelsPage /> },
+            ],
+          },
           { path: 'models/discover', element: <ModelDiscoveryPage /> },
           { path: 'models/new', element: <ModelFormPage /> },
           { path: 'models/:id', element: <ModelFormPage /> },
-          { path: 'connections', element: <ConnectionsPage /> },
           { path: 'connections/new', element: <ConnectionFormPage /> },
           { path: 'connections/:id', element: <ConnectionDetailPage /> },
           { path: 'connections/:id/edit', element: <ConnectionFormPage /> },
-          { path: 'profiles', element: <ProfilesPage /> },
-          { path: 'profiles/new', element: <ProfileFormPage /> },
-          { path: 'profiles/:id', element: <ProfileFormPage /> },
+          // Profiles live inside the Router section; the old top-level URLs keep working.
+          { path: 'routers/profiles', element: <ProfilesPage /> },
+          { path: 'routers/profiles/new', element: <ProfileFormPage /> },
+          { path: 'routers/profiles/:id', element: <ProfileFormPage /> },
+          { path: 'profiles', element: <Navigate to="/dashboard/routers/profiles" replace /> },
+          { path: 'profiles/new', element: <RedirectKeepSearch to="/dashboard/routers/profiles/new" /> },
+          { path: 'profiles/:id', element: <RedirectProfile /> },
           { path: 'connect', element: <ConnectPage /> },
           { path: 'connect/:id', element: <ConnectClientPage /> },
           // Kept for links minted before the section was renamed.
@@ -647,18 +679,23 @@ const router = createBrowserRouter([
               { index: true, element: <RouterDashboardTab /> },
               { path: 'dashboard', element: <RouterDashboardTab /> },
               { path: 'general', element: <RouterGeneralTab /> },
-              { path: 'test', element: <RouterTestTab /> },
+              { path: 'connect', element: <RouterConnectTab /> },
               { path: 'routing', element: <RouterRoutingTab /> },
               { path: 'optimizer', element: <RouterOptimizerTab /> },
               { path: 'compactor', element: <RouterCompactorTab /> },
               { path: 'rewrite', element: <RouterRewriteTab /> },
+              { path: 'call-config', element: <RouterCallConfigTab /> },
               { path: 'token', element: <RouterTokenTab /> },
               { path: 'users', element: <RouterUsersTab /> },
               { path: 'logs', element: <LogsRedirect /> },
+              { path: 'test', element: <TestRedirect /> },
               { path: 'security', element: <RouterSecurityTab /> },
               { path: 'orchestrator', element: <RouterOrchestratorTab /> },
             ],
           },
+          { path: 'spend-groups', element: <SpendGroupsPage /> },
+          { path: 'spend-groups/new', element: <SpendGroupFormPage /> },
+          { path: 'spend-groups/:id', element: <SpendGroupFormPage /> },
           { path: 'experiments', element: <ExperimentsPage /> },
           {
             path: 'experiments/new',
@@ -679,7 +716,7 @@ const router = createBrowserRouter([
           },
           { path: 'usage', element: <UsagePage /> },
           // Timeline is a tab of Usage (ROUT-778); keep the old path landing there.
-          { path: 'timeline', element: <Navigate to="/dashboard/usage?tab=timeline" replace /> },
+          { path: 'timeline', element: <Navigate to="/dashboard/usage" replace /> },
           { path: 'health', element: <Navigate to="/dashboard/models?tab=health" replace /> },
           // Instances were folded into the Models list; keep the old path landing there
           // instead of the generic overview fallback (mirrors the 'health' redirect above).
@@ -696,6 +733,9 @@ const router = createBrowserRouter([
               { path: 'notifications/new', element: <NotificationChannelCreatePage /> },
               { path: 'notifications/:id', element: <NotificationChannelEditPage /> },
               { path: 'integrations', element: <SettingsIntegrationsTab /> },
+              { path: 'mcp-servers', element: <McpServersPage /> },
+              { path: 'mcp-servers/new', element: <McpServerFormPage /> },
+              { path: 'mcp-servers/:id', element: <McpServerFormPage /> },
               { path: 'catalog', element: <SettingsCatalogTab /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'users/:userId', element: <UserEditPage /> },

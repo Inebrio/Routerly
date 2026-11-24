@@ -496,6 +496,14 @@ describe('GET /api/connections/:id/models', () => {
     expect(JSON.parse(res.body).error).toBe('connection_has_no_endpoint')
     expect((await get(setup('model:read'))).statusCode).toBe(403)
   })
+
+  it('an omniroute connection without a saved endpoint lists from the provider default (ROUT-616)', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'auto' }] }), { status: 200 }))
+    vi.stubGlobal('fetch', f)
+    const res = await get(setup('connections:read', [{ ...conn, providerId: 'omniroute', providerName: undefined, endpoint: undefined }]))
+    expect(res.statusCode).toBe(200)
+    expect(f).toHaveBeenCalledWith('http://localhost:20128/v1/models', expect.anything())
+  })
 })
 
 // ─── PATCH /api/connections/:id ──────────────────────────────────────────────
@@ -1085,7 +1093,7 @@ describe('catalog sync on connections (ROUT-437)', () => {
       expect(mockSync).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ connectionId: 'test-uuid-1234', actor: expect.objectContaining({ id: 'test-user-id', email: 'test@example.com' }) }))
     })
 
-    it.each(['ollama', 'custom', 'azure-openai'])('defaults catalogSync to off for %s and does not sync', async (providerId) => {
+    it.each(['ollama', 'custom', 'azure-openai', 'omniroute'])('defaults catalogSync to off for %s and does not sync', async (providerId) => {
       seed(['connections:manage'])
       const res = await create(providerId)
       expect(res.statusCode).toBe(201)
@@ -1153,6 +1161,19 @@ describe('catalog sync on connections (ROUT-437)', () => {
       seed(['connections:manage'], { connections: [conn({ quota: stored })] })
       await patch({ quota: null })
       expect(writtenConnection()).not.toHaveProperty('quota')
+    })
+
+    it('GET quota lists the windows of the connection with their origin; 404 for an unknown one, 403 without read', async () => {
+      const app = await buildApp()
+      const quota = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: new Date().toISOString() }] }
+      seed(['connections:read'], { connections: [conn({ quota })] })
+      const ok = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+      expect(ok.statusCode).toBe(200)
+      expect(ok.json().windows).toEqual([expect.objectContaining({ window: 'unified-7d', kind: 'weekly', unit: 'percent', limit: 100, used: 40, remaining: 60, origin: 'declared', stale: false })])
+      expect((await app.inject({ method: 'GET', url: '/api/connections/nope/quota', headers })).statusCode).toBe(404)
+      seed([], { connections: [conn()] })
+      expect((await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })).statusCode).toBe(403)
+      await app.close()
     })
 
     it('PATCH quota needs connections:manage', async () => {

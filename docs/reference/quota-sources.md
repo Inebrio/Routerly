@@ -13,6 +13,16 @@ For a window key such as `unified-5h`, the first valid source answers:
 
 A source that has a value that is no longer valid is skipped and the answer is marked `stale`. Absent sources are skipped silently (`stale` false). Every limit snapshot of a limit with a `providerWindow` carries `quotaSource` (`header | declared | measured`) and `stale`; the `budget-remaining` routing trace reports them as `quota_source` and `stale` for the tightest limit of each candidate.
 
+## `ProviderQuotaSource` (reading the windows)
+
+A source is an optional, replaceable object (`modules/budget/quota-source.ts`): `{ origin, readings(ctx, now) }`. For a connection it returns, per window (session, day, week, month, rolling), a reading with: `window`, `kind`, `unit` (`percent | requests | tokens | usd | units`), `limit`, `used`, `remaining`, `resetsAt`, `readAt`, `validUntil` and `origin`. `resolveQuotaWindow` walks the sources in the order above and returns the first reading that is still valid, with `stale`; `listQuotaWindows` does it for every window any source knows. A window with no valid reading in any source is left out (no data is not guessed). The header and declared sources are built in; a provider source, once a channel is verified, goes in front of them without touching the rest.
+
+Read it:
+- API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...] }`, one entry per window with the fields above plus `stale`. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
+- CLI `routerly connections quota <connection> [--json]`.
+- Dashboard: connection form, "Current readings" under the quota sources (saved connections only).
+- Policies in code: `getConnectionQuotaWindows(connectionId)` in `modules/budget`.
+
 ## Configuration (per connection)
 
 `quota` on the connection (API `POST`/`PATCH /api/connections`, CLI `connections add|edit --quota <json|@file>` / `--clear-quota`, dashboard connection form, section "Real quota"). No `quota` means headers on and nothing declared: nothing changes for existing connections, no migration is needed.

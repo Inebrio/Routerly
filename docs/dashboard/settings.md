@@ -66,6 +66,20 @@ Per-request timeouts are configured per router (see [Routers](./routers.md#gener
 
 Press **Save Settings** to apply.
 
+### Single sign-on (OIDC)
+
+Below the 2FA switch, **Single sign-on (OIDC)** sets up login through your identity provider (Keycloak, Entra ID, Okta, Google…). Readable with `settings:read`, editable with `settings:write`; it has its own **Save** and **Test connection** buttons. Full guide: [Single sign-on](../guides/single-sign-on.md).
+
+| Field | Description |
+|-------|-------------|
+| **Enable single sign-on** | Shows **Sign in with single sign-on** on the login page. Local accounts keep working |
+| **Issuer URL**, **Client ID**, **Client secret** | The provider and the client you registered there. The secret is never shown; leave it empty to keep it, or tick **Remove the saved secret** (public client, PKCE only) |
+| **Redirect URI** | Copy it and register it at the provider. A warning shows when it uses `localhost` and you are on another machine: set **Public URL** in the General tab first |
+| **Groups claim** | ID token claim that lists the groups (default `groups`) |
+| **Session length (hours)** | How long a session can be refreshed after the provider login (1-720, default 12); then the user signs in again at the provider. Group changes and removals at the provider apply at that point |
+| **Role when no group matches** | Optional. Empty: users with no mapped group are refused |
+| **Group mapping** | Ordered rules: provider group, role, routers (empty = all). The first matching rule gives the role; all matching rules together give the routers. Drag or use the arrows to reorder |
+
 ---
 
 ## Notifications Tab {#notifications-tab}
@@ -180,6 +194,23 @@ Click the **×** icon next to a cooldown to delete it.
 See [Concepts: Notifications — Cooldowns](../concepts/notifications.md#cooldowns) for additional details.
 
 ---
+
+## MCP servers Tab {#mcp-servers-tab}
+
+Route: `/dashboard/settings/mcp-servers`. Needs `mcpgw:read`; adding, editing, turning on/off and removing needs `mcpgw:manage` (without it the page is read-only and says so). Concept: [MCP Gateway](../concepts/mcp-gateway.md).
+
+The table lists each upstream MCP server: name and identifier, URL, state, how many of its tools are on, and its calls limit. Each row has visible **Edit**, **Turn on/off** and **Delete** buttons (**View** only, without `mcpgw:manage`). **Add MCP server** opens `/dashboard/settings/mcp-servers/new`; **Edit** opens the server's own page `/dashboard/settings/mcp-servers/<id>`. After **Save** a new server opens on its page, where you discover its tools; leaving with unsaved changes asks first.
+
+| Field | Meaning |
+|---|---|
+| Name, Identifier | The identifier is fixed at creation and prefixes the tool names (`<id>__<tool>`) |
+| URL | Streamable HTTP endpoint |
+| Allow private network | Off by default; lets Routerly reach a loopback/LAN server |
+| Headers | Sent to the upstream; values are encrypted and never shown again (leave empty to keep) |
+| Timeout, Calls limit | Per call; the limit uses the same editor as model limits, `calls` only |
+| Tools | **Discover tools** lists what the upstream offers; each tool is Off / Read / Write. Off until you choose |
+
+An unreachable upstream shows an error under Tools, distinct from "the server offers no tools". Calls appear in the [Usage › Calls list](usage.md#calls) as their own rows, marked **MCP** with the `<server>__<tool>` name.
 
 ## Provider Catalog Tab {#catalog-tab}
 
@@ -424,6 +455,8 @@ Shows the current update status for the active channel. The service checks for n
 | **Current version** | The version currently running |
 | **Available version** | The latest version on the active channel, or "Up to date" if already current |
 | **Last checked** | Timestamp of the most recent check against the GitHub Releases API |
+
+If the configured channel is not a release channel (for example `custom` from a local build), the section says there is nothing to check and the Channel picker asks you to choose one. If GitHub cannot be reached, the request limit is reached or the channel has no release yet, the section explains it in your language and the button becomes **Retry**; the same reason appears under the Channel picker when the version list is empty.
 
 When update checking is switched off on the instance (the service is not running in production, or `ROUTERLY_DISABLE_UPDATE_CHECK=true`), the Current version is still shown and the section says that the update check is disabled instead of "Up to date". If the check fails (network error, GitHub rate limit), the section shows the error instead of a result.
 

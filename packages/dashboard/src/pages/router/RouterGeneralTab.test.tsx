@@ -113,29 +113,11 @@ describe('RouterGeneralTab — edit mode render', () => {
     expect(btn.disabled).toBe(false);
   });
 
-  it('shows connection info block with publicUrl from settings', async () => {
+  it('does not hold the How to connect section (own tab, ROUT-840)', async () => {
     renderTab();
-    await waitFor(() =>
-      expect(screen.queryByText('How to connect')).not.toBeNull()
-    );
-    // One snippet per SDK, plus curl, each carrying the configured endpoint.
-    await waitFor(() =>
-      expect(screen.queryAllByText(/api\.example\.com/).length).toBeGreaterThan(0)
-    );
-    expect(screen.queryByText('OpenAI SDK')).not.toBeNull();
-    expect(screen.queryByText('Anthropic SDK')).not.toBeNull();
-    expect(screen.queryByText('curl')).not.toBeNull();
-    // The Anthropic client appends /v1 itself, so its base URL must not carry one.
-    expect(screen.getByText(/from anthropic import Anthropic/).textContent)
-      .toContain('base_url="https://api.example.com"');
-  });
-
-  it('falls back to window.location when publicUrl is empty', async () => {
-    mockGetSettings.mockResolvedValueOnce({ publicUrl: '', port: 3000 });
-    renderTab();
-    await waitFor(() =>
-      expect(screen.queryByText('How to connect')).not.toBeNull()
-    );
+    await waitFor(() => screen.getByPlaceholderText('My App'));
+    expect(screen.queryByText('How to connect')).toBeNull();
+    expect(mockGetSettings).not.toHaveBeenCalled();
   });
 
   it('is read-only without router:write: inputs disabled, no Save button', async () => {
@@ -144,21 +126,6 @@ describe('RouterGeneralTab — edit mode render', () => {
     const name = await screen.findByDisplayValue('Test Router');
     expect(name.closest('fieldset')?.disabled).toBe(true);
     expect(screen.queryByRole('button', { name: /Save Changes/i })).toBeNull();
-  });
-
-  it('does not call getSettings without settings:read', async () => {
-    mockGetSettings.mockClear();
-    allow('router:write');
-    renderTab();
-    await waitFor(() => expect(screen.getByRole('button', { name: /Save Changes/i })).toBeTruthy());
-    expect(mockGetSettings).not.toHaveBeenCalled();
-  });
-
-  it('falls back when getSettings rejects', async () => {
-    mockGetSettings.mockRejectedValueOnce(new Error('fail'));
-    renderTab();
-    // Should still render without crashing
-    await waitFor(() => expect(screen.getByRole('button', { name: /Save Changes/i })).toBeTruthy());
   });
 
   it('calls updateRouter on save and updates form', async () => {
@@ -290,7 +257,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const sw = await screen.findByRole('switch', { name: /Serve the model the client names/i });
+    const sw = await screen.findByRole('switch', { name: /Always use the model the client chose/i });
     expect((sw as HTMLInputElement).checked).toBe(false);
     await userEvent.click(sw);
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
@@ -298,14 +265,16 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
   });
 
   it('saves the tool-loop toggle (ROUT-764)', async () => {
-    renderTab();
+    const { setRouter } = renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const sw = await screen.findByRole('switch', { name: /Keep the model during tool-call loops/i });
+    const sw = await screen.findByRole('switch', { name: /Keep the same model for every round/i });
     expect((sw as HTMLInputElement).checked).toBe(false);
     await userEvent.click(sw);
     await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ keepModelInToolLoop: true })));
+    // the saved value reaches the router context, so the form is not left "modified"
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ keepModelInToolLoop: true })));
   });
 
   it('disables the capture switch without trace:capture and hints why (ROUT-439)', async () => {
@@ -380,21 +349,6 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     const btn = screen.getByRole('button', { name: /Save Changes/i }) as HTMLButtonElement;
     expect(btn.disabled).toBe(false);
   });
-});
-
-// ── Copy endpoint ────────────────────────────────────────────────────────────
-
-describe('RouterGeneralTab — copy endpoint', () => {
-  it('Copy button copies endpoint and shows "Copied!"', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    renderTab();
-    await waitFor(() => screen.getAllByRole('button', { name: /Copy/i }));
-    const btns = screen.getAllByRole('button', { name: /Copy/i });
-    await userEvent.click(btns[0]!);
-    await waitFor(() => expect(writeText).toHaveBeenCalled());
-  });
-
 });
 
 // ── Kind label (read-only, fixed at creation) ───────────────────────────────

@@ -223,7 +223,7 @@ describe('CatalogFetcher', () => {
       // We need to call fetchRepo directly — access via get() returning empty
       const result = await fetcher.get('0.2.0');
       // The repo errored due to checksum mismatch, so only the built-in entry remains
-      expect(Object.keys(result)).toEqual(['typesafe']);
+      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute']);
     });
 
     it('accepts a correct checksum', async () => {
@@ -309,7 +309,7 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([]);
       // get() silently returns empty on all-failed repos
       const result = await fetcher.get('0.2.0');
-      expect(Object.keys(result)).toEqual(['typesafe']);
+      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute']);
     });
   });
 
@@ -500,6 +500,18 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       expect((await fetcher.get('0.2.0'))['typesafe']?.endpoint).toBe('https://r/v1');
     });
+
+    it('lists the built-in omniroute entry: default endpoint, no priced models; remote prevails (ROUT-616)', async () => {
+      mockFetch({ 'providers.json': { ok: true, body: CATALOG } });
+      let fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect((await fetcher.get('0.2.0'))['omniroute']).toEqual({ endpoint: 'http://localhost:20128/v1', models: [] });
+
+      mockFetch({ 'providers.json': { ok: true, body: JSON.stringify({ omniroute: { endpoint: 'https://r/v1', models: [] } }) } });
+      fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect((await fetcher.get('0.2.0'))['omniroute']?.endpoint).toBe('https://r/v1');
+    });
   });
 
   describe('shut-down models (ROUT-743)', () => {
@@ -516,5 +528,33 @@ describe('CatalogFetcher', () => {
       const byId = Object.fromEntries(result.openai!.models.map(m => [m.id, m.deprecated]));
       expect(byId).toEqual({ 'gpt-4.1-nano': true, 'o1': true, 'gpt-5-nano': undefined });
     });
+  });
+});
+
+describe('sanitizeCatalog (ROUT-647)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('drops unknown and non-boolean capability flags, keeps the rest, warns', async () => {
+    const { sanitizeCatalog } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [{ id: 'm', input: 1, output: 1,
+      capabilities: { vision: true, thinking: 'yes', bogus: true, functionCalling: false } }] } });
+    expect(out['p']!.models[0]!.capabilities).toEqual({ vision: true, functionCalling: false });
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps a valid stripParams list and drops an invalid one with a warning', async () => {
+    const { sanitizeCatalog } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [
+      { id: 'a', input: 1, output: 1, stripParams: ['temperature'] },
+      { id: 'b', input: 1, output: 1, stripParams: 'temperature' },
+      { id: 'c', input: 1, output: 1, stripParams: [1] },
+    ] } });
+    const [a, b, c] = out['p']!.models;
+    expect(a!.stripParams).toEqual(['temperature']);
+    expect(b).not.toHaveProperty('stripParams');
+    expect(c).not.toHaveProperty('stripParams');
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 });

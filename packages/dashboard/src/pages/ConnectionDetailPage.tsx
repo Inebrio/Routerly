@@ -7,15 +7,14 @@ import {
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ProviderBadge } from '../components/ProviderBadge';
 import { ModelRows } from '../components/ModelRows';
 import { useAuth } from '../AuthContext';
-import { useProviderLabels } from '../hooks/useProviderLabels';
 
 /** One connection and its models (`/connections/:id`). Every action is a visible button; forms are separate pages. */
 export function ConnectionDetailPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
-  const providerLabel = useProviderLabels();
   const navigate = useNavigate();
   const { id = '' } = useParams<{ id: string }>();
   const canRead = can('connections:read');
@@ -33,6 +32,7 @@ export function ConnectionDetailPage() {
   const [hasCatalog, setHasCatalog] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDisable, setConfirmDisable] = useState(false);
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
@@ -103,6 +103,7 @@ export function ConnectionDetailPage() {
   }
 
   async function handleToggle(c: Connection) {
+    setConfirmDisable(false);
     setError('');
     try {
       const updated = await updateConnection(c.id, { enabled: !c.enabled });
@@ -129,8 +130,7 @@ export function ConnectionDetailPage() {
         {back}
         <h1>{conn.label}</h1>
         <p>
-          <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
-          {conn.providerName && <span style={{ marginInlineStart: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>}
+          <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
           <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || '—'}</span>
           <span style={{ marginInlineStart: 10, color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
             {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
@@ -145,8 +145,8 @@ export function ConnectionDetailPage() {
           <div className="toolbar" style={{ marginBottom: 16 }}>
             <div className="toolbar-actions" style={{ flexWrap: 'wrap' }}>
               <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} className="btn btn-secondary"><Edit2 size={14} /> {t('connections.list.actions.edit')}</Link>
-              <button type="button" className="btn btn-secondary" onClick={() => void handleToggle(conn)}>
-                {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('models.page.state.disableRow') : t('models.page.state.enableRow')}
+              <button type="button" className="btn btn-secondary" title={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(true) : void handleToggle(conn))}>
+                {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')}
               </button>
               <button type="button" className="btn btn-secondary" disabled={!conn.catalogSync || syncing} title={conn.catalogSync ? undefined : t('connections.list.actions.syncOff')} onClick={() => void handleSync(conn)}>
                 {syncing ? <span className="spinner" role="status" aria-label={t('connections.list.actions.sync')} /> : <RefreshCw size={14} />} {t('connections.list.actions.sync')}
@@ -177,6 +177,7 @@ export function ConnectionDetailPage() {
           </>
         )}
       </div>
+      {confirmDisable && <ConfirmDialog message={t('connections.list.disableConfirm', { label: conn.label })} confirmLabel={t('connections.list.actions.disable')} onConfirm={() => void handleToggle(conn)} onCancel={() => setConfirmDisable(false)} />}
       {confirmDelete && <ConfirmDialog message={t('connections.list.deleteConfirm', { label: conn.label })} onConfirm={() => void handleDelete(conn)} onCancel={() => setConfirmDelete(false)} />}
     </>
   );

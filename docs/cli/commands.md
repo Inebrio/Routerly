@@ -221,7 +221,7 @@ credentials are preserved.
 routerly connections edit c1 --label "Renamed"   # blank name regenerates it from the provider
 routerly connections edit c1 --provider-name deepseek
 routerly connections edit c1 --api-key sk-new
-routerly connections edit c1 --no-enabled
+routerly connections edit c1 --no-enabled   # ALL models of c1 leave routing; nothing is deleted; --enabled undoes it
 routerly connections edit c1 --privacy @privacy.json
 routerly connections edit c1 --clear-privacy
 ```
@@ -236,7 +236,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section. See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections models`
 
@@ -314,6 +314,7 @@ routerly auth login [options]
 | `--alias <name>` | Friendly name for this account |
 | `--token <token>` | Log in with a management API token (`sk-rt-api-…`, from `routerly token create`) instead of email and password. The account expires with the token and has no refresh token |
 
+| `--sso` | Log in through the single sign-on identity provider: opens the browser, waits for the return on a loopback address (`127.0.0.1`) and saves the account like a password login. See [Single sign-on](../guides/single-sign-on.md) |
 | `--overwrite` | With `--email` and `--password`: replace the saved account when the email or alias already exists |
 
 With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`. The account you just logged in with becomes the active one.
@@ -379,6 +380,25 @@ routerly auth whoami [--json]
 Prints the active account alias, email, role, and server URL. With `--json`, prints `id`, `email`, `roleId`, `language` (`null` if the user has not chosen one), `serverUrl`, `alias`, and `expiresAt`.
 
 ---
+
+## `routerly sso`
+
+Single sign-on (OIDC): identity provider and group mapping. Needs `settings:read` (show) or `settings:write` (the rest). Guide: [Single sign-on](../guides/single-sign-on.md).
+
+| Command | Description |
+|---------|-------------|
+| `sso show` | Status, issuer, client, groups claim, default role, session length, redirect URI to register (with a warning when it uses localhost: set the public URL first), and the mapping table. The secret is never printed |
+| `sso set [--issuer <url>] [--client-id <id>] [--client-secret <s>] [--groups-claim <name>] [--default-role <role> \| --no-default-role] [--session-max-hours <h>] [--enable \| --disable]` | Change only the given options. `--session-max-hours` (1-720, default 12): how long a session can be refreshed after the provider login |
+| `sso test [--issuer <url>]` | Check that the provider publishes a valid discovery document; a provider that does not answer is reported as unreachable |
+| `sso map add <group> --role <role> [--router <id...>]` | Add or replace the rule of an IdP group (no `--router` = all routers) |
+| `sso map remove <group>` | Remove the rule. Existing accounts change at their next login |
+
+```bash
+routerly sso set --issuer https://idp.example.com/realms/corp --client-id routerly --client-secret s3cret --enable
+routerly sso map add platform-admins --role admin
+routerly sso map add team-support --role operator --router support
+routerly auth login --sso
+```
 
 ## `routerly model`
 
@@ -474,6 +494,8 @@ routerly model add --id <id> --provider <provider> [options]
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
+| `--cache-price <usd>` | Cache read cost per 1M tokens in USD |
+| `--cache-write-price <usd>` | Cache write cost per 1M tokens in USD; unset, writes bill at the input price |
 | `--daily-budget <usd>` / `--monthly-budget <usd>` | Global spend limit shorthand for `--limits-json` |
 | `--limits-json <json>` | Limits array as JSON string |
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
@@ -512,7 +534,8 @@ routerly model edit <id> [field options]
 | `--api-key <key>` | Update API key |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
-| `--cache-price <usd>` | Cache cost per 1M tokens in USD |
+| `--cache-price <usd>` | Cache read cost per 1M tokens in USD (empty string resets to the catalog value) |
+| `--cache-write-price <usd>` | Cache write cost per 1M tokens in USD; unset, writes bill at the input price (empty string resets to the catalog value) |
 | `--context-window <tokens>` | Context window size in tokens |
 | `--capabilities <list>` | Declared capabilities (same syntax as `add`); an empty string clears them |
 | `--timeout <ms>` | Upstream request timeout in ms (default 60000; `0` resets to default) |
@@ -618,6 +641,14 @@ Router commands are organised into sub-groups. The first argument is always a **
 routerly router list [--json]
 ```
 
+### `routerly router chat`
+
+```
+routerly router chat <router> <message> [--model <id>] [--json]
+```
+
+Sends one message to a router through the playground proxy (`POST /api/routers/{id}/playground/chat/completions`): your login is enough, the service adds one of the router's valid tokens and the token is never returned. Needs `router:read` and `token:read`. Error `router_has_no_token` (422) when the router has no valid token.
+
 ### `routerly router create`
 
 ```
@@ -662,10 +693,10 @@ routerly router edit <router> [options]
 | `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it). Without streaming it bounds the whole response |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
-| `--honor-requested-model` | Serve the model named in the request when it is a model of the router (id `provider/model`); any other name gets a 404 (for clients with a model picker, e.g. Claude Desktop Cowork) |
-| `--no-honor-requested-model` | Let the routing policies choose; the requested name is only a preference (default) |
-| `--keep-model-in-tool-loop` | While a client runs a tool-call loop (sends tool results back), keep the model chosen at the first round and skip routing again |
-| `--no-keep-model-in-tool-loop` | Route every request on its own, also inside tool-call loops (default) |
+| `--honor-requested-model` | Always serve the model the client chose (id `provider/model`) when it is a model of the router; any other name gets a 404 `model_not_available` (for clients with a model picker, e.g. Claude Desktop Cowork) |
+| `--no-honor-requested-model` | Let routing choose; the client's name only counts if the routing profile has the `model-preference` policy (default) |
+| `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
+| `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
 | `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |
@@ -784,7 +815,7 @@ Require destinations to declare zero retention, no training use and/or an allowe
 routerly router privacy show <router> [--json]
 ```
 
-Shows the router's own requirements, the bound profile's, the effective ones, and a table with every destination (`Destination`, `Role`, `Eligible`, `Reasons`, `Claims`). `--json` prints the [diagnostics](../api/management.md#get-router-privacy) object. Requires `router:read`.
+Shows the router's own requirements, the bound profile's, the effective ones, and a table with every destination (`Destination`, `Role`, `Eligible`, `Reasons`, `Claims`). Above the table it says how many destinations receive requests, or that none is eligible and the router answers every request with a 503. `--json` prints the [diagnostics](../api/management.md#get-router-privacy) object (with `summary`). Requires `router:read`.
 
 ```bash
 routerly router privacy show my-api
@@ -932,6 +963,16 @@ Shows the configuration in force and where it comes from. When the router is bou
 routerly router call-config show my-api
 ```
 
+#### `routerly router call-config preview <router>`
+
+```
+routerly router call-config preview <router> --tokens <n> [--output-tokens <n>] [--tools]
+```
+
+Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium; with `--output-tokens` and output thresholds set, the higher of the input and output tiers) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Only the `tokens` policy is simulated: the `llm` and `decision` policies, in both modes, read the real request (see the Test page and Usage). Requires `router:read`.
+
+`show` prints the ordered policies (`llm=openai/gpt-5-nano>openai/gpt-5-mini@5000 (values) > tokens`, main model first, then the reserves), the input and output thresholds, client values and tiers. `show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, a smaller tier set higher than a larger one, a policy in values mode with nothing to propose or a single max output tokens value). `routerly router call-config --help` explains the feature.
+
 #### `routerly router call-config set <router>`
 
 ```
@@ -948,13 +989,20 @@ Only the options you pass change. At least one option is required.
 | `--max-output-tokens <n>` | Integer 16 to 1000000, or `unset`. A hard cap: longer answers are cut |
 | `--verbosity <level>` | `low`, `medium`, `high` or `unset` |
 | `--client-values <list>` | Per-setting policy, e.g. `effort=override,verbosity=keep` |
-| `--thresholds <medium>,<high>` | Estimated input tokens where each tier starts; medium below high |
+| `--thresholds <medium>,<high>` | Estimated input tokens where each tier starts; medium below high. The output thresholds are kept |
+| `--medium-from-output-tokens <n\|none>` | Output tokens requested by the client (`max_tokens`) from which the tier is at least medium; `none` stops using it |
+| `--high-from-output-tokens <n\|none>` | Output tokens requested by the client from which the tier is high; `none` stops using it |
+| `--policies <list>` | Ordered policies that decide the tier, first = most relevant: `tokens`, `llm=<model>[@ms]`, `decision=<model>[@ms]`; `-` before a name switches it off; `default` = `tokens` alone |
+| `--policy-mode <list>` | Mode of the model policies, e.g. `llm=values,decision=tier`. `values` = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; `tier` = default. Only `llm` and `decision`, and only when listed in the policies |
 | `--from-file <path>` | Replace the whole configuration from a JSON file, before the other options apply |
 | `--json` | Print the saved router as JSON |
 
 ```bash
 routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
 routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
+routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens --policy-mode llm=values
+routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserves after ">", tried in order
+routerly router call-config set my-api --high-from-output-tokens 16000
 ```
 
 **Output on success:**
@@ -962,7 +1010,15 @@ routerly router call-config set my-api --client-values effort=override --thresho
 ✓ Call configuration saved for "my-api" (enabled).
 ```
 
-If the router is bound to a routing profile, a warning goes to stderr: the profile's configuration is in force and the router's own is ignored until the profile is unbound. Invalid options print the error to stderr and exit 1. Requires `router:write`.
+If the router is bound to a routing profile, a warning goes to stderr: the profile's configuration is in force and the router's own is ignored until the profile is unbound. Invalid options print the error to stderr and exit 1. Requires `router:write`. Profiles take the same fields as JSON (`routerly profiles update <id> --call-config @file`, with `policies[].config.mode` and the output thresholds).
+
+#### `routerly report call-config <id>`
+
+```
+routerly report call-config <usage-id> [--json]
+```
+
+Shows how the call configuration decided one call: the tier and its source, each policy with its weight, answer (tier, or `failed` / `timeout` with the error) and, in values mode, its proposal with what was clamped, rejected or ignored; then the values combined (or the tier's values) and what reached the model. `--json` prints `{ applied, decision }` (the usage record `callConfig` and the `router:call-config` trace details). `routerly report calls` marks combined values in its Call config column (`low (values combined): ...`).
 
 #### `routerly router call-config clear <router>`
 
@@ -2418,6 +2474,64 @@ Exit code: `0` on success, `1` on error (all subcommands).
 
 ---
 
+## `routerly spend-groups`
+
+Spend groups: one ceiling shared by several routers (organisation > team). A group
+limit caps the whole spend, on all models, of its routers and of its child groups;
+when it is reached those routers are refused until the window resets. See
+[Budgets & Limits](../concepts/budgets-and-limits.md#spend-groups-organisation-and-team-budgets)
+and [Dashboard: Spend groups](../dashboard/spend-groups.md).
+
+A group is addressed by id or name; `--parent` and `--router` also take a name or an id.
+`--limit` is `<metric>:period:<period>:<value>` or `<metric>:rolling:<amount>:<unit>:<value>`
+(metrics `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`).
+
+```bash
+routerly spend-groups list
+routerly spend-groups show acme
+routerly spend-groups create --name acme --limit cost:period:monthly:500
+routerly spend-groups create --name team-a --parent acme --router api-a --router api-b --limit calls:period:daily:10000
+routerly spend-groups update team-a --limit cost:period:monthly:200
+routerly spend-groups update team-a --clear-parent --clear-limits
+routerly spend-groups delete team-a
+```
+
+| Subcommand | Flags | Permission |
+|------------|-------|------------|
+| `list`, `show <group>` | `--json` | `spend-groups:read` |
+| `create` | `--name` (required), `--description`, `--parent`, `--router` (repeat), `--limit` (repeat), `--json` | `spend-groups:manage` |
+| `update <group>` | the same plus `--clear-parent`, `--clear-routers`, `--clear-limits`; only the given flags change; `--router` and `--limit` replace the lists | `spend-groups:manage` |
+| `delete <group>` | | `spend-groups:manage` |
+
+`delete` lifts the ceiling and moves child groups up to the deleted group's parent.
+
+---
+
+## `routerly mcp-server`
+
+Manage the upstream MCP servers reached through the [MCP gateway](../concepts/mcp-gateway.md) (not the client-facing `routerly mcp` tokens). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest.
+
+```bash
+routerly mcp-server list [--json]
+routerly mcp-server show <id> [--json]
+routerly mcp-server add <id> --url <url> [--label <l>] [--header Name=value]... [--allow-private-network] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--allow-private-network|--no-private-network] [--limit-calls <n>] [--no-limit]
+routerly mcp-server remove <id>
+routerly mcp-server discover <id>
+routerly mcp-server tool enable <id> <tool> [--write]
+routerly mcp-server tool disable <id> <tool>
+```
+
+Example:
+
+```bash
+routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc" --limit-calls 500 --limit-period daily
+routerly mcp-server discover files
+routerly mcp-server tool enable files read_file
+```
+
+Clients then see `files__read_file` on `/mcp`.
+
 ## `routerly experiments`
 
 Run A/B tests that route each call to one of several routers. A variant is
@@ -3327,6 +3441,8 @@ routerly report usage [options]
 | `--tag <key=value>` | Filter by tag |
 | `--json` | JSON output |
 
+With no call in the period the command prints `No usage records for period: <period>` and, when the period is not `all`, a line suggesting `--period all`; with `--router` it adds how to connect a client (`routerly clients list`). `--json` is unchanged. `report savings` prints the same hints when the period had no call at all.
+
 The footer line below the model table shows a summary and a **callType breakdown**:
 
 ```
@@ -3518,12 +3634,13 @@ routerly report timeline [id] [options]
 | `--period <p>` | `daily`, `weekly`, `monthly` (default) or `all` |
 | `--router <name\|id>` | Filter by router |
 | `--session-id <id>` / `--end-user <id>` / `--token <id>` | Filter by session, end user or router token |
+| `--model <id>` / `--type <type>` / `--tag <key=value>` | Only requests that used this model (comma-separated for several), asked for this request type, or carry this tag |
 | `--kind <kind>` | Only requests holding this event kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |
 | `--outcome <o>` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded` |
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-The footer line gives the totals for every matching request; its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error
@@ -3582,7 +3699,7 @@ routerly update check [--json]
 |--------|-------------|
 | `--json` | Print output as JSON for scripting |
 
-Prints the current version, the latest version available on the active channel, and when the last check was performed. Exit code `0` when the check completes. When update checking is disabled on the instance or the check fails (network error, rate limit), the reason is printed to stderr and the exit code is `1`; with `--json` the full JSON is printed and the exit code is also `1` for `disabled` or `error` (the `status` field tells which). A missing channel pointer (GitHub answers 404 or 403) and an unreachable GitHub each get a single clear message.
+Prints the current version, the latest version available on the active channel, and when the last check was performed. Exit code `0` when the check completes. When update checking is disabled on the instance or the check fails (network error, rate limit), the reason is printed to stderr and the exit code is `1`; with `--json` the full JSON is printed and the exit code is also `1` for `disabled` or `error` (the `status` field tells which). A missing channel pointer (`channel_not_found`), the GitHub request limit (`rate_limited`) and an unreachable GitHub (`network`) each get a single clear message, and `--json` carries the same `errorCode`. When the configured channel is not a release channel (for example `custom` from a local build) the status is `no_channel`: nothing is checked, the exit code is `0`, and the message asks you to pick a channel with `routerly update channel <name>`.
 
 ```bash
 routerly update check

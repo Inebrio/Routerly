@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, X } from 'lucide-react';
+import { ArrowLeft, Save, ShieldOff, X } from 'lucide-react';
 import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
@@ -12,7 +12,8 @@ import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues,
 } from '../components/ConnectionCredentialsFields';
-import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 
 /**
@@ -35,7 +36,7 @@ function defaultEndpoint(providerId: string): string {
  * how well Routerly speaks to the provider, not what an operator has to bring to use it.
  */
 const CLOUD_PROVIDERS = new Set(['azure-openai', 'bedrock', 'vertex']);
-const SELF_HOSTED_PROVIDERS = new Set(['ollama', 'custom']);
+const SELF_HOSTED_PROVIDERS = new Set(['ollama', 'custom', 'omniroute']);
 const PROVIDER_GROUPS = ['directApi', 'cloudPlatform', 'subscription', 'browserSession', 'selfHosted'] as const;
 
 function providerGroup(p: ProviderDescriptor): typeof PROVIDER_GROUPS[number] {
@@ -72,9 +73,12 @@ export function ConnectionFormPage() {
   // undefined until the operator touches the editor: then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
   const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
-  const canManage = useAuth().can('connections:manage');
+  const canManage = can('connections:manage');
+  // Creating needs manage: a read-only role has nothing to look at in an empty create form.
+  const createDenied = !isEditing && !canManage;
 
   useEffect(() => {
+    if (createDenied) return;
     async function init() {
       setLoading(true);
       setErr('');
@@ -122,7 +126,7 @@ export function ConnectionFormPage() {
       }
     }
     init();
-  }, [id, isEditing]);
+  }, [id, isEditing, createDenied]);
 
   async function handleTestOAuth() {
     setOauthTest({ status: 'testing' });
@@ -229,6 +233,15 @@ export function ConnectionFormPage() {
     </label>
   );
 
+  if (createDenied) {
+    return (
+      <div className="empty-state">
+        <ShieldOff size={40} />
+        <p>{can('connections:read') ? t('connections.form.createNoPermission') : t('connections.list.noPermission')}</p>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="page-body">
@@ -256,7 +269,6 @@ export function ConnectionFormPage() {
 
       <div className="page-body">
         <form onSubmit={e => { e.preventDefault(); handleSave(); }} autoComplete="off" style={{ maxWidth: 800 }}>
-          {err && <div className="form-error">{err}</div>}
           {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'connections:manage' })}</div>}
           <fieldset className="form-lock" disabled={!canManage}>
 
@@ -343,14 +355,18 @@ export function ConnectionFormPage() {
 
           <div className="form-section">
             <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} />
+            {isEditing && id && <QuotaReadings connectionId={id} />}
           </div>
 
           <div className="form-section">
             <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canManage} />
+            {isEditing && id && <PrivacyEffects connectionId={id} />}
           </div>
 
           </fieldset>
 
+          {/* Next to the save button: at the top of a long form a failed save looked like nothing happened. */}
+          {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
             {canManage && <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}

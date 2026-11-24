@@ -117,6 +117,13 @@ describe('connections add', () => {
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('c1'));
   });
 
+  it('adds an omniroute connection without endpoint: the service supplies the default (ROUT-616)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c3', providerId: 'omniroute', label: 'OmniRoute', enabled: true });
+    const cmd = makeConnectionsCommand();
+    await cmd.parseAsync(['node', 'routerly', 'add', '--provider-id', 'omniroute', '--label', 'OmniRoute', '--api-key', 'sk-o']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ providerId: 'omniroute', credentials: { apiKey: 'sk-o' } }));
+  });
+
   it('adds a connection with --endpoint', async () => {
     mockApi.mockResolvedValueOnce({ id: 'c2', providerId: 'ollama', label: 'Local', credentials: undefined, endpoint: 'http://localhost:11434/v1', enabled: true });
     const cmd = makeConnectionsCommand();
@@ -265,6 +272,13 @@ describe('connections edit', () => {
       enabled: false,
       credentials: { apiKey: 'sk-new' },
     });
+  });
+
+  it('explains the effect of --no-enabled (ROUT-861)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', providerId: 'openai', label: 'M', enabled: false });
+    const cmd = makeConnectionsCommand();
+    await cmd.parseAsync(['node', 'routerly', 'edit', 'c1', '--no-enabled']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('out of routing'));
   });
 
   it('PATCHes providerName when --provider-name is passed', async () => {
@@ -602,5 +616,29 @@ describe('connections catalog and import (ROUT-768)', () => {
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
     expect(exit).toHaveBeenCalledWith(1);
     exit.mockRestore();
+  });
+});
+
+describe('connections quota', () => {
+  const w = { window: 'unified-5h', kind: 'session', unit: 'percent', limit: 100, used: 42, remaining: 58, resetsAt: '2026-01-01T15:00:00Z', readAt: '2026-01-01T12:00:00Z', origin: 'header', stale: false };
+
+  it('prints the windows with source and stale marker; --json prints the raw answer', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockWithList([{ id: 'c1', label: 'Main' }], (_m, path) => (path === '/api/connections/c1/quota' ? { windows: [w, { ...w, window: 'unified-7d', origin: 'measured', stale: true }] } : undefined));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'Main']);
+    const out = log.mock.calls.map(c => String(c[0])).join('\n');
+    expect(out).toContain('unified-5h');
+    expect(out).toContain('header');
+    expect(out).toContain('(stale)');
+    log.mockClear();
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1', '--json']);
+    expect(JSON.parse(String(log.mock.calls[0]![0])).windows).toHaveLength(2);
+  });
+
+  it('says so when no window is known', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    mockWithList([{ id: 'c1', label: 'Main' }], () => ({ windows: [] }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1']);
+    expect(String(log.mock.calls[0]![0])).toContain('No quota window known');
   });
 });

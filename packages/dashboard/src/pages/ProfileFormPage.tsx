@@ -23,7 +23,8 @@ import {
 import {
   SecurityRulesEditor, normalizeGuardActions, validateSecurityRules, type RuleWithId,
 } from '../components/SecurityRulesEditor';
-import { KIND_LABELS } from './ProfilesPage';
+import { profileLabel } from '../utils/profiles';
+import { PROFILES_URL } from '../components/RouterSectionTabs';
 import { useAuth } from '../AuthContext';
 import { uuid } from '../utils/uuid';
 
@@ -126,7 +127,8 @@ export function ProfileFormPage() {
         }
         if (source) {
           fill(source, opts);
-          setLabel(isCreate ? t('profiles.form.copySuffix', { label: source.label }) : source.label);
+          const name = profileLabel(t, source);
+          setLabel(isCreate ? t('profiles.form.copySuffix', { label: name }) : name);
           setBuiltin(!isCreate && source.builtin);
         } else {
           setRows(mergeOptimizerRows([], opts));
@@ -165,7 +167,7 @@ export function ProfileFormPage() {
       } else {
         await updateProfile(id, { label: label.trim(), ...configBody() });
       }
-      navigate('/dashboard/profiles');
+      navigate(`${PROFILES_URL}?kind=${kind}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('profiles.form.errors.saveFailed'));
     } finally {
@@ -186,16 +188,16 @@ export function ProfileFormPage() {
           type="button"
           className="btn-icon"
           style={{ marginBottom: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: 4, width: 'fit-content' }}
-          onClick={() => navigate('/dashboard/profiles')}
+          onClick={() => navigate(`${PROFILES_URL}?kind=${kind}`)}
         >
           <ArrowLeft size={16} />
           <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{t('profiles.form.backToProfiles')}</span>
         </button>
-        <h1>{isCreate ? t('profiles.form.newProfileTitle', { kind: KIND_LABELS[kind] }) : readOnly ? label : t('profiles.form.editProfileTitle', { label })}</h1>
+        <h1>{isCreate ? t(`profiles.form.newProfileTitle.${kind}`) : readOnly ? label : t('profiles.form.editProfileTitle', { label })}</h1>
         <p>
           {readOnly
             ? t('profiles.form.builtinHint')
-            : t('profiles.form.assignHint', { kind: KIND_LABELS[kind].toLowerCase(), article: kind === 'optimizer' ? 'An' : 'A' })}
+            : t('profiles.form.assignHint')}
         </p>
       </div>
 
@@ -322,7 +324,7 @@ export function ProfileFormPage() {
               <button type="submit" className="btn btn-primary" disabled={saveDisabled}>
                 {saving ? <span className="spinner" /> : <><Save size={14} /> {isCreate ? t('profiles.form.createProfile') : t('profiles.form.saveProfile')}</>}
               </button>
-              <button type="button" className="btn btn-secondary" onClick={() => navigate('/dashboard/profiles')}>
+              <button type="button" className="btn btn-secondary" onClick={() => navigate(`${PROFILES_URL}?kind=${kind}`)}>
                 {t('profiles.form.cancel')}
               </button>
             </div>

@@ -22,7 +22,8 @@ import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
 import { RANKING_MAP, resolveRankingAlgorithm } from './ranking/index.js';
 import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
-import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
+import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
+import { decideCallConfig } from './call-config-policies.js';
 
 function te(panel: TracePanel, message: string, details: Record<string, unknown>): TraceEntry {
   return { panel, message, details };
@@ -233,17 +234,12 @@ export async function scoreCandidates(
             limit: v.value,
             current: v.current,
             remaining: v.remaining,
+            ...(v.group ? { group: v.group } : {}),
           })),
         },
         'routing: model excluded — limit exceeded',
       );
     }
-  }
-
-  if (validCandidates.length === 0) {
-    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
-    // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error('all_models_limits_exceeded');
   }
 
   // ── Emit intake subito ────────────────────────────────────────────────────
@@ -261,12 +257,21 @@ export async function scoreCandidates(
               limit: v.value,
               current: v.current,
               remaining: v.remaining,
+              ...(v.group ? { group: v.group } : {}),
             })),
           })),
         }
       : {}),
   });
   emit?.(intakeEntry);
+
+  // After the intake entry, so the trace of a refused request still says which limit
+  // (and which spend group) excluded every model.
+  if (validCandidates.length === 0) {
+    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
+    // passthrough fallback branch — reword it there too, or the fallback stops firing.
+    throw new Error('all_models_limits_exceeded');
+  }
 
   // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
   // Il client rimanda i risultati del tool: serve il modello scelto al primo round, senza scoring.
@@ -471,10 +476,15 @@ export async function routeRequest(
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   const picked = pickCallConfig(profile);
-  const callDecision = picked ? decideCallTier(request, picked.config, picked.source) : undefined;
+  // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
+  // each with its own deadline; the decision never throws.
+  const callDecisionPromise = picked
+    ? decideCallConfig(request, picked.config, picked.source, { router, log, emit, token, traceId, privacy: privacyExtra })
+    : undefined;
   // Adds the call decision and its trace entry to a finished route (bypass and scored alike).
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
     result = { ...result, fallbackStrategy: profile.fallbackStrategy };
+    const callDecision = await callDecisionPromise;
     if (!callDecision) return result;
     const all = await listEffectiveModels();
     const entry = te('router-response', 'router:call-config', callConfigTraceDetails(

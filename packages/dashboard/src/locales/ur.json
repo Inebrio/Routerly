@@ -20,6 +20,7 @@
     "nav": {
       "overview": "جائزہ",
       "providers": "فراہم کنندگان",
+      "connections": "کنکشنز",
       "models": "ماڈلز",
       "profiles": "پروفائلز",
       "routers": "روٹرز",
@@ -29,7 +30,8 @@
       "settings": "سیٹنگز",
       "connectApp": "ایپ کو منسلک کریں",
       "help": "مدد",
-      "signOut": "سائن آؤٹ"
+      "signOut": "سائن آؤٹ",
+      "spendGroups": "خرچ کے گروپس"
     },
     "banner": {
       "permissionWarning": "کچھ تشکیل فائلوں کے پاس اجازت والی رسائی ہے ({{files}})۔ شروعات اور درخواستیں ابھی بھی کام کر رہی ہیں۔ اسے سیٹنگز → سیکیورٹی سے ٹھیک کریں، یا جب سہولت سے ہو تو ہوسٹ فائل سسٹم سے ٹھیک کریں۔",
@@ -134,7 +136,7 @@
         "outputTokens": "{{value}} آؤٹ پٹ ٹوکنز",
         "totalTokens": "{{value}} کل ٹوکنز",
         "everyRolling": "{{metric}} ہر {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} فی {{period}}"
+        "perPeriod": "{{metric}}, {{period}}"
       }
     },
     "savings": {
@@ -156,6 +158,8 @@
       "usdThisPeriod": "اس مدت میں USD",
       "unpriced_one": "{{count}} call without a price not included",
       "unpriced_other": "{{count}} calls without a price not included",
+      "tokensUnknown_one": "{{count}} کال بغیر ٹوکن شمار کے شامل نہیں",
+      "tokensUnknown_other": "{{count}} کالز بغیر ٹوکن شمار کے شامل نہیں",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} بچایا ({{percent}}%) بمقابلہ ہمیشہ {{model}}",
       "tokens": "ٹوکنز",
@@ -399,11 +403,8 @@
         "semanticIntent": "سیمانٹک مقصد",
         "modelPreference": "ماڈل ترجیح"
       },
-      "rawDetails": "خام تفصیلات",
-      "technicalDetails": "تکنیکی تفصیلات",
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
-      "capturedText": "قابو پایا گیا متن",
       "responseJson": "ردعمل JSON",
       "cacheEmbeddingCall": "کیچ ایمبیڈنگ کال",
       "fallbackAttempt": "فال بیک #{{attempt}}",
@@ -418,7 +419,6 @@
       "similarity": "مماثلت",
       "embedding": "ایمبیڈنگ",
       "cacheMiss": "کیچ مس",
-      "details": "تفصیلات",
       "excludedByLimits": "حدود کے ذریعے خارج",
       "finalRanking": "حتمی درجہ بندی",
       "noRankingData": "کوئی درجہ بندی کا ڈیٹا نہیں (ریکارڈ خراب ہو سکتا ہے یا پرانے ورژن سے)",
@@ -468,6 +468,7 @@
       "policiesFailed": "پالیسیاں ناکام ہوئیں اور درجہ بندی سے باہر رہیں",
       "rankingAlgorithm": "درجہ بندی الگورتھم",
       "orchestratorRecap": "آرکیسٹریٹر درجہ بندی",
+      "capturedText": "قابو پایا گیا متن",
       "compactor": {
         "check": "کمپیکٹر چیک",
         "step": "COMPACTOR {{id}}",
@@ -488,7 +489,20 @@
         "cost": "Extra cost",
         "verification": "Watermark verification",
         "unavailable": "unavailable (no official detector)"
-      }
+      },
+      "fact": {
+        "stream": "اسٹریمنگ",
+        "messages": "پیغامات",
+        "maxTokens": "زیادہ سے زیادہ ٹوکن",
+        "temperature": "درجہ حرارت",
+        "cachedTokens": "کیش شدہ ٹوکن",
+        "inputCost": "ان پٹ لاگت",
+        "outputCost": "آؤٹ پٹ لاگت",
+        "inputPerMillion": "ان پٹ قیمت فی ملین",
+        "outputPerMillion": "آؤٹ پٹ قیمت فی ملین"
+      },
+      "noChange": "پچھلے مرحلے سے کوئی تبدیلی نہیں",
+      "changesFromPrevious": "پچھلے مرحلے سے تبدیلیاں"
     },
     "rankingAlgorithm": {
       "title": "درجہ بندی الگورتھم",
@@ -508,6 +522,27 @@
       "drag": "ترتیب دوبارہ کرنے کے لیے گھسیٹیں",
       "moveUp": "آئٹم {{n}} کو اوپر لے جائیں",
       "moveDown": "آئٹم {{n}} کو نیچے لے جائیں"
+    },
+    "pagination": {
+      "previous": "پچھلا",
+      "next": "اگلا",
+      "pageOf": "صفحہ {{page}} از {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "اس مدت میں کوئی درخواستیں نہیں",
+      "periodDescDate": "دوسرے اوقات میں درخواستیں تھیں؛ تازہ ترین {{date}} کو ہوئیں.",
+      "periodDescGeneric": "پہلے کی درخواستیں دیکھنے کے لیے دورانیہ بڑھائیں.",
+      "showAll": "تمام وقت دکھائیں",
+      "openUsage": "Usage کھولیں",
+      "sendTest": "ایک ٹیسٹ درخواست بھیجیں",
+      "connectClient": "کلائنٹ جوڑیں",
+      "needsPermission": "اس مرحلے کے لیے آپ کے پاس اجازت نہیں ہے: منتظم سے رابطہ کریں."
+    },
+    "advancedSettings": "اعلیٰ سیٹنگز",
+    "modelFallback": {
+      "hint": "پہلا ماڈل مرکزی ہے۔ باقی ریزرو ماڈلز ترتیب وار آزمایے جاتے ہیں اگر مرکزی ناکام یا بہت سست ہو۔",
+      "primary": "مرکزی",
+      "remove": "ماڈل ہٹائیں"
     }
   },
   "profile": {
@@ -839,9 +874,9 @@
         "noLimit": "کوئی حد نہیں",
         "maxAgeDays": "زیادہ سے زیادہ عمر (دن)",
         "maxSizeMb": "زیادہ سے زیادہ سائز (MB)",
+        "retentionHint": "استعمال/بلنگ کی تاریخ اس سے پرانے ہے یا یہ سائز سے زیادہ ہے، فعال لاگ سے ڈاؤن ہو جاتے ہیں۔ دونوں کو خالی چھوڑیں برقرار رکھنے کے لیے کوئی حد نہیں۔",
         "traceContentRetention": "قید شدہ متن کی محفوظ کاری (گھنٹے)",
-        "traceContentRetentionHint": "ٹریز میں کیپچر کیے گئے پرامپٹ اور ردعمل کا متن خودکار طور پر حذف ہونے سے پہلے کتنے عرصے تک رکھا جائے۔ ڈیفالٹ 24۔ 0 = کبھی محفوظ نہ کریں۔ اگر آپ اسے کم کرتے ہیں تو پرانا متن ایک منٹ کے اندر حذف ہو جائے گا۔",
-        "retentionHint": "استعمال/بلنگ کی تاریخ اس سے پرانے ہے یا یہ سائز سے زیادہ ہے، فعال لاگ سے ڈاؤن ہو جاتے ہیں۔ دونوں کو خالی چھوڑیں برقرار رکھنے کے لیے کوئی حد نہیں۔"
+        "traceContentRetentionHint": "ٹریز میں کیپچر کیے گئے پرامپٹ اور ردعمل کا متن خودکار طور پر حذف ہونے سے پہلے کتنے عرصے تک رکھا جائے۔ ڈیفالٹ 24۔ 0 = کبھی محفوظ نہ کریں۔ اگر آپ اسے کم کرتے ہیں تو پرانا متن ایک منٹ کے اندر حذف ہو جائے گا۔"
       },
       "internationalization": {
         "heading": "بین الاقوامی کاری",
@@ -965,7 +1000,12 @@
         "experimentsRead": "تجربات – پڑھیں",
         "experimentsManage": "تجربات – منظم کریں",
         "traceCapture": "ٹریس مواد – فعال کریں اور حذف کریں",
-        "traceRead": "ٹریس مواد – دیکھیں"
+        "traceRead": "ٹریس مواد – دیکھیں",
+        "mcpgwRead": "MCP servers – Read",
+        "mcpgwManage": "MCP servers – Manage",
+        "mcpgwUse": "MCP gateway – Use tools",
+        "spendGroupsRead": "خرچ کے گروپس – دیکھیں",
+        "spendGroupsManage": "خرچ کے گروپس – انتظام کریں"
       },
       "targetsHint": {
         "fixedEndpoint": "اس چینل کی قسم کے لیے، ہدف ڈیلیوری میں تبدیل نہیں کرتے (اختتام ثابت ہے)۔ وہ آڈٹ ٹریل میں کون سی اطلاعات کو منسوخ کرتے ہیں۔",
@@ -1311,7 +1351,15 @@
       },
       "noCheckPerformed": "ابھی کوئی اپ ڈیٹ چیک نہیں کیا گیا۔",
       "updateCheckDisabled": "اس انسٹانس پر اپڈیٹ چیک غیر فعال ہے۔",
-      "updateCheckFailed": "اپڈیٹ چیک ناکام ہوگیا: {{error}}",
+      "noReleaseChannel": "یہ انسٹالیشن کسی ریلیز چینل کو فالو نہیں کرتی: جانچنے کے لیے کوئی اپ ڈیٹ نہیں۔ اپ ڈیٹس حاصل کرنے کے لیے اوپر سے چینل منتخب کریں۔",
+      "chooseChannel": "چینل منتخب کریں",
+      "retry": "دوبارہ کوشش کریں",
+      "releasesUnavailable": "ورژن کی فہرست دستیاب نہیں: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "چینل \"{{channel}}\" کے لیے ابھی تک کوئی ریلیز شائع نہیں ہوئی۔",
+        "rate_limited": "GitHub کی درخواستوں کی حد پوری ہو گئی۔ چند منٹ بعد دوبارہ کوشش کریں۔",
+        "network": "GitHub تک رسائی ممکن نہیں۔ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
+      },
       "checkForUpdates": "اپ ڈیٹس کے لیے چیک کریں",
       "checking": "چیک کیا جا رہا ہے...",
       "updateTo": "v{{version}} پر اپ ڈیٹ کریں",
@@ -1351,7 +1399,47 @@
       "users": "صارفین",
       "roles": "کردار",
       "audit": "آڈٹ لاگ",
-      "about": "بارے میں"
+      "about": "بارے میں",
+      "mcpServers": "MCP servers"
+    },
+    "sso": {
+      "title": "سنگل سائن آن (OIDC)",
+      "intro": "لوگوں کو اپنے شناختی فراہم کنندہ کے ذریعے سائن اِن کرنے دیں۔ پہلی لاگ اِن پر اکاؤنٹ بن جاتے ہیں؛ کردار اور راؤٹرز فراہم کنندہ کے بھیجے ہوئے گروپس سے آتے ہیں۔ مقامی اکاؤنٹس کام کرتے رہتے ہیں۔",
+      "enabled": "سنگل سائن آن فعال کریں",
+      "enabledHint": "لاگ اِن صفحے پر “سنگل سائن آن کے ساتھ سائن اِن کریں” کا بٹن شامل کرتا ہے۔",
+      "issuer": "جاری کنندہ (Issuer) URL",
+      "clientId": "کلائنٹ ID",
+      "clientSecret": "کلائنٹ سیکریٹ",
+      "secretKept": "محفوظ ہے — برقرار رکھنے کے لیے خالی چھوڑ دیں",
+      "secretNone": "کوئی نہیں (پبلک کلائنٹ، PKCE)",
+      "removeSecret": "محفوظ شدہ سیکریٹ ہٹائیں",
+      "redirectUri": "ری ڈائریکٹ URI",
+      "redirectUriHint": "اس پتے کو شناختی فراہم کنندہ کے پاس مجاز ری ڈائریکٹ کے طور پر رجسٹر کریں۔",
+      "groupsClaim": "گروپس کلیم",
+      "groupsClaimHint": "ID ٹوکن کا وہ کلیم جو صارف کے گروپس کی فہرست دیتا ہے۔",
+      "defaultRole": "کوئی گروپ مماثل نہ ہونے پر کردار",
+      "defaultRoleNone": "کوئی نہیں — لاگ اِن مسترد کریں",
+      "defaultRoleHint": "کردار مقرر ہو تو جن صارفین کا کوئی میپ شدہ گروپ نہ ہو انہیں ہر راؤٹر پر یہی کردار ملتا ہے۔",
+      "mappings": "گروپ میپنگ",
+      "mappingsHint": "پہلا مماثل اصول کردار دیتا ہے؛ تمام مماثل اصول مل کر راؤٹرز دیتے ہیں۔ جس اصول میں کوئی راؤٹر نہ ہو وہ تمام راؤٹرز دیتا ہے۔ کردار اور راؤٹرز ہر لاگ اِن پر اپ ڈیٹ ہوتے ہیں۔",
+      "noMappings": "ابھی کوئی اصول نہیں: ڈیفالٹ کردار مقرر کیے بغیر کوئی سائن اِن نہیں کر سکتا۔",
+      "group": "شناختی فراہم کنندہ کا گروپ",
+      "role": "کردار",
+      "allRouters": "تمام راؤٹرز",
+      "addRule": "اصول شامل کریں",
+      "removeRule": "{{group}} کا اصول ہٹائیں",
+      "save": "محفوظ کریں",
+      "test": "کنکشن ٹیسٹ کریں",
+      "saved": "سنگل سائن آن کی سیٹنگز محفوظ ہو گئیں۔",
+      "testOk": "{{issuer}} جواب دیتا ہے اور درست ڈسکوری دستاویز شائع کرتا ہے۔",
+      "errors": {
+        "loadFailed": "سنگل سائن آن کی سیٹنگز لوڈ نہیں ہو سکیں",
+        "saveFailed": "سنگل سائن آن کی سیٹنگز محفوظ نہیں ہو سکیں",
+        "testFailed": "شناختی فراہم کنندہ تک رسائی نہیں ہو سکی"
+      },
+      "sessionMaxHours": "سیشن کا دورانیہ (گھنٹے)",
+      "sessionMaxHoursHint": "شناختی فراہم کنندہ پر لاگ اِن کے اتنے گھنٹوں بعد لوگوں کو وہاں دوبارہ سائن اِن کرنا ہوگا۔ فراہم کنندہ پر گروپس میں تبدیلیاں اور ہٹانا اسی وقت نافذ ہوتے ہیں (پہلے سے کھلا سیشن مزید ایک گھنٹہ تک چل سکتا ہے)۔ 1 سے 720 تک۔",
+      "publicUrlWarning": "ری ڈائریکٹ URI میں localhost استعمال ہو رہا ہے، لیکن آپ اس مشین پر نہیں ہیں۔ پہلے سیٹنگز › عام میں پبلک URL مقرر کریں (CLI: routerly service configure --public-url)، پھر یہاں دکھایا گیا ری ڈائریکٹ URI شناختی فراہم کنندہ کے پاس رجسٹر کریں۔"
     }
   },
   "routers": {
@@ -1374,6 +1462,7 @@
       "tokenCount": "1 ٹوکن",
       "tokenCount_other": "{{count}} ٹوکنز",
       "editRouter": "روٹر ترمیم کریں",
+      "connectRouter": "How to connect",
       "deleteRouter": "روٹر حذف کریں",
       "deleteConfirm": "یہ روٹر حذف کریں؟",
       "errors": {
@@ -1384,6 +1473,7 @@
       "notFound": "روٹر نہیں ملا",
       "tabs": {
         "dashboard": "ڈیش بورڈ",
+        "connect": "Connect",
         "general": "عام",
         "orchestrator": "Orchestrator",
         "routing": "روٹنگ",
@@ -1391,10 +1481,9 @@
         "security": "سیکیورٹی",
         "token": "ٹوکن",
         "users": "صارفین",
-        "usage": "استعمال",
-        "test": "ٹیسٹ",
         "compactor": "Compactor",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "callConfig": "کال کی ترتیب"
       },
       "backToRouters": "روٹرز پر واپس",
       "backToRoutersTitle": "روٹرز پر واپس",
@@ -1406,7 +1495,6 @@
     },
     "dashboard": {
       "period": "مدت",
-      "noTraffic": "منتخب شدہ مدت میں اس روٹر کے لیے کوئی ٹریفک نہیں۔",
       "stats": {
         "savings": "بچتیں",
         "vsPrefix": "بمقابلہ",
@@ -1422,7 +1510,9 @@
         "reliability": "قابل اعتماد",
         "errorsAndBlocked": "{{errors}} خرابیاں · {{blocked}} حجب شدہ",
         "errorsAndBlocked_one": "{{errors}} خرابیاں · {{blocked}} حجب شدہ",
-        "errorsAndBlocked_other": "{{errors}} خرابیاں · {{blocked}} حجب شدہ"
+        "errorsAndBlocked_other": "{{errors}} خرابیاں · {{blocked}} حجب شدہ",
+        "notMeasuredValue": "پیمائش نہیں ہوئی",
+        "passthroughHint": "Passthrough جواب کو اس کے ٹوکن پڑھے بغیر فارورڈ کرتا ہے"
       },
       "tokens": {
         "input": "ان پٹ ٹوکنز:",
@@ -1460,7 +1550,8 @@
           "cost": "لاگت",
           "p95Latency": "p95 لیٹنسی",
           "errors": "خرابیاں"
-        }
+        },
+        "empty": "کسی ماڈل تک کوئی کال نہیں پہنچی: تمام کالیں بھیجی جانے سے پہلے بلاک ہو گئیں یا ناکام رہیں."
       },
       "compactor": {
         "heading": "کمپیکٹر نے کیا کیا",
@@ -1471,6 +1562,16 @@
           "summaryCost": "خلاصہ لاگت"
         },
         "hint": "موڈل ونڈو میں فٹ نہ ہونے والی درخواستوں سے ہٹائے گئے ٹوکن۔ خلاصہ لاگت وہ ہے جو کمپیکٹر کی اپنی سمری کالز کے لیے بل کی گئی؛ کیشڈ سمری کی کوئی لاگت نہیں ہوتی۔"
+      },
+      "emptyState": {
+        "neverTitle": "اس router نے ابھی تک کوئی درخواست وصول نہیں کی",
+        "neverDesc": "جب کوئی کلائنٹ اس router کو درخواستیں بھیجے گا، آپ یہاں دیکھ سکیں گے کہ روٹنگ کتنی لاگت کرتی ہے اور کتنی بچت ہوتی ہے، جواب کے اوقات، اعتماد، اور ٹریفک کن ماڈلز کو جاتا ہے.",
+        "noTargets": "سب سے پہلے، router کو ان ماڈلز کی ضرورت ہے جنہیں درخواستیں بھیجی جائیں.",
+        "noToken": "سب سے پہلے، ایک ٹوکن بنائیں جسے کلائنٹس اس router کو کال کرنے کے لیے استعمال کریں.",
+        "readyToSend": "اس صفحے کو بھرنے کے لیے ایک ٹیسٹ درخواست بھیجیں یا کلائنٹ جوڑیں.",
+        "configureRouting": "روٹنگ ترتیب دیں",
+        "configureOrchestrator": "Orchestrator کو ترتیب دیں",
+        "createToken": "ٹوکن بنائیں"
       }
     },
     "general": {
@@ -1525,7 +1626,6 @@
         "routerNamePlaceholder": "میری ایپ",
         "passthroughPath": "راستہ",
         "passthroughPathHint": "جو URL کلائنٹ کال کرتے ہیں اس کا حصہ بن جاتا ہے: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "اعلیٰ سیٹنگز",
         "ttftTimeout": "TTFT ٹائم آؤٹ (ms)",
         "ttftTimeoutHint": "اگر ماڈل اس وقت میں پہلی ردعمل بائٹ نہیں بھیجتا، تو Routerly اسے ختم کر دیتا ہے اور اگلے امیدوار کو کوشش کرتا ہے۔ اسٹریمنگ میں یہ پہلے حصے کے انتظار کو محدود کرتا ہے؛ اسٹریمنگ کے بغیر پورے ردعمل کے انتظار کو۔ 0 پر سیٹ کریں فراہم کنندہ جتنا وقت لے سکتا ہے انتظار کرنے کے لیے۔",
         "ttftTimeoutLocalWarning": "مقامی ماڈلز (Ollama، custom): کولڈ اسٹارٹ مختصر ٹائم آؤٹ سے تجاوز کر سکتا ہے اور \"Upstream provider error\" کے ساتھ ناکام ہو سکتا ہے۔ تجویز کردہ: {{recommended}} ms یا اس سے زیادہ۔",
@@ -1535,12 +1635,12 @@
         "moderationFallback": "ماڈریشن پر متبادل",
         "moderationFallbackHint": "جب کوئی فراہم کنندہ مواد کی پالیسی کی وجہ سے درخواست مسترد کرتا ہے (کسی خرابی یا جواب میں انکار کے نشان کے ساتھ)، تو اس روٹر کا کوئی دوسرا ماڈل کسی مختلف فراہم کنندہ پر آزمایا جاتا ہے (زیادہ سے زیادہ دو)۔ بند: کلائنٹ کو اصل انکار ملتا ہے۔ مسترد شدہ پرامپٹ متبادل ماڈل کو بھیجا جاتا ہے۔",
         "moderationFallbackToggle": "ماڈریشن انکار پر ماڈل بدلیں",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "کلائنٹ کی منتخب کردہ ماڈل",
+        "honorRequestedModelHint": "کچھ کلائنٹس صارف کو ماڈل منتخب کرنے دیتے ہیں، مثال کے طور پر Claude Desktop Cowork میں موجود پیکر۔ آن: اگر کلائنٹ نے جو ماڈل منتخب کیا وہ اسی روٹر کے ماڈلز میں شامل ہو تو درخواست بالکل اسی ماڈل کو جاتی ہے؛ ورنہ کلائنٹ کو \"ماڈل دستیاب نہیں\" کی خرابی ملتی ہے۔ آف: روٹنگ خود ماڈل منتخب کرتی ہے، اور صارف کا انتخاب صرف اس صورت میں مؤثر ہوگا جب روٹنگ پروفائل 'ماڈل ترجیح پالیسی' استعمال کرتا ہو۔ \"routerly/ada\" ہمیشہ روٹنگ کو ماڈل منتخب کرنے دیتا ہے۔",
+        "honorRequestedModelToggle": "ہمیشہ کلائنٹ کے منتخب کردہ ماڈل کا استعمال کریں",
+        "keepModelInToolLoop": "ٹول استعمال کے دوران ایک ہی ماڈل",
+        "keepModelInToolLoopHint": "جب ماڈل کوئی ٹول استعمال کرتا ہے (مثال کے طور پر ویب سرچ)، تو کلائنٹ اسے چلائے گا اور نتیجہ نئی درخواست کے طور پر بھیجے گا، اس لیے ایک جواب میں کئی راؤنڈ لگ سکتے ہیں۔ آن: ہر راؤنڈ اسی پہلے منتخب کیے گئے ماڈل کو جاتا ہے، دوبارہ روٹنگ نہیں ہوتی، اس لیے جواب درمیان میں ماڈل تبدیل نہیں کرتا اور تیز ہوتا ہے۔ اگر وہ ماڈل مزید دستیاب نہ ہو تو روٹنگ دوبارہ ماڈل منتخب کرے گی۔ آف: ہر راؤنڈ دوبارہ روٹ کیا جاتا ہے اور مختلف ماڈل جواب دے سکتا ہے۔",
+        "keepModelInToolLoopToggle": "ہر راؤنڈ کے لیے ایک ہی ماڈل رکھیں",
         "notificationChannels": "اطلاع رسانی چینلز",
         "notificationChannelsHint": "اس روٹر کے واقعات کو ان چینلز پر بھی بھیجیں، اس کے علاوہ وہ چینلز جو عالمی طور پر میچ کرتے ہیں۔",
         "saveChanges": "تبدیلیاں محفوظ کریں",
@@ -1651,10 +1751,10 @@
         "ariaLabel": "Optimizer پروفائل",
         "builtinLabel": "{{label}} (تعمیر شدہ)",
         "hint": "مراحل پروفائل سے آتے ہیں اور اس کی تبدیلیوں پر عمل کرتے ہیں۔ Profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
-        "none": "کوئی پروفائل نہیں",
-        "noneHint": "اس راؤٹر پر کوئی optimizer چل نہیں رہا۔ کسٹم کے تحت محفوظ کیے گئے مراحل رکھے جاتے ہیں لیکن استعمال نہیں ہوتے۔",
         "disabledSuffix": "(غیر فعال شدہ)",
-        "thresholdSuffix": "، دہلیز {{threshold}}"
+        "thresholdSuffix": "، دہلیز {{threshold}}",
+        "none": "کوئی پروفائل نہیں",
+        "noneHint": "اس راؤٹر پر کوئی optimizer چل نہیں رہا۔ کسٹم کے تحت محفوظ کیے گئے مراحل رکھے جاتے ہیں لیکن استعمال نہیں ہوتے۔"
       },
       "customHint": "دوبارہ ترتیب دینے کے لیے ڈریگ کریں، فعال کرنے کے لیے ٹاگل کریں۔ کچھ optimizers استعمال کرتے ہیں ہدایت دینے کے لیے ایک دہلیز کتنی جارحانہ۔",
       "saveButton": "Optimizers محفوظ کریں",
@@ -1855,11 +1955,11 @@
         "ariaLabel": "سیکیورٹی پروفائل",
         "builtinLabel": "{{label}} (تعمیر شدہ)",
         "hint": "حفاظات اور PII پالیسیز پروفائل سے آتی ہیں اور اس کی تبدیلیوں پر عمل کرتی ہیں۔ Profiles صفحے پر انہیں ترمیم کریں، یا حسب ضرورت کو ان کی نقل سے شروع کرنے کے لیے سوئچ کریں۔",
-        "none": "کوئی پروفائل نہیں",
-        "noneHint": "اس روٹر پر کوئی گارڈریل اور کوئی PII پالیسی لاگو نہیں ہے۔ Custom کے تحت محفوظ قوانین رکھے جاتے ہیں لیکن استعمال نہیں کیے جاتے۔",
         "blockingSuffix": "، حجب کر رہی",
         "disabledSuffix": "، غیر فعال شدہ",
-        "piiRedaction": "PII ردعمل ({{target}})"
+        "piiRedaction": "PII ردعمل ({{target}})",
+        "none": "کوئی پروفائل نہیں",
+        "noneHint": "اس روٹر پر کوئی گارڈریل اور کوئی PII پالیسی لاگو نہیں ہے۔ Custom کے تحت محفوظ قوانین رکھے جاتے ہیں لیکن استعمال نہیں کیے جاتے۔"
       },
       "effective": {
         "title": "Applies on this router",
@@ -1875,54 +1975,23 @@
         "noProfileAvailable": "کوئی سیکیورٹی پروفائل دستیاب نہیں۔ Profiles صفحے سے ایک بنائیں۔"
       }
     },
-    "test": {
-      "defaultSystemMessage": "آپ ایک مددگار AI دستیاب ہیں۔",
-      "errors": {
-        "unknown": "نامعلوم خرابی واقع ہوئی",
-        "onlyImages": "فی الحال نظر کے ماڈلز کے لیے صرف تصویر کی منسلکیاں سپورٹ شدہ ہیں۔"
-      },
-      "title": "ٹیسٹ چیٹ",
-      "subtitle": "روٹنگ گیٹ وے کے ذریعے ٹیسٹ درخواستیں بھیجیں۔",
-      "routerToken": "روٹر ٹوکن:",
-      "hideToken": "ٹوکن چھپائیں",
-      "showToken": "ٹوکن دکھائیں",
-      "recognizedToken": "شناخت شدہ ٹوکن",
-      "unrecognizedToken": "غیر شناخت شدہ ٹوکن",
-      "noMessages": "ابھی کوئی پیغامات نہیں۔",
-      "enterTokenHint": "پیغام بھیجنے کے لیے براہ کرم اوپر روٹر ٹوکن درج کریں۔",
-      "typeMessageHint": "ٹیسٹ شروع کرنے کے لیے نیچے ایک پیغام درج کریں۔",
-      "reasoning": "استدلال",
-      "attachedAlt": "منسلک",
-      "attachmentAlt": "منسلکی",
-      "attachImage": "تصویر منسلک کریں",
-      "typeMessagePlaceholder": "ایک پیغام درج کریں...",
-      "stopGeneration": "نسل بند کریں",
-      "sendEnter": "بھیجیں (Enter)",
-      "debugLog": "ڈیبگ لاگ",
-      "clear": "صاف کریں",
-      "noRequestSent": "ابھی کوئی درخواست نہیں بھیجی گئی۔",
-      "turnTraceLog": "موڑ #{{turn}} نشان لاگ · {{count}} واقعہ",
-      "turnTraceLog_other": "موڑ #{{turn}} نشان لاگ · {{count}} واقعات"
-    },
     "profileDraft": {
       "pendingCustom": "غیر محفوظ تبدیلی: یہ روٹر اپنی کسٹم ترتیبات استعمال کرے گا۔ کچھ بھی لاگو نہیں ہوتا جب تک کہ آپ اسے محفوظ نہ کریں۔",
-      "pendingNone": "غیر محفوظ تبدیلی: یہ روٹر کوئی پروفائل استعمال نہیں کرے گا۔ آپ کے محفوظ کرنے تک کچھ بھی لاگو نہیں ہوتا۔",
       "pendingProfile": "غیر محفوظ تبدیلی: یہ روٹر پروفائل “{{label}}” استعمال کرے گا۔ کچھ بھی لاگو نہیں ہوتا جب تک کہ آپ اسے محفوظ نہ کریں۔",
       "discard": "تبدیلی کو رد کریں",
       "startFromAria": "کسٹم ترتیبات کو ایک پروفائل سے شروع کریں",
       "startFromPlaceholder": "کسی پروفائل سے شروع کریں…",
       "startFromButton": "کسٹم میں کاپی کریں",
       "replaceConfirm": "یہ موجودہ ایڈیٹر میں موجود کسٹم ترتیبات کو پروفائل کی ایک کاپی سے بدل دیتا ہے۔ صرف جب آپ محفوظ کریں گے محفوظ شدہ ترتیبات بدلیں گی۔",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "غیر محفوظ تبدیلی: یہ روٹر کوئی پروفائل استعمال نہیں کرے گا۔ آپ کے محفوظ کرنے تک کچھ بھی لاگو نہیں ہوتا۔"
     },
     "compactor": {
       "title": "Compactor",
       "description": "ماڈل کے منتخب کردہ ہر کوشش کے لئے درخواست کو سیاق و سباق کی ونڈو میں فٹ کرتا ہے۔ راؤٹنگ کے بعد چلتا ہے، آپٹمائزرز سے الگ۔",
       "noPermission": "آپ کو کمپیکٹر دیکھنے کی اجازت نہیں ہے۔",
-      "off": "کمپیکٹر بند",
       "offHint": "درخواستیں جتنی ہیں ویسی بھیجی جائیں گی۔ اسے فعال کریں تاکہ وہ درخواستیں کمپیکٹ کر سکے جو منتخب کردہ ماڈل کی سیاق و سباق کی ونڈو میں فٹ نہیں ہوتیں۔",
       "enable": "کمپیکٹر کو فعال کریں",
-      "turnOff": "بند کریں",
       "contextCheck": {
         "label": "سیاق و سباق کی جانچ",
         "hint": "اس امیدوار کو چھوڑ دیں جس کی ونڈو درخواست کو نہیں رکھ سکتی (کوئی فراہم کنندہ کال نہیں)"
@@ -1951,7 +2020,10 @@
         "keep": "آخری رکھیں",
         "keepAuto": "auto",
         "remove": "Remove {{label}}",
-        "add": "+ پالیسی شامل کریں"
+        "add": "+ پالیسی شامل کریں",
+        "on": "On",
+        "off": "Off",
+        "keepHint": "Recent items left untouched. Default: automatic."
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1961,6 +2033,48 @@
         "saveFailed": "کمپیکٹر محفوظ کرنے میں خرابی",
         "targetRange": "ہدف 10 سے 100 کے درمیان پورا عدد ہونا چاہیے۔",
         "summaryModelRequired": "خلاصہ ماڈل منتخب کریں: LLM خلاصہ پالیسی فعال ہے۔"
+      },
+      "sections": {
+        "check": {
+          "title": "Request check",
+          "note": "Runs before any compaction, on every attempt."
+        },
+        "when": {
+          "title": "When and how much",
+          "note": "Decides when the policies below run and how small the request must get."
+        }
+      },
+      "modeHints": {
+        "never": "Policies never run.",
+        "if-needed": "Policies run only when the request does not fit the window.",
+        "over-threshold": "Policies run when the request goes over the target.",
+        "always": "Policies run on every request."
+      },
+      "modeDefault": "Default: Only if needed.",
+      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
+      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
+      "classHints": {
+        "lossless": "No information is lost.",
+        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
+        "lossy": "Information is lost for good."
+      },
+      "policy": {
+        "clear-tool-results": {
+          "label": "Clear tool results",
+          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+        },
+        "condense": {
+          "label": "Condense",
+          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+        },
+        "llm-summary": {
+          "label": "LLM summary",
+          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+        },
+        "truncate-oldest": {
+          "label": "Truncate oldest",
+          "description": "Drops the oldest turns until the request fits the target."
+        }
       }
     },
     "effective": {
@@ -1973,10 +2087,6 @@
       "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "You don't have permission to view the response rewrite.",
-      "off": "Rewrite off",
-      "offHint": "Answers are delivered as they are: no extra call, no extra cost.",
-      "enable": "Enable rewrite",
-      "turnOff": "Turn off",
       "model": "Rewrite model",
       "noModel": "Choose a model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
@@ -2004,7 +2114,43 @@
         "saveFailed": "Error saving rewrite",
         "modelRequired": "Pick a rewrite model.",
         "invalidNumber": "Enter a positive number."
+      },
+      "defaultValue": "Default: {{value}}.",
+      "intensityHint": "How much the wording changes.",
+      "timeoutHint": "Time allowed for one rewrite; over it the original is delivered.",
+      "maxInputHint": "Longer answers are delivered as they are.",
+      "maxOutputHint": "A longer rewrite is discarded and the original is delivered.",
+      "streamMaxCharsHint": "Answer text held before the rewrite starts.",
+      "streamTimeoutHint": "Over it, the original is delivered.",
+      "policies": {
+        "title": "Policies",
+        "on": "on",
+        "off": "off",
+        "answer": {
+          "title": "Rewrite the answer",
+          "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits",
+          "subtitle": "What is rewritten and for how long."
+        },
+        "streaming": {
+          "title": "Streaming",
+          "subtitle": "How answers are held when the client asks for streaming."
+        },
+        "cost": {
+          "title": "Cost",
+          "subtitle": "Spending limit for the rewrite call."
+        }
       }
+    },
+    "callConfig": {
+      "save": "کال کی ترتیب محفوظ کریں",
+      "saving": "محفوظ کیا جا رہا ہے...",
+      "saved": "محفوظ ہو گیا",
+      "saveFailed": "کال کی ترتیب محفوظ کرنے میں ناکام"
     }
   },
   "connections": {
@@ -2021,13 +2167,6 @@
         "loadFailed": "کنکشنز لوڈ کرنے میں ناکام",
         "deleteFailed": "کنکشن حذف کرنے میں ناکام"
       },
-      "columns": {
-        "label": "لیبل",
-        "provider": "فراہم کنندہ",
-        "endpoint": "اختتام",
-        "status": "حالت",
-        "models": "Models"
-      },
       "status": {
         "enabled": "فعال شدہ",
         "disabled": "غیر فعال شدہ"
@@ -2037,24 +2176,38 @@
         "edit": "ترمیم کریں",
         "remove": "ہٹائیں",
         "sync": "کیٹلاگ سے ماڈلز ہم آہنگ کریں",
-        "syncOff": "اس کنکشن کے لیے کیٹلاگ ہم آہنگی بند ہے۔ کنکشن کی ترتیبات میں اسے فعال کریں۔"
+        "syncOff": "اس کنکشن کے لیے کیٹلاگ ہم آہنگی بند ہے۔ کنکشن کی ترتیبات میں اسے فعال کریں۔",
+        "disable": "کنکشن بند کریں",
+        "enable": "کنکشن فعال کریں",
+        "disableHint": "اس فراہم کنندہ کے کنکشن کو بند کر دیتا ہے: اس کے تمام ماڈلز روٹنگ اور عملدرآمد چھوڑ دیتے ہیں۔ کچھ نہیں حذف کیا جاتا؛ آپ اسے دوبارہ فعال کر سکتے ہیں۔",
+        "enableHint": "اس کنکشن کو دوبارہ فعال کرتا ہے: اس کے فعال ماڈلز روٹنگ پر واپس آ جاتے ہیں۔"
       },
       "counts": {
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "فعال: {{count}}",
+        "enabled_other": "فعال: {{count}}",
+        "newToEnable": "فعال کرنے کے لیے نئے: {{count}}",
+        "newToEnable_other": "فعال کرنے کے لیے نئے: {{count}}"
       },
       "sync": {
         "done": "{{label}} ہم آہنگ ہوا: {{added}} شامل کیے گئے، {{unavailable}} دستیاب نہیں، {{restored}} بحال، {{skipped}} چھوڑ دیے گئے۔",
         "catalogUnavailable": "{{label}}: کیٹلاگ اس وقت دستیاب نہیں، کوئی تبدیلی نہیں ہوئی۔",
         "failed": "کیٹلاگ ہم آہنگی ناکام ہوگئی"
+      },
+      "disableConfirm": "کنکشن \"{{label}}\" کو بند کریں؟ اس کے تمام ماڈلز روٹرز اور گیٹ وے کے ذریعے استعمال ہونا بند ہو جائیں گے یہاں تک کہ آپ اسے دوبارہ فعال کریں۔ ماڈلز، اسناد اور ترتیبات محفوظ ہیں۔ جن روٹرز کے پاس کوئی دوسرا امیدوار نہیں ہوگا وہ غلطی کے ساتھ جواب دیں گے۔",
+      "columns": {
+        "modelsHint": "کل ماڈلز، کتنے فعال ہیں اور کتنے نئے فعال ہونے کے منتظر ہیں۔",
+        "usageHint": "موجودہ مہینے کے آغاز سے اس کنکشن کے ماڈلز کو موصول درخواستیں۔"
       }
     },
     "form": {
       "backToConnections": "کنکشنز پر واپس",
       "editTitle": "کنکشن ترمیم کریں",
       "addTitle": "کنکشن شامل کریں",
+      "createNoPermission": "آپ کا کردار کنکشن نہیں بنا سکتا (connections:manage درکار ہے)۔",
       "enabled": "فعال شدہ",
       "editSubtitle": "فراہم کنندہ اکاؤنٹ سیٹنگز اپ ڈیٹ کریں",
       "addSubtitle": "نیا فراہم کنندہ اکاؤنٹ رجسٹر کریں",
@@ -2098,25 +2251,47 @@
         "hint": "فراہم کنندہ کے کیٹلاگ ماڈلز کو اس کنکشن میں شامل کرتا ہے، غیر فعال۔ جنہیں آپ روٹ کرنا چاہتے ہیں انہیں فعال کریں۔"
       },
       "quota": {
-        "title": "Real quota",
-        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
-        "header": "Read the provider's limit headers",
-        "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
-        "headerMaxAge": "Header reading valid for (seconds)",
-        "headerMaxAgePlaceholder": "Until the provider's reset",
-        "declared": "Declared windows",
-        "declaredEmpty": "No window declared.",
-        "window": "Window",
-        "unit": "Unit",
-        "unit_percent": "Percent used",
-        "unit_units": "Units",
-        "used": "Used",
-        "limit": "Limit",
-        "limitRequired": "The limit is required for units.",
-        "resetsAt": "Resets at (UTC, optional)",
-        "declaredAt": "Read at {{at}} UTC",
-        "remove": "Remove",
-        "add": "Add a window"
+        "title": "حقیقی کوٹہ",
+        "desc": "جہاں Routerly اس اکاؤنٹ کی باقی ماندہ کوٹہ پڑھتا ہے، ترتیب کے لحاظ سے: فراہم کنندہ کی حد کے ہیڈرز، پھر وہ قدر جو آپ نے بیان کی ہے، پھر Routerly کی اپنی پیمائش۔ غیر استعمال شدہ ذرائع میں کوئی فرق نہیں پڑتا.",
+        "header": "فراہم کنندہ کی حد کے ہیڈرز پڑھیں",
+        "headerHint": "ہر جواب سے ماخوذ، چاہے اسٹریمینگ ہو یا نہ ہو۔ فراہم کنندہ کو اضافی کالز نہ کریں.",
+        "headerMaxAge": "ہیڈر پڑھنا (سیکنڈز) کے لیے درست ہے",
+        "headerMaxAgePlaceholder": "فراہم کنندہ کی ری سیٹ تک",
+        "declared": "اعلان کردہ ونڈوز",
+        "declaredEmpty": "کوئی ونڈو اعلان نہیں کی گئی۔",
+        "window": "ونڈو",
+        "unit": "یونٹ",
+        "unit_percent": "استعمال شدہ %",
+        "unit_units": "یونٹس",
+        "used": "استعمال شدہ",
+        "limit": "حد",
+        "limitRequired": "یونٹس کے لیے حد درکار ہے۔",
+        "resetsAt": "ری سیٹ ہوتی ہے (UTC، اختیاری)",
+        "declaredAt": "{{at}} UTC پر پڑھا گیا",
+        "remove": "حذف کریں",
+        "add": "ایک ونڈو شامل کریں",
+        "live": {
+          "title": "موجودہ پیمائشیں",
+          "desc": "اب ہر ونڈو کے لیے Routerly اس وقت کیا استعمال کرتا ہے، اوپر ذرائع کے بعد۔ فرسودہ قدر کا مطلب ہے کہ ترجیحی ذریعہ ختم ہو چکا تھا اور اگلا جواب دے دیا۔",
+          "loading": "قرأتیں لوڈ ہو رہی ہیں...",
+          "error": "قرأتیں لوڈ نہیں ہو سکیں۔",
+          "empty": "فی الوقت کوئی ونڈو معلوم نہیں: حد کے ہیڈرز نظر نہیں آئے، کوئی اعلان نہیں کیا گیا، اور فراہم کنندہ ونڈو کے ساتھ کوئی ماڈل حد نہیں۔",
+          "window": "ونڈو",
+          "usage": "استعمال شدہ / حد",
+          "remaining": "باقی",
+          "resets": "ری سیٹس",
+          "source": "ذرائع",
+          "stale": "فرسودہ",
+          "unit_percent": "%",
+          "unit_requests": "درخواستیں",
+          "unit_tokens": "ٹوکنز",
+          "unit_usd": "USD",
+          "unit_units": "یونٹس",
+          "origin_provider": "فراہم کنندہ",
+          "origin_header": "جواب کا ہیڈر",
+          "origin_declared": "اعلان شدہ",
+          "origin_measured": "Routerly کی طرف سے ماپا گیا"
+        }
       }
     },
     "tree": {
@@ -2400,7 +2575,7 @@
     },
     "page": {
       "title": "ماڈلز",
-      "subtitle": "Routerly کے ساتھ رجسٹرڈ LLM فراہم کنندگان",
+      "subtitle": "Select models from any provider and change them together. Add, edit, clone and delete a single model from its provider page.",
       "noPermission": "آپ کو ماڈلز دیکھنے کی اجازت نہیں ہے۔",
       "tabs": {
         "models": "ماڈلز",
@@ -2507,9 +2682,9 @@
           "removed": "removed",
           "deprecated": "deprecated"
         },
-        "usedBy": "استعمال کنندہ: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "استعمال کنندہ: {{routers}}"
       },
       "state": {
         "enable": "Enable",
@@ -2710,6 +2885,17 @@
     "connectCard": {
       "title": "کلائنٹ منسلک کریں",
       "desc": "Claude Code, Codex, Cursor اور {{count}} زیادہ کو اس گیٹ وے پر اشارہ کریں۔"
+    },
+    "empty": {
+      "title": "Routerly نے ابھی تک کوئی درخواستیں سنبھالی نہیں ہیں",
+      "desc": "جب کوئی کلائنٹ کسی router کو درخواستیں بھیجے گا تو آپ یہاں اخراجات، ٹوکن، بچت، اعتماد اور سب سے زیادہ استعمال شدہ ماڈلز دیکھیں گے.",
+      "noProvider": "سب سے پہلے، ایک فراہم کنندہ شامل کریں.",
+      "noModels": "سب سے پہلے، وہ ماڈلز شامل کریں جن کی جانب آپ درخواستیں بھیجنا چاہتے ہیں.",
+      "noRouter": "سب سے پہلے، ایک router بنائیں.",
+      "ready": "اس صفحے کو بھرنے کے لیے ایک ٹیسٹ درخواست بھیجیں.",
+      "addProvider": "فراہم کنندہ شامل کریں",
+      "addModels": "ماڈلز شامل کریں",
+      "createRouter": "ایک router بنائیں"
     }
   },
   "login": {
@@ -2729,6 +2915,18 @@
       "verify": "تصدیق کریں",
       "useAuthenticatorInstead": "بجائے اس کے authenticator ایپ استعمال کریں",
       "useBackupInstead": "بجائے اس کے بیک اپ کوڈ استعمال کریں"
+    },
+    "sso": {
+      "button": "سنگل سائن آن کے ساتھ سائن اِن کریں",
+      "or": "یا",
+      "failed": "سنگل سائن آن ناکام ہو گیا",
+      "errors": {
+        "sso_unreachable": "شناختی فراہم کنندہ جواب نہیں دے رہا۔ چند منٹ بعد دوبارہ کوشش کریں یا اپنے ایڈمنسٹریٹر سے رابطہ کریں۔",
+        "sso_no_group": "آپ کے شناختی فراہم کنندہ کے گروپس کسی کردار سے میپ نہیں ہیں۔ اپنے ایڈمنسٹریٹر سے رسائی دینے کو کہیں۔",
+        "sso_disabled": "سنگل سائن آن فعال نہیں ہے۔",
+        "sso_reauth_required": "آپ کا سنگل سائن آن سیشن ختم ہو گیا ہے۔ اپنے شناختی فراہم کنندہ کے ذریعے دوبارہ سائن اِن کریں۔",
+        "account_suspended": "یہ اکاؤنٹ معطل ہے: اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ اپنے ایڈمنسٹریٹر سے پوچھیں۔"
+      }
     }
   },
   "setup": {
@@ -2877,28 +3075,8 @@
         "bestCostPerformance": "بہترین لاگت کارکردگی",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} زیادہ ماڈل دکھائیں",
-      "showMoreModels_other": "{{count}} زیادہ ماڈلز دکھائیں",
-      "showFewerModels": "کم ماڈلز دکھائیں",
       "recentCalls": {
         "title": "حالیہ کالیں",
-        "empty": "اس مدت کے لیے کوئی استعمال ریکارڈز نہیں۔",
-        "pending": "Pending",
-        "columns": {
-          "time": "وقت",
-          "router": "روٹر",
-          "model": "ماڈل",
-          "type": "قسم",
-          "caller": "کال کار",
-          "in": "اندر",
-          "out": "باہر",
-          "cost": "لاگت",
-          "latency": "لیٹنسی",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "حالت",
-          "callConfig": "کال کنفیگریشن"
-        },
         "pendingFallbacks": "Then: {{models}}",
         "pendingSummaryCached": "Compactor summary from cache",
         "pendingSummaryComputed": "Compactor summary computed"
@@ -2908,10 +3086,6 @@
         "next": "اگلا",
         "pageOf": "صفحہ {{page}} میں {{totalPages}}",
         "totalRecords": "({{count}} کل ریکارڈز)"
-      },
-      "tabs": {
-        "calls": "Calls",
-        "timeline": "Timeline"
       }
     },
     "record": {
@@ -2924,6 +3098,7 @@
       },
       "sections": {
         "identity": "شناخت",
+        "tokensUnknown": "دستیاب نہیں",
         "tokensAndCost": "ٹوکنز اور لاگت",
         "performanceAndOutcome": "کارکردگی اور نتیجہ",
         "traceLog": "نشان لاگ",
@@ -2995,18 +3170,11 @@
       "timeout": "Timeout",
       "budget_exceeded": "بجٹ سے تجاوز ہو گیا"
     },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
-    },
     "list": {
       "title": "Requests",
       "empty": "کوئی درخواستیں ان فلٹرز سے مطابقت نہیں رکھتیں۔",
       "loadFailedPrefix": "ٹائم لائن لوڈ کرنے میں ناکامی:",
       "retry": "Retry",
-      "expand": "ایونٹس دکھائیں",
-      "collapse": "ایونٹس چھپائیں",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3023,14 +3191,27 @@
       "final": "Final",
       "ttft": "TTFT {{ms}}",
       "tokens": "{{in}} ان / {{out}} آؤٹ",
-      "blockedBy": "{{rule}} کی جانب سے بلاک کیا گیا",
-      "openRecord": "استعمال کی ریکارڈ کھولیں"
+      "blockedBy": "{{rule}} کی جانب سے بلاک کیا گیا"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "صفحہ {{page}} از {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} درخواستیں"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "Requests still being served appear first and update as each step happens.",
+      "inProgress": "In progress",
+      "detail": "Details",
+      "noSteps": "No steps recorded yet.",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "Attempt {{n}} sent",
+        "streaming": "Attempt {{n}} answering",
+        "retrying": "Trying the next model",
+        "completing": "Completing",
+        "guardrail": "Checking guardrails",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -3047,6 +3228,10 @@
       "placeholder": "sk-rt-...",
       "placeholderB": "A جیسے",
       "unknownToken": "نامعلوم ٹوکن"
+    },
+    "router": {
+      "label": "Router",
+      "pasteToken": "ٹوکن چسپاں کریں"
     },
     "presets": {
       "button": "پریسیٹس",
@@ -3205,7 +3390,11 @@
     "errors": {
       "loadFailed": "صارفین لوڈ کرنے میں ناکام",
       "addFailed": "خرابی"
-    }
+    },
+    "ssoBadge": "سنگل سائن آن",
+    "ssoBadgeHint": "سنگل سائن آن سے بنایا گیا: یہ پاس ورڈ سے سائن اِن نہیں کر سکتا۔",
+    "suspendedBadge": "معطل",
+    "suspendedHint": "اس کے شناختی فراہم کنندہ کے گروپس اب کسی کردار سے مماثل نہیں۔ جب تک یہ میپ شدہ گروپ کے ساتھ دوبارہ سائن اِن نہ کرے، Routerly استعمال نہیں کر سکتا۔"
   },
   "userEdit": {
     "title": "صارف ترمیم کریں",
@@ -3220,7 +3409,9 @@
     "errors": {
       "loadFailed": "صارف لوڈ کرنے میں ناکام",
       "saveFailed": "محفوظ کرنے میں ناکام"
-    }
+    },
+    "ssoManaged": "یہ اکاؤنٹ سنگل سائن آن کے ذریعے منظم ہے۔ ای میل، کردار اور راؤٹرز ہر لاگ اِن پر شناختی فراہم کنندہ کے گروپس کے مطابق ہوتے ہیں؛ گروپ میپنگ سیٹنگز › سیکیورٹی میں تبدیل کریں۔",
+    "suspended": "یہ اکاؤنٹ معطل ہے: آخری سنگل سائن آن لاگ اِن اس لیے مسترد ہوا کہ اس کے گروپس کسی کردار سے مماثل نہیں۔ دکھائے گئے کردار اور راؤٹرز آخری معلوم ہیں۔ اگلے کامیاب سنگل سائن آن لاگ اِن کے بعد یہ دوبارہ کام کرے گا۔"
   },
   "roles": {
     "toolbarTitle": "کرداروں اور اجازتوں کو منظم کریں۔ بنایا ہوا کردار تبدیل نہیں کیے جا سکتے۔",
@@ -3265,7 +3456,12 @@
       "experimentsRead": "تجربات – پڑھیں",
       "experimentsManage": "تجربات – منظم کریں",
       "traceCapture": "ٹریس مواد – فعال اور حذف کریں",
-      "traceRead": "ٹریس مواد – دیکھیں"
+      "traceRead": "ٹریس مواد – دیکھیں",
+      "mcpgwRead": "MCP servers – Read",
+      "mcpgwManage": "MCP servers – Manage",
+      "mcpgwUse": "MCP gateway – Use tools",
+      "spendGroupsRead": "خرچ کے گروپس – دیکھیں",
+      "spendGroupsManage": "خرچ کے گروپس – انتظام کریں"
     },
     "errors": {
       "loadFailed": "کردار لوڈ کرنے میں ناکام",
@@ -3280,8 +3476,16 @@
       "title": "پروفائلز",
       "subtitle": "دوبارہ استعمال شدہ روٹنگ، optimizer اور سیکیورٹی کنفیگریشنز",
       "noPermission": "آپ کے پاس پروفائلز دیکھنے کی اجازت نہیں ہے۔",
-      "newProfile": "نیا {{kind}} پروفائل",
-      "empty": "ابھی کوئی {{kind}} پروفائلز نہیں۔",
+      "newProfile": {
+        "routing": "نیا روٹنگ پروفائل",
+        "optimizer": "نیا Optimizer پروفائل",
+        "security": "نیا سیکیورٹی پروفائل"
+      },
+      "empty": {
+        "routing": "اب تک کوئی روٹنگ پروفائل نہیں ہے۔",
+        "optimizer": "اب تک کوئی Optimizer پروفائل نہیں ہے۔",
+        "security": "اب تک کوئی سیکیورٹی پروفائل نہیں ہے۔"
+      },
       "builtin": "بنایا ہوا",
       "custom": "حسب ضرورت",
       "view": "دیکھیں",
@@ -3303,14 +3507,34 @@
       "errors": {
         "loadFailed": "پروفائلز لوڈ کرنے میں ناکام",
         "deleteFailed": "پروفائل حذف کرنے میں ناکام"
+      },
+      "summary": {
+        "routing": "فعال پالیسیاں: {{n}} · {{selector}}",
+        "optimizer": "فعال اقدامات: {{n}}",
+        "security": "حفاظتی اصول: {{rules}} · PII پالیسیاں: {{pii}}"
       }
+    },
+    "builtinLabels": {
+      "auto": "خودکار",
+      "cheap": "سستا",
+      "fast": "تیز",
+      "coding": "کوڈنگ",
+      "optimizer-safe": "محفوظ",
+      "optimizer-balanced": "متوازن",
+      "optimizer-aggressive": "جارحانہ",
+      "balanced": "متوازن",
+      "offline": "آف لائن"
     },
     "form": {
       "backToProfiles": "پروفائلز پر واپس",
-      "newProfileTitle": "نیا {{kind}} پروفائل",
+      "newProfileTitle": {
+        "routing": "نیا روٹنگ پروفائل",
+        "optimizer": "نیا Optimizer پروفائل",
+        "security": "نیا سیکیورٹی پروفائل"
+      },
       "editProfileTitle": "{{label}} ترمیم کریں",
       "builtinHint": "بنایا ہوا پروفائلز ترمیم نہیں کیے جا سکتے۔ حسب ضرورت کرنے کے لیے ایک کلون کریں۔",
-      "assignHint": "{{article}} {{kind}} پروفائل کسی بھی تعداد میں روٹرز کو تفویض کیا جا سکتا ہے۔",
+      "assignHint": "یہ پروفائل کسی بھی تعداد کے روٹرز کو تفویض کیا جا سکتا ہے۔",
       "noPermission": "آپ کے پاس پروفائلز دیکھنے کی اجازت نہیں ہے۔",
       "label": "لیبل",
       "optimizers": "Optimizers",
@@ -3439,59 +3663,156 @@
   },
   "callConfig": {
     "title": "کال کی ترتیب",
-    "hint": "روٹر کو ہر درخواست کے لئے کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور وضاحت طے کرنے دیں، اس کی اندازہ شدہ پیچیدگی کی بنیاد پر۔ ڈیفالٹ طور پر بند: جب بند ہو، اپ اسٹریم کال میں کوئی تبدیلی نہیں کی جاتی۔",
-    "fromProfileHint": "مقرر کردہ روٹنگ پروفائل کی ترتیب دکھا رہا ہے۔ اسے پروفائل صفحہ پر ترمیم کریں۔",
-    "enable": "کال کی ترتیب کو فعال کریں",
-    "disabled": "کال کی ترتیب بند ہے۔ درخواستیں وہی پیرا میٹرز کے ساتھ فارورڈ کی جاتی ہیں جو کلائنٹ نے بھیجے تھے۔",
+    "fromProfileHint": "تفویض شدہ روٹنگ پروفائل کی ترتیب دکھائی جا رہی ہے۔ اسے پروفائل صفحہ پر ترمیم کریں۔",
+    "enable": "کال کی ترتیب فعال کریں",
+    "disabled": "کال کی ترتیب بند ہے۔ درخواستیں کلائنٹ کے بھیجے ہوئے پیرامیٹرز کے ساتھ فارورڈ کی جاتی ہیں۔",
     "fromProfile": "پروفائل سے",
-    "tierColumn": "Complexity",
-    "unset": "سیٹ نہیں",
-    "clientPolicy": "کلائنٹ کی ویلیو تبدیل کریں برائے",
-    "keep": "کلائنٹ کی قدر برقرار رکھیں",
-    "override": "روٹر کی قدر سے اوور رائیڈ کریں",
-    "mediumFromTokens": "میڈیم (ان پٹ ٹوکنز) سے",
-    "highFromTokens": "ہائی (ان پٹ ٹوکنز) سے",
-    "thresholdsHint": "میڈیم تھریشولڈ سے نیچے اندازہ شدہ ان پٹ ٹوکنز کم پیچیدگی ظاہر کرتے ہیں؛ ہائی تھریشولڈ سے اوپر یہ زیادہ پیچیدگی ہوتی ہے۔ خالی چھوڑ دیں تاکہ ڈیفالٹ (2000 اور 16000) استعمال ہو۔",
-    "hardCapWarning": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز ایک سخت حد ہے: حد سے لمبے جوابات کاٹ دیے جاتے ہیں (finish_reason length / stop_reason max_tokens)۔ Anthropic پر یہ thinking کو بھی محدود کرتی ہے۔",
-    "invalidMax": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز کو {{min}} اور {{max}} کے درمیان ایک عدد ہونا چاہیے۔",
-    "invalidThresholds": "میڈیم تھریشولڈ ہائی تھریشولڈ سے کم ہونا چاہیے۔",
+    "mediumFromTokens": "متوسط سے (ان پٹ ٹوکنز)",
+    "highFromTokens": "زیادہ سے (ان پٹ ٹوکنز)",
+    "thresholdsHint": "تخمینی ان پٹ ٹوکنز جو متوسط حد سے کم ہیں وہ کم پیچیدگی ہیں؛ جو زیادہ حد سے ہیں وہ زیادہ پیچیدہ ہیں۔ ڈیفالٹس کے لیے خالی چھوڑیں (2000 اور 16000).",
+    "hardCapWarning": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز ایک سخت حد ہے: حد سے لمبے جوابات کاٹے جائیں گے (finish_reason length / stop_reason max_tokens). Anthropic پر یہ thinking کو بھی محدود کرتا ہے.",
+    "invalidMax": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز {{min}} اور {{max}} کے درمیان ایک عدد ہونا چاہیے۔",
+    "invalidThresholds": "متوسط حد کو زیادہ حد سے کم ہونا چاہیے۔",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "کم",
+      "medium": "متوسط",
+      "high": "زیادہ"
     },
     "setting": {
-      "effort": "Effort",
+      "effort": "کوشش",
       "maxOutputTokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز",
-      "verbosity": "Verbosity"
+      "verbosity": "تفصیل"
     },
     "reason": {
       "client_kept": "کلائنٹ کی قدر برقرار رکھی گئی",
-      "unsupported": "ماڈل کی جانب سے سپورٹ نہیں کیا گیا",
+      "unsupported": "ماڈل اس کی حمایت نہیں کرتا",
       "invalid": "غلط قدر"
     },
     "trace": {
       "title": "کال کی ترتیب",
-      "tier": "tier",
+      "tier": "درجہ",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "پروفائل"
       },
-      "inputTokens": "ان پٹ ٹوکنز (اندازہ)",
-      "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
+      "inputTokens": "ان پٹ ٹوکنز (تخمینہ)",
+      "tools": "اوزار",
+      "messages": "پیغامات",
+      "thresholds": "حدیں",
+      "desired": "مقرر شدہ",
+      "skipped": "چھوڑ دیا گیا",
       "none": "کوئی ترتیب نہیں",
-      "yes": "yes",
-      "no": "no"
+      "yes": "ہاں",
+      "no": "نہیں",
+      "policyStatus": {
+        "failed": "ناکام",
+        "timeout": "وقت ختم ہو گیا"
+      },
+      "policyWeight": "وزن {{weight}}",
+      "fallback": "کوئی پالیسی جواب نہیں دی: ان پٹ ٹوکن کا درجہ استعمال کیا گیا۔",
+      "outputTokens": "درخواست کردہ آؤٹ پٹ ٹوکنز",
+      "outputThresholds": "آؤٹ پٹ حدیں",
+      "modeValues": "اعلی درجے کا موڈ",
+      "proposal": "تجویز",
+      "adjusted": {
+        "clamped": "حد کے اندر لایا گیا",
+        "rejected": "رد کر دیا گیا",
+        "not_managed": "نظر انداز (انتظام نہیں کیا گیا)"
+      },
+      "valuesCombined": "قدریں پالیسیوں سے یکجا کی گئیں",
+      "warning": {
+        "low_tier_high_effort": "درجہ کم کے ساتھ کوشش زیادہ: لاگو کی گئی ہے، روکی نہیں گئی۔ اعلی درجے کے موڈ کی تجاویز یا درجہ کے کالم چیک کریں۔"
+      },
+      "attemptStatus": {
+        "ok": "جواب دیا",
+        "failed": "ناکام",
+        "timeout": "بہت سست",
+        "skipped": "چھوڑ دیا گیا"
+      },
+      "attempts": "آزمائے گئے ماڈلز"
     },
-    "editProfile": "پروفائل ایڈٹ کریں",
-    "clientPolicyHint": "بند: کلائنٹ کی پہلے سے بھیجی گئی ویلیو برقرار رہتی ہے۔ فعال: روٹر کی ویلیو اسے بدل دیتی ہے۔",
+    "editProfile": "پروفائل میں ترمیم کریں",
     "error": {
-      "invalid_max_output_tokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز {{min}} اور {{max}} کے درمیان ایک عدد صحیح ہونا چاہیے۔",
-      "invalid_thresholds": "درمیانی حد اعلیٰ حد سے کم ہونی چاہیے۔"
+      "invalid_max_output_tokens": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز {{min}} اور {{max}} کے درمیان ایک عدد ہونا چاہیے۔",
+      "invalid_thresholds": "متوسط حد کو زیادہ حد سے کم ہونا چاہیے۔",
+      "duplicate_policy": "ہر پالیسی صرف ایک بار ظاہر ہو سکتی ہے۔",
+      "policy_model_required": "ہر فعال ماڈل پر مبنی پالیسی کے لیے ایک ماڈل منتخب کریں۔",
+      "invalid_policy_timeout": "انتظار کا وقت 500 اور 60000 ملی سیکنڈ کے درمیان ہونا چاہیے۔",
+      "invalid_policy_mode": "اعلی درجے کا موڈ صرف ماڈل پر مبنی پالیسیوں کے لیے دستیاب ہے۔",
+      "invalid_policy_fallback": "ریزرو ماڈلز ایک دوسرے اور مرکزی ماڈل سے مختلف ہونے چاہئیں۔"
+    },
+    "intro": {
+      "what": "کال کی ترتیب یہ فیصلہ کرتی ہے کہ منتخب ماڈل کو کیسے کال کیا جائے: ہر درخواست کے تخمینی سائز کے مطابق کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور تفصیل۔",
+      "notPolicy": "یہ روٹنگ پالیسی نہیں ہے (پالیسییں فیصلہ کرتی ہیں کہ کون سا ماڈل جواب دے) اور یہ خودکار نہیں ہے: جب تک آپ اسے فعال نہ کریں اور نیچے کم از کم ایک سیٹنگ نہ بھریں، یہ کچھ نہیں کرتا۔ یہ بطور ڈیفالٹ بند ہے۔",
+      "when": "اسے استعمال کریں تاکہ چھوٹی درخواستیں سستی اور تیز رہیں، اور بڑی یا اوزار استعمال کرنے والی درخواستوں کو زیادہ جگہ ملے۔"
+    },
+    "howTier": "ہر درخواست کو اس کے تخمینی ان پٹ ٹوکنز کے مطابق ایک درجہ میں رکھا جاتا ہے: کم — {{mediumFromTokens}} سے کم؛ متوسط — {{mediumFromTokens}} سے (یا کوئی بھی اوزار استعمال کرنے والی درخواست)؛ زیادہ — {{highFromTokens}} سے۔ اس درجہ کی ترتیبات کال پر لاگو ہوتی ہیں۔",
+    "tierRange": {},
+    "preview": {
+      "title": "پیش نظارہ",
+      "tokens": "مثالی درخواست کے ان پٹ ٹوکنز",
+      "tokensUnit": "ان پٹ ٹوکنز",
+      "tools": "اوزار کے ساتھ",
+      "invalid": "ٹوکنز کی تعداد درج کریں، 0 یا اس سے زیادہ۔",
+      "result": "{{tokens}} ٹوکنز کی درخواست درجہ {{tier}} میں ہے۔ اسے یوں کال کیا جاتا ہے:",
+      "mechanicalOnly": "پیش نظارہ صرف ٹوکن حدوں کو استعمال کرتا ہے: ماڈل پر مبنی پالیسیوں (دونوں موڈز میں) کے لیے اصل درخواست پڑھی جاتی ہے اور یہاں ان کی نقل نہیں کی جاتی۔ انہیں کھیل کا میدان میں آزمائیں اور استعمال میں چیک کریں۔",
+      "outputTokens": "مثالی درخواست کی طرف سے درخواست کردہ آؤٹ پٹ ٹوکنز",
+      "outputTokensPlaceholder": "اختیاری",
+      "outputTokensUnit": "درخواست کردہ آؤٹ پٹ ٹوکنز"
+    },
+    "warning": {
+      "values_nothing_to_propose": "{{policy}} ایڈوانسڈ موڈ میں ہے مگر کوئی سیٹنگ لاگو نہیں ہے: تجویز کرنے کے لیے کچھ نہیں ہے اور صرف سطح منتخب کرتا ہے۔",
+      "values_single_cap": "{{policy}} ایڈوانسڈ موڈ میں ہے، مگر آؤٹ پٹ کی حد کا آغاز اور اختتام ایک جیسا ہے ({{value}}): ماڈل اسے تبدیل نہیں کر سکتا۔"
+    },
+    "evidence": "یہ دیکھنے کے لیے کہ یہ کام کر رہا ہے، استعمال میں کالز کھولیں: کال کی تفصیل درجہ، ماخذ (Router یا پروفائل) اور لاگو یا چھوڑ دی گئی ترتیبات دکھاتی ہے، اور ٹریس انٹری \"router:call-config\" بتاتی ہے کہ درجہ کیسے طے ہوا۔",
+    "evidenceLink": "اس Router کی کالز کو استعمال میں کھولیں",
+    "policies": {
+      "title": "پیچیدگی کا فیصلہ کرنے والی پالیسیوں",
+      "intro": "روٹنگ پالیسیوں کی طرح، یہ ایک ترتیب شدہ فہرست بناتی ہیں: پہلی کا وزن سب سے زیادہ ہوتا ہے، آخری کا سب سے کم۔ تمام فعال پالیسیوں کو متوازی طور پر چلایا جاتا ہے، پھر ان کے جوابات روٹنگ کے استعمال کردہ وزن دار اسکورنگ سے یکجا کیے جاتے ہیں۔",
+      "type": {
+        "tokens": "ان پٹ ٹوکنز",
+        "llm": "AI جائزہ",
+        "decision": "فیصلہ کن ماڈل"
+      },
+      "hint": {
+        "tokens": "میکینیکل: اندازہ شدہ ان پٹ ٹوکنز کو نیچے دیے گئے دونوں حدوں کے خلاف گنتا ہے۔ فوری، مفت اور ہمیشہ دستیاب بطور محفوظ بنیاد۔",
+        "llm": "ایک AI ماڈل درخواست پڑھ کر اس کی پیچیدگی کا اندازہ لگاتا ہے۔ یہ ہر درخواست پر ایک کال کی قیمت رکھتا ہے، اس لیے تیز اور سستا ماڈل منتخب کریں؛ ناکامی کی صورت میں ریزرو شامل کریں۔",
+        "decision": "ایک فیصلہ کن ماڈل (چیٹ ماڈل نہیں) درخواست کو درجہ بندی کرتا ہے۔ چیٹ ماڈل کے مقابلے میں سستا اور تیز۔"
+      },
+      "timeout": "زیادہ سے زیادہ انتظار (ملی سیکنڈ)",
+      "combine": "کوئی پالیسی جو ناکام ہو یا دیر سے جواب دے اسے خارج کر دیا جاتا ہے: درخواست کبھی ناکام نہیں ہوتی، اور قابل استعمال جواب نہ ہونے پر ان پٹ ٹوکن کا درجہ استعمال کیا جاتا ہے۔",
+      "mode": "اعلی درجے کا موڈ: ماڈل قدریں تجویز کرتا ہے",
+      "modeHint": {
+        "tier": "بند: ماڈل صرف سطح کا انتخاب کرتا ہے، اور لاگو ہونے والی سیٹنگز وہی ہیں جو نیچے آن کی گئی ہیں۔",
+        "values": "فعال: ماڈل آپ کے بھرے ہوئے درجہ کے کالموں میں دی گئی قدروں کی حد کے اندر کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور تفصیل بھی تجویز کرتا ہے۔ تجاویز کو اسی طرح پوزیشن کے مطابق دوسری پالیسیوں کے ساتھ یکجا کیا جاتا ہے، جیسے درجہ۔"
+      },
+      "modeRange": "زیادہ سے زیادہ آؤٹ پٹ ٹوکنز {{min}} اور {{max}} کے درمیان ہوں۔",
+      "models": "ماڈلز (مرکزی اور ریزرو)",
+      "timeoutHint": "یہ قاعدہ کل کتنی دیر انتظار کر سکتا ہے۔ یہ وقت مرکزی ماڈل اور ریزرو ماڈلز کے درمیان مشترک ہوتا ہے۔"
+    },
+    "mediumFromOutputTokens": "متوسط سے (درخواست کردہ آؤٹ پٹ ٹوکنز)",
+    "highFromOutputTokens": "زیادہ سے (درخواست کردہ آؤٹ پٹ ٹوکنز)",
+    "outputThresholdUnused": "استعمال نہیں",
+    "outputThresholdsHint": "اختیاری۔ یہ کلائنٹ کے مانگے گئے آؤٹ پٹ ٹوکنز (زیادہ سے زیادہ ٹوکنز) کو گنتی ہیں: ان پٹ اور آؤٹ پٹ میں سے جو درجہ زیادہ ہو وہ لاگو ہوگا۔ صرف ان پٹ ٹوکنز کو گننے کے لیے خالی چھوڑ دیں۔",
+    "howTierOutput": "کلائنٹ جو آؤٹ پٹ ٹوکنز مانگتا ہے وہ بھی گنے جاتے ہیں ({{rules}} آؤٹ پٹ ٹوکنز)۔ دونوں میں سے جو درجہ زیادہ ہے وہ استعمال کیا جاتا ہے۔",
+    "valuesCombined": "قدریں پالیسیوں سے یکجا کی گئیں",
+    "hint": "روٹر کو ہر درخواست کے لئے کوشش، زیادہ سے زیادہ آؤٹ پٹ ٹوکنز اور وضاحت طے کرنے دیں، اس کی اندازہ شدہ پیچیدگی کی بنیاد پر۔ ڈیفالٹ طور پر بند: جب بند ہو، اپ اسٹریم کال میں کوئی تبدیلی نہیں کی جاتی۔",
+    "apply": {
+      "title": "کیا لاگو کریں",
+      "intro": "تعیین کریں کہ Router ہر کال پر کون سی سیٹنگز لگائے۔ قواعد جو سطح (کم، درمیانہ یا زیادہ) منتخب کرتے ہیں وہ قدر طے کریں گے؛ جو سیٹنگز بند ہوں وہ تبدیل نہیں ہوں گی۔",
+      "setting": "{{setting}} لاگو کریں",
+      "override": "کلائنٹ کی بھیجی گئی قدر کو بدلیں",
+      "hint": {
+        "effort": "کم، درمیانہ یا زیادہ کوشش قواعد کی منتخب سطح کے مطابق ہوگی۔",
+        "maxOutputTokens": "جیسے جیسے سطح کم سے زیادہ ہوتی ہے، حد نیچے دی گئی سب سے کم قدر سے سب سے زیادہ قدر تک جاتی ہے۔",
+        "verbosity": "مختصر، معمولی یا تفصیلی جوابات قواعد کی منتخب سطح کے مطابق ہوں گے۔"
+      },
+      "cap": {
+        "min": "سے (ٹوکنز)",
+        "max": "تک (ٹوکنز)"
+      },
+      "custom": "یہ کنفیگریشن اس ورژن سے قبل سیٹ کیے گئے ہر سطح کے اقدار استعمال کرتی ہے: {{list}}۔ ڈیش بورڈ سے محفوظ کرنے پر یہ خودکار ہو جائیں گی۔",
+      "makeAuto": "خودکار بنائیں"
     }
   },
   "privacy": {
@@ -3525,13 +3846,20 @@
       "reference": "حوالہ",
       "regionPlaceholder": "مثلاً eu، us، eu-west-1",
       "referencePlaceholder": "URL یا نوٹ (کبھی راز نہیں)",
-      "expiresPlaceholder": "ڈیفالٹ: تصدیق کے 365 دن بعد"
+      "expiresPlaceholder": "ڈیفالٹ: تصدیق کے 365 دن بعد",
+      "sourceHint": "Verified: you checked it against the provider's terms or your contract. Operator: your own setting or assertion.",
+      "verifiedAtHint": "The day you checked this claim.",
+      "expiresHint": "Leave empty for the default: valid 365 days after the verified-on date. After that the claim counts as unknown.",
+      "referenceHint": "Where the claim comes from: a URL or a short note. Never a secret.",
+      "expiresDefault": "Default: 365 days after verification."
     },
     "metadata": {
       "hint": "جو فراہم کنندہ اس کنکشن کے لیے وعدہ کرتا ہے۔ ایک غیر سیٹ پراپرٹی نامعلوم ہوتی ہے اور کبھی بھی تقاضا پورا نہیں کرتی۔",
       "inherited": "کنکشن سے وراثت میں ملا: {{value}}",
       "inheritedNone": "کنکشن پر اعلان نہیں کیا گیا (نامعلوم)",
-      "ownHint": "یہاں قدر کا اعلان اس ماڈل کے لیے کنکشن کو اوور رائیڈ کرتا ہے۔"
+      "ownHint": "یہاں قدر کا اعلان اس ماڈل کے لیے کنکشن کو اوور رائیڈ کرتا ہے۔",
+      "usedBy": "These claims are checked against the privacy requirements of each router that uses this model (router, Routing tab). Without a declared claim the model is excluded whenever a router requires it.",
+      "inheritedOverride": "Overrides the connection ({{value}})"
     },
     "errors": {
       "invalid": "محفوظ کرنے سے پہلے رازداری کے میٹا ڈیٹا کی غلطیاں درست کریں۔",
@@ -3560,7 +3888,8 @@
       "none": "کوئی شرط نہیں: ہر منزل اہل ہے۔",
       "fromProfile": "پروفائل سے",
       "fromProfileHint": "متعلقہ پروفائل \"{{label}}\" یہ شرائط شامل کرتا ہے۔ یہ روٹر کی اپنی شرائط کے ساتھ ضم ہوتے ہیں: سخت ترین ملاپ لاگو ہوتا ہے۔",
-      "mergeNote": "روٹر اور اس کی متعلقہ پروفائل کی شرائط ضم کی گئی ہیں؛ سخت ترین لاگو ہوتا ہے۔"
+      "mergeNote": "روٹر اور اس کی متعلقہ پروفائل کی شرائط ضم کی گئی ہیں؛ سخت ترین لاگو ہوتا ہے۔",
+      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
     },
     "eligibility": {
       "title": "منزل کی اہلیت",
@@ -3582,9 +3911,17 @@
         "candidate": "امیدوار",
         "routing-llm": "راؤٹنگ LLM",
         "guardrail": "گارڈریل",
-        "semantic-intent": "معنوی ارادہ"
+        "semantic-intent": "معنوی ارادہ",
+        "call-config": "کال کی ترتیب"
       },
-      "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔"
+      "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",
+      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
+      "blockingTitle": "No destination is eligible.",
+      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
+      "summary": "{{eligible}} of {{total}} destinations receive requests.",
+      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "fix": "Fix",
+      "declare": "Declare claims"
     },
     "reason": {
       "retention_unknown": "حفاظت نامعلوم",
@@ -3610,6 +3947,16 @@
       "excluded": "اخراج شدہ",
       "none": "کوئی نہیں",
       "call": "کال"
+    },
+    "effects": {
+      "title": "Effect on routers",
+      "hint": "Routers with privacy requirements and how they judge this declaration (saved version).",
+      "none": "No router has privacy requirements yet. Set them in the router's Routing tab.",
+      "notUsed": "Not used by any router with requirements.",
+      "eligible": "satisfies the requirements",
+      "excluded": "is excluded",
+      "open": "Open Routing tab",
+      "loadFailed": "Could not load the effect on routers."
     }
   },
   "permissionPicker": {
@@ -3626,5 +3973,133 @@
   },
   "decision": {
     "egressNotice": "یہ فراہم کنندہ مواد کے بارے میں سوالات کے جواب دیتا ہے، اس لیے ایک فنکشن جو اسے بھیجی گئی درخواستوں اور جوابات کا متن اس تیسرے فریق کے ساتھ شیئر کیا جاتا ہے۔ اسے صرف اس صورت میں استعمال کریں جب آپ کی ڈیٹا پالیسی اجازت دے۔"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
+    "add": "Add MCP server",
+    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
+    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
+    "noPermission": "You do not have permission to see MCP servers.",
+    "edit": "Edit",
+    "view": "دیکھیں",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
+    "toolsOn": "{{on}} of {{total}} on",
+    "notDiscovered": "Tools not discovered yet",
+    "noLimit": "No limit",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
+      "tools": "Tools",
+      "limit": "Calls limit"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP servers.",
+      "saveFailed": "Could not save the MCP server.",
+      "deleteFailed": "Could not remove the MCP server.",
+      "discoverFailed": "The server could not be reached."
+    },
+    "form": {
+      "titleNew": "Add MCP server",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "url": "URL (Streamable HTTP)",
+      "allowPrivate": "Allow private network",
+      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
+      "headers": "Headers sent to the server",
+      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "headerStored": "Stored – leave empty to keep",
+      "addHeader": "Add header",
+      "timeout": "Timeout (seconds)",
+      "limits": "Calls limit",
+      "enabled": "Server on",
+      "tools": "Tools",
+      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
+      "discover": "Discover tools",
+      "discovering": "Asking the server…",
+      "noTools": "The server offers no tools.",
+      "toolAccess": "Access to {{name}}",
+      "missingUpstream": "no longer offered by the server",
+      "back": "MCP سرورز پر واپس جائیں"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "خرچ کے گروپس",
+      "subtitle": "ایک چھت کئی روٹرز کے لیے: تنظیم > ٹیم",
+      "noPermission": "آپ کو خرچ کے گروپس دیکھنے کی اجازت نہیں ہے۔",
+      "count": "{{count}} خرچ گروپ",
+      "count_other": "{{count}} خرچ گروپس",
+      "newGroup": "نیا خرچ گروپ",
+      "empty": "ابھی کوئی خرچ گروپ نہیں۔ کئی روٹرز کے خرچ کو ایک ساتھ محدود کرنے کے لیے ایک بنائیں۔",
+      "columns": {
+        "name": "گروپ",
+        "routers": "Routers",
+        "limits": "حدود"
+      },
+      "noRouters": "کوئی روٹر نہیں",
+      "noLimits": "کوئی حد نہیں: یہ گروپ کچھ بھی نہیں روکتا",
+      "used": "استعمال شدہ: {{used}}",
+      "reached": "حد پوری ہو گئی",
+      "edit": "ترمیم کریں",
+      "delete": "حذف کریں",
+      "deleteConfirm": "خرچ گروپ \"{{name}}\" حذف کریں؟ اس کے روٹرز اب اس سے محدود نہیں رہیں گے۔",
+      "deleteConfirmChildren": "خرچ گروپ \"{{name}}\" حذف کریں؟ اس کے روٹرز اب اس سے محدود نہیں رہیں گے، اور اس کے ذیلی گروپس اوپر والے گروپ میں جائیں گے۔",
+      "intro": {
+        "title": "خرچ کے گروپس کا مقصد کیا ہے",
+        "body": "ایک خرچ گروپ ٹیم کے روٹرز، کسی پراجیکٹ یا API کلید کو ایک مشترکہ حد کے تحت اکٹھا کرتا ہے۔ ان کا خرچ ملا کر شمار کیا جاتا ہے، اور جب گروپ کی حد پوری ہو جائے تو گروپ کے ہر روٹر (اور اس کے ذیلی گروپس کے روٹر) کو ونڈو ری سیٹ ہونے تک مسترد رکھا جاتا ہے۔",
+        "steps": {
+          "create": "ایک گروپ بنائیں اور اسے ایک نام دیں؛ تنظیم کی ساخت کو ٹیم کی صورت میں ماڈل کرنے کے لیے اسے والد گروپ کے تحت رکھیں۔",
+          "assign": "ان routers کو تفویض کریں جن کی درخواستیں گروپ کی طرف شمار ہونی چاہئیں.",
+          "limit": "ایک مدت یا رولنگ ونڈو پر ایک یا زیادہ حدود مقرر کریں (لاگت، درخواستیں یا ٹوکنز).",
+          "watch": "یہاں خرچ دیکھیں اور درخواستوں کو دیکھنے کے لیے <usageLink>استعمال</usageLink> کھولیں؛ مسترد کی گئی درخواست کا سراغ وہ گروپ بتاتا ہے جس نے اسے روکا۔"
+        }
+      },
+      "emptyAction": "پہلا گروپ بنائیں"
+    },
+    "form": {
+      "newTitle": "نیا خرچ گروپ",
+      "editTitle": "خرچ گروپ میں ترمیم کریں",
+      "back": "واپس خرچ گروپس پر",
+      "name": "نام",
+      "nameRequired": "نام لازمی ہے",
+      "notFound": "خرچ گروپ نہیں ملا۔ ہو سکتا ہے کہ اسے حذف کر دیا گیا ہو۔",
+      "noManage": "آپ کو خرچ گروپس بنانے کی اجازت نہیں ہے۔",
+      "description": "تفصیل",
+      "parent": "والدین گروپ",
+      "parentNone": "کوئی نہیں (اوپر لیول)",
+      "parentHint": "والدین کی حدیں اس گروپ کے روٹرز پر بھی لاگو ہوں گی۔",
+      "routers": "Routers",
+      "routersPlaceholder": "روٹرز منتخب کریں…",
+      "routersHint": "ایک روٹر صرف ایک گروپ میں شامل ہو سکتا ہے۔ Orchestrators اور passthrough routers شامل نہیں ہو سکتے۔",
+      "limits": "حدود",
+      "limitsHint": "گروپ کے روٹرز اور اس کے ذیلی گروپس کے کل خرچ (تمام ماڈلز) کی حد مقرر کریں۔ جب کوئی حد پوری ہو جائے، تو ان روٹرز کو روک دیا جائے گا جب تک ونڈو ری سیٹ نہیں ہوتی۔",
+      "save": "محفوظ کریں"
+    },
+    "errors": {
+      "loadFailed": "خرچ گروپس لوڈ کرنے میں ناکامی",
+      "saveFailed": "خرچ گروپ محفوظ کرنے میں ناکامی",
+      "deleteFailed": "خرچ گروپ حذف کرنے میں ناکامی"
+    }
   }
 }

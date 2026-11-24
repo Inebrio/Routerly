@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ConnectionQuota, DeclaredQuotaWindow } from '@routerly/shared';
+import type { ConnectionQuota, DeclaredQuotaWindow, QuotaWindowStatus } from '@routerly/shared';
+import { getConnectionQuota } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 
 const WINDOWS = ['unified-5h', 'unified-7d', 'requests', 'tokens', 'input-tokens'];
@@ -99,6 +100,53 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false }: { valu
         <button type="button" className="btn btn-secondary" onClick={() => setDeclared([...declared, { window: 'unified-5h', unit: 'percent', used: 0, declaredAt: new Date().toISOString() }])}>
           {t('connections.form.quota.add')}
         </button>
+      )}
+    </div>
+  );
+}
+
+const fmt = (n: number) => String(+n.toFixed(4));
+
+/** What Routerly would use right now for each window of a saved connection: value, reset, source and whether it is stale. */
+export function QuotaReadings({ connectionId }: { connectionId: string }) {
+  const { t } = useTranslation();
+  const [windows, setWindows] = React.useState<QuotaWindowStatus[] | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    getConnectionQuota(connectionId).then(r => { if (live) setWindows(r.windows); }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [connectionId]);
+
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div className="form-label" style={{ marginBottom: 4 }}>{t('connections.form.quota.live.title')}</div>
+      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('connections.form.quota.live.desc')}</p>
+      {failed && <div role="alert" style={ERR}>{t('connections.form.quota.live.error')}</div>}
+      {!failed && windows === null && <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('connections.form.quota.live.loading')}</div>}
+      {windows?.length === 0 && <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('connections.form.quota.live.empty')}</div>}
+      {!!windows?.length && (
+        <div className="table-wrap"><table>
+          <thead>
+            <tr>
+              {(['window', 'usage', 'remaining', 'resets', 'source'] as const).map(c => <th key={c}>{t(`connections.form.quota.live.${c}`)}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {windows.map(w => (
+              <tr key={w.window}>
+                <td>{w.window}</td>
+                <td>{fmt(w.used)} / {fmt(w.limit)} {t(`connections.form.quota.live.unit_${w.unit}`)}</td>
+                <td>{fmt(w.remaining)}</td>
+                <td>{w.resetsAt ? w.resetsAt.slice(0, 16).replace('T', ' ') + ' UTC' : '-'}</td>
+                <td>
+                  {t(`connections.form.quota.live.origin_${w.origin}`)}
+                  {w.stale && <span className="badge badge-warning" style={{ marginInlineStart: 6 }}>{t('connections.form.quota.live.stale')}</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
+import { CAPABILITY_KEYS, providersConf } from '@routerly/shared';
 import type { ModelCapabilities, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
@@ -26,6 +27,8 @@ export type ProviderCatalog = Record<string, {
     notes?: string;
     deprecated?: boolean;
     capabilities?: ModelCapabilities;
+    /** Body parameters the model rejects (catalog SCHEMA.md); removed before forwarding. */
+    stripParams?: string[];
     /** URL of the page documenting each capability value. */
     capabilitySources?: Partial<Record<string, string>>;
     pricingTiers?: Array<{
@@ -52,6 +55,10 @@ const BUILTIN_CATALOG: ProviderCatalog = {
       capabilities: { decision: true },
     }],
   },
+  // OmniRoute (ROUT-616): endpoint from the shared providers.json, no models (aliases `auto/*` have no price, the
+  // user picks them from the live /v1/models list). Same reason as typesafe for not being in the remote catalog yet:
+  // 0.6.0 services do not know the provider (publication: ROUT-876).
+  omniroute: { endpoint: providersConf.omniroute.endpoint, models: [] },
 };
 
 // ponytail: models the provider has shut down (requests return 404) but a remote catalog may still list
@@ -61,6 +68,42 @@ const BUILTIN_CATALOG: ProviderCatalog = {
 const SHUT_DOWN_MODELS: Record<string, string[]> = {
   openai: ['gpt-4.1-nano', 'o1'],
 };
+
+const KNOWN_FLAGS: ReadonlySet<string> = new Set([...CAPABILITY_KEYS, 'functionCalling']);
+
+/**
+ * Trust boundary of the remote catalog: keeps only boolean flags the product knows in `capabilities`
+ * and a non-empty string list in `stripParams`; anything else is dropped with a warning.
+ */
+export function sanitizeCatalog(raw: unknown): ProviderCatalog {
+  const catalog = raw as ProviderCatalog;
+  for (const [provider, entry] of Object.entries(catalog ?? {})) {
+    for (const m of entry?.models ?? []) {
+      const where = `[catalog] ${provider}/${m?.id}`;
+      const caps = m.capabilities as unknown;
+      if (caps !== undefined) {
+        if (typeof caps !== 'object' || caps === null || Array.isArray(caps)) {
+          console.warn(`${where}: capabilities ignored (not an object)`);
+          delete m.capabilities;
+        } else {
+          const kept: Record<string, boolean> = {};
+          for (const [k, v] of Object.entries(caps)) {
+            if (KNOWN_FLAGS.has(k) && typeof v === 'boolean') kept[k] = v;
+            else console.warn(`${where}: capability "${k}" dropped (${KNOWN_FLAGS.has(k) ? 'not a boolean' : 'unknown flag'})`);
+          }
+          m.capabilities = kept as ModelCapabilities;
+        }
+      }
+      const sp = m.stripParams as unknown;
+      if (sp !== undefined) {
+        const ok = Array.isArray(sp) && sp.length > 0 && sp.every(x => typeof x === 'string' && x.trim() !== '');
+        if (ok) m.stripParams = (sp as string[]).map(x => x.trim());
+        else { console.warn(`${where}: stripParams ignored (expected a non-empty list of names)`); delete m.stripParams; }
+      }
+    }
+  }
+  return catalog;
+}
 
 const DEFAULT_REPO: ProviderRepo = {
   url: 'https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/',
@@ -219,7 +262,7 @@ class CatalogFetcher {
     }
 
     return {
-      catalog: JSON.parse(text) as ProviderCatalog,
+      catalog: sanitizeCatalog(JSON.parse(text)),
       resolvedFile: filePath,
       changed: true,
       upstreamMeta: { upstreamUpdatedAt, resolvedFile: filePath },

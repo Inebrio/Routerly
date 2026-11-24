@@ -1,11 +1,12 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { ChevronRight, ExternalLink } from 'lucide-react';
-import { type TimelineGroup, type TimelineEvent } from '@routerly/shared';
+import { Link, useSearchParams } from 'react-router-dom';
+import { type TimelineGroup, type TimelineEvent, type InFlightRequest } from '@routerly/shared';
 import { getTimeline, type TimelineResponse } from '../api';
+import { useLiveTraces } from '../hooks/useLiveTraces';
 import { formatCallCost } from '../utils/traceUtils';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
+import { Pagination } from './Pagination';
 
 const PAGE_SIZE = 25;
 
@@ -42,13 +43,13 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
       </span>
       {(ev.inputTokens != null || ev.outputTokens != null) && (
         <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>
-          {t('timeline.event.tokens', { in: ev.inputTokens ?? '—', out: ev.outputTokens ?? '—' })}
+          {ev.tokensUnknown ? `${t('usage.record.fields.totalTokens')}: ${t('usage.record.sections.tokensUnknown')}` : t('timeline.event.tokens', { in: ev.inputTokens ?? '—', out: ev.outputTokens ?? '—' })}
         </span>
       )}
       <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost">{formatCallCost(ev.cost)}</span>
       {ev.recordId && (
-        <Link to={`/dashboard/usage/${ev.recordId}`} title={t('timeline.event.openRecord')} aria-label={t('timeline.event.openRecord')} style={{ display: 'inline-flex', color: 'var(--accent)' }}>
-          <ExternalLink size={14} />
+        <Link to={`/dashboard/usage/${ev.recordId}`} className="btn btn-sm btn-secondary" data-testid="event-detail">
+          {t('timeline.live.detail')}
         </Link>
       )}
       {(ev.blockedBy || ev.errorMessage) && (
@@ -62,19 +63,12 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
   );
 }
 
+/** A request is always open: its calls are the content, not something to dig for. Each call links to its own page. */
 function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | undefined }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-        aria-label={open ? t('timeline.list.collapse') : t('timeline.list.expand')}
-        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
-      >
-        <ChevronRight size={15} style={{ flexShrink: 0, transition: 'transform 0.15s ease', transform: open ? 'rotate(90deg)' : 'none', color: 'var(--text-muted)' }} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
         <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.85rem' }}>{new Date(g.startedAt).toLocaleString()}</span>
         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{routerName ?? (g.routerId ? g.routerId : <span style={mutedStyle}>{t('timeline.list.noRouter')}</span>)}</span>
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
@@ -84,34 +78,78 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{formatCallCost(g.cost)}</span>
-      </button>
-      {open && (
-        <div style={{ marginTop: 10 }}>
-          {g.events.map(ev => <EventRow key={ev.id} ev={ev} />)}
-        </div>
-      )}
+      </div>
+      <div style={{ marginTop: 10 }}>
+        {g.events.map(ev => <EventRow key={ev.id} ev={ev} />)}
+      </div>
+    </div>
+  );
+}
+
+/** What the request is doing now, from the last trace step. Unknown steps read as a generic "working". */
+export function stageOf(f: InFlightRequest): { key: string; n?: number } {
+  if (f.stage === 'model:request') return { key: 'attempt', n: f.attempts };
+  if (f.stage === 'model:success') return { key: 'completing' };
+  if (f.stage === 'model:error' || f.stage === 'router:fallback' || f.stage === 'model:skipped') return { key: 'retrying' };
+  if (f.stage === 'model:thinking' || f.stage === 'content:received') return { key: 'streaming', n: f.attempts };
+  if (f.stage === 'guardrail:evaluated') return { key: 'guardrail' };
+  if (f.stage.startsWith('router:') || f.stage.startsWith('policy:')) return { key: 'routing' };
+  return { key: 'working' };
+}
+
+/** A request being served: its steps live on the request's own page (the same page as a finished call). */
+function InFlightCard({ f, routerName }: { f: InFlightRequest; routerName: string | undefined }) {
+  const { t } = useTranslation();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+  const stage = stageOf(f);
+  const elapsed = Math.max(f.elapsedMs, now - new Date(f.timestamp).getTime());
+  return (
+    <div className="card" data-testid="timeline-inflight" style={{ padding: '12px 16px', marginBottom: 10, borderLeft: '3px solid var(--warning)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
+        <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.85rem' }}>{new Date(f.timestamp).toLocaleString()}</span>
+        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{routerName ?? (f.routerId ? f.routerId : <span style={mutedStyle}>{t('timeline.list.noRouter')}</span>)}</span>
+        <span className="badge badge-warning" data-testid="inflight-badge">{t('timeline.live.inProgress')}</span>
+        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }} data-testid="inflight-stage">{t(`timeline.live.stage.${stage.key}`, { n: stage.n })}</span>
+        {f.modelId && <span className="mono" style={{ fontSize: '0.8rem', wordBreak: 'break-all' }}>{f.modelId}</span>}
+        {f.routing && f.routing.models.length > 1 && <span className="field-hint">{t('usage.page.recentCalls.pendingFallbacks', { models: f.routing.models.filter(m => m !== f.modelId).join(', ') })}</span>}
+        {f.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: f.attempts })}</span>}
+        <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{elapsed} ms</span>
+        <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right', ...mutedStyle }}>—</span>
+        <Link to={`/dashboard/usage/${f.traceId}`} className="btn btn-sm btn-secondary" data-testid="event-detail">{t('timeline.live.detail')}</Link>
+      </div>
     </div>
   );
 }
 
 /** Filters are owned by the Usage page: the Calls and Timeline tabs read the same window. */
-export interface TimelineTabProps {
+export interface CallsListProps {
   dateRange: DateRange;
   routerIds: string[];
+  modelIds: string[];
   tokenIds: string[];
   sessionId: string;
   endUserId: string;
+  requestType: string;
+  tag: string;
   kind: string;
   outcome: string;
   routerNames: Record<string, string>;
   /** Bumped by the page header's refresh button. */
+  /** Follow the traffic as it happens (the page's Live switch). */
+  live: boolean;
   refreshKey: number;
 }
 
-export function TimelineTab({ dateRange, routerIds, tokenIds, sessionId, endUserId, kind, outcome, routerNames, refreshKey }: TimelineTabProps) {
+export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome, routerNames, live, refreshKey }: CallsListProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<TimelineResponse | null>(null);
-  const [page, setPage] = useState(1);
+  // The page is in the URL: "Back" from a call's page returns to the page of the list it left.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+  const setPage = useCallback((n: number): void => {
+    setSearchParams(prev => { if (n > 1) prev.set('page', String(n)); else prev.delete('page'); return prev; }, { replace: true });
+  }, [setSearchParams]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -122,19 +160,30 @@ export function TimelineTab({ dateRange, routerIds, tokenIds, sessionId, endUser
     if (recent) { const fresh = recent.range(); from = fresh.from; to = fresh.to; }
     return getTimeline({
       ...(from ? { from } : {}), ...(to ? { to } : {}),
-      routerIds, tokenIds, sessionId: sessionId.trim(), endUserId: endUserId.trim(), kind, outcome,
+      routerIds, modelIds, tokenIds, sessionId: sessionId.trim(), endUserId: endUserId.trim(), requestType, tag: tag.trim(), kind, outcome,
       page, pageSize: PAGE_SIZE,
     })
       .then(d => { setData(d); setError(null); })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
-  }, [dateRange, routerIds, tokenIds, sessionId, endUserId, kind, outcome, page]);
+  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome, page]);
 
   useEffect(() => {
     setLoading(true);
     load().finally(() => setLoading(false));
   }, [load, refreshKey]);
 
-  useEffect(() => { setPage(1); }, [dateRange, routerIds, tokenIds, sessionId, endUserId, kind, outcome]);
+  // A changed filter starts from page 1; the first run keeps the page the URL came with.
+  // Keyed on the filter values: setSearchParams changes identity with every page change, so it must not trigger the reset.
+  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome]);
+  const lastFilterKey = useRef(filterKey);
+  useEffect(() => {
+    if (lastFilterKey.current === filterKey) return;
+    lastFilterKey.current = filterKey;
+    setPage(1);
+  }, [filterKey, setPage]);
+
+  // Live (page 1 only: older pages do not move). Refreshing never shows the spinner and never remounts a card.
+  useLiveTraces(page === 1 && live, load);
 
   if (loading && !data) return <div className="loading-center"><div className="spinner" /></div>;
   if (error) {
@@ -148,39 +197,18 @@ export function TimelineTab({ dateRange, routerIds, tokenIds, sessionId, endUser
   if (!data) return null;
   return (
     <>
-      <div className="stats-grid" style={{ marginBottom: 20 }}>
-        <div className="stat-card">
-          <div className="stat-label">{t('timeline.summary.requests')}</div>
-          <div className="stat-value">{data.totals.groups}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-label">{t('timeline.summary.events')}</div>
-          <div className="stat-value">{data.totals.events}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-label">{t('timeline.summary.cost')}</div>
-          <div className="stat-value">{formatCallCost(data.totals.cost)}</div>
-          {data.totals.cost != null && (data.totals.unpricedCalls ?? 0) > 0 && (
-            <div className="stat-sub">{t('common.savings.unpriced', { count: data.totals.unpricedCalls })}</div>
-          )}
-        </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+        <span className="badge badge-neutral" data-testid="calls-live">{page === 1 && live ? t('timeline.live.live') : t('timeline.live.paused')}</span>
+        <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('timeline.live.hint')}</span>
       </div>
 
+      {data.inFlight.map(f => <InFlightCard key={f.traceId} f={f} routerName={f.routerId ? routerNames[f.routerId] : undefined} />)}
       {data.groups.length === 0 ? (
-        <div className="empty-state"><p>{t('timeline.list.empty')}</p></div>
+        data.inFlight.length === 0 && <div className="empty-state"><p>{t('timeline.list.empty')}</p></div>
       ) : (
         <>
           {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} />)}
-          {data.pagination.totalPages > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 12, marginTop: 16, padding: '10px 0' }}>
-              <button className="btn btn-sm btn-secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>{t('timeline.pagination.previous')}</button>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                {t('timeline.pagination.pageOf', { page: data.pagination.page, totalPages: data.pagination.totalPages })}
-                <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{t('timeline.pagination.total', { count: data.pagination.totalRecords })}</span>
-              </span>
-              <button className="btn btn-sm btn-secondary" disabled={page >= data.pagination.totalPages} onClick={() => setPage(p => p + 1)}>{t('timeline.pagination.next')}</button>
-            </div>
-          )}
+          <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} onPage={setPage} total={t('timeline.pagination.total', { count: data.pagination.totalRecords })} />
         </>
       )}
     </>

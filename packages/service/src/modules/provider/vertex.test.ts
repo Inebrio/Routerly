@@ -225,7 +225,7 @@ describe('VertexAdapter — chatCompletion', () => {
     );
     expect(resp.choices[0]!.message.content).toBe('Hello from Vertex');
     expect(resp.object).toBe('chat.completion');
-    expect(resp.usage.prompt_tokens).toBe(10);
+    expect(resp.usage?.prompt_tokens).toBe(10);
   });
 });
 

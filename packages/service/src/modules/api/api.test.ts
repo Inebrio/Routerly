@@ -37,7 +37,7 @@ vi.mock('../auth/jwt.js', () => ({
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []) }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []), isTraceOpen: vi.fn(() => false) }))
 const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
 vi.mock('../embeddings/dispatch.js', () => ({
@@ -103,7 +103,7 @@ import { loadCredentialKey } from '../../lib/crypto-cred.js'
 import { resolveOpenAIWebCredential } from '../provider/openai-web.js'
 import { createSessionToken, verifyToken } from '../auth/jwt.js'
 import { sendTestNotification } from '../notifications/sender.js'
-import { getTrace, listOpenTraces } from '../trace/store.js'
+import { getTrace, listOpenTraces, isTraceOpen } from '../trace/store.js'
 import bcrypt from 'bcrypt'
 import { resolveCodexToken } from '../reverse-proxy/lanes/openaiOAuthForward.js'
 import { verifyTotp, generateTotpSecret, generateBackupCodes, hashBackupCode } from '../auth/totp.js'
@@ -1395,6 +1395,8 @@ describe('POST /api/models', () => {
     const connectionsCall = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
     const conn = connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-custom-1')
     expect(conn).toBeTruthy()
+    // ROUT-838: label is the provider name, never the model id
+    expect(conn.label).toBe('openai')
     const instancesCall = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')
     expect(instancesCall?.[1].find((i: { id: string }) => i.id === 'custom-1')?.connectionId).toBe('conn-for-custom-1')
   })
@@ -1422,7 +1424,7 @@ describe('POST /api/models', () => {
     expect(res.statusCode).toBe(201)
     const written = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')?.[1] as { id: string; label: string }[]
     expect(written.filter(c => c.id === 'conn-for-custom-1')).toHaveLength(1)
-    expect(written.find(c => c.id === 'conn-for-custom-1')?.label).toBe('custom-1')
+    expect(written.find(c => c.id === 'conn-for-custom-1')?.label).toBe('openai')
   })
 
   it('custom branch persists bedrock cloud credential fields on the dedicated connection (regression)', async () => {
@@ -3469,6 +3471,18 @@ describe('GET /api/traces/:id', () => {
     await app.close()
     expect(res.statusCode).toBe(200)
     expect(JSON.parse(res.body).trace).toHaveLength(1)
+    expect(JSON.parse(res.body).open).toBe(false)
+  })
+
+  it('says whether the trace is still open (ROUT-855)', async () => {
+    setupAdminAuth()
+    mockGetTrace.mockReturnValue([{ panel: 'router-request', message: 'test', details: {} }] as any)
+    vi.mocked(isTraceOpen).mockReturnValueOnce(true)
+
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/traces/trace-abc', headers: adminAuthHeaders() })
+    await app.close()
+    expect(JSON.parse(res.body).open).toBe(true)
   })
 
   it('returns 404 for unknown trace', async () => {
@@ -4770,6 +4784,62 @@ describe('PUT /api/models/:id', () => {
     expect(res.statusCode).toBe(200)
   })
 
+  describe('nested cost (ROUT-661)', () => {
+    const put = async (payload: unknown) => {
+      setupAdminAuth()
+      const inst = { id: 'gpt4', connectionId: 'conn-for-gpt4', upstreamModelId: 'gpt4', cost: { inputPerMillion: 5, outputPerMillion: 15 }, contextWindow: 0 }
+      const conn = { id: 'conn-for-gpt4', providerId: 'openai', label: 'GPT-4', credentials: {}, endpoint: 'https://api.openai.com/v1', enabled: true }
+      mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'instances' ? [inst] : t === 'connections' ? [conn] : []))
+      mockWriteConfig.mockResolvedValue(undefined)
+      const app = await buildApp()
+      const res = await app.inject({
+        method: 'PUT', url: '/api/models/gpt4',
+        headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+        payload: JSON.stringify(payload),
+      })
+      await app.close()
+      return res
+    }
+
+    it('applies cost.cachePerMillion like the flat field', async () => {
+      const res = await put({ cost: { cachePerMillion: 1.5 } })
+      expect(res.statusCode).toBe(200)
+      const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as Array<{ cost: Record<string, number> }>
+      expect(written[0]!.cost).toMatchObject({ inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 1.5 })
+    })
+
+    it('applies cost.cacheWritePerMillion and accepts the full GET cost object back (round trip)', async () => {
+      const res = await put({ cost: { cacheWritePerMillion: 4.4 } })
+      expect(res.statusCode).toBe(200)
+      const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as Array<{ cost: Record<string, number> }>
+      expect(written[0]!.cost).toMatchObject({ inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 4.4 })
+      const full = await put({ cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5, cacheWritePerMillion: 2.5 } })
+      expect(full.statusCode).toBe(200)
+      const bad = await put({ cost: { cacheWritePerMillion: -1 } })
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json().error).toMatch(/cost\.cacheWritePerMillion/)
+    })
+
+    it('rejects invalid nested cost with 400 naming the field', async () => {
+      for (const [cost, re] of [
+        ['x', /cost must be an object/],
+        [{ cachePerMillion: -1 }, /cost\.cachePerMillion/],
+        [{ cachePerMillion: 'a' }, /cost\.cachePerMillion/],
+        [{ foo: 1 }, /cost\.foo/],
+      ] as const) {
+        const res = await put({ cost })
+        expect(res.statusCode).toBe(400)
+        expect(res.json().error).toMatch(re)
+      }
+    })
+
+    it('rejects a flat and nested value that disagree', async () => {
+      const res = await put({ cachePerMillion: 2, cost: { cachePerMillion: 1 } })
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error).toMatch(/cachePerMillion/)
+    })
+  })
+
   it('ROUT-791: full pricing body keeps cache prices it omits; null removes cachePerMillion; tiers are replaced', async () => {
     const tier = { metric: 'context_tokens', above: 200000, inputPerMillion: 1, outputPerMillion: 2 }
     const run = async (payload: Record<string, unknown>) => {
@@ -5771,7 +5841,6 @@ describe('GET /api/clients', () => {
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [adminUser]
       if (t === 'roles') return []
-      if (t === 'settings') return { logLevel: 'info' }
       return []
     })
 
@@ -5791,6 +5860,9 @@ describe('GET /api/clients', () => {
       expect(client['baseUrl']).toBe('http://localhost:3000')
       expect(Array.isArray(client['modes'])).toBe(true)
     }
+    // ...meta spread keeps the registry fields
+    const first = CLIENT_REGISTRY[0]!
+    expect(body.clients[0]).toMatchObject({ id: first.id, label: first.label })
   })
 
   it('uses the configured publicUrl (trailing slash stripped) as baseUrl (ROUT-459)', async () => {
@@ -6424,6 +6496,8 @@ describe('PUT /api/models/:id — cascade rename (lines 349-370)', () => {
     expect(routersCall?.[1][0].models[0].modelId).toBe('gpt4-renamed')
     const connectionsCall = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
     expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4-renamed')).toBeTruthy()
+    // ROUT-861: the connection label is not overwritten with the model's name
+    expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4-renamed').label).toBe('GPT-4')
   })
 
   it('returns 409 when renaming to existing model ID', async () => {
@@ -7200,6 +7274,34 @@ describe('PUT /api/models/:id — optional fields', () => {
     expect(body.contextWindow).toBe(32768)
     const connectionsCall = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
     expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4')?.credentials.apiKey).toBe('new-key')
+  })
+
+  it('POST then PUT persist cacheWritePerMillion and pin it against catalog sync', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const post = await app.inject({
+      method: 'POST', url: '/api/models',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ id: 'claude-x', provider: 'anthropic', endpoint: 'https://api.anthropic.com', apiKey: 'k', inputPerMillion: 2, outputPerMillion: 10, cacheWritePerMillion: 2.5 }),
+    })
+    expect(post.statusCode).toBe(201)
+    const created = JSON.parse(post.body)
+    expect(created.cost.cacheWritePerMillion).toBe(2.5)
+    expect(created.fieldOverrides?.cacheWritePerMillion).toBe(true)
+    await app.close()
+
+    seedGpt4()
+    const app2 = await buildApp()
+    const put = await app2.inject({
+      method: 'PUT', url: '/api/models/gpt4',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ cacheWritePerMillion: 7 }),
+    })
+    await app2.close()
+    expect(put.statusCode).toBe(200)
+    expect(JSON.parse(put.body).cost.cacheWritePerMillion).toBe(7)
   })
 
   it('preserves existing contextWindow when body omits it', async () => {
@@ -9370,6 +9472,25 @@ describe('GET /api/health/providers', () => {
     expect(providers[0].cooldownUntil).toBeNull()
   })
 
+  it('reports nodata, not healthy, for a model never called (ROUT-838)', async () => {
+    setupHealth([{ id: 'ghost', name: 'Ghost', provider: 'ollama' }], [])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.json().providers[0].status).toBe('nodata')
+  })
+
+  it('reports nodata when the only records are older than the 5m window (ROUT-838)', async () => {
+    // Old 404 record (outside the 5m error window): zero recent requests must not read as healthy.
+    setupHealth([{ id: 'ghost', name: 'Ghost', provider: 'ollama' }], [rec('ghost', 'error', 100, 10 * 60_000)])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
+    await app.close()
+    const p = res.json().providers[0]
+    expect(p.status).toBe('nodata')
+    expect(p.requestsLastHour).toBe(1)
+  })
+
   it('excludes guardrail-blocked records from health error rate (#77 C3)', async () => {
     // 1 success + 2 blocked: blocked must not count as error nor dilute the rate → healthy, 0% error.
     setupHealth(
@@ -9438,7 +9559,7 @@ describe('GET /api/health/providers', () => {
     const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
     await app.close()
     const { providers } = res.json()
-    expect(providers[0].status).toBe('healthy')
+    expect(providers[0].status).toBe('nodata')
     expect(providers[0].errorRate).toBe(0)
     expect(providers[0].p95LatencyMs).toBeNull()
     expect(providers[0].lastSuccessAt).toBeNull()

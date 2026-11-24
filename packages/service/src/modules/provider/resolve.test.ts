@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveEffectiveModel } from './resolve.js';
+import { resolveEffectiveModel, connectionEndpoint } from './resolve.js';
 import { buildUpstreamUrl } from '../api-reverse-proxy/passthrough.js';
 import type { ModelInstance, ProviderConnection } from '@routerly/shared';
 
@@ -85,10 +85,19 @@ describe('resolveEffectiveModel', () => {
     });
   });
 
-  it.each(['deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras'])('defaults a missing %s endpoint (ROUT-367)', (providerId) => {
+  it.each(['deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra'])('defaults a missing %s endpoint (ROUT-367)', (providerId) => {
     const conn: ProviderConnection = { id: 'c', providerId, label: 'L', credentials: { apiKey: 'k' }, enabled: true };
     const inst: ModelInstance = { id: `${providerId}/m`, connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 1 }, contextWindow: 1000 };
     expect(resolveEffectiveModel(inst, conn).endpoint).toMatch(/^https:\/\//);
+  });
+
+  it('defaults a missing omniroute endpoint to the local OmniRoute and connectionEndpoint agrees (ROUT-616)', () => {
+    const conn: ProviderConnection = { id: 'c', providerId: 'omniroute', label: 'L', credentials: {}, enabled: true };
+    const inst: ModelInstance = { id: 'omniroute/auto/best-coding', connectionId: 'c', upstreamModelId: 'auto/best-coding', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 1000 };
+    expect(resolveEffectiveModel(inst, conn).endpoint).toBe('http://localhost:20128/v1');
+    expect(connectionEndpoint(conn)).toBe('http://localhost:20128/v1');
+    expect(connectionEndpoint({ ...conn, endpoint: 'http://h:1/v1' })).toBe('http://h:1/v1');
+    expect(connectionEndpoint({ ...conn, providerId: 'custom' })).toBeUndefined();
   });
 
   describe('model state (ROUT-437)', () => {

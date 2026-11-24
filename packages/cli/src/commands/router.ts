@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
-import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
+import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
@@ -1368,7 +1368,16 @@ function parseThresholds(raw: string): { mediumFromTokens: number; highFromToken
 
 interface CallConfigSetOpts {
   enable?: boolean; disable?: boolean; tier?: string; effort?: string; maxOutputTokens?: string;
-  verbosity?: string; clientValues?: string; thresholds?: string; fromFile?: string; json?: boolean;
+  verbosity?: string; clientValues?: string; thresholds?: string; policies?: string; policyMode?: string;
+  mediumFromOutputTokens?: string; highFromOutputTokens?: string; fromFile?: string; json?: boolean;
+}
+
+/** `--medium-from-output-tokens` / `--high-from-output-tokens`: a positive integer, or none/unset to stop using it. */
+function parseOutputThreshold(flag: string, raw: string): number | undefined {
+  if (raw === 'none' || raw === 'unset' || raw === '') return undefined;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) cliFail(`${flag} must be a positive integer (output tokens requested by the client), or none.`);
+  return n;
 }
 
 /** Router PUT needs the identity fields; mirrors `router routing update`. */
@@ -1377,7 +1386,8 @@ function callConfigBody(router: RouterConfig, callConfig: CallConfig | null): Re
 }
 
 function makeCallConfigCommand(): Command {
-  const cmd = new Command('call-config').description('Manage how models are called (effort, max output tokens, verbosity) by request complexity');
+  const cmd = new Command('call-config').description('Manage how models are called (effort, max output tokens, verbosity) by request complexity')
+    .addHelpText('after', `\n${CALL_CONFIG_EXPLANATION}\n`);
 
   cmd.command('show <router>')
     .description('Show the call configuration in force for a router and where it comes from')
@@ -1408,7 +1418,38 @@ Examples:
         console.log(chalk.bold(`\nCall configuration — ${router.name}`));
         console.log(chalk.gray('  Source:        ') + (source === 'profile' ? `routing profile "${router.routingProfileId}"` : 'router'));
         printCallConfig(callConfig);
+        for (const w of callConfigWarningLines(callConfig)) console.log(chalk.yellow(`  Warning: ${w}`));
         console.log('');
+      } catch (err) {
+        cliFail(`Error: ${(err as Error).message}`);
+      }
+    });
+
+  cmd.command('preview <router>')
+    .description('Show how a request of a given size would be called with the configuration in force')
+    .requiredOption('--tokens <n>', 'Estimated input tokens of the example request')
+    .option('--output-tokens <n>', 'Output tokens the example request asks for (max_tokens); counts only with output thresholds')
+    .option('--tools', 'The example request carries tools (at least medium)')
+    .addHelpText('after', `
+Examples:
+  routerly router call-config preview my-api --tokens 500
+  routerly router call-config preview my-api --tokens 3000 --tools
+  routerly router call-config preview my-api --tokens 100 --output-tokens 20000
+`)
+    .action(async (nameOrId: string, opts: { tokens: string; outputTokens?: string; tools?: boolean }) => {
+      try {
+        const tokens = Number(opts.tokens);
+        if (!Number.isInteger(tokens) || tokens < 0) throw new Error('--tokens must be an integer of 0 or more');
+        const outputTokens = opts.outputTokens !== undefined ? Number(opts.outputTokens) : undefined;
+        if (outputTokens !== undefined && (!Number.isInteger(outputTokens) || outputTokens < 1)) throw new Error('--output-tokens must be a positive integer');
+        const router = await resolveRouter(nameOrId);
+        let callConfig = router.callConfig;
+        if (router.routingProfileId) {
+          const profiles = await api<Profile[]>('GET', '/api/profiles?kind=routing');
+          const profile = profiles.find(p => p.id === router.routingProfileId);
+          if (profile?.kind === 'routing') callConfig = profile.callConfig;
+        }
+        console.log(callConfig ? previewCallConfigText(callConfig, tokens, opts.tools === true, outputTokens) : 'Call configuration is not configured: nothing is changed on the call.');
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
@@ -1424,10 +1465,18 @@ Examples:
     .option('--verbosity <level>', 'Verbosity for --tier: low, medium, high or unset')
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
+    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[>reserve...][@ms], decision=<model>[>reserve...][@ms]; "-" before a name switches it off; "default" = tokens only')
+    .option('--policy-mode <list>', 'Mode of the model policies: llm=values,decision=tier (values = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; tier = default)')
+    .option('--medium-from-output-tokens <n|none>', 'Output tokens requested by the client (max_tokens) from which the tier is at least medium; none = not used')
+    .option('--high-from-output-tokens <n|none>', 'Output tokens requested by the client from which the tier is high; none = not used')
     .option('--from-file <path>', 'Replace the whole config from a JSON file (applied before the other options)')
     .option('--json', 'Output the saved router as JSON')
     .addHelpText('after', `
 Examples:
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserve after ">", tried in order
+  routerly router call-config set my-api --policy-mode llm=values
+  routerly router call-config set my-api --high-from-output-tokens 16000
   routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
   routerly router call-config set my-api --tier high --effort high --max-output-tokens unset
   routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
@@ -1474,7 +1523,22 @@ Examples:
           if (Object.keys(next).length) cc.tiers[tier] = next; else delete cc.tiers[tier];
         }
         if (opts.clientValues) cc.clientValues = { ...cc.clientValues, ...parseClientValues(opts.clientValues) };
-        if (opts.thresholds) cc.thresholds = parseThresholds(opts.thresholds);
+        if (opts.thresholds) cc.thresholds = { ...cc.thresholds, ...parseThresholds(opts.thresholds) };
+        for (const [flag, key, raw] of [
+          ['--medium-from-output-tokens', 'mediumFromOutputTokens', opts.mediumFromOutputTokens],
+          ['--high-from-output-tokens', 'highFromOutputTokens', opts.highFromOutputTokens],
+        ] as const) {
+          if (raw === undefined) continue;
+          const n = parseOutputThreshold(flag, raw);
+          const next = { ...cc.thresholds };
+          if (n === undefined) delete next[key]; else next[key] = n;
+          if (Object.keys(next).length) cc.thresholds = next; else delete cc.thresholds;
+        }
+        if (opts.policies) {
+          const policies = parseCallPolicies(opts.policies);
+          if (policies) cc.policies = policies; else delete cc.policies;
+        }
+        if (opts.policyMode) cc.policies = applyPolicyModes(cc, opts.policyMode);
 
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));
@@ -1485,6 +1549,7 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Call configuration saved for "${router.name}" (${cc.enabled ? 'enabled' : 'disabled'}).`));
+        for (const w of callConfigWarningLines(cc)) console.log(chalk.yellow(`Warning: ${w}`));
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);
       }
@@ -1982,6 +2047,34 @@ Examples:
       }
     });
 
+  // ── router chat ─────────────────────────────────────────────────────────────
+  // Same capability as the dashboard playground router selector: the service adds the router's token.
+  cmd.command('chat <router> <message>')
+    .description('Send one message to a router through the playground proxy (no token needed; uses your login)')
+    .option('--model <id>', 'Model id (default: the router routing model, else its first model)')
+    .option('--json', 'Output the raw response JSON')
+    .addHelpText('after', `
+Needs router:read and token:read; the router must have a valid token.
+
+Examples:
+  routerly router chat my-api "Say hello"
+  routerly router chat my-api "Say hello" --model openai/gpt-4o --json
+`)
+    .action(async (nameOrId: string, message: string, opts: { model?: string; json?: boolean }) => {
+      try {
+        const router = await resolveRouter(nameOrId);
+        const model = opts.model ?? router.routingModelId ?? router.models[0]?.modelId ?? '';
+        const res = await api<{ choices?: Array<{ message?: { content?: string } }> }>(
+          'POST', `/api/routers/${encodeURIComponent(router.id)}/playground/chat/completions`,
+          { model, messages: [{ role: 'user', content: message }], stream: false },
+        );
+        console.log(opts.json ? JSON.stringify(res, null, 2) : (res.choices?.[0]?.message?.content ?? ''));
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── router show ─────────────────────────────────────────────────────────────
   cmd.command('show <router>')
     .description('Show full details of a router')
@@ -2012,8 +2105,8 @@ Examples:
         if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
-        console.log(chalk.gray(`  Requested model: `) + (router.honorRequestedModel ? 'served as named (404 if not a model of this router)' : 'chosen by routing policies'));
-        console.log(chalk.gray(`  Tool-call loops: `) + (router.keepModelInToolLoop ? 'model of the first round kept' : 'routed on every request'));
+        console.log(chalk.gray(`  Client-chosen model: `) + (router.honorRequestedModel ? 'always served (error if not a model of this router)' : 'routing chooses; the name only counts with the model-preference policy'));
+        console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -2229,10 +2322,10 @@ Units:    second | minute | hour | day | week | month
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
-    .option('--honor-requested-model', 'Serve the model named in the request when it is a model of this router (id provider/model); any other name gets a 404. For clients with a model picker (Claude Desktop Cowork)')
-    .option('--no-honor-requested-model', 'Let the routing policies choose the model; the requested name is only a preference (default)')
-    .option('--keep-model-in-tool-loop', 'While a client runs a tool-call loop (sends tool results back), keep the model chosen at the first round and skip routing again')
-    .option('--no-keep-model-in-tool-loop', 'Route every request on its own, also inside tool-call loops (default)')
+    .option('--honor-requested-model', 'Always serve the model the client chose (id provider/model) when it is a model of this router; any other name gets a 404 model_not_available. For clients with a model picker, such as Claude Desktop Cowork')
+    .option('--no-honor-requested-model', 'Let routing choose the model; the client\'s name only counts if the routing profile has the model-preference policy (default)')
+    .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
+    .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
