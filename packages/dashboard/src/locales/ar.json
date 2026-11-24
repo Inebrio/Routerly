@@ -507,7 +507,8 @@
       "decisionDefault": "تم تطبيق الخوارزمية الافتراضية: {{reason}}",
       "decisionReason": {
         "unavailable": "نموذج القرار لم يرد ({{message}})",
-        "uncertain": "كان نموذج القرار غير متأكد بدرجة كافية (الثقة {{confidence}}%)"
+        "uncertain": "كان نموذج القرار غير متأكد بدرجة كافية (الثقة {{confidence}}%)",
+        "skipped": "لم يُستشر نموذج القرار ({{message}})"
       }
     },
     "rankingAlgorithm": {

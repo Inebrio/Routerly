@@ -507,7 +507,8 @@
       "decisionDefault": "Alapértelmezett algoritmus alkalmazva: {{reason}}",
       "decisionReason": {
         "unavailable": "a döntési modell nem válaszolt ({{message}})",
-        "uncertain": "a döntési modell túl bizonytalan volt (bizalom {{confidence}}%)"
+        "uncertain": "a döntési modell túl bizonytalan volt (bizalom {{confidence}}%)",
+        "skipped": "a döntési modellt nem kérdezte meg ({{message}})"
       }
     },
     "rankingAlgorithm": {

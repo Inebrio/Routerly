@@ -283,7 +283,7 @@ describe("scoreOrchestratorCandidates — 'decision-model' (ROUT-299)", () => {
     const decide = vi.fn();
     const result = await scoreOrchestratorCandidates('orc-1', cands, live, undefined, 'decision-model', (_r, d) => { trace = d; }, env(decide));
     expect(result.map(c => c.routerId)).toEqual(['r1', 'r2', 'r3']);
-    expect(trace).toMatchObject({ defaultApplied: true, reason: 'uncertain', message: /nothing to arbitrate/ });
+    expect(trace).toMatchObject({ defaultApplied: true, reason: 'skipped', message: /nothing to arbitrate/ });
     expect(decide).not.toHaveBeenCalled();
   });
 });

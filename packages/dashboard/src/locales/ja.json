@@ -507,7 +507,8 @@
       "decisionDefault": "デフォルトアルゴリズムが適用されました：{{reason}}",
       "decisionReason": {
         "unavailable": "意思決定モデルが応答しませんでした（{{message}}）",
-        "uncertain": "意思決定モデルは確信が得られませんでした（信頼度 {{confidence}}%）"
+        "uncertain": "意思決定モデルは確信が得られませんでした（信頼度 {{confidence}}%）",
+        "skipped": "意思決定モデルには問い合わせていません ({{message}})"
       }
     },
     "rankingAlgorithm": {

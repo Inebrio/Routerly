@@ -507,7 +507,8 @@
       "decisionDefault": "Algoritmo predefinido aplicado: {{reason}}",
       "decisionReason": {
         "unavailable": "o modelo de decisão não respondeu ({{message}})",
-        "uncertain": "o modelo de decisão estava demasiado incerto (confiança {{confidence}}%)"
+        "uncertain": "o modelo de decisão estava demasiado incerto (confiança {{confidence}}%)",
+        "skipped": "o modelo de decisão não foi consultado ({{message}})"
       }
     },
     "rankingAlgorithm": {

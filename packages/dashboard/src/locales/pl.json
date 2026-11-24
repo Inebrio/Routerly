@@ -507,7 +507,8 @@
       "decisionDefault": "Zastosowano domyślny algorytm: {{reason}}",
       "decisionReason": {
         "unavailable": "model decyzyjny nie odpowiedział ({{message}})",
-        "uncertain": "model decyzyjny był zbyt niepewny (pewność {{confidence}}%)"
+        "uncertain": "model decyzyjny był zbyt niepewny (pewność {{confidence}}%)",
+        "skipped": "nie zapytano modelu decyzyjnego ({{message}})"
       }
     },
     "rankingAlgorithm": {

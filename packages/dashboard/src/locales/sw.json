@@ -507,7 +507,8 @@
       "decisionDefault": "Algoritimu ya chaguo-msingi ilitumika: {{reason}}",
       "decisionReason": {
         "unavailable": "mfano wa maamuzi haukujibu ({{message}})",
-        "uncertain": "mfano wa maamuzi haukuwa na uhakika wa kutosha (uhakika {{confidence}}%)"
+        "uncertain": "mfano wa maamuzi haukuwa na uhakika wa kutosha (uhakika {{confidence}}%)",
+        "skipped": "modeli ya maamuzi haikuulizwa ({{message}})"
       }
     },
     "rankingAlgorithm": {

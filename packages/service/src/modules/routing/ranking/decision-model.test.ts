@@ -103,9 +103,9 @@ describe('decision-model ranking', () => {
   it('fewer than two or more than ten candidates: no call, default ranks and the trace says why', async () => {
     const decide = vi.fn()
     const env = { request, router, deps: { models: async () => [decisionModel('jev')], decide: decide as never, track: vi.fn(async () => {}) as never } }
-    expect(await rankWithDecisionModel([{ id: 'a', signals: [] }], { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'unavailable', message: /fewer than two/ })
+    expect(await rankWithDecisionModel([{ id: 'a', signals: [] }], { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'skipped', message: /fewer than two/ })
     const many = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}`, signals: [] }))
-    expect(await rankWithDecisionModel(many, { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'unavailable', message: /at most 10/ })
+    expect(await rankWithDecisionModel(many, { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'skipped', message: /at most 10/ })
     expect(decide).not.toHaveBeenCalled()
   })
 
@@ -147,12 +147,12 @@ describe('decision-model ranking', () => {
     expect(decide.mock.calls[0]![1]).not.toContain('health')
   })
 
-  it('every policy abstains: no call, default ranks, reason uncertain', async () => {
+  it('every policy abstains: no call, default ranks, reason skipped', async () => {
     const decide = vi.fn()
     const { input: inp } = input(decide)
     inp.successfulResults = [{ type: 'health', weight: 1, routing: [{ model: 'a', point: 1 }, { model: 'b', point: 1 }, { model: 'c', point: 1 }] }]
     const out = await RANKING_MAP['decision-model'](inp)
-    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'uncertain', message: /nothing to arbitrate/ })
+    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'skipped', message: /nothing to arbitrate/ })
     expect(decide).not.toHaveBeenCalled()
   })
 

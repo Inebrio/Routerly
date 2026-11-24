@@ -507,7 +507,8 @@
       "decisionDefault": "ডিফল্ট অ্যালগরিদম প্রয়োগ করা হয়েছে: {{reason}}",
       "decisionReason": {
         "unavailable": "সিদ্ধান্ত মডেল উত্তর দেয়নি ({{message}})",
-        "uncertain": "সিদ্ধান্ত মডেল খুব অনিশ্চিত ছিল (আস্থা {{confidence}}%)"
+        "uncertain": "সিদ্ধান্ত মডেল খুব অনিশ্চিত ছিল (আস্থা {{confidence}}%)",
+        "skipped": "সিদ্ধান্ত মডেলকে জিজ্ঞাসা করা হয়নি ({{message}})"
       }
     },
     "rankingAlgorithm": {

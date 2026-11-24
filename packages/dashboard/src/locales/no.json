@@ -507,7 +507,8 @@
       "decisionDefault": "Standardalgoritme brukt: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutningsmodellen svarte ikke ({{message}})",
-        "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)"
+        "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
+        "skipped": "beslutningsmodellen ble ikke spurt ({{message}})"
       }
     },
     "rankingAlgorithm": {

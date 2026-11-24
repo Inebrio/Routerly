@@ -507,7 +507,8 @@
       "decisionDefault": "Standart alqoritm tətbiq edildi: {{reason}}",
       "decisionReason": {
         "unavailable": "qərar modeli cavab vermədi ({{message}})",
-        "uncertain": "qərar modeli çox əmin deyildi (etibar {{confidence}}%)"
+        "uncertain": "qərar modeli çox əmin deyildi (etibar {{confidence}}%)",
+        "skipped": "qərar modelinə müraciət edilmədi ({{message}})"
       }
     },
     "rankingAlgorithm": {

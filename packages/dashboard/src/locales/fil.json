@@ -507,7 +507,8 @@
       "decisionDefault": "Inilapat ang default na algorithm: {{reason}}",
       "decisionReason": {
         "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
-        "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)"
+        "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
+        "skipped": "hindi tinanong ang decision model ({{message}})"
       }
     },
     "rankingAlgorithm": {

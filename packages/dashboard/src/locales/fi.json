@@ -507,7 +507,8 @@
       "decisionDefault": "Oletusalgoritmi käytössä: {{reason}}",
       "decisionReason": {
         "unavailable": "päätösmalli ei vastannut ({{message}})",
-        "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)"
+        "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)",
+        "skipped": "päätösmallilta ei kysytty ({{message}})"
       }
     },
     "rankingAlgorithm": {

@@ -1421,3 +1421,23 @@ describe('TraceEntryRenderer — nothing folded (ROUT-855)', () => {
     expect(container.querySelector('.trace-block, pre')).toBeNull();
   });
 });
+
+describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
+  const recap = (decision: Record<string, unknown>) => render(
+    <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,
+  );
+
+  it('decided by the model: model, confidence and latency', () => {
+    recap({ model: 'jev-latest', confidence: 0.97, latencyMs: 183, defaultApplied: false, attempts: [] });
+    expect(screen.getByTestId('trace-ranking-decision').textContent).toMatch(/jev-latest.*97%.*183 ms/);
+    cleanup();
+  });
+
+  it('model not asked: says so with the reason, no made-up confidence', () => {
+    recap({ reason: 'skipped', message: 'no policy tells the candidates apart: nothing to arbitrate', defaultApplied: true, attempts: [], latencyMs: 0 });
+    const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
+    expect(text).toContain('was not asked (no policy tells the candidates apart');
+    expect(text).not.toContain('%');
+    cleanup();
+  });
+});

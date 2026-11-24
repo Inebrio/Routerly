@@ -507,7 +507,8 @@
       "decisionDefault": "החל האלגוריתם המוגדר כברירת מחדל: {{reason}}",
       "decisionReason": {
         "unavailable": "מודל ההחלטה לא השיב ({{message}})",
-        "uncertain": "מודל ההחלטה לא היה בטוח מספיק (רמת ביטחון {{confidence}}%)"
+        "uncertain": "מודל ההחלטה לא היה בטוח מספיק (רמת ביטחון {{confidence}}%)",
+        "skipped": "מודל ההחלטה לא נשאל ({{message}})"
       }
     },
     "rankingAlgorithm": {

@@ -507,7 +507,8 @@
       "decisionDefault": "已应用默认算法：{{reason}}",
       "decisionReason": {
         "unavailable": "决策模型未返回答案（{{message}}）",
-        "uncertain": "决策模型不够确定（置信度 {{confidence}}%）"
+        "uncertain": "决策模型不够确定（置信度 {{confidence}}%）",
+        "skipped": "未询问决策模型（{{message}}）"
       }
     },
     "rankingAlgorithm": {

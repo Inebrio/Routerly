@@ -507,7 +507,8 @@
       "decisionDefault": "ડિફૉલ્ટ અલ્ગોરિધમ લાગુ કરવામાં આવ્યું: {{reason}}",
       "decisionReason": {
         "unavailable": "નિર્ણય મોડેલે જવાબ આપ્યો નથી ({{message}})",
-        "uncertain": "નિર્ણય મોડેલ બહુ અનિશ્ચિત હતું (વિશ્વસનીયતા {{confidence}}%)"
+        "uncertain": "નિર્ણય મોડેલ બહુ અનિશ્ચિત હતું (વિશ્વસનીયતા {{confidence}}%)",
+        "skipped": "નિર્ણય મોડેલને પૂછવામાં આવ્યું નથી ({{message}})"
       }
     },
     "rankingAlgorithm": {

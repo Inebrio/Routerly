@@ -507,7 +507,8 @@
       "decisionDefault": "الگوریتم پیش‌فرض اعمال شد: {{reason}}",
       "decisionReason": {
         "unavailable": "مدل تصمیم‌گیری پاسخی نداد ({{message}})",
-        "uncertain": "مدل تصمیم‌گیری بیش از حد نامطمئن بود (میزان اطمینان {{confidence}}%)"
+        "uncertain": "مدل تصمیم‌گیری بیش از حد نامطمئن بود (میزان اطمینان {{confidence}}%)",
+        "skipped": "از مدل تصمیم‌گیری پرسیده نشد ({{message}})"
       }
     },
     "rankingAlgorithm": {

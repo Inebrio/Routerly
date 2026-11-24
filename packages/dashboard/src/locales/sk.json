@@ -507,7 +507,8 @@
       "decisionDefault": "Použitý predvolený algoritmus: {{reason}}",
       "decisionReason": {
         "unavailable": "rozhodovací model neodpovedal ({{message}})",
-        "uncertain": "rozhodovací model bol príliš neistý (istota {{confidence}}%)"
+        "uncertain": "rozhodovací model bol príliš neistý (istota {{confidence}}%)",
+        "skipped": "rozhodovací model nebol oslovený ({{message}})"
       }
     },
     "rankingAlgorithm": {

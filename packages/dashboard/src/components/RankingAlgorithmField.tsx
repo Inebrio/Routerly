@@ -99,6 +99,7 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
                 testId="ranking-decision-fallback"
               />
               {decisionOptions.length === 0 && <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 8 }}>{t('common.rankingAlgorithm.noDecisionModel')}</p>}
+              <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
               {decision && (
                 <div style={{ marginTop: 14 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -118,7 +119,6 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
                   </p>
                 </div>
               )}
-              <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
             </>
           )}
         </div>

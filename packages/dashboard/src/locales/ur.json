@@ -507,7 +507,8 @@
       "decisionDefault": "ڈیفالٹ الگورتھم لاگو کیا گیا: {{reason}}",
       "decisionReason": {
         "unavailable": "فیصلہ کرنے والے ماڈل نے جواب نہیں دیا ({{message}})",
-        "uncertain": "فیصلہ کرنے والا ماڈل بہت غیر یقینی تھا (اعتماد {{confidence}}%)"
+        "uncertain": "فیصلہ کرنے والا ماڈل بہت غیر یقینی تھا (اعتماد {{confidence}}%)",
+        "skipped": "فیصلہ ماڈل سے نہیں پوچھا گیا ({{message}})"
       }
     },
     "rankingAlgorithm": {

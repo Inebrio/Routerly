@@ -507,7 +507,8 @@
       "decisionDefault": "Standardalgorithmus angewendet: {{reason}}",
       "decisionReason": {
         "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
-        "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)"
+        "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)",
+        "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
       }
     },
     "rankingAlgorithm": {

@@ -507,7 +507,8 @@
       "decisionDefault": "Standardalgoritm tillämpad: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutsmodellen svarade inte ({{message}})",
-        "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)"
+        "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)",
+        "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
       }
     },
     "rankingAlgorithm": {

@@ -507,7 +507,8 @@
       "decisionDefault": "Algoritme default diterapkan: {{reason}}",
       "decisionReason": {
         "unavailable": "model keputusan tidak menjawab ({{message}})",
-        "uncertain": "model keputusan terlalu tidak yakin (tingkat kepercayaan {{confidence}}%)"
+        "uncertain": "model keputusan terlalu tidak yakin (tingkat kepercayaan {{confidence}}%)",
+        "skipped": "model keputusan tidak ditanya ({{message}})"
       }
     },
     "rankingAlgorithm": {

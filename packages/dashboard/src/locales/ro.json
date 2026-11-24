@@ -507,7 +507,8 @@
       "decisionDefault": "S-a aplicat algoritmul implicit: {{reason}}",
       "decisionReason": {
         "unavailable": "modelul de decizie nu a răspuns ({{message}})",
-        "uncertain": "modelul de decizie a fost prea nesigur (încredere {{confidence}}%)"
+        "uncertain": "modelul de decizie a fost prea nesigur (încredere {{confidence}}%)",
+        "skipped": "modelul de decizie nu a fost consultat ({{message}})"
       }
     },
     "rankingAlgorithm": {

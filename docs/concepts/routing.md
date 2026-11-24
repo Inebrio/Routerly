@@ -82,7 +82,10 @@ the models.
 **It never fails the request.** If the decision model does not answer on any
 attempt, answers nonsense, is not allowed by the privacy requirements, or its
 mean confidence is below `minConfidence`, the ranking is made with the `default` algorithm
-and the trace says why (`decision.defaultApplied`, `decision.reason`).
+and the trace says why (`decision.defaultApplied`, `decision.reason`: `unavailable`
+when no decision model answered, `uncertain` when the confidence is below
+`minConfidence`, `skipped` when the model was not asked; `decision.message` has
+the detail).
 
 **Latency, cost and data.** One extra call to the decision model for every
 routed request while the algorithm is selected (measured on `jev-latest`: about

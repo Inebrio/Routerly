@@ -507,7 +507,8 @@
       "decisionDefault": "ใช้อัลกอริทึมเริ่มต้น: {{reason}}",
       "decisionReason": {
         "unavailable": "โมเดลตัดสินใจไม่ตอบกลับ ({{message}})",
-        "uncertain": "โมเดลตัดสินใจไม่มั่นใจพอ (ความเชื่อมั่น {{confidence}}%)"
+        "uncertain": "โมเดลตัดสินใจไม่มั่นใจพอ (ความเชื่อมั่น {{confidence}}%)",
+        "skipped": "ไม่ได้สอบถามโมเดลการตัดสินใจ ({{message}})"
       }
     },
     "rankingAlgorithm": {

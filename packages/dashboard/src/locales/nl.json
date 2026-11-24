@@ -507,7 +507,8 @@
       "decisionDefault": "Standaardalgoritme toegepast: {{reason}}",
       "decisionReason": {
         "unavailable": "het beslissingsmodel gaf geen antwoord ({{message}})",
-        "uncertain": "het beslissingsmodel was te onzeker (vertrouwen {{confidence}}%)"
+        "uncertain": "het beslissingsmodel was te onzeker (vertrouwen {{confidence}}%)",
+        "skipped": "het beslismodel is niet geraadpleegd ({{message}})"
       }
     },
     "rankingAlgorithm": {

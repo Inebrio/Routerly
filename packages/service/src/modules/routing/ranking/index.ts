@@ -30,7 +30,7 @@ export interface RankingDecisionTrace {
   confidence?: number;
   defaultApplied: boolean;
   /** Why the default ranked: the decision model gave no answer ('unavailable') or was too unsure ('uncertain'). */
-  reason?: 'unavailable' | 'uncertain';
+  reason?: 'unavailable' | 'uncertain' | 'skipped';
   message?: string;
   attempts: DecisionRankOutcome['attempts'];
   latencyMs: number;
@@ -112,7 +112,7 @@ const defaultRanking: RankingFn = defaultRankingSync;
  */
 const decisionModelRanking: RankingFn = async input => {
   const { scoringCandidates, successfulResults, selector, selectorCtx, decision, env } = input;
-  const fallback = (d: Omit<RankingDecisionTrace, 'defaultApplied'> & { reason: 'unavailable' | 'uncertain' }): RankingOutput =>
+  const fallback = (d: Omit<RankingDecisionTrace, 'defaultApplied'> & { reason: 'unavailable' | 'uncertain' | 'skipped' }): RankingOutput =>
     ({ ...defaultRankingSync(input), decision: { ...d, defaultApplied: true } });
   if (!decision || !env) return fallback({ reason: 'unavailable', message: 'no decision model configured', attempts: [], latencyMs: 0 });
 

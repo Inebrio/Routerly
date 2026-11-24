@@ -507,7 +507,8 @@
       "decisionDefault": "Đã áp dụng thuật toán mặc định: {{reason}}",
       "decisionReason": {
         "unavailable": "mô hình quyết định không trả lời ({{message}})",
-        "uncertain": "mô hình quyết định không đủ chắc chắn (độ tin cậy {{confidence}}%)"
+        "uncertain": "mô hình quyết định không đủ chắc chắn (độ tin cậy {{confidence}}%)",
+        "skipped": "không hỏi mô hình quyết định ({{message}})"
       }
     },
     "rankingAlgorithm": {

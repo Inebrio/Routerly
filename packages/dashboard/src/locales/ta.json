@@ -507,7 +507,8 @@
       "decisionDefault": "இயல்புநிலை ஆல்கோரிதம் பயன்படுத்தப்பட்டது: {{reason}}",
       "decisionReason": {
         "unavailable": "தீர்மான மாடல் பதிலளிக்கவில்லை ({{message}})",
-        "uncertain": "தீர்மான மாடல் மிகவும் உறுதிப்படியாக இல்லை (நம்பிக்கை {{confidence}}%)"
+        "uncertain": "தீர்மான மாடல் மிகவும் உறுதிப்படியாக இல்லை (நம்பிக்கை {{confidence}}%)",
+        "skipped": "முடிவு மாதிரியிடம் கேட்கப்படவில்லை ({{message}})"
       }
     },
     "rankingAlgorithm": {

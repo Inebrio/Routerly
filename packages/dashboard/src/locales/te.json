@@ -507,7 +507,8 @@
       "decisionDefault": "డిఫాల్ట్ అల్గోరిథమ్ అమలు చేయబడింది: {{reason}}",
       "decisionReason": {
         "unavailable": "నిర్ణయ మోడల్ సమాధానం ఇవ్వలేదు ({{message}})",
-        "uncertain": "నిర్ణయ మోడల్ చాలా అనిశ్చితంగా ఉంది (నమ్మకం {{confidence}}%)"
+        "uncertain": "నిర్ణయ మోడల్ చాలా అనిశ్చితంగా ఉంది (నమ్మకం {{confidence}}%)",
+        "skipped": "నిర్ణయ మోడల్‌ను అడగలేదు ({{message}})"
       }
     },
     "rankingAlgorithm": {

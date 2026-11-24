@@ -23,7 +23,8 @@ import { lastUserText, stripSystemReminders } from '../request-content.js';
  * pairs, and the profile's selector turns the scores into the order. Pairs, not one score per candidate: asked on
  * its own a candidate is judged without the others and jev-latest ignored the policies (measured 24/11/2026). Used for models (router,
  * passthrough, profiles) and for the candidate routers of an orchestrator: same function, different items.
- * Never throws: with no usable answer the caller ranks with the default algorithm and says so in the trace.
+ * Never throws: with no usable answer the caller ranks with the default algorithm and says so in the trace
+ * (`unavailable`: no model answered; `uncertain`: below minConfidence; `skipped`: the model was not asked).
  */
 
 const MAX_CONTENT_CHARS = 3000;
@@ -58,7 +59,7 @@ export interface RankAttempt { model: string; status: 'ok' | 'failed' | 'timeout
 
 export type DecisionRankOutcome =
   | { ok: true; scores: Map<string, number>; confidence: number; model: string; attempts: RankAttempt[]; latencyMs: number; inputTokens: number; outputTokens: number}
-  | { ok: false; reason: 'unavailable' | 'uncertain'; message: string; confidence?: number; attempts: RankAttempt[]; latencyMs: number };
+  | { ok: false; reason: 'unavailable' | 'uncertain' | 'skipped'; message: string; confidence?: number; attempts: RankAttempt[]; latencyMs: number };
 
 /** Option id of a candidate: indexed so ids stay valid whatever the model id contains. */
 const qid = (i: number): string => `c${i}`;
@@ -103,13 +104,13 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
   const decide = env.deps?.decide ?? decideSafe;
   const track = env.deps?.track ?? trackUsage;
   const attempts: RankAttempt[] = [];
-  if (items.length < 2) return { ok: false, reason: 'unavailable', message: 'fewer than two candidates: nothing to arbitrate', attempts, latencyMs: 0 };
+  if (items.length < 2) return { ok: false, reason: 'skipped', message: 'fewer than two candidates: nothing to arbitrate', attempts, latencyMs: 0 };
   if (items.length > RANKING_DECISION_MAX_CANDIDATES) {
-    return { ok: false, reason: 'unavailable', message: `${items.length} candidates, the decision model ranks at most ${RANKING_DECISION_MAX_CANDIDATES}`, attempts, latencyMs: 0 };
+    return { ok: false, reason: 'skipped', message: `${items.length} candidates, the decision model ranks at most ${RANKING_DECISION_MAX_CANDIDATES}`, attempts, latencyMs: 0 };
   }
   // Without a policy that tells the candidates apart the model would rank on its idea of the names: not a decision.
   if (items.every(it => it.signals.length === 0)) {
-    return { ok: false, reason: 'uncertain', message: 'no policy tells the candidates apart: nothing to arbitrate', attempts, latencyMs: 0 };
+    return { ok: false, reason: 'skipped', message: 'no policy tells the candidates apart: nothing to arbitrate', attempts, latencyMs: 0 };
   }
   const state = rankingState(env.request, items);
   const questions = rankingQuestions(items);

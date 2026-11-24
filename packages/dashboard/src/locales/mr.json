@@ -507,7 +507,8 @@
       "decisionDefault": "डीफॉल्ट अल्गोरिदम लागू झाला: {{reason}}",
       "decisionReason": {
         "unavailable": "निर्णय मॉडेलने उत्तर दिले नाही ({{message}})",
-        "uncertain": "निर्णय मॉडेल खूप अनिश्चित होते (आत्मविश्वास {{confidence}}%)"
+        "uncertain": "निर्णय मॉडेल खूप अनिश्चित होते (आत्मविश्वास {{confidence}}%)",
+        "skipped": "निर्णय मॉडेलला विचारले नाही ({{message}})"
       }
     },
     "rankingAlgorithm": {

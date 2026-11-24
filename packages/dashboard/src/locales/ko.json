@@ -507,7 +507,8 @@
       "decisionDefault": "기본 알고리즘 적용: {{reason}}",
       "decisionReason": {
         "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
-        "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)"
+        "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)",
+        "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
       }
     },
     "rankingAlgorithm": {

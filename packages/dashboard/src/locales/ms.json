@@ -507,7 +507,8 @@
       "decisionDefault": "Algoritma lalai digunakan: {{reason}}",
       "decisionReason": {
         "unavailable": "model keputusan tidak menjawab ({{message}})",
-        "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)"
+        "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)",
+        "skipped": "model keputusan tidak ditanya ({{message}})"
       }
     },
     "rankingAlgorithm": {

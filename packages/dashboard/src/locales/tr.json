@@ -507,7 +507,8 @@
       "decisionDefault": "Varsayılan algoritma uygulandı: {{reason}}",
       "decisionReason": {
         "unavailable": "karar modeli yanıt vermedi ({{message}})",
-        "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)"
+        "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)",
+        "skipped": "karar modeline sorulmadı ({{message}})"
       }
     },
     "rankingAlgorithm": {
