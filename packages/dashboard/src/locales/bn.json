@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "প্রোভাইডার তালিকা রিফ্রেশ করুন",
+        "failed": "প্রোভাইডারের মডেল তালিকা উপলব্ধ নেই: {{reason}}। প্রোভাইডারে উপস্থিতি যাচাই করা হয়নি।",
+        "unsupported": "এই প্রোভাইডারের কাছে Routerly পড়তে পারার মতো কোনো মডেল তালিকা নেই: প্রোভাইডারে উপস্থিতি যাচাই করা যায় না।",
+        "syncSkipped": "প্রোভাইডার তালিকা পড়া যায়নি ({{reason}}): কিছুই পরিবর্তিত হয়নি।"
+      }
     }
   },
   "models": {
@@ -2485,40 +2491,31 @@
         "legendNo": "যে অনুরোধে এটি লাগে তা এই মডেল এড়িয়ে যায়",
         "items": {
           "tools": {
-            "label": "টুল কলিং",
-            "hint": "ফাংশন ও টুল কল"
+            "label": "টুল কলিং"
           },
           "thinking": {
-            "label": "চিন্তাভাবনা",
-            "hint": "বর্ধিত যুক্তির আউটপুট"
+            "label": "চিন্তাভাবনা"
           },
           "vision": {
-            "label": "ভিশন",
-            "hint": "ছবির ইনপুট"
+            "label": "ভিশন"
           },
           "json": {
-            "label": "JSON আউটপুট",
-            "hint": "কাঠামোবদ্ধ JSON উত্তর"
+            "label": "JSON আউটপুট"
           },
           "embedding": {
-            "label": "এমবেডিং",
-            "hint": "চ্যাটের বদলে ভেক্টর এমবেডিং"
+            "label": "এমবেডিং"
           },
           "streaming": {
-            "label": "স্ট্রিমিং",
-            "hint": "টোকেন স্ট্রিমিং"
+            "label": "স্ট্রিমিং"
           },
           "audio": {
-            "label": "অডিও",
-            "hint": "অডিও ইনপুট ও আউটপুট"
+            "label": "অডিও"
           },
           "reasoningEffort": {
-            "label": "যুক্তির প্রচেষ্টা",
-            "hint": "যুক্তির প্রচেষ্টা সেটিং গ্রহণ করে"
+            "label": "যুক্তির প্রচেষ্টা"
           },
           "verbosity": {
-            "label": "বাচালতা",
-            "hint": "বাচালতা সেটিং গ্রহণ করে"
+            "label": "বাচালতা"
           }
         }
       },
@@ -2612,13 +2609,13 @@
       "columns": {
         "id": "আইডি",
         "provider": "প্রদানকারী",
-        "endpoint": "শেষ পয়েন্ট",
         "input": "ইনপুট $/1M",
         "output": "আউটপুট $/1M",
         "cache": "ক্যাশ $/1M",
         "context": "প্রসঙ্গ আকার",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "শেষ পয়েন্ট"
       },
       "actions": {
         "test": "পরীক্ষা",
@@ -2628,11 +2625,11 @@
         "verify": "মেলায়নের পরীক্ষা চালান"
       },
       "pagination": {
+        "total": "({{count}} মডেল)",
+        "total_other": "({{count}} মডেল)",
         "previous": "← আগেরটি",
         "next": "পরবর্তী →",
-        "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
-        "total": "({{count}} মডেল)",
-        "total_other": "({{count}} মডেল)"
+        "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "কোন মডেল কনফিগার করা হয়নি।",
@@ -2689,10 +2686,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "প্রোভাইডারের কাছে উপলব্ধ নয়"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "প্রদত্ত, যোগ করা হয়নি",
         "usedBy": "ব্যবহারকারী: {{routers}}"
       },
       "state": {
@@ -2720,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "এখনো যাচাই করা হয়নি: এই মডেলের ক্ষমতা প্রমাণ করতে মেলায়নের পরীক্ষা চালান।",
         "error": "মেলায়নের পরীক্ষা ব্যর্থ: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "সিদ্ধান্ত",
+        "unknown": "শ্রেণিবিহীন",
+        "realtime": "Realtime",
+        "audio": "অডিও",
+        "speech": "কথা (TTS)",
+        "transcription": "ট্রান্সক্রিপশন",
+        "image": "ছবি",
+        "video": "ভিডিও",
+        "moderation": "মডারেশন",
+        "responses_only": "শুধুমাত্র Responses API"
+      },
+      "unusable": "রাউটার দ্বারা ব্যবহারযোগ্য নয়: {{kind}}",
+      "unusableBadge": "ব্যবহারযোগ্য নয়",
+      "offeredNote": "ক্যাটালগে আছে",
+      "notInCatalog": "ক্যাটালগে নেই: মূল্য প্রবেশ করাতে হবে",
+      "addFromForm": "ফর্ম থেকে যোগ করুন",
+      "columns": {
+        "kind": "প্রকার",
+        "lastTest": "শেষ পরীক্ষা",
+        "actions": "কর্ম"
+      },
+      "filters": {
+        "allKinds": "সব ধরনের"
+      },
+      "test": {
+        "ok": "কাজ করছে ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "প্রোভাইডারের কাছে উপলব্ধ নয়",
+          "not_chat_model": "Chat মডেল নয়: এটি কেবল অন্য API-এর মাধ্যমে কাজ করে",
+          "requires_audio": "অডিও ইনপুট বা আউটপুট প্রয়োজন",
+          "unsupported_parameter": "এই মডেলটি অনুরোধের একটি প্যারামিটার গ্রহণ করে না",
+          "auth_failed": "প্রোভাইডার কী প্রত্যাখ্যান করেছে",
+          "rate_limited": "রেট লিমিট পৌঁছেছে: পরে আবার চেষ্টা করুন",
+          "unreachable": "প্রোভাইডারে পৌঁছানো যায় না",
+          "not_testable": "পরীক্ষাযোগ্য নয় ({{kind}})",
+          "upstream_error": "প্রোভাইডার থেকে ত্রুটি এসেছে"
+        }
+      },
+      "bulk": {
+        "test": "পরীক্ষা",
+        "testDone": "পরীক্ষা সমাপ্ত: {{ok}} কাজ করছে, {{failed}} ব্যর্থ, {{skipped}} পরীক্ষাযোগ্য নয়।",
+        "verify": "সঙ্গতি পরীক্ষা করুন",
+        "verifyConfirm": "সঙ্গতি পরীক্ষা প্রতিটি {{count}}টি Chat মডেলে কয়েকটি অনুরোধ পাঠায় এবং টোকেন ব্যবহার করে। চালিয়ে যাবেন?",
+        "verifyDone": "সঙ্গতি পরীক্ষা শেষ: {{ok}} সফল, {{failed}} ব্যর্থ।",
+        "verifyNone": "সঙ্গতি পরীক্ষা শুধুমাত্র Chat মডেলে চলে: কোনো মডেল নির্বাচিত নেই।",
+        "removeConfirm": "নির্বাচিত {{count}}টি মডেল মুছতে চান? এগুলো ব্যবহার করা রাউটারগুলো সেগুলো আর ব্যবহার করতে পারবে না।",
+        "add": "যোগ করুন",
+        "addDone": "যোগ করা হয়েছে {{added}}, বর্জিত {{skipped}}।",
+        "addFailed": "মডেল যোগ করা ব্যর্থ হয়েছে",
+        "formOnly": "ক্যাটালগে 없는 মডেলগুলো ফর্ম থেকে যোগ করা হবে"
+      },
+      "remove": {
+        "inUseOne": "মডেল \"{{id}}\" এখানে ব্যবহৃত হচ্ছে। এখান থেকেও সরিয়ে মুছে ফেলবেন?",
+        "inUseMany": "নির্বাচিত মডেল: {{total}}; এখানে ব্যবহৃত: {{count}}। এখান থেকেও সরিয়ে সব নির্বাচিত মডেল মুছে ফেলবেন?",
+        "cascadeConfirm": "সব জায়গা থেকে সরান ও মুছুন",
+        "cascadeHint": "প্রতিটি নাম নতুন ট্যাবে খোলে। নিশ্চিত করলে মডেলগুলো এই রাউটার, প্রোফাইল ও পরীক্ষা থেকে সরানো হয় এবং একটি কাজে মুছে ফেলা হয়: কোনো ধাপ ব্যর্থ হলে কিছুই বদলায় না।",
+        "done": "মুছে ফেলা মডেল: {{count}}।",
+        "doneCascade": "মুছে ফেলা মডেল: {{count}}; সরানো ব্যবহার: {{uses}}।",
+        "failed": "মুছতে ব্যর্থ: কিছুই পরিবর্তন হয়নি।",
+        "type": {
+          "router": "রাউটার",
+          "orchestrator": "অর্কেস্ট্রেটর",
+          "passthrough": "Passthrough রাউটার",
+          "profile": "প্রোফাইল",
+          "experiment": "পরীক্ষা"
+        }
       }
     }
   },
@@ -3399,7 +3470,11 @@
     "ssoBadge": "সিঙ্গেল সাইন-অন",
     "ssoBadgeHint": "সিঙ্গেল সাইন-অন দিয়ে তৈরি: পাসওয়ার্ড দিয়ে সাইন ইন করা যাবে না।",
     "suspendedBadge": "স্থগিত",
-    "suspendedHint": "এর আইডেন্টিটি প্রোভাইডার গ্রুপ আর কোনো ভূমিকার সাথে মেলে না। ম্যাপ করা গ্রুপ নিয়ে আবার সাইন ইন না করা পর্যন্ত এটি Routerly ব্যবহার করতে পারবে না।"
+    "suspendedHint": "এর আইডেন্টিটি প্রোভাইডার গ্রুপ আর কোনো ভূমিকার সাথে মেলে না। ম্যাপ করা গ্রুপ নিয়ে আবার সাইন ইন না করা পর্যন্ত এটি Routerly ব্যবহার করতে পারবে না।",
+    "actions": {
+      "edit": "সম্পাদনা করুন",
+      "delete": "সরান"
+    }
   },
   "userEdit": {
     "title": "ব্যবহারকারী সম্পাদনা করুন",

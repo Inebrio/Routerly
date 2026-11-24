@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "רענן את רשימת הספקים",
+        "failed": "רשימת המודלים של הספק אינה זמינה: {{reason}}. הנוכחות אצל הספק לא אומתה.",
+        "unsupported": "לספק זה אין רשימת מודלים ש-Routerly יכול לקרוא: לא ניתן לאמת את הנוכחות אצל הספק.",
+        "syncSkipped": "לא ניתן לקרוא את רשימת הספק ({{reason}}): לא בוצעו שינויים."
+      }
     }
   },
   "models": {
@@ -2485,40 +2491,31 @@
         "legendNo": "בקשות שצריכות זאת מדלגות על מודל זה",
         "items": {
           "tools": {
-            "label": "קריאה לכלים",
-            "hint": "קריאות לפונקציות ולכלים"
+            "label": "קריאה לכלים"
           },
           "thinking": {
-            "label": "חשיבה",
-            "hint": "פלט הנמקה מורחב"
+            "label": "חשיבה"
           },
           "vision": {
-            "label": "ראייה",
-            "hint": "קלט תמונות"
+            "label": "ראייה"
           },
           "json": {
-            "label": "פלט JSON",
-            "hint": "תשובות JSON מובנות"
+            "label": "פלט JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "הטמעות וקטוריות במקום צ'אט"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "הזרמת טוקנים"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "שמע",
-            "hint": "קלט ופלט שמע"
+            "label": "שמע"
           },
           "reasoningEffort": {
-            "label": "מאמץ הנמקה",
-            "hint": "מקבל את הגדרת מאמץ ההנמקה"
+            "label": "מאמץ הנמקה"
           },
           "verbosity": {
-            "label": "מילוליות",
-            "hint": "מקבל את הגדרת המילוליות"
+            "label": "מילוליות"
           }
         }
       },
@@ -2612,13 +2609,13 @@
       "columns": {
         "id": "מזהה",
         "provider": "ספק",
-        "endpoint": "נקודת קצה",
         "input": "קלט $/1M",
         "output": "פלט $/1M",
         "cache": "מטמון $/1M",
         "context": "גודל הקשר",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "נקודת קצה"
       },
       "actions": {
         "test": "בדיקה",
@@ -2628,11 +2625,11 @@
         "verify": "הרץ בדיקת התאמה"
       },
       "pagination": {
+        "total": "(מודל {{count}})",
+        "total_other": "({{count}} מודלים)",
         "previous": "← הקודם",
         "next": "הבא →",
-        "pageOf": "עמוד {{page}} מתוך {{totalPages}}",
-        "total": "(מודל {{count}})",
-        "total_other": "({{count}} מודלים)"
+        "pageOf": "עמוד {{page}} מתוך {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "לא הוגדרו מודלים.",
@@ -2689,10 +2686,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "לא זמין אצל הספק"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "מוצע, לא נוסף",
         "usedBy": "בשימוש על ידי: {{routers}}"
       },
       "state": {
@@ -2720,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "טרם אומת: הרץ את בדיקת ההתאמה להוכחת יכולות המודל הזה.",
         "error": "בדיקת ההתאמה נכשלה: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "החלטה",
+        "unknown": "לא מסווג",
+        "realtime": "Realtime",
+        "audio": "אודיו",
+        "speech": "דיבור (TTS)",
+        "transcription": "תמלול",
+        "image": "תמונה",
+        "video": "וידאו",
+        "moderation": "פיקוח תוכן",
+        "responses_only": "Responses API בלבד"
+      },
+      "unusable": "לא ניתן לשימוש בראוטרים: {{kind}}",
+      "unusableBadge": "לא לשימוש",
+      "offeredNote": "בקטלוג",
+      "notInCatalog": "לא בקטלוג: יש להזין מחיר",
+      "addFromForm": "הוסף מהטופס",
+      "columns": {
+        "kind": "סוג",
+        "lastTest": "בדיקה אחרונה",
+        "actions": "פעולות"
+      },
+      "filters": {
+        "allKinds": "כל הסוגים"
+      },
+      "test": {
+        "ok": "עובד ({{ms}} מ״ש)",
+        "code": {
+          "model_not_offered": "לא מוצע על ידי הספק",
+          "not_chat_model": "לא מודל Chat: עובד רק דרך API אחר",
+          "requires_audio": "דורש קלט או פלט אודיו",
+          "unsupported_parameter": "פרמטר בבקשה אינו נתמך על ידי המודל",
+          "auth_failed": "הספק דחה את המפתח",
+          "rate_limited": "הושגה הגבלת קצב: נסה שוב מאוחר יותר",
+          "unreachable": "הספק לא נגיש",
+          "not_testable": "לא ניתן לבדוק ({{kind}})",
+          "upstream_error": "הספק החזיר שגיאה"
+        }
+      },
+      "bulk": {
+        "test": "בדוק",
+        "testDone": "הבדיקה הושלמה: {{ok}} תקינים, {{failed}} נכשלו, {{skipped}} לא נבדקו.",
+        "verify": "בדוק תאימות",
+        "verifyConfirm": "בדיקת התאימות שולחת מספר בקשות לכל אחד מ־{{count}} דגמי Chat ומשתמשת בטוקנים. להמשיך?",
+        "verifyDone": "בדיקת התאימות הושלמה: {{ok}} עברו, {{failed}} נכשלו.",
+        "verifyNone": "בדיקת התאימות פועלת רק על דגמי Chat: לא נבחר אף אחד.",
+        "removeConfirm": "להסיר את {{count}} המודלים הנבחרים? ראוטרים שמשתמשים בהם יאבדו אותם.",
+        "add": "הוסף",
+        "addDone": "נוספו {{added}}, דלגו {{skipped}}.",
+        "addFailed": "הוספת המודלים נכשלה",
+        "formOnly": "מודלים שאינם בקטלוג נוספים דרך הטופס"
+      },
+      "remove": {
+        "inUseOne": "המודל \"{{id}}\" נמצא בשימוש כאן. להסיר אותו גם מכאן ולמחוק אותו?",
+        "inUseMany": "מודלים שנבחרו: {{total}}; בשימוש כאן: {{count}}. להסיר אותם גם מכאן ולמחוק את כל המודלים שנבחרו?",
+        "cascadeConfirm": "הסר מכל מקום ומחק",
+        "cascadeHint": "כל שם נפתח בכרטיסייה חדשה. באישור, המודלים מוסרים מהנתבים, הפרופילים והניסויים האלה ונמחקים בפעולה אחת: אם שלב נכשל, שום דבר לא משתנה.",
+        "done": "מודלים שהוסרו: {{count}}.",
+        "doneCascade": "מודלים שהוסרו: {{count}}; שימושים שהוסרו: {{uses}}.",
+        "failed": "ההסרה נכשלה: שום דבר לא שונה.",
+        "type": {
+          "router": "נתב",
+          "orchestrator": "מתזמר",
+          "passthrough": "נתב Passthrough",
+          "profile": "פרופיל",
+          "experiment": "ניסוי"
+        }
       }
     }
   },
@@ -3399,7 +3470,11 @@
     "ssoBadge": "כניסה יחידה",
     "ssoBadgeHint": "נוצר באמצעות כניסה יחידה: אי אפשר להתחבר איתו בסיסמה.",
     "suspendedBadge": "מושעה",
-    "suspendedHint": "קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. הוא לא יכול להשתמש ב-Routerly עד שיתחבר שוב עם קבוצה ממופה."
+    "suspendedHint": "קבוצות ספק הזהויות שלו כבר לא תואמות לאף תפקיד. הוא לא יכול להשתמש ב-Routerly עד שיתחבר שוב עם קבוצה ממופה.",
+    "actions": {
+      "edit": "ערוך",
+      "delete": "הסר"
+    }
   },
   "userEdit": {
     "title": "ערוך משתמש",

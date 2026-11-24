@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Reîmprospătează lista furnizorilor",
+        "failed": "Lista de modele a furnizorului nu este disponibilă: {{reason}}. Prezența la furnizor nu este verificată.",
+        "unsupported": "Acest furnizor nu are o listă de modele pe care Routerly să o poată citi: prezența la furnizor nu poate fi verificată.",
+        "syncSkipped": "Lista furnizorului nu a putut fi citită ({{reason}}): nu s-a schimbat nimic."
+      }
     }
   },
   "models": {
@@ -2485,40 +2491,31 @@
         "legendNo": "cererile care au nevoie de asta ocolesc acest model",
         "items": {
           "tools": {
-            "label": "Apelarea instrumentelor",
-            "hint": "Apeluri de funcții și instrumente"
+            "label": "Apelarea instrumentelor"
           },
           "thinking": {
-            "label": "Gândire",
-            "hint": "Ieșire de raționament extins"
+            "label": "Gândire"
           },
           "vision": {
-            "label": "Viziune",
-            "hint": "Intrări de imagine"
+            "label": "Viziune"
           },
           "json": {
-            "label": "Ieșire JSON",
-            "hint": "Răspunsuri JSON structurate"
+            "label": "Ieșire JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embeddinguri vectoriale în loc de chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Transmiterea token-urilor"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Intrări și ieșiri audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Efort de raționament",
-            "hint": "Acceptă setarea efortului de raționament"
+            "label": "Efort de raționament"
           },
           "verbosity": {
-            "label": "Verbozitate",
-            "hint": "Acceptă setarea verbozității"
+            "label": "Verbozitate"
           }
         }
       },
@@ -2612,13 +2609,13 @@
       "columns": {
         "id": "ID",
         "provider": "Furnizor",
-        "endpoint": "Punct terminal",
         "input": "Intrare $/1M",
         "output": "Ieșire $/1M",
         "cache": "Cache $/1M",
         "context": "Dimensiune context",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Punct terminal"
       },
       "actions": {
         "test": "Test",
@@ -2628,11 +2625,11 @@
         "verify": "Execută verificarea de conformitate"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modele)",
         "previous": "← Anterior",
         "next": "Următor →",
-        "pageOf": "Pagina {{page}} din {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modele)"
+        "pageOf": "Pagina {{page}} din {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Niciun model configurat.",
@@ -2689,10 +2686,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "nu este disponibil la furnizor"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferit, neadăugat",
         "usedBy": "Folosit de: {{routers}}"
       },
       "state": {
@@ -2720,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Neverificat încă: rulează verificarea de conformitate pentru a demonstra capabilitățile acestui model.",
         "error": "Verificarea de conformitate a eșuat: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decizie",
+        "unknown": "Neclasificat",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Vorbire (TTS)",
+        "transcription": "Transcriere",
+        "image": "Imagine",
+        "video": "Video",
+        "moderation": "Moderare",
+        "responses_only": "Doar Responses API"
+      },
+      "unusable": "Nu poate fi folosit de routere: {{kind}}",
+      "unusableBadge": "Neutilizabil",
+      "offeredNote": "În catalog",
+      "notInCatalog": "Nu este în catalog: trebuie introdus prețul",
+      "addFromForm": "Adaugă din formular",
+      "columns": {
+        "kind": "Tip",
+        "lastTest": "Ultimul test",
+        "actions": "Acțiuni"
+      },
+      "filters": {
+        "allKinds": "Toate tipurile"
+      },
+      "test": {
+        "ok": "Funcționează ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nu este oferit de furnizor",
+          "not_chat_model": "Nu este un model Chat: funcționează doar printr-o altă API",
+          "requires_audio": "Necesită intrare sau ieșire audio",
+          "unsupported_parameter": "Un parametru de cerere nu este acceptat de acest model",
+          "auth_failed": "Furnizorul a respins cheia",
+          "rate_limited": "Limita de cereri a fost atinsă: încearcă din nou mai târziu",
+          "unreachable": "Furnizorul nu este accesibil",
+          "not_testable": "Nu poate fi testat ({{kind}})",
+          "upstream_error": "Furnizorul a returnat o eroare"
+        }
+      },
+      "bulk": {
+        "test": "Testează",
+        "testDone": "Test finalizat: {{ok}} funcționează, {{failed}} au eșuat, {{skipped}} netestabile.",
+        "verify": "Verifică conformitatea",
+        "verifyConfirm": "Verificarea conformității trimite mai multe cereri fiecăruia dintre cele {{count}} modele Chat și consumă token-uri. Continui?",
+        "verifyDone": "Verificarea conformității s-a încheiat: {{ok}} reușite, {{failed}} eșuate.",
+        "verifyNone": "Verificarea conformității se rulează doar pe modelele Chat: niciunul nu este selectat.",
+        "removeConfirm": "Eliminați cele {{count}} modele selectate? Routerele care le folosesc le vor pierde.",
+        "add": "Adaugă",
+        "addDone": "Adăugate {{added}}, omise {{skipped}}.",
+        "addFailed": "Adăugarea modelelor a eșuat",
+        "formOnly": "modelele care nu sunt în catalog sunt adăugate din formular"
+      },
+      "remove": {
+        "inUseOne": "Modelul \"{{id}}\" este folosit aici. Îl scoateți și de aici și îl ștergeți?",
+        "inUseMany": "Modele selectate: {{total}}; folosite aici: {{count}}. Le scoateți și de aici și ștergeți toate modelele selectate?",
+        "cascadeConfirm": "Scoate peste tot și șterge",
+        "cascadeHint": "Fiecare nume se deschide într-o filă nouă. La confirmare, modelele sunt scoase din aceste routere, profiluri și experimente și șterse într-o singură operațiune: dacă un pas eșuează, nu se schimbă nimic.",
+        "done": "Modele eliminate: {{count}}.",
+        "doneCascade": "Modele eliminate: {{count}}; utilizări eliminate: {{uses}}.",
+        "failed": "Eliminarea a eșuat: nu s-a modificat nimic.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Router passthrough",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },
@@ -3399,7 +3470,11 @@
     "ssoBadge": "Autentificare unică",
     "ssoBadgeHint": "Creat prin autentificare unică: nu se poate conecta cu parolă.",
     "suspendedBadge": "Suspendat",
-    "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat."
+    "suspendedHint": "Grupurile sale din furnizorul de identitate nu se mai potrivesc cu niciun rol. Nu poate folosi Routerly până când se conectează din nou cu un grup mapat.",
+    "actions": {
+      "edit": "Editează",
+      "delete": "Elimină"
+    }
   },
   "userEdit": {
     "title": "Editează utilizator",

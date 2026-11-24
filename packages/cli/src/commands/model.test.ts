@@ -179,6 +179,7 @@ describe('routerly model list filters and --json (ROUT-437)', () => {
     { id: 'openai/gpt-4.1-nano', connectionId: 'c1', enabled: true, source: 'catalog', unavailable: 'removed' },
     { id: 'other/x', connectionId: 'c2' },
   ];
+  afterEach(() => { models.length = 3; instances.length = 3; });
   beforeEach(() => {
     mockApi.mockImplementation((_m: string, path: string) => {
       if (path === '/api/models') return Promise.resolve(models);
@@ -195,6 +196,15 @@ describe('routerly model list filters and --json (ROUT-437)', () => {
     expect(list[0]).toMatchObject({ enabled: false, isNew: true, source: 'catalog', connectionId: 'c1', status: 'new' });
     expect(list[1]).toMatchObject({ unavailable: 'removed', status: 'unavailable (removed)' });
     expect(list[0]).not.toHaveProperty('limits');
+  });
+
+  it('adds the kind of each model and a reason for the new unavailable states (ROUT-862)', async () => {
+    models.push({ ...baseModel, id: 'openai/gpt-realtime', enabled: false });
+    instances.push({ id: 'openai/gpt-realtime', connectionId: 'c1', enabled: false, isNew: false, source: 'catalog', unavailable: 'unsupported_kind' } as never);
+    const { out } = await run('list', '--connection', 'openai', '--json');
+    const list = JSON.parse(out.join('\n'));
+    expect(list[0]).toMatchObject({ kind: 'chat' });
+    expect(list[2]).toMatchObject({ kind: 'realtime', status: 'unavailable (kind no router can use)' });
   });
 
   it('--status filters by state', async () => {
@@ -693,6 +703,33 @@ describe('routerly model remove', () => {
     mockApi.mockRejectedValue(new Error('server error'));
     const { err } = await run('remove', 'gpt-4o');
     expect(err.join(' ')).toContain('server error');
+  });
+
+  it('a model in use: lists where and asks for --cascade (ROUT-862)', async () => {
+    mockApi.mockImplementation(async (method: string) => {
+      if (method === 'DELETE') throw new ApiError(409, 'in use');
+      return { usages: [{ modelId: 'openai/a', type: 'router', id: 'r1', name: 'Assistente clienti' }, { modelId: 'openai/a', type: 'profile', id: 'p1', name: 'Economico' }] };
+    });
+    const { err } = await run('remove', 'openai/a');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/usages', { ids: ['openai/a'] });
+    const text = err.join('\n');
+    expect(text).toContain('router "Assistente clienti"');
+    expect(text).toContain('profile "Economico"');
+    expect(text).toContain('--cascade');
+  });
+
+  it('--cascade deletes a single model through the cascade parameter', async () => {
+    mockApi.mockResolvedValue(undefined);
+    await run('remove', 'openai/a', '--cascade');
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/models/openai%2Fa?cascade=true');
+  });
+
+  it('several ids go in one all-or-nothing call and print what was detached', async () => {
+    mockApi.mockResolvedValue({ deleted: ['a', 'b'], detached: [{ modelId: 'a', type: 'router', id: 'r1', name: 'R1' }] });
+    const { out } = await run('remove', 'a', 'b', '--cascade');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/delete', { ids: ['a', 'b'], cascade: true });
+    expect(out.join('\n')).toContain('removed a from router "R1"');
+    expect(out.join('\n')).toContain('2 models removed');
   });
 });
 
@@ -1481,6 +1518,15 @@ describe('routerly model enable/disable', () => {
     expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/models/state', { ids: ['openai/a'], enabled: true });
   });
 
+  it('--new skips a new model the provider does not offer (ROUT-862)', async () => {
+    mockApi
+      .mockResolvedValueOnce([{ id: 'c1', label: 'openai' }])
+      .mockResolvedValueOnce([...instances, { id: 'openai/gone', connectionId: 'c1', isNew: true, enabled: false, unavailable: 'not_offered' }])
+      .mockResolvedValueOnce({ models: [] });
+    await run('enable', '--connection', 'openai', '--new');
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/models/state', { ids: ['openai/a'], enabled: true });
+  });
+
   it('disable --connection targets every model of the connection', async () => {
     mockApi
       .mockResolvedValueOnce([{ id: 'c1', label: 'openai' }])
@@ -1621,20 +1667,47 @@ describe('model limits (ROUT-683)', () => {
   });
 });
 
-describe('model test (ROUT-244)', () => {
-  it('POSTs the probe and prints ok with latency', async () => {
-    mockApi.mockResolvedValueOnce({ ok: true, latencyMs: 364 });
+describe('model test (ROUT-244, ROUT-862)', () => {
+  afterEach(() => { process.exitCode = undefined; });
+
+  it('POSTs the bulk probe and prints ok with latency', async () => {
+    mockApi.mockResolvedValueOnce({ results: [{ id: 'typesafe/jev-latest', ok: true, latencyMs: 364 }] });
     const { out } = await run('test', 'typesafe/jev-latest');
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/typesafe%2Fjev-latest/test');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/test', { ids: ['typesafe/jev-latest'] });
     expect(out.join('\n')).toContain('ok (364 ms)');
   });
 
-  it('prints the provider error and exits 1 when the probe fails', async () => {
-    mockApi.mockResolvedValueOnce({ ok: false, latencyMs: 80, error: 'TypeSafe 401: invalid api key' });
-    const { out } = await run('test', 'typesafe/jev-latest');
-    expect(out.join('\n')).toContain('401');
+  it('prints a readable reason first and the raw provider text only as detail; exits 1 on failure', async () => {
+    mockApi.mockResolvedValueOnce({ results: [{ id: 'openai/x', ok: false, latencyMs: 80, code: 'auth_failed', detail: 'TypeSafe 401: invalid api key' }] });
+    const { out } = await run('test', 'openai/x');
+    expect(out.join('\n')).toMatch(/refused the credentials \(TypeSafe 401/);
     expect(process.exitCode).toBe(1);
-    process.exitCode = undefined;
+  });
+
+  it('a not-testable kind is reported with its kind and is not a failure', async () => {
+    mockApi.mockResolvedValueOnce({ results: [{ id: 'openai/gpt-realtime', ok: false, latencyMs: 0, code: 'not_testable', kind: 'realtime' }] });
+    const { out } = await run('test', 'openai/gpt-realtime');
+    expect(out.join('\n')).toContain('openai/gpt-realtime [realtime]: not testable');
+    expect(process.exitCode).toBeUndefined();
+  });
+
+  it('--connection tests every instance of the connection that is not unavailable, in one call', async () => {
+    mockApi
+      .mockResolvedValueOnce([{ id: 'c1', label: 'openai' }])
+      .mockResolvedValueOnce([
+        { id: 'openai/a', connectionId: 'c1' },
+        { id: 'openai/gone', connectionId: 'c1', unavailable: 'not_offered' },
+        { id: 'other/b', connectionId: 'c2' },
+      ])
+      .mockResolvedValueOnce({ results: [{ id: 'openai/a', ok: true, latencyMs: 10 }] });
+    const { out } = await run('test', '--connection', 'openai');
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/models/test', { ids: ['openai/a'] });
+    expect(out.join('\n')).toContain('openai/a: ok');
+  });
+
+  it('requires ids or --connection', async () => {
+    const { err } = await run('test');
+    expect(err.join('\n')).toContain('Give model ids or --connection');
   });
 
   it('show tells that a decision model is not a chat model and shares text with the provider', async () => {

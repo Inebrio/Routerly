@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "प्रोवाइडर सूची ताज़ा करें",
+        "failed": "प्रोवाइडर मॉडल सूची उपलब्ध नहीं है: {{reason}}. प्रोवाइडर पर मौजूदगी सत्यापित नहीं हुई है।",
+        "unsupported": "इस प्रोवाइडर के पास कोई मॉडल सूची नहीं है जिसे Routerly पढ़ सके: प्रोवाइडर पर मौजूदगी सत्यापित नहीं की जा सकती।",
+        "syncSkipped": "प्रोवाइडर सूची पढ़ी नहीं जा सकी ({{reason}}): कुछ भी नहीं बदला गया।"
+      }
     }
   },
   "models": {
@@ -2485,40 +2491,31 @@
         "legendNo": "जिन अनुरोधों को इसकी ज़रूरत है वे इस मॉडल को छोड़ देते हैं",
         "items": {
           "tools": {
-            "label": "टूल कॉलिंग",
-            "hint": "फ़ंक्शन और टूल कॉल"
+            "label": "टूल कॉलिंग"
           },
           "thinking": {
-            "label": "थिंकिंग",
-            "hint": "विस्तृत तर्क आउटपुट"
+            "label": "थिंकिंग"
           },
           "vision": {
-            "label": "विज़न",
-            "hint": "इमेज इनपुट"
+            "label": "विज़न"
           },
           "json": {
-            "label": "JSON आउटपुट",
-            "hint": "संरचित JSON उत्तर"
+            "label": "JSON आउटपुट"
           },
           "embedding": {
-            "label": "एम्बेडिंग",
-            "hint": "चैट की जगह वेक्टर एम्बेडिंग"
+            "label": "एम्बेडिंग"
           },
           "streaming": {
-            "label": "स्ट्रीमिंग",
-            "hint": "टोकन स्ट्रीमिंग"
+            "label": "स्ट्रीमिंग"
           },
           "audio": {
-            "label": "ऑडियो",
-            "hint": "ऑडियो इनपुट और आउटपुट"
+            "label": "ऑडियो"
           },
           "reasoningEffort": {
-            "label": "तर्क प्रयास",
-            "hint": "तर्क प्रयास सेटिंग स्वीकार करता है"
+            "label": "तर्क प्रयास"
           },
           "verbosity": {
-            "label": "विस्तार स्तर",
-            "hint": "विस्तार स्तर सेटिंग स्वीकार करता है"
+            "label": "विस्तार स्तर"
           }
         }
       },
@@ -2612,13 +2609,13 @@
       "columns": {
         "id": "ID",
         "provider": "प्रदाता",
-        "endpoint": "एंडपॉइंट",
         "input": "इनपुट $/1M",
         "output": "आउटपुट $/1M",
         "cache": "कैश $/1M",
         "context": "संदर्भ आकार",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "एंडपॉइंट"
       },
       "actions": {
         "test": "परीक्षण",
@@ -2628,11 +2625,11 @@
         "verify": "संगतता जांच चलाएं"
       },
       "pagination": {
+        "total": "({{count}} मॉडल)",
+        "total_other": "({{count}} मॉडल)",
         "previous": "← पिछला",
         "next": "अगला →",
-        "pageOf": "पृष्ठ {{page}} का {{totalPages}}",
-        "total": "({{count}} मॉडल)",
-        "total_other": "({{count}} मॉडल)"
+        "pageOf": "पृष्ठ {{page}} का {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "कोई मॉडल कॉन्फ़िगर नहीं किए गए।",
@@ -2689,10 +2686,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "प्रोवाइडर पर उपलब्ध नहीं"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "प्रस्तावित, जोड़ा नहीं गया",
         "usedBy": "द्वारा उपयोग किया गया: {{routers}}"
       },
       "state": {
@@ -2720,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "अभी तक सत्यापित नहीं: इस मॉडल की क्षमताओं को प्रमाणित करने के लिए संगतता जांच चलाएं।",
         "error": "संगतता जांच विफल: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "निर्णय",
+        "unknown": "अवर्गीकृत",
+        "realtime": "Realtime",
+        "audio": "ऑडियो",
+        "speech": "वाक् (TTS)",
+        "transcription": "ट्रांसक्रिप्शन",
+        "image": "छवि",
+        "video": "वीडियो",
+        "moderation": "मॉडरेशन",
+        "responses_only": "केवल Responses API"
+      },
+      "unusable": "राउटरों द्वारा उपयोग योग्य नहीं: {{kind}}",
+      "unusableBadge": "उपयोग योग्य नहीं",
+      "offeredNote": "कैटलॉग में",
+      "notInCatalog": "कैटलॉग में नहीं: कीमत दर्ज करनी होगी",
+      "addFromForm": "फॉर्म से जोड़ें",
+      "columns": {
+        "kind": "प्रकार",
+        "lastTest": "पिछला परीक्षण",
+        "actions": "क्रियाएँ"
+      },
+      "filters": {
+        "allKinds": "सभी प्रकार"
+      },
+      "test": {
+        "ok": "काम करता है ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "प्रोवाइडर द्वारा उपलब्ध नहीं",
+          "not_chat_model": "Chat मॉडल नहीं: यह केवल किसी अन्य API के जरिए काम करता है",
+          "requires_audio": "ऑडियो इनपुट या आउटपुट चाहिए",
+          "unsupported_parameter": "अनुरोध का एक पैरामीटर इस मॉडल द्वारा स्वीकार नहीं किया गया",
+          "auth_failed": "प्रोवाइडर ने कुंजी अस्वीकार कर दी",
+          "rate_limited": "रेट लिमिट पार हुई: बाद में पुन: प्रयास करें",
+          "unreachable": "प्रोवाइडर अनुपलब्ध है",
+          "not_testable": "परीक्षण योग्य नहीं ({{kind}})",
+          "upstream_error": "प्रोवाइडर ने त्रुटि लौटाई"
+        }
+      },
+      "bulk": {
+        "test": "परीक्षण",
+        "testDone": "परीक्षण समाप्त: {{ok}} सफल, {{failed}} असफल, {{skipped}} परीक्षण योग्य नहीं।",
+        "verify": "अनुपालन जांचें",
+        "verifyConfirm": "अनुपालन जाँच {{count}} Chat मॉडल में प्रत्येक को कई अनुरोध भेजती है और टोकन का उपयोग करती है। जारी रखें?",
+        "verifyDone": "अनुपालन जाँच समाप्त: {{ok}} सफल, {{failed}} असफल।",
+        "verifyNone": "अनुपालन चेक केवल Chat मॉडल पर चलता है: कोई चयनित नहीं है।",
+        "removeConfirm": "क्या चयनित {{count}} मॉडल हटाएँ? जो राउटर इन्हें उपयोग करते हैं, वे इन्हें खो देंगे।",
+        "add": "जोड़ें",
+        "addDone": "जोड़े गए {{added}}, छोड़े गए {{skipped}}।",
+        "addFailed": "मॉडल जोड़ना विफल रहा",
+        "formOnly": "कैटलॉग में नहीं होने वाले मॉडल फॉर्म से जोड़े जाते हैं"
+      },
+      "remove": {
+        "inUseOne": "मॉडल \"{{id}}\" यहाँ उपयोग में है। क्या इसे यहाँ से भी हटाकर हटा दें?",
+        "inUseMany": "चुने गए मॉडल: {{total}}; यहाँ उपयोग में: {{count}}। क्या इन्हें यहाँ से भी हटाकर सभी चुने गए मॉडल मिटा दें?",
+        "cascadeConfirm": "हर जगह से हटाएँ और मिटाएँ",
+        "cascadeHint": "हर नाम नए टैब में खुलता है। पुष्टि करने पर मॉडल इन राउटर, प्रोफ़ाइल और प्रयोगों से हटाए जाते हैं और एक ही कार्य में मिटा दिए जाते हैं: कोई चरण विफल हो तो कुछ नहीं बदलता।",
+        "done": "हटाए गए मॉडल: {{count}}।",
+        "doneCascade": "हटाए गए मॉडल: {{count}}; हटाए गए उपयोग: {{uses}}।",
+        "failed": "हटाना विफल: कुछ भी नहीं बदला गया।",
+        "type": {
+          "router": "राउटर",
+          "orchestrator": "ऑर्केस्ट्रेटर",
+          "passthrough": "Passthrough राउटर",
+          "profile": "प्रोफ़ाइल",
+          "experiment": "प्रयोग"
+        }
       }
     }
   },
@@ -3399,7 +3470,11 @@
     "ssoBadge": "सिंगल साइन-ऑन",
     "ssoBadgeHint": "सिंगल साइन-ऑन से बनाया गया: यह पासवर्ड से साइन इन नहीं कर सकता।",
     "suspendedBadge": "निलंबित",
-    "suspendedHint": "इसके आइडेंटिटी प्रोवाइडर समूह अब किसी भूमिका से मेल नहीं खाते। जब तक यह किसी मैप किए गए समूह के साथ दोबारा साइन इन नहीं करता, तब तक यह Routerly का उपयोग नहीं कर सकता।"
+    "suspendedHint": "इसके आइडेंटिटी प्रोवाइडर समूह अब किसी भूमिका से मेल नहीं खाते। जब तक यह किसी मैप किए गए समूह के साथ दोबारा साइन इन नहीं करता, तब तक यह Routerly का उपयोग नहीं कर सकता।",
+    "actions": {
+      "edit": "संपादित करें",
+      "delete": "हटाएं"
+    }
   },
   "userEdit": {
     "title": "उपयोगकर्ता संपादित करें",

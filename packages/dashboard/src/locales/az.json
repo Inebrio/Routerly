@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Kataloqdan idxal et"
     },
     "detail": {
-      "notFound": "Bağlantı tapılmadı."
+      "notFound": "Bağlantı tapılmadı.",
+      "listing": {
+        "refresh": "Provayder siyahısını yenilə",
+        "failed": "Provayder model siyahısı əlçatan deyil: {{reason}}. Provayderdə mövcudluğu təsdiqlənmədi.",
+        "unsupported": "Bu provayderdə Routerly tərəfindən oxunan model siyahısı yoxdur: provayderdə mövcudluq təsdiqlənə bilməz.",
+        "syncSkipped": "Provayder siyahısı oxuna bilmədi ({{reason}}): heç nə dəyişdirilmədi."
+      }
     }
   },
   "models": {
@@ -2485,40 +2491,31 @@
         "legendNo": "bunu tələb edən sorğular bu modeli keçir",
         "items": {
           "tools": {
-            "label": "Alət çağırışı",
-            "hint": "Funksiya və alət çağırışları"
+            "label": "Alət çağırışı"
           },
           "thinking": {
-            "label": "Düşünmə",
-            "hint": "Genişləndirilmiş əsaslandırma çıxışı"
+            "label": "Düşünmə"
           },
           "vision": {
-            "label": "Görmə",
-            "hint": "Şəkil girişləri"
+            "label": "Görmə"
           },
           "json": {
-            "label": "JSON çıxışı",
-            "hint": "Strukturlaşdırılmış JSON cavabları"
+            "label": "JSON çıxışı"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Çat əvəzinə vektor embedding-ləri"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Tokenlərin axınla ötürülməsi"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Audio giriş və çıxışları"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Əsaslandırma səyi",
-            "hint": "Əsaslandırma səyi parametrini qəbul edir"
+            "label": "Əsaslandırma səyi"
           },
           "verbosity": {
-            "label": "Ətraflılıq",
-            "hint": "Ətraflılıq parametrini qəbul edir"
+            "label": "Ətraflılıq"
           }
         }
       },
@@ -2612,13 +2609,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provayder",
-        "endpoint": "Endpoint",
         "input": "Giriş $/1M",
         "output": "Çıxış $/1M",
         "cache": "Keş $/1M",
         "context": "Kontekst Ölçüsü",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Sına",
@@ -2628,11 +2625,11 @@
         "verify": "Uyğunluq yoxlamasını işə sal"
       },
       "pagination": {
+        "total": "(cəmi {{count}} model)",
+        "total_other": "(cəmi {{count}} model)",
         "previous": "← Əvvəlki",
         "next": "Növbəti →",
-        "pageOf": "Səhifə {{page}} / {{totalPages}}",
-        "total": "(cəmi {{count}} model)",
-        "total_other": "(cəmi {{count}} model)"
+        "pageOf": "Səhifə {{page}} / {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Model konfiqurasiya edilməyib.",
@@ -2689,11 +2686,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "provayderdə mövcud deyil"
         },
         "orphan": "Orphan",
         "orphanHint": "Bu modelin bağlantısı artıq mövcud deyil. O yönləndirə bilmir: onu silin.",
-        "usedBy": "İstifadə edənlər: {{routers}}"
+        "usedBy": "İstifadə edənlər: {{routers}}",
+        "offered": "Təklif olunur, əlavə edilməyib"
       },
       "state": {
         "enable": "Enable",
@@ -2720,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Hələ təsdiqlənməyib: bu modelin imkanlarını sübut etmək üçün uyğunluq yoxlamasını işə salın.",
         "error": "Uyğunluq yoxlaması uğursuz oldu: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Qərar",
+        "unknown": "Təsnif olunmamış",
+        "realtime": "Realtime",
+        "audio": "Səs",
+        "speech": "Nitq (TTS)",
+        "transcription": "Transkripsiya",
+        "image": "Şəkil",
+        "video": "Video",
+        "moderation": "Moderasiya",
+        "responses_only": "Yalnız Responses API"
+      },
+      "unusable": "Routerlər üçün istifadə edilə bilməz: {{kind}}",
+      "unusableBadge": "İstifadə edilə bilməz",
+      "offeredNote": "Kataloqda",
+      "notInCatalog": "Kataloqda deyil: qiymət daxil edilməlidir",
+      "addFromForm": "Formdan əlavə et",
+      "columns": {
+        "kind": "Növ",
+        "lastTest": "Son test",
+        "actions": "Əməliyyatlar"
+      },
+      "filters": {
+        "allKinds": "Bütün növlər"
+      },
+      "test": {
+        "ok": "İşləyir ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Provayder tərəfindən təklif edilmir",
+          "not_chat_model": "Chat modeli deyil: yalnız başqa bir API vasitəsilə işləyir",
+          "requires_audio": "Səs girişinə və ya çıxışına ehtiyac var",
+          "unsupported_parameter": "Sorğu parametri bu model tərəfindən qəbul edilmir",
+          "auth_failed": "Provayder açarı rədd etdi",
+          "rate_limited": "Limit keçildi: sonra yenidən cəhd edin",
+          "unreachable": "Provayderə çatmaq mümkün deyil",
+          "not_testable": "Sınaq edilə bilməz ({{kind}})",
+          "upstream_error": "Provayder xəta qaytardı"
+        }
+      },
+      "bulk": {
+        "test": "Sına",
+        "testDone": "Test tamamlandı: {{ok}} işləyir, {{failed}} uğursuz oldu, {{skipped}} sınaq edilə bilmədi.",
+        "verify": "Uyğunluğu yoxla",
+        "verifyConfirm": "Uyğunluq yoxlaması {{count}} Chat modelinin hər birinə bir neçə sorğu göndərəcək və tokenlərdən istifadə edəcək. Davam edirsiniz?",
+        "verifyDone": "Uyğunluq yoxlaması tamamlandı: {{ok}} uğurlu, {{failed}} uğursuz.",
+        "verifyNone": "Uyğunluq yoxlaması yalnız Chat modellərində işləyir: heç biri seçilməyib.",
+        "removeConfirm": "Seçilmiş {{count}} modeli silmək istəyirsiniz? Onlardan istifadə edən routerlər onları itirəcək.",
+        "add": "Əlavə et",
+        "addDone": "Əlavə olundu: {{added}}, keçildi: {{skipped}}.",
+        "addFailed": "Modellərin əlavə edilməsi uğursuz oldu",
+        "formOnly": "Kataloqda olmayan modellər form vasitəsilə əlavə edilir"
+      },
+      "remove": {
+        "inUseOne": "\"{{id}}\" modeli burada istifadə olunur. Buradan da çıxarılıb silinsin?",
+        "inUseMany": "Seçilmiş modellər: {{total}}; burada istifadə olunan: {{count}}. Buradan da çıxarılıb seçilmiş bütün modellər silinsin?",
+        "cascadeConfirm": "Hər yerdən çıxar və sil",
+        "cascadeHint": "Hər ad yeni tabda açılır. Təsdiqləndikdə modellər bu routerlərdən, profillərdən və eksperimentlərdən çıxarılır və bir əməliyyatla silinir: bir addım uğursuz olarsa, heç nə dəyişmir.",
+        "done": "Silinən modellər: {{count}}.",
+        "doneCascade": "Silinən modellər: {{count}}; çıxarılan istifadələr: {{uses}}.",
+        "failed": "Silmə uğursuz oldu: heç nə dəyişdirilmədi.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Eksperiment"
+        }
       }
     }
   },
@@ -3399,7 +3470,11 @@
     "ssoBadge": "Vahid giriş",
     "ssoBadgeHint": "Vahid giriş ilə yaradılıb: parolla daxil ola bilməz.",
     "suspendedBadge": "Dayandırılıb",
-    "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz."
+    "suspendedHint": "İdentifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Uyğunlaşdırılmış qrupla yenidən daxil olana qədər Routerly-dən istifadə edə bilməz.",
+    "actions": {
+      "edit": "Redaktə et",
+      "delete": "Sil"
+    }
   },
   "userEdit": {
     "title": "İstifadəçini Redaktə Et",

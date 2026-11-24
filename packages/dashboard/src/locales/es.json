@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Actualizar la lista de proveedores",
+        "failed": "La lista de modelos del proveedor no está disponible: {{reason}}. No se ha verificado la presencia en el proveedor.",
+        "unsupported": "Este proveedor no tiene una lista de modelos que Routerly pueda leer: no se puede verificar la presencia en el proveedor.",
+        "syncSkipped": "No se pudo leer la lista del proveedor ({{reason}}): no se realizó ningún cambio."
+      }
     }
   },
   "models": {
@@ -2485,40 +2491,31 @@
         "legendNo": "las solicitudes que lo necesitan omiten este modelo",
         "items": {
           "tools": {
-            "label": "Llamada a herramientas",
-            "hint": "Llamadas a funciones y herramientas"
+            "label": "Llamada a herramientas"
           },
           "thinking": {
-            "label": "Razonamiento",
-            "hint": "Salida de razonamiento extendido"
+            "label": "Razonamiento"
           },
           "vision": {
-            "label": "Visión",
-            "hint": "Entradas de imagen"
+            "label": "Visión"
           },
           "json": {
-            "label": "Salida JSON",
-            "hint": "Respuestas JSON estructuradas"
+            "label": "Salida JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embeddings vectoriales en lugar de chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Transmisión de tokens"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Audio",
-            "hint": "Entradas y salidas de audio"
+            "label": "Audio"
           },
           "reasoningEffort": {
-            "label": "Esfuerzo de razonamiento",
-            "hint": "Acepta el ajuste de esfuerzo de razonamiento"
+            "label": "Esfuerzo de razonamiento"
           },
           "verbosity": {
-            "label": "Verbosidad",
-            "hint": "Acepta el ajuste de verbosidad"
+            "label": "Verbosidad"
           }
         }
       },
@@ -2612,13 +2609,13 @@
       "columns": {
         "id": "ID",
         "provider": "Proveedor",
-        "endpoint": "Endpoint",
         "input": "Entrada $/1M",
         "output": "Salida $/1M",
         "cache": "Caché $/1M",
         "context": "Tamaño de contexto",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Probar",
@@ -2628,11 +2625,11 @@
         "verify": "Ejecutar verificación de conformidad"
       },
       "pagination": {
+        "total": "({{count}} modelo)",
+        "total_other": "({{count}} modelos)",
         "previous": "← Anterior",
         "next": "Siguiente →",
-        "pageOf": "Página {{page}} de {{totalPages}}",
-        "total": "({{count}} modelo)",
-        "total_other": "({{count}} modelos)"
+        "pageOf": "Página {{page}} de {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "No hay modelos configurados.",
@@ -2689,10 +2686,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "no disponible en el proveedor"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Ofrecido, no agregado",
         "usedBy": "Usado por: {{routers}}"
       },
       "state": {
@@ -2720,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Aún no verificado: ejecuta la verificación de conformidad para comprobar las capacidades de este modelo.",
         "error": "Falló la verificación de conformidad: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decisión",
+        "unknown": "Sin clasificar",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Voz (TTS)",
+        "transcription": "Transcripción",
+        "image": "Imagen",
+        "video": "Video",
+        "moderation": "Moderación",
+        "responses_only": "Solo Responses API"
+      },
+      "unusable": "No utilizable por enrutadores: {{kind}}",
+      "unusableBadge": "No utilizable",
+      "offeredNote": "En el catálogo",
+      "notInCatalog": "No está en el catálogo: debe introducirse el precio",
+      "addFromForm": "Agregar desde el formulario",
+      "columns": {
+        "kind": "Tipo",
+        "lastTest": "Última prueba",
+        "actions": "Acciones"
+      },
+      "filters": {
+        "allKinds": "Todos los tipos"
+      },
+      "test": {
+        "ok": "Funciona ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "No ofrecido por el proveedor",
+          "not_chat_model": "No es un modelo Chat: funciona solo a través de otra API",
+          "requires_audio": "Requiere entrada o salida de audio",
+          "unsupported_parameter": "Un parámetro de la solicitud no es aceptado por este modelo",
+          "auth_failed": "El proveedor rechazó la clave",
+          "rate_limited": "Límite de peticiones alcanzado: inténtalo de nuevo más tarde",
+          "unreachable": "Proveedor inalcanzable",
+          "not_testable": "No se puede probar ({{kind}})",
+          "upstream_error": "El proveedor devolvió un error"
+        }
+      },
+      "bulk": {
+        "test": "Probar",
+        "testDone": "Prueba finalizada: {{ok}} funcionan, {{failed}} fallaron, {{skipped}} no testeables.",
+        "verify": "Verificar conformidad",
+        "verifyConfirm": "La comprobación de conformidad envía varias solicitudes a cada uno de los {{count}} modelos Chat y consume tokens. ¿Continuar?",
+        "verifyDone": "Comprobación de conformidad finalizada: {{ok}} correctos, {{failed}} fallaron.",
+        "verifyNone": "La comprobación de conformidad se ejecuta solo en modelos Chat: no se ha seleccionado ninguno.",
+        "removeConfirm": "¿Eliminar los {{count}} modelos seleccionados? Los enrutadores que los usan los perderán.",
+        "add": "Agregar",
+        "addDone": "Agregados {{added}}, omitidos {{skipped}}.",
+        "addFailed": "Fallo al agregar los modelos",
+        "formOnly": "Los modelos que no están en el catálogo se agregan desde el formulario"
+      },
+      "remove": {
+        "inUseOne": "El modelo \"{{id}}\" se usa aquí. ¿Quitarlo también de aquí y eliminarlo?",
+        "inUseMany": "Modelos seleccionados: {{total}}; usados aquí: {{count}}. ¿Quitarlos también de aquí y eliminar todos los modelos seleccionados?",
+        "cascadeConfirm": "Quitar de todas partes y eliminar",
+        "cascadeHint": "Cada nombre se abre en una pestaña nueva. Al confirmar, los modelos se quitan de estos routers, perfiles y experimentos y se eliminan en una sola operación: si un paso falla, no cambia nada.",
+        "done": "Modelos eliminados: {{count}}.",
+        "doneCascade": "Modelos eliminados: {{count}}; usos quitados: {{uses}}.",
+        "failed": "No se pudo eliminar: no se ha modificado nada.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orquestador",
+          "passthrough": "Router passthrough",
+          "profile": "Perfil",
+          "experiment": "Experimento"
+        }
       }
     }
   },
@@ -3399,7 +3470,11 @@
     "ssoBadge": "Inicio de sesión único",
     "ssoBadgeHint": "Creada mediante inicio de sesión único: no puede iniciar sesión con contraseña.",
     "suspendedBadge": "Suspendida",
-    "suspendedHint": "Sus grupos del proveedor de identidad ya no coinciden con ningún rol. No puede usar Routerly hasta que vuelva a iniciar sesión con un grupo asignado."
+    "suspendedHint": "Sus grupos del proveedor de identidad ya no coinciden con ningún rol. No puede usar Routerly hasta que vuelva a iniciar sesión con un grupo asignado.",
+    "actions": {
+      "edit": "Editar",
+      "delete": "Eliminar"
+    }
   },
   "userEdit": {
     "title": "Editar usuario",
