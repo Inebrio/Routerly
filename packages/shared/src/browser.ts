@@ -15,7 +15,10 @@ export {
   UPDATE_CHANNELS, normalizeUpdateChannel,
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
-export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, SsoConfig, SsoGroupMapping } from './types/config.js';
+export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, SsoConfig, SsoGroupMapping, ModelUsage } from './types/config.js';
+
+export { MODEL_KINDS, MODEL_TEST_CODES, isUsableKind, kindFromId, modelKind } from './types/model-kind.js';
+export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-kind.js';
 
 // Readable catalog for those events (T51) — plain data plus pure functions
 export {

@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Opdater leverandørliste",
+        "failed": "Leverandørens modelliste er ikke tilgængelig: {{reason}}. Tilstedeværelsen hos leverandøren er ikke verificeret.",
+        "unsupported": "Denne leverandør har ingen modelliste, som Routerly kan læse: tilstedeværelsen hos leverandøren kan ikke verificeres.",
+        "syncSkipped": "Leverandørlisten kunne ikke læses ({{reason}}): intet blev ændret."
+      }
     }
   },
   "models": {
@@ -2614,13 +2620,13 @@
       "columns": {
         "id": "ID",
         "provider": "Udbyder",
-        "endpoint": "Endpoint",
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Kontekststørrelse",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Test",
@@ -2630,11 +2636,11 @@
         "verify": "Kør overensstemmelsestjek"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modeller)",
         "previous": "← Forrige",
         "next": "Næste →",
-        "pageOf": "Side {{page}} af {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modeller)"
+        "pageOf": "Side {{page}} af {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Ingen modeller konfigureret.",
@@ -2691,10 +2697,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ikke tilgængelig hos leverandøren"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Tilbudt, ikke tilføjet",
         "usedBy": "Brugt af: {{routers}}"
       },
       "state": {
@@ -2722,6 +2730,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ikke verificeret endnu: kør overensstemmelsestjekket for at bevise denne models kapaciteter.",
         "error": "Overensstemmelsestjek mislykkedes: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Beslutning",
+        "unknown": "Uklassificeret",
+        "realtime": "Realtime",
+        "audio": "Lyd",
+        "speech": "Tale (TTS)",
+        "transcription": "Transkription",
+        "image": "Billede",
+        "video": "Video",
+        "moderation": "Moderering",
+        "responses_only": "Kun Responses API"
+      },
+      "unusable": "Ikke brugbar for routere: {{kind}}",
+      "unusableBadge": "Ikke brugbar",
+      "offeredNote": "I kataloget",
+      "notInCatalog": "Ikke i kataloget: prisen skal indtastes",
+      "addFromForm": "Tilføj via formular",
+      "columns": {
+        "kind": "Type",
+        "lastTest": "Seneste test",
+        "actions": "Handlinger"
+      },
+      "filters": {
+        "allKinds": "Alle typer"
+      },
+      "test": {
+        "ok": "Fungerer ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Tilbydes ikke af leverandøren",
+          "not_chat_model": "Ikke en Chat-model: fungerer kun via en anden API",
+          "requires_audio": "Kræver lydinput eller -output",
+          "unsupported_parameter": "En anmodningsparameter accepteres ikke af denne model",
+          "auth_failed": "Leverandøren afviste nøglen",
+          "rate_limited": "Ratelimit nået: prøv igen senere",
+          "unreachable": "Kan ikke nå leverandøren",
+          "not_testable": "Ikke testbar ({{kind}})",
+          "upstream_error": "Leverandøren returnerede en fejl"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test færdig: {{ok}} fungerer, {{failed}} mislykkedes, {{skipped}} ikke testbar.",
+        "verify": "Tjek konformitet",
+        "verifyConfirm": "Konformitetskontrollen sender flere forespørgsler til hver af de {{count}} Chat-modeller og bruger tokens. Fortsæt?",
+        "verifyDone": "Konformitetskontrol færdig: {{ok}} bestod, {{failed}} fejlede.",
+        "verifyNone": "Konformitetskontrollen kører kun på Chat-modeller: ingen er valgt.",
+        "removeConfirm": "Fjern de {{count}} valgte modeller? Routere, der bruger dem, mister dem.",
+        "add": "Tilføj",
+        "addDone": "Tilføjet {{added}}, sprunget over {{skipped}}.",
+        "addFailed": "Det lykkedes ikke at tilføje modellerne",
+        "formOnly": "Modeller, der ikke er i kataloget, tilføjes via formularen"
+      },
+      "remove": {
+        "inUseOne": "Modellen \"{{id}}\" bruges her. Fjern den også herfra og slet den?",
+        "inUseMany": "Valgte modeller: {{total}}; brugt her: {{count}}. Fjern dem også herfra og slet alle de valgte modeller?",
+        "cascadeConfirm": "Fjern overalt og slet",
+        "cascadeHint": "Hvert navn åbner i en ny fane. Ved bekræftelse fjernes modellerne fra disse routere, profiler og eksperimenter og slettes i én handling: hvis et trin fejler, ændres intet.",
+        "done": "Fjernede modeller: {{count}}.",
+        "doneCascade": "Fjernede modeller: {{count}}; fjernede anvendelser: {{uses}}.",
+        "failed": "Fjernelse mislykkedes: intet blev ændret.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Passthrough-router",
+          "profile": "Profil",
+          "experiment": "Eksperiment"
+        }
       }
     }
   },
@@ -3240,10 +3320,6 @@
       "placeholderB": "samme som A",
       "unknownToken": "Ukendt token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Indsæt et token"
-    },
     "presets": {
       "button": "Forudindstillinger",
       "panelTitle": "Forudindstillinger",
@@ -3405,7 +3481,11 @@
     "ssoBadge": "Enkeltlogin",
     "ssoBadgeHint": "Oprettet via enkeltlogin: kan ikke logge ind med adgangskode.",
     "suspendedBadge": "Suspenderet",
-    "suspendedHint": "Dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Den kan ikke bruge Routerly, før den logger ind igen med en tilknyttet gruppe."
+    "suspendedHint": "Dens grupper hos identitetsudbyderen matcher ikke længere nogen rolle. Den kan ikke bruge Routerly, før den logger ind igen med en tilknyttet gruppe.",
+    "actions": {
+      "edit": "Rediger",
+      "delete": "Fjern"
+    }
   },
   "userEdit": {
     "title": "Rediger bruger",

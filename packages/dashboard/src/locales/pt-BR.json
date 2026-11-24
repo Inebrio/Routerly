@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Atualizar lista de provedores",
+        "failed": "A lista de modelos do provedor não está disponível: {{reason}}. A presença no provedor não foi verificada.",
+        "unsupported": "Este provedor não tem uma lista de modelos que o Routerly possa ler: a presença no provedor não pode ser verificada.",
+        "syncSkipped": "A lista do provedor não pôde ser lida ({{reason}}): nada foi alterado."
+      }
     }
   },
   "models": {
@@ -2614,13 +2620,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provedor",
-        "endpoint": "Endpoint",
         "input": "Entrada $/1M",
         "output": "Saída $/1M",
         "cache": "Cache $/1M",
         "context": "Tamanho do Contexto",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Testar",
@@ -2630,11 +2636,11 @@
         "verify": "Executar verificação de conformidade"
       },
       "pagination": {
+        "total": "({{count}} modelo)",
+        "total_other": "({{count}} modelos)",
         "previous": "← Anterior",
         "next": "Próximo →",
-        "pageOf": "Página {{page}} de {{totalPages}}",
-        "total": "({{count}} modelo)",
-        "total_other": "({{count}} modelos)"
+        "pageOf": "Página {{page}} de {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Nenhum modelo configurado.",
@@ -2691,10 +2697,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "não disponível no provedor"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferecido, não adicionado",
         "usedBy": "Usado por: {{routers}}"
       },
       "state": {
@@ -2722,6 +2730,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ainda não verificado: execute a verificação de conformidade para comprovar as capacidades deste modelo.",
         "error": "Falha na verificação de conformidade: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decisão",
+        "unknown": "Não classificado",
+        "realtime": "Realtime",
+        "audio": "Áudio",
+        "speech": "Voz (TTS)",
+        "transcription": "Transcrição",
+        "image": "Imagem",
+        "video": "Vídeo",
+        "moderation": "Moderação",
+        "responses_only": "Somente Responses API"
+      },
+      "unusable": "Não utilizável por roteadores: {{kind}}",
+      "unusableBadge": "Não utilizável",
+      "offeredNote": "No catálogo",
+      "notInCatalog": "Não está no catálogo: é preciso inserir o preço",
+      "addFromForm": "Adicionar via formulário",
+      "columns": {
+        "kind": "Tipo",
+        "lastTest": "Último teste",
+        "actions": "Ações"
+      },
+      "filters": {
+        "allKinds": "Todos os tipos"
+      },
+      "test": {
+        "ok": "Funciona ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Não oferecido pelo provedor",
+          "not_chat_model": "Não é um modelo Chat: funciona apenas por outra API",
+          "requires_audio": "Requer entrada ou saída de áudio",
+          "unsupported_parameter": "Um parâmetro da requisição não é aceito por este modelo",
+          "auth_failed": "O provedor rejeitou a chave",
+          "rate_limited": "Limite de requisições atingido: tente novamente mais tarde",
+          "unreachable": "Provedor inacessível",
+          "not_testable": "Não testável ({{kind}})",
+          "upstream_error": "O provedor retornou um erro"
+        }
+      },
+      "bulk": {
+        "test": "Testar",
+        "testDone": "Teste finalizado: {{ok}} funcionando, {{failed}} falharam, {{skipped}} não testáveis.",
+        "verify": "Verificar conformidade",
+        "verifyConfirm": "A verificação de conformidade envia várias requisições para cada um dos {{count}} modelos Chat e consome tokens. Continuar?",
+        "verifyDone": "Verificação de conformidade concluída: {{ok}} bem-sucedidos, {{failed}} falharam.",
+        "verifyNone": "A verificação de conformidade roda apenas em modelos Chat: nenhum selecionado.",
+        "removeConfirm": "Remover os {{count}} modelos selecionados? Roteadores que os usam perderão acesso a eles.",
+        "add": "Adicionar",
+        "addDone": "Adicionados {{added}}, ignorados {{skipped}}.",
+        "addFailed": "Falha ao adicionar os modelos",
+        "formOnly": "Modelos não presentes no catálogo são adicionados via formulário"
+      },
+      "remove": {
+        "inUseOne": "O modelo \"{{id}}\" é usado aqui. Removê-lo também daqui e excluí-lo?",
+        "inUseMany": "Modelos selecionados: {{total}}; usados aqui: {{count}}. Removê-los também daqui e excluir todos os modelos selecionados?",
+        "cascadeConfirm": "Remover de todos os lugares e excluir",
+        "cascadeHint": "Cada nome abre em uma nova aba. Ao confirmar, os modelos saem desses roteadores, perfis e experimentos e são excluídos em uma única operação: se uma etapa falhar, nada muda.",
+        "done": "Modelos removidos: {{count}}.",
+        "doneCascade": "Modelos removidos: {{count}}; usos removidos: {{uses}}.",
+        "failed": "A remoção falhou: nada foi alterado.",
+        "type": {
+          "router": "Roteador",
+          "orchestrator": "Orquestrador",
+          "passthrough": "Roteador passthrough",
+          "profile": "Perfil",
+          "experiment": "Experimento"
+        }
       }
     }
   },
@@ -3240,10 +3320,6 @@
       "placeholderB": "mesmo que A",
       "unknownToken": "Token desconhecido"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Colar um token"
-    },
     "presets": {
       "button": "Predefinições",
       "panelTitle": "Predefinições",
@@ -3405,7 +3481,11 @@
     "ssoBadge": "Login único",
     "ssoBadgeHint": "Criada por login único: não pode entrar com senha.",
     "suspendedBadge": "Suspensa",
-    "suspendedHint": "Os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Ela não pode usar o Routerly até entrar novamente com um grupo mapeado."
+    "suspendedHint": "Os grupos do seu provedor de identidade não correspondem mais a nenhuma função. Ela não pode usar o Routerly até entrar novamente com um grupo mapeado.",
+    "actions": {
+      "edit": "Editar",
+      "delete": "Remover"
+    }
   },
   "userEdit": {
     "title": "Editar Usuário",

@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Obnoviť zoznam poskytovateľov",
+        "failed": "Zoznam modelov u poskytovateľa nie je dostupný: {{reason}}. Prítomnosť u poskytovateľa nebola overená.",
+        "unsupported": "Tento poskytovateľ nemá zoznam modelov, ktorý by Routerly vedel čítať: prítomnosť u poskytovateľa nemožno overiť.",
+        "syncSkipped": "Zoznam poskytovateľa sa nedal načítať ({{reason}}): nič sa nezmenilo."
+      }
     }
   },
   "models": {
@@ -2614,13 +2620,13 @@
       "columns": {
         "id": "ID",
         "provider": "Poskytovateľ",
-        "endpoint": "Koncový bod",
         "input": "Vstup $/1M",
         "output": "Výstup $/1M",
         "cache": "Cache $/1M",
         "context": "Veľkosť kontextu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Koncový bod"
       },
       "actions": {
         "test": "Test",
@@ -2630,11 +2636,11 @@
         "verify": "Spustiť kontrolu zhody"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modelov)",
         "previous": "← Predchádzajúce",
         "next": "Ďalší →",
-        "pageOf": "Strana {{page}} z {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modelov)"
+        "pageOf": "Strana {{page}} z {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Žiadne modely nie sú nakonfigurované.",
@@ -2691,10 +2697,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "u poskytovateľa nedostupné"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Ponúkané, nepridané",
         "usedBy": "Používa: {{routers}}"
       },
       "state": {
@@ -2722,6 +2730,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ešte neoverené: spustite kontrolu zhody, aby ste preukázali schopnosti tohto modelu.",
         "error": "Kontrola zhody zlyhala: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Rozhodovanie",
+        "unknown": "Nezaradené",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Reč (TTS)",
+        "transcription": "Prepis",
+        "image": "Obrázok",
+        "video": "Video",
+        "moderation": "Moderácia",
+        "responses_only": "Iba Responses API"
+      },
+      "unusable": "Nepoužiteľné pre routery: {{kind}}",
+      "unusableBadge": "Nepoužiteľné",
+      "offeredNote": "V katalógu",
+      "notInCatalog": "Nie je v katalógu: je potrebné zadať cenu",
+      "addFromForm": "Pridať z formulára",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Posledný test",
+        "actions": "Akcie"
+      },
+      "filters": {
+        "allKinds": "Všetky typy"
+      },
+      "test": {
+        "ok": "Funguje ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Poskytovateľ to neponúka",
+          "not_chat_model": "Nie je model Chat: funguje iba cez iné API",
+          "requires_audio": "Vyžaduje audio vstup alebo výstup",
+          "unsupported_parameter": "Model neprijíma niektorý parameter požiadavky",
+          "auth_failed": "Poskytovateľ zamietol kľúč",
+          "rate_limited": "Dosažený limit požiadaviek: skúste neskôr",
+          "unreachable": "Poskytovateľ nedostupný",
+          "not_testable": "Netestovateľné ({{kind}})",
+          "upstream_error": "Poskytovateľ vrátil chybu"
+        }
+      },
+      "bulk": {
+        "test": "Otestovať",
+        "testDone": "Test dokončený: {{ok}} funguje, {{failed}} zlyhalo, {{skipped}} netestovateľné.",
+        "verify": "Overiť súlad",
+        "verifyConfirm": "Kontrola súladu odošle niekoľko požiadaviek na každý z {{count}} modelov Chat a spotrebuje tokeny. Pokračovať?",
+        "verifyDone": "Kontrola súladu dokončená: {{ok}} úspešných, {{failed}} zlyhalo.",
+        "verifyNone": "Kontrola súladu beží iba na modeloch Chat: žiadny nie je vybraný.",
+        "removeConfirm": "Odstrániť {{count}} vybrané modely? Routery, ktoré ich používajú, o ne prídu.",
+        "add": "Pridať",
+        "addDone": "Pridané {{added}}, preskočené {{skipped}}.",
+        "addFailed": "Pridanie modelov zlyhalo",
+        "formOnly": "Modely, ktoré nie sú v katalógu, sa pridajú z formulára"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" sa tu používa. Odstrániť ho aj odtiaľto a vymazať?",
+        "inUseMany": "Vybrané modely: {{total}}; použité tu: {{count}}. Odstrániť ich aj odtiaľto a vymazať všetky vybrané modely?",
+        "cascadeConfirm": "Odstrániť všade a vymazať",
+        "cascadeHint": "Každý názov sa otvorí na novej karte. Po potvrdení sa modely odstránia z týchto routerov, profilov a experimentov a vymažú jednou operáciou: ak niektorý krok zlyhá, nič sa nezmení.",
+        "done": "Odstránené modely: {{count}}.",
+        "doneCascade": "Odstránené modely: {{count}}; odstránené použitia: {{uses}}.",
+        "failed": "Odstránenie zlyhalo: nič sa nezmenilo.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrátor",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },
@@ -3240,10 +3320,6 @@
       "placeholderB": "ako A",
       "unknownToken": "Neznámy token"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Vložte token"
-    },
     "presets": {
       "button": "Predvolby",
       "panelTitle": "Predvolby",
@@ -3405,7 +3481,11 @@
     "ssoBadge": "Jednotné prihlasovanie",
     "ssoBadgeHint": "Vytvorený jednotným prihlasovaním: nemôže sa prihlásiť heslom.",
     "suspendedBadge": "Pozastavený",
-    "suspendedHint": "Skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Nemôže používať Routerly, kým sa znova neprihlási s priradenou skupinou."
+    "suspendedHint": "Skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Nemôže používať Routerly, kým sa znova neprihlási s priradenou skupinou.",
+    "actions": {
+      "edit": "Upraviť",
+      "delete": "Odstrániť"
+    }
   },
   "userEdit": {
     "title": "Upraviť používateľa",

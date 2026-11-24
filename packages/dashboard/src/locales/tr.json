@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Sağlayıcı listesini yenile",
+        "failed": "Sağlayıcı model listesi kullanılamıyor: {{reason}}. Sağlayıcıdaki varlık doğrulanamadı.",
+        "unsupported": "Bu sağlayıcının Routerly tarafından okunabilecek bir model listesi yok: sağlayıcıdaki varlık doğrulanamaz.",
+        "syncSkipped": "Sağlayıcı listesi okunamadı ({{reason}}): hiçbir şey değiştirilmedi."
+      }
     }
   },
   "models": {
@@ -2614,13 +2620,13 @@
       "columns": {
         "id": "Kimlik",
         "provider": "Sağlayıcı",
-        "endpoint": "Uç Nokta",
         "input": "Giriş $/1M",
         "output": "Çıkış $/1M",
         "cache": "Önbellek $/1M",
         "context": "Bağlam Boyutu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Uç Nokta"
       },
       "actions": {
         "test": "Test",
@@ -2630,11 +2636,11 @@
         "verify": "Uygunluk kontrolünü çalıştır"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modeller)",
         "previous": "← Önceki",
         "next": "Sonraki →",
-        "pageOf": "Sayfa {{page}} / {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modeller)"
+        "pageOf": "Sayfa {{page}} / {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Hiçbir model yapılandırılmadı.",
@@ -2691,10 +2697,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "sağlayıcıda mevcut değil"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Sunuldu, eklenmedi",
         "usedBy": "Kullananlar: {{routers}}"
       },
       "state": {
@@ -2722,6 +2730,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Henüz doğrulanmadı: bu modelin yeteneklerini kanıtlamak için uygunluk kontrolünü çalıştırın.",
         "error": "Uygunluk kontrolü başarısız: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Karar",
+        "unknown": "Sınıflandırılmamış",
+        "realtime": "Realtime",
+        "audio": "Ses",
+        "speech": "Konuşma (TTS)",
+        "transcription": "Transkripsiyon",
+        "image": "Görsel",
+        "video": "Video",
+        "moderation": "İçerik denetimi",
+        "responses_only": "Yalnızca Responses API"
+      },
+      "unusable": "Yönlendiriciler tarafından kullanılamaz: {{kind}}",
+      "unusableBadge": "Kullanılamaz",
+      "offeredNote": "Katalogda",
+      "notInCatalog": "Katalogda yok: fiyat girilmeli",
+      "addFromForm": "Formdan ekle",
+      "columns": {
+        "kind": "Tür",
+        "lastTest": "Son test",
+        "actions": "İşlemler"
+      },
+      "filters": {
+        "allKinds": "Tüm türler"
+      },
+      "test": {
+        "ok": "Çalışıyor ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Sağlayıcı tarafından sunulmuyor",
+          "not_chat_model": "Chat modeli değil: yalnızca başka bir API üzerinden çalışır",
+          "requires_audio": "Ses girişi veya çıkışı gerekli",
+          "unsupported_parameter": "Bir istek parametresi bu model tarafından kabul edilmiyor",
+          "auth_failed": "Sağlayıcı anahtarı reddetti",
+          "rate_limited": "Hız limiti aşıldı: daha sonra tekrar deneyin",
+          "unreachable": "Sağlayıcıya ulaşılamıyor",
+          "not_testable": "Test edilemez ({{kind}})",
+          "upstream_error": "Sağlayıcı hata döndürdü"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test tamamlandı: {{ok}} çalışıyor, {{failed}} başarısız, {{skipped}} test edilemedi.",
+        "verify": "Uygunluğu kontrol et",
+        "verifyConfirm": "Uygunluk denetimi, {{count}} Chat modellerinin her birine birkaç istek gönderir ve token kullanır. Devam edilsin mi?",
+        "verifyDone": "Uygunluk denetimi tamamlandı: {{ok}} başarılı, {{failed}} başarısız.",
+        "verifyNone": "Uygunluk denetimi yalnızca Chat modellerinde çalışır: hiçbir model seçilmedi.",
+        "removeConfirm": "Seçili {{count}} model kaldırılsın mı? Kullanan yönlendiriciler bunları kaybeder.",
+        "add": "Ekle",
+        "addDone": "Eklendi: {{added}}, atlandı: {{skipped}}.",
+        "addFailed": "Modellerin eklenmesi başarısız oldu",
+        "formOnly": "Katalogda olmayan modeller form aracılığıyla eklenir"
+      },
+      "remove": {
+        "inUseOne": "\"{{id}}\" modeli burada kullanılıyor. Buradan da kaldırılıp silinsin mi?",
+        "inUseMany": "Seçilen modeller: {{total}}; burada kullanılan: {{count}}. Buradan da kaldırılıp seçilen tüm modeller silinsin mi?",
+        "cascadeConfirm": "Her yerden kaldır ve sil",
+        "cascadeHint": "Her ad yeni bir sekmede açılır. Onaylandığında modeller bu yönlendiricilerden, profillerden ve deneylerden kaldırılır ve tek işlemde silinir: bir adım başarısız olursa hiçbir şey değişmez.",
+        "done": "Kaldırılan modeller: {{count}}.",
+        "doneCascade": "Kaldırılan modeller: {{count}}; kaldırılan kullanımlar: {{uses}}.",
+        "failed": "Kaldırma başarısız: hiçbir şey değiştirilmedi.",
+        "type": {
+          "router": "Yönlendirici",
+          "orchestrator": "Orkestratör",
+          "passthrough": "Passthrough yönlendirici",
+          "profile": "Profil",
+          "experiment": "Deney"
+        }
       }
     }
   },
@@ -3240,10 +3320,6 @@
       "placeholderB": "A ile aynı",
       "unknownToken": "Bilinmeyen jeton"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Bir jeton yapıştırın"
-    },
     "presets": {
       "button": "Ön Ayarlar",
       "panelTitle": "Ön Ayarlar",
@@ -3405,7 +3481,11 @@
     "ssoBadge": "Tek oturum açma",
     "ssoBadgeHint": "Tek oturum açma ile oluşturuldu: parola ile oturum açamaz.",
     "suspendedBadge": "Askıya alındı",
-    "suspendedHint": "Kimlik sağlayıcı grupları artık hiçbir role uymuyor. Eşlenmiş bir grupla yeniden oturum açana kadar Routerly'yi kullanamaz."
+    "suspendedHint": "Kimlik sağlayıcı grupları artık hiçbir role uymuyor. Eşlenmiş bir grupla yeniden oturum açana kadar Routerly'yi kullanamaz.",
+    "actions": {
+      "edit": "Düzenle",
+      "delete": "Kaldır"
+    }
   },
   "userEdit": {
     "title": "Kullanıcıyı Düzenle",

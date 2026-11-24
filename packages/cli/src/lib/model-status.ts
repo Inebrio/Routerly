@@ -1,11 +1,20 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { ModelInstance, RouterConfig } from '@routerly/shared';
+import type { ModelInstance, ModelTestCode, ModelTestResult, RouterConfig } from '@routerly/shared';
 import { api } from '../api.js';
 
+export type UnavailableReason = NonNullable<ModelInstance['unavailable']>;
+/** Words for each reason a sync marks a model unavailable (the first two keep the text scripts already parse). */
+const UNAVAILABLE_TEXT: Record<UnavailableReason, string> = {
+  removed: 'removed',
+  deprecated: 'deprecated',
+  not_offered: 'not offered by the provider',
+  unsupported_kind: 'kind no router can use',
+};
+
 /** Availability state of a model as shown by the CLI (same rule as the MCP `status` field). */
-export function modelStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: 'removed' | 'deprecated'; orphan?: boolean }): string {
+export function modelStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: UnavailableReason; orphan?: boolean }): string {
   if (m.orphan) return 'orphan (connection missing)';
-  if (m.unavailable) return `unavailable (${m.unavailable})`;
+  if (m.unavailable) return `unavailable (${UNAVAILABLE_TEXT[m.unavailable]})`;
   if (m.enabled === false) return m.isNew ? 'new' : 'disabled';
   return 'enabled';
 }
@@ -37,4 +46,25 @@ export async function routersUsingModel(modelId: string): Promise<string[]> {
   try {
     return (await api<RouterConfig[]>('GET', '/api/routers')).filter(r => routerUsesModel(r, modelId)).map(r => r.name ?? r.id);
   } catch { return []; }
+}
+
+const TEST_TEXT: Record<ModelTestCode, string> = {
+  model_not_offered: 'the provider does not serve this model',
+  not_chat_model: 'not a chat model: no router can call it',
+  requires_audio: 'audio model: it needs audio input or output',
+  unsupported_parameter: 'the provider rejected a request parameter',
+  auth_failed: 'the provider refused the credentials',
+  rate_limited: 'rate limited by the provider (the model may exist)',
+  unreachable: 'the provider could not be reached',
+  not_testable: 'no test the gateway can run for this kind',
+  upstream_error: 'the provider returned an error',
+};
+
+/** One line for a test result: the readable reason first, the raw upstream text only as secondary detail. */
+export function describeTest(id: string, r: ModelTestResult): string {
+  const kind = r.kind && r.kind !== 'chat' ? ` [${r.kind}]` : '';
+  if (r.ok) return `${id}${kind}: ok (${r.latencyMs} ms)`;
+  const reason = r.code ? TEST_TEXT[r.code] : 'unknown error';
+  const detail = r.detail ?? r.error;
+  return `${id}${kind}: ${r.code === 'not_testable' ? 'not testable' : 'failed'} — ${reason}${detail && r.code !== 'not_testable' ? ` (${detail})` : ''}`;
 }

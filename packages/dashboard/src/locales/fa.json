@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "به‌روزرسانی فهرست ارائه‌دهندگان",
+        "failed": "فهرست مدل‌های ارائه‌دهنده در دسترس نیست: {{reason}}. حضور در ارائه‌دهنده تأیید نشده است.",
+        "unsupported": "این ارائه‌دهنده فهرست مدل‌هایی ندارد که Routerly بتواند بخواند: حضور در ارائه‌دهنده قابل تأیید نیست.",
+        "syncSkipped": "فهرست ارائه‌دهنده قابل خواندن نبود ({{reason}}): هیچ تغییری انجام نشد."
+      }
     }
   },
   "models": {
@@ -2614,13 +2620,13 @@
       "columns": {
         "id": "شناسه",
         "provider": "ارائه‌دهنده",
-        "endpoint": "نقطه پایانی",
         "input": "ورودی $/۱ میلیون",
         "output": "خروجی $/۱ میلیون",
         "cache": "کش $/۱ میلیون",
         "context": "اندازه زمینه",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "نقطه پایانی"
       },
       "actions": {
         "test": "آزمایش",
@@ -2630,11 +2636,11 @@
         "verify": "اجرای بررسی انطباق"
       },
       "pagination": {
+        "total": "({{count}} مدل)",
+        "total_other": "({{count}} مدل)",
         "previous": "← قبلی",
         "next": "بعدی →",
-        "pageOf": "صفحه {{page}} از {{totalPages}}",
-        "total": "({{count}} مدل)",
-        "total_other": "({{count}} مدل)"
+        "pageOf": "صفحه {{page}} از {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "هیچ مدلی پیکربندی نشده است.",
@@ -2691,10 +2697,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "در ارائه‌دهنده در دسترس نیست"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "در کاتالوگ، اضافه نشده",
         "usedBy": "استفاده شده توسط: {{routers}}"
       },
       "state": {
@@ -2722,6 +2730,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "هنوز تأیید نشده: بررسی انطباق را اجرا کنید تا قابلیت‌های این مدل اثبات شود.",
         "error": "بررسی انطباق ناموفق بود: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "تصمیم‌گیری",
+        "unknown": "رده‌بندی‌نشده",
+        "realtime": "Realtime",
+        "audio": "صوتی",
+        "speech": "گفتار (TTS)",
+        "transcription": "رونوشت",
+        "image": "تصویر",
+        "video": "ویدئو",
+        "moderation": "اعتدال محتوا",
+        "responses_only": "فقط Responses API"
+      },
+      "unusable": "برای روترها قابل استفاده نیست: {{kind}}",
+      "unusableBadge": "غیرقابل استفاده",
+      "offeredNote": "در کاتالوگ",
+      "notInCatalog": "در کاتالوگ نیست: قیمت باید وارد شود",
+      "addFromForm": "افزودن از فرم",
+      "columns": {
+        "kind": "نوع",
+        "lastTest": "آخرین تست",
+        "actions": "عملیات"
+      },
+      "filters": {
+        "allKinds": "تمام انواع"
+      },
+      "test": {
+        "ok": "کار می‌کند ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "توسط ارائه‌دهنده ارائه نشده",
+          "not_chat_model": "مدل Chat نیست: فقط از طریق یک API دیگر کار می‌کند",
+          "requires_audio": "نیاز به ورودی یا خروجی صوتی دارد",
+          "unsupported_parameter": "یک پارامتر درخواست توسط این مدل پذیرفته نمی‌شود",
+          "auth_failed": "ارائه‌دهنده کلید را رد کرد",
+          "rate_limited": "محدودیت نرخ اعمال شد: بعداً دوباره تلاش کنید",
+          "unreachable": "ارائه‌دهنده قابل دسترسی نیست",
+          "not_testable": "قابل تست نیست ({{kind}})",
+          "upstream_error": "ارائه‌دهنده خطا بازگرداند"
+        }
+      },
+      "bulk": {
+        "test": "تست",
+        "testDone": "تست تمام شد: {{ok}} موفق، {{failed}} ناموفق، {{skipped}} قابل تست نبود",
+        "verify": "بررسی سازگاری",
+        "verifyConfirm": "بررسی تطابق چندین درخواست به هر یک از {{count}} مدل‌های Chat ارسال می‌کند و توکن مصرف می‌کند. ادامه می‌دهید؟",
+        "verifyDone": "بررسی تطابق تمام شد: {{ok}} موفق، {{failed}} ناموفق",
+        "verifyNone": "بررسی تطابق تنها روی مدل‌های Chat اجرا می‌شود: هیچ مدلی انتخاب نشده",
+        "removeConfirm": "حذف {{count}} مدل انتخاب‌شده؟ روترهایی که از آن‌ها استفاده می‌کنند، آن‌ها را از دست خواهند داد.",
+        "add": "افزودن",
+        "addDone": "اضافه شد: {{added}}، رد شد: {{skipped}}",
+        "addFailed": "افزودن مدل‌ها ناموفق بود",
+        "formOnly": "مدل‌هایی که در کاتالوگ نیستند از طریق فرم اضافه می‌شوند"
+      },
+      "remove": {
+        "inUseOne": "مدل \"{{id}}\" اینجا استفاده می‌شود. از اینجا هم حذف و سپس پاک شود؟",
+        "inUseMany": "مدل‌های انتخاب‌شده: {{total}}؛ استفاده‌شده در اینجا: {{count}}. از اینجا هم حذف و همه مدل‌های انتخاب‌شده پاک شوند؟",
+        "cascadeConfirm": "حذف از همه‌جا و پاک کردن",
+        "cascadeHint": "هر نام در یک زبانه جدید باز می‌شود. با تأیید، مدل‌ها از این روترها، پروفایل‌ها و آزمایش‌ها حذف و در یک عملیات پاک می‌شوند: اگر مرحله‌ای ناموفق باشد، چیزی تغییر نمی‌کند.",
+        "done": "مدل‌های حذف‌شده: {{count}}.",
+        "doneCascade": "مدل‌های حذف‌شده: {{count}}؛ استفاده‌های حذف‌شده: {{uses}}.",
+        "failed": "حذف ناموفق بود: چیزی تغییر نکرد.",
+        "type": {
+          "router": "روتر",
+          "orchestrator": "هماهنگ‌کننده",
+          "passthrough": "روتر Passthrough",
+          "profile": "پروفایل",
+          "experiment": "آزمایش"
+        }
       }
     }
   },
@@ -3240,10 +3320,6 @@
       "placeholderB": "مانند A",
       "unknownToken": "توکن ناشناخته"
     },
-    "router": {
-      "label": "Router",
-      "pasteToken": "یک توکن جای‌گذاری کنید"
-    },
     "presets": {
       "button": "پیش‌تنظیم‌ها",
       "panelTitle": "پیش‌تنظیم‌ها",
@@ -3405,7 +3481,11 @@
     "ssoBadge": "ورود یکپارچه",
     "ssoBadgeHint": "با ورود یکپارچه ساخته شده: نمی‌تواند با گذرواژه وارد شود.",
     "suspendedBadge": "معلق",
-    "suspendedHint": "گروه‌های آن در ارائه‌دهنده هویت دیگر با هیچ نقشی مطابقت ندارند. تا زمانی که دوباره با یک گروه نگاشت‌شده وارد نشود، نمی‌تواند از Routerly استفاده کند."
+    "suspendedHint": "گروه‌های آن در ارائه‌دهنده هویت دیگر با هیچ نقشی مطابقت ندارند. تا زمانی که دوباره با یک گروه نگاشت‌شده وارد نشود، نمی‌تواند از Routerly استفاده کند.",
+    "actions": {
+      "edit": "ویرایش",
+      "delete": "حذف"
+    }
   },
   "userEdit": {
     "title": "ویرایش کاربر",

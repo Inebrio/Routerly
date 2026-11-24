@@ -278,7 +278,7 @@ function UpstreamModelField({ listUpstream, upstream, typeManually, value, onCha
 
 /** Dedicated page: create (`/models/new`) or edit (`/models/:id`). `?from=connection&connection=ID` returns to that connection. */
 export function ModelFormPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id: routeId } = useParams<{ id?: string }>();
   const id = routeId;
@@ -462,7 +462,10 @@ export function ModelFormPage() {
     if (!hasCatalog && !overridden) return null;
 
     const fmtDefault = () => {
-      if (typeof defVal === 'number') return String(defVal);
+      const nf = new Intl.NumberFormat(i18n.language);
+      if (typeof defVal === 'number') return nf.format(defVal);
+      // Price tiers read as text ("Oltre 200.000: 2,5 / 15"), never as JSON.
+      if (Array.isArray(defVal)) return (defVal as Array<{ above: number; inputPerMillion: number; outputPerMillion: number }>).map(x => `${t('models.form.tiers.above')} ${nf.format(x.above)}: ${nf.format(x.inputPerMillion)} / ${nf.format(x.outputPerMillion)}`).join('; ');
       /* v8 ignore next */ if (typeof defVal === 'boolean') return defVal ? t('models.form.badge.yes') : t('models.form.badge.no');
       /* v8 ignore else */ if (typeof defVal === 'object') return JSON.stringify(defVal);
       /* v8 ignore next */ return String(defVal);

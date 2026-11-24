@@ -232,7 +232,7 @@ routerly connections edit c1 --clear-privacy
 routerly connections sync <idOrLabel> [--json]
 ```
 
-Re-sync one connection with the provider catalog (needs `connections:manage`). Prints the models added (disabled, marked new), flagged unavailable, restored and skipped. Fails with exit code 1 if catalog sync is off for the connection.
+Re-sync one connection with the provider catalog (needs `connections:manage`). Prints the models added (disabled, marked new), flagged unavailable (removed from the catalog, **not offered by the provider**, or of a kind no router can use), restored and skipped. New models are only those the catalog knows **and** the provider lists. When the provider's list cannot be read it says so and marks nothing. Fails with exit code 1 if catalog sync is off for the connection.
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
@@ -241,10 +241,10 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 ### `routerly connections models`
 
 ```
-routerly connections models <idOrLabel> [--json]
+routerly connections models <idOrLabel> [--refresh] [--json]
 ```
 
-List the models the connection's upstream offers (`GET <endpoint>/models`, needs `connections:read`). The table shows the model id, the owner the upstream reports and whether the model is already registered on this connection. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
+List the models the provider itself says it serves (needs `connections:read`; read per provider family, cached 10 minutes, `--refresh` reads again). The table shows the model id, its **type** (chat, embedding, realtime, audio, image...; the unusable ones are marked), the owner, whether the catalog prices it and whether it is already registered on this connection. Providers with no list (Bedrock, Vertex, Azure, OAuth, web) answer with a message that points to `connections catalog`. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
 
 ### `routerly connections catalog`
 
@@ -252,7 +252,7 @@ List the models the connection's upstream offers (`GET <endpoint>/models`, needs
 routerly connections catalog <id|label> [--json]
 ```
 
-Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens and whether the model is already on **this** connection (`present` in `--json`). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: use `routerly connections models` for its upstream models.
+Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) and whether the provider offers it (`offered`: yes / no / unknown). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: use `routerly connections models` for its upstream models.
 
 ### `routerly connections import`
 
@@ -474,10 +474,10 @@ routerly model conformance gpt-5-mini --json
 ### `routerly model test`
 
 ```bash
-routerly model test <id> [--json]
+routerly model test [ids...] [--connection <idOrLabel>] [--json]
 ```
 
-Probes a model with a minimal request and prints whether it answered and how long it took: a one-token ping for chat models, an embeddings call for embedding models, one yes/no question for decision models. The probe is billed by the provider. Exit code 1 when it fails (wrong key, unreachable endpoint), with the provider's error. Needs `model:read`; same call as the **Test** button in the dashboard.
+Probes models with a minimal request and prints whether each answered and how long it took: a short ping for chat models, an embeddings call for embedding models, one yes/no question for decision models. Give several ids, or `--connection` for every model of that connection that is not unavailable (one call, 4 at a time). Models of a kind the gateway cannot call (audio, realtime, image, responses-only...) are **not called**: they print `not testable` with their kind, which is not a failure. A failure prints a readable reason first (the provider does not serve the model, not a chat model, credentials refused, rate limited...) and the provider's raw text only in brackets. The probe is billed by the provider. Exit code 1 when a probe fails, 0 when everything is ok or not testable. Needs `model:read`; same calls as **Test** in the dashboard.
 
 ### `routerly model add`
 
@@ -574,14 +574,14 @@ routerly model enable [ids...] [--connection <idOrLabel>] [--new] [--json]
 routerly model disable [ids...] [--connection <idOrLabel>] [--json]
 ```
 
-Enable or disable models for routing (needs `model:write`). `--connection` targets every model of that connection; with `--new` only the models loaded from the catalog and not yet reviewed. Acting on a model clears its "new" mark. All-or-nothing: an unknown id changes nothing.
+Enable or disable models for routing (needs `model:write`). `--connection` targets every model of that connection; with `--new` only the models loaded from the catalog and not yet reviewed (never the ones marked unavailable, such as a model the provider does not offer). Acting on a model clears its "new" mark. All-or-nothing: an unknown id changes nothing.
 
 ```bash
 routerly model enable --connection openai --new
 routerly model disable openai/gpt-4o
 ```
 
-`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `unavailable (removed|deprecated)`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
+`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `unavailable (removed|deprecated|not offered by the provider|kind no router can use)`; `model list` also has a **Type** column and `kind` in `--json`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
 
 ### `routerly model limits`
 
@@ -598,10 +598,10 @@ routerly model limits anthropic/claude-sonnet-5-5
 ### `routerly model remove`
 
 ```
-routerly model remove <id>
+routerly model remove <ids...> [--cascade]
 ```
 
-Fails with exit code `1` and `Error: Model "<id>" is used by router(s): <names>…` when a router or router token still references the model (nothing is removed).
+All or nothing: when one model is missing or in use, nothing is removed. A model still used by a router (any kind, also through a router token), a profile or an experiment is not removed: the command exits `1` and lists each use (`<model>  router "<name>" (<id>)`). With `--cascade` the models are first removed from those routers, profiles and experiments (a scoring or judge model is replaced by its first fallback when there is one; an experiment judge without a model is removed), then deleted, in one operation that leaves nothing half-changed. The detached uses are printed.
 
 ### `routerly model discover`
 
@@ -640,14 +640,6 @@ Router commands are organised into sub-groups. The first argument is always a **
 ```
 routerly router list [--json]
 ```
-
-### `routerly router chat`
-
-```
-routerly router chat <router> <message> [--model <id>] [--json]
-```
-
-Sends one message to a router through the playground proxy (`POST /api/routers/{id}/playground/chat/completions`): your login is enough, the service adds one of the router's valid tokens and the token is never returned. Needs `router:read` and `token:read`. Error `router_has_no_token` (422) when the router has no valid token.
 
 ### `routerly router create`
 
