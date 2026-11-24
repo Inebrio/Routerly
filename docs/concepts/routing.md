@@ -66,10 +66,13 @@ questions (0..1, default 0.5) below which the answer counts as too uncertain and
 the default algorithm ranks. The default is calibrated on `jev-latest`: 0.69-0.97
 when the policies tell the candidates apart, 0.10-0.26 when the candidates look
 the same. Raise it to accept only confident rankings, set 0 to always use the
-model's ranking. With fewer than two or more than ten candidates the decision
-model is not asked (nothing to arbitrate, or too many pairs: 10 candidates are
-45 pair questions in one call) and the default algorithm ranks; the trace says
-why. It is available wherever the algorithm is: Routers,
+model's ranking. Policies that give every candidate the same result abstain, as
+in `default`, and are not sent; each result is sent in words and number
+("cheapest excellent (1.00)"), because `jev-latest` does not compare bare
+numbers. The decision model is not asked, and the default algorithm ranks with
+the reason in the trace, when no policy tells the candidates apart (nothing to
+arbitrate), or with fewer than two or more than ten candidates (10 candidates
+are 45 pair questions in one call). It is available wherever the algorithm is: Routers,
 passthrough Routers, routing profiles and Orchestrators (there it arbitrates
 between the signals of each candidate Router: health, rate, fairness,
 performance and budget). It is different from the `decision` policy of the call
