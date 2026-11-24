@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "verbinding",
-          "routing": "routering",
-          "recipients": "ontvangers"
+          "connection": "Verbinding",
+          "routing": "Routering",
+          "recipients": "Ontvangers"
         },
         "sections": {
           "channelSettings": "Kanaalinstellingen",

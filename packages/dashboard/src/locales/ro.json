@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "conexiune",
-          "routing": "rutare",
-          "recipients": "destinatari"
+          "connection": "Conexiune",
+          "routing": "Rutare",
+          "recipients": "Destinatari"
         },
         "sections": {
           "channelSettings": "Setări canal",

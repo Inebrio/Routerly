@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "ligação",
-          "routing": "encaminhamento",
-          "recipients": "destinatários"
+          "connection": "Ligação",
+          "routing": "Encaminhamento",
+          "recipients": "Destinatários"
         },
         "sections": {
           "channelSettings": "Definições de canal",

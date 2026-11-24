@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "bağlantı",
-          "routing": "yönləndirmə",
-          "recipients": "alıcılar"
+          "connection": "Bağlantı",
+          "routing": "Yönləndirmə",
+          "recipients": "Alıcılar"
         },
         "sections": {
           "channelSettings": "Kanal parametrləri",

@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "कनेक्शन",
+          "routing": "राउटिंग",
+          "recipients": "प्राप्तकर्ते"
         },
         "sections": {
           "channelSettings": "चॅनल सेटिंग्ज",

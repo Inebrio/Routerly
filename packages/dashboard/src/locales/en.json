@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "Connection",
+          "routing": "Routing",
+          "recipients": "Recipients"
         },
         "sections": {
           "channelSettings": "Channel settings",

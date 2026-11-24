@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "kapcsolat",
-          "routing": "útválasztás",
-          "recipients": "címzettek"
+          "connection": "Kapcsolat",
+          "routing": "Útválasztás",
+          "recipients": "Címzettek"
         },
         "sections": {
           "channelSettings": "Csatorna beállításai",

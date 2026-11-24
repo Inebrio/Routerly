@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "muunganisho",
-          "routing": "njia",
-          "recipients": "wapokeaji"
+          "connection": "Muunganisho",
+          "routing": "Njia",
+          "recipients": "Wapokeaji"
         },
         "sections": {
           "channelSettings": "Mipangilio ya njia",

@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "koneksi",
-          "routing": "routing",
-          "recipients": "penerima"
+          "connection": "Koneksi",
+          "routing": "Routing",
+          "recipients": "Penerima"
         },
         "sections": {
           "channelSettings": "Pengaturan saluran",

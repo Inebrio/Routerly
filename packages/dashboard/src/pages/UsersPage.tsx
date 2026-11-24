@@ -108,7 +108,7 @@ export function UsersPage() {
                   <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                     {u.routerIds.length === 0 ? t('users.allRouters') : u.routerIds.map(id => routerNames[id] ?? id).join(', ')}
                   </td>
-                  <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
+                  <td className="cell-actions" onClick={e => e.stopPropagation()}>
                     {canWrite && u.totpEnabled && <RowAction onClick={() => handleReset2fa(u.id, u.email)} label={t('users.resetTwoFaTitle')} icon={<ShieldOff size={14} />} />}
                     {canWrite && (
                       <>

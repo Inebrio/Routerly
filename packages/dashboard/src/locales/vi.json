@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "kết nối",
-          "routing": "định tuyến",
-          "recipients": "người nhận"
+          "connection": "Kết nối",
+          "routing": "Định tuyến",
+          "recipients": "Người nhận"
         },
         "sections": {
           "channelSettings": "Cài đặt kênh",

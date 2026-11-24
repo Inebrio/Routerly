@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "连接",
+          "routing": "路由",
+          "recipients": "收件人"
         },
         "sections": {
           "channelSettings": "频道设置",
