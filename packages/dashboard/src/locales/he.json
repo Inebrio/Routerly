@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "לא בוצעה עדיין בדיקת עדכונים.",
       "updateCheckDisabled": "בדיקת עדכון מושבתת במופע זה.",
-      "updateCheckFailed": "בדיקת עדכון נכשלה: {{error}}",
+      "noReleaseChannel": "התקנה זו אינה עוקבת אחר ערוץ שחרורים: אין עדכונים לבדיקה. בחרו ערוץ למעלה כדי לקבל עדכונים.",
+      "chooseChannel": "בחירת ערוץ",
+      "retry": "נסה שוב",
+      "releasesUnavailable": "רשימת הגרסאות אינה זמינה: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "עדיין לא פורסם שחרור עבור הערוץ \"{{channel}}\".",
+        "rate_limited": "הגעתם למגבלת הבקשות של GitHub. נסו שוב בעוד כמה דקות.",
+        "network": "לא ניתן להתחבר ל-GitHub. בדקו את החיבור ונסו שוב."
+      },
       "checkForUpdates": "בדוק עדכונים",
       "checking": "בודק…",
       "updateTo": "עדכן לגרסה v{{version}}",

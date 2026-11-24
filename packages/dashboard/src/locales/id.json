@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Belum ada pemeriksaan pembaruan yang dilakukan.",
       "updateCheckDisabled": "Pemeriksaan pembaruan dinonaktifkan pada instance ini.",
-      "updateCheckFailed": "Pemeriksaan pembaruan gagal: {{error}}",
+      "noReleaseChannel": "Instalasi ini tidak mengikuti kanal rilis: tidak ada pembaruan untuk diperiksa. Pilih kanal di atas untuk menerima pembaruan.",
+      "chooseChannel": "Pilih kanal",
+      "retry": "Coba lagi",
+      "releasesUnavailable": "Daftar versi tidak tersedia: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Belum ada rilis yang dipublikasikan untuk kanal \"{{channel}}\".",
+        "rate_limited": "Batas permintaan GitHub tercapai. Coba lagi dalam beberapa menit.",
+        "network": "Tidak dapat menjangkau GitHub. Periksa koneksi lalu coba lagi."
+      },
       "checkForUpdates": "Periksa pembaruan",
       "checking": "Memeriksa…",
       "updateTo": "Perbarui ke v{{version}}",

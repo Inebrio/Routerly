@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Nie przeprowadzono jeszcze kontroli aktualizacji.",
       "updateCheckDisabled": "Sprawdzanie aktualizacji jest wyłączone na tej instancji.",
-      "updateCheckFailed": "Sprawdzanie aktualizacji nie powiodło się: {{error}}",
+      "noReleaseChannel": "Ta instalacja nie śledzi żadnego kanału wydań: nie ma aktualizacji do sprawdzenia. Wybierz kanał powyżej, aby otrzymywać aktualizacje.",
+      "chooseChannel": "Wybierz kanał",
+      "retry": "Ponów",
+      "releasesUnavailable": "Lista wersji niedostępna: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Dla kanału „{{channel}}” nie opublikowano jeszcze żadnego wydania.",
+        "rate_limited": "Osiągnięto limit zapytań GitHub. Spróbuj ponownie za kilka minut.",
+        "network": "Nie można połączyć się z GitHub. Sprawdź połączenie i spróbuj ponownie."
+      },
       "checkForUpdates": "Sprawdź aktualizacje",
       "checking": "Sprawdzanie…",
       "updateTo": "Zaktualizuj do v{{version}}",

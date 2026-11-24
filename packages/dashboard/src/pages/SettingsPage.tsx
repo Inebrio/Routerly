@@ -4,6 +4,7 @@ import { Save, Plus, Trash2, ChevronDown, ChevronRight, ChevronUp, Globe, BarCha
 import { NavLink, Outlet } from 'react-router-dom';
 import { getSettings, updateSettings, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, getIntegrations, createIntegration, updateIntegration, deleteIntegration, testIntegration, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
+import { isValidUpdateChannel } from '@routerly/shared';
 import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -1321,8 +1322,11 @@ function ChannelSelector({
   }, []);
 
   const knownValues = [...releases.channels, ...releases.versions];
-  const isKnown = knownValues.includes(current);
-  const selectValue = current;
+  // A stored value that is no release channel at all (e.g. "custom" from a local build) is
+  // neither known nor a tag to edit: show the plain list with a prompt to pick a channel.
+  const isInvalid = !isValidUpdateChannel(current);
+  const isKnown = knownValues.includes(current) || isInvalid;
+  const selectValue = isInvalid ? '' : current;
 
   React.useEffect(() => {
     setShowCustom(!isKnown);
@@ -1353,7 +1357,7 @@ function ChannelSelector({
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <span style={{ fontSize: '0.83rem', color: 'var(--text-muted)', flexShrink: 0, marginRight: 20 }}>{t('settings.about.channel')}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {err && <span style={{ fontSize: '0.72rem', color: 'var(--error, #e53e3e)' }}>{err}</span>}
+        {err && <span style={{ fontSize: '0.72rem', color: 'var(--danger)' }}>{err}</span>}
         {saved && <span style={{ fontSize: '0.72rem', color: '#22c55e' }}>{t('common.saved')}</span>}
         {saving && <div className="spinner" style={{ width: 12, height: 12 }} />}
         {showCustom ? (
@@ -1383,6 +1387,7 @@ function ChannelSelector({
           <SearchableSelect
             style={{ fontSize: '0.83rem', width: 170 }}
             value={isKnown ? selectValue : '__custom'}
+            placeholder={t('settings.about.chooseChannel')}
             onChange={handleSelectChange}
             disabled={saving}
             options={[
@@ -1393,6 +1398,7 @@ function ChannelSelector({
         )}
       </div>
     </div>
+    {releases.errorCode && <p style={{ fontSize: '0.72rem', color: 'var(--danger)', margin: '6px 0 0' }}>{t('settings.about.releasesUnavailable', { reason: t(`settings.about.updateErrors.${releases.errorCode}`, { channel: current }) })}</p>}
     <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '6px 0 0' }}>{t('settings.about.channelNote')}</p>
     </div>
   );
@@ -1451,6 +1457,7 @@ export function SettingsAboutTab() {
     await updateSettings({ channel: ch });
     /* v8 ignore next */
     setInfo(prev => prev ? { ...prev, channel: ch, rawChannel: ch } : prev);
+    void handleCheckUpdates();
   }
 
   async function handleCheckUpdates() {
@@ -1539,8 +1546,10 @@ export function SettingsAboutTab() {
         <InfoRow label={t('settings.about.labels.currentVersion')} value={`v${info.version}`} />
         {updateInfo?.status === 'disabled' ? (
           <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', padding: '9px 0' }}>{t('settings.about.updateCheckDisabled')}</p>
+        ) : updateInfo?.status === 'no_channel' ? (
+          <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', padding: '9px 0' }}>{t('settings.about.noReleaseChannel')}</p>
         ) : updateInfo?.status === 'error' ? (
-          <p style={{ color: 'var(--error, #e53e3e)', fontSize: '0.83rem', padding: '9px 0', margin: 0 }}>{t('settings.about.updateCheckFailed', { error: updateInfo.error ?? '' })}</p>
+          <p style={{ color: 'var(--danger)', fontSize: '0.83rem', padding: '9px 0', margin: 0 }}>{t(`settings.about.updateErrors.${updateInfo.errorCode ?? 'network'}`, { channel: updateInfo.channel })}</p>
         ) : updateInfo ? (
           <>
             <InfoRow label={t('settings.about.labels.availableVersion')} value={updateInfo.available ? `v${updateInfo.latestVersion}` : t('settings.about.labels.upToDate')} />
@@ -1551,7 +1560,7 @@ export function SettingsAboutTab() {
         ) : (
           <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', padding: '9px 0' }}>{t('settings.about.noCheckPerformed')}</p>
         )}
-        {updateError && <p style={{ color: 'var(--error, #e53e3e)', fontSize: '0.83rem', margin: '8px 0 0' }}>{updateError}</p>}
+        {updateError && <p style={{ color: 'var(--danger)', fontSize: '0.83rem', margin: '8px 0 0' }}>{updateError}</p>}
         {updateMsg && <p style={{ color: 'var(--accent)', fontSize: '0.83rem', margin: '8px 0 0' }}>{updateMsg}</p>}
         <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
           <button
@@ -1560,7 +1569,7 @@ export function SettingsAboutTab() {
             disabled={checking || updating}
             style={{ fontSize: '0.83rem' }}
           >
-            {checking ? <><span className="spinner" style={{ width: 12, height: 12, marginRight: 6 }} />{t('settings.about.checking')}</> : t('settings.about.checkForUpdates')}
+            {checking ? <><span className="spinner" style={{ width: 12, height: 12, marginRight: 6 }} />{t('settings.about.checking')}</> : updateInfo?.status === 'error' ? t('settings.about.retry') : t('settings.about.checkForUpdates')}
           </button>
           {!info.isDocker && updateInfo?.available && (
             <button

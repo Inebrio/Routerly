@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Zatím nebyla provedena žádná kontrola aktualizací.",
       "updateCheckDisabled": "Kontrola aktualizací je na této instanci zakázaná.",
-      "updateCheckFailed": "Kontrola aktualizací selhala: {{error}}",
+      "noReleaseChannel": "Tato instalace nesleduje žádný kanál vydání: není co kontrolovat. Vyberte výše kanál, abyste dostávali aktualizace.",
+      "chooseChannel": "Vybrat kanál",
+      "retry": "Zkusit znovu",
+      "releasesUnavailable": "Seznam verzí není k dispozici: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Pro kanál „{{channel}}“ zatím nebylo zveřejněno žádné vydání.",
+        "rate_limited": "Byl dosažen limit požadavků GitHubu. Zkuste to znovu za několik minut.",
+        "network": "GitHub není dostupný. Zkontrolujte připojení a zkuste to znovu."
+      },
       "checkForUpdates": "Zkontrolovat aktualizace",
       "checking": "Kontroluje se…",
       "updateTo": "Aktualizovat na v{{version}}",

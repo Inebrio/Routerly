@@ -219,8 +219,8 @@ export const headroomOptimizer = {
 export const headroomModule: RouterlyModule = defineModule({
   manifest: {
     id: 'optimizer-headroom',
-    version: '0.6.0',
-    dependsOn: { 'optimizer-core': '^0.6.0' },
+    version: '0.6.1',
+    dependsOn: { 'optimizer-core': '^0.6.1' },
   },
   register({ container }) {
     container.resolve(OPTIMIZER_REGISTRY).register(headroomOptimizer)

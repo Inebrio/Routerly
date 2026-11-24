@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Nenhuma verificação de atualização foi realizada ainda.",
       "updateCheckDisabled": "A verificação de atualizações está desativada nesta instância.",
-      "updateCheckFailed": "Falha na verificação de atualizações: {{error}}",
+      "noReleaseChannel": "Esta instalação não segue nenhum canal de lançamento: não há atualizações para verificar. Escolha um canal acima para receber atualizações.",
+      "chooseChannel": "Escolher um canal",
+      "retry": "Tentar Novamente",
+      "releasesUnavailable": "Lista de versões indisponível: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Ainda não há nenhuma versão publicada para o canal \"{{channel}}\".",
+        "rate_limited": "Limite de requisições do GitHub atingido. Tente novamente em alguns minutos.",
+        "network": "Não foi possível acessar o GitHub. Verifique a conexão e tente novamente."
+      },
       "checkForUpdates": "Verificar atualizações",
       "checking": "Verificando…",
       "updateTo": "Atualizar para v{{version}}",

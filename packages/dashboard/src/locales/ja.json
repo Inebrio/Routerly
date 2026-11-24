@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "更新確認がまだ実行されていません。",
       "updateCheckDisabled": "このインスタンスでは更新チェックが無効になっています。",
-      "updateCheckFailed": "更新チェックに失敗しました：{{error}}",
+      "noReleaseChannel": "このインストールはリリースチャネルに従っていないため、確認する更新はありません。更新を受け取るには、上でチャネルを選択してください。",
+      "chooseChannel": "チャネルを選択",
+      "retry": "再試行",
+      "releasesUnavailable": "バージョン一覧を取得できません: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "チャネル「{{channel}}」にはまだリリースが公開されていません。",
+        "rate_limited": "GitHub のリクエスト上限に達しました。数分後にもう一度お試しください。",
+        "network": "GitHub に接続できません。接続を確認して、もう一度お試しください。"
+      },
       "checkForUpdates": "更新を確認",
       "checking": "確認中...",
       "updateTo": "v{{version}}に更新",

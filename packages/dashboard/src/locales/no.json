@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Ingen oppdateringssjekk gjennomført ennå.",
       "updateCheckDisabled": "Oppdateringssjekk er deaktivert på denne instansen.",
-      "updateCheckFailed": "Oppdateringssjekk mislyktes: {{error}}",
+      "noReleaseChannel": "Denne installasjonen følger ingen utgivelseskanal: det er ingen oppdateringer å sjekke. Velg en kanal ovenfor for å motta oppdateringer.",
+      "chooseChannel": "Velg en kanal",
+      "retry": "Prøv igjen",
+      "releasesUnavailable": "Versjonslisten er ikke tilgjengelig: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Ingen versjon er publisert for kanalen «{{channel}}» ennå.",
+        "rate_limited": "GitHubs grense for forespørsler er nådd. Prøv igjen om noen minutter.",
+        "network": "Kan ikke nå GitHub. Sjekk tilkoblingen og prøv igjen."
+      },
       "checkForUpdates": "Se etter oppdateringer",
       "checking": "Sjekker…",
       "updateTo": "Oppdater til v{{version}}",

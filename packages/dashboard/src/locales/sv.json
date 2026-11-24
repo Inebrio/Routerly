@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Ingen uppdateringskontroll utförd ännu.",
       "updateCheckDisabled": "Uppdateringskontroll är inaktiverad på denna instans.",
-      "updateCheckFailed": "Uppdateringskontroll misslyckades: {{error}}",
+      "noReleaseChannel": "Den här installationen följer ingen utgivningskanal: det finns inga uppdateringar att kontrollera. Välj en kanal ovan för att få uppdateringar.",
+      "chooseChannel": "Välj en kanal",
+      "retry": "Försök igen",
+      "releasesUnavailable": "Versionslistan är inte tillgänglig: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Ingen version har publicerats för kanalen ”{{channel}}” ännu.",
+        "rate_limited": "GitHubs gräns för förfrågningar är nådd. Försök igen om några minuter.",
+        "network": "Det går inte att nå GitHub. Kontrollera anslutningen och försök igen."
+      },
       "checkForUpdates": "Sök efter uppdateringar",
       "checking": "Kontrollerar…",
       "updateTo": "Uppdatera till v{{version}}",

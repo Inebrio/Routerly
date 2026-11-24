@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "હજુ કોઈ અપડેટ તપાસ કરવામાં આવી નથી.",
       "updateCheckDisabled": "આ સંસ્થાનમાં અપડેટ ચેક અક્ષમ છે.",
-      "updateCheckFailed": "અપડેટ ચેક નિષ્ફળ: {{error}}",
+      "noReleaseChannel": "આ ઇન્સ્ટોલેશન કોઈ રિલીઝ ચેનલને અનુસરતું નથી: તપાસવા માટે કોઈ અપડેટ નથી. અપડેટ મેળવવા ઉપરથી ચેનલ પસંદ કરો.",
+      "chooseChannel": "ચેનલ પસંદ કરો",
+      "retry": "પુનઃપ્રયાસ",
+      "releasesUnavailable": "સંસ્કરણની યાદી ઉપલબ્ધ નથી: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "ચેનલ \"{{channel}}\" માટે હજી કોઈ રિલીઝ પ્રકાશિત થઈ નથી.",
+        "rate_limited": "GitHub વિનંતીની મર્યાદા પૂરી થઈ ગઈ. થોડી મિનિટ પછી ફરી પ્રયાસ કરો.",
+        "network": "GitHub સુધી પહોંચી શકાતું નથી. કનેક્શન તપાસો અને ફરી પ્રયાસ કરો."
+      },
       "checkForUpdates": "અપડેટ તપાસો",
       "checking": "તપાસી રહ્યા છીએ…",
       "updateTo": "v{{version}} માટે અપડેટ કરો",

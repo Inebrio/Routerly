@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "尚未执行更新检查。",
       "updateCheckDisabled": "此实例已禁用更新检查。",
-      "updateCheckFailed": "更新检查失败：{{error}}",
+      "noReleaseChannel": "此安装未跟随任何发布渠道，因此没有可检查的更新。请在上方选择一个渠道以接收更新。",
+      "chooseChannel": "选择渠道",
+      "retry": "重试",
+      "releasesUnavailable": "无法获取版本列表：{{reason}}",
+      "updateErrors": {
+        "channel_not_found": "渠道“{{channel}}”尚未发布任何版本。",
+        "rate_limited": "已达到 GitHub 请求上限。请几分钟后重试。",
+        "network": "无法连接到 GitHub。请检查网络连接后重试。"
+      },
       "checkForUpdates": "检查更新",
       "checking": "检查中...",
       "updateTo": "更新到 v{{version}}",

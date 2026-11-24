@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Még nem végeztek frissítés ellenőrzést.",
       "updateCheckDisabled": "A frissítés-ellenőrzés ki van kapcsolva ezen az példányon.",
-      "updateCheckFailed": "Frissítés-ellenőrzés sikertelen: {{error}}",
+      "noReleaseChannel": "Ez a telepítés nem követ kiadási csatornát: nincs ellenőrizendő frissítés. Válassz fent egy csatornát a frissítések fogadásához.",
+      "chooseChannel": "Csatorna kiválasztása",
+      "retry": "Újrapróbálkozás",
+      "releasesUnavailable": "A verziólista nem érhető el: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "A(z) „{{channel}}” csatornához még nincs közzétett kiadás.",
+        "rate_limited": "Elérted a GitHub kéréskorlátját. Próbáld újra néhány perc múlva.",
+        "network": "A GitHub nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra."
+      },
       "checkForUpdates": "Frissítések keresése",
       "checking": "Ellenőrzés…",
       "updateTo": "Frissítés v{{version}}-ra",

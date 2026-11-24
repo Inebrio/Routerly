@@ -1351,7 +1351,15 @@
       },
       "noCheckPerformed": "Kuchukuza kuboreshwa hakutengenezwa bado.",
       "updateCheckDisabled": "Uhakiki wa sasisho umezimwa kwenye toleo hili.",
-      "updateCheckFailed": "Uhakiki wa sasisho ulifeli: {{error}}",
+      "noReleaseChannel": "Usakinishaji huu haufuati chaneli yoyote ya matoleo: hakuna masasisho ya kukagua. Chagua chaneli hapo juu ili kupokea masasisho.",
+      "chooseChannel": "Chagua chaneli",
+      "retry": "Jaribio Tena",
+      "releasesUnavailable": "Orodha ya matoleo haipatikani: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Bado hakuna toleo lililochapishwa kwa chaneli \"{{channel}}\".",
+        "rate_limited": "Kikomo cha maombi ya GitHub kimefikiwa. Jaribu tena baada ya dakika chache.",
+        "network": "Haiwezekani kufikia GitHub. Kagua muunganisho kisha ujaribu tena."
+      },
       "checkForUpdates": "Kuchukuza kwa kuboreshwa",
       "checking": "Inakuchukuza…",
       "updateTo": "Kuboreshwa kuwa v{{version}}",
