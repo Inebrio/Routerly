@@ -2780,11 +2780,26 @@
         "verifyDone": "Vérification de conformité terminée : {{ok}} réussis, {{failed}} échoués.",
         "verifyNone": "La vérification de conformité ne s'exécute que sur des modèles Chat : aucun sélectionné.",
         "removeConfirm": "Supprimer les {{count}} modèles sélectionnés ? Les routeurs qui les utilisent les perdront.",
-        "removeDone": "Supprimés : {{ok}}, échoués : {{failed}}.",
         "add": "Ajouter",
         "addDone": "Ajoutés : {{added}}, ignorés : {{skipped}}.",
         "addFailed": "Échec de l'ajout des modèles",
         "formOnly": "Les modèles non présents dans le catalogue sont ajoutés depuis le formulaire"
+      },
+      "remove": {
+        "inUseOne": "Le modèle \"{{id}}\" est utilisé ici. Le retirer aussi d'ici et le supprimer ?",
+        "inUseMany": "{{count}} des {{total}} modèles sélectionnés sont utilisés ici. Les retirer aussi d'ici et supprimer les {{total}} ?",
+        "cascadeConfirm": "Retirer partout et supprimer",
+        "cascadeHint": "Chaque nom s'ouvre dans un nouvel onglet. À la confirmation, les modèles sont retirés de ces routeurs, profils et expériences puis supprimés en une seule opération : si une étape échoue, rien ne change.",
+        "done": "Modèles supprimés : {{count}}.",
+        "doneCascade": "Modèles supprimés : {{count}} ; utilisations retirées : {{uses}}.",
+        "failed": "Échec de la suppression : rien n'a été modifié.",
+        "type": {
+          "router": "Routeur",
+          "orchestrator": "Orchestrateur",
+          "passthrough": "Routeur passthrough",
+          "profile": "Profil",
+          "experiment": "Expérience"
+        }
       }
     }
   },

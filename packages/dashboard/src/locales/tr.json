@@ -2780,11 +2780,26 @@
         "verifyDone": "Uygunluk denetimi tamamlandı: {{ok}} başarılı, {{failed}} başarısız.",
         "verifyNone": "Uygunluk denetimi yalnızca Chat modellerinde çalışır: hiçbir model seçilmedi.",
         "removeConfirm": "Seçili {{count}} model kaldırılsın mı? Kullanan yönlendiriciler bunları kaybeder.",
-        "removeDone": "Kaldırıldı: {{ok}}, başarısız: {{failed}}.",
         "add": "Ekle",
         "addDone": "Eklendi: {{added}}, atlandı: {{skipped}}.",
         "addFailed": "Modellerin eklenmesi başarısız oldu",
         "formOnly": "Katalogda olmayan modeller form aracılığıyla eklenir"
+      },
+      "remove": {
+        "inUseOne": "\"{{id}}\" modeli burada kullanılıyor. Buradan da kaldırılıp silinsin mi?",
+        "inUseMany": "Seçilen {{total}} modelden {{count}} tanesi burada kullanılıyor. Buradan da kaldırılıp {{total}} modelin tümü silinsin mi?",
+        "cascadeConfirm": "Her yerden kaldır ve sil",
+        "cascadeHint": "Her ad yeni bir sekmede açılır. Onaylandığında modeller bu yönlendiricilerden, profillerden ve deneylerden kaldırılır ve tek işlemde silinir: bir adım başarısız olursa hiçbir şey değişmez.",
+        "done": "Kaldırılan modeller: {{count}}.",
+        "doneCascade": "Kaldırılan modeller: {{count}}; kaldırılan kullanımlar: {{uses}}.",
+        "failed": "Kaldırma başarısız: hiçbir şey değiştirilmedi.",
+        "type": {
+          "router": "Yönlendirici",
+          "orchestrator": "Orkestratör",
+          "passthrough": "Passthrough yönlendirici",
+          "profile": "Profil",
+          "experiment": "Deney"
+        }
       }
     }
   },

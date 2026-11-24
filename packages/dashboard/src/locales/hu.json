@@ -2780,11 +2780,26 @@
         "verifyDone": "Megfelelőség-ellenőrzés befejeződött: {{ok}} sikeres, {{failed}} sikertelen.",
         "verifyNone": "A megfelelőség-ellenőrzés csak Chat modelleken fut: egy sem lett kiválasztva.",
         "removeConfirm": "Eltávolítod a kiválasztott {{count}} modellt? Az őket használó routerek elveszítik őket.",
-        "removeDone": "Eltávolítva: {{ok}}, sikertelen: {{failed}}.",
         "add": "Hozzáad",
         "addDone": "Hozzáadva: {{added}}, kihagyva: {{skipped}}.",
         "addFailed": "A modellek hozzáadása sikertelen",
         "formOnly": "A katalógusban nem szereplő modelleket űrlapról adjuk hozzá"
+      },
+      "remove": {
+        "inUseOne": "A(z) \"{{id}}\" modell itt használatban van. Innen is eltávolítja és törli?",
+        "inUseMany": "A kiválasztott {{total}} modellből {{count}} itt használatban van. Innen is eltávolítja őket és törli mind a {{total}} modellt?",
+        "cascadeConfirm": "Eltávolítás mindenhonnan és törlés",
+        "cascadeHint": "Minden név új lapon nyílik meg. Megerősítéskor a modellek kikerülnek ezekből a routerekből, profilokból és kísérletekből, és egyetlen művelettel törlődnek: ha egy lépés sikertelen, semmi sem változik.",
+        "done": "Eltávolított modellek: {{count}}.",
+        "doneCascade": "Eltávolított modellek: {{count}}; eltávolított használatok: {{uses}}.",
+        "failed": "Az eltávolítás sikertelen: semmi sem változott.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchesztrátor",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Kísérlet"
+        }
       }
     }
   },

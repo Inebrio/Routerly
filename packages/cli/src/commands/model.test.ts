@@ -704,6 +704,33 @@ describe('routerly model remove', () => {
     const { err } = await run('remove', 'gpt-4o');
     expect(err.join(' ')).toContain('server error');
   });
+
+  it('a model in use: lists where and asks for --cascade (ROUT-862)', async () => {
+    mockApi.mockImplementation(async (method: string) => {
+      if (method === 'DELETE') throw new ApiError(409, 'in use');
+      return { usages: [{ modelId: 'openai/a', type: 'router', id: 'r1', name: 'Assistente clienti' }, { modelId: 'openai/a', type: 'profile', id: 'p1', name: 'Economico' }] };
+    });
+    const { err } = await run('remove', 'openai/a');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/usages', { ids: ['openai/a'] });
+    const text = err.join('\n');
+    expect(text).toContain('router "Assistente clienti"');
+    expect(text).toContain('profile "Economico"');
+    expect(text).toContain('--cascade');
+  });
+
+  it('--cascade deletes a single model through the cascade parameter', async () => {
+    mockApi.mockResolvedValue(undefined);
+    await run('remove', 'openai/a', '--cascade');
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/models/openai%2Fa?cascade=true');
+  });
+
+  it('several ids go in one all-or-nothing call and print what was detached', async () => {
+    mockApi.mockResolvedValue({ deleted: ['a', 'b'], detached: [{ modelId: 'a', type: 'router', id: 'r1', name: 'R1' }] });
+    const { out } = await run('remove', 'a', 'b', '--cascade');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/delete', { ids: ['a', 'b'], cascade: true });
+    expect(out.join('\n')).toContain('removed a from router "R1"');
+    expect(out.join('\n')).toContain('2 models removed');
+  });
 });
 
 // ── model edit ────────────────────────────────────────────────────────────────

@@ -2780,11 +2780,26 @@
         "verifyDone": "Kiểm tra tương thích hoàn tất: {{ok}} thành công, {{failed}} thất bại.",
         "verifyNone": "Kiểm tra tương thích chỉ chạy trên mô hình Chat: không có mô hình nào được chọn.",
         "removeConfirm": "Xóa {{count}} mô hình được chọn? Các router đang dùng sẽ mất chúng.",
-        "removeDone": "Đã xóa {{ok}}, thất bại {{failed}}.",
         "add": "Thêm",
         "addDone": "Đã thêm {{added}}, bỏ qua {{skipped}}.",
         "addFailed": "Thêm mô hình không thành công",
         "formOnly": "Các mô hình không có trong danh mục sẽ được thêm từ biểu mẫu"
+      },
+      "remove": {
+        "inUseOne": "Mô hình \"{{id}}\" đang được dùng ở đây. Gỡ khỏi các nơi này và xóa?",
+        "inUseMany": "{{count}} trong {{total}} mô hình đã chọn đang được dùng ở đây. Gỡ khỏi các nơi này và xóa cả {{total}}?",
+        "cascadeConfirm": "Gỡ khỏi mọi nơi và xóa",
+        "cascadeHint": "Mỗi tên mở trong một thẻ mới. Khi xác nhận, các mô hình được gỡ khỏi các router, hồ sơ và thử nghiệm này rồi bị xóa trong một thao tác duy nhất: nếu một bước thất bại, không có gì thay đổi.",
+        "done": "Đã xóa mô hình: {{count}}.",
+        "doneCascade": "Đã xóa mô hình: {{count}}; đã gỡ lượt dùng: {{uses}}.",
+        "failed": "Xóa thất bại: không có gì bị thay đổi.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Bộ điều phối",
+          "passthrough": "Router passthrough",
+          "profile": "Hồ sơ",
+          "experiment": "Thử nghiệm"
+        }
       }
     }
   },

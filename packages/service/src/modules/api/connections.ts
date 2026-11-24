@@ -620,9 +620,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(updated);
   });
 
-  fastify.delete<{ Params: { id: string } }>('/api/instances/:id', async (req, reply) => {
+  fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const res = await deleteInstance(req.params.id);
+    const res = await deleteInstance(req.params.id, req.query.cascade === 'true' || req.query.cascade === '1');
     if (!res.ok) return reply.status(res.status).send(res.body);
     audit(req, 'instance:delete', 'success', { id: req.params.id });
     return reply.status(204).send();

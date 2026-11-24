@@ -2780,11 +2780,26 @@
         "verifyDone": "Kontrola súladu dokončená: {{ok}} úspešných, {{failed}} zlyhalo.",
         "verifyNone": "Kontrola súladu beží iba na modeloch Chat: žiadny nie je vybraný.",
         "removeConfirm": "Odstrániť {{count}} vybrané modely? Routery, ktoré ich používajú, o ne prídu.",
-        "removeDone": "Odstránené {{ok}}, zlyhalo {{failed}}.",
         "add": "Pridať",
         "addDone": "Pridané {{added}}, preskočené {{skipped}}.",
         "addFailed": "Pridanie modelov zlyhalo",
         "formOnly": "Modely, ktoré nie sú v katalógu, sa pridajú z formulára"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" sa tu používa. Odstrániť ho aj odtiaľto a vymazať?",
+        "inUseMany": "{{count}} z {{total}} vybraných modelov sa tu používa. Odstrániť ich aj odtiaľto a vymazať všetkých {{total}}?",
+        "cascadeConfirm": "Odstrániť všade a vymazať",
+        "cascadeHint": "Každý názov sa otvorí na novej karte. Po potvrdení sa modely odstránia z týchto routerov, profilov a experimentov a vymažú jednou operáciou: ak niektorý krok zlyhá, nič sa nezmení.",
+        "done": "Odstránené modely: {{count}}.",
+        "doneCascade": "Odstránené modely: {{count}}; odstránené použitia: {{uses}}.",
+        "failed": "Odstránenie zlyhalo: nič sa nezmenilo.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrátor",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },

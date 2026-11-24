@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Trash2, Edit2, Copy, Server, Search, X, Power, PowerOff, FlaskConical, ShieldCheck, Plus } from 'lucide-react';
-import { isModelRoutable, listedPrice, MODEL_KINDS, type ModelKind, type ModelTestResult } from '@routerly/shared';
+import { isModelRoutable, listedPrice, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
 import {
-  deleteModel, runModelConformance, setModelsEnabled, testModels, testConnectionModels, importCatalogModels, type Model,
+  deleteModels, getModelUsages, runModelConformance, setModelsEnabled, testModels, testConnectionModels, importCatalogModels, type Model,
 } from '../api';
 import { useRowSelection } from '../hooks/useRowSelection';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -46,7 +46,7 @@ function matchesStatus(m: Model, f: StatusFilter): boolean {
 type Row = { key: string; id: string; kind: ModelKind; model?: Model; offered?: OfferedRow };
 type SortKey = 'id' | 'kind' | 'provider' | 'input' | 'output' | 'cache' | 'context';
 type TestState = 'loading' | ModelTestResult;
-type Confirm = { message: string; onConfirm: () => void } | null;
+type Confirm = { message: string; onConfirm: () => void; confirmLabel?: string; body?: ReactNode } | null;
 
 const PAGE_SIZE = 20;
 const numOrInfinity = (v: number | null | undefined) => v ?? Infinity;
@@ -228,15 +228,32 @@ export function ModelTable({
     setNotice(t('models.table.bulk.verifyDone', { ok, failed: failed.length }) + (failed.length ? ` ${failed.slice(0, 3).join('; ')}` : ''));
   }
 
+  /** First confirmation already given. When a model is in use, a second dialog lists every use (names link to them) and one more confirmation removes the models from there and deletes them, all or nothing. */
   async function removeModels(targets: Row[]) {
+    const ids = targets.map(r => r.id);
     setBusy(true); onError(''); setNotice('');
-    const gone = new Set<string>(); const failed: string[] = [];
-    for (const r of targets) {
-      try { await deleteModel(r.id); gone.add(r.id); } catch (e) { failed.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`); }
-    }
-    onModelsChange(ms => ms.filter(m => !gone.has(m.id)));
-    clear(); setBusy(false);
-    setNotice(t('models.table.bulk.removeDone', { ok: gone.size, failed: failed.length }) + (failed.length ? ` ${failed.slice(0, 3).join('; ')}` : ''));
+    let usages: ModelUsage[];
+    try { usages = await getModelUsages(ids); } catch (e) { setBusy(false); fail(e, t('models.table.remove.failed')); return; }
+    setBusy(false);
+    if (usages.length === 0) { void runRemove(ids, false); return; }
+    const inUse = [...new Set(usages.map(u => u.modelId))];
+    setConfirm({
+      message: ids.length === 1 ? t('models.table.remove.inUseOne', { id: ids[0] }) : t('models.table.remove.inUseMany', { count: inUse.length, total: ids.length }),
+      confirmLabel: t('models.table.remove.cascadeConfirm'),
+      body: <UsageList usages={usages} showModel={ids.length > 1} />,
+      onConfirm: () => { setConfirm(null); void runRemove(ids, true); },
+    });
+  }
+
+  async function runRemove(ids: string[], cascade: boolean) {
+    setBusy(true);
+    try {
+      const res = await deleteModels(ids, cascade);
+      const gone = new Set(res.deleted);
+      onModelsChange(ms => ms.filter(m => !gone.has(m.id)));
+      clear();
+      setNotice(cascade ? t('models.table.remove.doneCascade', { count: gone.size, uses: res.detached.length }) : t('models.table.remove.done', { count: gone.size }));
+    } catch (e) { fail(e, t('models.table.remove.failed')); } finally { setBusy(false); }
   }
 
   async function addOffered(targets: Row[]) {
@@ -477,7 +494,34 @@ export function ModelTable({
           <Pagination page={page} totalPages={totalPages} onPage={setPage} total={t('models.page.pagination.total', { count: sorted.length })} />
         </>
       )}
-      {confirm && <ConfirmDialog message={confirm.message} onConfirm={confirm.onConfirm} onCancel={() => setConfirm(null)} />}
+      {confirm && <ConfirmDialog message={confirm.message} confirmLabel={confirm.confirmLabel} onConfirm={confirm.onConfirm} onCancel={() => setConfirm(null)}>{confirm.body}</ConfirmDialog>}
+    </>
+  );
+}
+
+const USAGE_HREF: Record<ModelUsage['type'], (id: string) => string> = {
+  router: id => `/dashboard/routers/${encodeURIComponent(id)}`,
+  orchestrator: id => `/dashboard/routers/${encodeURIComponent(id)}`,
+  passthrough: id => `/dashboard/routers/${encodeURIComponent(id)}`,
+  profile: id => `/dashboard/routers/profiles/${encodeURIComponent(id)}`,
+  experiment: id => `/dashboard/experiments/${encodeURIComponent(id)}`,
+};
+
+/** Where the models about to be deleted are used: type, then the name as a link (opens in a new tab, the dialog stays). */
+function UsageList({ usages, showModel }: { usages: ModelUsage[]; showModel: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <ul style={{ margin: 0, paddingInlineStart: 18, maxHeight: 240, overflowY: 'auto' }}>
+        {usages.map(u => (
+          <li key={`${u.modelId}:${u.type}:${u.id}`} style={{ marginBottom: 4 }}>
+            {showModel && <><code>{u.modelId}</code>{' — '}</>}
+            {t(`models.table.remove.type.${u.type}`)}{' '}
+            <Link to={USAGE_HREF[u.type](u.id)} target="_blank" rel="noopener">{u.name}</Link>
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted" style={{ marginTop: 12, marginBottom: 0, fontSize: '0.85rem' }}>{t('models.table.remove.cascadeHint')}</p>
     </>
   );
 }

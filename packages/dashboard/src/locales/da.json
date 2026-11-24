@@ -2780,11 +2780,26 @@
         "verifyDone": "Konformitetskontrol færdig: {{ok}} bestod, {{failed}} fejlede.",
         "verifyNone": "Konformitetskontrollen kører kun på Chat-modeller: ingen er valgt.",
         "removeConfirm": "Fjern de {{count}} valgte modeller? Routere, der bruger dem, mister dem.",
-        "removeDone": "Fjernet {{ok}}, fejlede {{failed}}.",
         "add": "Tilføj",
         "addDone": "Tilføjet {{added}}, sprunget over {{skipped}}.",
         "addFailed": "Det lykkedes ikke at tilføje modellerne",
         "formOnly": "Modeller, der ikke er i kataloget, tilføjes via formularen"
+      },
+      "remove": {
+        "inUseOne": "Modellen \"{{id}}\" bruges her. Fjern den også herfra og slet den?",
+        "inUseMany": "{{count}} af de {{total}} valgte modeller bruges her. Fjern dem også herfra og slet alle {{total}}?",
+        "cascadeConfirm": "Fjern overalt og slet",
+        "cascadeHint": "Hvert navn åbner i en ny fane. Ved bekræftelse fjernes modellerne fra disse routere, profiler og eksperimenter og slettes i én handling: hvis et trin fejler, ændres intet.",
+        "done": "Fjernede modeller: {{count}}.",
+        "doneCascade": "Fjernede modeller: {{count}}; fjernede anvendelser: {{uses}}.",
+        "failed": "Fjernelse mislykkedes: intet blev ændret.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Passthrough-router",
+          "profile": "Profil",
+          "experiment": "Eksperiment"
+        }
       }
     }
   },

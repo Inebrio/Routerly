@@ -1422,6 +1422,17 @@ export interface RouterConfig {
   exceptions?: PassthroughException[];
 }
 
+/**
+ * One place a model is used, as reported before deleting it: a router of any kind,
+ * a user profile or an experiment. Deleting with cascade removes the model from it.
+ */
+export interface ModelUsage {
+  modelId: string;
+  type: RouterKind | 'profile' | 'experiment';
+  id: string;
+  name: string;
+}
+
 /** True when the router references the model directly or through one of its tokens. */
 export function routerUsesModel(router: RouterConfig, modelId: string): boolean {
   return (router.models ?? []).some(m => m.modelId === modelId) ||

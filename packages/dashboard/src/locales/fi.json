@@ -2780,11 +2780,26 @@
         "verifyDone": "Vaatimustenmukaisuustarkistus valmis: {{ok}} onnistui, {{failed}} epäonnistui.",
         "verifyNone": "Vaatimustenmukaisuustarkistus ajetaan vain Chat-malleilla: ei yhtään valittu.",
         "removeConfirm": "Poistetaanko valitut {{count}} mallia? Reitittimet, jotka käyttävät niitä, menettävät ne.",
-        "removeDone": "Poistettu {{ok}}, epäonnistui {{failed}}.",
         "add": "Lisää",
         "addDone": "Lisätty {{added}}, ohitettu {{skipped}}.",
         "addFailed": "Mallien lisääminen epäonnistui",
         "formOnly": "Katalogin ulkopuoliset mallit lisätään lomakkeelta"
+      },
+      "remove": {
+        "inUseOne": "Mallia \"{{id}}\" käytetään täällä. Poistetaanko se myös täältä ja poistetaan malli?",
+        "inUseMany": "{{count}}/{{total}} valitusta mallista on käytössä täällä. Poistetaanko ne myös täältä ja poistetaan kaikki {{total}}?",
+        "cascadeConfirm": "Poista kaikkialta ja poista malli",
+        "cascadeHint": "Jokainen nimi avautuu uuteen välilehteen. Vahvistettaessa mallit poistetaan näistä reitittimistä, profiileista ja kokeista ja poistetaan yhdellä toiminnolla: jos jokin vaihe epäonnistuu, mitään ei muuteta.",
+        "done": "Poistetut mallit: {{count}}.",
+        "doneCascade": "Poistetut mallit: {{count}}; poistetut käytöt: {{uses}}.",
+        "failed": "Poisto epäonnistui: mitään ei muutettu.",
+        "type": {
+          "router": "Reititin",
+          "orchestrator": "Orkestroija",
+          "passthrough": "Passthrough-reititin",
+          "profile": "Profiili",
+          "experiment": "Koe"
+        }
       }
     }
   },

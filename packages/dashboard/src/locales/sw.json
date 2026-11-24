@@ -2780,11 +2780,26 @@
         "verifyDone": "Uhakiki wa ulinganifu umekamilika: {{ok}} zimefaulu, {{failed}} zilishindwa.",
         "verifyNone": "Uhakiki wa ulinganifu unafanywa tu kwa modeli za Chat: hakuna aliyechaguliwa.",
         "removeConfirm": "Ondoa modeli {{count}} zilizochaguliwa? Routers zinazovitumia zitavipoteza.",
-        "removeDone": "Imeondolewa: {{ok}} zimeondolewa, {{failed}} zilikosea.",
         "add": "Ongeza",
         "addDone": "Imeongezwa: {{added}}, zilirukwa: {{skipped}}.",
         "addFailed": "Kuongeza modeli kulishindikana",
         "formOnly": "Modeli zisizo kwenye katalogi zinaongezwa kupitia fomu"
+      },
+      "remove": {
+        "inUseOne": "Modeli \"{{id}}\" inatumika hapa. Iondoe pia hapa na uifute?",
+        "inUseMany": "Modeli {{count}} kati ya {{total}} zilizochaguliwa zinatumika hapa. Ziondoe pia hapa na ufute zote {{total}}?",
+        "cascadeConfirm": "Ondoa kila mahali na ufute",
+        "cascadeHint": "Kila jina hufunguka katika kichupo kipya. Ukithibitisha, modeli huondolewa kwenye ruta, wasifu na majaribio haya na kufutwa kwa operesheni moja: hatua ikishindwa, hakuna kinachobadilika.",
+        "done": "Modeli zilizoondolewa: {{count}}.",
+        "doneCascade": "Modeli zilizoondolewa: {{count}}; matumizi yaliyoondolewa: {{uses}}.",
+        "failed": "Kuondoa kumeshindwa: hakuna kilichobadilishwa.",
+        "type": {
+          "router": "Ruta",
+          "orchestrator": "Mratibu",
+          "passthrough": "Ruta ya passthrough",
+          "profile": "Wasifu",
+          "experiment": "Jaribio"
+        }
       }
     }
   },

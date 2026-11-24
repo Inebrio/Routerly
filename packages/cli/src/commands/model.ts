@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
-import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
+import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, describeTest, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
@@ -727,20 +727,38 @@ Examples:
     });
 
   // ── model remove ──
-  cmd.command('remove <id>')
-    .description('Remove a registered model')
+  cmd.command('remove <ids...>')
+    .description('Remove registered models (all or none)')
+    .option('--cascade', 'Also remove the models from the routers, profiles and experiments that use them')
     .addHelpText('after', `
+A model in use is not removed: the command lists where it is used.
+With --cascade it is removed from there first, then deleted, in one operation.
+
 Examples:
   routerly model remove gpt-4o
-  routerly model remove my-custom-model
+  routerly model remove openai/gpt-4o openai/gpt-4o-mini
+  routerly model remove openai/gpt-5-mini --cascade
 `)
-    .action(async (id: string) => {
+    .action(async (ids: string[], opts: { cascade?: boolean }) => {
+      const cascade = opts.cascade === true;
       try {
-        await api<void>('DELETE', `/api/models/${encodeURIComponent(id)}`);
-        console.log(chalk.green(`✓ Model "${id}" removed.`));
+        let detached: ModelUsage[] = [];
+        if (ids.length === 1) {
+          await api<void>('DELETE', `/api/models/${encodeURIComponent(ids[0]!)}${cascade ? '?cascade=true' : ''}`);
+        } else {
+          detached = (await api<{ detached: ModelUsage[] }>('POST', '/api/models/delete', { ids, cascade })).detached ?? [];
+        }
+        for (const u of detached) console.log(chalk.dim(`  removed ${u.modelId} from ${u.type} "${u.name}"`));
+        console.log(chalk.green(`✓ ${ids.length === 1 ? `Model "${ids[0]}"` : `${ids.length} models`} removed.`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Model "${id}" not found.`));
+          console.error(chalk.red(ids.length === 1 ? `Model "${ids[0]}" not found.` : 'One or more models not found: nothing removed.'));
+        } else if (err instanceof ApiError && err.status === 409 && !cascade) {
+          const usages = await api<{ usages: ModelUsage[] }>('POST', '/api/models/usages', { ids }).then(r => r.usages ?? [], () => []);
+          console.error(chalk.red('Not removed: in use.'));
+          for (const u of usages) console.error(`  ${u.modelId}  ${u.type} "${u.name}" (${u.id})`);
+          if (!usages.length) console.error(`  ${err.message}`);
+          console.error(chalk.yellow('Run again with --cascade to remove them from there and delete them.'));
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }

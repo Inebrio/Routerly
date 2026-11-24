@@ -2780,11 +2780,26 @@
         "verifyDone": "Samsvarssjekk fullført: {{ok}} vellykket, {{failed}} feilet.",
         "verifyNone": "Samsvarssjekken kjører bare på Chat-modeller: ingen er valgt.",
         "removeConfirm": "Fjern de {{count}} valgte modellene? Rutere som bruker dem mister dem.",
-        "removeDone": "Fjernet {{ok}}, feilet {{failed}}.",
         "add": "Legg til",
         "addDone": "Lagt til {{added}}, hoppet over {{skipped}}.",
         "addFailed": "Å legge til modellene mislyktes",
         "formOnly": "Modeller som ikke er i katalogen legges til via skjemaet"
+      },
+      "remove": {
+        "inUseOne": "Modellen \"{{id}}\" brukes her. Fjerne den også herfra og slette den?",
+        "inUseMany": "{{count}} av de {{total}} valgte modellene brukes her. Fjerne dem også herfra og slette alle {{total}}?",
+        "cascadeConfirm": "Fjern overalt og slett",
+        "cascadeHint": "Hvert navn åpnes i en ny fane. Ved bekreftelse fjernes modellene fra disse ruterne, profilene og eksperimentene og slettes i én operasjon: hvis et trinn feiler, endres ingenting.",
+        "done": "Fjernede modeller: {{count}}.",
+        "doneCascade": "Fjernede modeller: {{count}}; fjernede bruk: {{uses}}.",
+        "failed": "Fjerning mislyktes: ingenting ble endret.",
+        "type": {
+          "router": "Ruter",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Passthrough-ruter",
+          "profile": "Profil",
+          "experiment": "Eksperiment"
+        }
       }
     }
   },

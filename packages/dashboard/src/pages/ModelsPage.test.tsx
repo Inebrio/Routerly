@@ -6,7 +6,8 @@ import { ModelsPage } from './ModelsPage';
 
 vi.mock('../api', () => ({
   getModels: vi.fn(),
-  deleteModel: vi.fn(),
+  deleteModels: vi.fn(),
+  getModelUsages: vi.fn(),
   getProviderHealth: vi.fn(),
   testModel: vi.fn(),
   runModelConformance: vi.fn(),
@@ -65,21 +66,23 @@ vi.mock('react-router-dom', async (importActual) => {
 
 // ponytail: stub ConfirmDialog so it renders inline without portal issues
 vi.mock('../components/ConfirmDialog', () => ({
-  ConfirmDialog: ({ message, onConfirm, onCancel }: {
-    message: string; onConfirm: () => void; onCancel: () => void;
+  ConfirmDialog: ({ message, onConfirm, onCancel, confirmLabel, children }: {
+    message: string; onConfirm: () => void; onCancel: () => void; confirmLabel?: string; children?: import('react').ReactNode;
   }) => (
     <div data-testid="confirm-dialog">
       <span>{message}</span>
-      <button onClick={onConfirm}>Confirm</button>
+      {children}
+      <button onClick={onConfirm}>{confirmLabel ?? 'Confirm'}</button>
       <button onClick={onCancel}>Cancel</button>
     </div>
   ),
 }));
 
-import { getModels, deleteModel, getProviderHealth, testModel, runModelConformance, resetResilience, getConnections, getProviderDescriptors, getRouters, setModelsEnabled, testModels } from '../api';
+import { getModels, deleteModels, getModelUsages, getProviderHealth, testModel, runModelConformance, resetResilience, getConnections, getProviderDescriptors, getRouters, setModelsEnabled, testModels } from '../api';
 
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
-const mockDeleteModel = vi.mocked(deleteModel as (id: string) => Promise<unknown>);
+const mockDeleteModel = vi.mocked(deleteModels as (...a: unknown[]) => Promise<unknown>);
+const mockGetModelUsages = vi.mocked(getModelUsages as (...a: unknown[]) => Promise<unknown>);
 const mockGetProviderHealth = vi.mocked(getProviderHealth as () => Promise<unknown>);
 const mockRunConformance = vi.mocked(runModelConformance as (id: string) => Promise<unknown>);
 const mockTestModel = vi.mocked(testModel as (id: string) => Promise<unknown>);
@@ -127,7 +130,8 @@ function renderPage(search = '') {
 
 beforeEach(() => {
   mockGetModels.mockResolvedValue([]);
-  mockDeleteModel.mockResolvedValue(undefined);
+  mockDeleteModel.mockImplementation(async (ids: unknown) => ({ deleted: ids, detached: [] }));
+  mockGetModelUsages.mockResolvedValue([]);
   mockGetProviderHealth.mockResolvedValue({ providers: [] });
   mockTestModel.mockResolvedValue({ ok: true, latencyMs: 120 });
   mockGetConnections.mockResolvedValue([]);
@@ -389,18 +393,17 @@ describe('ModelsPage — delete with ConfirmDialog (orphans only)', () => {
     expect(mockDeleteModel).not.toHaveBeenCalled();
   });
 
-  it('confirms dialog calls deleteModel and removes row', async () => {
+  it('confirms dialog deletes the unused model and removes row', async () => {
     mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
-    mockDeleteModel.mockResolvedValue(undefined);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
     await userEvent.click(screen.getByLabelText('Remove gpt-4o'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith('gpt-4o'));
+    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith(['gpt-4o'], false));
     await waitFor(() => expect(screen.queryByText('gpt-4o')).toBeNull());
   });
 
-  it('shows the error and keeps the row when deleteModel is rejected', async () => {
+  it('shows the error and keeps the row when the delete is rejected', async () => {
     mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
     mockDeleteModel.mockRejectedValue(new Error('Model "gpt-4o" is used by router(s): r1.'));
     renderPage();
@@ -1180,7 +1183,6 @@ describe('ModelsPage — branch coverage', () => {
       makeModel({ id: `del-${String(i).padStart(2, '0')}`, provider: 'openai', orphan: true })
     );
     mockGetModels.mockResolvedValue(many);
-    mockDeleteModel.mockResolvedValue(undefined);
     renderPage();
     await waitFor(() => screen.getByText(/Page 1 of 2/));
     await userEvent.click(screen.getByRole('button', { name: /Next/ }));
@@ -1369,7 +1371,6 @@ describe('ModelsPage — branch coverage', () => {
     );
     mockGetModels.mockResolvedValue(manyModels);
     mockGetProviderHealth.mockResolvedValue({ providers: [] });
-    mockDeleteModel.mockResolvedValue(undefined);
     renderPage();
     await waitFor(() => screen.getByText('hm-00'));
     // Go to health tab and navigate to page 2
@@ -1605,9 +1606,13 @@ describe('ModelsPage — shared model table (ROUT-862)', () => {
     expect(await screen.findByText('Test finished: 1 working, 0 failed, 1 not testable.')).toBeTruthy();
   });
 
-  it('bulk remove asks for confirmation with the count, then reports per model', async () => {
+  it('bulk remove: one confirmation, one summary of the uses, one all-or-nothing cascade (ROUT-862)', async () => {
     mockGetModels.mockResolvedValue(kinds());
-    vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>).mockImplementation(async (id: unknown) => { if (id === 'rt') throw new Error('in use'); });
+    mockGetModelUsages.mockResolvedValue([
+      { modelId: 'rt', type: 'router', id: 'r1', name: 'Assistente clienti' },
+      { modelId: 'rt', type: 'profile', id: 'p1', name: 'Economico' },
+    ]);
+    mockDeleteModel.mockResolvedValue({ deleted: ['chat-ok', 'rt'], detached: [{}, {}] });
     renderPage();
     await screen.findByText('chat-ok');
     await userEvent.click(screen.getByLabelText('Select chat-ok'));
@@ -1615,9 +1620,31 @@ describe('ModelsPage — shared model table (ROUT-862)', () => {
     await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: /Remove/ }));
     expect(screen.getByText(/Remove the 2 selected models/)).toBeTruthy();
     await userEvent.click(screen.getByText('Confirm'));
-    expect(await screen.findByText(/Removed 1, failed 1\. rt: in use/)).toBeTruthy();
+    expect(await screen.findByText('1 of the 2 selected models are used here. Remove them from these too and delete all 2?')).toBeTruthy();
+    expect(mockGetModelUsages).toHaveBeenCalledWith(['chat-ok', 'rt']);
+    expect(mockDeleteModel).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Assistente clienti' }).getAttribute('href')).toBe('/dashboard/routers/r1');
+    expect(screen.getByRole('link', { name: 'Economico' }).getAttribute('href')).toBe('/dashboard/routers/profiles/p1');
+    await userEvent.click(screen.getByRole('button', { name: 'Remove everywhere and delete' }));
+    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledTimes(1));
+    expect(mockDeleteModel).toHaveBeenCalledWith(['chat-ok', 'rt'], true);
+    expect(await screen.findByText('Models removed: 2; uses removed: 2.')).toBeTruthy();
     expect(screen.queryByText('chat-ok')).toBeNull();
-    expect(screen.getByText('rt')).toBeTruthy();
+    expect(screen.queryByText('rt')).toBeNull();
+  });
+
+  it('a model in use: cancelling the second dialog deletes nothing', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
+    mockGetModelUsages.mockResolvedValue([{ modelId: 'gpt-4o', type: 'orchestrator', id: 'o1', name: 'Smistatore' }]);
+    renderPage();
+    await waitFor(() => screen.getByText('gpt-4o'));
+    await userEvent.click(screen.getByLabelText('Remove gpt-4o'));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText('The model "gpt-4o" is used here. Remove it from these too and delete it?')).toBeTruthy();
+    expect(screen.getByText(/Orchestrator/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(mockDeleteModel).not.toHaveBeenCalled();
+    expect(screen.getByText('gpt-4o')).toBeTruthy();
   });
 
   it('filters by type', async () => {

@@ -1,6 +1,6 @@
 import { routerUsesModel } from '@routerly/shared';
 import type { UpdateErrorCode } from '@routerly/shared';
-import type { ModelKind, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -418,7 +418,12 @@ export const updateModel = (id: string, data: {
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
-export const deleteModel = (id: string) => request<void>(`/models/${encodeURIComponent(id)}`, { method: 'DELETE' });
+/** Where the models are used (routers, profiles, experiments): shown before deleting them. */
+export const getModelUsages = (ids: string[]) =>
+  request<{ usages: ModelUsage[] }>('/models/usages', { method: 'POST', body: JSON.stringify({ ids }) }).then(r => r.usages);
+/** All or nothing. `cascade` first removes the models from every router, profile and experiment that uses them. */
+export const deleteModels = (ids: string[], cascade = false) =>
+  request<{ deleted: string[]; detached: ModelUsage[] }>('/models/delete', { method: 'POST', body: JSON.stringify({ ids, cascade }) });
 export const runModelConformance = (id: string): Promise<ConformanceResult> =>
   request<ConformanceResult>(`/models/${encodeURIComponent(id)}/conformance`, { method: 'POST' });
 /** Never rejects: callers show a spinner until this resolves. A transport failure is reported as an upstream error. */

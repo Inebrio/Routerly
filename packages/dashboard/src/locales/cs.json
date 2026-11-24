@@ -2780,11 +2780,26 @@
         "verifyDone": "Kontrola shody dokončena: {{ok}} úspěšných, {{failed}} selhalo.",
         "verifyNone": "Kontrola shody se provádí pouze na Chat modelech: žádný není vybrán.",
         "removeConfirm": "Odebrat {{count}} vybraných modelů? Routery, které je používají, o ně přijdou.",
-        "removeDone": "Odebráno {{ok}}, selhalo {{failed}}.",
         "add": "Přidat",
         "addDone": "Přidáno {{added}}, přeskočeno {{skipped}}.",
         "addFailed": "Přidání modelů selhalo",
         "formOnly": "Modely, které nejsou v katalogu, se přidávají přes formulář"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" se zde používá. Odebrat jej i odsud a smazat?",
+        "inUseMany": "{{count}} z {{total}} vybraných modelů se zde používá. Odebrat je i odsud a smazat všech {{total}}?",
+        "cascadeConfirm": "Odebrat všude a smazat",
+        "cascadeHint": "Každý název se otevře na nové kartě. Po potvrzení budou modely odebrány z těchto routerů, profilů a experimentů a smazány jednou operací: pokud některý krok selže, nic se nezmění.",
+        "done": "Odebrané modely: {{count}}.",
+        "doneCascade": "Odebrané modely: {{count}}; odebraná použití: {{uses}}.",
+        "failed": "Odebrání se nezdařilo: nic nebylo změněno.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrátor",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },

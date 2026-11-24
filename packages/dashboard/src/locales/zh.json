@@ -2780,11 +2780,26 @@
         "verifyDone": "一致性检查完成：{{ok}} 成功，{{failed}} 失败。",
         "verifyNone": "一致性检查仅对 Chat 模型运行：未选择任何模型。",
         "removeConfirm": "移除所选的 {{count}} 个模型？使用它们的路由器将失去对这些模型的访问。",
-        "removeDone": "已移除 {{ok}}，失败 {{failed}}。",
         "add": "添加",
         "addDone": "已添加 {{added}}，已跳过 {{skipped}}。",
         "addFailed": "添加模型失败",
         "formOnly": "不在目录中的模型通过表单添加"
+      },
+      "remove": {
+        "inUseOne": "模型 \"{{id}}\" 正在此处使用。是否也从这些位置移除并删除?",
+        "inUseMany": "所选 {{total}} 个模型中有 {{count}} 个正在此处使用。是否也从这些位置移除并删除全部 {{total}} 个?",
+        "cascadeConfirm": "全部移除并删除",
+        "cascadeHint": "每个名称会在新标签页中打开。确认后,模型将从这些路由器、配置文件和实验中移除,并在一次操作中删除:任何一步失败,都不会有任何更改。",
+        "done": "已删除模型:{{count}}。",
+        "doneCascade": "已删除模型:{{count}};已移除使用:{{uses}}。",
+        "failed": "删除失败:未做任何更改。",
+        "type": {
+          "router": "路由器",
+          "orchestrator": "编排器",
+          "passthrough": "直通路由器",
+          "profile": "配置文件",
+          "experiment": "实验"
+        }
       }
     }
   },

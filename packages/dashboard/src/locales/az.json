@@ -2780,11 +2780,26 @@
         "verifyDone": "Uyğunluq yoxlaması tamamlandı: {{ok}} uğurlu, {{failed}} uğursuz.",
         "verifyNone": "Uyğunluq yoxlaması yalnız Chat modellərində işləyir: heç biri seçilməyib.",
         "removeConfirm": "Seçilmiş {{count}} modeli silmək istəyirsiniz? Onlardan istifadə edən routerlər onları itirəcək.",
-        "removeDone": "Silindi: {{ok}}, uğursuz: {{failed}}.",
         "add": "Əlavə et",
         "addDone": "Əlavə olundu: {{added}}, keçildi: {{skipped}}.",
         "addFailed": "Modellərin əlavə edilməsi uğursuz oldu",
         "formOnly": "Kataloqda olmayan modellər form vasitəsilə əlavə edilir"
+      },
+      "remove": {
+        "inUseOne": "\"{{id}}\" modeli burada istifadə olunur. Buradan da çıxarılıb silinsin?",
+        "inUseMany": "Seçilmiş {{total}} modeldən {{count}} burada istifadə olunur. Buradan da çıxarılıb {{total}} modelin hamısı silinsin?",
+        "cascadeConfirm": "Hər yerdən çıxar və sil",
+        "cascadeHint": "Hər ad yeni tabda açılır. Təsdiqləndikdə modellər bu routerlərdən, profillərdən və eksperimentlərdən çıxarılır və bir əməliyyatla silinir: bir addım uğursuz olarsa, heç nə dəyişmir.",
+        "done": "Silinən modellər: {{count}}.",
+        "doneCascade": "Silinən modellər: {{count}}; çıxarılan istifadələr: {{uses}}.",
+        "failed": "Silmə uğursuz oldu: heç nə dəyişdirilmədi.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrator",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Eksperiment"
+        }
       }
     }
   },

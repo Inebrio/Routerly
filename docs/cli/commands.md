@@ -598,10 +598,10 @@ routerly model limits anthropic/claude-sonnet-5-5
 ### `routerly model remove`
 
 ```
-routerly model remove <id>
+routerly model remove <ids...> [--cascade]
 ```
 
-Fails with exit code `1` and `Error: Model "<id>" is used by router(s): <names>…` when a router or router token still references the model (nothing is removed).
+All or nothing: when one model is missing or in use, nothing is removed. A model still used by a router (any kind, also through a router token), a profile or an experiment is not removed: the command exits `1` and lists each use (`<model>  router "<name>" (<id>)`). With `--cascade` the models are first removed from those routers, profiles and experiments (a scoring or judge model is replaced by its first fallback when there is one; an experiment judge without a model is removed), then deleted, in one operation that leaves nothing half-changed. The detached uses are printed.
 
 ### `routerly model discover`
 

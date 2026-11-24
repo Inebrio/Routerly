@@ -261,10 +261,16 @@ Sets `enabled` on every listed model and clears its `isNew` mark. All-or-nothing
 ### Delete Model
 
 ```
-DELETE /api/models/:id
+DELETE /api/models/:id[?cascade=true]
+POST /api/models/delete   { "ids": ["openai/gpt-4o", "..."], "cascade": false }
+POST /api/models/usages   { "ids": ["openai/gpt-4o"] }
 ```
 
-**Errors**: `404` model not found · `409` `{ error, usedBy }` the model is still referenced by a router or router token (`usedBy` = router ids; nothing is deleted) · `403` insufficient permissions
+`usages` (requires `model:read`) answers `{ usages: [{ modelId, type, id, name }] }`: every router (`type` = `router`, `orchestrator`, `passthrough`; also through a router token or a policy), user profile (`profile`) and experiment (`experiment`) that uses one of the models. Shown before deleting.
+
+Delete (requires `model:write`) is all or nothing. Without `cascade`, a model in use answers `409` `{ error, code: "model_in_use", usedBy, usages }` and nothing is deleted. With `cascade` every use is removed first (list entries are dropped; a single-model slot such as a scoring or judge model takes its first fallback, or is cleared; an experiment judge on the model is removed), then the models: if a write fails the files already written are restored. The bulk form answers `200` `{ deleted, detached }`; the single form `204`. Each model is audited as `model:delete` with the `detached` uses. `DELETE /api/instances/:id` accepts the same `cascade` parameter.
+
+**Errors**: `400` invalid body · `404` `{ error, missing }` model not found (nothing deleted) · `409` model in use, see above · `403` insufficient permissions
 
 If the model owned its dedicated `conn-for-<id>` connection and no other model instance references it, the connection is deleted along with the model.
 

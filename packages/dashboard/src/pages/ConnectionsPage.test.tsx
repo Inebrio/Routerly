@@ -9,7 +9,8 @@ vi.mock('../api', () => ({
   updateConnection: vi.fn(),
   getModels: vi.fn(),
   getProviders: vi.fn(),
-  deleteModel: vi.fn(),
+  deleteModels: vi.fn(),
+  getModelUsages: vi.fn(),
   testModel: vi.fn(),
   getProviderHealth: vi.fn(),
   getUsage: vi.fn(),
@@ -43,7 +44,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 
 import { ConnectionsPage } from './ConnectionsPage';
 import { ConnectionDetailPage } from './ConnectionDetailPage';
-import { getConnectionModels, getConnectionCatalog, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModel, runModelConformance } from '../api';
+import { getConnectionModels, getConnectionCatalog, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModels, getModelUsages, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -54,7 +55,8 @@ const mockGetProviders = vi.mocked(getProviders as () => Promise<unknown>);
 const mockGetHealth = vi.mocked(getProviderHealth as () => Promise<unknown>);
 const mockSyncConnection = vi.mocked(syncConnection as (id: string) => Promise<unknown>);
 const mockSetEnabled = vi.mocked(setModelsEnabled as (...a: unknown[]) => Promise<unknown>);
-const mockDeleteModel = vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>);
+const mockDeleteModel = vi.mocked(deleteModels as (...a: unknown[]) => Promise<unknown>);
+const mockGetModelUsages = vi.mocked(getModelUsages as (...a: unknown[]) => Promise<unknown>);
 const mockConformance = vi.mocked(runModelConformance as (...a: unknown[]) => Promise<unknown>);
 const mockGetUsage = vi.mocked(getUsage as (...a: unknown[]) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
@@ -80,6 +82,8 @@ const renderDetail = (id = 'c1') => render(
 );
 
 beforeEach(() => {
+  mockDeleteModel.mockImplementation(async (ids: unknown) => ({ deleted: ids, detached: [] }));
+  mockGetModelUsages.mockResolvedValue([]);
   vi.mocked(getConnectionModels as () => Promise<unknown>).mockResolvedValue({ models: [], source: 'upstream' });
   vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([]);
   mockGetConnections.mockResolvedValue([]);
@@ -337,14 +341,13 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
 
   it('toggles and removes a model from its row', async () => {
     mockSetEnabled.mockResolvedValue({ models: [model('off', 'c1', { enabled: true })] });
-    mockDeleteModel.mockResolvedValue(undefined);
     renderDetail();
     await screen.findByText('off');
     await userEvent.click(screen.getByRole('button', { name: 'Enable off' }));
     await waitFor(() => expect(mockSetEnabled).toHaveBeenCalledWith(['off'], true));
     await userEvent.click(screen.getByRole('button', { name: 'Remove gpt-a' }));
     await userEvent.click(screen.getByText('Confirm'));
-    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith('gpt-a'));
+    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith(['gpt-a'], false));
     await waitFor(() => expect(screen.queryByText('gpt-a')).toBeNull());
   });
 

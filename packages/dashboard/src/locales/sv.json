@@ -2780,11 +2780,26 @@
         "verifyDone": "Konformitetskontrollen klar: {{ok}} utförda, {{failed}} misslyckades.",
         "verifyNone": "Konformitetskontrollen körs endast på Chat-modeller: ingen är vald.",
         "removeConfirm": "Ta bort de {{count}} valda modellerna? Routrar som använder dem förlorar dem.",
-        "removeDone": "Borttaget: {{ok}}, misslyckades: {{failed}}.",
         "add": "Lägg till",
         "addDone": "Tillagt: {{added}}, hoppade över: {{skipped}}.",
         "addFailed": "Det gick inte att lägga till modellerna",
         "formOnly": "Modeller som inte finns i katalogen läggs till via formuläret"
+      },
+      "remove": {
+        "inUseOne": "Modellen \"{{id}}\" används här. Ta bort den även härifrån och radera den?",
+        "inUseMany": "{{count}} av de {{total}} valda modellerna används här. Ta bort dem även härifrån och radera alla {{total}}?",
+        "cascadeConfirm": "Ta bort överallt och radera",
+        "cascadeHint": "Varje namn öppnas i en ny flik. Vid bekräftelse tas modellerna bort från dessa routrar, profiler och experiment och raderas i en enda åtgärd: om ett steg misslyckas ändras ingenting.",
+        "done": "Borttagna modeller: {{count}}.",
+        "doneCascade": "Borttagna modeller: {{count}}; borttagna användningar: {{uses}}.",
+        "failed": "Borttagningen misslyckades: inget ändrades.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrerare",
+          "passthrough": "Passthrough-router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },

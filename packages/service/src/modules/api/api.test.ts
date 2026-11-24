@@ -1547,6 +1547,109 @@ describe('DELETE /api/models/:id', () => {
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
+  describe('cascade delete (ROUT-862)', () => {
+    const inst = (id: string) => ({ id, connectionId: 'c', upstreamModelId: id, cost: {}, contextWindow: 0 })
+    const routers = () => [
+      { id: 'r1', name: 'Assistente clienti', models: [{ modelId: 'openai/used' }, { modelId: 'openai/keep' }], tokens: [],
+        policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'openai/used', fallbackModelIds: ['openai/keep'] } }] },
+      { id: 'r2', name: 'Supporto', kind: 'router', models: [{ modelId: 'openai/used' }], tokens: [{ id: 't', models: [{ modelId: 'openai/used' }] }] },
+      { id: 'r3', name: 'Altro', models: [{ modelId: 'openai/keep' }], tokens: [] },
+    ]
+    const seedCascade = (store: Record<string, unknown>) => {
+      setupAdminAuth()
+      mockReadConfig.mockImplementation(async (t: string) => {
+        if (t === 'users') return [adminUser]
+        if (t === 'roles') return []
+        return store[t] ?? []
+      })
+      mockWriteConfig.mockClear()
+      mockWriteConfig.mockResolvedValue(undefined)
+    }
+    const written = (key: string) => mockWriteConfig.mock.calls.filter(c => c[0] === key).map(c => c[1])
+
+    it('lists where a model is used, with router names and kinds', async () => {
+      seedCascade({ instances: [inst('openai/used')], routers: routers(),
+        profiles: [{ id: 'p1', kind: 'routing', label: 'Economico', policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'openai/used' } }] }] })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/models/usages', headers: adminAuthHeaders(), payload: { ids: ['openai/used'] } })
+      await app.close()
+      expect(res.statusCode).toBe(200)
+      expect(res.json().usages).toEqual([
+        { modelId: 'openai/used', type: 'router', id: 'r1', name: 'Assistente clienti' },
+        { modelId: 'openai/used', type: 'router', id: 'r2', name: 'Supporto' },
+        { modelId: 'openai/used', type: 'profile', id: 'p1', name: 'Economico' },
+      ])
+    })
+
+    it('without cascade refuses with the structured usages and writes nothing', async () => {
+      seedCascade({ instances: [inst('openai/used')], routers: routers() })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused', headers: adminAuthHeaders() })
+      await app.close()
+      expect(res.statusCode).toBe(409)
+      expect(res.json().code).toBe('model_in_use')
+      expect(res.json().usages.map((u: { id: string }) => u.id)).toEqual(['r1', 'r2'])
+      expect(mockWriteConfig).not.toHaveBeenCalled()
+    })
+
+    it('with cascade removes the model from both routers, then deletes it', async () => {
+      seedCascade({ instances: [inst('openai/used'), inst('openai/keep')], routers: routers() })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused?cascade=true', headers: adminAuthHeaders() })
+      await app.close()
+      expect(res.statusCode).toBe(204)
+      const [r1, r2, r3] = written('routers')[0] as any[]
+      expect(r1.models).toEqual([{ modelId: 'openai/keep' }])
+      // the scoring model slot is taken over by its first fallback
+      expect(r1.policies[0].config).toEqual({ routingModelId: 'openai/keep' })
+      expect(r1.name).toBe('Assistente clienti')
+      expect(r2.models).toEqual([])
+      expect(r2.tokens[0].models).toEqual([])
+      expect(r3).toEqual(routers()[2])
+      expect(written('instances')[0]).toEqual([inst('openai/keep')])
+    })
+
+    it('bulk delete: one 409 summary for all models, then one cascade', async () => {
+      const store = { instances: [inst('openai/used'), inst('openai/keep'), inst('openai/free')], routers: routers(),
+        experiments: [{ id: 'e1', name: 'A/B', variants: [], tokens: [], judge: { enabled: true, modelId: 'openai/free', criteria: [], sampleRate: 1 } }] }
+      seedCascade(store)
+      const app = await buildApp()
+      const refused = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/used', 'openai/free'] } })
+      expect(refused.statusCode).toBe(409)
+      expect(refused.json().usages.map((u: { modelId: string; id: string }) => `${u.modelId}@${u.id}`)).toEqual(['openai/used@r1', 'openai/used@r2', 'openai/free@e1'])
+      expect(mockWriteConfig).not.toHaveBeenCalled()
+      const res = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/used', 'openai/free'], cascade: true } })
+      await app.close()
+      expect(res.statusCode).toBe(200)
+      expect(res.json().deleted).toEqual(['openai/used', 'openai/free'])
+      expect((written('experiments')[0] as any[])[0].judge).toBeUndefined()
+      expect(written('instances')[0]).toEqual([inst('openai/keep')])
+    })
+
+    it('rolls back the routers when deleting the model fails: no partial change', async () => {
+      const store = { instances: [inst('openai/used')], routers: routers() }
+      seedCascade(store)
+      mockWriteConfig.mockImplementation(async (key: string) => { if (key === 'instances') throw new Error('disk full') })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused?cascade=true', headers: adminAuthHeaders() })
+      await app.close()
+      expect(res.statusCode).toBe(500)
+      const routerWrites = written('routers')
+      expect(routerWrites).toHaveLength(2)
+      expect(routerWrites[1]).toEqual(routers())
+    })
+
+    it('bulk delete answers 404 naming a missing id and writes nothing', async () => {
+      seedCascade({ instances: [inst('openai/keep')] })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/keep', 'nope'] } })
+      await app.close()
+      expect(res.statusCode).toBe(404)
+      expect(res.json().missing).toEqual(['nope'])
+      expect(mockWriteConfig).not.toHaveBeenCalled()
+    })
+  })
+
   it('returns 404 for nonexistent model', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {

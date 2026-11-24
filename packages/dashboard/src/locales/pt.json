@@ -2780,11 +2780,26 @@
         "verifyDone": "Verificação de conformidade concluída: {{ok}} concluídos, {{failed}} falharam.",
         "verifyNone": "A verificação de conformidade apenas funciona em modelos Chat: nenhum foi selecionado.",
         "removeConfirm": "Remover os {{count}} modelos selecionados? Os routers que os usam ficarão sem eles.",
-        "removeDone": "Removidos {{ok}}, falharam {{failed}}.",
         "add": "Adicionar",
         "addDone": "Adicionados {{added}}, ignorados {{skipped}}.",
         "addFailed": "Falha ao adicionar os modelos",
         "formOnly": "modelos não presentes no catálogo são adicionados pelo formulário"
+      },
+      "remove": {
+        "inUseOne": "O modelo \"{{id}}\" é usado aqui. Removê-lo também daqui e eliminá-lo?",
+        "inUseMany": "{{count}} dos {{total}} modelos selecionados são usados aqui. Removê-los também daqui e eliminar os {{total}}?",
+        "cascadeConfirm": "Remover de todo o lado e eliminar",
+        "cascadeHint": "Cada nome abre num novo separador. Ao confirmar, os modelos saem destes routers, perfis e experiências e são eliminados numa única operação: se um passo falhar, nada muda.",
+        "done": "Modelos removidos: {{count}}.",
+        "doneCascade": "Modelos removidos: {{count}}; utilizações removidas: {{uses}}.",
+        "failed": "A remoção falhou: nada foi alterado.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orquestrador",
+          "passthrough": "Router passthrough",
+          "profile": "Perfil",
+          "experiment": "Experiência"
+        }
       }
     }
   },

@@ -2780,11 +2780,26 @@
         "verifyDone": "Verificarea conformității s-a încheiat: {{ok}} reușite, {{failed}} eșuate.",
         "verifyNone": "Verificarea conformității se rulează doar pe modelele Chat: niciunul nu este selectat.",
         "removeConfirm": "Eliminați cele {{count}} modele selectate? Routerele care le folosesc le vor pierde.",
-        "removeDone": "Eliminate {{ok}}, eșuate {{failed}}.",
         "add": "Adaugă",
         "addDone": "Adăugate {{added}}, omise {{skipped}}.",
         "addFailed": "Adăugarea modelelor a eșuat",
         "formOnly": "modelele care nu sunt în catalog sunt adăugate din formular"
+      },
+      "remove": {
+        "inUseOne": "Modelul \"{{id}}\" este folosit aici. Îl scoateți și de aici și îl ștergeți?",
+        "inUseMany": "{{count}} din cele {{total}} modele selectate sunt folosite aici. Le scoateți și de aici și ștergeți toate cele {{total}}?",
+        "cascadeConfirm": "Scoate peste tot și șterge",
+        "cascadeHint": "Fiecare nume se deschide într-o filă nouă. La confirmare, modelele sunt scoase din aceste routere, profiluri și experimente și șterse într-o singură operațiune: dacă un pas eșuează, nu se schimbă nimic.",
+        "done": "Modele eliminate: {{count}}.",
+        "doneCascade": "Modele eliminate: {{count}}; utilizări eliminate: {{uses}}.",
+        "failed": "Eliminarea a eșuat: nu s-a modificat nimic.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Router passthrough",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },

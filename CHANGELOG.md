@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- Deleting a model in use (ROUT-862): no longer refused with an English error. The dashboard asks to confirm, then, when the model is used, a second dialog lists every router (any kind), profile and experiment that uses it, each name a link, and asks to remove it from there too; on confirm the model leaves them and is deleted in one operation (a failed write restores what was already written). The bulk Remove asks once and shows one summary. API: `POST /api/models/usages`, `POST /api/models/delete { ids, cascade }` (all or nothing), `DELETE /api/models/:id?cascade=true` and `DELETE /api/instances/:id?cascade=true`; without `cascade` a model in use still answers `409` with `code: "model_in_use"` and the structured `usages`. CLI: `model remove <ids...> [--cascade]` lists the uses and removes all or none.
 - Tables (ROUT-862): Models, Users and Audit share the same sortable header, icon row actions with tooltip, row that opens on click and Enter, empty state and pagination; price tiers in the model form read as text, not JSON, and numbers follow the language.
 - Spend groups (ROUT-868): the page explains what groups are for and how to use them, the empty state offers "Create the first group", usage shows cost as money (`$12.35`, not the raw float) in dashboard and CLI, and the trace of a request refused by a group limit names the group (`group` in `budget:checked` and in the routing log). CLI `spend-groups` help and empty list explain the flow.
 

@@ -2780,11 +2780,26 @@
         "verifyDone": "Conformance check finished: {{ok}} done, {{failed}} failed.",
         "verifyNone": "The conformance check runs only on chat models: none is selected.",
         "removeConfirm": "Remove the {{count}} selected models? Routers that use them lose them.",
-        "removeDone": "Removed {{ok}}, failed {{failed}}.",
         "add": "Add",
         "addDone": "Added {{added}}, skipped {{skipped}}.",
         "addFailed": "Adding the models failed",
         "formOnly": "models not in the catalog are added from the form"
+      },
+      "remove": {
+        "inUseOne": "The model \"{{id}}\" is used here. Remove it from these too and delete it?",
+        "inUseMany": "{{count}} of the {{total}} selected models are used here. Remove them from these too and delete all {{total}}?",
+        "cascadeConfirm": "Remove everywhere and delete",
+        "cascadeHint": "Each name opens in a new tab. On confirm the models leave these routers, profiles and experiments and are deleted in one operation: if a step fails, nothing changes.",
+        "done": "Models removed: {{count}}.",
+        "doneCascade": "Models removed: {{count}}; uses removed: {{uses}}.",
+        "failed": "Removal failed: nothing was changed.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Passthrough router",
+          "profile": "Profile",
+          "experiment": "Experiment"
+        }
       }
     }
   },

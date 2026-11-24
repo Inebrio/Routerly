@@ -2780,11 +2780,26 @@
         "verifyDone": "Conformiteitscontrole voltooid: {{ok}} geslaagd, {{failed}} mislukt.",
         "verifyNone": "De conformiteitscontrole draait alleen op Chat-modellen: er is geen geselecteerd.",
         "removeConfirm": "Verwijder de {{count}} geselecteerde modellen? Routers die ze gebruiken verliezen ze.",
-        "removeDone": "Verwijderd {{ok}}, mislukt {{failed}}.",
         "add": "Toevoegen",
         "addDone": "Toegevoegd {{added}}, overgeslagen {{skipped}}.",
         "addFailed": "Het toevoegen van de modellen is mislukt",
         "formOnly": "Modellen die niet in de catalogus staan, worden via het formulier toegevoegd"
+      },
+      "remove": {
+        "inUseOne": "Het model \"{{id}}\" wordt hier gebruikt. Ook hier verwijderen en het model verwijderen?",
+        "inUseMany": "{{count}} van de {{total}} geselecteerde modellen worden hier gebruikt. Ook hier verwijderen en alle {{total}} verwijderen?",
+        "cascadeConfirm": "Overal weghalen en verwijderen",
+        "cascadeHint": "Elke naam opent in een nieuw tabblad. Na bevestiging worden de modellen uit deze routers, profielen en experimenten gehaald en in één bewerking verwijderd: als een stap mislukt, verandert er niets.",
+        "done": "Verwijderde modellen: {{count}}.",
+        "doneCascade": "Verwijderde modellen: {{count}}; weggehaalde gebruiken: {{uses}}.",
+        "failed": "Verwijderen mislukt: er is niets gewijzigd.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Passthrough-router",
+          "profile": "Profiel",
+          "experiment": "Experiment"
+        }
       }
     }
   },

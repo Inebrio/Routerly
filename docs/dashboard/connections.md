@@ -65,13 +65,16 @@ list (Bedrock, Vertex, Azure, OAuth, web) says so and keeps **Import from the ca
 
 Every row has visible buttons: **Test**, and with `model:write` **Edit** (opens the model page),
 **Enable** / **Disable**, **Verify** (conformance, chat models), **Clone**, **Remove** (asks to
-confirm); an **Offered** row has **Add** (catalog model, one call) or **Add** as a link to the
+confirm; when the model is in use a second dialog lists the routers, profiles and experiments that use it,
+each name a link, and asks to remove it from them too: on confirm the model leaves them and is deleted in
+one operation, nothing half-changed); an **Offered** row has **Add** (catalog model, one call) or **Add** as a link to the
 model form with the id filled in (the price is mandatory and an unknown price cannot be stored).
 **Test** shows a readable reason when it fails ("the provider does not serve this model", "not a chat
 model"...) and the provider's raw text only as a second line. Select rows (or the whole page) for the bar of
 bulk actions: **Enable**, **Disable**, **Test** (one call, 4 at a time), **Verify** (asks to confirm:
 it consumes tokens), **Add** (offered rows of the catalog; rows without a catalog entry are counted as
-"to add from the form") and **Remove** (asks to confirm with the count; the result is per model).
+"to add from the form") and **Remove** (asks to confirm with the count; when some models are in use, one summary lists every
+use and one confirmation removes them from there and deletes all the selected models together).
 **Enable all new** acts only on models that are new, disabled and available. A partly failed bulk action
 reports "N ok, M failed" with the reason.
 

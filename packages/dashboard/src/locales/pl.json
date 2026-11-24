@@ -2780,11 +2780,26 @@
         "verifyDone": "Sprawdzenie zgodności zakończone: {{ok}} pomyślnie, {{failed}} nie powiodło się.",
         "verifyNone": "Sprawdzenie zgodności działa tylko na modelach Chat: żaden nie jest wybrany.",
         "removeConfirm": "Usunąć {{count}} zaznaczonych modeli? Routery, które z nich korzystają, je stracą.",
-        "removeDone": "Usunięto {{ok}}, niepowodzeń {{failed}}.",
         "add": "Dodaj",
         "addDone": "Dodano {{added}}, pominięto {{skipped}}.",
         "addFailed": "Dodawanie modeli nie powiodło się",
         "formOnly": "Modele spoza katalogu są dodawane z formularza"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" jest tu używany. Usunąć go również stąd i usunąć model?",
+        "inUseMany": "{{count}} z {{total}} wybranych modeli jest tu używanych. Usunąć je również stąd i usunąć wszystkie {{total}}?",
+        "cascadeConfirm": "Usuń wszędzie i usuń model",
+        "cascadeHint": "Każda nazwa otwiera się w nowej karcie. Po potwierdzeniu modele zostaną usunięte z tych routerów, profili i eksperymentów oraz usunięte w jednej operacji: jeśli któryś krok się nie powiedzie, nic się nie zmieni.",
+        "done": "Usunięte modele: {{count}}.",
+        "doneCascade": "Usunięte modele: {{count}}; usunięte użycia: {{uses}}.",
+        "failed": "Usuwanie nie powiodło się: nic nie zostało zmienione.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkiestrator",
+          "passthrough": "Router passthrough",
+          "profile": "Profil",
+          "experiment": "Eksperyment"
+        }
       }
     }
   },

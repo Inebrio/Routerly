@@ -38,7 +38,7 @@ import { mapLimit } from '../../lib/map-limit.js';
 import { runConformance } from '../conformance/runner.js';
 import { invokerFor } from '../conformance/invoker.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
-import { deleteInstance } from './instance-delete.js';
+import { deleteInstances, findModelUsages } from './instance-delete.js';
 
 const ORPHAN_MESSAGE = 'The connection of this model no longer exists. The model cannot route: remove it.';
 import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
@@ -1531,14 +1531,38 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(result);
   });
 
-  fastify.delete<{ Params: { id: string } }>('/api/models/:id', async (req, reply) => {
-    if (!requirePerm(req, 'model:write', reply)) return;
-    const res = await deleteInstance(req.params.id);
-    if (!res.ok) return reply.status(res.status).send(res.body);
+  // Where models are used (routers, profiles, experiments): shown before a cascade delete.
+  fastify.post<{ Body: { ids?: unknown } }>('/api/models/usages', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const ids = req.body?.ids;
+    if (!Array.isArray(ids) || ids.length === 0 || !ids.every(i => typeof i === 'string')) return reply.status(400).send({ error: 'ids must be a non-empty list of model ids' });
+    return reply.send({ usages: await findModelUsages(ids) });
+  });
 
-    void emitEvent('config.model_deleted', 'info', { modelId: req.params.id }, { log: req.log });
-    audit(req, 'model:delete', 'success', { id: req.params.id });
-    return reply.status(204).send();
+  const deleteModels = async (req: FastifyRequest, reply: FastifyReply, ids: string[], cascade: boolean) => {
+    const res = await deleteInstances(ids, cascade);
+    if (!res.ok) return reply.status(res.status).send(res.body);
+    for (const id of ids) {
+      void emitEvent('config.model_deleted', 'info', { modelId: id }, { log: req.log });
+      const detached = res.detached.filter(u => u.modelId === id).map(u => ({ type: u.type, id: u.id }));
+      audit(req, 'model:delete', 'success', detached.length ? { id, detached } : { id });
+    }
+    return res;
+  };
+
+  fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/models/:id', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const res = await deleteModels(req, reply, [req.params.id], req.query.cascade === 'true' || req.query.cascade === '1');
+    if (res.ok) return reply.status(204).send();
+  });
+
+  // Bulk delete, all or nothing: one check, one confirmation, one write set.
+  fastify.post<{ Body: { ids?: unknown; cascade?: unknown } }>('/api/models/delete', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const ids = req.body?.ids;
+    if (!Array.isArray(ids) || ids.length === 0 || !ids.every(i => typeof i === 'string')) return reply.status(400).send({ error: 'ids must be a non-empty list of model ids' });
+    const res = await deleteModels(req, reply, [...new Set(ids as string[])], req.body.cascade === true);
+    if (res.ok) return reply.send({ deleted: [...new Set(ids)], detached: res.detached });
   });
 
   // ── Model catalog (dynamic, cross-referenced with configured models) ─────────

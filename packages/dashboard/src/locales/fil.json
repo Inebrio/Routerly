@@ -2780,11 +2780,26 @@
         "verifyDone": "Tapos na ang pagsusuri ng pagsunod: {{ok}} matagumpay, {{failed}} nabigo.",
         "verifyNone": "Ang pagsusuri ng pagsunod ay tumatakbo lamang sa Chat models: walang napili.",
         "removeConfirm": "Alisin ang {{count}} napiling model? Mawawala ang mga ito sa mga router na gumagamit sa kanila.",
-        "removeDone": "Tinanggal {{ok}}, nabigo {{failed}}.",
         "add": "Magdagdag",
         "addDone": "Idinagdag: {{added}}, nilaktawan: {{skipped}}.",
         "addFailed": "Nabigo ang pagdagdag ng mga modelo.",
         "formOnly": "Ang mga modelong hindi nasa katalogo ay idinadagdag mula sa form"
+      },
+      "remove": {
+        "inUseOne": "Ginagamit dito ang model na \"{{id}}\". Alisin din ito rito at burahin?",
+        "inUseMany": "{{count}} sa {{total}} napiling model ang ginagamit dito. Alisin din ang mga ito rito at burahin ang lahat ng {{total}}?",
+        "cascadeConfirm": "Alisin sa lahat at burahin",
+        "cascadeHint": "Bawat pangalan ay bubukas sa bagong tab. Sa pagkumpirma, aalisin ang mga model sa mga router, profile at eksperimentong ito at buburahin sa iisang operasyon: kapag pumalya ang isang hakbang, walang magbabago.",
+        "done": "Mga model na inalis: {{count}}.",
+        "doneCascade": "Mga model na inalis: {{count}}; mga paggamit na inalis: {{uses}}.",
+        "failed": "Hindi naalis: walang binago.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Passthrough router",
+          "profile": "Profile",
+          "experiment": "Eksperimento"
+        }
       }
     }
   },
