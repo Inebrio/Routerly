@@ -2322,7 +2322,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Atualizar a lista de fornecedores",
+        "failed": "A lista de modelos do fornecedor não está disponível: {{reason}}. A presença junto ao fornecedor não foi verificada.",
+        "unsupported": "Este fornecedor não tem uma lista de modelos que o Routerly possa ler: a presença junto ao fornecedor não pode ser verificada.",
+        "syncSkipped": "Não foi possível ler a lista do fornecedor ({{reason}}): nada foi alterado."
+      }
     }
   },
   "models": {
@@ -2498,40 +2504,31 @@
         "legendNo": "os pedidos que precisam disto ignoram este modelo",
         "items": {
           "tools": {
-            "label": "Chamada de ferramentas",
-            "hint": "Chamadas de funções e ferramentas"
+            "label": "Chamada de ferramentas"
           },
           "thinking": {
-            "label": "Raciocínio",
-            "hint": "Saída de raciocínio alargado"
+            "label": "Raciocínio"
           },
           "vision": {
-            "label": "Visão",
-            "hint": "Entradas de imagem"
+            "label": "Visão"
           },
           "json": {
-            "label": "Saída JSON",
-            "hint": "Respostas JSON estruturadas"
+            "label": "Saída JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embeddings vetoriais em vez de chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Transmissão de tokens"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Áudio",
-            "hint": "Entradas e saídas de áudio"
+            "label": "Áudio"
           },
           "reasoningEffort": {
-            "label": "Esforço de raciocínio",
-            "hint": "Aceita a definição de esforço de raciocínio"
+            "label": "Esforço de raciocínio"
           },
           "verbosity": {
-            "label": "Verbosidade",
-            "hint": "Aceita a definição de verbosidade"
+            "label": "Verbosidade"
           }
         }
       },
@@ -2625,13 +2622,13 @@
       "columns": {
         "id": "ID",
         "provider": "Fornecedor",
-        "endpoint": "Ponto Final",
         "input": "Entrada $/1M",
         "output": "Saída $/1M",
         "cache": "Cache $/1M",
         "context": "Tamanho do Contexto",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Ponto Final"
       },
       "actions": {
         "test": "Teste",
@@ -2641,11 +2638,11 @@
         "verify": "Executar verificação de conformidade"
       },
       "pagination": {
+        "total": "({{count}} modelo)",
+        "total_other": "({{count}} modelos)",
         "previous": "← Anterior",
         "next": "Seguinte →",
-        "pageOf": "Página {{page}} de {{totalPages}}",
-        "total": "({{count}} modelo)",
-        "total_other": "({{count}} modelos)"
+        "pageOf": "Página {{page}} de {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Nenhum modelo configurado.",
@@ -2702,10 +2699,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "não disponível no fornecedor"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferecido, não adicionado",
         "usedBy": "Usado por: {{routers}}"
       },
       "state": {
@@ -2733,6 +2732,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ainda não verificado: execute a verificação de conformidade para provar as capacidades deste modelo.",
         "error": "Falha na verificação de conformidade: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decisão",
+        "unknown": "Não classificado",
+        "realtime": "Realtime",
+        "audio": "Áudio",
+        "speech": "Voz (TTS)",
+        "transcription": "Transcrição",
+        "image": "Imagem",
+        "video": "Vídeo",
+        "moderation": "Moderação",
+        "responses_only": "Apenas Responses API"
+      },
+      "unusable": "Incompatível com routers: {{kind}}",
+      "unusableBadge": "Não utilizável",
+      "offeredNote": "No catálogo",
+      "notInCatalog": "Não está no catálogo: é necessário inserir o preço",
+      "addFromForm": "Adicionar pelo formulário",
+      "columns": {
+        "kind": "Tipo",
+        "lastTest": "Último teste",
+        "actions": "Ações"
+      },
+      "filters": {
+        "allKinds": "Todos os tipos"
+      },
+      "test": {
+        "ok": "Funciona ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Não oferecido pelo fornecedor",
+          "not_chat_model": "Não é um modelo Chat: funciona apenas através de outra API",
+          "requires_audio": "Requer entrada ou saída de áudio",
+          "unsupported_parameter": "Um parâmetro do pedido não é aceite por este modelo",
+          "auth_failed": "A chave foi rejeitada pelo fornecedor",
+          "rate_limited": "Limite de taxa atingido: tente novamente mais tarde",
+          "unreachable": "Fornecedor inacessível",
+          "not_testable": "Não testável ({{kind}})",
+          "upstream_error": "O fornecedor devolveu um erro"
+        }
+      },
+      "bulk": {
+        "test": "Testar",
+        "testDone": "Teste concluído: {{ok}} funcionais, {{failed}} falharam, {{skipped}} não testáveis.",
+        "verify": "Verificar conformidade",
+        "verifyConfirm": "A verificação de conformidade envia várias requisições a cada um dos {{count}} modelos Chat e consome tokens. Continuar?",
+        "verifyDone": "Verificação de conformidade concluída: {{ok}} concluídos, {{failed}} falharam.",
+        "verifyNone": "A verificação de conformidade apenas funciona em modelos Chat: nenhum foi selecionado.",
+        "removeConfirm": "Remover os {{count}} modelos selecionados? Os routers que os usam ficarão sem eles.",
+        "add": "Adicionar",
+        "addDone": "Adicionados {{added}}, ignorados {{skipped}}.",
+        "addFailed": "Falha ao adicionar os modelos",
+        "formOnly": "modelos não presentes no catálogo são adicionados pelo formulário"
+      },
+      "remove": {
+        "inUseOne": "O modelo \"{{id}}\" é usado aqui. Removê-lo também daqui e eliminá-lo?",
+        "inUseMany": "Modelos selecionados: {{total}}; usados aqui: {{count}}. Removê-los também daqui e eliminar todos os modelos selecionados?",
+        "cascadeConfirm": "Remover de todo o lado e eliminar",
+        "cascadeHint": "Cada nome abre num novo separador. Ao confirmar, os modelos saem destes routers, perfis e experiências e são eliminados numa única operação: se um passo falhar, nada muda.",
+        "done": "Modelos removidos: {{count}}.",
+        "doneCascade": "Modelos removidos: {{count}}; utilizações removidas: {{uses}}.",
+        "failed": "A remoção falhou: nada foi alterado.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orquestrador",
+          "passthrough": "Router passthrough",
+          "profile": "Perfil",
+          "experiment": "Experiência"
+        }
       }
     }
   },
@@ -3412,7 +3483,11 @@
     "ssoBadge": "Início de sessão único",
     "ssoBadgeHint": "Criada por início de sessão único: não pode iniciar sessão com palavra-passe.",
     "suspendedBadge": "Suspensa",
-    "suspendedHint": "Os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Não pode usar o Routerly até iniciar sessão novamente com um grupo mapeado."
+    "suspendedHint": "Os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Não pode usar o Routerly até iniciar sessão novamente com um grupo mapeado.",
+    "actions": {
+      "edit": "Editar",
+      "delete": "Remover"
+    }
   },
   "userEdit": {
     "title": "Editar Utilizador",

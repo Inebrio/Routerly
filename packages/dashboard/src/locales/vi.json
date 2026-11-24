@@ -2322,7 +2322,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Làm mới danh sách nhà cung cấp",
+        "failed": "Danh sách mô hình của nhà cung cấp không khả dụng: {{reason}}. Không xác minh được sự tồn tại tại nhà cung cấp.",
+        "unsupported": "Nhà cung cấp này không có danh sách mô hình mà Routerly có thể đọc: không thể xác minh sự tồn tại tại nhà cung cấp.",
+        "syncSkipped": "Không thể đọc danh sách nhà cung cấp ({{reason}}): không có gì thay đổi."
+      }
     }
   },
   "models": {
@@ -2498,40 +2504,31 @@
         "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
         "items": {
           "tools": {
-            "label": "Gọi công cụ",
-            "hint": "Lệnh gọi hàm và công cụ"
+            "label": "Gọi công cụ"
           },
           "thinking": {
-            "label": "Suy luận",
-            "hint": "Đầu ra suy luận mở rộng"
+            "label": "Suy luận"
           },
           "vision": {
-            "label": "Thị giác",
-            "hint": "Đầu vào hình ảnh"
+            "label": "Thị giác"
           },
           "json": {
-            "label": "Đầu ra JSON",
-            "hint": "Phản hồi JSON có cấu trúc"
+            "label": "Đầu ra JSON"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vector thay vì chat"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Truyền token theo luồng"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Âm thanh",
-            "hint": "Đầu vào và đầu ra âm thanh"
+            "label": "Âm thanh"
           },
           "reasoningEffort": {
-            "label": "Mức nỗ lực suy luận",
-            "hint": "Chấp nhận cài đặt mức nỗ lực suy luận"
+            "label": "Mức nỗ lực suy luận"
           },
           "verbosity": {
-            "label": "Độ chi tiết",
-            "hint": "Chấp nhận cài đặt độ chi tiết"
+            "label": "Độ chi tiết"
           }
         }
       },
@@ -2625,13 +2622,13 @@
       "columns": {
         "id": "ID",
         "provider": "Nhà cung cấp",
-        "endpoint": "Điểm cuối",
         "input": "Đầu vào $/1M",
         "output": "Đầu ra $/1M",
         "cache": "Bộ nhớ cache $/1M",
         "context": "Kích thước ngữ cảnh",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Điểm cuối"
       },
       "actions": {
         "test": "Thử",
@@ -2641,11 +2638,11 @@
         "verify": "Chạy kiểm tra phù hợp"
       },
       "pagination": {
+        "total": "({{count}} mô hình)",
+        "total_other": "({{count}} mô hình)",
         "previous": "← Trước",
         "next": "Tiếp theo →",
-        "pageOf": "Trang {{page}} của {{totalPages}}",
-        "total": "({{count}} mô hình)",
-        "total_other": "({{count}} mô hình)"
+        "pageOf": "Trang {{page}} của {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Không có mô hình được cấu hình.",
@@ -2702,10 +2699,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "không có tại nhà cung cấp"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Được cung cấp, chưa được thêm",
         "usedBy": "Được sử dụng bởi: {{routers}}"
       },
       "state": {
@@ -2733,6 +2732,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Chưa xác minh: chạy kiểm tra phù hợp để chứng minh khả năng của mô hình này.",
         "error": "Kiểm tra phù hợp thất bại: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Quyết định",
+        "unknown": "Chưa phân loại",
+        "realtime": "Realtime",
+        "audio": "Âm thanh",
+        "speech": "Giọng nói (TTS)",
+        "transcription": "Phiên âm",
+        "image": "Hình ảnh",
+        "video": "Video",
+        "moderation": "Kiểm duyệt",
+        "responses_only": "Chỉ Responses API"
+      },
+      "unusable": "Không thể sử dụng cho các router: {{kind}}",
+      "unusableBadge": "Không dùng được",
+      "offeredNote": "Có trong danh mục",
+      "notInCatalog": "Không có trong danh mục: phải nhập giá",
+      "addFromForm": "Thêm từ biểu mẫu",
+      "columns": {
+        "kind": "Loại",
+        "lastTest": "Lần kiểm tra cuối",
+        "actions": "Hành động"
+      },
+      "filters": {
+        "allKinds": "Tất cả loại"
+      },
+      "test": {
+        "ok": "Hoạt động ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nhà cung cấp không hỗ trợ",
+          "not_chat_model": "Không phải mô hình Chat: chỉ hoạt động qua API khác",
+          "requires_audio": "Cần đầu vào hoặc đầu ra âm thanh",
+          "unsupported_parameter": "Một tham số yêu cầu không được mô hình này chấp nhận",
+          "auth_failed": "Nhà cung cấp từ chối khóa",
+          "rate_limited": "Vượt giới hạn tốc độ: thử lại sau",
+          "unreachable": "Không thể liên hệ nhà cung cấp",
+          "not_testable": "Không thể kiểm tra ({{kind}})",
+          "upstream_error": "Nhà cung cấp trả về lỗi"
+        }
+      },
+      "bulk": {
+        "test": "Kiểm tra",
+        "testDone": "Kiểm tra hoàn tất: {{ok}} hoạt động, {{failed}} thất bại, {{skipped}} không thể kiểm tra.",
+        "verify": "Kiểm tra tương thích",
+        "verifyConfirm": "Việc kiểm tra tương thích sẽ gửi nhiều yêu cầu đến mỗi trong số {{count}} mô hình Chat và sẽ tiêu tốn token. Tiếp tục?",
+        "verifyDone": "Kiểm tra tương thích hoàn tất: {{ok}} thành công, {{failed}} thất bại.",
+        "verifyNone": "Kiểm tra tương thích chỉ chạy trên mô hình Chat: không có mô hình nào được chọn.",
+        "removeConfirm": "Xóa {{count}} mô hình được chọn? Các router đang dùng sẽ mất chúng.",
+        "add": "Thêm",
+        "addDone": "Đã thêm {{added}}, bỏ qua {{skipped}}.",
+        "addFailed": "Thêm mô hình không thành công",
+        "formOnly": "Các mô hình không có trong danh mục sẽ được thêm từ biểu mẫu"
+      },
+      "remove": {
+        "inUseOne": "Mô hình \"{{id}}\" đang được dùng ở đây. Gỡ khỏi các nơi này và xóa?",
+        "inUseMany": "Mô hình đã chọn: {{total}}; đang dùng ở đây: {{count}}. Gỡ khỏi các nơi này và xóa tất cả mô hình đã chọn?",
+        "cascadeConfirm": "Gỡ khỏi mọi nơi và xóa",
+        "cascadeHint": "Mỗi tên mở trong một thẻ mới. Khi xác nhận, các mô hình được gỡ khỏi các router, hồ sơ và thử nghiệm này rồi bị xóa trong một thao tác duy nhất: nếu một bước thất bại, không có gì thay đổi.",
+        "done": "Đã xóa mô hình: {{count}}.",
+        "doneCascade": "Đã xóa mô hình: {{count}}; đã gỡ lượt dùng: {{uses}}.",
+        "failed": "Xóa thất bại: không có gì bị thay đổi.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Bộ điều phối",
+          "passthrough": "Router passthrough",
+          "profile": "Hồ sơ",
+          "experiment": "Thử nghiệm"
+        }
       }
     }
   },
@@ -3412,7 +3483,11 @@
     "ssoBadge": "Đăng nhập một lần",
     "ssoBadgeHint": "Được tạo bởi đăng nhập một lần: không thể đăng nhập bằng mật khẩu.",
     "suspendedBadge": "Bị tạm ngưng",
-    "suspendedHint": "Các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Tài khoản không thể dùng Routerly cho đến khi đăng nhập lại với một nhóm đã được ánh xạ."
+    "suspendedHint": "Các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Tài khoản không thể dùng Routerly cho đến khi đăng nhập lại với một nhóm đã được ánh xạ.",
+    "actions": {
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa"
+    }
   },
   "userEdit": {
     "title": "Chỉnh sửa người dùng",

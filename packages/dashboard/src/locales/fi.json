@@ -2322,7 +2322,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Päivitä palveluntarjoajalista",
+        "failed": "Palveluntarjoajan mallilista ei ole saatavilla: {{reason}}. Läsnäoloa palveluntarjoajalla ei ole vahvistettu.",
+        "unsupported": "Tällä palveluntarjoajalla ei ole Routerlyn luettavaa mallilistaa: mallien läsnäoloa ei voi varmistaa.",
+        "syncSkipped": "Palveluntarjoajan lista ei ollut luettavissa ({{reason}}): mitään ei muutettu."
+      }
     }
   },
   "models": {
@@ -2498,40 +2504,31 @@
         "legendNo": "tätä vaativat pyynnöt ohittavat tämän mallin",
         "items": {
           "tools": {
-            "label": "Työkalukutsut",
-            "hint": "Funktio- ja työkalukutsut"
+            "label": "Työkalukutsut"
           },
           "thinking": {
-            "label": "Ajattelu",
-            "hint": "Laajennettu päättelyn tuloste"
+            "label": "Ajattelu"
           },
           "vision": {
-            "label": "Näkö",
-            "hint": "Kuvasyötteet"
+            "label": "Näkö"
           },
           "json": {
-            "label": "JSON-tuloste",
-            "hint": "Jäsennellyt JSON-vastaukset"
+            "label": "JSON-tuloste"
           },
           "embedding": {
-            "label": "Embedding",
-            "hint": "Vektoriupotukset keskustelun sijaan"
+            "label": "Embedding"
           },
           "streaming": {
-            "label": "Streaming",
-            "hint": "Tokenien suoratoisto"
+            "label": "Streaming"
           },
           "audio": {
-            "label": "Ääni",
-            "hint": "Äänisyötteet ja -tulosteet"
+            "label": "Ääni"
           },
           "reasoningEffort": {
-            "label": "Päättelyn vaativuus",
-            "hint": "Hyväksyy päättelyn vaativuuden asetuksen"
+            "label": "Päättelyn vaativuus"
           },
           "verbosity": {
-            "label": "Sanallisuus",
-            "hint": "Hyväksyy sanallisuusasetuksen"
+            "label": "Sanallisuus"
           }
         }
       },
@@ -2625,13 +2622,13 @@
       "columns": {
         "id": "ID",
         "provider": "Palveluntarjoaja",
-        "endpoint": "Päätepiste",
         "input": "Syöte $/1M",
         "output": "Tuloste $/1M",
         "cache": "Välimuisti $/1M",
         "context": "Kontekstin koko",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Päätepiste"
       },
       "actions": {
         "test": "Testaa",
@@ -2641,11 +2638,11 @@
         "verify": "Suorita vaatimustenmukaisuustarkistus"
       },
       "pagination": {
+        "total": "({{count}} malli)",
+        "total_other": "({{count}} mallia)",
         "previous": "← Edellinen",
         "next": "Seuraava →",
-        "pageOf": "Sivu {{page}} / {{totalPages}}",
-        "total": "({{count}} malli)",
-        "total_other": "({{count}} mallia)"
+        "pageOf": "Sivu {{page}} / {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Malleja ei ole määritetty.",
@@ -2702,10 +2699,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "ei saatavilla palveluntarjoajalta"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Tarjolla, ei lisätty",
         "usedBy": "Käyttävät: {{routers}}"
       },
       "state": {
@@ -2733,6 +2732,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ei vielä tarkistettu: suorita vaatimustenmukaisuustarkistus osoittaaksesi tämän mallin ominaisuudet.",
         "error": "Vaatimustenmukaisuustarkistus epäonnistui: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Päätös",
+        "unknown": "Luokittelematon",
+        "realtime": "Realtime",
+        "audio": "Ääni",
+        "speech": "Puhe (TTS)",
+        "transcription": "Transkriptio",
+        "image": "Kuva",
+        "video": "Video",
+        "moderation": "Moderointi",
+        "responses_only": "Vain Responses API"
+      },
+      "unusable": "Ei käytettävissä reitittimille: {{kind}}",
+      "unusableBadge": "Ei käytettävissä",
+      "offeredNote": "Katalogissa",
+      "notInCatalog": "Ei katalogissa: hinta on syötettävä",
+      "addFromForm": "Lisää lomakkeesta",
+      "columns": {
+        "kind": "Tyyppi",
+        "lastTest": "Viimeisin testi",
+        "actions": "Toiminnot"
+      },
+      "filters": {
+        "allKinds": "Kaikki tyypit"
+      },
+      "test": {
+        "ok": "Toimii ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Ei tarjolla palveluntarjoajalta",
+          "not_chat_model": "Ei Chat-malli: toimii vain toisen API:n kautta",
+          "requires_audio": "Tarvitsee äänituloa tai -lähtöä",
+          "unsupported_parameter": "Jotain pyyntöparametria ei tueta tässä mallissa",
+          "auth_failed": "Palveluntarjoaja hylkäsi avaimen",
+          "rate_limited": "Käyttörajoitus saavutettu: yritä myöhemmin",
+          "unreachable": "Palveluntarjoajaa ei tavoiteta",
+          "not_testable": "Ei testattavissa ({{kind}})",
+          "upstream_error": "Palveluntarjoaja palautti virheen"
+        }
+      },
+      "bulk": {
+        "test": "Testaa",
+        "testDone": "Testi valmis: {{ok}} onnistui, {{failed}} epäonnistui, {{skipped}} ei testattavissa.",
+        "verify": "Tarkista vaatimustenmukaisuus",
+        "verifyConfirm": "Vaatimustenmukaisuustarkistus lähettää useita pyyntöjä jokaiselle {{count}} Chat-mallille ja käyttää tokeneita. Jatketaanko?",
+        "verifyDone": "Vaatimustenmukaisuustarkistus valmis: {{ok}} onnistui, {{failed}} epäonnistui.",
+        "verifyNone": "Vaatimustenmukaisuustarkistus ajetaan vain Chat-malleilla: ei yhtään valittu.",
+        "removeConfirm": "Poistetaanko valitut {{count}} mallia? Reitittimet, jotka käyttävät niitä, menettävät ne.",
+        "add": "Lisää",
+        "addDone": "Lisätty {{added}}, ohitettu {{skipped}}.",
+        "addFailed": "Mallien lisääminen epäonnistui",
+        "formOnly": "Katalogin ulkopuoliset mallit lisätään lomakkeelta"
+      },
+      "remove": {
+        "inUseOne": "Mallia \"{{id}}\" käytetään täällä. Poistetaanko se myös täältä ja poistetaan malli?",
+        "inUseMany": "Valitut mallit: {{total}}; käytössä täällä: {{count}}. Poistetaanko ne myös täältä ja poistetaan kaikki valitut mallit?",
+        "cascadeConfirm": "Poista kaikkialta ja poista malli",
+        "cascadeHint": "Jokainen nimi avautuu uuteen välilehteen. Vahvistettaessa mallit poistetaan näistä reitittimistä, profiileista ja kokeista ja poistetaan yhdellä toiminnolla: jos jokin vaihe epäonnistuu, mitään ei muuteta.",
+        "done": "Poistetut mallit: {{count}}.",
+        "doneCascade": "Poistetut mallit: {{count}}; poistetut käytöt: {{uses}}.",
+        "failed": "Poisto epäonnistui: mitään ei muutettu.",
+        "type": {
+          "router": "Reititin",
+          "orchestrator": "Orkestroija",
+          "passthrough": "Passthrough-reititin",
+          "profile": "Profiili",
+          "experiment": "Koe"
+        }
       }
     }
   },
@@ -3412,7 +3483,11 @@
     "ssoBadge": "Kertakirjautuminen",
     "ssoBadgeHint": "Luotu kertakirjautumisella: ei voi kirjautua salasanalla.",
     "suspendedBadge": "Jäädytetty",
-    "suspendedHint": "Sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Se ei voi käyttää Routerlyä, ennen kuin se kirjautuu uudelleen yhdistetyllä ryhmällä."
+    "suspendedHint": "Sen identiteetintarjoajan ryhmät eivät enää täsmää mihinkään rooliin. Se ei voi käyttää Routerlyä, ennen kuin se kirjautuu uudelleen yhdistetyllä ryhmällä.",
+    "actions": {
+      "edit": "Muokkaa",
+      "delete": "Poista"
+    }
   },
   "userEdit": {
     "title": "Muokkaa käyttäjää",

@@ -2322,7 +2322,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "刷新提供方列表",
+        "failed": "提供方模型列表不可用：{{reason}}。因此无法验证其在提供方处的存在。",
+        "unsupported": "该提供方没有 Routerly 可读取的模型列表：无法验证其在提供方处的存在。",
+        "syncSkipped": "无法读取提供方列表（{{reason}}）：未做任何更改。"
+      }
     }
   },
   "models": {
@@ -2498,40 +2504,31 @@
         "legendNo": "需要该能力的请求会跳过此模型",
         "items": {
           "tools": {
-            "label": "工具调用",
-            "hint": "函数和工具调用"
+            "label": "工具调用"
           },
           "thinking": {
-            "label": "思考",
-            "hint": "扩展推理输出"
+            "label": "思考"
           },
           "vision": {
-            "label": "视觉",
-            "hint": "图像输入"
+            "label": "视觉"
           },
           "json": {
-            "label": "JSON 输出",
-            "hint": "结构化 JSON 响应"
+            "label": "JSON 输出"
           },
           "embedding": {
-            "label": "嵌入",
-            "hint": "向量嵌入，而非聊天"
+            "label": "嵌入"
           },
           "streaming": {
-            "label": "流式传输",
-            "hint": "Token 流式输出"
+            "label": "流式传输"
           },
           "audio": {
-            "label": "音频",
-            "hint": "音频输入和输出"
+            "label": "音频"
           },
           "reasoningEffort": {
-            "label": "推理强度",
-            "hint": "接受推理强度设置"
+            "label": "推理强度"
           },
           "verbosity": {
-            "label": "详细程度",
-            "hint": "接受详细程度设置"
+            "label": "详细程度"
           }
         }
       },
@@ -2625,13 +2622,13 @@
       "columns": {
         "id": "ID",
         "provider": "提供商",
-        "endpoint": "端点",
         "input": "输入 $/1M",
         "output": "输出 $/1M",
         "cache": "缓存 $/1M",
         "context": "上下文大小",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "端点"
       },
       "actions": {
         "test": "测试",
@@ -2641,11 +2638,11 @@
         "verify": "运行一致性检查"
       },
       "pagination": {
+        "total": "({{count}} 个模型)",
+        "total_other": "({{count}} 个模型)",
         "previous": "← 前一个",
         "next": "下一个 →",
-        "pageOf": "第 {{page}} / {{totalPages}} 页",
-        "total": "({{count}} 个模型)",
-        "total_other": "({{count}} 个模型)"
+        "pageOf": "第 {{page}} / {{totalPages}} 页"
       },
       "health": {
         "emptyNoModels": "未配置模型。",
@@ -2702,10 +2699,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "提供方未提供"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "已提供，但未添加",
         "usedBy": "使用者：{{routers}}"
       },
       "state": {
@@ -2733,6 +2732,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "尚未验证：运行一致性检查以证明该模型的能力。",
         "error": "一致性检查失败：{{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "决策",
+        "unknown": "未分类",
+        "realtime": "Realtime",
+        "audio": "音频",
+        "speech": "语音（TTS）",
+        "transcription": "转录",
+        "image": "图像",
+        "video": "视频",
+        "moderation": "内容审核",
+        "responses_only": "仅 Responses API"
+      },
+      "unusable": "路由器无法使用：{{kind}}",
+      "unusableBadge": "不可用",
+      "offeredNote": "在目录中",
+      "notInCatalog": "不在目录中：需填写价格",
+      "addFromForm": "从表单添加",
+      "columns": {
+        "kind": "类型",
+        "lastTest": "上次测试",
+        "actions": "操作"
+      },
+      "filters": {
+        "allKinds": "全部类型"
+      },
+      "test": {
+        "ok": "可用（{{ms}} 毫秒）",
+        "code": {
+          "model_not_offered": "提供方未提供",
+          "not_chat_model": "不是 Chat 模型：仅能通过其他 API 使用",
+          "requires_audio": "需要音频输入或输出",
+          "unsupported_parameter": "某个请求参数不被此模型接受",
+          "auth_failed": "提供方拒绝了密钥",
+          "rate_limited": "达到速率限制：请稍后重试",
+          "unreachable": "无法连接提供方",
+          "not_testable": "不可测试（{{kind}}）",
+          "upstream_error": "提供方返回了错误"
+        }
+      },
+      "bulk": {
+        "test": "测试",
+        "testDone": "测试完成：{{ok}} 可用，{{failed}} 失败，{{skipped}} 不可测试。",
+        "verify": "一致性检查",
+        "verifyConfirm": "一致性检查会对所选的 {{count}} 个 Chat 模型发送多次请求并消耗令牌。继续吗？",
+        "verifyDone": "一致性检查完成：{{ok}} 成功，{{failed}} 失败。",
+        "verifyNone": "一致性检查仅对 Chat 模型运行：未选择任何模型。",
+        "removeConfirm": "移除所选的 {{count}} 个模型？使用它们的路由器将失去对这些模型的访问。",
+        "add": "添加",
+        "addDone": "已添加 {{added}}，已跳过 {{skipped}}。",
+        "addFailed": "添加模型失败",
+        "formOnly": "不在目录中的模型通过表单添加"
+      },
+      "remove": {
+        "inUseOne": "模型 \"{{id}}\" 正在此处使用。是否也从这些位置移除并删除?",
+        "inUseMany": "已选模型:{{total}} 个;在此处使用:{{count}} 个。是否也从这些位置移除并删除所有所选模型?",
+        "cascadeConfirm": "全部移除并删除",
+        "cascadeHint": "每个名称会在新标签页中打开。确认后,模型将从这些路由器、配置文件和实验中移除,并在一次操作中删除:任何一步失败,都不会有任何更改。",
+        "done": "已删除模型:{{count}}。",
+        "doneCascade": "已删除模型:{{count}};已移除使用:{{uses}}。",
+        "failed": "删除失败:未做任何更改。",
+        "type": {
+          "router": "路由器",
+          "orchestrator": "编排器",
+          "passthrough": "直通路由器",
+          "profile": "配置文件",
+          "experiment": "实验"
+        }
       }
     }
   },
@@ -3412,7 +3483,11 @@
     "ssoBadge": "单点登录",
     "ssoBadgeHint": "通过单点登录创建：无法使用密码登录。",
     "suspendedBadge": "已暂停",
-    "suspendedHint": "其身份提供商组不再匹配任何角色。在使用已映射的组重新登录之前，它无法使用 Routerly。"
+    "suspendedHint": "其身份提供商组不再匹配任何角色。在使用已映射的组重新登录之前，它无法使用 Routerly。",
+    "actions": {
+      "edit": "编辑",
+      "delete": "删除"
+    }
   },
   "userEdit": {
     "title": "编辑用户",
