@@ -31,6 +31,7 @@ export const API_ERROR_CODES = [
   'mcp_server_exists',
   'mcp_server_unreachable',
   'mcp_server_url_blocked',
+  'connection_listing_unsupported',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

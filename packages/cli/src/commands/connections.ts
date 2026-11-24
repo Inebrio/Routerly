@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import type { ProviderConnection, CatalogSyncSummary, QuotaWindowStatus } from '@routerly/shared';
+import { isUsableKind, type ModelKind, type ProviderConnection, type CatalogSyncSummary, type QuotaWindowStatus } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
@@ -73,7 +73,7 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
-type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number }; present: boolean };
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number }; present: boolean; offered?: boolean | null };
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
@@ -398,6 +398,10 @@ Examples:
         if (sync.unavailable.length) console.log(`  Unavailable: ${sync.unavailable.join(', ')}`);
         if (sync.restored.length) console.log(`  Restored:    ${sync.restored.join(', ')}`);
         if (sync.skipped.length) console.log(`  Skipped:     ${sync.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+        for (const u of sync.upstream ?? []) {
+          if (u.status === 'error') console.log(chalk.yellow(`  Provider list not read (${u.error ?? 'error'}): presence not verified, nothing marked unavailable.`));
+          else if (u.status === 'unsupported') console.log(chalk.gray('  This provider has no model list: presence is not verified.'));
+        }
         printLoadedHint(conn.label ?? idOrLabel, sync);
       } catch (err) {
         if (err instanceof ApiError && err.status === 400 && err.message === 'catalog_sync_disabled') {
@@ -413,32 +417,43 @@ Examples:
 
   // ── connections models ──
   cmd.command('models <idOrLabel>')
-    .description("List the models a connection's upstream offers (GET <endpoint>/models)")
+    .description("List the models the provider itself says it serves, with their type, whether the catalog prices them and whether they are registered")
+    .option('--refresh', 'Read the provider again instead of using the 10-minute cache')
     .option('--json', 'Output as JSON')
     .addHelpText('after', `
 Examples:
-  routerly connections models omniroute
-  routerly connections models omniroute --json
-Then register one: routerly model add --id <name>/<model> --provider <custom|omniroute> --connection <connection> --input-price 0 --output-price 0
+  routerly connections models openai
+  routerly connections models omniroute --refresh --json
+Type tells what the model is for (chat, embedding, realtime, audio, image...): only chat, embedding and decision models can be used by a router.
+Providers without a model list (Bedrock, Vertex, Azure, OAuth, web) answer with an error.
+Register one from the catalog: routerly connections import <connection> <model>
+Without a catalog entry: routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price 0 --output-price 0
 `)
-    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
+    .action(async (idOrLabel: string, opts: { json?: boolean; refresh?: boolean }) => {
       try {
         const conn = await resolveConnection(idOrLabel);
-        const res = await api<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: string }>(
-          'GET', `/api/connections/${encodeURIComponent(conn.id)}/models`);
+        const res = await api<{ models: { id: string; ownedBy?: string; kind: string; inCatalog: boolean; configured: boolean; instanceId?: string }[]; source: string }>(
+          'GET', `/api/connections/${encodeURIComponent(conn.id)}/models${opts.refresh ? '?refresh=1' : ''}`);
         if (opts.json) {
           console.log(JSON.stringify(res, null, 2));
           return;
         }
         if (res.models.length === 0) {
-          console.log(chalk.yellow(`The upstream of "${conn.label ?? idOrLabel}" lists no models.`));
+          console.log(chalk.yellow(`The provider of "${conn.label ?? idOrLabel}" lists no models.`));
           return;
         }
-        const table = new Table({ head: ['Model', 'Owned by', 'Registered'].map(h => chalk.cyan(h)) });
-        for (const m of res.models) table.push([m.id, m.ownedBy ?? chalk.gray('-'), m.configured ? chalk.green('yes') : chalk.gray('no')]);
+        const table = new Table({ head: ['Model', 'Type', 'Owned by', 'In catalog', 'Registered'].map(h => chalk.cyan(h)) });
+        for (const m of res.models) {
+          table.push([m.id, isUsableKind(m.kind as ModelKind) ? m.kind : chalk.gray(`${m.kind} (not usable)`), m.ownedBy ?? chalk.gray('-'),
+            m.inCatalog ? chalk.green('yes') : chalk.gray('no'), m.configured ? chalk.green('yes') : chalk.gray('no')]);
+        }
         console.log(table.toString());
+        const usable = res.models.filter(m => isUsableKind(m.kind as ModelKind)).length;
+        console.log(chalk.gray(`\n${res.models.length} models, ${usable} usable by a router, ${res.models.filter(m => m.configured).length} registered.`));
       } catch (err) {
-        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        if (err instanceof ApiError && err.message.includes('no model list')) {
+          console.error(chalk.yellow(`The provider of "${idOrLabel}" cannot list its models. See the catalog instead: routerly connections catalog ${idOrLabel}`));
+        } else if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
         else console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
@@ -482,8 +497,10 @@ Sources are tried in order: header, declared, measured. A value past its validit
   // ── connections catalog ──
   cmd.command('catalog <idOrLabel>')
     .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
-    .option('--json', 'Output raw JSON (entries with `present`)')
+    .option('--json', 'Output raw JSON (entries with `present` and `offered`)')
     .addHelpText('after', `
+"Offered" says whether the provider itself serves the model ("unknown" when its model list cannot be read). The catalog only
+enriches prices and context: a model the provider does not offer cannot be imported.
 A provider without a catalog (custom, azure-openai...) answers with an error: list its upstream models with:
   routerly connections models <connection>
 Import some of them with: routerly connections import <connection> <model...>
@@ -493,9 +510,10 @@ Import some of them with: routerly connections import <connection> <model...>
         const conn = await resolveConnection(idOrLabel);
         const entries = await catalogOf(conn.id);
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
-        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
+        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'Offered', 'On connection'].map(h => chalk.cyan(h)) });
         for (const e of entries) {
-          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', String(e.pricing.inputPer1kTokens), String(e.pricing.outputPer1kTokens), e.present ? chalk.green('yes') : 'no']);
+          const offered = e.offered === true ? chalk.green('yes') : e.offered === false ? chalk.red('no') : chalk.gray('unknown');
+          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', String(e.pricing.inputPer1kTokens), String(e.pricing.outputPer1kTokens), offered, e.present ? chalk.green('yes') : 'no']);
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));

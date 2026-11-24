@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Sasisha orodha ya mtoa huduma",
+        "failed": "Orodha ya modeli ya mtoa huduma haipatikani: {{reason}}. Uwepo kwa mtoa huduma haujathibitishwa.",
+        "unsupported": "Mtoa huduma huyu hana orodha ya modeli ambayo Routerly inaweza kusoma: uwepo kwa mtoa huduma hauwezi kuthibitishwa.",
+        "syncSkipped": "Orodha ya mtoa huduma haikuweza kusomwa ({{reason}}): hakuna kilichobadilika."
+      }
     }
   },
   "models": {
@@ -2603,13 +2609,13 @@
       "columns": {
         "id": "Kitambulisho",
         "provider": "Mtoa Huduma",
-        "endpoint": "Ncha",
         "input": "Ingizo $/1M",
         "output": "Pato $/1M",
         "cache": "Kache $/1M",
         "context": "Ukubwa wa Muktadha",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Ncha"
       },
       "actions": {
         "test": "Jaribio",
@@ -2619,11 +2625,11 @@
         "verify": "Endesha ukaguzi wa mzingiro"
       },
       "pagination": {
+        "total": "({{count}} modeli)",
+        "total_other": "({{count}} modeli)",
         "previous": "← Ililopita",
         "next": "Ijayo →",
-        "pageOf": "Ukurasa {{page}} wa {{totalPages}}",
-        "total": "({{count}} modeli)",
-        "total_other": "({{count}} modeli)"
+        "pageOf": "Ukurasa {{page}} wa {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Hakuna modeli iliyosanidiwa.",
@@ -2680,10 +2686,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "Haipatikani kwa mtoa huduma"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Imetolewa, haijaongezwa",
         "usedBy": "Imetumika na: {{routers}}"
       },
       "state": {
@@ -2711,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Bado haijathibitishwa: endesha ukaguzi wa mzingiro kuthibitisha uwezo wa mfano huu.",
         "error": "Ukaguzi wa mzingiro umefaulu: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Uamuzi",
+        "unknown": "Haijapangwa",
+        "realtime": "Realtime",
+        "audio": "Sauti",
+        "speech": "Hotuba (TTS)",
+        "transcription": "Uandikishaji",
+        "image": "Picha",
+        "video": "Video",
+        "moderation": "Udhibiti wa maudhui",
+        "responses_only": "Responses API tu"
+      },
+      "unusable": "Haiwezi kutumika na routers: {{kind}}",
+      "unusableBadge": "Haiwezi kutumika",
+      "offeredNote": "Kwenye katalogi",
+      "notInCatalog": "Sio kwenye katalogi: lazima uingize bei",
+      "addFromForm": "Ongeza kupitia fomu",
+      "columns": {
+        "kind": "Aina",
+        "lastTest": "Jaribio la mwisho",
+        "actions": "Vitendo"
+      },
+      "filters": {
+        "allKinds": "Aina zote"
+      },
+      "test": {
+        "ok": "Inafanya kazi ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Haijatolewa na mtoa huduma",
+          "not_chat_model": "Sio mfano wa Chat: inafanya kazi tu kupitia API nyingine",
+          "requires_audio": "Inahitaji ingizo au pato la sauti",
+          "unsupported_parameter": "Kigezo cha ombi hakikubaliwa na mfano huu",
+          "auth_failed": "Mtoa huduma alikataa ufunguo",
+          "rate_limited": "Kiwango cha maombi kimefikiwa: jaribu tena baadaye",
+          "unreachable": "Mtoa huduma haifikiki",
+          "not_testable": "Haiwezi kujaribiwa ({{kind}})",
+          "upstream_error": "Mtoa huduma alirudisha hitilafu"
+        }
+      },
+      "bulk": {
+        "test": "Jaribu",
+        "testDone": "Jaribio limekamilika: {{ok}} zinafanya kazi, {{failed}} zilishindwa, {{skipped}} hazikujaribiwa.",
+        "verify": "Angalia ulinganifu",
+        "verifyConfirm": "Uhakiki wa ulinganifu utatuma maombi kadhaa kwa kila moja ya modeli {{count}} za Chat na utatumia tokeni. Endelea?",
+        "verifyDone": "Uhakiki wa ulinganifu umekamilika: {{ok}} zimefaulu, {{failed}} zilishindwa.",
+        "verifyNone": "Uhakiki wa ulinganifu unafanywa tu kwa modeli za Chat: hakuna aliyechaguliwa.",
+        "removeConfirm": "Ondoa modeli {{count}} zilizochaguliwa? Routers zinazovitumia zitavipoteza.",
+        "add": "Ongeza",
+        "addDone": "Imeongezwa: {{added}}, zilirukwa: {{skipped}}.",
+        "addFailed": "Kuongeza modeli kulishindikana",
+        "formOnly": "Modeli zisizo kwenye katalogi zinaongezwa kupitia fomu"
+      },
+      "remove": {
+        "inUseOne": "Modeli \"{{id}}\" inatumika hapa. Iondoe pia hapa na uifute?",
+        "inUseMany": "Modeli zilizochaguliwa: {{total}}; zinazotumika hapa: {{count}}. Ziondoe pia hapa na ufute modeli zote zilizochaguliwa?",
+        "cascadeConfirm": "Ondoa kila mahali na ufute",
+        "cascadeHint": "Kila jina hufunguka katika kichupo kipya. Ukithibitisha, modeli huondolewa kwenye ruta, wasifu na majaribio haya na kufutwa kwa operesheni moja: hatua ikishindwa, hakuna kinachobadilika.",
+        "done": "Modeli zilizoondolewa: {{count}}.",
+        "doneCascade": "Modeli zilizoondolewa: {{count}}; matumizi yaliyoondolewa: {{uses}}.",
+        "failed": "Kuondoa kumeshindwa: hakuna kilichobadilishwa.",
+        "type": {
+          "router": "Ruta",
+          "orchestrator": "Mratibu",
+          "passthrough": "Ruta ya passthrough",
+          "profile": "Wasifu",
+          "experiment": "Jaribio"
+        }
       }
     }
   },
@@ -3390,7 +3470,11 @@
     "ssoBadge": "Kuingia mara moja",
     "ssoBadgeHint": "Imeundwa kwa kuingia mara moja: haiwezi kuingia kwa nenosiri.",
     "suspendedBadge": "Imesimamishwa",
-    "suspendedHint": "Vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Haiwezi kutumia Routerly hadi iingie tena na kikundi kilichopangiwa."
+    "suspendedHint": "Vikundi vyake vya mtoa huduma wa utambulisho havilingani tena na jukumu lolote. Haiwezi kutumia Routerly hadi iingie tena na kikundi kilichopangiwa.",
+    "actions": {
+      "edit": "Hariri",
+      "delete": "Ondoa"
+    }
   },
   "userEdit": {
     "title": "Hariri Mtumiaji",

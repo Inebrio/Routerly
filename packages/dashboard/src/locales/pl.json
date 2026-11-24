@@ -2309,7 +2309,13 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found."
+      "notFound": "Connection not found.",
+      "listing": {
+        "refresh": "Odśwież listę dostawców",
+        "failed": "Lista modeli dostawcy jest niedostępna: {{reason}}. Obecność u dostawcy nie została zweryfikowana.",
+        "unsupported": "Ten dostawca nie udostępnia listy modeli czytelnej przez Routerly: obecność u dostawcy nie może być zweryfikowana.",
+        "syncSkipped": "Listy dostawcy nie można było odczytać ({{reason}}): nic nie zostało zmienione."
+      }
     }
   },
   "models": {
@@ -2603,13 +2609,13 @@
       "columns": {
         "id": "Identyfikator",
         "provider": "Dostawca",
-        "endpoint": "Punkt końcowy",
         "input": "Wejście $/1M",
         "output": "Wyjście $/1M",
         "cache": "Pamięć $/1M",
         "context": "Rozmiar kontekstu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Punkt końcowy"
       },
       "actions": {
         "test": "Test",
@@ -2619,11 +2625,11 @@
         "verify": "Uruchom kontrolę zgodności"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modeli)",
         "previous": "← Poprzednia",
         "next": "Następna →",
-        "pageOf": "Strona {{page}} z {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modeli)"
+        "pageOf": "Strona {{page}} z {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Brak skonfigurowanych modeli.",
@@ -2680,10 +2686,12 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "niedostępny u dostawcy"
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "offered": "Oferowany, nie dodany",
         "usedBy": "Używany przez: {{routers}}"
       },
       "state": {
@@ -2711,6 +2719,78 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Jeszcze nie zweryfikowano: uruchom kontrolę zgodności, aby potwierdzić możliwości tego modelu.",
         "error": "Kontrola zgodności nie powiodła się: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Decyzja",
+        "unknown": "Niesklasyfikowany",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Mowa (TTS)",
+        "transcription": "Transkrypcja",
+        "image": "Obraz",
+        "video": "Wideo",
+        "moderation": "Moderacja",
+        "responses_only": "Tylko Responses API"
+      },
+      "unusable": "Nieobsługiwany przez routery: {{kind}}",
+      "unusableBadge": "Nieobsługiwany",
+      "offeredNote": "W katalogu",
+      "notInCatalog": "Nie w katalogu: trzeba wprowadzić cenę",
+      "addFromForm": "Dodaj z formularza",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Ostatni test",
+        "actions": "Akcje"
+      },
+      "filters": {
+        "allKinds": "Wszystkie typy"
+      },
+      "test": {
+        "ok": "Działa ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Nie oferowany przez dostawcę",
+          "not_chat_model": "Nie jest modelem Chat: działa tylko przez inne API",
+          "requires_audio": "Wymaga wejścia lub wyjścia audio",
+          "unsupported_parameter": "Parametr żądania nieobsługiwany przez model",
+          "auth_failed": "Dostawca odrzucił klucz",
+          "rate_limited": "Osiągnięto limit: spróbuj później",
+          "unreachable": "Dostawca niedostępny",
+          "not_testable": "Nie do przetestowania ({{kind}})",
+          "upstream_error": "Dostawca zwrócił błąd"
+        }
+      },
+      "bulk": {
+        "test": "Test",
+        "testDone": "Test zakończony: {{ok}} działa, {{failed}} nie powiodło się, {{skipped}} nie do przetestowania.",
+        "verify": "Sprawdź zgodność",
+        "verifyConfirm": "Sprawdzenie zgodności wysyła kilka żądań do każdego z {{count}} modeli Chat i zużywa tokeny. Kontynuować?",
+        "verifyDone": "Sprawdzenie zgodności zakończone: {{ok}} pomyślnie, {{failed}} nie powiodło się.",
+        "verifyNone": "Sprawdzenie zgodności działa tylko na modelach Chat: żaden nie jest wybrany.",
+        "removeConfirm": "Usunąć {{count}} zaznaczonych modeli? Routery, które z nich korzystają, je stracą.",
+        "add": "Dodaj",
+        "addDone": "Dodano {{added}}, pominięto {{skipped}}.",
+        "addFailed": "Dodawanie modeli nie powiodło się",
+        "formOnly": "Modele spoza katalogu są dodawane z formularza"
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" jest tu używany. Usunąć go również stąd i usunąć model?",
+        "inUseMany": "Wybrane modele: {{total}}; używane tutaj: {{count}}. Usunąć je również stąd i usunąć wszystkie wybrane modele?",
+        "cascadeConfirm": "Usuń wszędzie i usuń model",
+        "cascadeHint": "Każda nazwa otwiera się w nowej karcie. Po potwierdzeniu modele zostaną usunięte z tych routerów, profili i eksperymentów oraz usunięte w jednej operacji: jeśli któryś krok się nie powiedzie, nic się nie zmieni.",
+        "done": "Usunięte modele: {{count}}.",
+        "doneCascade": "Usunięte modele: {{count}}; usunięte użycia: {{uses}}.",
+        "failed": "Usuwanie nie powiodło się: nic nie zostało zmienione.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkiestrator",
+          "passthrough": "Router passthrough",
+          "profile": "Profil",
+          "experiment": "Eksperyment"
+        }
       }
     }
   },
@@ -3390,7 +3470,11 @@
     "ssoBadge": "Logowanie jednokrotne",
     "ssoBadgeHint": "Utworzone przez logowanie jednokrotne: nie może logować się hasłem.",
     "suspendedBadge": "Zawieszone",
-    "suspendedHint": "Grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Nie może korzystać z Routerly, dopóki nie zaloguje się ponownie z użyciem zmapowanej grupy."
+    "suspendedHint": "Grupy jego dostawcy tożsamości nie pasują już do żadnej roli. Nie może korzystać z Routerly, dopóki nie zaloguje się ponownie z użyciem zmapowanej grupy.",
+    "actions": {
+      "edit": "Edytuj",
+      "delete": "Usuń"
+    }
   },
   "userEdit": {
     "title": "Edytuj użytkownika",
