@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "A quota gratuita esaurita",
-        "exclude": "Escludi il modello",
+        "onExhaustedHint": "A quota gratuita esaurita il modello è tentato solo se nessun altro è disponibile.",
+        "exclude": "Usa solo come ultima scelta",
         "base": "Punteggio base",
         "baseScore": "Punteggio base (0–1)"
       }

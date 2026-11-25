@@ -231,7 +231,7 @@
         "budget-remaining": "Weka alama ya modeli kulingana na hadhi ya bajeti iliyoenbaki katika vikomo vyote vimesanidiwa. Upendelee modeli na chumba zaidi kabla ya kizingiti chao kufa, kusambaza matumizi kwa matangazo.",
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
-        "quota-first": "Inapendelea miundo ambayo muunganisho wake bado una kiasi cha bure. Kikiisha, muundo hupata alama ya msingi au hutengwa."
+        "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu."
       },
       "selectModel": "Chagua modeli",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Kiasi cha bure kikiisha",
-        "exclude": "Tenga muundo",
+        "onExhaustedHint": "Kiwango cha bure kikiisha, modeli hujaribiwa tu ikiwa hakuna nyingine inayopatikana.",
+        "exclude": "Tumia kama chaguo la mwisho tu",
         "base": "Alama ya msingi",
         "baseScore": "Alama ya msingi (0–1)"
       }

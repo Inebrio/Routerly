@@ -231,7 +231,7 @@
         "budget-remaining": "Note les modèles en fonction de la marge budgétaire restante sur toutes les limites configurées. Préfère les modèles avec plus de marge avant que leurs seuils ne soient atteints, propageant la consommation de manière proactive.",
         "semantic-intent": "Classifie la requête par intention sémantique utilisant les incorporations, puis restreint le pool de candidats aux modèles mappés à cette intention. Les correspondances confiantes filtrent dur le pool ; les correspondances ambiguës fusionnent les 2 meilleurs pools ; les requêtes inconnues passent tous les candidats.",
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques.",
-        "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou est exclu."
+        "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours."
       },
       "selectModel": "Sélectionner un modèle",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Quand le quota gratuit est épuisé",
-        "exclude": "Exclure le modèle",
+        "onExhaustedHint": "Quota gratuit épuisé, le modèle n'est essayé que si aucun autre n'est disponible.",
+        "exclude": "Utiliser seulement en dernier recours",
         "base": "Score de base",
         "baseScore": "Score de base (0–1)"
       }

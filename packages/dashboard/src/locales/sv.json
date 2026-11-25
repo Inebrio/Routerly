@@ -231,7 +231,7 @@
         "budget-remaining": "Poängsätter modeller baserat på återstående budgetutrymme över alla konfigurerade gränser. Föredrar modeller med mer plats innan deras tröskelvärden träffas, vilket sprider förbrukningen proaktivt.",
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
-        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller utesluts."
+        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg."
       },
       "selectModel": "Välj modell",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "När den gratis kvoten är slut",
-        "exclude": "Uteslut modellen",
+        "onExhaustedHint": "När den gratis kvoten är slut prövas modellen bara om ingen annan är tillgänglig.",
+        "exclude": "Använd bara som sista utväg",
         "base": "Baspoäng",
         "baseScore": "Baspoäng (0–1)"
       }

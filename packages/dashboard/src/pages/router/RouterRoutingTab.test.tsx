@@ -343,6 +343,10 @@ describe('RouterRoutingTab — add / remove policies', () => {
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'quota-first');
     await waitFor(() => screen.getByText('When free quota is exhausted'));
+    screen.getByText('Use only as last resort');
+    // the base score is a parameter: inside the closed Advanced settings (L13)
+    expect(screen.queryByText('Base score (0–1)')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
     screen.getByText('Base score (0–1)');
   });
 

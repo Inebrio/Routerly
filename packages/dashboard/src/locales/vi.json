@@ -231,7 +231,7 @@
         "budget-remaining": "Cho điểm mô hình dựa trên độ sâu ngân sách còn lại trên tất cả các giới hạn được cấu hình. Ưa thích các mô hình có phòng trước khi đạt ngưỡng của chúng, trải rộng tiêu thụ một cách chủ động.",
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
-        "quota-first": "Ưu tiên các mô hình có kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ bản hoặc bị loại."
+        "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng."
       },
       "selectModel": "Chọn mô hình",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Khi hạn mức miễn phí đã hết",
-        "exclude": "Loại mô hình",
+        "onExhaustedHint": "Khi hạn mức miễn phí hết, mô hình chỉ được thử nếu không còn mô hình nào khác khả dụng.",
+        "exclude": "Chỉ dùng như lựa chọn cuối cùng",
         "base": "Điểm cơ bản",
         "baseScore": "Điểm cơ bản (0–1)"
       }

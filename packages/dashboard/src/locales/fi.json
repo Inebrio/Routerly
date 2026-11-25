@@ -231,7 +231,7 @@
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
-        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspisteet tai suljetaan pois."
+        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Kun ilmainen kiintiö on käytetty",
-        "exclude": "Sulje malli pois",
+        "onExhaustedHint": "Kun ilmainen kiintiö on käytetty, mallia kokeillaan vain, jos muuta ei ole saatavilla.",
+        "exclude": "Käytä vain viimeisenä keinona",
         "base": "Peruspisteet",
         "baseScore": "Peruspisteet (0–1)"
       }

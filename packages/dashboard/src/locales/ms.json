@@ -231,7 +231,7 @@
         "budget-remaining": "Mencetak model berdasarkan ruang kepala anggaran yang tersisa di seluruh batas yang dikonfigurasi. Lebih suka model dengan lebih banyak ruang sebelum ambang batas mereka tercapai, menyebarkan konsumsi secara proaktif.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
-        "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau dikecualikan."
+        "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir."
       },
       "selectModel": "Pilih model",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Apabila kuota percuma habis",
-        "exclude": "Kecualikan model",
+        "onExhaustedHint": "Apabila kuota percuma habis, model hanya dicuba jika tiada model lain yang tersedia.",
+        "exclude": "Gunakan hanya sebagai pilihan terakhir",
         "base": "Skor asas",
         "baseScore": "Skor asas (0–1)"
       }

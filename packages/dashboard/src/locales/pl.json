@@ -231,7 +231,7 @@
         "budget-remaining": "Ocenia modele na podstawie pozostałego zakresu budżetu we wszystkich skonfigurowanych limitach. Preferuje modele z większym miejscem przed osiągnięciem ich progów, rozłożenie konsumpcji proaktywnie.",
         "semantic-intent": "Klasyfikuje żądanie według semantycznej intencji za pomocą osadzania, a następnie ogranicza pulę kandydatów do modeli mapowanych na tę intencję. Pewne dopasowania twardy-filtrują pulę; niewyraźne dopasowania łączą pule top-2; nieznane żądania przechodzą wszystkich kandydatów.",
         "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk.",
-        "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy lub jest wykluczany."
+        "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności."
       },
       "selectModel": "Wybierz model",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Gdy darmowy limit się wyczerpie",
-        "exclude": "Wyklucz model",
+        "onExhaustedHint": "Gdy darmowy limit się wyczerpie, model jest próbowany tylko wtedy, gdy nie ma innego dostępnego.",
+        "exclude": "Użyj tylko w ostateczności",
         "base": "Wynik bazowy",
         "baseScore": "Wynik bazowy (0–1)"
       }

@@ -231,7 +231,7 @@
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
-        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. Când se epuizează, modelul primește scorul de bază sau este exclus."
+        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Când cota gratuită este epuizată",
-        "exclude": "Exclude modelul",
+        "onExhaustedHint": "Când cota gratuită s-a epuizat, modelul este încercat doar dacă nu există altul disponibil.",
+        "exclude": "Folosește doar ca ultimă soluție",
         "base": "Scor de bază",
         "baseScore": "Scor de bază (0–1)"
       }

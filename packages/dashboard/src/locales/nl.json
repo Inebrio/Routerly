@@ -231,7 +231,7 @@
         "budget-remaining": "Scores modellen op basis van de resterende budgetruimte voor alle geconfigureerde limieten. Geeft de voorkeur aan modellen met meer speelruimte voordat hun drempels worden bereikt, wat consumptie proactief verspreidt.",
         "semantic-intent": "Classificeert het verzoek op basis van semantische intentie met behulp van insluitingen, beperkt vervolgens de kandidaatpool tot de modellen die aan die intentie zijn gekoppeld. Zekere overeenkomsten hard-filteren de pool; dubbelzinnige overeenkomsten voegen top-2-pools samen; onbekende verzoeken geven alle kandidaten door.",
         "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
-        "quota-first": "Geeft de voorkeur aan modellen waarvan de verbinding nog gratis quotum heeft. Is het op, dan krijgt het model de basisscore of wordt het uitgesloten."
+        "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd."
       },
       "selectModel": "Model selecteren",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Als het gratis quotum op is",
-        "exclude": "Model uitsluiten",
+        "onExhaustedHint": "Is het gratis tegoed op, dan wordt het model alleen geprobeerd als er geen ander beschikbaar is.",
+        "exclude": "Alleen als laatste redmiddel gebruiken",
         "base": "Basisscore",
         "baseScore": "Basisscore (0–1)"
       }

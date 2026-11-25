@@ -231,7 +231,7 @@
         "budget-remaining": "Hodnotí modely na základě zbývající rezervy rozpočtu ve všech nastavených limitech. Preferuje modely s větší rezervou před dosažením prahové hodnoty, čímž proaktivně rozkládá spotřebu.",
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
-        "quota-first": "Preferuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání model dostane základní skóre nebo je vyloučen."
+        "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost."
       },
       "selectModel": "Vybrat model",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Když je bezplatná kvóta vyčerpána",
-        "exclude": "Vyloučit model",
+        "onExhaustedHint": "Když se bezplatná kvóta vyčerpá, model se zkusí, jen pokud není dostupný žádný jiný.",
+        "exclude": "Použít jen jako poslední možnost",
         "base": "Základní skóre",
         "baseScore": "Základní skóre (0–1)"
       }

@@ -6,6 +6,7 @@ import { CONTEXT_POLICY_DEFAULTS, type ContextPolicyConfig } from '@routerly/sha
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
+import { AdvancedSettings } from './AdvancedSettings';
 import { toModelOptions } from '../utils/models';
 import { contextPolicyError } from './routingPolicyValidation';
 
@@ -806,7 +807,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     </div>
                   )}
                   {policy.type === 'quota-first' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                    <div style={{ paddingLeft: 30 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.onExhausted')}</label>
                         <select
@@ -817,21 +818,24 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                           onChange={e => updatePolicyConfig(idx, { onExhausted: e.target.value })}
                         >
                           <option value="base">{t('common.routingPolicies.quotaFirst.base')}</option>
-                          <option value="exclude">{t('common.routingPolicies.quotaFirst.exclude')}</option>
+                          <option value="last-resort">{t('common.routingPolicies.quotaFirst.exclude')}</option>
                         </select>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.baseScore')}</label>
-                        <input
-                          type="number" min={0} max={1} step={0.05}
-                          className="form-input"
-                          aria-label={t('common.routingPolicies.quotaFirst.baseScore')}
-                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                          placeholder="0.5"
-                          value={policy.config?.baseScore ?? ''}
-                          onChange={e => updatePolicyConfig(idx, { baseScore: e.target.value === '' ? undefined : Number(e.target.value) })}
-                        />
-                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('common.routingPolicies.quotaFirst.onExhaustedHint')}</div>
+                      <AdvancedSettings testId={`advanced-settings-quota-first-${idx}`}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.baseScore')}</label>
+                          <input
+                            type="number" min={0} max={1} step={0.05}
+                            className="form-input"
+                            aria-label={t('common.routingPolicies.quotaFirst.baseScore')}
+                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                            placeholder="0.5"
+                            value={policy.config?.baseScore ?? ''}
+                            onChange={e => updatePolicyConfig(idx, { baseScore: e.target.value === '' ? undefined : Number(e.target.value) })}
+                          />
+                        </div>
+                      </AdvancedSettings>
                     </div>
                   )}
                   {policy.type === 'rate-limit' && policy.enabled && (

@@ -231,7 +231,7 @@
         "budget-remaining": "Modelləri bütün konfiqurasiya edilmiş limitlər üzrə qalan büdcə marjasına əsasən qiymətləndirir. Hədlərinə çatmadan daha çox yeri olan modellərə üstünlük verir, istehlakı proaktiv şəkildə yayır.",
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
-        "quota-first": "Bağlantısında hələ pulsuz kvota olan modelləri üstün tutur. Kvota bitdikdə model əsas bal alır və ya istisna edilir."
+        "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır."
       },
       "selectModel": "Model seçin",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Pulsuz kvota bitdikdə",
-        "exclude": "Modeli istisna et",
+        "onExhaustedHint": "Pulsuz kvota bitdikdə model yalnız başqa model mövcud olmadıqda sınanır.",
+        "exclude": "Yalnız son çarə kimi istifadə et",
         "base": "Əsas bal",
         "baseScore": "Əsas bal (0–1)"
       }

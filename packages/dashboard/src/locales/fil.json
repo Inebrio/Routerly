@@ -231,7 +231,7 @@
         "budget-remaining": "Nagtatakda ng score sa mga model batay sa natitirang budget headroom sa lahat ng nakakonfigureng limitasyon. Pinapaboran ang mga model na may mas maraming espasyo bago maabot ang kanilang threshold, kusang ipinamamahagi ang pagkonsumo.",
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
-        "quota-first": "Mas pinipili ang mga modelong may libreng quota pa ang koneksyon. Kapag naubos, makakakuha ito ng base score o ibubukod."
+        "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon."
       },
       "selectModel": "Piliin ang model",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "Kapag naubos ang libreng quota",
-        "exclude": "Ibukod ang modelo",
+        "onExhaustedHint": "Kapag naubos na ang libreng quota, susubukan lang ang modelo kung walang ibang available.",
+        "exclude": "Gamitin lang bilang huling opsyon",
         "base": "Base score",
         "baseScore": "Base score (0–1)"
       }

@@ -231,7 +231,7 @@
         "budget-remaining": "Scores models based on remaining budget headroom across all configured limits. Prefers models with more room before their thresholds are hit, spreading consumption proactively.",
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
-        "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is excluded."
+        "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort."
       },
       "selectModel": "Select model",
       "context": {
@@ -263,7 +263,8 @@
       },
       "quotaFirst": {
         "onExhausted": "When free quota is exhausted",
-        "exclude": "Exclude the model",
+        "onExhaustedHint": "When free quota runs out, the model is tried only if no other is available.",
+        "exclude": "Use only as last resort",
         "base": "Base score",
         "baseScore": "Base score (0–1)"
       }

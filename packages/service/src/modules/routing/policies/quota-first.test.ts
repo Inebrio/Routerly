@@ -28,18 +28,18 @@ describe('quotaFirstPolicy', () => {
     expect(r[0]).toMatchObject({ quota_state: 'available', quota_source: 'header' })
   })
 
-  it('AC1 exhausted: base score by default, excluded when configured', async () => {
+  it('AC1 exhausted: base score by default, demoted (last resort) when configured', async () => {
     setup({ a: [win({ remaining: 0, used: 100 })], b: [win()] })
     const base = await run([cand('ma', 'a'), cand('mb', 'b')])
-    expect(base.routing[0]).toMatchObject({ point: 0.5, quota_state: 'exhausted' }); expect(base.excludes).toBeUndefined()
-    const ex = await run([cand('ma', 'a'), cand('mb', 'b')], { onExhausted: 'exclude' })
-    expect(ex.excludes).toEqual(['ma'])
+    expect(base.routing[0]).toMatchObject({ point: 0.5, quota_state: 'exhausted' }); expect(base.excludes).toBeUndefined(); expect(base.demotes).toBeUndefined()
+    const ex = await run([cand('ma', 'a'), cand('mb', 'b')], { onExhausted: 'last-resort' })
+    expect(ex.demotes).toEqual(['ma']); expect(ex.excludes).toBeUndefined(); expect(ex.routing[0]!.point).toBe(0.5)
   })
 
-  it('exclude never empties the pool', async () => {
+  it('last resort never excludes, even when every candidate is exhausted', async () => {
     setup({ a: [win({ remaining: 0 })], b: [win({ remaining: 0 })] })
-    const r = await run([cand('ma', 'a'), cand('mb', 'b')], { onExhausted: 'exclude' })
-    expect(r.excludes).toBeUndefined()
+    const r = await run([cand('ma', 'a'), cand('mb', 'b')], { onExhausted: 'last-resort' })
+    expect(r.excludes).toBeUndefined(); expect(r.demotes).toEqual(['ma', 'mb'])
   })
 
   it('AC2 trace carries quota_source and stale from the chain', async () => {
@@ -50,8 +50,8 @@ describe('quotaFirstPolicy', () => {
 
   it('AC2/AC4 missing window or no freeWindow = base score, neither penalised nor excluded', async () => {
     setup({ a: [] }, { a: 'daily', b: undefined })
-    const r = await run([cand('ma', 'a'), cand('mb', 'b')], { onExhausted: 'exclude', baseScore: 0.4 })
-    expect(r.routing.map(x => x.point)).toEqual([0.4, 0.4]); expect(r.routing[0]!.quota_state).toBe('unknown'); expect(r.excludes).toBeUndefined()
+    const r = await run([cand('ma', 'a'), cand('mb', 'b')], { onExhausted: 'last-resort', baseScore: 0.4 })
+    expect(r.routing.map(x => x.point)).toEqual([0.4, 0.4]); expect(r.routing[0]!.quota_state).toBe('unknown'); expect(r.excludes).toBeUndefined(); expect(r.demotes).toBeUndefined()
   })
 
   it('AC3 after the reset the resolved window has quota again', async () => {
