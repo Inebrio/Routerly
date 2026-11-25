@@ -2291,13 +2291,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "プロバイダー一覧を更新",
-        "failed": "プロバイダーのモデル一覧を取得できません：{{reason}}。プロバイダー上の存在は確認されていません。",
-        "unsupported": "このプロバイダーにはRouterlyが読み取れるモデル一覧がありません：プロバイダー上の存在は確認できません。",
-        "syncSkipped": "プロバイダー一覧を読み取れませんでした ({{reason}})：何も変更されませんでした。"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2437,12 +2431,6 @@
         "modelPreset": "モデルプリセット",
         "customModelOption": "— カスタムモデル名 —",
         "customModelPlaceholder": "例えば my-fine-tuned-model",
-        "upstreamLoading": "この接続のモデルを読み込み中…",
-        "upstreamSelectPlaceholder": "接続のモデルを選択",
-        "upstreamRegistered": "既に登録済み",
-        "upstreamEmpty": "上流にモデルがありません: モデル名を入力してください。",
-        "upstreamError": "この接続のモデル一覧を取得できませんでした: {{message}}",
-        "upstreamRetry": "再試行",
         "upstreamPriceNote": "価格が公開されていないモデル（別名など）は価格0で登録可能です。その場合、コストは追跡されません。"
       },
       "connection": {
@@ -2684,8 +2672,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "提供中（未追加）",
-        "usedBy": "使用元: {{routers}}"
+        "usedBy": "使用元: {{routers}}",
+        "byTest": "テストで検出"
       },
       "state": {
         "enable": "Enable",
@@ -2730,10 +2718,6 @@
         "responses_only": "Responses APIのみ"
       },
       "unusable": "ルーターで使用不可: {{kind}}",
-      "unusableBadge": "使用不可",
-      "offeredNote": "カタログにあり",
-      "notInCatalog": "カタログにありません：価格を入力する必要があります",
-      "addFromForm": "フォームから追加",
       "columns": {
         "kind": "種類",
         "lastTest": "最終テスト",
@@ -2764,10 +2748,8 @@
         "verifyDone": "準拠チェック完了：{{ok}} 成功、{{failed}} 失敗。",
         "verifyNone": "準拠チェックはChatモデルのみ実行します：選択されていません。",
         "removeConfirm": "選択した{{count}}モデルを削除しますか？それらを使用しているルーターは利用できなくなります。",
-        "add": "追加",
-        "addDone": "追加済み：{{added}}、スキップ：{{skipped}}。",
-        "addFailed": "モデルの追加に失敗しました",
-        "formOnly": "カタログにないモデルはフォームから追加されます"
+        "testMarked": "テストで無効化: {{count}}。",
+        "testEndpoint": "{{connection}} のすべてのモデルが 404 を返します。接続の endpoint を確認してください。"
       },
       "remove": {
         "inUseOne": "モデル \"{{id}}\" はここで使われています。ここからも外して削除しますか?",

@@ -2291,13 +2291,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Оновити список постачальників",
-        "failed": "Список моделей постачальника недоступний: {{reason}}. Наявність у постачальника не перевірена.",
-        "unsupported": "У цього постачальника немає списку моделей, який Routerly може прочитати: наявність у постачальника не може бути перевірена.",
-        "syncSkipped": "Не вдалося прочитати список постачальника ({{reason}}): нічого не змінено."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2437,12 +2431,6 @@
         "modelPreset": "Попередня настройка моделі",
         "customModelOption": "Користувацька назва моделі",
         "customModelPlaceholder": "наприклад моя тонко налаштована модель",
-        "upstreamLoading": "Завантаження моделей цього підключення…",
-        "upstreamSelectPlaceholder": "Оберіть модель підключення",
-        "upstreamRegistered": "вже зареєстровано",
-        "upstreamEmpty": "Верхній рівень не містить моделей: введіть назву моделі.",
-        "upstreamError": "Не вдалося отримати список моделей цього підключення: {{message}}",
-        "upstreamRetry": "Повторити",
         "upstreamPriceNote": "Моделі без опублікованої ціни (наприклад, псевдоніми) можна зареєструвати з ціною 0: їх вартість тоді не відстежується."
       },
       "connection": {
@@ -2684,8 +2672,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Доступна, не додана",
-        "usedBy": "Використовують: {{routers}}"
+        "usedBy": "Використовують: {{routers}}",
+        "byTest": "виявлено тестом"
       },
       "state": {
         "enable": "Enable",
@@ -2730,10 +2718,6 @@
         "responses_only": "Тільки Responses API"
       },
       "unusable": "Не придатні для роутерів: {{kind}}",
-      "unusableBadge": "Непридатне",
-      "offeredNote": "У каталозі",
-      "notInCatalog": "Немає в каталозі: потрібно ввести ціну",
-      "addFromForm": "Додати через форму",
       "columns": {
         "kind": "Тип",
         "lastTest": "Останній тест",
@@ -2764,10 +2748,8 @@
         "verifyDone": "Перевірка відповідності завершена: {{ok}} успішно, {{failed}} не вдалося.",
         "verifyNone": "Перевірка відповідності виконується лише на моделях Chat: жодна не вибрана.",
         "removeConfirm": "Видалити {{count}} вибраних моделей? Роутери, які їх використовують, втратять до них доступ.",
-        "add": "Додати",
-        "addDone": "Додано {{added}}, пропущено {{skipped}}.",
-        "addFailed": "Не вдалося додати моделі",
-        "formOnly": "Моделі, яких немає в каталозі, додаються через форму"
+        "testMarked": "Вимкнено тестом: {{count}}.",
+        "testEndpoint": "Усі моделі {{connection}} відповідають 404: перевірте endpoint підключення."
       },
       "remove": {
         "inUseOne": "Модель \"{{id}}\" використовується тут. Прибрати її і звідси та видалити?",

@@ -109,9 +109,14 @@ describe('resolveEffectiveModel', () => {
       expect(eff).toMatchObject({ enabled: false, source: 'catalog', isNew: true, unavailable: 'removed' });
     });
 
+    it('carries who marked the instance unavailable (a test)', () => {
+      const eff = resolveEffectiveModel({ ...base, enabled: false, source: 'catalog', unavailable: 'not_offered', unavailableBy: 'test' } as ModelInstance, conn);
+      expect(eff).toMatchObject({ unavailable: 'not_offered', unavailableBy: 'test' });
+    });
+
     it('leaves the fields absent when the instance has none', () => {
       const eff = resolveEffectiveModel(base as ModelInstance, conn);
-      for (const k of ['enabled', 'source', 'isNew', 'unavailable']) expect(eff).not.toHaveProperty(k);
+      for (const k of ['enabled', 'source', 'isNew', 'unavailable', 'unavailableBy']) expect(eff).not.toHaveProperty(k);
     });
   });
 

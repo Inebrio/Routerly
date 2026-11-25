@@ -2291,13 +2291,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "प्रोवाइडर सूची ताज़ा करें",
-        "failed": "प्रोवाइडर मॉडल सूची उपलब्ध नहीं है: {{reason}}. प्रोवाइडर पर मौजूदगी सत्यापित नहीं हुई है।",
-        "unsupported": "इस प्रोवाइडर के पास कोई मॉडल सूची नहीं है जिसे Routerly पढ़ सके: प्रोवाइडर पर मौजूदगी सत्यापित नहीं की जा सकती।",
-        "syncSkipped": "प्रोवाइडर सूची पढ़ी नहीं जा सकी ({{reason}}): कुछ भी नहीं बदला गया।"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2437,12 +2431,6 @@
         "modelPreset": "मॉडल प्रीसेट",
         "customModelOption": "— कस्टम मॉडल नाम —",
         "customModelPlaceholder": "जैसे my-fine-tuned-model",
-        "upstreamLoading": "इस कनेक्शन के मॉडल लोड हो रहे हैं…",
-        "upstreamSelectPlaceholder": "कनेक्शन का एक मॉडल चुनें",
-        "upstreamRegistered": "पहले से पंजीकृत",
-        "upstreamEmpty": "अपस्ट्रीम कोई मॉडल सूचीबद्ध नहीं करता: मॉडल का नाम टाइप करें।",
-        "upstreamError": "इस कनेक्शन के मॉडल सूचीबद्ध नहीं कर सके: {{message}}",
-        "upstreamRetry": "पुनः प्रयास करें",
         "upstreamPriceNote": "जिन मॉडलों की प्रकाशित कीमत नहीं है (जैसे उपनाम), उन्हें कीमत 0 के साथ पंजीकृत किया जा सकता है: तब उनकी लागत ट्रैक नहीं की जाती।"
       },
       "connection": {
@@ -2684,8 +2672,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "प्रस्तावित, जोड़ा नहीं गया",
-        "usedBy": "द्वारा उपयोग किया गया: {{routers}}"
+        "usedBy": "द्वारा उपयोग किया गया: {{routers}}",
+        "byTest": "परीक्षण में पाया गया"
       },
       "state": {
         "enable": "Enable",
@@ -2730,10 +2718,6 @@
         "responses_only": "केवल Responses API"
       },
       "unusable": "राउटरों द्वारा उपयोग योग्य नहीं: {{kind}}",
-      "unusableBadge": "उपयोग योग्य नहीं",
-      "offeredNote": "कैटलॉग में",
-      "notInCatalog": "कैटलॉग में नहीं: कीमत दर्ज करनी होगी",
-      "addFromForm": "फॉर्म से जोड़ें",
       "columns": {
         "kind": "प्रकार",
         "lastTest": "पिछला परीक्षण",
@@ -2764,10 +2748,8 @@
         "verifyDone": "अनुपालन जाँच समाप्त: {{ok}} सफल, {{failed}} असफल।",
         "verifyNone": "अनुपालन चेक केवल Chat मॉडल पर चलता है: कोई चयनित नहीं है।",
         "removeConfirm": "क्या चयनित {{count}} मॉडल हटाएँ? जो राउटर इन्हें उपयोग करते हैं, वे इन्हें खो देंगे।",
-        "add": "जोड़ें",
-        "addDone": "जोड़े गए {{added}}, छोड़े गए {{skipped}}।",
-        "addFailed": "मॉडल जोड़ना विफल रहा",
-        "formOnly": "कैटलॉग में नहीं होने वाले मॉडल फॉर्म से जोड़े जाते हैं"
+        "testMarked": "परीक्षण द्वारा निष्क्रिय: {{count}}।",
+        "testEndpoint": "{{connection}} के सभी मॉडल 404 दे रहे हैं: कनेक्शन का endpoint जाँचें।"
       },
       "remove": {
         "inUseOne": "मॉडल \"{{id}}\" यहाँ उपयोग में है। क्या इसे यहाँ से भी हटाकर हटा दें?",

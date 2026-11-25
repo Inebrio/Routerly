@@ -1,8 +1,8 @@
 /**
  * Repeatable verification of the provider catalog (ROUT-870).
  *
- * For every model of a provider it checks: the provider lists it (`listUpstreamModels`), the type (`modelKind`),
- * a real call (`testModelConfig`, the one model test of the product) and the price against the official list.
+ * For every model of a provider it checks: the type (`modelKind`), a real call (`testModelConfig`, the one model test of
+ * the product; a strict 404 means the provider does not serve the model) and the price against the official list.
  * It writes nothing in the Routerly configuration and never renews an OAuth token.
  *
  *   npm run verify:catalog --workspace=packages/service -- --catalog <providers.json> --credentials <json provider→file>
@@ -16,7 +16,6 @@ import { parseArgs } from 'node:util';
 import { modelKind, type ModelInstance, type ModelTestResult, type ProviderConnection, type EffectiveModel } from '@routerly/shared';
 import { resolveEffectiveModel } from '../modules/provider/resolve.js';
 import { testModelConfig } from '../modules/provider/model-test.js';
-import { listUpstreamModels, normalizeUpstreamId, type UpstreamModel } from '../modules/provider/upstream-models.js';
 import { mapLimit } from '../lib/map-limit.js';
 import type { ProviderCatalog, ProviderRegistry, VerificationRecord } from '../modules/catalog/fetcher.js';
 
@@ -27,9 +26,8 @@ export type OfficialPrices = Record<string, Record<string, { input: number; outp
 
 export interface VerifyDeps {
   test: (m: EffectiveModel) => Promise<ModelTestResult>;
-  list: (c: ProviderConnection, o: { refresh: boolean }) => Promise<UpstreamModel[]>;
 }
-const realDeps: VerifyDeps = { test: m => testModelConfig(m), list: listUpstreamModels };
+const realDeps: VerifyDeps = { test: m => testModelConfig(m) };
 
 const TRANSIENT = new Set(['rate_limited', 'unreachable']);
 const CONCURRENCY = 4;
@@ -103,11 +101,6 @@ export async function verifyCatalog(o: VerifyOptions): Promise<VerifyResult> {
     if (!entry.models.length) continue;
     const conn: ProviderConnection = { id: `verify-${provider}`, providerId: provider as ProviderConnection['providerId'], label: provider, credentials: { apiKey: key }, endpoint: entry.endpoint, enabled: true };
 
-    // The provider's own list. Unreadable list = never a reason to remove anything.
-    let offered: Set<string> | undefined;
-    try { offered = new Set((await deps.list(conn, { refresh: true })).map(m => normalizeUpstreamId(m.id))); }
-    catch (e) { if ((e as { code?: string }).code === 'upstream_unauthorized') { providers.push({ provider, unverifiable: 'auth_failed', rows: [] }); continue; } }
-
     const live = entry.models.filter(m => !m.deprecated);
     const checked = await mapLimit(live, CONCURRENCY, async m => ({ m, ...(await checkModel(provider, m, conn, deps, o.prices)) }));
     if (checked.some(c => c.row.reason === 'auth_failed')) { providers.push({ provider, unverifiable: 'auth_failed', rows: [] }); continue; }
@@ -123,7 +116,7 @@ export async function verifyCatalog(o: VerifyOptions): Promise<VerifyResult> {
         const fact = o.prices[provider]![m.id]!;
         const rec: VerificationRecord = { at: o.today, how: ['call', 'type', 'price'], kind: modelKind(m), inputPerMillion: fact.input, outputPerMillion: fact.output, priceSource: fact.source };
         next.verified[m.id] = rec;
-      } else if (c.notOffered && offered && !offered.has(normalizeUpstreamId(m.id))) {
+      } else if (c.notOffered) {
         row = { id: m.id, state: wasVerified(m) ? 'stale' : 'removed', reason: 'model_not_offered' };
         next.removed[m.id] = { at: o.today, reason: 'model_not_offered' };
       } else if (row.state === 'retry') {
@@ -134,8 +127,8 @@ export async function verifyCatalog(o: VerifyOptions): Promise<VerifyResult> {
       }
       rows.push({ provider, ...row });
     }
-    // Earlier removals stay unless the provider lists the model again; models not in the catalog any more need no entry.
-    for (const [id, r] of Object.entries(prev.removed)) if (!next.removed[id] && !offered?.has(normalizeUpstreamId(id)) && entry.models.some(m => m.id === id)) next.removed[id] = r;
+    // Earlier removals stay while the published catalog still lists the model; models not in the catalog any more need no entry.
+    for (const [id, r] of Object.entries(prev.removed)) if (!next.removed[id] && entry.models.some(m => m.id === id)) next.removed[id] = r;
     registry[provider] = { verified: sortKeys(next.verified), removed: sortKeys(next.removed) };
 
     // Catalog to publish: removed models out, verified ones stamped.

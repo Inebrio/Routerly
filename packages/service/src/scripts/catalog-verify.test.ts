@@ -21,23 +21,22 @@ const prices: OfficialPrices = { openai: {
 } };
 const notOffered = { ok: false, latencyMs: 0, code: 'model_not_offered' as const };
 
-function deps(over: { list?: string[] | Error; fail?: Record<string, object> } = {}): VerifyDeps {
+function deps(over: { fail?: Record<string, object> } = {}): VerifyDeps {
   return {
-    list: async () => { if (over.list instanceof Error) throw over.list; return (over.list ?? ['gpt-ok', 'gpt-dear', 'gpt-5-pro', 'gpt-reserved', 'gpt-slow']).map(id => ({ id, kind: undefined })); },
     test: async m => (over.fail?.[m.upstreamModelId!] ?? { ok: true, latencyMs: 1, kind: 'chat' }) as never,
   };
 }
-const fail = { 'gpt-gone': notOffered, 'gpt-reserved': notOffered, 'gpt-5-pro': { ok: false, latencyMs: 0, code: 'not_testable', kind: 'responses_only' } };
+const fail = { 'gpt-gone': notOffered, 'gpt-5-pro': { ok: false, latencyMs: 0, code: 'not_testable', kind: 'responses_only' } };
 const run = (d: VerifyDeps, previous: Registry = {}, today = '2026-11-24') =>
   verifyCatalog({ catalog: catalog(), keys: { openai: 'k' }, prices, previous, today, deps: d });
 const rows = (r: Awaited<ReturnType<typeof run>>) => Object.fromEntries(r.providers.flatMap(p => p.rows).map(x => [x.id, `${x.state}${x.reason ? ':' + x.reason : ''}`]));
 
 describe('catalog verify (ROUT-870)', () => {
-  it('verified, price corrected to the official list, responses-only is not testable, gone model is removed only when the provider does not list it', async () => {
+  it('verified, price corrected to the official list, responses-only is not testable, a model the provider does not serve (strict 404) is removed', async () => {
     const r = await run(deps({ fail }));
     expect(rows(r)).toMatchObject({
       'gpt-ok': 'verified', 'gpt-dear': 'verified:price_corrected:1/2->9/9', 'gpt-5-pro': 'unverified:not_testable:responses_only',
-      'gpt-gone': 'removed:model_not_offered', 'gpt-reserved': 'unverified:call_failed:model_not_offered',
+      'gpt-gone': 'removed:model_not_offered', 'gpt-reserved': 'verified',
     });
     expect(r.registry.openai!.verified['gpt-ok']).toEqual({ at: '2026-11-24', how: ['call', 'type', 'price'], kind: 'chat', inputPerMillion: 1, outputPerMillion: 2, priceSource: SRC });
     expect(r.registry.openai!.verified['gpt-dear']).toMatchObject({ inputPerMillion: 9, outputPerMillion: 9 });
@@ -46,12 +45,6 @@ describe('catalog verify (ROUT-870)', () => {
     expect(r.catalog.openai!.models.some(m => m.id === 'gpt-gone')).toBe(false);
     expect(r.catalog.openai!.models.find(m => m.id === 'gpt-ok')!.verified).toEqual({ at: '2026-11-24', how: ['call', 'type', 'price'] });
     expect(failing(r)).toEqual([]);
-  });
-
-  it('a provider without a list removes nothing', async () => {
-    const r = await run(deps({ fail, list: Object.assign(new Error('x'), { code: 'connection_listing_unsupported' }) }));
-    expect(rows(r)['gpt-gone']).toBe('unverified:call_failed:model_not_offered');
-    expect(r.registry.openai!.removed).toEqual({});
   });
 
   it('a verified model that stops answering is listed and the run is a failure; two runs with the same outcome give the same registry', async () => {
@@ -66,7 +59,7 @@ describe('catalog verify (ROUT-870)', () => {
 
   it('a model that vanishes from the provider after being verified is both removed and reported', async () => {
     const first = await run(deps({ fail }));
-    const gone = await run(deps({ fail: { ...fail, 'gpt-ok': notOffered }, list: ['gpt-dear', 'gpt-5-pro', 'gpt-reserved', 'gpt-slow'] }), first.registry);
+    const gone = await run(deps({ fail: { ...fail, 'gpt-ok': notOffered } }), first.registry);
     expect(failing(gone).map(x => x.id)).toEqual(['gpt-ok']);
     expect(gone.registry.openai!.removed['gpt-ok']).toBeDefined();
   });
@@ -87,11 +80,10 @@ describe('catalog verify (ROUT-870)', () => {
     expect(failing(bad)).toEqual([]);
   });
 
-  it('a provider without a key is reported and not verified; the second run sees a changed provider list', async () => {
+  it('a provider without a key is reported and not verified; a removal is kept by the next run', async () => {
     const r = await run(deps({ fail }));
     expect(r.providers.find(p => p.provider === 'gemini')).toMatchObject({ unverifiable: 'no_key' });
-    const second = await run(deps({ fail, list: ['gpt-ok', 'gpt-dear', 'gpt-5-pro', 'gpt-reserved', 'gpt-slow', 'gpt-gone'] }), r.registry);
-    expect(rows(second)['gpt-gone']).toBe('unverified:call_failed:model_not_offered');
-    expect(second.registry.openai!.removed).toEqual({});
+    const second = await run(deps({ fail }), r.registry);
+    expect(Object.keys(second.registry.openai!.removed)).toEqual(['gpt-gone']);
   });
 });

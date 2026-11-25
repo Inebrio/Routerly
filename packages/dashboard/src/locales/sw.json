@@ -2291,13 +2291,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Sasisha orodha ya mtoa huduma",
-        "failed": "Orodha ya modeli ya mtoa huduma haipatikani: {{reason}}. Uwepo kwa mtoa huduma haujathibitishwa.",
-        "unsupported": "Mtoa huduma huyu hana orodha ya modeli ambayo Routerly inaweza kusoma: uwepo kwa mtoa huduma hauwezi kuthibitishwa.",
-        "syncSkipped": "Orodha ya mtoa huduma haikuweza kusomwa ({{reason}}): hakuna kilichobadilika."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2437,12 +2431,6 @@
         "modelPreset": "Kuanzisha Modeli",
         "customModelOption": "— jina la modeli la kawaida —",
         "customModelPlaceholder": "mf. modeli-yangu-iliyoboreshwa",
-        "upstreamLoading": "Inapakia mifano ya muunganisho huu…",
-        "upstreamSelectPlaceholder": "Chagua mfano wa muunganisho",
-        "upstreamRegistered": "tayari imesajiliwa",
-        "upstreamEmpty": "Orodha za muunganisho hazina mifano: andika jina la mfano.",
-        "upstreamError": "Haiwezi kuorodhesha mifano ya muunganisho huu: {{message}}",
-        "upstreamRetry": "Jaribu tena",
         "upstreamPriceNote": "Modeli zisizo na bei iliyochapishwa (kama aliases) zinaweza kusajiliwa na bei 0: gharama yao haifuatiwi kisha."
       },
       "connection": {
@@ -2684,8 +2672,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Imetolewa, haijaongezwa",
-        "usedBy": "Imetumika na: {{routers}}"
+        "usedBy": "Imetumika na: {{routers}}",
+        "byTest": "imegunduliwa na jaribio"
       },
       "state": {
         "enable": "Enable",
@@ -2730,10 +2718,6 @@
         "responses_only": "Responses API tu"
       },
       "unusable": "Haiwezi kutumika na routers: {{kind}}",
-      "unusableBadge": "Haiwezi kutumika",
-      "offeredNote": "Kwenye katalogi",
-      "notInCatalog": "Sio kwenye katalogi: lazima uingize bei",
-      "addFromForm": "Ongeza kupitia fomu",
       "columns": {
         "kind": "Aina",
         "lastTest": "Jaribio la mwisho",
@@ -2764,10 +2748,8 @@
         "verifyDone": "Uhakiki wa ulinganifu umekamilika: {{ok}} zimefaulu, {{failed}} zilishindwa.",
         "verifyNone": "Uhakiki wa ulinganifu unafanywa tu kwa modeli za Chat: hakuna aliyechaguliwa.",
         "removeConfirm": "Ondoa modeli {{count}} zilizochaguliwa? Routers zinazovitumia zitavipoteza.",
-        "add": "Ongeza",
-        "addDone": "Imeongezwa: {{added}}, zilirukwa: {{skipped}}.",
-        "addFailed": "Kuongeza modeli kulishindikana",
-        "formOnly": "Modeli zisizo kwenye katalogi zinaongezwa kupitia fomu"
+        "testMarked": "Imezimwa na jaribio: {{count}}.",
+        "testEndpoint": "Miundo yote ya {{connection}} inajibu 404: angalia endpoint ya muunganisho."
       },
       "remove": {
         "inUseOne": "Modeli \"{{id}}\" inatumika hapa. Iondoe pia hapa na uifute?",

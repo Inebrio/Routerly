@@ -2291,13 +2291,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Päivitä palveluntarjoajalista",
-        "failed": "Palveluntarjoajan mallilista ei ole saatavilla: {{reason}}. Läsnäoloa palveluntarjoajalla ei ole vahvistettu.",
-        "unsupported": "Tällä palveluntarjoajalla ei ole Routerlyn luettavaa mallilistaa: mallien läsnäoloa ei voi varmistaa.",
-        "syncSkipped": "Palveluntarjoajan lista ei ollut luettavissa ({{reason}}): mitään ei muutettu."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2437,12 +2431,6 @@
         "modelPreset": "Malliesiasetus",
         "customModelOption": "— mukautettu mallin nimi —",
         "customModelPlaceholder": "esim. my-fine-tuned-model",
-        "upstreamLoading": "Ladataan tämän yhteyden malleja…",
-        "upstreamSelectPlaceholder": "Valitse yhteyden malli",
-        "upstreamRegistered": "jo rekisteröity",
-        "upstreamEmpty": "Ylävirta ei listaa malleja: kirjoita mallin nimi.",
-        "upstreamError": "Mallien listausta ei voitu suorittaa tästä yhteydestä: {{message}}",
-        "upstreamRetry": "Yritä uudelleen",
         "upstreamPriceNote": "Mallien, joilla ei ole julkista hintaa (kuten alias), voi rekisteröidä hinnaksi 0: sitä ei tällöin seurata kustannuksena."
       },
       "connection": {
@@ -2684,8 +2672,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Tarjolla, ei lisätty",
-        "usedBy": "Käyttävät: {{routers}}"
+        "usedBy": "Käyttävät: {{routers}}",
+        "byTest": "testin havaitsema"
       },
       "state": {
         "enable": "Enable",
@@ -2730,10 +2718,6 @@
         "responses_only": "Vain Responses API"
       },
       "unusable": "Ei käytettävissä reitittimille: {{kind}}",
-      "unusableBadge": "Ei käytettävissä",
-      "offeredNote": "Katalogissa",
-      "notInCatalog": "Ei katalogissa: hinta on syötettävä",
-      "addFromForm": "Lisää lomakkeesta",
       "columns": {
         "kind": "Tyyppi",
         "lastTest": "Viimeisin testi",
@@ -2764,10 +2748,8 @@
         "verifyDone": "Vaatimustenmukaisuustarkistus valmis: {{ok}} onnistui, {{failed}} epäonnistui.",
         "verifyNone": "Vaatimustenmukaisuustarkistus ajetaan vain Chat-malleilla: ei yhtään valittu.",
         "removeConfirm": "Poistetaanko valitut {{count}} mallia? Reitittimet, jotka käyttävät niitä, menettävät ne.",
-        "add": "Lisää",
-        "addDone": "Lisätty {{added}}, ohitettu {{skipped}}.",
-        "addFailed": "Mallien lisääminen epäonnistui",
-        "formOnly": "Katalogin ulkopuoliset mallit lisätään lomakkeelta"
+        "testMarked": "Testi poisti käytöstä: {{count}}.",
+        "testEndpoint": "Kaikki yhteyden {{connection}} mallit vastaavat 404: tarkista yhteyden endpoint."
       },
       "remove": {
         "inUseOne": "Mallia \"{{id}}\" käytetään täällä. Poistetaanko se myös täältä ja poistetaan malli?",

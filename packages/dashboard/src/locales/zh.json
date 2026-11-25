@@ -2291,13 +2291,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "刷新提供方列表",
-        "failed": "提供方模型列表不可用：{{reason}}。因此无法验证其在提供方处的存在。",
-        "unsupported": "该提供方没有 Routerly 可读取的模型列表：无法验证其在提供方处的存在。",
-        "syncSkipped": "无法读取提供方列表（{{reason}}）：未做任何更改。"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2437,12 +2431,6 @@
         "modelPreset": "模型预设",
         "customModelOption": "- 自定义模型名称 -",
         "customModelPlaceholder": "例如my-fine-tuned-model",
-        "upstreamLoading": "正在加载此连接模型…",
-        "upstreamSelectPlaceholder": "选择连接模型",
-        "upstreamRegistered": "已注册",
-        "upstreamEmpty": "上游未列出任何模型：请输入模型名称。",
-        "upstreamError": "无法列出此连接的模型：{{message}}",
-        "upstreamRetry": "重试",
         "upstreamPriceNote": "没有公布价格的模型（如别名）可以注册为价格0：则不会跟踪其成本。"
       },
       "connection": {
@@ -2684,8 +2672,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "已提供，但未添加",
-        "usedBy": "使用者：{{routers}}"
+        "usedBy": "使用者：{{routers}}",
+        "byTest": "由测试检出"
       },
       "state": {
         "enable": "Enable",
@@ -2730,10 +2718,6 @@
         "responses_only": "仅 Responses API"
       },
       "unusable": "路由器无法使用：{{kind}}",
-      "unusableBadge": "不可用",
-      "offeredNote": "在目录中",
-      "notInCatalog": "不在目录中：需填写价格",
-      "addFromForm": "从表单添加",
       "columns": {
         "kind": "类型",
         "lastTest": "上次测试",
@@ -2764,10 +2748,8 @@
         "verifyDone": "一致性检查完成：{{ok}} 成功，{{failed}} 失败。",
         "verifyNone": "一致性检查仅对 Chat 模型运行：未选择任何模型。",
         "removeConfirm": "移除所选的 {{count}} 个模型？使用它们的路由器将失去对这些模型的访问。",
-        "add": "添加",
-        "addDone": "已添加 {{added}}，已跳过 {{skipped}}。",
-        "addFailed": "添加模型失败",
-        "formOnly": "不在目录中的模型通过表单添加"
+        "testMarked": "测试已停用：{{count}}。",
+        "testEndpoint": "{{connection}} 的所有模型都返回 404：请检查连接的 endpoint。"
       },
       "remove": {
         "inUseOne": "模型 \"{{id}}\" 正在此处使用。是否也从这些位置移除并删除?",

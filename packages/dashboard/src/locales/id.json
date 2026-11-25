@@ -2291,13 +2291,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Segarkan daftar penyedia",
-        "failed": "Daftar model penyedia tidak tersedia: {{reason}}. Keberadaan di penyedia tidak diverifikasi.",
-        "unsupported": "Penyedia ini tidak memiliki daftar model yang dapat dibaca oleh Routerly: keberadaan di penyedia tidak dapat diverifikasi.",
-        "syncSkipped": "Daftar penyedia tidak dapat dibaca ({{reason}}): tidak ada yang diubah."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2437,12 +2431,6 @@
         "modelPreset": "Preset Model",
         "customModelOption": "— nama model kustom —",
         "customModelPlaceholder": "mis. model-fine-tuned-saya",
-        "upstreamLoading": "Memuat model koneksi ini…",
-        "upstreamSelectPlaceholder": "Pilih model koneksi",
-        "upstreamRegistered": "sudah terdaftar",
-        "upstreamEmpty": "Upstream tidak mencantumkan model: ketik nama model.",
-        "upstreamError": "Tidak dapat mencantumkan model koneksi ini: {{message}}",
-        "upstreamRetry": "Coba lagi",
         "upstreamPriceNote": "Model tanpa harga yang dipublikasikan (seperti alias) dapat didaftarkan dengan harga 0: biayanya tidak dilacak."
       },
       "connection": {
@@ -2684,8 +2672,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Ditawarkan, belum ditambahkan",
-        "usedBy": "Digunakan oleh: {{routers}}"
+        "usedBy": "Digunakan oleh: {{routers}}",
+        "byTest": "terdeteksi oleh uji"
       },
       "state": {
         "enable": "Enable",
@@ -2730,10 +2718,6 @@
         "responses_only": "Hanya Responses API"
       },
       "unusable": "Tidak dapat digunakan oleh router: {{kind}}",
-      "unusableBadge": "Tidak dapat digunakan",
-      "offeredNote": "Di katalog",
-      "notInCatalog": "Tidak ada di katalog: harga harus diisi",
-      "addFromForm": "Tambahkan dari formulir",
       "columns": {
         "kind": "Tipe",
         "lastTest": "Tes terakhir",
@@ -2764,10 +2748,8 @@
         "verifyDone": "Pemeriksaan kesesuaian selesai: {{ok}} berhasil, {{failed}} gagal.",
         "verifyNone": "Pemeriksaan kesesuaian hanya dijalankan pada model Chat: tidak ada yang dipilih.",
         "removeConfirm": "Hapus {{count}} model terpilih? Router yang menggunakannya akan kehilangan model tersebut.",
-        "add": "Tambahkan",
-        "addDone": "Ditambahkan {{added}}, diabaikan {{skipped}}.",
-        "addFailed": "Gagal menambahkan model",
-        "formOnly": "Model yang tidak ada di katalog ditambahkan dari formulir"
+        "testMarked": "Dinonaktifkan oleh uji: {{count}}.",
+        "testEndpoint": "Semua model {{connection}} menjawab 404: periksa endpoint koneksi."
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" digunakan di sini. Lepaskan juga dari sini lalu hapus?",

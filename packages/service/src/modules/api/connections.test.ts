@@ -443,101 +443,24 @@ describe('GET /api/connections', () => {
   })
 })
 
-describe('GET /api/connections/:id/models', () => {
-  const conn = { id: 'c1', providerId: 'custom', providerName: 'omniroute', label: 'omni', endpoint: 'http://up.test/v1/', credentials: { apiKey: 'sk-secret' }, enabled: true }
-  function setup(perm = 'connections:read', connections: any[] = [conn]) {
-    const headers = auth(perm)
-    mockReadConfig.mockImplementation(async (type: string) => {
-      if (type === 'users') return [testUser]
-      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: [perm] }]
-      if (type === 'connections') return connections
-      if (type === 'instances') return [{ id: 'omniroute/auto', connectionId: 'c1', upstreamModelId: 'auto' }, { id: 'x/y', connectionId: 'other', upstreamModelId: 'auto/best-coding' }]
-      return []
-    })
-    return headers
-  }
-  async function get(headers: any, id = 'c1') {
-    const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: `/api/connections/${id}/models?refresh=1`, headers })
-    await app.close()
-    return res
-  }
+// ROUT-862 (Carlo, 24/11): nothing arrives from the provider's /models. The two routes are gone.
+describe('provider model list is gone', () => {
   afterEach(() => vi.unstubAllGlobals())
-
-  it('lists upstream models with the key as Bearer, flags registered ones, never returns the key', async () => {
-    const f = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'auto', owned_by: 'omniroute' }, { id: 'auto/best-coding' }, { nope: 1 }] }), { status: 200 }))
-    vi.stubGlobal('fetch', f)
-    const res = await get(setup())
-    expect(res.statusCode).toBe(200)
-    expect(JSON.parse(res.body)).toEqual({ source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', kind: 'unknown', inCatalog: false, configured: true, instanceId: 'omniroute/auto' }, { id: 'auto/best-coding', kind: 'unknown', inCatalog: false, configured: false }] })
-    expect(f).toHaveBeenCalledWith('http://up.test/v1/models', expect.objectContaining({ headers: { Authorization: 'Bearer sk-secret' } }))
-    expect(res.body).not.toContain('sk-secret')
-  })
-
-  it('maps upstream failures to 502 with a stable code', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 401 })))
-    let res = await get(setup())
-    expect(res.statusCode).toBe(502)
-    expect(JSON.parse(res.body).error).toBe('upstream_unauthorized')
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>', { status: 200 })))
-    res = await get(setup())
-    expect(JSON.parse(res.body).error).toBe('upstream_invalid_response')
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('ECONNREFUSED') }))
-    res = await get(setup())
-    expect(res.statusCode).toBe(502)
-    expect(JSON.parse(res.body).error).toBe('upstream_unreachable')
-    expect(res.body).not.toContain('sk-secret')
-  })
-
-  it('404 for an unknown connection, 422 without endpoint, 403 without connections:read', async () => {
-    expect((await get(setup(), 'nope')).statusCode).toBe(404)
-    const res = await get(setup('connections:read', [{ ...conn, endpoint: undefined }]))
-    expect(res.statusCode).toBe(422)
-    expect(JSON.parse(res.body).error).toBe('connection_listing_unsupported')
-    expect((await get(setup('model:read'))).statusCode).toBe(403)
-  })
-
-  it('an omniroute connection without a saved endpoint lists from the provider default (ROUT-616)', async () => {
-    const f = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'auto' }] }), { status: 200 }))
-    vi.stubGlobal('fetch', f)
-    const res = await get(setup('connections:read', [{ ...conn, providerId: 'omniroute', providerName: undefined, endpoint: undefined }]))
-    expect(res.statusCode).toBe(200)
-    expect(f).toHaveBeenCalledWith('http://localhost:20128/v1/models', expect.anything())
-  })
-})
-
-describe('POST /api/connections/:id/models/test', () => {
-  const conn = { id: 'c1', providerId: 'openai', label: 'openai', endpoint: 'http://up.test/v1', credentials: { apiKey: 'sk-secret' }, enabled: true }
-  async function post(perms: string[], payload: Record<string, unknown>, connections: any[] = [conn]) {
+  it('GET /api/connections/:id/models and POST .../models/test answer 404 and call no upstream', async () => {
+    const f = vi.fn(); vi.stubGlobal('fetch', f)
     const app = await buildApp()
     mockReadConfig.mockImplementation(async (type: string) => {
       if (type === 'users') return [testUser]
-      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: perms }]
-      if (type === 'connections') return connections
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:read', 'model:read', 'connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'openai', label: 'openai', endpoint: 'http://up.test/v1', credentials: { apiKey: 'sk-secret' }, enabled: true }]
       return []
     })
     mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
-    const res = await app.inject({ method: 'POST', url: '/api/connections/c1/models/test', headers: { authorization: 'Bearer valid-jwt-token' }, payload })
+    const headers = { authorization: 'Bearer valid-jwt-token' }
+    expect((await app.inject({ method: 'GET', url: '/api/connections/c1/models', headers })).statusCode).toBe(404)
+    expect((await app.inject({ method: 'POST', url: '/api/connections/c1/models/test', headers, payload: { upstreamIds: ['x'] } })).statusCode).toBe(404)
     await app.close()
-    return res
-  }
-  afterEach(() => vi.unstubAllGlobals())
-
-  it('tests an offered id without adding it: a realtime id is not_testable and makes no upstream call', async () => {
-    const f = vi.fn(); vi.stubGlobal('fetch', f)
-    const res = await post(['connections:read', 'model:read'], { upstreamIds: ['gpt-realtime-2'] })
-    expect(res.statusCode).toBe(200)
-    expect(f).not.toHaveBeenCalled()
-    expect(f).not.toHaveBeenCalled()
-  })
-
-  it('403 without model:read, 400 on a bad body, 404 unknown connection, 422 for a provider without a list', async () => {
-    expect((await post(['connections:read'], { upstreamIds: ['x'] })).statusCode).toBe(403)
-    expect((await post(['connections:read', 'model:read'], { upstreamIds: [] })).statusCode).toBe(400)
-    expect((await post(['connections:read', 'model:read'], { upstreamIds: ['x'] }, [])).statusCode).toBe(404)
-    const res = await post(['connections:read', 'model:read'], { upstreamIds: ['x'] }, [{ ...conn, providerId: 'bedrock' }])
-    expect(res.statusCode).toBe(422)
-    expect(JSON.parse(res.body).error).toBe('connection_listing_unsupported')
+    expect(f.mock.calls.filter(([u]) => /\/models$/.test(String(u)))).toEqual([])
   })
 })
 

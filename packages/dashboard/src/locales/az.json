@@ -2291,13 +2291,7 @@
       "importFromCatalog": "Kataloqdan idxal et"
     },
     "detail": {
-      "notFound": "Bağlantı tapılmadı.",
-      "listing": {
-        "refresh": "Provayder siyahısını yenilə",
-        "failed": "Provayder model siyahısı əlçatan deyil: {{reason}}. Provayderdə mövcudluğu təsdiqlənmədi.",
-        "unsupported": "Bu provayderdə Routerly tərəfindən oxunan model siyahısı yoxdur: provayderdə mövcudluq təsdiqlənə bilməz.",
-        "syncSkipped": "Provayder siyahısı oxuna bilmədi ({{reason}}): heç nə dəyişdirilmədi."
-      }
+      "notFound": "Bağlantı tapılmadı."
     }
   },
   "models": {
@@ -2437,12 +2431,6 @@
         "modelPreset": "Model Şablonu",
         "customModelOption": "— xüsusi model adı —",
         "customModelPlaceholder": "məs. my-fine-tuned-model",
-        "upstreamLoading": "Bu əlaqənin modelləri yüklənir...",
-        "upstreamSelectPlaceholder": "Əlaqənin modelini seçin",
-        "upstreamRegistered": "artıq qeydiyyatdan keçib",
-        "upstreamEmpty": "Yuxarı axında heç bir model yoxdur: model adını yaz.",
-        "upstreamError": "Bu əlaqənin modelləri siyahıya alına bilmədi: {{message}}",
-        "upstreamRetry": "Yenidən cəhd et",
         "upstreamPriceNote": "Qiyməti dərc olunmamış modellər (məsələn, ləqəblər) 0 qiymətlə qeydiyyata alına bilər: onların xərci izlənilmir."
       },
       "connection": {
@@ -2685,7 +2673,7 @@
         "orphan": "Orphan",
         "orphanHint": "Bu modelin bağlantısı artıq mövcud deyil. O yönləndirə bilmir: onu silin.",
         "usedBy": "İstifadə edənlər: {{routers}}",
-        "offered": "Təklif olunur, əlavə edilməyib"
+        "byTest": "testlə aşkarlandı"
       },
       "state": {
         "enable": "Enable",
@@ -2730,10 +2718,6 @@
         "responses_only": "Yalnız Responses API"
       },
       "unusable": "Routerlər üçün istifadə edilə bilməz: {{kind}}",
-      "unusableBadge": "İstifadə edilə bilməz",
-      "offeredNote": "Kataloqda",
-      "notInCatalog": "Kataloqda deyil: qiymət daxil edilməlidir",
-      "addFromForm": "Formdan əlavə et",
       "columns": {
         "kind": "Növ",
         "lastTest": "Son test",
@@ -2764,10 +2748,8 @@
         "verifyDone": "Uyğunluq yoxlaması tamamlandı: {{ok}} uğurlu, {{failed}} uğursuz.",
         "verifyNone": "Uyğunluq yoxlaması yalnız Chat modellərində işləyir: heç biri seçilməyib.",
         "removeConfirm": "Seçilmiş {{count}} modeli silmək istəyirsiniz? Onlardan istifadə edən routerlər onları itirəcək.",
-        "add": "Əlavə et",
-        "addDone": "Əlavə olundu: {{added}}, keçildi: {{skipped}}.",
-        "addFailed": "Modellərin əlavə edilməsi uğursuz oldu",
-        "formOnly": "Kataloqda olmayan modellər form vasitəsilə əlavə edilir"
+        "testMarked": "Testlə deaktiv edildi: {{count}}.",
+        "testEndpoint": "{{connection}} üzrə bütün modellər 404 qaytarır: bağlantının endpoint-ini yoxlayın."
       },
       "remove": {
         "inUseOne": "\"{{id}}\" modeli burada istifadə olunur. Buradan da çıxarılıb silinsin?",

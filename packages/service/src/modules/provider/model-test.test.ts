@@ -55,3 +55,17 @@ describe('testModelConfig', () => {
     expect(r).toMatchObject({ ok: false, code: 'model_not_offered', detail: '404 The model `x` does not exist' });
   });
 });
+
+import { modelMissing } from './model-test.js'
+describe('modelMissing', () => {
+  it('is true for a 404 that names the model or says model_not_found', () => {
+    expect(modelMissing({ status: 404, message: '404 The model `x` does not exist or you do not have access to it.' }, 'x')).toBe(true)
+    expect(modelMissing({ status: 404, code: 'model_not_found', message: 'nope' }, 'x')).toBe(true)
+  })
+  it('is false for a bare 404, HTML, another model id, or another status', () => {
+    expect(modelMissing({ status: 404, message: '404 Not Found' }, 'x')).toBe(false)
+    expect(modelMissing({ status: 404, message: '<html>404 not found</html>' }, 'x')).toBe(false)
+    expect(modelMissing({ status: 404, message: '404 The model `y` does not exist' }, 'x')).toBe(false)
+    expect(modelMissing({ status: 400, message: 'The model `x` does not exist' }, 'x')).toBe(false)
+  })
+})
