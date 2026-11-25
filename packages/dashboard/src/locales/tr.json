@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "Yukarı akış API uç noktasına gönderilen model tanımlayıcı.",
         "modelPreset": "Model Ön Ayarı",
         "customModelOption": "— özel model adı —",
-        "customModelPlaceholder": "örn. my-fine-tuned-model",
-        "upstreamPriceNote": "Yayınlanmış fiyatı olmayan modeller (takma adlar gibi) fiyat 0 ile kaydedilebilir: maliyetleri daha sonra takip edilmez."
+        "customModelPlaceholder": "örn. my-fine-tuned-model"
       },
       "connection": {
         "title": "Bağlantı ayrıntıları",
@@ -2509,7 +2508,10 @@
         "timeout": "Zaman aşımı",
         "timeoutHint": "(ms, isteğe bağlı — varsayılan 60000)",
         "notSet": "Ayarlanmadı",
-        "decisionHint": "Bu sağlayıcının fiyatı yayınlanmamıştır, bu nedenle alanlar isteğe bağlıdır. Boş bırakılırsa, çağrılar için herhangi bir ücret tahsis edilmez (0 olarak saklanır, gerçek bir fiyat değildir)."
+        "decisionHint": "Bu sağlayıcının fiyatı yayımlanmadığı için alanlar isteğe bağlıdır. Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
+        "untracked": "Fiyat izlenmiyor",
+        "untrackedHint": "Yayımlanmış fiyatı olmayan sanal modeller için (örneğin OmniRoute takma adları). Ücretsiz (0) ile aynı şey değildir.",
+        "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder."
       },
       "tiers": {
         "title": "Gelişmiş — Fiyatlandırma katmanları",
@@ -2764,7 +2766,9 @@
           "profile": "Profil",
           "experiment": "Deney"
         }
-      }
+      },
+      "untracked": "İzlenmiyor",
+      "untrackedHint": "Fiyat izlenmiyor: çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Bu ücretsiz bir model (0) değildir."
     }
   },
   "experiments": {

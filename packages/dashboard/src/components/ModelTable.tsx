@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Trash2, Edit2, Copy, Server, Search, X, Power, PowerOff, FlaskConical, ShieldCheck } from 'lucide-react';
-import { isModelRoutable, listedPrice, CAPABILITY_KEYS, normalizeCapabilities, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
+import { isModelRoutable, CAPABILITY_KEYS, normalizeCapabilities, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
 import {
   deleteModels, getModelUsages, runModelConformance, setModelsEnabled, testModels, getModels, type Model,
 } from '../api';
@@ -119,9 +119,9 @@ export function ModelTable({
         case 'kind': return r.kind;
         // One Provider column: provider, then endpoint (the endpoint is shown under the provider badge).
         case 'provider': return `${m.provider} ${m.endpoint ?? ''}`;
-        case 'input': return numOrInfinity(m.cost.inputPerMillion);
-        case 'output': return numOrInfinity(m.cost.outputPerMillion);
-        case 'cache': return numOrInfinity(m.cost.cachePerMillion);
+        case 'input': return numOrInfinity(m.cost?.inputPerMillion);
+        case 'output': return numOrInfinity(m.cost?.outputPerMillion);
+        case 'cache': return numOrInfinity(m.cost?.cachePerMillion);
         case 'context': return numOrInfinity(m.contextWindow);
       }
     };
@@ -423,9 +423,9 @@ export function ModelTable({
                           {m.isNew && m.enabled === false && m.unavailable && <span className="badge badge-completion">{t('models.page.status.new')}</span>}
                         </div>
                       </td>
-                      <td>{price(listedPrice(m, m.cost.inputPerMillion))}</td>
-                      <td>{price(listedPrice(m, m.cost.outputPerMillion))}</td>
-                      <td>{price(m.cost.cachePerMillion)}</td>
+                      <td>{m.cost ? price(m.cost.inputPerMillion) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{m.cost ? price(m.cost.outputPerMillion) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{price(m.cost?.cachePerMillion)}</td>
                       <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                       <td>{m && !m.orphan && (r.kind === 'chat' || r.kind === 'unknown') ? conformanceCell(m) : <span className="text-muted">—</span>}</td>
                       <td>{usable && !m?.orphan ? testCell(r.key) : <span className="text-muted">—</span>}</td>

@@ -19,8 +19,9 @@ export type ProviderCatalog = Record<string, {
   endpoint: string;
   models: Array<{
     id: string;
-    input: number;
-    output: number;
+    /** Absent = price not published (ROUT-547): imported as "price not tracked", never as 0. */
+    input?: number;
+    output?: number;
     cache?: number;
     cacheWrite?: number;
     contextWindow?: number;
@@ -46,19 +47,28 @@ export type ProviderCatalog = Record<string, {
 // ponytail: built-in because released services reject a provider they do not know, so the shared remote
 // catalog must not list it yet; move to Routerly-Providers once every supported release knows `typesafe`.
 // Remote entries override it. Price 0: TypeSafe does not publish one, the operator sets the contract price.
+const OMNIROUTE_ALIASES = [
+  'auto', 'auto/best-chat', 'auto/best-coding', 'auto/best-coding-fast', 'auto/best-fast', 'auto/best-reasoning',
+  'auto/coding', 'auto/fast', 'auto/pro-chat', 'auto/pro-coding', 'auto/pro-fast', 'auto/pro-reasoning',
+];
+
 const BUILTIN_CATALOG: ProviderCatalog = {
   typesafe: {
     endpoint: 'https://api.typesafe.ai/v1',
     models: [{
-      id: 'jev-latest', input: 0, output: 0,
+      id: 'jev-latest',
       notes: 'Jev decision model. Price not published: set your contract price.',
       capabilities: { decision: true },
     }],
   },
-  // OmniRoute (ROUT-616): endpoint from the shared providers.json, no models (aliases `auto/*` have no price, the
-  // user picks them from the live /v1/models list). Same reason as typesafe for not being in the remote catalog yet:
-  // 0.6.0 services do not know the provider (publication: ROUT-876).
-  omniroute: { endpoint: providersConf.omniroute.endpoint, models: [] },
+  // OmniRoute (ROUT-616, ROUT-547): endpoint from the shared providers.json. The models are the stable routing
+  // aliases of OmniRoute (verified on a live 3.8.54): virtual, so no price and no context window. Specific
+  // upstream ids (`ds/...`) depend on the user's OmniRoute and are typed by hand. Same reason as typesafe for not
+  // being in the remote catalog yet: 0.6.0 services do not know the provider (publication: ROUT-876).
+  omniroute: {
+    endpoint: providersConf.omniroute.endpoint,
+    models: OMNIROUTE_ALIASES.map(id => ({ id, notes: 'OmniRoute routing alias: virtual model, price not published.' })),
+  },
 };
 
 // ponytail: models the provider has shut down (requests return 404) but a remote catalog may still list

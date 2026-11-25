@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "Identifikátor modelu odesílaný na upstream API koncový bod.",
         "modelPreset": "Přednastavení modelu",
         "customModelOption": "— vlastní název modelu —",
-        "customModelPlaceholder": "např. my-fine-tuned-model",
-        "upstreamPriceNote": "Modely bez zveřejněné ceny (např. aliasy) lze registrovat s cenou 0: jejich náklady se pak nesledují."
+        "customModelPlaceholder": "např. my-fine-tuned-model"
       },
       "connection": {
         "title": "Podrobnosti připojení",
@@ -2509,7 +2508,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, volitelné — výchozí 60000)",
         "notSet": "Nastaveno není",
-        "decisionHint": "Cena tohoto poskytovatele není zveřejněna, proto jsou pole volitelná. Pokud je necháte prázdná, náklady na jeho volání nejsou přičítány (uloženo jako 0, není skutečná cena)."
+        "decisionHint": "Cena tohoto poskytovatele není zveřejněna, proto jsou pole nepovinná. Ponechána prázdná znamenají, že se cena nesleduje: volání nemají cenu.",
+        "untracked": "Cena se nesleduje",
+        "untrackedHint": "Pro virtuální modely bez zveřejněné ceny (například aliasy OmniRoute). Není to totéž co zdarma (0).",
+        "untrackedLimits": "Volání tohoto modelu nemají cenu a nezapočítávají se do nákladových limitů. Limity tokenů a požadavků platí dál."
       },
       "tiers": {
         "title": "Pokročilé — Cenové úrovně",
@@ -2764,7 +2766,9 @@
           "profile": "Profil",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Nesleduje se",
+      "untrackedHint": "Cena se nesleduje: volání nemají cenu a nezapočítávají se do nákladových limitů. Nejde o model zdarma (0)."
     }
   },
   "experiments": {

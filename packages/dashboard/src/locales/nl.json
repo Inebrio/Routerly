@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "De modelidentificatie die naar het upstream API-eindpunt wordt verzonden.",
         "modelPreset": "Modelvoorinstelling",
         "customModelOption": "- aangepaste modelnaam -",
-        "customModelPlaceholder": "bijv. mijn-fijnafgesteld-model",
-        "upstreamPriceNote": "Modellen zonder gepubliceerde prijs (zoals aliassen) kunnen worden geregistreerd met prijs 0: de kosten worden dan niet bijgehouden."
+        "customModelPlaceholder": "bijv. mijn-fijnafgesteld-model"
       },
       "connection": {
         "title": "Verbindingsgegevens",
@@ -2509,7 +2508,10 @@
         "timeout": "Time-out",
         "timeoutHint": "(ms, optioneel — standaard 60000)",
         "notSet": "Niet ingesteld",
-        "decisionHint": "De prijs van deze provider is niet gepubliceerd, dus zijn de velden optioneel. Laat leeg, er worden geen kosten aan de oproepen toegerekend (opgeslagen als 0, geen echte prijs)."
+        "decisionHint": "De prijs van deze provider is niet gepubliceerd, dus de velden zijn optioneel. Leeg gelaten wordt de prijs niet bijgehouden: de aanroepen krijgen geen prijs.",
+        "untracked": "Prijs niet bijgehouden",
+        "untrackedHint": "Voor virtuele modellen zonder gepubliceerde prijs (bijvoorbeeld de OmniRoute-aliassen). Niet hetzelfde als gratis (0).",
+        "untrackedLimits": "Aanroepen van dit model krijgen geen prijs en tellen niet mee in kostenlimieten. Token- en verzoeklimieten blijven gelden."
       },
       "tiers": {
         "title": "Geavanceerd - Prijstrappen",
@@ -2764,7 +2766,9 @@
           "profile": "Profiel",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Niet bijgehouden",
+      "untrackedHint": "Prijs niet bijgehouden: de aanroepen krijgen geen prijs en tellen niet mee in kostenlimieten. Dit is geen gratis model (0)."
     }
   },
   "experiments": {

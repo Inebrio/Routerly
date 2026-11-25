@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "업스트림 API 엔드포인트로 전송되는 모델 식별자.",
         "modelPreset": "모델 프리셋",
         "customModelOption": "— 사용자 정의 모델 이름 —",
-        "customModelPlaceholder": "예: my-fine-tuned-model",
-        "upstreamPriceNote": "출시 가격이 없는 모델(예: 별칭)은 가격 0으로 등록할 수 있습니다. 이 경우 비용은 추적되지 않습니다."
+        "customModelPlaceholder": "예: my-fine-tuned-model"
       },
       "connection": {
         "title": "연결 세부 사항",
@@ -2509,7 +2508,10 @@
         "timeout": "타임아웃",
         "timeoutHint": "(ms, 선택 사항 — 기본값 60000)",
         "notSet": "설정 안 함",
-        "decisionHint": "이 공급자의 가격이 공개되지 않아 필드는 선택 사항입니다. 비워두면 호출 비용이 할당되지 않습니다(0으로 저장하며 실제 가격이 아님)."
+        "decisionHint": "이 제공자의 가격은 공개되어 있지 않으므로 입력란은 선택 사항입니다. 비워 두면 가격을 추적하지 않으며 호출에 가격이 매겨지지 않습니다.",
+        "untracked": "가격 추적 안 함",
+        "untrackedHint": "공개된 가격이 없는 가상 모델(예: OmniRoute 별칭)용입니다. 무료(0)와는 다릅니다.",
+        "untrackedLimits": "이 모델에 대한 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 토큰 및 요청 한도는 계속 적용됩니다."
       },
       "tiers": {
         "title": "고급 — 가격 책정 계층",
@@ -2764,7 +2766,9 @@
           "profile": "프로필",
           "experiment": "실험"
         }
-      }
+      },
+      "untracked": "추적 안 함",
+      "untrackedHint": "가격을 추적하지 않습니다. 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 무료 모델(0)이 아닙니다."
     }
   },
   "experiments": {

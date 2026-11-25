@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "Định danh mô hình được gửi đến điểm cuối API thượng nguồn.",
         "modelPreset": "Cài sẵn mô hình",
         "customModelOption": "— tên mô hình tùy chỉnh —",
-        "customModelPlaceholder": "ví dụ: my-fine-tuned-model",
-        "upstreamPriceNote": "Các mô hình không có giá công bố (chẳng hạn như bí danh) có thể được đăng ký với giá 0: chi phí của chúng sau đó sẽ không được theo dõi."
+        "customModelPlaceholder": "ví dụ: my-fine-tuned-model"
       },
       "connection": {
         "title": "Chi tiết kết nối",
@@ -2509,7 +2508,10 @@
         "timeout": "Thời gian chờ",
         "timeoutHint": "(ms, tùy chọn — mặc định 60000)",
         "notSet": "Chưa đặt",
-        "decisionHint": "Giá của nhà cung cấp này không được công bố, do đó các trường này là tùy chọn. Nếu để trống, sẽ không tính chi phí cho các cuộc gọi của nó (được lưu là 0, không phải giá thực)."
+        "decisionHint": "Giá của nhà cung cấp này không được công bố nên các trường là tùy chọn. Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
+        "untracked": "Không theo dõi giá",
+        "untrackedHint": "Dành cho mô hình ảo không có giá công bố (ví dụ các bí danh của OmniRoute). Không giống với miễn phí (0).",
+        "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng."
       },
       "tiers": {
         "title": "Nâng cao - Tầng định giá",
@@ -2764,7 +2766,9 @@
           "profile": "Hồ sơ",
           "experiment": "Thử nghiệm"
         }
-      }
+      },
+      "untracked": "Không theo dõi",
+      "untrackedHint": "Giá không được theo dõi: các lệnh gọi không có giá và không được tính vào giới hạn chi phí. Đây không phải mô hình miễn phí (0)."
     }
   },
   "experiments": {

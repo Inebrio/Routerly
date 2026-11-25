@@ -248,7 +248,7 @@ function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: Cal
       model: model.id,
       inputTokens,
       outputTokens,
-      ...(response.usage ? { costUsd: calculateCost(inputTokens, outputTokens, model) } : {}),
+      ...(response.usage ? (c => (c === null ? {} : { costUsd: c }))(calculateCost(inputTokens, outputTokens, model)) : {}),
     };
   };
 }

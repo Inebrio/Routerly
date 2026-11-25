@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "Yuxarı axın API endpoint-inə göndərilən model identifikatoru.",
         "modelPreset": "Model Şablonu",
         "customModelOption": "— xüsusi model adı —",
-        "customModelPlaceholder": "məs. my-fine-tuned-model",
-        "upstreamPriceNote": "Qiyməti dərc olunmamış modellər (məsələn, ləqəblər) 0 qiymətlə qeydiyyata alına bilər: onların xərci izlənilmir."
+        "customModelPlaceholder": "məs. my-fine-tuned-model"
       },
       "connection": {
         "title": "Bağlantı detalları",
@@ -2509,7 +2508,10 @@
         "timeout": "Zaman Aşımı",
         "timeoutHint": "(ms, optional — varsayılan 60000)",
         "notSet": "Təyin edilməyib",
-        "decisionHint": "Bu təminatçının qiyməti dərc olunmayıb, ona görə sahələr seçimlidir. Boş saxlanarsa, zənglərinə heç bir xərc aid edilmir (0 kimi saxlanılır, əsl qiymət deyil)."
+        "decisionHint": "Bu provayderin qiyməti dərc olunmayıb, buna görə sahələr ixtiyaridir. Boş qalsa, qiymət izlənmir: çağırışların qiyməti olmur.",
+        "untracked": "Qiymət izlənmir",
+        "untrackedHint": "Dərc olunmuş qiyməti olmayan virtual modellər üçün (məsələn, OmniRoute ləqəbləri). Pulsuz (0) ilə eyni deyil.",
+        "untrackedLimits": "Bu modelə çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Token və sorğu limitləri yenə də qüvvədədir."
       },
       "tiers": {
         "title": "Əlavə — Qiymət pillələri",
@@ -2764,7 +2766,9 @@
           "profile": "Profil",
           "experiment": "Eksperiment"
         }
-      }
+      },
+      "untracked": "İzlənmir",
+      "untrackedHint": "Qiymət izlənmir: çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Bu pulsuz model (0) deyil."
     }
   },
   "experiments": {

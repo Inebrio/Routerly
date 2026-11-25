@@ -294,7 +294,8 @@ export interface Model {
   /** Present when the model is bound to a connection (shared or dedicated). */
   connectionId?: string;
   upstreamModelId?: string;
-  cost: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
+  /** Absent = price not tracked (ROUT-547): not 0 (free). */
+  cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
   contextWindow?: number;
   timeout?: number;
   limits?: Limit[];
@@ -340,7 +341,8 @@ export interface CatalogEntry {
   provider: string;
   name: string;
   contextWindow: number;
-  pricing: { inputPer1kTokens: number; outputPer1kTokens: number };
+  /** Null = the catalog publishes no price (not tracked, not free). */
+  pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
   local?: boolean;
   embedding?: boolean;
   decision?: boolean;
@@ -393,7 +395,9 @@ export const createModel = (data: {
   /** Bind to an existing (preconfigured) connection instead of submitting endpoint/apiKey. */
   connectionId?: string;
   cloneFrom?: string; upstreamModelId?: string;
-  inputPerMillion: number; outputPerMillion: number;
+  /** `cost: null` = price not tracked (then no price field); otherwise input and output together. */
+  cost?: null;
+  inputPerMillion?: number; outputPerMillion?: number;
   cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
@@ -409,7 +413,8 @@ export const updateModel = (id: string, data: {
   /** Bind to an existing (preconfigured) connection instead of submitting endpoint/apiKey. */
   connectionId?: string;
   upstreamModelId?: string;
-  inputPerMillion: number; outputPerMillion: number;
+  cost?: null;
+  inputPerMillion?: number; outputPerMillion?: number;
   /** null removes the stored price (omitted keeps it) */
   cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
@@ -1321,7 +1326,7 @@ export interface Instance {
   id: string;
   connectionId: string;
   upstreamModelId: string;
-  cost: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
+  cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
   contextWindow: number;
   limits?: Limit[];
   capabilities?: ModelCapabilities;
@@ -1329,7 +1334,7 @@ export interface Instance {
 
 export const getInstances = () => request<Instance[]>('/instances');
 export const createInstance = (data: {
-  connectionId: string; upstreamModelId: string; cost: Instance['cost']; contextWindow: number;
+  connectionId: string; upstreamModelId: string; cost?: Instance['cost']; contextWindow: number;
   limits?: Limit[]; capabilities?: ModelCapabilities;
 }) => request<Instance>('/instances', { method: 'POST', body: JSON.stringify(data) });
 export const updateInstance = (id: string, data: Partial<{

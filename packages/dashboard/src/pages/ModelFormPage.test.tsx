@@ -1555,6 +1555,31 @@ describe('ModelFormPage — save create', () => {
 // ── Save (edit) ────────────────────────────────────────────────────────────────
 
 describe('ModelFormPage — save edit', () => {
+  it('ROUT-547: a model with no stored cost shows the switch on, no price fields, and saves cost: null', async () => {
+    const user = userEvent.setup();
+    const { cost: _c, ...noCost } = makeModel({ id: 'omniroute/auto', provider: 'omniroute' });
+    mockGetModels.mockResolvedValue([noCost]);
+    renderPage('/dashboard/models/omniroute%2Fauto');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    const sw = screen.getByRole('switch', { name: /Price not tracked/ }) as HTMLInputElement;
+    expect(sw.checked).toBe(true);
+    expect(screen.queryByText(/Input \/ 1M/)).toBeNull();
+    expect(screen.getByText(/do not count in cost limits/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
+    const body = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
+    expect(body.cost).toBeNull();
+    expect(body.inputPerMillion).toBeUndefined();
+  });
+
+  it('ROUT-547: a priced model (even at 0) has the switch off and keeps its price fields', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'llama', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } })]);
+    renderPage('/dashboard/models/llama');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy());
+    expect((screen.getByRole('switch', { name: /Price not tracked/ }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getAllByRole('spinbutton').length).toBeGreaterThan(1);
+  });
+
   it('ROUT-791: cache price emptied on a model that had one is sent as null', async () => {
     const user = userEvent.setup();
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);

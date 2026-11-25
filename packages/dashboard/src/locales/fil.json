@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "Ang model identifier na ipinapadala sa upstream API endpoint.",
         "modelPreset": "Preset ng Modelo",
         "customModelOption": "— custom na pangalan ng model —",
-        "customModelPlaceholder": "hal. my-fine-tuned-model",
-        "upstreamPriceNote": "Ang mga modelong walang inilathalang presyo (tulad ng mga alias) ay maaaring irehistro gamit ang presyong 0: hindi naitala ang kanilang gastos."
+        "customModelPlaceholder": "hal. my-fine-tuned-model"
       },
       "connection": {
         "title": "Mga detalye ng koneksyon",
@@ -2509,7 +2508,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opsyonal — default 60000)",
         "notSet": "Hindi nakatakda",
-        "decisionHint": "Hindi inilathala ang presyo ng provider na ito kaya opsyonal ang mga patlang. Kapag walang laman, walang gastos ang itinalaga sa mga tawag (itatabi bilang 0, hindi totoong presyo)."
+        "decisionHint": "Hindi nailathala ang presyo ng provider na ito, kaya opsyonal ang mga field. Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
+        "untracked": "Hindi sinusubaybayan ang presyo",
+        "untrackedHint": "Para sa mga virtual na modelo na walang nailathalang presyo (halimbawa, ang mga alias ng OmniRoute). Hindi ito katumbas ng libre (0).",
+        "untrackedLimits": "Walang presyo ang mga tawag sa modelong ito at hindi ito binibilang sa mga limitasyon sa gastos. Nalalapat pa rin ang mga limitasyon sa token at request."
       },
       "tiers": {
         "title": "Advanced — Mga tier ng presyo",
@@ -2764,7 +2766,9 @@
           "profile": "Profile",
           "experiment": "Eksperimento"
         }
-      }
+      },
+      "untracked": "Hindi sinusubaybayan",
+      "untrackedHint": "Hindi sinusubaybayan ang presyo: walang presyo ang mga tawag at hindi binibilang sa mga limitasyon sa gastos. Hindi ito libreng modelo (0)."
     }
   },
   "experiments": {

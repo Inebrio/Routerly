@@ -501,11 +501,16 @@ describe('CatalogFetcher', () => {
       expect((await fetcher.get('0.2.0'))['typesafe']?.endpoint).toBe('https://r/v1');
     });
 
-    it('lists the built-in omniroute entry: default endpoint, no priced models; remote prevails (ROUT-616)', async () => {
+    it('lists the built-in omniroute entry: default endpoint, the routing aliases without a price; remote prevails (ROUT-616, ROUT-547)', async () => {
       mockFetch({ 'providers.json': { ok: true, body: CATALOG } });
       let fetcher = await freshFetcher();
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
-      expect((await fetcher.get('0.2.0'))['omniroute']).toEqual({ endpoint: 'http://localhost:20128/v1', models: [] });
+      const omni = (await fetcher.get('0.2.0'))['omniroute']!;
+      expect(omni.endpoint).toBe('http://localhost:20128/v1');
+      expect(omni.models.map(m => m.id)).toEqual(expect.arrayContaining(['auto', 'auto/best-coding', 'auto/pro-reasoning']));
+      expect(omni.models).toHaveLength(12);
+      // price not published: absent, never 0
+      expect(omni.models.every(m => m.input === undefined && m.output === undefined)).toBe(true);
 
       mockFetch({ 'providers.json': { ok: true, body: JSON.stringify({ omniroute: { endpoint: 'https://r/v1', models: [] } }) } });
       fetcher = await freshFetcher();

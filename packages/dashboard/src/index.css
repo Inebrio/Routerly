@@ -571,6 +571,7 @@ td .badge {
 .badge-anthropic{ background: rgba(239,68,68,0.08); color: #DC2626; border: 1px solid rgba(239,68,68,0.2); }
 .badge-gemini   { background: rgba(66,133,244,0.15); color: #4285f4; border: 1px solid rgba(66,133,244,0.2); }
 .badge-ollama   { background: rgba(139,92,246,0.08); color: #7C3AED; border: 1px solid rgba(139,92,246,0.2); }
+.badge-omniroute { background: rgba(216,69,90,0.08); color: #C93D4E; border: 1px solid rgba(216,69,90,0.22); }
 .badge-custom   { background: rgba(167,139,250,0.12); color: #a78bfa; border: 1px solid rgba(167,139,250,0.2); }
 .badge-success  { background: rgba(16,185,129,0.08); color: #059669; border: 1px solid rgba(16,185,129,0.15); }
 .badge-error    { background: rgba(239,68,68,0.08); color: #DC2626; border: 1px solid rgba(239,68,68,0.15); }
@@ -1060,6 +1061,9 @@ td .badge {
 }
 
 .provider-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);

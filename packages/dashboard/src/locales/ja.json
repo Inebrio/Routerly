@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "アップストリームAPIエンドポイントに送信されるモデル識別子。",
         "modelPreset": "モデルプリセット",
         "customModelOption": "— カスタムモデル名 —",
-        "customModelPlaceholder": "例えば my-fine-tuned-model",
-        "upstreamPriceNote": "価格が公開されていないモデル（別名など）は価格0で登録可能です。その場合、コストは追跡されません。"
+        "customModelPlaceholder": "例えば my-fine-tuned-model"
       },
       "connection": {
         "title": "接続詳細",
@@ -2509,7 +2508,10 @@
         "timeout": "タイムアウト",
         "timeoutHint": "(ミリ秒、任意 — デフォルト60000)",
         "notSet": "未設定",
-        "decisionHint": "このプロバイダーの価格は公開されていないため、入力は任意です。空欄の場合、呼び出しにコストは割り当てられません（0として保存され、実際の価格ではありません）。"
+        "decisionHint": "このプロバイダーの価格は公開されていないため、入力は任意です。空のままにすると価格は追跡されず、呼び出しに価格は付きません。",
+        "untracked": "価格を追跡しない",
+        "untrackedHint": "公開価格のない仮想モデル(たとえば OmniRoute のエイリアス)向けです。無料(0)とは異なります。",
+        "untrackedLimits": "このモデルへの呼び出しには価格が付かず、コスト上限にも数えられません。トークンとリクエストの上限は引き続き適用されます。"
       },
       "tiers": {
         "title": "詳細 — 価格階層",
@@ -2764,7 +2766,9 @@
           "profile": "プロファイル",
           "experiment": "実験"
         }
-      }
+      },
+      "untracked": "追跡なし",
+      "untrackedHint": "価格を追跡しません。呼び出しには価格が付かず、コスト上限にも数えられません。無料モデル(0)ではありません。"
     }
   },
   "experiments": {

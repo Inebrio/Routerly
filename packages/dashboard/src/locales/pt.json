@@ -2428,8 +2428,7 @@
         "upstreamModelDesc": "O identificador do modelo enviado para o ponto final da API ascendente.",
         "modelPreset": "Predefinição de Modelo",
         "customModelOption": "— nome de modelo personalizado —",
-        "customModelPlaceholder": "ex. meu-modelo-afinado",
-        "upstreamPriceNote": "Modelos sem preço publicado (como alias) podem ser registados com preço 0: o seu custo não é então rastreado."
+        "customModelPlaceholder": "ex. meu-modelo-afinado"
       },
       "connection": {
         "title": "Detalhes da ligação",
@@ -2509,7 +2508,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opcional — padrão 60000)",
         "notSet": "Não definido",
-        "decisionHint": "O preço deste fornecedor não é publicado, pelo que os campos são opcionais. Se deixados vazios, não é atribuído nenhum custo às suas chamadas (armazenado como 0, não um preço real)."
+        "decisionHint": "O preço deste fornecedor não está publicado, por isso os campos são opcionais. Se ficarem vazios, o preço não é monitorizado: as suas chamadas não têm preço.",
+        "untracked": "Preço não monitorizado",
+        "untrackedHint": "Para modelos virtuais sem preço publicado (por exemplo, os aliases do OmniRoute). Não equivale a gratuito (0).",
+        "untrackedLimits": "As chamadas a este modelo não têm preço e não contam nos limites de custo. Os limites de tokens e de pedidos continuam a aplicar-se."
       },
       "tiers": {
         "title": "Avançado — Escalões de preços",
@@ -2764,7 +2766,9 @@
           "profile": "Perfil",
           "experiment": "Experiência"
         }
-      }
+      },
+      "untracked": "Não monitorizado",
+      "untrackedHint": "Preço não monitorizado: as chamadas não têm preço e não contam nos limites de custo. Não é um modelo gratuito (0)."
     }
   },
   "experiments": {
