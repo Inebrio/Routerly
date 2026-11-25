@@ -327,3 +327,13 @@ describe('RouterLayout — rewrite tab (ROUT-562)', () => {
     }
   });
 });
+
+describe('RouterLayout — Connect tab position (ROUT-883)', () => {
+  it('is the last tab, after Users', async () => {
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+    const hrefs = screen.getAllByRole('tab').map(tab => tab.getAttribute('href'));
+    expect(hrefs[hrefs.length - 1]).toBe('/dashboard/routers/proj-1/connect');
+    expect(hrefs[hrefs.length - 2]).toBe('/dashboard/routers/proj-1/users');
+  });
+});
