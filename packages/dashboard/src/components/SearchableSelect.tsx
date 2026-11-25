@@ -92,7 +92,7 @@ export function SearchableSelect({
           opacity: disabled ? 0.6 : 1,
         }}
       >
-        <span style={{ color: selected ? 'var(--text-primary)' : 'var(--text-muted)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span style={{ color: selected ? 'var(--text-primary)' : 'var(--text-muted)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={selected?.label}>
           {selected ? selected.label : (placeholder ?? t('common.select'))}
         </span>
         {clearable && selected && !disabled && (

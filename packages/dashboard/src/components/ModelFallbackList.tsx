@@ -48,7 +48,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
               onChange={val => onChange(ids.map((x, j) => (j === i ? val : x)))}
               placeholder={t('common.routingPolicies.selectModel')}
               disabled={!!disabled}
-              style={{ flex: 1 }}
+              style={{ flex: 1, minWidth: 0 }}
             />
             {/* Fixed slot on every row, so the selectors line up whether or not the badge is there. */}
             <span className="model-fallback-badge"><span className="badge" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{i === 0 && !reservesOnly ? t('common.modelFallback.primary') : t('common.modelFallback.reserveLabel', { n: reservesOnly ? i + 1 : i })}</span></span>

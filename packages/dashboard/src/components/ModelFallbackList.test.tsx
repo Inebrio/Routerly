@@ -21,6 +21,12 @@ describe('ModelFallbackList', () => {
     expect(container.querySelector('.sortable-list.compact')).not.toBeNull();
     expect(container.querySelectorAll('.model-fallback-badge')).toHaveLength(2);
   });
+  it('a long model name shrinks the selector (minWidth 0) and shows in full on hover', () => {
+    const long = 'typesafe/TypeSafe AI – modelli decisionali/jev-latest';
+    const { container } = render(<ModelFallbackList ids={[long]} onChange={vi.fn()} options={[{ value: long, label: long }]} ariaLabel="Models" />);
+    expect((container.querySelector('[role="combobox"]')!.parentElement as HTMLElement).style.minWidth).toBe('0');
+    expect(screen.getByTitle(long)).toBeInTheDocument();
+  });
   it('labels every row: main, then reserve 1, reserve 2; the add button is the shared dashed one', () => {
     setup(['a', 'b', 'c']);
     expect(screen.getByText('main')).toBeInTheDocument();
