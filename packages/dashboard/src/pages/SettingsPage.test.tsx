@@ -2502,9 +2502,9 @@ describe('SettingsPage', () => {
     expect(screen.getByTestId('general-outlet')).toBeTruthy();
   });
 
-  it('tab links are NavLinks (rendered as anchor tags)', () => {
+  it('tabs are SectionTabs links with role tab', () => {
     renderPage();
-    const links = screen.getAllByRole('link');
+    const links = screen.getAllByRole('tab');
     const tabLabels = links.map(l => l.textContent);
     expect(tabLabels).toContain('General');
     expect(tabLabels).toContain('About');

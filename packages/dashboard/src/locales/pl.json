@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "połączenie",
-          "routing": "routing",
-          "recipients": "odbiorcy"
+          "connection": "Połączenie",
+          "routing": "Routing",
+          "recipients": "Odbiorcy"
         },
         "sections": {
           "channelSettings": "Ustawienia kanału",
@@ -2473,31 +2473,40 @@
         "legendNo": "żądania wymagające tego pomijają ten model",
         "items": {
           "tools": {
-            "label": "Wywołania narzędzi"
+            "label": "Wywołania narzędzi",
+            "hint": "Wywołania funkcji i narzędzi"
           },
           "thinking": {
-            "label": "Rozumowanie"
+            "label": "Rozumowanie",
+            "hint": "Rozszerzone dane wyjściowe rozumowania"
           },
           "vision": {
-            "label": "Wizja"
+            "label": "Wizja",
+            "hint": "Wejścia obrazowe"
           },
           "json": {
-            "label": "Wyjście JSON"
+            "label": "Wyjście JSON",
+            "hint": "Ustrukturyzowane odpowiedzi JSON"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Osadzenia wektorowe zamiast czatu"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Strumieniowanie tokenów"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Wejścia i wyjścia audio"
           },
           "reasoningEffort": {
-            "label": "Wysiłek rozumowania"
+            "label": "Wysiłek rozumowania",
+            "hint": "Akceptuje ustawienie wysiłku rozumowania"
           },
           "verbosity": {
-            "label": "Szczegółowość"
+            "label": "Szczegółowość",
+            "hint": "Akceptuje ustawienie szczegółowości"
           }
         }
       },
@@ -2579,7 +2588,9 @@
         "allProviders": "Wszyscy dostawcy",
         "allConnections": "Wszystkie połączenia",
         "searchPlaceholder": "Filtruj modele…",
-        "allStatuses": "Wszystkie statusy"
+        "allStatuses": "Wszystkie statusy",
+        "allCapabilities": "Wszystkie możliwości",
+        "undeclaredCapabilities": "Niezadeklarowane możliwości"
       },
       "discover": "Odkryj",
       "addModel": "Dodaj model",

@@ -208,17 +208,16 @@ afterEach(() => { vi.clearAllMocks(); denied.length = 0; });
 
 // ── Prefill from discovery ─────────────────────────────────────────────────────
 
-// ROUT-836: capabilities are two multi-selects (Yes / No); not declared = in neither.
-const capBox = (v: 'Yes' | 'No') => screen.getByRole('button', { name: v });
-const capState = (cap: string): 'Yes' | 'No' | 'Not declared' =>
-  within(capBox('Yes')).queryByText(cap) ? 'Yes' : within(capBox('No')).queryByText(cap) ? 'No' : 'Not declared';
-async function capSet(user: ReturnType<typeof userEvent.setup>, cap: string, v: 'Yes' | 'No') {
-  await user.click(capBox(v));
-  await user.click(await screen.findByRole('option', { name: cap }));
-  fireEvent.mouseDown(document.body);
+// ROUT-836: one row per capability with a three-state control (Not declared / Yes / No).
+type CapState = 'Yes' | 'No' | 'Not declared';
+const capGroup = (cap: string) => screen.getByRole('radiogroup', { name: cap });
+const capState = (cap: string): CapState =>
+  (within(capGroup(cap)).getAllByRole('radio').find(r => r.getAttribute('aria-checked') === 'true')?.textContent ?? '') as CapState;
+async function capSet(user: ReturnType<typeof userEvent.setup>, cap: string, v: CapState) {
+  await user.click(within(capGroup(cap)).getByRole('radio', { name: v }));
 }
 async function capClear(user: ReturnType<typeof userEvent.setup>, cap: string) {
-  await user.click(screen.getByRole('button', { name: `Remove ${cap}` }));
+  await capSet(user, cap, 'Not declared');
 }
 
 describe('ModelFormPage — decision provider (ROUT-244)', () => {
@@ -1353,7 +1352,7 @@ describe('ModelFormPage — save create', () => {
     expect(payload.capabilities).toEqual({ reasoningEffort: true, verbosity: false });
   });
 
-  it('moving a capability from Yes to No removes it from Yes (ROUT-836)', async () => {
+  it('switching a capability from Yes to No keeps exactly one state (ROUT-836)', async () => {
     const user = userEvent.setup();
     renderPage('/dashboard/models/new');
     await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
@@ -1361,7 +1360,7 @@ describe('ModelFormPage — save create', () => {
     expect(capState('Vision')).toBe('Yes');
     await capSet(user, 'Vision', 'No');
     expect(capState('Vision')).toBe('No');
-    expect(within(capBox('Yes')).queryByText('Vision')).toBeNull();
+    expect(within(capGroup('Vision')).getAllByRole('radio', { checked: true })).toHaveLength(1);
   });
 
   it('sends every declared capability, including an explicit No', async () => {
@@ -1951,7 +1950,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
       id: 'openai/gpt-5.2', provider: 'openai', capabilities: { vision: true },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await screen.findByRole('button', { name: 'Remove Vision' });
+    await screen.findByRole('radiogroup', { name: 'Vision' });
     expect(capState('Vision')).toBe('Yes');
     await capClear(user, 'Vision');
     await user.click(screen.getByRole('button', { name: /Save Changes/ }));
@@ -1963,9 +1962,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
   it('ROUT-413: a model whose API capabilities are null opens with every capability "not declared"', async () => {
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', provider: 'openai', capabilities: null })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await screen.findByRole('button', { name: 'Yes' });
+    await screen.findByRole('radiogroup', { name: 'Vision' });
     expect(capState('Vision')).toBe('Not declared');
-    expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
+    expect(screen.queryAllByRole('radio', { checked: true }).every(r => r.textContent === 'Not declared')).toBe(true);
   });
 
   it('shows the catalog source of a capability, or that it is not declared', async () => {
@@ -1975,10 +1974,10 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    const link = await screen.findByRole('link', { name: 'docs.example' });
+    const link = await screen.findByRole('link', { name: 'Source: docs.example' });
     expect(link.getAttribute('href')).toBe('https://docs.example/tools');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(screen.getAllByText('Source not declared')).toHaveLength(1);
+    expect(screen.getAllByTitle('Source not declared')).toHaveLength(1);
   });
 
   it('never renders a non-http(s) capability source as a link', async () => {
@@ -1988,7 +1987,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { vision: 'javascript:alert(1)' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await screen.findByText('Source not declared');
+    await screen.findByTitle('Source not declared');
     expect(screen.queryAllByRole('link').some(a => a.getAttribute('href')?.startsWith('javascript:'))).toBe(false);
   });
 
@@ -1999,8 +1998,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { vision: 'https://docs.example/v' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await screen.findByRole('button', { name: 'Yes' });
+    await screen.findByRole('radiogroup', { name: 'Vision' });
     expect(screen.getByText(/Catalog:/).textContent).toContain('Yes');
+    expect(screen.getAllByText(/Catalog:/)).toHaveLength(1);
     expect(document.body.textContent).not.toContain('{"vision"');
   });
 
@@ -2011,9 +2011,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await screen.findByRole('button', { name: 'Remove Tool calling' });
+    await screen.findByRole('radiogroup', { name: 'Tool calling' });
     expect(capState('Tool calling')).toBe('Yes');
-    expect(screen.getByRole('link', { name: 'docs.example' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Source: docs.example' })).toBeTruthy();
     expect(screen.getByText('Override')).toBeTruthy();
   });
 
@@ -2404,7 +2404,7 @@ describe('ModelFormPage — FieldBadge', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/Catalog:/)).toBeTruthy();
+      expect(screen.getAllByText(/Catalog:/).length).toBeGreaterThan(0);
       expect(document.body.textContent).not.toContain('{"embedding"');
     });
   });

@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "forbindelse",
-          "routing": "ruting",
-          "recipients": "mottakere"
+          "connection": "Forbindelse",
+          "routing": "Ruting",
+          "recipients": "Mottakere"
         },
         "sections": {
           "channelSettings": "Kanalinnstillinger",
@@ -2473,31 +2473,40 @@
         "legendNo": "forespørsler som trenger det hopper over denne modellen",
         "items": {
           "tools": {
-            "label": "Verktøykall"
+            "label": "Verktøykall",
+            "hint": "Funksjons- og verktøykall"
           },
           "thinking": {
-            "label": "Tenkning"
+            "label": "Tenkning",
+            "hint": "Utvidet resonnementsutdata"
           },
           "vision": {
-            "label": "Syn"
+            "label": "Syn",
+            "hint": "Bildeinndata"
           },
           "json": {
-            "label": "JSON-utdata"
+            "label": "JSON-utdata",
+            "hint": "Strukturerte JSON-svar"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektor-embeddings i stedet for chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token-streaming"
           },
           "audio": {
-            "label": "Lyd"
+            "label": "Lyd",
+            "hint": "Lydinndata og -utdata"
           },
           "reasoningEffort": {
-            "label": "Resonnementsinnsats"
+            "label": "Resonnementsinnsats",
+            "hint": "Godtar innstillingen for resonnementsinnsats"
           },
           "verbosity": {
-            "label": "Ordrikhet"
+            "label": "Ordrikhet",
+            "hint": "Godtar innstillingen for ordrikhet"
           }
         }
       },
@@ -2579,7 +2588,9 @@
         "allProviders": "Alle leverandører",
         "allConnections": "Alle forbindelser",
         "searchPlaceholder": "Filtrer modeller…",
-        "allStatuses": "Alle statuser"
+        "allStatuses": "Alle statuser",
+        "allCapabilities": "Alle egenskaper",
+        "undeclaredCapabilities": "Ikke-deklarerte egenskaper"
       },
       "discover": "Oppdag",
       "addModel": "Legg til modell",

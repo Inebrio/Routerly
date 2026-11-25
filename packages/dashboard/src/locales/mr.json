@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "कनेक्शन",
+          "routing": "राउटिंग",
+          "recipients": "प्राप्तकर्ते"
         },
         "sections": {
           "channelSettings": "चॅनल सेटिंग्ज",
@@ -2473,31 +2473,40 @@
         "legendNo": "ज्या विनंत्यांना हे हवे ते हे मॉडेल वगळतात",
         "items": {
           "tools": {
-            "label": "टूल कॉलिंग"
+            "label": "टूल कॉलिंग",
+            "hint": "फंक्शन आणि टूल कॉल"
           },
           "thinking": {
-            "label": "विचार"
+            "label": "विचार",
+            "hint": "विस्तारित तर्क आउटपुट"
           },
           "vision": {
-            "label": "व्हिजन"
+            "label": "व्हिजन",
+            "hint": "इमेज इनपुट"
           },
           "json": {
-            "label": "JSON आउटपुट"
+            "label": "JSON आउटपुट",
+            "hint": "संरचित JSON प्रतिसाद"
           },
           "embedding": {
-            "label": "एम्बेडिंग"
+            "label": "एम्बेडिंग",
+            "hint": "चॅटऐवजी व्हेक्टर एम्बेडिंग"
           },
           "streaming": {
-            "label": "स्ट्रीमिंग"
+            "label": "स्ट्रीमिंग",
+            "hint": "टोकन स्ट्रीमिंग"
           },
           "audio": {
-            "label": "ऑडिओ"
+            "label": "ऑडिओ",
+            "hint": "ऑडिओ इनपुट आणि आउटपुट"
           },
           "reasoningEffort": {
-            "label": "तर्क प्रयत्न"
+            "label": "तर्क प्रयत्न",
+            "hint": "तर्क प्रयत्न सेटिंग स्वीकारते"
           },
           "verbosity": {
-            "label": "शब्दबहुलता"
+            "label": "शब्दबहुलता",
+            "hint": "शब्दबहुलता सेटिंग स्वीकारते"
           }
         }
       },
@@ -2579,7 +2588,9 @@
         "allProviders": "सर्व प्रदाते",
         "allConnections": "सर्व कनेक्शन्स",
         "searchPlaceholder": "मॉडेल्स फिल्टर करा…",
-        "allStatuses": "सर्व स्थिती"
+        "allStatuses": "सर्व स्थिती",
+        "allCapabilities": "सर्व क्षमता",
+        "undeclaredCapabilities": "जाहीर न केलेल्या क्षमता"
       },
       "discover": "Discover",
       "addModel": "मॉडेल जोडा",

@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "muunganisho",
-          "routing": "njia",
-          "recipients": "wapokeaji"
+          "connection": "Muunganisho",
+          "routing": "Njia",
+          "recipients": "Wapokeaji"
         },
         "sections": {
           "channelSettings": "Mipangilio ya njia",
@@ -2473,31 +2473,40 @@
         "legendNo": "maombi yanayoihitaji huruka modeli hii",
         "items": {
           "tools": {
-            "label": "Kuita zana"
+            "label": "Kuita zana",
+            "hint": "Miito ya kazi na zana"
           },
           "thinking": {
-            "label": "Kufikiri"
+            "label": "Kufikiri",
+            "hint": "Matokeo ya hoja ya kina"
           },
           "vision": {
-            "label": "Uonaji"
+            "label": "Uonaji",
+            "hint": "Ingizo la picha"
           },
           "json": {
-            "label": "Matokeo ya JSON"
+            "label": "Matokeo ya JSON",
+            "hint": "Majibu ya JSON yaliyopangwa"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embedding za vekta badala ya gumzo"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Utiririshaji wa tokeni"
           },
           "audio": {
-            "label": "Sauti"
+            "label": "Sauti",
+            "hint": "Ingizo na matokeo ya sauti"
           },
           "reasoningEffort": {
-            "label": "Juhudi ya hoja"
+            "label": "Juhudi ya hoja",
+            "hint": "Inakubali mpangilio wa juhudi ya hoja"
           },
           "verbosity": {
-            "label": "Wingi wa maneno"
+            "label": "Wingi wa maneno",
+            "hint": "Inakubali mpangilio wa wingi wa maneno"
           }
         }
       },
@@ -2579,7 +2588,9 @@
         "allProviders": "Mtoa huduma wote",
         "allConnections": "Muunganisho wote",
         "searchPlaceholder": "Vyombo vya modeli…",
-        "allStatuses": "Hali zote"
+        "allStatuses": "Hali zote",
+        "allCapabilities": "Uwezo wote",
+        "undeclaredCapabilities": "Uwezo ambao haujatangazwa"
       },
       "discover": "Gundua",
       "addModel": "Ongeza Modeli",

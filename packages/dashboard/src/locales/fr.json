@@ -1106,9 +1106,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connexion",
-          "routing": "routage",
-          "recipients": "destinataires"
+          "connection": "Connexion",
+          "routing": "Routage",
+          "recipients": "Destinataires"
         },
         "sections": {
           "channelSettings": "Paramètres du canal",
@@ -2473,31 +2473,40 @@
         "legendNo": "les requêtes qui en ont besoin ignorent ce modèle",
         "items": {
           "tools": {
-            "label": "Appel d'outils"
+            "label": "Appel d'outils",
+            "hint": "Appels de fonctions et d'outils"
           },
           "thinking": {
-            "label": "Réflexion"
+            "label": "Réflexion",
+            "hint": "Sortie de raisonnement étendu"
           },
           "vision": {
-            "label": "Vision"
+            "label": "Vision",
+            "hint": "Entrées d'images"
           },
           "json": {
-            "label": "Sortie JSON"
+            "label": "Sortie JSON",
+            "hint": "Réponses JSON structurées"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embeddings vectoriels au lieu du chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Diffusion des tokens"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Entrées et sorties audio"
           },
           "reasoningEffort": {
-            "label": "Effort de raisonnement"
+            "label": "Effort de raisonnement",
+            "hint": "Accepte le réglage de l'effort de raisonnement"
           },
           "verbosity": {
-            "label": "Verbosité"
+            "label": "Verbosité",
+            "hint": "Accepte le réglage de verbosité"
           }
         }
       },
@@ -2579,7 +2588,9 @@
         "allProviders": "Tous les fournisseurs",
         "allConnections": "Toutes les connexions",
         "searchPlaceholder": "Filtrer les modèles...",
-        "allStatuses": "Tous les statuts"
+        "allStatuses": "Tous les statuts",
+        "allCapabilities": "Toutes les capacités",
+        "undeclaredCapabilities": "Capacités non déclarées"
       },
       "discover": "Découvrir",
       "addModel": "Ajouter un modèle",
