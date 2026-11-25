@@ -39,7 +39,7 @@ export function windowPacingConfigIssues(config: unknown): WindowPacingIssue[] {
   const c = config as Record<string, unknown>;
   const issues: WindowPacingIssue[] = [];
   for (const key of Object.keys(c)) {
-    if (key !== 'kinds' && !Object.hasOwn(WINDOW_PACING_RANGES, key)) issues.push({ path: key, code: 'unknown_key', message: `unknown setting "${key}"` });
+    if (key !== 'kinds' && !Object.prototype.hasOwnProperty.call(WINDOW_PACING_RANGES, key)) issues.push({ path: key, code: 'unknown_key', message: `unknown setting "${key}"` });
   }
   if (c.kinds !== undefined) {
     if (!Array.isArray(c.kinds) || c.kinds.length === 0) issues.push({ path: 'kinds', code: 'empty_kinds', message: 'kinds must list at least one window kind' });
