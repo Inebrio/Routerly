@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "有効なポリシー: {{n}} · {{selector}}",
         "optimizer": "有効なステップ: {{n}}",
-        "security": "ガードレール: {{rules}} · PII ポリシー: {{pii}}"
+        "security": "ガードレール: {{rules}} · PII ポリシー: {{pii}}",
+        "injection": "インジェクション検出:オン"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "バランス",
       "optimizer-aggressive": "積極的",
       "balanced": "バランス",
-      "offline": "オフライン"
+      "offline": "オフライン",
+      "security-injection": "インジェクション防御",
+      "security-pii": "PII 墨消し",
+      "security-pii-reversible": "PII マスキング(復元可能)",
+      "security-complete": "完全保護"
     },
     "form": {
       "backToProfiles": "プロファイルに戻る",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "受信リクエスト内のプロンプトインジェクションの試行をブロックします。リクエストやレスポンスの内容は変更しません。",
+      "security-pii": "リクエストとレスポンス内のメールアドレス、電話番号、カード番号、SSN、IBAN をプレースホルダーに置き換えます。",
+      "security-pii-reversible": "リクエスト内の個人データをマスクし、クライアントに返す回答で元に戻します。",
+      "security-complete": "プロンプトインジェクションのブロックに加え、リクエストとレスポンス内の個人データを墨消しします。"
     }
   },
   "connectClient": {

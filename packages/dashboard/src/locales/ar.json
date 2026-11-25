@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "السياسات النشطة: {{n}} · {{selector}}",
         "optimizer": "الخطوات النشطة: {{n}}",
-        "security": "ضوابط الأمان: {{rules}} · سياسات PII: {{pii}}"
+        "security": "ضوابط الأمان: {{rules}} · سياسات PII: {{pii}}",
+        "injection": "كشف الحقن: مفعّل"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "متوازن",
       "optimizer-aggressive": "هجومي",
       "balanced": "متوازن",
-      "offline": "غير متصل"
+      "offline": "غير متصل",
+      "security-injection": "درع الحقن",
+      "security-pii": "حجب بيانات PII",
+      "security-pii-reversible": "إخفاء بيانات PII (قابل للعكس)",
+      "security-complete": "حماية كاملة"
     },
     "form": {
       "backToProfiles": "العودة إلى الملفات التعريفية",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "يحظر محاولات حقن الموجّهات في الطلبات الواردة. لا يغيّر محتوى الطلبات أو الاستجابات.",
+      "security-pii": "يستبدل رسائل البريد الإلكتروني وأرقام الهاتف وأرقام البطاقات وأرقام الضمان الاجتماعي (SSN) وأرقام IBAN بعناصر نائبة في الطلبات والاستجابات.",
+      "security-pii-reversible": "يخفي البيانات الشخصية في الطلبات ويستعيدها في الرد المُرسَل إلى العميل.",
+      "security-complete": "حظر حقن الموجّهات مع حجب البيانات الشخصية في الطلبات والاستجابات."
     }
   },
   "connectClient": {

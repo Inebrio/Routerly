@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Активни политики: {{n}} · {{selector}}",
         "optimizer": "Активни стъпки: {{n}}",
-        "security": "Ограничения: {{rules}} · PII политики: {{pii}}"
+        "security": "Ограничения: {{rules}} · PII политики: {{pii}}",
+        "injection": "Откриване на инжекции: включено"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Сбалансирано",
       "optimizer-aggressive": "Агресивно",
       "balanced": "Сбалансирано",
-      "offline": "Офлайн"
+      "offline": "Офлайн",
+      "security-injection": "Щит срещу инжекции",
+      "security-pii": "Редактиране на PII",
+      "security-pii-reversible": "Маскиране на PII (обратимо)",
+      "security-complete": "Пълна защита"
     },
     "form": {
       "backToProfiles": "Назад към Профили",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Блокира опити за инжектиране на промпт във входящите заявки. Не променя съдържанието на заявките и отговорите.",
+      "security-pii": "Заменя имейли, телефонни номера, номера на карти, SSN и IBAN със заместители в заявките и отговорите.",
+      "security-pii-reversible": "Маскира личните данни в заявките и ги възстановява в отговора, върнат на клиента.",
+      "security-complete": "Блокиране на инжектиране на промпт плюс редактиране на личните данни в заявките и отговорите."
     }
   },
   "connectClient": {

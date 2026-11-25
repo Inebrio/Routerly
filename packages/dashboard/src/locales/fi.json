@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Aktiiviset käytännöt: {{n}} · {{selector}}",
         "optimizer": "Aktiiviset vaiheet: {{n}}",
-        "security": "Suojausrajoitukset: {{rules}} · PII-käytännöt: {{pii}}"
+        "security": "Suojausrajoitukset: {{rules}} · PII-käytännöt: {{pii}}",
+        "injection": "Injektion tunnistus: päällä"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Tasapainoinen",
       "optimizer-aggressive": "Aggressiivinen",
       "balanced": "Tasapainoinen",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injektiosuoja",
+      "security-pii": "PII-tietojen häivytys",
+      "security-pii-reversible": "PII-tietojen maskaus (palautettava)",
+      "security-complete": "Täysi suojaus"
     },
     "form": {
       "backToProfiles": "Takaisin profiileihin",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Estää prompt injection -yritykset saapuvissa pyynnöissä. Ei muuta pyyntöjen tai vastausten sisältöä.",
+      "security-pii": "Korvaa sähköpostiosoitteet, puhelinnumerot, korttinumerot, SSN-tunnukset ja IBAN-tilinumerot paikkamerkeillä pyynnöissä ja vastauksissa.",
+      "security-pii-reversible": "Maskaa henkilötiedot pyynnöissä ja palauttaa ne asiakkaalle palautettavaan vastaukseen.",
+      "security-complete": "Prompt injection -esto sekä henkilötietojen häivytys pyynnöissä ja vastauksissa."
     }
   },
   "connectClient": {

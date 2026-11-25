@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Aktive politikker: {{n}} · {{selector}}",
         "optimizer": "Aktive trin: {{n}}",
-        "security": "Sikkerhedsregler: {{rules}} · PII-politikker: {{pii}}"
+        "security": "Sikkerhedsregler: {{rules}} · PII-politikker: {{pii}}",
+        "injection": "Injektionsdetektering: til"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Balanceret",
       "optimizer-aggressive": "Aggressiv",
       "balanced": "Balanceret",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injektionsskjold",
+      "security-pii": "PII-redigering",
+      "security-pii-reversible": "PII-maskering (reversibel)",
+      "security-complete": "Komplet beskyttelse"
     },
     "form": {
       "backToProfiles": "Tilbage til profiler",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokerer forsøg på prompt injection i indgående forespørgsler. Ændrer ikke indholdet af forespørgsler eller svar.",
+      "security-pii": "Erstatter e-mails, telefonnumre, kortnumre, SSN og IBAN med pladsholdere i forespørgsler og svar.",
+      "security-pii-reversible": "Maskerer personlige data i forespørgsler og gendanner dem i svaret, der returneres til klienten.",
+      "security-complete": "Blokering af prompt injection samt redigering af personlige data i forespørgsler og svar."
     }
   },
   "connectClient": {

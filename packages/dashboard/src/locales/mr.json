@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "सक्रिय धोरणे: {{n}} · {{selector}}",
         "optimizer": "सक्रिय टप्पे: {{n}}",
-        "security": "सुरक्षा नियम: {{rules}} · PII धोरणे: {{pii}}"
+        "security": "सुरक्षा नियम: {{rules}} · PII धोरणे: {{pii}}",
+        "injection": "इंजेक्शन शोध: चालू"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "संतुलित",
       "optimizer-aggressive": "आक्रमक",
       "balanced": "संतुलित",
-      "offline": "ऑफलाइन"
+      "offline": "ऑफलाइन",
+      "security-injection": "इंजेक्शन शील्ड",
+      "security-pii": "PII रिडॅक्शन",
+      "security-pii-reversible": "PII मास्किंग (पूर्ववत करता येण्याजोगे)",
+      "security-complete": "संपूर्ण संरक्षण"
     },
     "form": {
       "backToProfiles": "प्रोफाइल्सकडे परत",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "येणाऱ्या विनंत्यांमधील प्रॉम्प्ट इंजेक्शनचे प्रयत्न रोखते. विनंत्या किंवा प्रतिसादांची सामग्री बदलत नाही.",
+      "security-pii": "विनंत्या आणि प्रतिसादांमधील ईमेल, फोन नंबर, कार्ड नंबर, SSN आणि IBAN प्लेसहोल्डरने बदलते.",
+      "security-pii-reversible": "विनंत्यांमधील वैयक्तिक डेटा मास्क करते आणि क्लायंटला परत पाठवलेल्या उत्तरात तो पुन्हा पूर्ववत करते.",
+      "security-complete": "प्रॉम्प्ट इंजेक्शन ब्लॉकिंगसह विनंत्या आणि प्रतिसादांमधील वैयक्तिक डेटाचे रिडॅक्शन."
     }
   },
   "connectClient": {

@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "已激活的策略：{{n}} · {{selector}}",
         "optimizer": "已启用的步骤：{{n}}",
-        "security": "防护措施：{{rules}} · PII 策略：{{pii}}"
+        "security": "防护措施：{{rules}} · PII 策略：{{pii}}",
+        "injection": "注入检测:已开启"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "平衡",
       "optimizer-aggressive": "激进",
       "balanced": "平衡",
-      "offline": "离线"
+      "offline": "离线",
+      "security-injection": "注入防护",
+      "security-pii": "PII 脱敏",
+      "security-pii-reversible": "PII 掩码(可还原)",
+      "security-complete": "全面防护"
     },
     "form": {
       "backToProfiles": "返回配置文件",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "拦截传入请求中的提示注入攻击。不会更改请求或响应的内容。",
+      "security-pii": "将请求和响应中的电子邮件、电话号码、银行卡号、SSN 和 IBAN 替换为占位符。",
+      "security-pii-reversible": "对请求中的个人数据进行掩码,并在返回给客户端的回答中还原。",
+      "security-complete": "拦截提示注入,并对请求和响应中的个人数据进行脱敏。"
     }
   },
   "connectClient": {

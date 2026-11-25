@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Kebijakan aktif: {{n}} · {{selector}}",
         "optimizer": "Langkah aktif: {{n}}",
-        "security": "Batasan keamanan: {{rules}} · Kebijakan PII: {{pii}}"
+        "security": "Batasan keamanan: {{rules}} · Kebijakan PII: {{pii}}",
+        "injection": "Deteksi injeksi: aktif"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Seimbang",
       "optimizer-aggressive": "Agresif",
       "balanced": "Seimbang",
-      "offline": "Luring"
+      "offline": "Luring",
+      "security-injection": "Perisai injeksi",
+      "security-pii": "Redaksi PII",
+      "security-pii-reversible": "Penyamaran PII (dapat dibalik)",
+      "security-complete": "Perlindungan lengkap"
     },
     "form": {
       "backToProfiles": "Kembali ke Profil",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Memblokir upaya prompt injection pada permintaan masuk. Tidak mengubah isi permintaan maupun respons.",
+      "security-pii": "Mengganti email, nomor telepon, nomor kartu, SSN, dan IBAN dengan placeholder pada permintaan dan respons.",
+      "security-pii-reversible": "Menyamarkan data pribadi pada permintaan dan memulihkannya dalam jawaban yang dikembalikan ke klien.",
+      "security-complete": "Pemblokiran prompt injection plus redaksi data pribadi pada permintaan dan respons."
     }
   },
   "connectClient": {

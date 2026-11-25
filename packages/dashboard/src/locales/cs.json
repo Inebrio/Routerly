@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Aktivní politiky: {{n}} · {{selector}}",
         "optimizer": "Aktivní kroky: {{n}}",
-        "security": "Ochranná pravidla: {{rules}} · Politiky PII: {{pii}}"
+        "security": "Ochranná pravidla: {{rules}} · Politiky PII: {{pii}}",
+        "injection": "Detekce injekce: zapnuto"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Vyvážené",
       "optimizer-aggressive": "Agresivní",
       "balanced": "Vyvážené",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Štít proti injekci",
+      "security-pii": "Redakce PII",
+      "security-pii-reversible": "Maskování PII (vratné)",
+      "security-complete": "Úplná ochrana"
     },
     "form": {
       "backToProfiles": "Zpět na Profily",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokuje pokusy o prompt injection v příchozích požadavcích. Nemění obsah požadavků ani odpovědí.",
+      "security-pii": "Nahrazuje e-maily, telefonní čísla, čísla karet, SSN a IBAN zástupnými symboly v požadavcích a odpovědích.",
+      "security-pii-reversible": "Maskuje osobní údaje v požadavcích a obnovuje je v odpovědi vrácené klientovi.",
+      "security-complete": "Blokování prompt injection a redakce osobních údajů v požadavcích a odpovědích."
     }
   },
   "connectClient": {

@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "فعال پالیسیاں: {{n}} · {{selector}}",
         "optimizer": "فعال اقدامات: {{n}}",
-        "security": "حفاظتی اصول: {{rules}} · PII پالیسیاں: {{pii}}"
+        "security": "حفاظتی اصول: {{rules}} · PII پالیسیاں: {{pii}}",
+        "injection": "انجیکشن کی شناخت: آن"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "متوازن",
       "optimizer-aggressive": "جارحانہ",
       "balanced": "متوازن",
-      "offline": "آف لائن"
+      "offline": "آف لائن",
+      "security-injection": "انجیکشن شیلڈ",
+      "security-pii": "PII ریڈیکشن",
+      "security-pii-reversible": "PII ماسکنگ (قابلِ واپسی)",
+      "security-complete": "مکمل تحفظ"
     },
     "form": {
       "backToProfiles": "پروفائلز پر واپس",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "آنے والی درخواستوں میں پرامپٹ انجیکشن کی کوششوں کو روکتا ہے۔ درخواستوں یا جوابات کا مواد تبدیل نہیں کرتا۔",
+      "security-pii": "درخواستوں اور جوابات میں ای میلز، فون نمبرز، کارڈ نمبرز، SSN اور IBAN کو پلیس ہولڈرز سے بدل دیتا ہے۔",
+      "security-pii-reversible": "درخواستوں میں ذاتی ڈیٹا کو ماسک کرتا ہے اور کلائنٹ کو لوٹائے گئے جواب میں اسے بحال کر دیتا ہے۔",
+      "security-complete": "پرامپٹ انجیکشن کی روک تھام کے ساتھ درخواستوں اور جوابات میں ذاتی ڈیٹا کی ریڈیکشن۔"
     }
   },
   "connectClient": {

@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Policy attive: {{n}} · {{selector}}",
         "optimizer": "Passi attivi: {{n}}",
-        "security": "Guardrail: {{rules}} · Policy PII: {{pii}}"
+        "security": "Guardrail: {{rules}} · Policy PII: {{pii}}",
+        "injection": "Rilevamento injection: attivo"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Bilanciato",
       "optimizer-aggressive": "Aggressivo",
       "balanced": "Bilanciato",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Scudo anti-injection",
+      "security-pii": "Oscuramento dati personali",
+      "security-pii-reversible": "Mascheramento dati personali (reversibile)",
+      "security-complete": "Protezione completa"
     },
     "form": {
       "backToProfiles": "Torna ai profili",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blocca i tentativi di prompt injection nelle richieste in ingresso. Non modifica il contenuto di richieste e risposte.",
+      "security-pii": "Sostituisce email, numeri di telefono, numeri di carta, codici fiscali SSN e IBAN con segnaposto in richieste e risposte.",
+      "security-pii-reversible": "Maschera i dati personali nella richiesta e li ripristina nella risposta restituita al client.",
+      "security-complete": "Blocco della prompt injection più oscuramento dei dati personali in richieste e risposte."
     }
   },
   "connectClient": {

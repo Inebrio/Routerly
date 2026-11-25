@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Active policies: {{n}} · {{selector}}",
         "optimizer": "Active steps: {{n}}",
-        "security": "Guardrails: {{rules}} · PII policies: {{pii}}"
+        "security": "Guardrails: {{rules}} · PII policies: {{pii}}",
+        "injection": "Injection detection: on"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Balanced",
       "optimizer-aggressive": "Aggressive",
       "balanced": "Balanced",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injection shield",
+      "security-pii": "PII redaction",
+      "security-pii-reversible": "PII masking (reversible)",
+      "security-complete": "Complete protection"
     },
     "form": {
       "backToProfiles": "Back to Profiles",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blocks prompt-injection attempts in incoming requests. Does not change the content of requests or responses.",
+      "security-pii": "Replaces emails, phone numbers, card numbers, SSNs and IBANs with placeholders in requests and responses.",
+      "security-pii-reversible": "Masks personal data in requests and restores it in the answer returned to the client.",
+      "security-complete": "Prompt-injection blocking plus redaction of personal data in requests and responses."
     }
   },
   "connectClient": {

@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Aktív szabályzatok: {{n}} · {{selector}}",
         "optimizer": "Aktív lépések: {{n}}",
-        "security": "Védőkorlátok: {{rules}} · PII szabályzatok: {{pii}}"
+        "security": "Védőkorlátok: {{rules}} · PII szabályzatok: {{pii}}",
+        "injection": "Injekcióészlelés: be"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Kiegyensúlyozott",
       "optimizer-aggressive": "Aggresszív",
       "balanced": "Kiegyensúlyozott",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injekció elleni védelem",
+      "security-pii": "PII-kitakarás",
+      "security-pii-reversible": "PII-maszkolás (visszafordítható)",
+      "security-complete": "Teljes védelem"
     },
     "form": {
       "backToProfiles": "Vissza az Profilokhoz",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokkolja a prompt injection kísérleteket a bejövő kérésekben. Nem módosítja a kérések és válaszok tartalmát.",
+      "security-pii": "Az e-mail-címeket, telefonszámokat, kártyaszámokat, SSN-eket és IBAN-okat helyőrzőkre cseréli a kérésekben és válaszokban.",
+      "security-pii-reversible": "Maszkolja a személyes adatokat a kérésekben, és visszaállítja őket az ügyfélnek visszaküldött válaszban.",
+      "security-complete": "Prompt injection blokkolása, valamint a személyes adatok kitakarása a kérésekben és válaszokban."
     }
   },
   "connectClient": {

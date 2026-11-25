@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "Aktibong patakaran: {{n}} · {{selector}}",
         "optimizer": "Aktibong hakbang: {{n}}",
-        "security": "Mga pananggalang: {{rules}} · Mga patakaran sa PII: {{pii}}"
+        "security": "Mga pananggalang: {{rules}} · Mga patakaran sa PII: {{pii}}",
+        "injection": "Pagtukoy ng injection: naka-on"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "Balanseng",
       "optimizer-aggressive": "Agresibo",
       "balanced": "Balanseng",
-      "offline": "Hindi-konektado"
+      "offline": "Hindi-konektado",
+      "security-injection": "Injection shield",
+      "security-pii": "PII redaction",
+      "security-pii-reversible": "PII masking (mababawi)",
+      "security-complete": "Kumpletong proteksyon"
     },
     "form": {
       "backToProfiles": "Bumalik sa Mga Profile",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Hinaharang ang mga pagtatangkang prompt injection sa mga papasok na request. Hindi binabago ang nilalaman ng mga request o response.",
+      "security-pii": "Pinapalitan ng placeholder ang mga email, numero ng telepono, numero ng card, SSN at IBAN sa mga request at response.",
+      "security-pii-reversible": "Minamask ang personal na data sa mga request at ibinabalik ito sa sagot na ibinalik sa client.",
+      "security-complete": "Pagharang sa prompt injection at redaction ng personal na data sa mga request at response."
     }
   },
   "connectClient": {

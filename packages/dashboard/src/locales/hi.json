@@ -3560,7 +3560,8 @@
       "summary": {
         "routing": "सक्रिय नीतियाँ: {{n}} · {{selector}}",
         "optimizer": "सक्रिय चरण: {{n}}",
-        "security": "सुरक्षा नियम: {{rules}} · PII नीतियाँ: {{pii}}"
+        "security": "सुरक्षा नियम: {{rules}} · PII नीतियाँ: {{pii}}",
+        "injection": "इंजेक्शन पहचान: चालू"
       }
     },
     "builtinLabels": {
@@ -3572,7 +3573,11 @@
       "optimizer-balanced": "संतुलित",
       "optimizer-aggressive": "आक्रामक",
       "balanced": "संतुलित",
-      "offline": "ऑफ़लाइन"
+      "offline": "ऑफ़लाइन",
+      "security-injection": "इंजेक्शन शील्ड",
+      "security-pii": "PII रिडैक्शन",
+      "security-pii-reversible": "PII मास्किंग (उलटने योग्य)",
+      "security-complete": "पूर्ण सुरक्षा"
     },
     "form": {
       "backToProfiles": "प्रोफाइल पर वापस जाएं",
@@ -3633,6 +3638,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "आने वाले अनुरोधों में प्रॉम्प्ट इंजेक्शन के प्रयासों को रोकता है। अनुरोधों या प्रतिक्रियाओं की सामग्री नहीं बदलता।",
+      "security-pii": "अनुरोधों और प्रतिक्रियाओं में ईमेल, फ़ोन नंबर, कार्ड नंबर, SSN और IBAN को प्लेसहोल्डर से बदलता है।",
+      "security-pii-reversible": "अनुरोधों में व्यक्तिगत डेटा को मास्क करता है और क्लाइंट को लौटाए गए उत्तर में उसे बहाल करता है।",
+      "security-complete": "प्रॉम्प्ट इंजेक्शन ब्लॉकिंग के साथ अनुरोधों और प्रतिक्रियाओं में व्यक्तिगत डेटा का रिडैक्शन।"
     }
   },
   "connectClient": {
