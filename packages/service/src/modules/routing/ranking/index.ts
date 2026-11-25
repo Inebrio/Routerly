@@ -122,7 +122,11 @@ const decisionModelRanking: RankingFn = async input => {
   const informative = successfulResults.filter(r => !abstained.includes(r.type));
   const items = scoringCandidates.map(c => ({
     id: c.model.id,
-    signals: informative.map(r => ({ name: r.type, weight: r.weight, value: r.routing.find(x => x.model === c.model.id)?.point ?? 0.5 })),
+    // A policy with no entry for this candidate (no data) gives no signal: it is not turned into "fair".
+    signals: informative.flatMap(r => {
+      const e = r.routing.find(x => x.model === c.model.id);
+      return e ? [{ name: r.type, weight: r.weight, value: e.point }] : [];
+    }),
   }));
   const out = await rankWithDecisionModel(items, decision, env);
   if (!out.ok) return fallback({ reason: out.reason, message: out.message, ...(out.confidence !== undefined ? { confidence: out.confidence } : {}), attempts: out.attempts, latencyMs: out.latencyMs });

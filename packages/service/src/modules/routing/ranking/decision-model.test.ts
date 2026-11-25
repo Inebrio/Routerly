@@ -147,6 +147,24 @@ describe('decision-model ranking', () => {
     expect(decide.mock.calls[0]![1]).not.toContain('health')
   })
 
+  it('a candidate without data for a policy gets no signal (not "fair"), and the header still lists the policy (ROUT-572)', async () => {
+    const decide = vi.fn(async (_m: unknown, _state: string, _q: unknown) => answers([1, 4, 2]))
+    const { input: inp } = input(decide)
+    inp.successfulResults.push({ type: 'window-pacing', weight: 3, routing: [{ model: 'b', point: 0.9 }, { model: 'c', point: 0.2 }] })
+    await RANKING_MAP['decision-model'](inp)
+    const state = decide.mock.calls[0]![1]
+    expect(state).toContain('window-pacing (3), cheapest (2)')                     // candidate a (first) has no window-pacing signal
+    expect(state).toContain('c0 = a: cheapest excellent (1.00)\n')                 // and none is invented for it
+    expect(state).toContain('window-pacing excellent (0.90)')
+    const q = decide.mock.calls[0]![2] as Record<string, { criteria: Record<string, string> }>
+    expect(q['p0_1']!.criteria['c0']).toBe('a: cheapest excellent (1.00)')
+  })
+
+  it('header is unchanged when every candidate has the same signals', () => {
+    const items = [{ id: 'a', signals: [{ name: 'health', value: 1, weight: 1 }, { name: 'cheapest', value: 0.2, weight: 4 }] }, { id: 'b', signals: [{ name: 'health', value: 0, weight: 1 }, { name: 'cheapest', value: 0.5, weight: 4 }] }]
+    expect(rankingState(request, items)).toContain('most important first (weight): cheapest (4), health (1). ')
+  })
+
   it('every policy abstains: no call, default ranks, reason skipped', async () => {
     const decide = vi.fn()
     const { input: inp } = input(decide)

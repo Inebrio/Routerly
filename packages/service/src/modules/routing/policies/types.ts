@@ -14,6 +14,8 @@ export interface CandidateModel {
 export interface PolicyRoutingEntry {
   model: string;   // model ID
   point: number;   // punteggio assegnato da questa policy (0.0 – 1.0)
+  /** Facts behind the point, copied verbatim into the `policy:result` trace entry (ROUT-572). */
+  detail?: Record<string, string | number | boolean>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   [key: string]: any; // campi extra opzionali specifici della policy
 }
@@ -56,6 +58,8 @@ export interface PolicyOutput {
   routing: PolicyRoutingEntry[];
   /** Models excluded by this policy (hard filter — removed from candidate pool) */
   excludes?: string[];
+  /** Candidates the policy has nothing to say about (no data): not in `routing`, so no point and no penalty. `reason` goes in the trace. */
+  unscored?: { model: string; reason: string }[];
 }
 
 /** Interfaccia che ogni policy deve implementare */

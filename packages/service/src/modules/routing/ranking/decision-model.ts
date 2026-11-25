@@ -82,7 +82,8 @@ export function rankingState(request: ChatCompletionRequest, items: RankItem[]):
   const tools = Array.isArray(request.tools) ? request.tools.length : 0;
   const rows = items.map((it, i) => `${qid(i)} = ${describe(it)}`);
   // The weights tell the model which results matter most, as they do for the default algorithm.
-  const policies = [...(items[0]?.signals ?? [])].sort((a, b) => (b.weight ?? 1) - (a.weight ?? 1));
+  // Union over all candidates (by name): one without data for a policy must not hide it from the header.
+  const policies = [...new Map(items.flatMap(it => it.signals).map(s => [s.name, s])).values()].sort((a, b) => (b.weight ?? 1) - (a.weight ?? 1));
   const head = policies.length > 0
     ? `Policies configured by the operator, most important first (weight): ${policies.map(p => `${p.name} (${p.weight ?? 1})`).join(', ')}. ` +
       'They are the ranking criteria: a candidate that scores better on the more important policies fits better.\n\n'
