@@ -1,0 +1,9 @@
+{
+  "name": "routerly-mcp-echo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": { "routerly-mcp-echo": "index.mjs" },
+  "files": ["index.mjs"],
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.30.0" }
+}

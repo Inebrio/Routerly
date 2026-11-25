@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import type { McpServerView, Limit, McpCatalogEntry } from '@routerly/shared';
+import type { McpServerView, Limit, McpCatalogEntry, McpStdioCommands, McpStdioCommandView, McpStdioWarning } from '@routerly/shared';
 
 // `routerly mcp-server`: upstream MCP servers reached through the gateway (not the
 // client-facing `routerly mcp` tokens). Tools are off until enabled.
@@ -23,10 +23,10 @@ function collect(value: string, previous: string[] = []): string[] {
   return [...previous, value];
 }
 
-function parseHeaders(specs: string[] = []): Record<string, string> {
+function parseHeaders(specs: string[] = [], flag = '--header'): Record<string, string> {
   return Object.fromEntries(specs.map((s) => {
     const eq = s.indexOf('=');
-    if (eq < 1) fail(`Invalid --header "${s.split('=')[0]}". Expected Name=value.`);
+    if (eq < 1) fail(`Invalid ${flag} "${s.split('=')[0]}". Expected Name=value.`);
     return [s.slice(0, eq), s.slice(eq + 1)];
   }));
 }
@@ -44,11 +44,34 @@ function limitsFrom(o: LimitOpts): Limit[] | undefined {
   return [{ metric: 'calls', windowType: 'period', period, value }];
 }
 
+const STDIO_RISK = 'Warning: a local server is a program that runs on the Routerly machine with the user of the service. It can read and change whatever that user can.';
+const WARNING_TEXT: Record<McpStdioWarning, string> = {
+  exposes_routerly_home: 'reaches the Routerly data folder (configuration and secrets)',
+  dangerous_env: 'the command file lists environment names that are always refused',
+};
+const commandLine = (c: McpStdioCommandView) => [c.command, ...c.args].join(' ');
+/** How a server is reached, in one line. */
+const address = (s: McpServerView) => (s.stdio
+  ? `local: ${s.stdio.commandId}${s.stdio.commandMissing ? ' (command missing)' : ''}${s.stdio.command?.warnings.includes('exposes_routerly_home') ? ' (exposes Routerly data)' : ''}`
+  : s.url ?? '');
+
+function describeTarget(s: McpServerView): void {
+  if (!s.stdio) {
+    console.log(`URL:      ${s.url}${s.catalogId ? chalk.gray(` (from catalog: ${s.catalogId})`) : ''}`);
+    console.log(`Headers:  ${s.headerNames.length ? s.headerNames.join(', ') + chalk.gray(' (values hidden)') : '-'}`);
+    return;
+  }
+  console.log(`Command:  ${s.stdio.commandId}${s.stdio.command ? chalk.gray(` (${commandLine(s.stdio.command)})`) : ''}`);
+  console.log(`Env:      ${s.stdio.envNames.length ? s.stdio.envNames.join(', ') + chalk.gray(' (values hidden)') : '-'}`);
+  if (s.stdio.commandMissing) console.log(chalk.red(`The command "${s.stdio.commandId}" is no longer in the list of allowed commands: calls are blocked.`));
+  for (const w of s.stdio.command?.warnings ?? []) console.log(chalk.yellow(`Note: ${WARNING_TEXT[w]}.`));
+  console.log(chalk.yellow(STDIO_RISK));
+}
+
 function describe(s: McpServerView): void {
   console.log(`${chalk.bold(s.label)} (${s.id}) ${s.enabled ? chalk.green('enabled') : chalk.yellow('disabled')}`);
-  console.log(`URL:      ${s.url}${s.catalogId ? chalk.gray(` (from catalog: ${s.catalogId})`) : ''}`);
+  describeTarget(s);
   console.log(`Security: ${s.securityProfileId ?? 'no profile'}`);
-  console.log(`Headers:  ${s.headerNames.length ? s.headerNames.join(', ') + chalk.gray(' (values hidden)') : '-'}`);
   console.log(`Limits:   ${s.limits?.length ? s.limits.map((l) => `${l.value} calls/${l.period ?? l.windowType}`).join(', ') : 'none'}`);
   if (!s.discovered) {
     console.log(chalk.yellow(`No tools discovered yet. Run: routerly mcp-server discover ${s.id}`));
@@ -74,9 +97,9 @@ export function makeMcpServerCommand(): Command {
         const servers = await api<McpServerView[]>('GET', '/api/mcp-servers');
         if (opts.json) return void console.log(JSON.stringify(servers, null, 2));
         if (!servers.length) return void console.log(chalk.yellow('No MCP servers configured.'));
-        const table = new Table({ head: ['ID', 'Label', 'URL', 'State', 'Tools on'] });
+        const table = new Table({ head: ['ID', 'Label', 'Transport', 'Address', 'State', 'Tools on'] });
         for (const s of servers) {
-          table.push([s.id, s.label, s.url, s.enabled ? 'enabled' : 'disabled', Object.values(s.tools).filter((t) => t.enabled).length]);
+          table.push([s.id, s.label, s.transport ?? 'http', address(s), s.enabled ? 'enabled' : 'disabled', Object.values(s.tools).filter((t) => t.enabled).length]);
         }
         console.log(table.toString());
       } catch (err) { handleError(err); }
@@ -95,27 +118,32 @@ export function makeMcpServerCommand(): Command {
     .option('--limit-calls <n>', 'Maximum successful calls per period')
     .option('--limit-period <period>', `Period of the calls limit (${PERIODS.join('|')}, default daily)`);
 
-  limitOptions(cmd.command('add <id>').description('Add an upstream MCP server (Streamable HTTP). Its tools stay off until enabled.')
+  limitOptions(cmd.command('add <id>').description('Add an upstream MCP server (Streamable HTTP, or a local command over stdio). Its tools stay off until enabled.')
     .option('--url <url>', 'Upstream MCP endpoint (http or https); optional with --from-catalog')
     .option('--from-catalog <entry>', 'Start from a catalog entry (URL, headers to fill, suggested tools); see: routerly mcp-server catalog list')
     .option('--security-profile <id>', 'Security profile applied to arguments and results (Profiles > Security)')
     .option('--label <label>', 'Display name (default: the id)')
     .option('--header <Name=value>', 'Header sent to the upstream, e.g. Authorization=Bearer ... (repeatable; stored encrypted)', collect)
+    .option('--stdio <command>', 'Local server: id of an allowed command (see: routerly mcp-server stdio-commands); excludes --url')
+    .option('--env <NAME=value>', 'Environment variable of a local server, only names the command allows (repeatable; stored encrypted)', collect)
     .option('--timeout-ms <ms>', 'Per-call timeout')
     .option('--json', 'Output raw JSON')
-    .addHelpText('after', '\nEvery upstream address is allowed (LAN, localhost, link-local); only http and https URLs.\nExamples:\n  routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc"\n  routerly mcp-server add wiki --from-catalog deepwiki\n  routerly mcp-server discover files\n  routerly mcp-server tool enable files read_file'))
-    .action(async (id: string, o: LimitOpts & { url?: string; fromCatalog?: string; securityProfile?: string; label?: string; header?: string[]; timeoutMs?: string; json?: boolean }) => {
+    .addHelpText('after', '\nEvery upstream address is allowed (LAN, localhost, link-local); only http and https URLs.\nExamples:\n  routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc"\n  routerly mcp-server add wiki --from-catalog deepwiki\n  routerly mcp-server discover files\n  routerly mcp-server tool enable files read_file\n  routerly mcp-server add repo --stdio git --env GITHUB_TOKEN=...'))
+    .action(async (id: string, o: LimitOpts & { url?: string; fromCatalog?: string; securityProfile?: string; label?: string; header?: string[]; stdio?: string; env?: string[]; timeoutMs?: string; json?: boolean }) => {
       try {
         const limits = limitsFrom(o);
+        if (o.stdio && (o.url || o.fromCatalog || o.header)) fail('--stdio cannot be used with --url, --header or --from-catalog.');
+        if (o.env && !o.stdio) fail('--env applies to a local server: pass --stdio <command>.');
         const entry = o.fromCatalog ? (await api<McpCatalogEntry[]>('GET', '/api/mcp-catalog')).find((e) => e.id === o.fromCatalog) : undefined;
         if (o.fromCatalog && !entry) fail(`Catalog entry "${o.fromCatalog}" not found. Run: routerly mcp-server catalog list`);
         const url = o.url ?? entry?.url;
-        if (!url) fail('Pass --url, or --from-catalog <entry>.');
+        if (!url && !o.stdio) fail('Pass --url, --from-catalog <entry> or --stdio <command>.');
         const headers = parseHeaders(o.header);
         const missing = entry?.headers.filter((h) => h.required && !(h.name in headers)).map((h) => h.name) ?? [];
         if (missing.length) fail(`This catalog entry needs: ${missing.map((n) => `--header "${n}=<value>"`).join(' ')}`);
         const s = await api<McpServerView>('POST', '/api/mcp-servers', {
-          id, label: o.label ?? entry?.name ?? id, url, headers,
+          id, label: o.label ?? entry?.name ?? id,
+          ...(o.stdio ? { transport: 'stdio', stdio: { commandId: o.stdio, env: parseHeaders(o.env, '--env') } } : { url, headers }),
           ...(entry ? { catalogId: entry.id } : {}),
           ...(o.securityProfile ? { securityProfileId: o.securityProfile } : {}),
           ...(o.timeoutMs ? { timeoutMs: Number(o.timeoutMs) } : {}),
@@ -125,6 +153,8 @@ export function makeMcpServerCommand(): Command {
           console.log(chalk.gray(`Suggested tools for ${entry.name}: ${Object.entries(entry.tools).map(([n, sc]) => `${n} (${sc})`).join(', ')}. Run discover, then "tool enable".`));
         }
         if (o.json) return void console.log(JSON.stringify(s, null, 2));
+        if (o.stdio) console.log(chalk.yellow(STDIO_RISK));
+        for (const w of s.stdio?.command?.warnings ?? []) console.log(chalk.yellow(`Note: ${WARNING_TEXT[w]}.`));
         console.log(chalk.green(`MCP server "${s.id}" added. Run "routerly mcp-server discover ${s.id}" to list its tools.`));
       } catch (err) { handleError(err); }
     });
@@ -134,10 +164,13 @@ export function makeMcpServerCommand(): Command {
     .option('--enable', 'Turn the server on').option('--disable', 'Turn the server off (its tools disappear from clients)')
     .option('--header <Name=value>', 'Set or replace a header (repeatable)', collect)
     .option('--remove-header <Name>', 'Remove a header (repeatable)', collect)
+    .option('--stdio <command>', 'Local server: run another allowed command (then run discover again)')
+    .option('--env <NAME=value>', 'Local server: set or replace an environment variable (repeatable)', collect)
+    .option('--remove-env <NAME>', 'Local server: remove an environment variable (repeatable)', collect)
     .option('--security-profile <id>', 'Security profile applied to arguments and results').option('--no-security-profile', 'Remove the security profile')
     .option('--no-limit', 'Remove the calls limit')
     .option('--json', 'Output raw JSON'))
-    .action(async (id: string, o: LimitOpts & { label?: string; url?: string; enable?: boolean; disable?: boolean; header?: string[]; removeHeader?: string[]; securityProfile?: string | false; limit?: boolean; json?: boolean }) => {
+    .action(async (id: string, o: LimitOpts & { label?: string; url?: string; enable?: boolean; disable?: boolean; header?: string[]; removeHeader?: string[]; stdio?: string; env?: string[]; removeEnv?: string[]; securityProfile?: string | false; limit?: boolean; json?: boolean }) => {
       try {
         const limits = limitsFrom({ ...o, noLimit: o.limit === false });
         const body: Record<string, unknown> = {
@@ -151,9 +184,15 @@ export function makeMcpServerCommand(): Command {
           const keep = Object.fromEntries(current.headerNames.filter((n) => !o.removeHeader?.includes(n)).map((n) => [n, null]));
           body['headers'] = { ...keep, ...parseHeaders(o.header) };
         }
+        if (o.stdio || o.env?.length || o.removeEnv?.length) {
+          const current = await api<McpServerView>('GET', `/api/mcp-servers/${encodeURIComponent(id)}`);
+          const keep = Object.fromEntries((current.stdio?.envNames ?? []).filter((n) => !o.removeEnv?.includes(n)).map((n) => [n, null]));
+          body['stdio'] = { ...(o.stdio ? { commandId: o.stdio } : {}), env: { ...keep, ...parseHeaders(o.env, '--env') } };
+        }
         if (!Object.keys(body).length) fail('Nothing to change. Pass at least one option.');
         const s = await api<McpServerView>('PUT', `/api/mcp-servers/${encodeURIComponent(id)}`, body);
         if (o.json) return void console.log(JSON.stringify(s, null, 2));
+        if (o.stdio) console.log(chalk.yellow(`Command changed: run "routerly mcp-server discover ${s.id}" again.`));
         console.log(chalk.green(`MCP server "${s.id}" updated.`));
       } catch (err) { handleError(err); }
     });
@@ -211,6 +250,20 @@ export function makeMcpServerCommand(): Command {
       try {
         const r = await api<{ ok: boolean; tools: string[] }>('POST', `/api/mcp-servers/${encodeURIComponent(id)}/test`);
         console.log(chalk.green(`Connection to "${id}" works. Tools: ${r.tools.join(', ') || '-'}`));
+      } catch (err) { handleError(err); }
+    });
+
+  cmd.command('stdio-commands').description('Commands a local (stdio) server may run: those of config/mcp-stdio-commands.json on the Routerly machine')
+    .option('--json', 'Output raw JSON')
+    .action(async (o: { json?: boolean }) => {
+      try {
+        const r = await api<McpStdioCommands>('GET', '/api/mcp-stdio-commands');
+        if (o.json) return void console.log(JSON.stringify(r, null, 2));
+        if (r.reason === 'unsupported_platform') return void console.log(chalk.yellow('Local (stdio) servers are not available on Windows.'));
+        if (!r.available) return void console.log(chalk.yellow('No command is allowed. Whoever administers the machine adds them to config/mcp-stdio-commands.json (see the MCP Gateway guide).'));
+        const table = new Table({ head: ['ID', 'Label', 'Command', 'Environment', 'Warnings'] });
+        for (const c of r.commands) table.push([c.id, c.label, commandLine(c), c.env.join(', ') || '-', c.warnings.map((w) => WARNING_TEXT[w]).join('; ') || '-']);
+        console.log(table.toString());
       } catch (err) { handleError(err); }
     });
 

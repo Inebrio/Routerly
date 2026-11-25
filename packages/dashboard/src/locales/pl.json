@@ -4119,15 +4119,19 @@
     "noLimit": "Brak limitu",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Limit wywołań",
-      "security": "Profil bezpieczeństwa"
+      "security": "Profil bezpieczeństwa",
+      "address": "Adres"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokalny",
+      "exposesHome": "Udostępnia dane Routerly",
+      "commandMissing": "Brak polecenia",
+      "dangerousEnv": "Zawiera zmienne, które są zawsze odrzucane"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Nie udało się załadować serwerów MCP.",
       "saveFailed": "Nie udało się zapisać serwera MCP.",
       "deleteFailed": "Nie udało się usunąć serwera MCP.",
-      "discoverFailed": "Nie można połączyć się z serwerem."
+      "discoverFailed": "Nie można połączyć się z serwerem.",
+      "mcp_stdio_command_not_allowed": "Tego polecenia nie ma na liście dozwolonych poleceń.",
+      "mcp_stdio_env_not_allowed": "Zmienna środowiskowa nie jest dozwolona dla tego polecenia.",
+      "mcp_stdio_unsupported_platform": "Serwery lokalne nie są dostępne w systemie Windows.",
+      "mcp_stdio_busy": "Działa zbyt wiele procesów lokalnych. Spróbuj ponownie za chwilę."
     },
     "form": {
       "titleNew": "Dodaj serwer MCP",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Dłuższa odpowiedź serwera zostanie odrzucona.",
       "test": "Test połączenia",
       "testing": "Testowanie...",
-      "testOk": "Połączenie działa. Oferowane narzędzia: {{count}}."
+      "testOk": "Połączenie działa. Oferowane narzędzia: {{count}}.",
+      "command": "Polecenie",
+      "commandLine": "Co jest uruchamiane",
+      "commandRequired": "Wybierz polecenie",
+      "commandMissing": "Tego polecenia nie ma już na liście: wywołania są blokowane. Wybierz inne.",
+      "commandChanged": "Polecenie zmienione: zapisz, a następnie ponownie uruchom „Wykryj narzędzia”.",
+      "envHint": "Tylko nazwy dozwolone przez to polecenie. Wartości są przechowywane w postaci zaszyfrowanej i nie są ponownie wyświetlane; pozostaw wartość pustą, aby ją zachować.",
+      "envName": "Nazwa zmiennej",
+      "envValue": "Wartość zmiennej",
+      "noEnv": "To polecenie nie przyjmuje zmiennych środowiskowych."
     },
     "introServers": "Serwery MCP, do których Routerly łączy się w imieniu twoich klientów. Włączaj ich narzędzia pojedynczo, jako do odczytu lub zapisu; klienci łączą się z nimi przez bramę.",
     "fromCatalog": "Z katalogu: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Limity i ustawienia czasu",
       "fixed": "Wartości stałe",
       "security": "Bezpieczeństwo",
-      "tools": "Narzędzia"
+      "tools": "Narzędzia",
+      "env": "Zmienne środowiskowe"
     },
     "limitsDesc": "Limit wywołań na okres lub okno przesuwne, liczony dla udanych wywołań. Limit czasu i ograniczenie rozmiaru odpowiedzi chronią bramę przed wolnymi lub zbyt dużymi serwerami.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Sieć",
         "value": "Wszystkie adresy dozwolone (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Procesy lokalne",
+        "value": "Maksymalnie 20 jednocześnie, łącznie na wszystkich serwerach"
+      },
+      "process": {
+        "name": "Proces",
+        "value": "Jeden na wywołanie, zamykany razem z procesami potomnymi"
+      },
+      "shell": {
+        "name": "Powłoka",
+        "value": "Brak: argumenty są przekazywane dokładnie tak, jak je zapisano"
+      },
+      "env": {
+        "name": "Środowisko",
+        "value": "Tylko podstawowe wartości systemowe i dozwolone zmienne"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Profil zabezpieczeń {{name}}",
       "missing": "Ten profil już nie istnieje: wywołania są blokowane, dopóki nie wybierzesz innego lub go nie usuniesz.",
       "notApplicable": "Dotyczy: wykrywanie wstrzyknięć i reguły regex na argumentach, reguły regex na wyniku. Nie dotyczy MCP: kontrole semantyczne, tematyczne i moderacyjne (wymagają modelu oceniającego), wstrzykiwanie instrukcji do prompta (nie ma prompta systemowego) oraz polityki PII (argumenty i wyniki są przesyłane w jawnym tekście).",
-      "needsProfilesRead": "wymaga uprawnienia profiles:read, aby móc zmienić"
+      "needsProfilesRead": "wymaga uprawnienia profiles:read, aby móc zmienić",
+      "stdioRisk": "Ten serwer to program działający na maszynie z Routerly jako ten sam użytkownik co usługa: może odczytywać i zmieniać wszystko, co ten użytkownik."
     },
     "catalog": {
       "title": "Katalog",
@@ -4226,7 +4261,12 @@
       "custom": "Inny serwer",
       "customHint": "Wprowadź adres samodzielnie.",
       "propose": "Wymienione są tylko wpisy, do których się dotarto i które przetestowano. Aby zaproponować inny, otwórz zgłoszenie w repozytorium projektu.",
-      "applySuggested": "Włącz sugerowane narzędzia"
+      "applySuggested": "Włącz sugerowane narzędzia",
+      "stdio": "Polecenie lokalne (stdio)",
+      "stdioHint": "Program, który Routerly uruchamia na własnej maszynie.",
+      "stdioEmpty": "żadne polecenie nie jest jeszcze dozwolone. Administrator maszyny dodaje je do pliku poleceń.",
+      "stdioUnsupported": "niedostępne w systemie Windows.",
+      "stdioGuide": "Przeczytaj przewodnik"
     }
   },
   "mcpGateway": {

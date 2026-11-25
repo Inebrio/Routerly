@@ -1077,6 +1077,8 @@ td .badge {
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 
+.provider-tile:disabled { opacity: 0.55; cursor: not-allowed; }
+
 .provider-tile:hover {
   color: var(--text-primary);
   border-color: var(--border-focus);

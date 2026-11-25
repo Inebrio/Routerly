@@ -4119,15 +4119,19 @@
     "noLimit": "Ingen grænse",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Kaldsgrænse",
-      "security": "Sikkerhedsprofil"
+      "security": "Sikkerhedsprofil",
+      "address": "Adresse"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal",
+      "exposesHome": "Eksponerer Routerly-data",
+      "commandMissing": "Kommando mangler",
+      "dangerousEnv": "Indeholder variabler, der altid afvises"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Kunne ikke indlæse MCP-serverne.",
       "saveFailed": "Kunne ikke gemme MCP-serveren.",
       "deleteFailed": "Kunne ikke fjerne MCP-serveren.",
-      "discoverFailed": "Serveren kunne ikke kontaktes."
+      "discoverFailed": "Serveren kunne ikke kontaktes.",
+      "mcp_stdio_command_not_allowed": "Denne kommando er ikke på listen over tilladte kommandoer.",
+      "mcp_stdio_env_not_allowed": "En miljøvariabel er ikke tilladt for denne kommando.",
+      "mcp_stdio_unsupported_platform": "Lokale servere er ikke tilgængelige på Windows.",
+      "mcp_stdio_busy": "Der kører for mange lokale processer. Prøv igen om lidt."
     },
     "form": {
       "titleNew": "Tilføj MCP-server",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Et længere svar fra serveren afvises.",
       "test": "Test forbindelse",
       "testing": "Tester...",
-      "testOk": "Forbindelsen virker. Tilgængelige værktøjer: {{count}}."
+      "testOk": "Forbindelsen virker. Tilgængelige værktøjer: {{count}}.",
+      "command": "Kommando",
+      "commandLine": "Hvad der køres",
+      "commandRequired": "Vælg en kommando",
+      "commandMissing": "Denne kommando er ikke længere på listen: kald blokeres. Vælg en anden.",
+      "commandChanged": "Kommandoen er ændret: gem, og kør derefter \"Find værktøjer\" igen.",
+      "envHint": "Kun de navne, som denne kommando tillader. Værdier gemmes krypteret og vises aldrig igen; lad en værdi stå tom for at beholde den.",
+      "envName": "Variabelnavn",
+      "envValue": "Variabelværdi",
+      "noEnv": "Denne kommando tager ingen miljøvariabler."
     },
     "introServers": "MCP-servere, som Routerly når på vegne af dine klienter. Slå deres værktøjer til én ad gangen som læse- eller skriveadgang; klienter når dem via en gateway.",
     "fromCatalog": "Fra kataloget: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Grænser og tidsbegrænsning",
       "fixed": "Faste værdier",
       "security": "Sikkerhed",
-      "tools": "Værktøjer"
+      "tools": "Værktøjer",
+      "env": "Miljøvariabler"
     },
     "limitsDesc": "Begrænsning af kald per periode eller glidende vindue, talt på succesfulde kald. Timeout og svargrænse beskytter gatewayen mod langsomme eller for store servere.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Netværk",
         "value": "Alle adresser tilladt (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Lokale processer",
+        "value": "Højst 20 kørende på én gang på tværs af alle servere"
+      },
+      "process": {
+        "name": "Proces",
+        "value": "Én pr. kald, lukkes sammen med sine underprocesser"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Ingen: argumenter videregives præcis som skrevet"
+      },
+      "env": {
+        "name": "Miljø",
+        "value": "Kun systemets grundlæggende værdier og de tilladte variabler"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Sikkerhedsprofil for {{name}}",
       "missing": "Denne profil findes ikke længere: kald blokeres, indtil du vælger en anden eller fjerner den.",
       "notApplicable": "Gælder: injektionsdetektion og regex-regler på argumenterne, regex-regler på resultatet. Gælder ikke for MCP: semantiske, emne- og moderationskontroller (de kræver en dommermodel), prompt-injektion af instruktioner (der er ingen systemprompt) og PII-politikker (argumenter og resultater sendes i klartekst).",
-      "needsProfilesRead": "kræver profiles:read-tilladelsen for at ændre"
+      "needsProfilesRead": "kræver profiles:read-tilladelsen for at ændre",
+      "stdioRisk": "Denne server er et program, der kører på Routerly-maskinen med samme bruger som tjenesten: det kan læse og ændre alt, hvad den bruger kan."
     },
     "catalog": {
       "title": "Katalog",
@@ -4226,7 +4261,12 @@
       "custom": "En anden server",
       "customHint": "Indtast adressen selv.",
       "propose": "Kun poster, der blev nået og testet, er listet. For at foreslå en anden, opret en issue på projektet.",
-      "applySuggested": "Aktivér de foreslåede værktøjer"
+      "applySuggested": "Aktivér de foreslåede værktøjer",
+      "stdio": "Lokal kommando (stdio)",
+      "stdioHint": "Et program, som Routerly starter på sin egen maskine.",
+      "stdioEmpty": "ingen kommando er tilladt endnu. Den, der administrerer maskinen, tilføjer den til kommandofilen.",
+      "stdioUnsupported": "ikke tilgængelig på Windows.",
+      "stdioGuide": "Læs vejledningen"
     }
   },
   "mcpGateway": {

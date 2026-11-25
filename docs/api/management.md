@@ -3263,7 +3263,7 @@ Returns `200 OK` on success or an error with details. Prefer `POST /api/notifica
 
 ## MCP gateway
 
-Connected MCP servers, gateways (endpoints offered to MCP clients), their secrets and the server catalog. See [MCP Gateway](../concepts/mcp-gateway.md). Header values and secret values are never returned after creation: responses carry `headerNames` and, for secrets, a `snippet` only. Errors follow `{ error, message, fields? }`.
+Connected MCP servers, gateways (endpoints offered to MCP clients), their secrets and the server catalog. See [MCP Gateway](../concepts/mcp-gateway.md). Header, environment and secret values are never returned after creation: responses carry `headerNames`, `stdio.envNames` and, for secrets, a `snippet` only. Errors follow `{ error, message, fields? }`.
 
 ### MCP servers
 
@@ -3271,11 +3271,19 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 |---|---|---|---|
 | `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
 | `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
-| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, securityProfileId?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local), `422` with the field when a security profile does not exist |
-| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write", securityProfileId? } }`; a tool not listed is off. `securityProfileId`: `null` clears. `limits`: `calls` metric only |
+| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, transport?: "http"\|"stdio" (default http), url (http), stdio: { commandId, env? } (stdio), headers? (http), tools?, limits?, timeoutMs?, maxResponseBytes?, securityProfileId?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local), `422` with the field when a security profile does not exist. `url`/`headers` on a stdio server or `stdio` on an HTTP one: `400`. Local servers: `422 mcp_stdio_command_not_allowed`, `422 mcp_stdio_env_not_allowed` (field `stdio.env.<NAME>`), `422 mcp_stdio_unsupported_platform` (Windows) |
+| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write", securityProfileId? } }`; a tool not listed is off. `transport` is fixed (`422`). `stdio`: `{ commandId?, env? }`; `env` works like `headers` (`null` keeps). `securityProfileId`: `null` clears. `limits`: `calls` metric only |
 | `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204`; the server also leaves every gateway that exposed it |
-| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` |
+| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` (for a local server the message ends with the last stderr lines, values masked); `503 mcp_stdio_busy` when 20 local processes are running; the `422 mcp_stdio_*` codes above |
 | `POST` | `/api/mcp-servers/:id/test` | `mcpgw:manage` | Same connection, lists the tool names, stores nothing |
+
+The view of a local server has `transport: "stdio"` and `stdio: { commandId, envNames, commandMissing, command?: { id, label, command, args, cwd?, env, warnings } }`.
+
+### Allowed local commands
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| `GET` | `/api/mcp-stdio-commands` | `mcpgw:read` | `{ available, reason?: "unsupported_platform"\|"no_commands", commands: [{ id, label, command, args, cwd?, env, warnings }] }`. `env` = names really accepted; `warnings`: `exposes_routerly_home`, `dangerous_env`. Read only: no route writes the command file |
 
 ### MCP gateways and secrets
 

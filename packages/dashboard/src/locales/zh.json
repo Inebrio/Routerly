@@ -4119,15 +4119,19 @@
     "noLimit": "无限制",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "调用限制",
-      "security": "安全配置文件"
+      "security": "安全配置文件",
+      "address": "地址"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "本地",
+      "exposesHome": "暴露 Routerly 数据",
+      "commandMissing": "命令缺失",
+      "dangerousEnv": "包含始终会被拒绝的变量"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "无法加载 MCP 服务器。",
       "saveFailed": "无法保存 MCP 服务器。",
       "deleteFailed": "无法移除 MCP 服务器。",
-      "discoverFailed": "无法连接到服务器。"
+      "discoverFailed": "无法连接到服务器。",
+      "mcp_stdio_command_not_allowed": "该命令不在允许的命令列表中。",
+      "mcp_stdio_env_not_allowed": "该命令不允许使用某个环境变量。",
+      "mcp_stdio_unsupported_platform": "Windows 上不支持本地服务器。",
+      "mcp_stdio_busy": "正在运行的本地进程过多。请稍后重试。"
     },
     "form": {
       "titleNew": "添加 MCP 服务器",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "来自服务器的更长响应将被拒绝。",
       "test": "测试连接",
       "testing": "测试中...",
-      "testOk": "连接正常。提供的工具：{{count}}。"
+      "testOk": "连接正常。提供的工具：{{count}}。",
+      "command": "命令",
+      "commandLine": "实际运行内容",
+      "commandRequired": "请选择一个命令",
+      "commandMissing": "该命令已不在列表中：调用已被阻止。请选择其他命令。",
+      "commandChanged": "命令已更改：请保存，然后重新运行“发现工具”。",
+      "envHint": "仅限该命令允许的名称。值会加密存储且不再显示；留空则保留原值。",
+      "envName": "变量名",
+      "envValue": "变量值",
+      "noEnv": "该命令不接受任何环境变量。"
     },
     "introServers": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
     "fromCatalog": "来自目录：{{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "限制与超时",
       "fixed": "固定值",
       "security": "安全",
-      "tools": "工具"
+      "tools": "工具",
+      "env": "环境变量"
     },
     "limitsDesc": "每个周期或滚动窗口内的调用次数限制，仅对成功调用计数。超时和响应上限可保护网关免受慢速或超大响应的服务器影响。",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "网络",
         "value": "允许所有地址（局域网、localhost、本地链路）"
+      },
+      "maxGlobal": {
+        "name": "本地进程",
+        "value": "所有服务器合计最多同时运行 20 个"
+      },
+      "process": {
+        "name": "进程",
+        "value": "每次调用一个，连同其子进程一起关闭"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "无：参数完全按原样传递"
+      },
+      "env": {
+        "name": "环境",
+        "value": "仅系统基础项和允许的变量"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "{{name}} 的安全配置文件",
       "missing": "此配置文件不再存在：在您选择另一个或清除之前，调用将被阻止。",
       "notApplicable": "适用范围：对参数进行注入检测和正则规则，对结果应用正则规则。不适用于 MCP：语义、主题和内容审核（需要裁判模型）、指令提示词注入（无系统提示词）以及 PII 策略（参数和结果均为明文）。",
-      "needsProfilesRead": "需要 profiles:read 权限才能更改"
+      "needsProfilesRead": "需要 profiles:read 权限才能更改",
+      "stdioRisk": "此服务器是在 Routerly 机器上以与服务相同的用户运行的程序：该用户能读取和修改的内容，它都可以。"
     },
     "catalog": {
       "title": "目录",
@@ -4226,7 +4261,12 @@
       "custom": "其他服务器",
       "customHint": "手动输入地址。",
       "propose": "仅列出已可访问并测试过的条目。要提议其它条目，请在项目中提交 issue。",
-      "applySuggested": "启用建议的工具"
+      "applySuggested": "启用建议的工具",
+      "stdio": "本地命令 (stdio)",
+      "stdioHint": "由 Routerly 在其自身机器上启动的程序。",
+      "stdioEmpty": "尚未允许任何命令。由机器管理员将其添加到命令文件中。",
+      "stdioUnsupported": "在 Windows 上不可用。",
+      "stdioGuide": "阅读指南"
     }
   },
   "mcpGateway": {

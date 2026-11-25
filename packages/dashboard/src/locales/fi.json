@@ -4119,15 +4119,19 @@
     "noLimit": "Ei rajaa",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Kutsuraja",
-      "security": "Tietoturvaprofiili"
+      "security": "Tietoturvaprofiili",
+      "address": "Osoite"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Paikallinen",
+      "exposesHome": "Paljastaa Routerly-tietoja",
+      "commandMissing": "Komento puuttuu",
+      "dangerousEnv": "Sisältää muuttujia, jotka hylätään aina"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "MCP-palvelimia ei voitu ladata.",
       "saveFailed": "MCP-palvelinta ei voitu tallentaa.",
       "deleteFailed": "MCP-palvelinta ei voitu poistaa.",
-      "discoverFailed": "Palvelimeen ei saatu yhteyttä."
+      "discoverFailed": "Palvelimeen ei saatu yhteyttä.",
+      "mcp_stdio_command_not_allowed": "Tämä komento ei ole sallittujen komentojen luettelossa.",
+      "mcp_stdio_env_not_allowed": "Ympäristömuuttuja ei ole sallittu tälle komennolle.",
+      "mcp_stdio_unsupported_platform": "Paikalliset palvelimet eivät ole saatavilla Windows-järjestelmässä.",
+      "mcp_stdio_busy": "Liian monta paikallista prosessia on käynnissä. Yritä hetken kuluttua uudelleen."
     },
     "form": {
       "titleNew": "Lisää MCP-palvelin",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Palvelimen pidempi vastaus hylätään.",
       "test": "Testaa yhteys",
       "testing": "Testataan...",
-      "testOk": "Yhteys toimii. Tarjolla olevat työkalut: {{count}}."
+      "testOk": "Yhteys toimii. Tarjolla olevat työkalut: {{count}}.",
+      "command": "Komento",
+      "commandLine": "Mitä suoritetaan",
+      "commandRequired": "Valitse komento",
+      "commandMissing": "Tämä komento ei ole enää luettelossa: kutsut estetään. Valitse toinen.",
+      "commandChanged": "Komento muuttui: tallenna ja suorita sitten ”Tunnista työkalut” uudelleen.",
+      "envHint": "Vain tämän komennon sallimat nimet. Arvot tallennetaan salattuina eikä niitä näytetä uudelleen; jätä arvo tyhjäksi säilyttääksesi sen.",
+      "envName": "Muuttujan nimi",
+      "envValue": "Muuttujan arvo",
+      "noEnv": "Tämä komento ei ota ympäristömuuttujia."
     },
     "introServers": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta.",
     "fromCatalog": "Katalogista: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Rajoitukset ja ajoitus",
       "fixed": "Kiinteät arvot",
       "security": "Tietoturva",
-      "tools": "Työkalut"
+      "tools": "Työkalut",
+      "env": "Ympäristömuuttujat"
     },
     "limitsDesc": "Kutsujen määrä on rajoitettu aikavälin tai liukuvan ikkunan mukaan; lasketaan onnistuneista kutsuista. Aikaraja ja vastauskatto suojaavat yhdyskäytävää hitailta tai liian suurilta palvelimilta.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Verkko",
         "value": "Kaikki osoitteet sallittu (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Paikalliset prosessit",
+        "value": "Enintään 20 samanaikaisesti kaikilla palvelimilla yhteensä"
+      },
+      "process": {
+        "name": "Prosessi",
+        "value": "Yksi kutsua kohden, suljetaan aliprosesseineen"
+      },
+      "shell": {
+        "name": "Komentotulkki",
+        "value": "Ei mitään: argumentit välitetään täsmälleen kirjoitetussa muodossa"
+      },
+      "env": {
+        "name": "Ympäristö",
+        "value": "Vain järjestelmän perusasetukset ja sallitut muuttujat"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Työkalun {{name}} turvallisuusprofiili",
       "missing": "Tätä profiilia ei enää ole: kutsut estetään, kunnes valitset toisen tai tyhjennät sen.",
       "notApplicable": "Soveltaa: injektiotunnistus ja säännöt sallituille sanoille argumenteissa, säännöt sallituille sanoille tuloksessa. Ei sovellu MCP:lle: semanttiset, aihe- ja moderointitarkistukset (vaativat arvioijamallin), ohjeistusten prompt-injektio (ei ole järjestelmäpromptia) eikä henkilötietokäytännöt (argumentit ja tulokset kulkevat selväkielisinä).",
-      "needsProfilesRead": "vaatii profiles:read‑oikeuden muokkaamiseen"
+      "needsProfilesRead": "vaatii profiles:read‑oikeuden muokkaamiseen",
+      "stdioRisk": "Tämä palvelin on ohjelma, joka toimii Routerly-koneella samalla käyttäjällä kuin palvelu: se voi lukea ja muuttaa kaikkea, mitä kyseinen käyttäjä voi."
     },
     "catalog": {
       "title": "Luettelo",
@@ -4226,7 +4261,12 @@
       "custom": "Toinen palvelin",
       "customHint": "Syötä osoite itse.",
       "propose": "Listataan vain saavutetut ja testatut merkinnät. Ehdottaaksesi toista, avaa issue projektissa.",
-      "applySuggested": "Ota ehdotetut työkalut käyttöön"
+      "applySuggested": "Ota ehdotetut työkalut käyttöön",
+      "stdio": "Paikallinen komento (stdio)",
+      "stdioHint": "Ohjelma, jonka Routerly käynnistää omalla koneellaan.",
+      "stdioEmpty": "yhtään komentoa ei ole vielä sallittu. Koneen ylläpitäjä lisää sen komentotiedostoon.",
+      "stdioUnsupported": "ei saatavilla Windows-järjestelmässä.",
+      "stdioGuide": "Lue opas"
     }
   },
   "mcpGateway": {

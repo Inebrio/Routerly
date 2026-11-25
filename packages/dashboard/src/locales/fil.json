@@ -4119,15 +4119,19 @@
     "noLimit": "Walang limitasyon",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Limitasyon ng tawag",
-      "security": "Profile ng seguridad"
+      "security": "Profile ng seguridad",
+      "address": "Address"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal",
+      "exposesHome": "Inilalantad ang data ng Routerly",
+      "commandMissing": "Nawawala ang command",
+      "dangerousEnv": "May nakalistang mga variable na palaging tinatanggihan"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Hindi ma-load ang mga MCP server.",
       "saveFailed": "Hindi masave ang MCP server.",
       "deleteFailed": "Hindi maalis ang MCP server.",
-      "discoverFailed": "Hindi maabot ang server."
+      "discoverFailed": "Hindi maabot ang server.",
+      "mcp_stdio_command_not_allowed": "Wala ang command na ito sa listahan ng mga pinapayagang command.",
+      "mcp_stdio_env_not_allowed": "May environment variable na hindi pinapayagan para sa command na ito.",
+      "mcp_stdio_unsupported_platform": "Hindi available ang mga lokal na server sa Windows.",
+      "mcp_stdio_busy": "Masyadong maraming lokal na proseso ang tumatakbo. Subukang muli maya-maya."
     },
     "form": {
       "titleNew": "Magdagdag ng MCP server",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Tinatanggihan ang mas mahabang sagot mula sa server.",
       "test": "Subukan ang koneksyon",
       "testing": "Sinusubukan...",
-      "testOk": "Gumagana ang koneksyon. Mga tool na inaalok: {{count}}."
+      "testOk": "Gumagana ang koneksyon. Mga tool na inaalok: {{count}}.",
+      "command": "Command",
+      "commandLine": "Ano ang pinapatakbo",
+      "commandRequired": "Pumili ng command",
+      "commandMissing": "Wala na sa listahan ang command na ito: naka-block ang mga tawag. Pumili ng iba.",
+      "commandChanged": "Nagbago ang command: i-save, pagkatapos ay patakbuhin muli ang \"Hanapin ang mga tool\".",
+      "envHint": "Ang mga pangalang pinapayagan lang ng command na ito. Naka-encrypt na iniimbak ang mga halaga at hindi na muling ipinapakita; iwanang blangko ang halaga para mapanatili ito.",
+      "envName": "Pangalan ng variable",
+      "envValue": "Halaga ng variable",
+      "noEnv": "Walang tinatanggap na environment variable ang command na ito."
     },
     "introServers": "Ang mga MCP server na naaabot ng Routerly para sa iyong mga kliyente. I-on ang kanilang mga tool isa-isa bilang read o write; ina-access ng mga kliyente ang mga ito sa pamamagitan ng gateway.",
     "fromCatalog": "Mula sa katalogo: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Mga limitasyon at oras",
       "fixed": "Nakatakdang halaga",
       "security": "Seguridad",
-      "tools": "Mga tool"
+      "tools": "Mga tool",
+      "env": "Mga environment variable"
     },
     "limitsDesc": "Limit ng tawag kada panahon o rolling window, binibilang sa matagumpay na tawag. Pinoprotektahan ng timeout at limit ng tugon ang gateway mula sa mabagal o sobrang laki na mga server.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Network",
         "value": "Lahat ng address ay pinapayagan (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Mga lokal na proseso",
+        "value": "Hanggang 20 sabay-sabay na tumatakbo, sa lahat ng server"
+      },
+      "process": {
+        "name": "Proseso",
+        "value": "Isa bawat tawag, isinasara kasama ng mga child process nito"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Wala: ipinapasa ang mga argumento nang eksakto kung paano isinulat"
+      },
+      "env": {
+        "name": "Kapaligiran",
+        "value": "Mga pangunahing kailangan ng system at mga pinapayagang variable lang"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Profile ng seguridad ng {{name}}",
       "missing": "Wala na ang profile na ito: na-block ang mga tawag hanggang pumili ka ng iba o i-clear ito.",
       "notApplicable": "Nalalapat: pagtukoy ng injection at regex na mga patakaran sa mga argumento, regex na mga patakaran sa resulta. Hindi nalalapat sa MCP: semantic, topic at moderation na mga pagsusuri (kailangan ng judge model), prompt injection ng mga instruction (walang system prompt) at mga patakaran sa PII (malinaw na dumadaan ang mga argumento at resulta).",
-      "needsProfilesRead": "kailangan ang profiles:read na permiso para mabago"
+      "needsProfilesRead": "kailangan ang profiles:read na permiso para mabago",
+      "stdioRisk": "Ang server na ito ay program na tumatakbo sa machine ng Routerly gamit ang parehong user ng serbisyo: kaya nitong basahin at baguhin ang anumang kaya ng user na iyon."
     },
     "catalog": {
       "title": "Katalogo",
@@ -4226,7 +4261,12 @@
       "custom": "Ibang server",
       "customHint": "Ilagay ang address nang manu-mano.",
       "propose": "Ang nakalista lamang ay mga entry na naabot at nasubukan. Para magmungkahi ng iba, magbukas ng isyu sa proyekto.",
-      "applySuggested": "I-on ang mga mungkahing tool"
+      "applySuggested": "I-on ang mga mungkahing tool",
+      "stdio": "Lokal na command (stdio)",
+      "stdioHint": "Isang program na pinapatakbo ng Routerly sa sarili nitong machine.",
+      "stdioEmpty": "wala pang pinapayagang command. Idinaragdag ito ng administrator ng machine sa command file.",
+      "stdioUnsupported": "hindi available sa Windows.",
+      "stdioGuide": "Basahin ang gabay"
     }
   },
   "mcpGateway": {

@@ -49,4 +49,15 @@ describe('migrateMcpGateway', () => {
     expect(db['mcpServers'][0].url).toBe('http://169.254.169.254/mcp')
     expect(db['mcpServers'][0].enabled).toBe(true)
   })
+
+  it("states transport 'http' on servers written before stdio, once, with a backup", async () => {
+    const { allowPrivateNetwork: _drop, ...v2 } = v1({ securityProfileId: null })
+    db['mcpServers'] = [v2, { ...v2, id: 'local', transport: 'stdio', stdio: { commandId: 'echo' } }]
+    await migrateMcpGateway()
+    expect(db['mcpServers'].map((s: { transport: string }) => s.transport)).toEqual(['http', 'stdio'])
+    expect(backups).toEqual(['mcpServers:mcp-v2'])
+    backups.length = 0
+    await migrateMcpGateway()
+    expect(backups).toEqual([])
+  })
 })

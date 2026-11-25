@@ -4119,15 +4119,19 @@
     "noLimit": "Hakuna kikomo",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Kikomo cha miito",
-      "security": "Wasifu wa usalama"
+      "security": "Wasifu wa usalama",
+      "address": "Anwani"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Ya ndani",
+      "exposesHome": "Hufichua data ya Routerly",
+      "commandMissing": "Amri haipo",
+      "dangerousEnv": "Inaorodhesha vigezo ambavyo hukataliwa kila wakati"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Imeshindikana kupakia seva za MCP.",
       "saveFailed": "Imeshindikana kuhifadhi seva ya MCP.",
       "deleteFailed": "Imeshindikana kuondoa seva ya MCP.",
-      "discoverFailed": "Seva haikupatikana."
+      "discoverFailed": "Seva haikupatikana.",
+      "mcp_stdio_command_not_allowed": "Amri hii haimo kwenye orodha ya amri zinazoruhusiwa.",
+      "mcp_stdio_env_not_allowed": "Kigezo cha mazingira hakiruhusiwi kwa amri hii.",
+      "mcp_stdio_unsupported_platform": "Seva za ndani hazipatikani kwenye Windows.",
+      "mcp_stdio_busy": "Michakato mingi mno ya ndani inaendeshwa. Jaribu tena baada ya muda mfupi."
     },
     "form": {
       "titleNew": "Ongeza seva ya MCP",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Jibu ndefu kutoka kwa seva linakataliwa.",
       "test": "Jaribu muunganisho",
       "testing": "Inajaribu...",
-      "testOk": "Muunganisho unafanya kazi. Zana zilizotolewa: {{count}}."
+      "testOk": "Muunganisho unafanya kazi. Zana zilizotolewa: {{count}}.",
+      "command": "Amri",
+      "commandLine": "Kinachotekelezwa",
+      "commandRequired": "Chagua amri",
+      "commandMissing": "Amri hii haimo tena kwenye orodha: miito imezuiwa. Chagua nyingine.",
+      "commandChanged": "Amri imebadilika: hifadhi, kisha endesha \"Gundua zana\" tena.",
+      "envHint": "Majina yanayoruhusiwa na amri hii pekee. Thamani huhifadhiwa zikiwa zimesimbwa na hazionyeshwi tena; acha thamani tupu ili kuibakiza.",
+      "envName": "Jina la kigezo",
+      "envValue": "Thamani ya kigezo",
+      "noEnv": "Amri hii haipokei vigezo vyovyote vya mazingira."
     },
     "introServers": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango.",
     "fromCatalog": "Kutoka kwenye katalogi: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Vikomo na muda",
       "fixed": "Thamani za kudumu",
       "security": "Usalama",
-      "tools": "Zana"
+      "tools": "Zana",
+      "env": "Vigezo vya mazingira"
     },
     "limitsDesc": "Kikomo cha miito kwa kipindi au dirisha la mzunguko, kinachohesabiwa kwa miito iliyofanikiwa. Muda wa kukata na kikomo cha jibu vinamlinda mlango dhidi ya seva polepole au kubwa kupita kiasi.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Mtandao",
         "value": "Anwani zote zinakubaliwa (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Michakato ya ndani",
+        "value": "Isizidi 20 inayoendeshwa kwa wakati mmoja, kwenye seva zote"
+      },
+      "process": {
+        "name": "Mchakato",
+        "value": "Mmoja kwa kila mwito, hufungwa pamoja na michakato yake tanzu"
+      },
+      "shell": {
+        "name": "Ganda (shell)",
+        "value": "Hakuna: hoja hupitishwa kama zilivyoandikwa"
+      },
+      "env": {
+        "name": "Mazingira",
+        "value": "Mambo ya msingi ya mfumo na vigezo vinavyoruhusiwa pekee"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Wasifu wa usalama wa {{name}}",
       "missing": "Wasifu huu haupo tena: maombi yamezuiliwa hadi uchague mwingine au uondoe chaguo.",
       "notApplicable": "Inatumika: kugundua sindikizo na sheria za regex kwenye hoja, sheria za regex kwenye matokeo. Haitumiki kwa MCP: ukaguzi wa maana, mada na uangalizi wa maadili (zinahitaji modeli ya hukumu), sindikizo la maagizo ya prompt (hakuna system prompt) na sera za PII (hoja na matokeo hupitishwa wazi).",
-      "needsProfilesRead": "inahitaji ruhusa profiles:read ili kubadilisha"
+      "needsProfilesRead": "inahitaji ruhusa profiles:read ili kubadilisha",
+      "stdioRisk": "Seva hii ni programu inayoendeshwa kwenye mashine ya Routerly kwa mtumiaji yule yule wa huduma: inaweza kusoma na kubadilisha chochote ambacho mtumiaji huyo anaweza."
     },
     "catalog": {
       "title": "Katalogi",
@@ -4226,7 +4261,12 @@
       "custom": "Seva nyingine",
       "customHint": "Ingiza anwani mwenyewe.",
       "propose": "Ni rekodi ambazo zilifikika na kujaribiwa tu ndizo zimetajwa. Ili kupendekeza nyingine, fungua issue kwenye mradi.",
-      "applySuggested": "Washa zana zilizopendekezwa"
+      "applySuggested": "Washa zana zilizopendekezwa",
+      "stdio": "Amri ya ndani (stdio)",
+      "stdioHint": "Programu ambayo Routerly huianzisha kwenye mashine yake yenyewe.",
+      "stdioEmpty": "bado hakuna amri inayoruhusiwa. Msimamizi wa mashine huiongeza kwenye faili ya amri.",
+      "stdioUnsupported": "haipatikani kwenye Windows.",
+      "stdioGuide": "Soma mwongozo"
     }
   },
   "mcpGateway": {

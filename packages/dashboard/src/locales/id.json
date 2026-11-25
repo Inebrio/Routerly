@@ -4119,15 +4119,19 @@
     "noLimit": "Tidak ada batas",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Batas panggilan",
-      "security": "Profil keamanan"
+      "security": "Profil keamanan",
+      "address": "Alamat"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal",
+      "exposesHome": "Mengekspos data Routerly",
+      "commandMissing": "Perintah tidak ada",
+      "dangerousEnv": "Mencantumkan variabel yang selalu ditolak"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Tidak dapat memuat server MCP.",
       "saveFailed": "Tidak dapat menyimpan server MCP.",
       "deleteFailed": "Tidak dapat menghapus server MCP.",
-      "discoverFailed": "Server tidak dapat dijangkau."
+      "discoverFailed": "Server tidak dapat dijangkau.",
+      "mcp_stdio_command_not_allowed": "Perintah ini tidak ada dalam daftar perintah yang diizinkan.",
+      "mcp_stdio_env_not_allowed": "Ada variabel lingkungan yang tidak diizinkan untuk perintah ini.",
+      "mcp_stdio_unsupported_platform": "Server lokal tidak tersedia di Windows.",
+      "mcp_stdio_busy": "Terlalu banyak proses lokal yang berjalan. Coba lagi sebentar lagi."
     },
     "form": {
       "titleNew": "Tambah server MCP",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Jawaban yang lebih panjang dari server ditolak.",
       "test": "Uji koneksi",
       "testing": "Menguji...",
-      "testOk": "Koneksi berhasil. Alat tersedia: {{count}}."
+      "testOk": "Koneksi berhasil. Alat tersedia: {{count}}.",
+      "command": "Perintah",
+      "commandLine": "Yang dijalankan",
+      "commandRequired": "Pilih perintah",
+      "commandMissing": "Perintah ini tidak ada lagi dalam daftar: panggilan diblokir. Pilih yang lain.",
+      "commandChanged": "Perintah berubah: simpan, lalu jalankan \"Temukan tools\" lagi.",
+      "envHint": "Hanya nama yang diizinkan perintah ini. Nilai disimpan terenkripsi dan tidak pernah ditampilkan lagi; kosongkan nilai untuk mempertahankannya.",
+      "envName": "Nama variabel",
+      "envValue": "Nilai variabel",
+      "noEnv": "Perintah ini tidak menerima variabel lingkungan."
     },
     "introServers": "Server MCP yang dijangkau Routerly atas nama klien Anda. Nyalakan alatnya satu per satu sebagai akses baca atau tulis; klien mengaksesnya melalui gerbang.",
     "fromCatalog": "Dari katalog: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Batas dan waktu",
       "fixed": "Nilai tetap",
       "security": "Keamanan",
-      "tools": "Alat"
+      "tools": "Alat",
+      "env": "Variabel lingkungan"
     },
     "limitsDesc": "Batas panggilan per periode atau jendela bergulir, dihitung dari panggilan yang berhasil. Batas waktu dan batas respons melindungi gerbang dari server yang lambat atau terlalu besar.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Jaringan",
         "value": "Semua alamat diizinkan (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Proses lokal",
+        "value": "Maksimal 20 berjalan bersamaan, di semua server"
+      },
+      "process": {
+        "name": "Proses",
+        "value": "Satu per panggilan, ditutup bersama proses turunannya"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Tidak ada: argumen diteruskan persis seperti yang ditulis"
+      },
+      "env": {
+        "name": "Lingkungan",
+        "value": "Hanya kebutuhan dasar sistem dan variabel yang diizinkan"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Profil keamanan dari {{name}}",
       "missing": "Profil ini tidak lagi ada: pemanggilan diblokir sampai Anda memilih yang lain atau mengosongkannya.",
       "notApplicable": "Berlaku: deteksi injeksi dan aturan regex pada argumen, aturan regex pada hasil. Tidak berlaku untuk MCP: pemeriksaan semantik, topik, dan moderasi (membutuhkan model penilai), injeksi perintah prompt (tidak ada system prompt), dan kebijakan PII (argumen dan hasil dikirimkan secara terbuka).",
-      "needsProfilesRead": "memerlukan izin profiles:read untuk mengubah"
+      "needsProfilesRead": "memerlukan izin profiles:read untuk mengubah",
+      "stdioRisk": "Server ini adalah program yang berjalan di mesin Routerly dengan pengguna yang sama dengan layanan: ia dapat membaca dan mengubah apa pun yang dapat dilakukan pengguna tersebut."
     },
     "catalog": {
       "title": "Katalog",
@@ -4226,7 +4261,12 @@
       "custom": "Server lain",
       "customHint": "Masukkan alamat sendiri.",
       "propose": "Hanya entri yang dapat dijangkau dan diuji yang tercantum. Untuk mengusulkan entri lain, buka an issue di proyek.",
-      "applySuggested": "Aktifkan alat yang disarankan"
+      "applySuggested": "Aktifkan alat yang disarankan",
+      "stdio": "Perintah lokal (stdio)",
+      "stdioHint": "Program yang dijalankan Routerly di mesinnya sendiri.",
+      "stdioEmpty": "belum ada perintah yang diizinkan. Administrator mesin menambahkannya ke file perintah.",
+      "stdioUnsupported": "tidak tersedia di Windows.",
+      "stdioGuide": "Baca panduan"
     }
   },
   "mcpGateway": {

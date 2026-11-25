@@ -48,7 +48,7 @@ afterAll(() => new Promise<void>((r) => upstream.close(() => r())))
 const ECHO_SCHEMA = { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] }
 function server(over: Partial<McpServerConfig> = {}): McpServerConfig {
   return {
-    id: 'demo', label: 'Demo', url, enabled: true, headers: { 'X-Upstream-Key': 'enc:s3cret' },
+    id: 'demo', label: 'Demo', transport: 'http', url, enabled: true, headers: { 'X-Upstream-Key': 'enc:s3cret' },
     tools: { echo: { enabled: true, scope: 'read' }, big: { enabled: true, scope: 'read' } },
     discovered: { at: 'x', tools: [{ name: 'echo', inputSchema: ECHO_SCHEMA }, { name: 'big', inputSchema: { type: 'object' } }, { name: 'off', inputSchema: { type: 'object' } }] },
     timeoutMs: 5000, maxResponseBytes: 1_000_000, securityProfileId: null, createdAt: 'x', ...over,

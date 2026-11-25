@@ -4119,15 +4119,19 @@
     "noLimit": "Kein Limit",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Aufruflimit",
-      "security": "Sicherheitsprofil"
+      "security": "Sicherheitsprofil",
+      "address": "Adresse"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal",
+      "exposesHome": "Gibt Routerly-Daten preis",
+      "commandMissing": "Befehl fehlt",
+      "dangerousEnv": "Listet Variablen auf, die immer abgelehnt werden"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Die MCP-Server konnten nicht geladen werden.",
       "saveFailed": "Der MCP-Server konnte nicht gespeichert werden.",
       "deleteFailed": "Der MCP-Server konnte nicht entfernt werden.",
-      "discoverFailed": "Der Server konnte nicht erreicht werden."
+      "discoverFailed": "Der Server konnte nicht erreicht werden.",
+      "mcp_stdio_command_not_allowed": "Dieser Befehl steht nicht in der Liste der erlaubten Befehle.",
+      "mcp_stdio_env_not_allowed": "Eine Umgebungsvariable ist für diesen Befehl nicht erlaubt.",
+      "mcp_stdio_unsupported_platform": "Lokale Server sind unter Windows nicht verfügbar.",
+      "mcp_stdio_busy": "Es laufen zu viele lokale Prozesse. Versuchen Sie es in Kürze erneut."
     },
     "form": {
       "titleNew": "MCP-Server hinzufügen",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Eine längere Antwort des Servers wird abgelehnt.",
       "test": "Verbindung testen",
       "testing": "Teste...",
-      "testOk": "Die Verbindung funktioniert. Verfügbare Tools: {{count}}."
+      "testOk": "Die Verbindung funktioniert. Verfügbare Tools: {{count}}.",
+      "command": "Befehl",
+      "commandLine": "Was ausgeführt wird",
+      "commandRequired": "Wählen Sie einen Befehl",
+      "commandMissing": "Dieser Befehl steht nicht mehr in der Liste: Aufrufe werden blockiert. Wählen Sie einen anderen.",
+      "commandChanged": "Befehl geändert: Speichern Sie und führen Sie dann „Tools entdecken“ erneut aus.",
+      "envHint": "Nur die Namen, die dieser Befehl erlaubt. Werte werden verschlüsselt gespeichert und nie wieder angezeigt; lassen Sie einen Wert leer, um ihn zu behalten.",
+      "envName": "Variablenname",
+      "envValue": "Variablenwert",
+      "noEnv": "Dieser Befehl akzeptiert keine Umgebungsvariablen."
     },
     "introServers": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
     "fromCatalog": "Aus dem Katalog: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Limits und Zeitlimits",
       "fixed": "Feste Werte",
       "security": "Sicherheit",
-      "tools": "Tools"
+      "tools": "Tools",
+      "env": "Umgebungsvariablen"
     },
     "limitsDesc": "Aufrufe pro Zeitraum oder rollierendem Fenster, gezählt bei erfolgreichen Aufrufen. Timeout und Antwortlimit schützen das Gateway vor langsamen oder übergroßen Servern.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Netzwerk",
         "value": "Alle Adressen erlaubt (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Lokale Prozesse",
+        "value": "Höchstens 20 gleichzeitig, über alle Server hinweg"
+      },
+      "process": {
+        "name": "Prozess",
+        "value": "Einer pro Aufruf, wird zusammen mit seinen Kindprozessen beendet"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Keine: Argumente werden genau wie geschrieben übergeben"
+      },
+      "env": {
+        "name": "Umgebung",
+        "value": "Nur die grundlegenden Systemwerte und die erlaubten Variablen"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Sicherheitsprofil von {{name}}",
       "missing": "Dieses Profil existiert nicht mehr: Aufrufe werden blockiert, bis Sie ein anderes auswählen oder es entfernen.",
       "notApplicable": "Gilt: Injection-Erkennung und Regex-Regeln bei den Argumenten, Regex-Regeln beim Ergebnis. Gilt nicht für MCP: semantische, thematische und Moderationsprüfungen (benötigen ein Richtermodell), Prompt Injection von Anweisungen (es gibt keinen Systemprompt) und PII-Richtlinien (Argumente und Ergebnisse werden im Klartext übertragen).",
-      "needsProfilesRead": "erfordert die Berechtigung profiles:read zum Ändern"
+      "needsProfilesRead": "erfordert die Berechtigung profiles:read zum Ändern",
+      "stdioRisk": "Dieser Server ist ein Programm, das auf dem Routerly-Rechner unter demselben Benutzer wie der Dienst läuft: Es kann alles lesen und ändern, was dieser Benutzer darf."
     },
     "catalog": {
       "title": "Katalog",
@@ -4226,7 +4261,12 @@
       "custom": "Anderer Server",
       "customHint": "Geben Sie die Adresse selbst ein.",
       "propose": "Es werden nur Einträge aufgeführt, die erreicht und getestet wurden. Um einen anderen vorzuschlagen, eröffnen Sie ein Issue im Projekt.",
-      "applySuggested": "Vorgeschlagene Tools aktivieren"
+      "applySuggested": "Vorgeschlagene Tools aktivieren",
+      "stdio": "Lokaler Befehl (stdio)",
+      "stdioHint": "Ein Programm, das Routerly auf dem eigenen Rechner startet.",
+      "stdioEmpty": "noch kein Befehl erlaubt. Wer den Rechner administriert, trägt ihn in die Befehlsdatei ein.",
+      "stdioUnsupported": "unter Windows nicht verfügbar.",
+      "stdioGuide": "Anleitung lesen"
     }
   },
   "mcpGateway": {

@@ -4119,15 +4119,19 @@
     "noLimit": "Nincs limit",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Híváslimit",
-      "security": "Biztonsági profil"
+      "security": "Biztonsági profil",
+      "address": "Cím"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Helyi",
+      "exposesHome": "Routerly-adatokat tesz elérhetővé",
+      "commandMissing": "Hiányzó parancs",
+      "dangerousEnv": "Mindig elutasított változókat sorol fel"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Nem sikerült betölteni az MCP szervereket.",
       "saveFailed": "Nem sikerült elmenteni az MCP szervert.",
       "deleteFailed": "Nem sikerült eltávolítani az MCP szervert.",
-      "discoverFailed": "A szerver nem elérhető."
+      "discoverFailed": "A szerver nem elérhető.",
+      "mcp_stdio_command_not_allowed": "Ez a parancs nincs az engedélyezett parancsok listájában.",
+      "mcp_stdio_env_not_allowed": "Egy környezeti változó nem engedélyezett ennél a parancsnál.",
+      "mcp_stdio_unsupported_platform": "A helyi kiszolgálók Windows rendszeren nem érhetők el.",
+      "mcp_stdio_busy": "Túl sok helyi folyamat fut. Próbálja újra rövidesen."
     },
     "form": {
       "titleNew": "MCP szerver hozzáadása",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "A szervertől érkező hosszabb válasz elutasításra kerül.",
       "test": "Kapcsolat tesztelése",
       "testing": "Tesztelés...",
-      "testOk": "A kapcsolat működik. Elérhető eszközök: {{count}}."
+      "testOk": "A kapcsolat működik. Elérhető eszközök: {{count}}.",
+      "command": "Parancs",
+      "commandLine": "Mi fut le",
+      "commandRequired": "Válasszon parancsot",
+      "commandMissing": "Ez a parancs már nincs a listában: a hívások le vannak tiltva. Válasszon másikat.",
+      "commandChanged": "A parancs megváltozott: mentsen, majd futtassa újra: „Eszközök felfedezése”.",
+      "envHint": "Csak a parancs által engedélyezett nevek. Az értékek titkosítva tárolódnak, és többé nem jelennek meg; a megtartáshoz hagyja üresen az értéket.",
+      "envName": "Változó neve",
+      "envValue": "Változó értéke",
+      "noEnv": "Ez a parancs nem fogad környezeti változókat."
     },
     "introServers": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat.",
     "fromCatalog": "A katalógusból: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Korlátok és időkorlátok",
       "fixed": "Rögzített értékek",
       "security": "Biztonság",
-      "tools": "Eszközök"
+      "tools": "Eszközök",
+      "env": "Környezeti változók"
     },
     "limitsDesc": "Hívások korlátozása periódusonként vagy gördülő ablakban, a sikeres hívások alapján számolva. Az időkorlát és a válaszkorlát megvédik az átjárót a lassú vagy túl nagy választ adó szerverektől.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Hálózat",
         "value": "Minden cím engedélyezett (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Helyi folyamatok",
+        "value": "Egyszerre legfeljebb 20 fut, az összes kiszolgálón együtt"
+      },
+      "process": {
+        "name": "Folyamat",
+        "value": "Hívásonként egy, a gyermekfolyamataival együtt zárul le"
+      },
+      "shell": {
+        "name": "Parancsértelmező",
+        "value": "Nincs: az argumentumok pontosan a leírt formában kerülnek átadásra"
+      },
+      "env": {
+        "name": "Környezet",
+        "value": "Csak a rendszer alapértékei és az engedélyezett változók"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "A {{name}} biztonsági profilja",
       "missing": "Ez a profil már nem létezik: a hívások blokkolva vannak, amíg nem választasz másikat, vagy nem törlöd.",
       "notApplicable": "Alkalmazva: injekció felismerés és reguláris kifejezés szabályok az argumentumokon, reguláris kifejezés szabályok az eredményen. Nem vonatkozik MCP-re: szemantikus, témakör és moderációs ellenőrzések (ehhez bíró modell szükséges), prompt injekció utasításokkal (nincs system prompt) és PII szabályzatok (argumentumok és eredmények titkosítatlanul mennek át).",
-      "needsProfilesRead": "a módosításhoz szükséges a profiles:read jogosultság"
+      "needsProfilesRead": "a módosításhoz szükséges a profiles:read jogosultság",
+      "stdioRisk": "Ez a kiszolgáló egy program, amely a Routerly gépén a szolgáltatással azonos felhasználóként fut: mindent olvashat és módosíthat, amit az a felhasználó."
     },
     "catalog": {
       "title": "Katalógus",
@@ -4226,7 +4261,12 @@
       "custom": "Másik szerver",
       "customHint": "Add meg a címet.",
       "propose": "Csak azok a bejegyzések szerepelnek, amelyeket elértek és teszteltek. Ha egy másikat javasolnál, nyiss egy issue-t a projekthez.",
-      "applySuggested": "Kapcsold be a javasolt eszközöket"
+      "applySuggested": "Kapcsold be a javasolt eszközöket",
+      "stdio": "Helyi parancs (stdio)",
+      "stdioHint": "Egy program, amelyet a Routerly a saját gépén indít el.",
+      "stdioEmpty": "még egyetlen parancs sincs engedélyezve. A gép rendszergazdája veszi fel a parancsfájlba.",
+      "stdioUnsupported": "Windows rendszeren nem érhető el.",
+      "stdioGuide": "Útmutató elolvasása"
     }
   },
   "mcpGateway": {

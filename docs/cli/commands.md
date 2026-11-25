@@ -2513,12 +2513,15 @@ routerly spend-groups delete team-a
 
 Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md) (not the personal tokens of `routerly mcp`). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest. Every upstream address is allowed (LAN, localhost, link-local); only `http` and `https` URLs.
 
+`--stdio <command>` creates a [local server](../concepts/mcp-gateway.md#transports) running one of the commands of the machine's command file; it excludes `--url`, `--header` and `--from-catalog`, and prints the risk notice. `list` and `show` print transport and command.
+
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> [--url <url> | --from-catalog <entry>] [--label <l>] [--header Name=value]... [--security-profile <id>] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--security-profile <id>|--no-security-profile] [--limit-calls <n>] [--no-limit]
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--header Name=value]... [--env NAME=value]... [--security-profile <id>] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--stdio <command>] [--env NAME=value]... [--remove-env NAME]... [--security-profile <id>|--no-security-profile] [--limit-calls <n>] [--no-limit]
 routerly mcp-server remove <id>
+routerly mcp-server stdio-commands [--json]          # commands a local server may run, allowed variables, warnings
 routerly mcp-server discover <id>
 routerly mcp-server test <id>
 routerly mcp-server tool enable <id> <tool> [--write]

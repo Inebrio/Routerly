@@ -4119,15 +4119,19 @@
     "noLimit": "제한 없음",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "호출 제한",
-      "security": "보안 프로필"
+      "security": "보안 프로필",
+      "address": "주소"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "로컬",
+      "exposesHome": "Routerly 데이터 노출",
+      "commandMissing": "명령 없음",
+      "dangerousEnv": "항상 거부되는 변수가 포함되어 있음"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "MCP 서버를 불러올 수 없습니다.",
       "saveFailed": "MCP 서버를 저장할 수 없습니다.",
       "deleteFailed": "MCP 서버를 삭제할 수 없습니다.",
-      "discoverFailed": "서버에 연결할 수 없습니다."
+      "discoverFailed": "서버에 연결할 수 없습니다.",
+      "mcp_stdio_command_not_allowed": "이 명령은 허용된 명령 목록에 없습니다.",
+      "mcp_stdio_env_not_allowed": "이 명령에 허용되지 않는 환경 변수가 있습니다.",
+      "mcp_stdio_unsupported_platform": "Windows에서는 로컬 서버를 사용할 수 없습니다.",
+      "mcp_stdio_busy": "실행 중인 로컬 프로세스가 너무 많습니다. 잠시 후 다시 시도하세요."
     },
     "form": {
       "titleNew": "MCP 서버 추가",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "서버의 더 긴 응답은 거부됩니다.",
       "test": "연결 테스트",
       "testing": "테스트 중...",
-      "testOk": "연결이 정상입니다. 제공되는 도구: {{count}}."
+      "testOk": "연결이 정상입니다. 제공되는 도구: {{count}}.",
+      "command": "명령",
+      "commandLine": "실행되는 내용",
+      "commandRequired": "명령을 선택하세요",
+      "commandMissing": "이 명령은 더 이상 목록에 없어 호출이 차단됩니다. 다른 명령을 선택하세요.",
+      "commandChanged": "명령이 변경되었습니다. 저장한 다음 \"도구 탐색\"을 다시 실행하세요.",
+      "envHint": "이 명령이 허용하는 이름만 사용할 수 있습니다. 값은 암호화되어 저장되며 다시 표시되지 않습니다. 값을 유지하려면 비워 두세요.",
+      "envName": "변수 이름",
+      "envValue": "변수 값",
+      "noEnv": "이 명령은 환경 변수를 받지 않습니다."
     },
     "introServers": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다.",
     "fromCatalog": "카탈로그에서: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "제한 및 타이밍",
       "fixed": "고정 값",
       "security": "보안",
-      "tools": "도구"
+      "tools": "도구",
+      "env": "환경 변수"
     },
     "limitsDesc": "호출은 기간별 또는 롤링 윈도우별로 제한되며, 성공한 호출만 집계됩니다. 타임아웃과 응답 상한은 느리거나 과도한 크기의 서버로부터 게이트웨이를 보호합니다.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "네트워크",
         "value": "모든 주소 허용 (LAN, localhost, 링크-로컬)"
+      },
+      "maxGlobal": {
+        "name": "로컬 프로세스",
+        "value": "모든 서버를 합쳐 동시에 최대 20개 실행"
+      },
+      "process": {
+        "name": "프로세스",
+        "value": "호출당 하나이며 하위 프로세스와 함께 종료됩니다"
+      },
+      "shell": {
+        "name": "셸",
+        "value": "없음: 인수는 작성된 그대로 전달됩니다"
+      },
+      "env": {
+        "name": "환경",
+        "value": "시스템 기본 항목과 허용된 변수만"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "{{name}}의 보안 프로필",
       "missing": "이 프로필은 더 이상 존재하지 않습니다: 다른 프로필을 선택하거나 지울 때까지 호출이 차단됩니다.",
       "notApplicable": "적용: 인젝션 탐지 및 인자에 대한 정규식 규칙, 결과에 대한 정규식 규칙. MCP에는 적용되지 않음: 의미론적, 주제 및 모더레이션 검사(판정 모델 필요), 지침에 대한 프롬프트 인젝션(시스템 프롬프트 없음), PII 정책(인자와 결과가 평문으로 전달됨).",
-      "needsProfilesRead": "변경하려면 profiles:read 권한이 필요합니다"
+      "needsProfilesRead": "변경하려면 profiles:read 권한이 필요합니다",
+      "stdioRisk": "이 서버는 Routerly 머신에서 서비스와 동일한 사용자로 실행되는 프로그램입니다. 해당 사용자가 읽고 변경할 수 있는 모든 것을 읽고 변경할 수 있습니다."
     },
     "catalog": {
       "title": "카탈로그",
@@ -4226,7 +4261,12 @@
       "custom": "다른 서버",
       "customHint": "주소를 직접 입력하세요.",
       "propose": "접근 및 테스트된 항목만 나열됩니다. 다른 항목을 제안하려면 프로젝트에 이슈를 열어 주세요.",
-      "applySuggested": "제안된 도구 켜기"
+      "applySuggested": "제안된 도구 켜기",
+      "stdio": "로컬 명령 (stdio)",
+      "stdioHint": "Routerly가 자체 머신에서 실행하는 프로그램입니다.",
+      "stdioEmpty": "아직 허용된 명령이 없습니다. 머신 관리자가 명령 파일에 추가합니다.",
+      "stdioUnsupported": "Windows에서는 사용할 수 없습니다.",
+      "stdioGuide": "가이드 읽기"
     }
   },
   "mcpGateway": {

@@ -60,6 +60,38 @@ La risposta contiene `ciao`. Per Cursor e client simili incolla la configurazion
 - Un limite: `routerly mcp-gateway secret edit demo <idSecret> --limit-calls 5 --limit-period hourly`; la 6ª chiamata nell'ora viene rifiutata con `budget_exceeded`.
 - Revoca: `routerly mcp-gateway secret revoke demo <idSecret>`; la richiesta successiva riceve 401.
 
+## Server locali (stdio)
+
+Lo stesso server di prova può girare come processo locale avviato da Routerly. Non è disponibile su Windows.
+
+**Rischio.** Il processo gira con **lo stesso utente del servizio**: può leggere e modificare tutto ciò che quell'utente può, configurazione di Routerly compresa. Non c'è shell e il processo riceve solo `HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER` più le variabili consentite, ma non è una sandbox: il confine è il deployment (in Docker, il container; su Linux nativo si può avvolgere il comando con `bwrap --die-with-parent`). Non usare `docker run` come comando (il socket Docker equivale a root) e con `npx` preferisci `--no-install` a `npx -y`.
+
+**Cosa si può eseguire** lo decide solo il file `<ROUTERLY_HOME>/config/mcp-stdio-commands.json`, scritto da chi amministra la macchina (mai da API, dashboard o CLI). Nasce vuoto. Ogni voce: `id`, `label`, `command`, `args`, facoltativi `cwd` ed `env` (i soli **nomi** delle variabili valorizzabili; `PATH`, `HOME`, `NODE_OPTIONS`, `LD_*` e simili sono rifiutati comunque). Tienilo `chmod 600`.
+
+1. Sulla macchina di Routerly:
+
+```bash
+npm install --install-links --prefix /var/lib/routerly-mcp-echo <repo>/tools/mcp-echo-server
+```
+
+```json
+[
+  { "id": "echo-node", "label": "Echo (node)", "command": "node", "args": ["<repo>/tools/mcp-echo-server/index.mjs", "--stdio"] },
+  { "id": "echo-npx", "label": "Echo (npx)", "command": "npx", "args": ["--no-install", "routerly-mcp-echo", "--stdio"], "cwd": "/var/lib/routerly-mcp-echo" }
+]
+```
+
+2. Dashboard: **Aggiungi server MCP** › **Comando locale (stdio)**, scegli il comando, Salva, **Scopri strumenti**. CLI:
+
+```bash
+routerly mcp-server stdio-commands
+routerly mcp-server add local-echo --stdio echo-node
+routerly mcp-server discover local-echo
+routerly mcp-server tool enable local-echo echo
+```
+
+3. Esponi `local-echo/echo` su un gateway e chiama `local-echo__echo`. Limiti fissi: un processo per chiamata, al massimo 10 chiamate insieme per server e 20 processi locali in tutto.
+
 ## Cosa si configura e cosa è fisso
 
 | Configurabile da interfaccia, CLI e API | Costante (mostrato in sola lettura nella pagina del server) |

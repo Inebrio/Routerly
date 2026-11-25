@@ -51,7 +51,7 @@ export function McpServersTab() {
   return (
     <div>
       <div className="toolbar">
-        <span className="toolbar-title" style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>{t('mcpServers.intro')}</span>
+        <span className="toolbar-title" style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>{t('mcpServers.introServers')}</span>
         {canManage
           ? <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link>
           : <span className="badge-note">{t('mcpServers.readOnly')}</span>}
@@ -66,7 +66,7 @@ export function McpServersTab() {
             <thead>
               <tr>
                 <th>{t('mcpServers.columns.name')}</th>
-                <th>{t('mcpServers.columns.url')}</th>
+                <th>{t('mcpServers.columns.address')}</th>
                 <th>{t('mcpServers.columns.state')}</th>
                 <th>{t('mcpServers.columns.tools')}</th>
                 <th>{t('mcpServers.columns.security')}</th>
@@ -82,7 +82,15 @@ export function McpServersTab() {
                     <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{s.id}</code>
                     {s.catalogId && <div className="badge-note">{t('mcpServers.fromCatalog', { name: s.catalogId })}</div>}
                   </td>
-                  <td style={{ maxWidth: 280, overflowWrap: 'anywhere', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }} title={s.url}>{s.url}</td>
+                  {s.stdio ? (
+                    <td style={{ maxWidth: 280, overflowWrap: 'anywhere' }}>
+                      <span className="badge badge-neutral">{t('mcpServers.state.local')}</span> <span>{s.stdio.command?.label ?? s.stdio.commandId}</span>
+                      {s.stdio.commandMissing && <div><span className="badge badge-warning">{t('mcpServers.state.commandMissing')}</span></div>}
+                      {s.stdio.command?.warnings.includes('exposes_routerly_home') && <div><span className="badge badge-warning">{t('mcpServers.state.exposesHome')}</span></div>}
+                    </td>
+                  ) : (
+                    <td style={{ maxWidth: 280, overflowWrap: 'anywhere', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }} title={s.url}>{s.url}</td>
+                  )}
                   <td><span className={`badge ${s.enabled ? 'badge-success' : 'badge-neutral'}`}>{s.enabled ? t('mcpServers.state.enabled') : t('mcpServers.state.disabled')}</span></td>
                   <td>{s.discovered
                     ? t('mcpServers.toolsOn', { on: toolsOn(s), total: s.discovered.tools.length })

@@ -4119,15 +4119,19 @@
     "noLimit": "Geen limiet",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Oproepenlimiet",
-      "security": "Beveiligingsprofiel"
+      "security": "Beveiligingsprofiel",
+      "address": "Adres"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokaal",
+      "exposesHome": "Stelt Routerly-gegevens bloot",
+      "commandMissing": "Opdracht ontbreekt",
+      "dangerousEnv": "Bevat variabelen die altijd worden geweigerd"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Kan de MCP-servers niet laden.",
       "saveFailed": "Kan de MCP-server niet opslaan.",
       "deleteFailed": "Kan de MCP-server niet verwijderen.",
-      "discoverFailed": "De server kon niet worden bereikt."
+      "discoverFailed": "De server kon niet worden bereikt.",
+      "mcp_stdio_command_not_allowed": "Deze opdracht staat niet in de lijst met toegestane opdrachten.",
+      "mcp_stdio_env_not_allowed": "Een omgevingsvariabele is niet toegestaan voor deze opdracht.",
+      "mcp_stdio_unsupported_platform": "Lokale servers zijn niet beschikbaar op Windows.",
+      "mcp_stdio_busy": "Er draaien te veel lokale processen. Probeer het zo opnieuw."
     },
     "form": {
       "titleNew": "MCP-server toevoegen",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Een langer antwoord van de server wordt geweigerd.",
       "test": "Verbinding testen",
       "testing": "Testen...",
-      "testOk": "De verbinding werkt. Aangeboden tools: {{count}}."
+      "testOk": "De verbinding werkt. Aangeboden tools: {{count}}.",
+      "command": "Opdracht",
+      "commandLine": "Wat wordt uitgevoerd",
+      "commandRequired": "Kies een opdracht",
+      "commandMissing": "Deze opdracht staat niet meer in de lijst: aanroepen worden geblokkeerd. Kies een andere.",
+      "commandChanged": "Opdracht gewijzigd: sla op en voer daarna ‘Tools ontdekken’ opnieuw uit.",
+      "envHint": "Alleen de namen die deze opdracht toestaat. Waarden worden versleuteld opgeslagen en nooit meer getoond; laat een waarde leeg om die te behouden.",
+      "envName": "Naam van variabele",
+      "envValue": "Waarde van variabele",
+      "noEnv": "Deze opdracht accepteert geen omgevingsvariabelen."
     },
     "introServers": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway.",
     "fromCatalog": "Uit de catalogus: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Limieten en timing",
       "fixed": "Vaste waarden",
       "security": "Beveiliging",
-      "tools": "Tools"
+      "tools": "Tools",
+      "env": "Omgevingsvariabelen"
     },
     "limitsDesc": "Limiet voor oproepen per periode of rollend venster, geteld op succesvolle oproepen. Time-out en antwoordlimiet beschermen de gateway tegen trage of te grote servers.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Netwerk",
         "value": "Alle adressen toegestaan (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Lokale processen",
+        "value": "Maximaal 20 tegelijk actief, over alle servers"
+      },
+      "process": {
+        "name": "Proces",
+        "value": "Eén per aanroep, wordt samen met de onderliggende processen afgesloten"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Geen: argumenten worden exact zoals geschreven doorgegeven"
+      },
+      "env": {
+        "name": "Omgeving",
+        "value": "Alleen de basisgegevens van het systeem en de toegestane variabelen"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Beveiligingsprofiel van {{name}}",
       "missing": "Dit profiel bestaat niet meer: oproepen worden geblokkeerd totdat je een ander kiest of het verwijdert.",
       "notApplicable": "Toegepast: injectiedetectie en regex-regels op de argumenten, regex-regels op het resultaat. Niet van toepassing op MCP: semantische, onderwerp- en moderatiecontroles (deze vereisen een judge model), promptinjectie van instructies (er is geen systeem prompt) en PII-beleid (argumenten en resultaten worden onversleuteld doorgegeven).",
-      "needsProfilesRead": "heeft de profiles:read-permissie nodig om te wijzigen"
+      "needsProfilesRead": "heeft de profiles:read-permissie nodig om te wijzigen",
+      "stdioRisk": "Deze server is een programma dat op de Routerly-machine draait onder dezelfde gebruiker als de service: het kan alles lezen en wijzigen wat die gebruiker kan."
     },
     "catalog": {
       "title": "Catalogus",
@@ -4226,7 +4261,12 @@
       "custom": "Een andere server",
       "customHint": "Voer zelf het adres in.",
       "propose": "Er worden alleen vermeldingen getoond die bereikbaar en getest zijn. Wil je er een ander voorstellen, open dan een issue in het project.",
-      "applySuggested": "Schakel de voorgestelde tools in"
+      "applySuggested": "Schakel de voorgestelde tools in",
+      "stdio": "Lokale opdracht (stdio)",
+      "stdioHint": "Een programma dat Routerly op zijn eigen machine start.",
+      "stdioEmpty": "er is nog geen opdracht toegestaan. De beheerder van de machine voegt die toe aan het opdrachtenbestand.",
+      "stdioUnsupported": "niet beschikbaar op Windows.",
+      "stdioGuide": "Lees de handleiding"
     }
   },
   "mcpGateway": {

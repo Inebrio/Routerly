@@ -27,11 +27,15 @@ The secret creation page shows the value **once**, with the wiring for the clien
 
 ## Connected servers tab
 
-Table: name and identifier (with *From the catalog: …*), URL, state, tools on, security profile, calls limit. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value, and the suggested limit. The same entry can be added several times.
+Table: name and identifier (with *From the catalog: …*), **Address** (the URL, or the badge **Local** with the command; text badges **Command missing** and **Exposes Routerly data**), state, tools on, security profile, calls limit. **Add MCP server** opens the **catalog** (verified entries as tiles with *Verified on <date>*, plus *Another server*); picking one pre-fills name, an identifier (a suffix is proposed when taken), URL, the headers to fill with how to get each value, and the suggested limit. The same entry can be added several times.
+
+Next to *Another server*, **Local command (stdio)** starts a [local server](../concepts/mcp-gateway.md#transports). It is off, with the reason and a link to the guide, when the command file is empty or on Windows; without `mcpgw:manage` it is not offered.
 
 ## Server page (`/dashboard/mcp/servers/<id>`)
 
 Sections always visible: **General**, **Headers** (values write-only, shown as *Stored*), **Limits and timing** (calls limit editor, timeout, response cap), **Fixed values** (read-only: arguments 100 KB, 10 concurrent calls, one session per call, redirects never followed, network), **Security** (profile; policies that do and do not apply to MCP), **Tools** (Off / Read / Write per tool, profile per tool, **Test connection**, **Discover tools**, **Switch on the suggested tools** for catalog servers). Without `profiles:read` the profile is shown read-only with the reason.
+
+A **local** server has, in General, a warning that it runs on the Routerly machine, the command selector and the command line (read-only); **Environment variables** instead of Headers (one write-only field per allowed name); and its own fixed values (arguments, concurrent calls, 20 processes, one process per call, no shell, environment). Redirects and network never appear. If the command disappears from the file the page says calls are blocked, and other changes can still be saved.
 
 ## Usage
 

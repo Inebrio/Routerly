@@ -17,7 +17,7 @@ const run = (...args: string[]) => { const c = makeMcpServerCommand(); c.exitOve
 const out = () => { const l: string[] = []; vi.spyOn(console, 'log').mockImplementation((...a) => l.push(a.join(' '))); return l; };
 
 const view: McpServerView = {
-  id: 'files', label: 'Files', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'], securityProfileId: null,
+  id: 'files', label: 'Files', transport: 'http', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'], securityProfileId: null,
   tools: { read_file: { enabled: true, scope: 'read' } }, timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
   discovered: { at: 'x', tools: [{ name: 'read_file', inputSchema: {} }, { name: 'delete_file', inputSchema: {} }] },
 };
@@ -92,5 +92,56 @@ describe('routerly mcp-server', () => {
     mockApi.mockReset(); mockApi.mockResolvedValue({ ok: true, tools: ['read_file'] });
     await run('test', 'files');
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/mcp-servers/files/test');
+  });
+});
+
+describe('routerly mcp-server, local (stdio) servers', () => {
+  const command = { id: 'git', label: 'Git', command: 'npx', args: ['mcp-git'], env: ['TOKEN'], warnings: ['exposes_routerly_home' as const] };
+  const { url: _url, ...noUrl } = view;
+  const local: McpServerView = { ...noUrl, transport: 'stdio', headerNames: [], stdio: { commandId: 'git', envNames: ['TOKEN', 'OLD'], commandMissing: false, command } };
+
+  it('add --stdio sends commandId and env, prints the risk notice and no value', async () => {
+    mockApi.mockResolvedValue(local);
+    const lines = out();
+    await run('add', 'repo', '--stdio', 'git', '--env', 'TOKEN=s3cret=x');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/mcp-servers', { id: 'repo', label: 'repo', transport: 'stdio', stdio: { commandId: 'git', env: { TOKEN: 's3cret=x' } } });
+    expect(lines.join('\n')).toContain('runs on the Routerly machine');
+    expect(lines.join('\n')).not.toContain('s3cret');
+  });
+
+  it('update --env/--remove-env keeps the other stored values', async () => {
+    mockApi.mockResolvedValue(local);
+    out();
+    await run('update', 'repo', '--remove-env', 'OLD', '--env', 'NEW=1');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/repo', { stdio: { env: { TOKEN: null, NEW: '1' } } });
+  });
+
+  it('--stdio excludes --url, and --env needs --stdio', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run('add', 'x', '--stdio', 'git', '--url', 'https://a.b/mcp')).rejects.toThrow('exit');
+    await expect(run('add', 'x', '--url', 'https://a.b/mcp', '--env', 'A=1')).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('list and show tell transport, command and warnings', async () => {
+    mockApi.mockResolvedValueOnce([local]).mockResolvedValueOnce(local);
+    const lines = out();
+    await run('list');
+    await run('show', 'repo');
+    const text = lines.join('\n');
+    expect(text).toContain('local: git (exposes Routerly data)');
+    expect(text).toContain('npx mcp-git');
+    expect(text).toContain('reaches the Routerly data folder');
+  });
+
+  it('stdio-commands shows allowed names, or why local servers are not available', async () => {
+    mockApi.mockResolvedValueOnce({ available: true, commands: [command] }).mockResolvedValueOnce({ available: false, reason: 'no_commands', commands: [] });
+    const lines = out();
+    await run('stdio-commands');
+    await run('stdio-commands');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/mcp-stdio-commands');
+    expect(lines.join('\n')).toContain('TOKEN');
+    expect(lines.join('\n')).toContain('No command is allowed');
   });
 });

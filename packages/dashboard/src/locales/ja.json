@@ -4119,15 +4119,19 @@
     "noLimit": "制限なし",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "コール制限",
-      "security": "セキュリティプロファイル"
+      "security": "セキュリティプロファイル",
+      "address": "アドレス"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "ローカル",
+      "exposesHome": "Routerly のデータを公開",
+      "commandMissing": "コマンドがありません",
+      "dangerousEnv": "常に拒否される変数が含まれています"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "MCPサーバーを読み込めませんでした。",
       "saveFailed": "MCPサーバーを保存できませんでした。",
       "deleteFailed": "MCPサーバーを削除できませんでした。",
-      "discoverFailed": "サーバーに接続できませんでした。"
+      "discoverFailed": "サーバーに接続できませんでした。",
+      "mcp_stdio_command_not_allowed": "このコマンドは許可されたコマンドの一覧にありません。",
+      "mcp_stdio_env_not_allowed": "このコマンドで許可されていない環境変数があります。",
+      "mcp_stdio_unsupported_platform": "ローカルサーバーは Windows では利用できません。",
+      "mcp_stdio_busy": "実行中のローカルプロセスが多すぎます。しばらくしてからもう一度お試しください。"
     },
     "form": {
       "titleNew": "MCPサーバーを追加",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "サーバーからのより長い応答は拒否されます。",
       "test": "接続をテスト",
       "testing": "テスト中...",
-      "testOk": "接続は正常です。提供されるツール: {{count}}。"
+      "testOk": "接続は正常です。提供されるツール: {{count}}。",
+      "command": "コマンド",
+      "commandLine": "実行内容",
+      "commandRequired": "コマンドを選択してください",
+      "commandMissing": "このコマンドは一覧からなくなったため、呼び出しはブロックされます。別のコマンドを選択してください。",
+      "commandChanged": "コマンドが変更されました。保存してから「ツールを検出」をもう一度実行してください。",
+      "envHint": "このコマンドが許可する名前のみです。値は暗号化して保存され、再表示されません。値を保持するには空欄のままにしてください。",
+      "envName": "変数名",
+      "envValue": "変数の値",
+      "noEnv": "このコマンドは環境変数を受け付けません。"
     },
     "introServers": "Routerly がクライアントに代わって到達する MCP サーバーです。ツールを読み取り専用または書き込み可能として個別に有効にしてください。クライアントはゲートウェイを通じてそれらに到達します。",
     "fromCatalog": "カタログから: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "制限とタイミング",
       "fixed": "固定値",
       "security": "セキュリティ",
-      "tools": "ツール"
+      "tools": "ツール",
+      "env": "環境変数"
     },
     "limitsDesc": "呼び出しの上限は期間またはローリングウィンドウごとに設定され、成功した呼び出しのみがカウントされます。タイムアウトとレスポンス上限は、遅いまたは大きすぎるサーバーからゲートウェイを保護します。",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "ネットワーク",
         "value": "すべてのアドレスが許可（LAN、localhost、リンクローカル）"
+      },
+      "maxGlobal": {
+        "name": "ローカルプロセス",
+        "value": "全サーバー合計で同時実行は最大 20"
+      },
+      "process": {
+        "name": "プロセス",
+        "value": "呼び出しごとに 1 つ、子プロセスとともに終了します"
+      },
+      "shell": {
+        "name": "シェル",
+        "value": "なし：引数は記述どおりにそのまま渡されます"
+      },
+      "env": {
+        "name": "環境",
+        "value": "システムの基本項目と許可された変数のみ"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "{{name}} のセキュリティプロファイル",
       "missing": "このプロファイルは存在しません：別のプロファイルを選択するかクリアするまで呼び出しはブロックされます。",
       "notApplicable": "適用範囲：引数に対するインジェクション検出および正規表現ルール、結果に対する正規表現ルール。MCPには適用されません：セマンティック、トピック、モデレーションチェック（判定モデルが必要）、指示のプロンプトインジェクション（system promptが存在しない）、およびPIIポリシー（引数と結果はそのまま通過します）。",
-      "needsProfilesRead": "変更するには profiles:read 権限が必要です"
+      "needsProfilesRead": "変更するには profiles:read 権限が必要です",
+      "stdioRisk": "このサーバーは、Routerly のマシン上でサービスと同じユーザーとして動作するプログラムです。そのユーザーが読み書きできるものはすべて読み取り・変更できます。"
     },
     "catalog": {
       "title": "カタログ",
@@ -4226,7 +4261,12 @@
       "custom": "別のサーバー",
       "customHint": "アドレスを手入力してください。",
       "propose": "到達しテストされたエントリのみが一覧表示されます。別のサーバーを提案するには、プロジェクトの issue を開いてください。",
-      "applySuggested": "推奨ツールを有効にする"
+      "applySuggested": "推奨ツールを有効にする",
+      "stdio": "ローカルコマンド (stdio)",
+      "stdioHint": "Routerly が自身のマシン上で起動するプログラムです。",
+      "stdioEmpty": "まだ許可されたコマンドはありません。マシンの管理者がコマンドファイルに追加します。",
+      "stdioUnsupported": "Windows では利用できません。",
+      "stdioGuide": "ガイドを読む"
     }
   },
   "mcpGateway": {

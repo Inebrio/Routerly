@@ -14,7 +14,7 @@ profiles and a call log, the same kind of control it applies to model requests.
 | | What it is | Who it is for |
 |---|---|---|
 | **Routerly's MCP server** (`/mcp`) | Routerly's *own* tools, for agents that manage Routerly. Personal tokens, with the permissions of the owner's role. See [MCP Server](./mcp.md) | Agents managing Routerly |
-| **Connected MCP server** | An external MCP server Routerly reaches: URL, encrypted headers, timeout, calls limit, response cap, tools switched on one by one (Read or Write), a security profile | The administrator configures it |
+| **Connected MCP server** | An MCP server Routerly reaches over [HTTP or as a local process](#transports): URL and encrypted headers, or an allowed command and encrypted environment; timeout, calls limit, response cap, tools switched on one by one (Read or Write), a security profile | The administrator configures it |
 | **Gateway** | A named endpoint `POST /mcp/gateways/<id>` offering some tools of the connected servers | MCP clients |
 | **Roles and permissions** (`mcpgw:read`, `mcpgw:manage`, `mcpgw:use`) | What a dashboard user may do in this area | Users of the dashboard and the CLI |
 
@@ -23,12 +23,44 @@ a gateway decides who can *call* it. Tools of connected servers are never offere
 
 ## How a call goes
 
-1. An administrator connects an **MCP server** (Streamable HTTP address, optional headers). The catalog has known servers to start from.
+1. An administrator connects an **MCP server**: a Streamable HTTP address with optional headers, or a [local command](#transports). The catalog has known HTTP servers to start from.
 2. **Discover** lists the tools it offers. They stay **off**: nothing is offered until someone switches a tool on, as **Read** or **Write** (write = changes things elsewhere; its calls are also written to the audit log).
 3. A **gateway** exposes some of those tools. Clients see them as `<server-id>__<tool>`.
 4. A client calls the gateway's endpoint with a credential (see below). For each `tools/call` Routerly checks, in order: the credential; that the tool is exposed, on, and in the secret's scope; the arguments against the tool's schema (and a 100 KB cap); the calls limits of the server and of the secret; the security profile on the arguments; then forwards with the server's timeout; then checks the result against the response cap and the security profile.
 
 A refused call is answered as a tool error and logged as `blocked`.
+
+## Transports
+
+The transport of a connected server is chosen at creation and never changes. Tools, gateways, secrets, limits, security profiles, call log and audit work the same for both.
+
+| | HTTP (Streamable HTTP) | Local (stdio) |
+|---|---|---|
+| What you give | URL, headers | An allowed command, environment variables |
+| Where it runs | Wherever the URL points | On the Routerly machine, started by Routerly |
+| Per call | One session | One process, closed with its child processes |
+
+**Who decides what can run.** Only the file `config/mcp-stdio-commands.json` in the Routerly home, written by whoever administers the machine. No API, dashboard or CLI command can add or change an entry: `mcpgw:manage` only picks among them. The file starts empty, so local servers are unavailable until someone fills it.
+
+```json
+[
+  { "id": "git", "label": "Git", "command": "npx", "args": ["--no-install", "my-mcp-git"], "cwd": "/srv/mcp-git", "env": ["GITHUB_TOKEN"] }
+]
+```
+
+`env` lists the variable **names** a server may set; values are stored encrypted and never returned. `PATH`, `HOME`, `NODE_OPTIONS`, `NODE_PATH`, `LD_*`, `DYLD_*`, `NPM_CONFIG_*`, `PYTHON*`, `PERL5*`, `RUBYOPT`, `BASH_ENV`, `ENV` and `SHELL` are refused even when listed. The file is read at every call; a removed command blocks the calls of its servers. A malformed file counts as empty. Keep it `chmod 600`.
+
+**Isolation.** No shell: arguments are passed as written. The process gets only `HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER` of the service plus the allowed variables, never the service's own environment. Without `cwd` it runs in a private `data/mcp-stdio/<server-id>` folder (0700). On timeout and at the end of the call the whole process group gets SIGTERM, then SIGKILL after 2 seconds. A process that deliberately calls `setsid()` leaves the group and is not reached.
+
+**Residual risk.** The process runs with the **same user as the service**: it can read and change whatever that user can, including the Routerly configuration. Routerly warns when an argument or the `cwd` names a path that reaches its home (`exposes_routerly_home`); the check reads what is written in the command, it is not a sandbox. The boundary is your deployment: in Docker the process runs inside the service container. On native Linux you can wrap a command, for example:
+
+```json
+{ "id": "files", "label": "Files", "command": "bwrap", "args": ["--die-with-parent", "--ro-bind", "/", "/", "--tmpfs", "/home/routerly", "--", "my-mcp-files", "/srv/data"] }
+```
+
+Do not use `docker run` as a command: access to the Docker socket is root on the host. With `npx`, prefer `--no-install` on a package you installed yourself: `npx -y` downloads and runs whatever the registry serves that day.
+
+**Limits.** 10 calls in flight per server, 20 local processes overall; a call beyond either is refused and logged as `blocked`. **Windows**: local servers are not available (no POSIX process groups). The error output of a process (last 1 KB, with the variable values masked) appears only in the answer of **Test connection** and **Discover**, never in logs or audit.
 
 ## Access modes of a gateway
 
@@ -52,6 +84,7 @@ Admin and Operator hold all three; Viewer holds `mcpgw:read`. The permissions ap
 | Configurable (dashboard, CLI, API) | Fixed |
 |---|---|
 | Calls limit, per period or rolling window, on a server and on a secret | Arguments: at most 100 KB, checked against the tool's schema |
+| Local server: which allowed command, its variables | Local server: one process per call, no shell, at most 20 processes overall |
 | Timeout per call, response cap per server | At most 10 calls in flight per server |
 | Tool Off / Read / Write | One short session per call |
 | Security profile on the server, replaced per tool | Redirects are never followed |

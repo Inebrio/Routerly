@@ -4119,15 +4119,19 @@
     "noLimit": "Không giới hạn",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Giới hạn lượt gọi",
-      "security": "Hồ sơ bảo mật"
+      "security": "Hồ sơ bảo mật",
+      "address": "Địa chỉ"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Cục bộ",
+      "exposesHome": "Làm lộ dữ liệu Routerly",
+      "commandMissing": "Thiếu lệnh",
+      "dangerousEnv": "Có chứa biến luôn bị từ chối"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Không thể tải danh sách máy chủ MCP.",
       "saveFailed": "Không thể lưu máy chủ MCP.",
       "deleteFailed": "Không thể xóa máy chủ MCP.",
-      "discoverFailed": "Không thể kết nối đến máy chủ."
+      "discoverFailed": "Không thể kết nối đến máy chủ.",
+      "mcp_stdio_command_not_allowed": "Lệnh này không có trong danh sách lệnh được phép.",
+      "mcp_stdio_env_not_allowed": "Có biến môi trường không được phép dùng cho lệnh này.",
+      "mcp_stdio_unsupported_platform": "Máy chủ cục bộ không khả dụng trên Windows.",
+      "mcp_stdio_busy": "Có quá nhiều tiến trình cục bộ đang chạy. Hãy thử lại sau giây lát."
     },
     "form": {
       "titleNew": "Thêm máy chủ MCP",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Câu trả lời dài hơn từ máy chủ sẽ bị từ chối.",
       "test": "Kiểm tra kết nối",
       "testing": "Đang kiểm tra...",
-      "testOk": "Kết nối hoạt động. Công cụ có sẵn: {{count}}."
+      "testOk": "Kết nối hoạt động. Công cụ có sẵn: {{count}}.",
+      "command": "Lệnh",
+      "commandLine": "Nội dung được chạy",
+      "commandRequired": "Chọn một lệnh",
+      "commandMissing": "Lệnh này không còn trong danh sách: các lượt gọi bị chặn. Hãy chọn lệnh khác.",
+      "commandChanged": "Lệnh đã thay đổi: hãy lưu, rồi chạy lại \"Khám phá công cụ\".",
+      "envHint": "Chỉ những tên mà lệnh này cho phép. Giá trị được lưu dưới dạng mã hóa và không bao giờ hiển thị lại; để trống để giữ nguyên.",
+      "envName": "Tên biến",
+      "envValue": "Giá trị biến",
+      "noEnv": "Lệnh này không nhận biến môi trường nào."
     },
     "introServers": "Các máy chủ MCP mà Routerly truy cập thay mặt cho khách hàng của bạn. Bật lần lượt các công cụ của chúng ở chế độ đọc hoặc ghi; khách hàng truy cập chúng thông qua một cổng.",
     "fromCatalog": "Từ danh mục: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Giới hạn và thời gian",
       "fixed": "Giá trị cố định",
       "security": "Bảo mật",
-      "tools": "Công cụ"
+      "tools": "Công cụ",
+      "env": "Biến môi trường"
     },
     "limitsDesc": "Giới hạn số cuộc gọi theo kỳ hoặc cửa sổ lăn, được tính trên các cuộc gọi thành công. Thời gian chờ và giới hạn phản hồi bảo vệ cổng khỏi các máy chủ chậm hoặc trả về quá nhiều dữ liệu.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Mạng",
         "value": "Cho phép tất cả địa chỉ (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Tiến trình cục bộ",
+        "value": "Tối đa 20 tiến trình chạy cùng lúc, tính trên tất cả máy chủ"
+      },
+      "process": {
+        "name": "Tiến trình",
+        "value": "Mỗi lượt gọi một tiến trình, được đóng cùng các tiến trình con"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Không có: tham số được truyền đúng như đã viết"
+      },
+      "env": {
+        "name": "Môi trường",
+        "value": "Chỉ các thành phần cơ bản của hệ thống và các biến được phép"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Cấu hình bảo mật của {{name}}",
       "missing": "Cấu hình này không còn tồn tại: các cuộc gọi bị chặn cho đến khi bạn chọn cấu hình khác hoặc xóa nó.",
       "notApplicable": "Áp dụng: phát hiện injection và quy tắc regex trên tham số, quy tắc regex trên kết quả. Không áp dụng cho MCP: kiểm tra ngữ nghĩa, chủ đề và kiểm duyệt (cần mô hình judge), prompt injection của hướng dẫn (không có system prompt) và chính sách PII (tham số và kết quả truyền dưới dạng rõ ràng).",
-      "needsProfilesRead": "cần quyền profiles:read để thay đổi"
+      "needsProfilesRead": "cần quyền profiles:read để thay đổi",
+      "stdioRisk": "Máy chủ này là một chương trình chạy trên máy Routerly với cùng người dùng như dịch vụ: nó có thể đọc và thay đổi mọi thứ mà người dùng đó được phép."
     },
     "catalog": {
       "title": "Danh mục",
@@ -4226,7 +4261,12 @@
       "custom": "Một máy chủ khác",
       "customHint": "Nhập địa chỉ thủ công.",
       "propose": "Chỉ các mục đã truy cập và kiểm tra mới được liệt kê. Để đề xuất mục khác, mở một issue trên dự án.",
-      "applySuggested": "Bật các công cụ được đề xuất"
+      "applySuggested": "Bật các công cụ được đề xuất",
+      "stdio": "Lệnh cục bộ (stdio)",
+      "stdioHint": "Một chương trình do Routerly khởi chạy trên chính máy của nó.",
+      "stdioEmpty": "chưa có lệnh nào được cho phép. Người quản trị máy sẽ thêm lệnh vào tệp lệnh.",
+      "stdioUnsupported": "không khả dụng trên Windows.",
+      "stdioGuide": "Đọc hướng dẫn"
     }
   },
   "mcpGateway": {

@@ -4118,15 +4118,19 @@
     "noLimit": "Limit yoxdur",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Zəng limiti",
-      "security": "Təhlükəsizlik profili"
+      "security": "Təhlükəsizlik profili",
+      "address": "Ünvan"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal",
+      "exposesHome": "Routerly məlumatlarını açıq edir",
+      "commandMissing": "Əmr yoxdur",
+      "dangerousEnv": "Həmişə rədd edilən dəyişənlər var"
     },
     "scope": {
       "off": "Off",
@@ -4137,7 +4141,11 @@
       "loadFailed": "MCP serverlərini yükləmək mümkün olmadı.",
       "saveFailed": "MCP serverini yadda saxlamaq mümkün olmadı.",
       "deleteFailed": "MCP serverini silmək mümkün olmadı.",
-      "discoverFailed": "Serverə qoşulmaq mümkün olmadı."
+      "discoverFailed": "Serverə qoşulmaq mümkün olmadı.",
+      "mcp_stdio_command_not_allowed": "Bu əmr icazə verilən əmrlər siyahısında deyil.",
+      "mcp_stdio_env_not_allowed": "Bu əmr üçün mühit dəyişənlərindən birinə icazə verilmir.",
+      "mcp_stdio_unsupported_platform": "Lokal serverlər Windows-da əlçatan deyil.",
+      "mcp_stdio_busy": "Həddən çox lokal proses işləyir. Bir azdan yenidən cəhd edin."
     },
     "form": {
       "titleNew": "MCP server əlavə et",
@@ -4170,7 +4178,16 @@
       "maxResponseHint": "Serverdən gələn daha uzun cavab rədd edilir.",
       "test": "Bağlantını sına",
       "testing": "Yoxlanılır...",
-      "testOk": "Əlaqə işləyir. Təklif olunan alətlər: {{count}}."
+      "testOk": "Əlaqə işləyir. Təklif olunan alətlər: {{count}}.",
+      "command": "Əmr",
+      "commandLine": "Nə icra olunur",
+      "commandRequired": "Əmr seçin",
+      "commandMissing": "Bu əmr artıq siyahıda yoxdur: zənglər bloklanır. Başqasını seçin.",
+      "commandChanged": "Əmr dəyişdi: yadda saxlayın, sonra \"Alətləri aşkarla\" əməliyyatını yenidən işə salın.",
+      "envHint": "Yalnız bu əmrin icazə verdiyi adlar. Dəyərlər şifrəli saxlanır və bir daha göstərilmir; saxlamaq üçün dəyəri boş buraxın.",
+      "envName": "Dəyişənin adı",
+      "envValue": "Dəyişənin dəyəri",
+      "noEnv": "Bu əmr mühit dəyişəni qəbul etmir."
     },
     "introServers": "Routerly-nin müştəriləriniz adından əlaqə qurduğu MCP serverləri. Alətlərini oxuma və yazma olaraq tək-tək aktivləşdirin; müştərilər onlara keçid vasitəsilə çatır.",
     "fromCatalog": "Kataloqdan: {{name}}",
@@ -4181,7 +4198,8 @@
       "limits": "Limitlər və zamanlama",
       "fixed": "Sabit dəyərlər",
       "security": "Təhlükəsizlik",
-      "tools": "Alətlər"
+      "tools": "Alətlər",
+      "env": "Mühit dəyişənləri"
     },
     "limitsDesc": "Müəyyən dövr və ya təkərlənən pəncərə üzrə zənglərə məhdudiyyət; say yalnız uğurlu zənglərə hesablanır. Zaman aşımı və cavab limiti keçidi yavaş və ya həddən artıq böyük serverlərdən qoruyur.",
     "fixed": {
@@ -4205,6 +4223,22 @@
       "network": {
         "name": "Şəbəkə",
         "value": "Bütün ünvanlara icazə verilir (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Lokal proseslər",
+        "value": "Bütün serverlər üzrə eyni anda ən çox 20 işləyən"
+      },
+      "process": {
+        "name": "Proses",
+        "value": "Hər zəngə bir, alt prosesləri ilə birlikdə bağlanır"
+      },
+      "shell": {
+        "name": "Qabıq (shell)",
+        "value": "Yoxdur: arqumentlər yazıldığı kimi ötürülür"
+      },
+      "env": {
+        "name": "Mühit",
+        "value": "Yalnız əsas sistem dəyərləri və icazə verilən dəyişənlər"
       }
     },
     "security": {
@@ -4215,7 +4249,8 @@
       "toolProfile": "{{name}} üçün təhlükəsizlik profili",
       "missing": "Bu profil artıq mövcud deyil: digərini seçənədək və ya onu təmizləyənədək çağırışlar bloklanır.",
       "notApplicable": "Tətbiq olunur: argumentlərdə inyeksiya aşkarlanması və regex qaydaları, nəticədə regex qaydaları. MCP-yə tətbiq olunmur: semantik, mövzu və moderator yoxlamaları (bunlar üçün judge modeli lazımdır), təlimatların prompt inyeksiyası (sistem promptu yoxdur) və PII siyasətləri (argument və nəticələr açıq şəkildə ötürülür).",
-      "needsProfilesRead": "dəyişmək üçün profiles:read icazəsi tələb olunur"
+      "needsProfilesRead": "dəyişmək üçün profiles:read icazəsi tələb olunur",
+      "stdioRisk": "Bu server Routerly maşınında xidmətlə eyni istifadəçi ilə işləyən proqramdır: həmin istifadəçinin oxuya və dəyişə bildiyi hər şeyi oxuya və dəyişə bilər."
     },
     "catalog": {
       "title": "Kataloq",
@@ -4225,7 +4260,12 @@
       "custom": "Başqa server",
       "customHint": "Ünvanı özünüz daxil edin.",
       "propose": "Yalnız çatılan və test edilmiş qeydlər göstərilir. Başqasını təklif etmək üçün layihədə issue açın.",
-      "applySuggested": "Təklif olunan alətləri aktiv et"
+      "applySuggested": "Təklif olunan alətləri aktiv et",
+      "stdio": "Lokal əmr (stdio)",
+      "stdioHint": "Routerly-nin öz maşınında işə saldığı proqram.",
+      "stdioEmpty": "hələ heç bir əmrə icazə verilməyib. Maşını idarə edən şəxs onu əmr faylına əlavə edir.",
+      "stdioUnsupported": "Windows-da əlçatan deyil.",
+      "stdioGuide": "Bələdçini oxu"
     }
   },
   "mcpGateway": {

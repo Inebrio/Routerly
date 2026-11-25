@@ -3,11 +3,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
-vi.mock('../api', () => ({ getMcpServer: vi.fn(), getMcpServers: vi.fn(), getMcpCatalog: vi.fn(), getProfiles: vi.fn(), testMcpServer: vi.fn(), createMcpServer: vi.fn(), updateMcpServer: vi.fn(), discoverMcpServer: vi.fn() }));
+vi.mock('../api', () => ({ getMcpServer: vi.fn(), getMcpServers: vi.fn(), getMcpCatalog: vi.fn(), getProfiles: vi.fn(), getMcpStdioCommands: vi.fn(), testMcpServer: vi.fn(), createMcpServer: vi.fn(), updateMcpServer: vi.fn(), discoverMcpServer: vi.fn() }));
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { McpServerFormPage } from './McpServerFormPage';
-import { getMcpServer, getMcpServers, getMcpCatalog, getProfiles, testMcpServer, createMcpServer, updateMcpServer, discoverMcpServer } from '../api';
+import { getMcpStdioCommands, getMcpServer, getMcpServers, getMcpCatalog, getProfiles, testMcpServer, createMcpServer, updateMcpServer, discoverMcpServer } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mGet = vi.mocked(getMcpServer as (...a: unknown[]) => Promise<unknown>);
@@ -18,6 +18,9 @@ const mServers = vi.mocked(getMcpServers as () => Promise<unknown>);
 const mCatalog = vi.mocked(getMcpCatalog as () => Promise<unknown>);
 const mProfiles = vi.mocked(getProfiles as (...a: unknown[]) => Promise<unknown>);
 const mTest = vi.mocked(testMcpServer as (...a: unknown[]) => Promise<unknown>);
+
+const mStdio = vi.mocked(getMcpStdioCommands as () => Promise<unknown>);
+const command = { id: 'git', label: 'Git server', command: 'npx', args: ['mcp-git', '--root=/'], env: ['TOKEN'], warnings: ['exposes_routerly_home'] };
 
 const entry = {
   id: 'context7', name: 'Context7', url: 'https://mcp.context7.com/mcp', description: { en: 'Library docs.', it: 'Documentazione delle librerie.' },
@@ -52,6 +55,7 @@ beforeEach(() => {
   mServers.mockResolvedValue([server]);
   mCatalog.mockResolvedValue([entry]);
   mProfiles.mockResolvedValue([{ id: 'strict', kind: 'security', label: 'Strict', builtin: false }]);
+  mStdio.mockResolvedValue({ available: true, commands: [command] });
   setAuth(['mcpgw:read', 'mcpgw:manage']);
 });
 
@@ -186,5 +190,70 @@ describe('McpServerFormPage', () => {
     await user.click(await screen.findByRole('button', { name: /Switch on the suggested tools/ }));
     expect(screen.getByRole('radiogroup', { name: 'Access to query-docs' }).querySelector('[aria-checked="true"]')).toHaveTextContent('Read');
     expect(screen.getByRole('radiogroup', { name: 'Access to other' }).querySelector('[aria-checked="true"]')).toHaveTextContent('Off');
+  });
+});
+
+describe('McpServerFormPage, local (stdio) server', () => {
+  const local = {
+    ...server, url: undefined, transport: 'stdio', headerNames: [],
+    stdio: { commandId: 'git', envNames: ['TOKEN'], commandMissing: false, command },
+  };
+
+  it('creates from the Local command tile: picks the command, fills only its variables, shows the risk', async () => {
+    mCreate.mockResolvedValue({ ...local, id: 'repo', discovered: undefined, tools: {} });
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/new');
+    await user.click(await screen.findByRole('button', { name: /Local command/ }));
+    expect(screen.getByText(/runs? on the Routerly machine|running on the Routerly machine/)).toBeTruthy();
+    await user.type(screen.getByLabelText('Name'), 'Repo');
+    await user.type(screen.getByLabelText('Identifier'), 'repo');
+    await user.click(screen.getByRole('combobox', { name: 'Command' }));
+    await user.click(await screen.findByText('Git server'));
+    expect(screen.getByText('npx mcp-git --root=/')).toBeTruthy();
+    expect(screen.getByText('Exposes Routerly data')).toBeTruthy();
+    expect(screen.queryByLabelText(/URL/)).toBeNull();
+    await user.type(screen.getByLabelText('Variable value TOKEN'), 's3cret');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mCreate).toHaveBeenCalled());
+    const body = mCreate.mock.calls[0]![0] as Record<string, unknown>;
+    expect(body).toMatchObject({ transport: 'stdio', stdio: { commandId: 'git', env: { TOKEN: 's3cret' } } });
+    expect(body).not.toHaveProperty('url');
+    expect(body).not.toHaveProperty('headers');
+  });
+
+  it('fixed values of a local server never mention redirects or network', async () => {
+    mGet.mockResolvedValue(local);
+    renderAt('/dashboard/mcp/servers/files');
+    expect(await screen.findByText('Local processes')).toBeTruthy();
+    expect(screen.queryByText('Redirects')).toBeNull();
+    expect(screen.queryByText('Network')).toBeNull();
+  });
+
+  it('with the command gone, other changes save without sending the local setup', async () => {
+    mGet.mockResolvedValue({ ...local, stdio: { commandId: 'git', envNames: ['TOKEN'], commandMissing: true } });
+    mStdio.mockResolvedValue({ available: false, reason: 'no_commands', commands: [] });
+    mUpdate.mockResolvedValue(local);
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/servers/files');
+    expect(await screen.findByText(/no longer in the list/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mUpdate).toHaveBeenCalled());
+    expect(mUpdate.mock.calls[0]![1]).not.toHaveProperty('stdio');
+  });
+
+  it.each([['no_commands', /no command is allowed yet/], ['unsupported_platform', /not available on Windows/]])('tile is off with the reason: %s', async (reason, text) => {
+    mStdio.mockResolvedValue({ available: false, reason, commands: [] });
+    renderAt('/dashboard/mcp/servers/new');
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect((screen.getByRole('button', { name: /^Local command/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('link', { name: 'Read the guide' })).toBeTruthy();
+  });
+
+  it('a read-only user gets no tile and no request for the command list', async () => {
+    setAuth(['mcpgw:read']);
+    mGet.mockResolvedValue(local);
+    renderAt('/dashboard/mcp/servers/files');
+    expect(await screen.findByText('Git server')).toBeTruthy();
+    expect(mStdio).not.toHaveBeenCalled();
   });
 });

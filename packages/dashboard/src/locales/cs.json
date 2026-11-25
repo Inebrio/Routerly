@@ -4119,15 +4119,19 @@
     "noLimit": "Bez limitu",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Limit volání",
-      "security": "Bezpečnostní profil"
+      "security": "Bezpečnostní profil",
+      "address": "Adresa"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Místní",
+      "exposesHome": "Zpřístupňuje data Routerly",
+      "commandMissing": "Chybí příkaz",
+      "dangerousEnv": "Obsahuje proměnné, které jsou vždy odmítnuty"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Nepodařilo se načíst MCP servery.",
       "saveFailed": "Nepodařilo se uložit MCP server.",
       "deleteFailed": "Nepodařilo se odebrat MCP server.",
-      "discoverFailed": "Server nebyl dostupný."
+      "discoverFailed": "Server nebyl dostupný.",
+      "mcp_stdio_command_not_allowed": "Tento příkaz není v seznamu povolených příkazů.",
+      "mcp_stdio_env_not_allowed": "Některá proměnná prostředí není pro tento příkaz povolena.",
+      "mcp_stdio_unsupported_platform": "Místní servery nejsou ve Windows k dispozici.",
+      "mcp_stdio_busy": "Běží příliš mnoho místních procesů. Zkuste to za chvíli znovu."
     },
     "form": {
       "titleNew": "Přidat MCP server",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Delší odpověď od serveru je odmítnuta.",
       "test": "Otestovat připojení",
       "testing": "Testování...",
-      "testOk": "Připojení funguje. Nabízené nástroje: {{count}}."
+      "testOk": "Připojení funguje. Nabízené nástroje: {{count}}.",
+      "command": "Příkaz",
+      "commandLine": "Co se spouští",
+      "commandRequired": "Vyberte příkaz",
+      "commandMissing": "Tento příkaz už není v seznamu: volání jsou blokována. Vyberte jiný.",
+      "commandChanged": "Příkaz se změnil: uložte a poté znovu spusťte „Najít nástroje“.",
+      "envHint": "Pouze názvy, které tento příkaz povoluje. Hodnoty jsou uloženy šifrovaně a znovu se nezobrazí; ponechte hodnotu prázdnou pro zachování.",
+      "envName": "Název proměnné",
+      "envValue": "Hodnota proměnné",
+      "noEnv": "Tento příkaz nepřijímá žádné proměnné prostředí."
     },
     "introServers": "MCP servery, na které Routerly přistupuje jménem vašich klientů. Zapínejte jejich nástroje jednotlivě jako čtení nebo zápis; klienti k nim přistupují přes bránu.",
     "fromCatalog": "Z katalogu: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Limity a časování",
       "fixed": "Pevné hodnoty",
       "security": "Bezpečnost",
-      "tools": "Nástroje"
+      "tools": "Nástroje",
+      "env": "Proměnné prostředí"
     },
     "limitsDesc": "Limit volání za období nebo pohyblivé okno, počítáno u úspěšných volání. Časový limit a limit odpovědi chrání bránu před pomalými nebo příliš velkými servery.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Síť",
         "value": "Všechny adresy povoleny (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Místní procesy",
+        "value": "Najednou běží nejvýše 20 napříč všemi servery"
+      },
+      "process": {
+        "name": "Proces",
+        "value": "Jeden na volání, ukončí se spolu se svými podřízenými procesy"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Žádný: argumenty se předávají přesně tak, jak jsou zapsány"
+      },
+      "env": {
+        "name": "Prostředí",
+        "value": "Pouze základní systémové hodnoty a povolené proměnné"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Bezpečnostní profil {{name}}",
       "missing": "Tento profil již neexistuje: volání jsou blokována, dokud nevyberete jiný nebo jej neodstraníte.",
       "notApplicable": "Platí: detekce injekcí a regex pravidla pro argumenty, regex pravidla pro výsledek. Nepoužije se pro MCP: sémantické, tematické a moderační kontroly (vyžadují hodnotící model), prompt injection instrukcí (není system prompt) a zásady PII (argumenty a výsledky procházejí v čitelné podobě).",
-      "needsProfilesRead": "pro změnu vyžaduje oprávnění profiles:read"
+      "needsProfilesRead": "pro změnu vyžaduje oprávnění profiles:read",
+      "stdioRisk": "Tento server je program běžící na počítači s Routerly pod stejným uživatelem jako služba: může číst a měnit vše, co tento uživatel."
     },
     "catalog": {
       "title": "Katalog",
@@ -4226,7 +4261,12 @@
       "custom": "Jiný server",
       "customHint": "Zadejte adresu ručně.",
       "propose": "Jsou uvedeny pouze položky, na které se dalo dosáhnout a které byly otestovány. Chcete-li navrhnout jinou, otevřete issue na projektu.",
-      "applySuggested": "Zapnout navržené nástroje"
+      "applySuggested": "Zapnout navržené nástroje",
+      "stdio": "Místní příkaz (stdio)",
+      "stdioHint": "Program, který Routerly spouští na vlastním počítači.",
+      "stdioEmpty": "zatím není povolen žádný příkaz. Správce počítače jej přidá do souboru příkazů.",
+      "stdioUnsupported": "ve Windows není k dispozici.",
+      "stdioGuide": "Přečíst návod"
     }
   },
   "mcpGateway": {

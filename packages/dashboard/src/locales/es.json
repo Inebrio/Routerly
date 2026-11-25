@@ -4119,15 +4119,19 @@
     "noLimit": "Sin límite",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Límite de llamadas",
-      "security": "Perfil de seguridad"
+      "security": "Perfil de seguridad",
+      "address": "Dirección"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Local",
+      "exposesHome": "Expone datos de Routerly",
+      "commandMissing": "Falta el comando",
+      "dangerousEnv": "Incluye variables que siempre se rechazan"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "No se pudieron cargar los servidores MCP.",
       "saveFailed": "No se pudo guardar el servidor MCP.",
       "deleteFailed": "No se pudo eliminar el servidor MCP.",
-      "discoverFailed": "No se pudo contactar al servidor."
+      "discoverFailed": "No se pudo contactar al servidor.",
+      "mcp_stdio_command_not_allowed": "Este comando no está en la lista de comandos permitidos.",
+      "mcp_stdio_env_not_allowed": "Una variable de entorno no está permitida para este comando.",
+      "mcp_stdio_unsupported_platform": "Los servidores locales no están disponibles en Windows.",
+      "mcp_stdio_busy": "Hay demasiados procesos locales en ejecución. Vuelve a intentarlo en breve."
     },
     "form": {
       "titleNew": "Agregar servidor MCP",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Una respuesta más larga del servidor será rechazada.",
       "test": "Probar conexión",
       "testing": "Probando...",
-      "testOk": "La conexión funciona. Herramientas ofrecidas: {{count}}."
+      "testOk": "La conexión funciona. Herramientas ofrecidas: {{count}}.",
+      "command": "Comando",
+      "commandLine": "Qué se ejecuta",
+      "commandRequired": "Elige un comando",
+      "commandMissing": "Este comando ya no está en la lista: las llamadas están bloqueadas. Elige otro.",
+      "commandChanged": "Comando cambiado: guarda y vuelve a ejecutar «Descubrir herramientas».",
+      "envHint": "Solo los nombres que permite este comando. Los valores se almacenan cifrados y no se muestran de nuevo; deja el valor vacío para conservarlo.",
+      "envName": "Nombre de la variable",
+      "envValue": "Valor de la variable",
+      "noEnv": "Este comando no admite variables de entorno."
     },
     "introServers": "Los servidores MCP a los que Routerly accede en nombre de tus clientes. Activa sus herramientas una por una, como solo lectura o lectura/escritura; los clientes acceden a ellas a través de una pasarela.",
     "fromCatalog": "Del catálogo: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Límites y tiempos",
       "fixed": "Valores fijos",
       "security": "Seguridad",
-      "tools": "Herramientas"
+      "tools": "Herramientas",
+      "env": "Variables de entorno"
     },
     "limitsDesc": "Límite de llamadas por período o ventana móvil, contado en llamadas exitosas. El tiempo de espera y el límite de respuesta protegen la pasarela de servidores lentos o de gran tamaño.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Red",
         "value": "Todas las direcciones permitidas (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Procesos locales",
+        "value": "Como máximo 20 en ejecución a la vez, entre todos los servidores"
+      },
+      "process": {
+        "name": "Proceso",
+        "value": "Uno por llamada, se cierra junto con sus procesos hijos"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Ninguno: los argumentos se pasan exactamente como están escritos"
+      },
+      "env": {
+        "name": "Entorno",
+        "value": "Solo lo básico del sistema y las variables permitidas"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Perfil de seguridad de {{name}}",
       "missing": "Este perfil ya no existe: las llamadas se bloquean hasta que elijas otro o lo elimines.",
       "notApplicable": "Aplica: detección de inyección y reglas regex en los argumentos, reglas regex en el resultado. No aplica a MCP: comprobaciones semánticas, de tema y de moderación (requieren un modelo de juez), inyección de instrucciones (no hay system prompt) ni políticas de PII (los argumentos y resultados pasan en claro).",
-      "needsProfilesRead": "requiere el permiso profiles:read para cambiar"
+      "needsProfilesRead": "requiere el permiso profiles:read para cambiar",
+      "stdioRisk": "Este servidor es un programa que se ejecuta en la máquina de Routerly con el mismo usuario que el servicio: puede leer y modificar todo lo que ese usuario pueda."
     },
     "catalog": {
       "title": "Catálogo",
@@ -4226,7 +4261,12 @@
       "custom": "Otro servidor",
       "customHint": "Introduce la dirección manualmente.",
       "propose": "Solo se listan entradas que se alcanzaron y probaron. Para proponer otra, abre un issue en el proyecto.",
-      "applySuggested": "Activar las herramientas sugeridas"
+      "applySuggested": "Activar las herramientas sugeridas",
+      "stdio": "Comando local (stdio)",
+      "stdioHint": "Un programa que Routerly inicia en su propia máquina.",
+      "stdioEmpty": "todavía no se permite ningún comando. Quien administra la máquina lo añade al archivo de comandos.",
+      "stdioUnsupported": "no disponible en Windows.",
+      "stdioGuide": "Leer la guía"
     }
   },
   "mcpGateway": {

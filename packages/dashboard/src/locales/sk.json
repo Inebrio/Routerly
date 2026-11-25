@@ -4119,15 +4119,19 @@
     "noLimit": "Bez limitu",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Limit hovorov",
-      "security": "Bezpečnostný profil"
+      "security": "Bezpečnostný profil",
+      "address": "Adresa"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokálny",
+      "exposesHome": "Sprístupňuje údaje Routerly",
+      "commandMissing": "Chýba príkaz",
+      "dangerousEnv": "Obsahuje premenné, ktoré sa vždy odmietnu"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Nepodarilo sa načítať MCP servery.",
       "saveFailed": "Nepodarilo sa uložiť MCP server.",
       "deleteFailed": "Nepodarilo sa odstrániť MCP server.",
-      "discoverFailed": "Server nie je dostupný."
+      "discoverFailed": "Server nie je dostupný.",
+      "mcp_stdio_command_not_allowed": "Tento príkaz nie je v zozname povolených príkazov.",
+      "mcp_stdio_env_not_allowed": "Niektorá premenná prostredia nie je pre tento príkaz povolená.",
+      "mcp_stdio_unsupported_platform": "Lokálne servery nie sú v systéme Windows k dispozícii.",
+      "mcp_stdio_busy": "Beží príliš veľa lokálnych procesov. Skúste to o chvíľu znova."
     },
     "form": {
       "titleNew": "Pridať MCP server",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Dlhšia odpoveď zo servera bude odmietnutá.",
       "test": "Otestovať pripojenie",
       "testing": "Testovanie...",
-      "testOk": "Pripojenie funguje. Ponúkané nástroje: {{count}}."
+      "testOk": "Pripojenie funguje. Ponúkané nástroje: {{count}}.",
+      "command": "Príkaz",
+      "commandLine": "Čo sa spúšťa",
+      "commandRequired": "Vyberte príkaz",
+      "commandMissing": "Tento príkaz už nie je v zozname: volania sú blokované. Vyberte iný.",
+      "commandChanged": "Príkaz sa zmenil: uložte a potom znova spustite „Zistiť nástroje“.",
+      "envHint": "Iba názvy, ktoré tento príkaz povoľuje. Hodnoty sa ukladajú šifrované a už sa nezobrazia; ak chcete hodnotu zachovať, nechajte ju prázdnu.",
+      "envName": "Názov premennej",
+      "envValue": "Hodnota premennej",
+      "noEnv": "Tento príkaz neprijíma žiadne premenné prostredia."
     },
     "introServers": "MCP servery, ku ktorým Routerly pristupuje v mene vašich klientov. Prepnite ich nástroje jednotlivo na čítanie alebo zápis; klienti k nim pristupujú cez bránu.",
     "fromCatalog": "Z katalógu: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Limity a časovanie",
       "fixed": "Pevné hodnoty",
       "security": "Bezpečnosť",
-      "tools": "Nástroje"
+      "tools": "Nástroje",
+      "env": "Premenné prostredia"
     },
     "limitsDesc": "Limit volaní za obdobie alebo posuvné okno, počítané pri úspešných volaniach. Časový limit a limit odpovede chránia bránu pred pomalými alebo príliš veľkými servermi.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Sieť",
         "value": "Všetky adresy povolené (LAN, localhost, link-local)"
+      },
+      "maxGlobal": {
+        "name": "Lokálne procesy",
+        "value": "Naraz beží najviac 20 naprieč všetkými servermi"
+      },
+      "process": {
+        "name": "Proces",
+        "value": "Jeden na volanie, ukončí sa spolu so svojimi podriadenými procesmi"
+      },
+      "shell": {
+        "name": "Shell",
+        "value": "Žiadny: argumenty sa odovzdávajú presne tak, ako sú zapísané"
+      },
+      "env": {
+        "name": "Prostredie",
+        "value": "Iba základné systémové hodnoty a povolené premenné"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Bezpečnostný profil pre {{name}}",
       "missing": "Tento profil už neexistuje: volania sú zablokované, kým nevyberiete iný alebo ho nevymažete.",
       "notApplicable": "Platí: detekcia injekcií a regex pravidlá na argumentoch, regex pravidlá na výsledku. Nepoužíva sa na MCP: sémantické, tematické a moderovacie kontroly (vyžadujú hodnotiaci model), prompt injection inštrukcií (neexistuje systémový prompt) a PII politiky (argumenty a výsledky prechádzajú v čitateľnej forme).",
-      "needsProfilesRead": "na zmenu vyžaduje povolenie profiles:read"
+      "needsProfilesRead": "na zmenu vyžaduje povolenie profiles:read",
+      "stdioRisk": "Tento server je program bežiaci na počítači s Routerly pod rovnakým používateľom ako služba: môže čítať a meniť všetko, čo tento používateľ."
     },
     "catalog": {
       "title": "Katalóg",
@@ -4226,7 +4261,12 @@
       "custom": "Iný server",
       "customHint": "Zadajte adresu manuálne.",
       "propose": "Zoznam obsahuje len záznamy, ktoré boli dosiahnuté a otestované. Ak chcete navrhnúť ďalší, otvorte issue v projekte.",
-      "applySuggested": "Zapnúť navrhované nástroje"
+      "applySuggested": "Zapnúť navrhované nástroje",
+      "stdio": "Lokálny príkaz (stdio)",
+      "stdioHint": "Program, ktorý Routerly spúšťa na vlastnom počítači.",
+      "stdioEmpty": "zatiaľ nie je povolený žiadny príkaz. Správca počítača ho pridá do súboru príkazov.",
+      "stdioUnsupported": "nie je k dispozícii v systéme Windows.",
+      "stdioGuide": "Prečítať návod"
     }
   },
   "mcpGateway": {

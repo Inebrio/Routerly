@@ -4119,15 +4119,19 @@
     "noLimit": "Ingen gräns",
     "columns": {
       "name": "Server",
-      "url": "URL",
       "state": "State",
       "tools": "Tools",
       "limit": "Anropsgräns",
-      "security": "Säkerhetsprofil"
+      "security": "Säkerhetsprofil",
+      "address": "Adress"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal",
+      "exposesHome": "Exponerar Routerly-data",
+      "commandMissing": "Kommando saknas",
+      "dangerousEnv": "Listar variabler som alltid nekas"
     },
     "scope": {
       "off": "Off",
@@ -4138,7 +4142,11 @@
       "loadFailed": "Kunde inte ladda MCP-servrar.",
       "saveFailed": "Kunde inte spara MCP-servern.",
       "deleteFailed": "Kunde inte ta bort MCP-servern.",
-      "discoverFailed": "Servern kunde inte nås."
+      "discoverFailed": "Servern kunde inte nås.",
+      "mcp_stdio_command_not_allowed": "Det här kommandot finns inte i listan över tillåtna kommandon.",
+      "mcp_stdio_env_not_allowed": "En miljövariabel är inte tillåten för det här kommandot.",
+      "mcp_stdio_unsupported_platform": "Lokala servrar är inte tillgängliga på Windows.",
+      "mcp_stdio_busy": "För många lokala processer körs. Försök igen om en stund."
     },
     "form": {
       "titleNew": "Lägg till MCP-server",
@@ -4171,7 +4179,16 @@
       "maxResponseHint": "Ett längre svar från servern nekas.",
       "test": "Testa anslutning",
       "testing": "Testar...",
-      "testOk": "Anslutningen fungerar. Tillgängliga verktyg: {{count}}."
+      "testOk": "Anslutningen fungerar. Tillgängliga verktyg: {{count}}.",
+      "command": "Kommando",
+      "commandLine": "Vad som körs",
+      "commandRequired": "Välj ett kommando",
+      "commandMissing": "Det här kommandot finns inte längre i listan: anrop blockeras. Välj ett annat.",
+      "commandChanged": "Kommandot har ändrats: spara och kör sedan ”Upptäck verktyg” igen.",
+      "envHint": "Endast de namn som kommandot tillåter. Värden lagras krypterade och visas aldrig igen; lämna ett värde tomt för att behålla det.",
+      "envName": "Variabelnamn",
+      "envValue": "Variabelvärde",
+      "noEnv": "Det här kommandot tar inga miljövariabler."
     },
     "introServers": "MCP-servrarna som Routerly når på uppdrag av dina klienter. Slå på deras verktyg ett i taget, som läs- eller skrivbehörighet; klienterna når dem via en gateway.",
     "fromCatalog": "Från katalogen: {{name}}",
@@ -4182,7 +4199,8 @@
       "limits": "Begränsningar och tidsgränser",
       "fixed": "Fasta värden",
       "security": "Säkerhet",
-      "tools": "Verktyg"
+      "tools": "Verktyg",
+      "env": "Miljövariabler"
     },
     "limitsDesc": "Begränsningar för anrop per period eller rullande fönster, räknat för lyckade anrop. Timeout och svarstak skyddar gatewayen från långsamma eller för stora servrar.",
     "fixed": {
@@ -4206,6 +4224,22 @@
       "network": {
         "name": "Nätverk",
         "value": "Alla adresser tillåtna (LAN, localhost, länk-lokal)"
+      },
+      "maxGlobal": {
+        "name": "Lokala processer",
+        "value": "Högst 20 igång samtidigt, för alla servrar tillsammans"
+      },
+      "process": {
+        "name": "Process",
+        "value": "En per anrop, avslutas tillsammans med sina underprocesser"
+      },
+      "shell": {
+        "name": "Skal",
+        "value": "Inget: argumenten skickas exakt som de är skrivna"
+      },
+      "env": {
+        "name": "Miljö",
+        "value": "Endast systemets grundvärden och de tillåtna variablerna"
       }
     },
     "security": {
@@ -4216,7 +4250,8 @@
       "toolProfile": "Säkerhetsprofil för {{name}}",
       "missing": "Denna profil finns inte längre: anrop blockeras tills du väljer en annan eller tar bort den.",
       "notApplicable": "Gäller: injektionsdetektion och regex-regler på argumenten, regex-regler på resultatet. Gäller inte för MCP: semantiska-, ämnes- och modereringskontroller (de kräver en domarmodell), promptinjektion av instruktioner (det finns ingen systemprompt) och PII-policyer (argument och resultat skickas i klartext).",
-      "needsProfilesRead": "behöver behörigheten profiles:read för att ändra"
+      "needsProfilesRead": "behöver behörigheten profiles:read för att ändra",
+      "stdioRisk": "Den här servern är ett program som körs på Routerly-maskinen med samma användare som tjänsten: det kan läsa och ändra allt som den användaren kan."
     },
     "catalog": {
       "title": "Katalog",
@@ -4226,7 +4261,12 @@
       "custom": "En annan server",
       "customHint": "Ange adressen själv.",
       "propose": "Endast poster som nåtts och testats listas. För att föreslå en annan, öppna en issue i projektet.",
-      "applySuggested": "Aktivera de föreslagna verktygen"
+      "applySuggested": "Aktivera de föreslagna verktygen",
+      "stdio": "Lokalt kommando (stdio)",
+      "stdioHint": "Ett program som Routerly startar på sin egen maskin.",
+      "stdioEmpty": "inget kommando är tillåtet än. Den som administrerar maskinen lägger till det i kommandofilen.",
+      "stdioUnsupported": "inte tillgängligt på Windows.",
+      "stdioGuide": "Läs guiden"
     }
   },
   "mcpGateway": {
