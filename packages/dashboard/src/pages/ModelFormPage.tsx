@@ -1088,7 +1088,7 @@ export function ModelFormPage() {
           </div>
 
           {/* ── Advanced: Pricing Tiers ─────────────────────────── */}
-          <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+          {!priceUntracked && <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
             <button type="button" onClick={() => setShowAdvanced(v => !v)}
               style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 500, padding: '4px 0', userSelect: 'none' }}>
               <ChevronDown size={18} style={{ transform: showAdvanced ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }} />
@@ -1157,7 +1157,7 @@ export function ModelFormPage() {
                 </button>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* ── Section: Limits ───────────────────────────────── */}
           <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>

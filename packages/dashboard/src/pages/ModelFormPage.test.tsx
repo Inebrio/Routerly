@@ -1564,6 +1564,7 @@ describe('ModelFormPage — save edit', () => {
     const sw = screen.getByRole('switch', { name: /Price not tracked/ }) as HTMLInputElement;
     expect(sw.checked).toBe(true);
     expect(screen.queryByText(/Input \/ 1M/)).toBeNull();
+    expect(screen.queryByText(/Pricing tiers/)).toBeNull();
     expect(screen.getByText(/do not count in cost limits/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
