@@ -2438,28 +2438,48 @@ Exit code: `0` on success, `1` on error (all subcommands).
 
 ## `routerly mcp-server`
 
-Manage the upstream MCP servers reached through the [MCP gateway](../concepts/mcp-gateway.md) (not the client-facing `routerly mcp` tokens). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest.
+Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md) (not the personal tokens of `routerly mcp`). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest. LAN and localhost upstreams are always allowed; link-local and cloud-metadata addresses are refused.
 
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> --url <url> [--label <l>] [--header Name=value]... [--allow-private-network] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--allow-private-network|--no-private-network] [--limit-calls <n>] [--no-limit]
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry>] [--label <l>] [--header Name=value]... [--security-profile <id>] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--security-profile <id>|--no-security-profile] [--limit-calls <n>] [--no-limit]
 routerly mcp-server remove <id>
 routerly mcp-server discover <id>
+routerly mcp-server test <id>
 routerly mcp-server tool enable <id> <tool> [--write]
 routerly mcp-server tool disable <id> <tool>
+routerly mcp-server tool profile <id> <tool> [profile]     # replaces the server's profile for one tool; no profile = inherit
+routerly mcp-server catalog list|show <entry>|verify [entry]
 ```
-
-Example:
 
 ```bash
-routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc" --limit-calls 500 --limit-period daily
-routerly mcp-server discover files
-routerly mcp-server tool enable files read_file
+routerly mcp-server add wiki --from-catalog deepwiki
+routerly mcp-server discover wiki
+routerly mcp-server tool enable wiki ask_wiki_question
 ```
 
-Clients then see `files__read_file` on `/mcp`.
+## `routerly mcp-gateway`
+
+Manage gateways and their secrets. Permissions as above. A secret value is printed **once**.
+
+```bash
+routerly mcp-gateway list|show <id> [--json]
+routerly mcp-gateway add <id> [--label <l>]                 # access with secrets; nothing exposed yet
+routerly mcp-gateway edit <id> [--label <l>] [--enable|--disable]
+routerly mcp-gateway remove <id>
+routerly mcp-gateway expose <id> <server/tool>...
+routerly mcp-gateway unexpose <id> <server/tool>...
+routerly mcp-gateway open <id> [--yes]                      # OPEN access: asks to confirm
+routerly mcp-gateway close <id>                             # back to secrets
+routerly mcp-gateway secret add <id> <name> [--expires <date>] [--tool <server/tool>]... [--limit-calls <n> [--limit-period <p>]]
+routerly mcp-gateway secret list <id>
+routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no-expiry] [--limit-calls <n>|--no-limit]
+routerly mcp-gateway secret revoke <id> <secretId>
+```
+
+Guide: [MCP Gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 

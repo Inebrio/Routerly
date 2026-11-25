@@ -39,8 +39,10 @@ import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { McpServersPage } from './pages/McpServersPage';
+import { McpPage, McpGuard } from './pages/McpPage';
 import { McpServerFormPage } from './pages/McpServerFormPage';
+import { McpGatewayFormPage } from './pages/McpGatewayFormPage';
+import { McpSecretNewPage } from './pages/McpSecretNewPage';
 import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsIntegrationsTab, SettingsCatalogTab } from './pages/SettingsPage';
 import { NotificationChannelListPage } from './pages/NotificationChannelListPage';
 import { NotificationChannelEditPage } from './pages/NotificationChannelEditPage';
@@ -65,7 +67,7 @@ import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
 
-import { LayoutDashboard, Cpu, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split } from 'lucide-react';
+import { LayoutDashboard, Cpu, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Plug } from 'lucide-react';
 import { Logo } from './components/Logo';
 import { ProfileNotificationBadge } from './components/NotificationBell';
 
@@ -162,6 +164,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     { to: '/dashboard/models', icon: <Cpu size={17} />, label: t('app.nav.models') },
     ...(can('profiles:read') ? [{ to: '/dashboard/profiles', icon: <Route size={17} />, label: t('app.nav.profiles') }] : []),
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
+    ...(can('mcpgw:read') ? [{ to: '/dashboard/mcp', icon: <Plug size={17} />, label: t('app.nav.mcp') }] : []),
     ...(experimentsEnabled ? [{ to: '/dashboard/experiments', icon: <Split size={17} />, label: t('app.nav.experiments') }] : []),
     ...(can('report:read') ? [{ to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') }] : []),
     { to: '/dashboard/test', icon: <FlaskConical size={17} />, label: t('app.nav.playground') },
@@ -558,6 +561,11 @@ function ProtectedShell() {
 }
 
 /** Checks setup status once on first load and redirects to /dashboard/setup if needed. */
+function McpLegacyServerRedirect() {
+  const { id = '' } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/mcp/servers/${encodeURIComponent(id)}`} replace />;
+}
+
 function ProtectedLayout() {
   const { user, isLoading } = useAuth();
   const location = useLocation();
@@ -604,6 +612,18 @@ const router = createBrowserRouter([
           { path: 'connections/new', element: <ConnectionFormPage /> },
           { path: 'connections/:id', element: <ConnectionDetailPage /> },
           { path: 'connections/:id/edit', element: <ConnectionFormPage /> },
+          {
+            path: 'mcp',
+            element: <McpGuard />,
+            children: [
+              { index: true, element: <McpPage /> },
+              { path: 'servers/new', element: <McpServerFormPage /> },
+              { path: 'servers/:id', element: <McpServerFormPage /> },
+              { path: 'gateways/new', element: <McpGatewayFormPage /> },
+              { path: 'gateways/:id', element: <McpGatewayFormPage /> },
+              { path: 'gateways/:id/secrets/new', element: <McpSecretNewPage /> },
+            ],
+          },
           { path: 'profiles', element: <ProfilesPage /> },
           { path: 'profiles/new', element: <ProfileFormPage /> },
           { path: 'profiles/:id', element: <ProfileFormPage /> },
@@ -707,9 +727,10 @@ const router = createBrowserRouter([
               { path: 'notifications/new', element: <NotificationChannelCreatePage /> },
               { path: 'notifications/:id', element: <NotificationChannelEditPage /> },
               { path: 'integrations', element: <SettingsIntegrationsTab /> },
-              { path: 'mcp-servers', element: <McpServersPage /> },
-              { path: 'mcp-servers/new', element: <McpServerFormPage /> },
-              { path: 'mcp-servers/:id', element: <McpServerFormPage /> },
+              // MCP servers moved out of Settings into the MCP Gateway section (ROUT-588).
+              { path: 'mcp-servers', element: <Navigate to="/dashboard/mcp?tab=servers" replace /> },
+              { path: 'mcp-servers/new', element: <Navigate to="/dashboard/mcp/servers/new" replace /> },
+              { path: 'mcp-servers/:id', element: <McpLegacyServerRedirect /> },
               { path: 'catalog', element: <SettingsCatalogTab /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'users/:userId', element: <UserEditPage /> },

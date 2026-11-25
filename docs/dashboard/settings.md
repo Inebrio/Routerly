@@ -181,22 +181,9 @@ See [Concepts: Notifications — Cooldowns](../concepts/notifications.md#cooldow
 
 ---
 
-## MCP servers Tab {#mcp-servers-tab}
+## MCP servers
 
-Route: `/dashboard/settings/mcp-servers`. Needs `mcpgw:read`; adding, editing, turning on/off and removing needs `mcpgw:manage` (without it the page is read-only and says so). Concept: [MCP Gateway](../concepts/mcp-gateway.md).
-
-The table lists each upstream MCP server: name and identifier, URL, state, how many of its tools are on, and its calls limit. Each row has visible **Edit**, **Turn on/off** and **Delete** buttons (**View** only, without `mcpgw:manage`). **Add MCP server** opens `/dashboard/settings/mcp-servers/new`; **Edit** opens the server's own page `/dashboard/settings/mcp-servers/<id>`. After **Save** a new server opens on its page, where you discover its tools; leaving with unsaved changes asks first.
-
-| Field | Meaning |
-|---|---|
-| Name, Identifier | The identifier is fixed at creation and prefixes the tool names (`<id>__<tool>`) |
-| URL | Streamable HTTP endpoint |
-| Allow private network | Off by default; lets Routerly reach a loopback/LAN server |
-| Headers | Sent to the upstream; values are encrypted and never shown again (leave empty to keep) |
-| Timeout, Calls limit | Per call; the limit uses the same editor as model limits, `calls` only |
-| Tools | **Discover tools** lists what the upstream offers; each tool is Off / Read / Write. Off until you choose |
-
-An unreachable upstream shows an error under Tools, distinct from "the server offers no tools". Calls appear in the [Usage › Calls list](usage.md#calls) as their own rows, marked **MCP** with the `<server>__<tool>` name.
+Moved to its own section: see [MCP Gateway](./mcp-gateway.md). The old addresses `/dashboard/settings/mcp-servers…` redirect there.
 
 ## Provider Catalog Tab {#catalog-tab}
 

@@ -1,0 +1,50 @@
+# ROUT-588: security review of the MCP gateway
+
+Required by the owner before closing release 0.6.1. This document is the model of the threats, what stops each one, the test that proves it (unit/integration, in this repository) and the checks that must be repeated on the test box with evidence in `/opt/routerly/evidence/ROUT-588/`. Status of each line: **U** = proven by an automated test in the repository, **B** = to prove on the box in the Test phase.
+
+## Surfaces
+
+1. `/mcp` (Routerly's own tools, personal tokens). **Unchanged**; the union with external tools of the first version is removed.
+2. `POST /mcp/gateways/:id` with a **secret**.
+3. `POST /mcp/gateways/:id` **open** (no credential).
+4. The **management API** (`/api/mcp-servers`, `/api/mcp-gateways`, `/api/mcp-catalog`) and its CLI and dashboard.
+
+## Assets and who attacks
+
+Assets: the systems behind the connected servers (their data and the actions of Write tools), services on the LAN and localhost reachable from Routerly, the upstream headers (credentials), the secrets, the call log. Actors: an MCP client with a valid secret; an MCP client without one; a user with only `mcpgw:read`; a user with `mcpgw:manage`; a malicious or compromised upstream server; a network attacker who can influence DNS.
+
+## Threats and controls
+
+| # | Threat | Control | Proof |
+|---|---|---|---|
+| T1 | Call without credential or with a wrong, expired or revoked one | The hash of the secret is looked up on every request, no cache; expiry checked every request; one 401 body for every failure; 404 (same body) for unknown/disabled gateways | U `gateway/http.test.ts` (401 matrix, revocation, other gateway, disabled); B revoke then call then 401 on the box |
+| T2 | A secret used beyond its scope | `offered()` intersects exposure, server switch and the secret's scope, for listing **and** calling | U `gateway.test.ts` (scope) |
+| T3 | Tool off or not exposed is called by guessing the name | `tools/call` runs the same check as `tools/list` | U |
+| T4 | Personal token without `mcpgw:use` reaches the gateway | Effective permissions = token scope ∩ owner's role; needs `mcpgw:use` | U `http.test.ts` |
+| T5 | Open gateway chosen by accident | Never a default; API needs `confirmOpen: true` (422 otherwise); dashboard confirmation and fixed warning; audit `mcp-gateway:access` with a warning; calls logged as anonymous | U `mcp-gateways.test.ts`, `McpGatewayFormPage.test.tsx`, CLI test |
+| T6 | SSRF to cloud metadata / link-local | 169.254.0.0/16, fe80::/10, fd00:ec2::254 refused **on the socket** (custom `lookup` on an undici `Agent`): a DNS answer changed between check and connect is still refused; `metadata.google.internal` refused by name; redirects never followed | U `gateway.test.ts` (169.254.169.254, address classification); B DNS name resolving to 169.254 |
+| T7 | Reaching internal services on LAN/localhost through the gateway | **Accepted by decision of the owner** (always allowed). Exposure: `mcpgw:manage` can make Routerly reach any internal service; an open gateway lets anyone call such tools. Mitigations: tools off by default, URL fixed by the admin, no client headers forwarded, audit of who set which URL, open mode confirmed and marked anonymous, limits and concurrency | Documented in `docs/concepts/mcp-gateway.md` |
+| T8 | Secret or header value leaking | Secrets: returned once, stored as SHA-256; audit carries name and id only; activity never holds arguments, results, headers or secret values; API views have no hash; headers encrypted at rest and never returned | U (API tests: value absent from list, from the stored file and from the audit calls; activity test); B grep of the box files and logs |
+| T9 | Hostile arguments | Schema validation (Ajv), 100 KB cap, regex and injection checks of the security profile | U |
+| T10 | Hostile or oversized result | Response cap per server; regex block and PII redaction on the result; the result is returned as tool content only | U |
+| T11 | Prompt-injection in results of tools | **Not checked** (`detectInjection` applies to arguments only). Open question to the owner (Q2) | Documented |
+| T12 | Exhaustion | Calls limits on server and secret; 10 in flight per server; timeout | U (limits); known overshoot by in-flight calls |
+| T13 | Management by a user without the permission | Every route checks the permission; UI hides or locks the controls | U (403 matrix, form locks); B four roles in API and UI |
+| T14 | Deleted security profile makes calls unchecked | The call is blocked with the reason (prudent) | U |
+| T15 | Data migration enables something | Migration drops `allowPrivateNetwork`, creates no gateway, none open; idempotent, with backup | U `migrate.test.ts` |
+
+## Residual risks and decisions needing the owner
+
+- **Q1**: should link-local/metadata stay refused? (now refused).
+- **Q2**: injection detection on results? (now not).
+- **Q3**: PII reversible treated as redact on MCP (now so).
+- Counter of calls limit: overshoot by calls in flight; the activity file is re-read per call (QUALITY-DEBT).
+- `lastUsedAt` of a secret and of a personal token is refreshed at most once a minute.
+
+## To repeat on the box (Test phase)
+
+1. Four roles (Admin, Operator, Viewer, a custom role with no MCP permission) in API and UI: management actions denied, controls hidden or locked, section absent without `mcpgw:read`, `mcpgw:*` on the Roles page, every change in the Audit Log with user and detail.
+2. Negative matrix: revoked, expired, out-of-scope secret; off or unexposed tool; link-local and rebinding name; redirect; oversized arguments and result.
+3. `grep` of every secret and header value over logs, audit, activity and API responses: zero hits.
+4. A regex rule blocks an argument; PII redact masks an e-mail in a result.
+5. Catalog: `routerly mcp-server catalog verify` returns every entry reached.

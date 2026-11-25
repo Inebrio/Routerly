@@ -1354,8 +1354,7 @@
       "users": "Người dùng",
       "roles": "Vai trò",
       "audit": "Nhật ký kiểm toán",
-      "about": "Giới thiệu",
-      "mcpServers": "MCP servers"
+      "about": "Giới thiệu"
     }
   },
   "routers": {
@@ -3769,7 +3768,6 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
     "add": "Add MCP server",
     "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
     "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
@@ -3815,8 +3813,6 @@
       "id": "Identifier",
       "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
       "headerName": "Header name",

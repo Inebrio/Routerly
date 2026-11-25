@@ -111,6 +111,13 @@ function GroupCard({ g, routerName, routers, open, followed, onToggle }: { g: Ti
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
         {activity && <span className={`badge ${KIND_BADGE[activity.kind] ?? 'badge-neutral'}`} data-testid="group-kind">{t(`timeline.kinds.${activity.kind}`)}</span>}
         {activity?.name && <span className="mono" style={{ fontSize: '0.8rem', wordBreak: 'break-all' }}>{activity.name}</span>}
+        {activity?.gatewayId && <span className="badge badge-neutral" data-testid="group-gateway" title={t('timeline.list.gateway')}>{activity.gatewayId}</span>}
+        {activity?.kind === 'mcp' && activity.gatewayId && (
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }} data-testid="group-caller">
+            {activity.anonymous ? t('timeline.list.anonymous') : activity.secretName ?? (g.userId ? t('timeline.list.byUser') : '')}
+          </span>
+        )}
+        {activity?.security && <span className="badge badge-neutral" data-testid="group-security" title={t('timeline.list.securityHint', { profile: activity.security.profileId })}>{t('timeline.list.security', { request: t(`timeline.securityState.${activity.security.request}`, { defaultValue: activity.security.request }), response: t(`timeline.securityState.${activity.security.response}`, { defaultValue: activity.security.response }) })}</span>}
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
         {g.fallback && <span className="badge badge-warning">{t('timeline.list.fallback')}</span>}
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +8,7 @@ import {
   type Profile, type ProfileKind,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { PageTabs } from '../components/PageTabs';
 import { useAuth } from '../AuthContext';
 
 export const KIND_LABELS: Record<ProfileKind, string> = {
@@ -100,32 +101,13 @@ export function ProfilesPage() {
 
   // The three kinds share nothing but the word "profile": a tab per kind beats a
   // filter that hides two thirds of the page behind a dropdown (T110).
-  const tabStyle = (k: ProfileKind): CSSProperties => ({
-    padding: '0 4px 12px',
-    fontSize: '0.9rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer',
-    color: kind === k ? 'var(--primary)' : 'var(--text-secondary)',
-    borderBottom: kind === k ? '2px solid var(--primary)' : '2px solid transparent',
-    transition: 'color 0.15s',
-    marginBottom: -1,
-  });
-
   return (
     <>
       <div className="page-header" style={{ paddingBottom: 0 }}>
         <h1>{t('profiles.list.title')}</h1>
         <p>{t('profiles.list.subtitle')}</p>
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
-          {KINDS.map(k => (
-            <button key={k} style={tabStyle(k)} onClick={() => setKind(k)} aria-pressed={kind === k}>
-              {KIND_LABELS[k]}
-              {!loading && (
-                <span style={{ marginLeft: 6, color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                  {profiles.filter(p => p.kind === k).length}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+        <PageTabs active={kind} onChange={k => setKind(k as ProfileKind)}
+          tabs={KINDS.map(k => ({ id: k, label: KIND_LABELS[k], ...(loading ? {} : { count: profiles.filter(p => p.kind === k).length }) }))} />
       </div>
       <div className="page-body" style={{ paddingTop: 24 }}>
         {error && <div className="form-error" style={{ marginBottom: 20 }}>{error}</div>}

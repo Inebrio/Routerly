@@ -3170,20 +3170,46 @@ Returns `200 OK` on success or an error with details. Prefer `POST /api/notifica
 
 ---
 
-## MCP servers
+## MCP gateway
 
-Upstream MCP servers of the [MCP gateway](../concepts/mcp-gateway.md). Header values are never returned: responses carry `headerNames` only. Errors follow `{ error, message, fields? }`.
+Connected MCP servers, gateways (endpoints offered to MCP clients), their secrets and the server catalog. See [MCP Gateway](../concepts/mcp-gateway.md). Header values and secret values are never returned after creation: responses carry `headerNames` and, for secrets, a `snippet` only. Errors follow `{ error, message, fields? }`.
+
+### MCP servers
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
 | `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
 | `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
-| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, allowPrivateNetwork?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `422 mcp_server_url_blocked`, `400 validation_failed` |
-| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write" } }`; a tool not listed is off. `limits`: `calls` metric only |
-| `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204` |
+| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, securityProfileId?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `422 mcp_server_url_blocked` (link-local/metadata only: LAN and localhost are always allowed), `400 validation_failed`, `422` with the field when a security profile does not exist |
+| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write", securityProfileId? } }`; a tool not listed is off. `securityProfileId`: `null` clears. `limits`: `calls` metric only |
+| `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204`; the server also leaves every gateway that exposed it |
 | `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable`, `422 mcp_server_url_blocked` |
+| `POST` | `/api/mcp-servers/:id/test` | `mcpgw:manage` | Same connection, lists the tool names, stores nothing |
 
-Create, update, delete and discover are audited (`mcp-server:*`). Calls through the gateway are logged as activity events with `serverId`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
+### MCP gateways and secrets
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| `GET` | `/api/mcp-gateways`, `/api/mcp-gateways/:id` | `mcpgw:read` | Secrets without hashes. `404 mcp_gateway_not_found` |
+| `POST` | `/api/mcp-gateways` | `mcpgw:manage` | `{ id, label, enabled?, access?: "secrets"\|"open", confirmOpen?, exposes?: { "<server>": ["<tool>"] } }`. `access: "open"` needs `confirmOpen: true`, else `422 mcp_gateway_open_unconfirmed`. Exposed tools must be switched on at their server (`422 mcp_gateway_tool_not_on_server`, `422 mcp_server_not_found`). `409 mcp_gateway_exists` |
+| `PUT` | `/api/mcp-gateways/:id` | `mcpgw:manage` | Partial body; switching to `open` needs `confirmOpen: true` |
+| `DELETE` | `/api/mcp-gateways/:id` | `mcpgw:manage` | `204`; its secrets stop working |
+| `POST` | `/api/mcp-gateways/:id/secrets` | `mcpgw:manage` | `{ name, expiresAt?, scope?: { "<server>": ["<tool>"] }, limits? }` → `201 { secret, value }`. `value` (`sk-rt-mcpgw-…`) is returned **once**; only its hash is stored. An `expiresAt` in the past is `400` |
+| `PUT` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Name, expiry (`null` removes), scope (`null` removes), limits |
+| `DELETE` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Revokes: the next request with it is refused (`404 mcp_gateway_secret_not_found`) |
+
+### Catalog
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| `GET` | `/api/mcp-catalog` | `mcpgw:read` | Known servers: URL, headers to fill (with instructions), suggested tools, `verified { at, how, toolsSeen }` |
+| `POST` | `/api/mcp-catalog/verify` | `mcpgw:manage` | Body `{ id? }`. Reaches the entries with the gateway's own `discoverTools` and returns `[{ id, ok, toolsSeen?, error? }]`. Entries that need a header value are not probed |
+
+### The gateway endpoint
+
+`POST /mcp/gateways/:id` (Streamable HTTP, stateless, protocol format; not under `/api`). `Authorization: Bearer <secret>` or a personal MCP token with `mcpgw:use`; no credential only on an open gateway. `401` for any wrong credential (same body), `404` for an unknown or disabled gateway.
+
+Audit actions: `mcp-server:create|update|delete|discover|test|tool`, `mcp-gateway:create|update|delete|access|secret-create|secret-update|secret-revoke|auth`, `mcp-catalog:verify`. Calls are activity events with `gatewayId`, `serverId`, `secretId`/`secretName` or `anonymous`, outcome, duration and `security`, visible in the [Usage timeline](#timeline) (`kind: mcp`).
 
 ## Integrations
 

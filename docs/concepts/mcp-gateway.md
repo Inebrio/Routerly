@@ -5,60 +5,91 @@ sidebar_position: 10
 
 # MCP Gateway
 
-The MCP gateway lets a client use the tools of **other** MCP servers through Routerly's
-single `/mcp` endpoint. The client keeps one connection and one token; Routerly adds
-authentication, per-tool permission, limits and a call log, the same controls it applies
-to model requests.
+The MCP gateway lets MCP clients use the tools of **other** MCP servers through a named
+Routerly endpoint. Routerly adds authentication, per-tool switches, limits, security
+profiles and a call log, the same kind of control it applies to model requests.
 
-Not to be confused with the [MCP server](./mcp.md) (Routerly's own tools, for agents that
-manage Routerly): the gateway forwards to *upstream* MCP servers you register.
+## Four things, kept apart
 
-## How it works
+| | What it is | Who it is for |
+|---|---|---|
+| **Routerly's MCP server** (`/mcp`) | Routerly's *own* tools, for agents that manage Routerly. Personal tokens, with the permissions of the owner's role. See [MCP Server](./mcp.md) | Agents managing Routerly |
+| **Connected MCP server** | An external MCP server Routerly reaches: URL, encrypted headers, timeout, calls limit, response cap, tools switched on one by one (Read or Write), a security profile | The administrator configures it |
+| **Gateway** | A named endpoint `POST /mcp/gateways/<id>` offering some tools of the connected servers | MCP clients |
+| **Roles and permissions** (`mcpgw:read`, `mcpgw:manage`, `mcpgw:use`) | What a dashboard user may do in this area | Users of the dashboard and the CLI |
 
-1. An administrator registers an **MCP server** (Streamable HTTP URL, optional headers for the upstream's own authentication).
-2. **Discover** asks the upstream which tools it offers. Discovered tools stay **off**: nothing is offered until someone switches it on, as **Read** or **Write** (write = changes things elsewhere; its calls are also written to the audit log).
-3. A client with an MCP token sees enabled tools as `<server-id>__<tool>` in `tools/list` and calls them with `tools/call`.
+The last one is a **separate level**. Roles decide who can *configure*; the **access mode** of
+a gateway decides who can *call* it. Tools of connected servers are never offered on `/mcp`.
 
-Per call Routerly checks, in order: the token (401), the `mcpgw:use` permission, that the
-tool is enabled, the arguments against the upstream's input schema (and a size cap), the
-server's **calls limit**, then forwards with the server's timeout and response-size cap.
-A call that is refused is answered as a tool error and logged as `blocked`.
+## How a call goes
+
+1. An administrator connects an **MCP server** (Streamable HTTP address, optional headers). The catalog has known servers to start from.
+2. **Discover** lists the tools it offers. They stay **off**: nothing is offered until someone switches a tool on, as **Read** or **Write** (write = changes things elsewhere; its calls are also written to the audit log).
+3. A **gateway** exposes some of those tools. Clients see them as `<server-id>__<tool>`.
+4. A client calls the gateway's endpoint with a credential (see below). For each `tools/call` Routerly checks, in order: the credential; that the tool is exposed, on, and in the secret's scope; the arguments against the tool's schema (and a 100 KB cap); the calls limits of the server and of the secret; the security profile on the arguments; then forwards with the server's timeout; then checks the result against the response cap and the security profile.
+
+A refused call is answered as a tool error and logged as `blocked`.
+
+## Access modes of a gateway
+
+- **With secrets** (the default). Each client gets its own **secret** (`sk-rt-mcpgw-…`), with a name, an optional expiry, an optional scope (some servers/tools only) and an optional calls limit. A secret is **shown once**, stored only as a hash, and revoked on its own: the request after the revocation gets 401 (nothing is cached). `lastUsedAt` is updated at most once a minute. A personal MCP token of a user whose role (narrowed by the token) holds `mcpgw:use` also works, and the call is recorded with the user.
+- **Open**. No credential: anyone who reaches the endpoint calls the exposed tools. It is **never a default**: the dashboard asks for a confirmation, the API needs `confirmOpen: true`, the page keeps a fixed warning, and the call log marks every call as **anonymous**.
+
+An unknown or disabled gateway answers the same `404`; every wrong credential answers the same `401`.
 
 ## Permissions
 
 | Permission | Allows |
 |---|---|
-| `mcpgw:read` | See the servers and their tools |
-| `mcpgw:manage` | Add, edit, remove servers; enable tools; discover |
-| `mcpgw:use` | Call upstream tools (token owner's role, narrowed by the token's own permissions). Without it the gateway tools are not listed |
+| `mcpgw:read` | See the section: servers, gateways, secrets (never their values), catalog |
+| `mcpgw:manage` | Create, edit, remove servers and gateways; discover and test; switch tools; limits; security profiles; secrets; catalog check |
+| `mcpgw:use` | Call a gateway with a **personal token**. Not needed with a gateway secret |
 
-Admin and Operator hold all three; Viewer holds `mcpgw:read`.
+Admin and Operator hold all three; Viewer holds `mcpgw:read`. The permissions appear on the Roles page and can be given to custom roles. Without `mcpgw:read` the menu entry and the routes are gone. Every change is in the [audit log](../dashboard/settings.md) with the user and the detail (`mcp-server:*`, `mcp-gateway:*`, `mcp-catalog:verify`); secrets appear by name and id, never by value.
 
-## Limits
+## What is configurable and what is fixed
 
-A server can have a **calls** limit (period or rolling window), with the same windows and
-semantics as model limits (`Budgets & limits`). Successful calls count; when the limit is
-reached further calls are refused with `budget_exceeded` and logged as `blocked`. Limits
-are per server in this version, not per token.
+| Configurable (dashboard, CLI, API) | Fixed |
+|---|---|
+| Calls limit, per period or rolling window, on a server and on a secret | Arguments: at most 100 KB, checked against the tool's schema |
+| Timeout per call, response cap per server | At most 10 calls in flight per server |
+| Tool Off / Read / Write | One short session per call |
+| Security profile on the server, replaced per tool | Redirects are never followed |
+| Access mode, exposure, secrets (name, expiry, scope, limit) | LAN and localhost allowed; link-local and metadata addresses refused |
+
+Both limits (server and secret) apply and the tighter wins. Successful calls count; when a limit is
+reached the call is refused with `budget_exceeded` and logged as `blocked`. A burst can overshoot by the calls in flight (known, see QUALITY-DEBT).
+
+## Security profiles on MCP
+
+A [security profile](./security.md) (Profiles › Security) can be bound to a server and replaced per tool. It checks the **arguments** before they leave and the **text of the result** before it returns. Routerly reuses the existing policies and creates none:
+
+| Policy | On MCP |
+|---|---|
+| Injection detection | Applies, on the arguments |
+| Regex rules | Apply: target request = arguments, response = result, both = both; `block` and `log` as for models |
+| PII, redact | Applies: arguments masked before forwarding, result masked before returning |
+| PII, reversible | Works as redact: a tool must not act on a placeholder |
+| Semantic, topic, moderation | **Do not apply**: they need a judge or embedding model charged to a router, and an MCP call has none |
+| Inject | **Does not apply**: there is no system prompt |
+
+A profile that was deleted while bound blocks the calls (prudent) and the page says so. The outcome of the checks is in the call log (`passed`, `masked`, `blocked`), never the text.
+
+## Network exposure (read this)
+
+Connections to servers on your **LAN and localhost are always allowed**. The consequence: whoever holds `mcpgw:manage` can make Routerly reach any service on those networks (databases, panels, internal APIs without authentication), and with an **open** gateway anyone who reaches the endpoint calls the tools of such servers. Mitigations: tools are off by default; the URL is fixed by the administrator and never chosen by the client; redirects are never followed; headers of the client are never forwarded; the audit log records who created or changed a server and its URL; open access needs a confirmation and is marked anonymous in the log; limits and concurrency apply to every gateway.
+
+**Link-local and cloud-metadata addresses** (169.254.0.0/16 incl. 169.254.169.254, fe80::/10, fd00:ec2::254, `metadata.google.internal`) are refused, checked on the socket at connect time (a DNS rebind cannot slip past). Error: `mcp_server_url_blocked`, "Indirizzo link-local/metadata non consentito". Open question for the owner: keep them refused, or allow them like the LAN.
+
+The full review is in `docs/analysis/ROUT-588-security-review.md` in the repository.
 
 ## Log
 
-Each call is one event with server, tool, outcome (`success`, `error`, `blocked`) and
-duration, shown in the **Usage › Calls** list as its own row marked **MCP** with the tool name
-(to list MCP calls only: `routerly report timeline --kind mcp` or `GET /api/timeline?kind=mcp`). The log
-never contains arguments, results or upstream headers. MCP calls are not model calls: they
-have no tokens and no cost, and do not enter Usage totals.
-
-## Security
-
-- Tools are off until enabled (deny by default).
-- Upstream header values are stored encrypted and never returned by the API, CLI or dashboard.
-- Routerly refuses upstreams that resolve to loopback, private, link-local or cloud-metadata addresses unless **Allow private network** is set on that server. Redirects are not followed.
-- Only Streamable HTTP upstreams are supported. stdio upstreams are not: running local processes on behalf of a remote client is a risk this version does not take.
-- Concurrency per server is capped (10 calls in flight).
+Each call is one event with gateway, server, tool, outcome (`success`, `error`, `blocked`), duration and the caller: the secret's **name**, the user, or **Anonymous**. It shows in the **Usage › Calls** list as its own row marked **MCP** (filter **MCP**; or `routerly report timeline --kind mcp`, `GET /api/timeline?kind=mcp`). The log never contains arguments, results, headers or secret values. MCP calls are not model calls: no tokens, no cost, not in Usage totals.
 
 ## Surfaces
 
-- Dashboard: [Settings › MCP servers](../dashboard/settings.md#mcp-servers-tab)
-- CLI: [`routerly mcp-server`](../cli/commands.md#routerly-mcp-server)
-- API: [MCP servers](../api/management.md#mcp-servers)
+- Dashboard: [MCP Gateway](../dashboard/mcp-gateway.md)
+- CLI: [`routerly mcp-server`, `routerly mcp-gateway`](../cli/commands.md#routerly-mcp-server)
+- API: [MCP gateway](../api/management.md#mcp-servers)
+- Step by step: [guide](../guides/mcp-gateway.md) (also [in Italian](../guides/mcp-gateway.it.md))

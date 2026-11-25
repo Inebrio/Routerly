@@ -1,18 +1,22 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Plus, ShieldOff, Plug, Edit2, Eye, Power, PowerOff, Trash2 } from 'lucide-react';
 import { getMcpServers, updateMcpServer, deleteMcpServer, type McpServerView } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { fmtLimit } from '../components/LimitRowsEditor';
 
-const NEW = '/dashboard/settings/mcp-servers/new';
-const pageOf = (s: McpServerView) => `/dashboard/settings/mcp-servers/${encodeURIComponent(s.id)}`;
+export const MCP_SERVER_NEW = '/dashboard/mcp/servers/new';
+export const mcpServerPage = (id: string) => `/dashboard/mcp/servers/${encodeURIComponent(id)}`;
+const NEW = MCP_SERVER_NEW;
+const pageOf = (s: McpServerView) => mcpServerPage(s.id);
 const toolsOn = (s: McpServerView) => Object.values(s.tools).filter(c => c.enabled).length;
 
-export function McpServersPage() {
+/** Tab "Connected servers" of the MCP Gateway section: the upstream servers Routerly reaches. Twin: the Profiles list. */
+export function McpServersTab() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { can } = useAuth();
   const canRead = can('mcpgw:read');
   const canManage = can('mcpgw:manage');
@@ -44,7 +48,7 @@ export function McpServersPage() {
   return (
     <div>
       <div className="toolbar">
-        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.875rem', flex: 1 }}>{t('mcpServers.intro')}</p>
+        <span className="toolbar-title" style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>{t('mcpServers.intro')}</span>
         {canManage
           ? <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link>
           : <span className="badge-note">{t('mcpServers.readOnly')}</span>}
@@ -59,31 +63,34 @@ export function McpServersPage() {
         </div>
       ) : (
         <div className="table-wrap" style={{ overflowX: 'auto' }}>
-          <table style={{ minWidth: 760 }}>
+          <table style={{ minWidth: 900 }}>
             <thead>
               <tr>
                 <th>{t('mcpServers.columns.name')}</th>
                 <th>{t('mcpServers.columns.url')}</th>
                 <th>{t('mcpServers.columns.state')}</th>
                 <th>{t('mcpServers.columns.tools')}</th>
+                <th>{t('mcpServers.columns.security')}</th>
                 <th>{t('mcpServers.columns.limit')}</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {servers.map(s => (
-                <tr key={s.id}>
+                <tr key={s.id} style={{ cursor: 'pointer' }} onClick={() => navigate(pageOf(s))}>
                   <td style={{ maxWidth: 220, overflowWrap: 'anywhere' }}>
                     <div>{s.label}</div>
                     <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{s.id}</code>
+                    {s.catalogId && <div className="badge-note">{t('mcpServers.fromCatalog', { name: s.catalogId })}</div>}
                   </td>
                   <td style={{ maxWidth: 280, overflowWrap: 'anywhere', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }} title={s.url}>{s.url}</td>
                   <td><span className={`badge ${s.enabled ? 'badge-success' : 'badge-neutral'}`}>{s.enabled ? t('mcpServers.state.enabled') : t('mcpServers.state.disabled')}</span></td>
                   <td>{s.discovered
                     ? t('mcpServers.toolsOn', { on: toolsOn(s), total: s.discovered.tools.length })
                     : <span className="badge-note">{t('mcpServers.notDiscovered')}</span>}</td>
+                  <td>{s.securityProfileId ? <span className="badge badge-neutral">{s.securityProfileId}</span> : <span className="badge-note">{t('mcpServers.noProfile')}</span>}</td>
                   <td>{s.limits?.length ? s.limits.map(l => fmtLimit(t, l)).join(', ') : <span className="badge-note">{t('mcpServers.noLimit')}</span>}</td>
-                  <td style={{ textAlign: 'end' }}>
+                  <td style={{ textAlign: 'end' }} onClick={e => e.stopPropagation()}>
                     <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' }}>
                       {canManage ? (
                         <>
