@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, type RankingAlgorithmId } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import type { TFunction } from 'i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff } from 'lucide-react';
@@ -13,7 +13,7 @@ import { modelsOfKind } from '../utils/models';
 import type { CallConfig, PrivacyRequirements } from '@routerly/shared';
 import { PrivacyRequirementsEditor, privacyRequirementsForSave } from '../components/PrivacyRequirementsEditor';
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
-import { RankingAlgorithmField } from '../components/RankingAlgorithmField';
+import { RankingAlgorithmField, rankingDecisionDiffers } from '../components/RankingAlgorithmField';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
 import { policiesConfigError } from '../components/routingPolicyValidation';
@@ -71,6 +71,8 @@ export function ProfileFormPage() {
 
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
   const [rankingAlgorithm, setRankingAlgorithm] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
+  const [rankingDecision, setRankingDecision] = useState<RankingDecisionConfig | undefined>(undefined);
+  const [storedDecision, setStoredDecision] = useState<RankingDecisionConfig | undefined>(undefined);
   // Value stored on the server; on create/clone it stays 'default' so a non-default pick is sent.
   const [storedRanking, setStoredRanking] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
   const [selector, setSelector] = useState<SelectorType>('argmax');
@@ -98,6 +100,8 @@ export function ProfileFormPage() {
     if (p.kind === 'routing') {
       setPolicies(p.policies.map(pol => ({ ...pol, internalId: mkPolicyId() })));
       setRankingAlgorithm(p.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
+      setRankingDecision(p.rankingDecision);
+      if (!isCreate) setStoredDecision(p.rankingDecision);
       if (!isCreate) setStoredRanking(p.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
       setSelector(p.selector);
       setFallbackStrategy(p.fallbackStrategy);
@@ -145,7 +149,7 @@ export function ProfileFormPage() {
 
   function configBody() {
     if (kind === 'routing') {
-      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }), ...(privacyRequirementsForSave(privacyReq) ? { privacyRequirements: privacyRequirementsForSave(privacyReq)! } : storedPrivacy ? { privacyRequirements: null } : {}) };
+      return { policies: policies.map(({ internalId: _drop, ...rest }) => rest), selector, fallbackStrategy, ...(rankingAlgorithm !== storedRanking && { rankingAlgorithm }), ...(rankingAlgorithm === 'decision-model' && rankingDecision && rankingDecisionDiffers(rankingDecision, storedDecision) && { rankingDecision }), ...(callConfig !== undefined && { callConfig }), ...(!isCreate && traceContent !== storedTraceContent && { traceContent }), ...(privacyRequirementsForSave(privacyReq) ? { privacyRequirements: privacyRequirementsForSave(privacyReq)! } : storedPrivacy ? { privacyRequirements: null } : {}) };
     }
     if (kind === 'optimizer') {
       return { optimizers: { steps: buildOptimizerSteps(rows) } };
@@ -221,7 +225,7 @@ export function ProfileFormPage() {
             {/* Each editor prints its own heading, so the form does not repeat it. */}
             {kind === 'routing' && (
               <>
-                <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} />
+                <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} />
                 <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={models} />
               </>
             )}

@@ -7,8 +7,8 @@ import { INTEGRATIONS, acquireToken } from '../clients/index.js';
 import type { ClientIntegration } from '../clients/index.js';
 import { redactSecrets } from '../lib/redact.js';
 import { restoreBackup, listBackups } from '../lib/safe-file.js';
-import { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet } from '@routerly/shared';
-import type { ClientMeta, RouterConfig, SupportState } from '@routerly/shared';
+import { AUTO_MODEL, CLIENT_REGISTRY, EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, buildExample, buildSnippet } from '@routerly/shared';
+import type { ClientMeta, ExampleLanguage, ExampleVariant, RouterConfig, SupportState } from '@routerly/shared';
 import { ask } from '../prompt.js';
 
 
@@ -149,6 +149,48 @@ Examples:
           console.log(chalk.gray('  From other machines: ') + endpoints.advertisedAddresses.join(', '));
         }
         console.log('');
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+          console.error(chalk.red('Client configurator is not available on this service.'));
+        } else {
+          console.error(chalk.red(`Error: ${errMsg(err)}`));
+        }
+        process.exit(1);
+      }
+    });
+
+  // ── clients examples ─────────────────────────────────────────────────────────
+  cmd.command('examples [language]')
+    .description('Print ready-to-paste code that calls the gateway (curl, python, node, browser, java, go, csharp, php, ruby)')
+    .option('--variant <variant>', 'simple, streaming or tools', 'simple')
+    .option('--router <name>', 'Router name, written in the header comment')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly clients examples
+  routerly clients examples curl
+  routerly clients examples python --variant streaming
+  routerly clients examples go --variant tools --router "My router"
+`)
+    .action(async (language: string | undefined, opts: { variant: string; router?: string; json?: boolean }) => {
+      const ids = EXAMPLE_LANGUAGES.map(l => l.id);
+      if (!language) {
+        if (opts.json) console.log(JSON.stringify(EXAMPLE_LANGUAGES, null, 2));
+        else console.log(`Languages: ${ids.join(', ')}\nVariants: ${EXAMPLE_VARIANTS.join(', ')}`);
+        return;
+      }
+      if (!ids.includes(language as ExampleLanguage) || !EXAMPLE_VARIANTS.includes(opts.variant as ExampleVariant)) {
+        console.error(chalk.red(`Unknown language or variant. Languages: ${ids.join(', ')}. Variants: ${EXAMPLE_VARIANTS.join(', ')}.`));
+        process.exit(1);
+      }
+      try {
+        const res = await api<{ clients: { baseUrl: string }[] }>('GET', '/api/clients');
+        const code = buildExample(language as ExampleLanguage, opts.variant as ExampleVariant, {
+          baseUrl: res.clients[0]?.baseUrl ?? '',
+          routerName: opts.router,
+        });
+        if (opts.json) console.log(JSON.stringify({ language, variant: opts.variant, code }, null, 2));
+        else console.log(code);
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
           console.error(chalk.red('Client configurator is not available on this service.'));

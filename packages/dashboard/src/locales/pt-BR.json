@@ -502,7 +502,14 @@
         "outputPerMillion": "Preço de saída por milhão"
       },
       "noChange": "Sem alterações em relação ao passo anterior",
-      "changesFromPrevious": "Alterações em relação ao passo anterior"
+      "changesFromPrevious": "Alterações em relação ao passo anterior",
+      "decisionBy": "Ordenado pelo modelo de decisão {{model}}, confiança {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Algoritmo padrão aplicado: {{reason}}",
+      "decisionReason": {
+        "unavailable": "o modelo de decisão não respondeu ({{message}})",
+        "uncertain": "o modelo de decisão estava muito incerto (confiança {{confidence}}%)",
+        "skipped": "o modelo de decisão não foi consultado ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de ranking",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Média ponderada das pontuações das políticas, melhor pontuação primeiro.",
           "orchestratorDescription": "A média ponderada das pontuações de qualidade das políticas ordena os routers candidatos."
+        },
+        "decision-model": {
+          "label": "Modelo de decisão",
+          "description": "Um modelo de decisão recebe a requisição e os resultados de todas as políticas, e classifica cada candidato. Se não puder responder ou estiver muito incerto, o algoritmo padrão faz a classificação.",
+          "orchestratorDescription": "Um modelo de decisão recebe a requisição e os sinais de cada router candidato (saúde, taxa, equidade, desempenho, orçamento) e os classifica. Se não puder responder ou estiver muito incerto, o algoritmo padrão faz a classificação."
         }
       },
-      "fromProfileHint": "Mostrado a partir do perfil de roteamento atribuído. Altere na página do perfil."
+      "fromProfileHint": "Mostrado a partir do perfil de roteamento atribuído. Altere na página do perfil.",
+      "decisionModels": "Modelo de decisão e reservas",
+      "minConfidence": "Confiança mínima",
+      "minConfidenceHint": "Abaixo desta confiança média do modelo de decisão, o algoritmo padrão ordena os candidatos. Padrão: {{value}}%.",
+      "noDecisionModel": "Nenhum modelo de decisão disponível. Adicione um em Modelos."
     },
     "clear": "Limpar",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "permite que Routerly escolha. Qualquer id de modelo da página",
       "modelsLink": "Modelos",
       "worksToo": "também funciona."
+    },
+    "examples": {
+      "title": "Exemplos de código",
+      "description": "Código pronto para colar para sua linguagem. O endpoint e o modelo já estão preenchidos; substitua o token por um do seu Router.",
+      "router": "Router",
+      "noRouter": "Nenhum Router selecionado",
+      "language": "Linguagem",
+      "variant": "Tipo de chamada",
+      "variants": {
+        "simple": "Chamada simples",
+        "streaming": "Streaming",
+        "tools": "Ferramentas"
+      },
+      "tokenLink": "Crie ou veja os tokens de {{name}}",
+      "routersLink": "Escolha um Router para criar seu token"
     }
   },
   "callConfig": {

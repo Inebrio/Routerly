@@ -502,7 +502,14 @@
         "outputPerMillion": "מחיר פלט למיליון"
       },
       "noChange": "אין שינוי מהשלב הקודם",
-      "changesFromPrevious": "שינויים מהשלב הקודם"
+      "changesFromPrevious": "שינויים מהשלב הקודם",
+      "decisionBy": "מדורג לפי מודל ההחלטה {{model}}, רמת ביטחון {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "החל האלגוריתם המוגדר כברירת מחדל: {{reason}}",
+      "decisionReason": {
+        "unavailable": "מודל ההחלטה לא השיב ({{message}})",
+        "uncertain": "מודל ההחלטה לא היה בטוח מספיק (רמת ביטחון {{confidence}}%)",
+        "skipped": "מודל ההחלטה לא נשאל ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "אלגוריתם דירוג",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "ממוצע משוקלל של ציוני המדיניות, הציון הטוב ביותר ראשון.",
           "orchestratorDescription": "ממוצע משוקלל של ציוני איכות המדיניות מסדר את הנתבים המועמדים."
+        },
+        "decision-model": {
+          "label": "מודל החלטה",
+          "description": "מודל החלטה מקבל את הבקשה ואת תוצאות כל המדיניות, ומדרג את כל המועמדים. אם הוא לא יכול לענות או שאינו מספיק בטוח, האלגוריתם המוגדר כברירת מחדל יבצע את הדירוג במקום.",
+          "orchestratorDescription": "מודל החלטה מקבל את הבקשה ואת האיתותים של כל router המועמד (health, rate, fairness, performance, budget) ומדרג אותם. אם הוא לא יכול לענות או שאינו מספיק בטוח, האלגוריתם המוגדר כברירת מחדל יבצע את הדירוג במקום."
         }
       },
-      "fromProfileHint": "מוצג מהפרופיל ההפניה שהוקצה. שנו אותו בדף הפרופיל."
+      "fromProfileHint": "מוצג מהפרופיל ההפניה שהוקצה. שנו אותו בדף הפרופיל.",
+      "decisionModels": "מודל החלטה ורזרבות",
+      "minConfidence": "ביטחון מינימלי",
+      "minConfidenceHint": "מתחת לביטחון הממוצע הזה של מודל ההחלטה, האלגוריתם המוגדר כברירת מחדל מדרג את המועמדים. ברירת מחדל: {{value}}%.",
+      "noDecisionModel": "אין מודל החלטה זמין. הוסף אחד בדגמים."
     },
     "clear": "נקה",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "מאפשר ל-Routerly לבחור. כל מזהה מודל מעמוד",
       "modelsLink": "מודלים",
       "worksToo": "עובד גם כן."
+    },
+    "examples": {
+      "title": "דוגמאות קוד",
+      "description": "קוד מוכן להדבקה לשפת התכנות שלך. נקודת הקצה והמודל מולאו; החלף את ה-token באחד מה-router שלך.",
+      "router": "Router",
+      "noRouter": "לא נבחר Router",
+      "language": "שפה",
+      "variant": "סוג קריאה",
+      "variants": {
+        "simple": "קריאה פשוטה",
+        "streaming": "סטרימינג",
+        "tools": "כלים"
+      },
+      "tokenLink": "צור או צפה ב-tokens של {{name}}",
+      "routersLink": "בחר router כדי ליצור את ה-token שלו"
     }
   },
   "callConfig": {

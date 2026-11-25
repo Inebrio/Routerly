@@ -502,7 +502,14 @@
         "outputPerMillion": "Outputpris pr. million"
       },
       "noChange": "Ingen ændring fra det forrige trin",
-      "changesFromPrevious": "Ændringer fra det forrige trin"
+      "changesFromPrevious": "Ændringer fra det forrige trin",
+      "decisionBy": "Rangeret af beslutningsmodel {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standardalgoritme anvendt: {{reason}}",
+      "decisionReason": {
+        "unavailable": "beslutningsmodellen svarede ikke ({{message}})",
+        "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
+        "skipped": "beslutningsmodellen blev ikke spurgt ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Vægtet gennemsnit af politikpoint, bedst score først.",
           "orchestratorDescription": "Vægtet gennemsnit af politik kvalitetspoeng sorterer kandidat-routere."
+        },
+        "decision-model": {
+          "label": "Beslutningsmodel",
+          "description": "En beslutningsmodel modtager anmodningen og resultaterne fra alle politikker og rangerer hver kandidat. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen.",
+          "orchestratorDescription": "En beslutningsmodel modtager anmodningen og signalerne fra hver kandidat-router (sundhed, rate, retfærdighed, ydeevne, budget) og rangerer dem. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen."
         }
       },
-      "fromProfileHint": "Vises fra den tildelte routingprofil. Skift det på profilsiden."
+      "fromProfileHint": "Vises fra den tildelte routingprofil. Skift det på profilsiden.",
+      "decisionModels": "Beslutningsmodel og reserver",
+      "minConfidence": "Mindste sikkerhed",
+      "minConfidenceHint": "Under denne gennemsnitlige sikkerhed for beslutningsmodellen rangerer standardalgoritmen kandidaterne. Standard: {{value}} %.",
+      "noDecisionModel": "Ingen beslutningsmodel tilgængelig. Tilføj en i Models."
     },
     "clear": "Ryd",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "lader Routerly vælge. Ethvert model-id fra",
       "modelsLink": "Modeller",
       "worksToo": "siden fungerer også."
+    },
+    "examples": {
+      "title": "Kodeeksempler",
+      "description": "Kode klar til indsættelse til dit sprog. Endpoint og model er udfyldt; udskift token med en fra din Router.",
+      "router": "Router",
+      "noRouter": "Ingen Router valgt",
+      "language": "Sprog",
+      "variant": "Kaldtype",
+      "variants": {
+        "simple": "Simpelt kald",
+        "streaming": "Streaming",
+        "tools": "Værktøjer"
+      },
+      "tokenLink": "Opret eller se tokens for {{name}}",
+      "routersLink": "Vælg en Router for at oprette dens token"
     }
   },
   "callConfig": {

@@ -748,8 +748,11 @@ POST /api/profiles
 - `kind`: `routing` | `optimizer` | `security` (required, decides which other
   fields are accepted)
 - `label`: display name (required, non-empty)
-- `rankingAlgorithm`: `routing` only, `default` (the only id today); absent means
+- `rankingAlgorithm`: `routing` only, `default` or `decision-model`; absent means
   `default`. Any other value is a `400`
+- `rankingDecision`: `routing` only, `{ "model": "<decision model id>", "fallbackModelIds"?: [...], "timeoutMs"?: 500..120000, "minConfidence"?: 0..1 }`.
+  Required when `rankingAlgorithm` is `decision-model`; the models must be
+  decision models, without repeats (`400` otherwise)
 - `privacyRequirements`: `routing` only, see [Privacy requirements](#privacy-requirements-router-and-profile-field)
 - everything else is optional and defaults to an empty configuration, so
   `{ "kind": "security", "label": "Empty" }` is a valid body that can be filled
@@ -823,8 +826,8 @@ kind, at least one required. `kind` itself cannot be changed.
 }
 ```
 
-`rankingAlgorithm` (`default`) applies to `routing` profiles; any other value
-is a `400`. See [Concepts: Routing](../concepts/routing.md#ranking-algorithm).
+`rankingAlgorithm` (`default`, `decision-model`) and `rankingDecision` apply to
+`routing` profiles; any other value is a `400`. See [Concepts: Routing](../concepts/routing.md#ranking-algorithm).
 
 Only user-created profiles can be updated. Every successful update bumps the
 profile's `version` field by 1.
@@ -1538,7 +1541,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `honorRequestedModel` | boolean | Default `false`. When `true`, a request that names a model of this router (id `provider/model`, as listed by `GET /v1/models`) is served by that model only; a name that is not a model of the router is answered `404` (`not_found_error` on `/v1/messages`, `model_not_found` on the OpenAI endpoints). `routerly/ada` or no model keeps automatic routing. When `false`, the requested name is only a preference of the routing policies. Router kind only. A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "honorRequestedModel", ... }]`. Requires `router:write`. |
 | `keepModelInToolLoop` | boolean | Default `false`. When `true`, a request whose last message is a tool result (a tool-call loop) is served by the model chosen at the first round of the turn, without scoring again; the other models stay as fallback. Non-boolean: `400 validation_failed`. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |
-| `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
+| `rankingAlgorithm` | string | `default` or `decision-model`. Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). `decision-model` needs `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`, decision models only, `minConfidence` 0..1 with default 0.5, `400` otherwise) and is also returned in `effectiveRouting`. Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
 | `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 
@@ -2548,8 +2551,8 @@ The Playground sends `x-routerly-capture: live`: the text reaches the viewer's l
 | `egress:sent` | Last entry of the request: what was written back to the client | `{ protocol, kind, status?, encoding?, frames?, bytes?, error? }`. `kind` is `json`, `stream`, `block` or `passthrough`. |
 | `router:profile` | Once per routed request, when the routing profile is resolved | `{ profileId, selector, fallbackStrategy, rankingAlgorithm }` |
 | `router:fallback` | Each time a candidate fails and the profile's fallback strategy decides what to do | `{ strategy, action, model, reason, retry?, waitMs? }`. `action` is `retry`, `next`, `abort` or `exhausted`; `reason` is an HTTP status or an error name, never a message. |
-| `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
-| `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
+| `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `decision` (only with `decision-model`: model, confidence, latencyMs, attempts, `defaultApplied`, `reason`: `unavailable` | `uncertain` | `skipped`, `message`), `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
+| `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, decision?, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
 | `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |
 
 ```bash

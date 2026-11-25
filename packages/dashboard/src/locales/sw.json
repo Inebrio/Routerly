@@ -502,7 +502,14 @@
         "outputPerMillion": "Bei ya towe kwa milioni"
       },
       "noChange": "Hakuna mabadiliko kutoka hatua ya awali",
-      "changesFromPrevious": "Mabadiliko kutoka hatua ya awali"
+      "changesFromPrevious": "Mabadiliko kutoka hatua ya awali",
+      "decisionBy": "Imepangwa na mfano wa maamuzi {{model}}, uhakika {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Algoritimu ya chaguo-msingi ilitumika: {{reason}}",
+      "decisionReason": {
+        "unavailable": "mfano wa maamuzi haukujibu ({{message}})",
+        "uncertain": "mfano wa maamuzi haukuwa na uhakika wa kutosha (uhakika {{confidence}}%)",
+        "skipped": "modeli ya maamuzi haikuulizwa ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoriti ya upangaji",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Madhari ya wastani yaliyozidiwa ya alama za sera, alama bora kwanza.",
           "orchestratorDescription": "Madhari ya wastani yaliyozidiwa ya alama ubora wa sera hupanga routers wagombea."
+        },
+        "decision-model": {
+          "label": "Mfano wa maamuzi",
+          "description": "Mfano wa maamuzi hupokea ombi na matokeo ya sera zote, na hupanga wagombea wote. Ikiwa haiwezi kujibu au haijui vya kutosha, algoritimu ya chaguo-msingi ndiyo inayopanga badala yake.",
+          "orchestratorDescription": "Mfano wa maamuzi hupokea ombi na ishara za kila Router mgombea (afya, kiwango, usawa, utendaji, bajeti) na huwapa vipaumbele. Ikiwa haiwezi kujibu au haijui vya kutosha, algoritimu ya chaguo-msingi ndiyo inayopanga badala yake."
         }
       },
-      "fromProfileHint": "Inavyoonyeshwa kutoka kwenye wasifu wa routi uliopo. Badilisha kwenye ukurasa wa wasifu."
+      "fromProfileHint": "Inavyoonyeshwa kutoka kwenye wasifu wa routi uliopo. Badilisha kwenye ukurasa wa wasifu.",
+      "decisionModels": "Mfano wa maamuzi na akiba",
+      "minConfidence": "Uhakika wa chini",
+      "minConfidenceHint": "Uhakika wa wastani wa modeli ya maamuzi ukiwa chini ya hapa, algoriti chaguomsingi hupanga wagombea. Chaguomsingi: {{value}}%.",
+      "noDecisionModel": "Hakuna mfano wa maamuzi upo. Ongeza moja kwenye Modeli."
     },
     "clear": "Futa",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "hayaruhusu Routerly kuchagua. Kitambulisho yeyote cha modeli kutoka",
       "modelsLink": "Modeli",
       "worksToo": "ukurasa kinafanya kazi pia."
+    },
+    "examples": {
+      "title": "Mifano ya msimbo",
+      "description": "Msimbo tayari kwa ubandikaji kwa lugha yako. Endpoint na modeli zimejazwa; badilisha token kwa ile kutoka kwa router yako.",
+      "router": "Router",
+      "noRouter": "Hakuna router iliyochaguliwa",
+      "language": "Lugha",
+      "variant": "Aina ya wito",
+      "variants": {
+        "simple": "Wito rahisi",
+        "streaming": "Mtiririko",
+        "tools": "Zana"
+      },
+      "tokenLink": "Tengeneza au tazama token za {{name}}",
+      "routersLink": "Chagua router ili kuunda token yake"
     }
   },
   "callConfig": {

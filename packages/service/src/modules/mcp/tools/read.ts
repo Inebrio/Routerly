@@ -102,7 +102,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. Does not call any provider. No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. Does not call any provider, except the decision model when the ranking algorithm is decision-model (that call is billed as routing). No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -134,6 +134,9 @@ export const routePreviewTool: McpToolEntry = {
       const scores = new Map<string, number>()
       const ordered = await scoreOrchestratorCandidates(orch.id, refs, liveRouters, orch.policies, rankingAlgorithm, (ranked) =>
         ranked.forEach((r) => scores.set(r.candidate.routerId, +r.quality.toFixed(4))),
+        rankingAlgorithm === 'decision-model' && orch.rankingDecision
+          ? { config: orch.rankingDecision, env: { request: { model: inp.model ?? '', messages: inp.messages ?? [] }, router: orch } }
+          : undefined,
       )
       const kept = new Set(ordered.map((c) => c.routerId))
       return jsonResult({

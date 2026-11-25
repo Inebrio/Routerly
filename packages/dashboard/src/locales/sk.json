@@ -502,7 +502,14 @@
         "outputPerMillion": "Cena výstupu za milión"
       },
       "noChange": "Bez zmeny oproti predchádzajúcemu kroku",
-      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku"
+      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku",
+      "decisionBy": "Zoradené podľa rozhodovacieho modelu {{model}}, istota {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Použitý predvolený algoritmus: {{reason}}",
+      "decisionReason": {
+        "unavailable": "rozhodovací model neodpovedal ({{message}})",
+        "uncertain": "rozhodovací model bol príliš neistý (istota {{confidence}}%)",
+        "skipped": "rozhodovací model nebol oslovený ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Vážený priemer skóre politík, prvé najlepšie skóre.",
           "orchestratorDescription": "Vážený priemer kvality politík určuje poradie kandidátskych routerov."
+        },
+        "decision-model": {
+          "label": "Rozhodovací model",
+          "description": "Rozhodovací model prijme požiadavku a výsledky všetkých politík a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus.",
+          "orchestratorDescription": "Rozhodovací model prijme požiadavku a signály pre každý kandidátsky router (health, rate, fairness, performance, budget) a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus."
         }
       },
-      "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu."
+      "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu.",
+      "decisionModels": "Rozhodovací model a rezervy",
+      "minConfidence": "Minimálna istota",
+      "minConfidenceHint": "Pod touto priemernou istotou rozhodovacieho modelu zoradí kandidátov predvolený algoritmus. Predvolené: {{value}} %.",
+      "noDecisionModel": "Nie je k dispozícii žiadny rozhodovací model. Pridajte jeden v Models."
     },
     "clear": "Vymazať",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "Nechá Routerly vybrať. Akékoľvek ID modelu z",
       "modelsLink": "Modely",
       "worksToo": "stránka funguje tiež."
+    },
+    "examples": {
+      "title": "Príklady kódu",
+      "description": "Kód pripravený na vloženie pre váš jazyk. Endpoint a model sú vyplnené; nahraďte token tým z vášho Router.",
+      "router": "Router",
+      "noRouter": "Žiadny Router nebol vybraný",
+      "language": "Jazyk",
+      "variant": "Typ volania",
+      "variants": {
+        "simple": "Jednoduché volanie",
+        "streaming": "Streaming",
+        "tools": "Nástroje"
+      },
+      "tokenLink": "Vytvorte alebo zobrazte tokeny pre {{name}}",
+      "routersLink": "Vyberte Router, aby ste vytvorili jeho token"
     }
   },
   "callConfig": {

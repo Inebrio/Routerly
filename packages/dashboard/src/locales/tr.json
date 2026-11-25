@@ -502,7 +502,14 @@
         "outputPerMillion": "Milyon başına çıktı fiyatı"
       },
       "noChange": "Önceki adıma göre değişiklik yok",
-      "changesFromPrevious": "Önceki adıma göre değişiklikler"
+      "changesFromPrevious": "Önceki adıma göre değişiklikler",
+      "decisionBy": "Sıralama karar modeli {{model}} tarafından yapıldı, güven {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Varsayılan algoritma uygulandı: {{reason}}",
+      "decisionReason": {
+        "unavailable": "karar modeli yanıt vermedi ({{message}})",
+        "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)",
+        "skipped": "karar modeline sorulmadı ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Sıralama algoritması",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Politika puanlarının ağırlıklı ortalaması, en iyi puan önce.",
           "orchestratorDescription": "Politika kalite puanlarının ağırlıklı ortalaması aday Router’ları sıralar."
+        },
+        "decision-model": {
+          "label": "Karar modeli",
+          "description": "Bir karar modeli isteği ve tüm politika sonuçlarını alır ve her adayı sıralar. Yanıt veremezse veya çok güvensizse, varsayılan algoritma sıralama yapar.",
+          "orchestratorDescription": "Bir karar modeli isteği ve her aday yönlendiricinin (sağlık, oran, adillik, performans, bütçe) sinyallerini alır ve onları sıralar. Yanıt veremezse veya çok güvensizse, varsayılan algoritma sıralama yapar."
         }
       },
-      "fromProfileHint": "Atanmış yönlendirme profilinden gösteriliyor. Profili sayfasında değiştirebilirsiniz."
+      "fromProfileHint": "Atanmış yönlendirme profilinden gösteriliyor. Profili sayfasında değiştirebilirsiniz.",
+      "decisionModels": "Karar modeli ve rezervler",
+      "minConfidence": "Asgari güven",
+      "minConfidenceHint": "Karar modelinin ortalama güveni bunun altındaysa adayları varsayılan algoritma sıralar. Varsayılan: %{{value}}.",
+      "noDecisionModel": "Kullanılabilir bir karar modeli yok. Modeller bölümüne ekleyin."
     },
     "clear": "Temizle",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "Routerly seçmesini sağlar. Herhangi bir model kimliği",
       "modelsLink": "Modeller",
       "worksToo": "sayfasından de çalışır."
+    },
+    "examples": {
+      "title": "Kod örnekleri",
+      "description": "Diliniz için yapıştırmaya hazır kod. Endpoint ve model dolduruldu; token'ı Router'ınızdan alacağınız bir token ile değiştirin.",
+      "router": "Router",
+      "noRouter": "Herhangi bir Router seçilmedi",
+      "language": "Dil",
+      "variant": "Çağrı türü",
+      "variants": {
+        "simple": "Basit çağrı",
+        "streaming": "Akış",
+        "tools": "Araçlar"
+      },
+      "tokenLink": "{{name}} için token'ları oluşturun veya görüntüleyin",
+      "routersLink": "token oluşturmak için bir Router seçin"
     }
   },
   "callConfig": {

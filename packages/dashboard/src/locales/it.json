@@ -502,7 +502,14 @@
         "outputPerMillion": "Prezzo output per milione"
       },
       "noChange": "Nessuna modifica dal passo precedente",
-      "changesFromPrevious": "Modifiche rispetto al passo precedente"
+      "changesFromPrevious": "Modifiche rispetto al passo precedente",
+      "decisionBy": "Classifica del modello decisionale {{model}}, sicurezza {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Applicato l'algoritmo predefinito: {{reason}}",
+      "decisionReason": {
+        "unavailable": "il modello decisionale non ha risposto ({{message}})",
+        "uncertain": "il modello decisionale era troppo incerto (sicurezza {{confidence}}%)",
+        "skipped": "il modello decisionale non è stato interpellato ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo di ranking",
@@ -513,9 +520,18 @@
           "label": "Predefinito",
           "description": "Media pesata dei punteggi delle policy, dal punteggio migliore.",
           "orchestratorDescription": "La media pesata dei punteggi di qualità delle policy ordina i router candidati."
+        },
+        "decision-model": {
+          "label": "Modello decisionale",
+          "description": "Un modello decisionale riceve la richiesta e i risultati di tutte le policy e ordina ogni candidato. Se non risponde o è troppo incerto, ordina l'algoritmo predefinito.",
+          "orchestratorDescription": "Un modello decisionale riceve la richiesta e i segnali di ogni router candidato (salute, frequenza, equità, prestazioni, budget) e li ordina. Se non risponde o è troppo incerto, ordina l'algoritmo predefinito."
         }
       },
-      "fromProfileHint": "Mostrato dal profilo di routing assegnato. Modificalo nella pagina del profilo."
+      "fromProfileHint": "Mostrato dal profilo di routing assegnato. Modificalo nella pagina del profilo.",
+      "decisionModels": "Modello decisionale e riserve",
+      "minConfidence": "Sicurezza minima",
+      "minConfidenceHint": "Sotto questa sicurezza media del modello decisionale, la classifica la stila l'algoritmo predefinito. Predefinita: {{value}}%.",
+      "noDecisionModel": "Nessun modello decisionale disponibile. Aggiungine uno in Modelli."
     },
     "clear": "Cancella",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "lascia scegliere a Routerly. Qualsiasi ID modello dalla",
       "modelsLink": "Modelli",
       "worksToo": "pagina funziona altrettanto bene."
+    },
+    "examples": {
+      "title": "Esempi di codice",
+      "description": "Codice pronto da incollare nel tuo linguaggio. Indirizzo e modello sono già compilati; sostituisci il token con uno del tuo router.",
+      "router": "Router",
+      "noRouter": "Nessun router scelto",
+      "language": "Linguaggio",
+      "variant": "Tipo di chiamata",
+      "variants": {
+        "simple": "Chiamata semplice",
+        "streaming": "Streaming",
+        "tools": "Strumenti"
+      },
+      "tokenLink": "Crea o vedi i token di {{name}}",
+      "routersLink": "Scegli un router per creare il suo token"
     }
   },
   "callConfig": {

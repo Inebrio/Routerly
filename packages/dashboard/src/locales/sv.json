@@ -502,7 +502,14 @@
         "outputPerMillion": "Utdatapris per miljon"
       },
       "noChange": "Ingen ändring från föregående steg",
-      "changesFromPrevious": "Ändringar från föregående steg"
+      "changesFromPrevious": "Ändringar från föregående steg",
+      "decisionBy": "Rangordnad av beslutsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standardalgoritm tillämpad: {{reason}}",
+      "decisionReason": {
+        "unavailable": "beslutsmodellen svarade inte ({{message}})",
+        "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)",
+        "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rankningsalgoritm",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Viktat medelvärde av policyscore, bästa score först.",
           "orchestratorDescription": "Viktat medelvärde av policykvalitetsscore ordnar kandidat-routers."
+        },
+        "decision-model": {
+          "label": "Beslutsmodell",
+          "description": "En beslutsmodell tar emot förfrågan och resultaten från alla policies och rangordnar varje kandidat. Om den inte kan svara eller är för osäker används istället standardalgoritmen.",
+          "orchestratorDescription": "En beslutsmodell tar emot förfrågan och signalerna från varje kandidat-router (hälsa, hastighet, rättvisa, prestanda, budget) och rangordnar dem. Om den inte kan svara eller är för osäker används istället standardalgoritmen."
         }
       },
-      "fromProfileHint": "Visas från den tilldelade routningsprofilen. Ändra det på profilsidan."
+      "fromProfileHint": "Visas från den tilldelade routningsprofilen. Ändra det på profilsidan.",
+      "decisionModels": "Beslutsmodell och reserver",
+      "minConfidence": "Lägsta säkerhet",
+      "minConfidenceHint": "Under beslutsmodellens genomsnittliga säkerhet rangordnar standardalgoritmen kandidaterna. Standard: {{value}} %.",
+      "noDecisionModel": "Ingen beslutsmodell tillgänglig. Lägg till en under Modeller."
     },
     "clear": "Rensa",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "låter Routerly välja. Vilket modell-id som helst från",
       "modelsLink": "Modeller",
       "worksToo": "sidan fungerar också."
+    },
+    "examples": {
+      "title": "Kodexempel",
+      "description": "Färdig kod att klistra in för ditt språk. Endpoint och modell är ifyllda; ersätt token med en från din Router.",
+      "router": "Router",
+      "noRouter": "Ingen Router vald",
+      "language": "Språk",
+      "variant": "Typ av anrop",
+      "variants": {
+        "simple": "Enkelt anrop",
+        "streaming": "Streaming",
+        "tools": "Verktyg"
+      },
+      "tokenLink": "Skapa eller visa tokens för {{name}}",
+      "routersLink": "Välj en Router för att skapa dess token"
     }
   },
   "callConfig": {

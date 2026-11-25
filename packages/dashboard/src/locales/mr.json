@@ -502,7 +502,14 @@
         "outputPerMillion": "प्रति दशलक्ष आउटपुट किंमत"
       },
       "noChange": "मागील पायरीपासून कोणताही बदल नाही",
-      "changesFromPrevious": "मागील पायरीपासूनचे बदल"
+      "changesFromPrevious": "मागील पायरीपासूनचे बदल",
+      "decisionBy": "निर्णय मॉडेल {{model}} नुसार रँक केले — आत्मविश्वास {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "डीफॉल्ट अल्गोरिदम लागू झाला: {{reason}}",
+      "decisionReason": {
+        "unavailable": "निर्णय मॉडेलने उत्तर दिले नाही ({{message}})",
+        "uncertain": "निर्णय मॉडेल खूप अनिश्चित होते (आत्मविश्वास {{confidence}}%)",
+        "skipped": "निर्णय मॉडेलला विचारले नाही ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "क्रमवारी अल्गोरिदम",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "धोरण गुणांच्या वजनित सरासरी, सर्वोत्तम गुण पहिले.",
           "orchestratorDescription": "धोरण गुणवत्तेच्या गुणांची वजनित सरासरी उमेदवार Router क्रमवारी लावते."
+        },
+        "decision-model": {
+          "label": "निर्णय मॉडेल",
+          "description": "एक निर्णय मॉडेल विनंती आणि सर्व पॉलिसींचे निकाल प्राप्त करते आणि प्रत्येक उमेदवाराचे क्रम ठरवते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो.",
+          "orchestratorDescription": "एक निर्णय मॉडेल विनंती आणि प्रत्येक उमेदवार Router चे संकेत (health, rate, fairness, performance, budget) प्राप्त करते आणि त्यांना क्रमित करते. जर ते उत्तर देऊ शकत नसेल किंवा खूप अनिश्चित असेल, तर डीफॉल्ट अल्गोरिदम त्याऐवजी क्रम ठरवतो."
         }
       },
-      "fromProfileHint": "नियुक्त राउटिंग प्रोफाईलमधून दाखवलेले. प्रोफाईल पानावर बदल करा."
+      "fromProfileHint": "नियुक्त राउटिंग प्रोफाईलमधून दाखवलेले. प्रोफाईल पानावर बदल करा.",
+      "decisionModels": "निर्णय मॉडेल आणि राखीव",
+      "minConfidence": "किमान विश्वास",
+      "minConfidenceHint": "निर्णय मॉडेलचा सरासरी विश्वास यापेक्षा कमी असल्यास डीफॉल्ट अल्गोरिदम उमेदवारांची क्रमवारी लावतो. डीफॉल्ट: {{value}}%.",
+      "noDecisionModel": "कोणतेही निर्णय मॉडेल उपलब्ध नाही. Models मध्ये एक जोडा."
     },
     "clear": "साफ करा",
     "sortable": {
@@ -3719,6 +3735,21 @@
       "modelDescription": "Routerly निवडू. कोणताही मॉडेल id पासून",
       "modelsLink": "Models",
       "worksToo": "पृष्ठ देखील काम करते।"
+    },
+    "examples": {
+      "title": "कोड उदाहरणे",
+      "description": "तुमच्या भाषेसाठी पेस्ट-करायला तयार कोड. Endpoint आणि model भरलेले आहेत; token हे तुमच्या Router मधील एका token ने बदला.",
+      "router": "Router",
+      "noRouter": "कोणताही router निवडलेला नाही",
+      "language": "भाषा",
+      "variant": "कॉल प्रकार",
+      "variants": {
+        "simple": "साधा कॉल",
+        "streaming": "स्ट्रीमिंग",
+        "tools": "साधने"
+      },
+      "tokenLink": "{{name}} चे tokens तयार करा किंवा पहा",
+      "routersLink": "त्याचा token तयार करण्यासाठी एक router निवडा"
     }
   },
   "callConfig": {

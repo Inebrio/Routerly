@@ -2,7 +2,9 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
+import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
+import type { RankingDecisionConfig } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
@@ -179,11 +181,20 @@ function parseLimitSpec(spec: string, idLabel: string = 'model'): { id: string; 
 
 // ─── Helper: effective routing (computed by the service, ROUT-685) ───────────
 
+function rankingDecisionText(d: RankingDecisionConfig | undefined): string {
+  if (!d) return chalk.yellow('(not set: the default algorithm ranks)');
+  return d.model + (d.fallbackModelIds?.length ? chalk.gray(` (reserves: ${d.fallbackModelIds.join(', ')})`) : '')
+    + chalk.gray(` · min confidence ${d.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE}${d.minConfidence === undefined ? ' (default)' : ''}`);
+}
+
 /** What the routing really applies: the service's `effectiveRouting`, never recomputed here. */
 function effectiveOf(router: RouterConfig): RouterEffectiveRouting {
   return router.effectiveRouting ?? {
     routingProfile: null, optimizerProfile: null, policies: router.policies ?? [],
     policiesSource: 'router', rankingAlgorithm: router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM,
+    // Passthrough and orchestrator have no routing profile: the service sends no
+    // effectiveRouting for them, the router's own decision model is what ranks.
+    ...(router.rankingDecision ? { rankingDecision: router.rankingDecision } : {}),
   };
 }
 
@@ -268,6 +279,7 @@ Examples:
             routingProfileId: router.routingProfileId ?? router.profileId ?? null,
             ...(eff.routingProfile ? { routingProfile: { id: eff.routingProfile.id, label: eff.routingProfile.label, version: eff.routingProfile.version } } : {}),
             rankingAlgorithm: eff.rankingAlgorithm,
+            ...(eff.rankingDecision ? { rankingDecision: eff.rankingDecision } : {}),
             rankingSource: eff.policiesSource,
             policies: eff.policies,
             effectiveRouting: eff,
@@ -280,6 +292,7 @@ Examples:
         const fallbacks = router.fallbackRoutingModelIds ?? [];
         console.log(chalk.gray(`  Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
         console.log(chalk.gray(`  Ranking algorithm: `) + eff.rankingAlgorithm + chalk.gray(eff.routingProfile ? ` (profile ${eff.routingProfile.label})` : ' (router)'));
+        if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`  Decision model:  `) + rankingDecisionText(eff.rankingDecision));
         printProfileLines(eff, '  ');
         if (eff.policies.length === 0) {
           console.log(chalk.gray('\n  No routing policies configured.'));
@@ -294,7 +307,7 @@ Examples:
     });
 
   // routing update <router>
-  cmd.command('update <router>')
+  addRankingDecisionOptions(cmd.command('update <router>'))
     .description('Update routing model, auto-routing and ranking algorithm settings')
     .addHelpText('after', `
 Examples:
@@ -309,15 +322,19 @@ Examples:
 
   # Set the ranking algorithm (how policy results become the candidate order)
   routerly router routing update my-api --ranking-algorithm default
+
+  # Let a decision model arbitrate between the policy results (reserves are optional)
+  routerly router routing update my-api --ranking-algorithm decision-model --ranking-model jev --ranking-fallback-models jev-backup
 `)
     .option('--routing-model <id>', 'Model ID to use for routing decisions')
     .option('--fallback-models <ids>', 'Comma-separated fallback routing model IDs')
     .option('--auto-routing', 'Enable auto-routing')
     .option('--no-auto-routing', 'Disable auto-routing')
     .addOption(new Option('--ranking-algorithm <id>', 'Ranking algorithm: how policy results become the candidate order').choices(RANKING_ALGORITHMS))
-    .action(async (nameOrId: string, opts: { routingModel?: string; fallbackModels?: string; autoRouting?: boolean; rankingAlgorithm?: string }) => {
+    .action(async (nameOrId: string, opts: { routingModel?: string; fallbackModels?: string; autoRouting?: boolean; rankingAlgorithm?: string } & RankingDecisionOpts) => {
       try {
         const router = await resolveRouter(nameOrId);
+        const rankingDecision = rankingDecisionBody(opts, router.rankingDecision);
         const body: Record<string, unknown> = {
           name: router.name,
           models: router.models,
@@ -329,8 +346,9 @@ Examples:
             ? opts.fallbackModels.split(',').map(s => s.trim()).filter(Boolean)
             : router.fallbackRoutingModelIds,
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
+          ...(rankingDecision !== undefined ? { rankingDecision } : {}),
         };
-        if (opts.rankingAlgorithm !== undefined) {
+        if (opts.rankingAlgorithm !== undefined || rankingDecision !== undefined) {
           const profile = effectiveOf(router).routingProfile;
           if (profile) {
             console.error(chalk.yellow(`warning: router uses profile "${profile.label}"; its ranking algorithm applies`));
@@ -2099,6 +2117,7 @@ Examples:
         if (eff.policies.length === 0) console.log(chalk.gray('      (none)'));
         for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);
         console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm);
+        if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`    Decision model:  `) + rankingDecisionText(eff.rankingDecision));
 
         await printSecurityPipeline(router.id);
 
