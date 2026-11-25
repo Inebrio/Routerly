@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Das erste Modell ist das Hauptmodell. Die anderen sind Reserven, die der Reihe nach ausprobiert werden, falls das Hauptmodell ausfällt oder zu langsam ist.",
       "primary": "Hauptmodell",
+      "reserveLabel": "Reserve {{n}}",
       "remove": "Modell entfernen"
     }
   },

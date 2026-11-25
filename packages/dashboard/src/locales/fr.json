@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Le premier modèle est le principal. Les autres sont des réserves, testées dans l'ordre si le principal échoue ou est trop lent.",
       "primary": "principal",
+      "reserveLabel": "secours {{n}}",
       "remove": "Supprimer le modèle"
     }
   },

@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Het eerste model is het hoofdmodel. De overige zijn reservemodellen en worden op volgorde geprobeerd als het hoofdmodel faalt of te traag is.",
       "primary": "primair",
+      "reserveLabel": "reserve {{n}}",
       "remove": "Model verwijderen"
     }
   },

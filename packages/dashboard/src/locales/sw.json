@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Modeli ya kwanza ndiyo modeli kuu. Mengine ni za akiba, zinajaribiwa kwa mpangilio ikiwa modeli kuu itashindwa au itachelewa.",
       "primary": "kuu",
+      "reserveLabel": "akiba {{n}}",
       "remove": "Ondoa modeli"
     }
   },

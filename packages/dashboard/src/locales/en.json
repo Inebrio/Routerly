@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "The first model is the main one. The others are reserves, tried in order if the main one fails or is too slow.",
       "primary": "main",
+      "reserveLabel": "reserve {{n}}",
       "remove": "Remove model"
     }
   },
@@ -4068,7 +4069,7 @@
     "deleteAll": "Delete all captured text"
   },
   "decision": {
-    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
+    "egressNotice": "This provider is an external service: the text of requests and responses is sent to it, so it is shared with a third party. Use it only if your data policy allows."
   },
   "mcpServers": {
     "title": "MCP servers",

@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "第一个模型为主模型。其余为备份，会按顺序尝试，当主模型失败或太慢时使用。",
       "primary": "主",
+      "reserveLabel": "备用 {{n}}",
       "remove": "移除模型"
     }
   },

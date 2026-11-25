@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Primul model este modelul principal. Celelalte sunt rezerve, încercate în ordine dacă principalul eșuează sau este prea lent.",
       "primary": "principal",
+      "reserveLabel": "rezervă {{n}}",
       "remove": "Elimină modelul"
     }
   },

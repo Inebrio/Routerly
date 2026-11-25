@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Pierwszy model jest główny. Pozostałe są zapasowe — używane po kolei, gdy główny zawiedzie lub będzie zbyt wolny.",
       "primary": "główny",
+      "reserveLabel": "rezerwa {{n}}",
       "remove": "Usuń model"
     }
   },

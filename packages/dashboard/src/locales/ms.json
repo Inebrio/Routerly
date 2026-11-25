@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Model pertama ialah model utama. Yang lain ialah model sandaran, dicuba mengikut susunan jika model utama gagal atau terlalu perlahan.",
       "primary": "utama",
+      "reserveLabel": "simpanan {{n}}",
       "remove": "Buang model"
     }
   },

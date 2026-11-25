@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Az első modell a fő. A többi tartalék sorrendben próbálkozik, ha a fő modell meghibásodik vagy túl lassú.",
       "primary": "fő",
+      "reserveLabel": "tartalék {{n}}",
       "remove": "Modell eltávolítása"
     }
   },

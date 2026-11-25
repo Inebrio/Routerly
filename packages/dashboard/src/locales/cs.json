@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "První model je hlavní. Ostatní jsou rezervní a zkouší se za sebou, pokud hlavní selže nebo je příliš pomalý.",
       "primary": "hlavní",
+      "reserveLabel": "záloha {{n}}",
       "remove": "Odebrat model"
     }
   },

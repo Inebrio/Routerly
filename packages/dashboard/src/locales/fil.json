@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Ang unang modelo ang pangunahing. Ang mga sumusunod ay mga reserba na sinusubukan nang sunod-sunod kung mabigo o masyadong mabagal ang pangunahing modelo.",
       "primary": "pangunahing",
+      "reserveLabel": "reserba {{n}}",
       "remove": "Alisin ang modelo"
     }
   },
