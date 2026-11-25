@@ -1694,7 +1694,7 @@
         "keepModelInToolLoopHint": "Wanneer het model een tool gebruikt (bijvoorbeeld een webzoekopdracht), voert de client die uit en stuurt het resultaat terug als een nieuw verzoek, waardoor één antwoord meerdere rondes kan duren. Aan: elke ronde wordt naar het in de eerste ronde gekozen model gestuurd, zonder opnieuw te routeren, zodat het antwoord niet halverwege van model wisselt en sneller is. Als dat model niet langer beschikbaar is, kiest Routering opnieuw. Uit: elke ronde wordt opnieuw gerouteerd en een ander model kan antwoorden.",
         "keepModelInToolLoopToggle": "Bij elke ronde hetzelfde model gebruiken",
         "quotaPriority": "Quota-prioriteit",
-        "quotaPriorityHint": "Een prioriteitsrouter blijft een quota-gebaseerd model gebruiken, zelfs onder de reserve van het Quota Reserve-beleid; de andere routers schakelen daar over naar een pay-per-use-model. Het maakt alleen uit wanneer de router dat beleid gebruikt.",
+        "quotaPriorityHint": "Een prioriteitsrouter blijft een quota-gebaseerd model gebruiken, zelfs onder de reserve van het Quotareserve-beleid; de andere routers schakelen daar over naar een pay-per-use-model. Het maakt alleen uit wanneer de router dat beleid gebruikt.",
         "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",

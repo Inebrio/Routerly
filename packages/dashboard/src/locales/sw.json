@@ -1694,7 +1694,7 @@
         "keepModelInToolLoopHint": "Wakati modeli inapotumia zana (kwa mfano utafutaji wa wavuti), mteja ndiye anaiendesha na kurudisha matokeo kama ombi jipya, kwa hivyo jibu moja linaweza kuchukua raundi kadhaa. Imewashwa: kila raundi inapelekwa kwa modeli iliyochaguliwa katika raundi ya kwanza, bila routing tena, hivyo jibu halibadilishi modeli katikati na ni haraka zaidi. Ikiwa modeli hiyo haipatikani tena, routing itachagua tena. Imezimwa: kila raundi inapangwa tena na routing na modeli tofauti inaweza kutoa jibu.",
         "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila raundi",
         "quotaPriority": "Kipaumbele cha quota",
-        "quotaPriorityHint": "Router ya kipaumbele inaendelea kutumia modeli ya msingi ya quota hata chini ya hifadhi ya sera ya Quota Reserve; router nyingine zinasogea kwa modeli ya pay-per-use hapo. Inahusika tu pale router inapotumia sera hiyo.",
+        "quotaPriorityHint": "Router ya kipaumbele inaendelea kutumia modeli ya msingi ya quota hata chini ya hifadhi ya sera ya Hifadhi ya Kiwango; router nyingine zinasogea kwa modeli ya pay-per-use hapo. Inahusika tu pale router inapotumia sera hiyo.",
         "quotaPriorityToggle": "Router wa kipaumbele kwa quota",
         "notificationChannels": "Vituo vya taarifa",
         "notificationChannelsHint": "Tuma pia matukio ya router hii kwa vituo hivi, pamoja na vituo vinavyolingana kimataifa.",

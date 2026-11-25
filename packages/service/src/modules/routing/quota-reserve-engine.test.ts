@@ -39,6 +39,9 @@ describe('demotes (quota-reserve)', () => {
     expect(emit.mock.calls.some(c => c[0].message === 'router:demotes' && c[0].details.demoted.quota[0] === 'quota-reserve')).toBe(true)
     const result = r.trace.find(t => t.message === 'router:result')!
     expect((result.details as any).final[1].demoted).toBe(true)
+    // The lone non-demoted winner and the demoted fallback both score 0.5 in their own group: not a tie.
+    expect((result.details as any).tiedWinners).toBeUndefined()
+    expect((r.trace.find(t => t.message === 'router:recap')!.details as any).tie).toBeUndefined()
   })
 
   it('asks the decision model once, on the non-demoted group; demoted ranked by default algorithm', async () => {

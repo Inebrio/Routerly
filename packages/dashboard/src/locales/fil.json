@@ -1694,7 +1694,7 @@
         "keepModelInToolLoopHint": "Kapag ang modelo ay gumamit ng tool (halimbawa isang web search), pinapatakbo ito ng kliyente at isinusumite ang resulta bilang bagong kahilingan, kaya ang isang sagot ay maaaring tumagal ng ilang hakbang. On: bawat hakbang ay ipinapadala sa modelong pinili noong una, nang hindi inuulit ang routing, kaya hindi magbabago ang modelo sa kalagitnaan at mas mabilis ang tugon. Kung hindi na available ang modelong iyon, pipiliin muli ng routing. Off: bawat hakbang ay daraan muli sa routing at maaaring ibang modelo ang sasagot.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang",
         "quotaPriority": "Prayoridad ng quota",
-        "quotaPriorityHint": "Isang router na may prayoridad ang patuloy na gumagamit ng quota-based na modelo kahit lampas pa sa Reserve ng Patakaran ng Quota Reserve; ang ibang router ay lilipat sa modelo pay-per-use doon. Mahalaga lamang ito kapag ginagamit ng router ang patakarang iyon.",
+        "quotaPriorityHint": "Isang router na may prayoridad ang patuloy na gumagamit ng quota-based na modelo kahit lampas pa sa Reserve ng Patakaran ng Reserba ng Quota; ang ibang router ay lilipat sa modelo pay-per-use doon. Mahalaga lamang ito kapag ginagamit ng router ang patakarang iyon.",
         "quotaPriorityToggle": "Priority router para sa quota",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",

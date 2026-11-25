@@ -779,17 +779,21 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     </div>
                   )}
                   {policy.type === 'quota-reserve' && policy.enabled && (
-                    <div className="form-group" style={{ marginLeft: 30, marginBottom: 0 }}>
-                      <label className="form-label" htmlFor={`reserve-${policy.internalId}`}>{t('common.routingPolicies.settings.reservePercent')}</label>
-                      <input
-                        id={`reserve-${policy.internalId}`}
-                        type="number" min={0} max={100} step={1}
-                        className="form-input"
-                        style={{ width: 100 }}
-                        placeholder={String(QUOTA_RESERVE_DEFAULT_PERCENT)}
-                        value={policy.config?.reservePercent ?? ''}
-                        onChange={e => updatePolicyConfig(idx, { reservePercent: e.target.value === '' ? undefined : Math.min(100, Math.max(0, Math.round(Number(e.target.value)))) })}
-                      />
+                    <div style={{ paddingLeft: 30 }}>
+                      <AdvancedSettings testId={`advanced-settings-quota-reserve-${idx}`} forceOpen={policy.config?.reservePercent !== undefined}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }} htmlFor={`reserve-${policy.internalId}`}>{t('common.routingPolicies.settings.reservePercent')}</label>
+                          <input
+                            id={`reserve-${policy.internalId}`}
+                            type="number" min={0} max={100} step={1}
+                            className="form-input"
+                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                            placeholder={String(QUOTA_RESERVE_DEFAULT_PERCENT)}
+                            value={policy.config?.reservePercent ?? ''}
+                            onChange={e => updatePolicyConfig(idx, { reservePercent: e.target.value === '' ? undefined : Math.min(100, Math.max(0, Math.round(Number(e.target.value)))) })}
+                          />
+                        </div>
+                      </AdvancedSettings>
                     </div>
                   )}
                   {policy.type === 'budget-remaining' && policy.enabled && (

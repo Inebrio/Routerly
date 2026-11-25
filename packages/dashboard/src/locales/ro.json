@@ -1694,7 +1694,7 @@
         "keepModelInToolLoopHint": "Când modelul folosește un instrument (de exemplu o căutare web), clientul execută instrumentul și trimite rezultatul înapoi ca o nouă cerere, astfel încât un răspuns poate necesita mai multe runde. On: fiecare rundă ajunge la modelul ales în prima rundă, fără a trece din nou prin rutare, astfel răspunsul nu își schimbă modelul la jumătate și este mai rapid. Dacă acel model nu mai este disponibil, rutarea alege din nou. Off: fiecare rundă este rutată din nou și un model diferit poate răspunde.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare rundă",
         "quotaPriority": "Prioritate pentru cotă",
-        "quotaPriorityHint": "Un router cu prioritate păstrează folosirea unui model bazat pe cotă chiar sub limita rezervei politicii Quota Reserve; celelalte routere trec la un model pay-per-use acolo. Contează doar atunci când routerul utilizează acea politică.",
+        "quotaPriorityHint": "Un router cu prioritate păstrează folosirea unui model bazat pe cotă chiar sub limita rezervei politicii Rezervă de cotă; celelalte routere trec la un model pay-per-use acolo. Contează doar atunci când routerul utilizează acea politică.",
         "quotaPriorityToggle": "Router cu prioritate pentru cotă",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",

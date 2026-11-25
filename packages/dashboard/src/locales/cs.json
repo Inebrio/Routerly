@@ -1694,7 +1694,7 @@
         "keepModelInToolLoopHint": "Když model používá nástroj (například webové vyhledávání), klient ho spustí a pošle výsledek zpět jako nový požadavek, takže jedna odpověď může proběhnout ve několika kolech. Zapnuto: každé kolo jde modelu zvolenému v prvním kole, bez opětovného směrování, takže se model během odpovědi nezmění a je to rychlejší. Pokud ten model už není dostupný, směrování vybere nový. Vypnuto: každé kolo se znovu směruje a odpovědět může jiný model.",
         "keepModelInToolLoopToggle": "Udržet stejný model pro každé kolo",
         "quotaPriority": "Priorita kvót",
-        "quotaPriorityHint": "Prioritní router nadále používá model založený na kvótách i pod rezervou politiky Quota Reserve; ostatní routery se tam přesouvají na model pay-per-use. Záleží pouze na tom, zda router tuto politiku používá.",
+        "quotaPriorityHint": "Prioritní router nadále používá model založený na kvótách i pod rezervou politiky Kvótová rezerva; ostatní routery se tam přesouvají na model pay-per-use. Záleží pouze na tom, zda router tuto politiku používá.",
         "quotaPriorityToggle": "Prioritní router pro kvótu",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",

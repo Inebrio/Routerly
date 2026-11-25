@@ -1694,7 +1694,7 @@
         "keepModelInToolLoopHint": "Quando il modello usa uno strumento (ad esempio una ricerca web), il client lo esegue e rimanda il risultato con una nuova richiesta: una sola risposta può richiedere più giri. Acceso: tutti i giri vanno al modello scelto al primo, senza rifare il routing; la risposta non cambia modello a metà ed è più rapida. Se quel modello nel frattempo non è disponibile, il routing sceglie di nuovo. Spento: ogni giro è instradato da capo e può rispondere un modello diverso.",
         "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i giri",
         "quotaPriority": "Priorità quota",
-        "quotaPriorityHint": "Un router prioritario continua a utilizzare un modello basato sulla quota anche al di sotto della riserva prevista dalla policy Quota Reserve; gli altri router passano lì a un modello pay-per-use. Conta solo quando il router usa quella policy.",
+        "quotaPriorityHint": "Un router prioritario continua a utilizzare un modello basato sulla quota anche al di sotto della riserva prevista dalla policy Riserva di quota; gli altri router passano lì a un modello pay-per-use. Conta solo quando il router usa quella policy.",
         "quotaPriorityToggle": "Router prioritario per la quota",
         "notificationChannels": "Canali di notifica",
         "notificationChannelsHint": "Invia gli eventi di questo router anche a questi canali, oltre a quelli che corrispondono globalmente.",

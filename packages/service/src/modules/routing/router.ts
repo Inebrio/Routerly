@@ -568,8 +568,9 @@ export async function routeRequest(
   }
 
   const TIED_TOLERANCE = 0.0001;
-  const topScore = Math.max(0, ...scored.map(c => c.score));
-  const tiedWinners = scored.filter(c => Math.abs(c.score - topScore) < TIED_TOLERANCE);
+  // A tie is among the winner's group only: a demoted model is never tied with the winner.
+  const topScore = Math.max(0, ...first.scored.map(c => c.score));
+  const tiedWinners = first.scored.filter(c => Math.abs(c.score - topScore) < TIED_TOLERANCE);
   const hasTie = tiedWinners.length > 1;
 
   log?.info(

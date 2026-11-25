@@ -1694,7 +1694,7 @@
         "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
         "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
         "quotaPriority": "クォータ優先度",
-        "quotaPriorityHint": "優先 router は、Quota Reserve ポリシーのリザーブ以下でも quota-based model の使用を続けます。その他の router は pay-per-use のモデルへ移動します。これは router がそのポリシーを使用している場合にのみ重要です。",
+        "quotaPriorityHint": "優先 router は、クォータリザーブ ポリシーのリザーブ以下でも quota-based model の使用を続けます。その他の router は pay-per-use のモデルへ移動します。これは router がそのポリシーを使用している場合にのみ重要です。",
         "quotaPriorityToggle": "クォータの優先 router",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",

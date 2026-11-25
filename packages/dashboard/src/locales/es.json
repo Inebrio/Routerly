@@ -1694,7 +1694,7 @@
         "keepModelInToolLoopHint": "Cuando el modelo usa una herramienta (por ejemplo, una búsqueda en la web), el cliente la ejecuta y envía el resultado como una nueva solicitud, por lo que una sola respuesta puede requerir varias rondas. Activado: cada ronda se envía al modelo elegido en la primera, sin volver a enrutar, de modo que la respuesta no cambia de modelo a mitad y es más rápida. Si ese modelo ya no está disponible, el enrutamiento vuelve a elegir. Desactivado: cada ronda se enruta de nuevo y puede responder un modelo diferente.",
         "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada ronda",
         "quotaPriority": "Prioridad de cuota",
-        "quotaPriorityHint": "Un router de prioridad continúa usando un modelo basado en cuota incluso por debajo de la reserva de la política Quota Reserve; los otros routers pasan a un modelo pay-per-use allí. Solo importa cuando el router usa esa política.",
+        "quotaPriorityHint": "Un router de prioridad continúa usando un modelo basado en cuota incluso por debajo de la reserva de la política Reserva de cuota; los otros routers pasan a un modelo pay-per-use allí. Solo importa cuando el router usa esa política.",
         "quotaPriorityToggle": "router de prioridad para la cuota",
         "notificationChannels": "Canales de notificación",
         "notificationChannelsHint": "También enviar eventos de este router a estos canales, además de los canales que coinciden globalmente.",
