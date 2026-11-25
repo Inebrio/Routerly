@@ -3729,8 +3729,8 @@
     "fromProfile": "Mula sa profile",
     "mediumFromTokens": "Katamtaman mula sa (input tokens)",
     "highFromTokens": "Mataas mula sa (input tokens)",
-    "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa Katamtaman na threshold ay mababang kumplikado; mula sa Mataas na threshold ay mataas. Iwanang blangko para sa mga default (2000 at 16000).",
-    "hardCapWarning": "Ang Pinakamataas na output tokens ay isang mahigpit na limitasyon: ang mga tugon na mas mahaba kaysa sa limit ay puputulin (finish_reason length / stop_reason max_tokens). Sa Anthropic pinipigilan din nito ang thinking.",
+    "thresholdsHint": "Mas mababa sa Katamtaman: mababa. Mula sa Mataas: mataas. Sa output tokens, ang mas mataas na antas ang masusunod. Walang laman = default (2000 at 16000).",
+    "hardCapWarning": "Mahigpit na limitasyon: pinuputol ang mas mahahabang sagot.",
     "invalidMax": "Ang Pinakamataas na output tokens ay dapat isang buong bilang sa pagitan ng {{min}} at {{max}}.",
     "invalidThresholds": "Ang threshold ng Katamtaman ay dapat mas mababa kaysa sa threshold ng Mataas.",
     "tier": {
@@ -3789,7 +3789,10 @@
         "timeout": "masyadong mabagal",
         "skipped": "nilaktawan"
       },
-      "attempts": "Mga modelong sinubukan"
+      "attempts": "Mga modelong sinubukan",
+      "inactive": {
+        "no_policy": "Naka-on ang kahulugan ng tawag pero walang naka-enable na patakaran: hindi binago ang request."
+      }
     },
     "editProfile": "I-edit ang profile",
     "error": {
@@ -3802,11 +3805,8 @@
       "invalid_policy_fallback": "Dapat magkakaiba ang mga reserbang modelo sa isa't isa at sa pangunahing modelo."
     },
     "intro": {
-      "what": "Ang Kahulugan ng tawag ang nagpapasya PAANO tatawagin ang napiling modelo: Pagsisikap, Pinakamataas na output tokens at Dami ng salita, ayon sa tinatayang laki ng bawat request.",
-      "notPolicy": "Hindi ito isang patakaran sa Routing (pinipili ng mga patakaran kung ALIN na modelo ang sasagot) at hindi ito awtomatiko: wala itong ginagawa hanggang hindi mo ito pinapagana at hindi ka naglalagay ng kahit isang setting sa ibaba. Hindi ito naka-on bilang default.",
-      "when": "Gamitin ito upang panatilihing mura at mabilis ang maiikling kahilingan, at upang bigyan ng mas maraming puwang ang mahahaba o gumagamit ng mga tool na kahilingan."
+      "what": "Tinutukoy KUNG PAANO tinatawag ang napiling modelo: pagsisikap, pinakamataas na output tokens at dami ng salita, ayon sa request."
     },
-    "howTier": "Ang bawat kahilingan ay inilalagay sa isang antas batay sa tinatayang input tokens nito: Mababa kung mas mababa sa {{mediumFromTokens}}, Katamtaman mula sa {{mediumFromTokens}} (o anumang kahilingan na may mga tool), Mataas mula sa {{highFromTokens}}. Ang mga setting ng antas na iyon ang inilalapat sa tawag.",
     "tierRange": {},
     "preview": {
       "title": "Paunang tingin",
@@ -3822,25 +3822,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} ay nasa advanced mode ngunit walang naka-apply na setting: wala itong maipapanukala at pumipili lang ng antas.",
-      "values_single_cap": "{{policy}} ay nasa advanced mode, pero ang limit ng output ay pareho ang simula at wakas ({{value}}): hindi ito mababago ng modelo."
+      "values_single_cap": "{{policy}} ay nasa advanced mode, pero ang limit ng output ay pareho ang simula at wakas ({{value}}): hindi ito mababago ng modelo.",
+      "no_policy_enabled": "Walang naka-enable na patakaran: hindi binabago ang request."
     },
     "evidence": "Para makita na gumagana ito, buksan ang mga tawag sa Paggamit: ipinapakita ng detalye ng tawag ang antas, ang pinagmulang (Router o profile) at ang mga setting na inilapat o nilaktawan, at ang trace entry \"router:call-config\" ay nagpapakita kung paano napagpasya ang antas.",
     "evidenceLink": "Buksan ang mga tawag ng Router na ito sa Paggamit",
     "policies": {
       "title": "Mga patakaran na nagpasiya ng antas ng kumplikado",
-      "intro": "Katulad ng mga patakaran sa Routing, bumubuo ang mga ito ng isang nakaayos na listahan: ang una ang may pinakamatimbang, ang huli ang pinakababa. Lahat ng pinagana ay tumatakbo nang sabay-sabay, at ang kanilang mga sagot ay pinagsasama gamit ang parehong pamamaraang pag-score na may bigat na ginagamit ng Routing.",
+      "intro": "Ang una ang pinakamabigat. Ang mga naka-enable na patakaran ay sabay na tumatakbo.",
       "type": {
         "tokens": "Mga input token",
         "llm": "Pagsusuri ng AI",
         "decision": "Modelo ng desisyon"
       },
       "hint": {
-        "tokens": "Mekanikal: binibilang ang tinatayang input tokens laban sa dalawang threshold sa ibaba. Agad, libre, at palaging magagamit bilang ligtas na base.",
-        "llm": "Isang AI na modelo ang nagbabasa ng kahilingan at tinatantya ang pagiging kumplikado nito. Nangangailangan ito ng isang tawag kada kahilingan, kaya pumili ng mabilis at murang modelo; magdagdag ng mga reserba sakaling mabigo.",
-        "decision": "Ang modelo ng desisyon (hindi chat na modelo) ay nag-uuri ng kahilingan. Mas mura at mas mabilis kaysa sa chat na modelo."
+        "tokens": "Inihahambing ang input tokens sa mga threshold. Libre at laging available.",
+        "llm": "Tinatantya ng AI model ang pagiging kumplikado: isang dagdag na tawag bawat request.",
+        "decision": "Inuuri ng modelo ng desisyon ang request: mas mabilis at mas mura."
       },
       "timeout": "Maghintay nang hindi hihigit (ms)",
-      "combine": "Ang patakarang nabigo o tumugon nang masyadong huli ay hindi isinasaalang-alang: hindi pinalalagay na nabigo ang kahilingan, at kung walang magagamit na sagot ang antas batay sa input-token ang ginagamit.",
       "mode": "Advanced mode: ipinapanukala ng modelo ang mga halaga",
       "modeHint": {
         "tier": "Hindi aktibo: pinipili lamang ng modelo ang antas, at ang mga setting na ilalapat ay yaong naka-on sa ibaba.",
@@ -3848,18 +3848,19 @@
       },
       "modeRange": "Pinakamataas na output tokens na nasa pagitan ng {{min}} at {{max}}.",
       "models": "Mga modelo (pangunahing at mga reserba)",
-      "timeoutHint": "Kabuuang oras na maaaring hintayin ng patakarang ito. Hahatiin ito sa pagitan ng pangunahing modelo at mga reserba."
+      "timeoutHint": "Kabuuang oras na maaaring hintayin ng patakarang ito. Hahatiin ito sa pagitan ng pangunahing modelo at mga reserba.",
+      "model": "Modelo",
+      "reserves": "Mga reserbang modelo"
     },
     "mediumFromOutputTokens": "Katamtaman mula sa (hiniling na output tokens)",
     "highFromOutputTokens": "Mataas mula sa (hiniling na output tokens)",
     "outputThresholdUnused": "Hindi ginagamit",
     "outputThresholdsHint": "Opsyonal. Binibilang nito ang output tokens na hinihiling ng kliyente (max tokens): ang mas mataas na antas sa pagitan ng input at output ang pipiliin. Iwanang blangko para bilangin lamang ang input tokens.",
-    "howTierOutput": "Binibilang din ang output tokens na hinihiling ng kliyente ({{rules}} output tokens). Ang mas mataas sa dalawang antas ang ginagamit.",
     "valuesCombined": "Mga halagang pinagsama mula sa mga patakaran",
     "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago.",
     "apply": {
       "title": "Ano ang ilalapat",
-      "intro": "Piliin kung anong mga setting ang itatakda ng Router sa bawat tawag. Ang antas na pinipili ng mga patakaran (mababa, katamtaman o mataas) ang magtatakda ng halaga; ang mga setting na naka-off ay hindi babaguhin.",
+      "intro": "Piliin kung ano ang itatakda ng router sa bawat tawag; hindi ginagalaw ang iba.",
       "setting": "Ilapat ang {{setting}}",
       "override": "Palitan ang halagang ipinadala ng kliyente",
       "hint": {
@@ -3873,6 +3874,11 @@
       },
       "custom": "Ang konfigurasyong ito ay gumagamit ng mga halagang itinakda para sa bawat antas bago ang bersyong ito: {{list}}. Ang pag-save mula sa dashboard ay gagawing awtomatiko ang mga ito.",
       "makeAuto": "Gawing awtomatiko"
+    },
+    "advanced": {
+      "thresholds": "Mga threshold ng token",
+      "output": "Limitasyon ng output token",
+      "client": "Mga value na naipadala na ng client"
     }
   },
   "privacy": {

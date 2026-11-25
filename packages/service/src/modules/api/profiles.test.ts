@@ -658,7 +658,7 @@ describe('PUT /api/routers/:id/profiles', () => {
 // ─── callConfig on routing profiles (ROUT-306) ───────────────────────────────
 
 describe('routing profile callConfig', () => {
-  const CC = { enabled: true, tiers: { low: { effort: 'low', maxOutputTokens: 256 }, high: { effort: 'high' } } }
+  const CC = { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low', maxOutputTokens: 256 }, high: { effort: 'high' } } }
   const stored = { ...userProfile, callConfig: CC }
   const lastProfiles = () => mockWriteConfig.mock.calls.filter(c => c[0] === 'profiles').at(-1)![1] as any[]
 
@@ -683,6 +683,17 @@ describe('routing profile callConfig', () => {
     const res = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'X', callConfig: { enabled: 'yes', tiers: {} } } })
     await app.close()
     expect(res.statusCode).toBe(400)
+  })
+
+  it('POST enabled without policies: 400 invalid_call_config on policies; [] is accepted (ROUT-306)', async () => {
+    const { policies: _p, ...noPolicies } = CC
+    const app = await buildApp()
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'X', callConfig: noPolicies } })
+    const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'X', callConfig: { ...noPolicies, policies: [] } } })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(JSON.parse(bad.body)).toMatchObject({ error: 'invalid_call_config', fields: [{ path: 'policies' }] })
+    expect(ok.statusCode).toBe(201)
   })
 
   it('POST forbids without profiles:manage', async () => {

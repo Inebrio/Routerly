@@ -212,7 +212,7 @@ Examples:
   routerly profiles create --kind routing --label "Strict" --fallback-strategy abort
   routerly profiles create --kind routing --label "My Routing" --ranking-algorithm default
   routerly profiles create --kind routing --label "Capped" --call-config @call-config.json
-  routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"tiers":{"low":{"maxOutputTokens":512}}}'
+  routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"policies":[{"type":"tokens","enabled":true}],"tiers":{"low":{"maxOutputTokens":512}}}'
   routerly profiles create --kind security --label "My Guardrails" --json
 `)
     .action(async (opts: { kind: string; label: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; privacyRequirements?: string; json?: boolean }) => {

@@ -3729,8 +3729,8 @@
     "fromProfile": "Dal profilo",
     "mediumFromTokens": "Media da (token di input)",
     "highFromTokens": "Alta da (token di input)",
-    "thresholdsHint": "I token di input stimati al di sotto della soglia Media sono di complessità bassa; dalla soglia Alta in poi sono di complessità alta. Lascia vuoto per i valori predefiniti (2000 e 16000).",
-    "hardCapWarning": "Token massimi in output è un limite rigido: le risposte più lunghe vengono troncate (finish_reason length / stop_reason max_tokens). Su Anthropic limita anche thinking.",
+    "thresholdsHint": "Sotto Media: bassa. Da Alta: alta. Con i token in uscita vince il livello più alto. Vuoto = predefiniti (2000 e 16000).",
+    "hardCapWarning": "Limite rigido: le risposte più lunghe vengono troncate.",
     "invalidMax": "I Token massimi in output devono essere un intero compreso tra {{min}} e {{max}}.",
     "invalidThresholds": "La soglia Media deve essere inferiore alla soglia Alta.",
     "tier": {
@@ -3789,7 +3789,10 @@
         "timeout": "troppo lento",
         "skipped": "saltato"
       },
-      "attempts": "Modelli provati"
+      "attempts": "Modelli provati",
+      "inactive": {
+        "no_policy": "Configurazione della chiamata accesa ma nessuna policy attiva: richiesta non modificata."
+      }
     },
     "editProfile": "Modifica profilo",
     "error": {
@@ -3802,11 +3805,8 @@
       "invalid_policy_fallback": "I modelli di riserva devono essere diversi tra loro e dal modello principale."
     },
     "intro": {
-      "what": "La Configurazione della chiamata decide COME viene invocato il modello scelto: Sforzo, Token massimi in output e Verbosità, in base alla stima della dimensione di ogni richiesta.",
-      "notPolicy": "Non è una regola di instradamento (le regole scelgono QUALE modello risponde) e non è automatica: non fa nulla finché non la abiliti e compili almeno una impostazione qui sotto. È disattivata per default.",
-      "when": "Usala per mantenere le richieste brevi economiche e veloci, e per dare più spazio alle richieste lunghe o che usano strumenti."
+      "what": "Decide COME viene chiamato il modello scelto: sforzo, token massimi in output e verbosità, in base alla richiesta."
     },
-    "howTier": "Ogni richiesta viene collocata in un livello in base ai token di input stimati: Bassa sotto {{mediumFromTokens}}, Media da {{mediumFromTokens}} (o qualsiasi richiesta con strumenti), Alta da {{highFromTokens}}. Le impostazioni di quel livello vengono applicate alla chiamata.",
     "tierRange": {},
     "preview": {
       "title": "Anteprima",
@@ -3822,25 +3822,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} è in modalità avanzata ma nessuna impostazione è applicata: non ha nulla da proporre e sceglie solo il livello.",
-      "values_single_cap": "{{policy}} è in modalità avanzata, ma il limite di output ha inizio e fine uguali ({{value}}): il modello non può cambiarlo."
+      "values_single_cap": "{{policy}} è in modalità avanzata, ma il limite di output ha inizio e fine uguali ({{value}}): il modello non può cambiarlo.",
+      "no_policy_enabled": "Nessuna policy attiva: la richiesta non viene modificata."
     },
     "evidence": "Per verificare che funzioni, apri le chiamate in Utilizzo: il dettaglio della chiamata mostra il livello, la fonte (Router o profilo) e le impostazioni applicate o saltate, e la voce della traccia \"router:call-config\" mostra come è stato deciso il livello.",
     "evidenceLink": "Apri le chiamate di questo Router in Utilizzo",
     "policies": {
       "title": "Regole che determinano la complessità",
-      "intro": "Come le regole di instradamento, queste formano una lista ordinata: la prima pesa di più, l'ultima di meno. Tutte quelle abilitate vengono eseguite in parallelo, poi le loro risposte sono combinate con lo stesso punteggio ponderato che usa l'instradamento.",
+      "intro": "La prima pesa di più. Le policy attive lavorano in parallelo.",
       "type": {
         "tokens": "Token di input",
         "llm": "Valutazione AI",
         "decision": "Modello decisionale"
       },
       "hint": {
-        "tokens": "Meccanico: confronta i token di input stimati con le due soglie qui sotto. Istantaneo, gratuito e sempre disponibile come base sicura.",
-        "llm": "Un modello AI legge la richiesta e ne stima la complessità. Costa una chiamata per richiesta: scegli un modello veloce ed economico e aggiungi riserve nel caso fallisca.",
-        "decision": "Un modello decisionale (non conversazionale) classifica la richiesta. Più economico e più veloce di un modello conversazionale."
+        "tokens": "Confronta i token in ingresso con le soglie. Gratuita e sempre disponibile.",
+        "llm": "Un modello AI stima la complessità: una chiamata in più per richiesta.",
+        "decision": "Un modello decisionale classifica la richiesta: più rapido ed economico."
       },
       "timeout": "Attendi al massimo (ms)",
-      "combine": "Una regola che fallisce o risponde troppo tardi viene esclusa: la richiesta non viene mai fallita, e in assenza di risposte utilizzabili si usa il livello basato sui token di input.",
       "mode": "Modalità avanzata: il modello propone i valori",
       "modeHint": {
         "tier": "Disattivata: il modello sceglie solo il livello e le impostazioni applicate sono quelle attivate qui sotto.",
@@ -3848,18 +3848,19 @@
       },
       "modeRange": "Token massimi in output tra {{min}} e {{max}}.",
       "models": "Modelli (principale e riserve)",
-      "timeoutHint": "Tempo totale che questa regola può attendere. Si divide tra il modello principale e le riserve."
+      "timeoutHint": "Tempo totale che questa regola può attendere. Si divide tra il modello principale e le riserve.",
+      "model": "Modello",
+      "reserves": "Modelli di riserva"
     },
     "mediumFromOutputTokens": "Media da (token di output richiesti)",
     "highFromOutputTokens": "Alta da (token di output richiesti)",
     "outputThresholdUnused": "Non usato",
     "outputThresholdsHint": "Opzionale. Contano i token di output richiesti dal client (token massimi): vince il livello più alto tra input e output. Lascia vuoto per contare solo i token di input.",
-    "howTierOutput": "Contano anche i token di output richiesti dal client ({{rules}} token di output). Viene utilizzato il livello più alto dei due.",
     "valuesCombined": "valori combinati dalle regole",
     "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia.",
     "apply": {
       "title": "Cosa applicare",
-      "intro": "Scegli quali impostazioni il router imposta su ogni chiamata. Il livello deciso dalle regole (basso, medio o alto) sceglie il valore; le impostazioni lasciate spente non vengono toccate.",
+      "intro": "Scegli cosa imposta il router su ogni chiamata; il resto non viene toccato.",
       "setting": "Applica {{setting}}",
       "override": "Sostituisci il valore inviato dal client",
       "hint": {
@@ -3873,6 +3874,11 @@
       },
       "custom": "Questa configurazione usa valori per livello impostati prima di questa versione: {{list}}. Salvando dalla dashboard diventano automatici.",
       "makeAuto": "Rendi automatico"
+    },
+    "advanced": {
+      "thresholds": "Soglie dei token",
+      "output": "Limite dei token in uscita",
+      "client": "Valori già inviati dal client"
     }
   },
   "privacy": {

@@ -3729,8 +3729,8 @@
     "fromProfile": "Profildən",
     "mediumFromTokens": "Orta üçün (giriş tokenləri)",
     "highFromTokens": "Yüksək üçün (giriş tokenləri)",
-    "thresholdsHint": "Təxminən giriş tokenləri orta həddin altında olduqda çətinlik Aşağıdır; yüksək hədddən etibarən Yüksəkdir. Varsayılanlar üçün boş buraxın (2000 və 16000).",
-    "hardCapWarning": "Maksimum çıxış tokenləri sərt limitdir: limiti aşan cavablar kəsilir (finish_reason length / stop_reason max_tokens). Anthropic-də bu həmçinin thinking üçün də limit qoyur.",
+    "thresholdsHint": "Orta səviyyədən aşağı: aşağı. Yüksəkdən: yüksək. Çıxış tokenləri ilə daha yüksək səviyyə qalib gəlir. Boş = standart (2000 və 16000).",
+    "hardCapWarning": "Sərt limit: daha uzun cavablar kəsilir.",
     "invalidMax": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında tam ədəd olmalıdır.",
     "invalidThresholds": "Orta hədd yüksək hədddən aşağı olmalıdır.",
     "tier": {
@@ -3789,7 +3789,10 @@
         "timeout": "çox yavaşdır",
         "skipped": "atlandı"
       },
-      "attempts": "Sınaqdan keçirilən modellər"
+      "attempts": "Sınaqdan keçirilən modellər",
+      "inactive": {
+        "no_policy": "Çağrı konfiqurasiyası açıqdır, amma heç bir siyasət aktiv deyil: sorğu dəyişdirilmir."
+      }
     },
     "editProfile": "Profili redaktə et",
     "error": {
@@ -3802,11 +3805,8 @@
       "invalid_policy_fallback": "Ehtiyat modellər bir-birindən və əsas modeldən fərqli olmalıdır."
     },
     "intro": {
-      "what": "Çağrı konfiqurasiyası seçilmiş modelin NƏCƏ çağırılacağına qərar verir: Səy, maksimum çıxış tokenləri və detallılıq, hər sorğunun təxmin edilən ölçüsünə görə.",
-      "notPolicy": "Bu yönləndirmə siyasəti deyil (siyasətlər hansı modelin cavab verəcəyini seçir) və avtomatik deyil: siz onu aktiv edib aşağıda ən azı bir ayarı doldurana qədər heç nə etmir. Varsayılan olaraq deaktivdir.",
-      "when": "Qısa sorğuları ucuz və sürətli saxlamaq, uzun və ya alət istifadə edən sorğulara daha çox məkan vermək üçün istifadə edin."
+      "what": "Seçilmiş modelin NECƏ çağırılacağını müəyyən edir: səy, maksimum çıxış tokenləri və detallılıq, sorğuya uyğun olaraq."
     },
-    "howTier": "Hər sorğu təxmin edilən giriş tokenlərinə əsasən bir səviyyəyə yerləşdirilir: Aşağı {{mediumFromTokens}}-dan aşağı, Orta {{mediumFromTokens}}-dan (və ya alətlərlə olan hər sorğu), Yüksək {{highFromTokens}}-dan. Həmin səviyyənin ayarları çağırışa tətbiq edilir.",
     "tierRange": {},
     "preview": {
       "title": "Önizləmə",
@@ -3822,25 +3822,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} inkişaf etmiş rejimdedir, amma heç bir parametr tətbiq olunmayıb: təklif edəcək heç nə yoxdur, yalnız səviyyəni seçir.",
-      "values_single_cap": "{{policy}} inkişaf etmiş rejimdedir, amma çıxış həddi başlanğıc və son qiymətləri eynidir ({{value}}): model bunu dəyişə bilməz."
+      "values_single_cap": "{{policy}} inkişaf etmiş rejimdedir, amma çıxış həddi başlanğıc və son qiymətləri eynidir ({{value}}): model bunu dəyişə bilməz.",
+      "no_policy_enabled": "Heç bir siyasət aktiv deyil: sorğu dəyişdirilmir."
     },
     "evidence": "İşlədiyini görmək üçün Çağırışları İstifadədə açın: çağırış detalları səviyyəni, mənbəni (router və ya profil) və tətbiq edilmiş və ya keçilmiş ayarları göstərir, və iz yazısı \"router:call-config\" səviyyənin necə qərar verildiyini göstərir.",
     "evidenceLink": "Bu routerin çağırışlarını İstifadədə açın",
     "policies": {
       "title": "Çətinliyi qərar verən siyasətlər",
-      "intro": "Yönləndirmə siyasətləri kimi, bunlar da sıralı siyahı təşkil edir: birincinin çəkisi ən çox, sonuncunun isə ən azdır. Bütün aktiv olanlar paralel işləyir, sonra onların cavabları yönləndirmədə istifadə olunan eyni ağırlıqlı skorlama ilə birləşdirilir.",
+      "intro": "Birinci daha çox çəkiyə malikdir. Aktiv siyasətlər paralel işləyir.",
       "type": {
         "tokens": "Giriş tokenləri",
         "llm": "AI qiymətləndirməsi",
         "decision": "Qərar modeli"
       },
       "hint": {
-        "tokens": "Mexaniki: təxmin edilən giriş tokenlərini aşağıdakı iki eşiklə müqayisə edir. Təhlükəsiz baza kimi dərhal, pulsuz və həmişə mövcuddur.",
-        "llm": "Süni intellekt modeli sorğunu oxuyub onun mürəkkəbliyini təxmin edir. Hər sorğu üçün bir çağırış başa gəlir, ona görə sürətli və ucuz model seçin; uğursuz olma ehtimalına qarşı ehtiyatlar əlavə edin.",
-        "decision": "Qərar modeli (chat modeli deyil) sorğunu təsnif edir. Chat modelindən daha ucuz və sürətlidir."
+        "tokens": "Giriş tokenlərini hədlərlə müqayisə edir. Pulsuz və həmişə əlçatandır.",
+        "llm": "AI modeli mürəkkəbliyi qiymətləndirir: hər sorğu üçün bir əlavə çağırış.",
+        "decision": "Qərar modeli sorğunu təsnif edir: daha sürətli və ucuz."
       },
       "timeout": "Ən çox gözləmə (ms)",
-      "combine": "Uğursuz olan və ya həddən gec cavab verən siyasət çıxarılır: sorğu heç vaxt uğursuz sayılmır və istifadə edilə biləcək cavab yoxdursa giriş-token səviyyəsi istifadə olunur.",
       "mode": "Qabaqcıl rejim: model dəyərləri təklif edir",
       "modeHint": {
         "tier": "Söndürüldü: model yalnız səviyyəni seçir; tətbiq olunan parametrlər aşağıda aktiv olanlardır.",
@@ -3848,17 +3848,18 @@
       },
       "modeRange": "Maksimum çıxış tokenləri {{min}} ilə {{max}} arasında.",
       "models": "Modellər (əsas və ehtiyat)",
-      "timeoutHint": "Bu qaydanın gözləyə biləcəyi ümumi müddət. O, əsas model və ehtiyatlar arasında bölünür."
+      "timeoutHint": "Bu qaydanın gözləyə biləcəyi ümumi müddət. O, əsas model və ehtiyatlar arasında bölünür.",
+      "model": "Model",
+      "reserves": "Ehtiyat modellər"
     },
     "mediumFromOutputTokens": "Orta üçün (istənən çıxış tokenləri)",
     "highFromOutputTokens": "Yüksək üçün (istənən çıxış tokenləri)",
     "outputThresholdUnused": "İstifadə olunmur",
     "outputThresholdsHint": "İstəyə bağlı. Bunlar müştərinin istədiyi çıxış tokenlərini (max tokens) sayır: giriş və çıxış arasında daha yüksək səviyyə qalib gəlir. Yalnız giriş tokenlərini saymaq üçün boş buraxın.",
-    "howTierOutput": "Müştərinin istədiyi çıxış tokenləri də sayılır ({{rules}} çıxış tokenləri). İki səviyyədən daha yüksək olan istifadə olunur.",
     "valuesCombined": "siyasətlərdən birləşdirilmiş dəyərlər",
     "apply": {
       "title": "Tətbiq olunacaq",
-      "intro": "Routerin hər çağırışda hansı parametrləri təyin edəcəyini seçin. Qaydaların qərar verdiyi səviyyə (aşağı, orta və ya yüksək) qiyməti müəyyən edir; deaktiv edilmiş parametrlərə müdaxilə edilmir.",
+      "intro": "Router-in hər çağırışda nəyi təyin edəcəyini seçin; qalanı toxunulmaz qalır.",
       "setting": "{{setting}} tətbiq et",
       "override": "Müştəri tərəfindən göndərilən dəyəri əvəz et",
       "hint": {
@@ -3872,6 +3873,11 @@
       },
       "custom": "Bu konfiqurasiya əvvəlki versiyada səviyyə üzrə təyin olunmuş dəyərlərdən istifadə edir: {{list}}. İdarə panelindən saxladıqda onlar avtomatik tətbiq olunacaq.",
       "makeAuto": "Avtomatik et"
+    },
+    "advanced": {
+      "thresholds": "Token hədləri",
+      "output": "Çıxış token limiti",
+      "client": "Client tərəfindən artıq göndərilən dəyərlər"
     }
   },
   "privacy": {
