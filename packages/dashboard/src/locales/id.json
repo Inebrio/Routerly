@@ -3735,6 +3735,21 @@
       "modelDescription": "memungkinkan Routerly memilih. ID model apa pun dari",
       "modelsLink": "Model",
       "worksToo": "halaman juga berfungsi."
+    },
+    "examples": {
+      "title": "Contoh kode",
+      "description": "Kode siap-tempel untuk bahasa Anda. Endpoint dan model telah diisi; ganti token dengan salah satu dari router Anda.",
+      "router": "Router",
+      "noRouter": "Tidak ada router yang dipilih",
+      "language": "Bahasa",
+      "variant": "Jenis panggilan",
+      "variants": {
+        "simple": "Panggilan sederhana",
+        "streaming": "Streaming",
+        "tools": "Alat"
+      },
+      "tokenLink": "Buat atau lihat token untuk {{name}}",
+      "routersLink": "Pilih router untuk membuat tokennya"
     }
   },
   "callConfig": {

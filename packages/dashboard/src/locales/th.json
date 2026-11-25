@@ -3735,6 +3735,21 @@
       "modelDescription": "ปล่อยให้ Routerly ปรึกษา ID รุ่มใด ๆ จาก",
       "modelsLink": "รุ่น",
       "worksToo": "หน้าทำงานเช่นกัน"
+    },
+    "examples": {
+      "title": "ตัวอย่างโค้ด",
+      "description": "โค้ดที่พร้อมวางสำหรับภาษาโปรแกรมของคุณ — endpoint และโมเดลถูกกรอกไว้แล้ว; แทนที่ token ด้วยค่าจาก router ของคุณ.",
+      "router": "Router",
+      "noRouter": "ยังไม่ได้เลือก Router",
+      "language": "ภาษา",
+      "variant": "ประเภทการเรียก",
+      "variants": {
+        "simple": "การเรียกแบบง่าย",
+        "streaming": "สตรีมมิ่ง",
+        "tools": "เครื่องมือ"
+      },
+      "tokenLink": "สร้างหรือดู tokens ของ {{name}}",
+      "routersLink": "เลือก Router เพื่อสร้าง token"
     }
   },
   "callConfig": {

@@ -3735,6 +3735,21 @@
       "modelDescription": "Routerly निवडू. कोणताही मॉडेल id पासून",
       "modelsLink": "Models",
       "worksToo": "पृष्ठ देखील काम करते।"
+    },
+    "examples": {
+      "title": "कोड उदाहरणे",
+      "description": "तुमच्या भाषेसाठी पेस्ट-करायला तयार कोड. Endpoint आणि model भरलेले आहेत; token हे तुमच्या Router मधील एका token ने बदला.",
+      "router": "Router",
+      "noRouter": "कोणताही router निवडलेला नाही",
+      "language": "भाषा",
+      "variant": "कॉल प्रकार",
+      "variants": {
+        "simple": "साधा कॉल",
+        "streaming": "स्ट्रीमिंग",
+        "tools": "साधने"
+      },
+      "tokenLink": "{{name}} चे tokens तयार करा किंवा पहा",
+      "routersLink": "त्याचा token तयार करण्यासाठी एक router निवडा"
     }
   },
   "callConfig": {

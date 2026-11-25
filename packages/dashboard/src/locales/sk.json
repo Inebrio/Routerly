@@ -3735,6 +3735,21 @@
       "modelDescription": "Nechá Routerly vybrať. Akékoľvek ID modelu z",
       "modelsLink": "Modely",
       "worksToo": "stránka funguje tiež."
+    },
+    "examples": {
+      "title": "Príklady kódu",
+      "description": "Kód pripravený na vloženie pre váš jazyk. Endpoint a model sú vyplnené; nahraďte token tým z vášho Router.",
+      "router": "Router",
+      "noRouter": "Žiadny Router nebol vybraný",
+      "language": "Jazyk",
+      "variant": "Typ volania",
+      "variants": {
+        "simple": "Jednoduché volanie",
+        "streaming": "Streaming",
+        "tools": "Nástroje"
+      },
+      "tokenLink": "Vytvorte alebo zobrazte tokeny pre {{name}}",
+      "routersLink": "Vyberte Router, aby ste vytvorili jeho token"
     }
   },
   "callConfig": {

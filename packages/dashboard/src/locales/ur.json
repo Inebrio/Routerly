@@ -3735,6 +3735,21 @@
       "modelDescription": "Routerly کو منتخب کرنے دیتا ہے۔ کوئی ماڈل id",
       "modelsLink": "ماڈلز",
       "worksToo": "صفحے سے بھی کام کرتا ہے۔"
+    },
+    "examples": {
+      "title": "کوڈ مثالیں",
+      "description": "آپ کی زبان کے لیے چسپاں کرنے کے قابل کوڈ۔ اینڈ پوائنٹ اور ماڈل بھرا ہوا ہے؛ token کو اپنے router سے حاصل کردہ ایک سے تبدیل کریں۔",
+      "router": "Router",
+      "noRouter": "کوئی router منتخب نہیں کیا گیا",
+      "language": "زبان",
+      "variant": "کال کی قسم",
+      "variants": {
+        "simple": "سادہ کال",
+        "streaming": "اسٹریمنگ",
+        "tools": "ٹولز"
+      },
+      "tokenLink": "{{name}} کے tokens بنائیں یا دیکھیں",
+      "routersLink": "token بنانے کے لیے ایک router منتخب کریں"
     }
   },
   "callConfig": {

@@ -3735,6 +3735,21 @@
       "modelDescription": "Routerly को चुनने देता है। कोई भी मॉडल id से",
       "modelsLink": "मॉडल",
       "worksToo": "पृष्ठ भी काम करता है।"
+    },
+    "examples": {
+      "title": "குறியீடு உதாரணங்கள்",
+      "description": "உங்கள் மொழிக்காக உடனடியாக ஒட்டக்கூடிய குறியீடு. Endpoint மற்றும் model ஏற்கனவே நிரப்பப்பட்டுள்ளன; உங்கள் router-இலிருந்து token-ஐ மாற்றவும்.",
+      "router": "Router",
+      "noRouter": "router தேர்வு செய்யப்படவில்லை",
+      "language": "மொழி",
+      "variant": "அழைப்பு வகை",
+      "variants": {
+        "simple": "எளிய அழைப்பு",
+        "streaming": "ஸ்ட்ரீமிங்",
+        "tools": "கருவிகள்"
+      },
+      "tokenLink": "{{name}}-இற்கான token-களை உருவாக்கவும் அல்லது பார்க்கவும்",
+      "routersLink": "அதன் token-ஐ உருவாக்க ஒரு router தேர்ந்தெடுக்கவும்"
     }
   },
   "callConfig": {

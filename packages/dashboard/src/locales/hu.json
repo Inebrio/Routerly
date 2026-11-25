@@ -3735,6 +3735,21 @@
       "modelDescription": "az lehetővé teszi az Routerly válasszon. Bármely modell azonosítója az",
       "modelsLink": "Modellek",
       "worksToo": "oldal működik is."
+    },
+    "examples": {
+      "title": "Kódpéldák",
+      "description": "Külön beilleszthető kód a nyelvedhez. Az endpoint és a modell ki van töltve; cseréld ki a token értékét egy olyanra, amelyet a Routeredtől kaptál.",
+      "router": "Router",
+      "noRouter": "Nincs kiválasztott Router",
+      "language": "Nyelv",
+      "variant": "Hívás típusa",
+      "variants": {
+        "simple": "Egyszerű hívás",
+        "streaming": "Streaming",
+        "tools": "Eszközök"
+      },
+      "tokenLink": "Hozd létre vagy tekintsd meg a {{name}} tokenjeit",
+      "routersLink": "Válassz egy Routert a token létrehozásához"
     }
   },
   "callConfig": {

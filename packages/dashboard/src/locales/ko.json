@@ -3735,6 +3735,21 @@
       "modelDescription": "Routerly이 선택할 수 있게 합니다. 모든 모델 ID",
       "modelsLink": "모델",
       "worksToo": "페이지도 작동합니다."
+    },
+    "examples": {
+      "title": "코드 예제",
+      "description": "언어에 바로 붙여넣을 수 있는 코드입니다. 엔드포인트와 모델이 채워져 있습니다. Router에서 발급받은 token으로 교체하세요.",
+      "router": "Router",
+      "noRouter": "선택된 Router가 없습니다",
+      "language": "언어",
+      "variant": "호출 유형",
+      "variants": {
+        "simple": "간단 호출",
+        "streaming": "스트리밍",
+        "tools": "도구"
+      },
+      "tokenLink": "{{name}}의 token을 생성하거나 확인하세요",
+      "routersLink": "token을 생성할 Router를 선택하세요"
     }
   },
   "callConfig": {
