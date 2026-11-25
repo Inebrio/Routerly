@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Added
 
+- Docs: which providers the verified catalog covers, which need only a key, why `azure-openai`, `bedrock` and `vertex` stay unverified, and how to add a verification key (ROUT-871).
 - **`quota-first` routing policy.** Prefers models whose connection still has free quota: the window named by the new `quota.freeWindow` of a connection (API, `connections edit --quota`, dashboard *Free quota window*) is read through the real-quota source chain; a model with quota left scores up to 1.0 (larger residual wins ties), an exhausted one gets `baseScore` or, with `onExhausted: "last-resort"`, is demoted after all the other candidates (never removed), via the new engine outcome `demotes`, missing data scores `baseScore`. Trace shows `quota_state`, `quota_source`, `stale`. Off unless added; other policies unchanged (ROUT-571).
 - Generic security profiles (ROUT-880): four built-in, read-only presets in Profiles › Security, ready after install and clonable like the others: `security-injection` (prompt-injection detection), `security-pii` (PII redaction on request and response), `security-pii-reversible` (mask in the request, restore in the answer), `security-complete` (injection plus PII redaction). They only use existing judge-free policies and are never a default: a router has no security profile until one is assigned. Name and description are translated in every language; the list shows the description and the injection flag in the summary.
 
