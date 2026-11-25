@@ -112,6 +112,8 @@ export type { OptimizerFixture } from './optimizer-fixtures.js';
 
 // Client registry: plain data plus pure string builders, no Node.js APIs.
 export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
+export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
 
 // Re-export all types (erased at compile time, no runtime cost)

@@ -3730,6 +3730,21 @@
       "modelDescription": "Routerly পছন্দ করতে দেয়। যেকোনো মডেল আইডি",
       "modelsLink": "মডেল",
       "worksToo": "পৃষ্ঠা কাজ করে।"
+    },
+    "examples": {
+      "title": "কোড উদাহরণ",
+      "description": "আপনার ভাষার জন্য পেস্ট-রেডি কোড। এন্ডপয়েন্ট এবং মডেল ইতিমধ্যেই পূরণ করা আছে; আপনার router থেকে একটি token দিয়ে এটি পরিবর্তন করুন।",
+      "router": "Router",
+      "noRouter": "কোন Router নির্বাচন করা হয়নি",
+      "language": "ভাষা",
+      "variant": "কলের ধরন",
+      "variants": {
+        "simple": "সরল কল",
+        "streaming": "স্ট্রিমিং",
+        "tools": "টুলস"
+      },
+      "tokenLink": "{{name}} এর tokens তৈরি করুন বা দেখুন",
+      "routersLink": "token তৈরি করার জন্য একটি router নির্বাচন করুন"
     }
   },
   "callConfig": {

@@ -3730,6 +3730,21 @@
       "modelDescription": "дозволяє Routerly вибрати. Будь-який ID моделі з",
       "modelsLink": "Моделі",
       "worksToo": "сторінка працює тоже."
+    },
+    "examples": {
+      "title": "Приклади коду",
+      "description": "Код, готовий до вставлення для вашої мови програмування. Кінцева точка та модель вже заповнені; замініть token на той, що з вашого Router.",
+      "router": "Router",
+      "noRouter": "Router не вибрано",
+      "language": "Мова",
+      "variant": "Тип виклику",
+      "variants": {
+        "simple": "Простий виклик",
+        "streaming": "Потоковий виклик",
+        "tools": "Інструменти"
+      },
+      "tokenLink": "Створіть або перегляньте tokens для {{name}}",
+      "routersLink": "Виберіть Router, щоб створити його token"
     }
   },
   "callConfig": {

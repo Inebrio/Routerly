@@ -3730,6 +3730,21 @@
       "modelDescription": "lase Routerly să selecteze. Orice id model din",
       "modelsLink": "Modele",
       "worksToo": "pagina funcționează și."
+    },
+    "examples": {
+      "title": "Exemple de cod",
+      "description": "Cod gata de lipit pentru limbajul tău. Endpointul și modelul sunt completate; înlocuiește tokenul cu unul de la Routerul tău.",
+      "router": "Router",
+      "noRouter": "Nu a fost ales niciun Router",
+      "language": "Limbaj",
+      "variant": "Tip apel",
+      "variants": {
+        "simple": "Apel simplu",
+        "streaming": "Streaming",
+        "tools": "Instrumente"
+      },
+      "tokenLink": "Creează sau vezi token-urile pentru {{name}}",
+      "routersLink": "Alege un Router pentru a crea tokenul acestuia"
     }
   },
   "callConfig": {

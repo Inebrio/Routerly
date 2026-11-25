@@ -3730,6 +3730,21 @@
       "modelDescription": "antaa Routerlyn valita. Mikä tahansa mallitunnus",
       "modelsLink": "Mallit",
       "worksToo": "-sivulta toimii myös."
+    },
+    "examples": {
+      "title": "Koodiesimerkit",
+      "description": "Liitä suoraan käytettävä koodi kielellesi. Päätepiste ja malli on valmiiksi täytetty; korvaa token yhdeltä Routeriltasi.",
+      "router": "Router",
+      "noRouter": "Routeria ei ole valittu",
+      "language": "Kieli",
+      "variant": "Kutsutyyppi",
+      "variants": {
+        "simple": "Yksinkertainen kutsu",
+        "streaming": "Striimaus",
+        "tools": "Työkalut"
+      },
+      "tokenLink": "Luo tai katso {{name}}-kohteen tokenit",
+      "routersLink": "Valitse Router luodaksesi sen tokenin"
     }
   },
   "callConfig": {

@@ -3730,6 +3730,21 @@
       "modelDescription": "Routerly को चुनने देता है। कोई भी मॉडल id",
       "modelsLink": "मॉडल",
       "worksToo": "पृष्ठ भी काम करता है।"
+    },
+    "examples": {
+      "title": "कोड उदाहरण",
+      "description": "आपकी भाषा के लिए पेस्ट-तैयार कोड। एंडपॉइंट और मॉडल पहले से भरे गए हैं; token को अपने Router से प्राप्त एक से बदलें।",
+      "router": "Router",
+      "noRouter": "कोई Router नहीं चुना गया",
+      "language": "भाषा",
+      "variant": "कॉल प्रकार",
+      "variants": {
+        "simple": "सरल कॉल",
+        "streaming": "स्ट्रीमिंग",
+        "tools": "टूल्स"
+      },
+      "tokenLink": "{{name}} के token बनाएँ या देखें",
+      "routersLink": "उसका token बनाने के लिए एक Router चुनें"
     }
   },
   "callConfig": {

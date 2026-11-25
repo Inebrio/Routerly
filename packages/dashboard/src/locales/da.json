@@ -3730,6 +3730,21 @@
       "modelDescription": "lader Routerly vælge. Ethvert model-id fra",
       "modelsLink": "Modeller",
       "worksToo": "siden fungerer også."
+    },
+    "examples": {
+      "title": "Kodeeksempler",
+      "description": "Kode klar til indsættelse til dit sprog. Endpoint og model er udfyldt; udskift token med en fra din Router.",
+      "router": "Router",
+      "noRouter": "Ingen Router valgt",
+      "language": "Sprog",
+      "variant": "Kaldtype",
+      "variants": {
+        "simple": "Simpelt kald",
+        "streaming": "Streaming",
+        "tools": "Værktøjer"
+      },
+      "tokenLink": "Opret eller se tokens for {{name}}",
+      "routersLink": "Vælg en Router for at oprette dens token"
     }
   },
   "callConfig": {

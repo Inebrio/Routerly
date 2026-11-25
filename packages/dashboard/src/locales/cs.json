@@ -3730,6 +3730,21 @@
       "modelDescription": "umožňuje Routerly vybrat. Funguje i jakékoli ID modelu z",
       "modelsLink": "Modely",
       "worksToo": "stránky."
+    },
+    "examples": {
+      "title": "Příklady kódu",
+      "description": "Kód připravený k vložení pro váš jazyk. Endpoint a model jsou předvyplněné; nahraďte token tokenem z vašeho routeru.",
+      "router": "Router",
+      "noRouter": "Není vybrán žádný router",
+      "language": "Jazyk",
+      "variant": "Typ volání",
+      "variants": {
+        "simple": "Jednoduché volání",
+        "streaming": "Streamování",
+        "tools": "Nástroje"
+      },
+      "tokenLink": "Vytvořte nebo zobrazte tokeny pro {{name}}",
+      "routersLink": "Vyberte router pro vytvoření jeho tokenu"
     }
   },
   "callConfig": {

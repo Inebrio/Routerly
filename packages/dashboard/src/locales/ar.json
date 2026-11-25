@@ -3730,6 +3730,21 @@
       "modelDescription": "يترك الاختيار لـ Routerly. يعمل أيضًا أي معرّف نموذج من صفحة",
       "modelsLink": "النماذج",
       "worksToo": "."
+    },
+    "examples": {
+      "title": "أمثلة على الكود",
+      "description": "كود جاهز للنسخ واللصق للغة الخاصة بك. تم ملء نقطة النهاية والنموذج؛ استبدل token بواحد من router الخاص بك.",
+      "router": "Router",
+      "noRouter": "لم يتم اختيار أي Router",
+      "language": "اللغة",
+      "variant": "نوع الاستدعاء",
+      "variants": {
+        "simple": "استدعاء بسيط",
+        "streaming": "تدفق",
+        "tools": "أدوات"
+      },
+      "tokenLink": "إنشاء أو عرض tokens الخاصة بـ {{name}}",
+      "routersLink": "اختر Router لإنشاء token خاص به"
     }
   },
   "callConfig": {
