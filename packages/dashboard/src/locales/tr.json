@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Etkin politikalar: {{n}} · {{selector}}",
         "optimizer": "Etkin adımlar: {{n}}",
-        "security": "Güvenlik önlemleri: {{rules}} · PII politikaları: {{pii}}"
+        "security": "Güvenlik önlemleri: {{rules}} · PII politikaları: {{pii}}",
+        "injection": "Enjeksiyon algılama: açık"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Dengeli",
       "optimizer-aggressive": "Agresif",
       "balanced": "Dengeli",
-      "offline": "Çevrimdışı"
+      "offline": "Çevrimdışı",
+      "security-injection": "Enjeksiyon kalkanı",
+      "security-pii": "PII karartma",
+      "security-pii-reversible": "PII maskeleme (geri alınabilir)",
+      "security-complete": "Tam koruma"
     },
     "form": {
       "backToProfiles": "Profillere Geri Dön",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Gelen isteklerdeki prompt enjeksiyonu girişimlerini engeller. İsteklerin veya yanıtların içeriğini değiştirmez.",
+      "security-pii": "İstek ve yanıtlardaki e-postaları, telefon numaralarını, kart numaralarını, SSN ve IBAN'ları yer tutucularla değiştirir.",
+      "security-pii-reversible": "İsteklerdeki kişisel verileri maskeler ve istemciye dönen yanıtta geri yükler.",
+      "security-complete": "Prompt enjeksiyonu engelleme ve isteklerle yanıtlardaki kişisel verilerin karartılması."
     }
   },
   "connectClient": {

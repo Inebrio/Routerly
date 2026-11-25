@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Aktywne polityki: {{n}} · {{selector}}",
         "optimizer": "Aktywne kroki: {{n}}",
-        "security": "Zabezpieczenia: {{rules}} · Zasady PII: {{pii}}"
+        "security": "Zabezpieczenia: {{rules}} · Zasady PII: {{pii}}",
+        "injection": "Wykrywanie injekcji: włączone"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Zrównoważony",
       "optimizer-aggressive": "Agresywny",
       "balanced": "Zrównoważony",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Tarcza przed injekcją",
+      "security-pii": "Redakcja PII",
+      "security-pii-reversible": "Maskowanie PII (odwracalne)",
+      "security-complete": "Pełna ochrona"
     },
     "form": {
       "backToProfiles": "Powrót do profile",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokuje próby prompt injection w przychodzących żądaniach. Nie zmienia treści żądań ani odpowiedzi.",
+      "security-pii": "Zastępuje adresy e-mail, numery telefonów, numery kart, SSN i IBAN symbolami zastępczymi w żądaniach i odpowiedziach.",
+      "security-pii-reversible": "Maskuje dane osobowe w żądaniach i przywraca je w odpowiedzi zwracanej klientowi.",
+      "security-complete": "Blokowanie prompt injection oraz redakcja danych osobowych w żądaniach i odpowiedziach."
     }
   },
   "connectClient": {

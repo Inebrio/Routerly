@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Chính sách đang hoạt động: {{n}} · {{selector}}",
         "optimizer": "Các bước đang hoạt động: {{n}}",
-        "security": "Rào chắn: {{rules}} · Chính sách PII: {{pii}}"
+        "security": "Rào chắn: {{rules}} · Chính sách PII: {{pii}}",
+        "injection": "Phát hiện injection: bật"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Cân bằng",
       "optimizer-aggressive": "Mạnh mẽ",
       "balanced": "Cân bằng",
-      "offline": "Ngoại tuyến"
+      "offline": "Ngoại tuyến",
+      "security-injection": "Lá chắn injection",
+      "security-pii": "Che dữ liệu PII",
+      "security-pii-reversible": "Che dữ liệu PII (có thể hoàn nguyên)",
+      "security-complete": "Bảo vệ toàn diện"
     },
     "form": {
       "backToProfiles": "Quay lại hồ sơ",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Chặn các nỗ lực prompt injection trong yêu cầu gửi đến. Không thay đổi nội dung của yêu cầu hay phản hồi.",
+      "security-pii": "Thay email, số điện thoại, số thẻ, SSN và IBAN bằng ký hiệu giữ chỗ trong yêu cầu và phản hồi.",
+      "security-pii-reversible": "Che dữ liệu cá nhân trong yêu cầu và khôi phục trong câu trả lời gửi lại cho máy khách.",
+      "security-complete": "Chặn prompt injection và che dữ liệu cá nhân trong yêu cầu và phản hồi."
     }
   },
   "connectClient": {

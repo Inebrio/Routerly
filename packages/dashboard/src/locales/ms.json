@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Polisi aktif: {{n}} · {{selector}}",
         "optimizer": "Langkah aktif: {{n}}",
-        "security": "Garis panduan keselamatan: {{rules}} · Polisi PII: {{pii}}"
+        "security": "Garis panduan keselamatan: {{rules}} · Polisi PII: {{pii}}",
+        "injection": "Pengesanan suntikan: hidup"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Seimbang",
       "optimizer-aggressive": "Agresif",
       "balanced": "Seimbang",
-      "offline": "Luar talian"
+      "offline": "Luar talian",
+      "security-injection": "Perisai suntikan",
+      "security-pii": "Redaksi PII",
+      "security-pii-reversible": "Penyamaran PII (boleh dipulihkan)",
+      "security-complete": "Perlindungan lengkap"
     },
     "form": {
       "backToProfiles": "Kembali ke Profil",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Menyekat percubaan prompt injection dalam permintaan masuk. Tidak mengubah kandungan permintaan atau respons.",
+      "security-pii": "Menggantikan e-mel, nombor telefon, nombor kad, SSN dan IBAN dengan pemegang tempat dalam permintaan dan respons.",
+      "security-pii-reversible": "Menyamarkan data peribadi dalam permintaan dan memulihkannya dalam jawapan yang dikembalikan kepada klien.",
+      "security-complete": "Penyekatan prompt injection serta redaksi data peribadi dalam permintaan dan respons."
     }
   },
   "connectClient": {

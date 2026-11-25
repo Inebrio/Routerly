@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Aktiva principer: {{n}} · {{selector}}",
         "optimizer": "Aktiva steg: {{n}}",
-        "security": "Skyddsåtgärder: {{rules}} · PII-policyer: {{pii}}"
+        "security": "Skyddsåtgärder: {{rules}} · PII-policyer: {{pii}}",
+        "injection": "Injektionsdetektering: på"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Balanserad",
       "optimizer-aggressive": "Aggressiv",
       "balanced": "Balanserad",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injektionsskydd",
+      "security-pii": "PII-maskning",
+      "security-pii-reversible": "PII-maskering (reversibel)",
+      "security-complete": "Fullständigt skydd"
     },
     "form": {
       "backToProfiles": "Tillbaka till profiler",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blockerar försök till prompt injection i inkommande förfrågningar. Ändrar inte innehållet i förfrågningar eller svar.",
+      "security-pii": "Ersätter e-postadresser, telefonnummer, kortnummer, SSN och IBAN med platshållare i förfrågningar och svar.",
+      "security-pii-reversible": "Maskerar personuppgifter i förfrågningar och återställer dem i svaret som returneras till klienten.",
+      "security-complete": "Blockering av prompt injection samt maskning av personuppgifter i förfrågningar och svar."
     }
   },
   "connectClient": {

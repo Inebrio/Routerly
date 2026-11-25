@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "સક્રિય નીતિઓ: {{n}} · {{selector}}",
         "optimizer": "સક્રિય પગલાં: {{n}}",
-        "security": "રક્ષા માર્ગદર્શિકા: {{rules}} · PII નીતિઓ: {{pii}}"
+        "security": "રક્ષા માર્ગદર્શિકા: {{rules}} · PII નીતિઓ: {{pii}}",
+        "injection": "ઇન્જેક્શન શોધ: ચાલુ"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "સંતુલિત",
       "optimizer-aggressive": "આક્રમક",
       "balanced": "સંતુલિત",
-      "offline": "ઓફલાઇન"
+      "offline": "ઓફલાઇન",
+      "security-injection": "ઇન્જેક્શન શિલ્ડ",
+      "security-pii": "PII રિડેક્શન",
+      "security-pii-reversible": "PII માસ્કિંગ (ઉલટાવી શકાય તેવું)",
+      "security-complete": "સંપૂર્ણ સુરક્ષા"
     },
     "form": {
       "backToProfiles": "પ્રોફાઇલ્સ પર પાછલું",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "આવતી વિનંતીઓમાં પ્રોમ્પ્ટ ઇન્જેક્શનના પ્રયાસોને અવરોધે છે. વિનંતીઓ કે પ્રતિસાદોની સામગ્રી બદલતું નથી.",
+      "security-pii": "વિનંતીઓ અને પ્રતિસાદોમાં ઇમેઇલ, ફોન નંબર, કાર્ડ નંબર, SSN અને IBAN ને પ્લેસહોલ્ડરથી બદલે છે.",
+      "security-pii-reversible": "વિનંતીઓમાં વ્યક્તિગત ડેટા માસ્ક કરે છે અને ક્લાયન્ટને પાછા આપેલા જવાબમાં તેને પુનઃસ્થાપિત કરે છે.",
+      "security-complete": "પ્રોમ્પ્ટ ઇન્જેક્શન અવરોધ તથા વિનંતીઓ અને પ્રતિસાદોમાં વ્યક્તિગત ડેટાનું રિડેક્શન."
     }
   },
   "connectClient": {

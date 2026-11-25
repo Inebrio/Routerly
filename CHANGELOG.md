@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- Generic security profiles (ROUT-880): four built-in, read-only presets in Profiles › Security, ready after install and clonable like the others: `security-injection` (prompt-injection detection), `security-pii` (PII redaction on request and response), `security-pii-reversible` (mask in the request, restore in the answer), `security-complete` (injection plus PII redaction). They only use existing judge-free policies and are never a default: a router has no security profile until one is assigned. Name and description are translated in every language; the list shows the description and the injection flag in the summary.
+
 ### Changed
 - Compactor (ROUT-866): «Allowed loss classes» (`compactor.allowedClasses`) is removed: it duplicated the policy switches and could leave a policy on that never ran. Only each policy's switch counts; the class stays as a badge. On update a one-time migration (backup of `routers.json`, registry `config/migrations.json`) switches off the policies the old setting blocked and drops the field, so behavior does not change. `PUT/POST /api/routers` with `allowedClasses` now answers 400; `routerly router compactor set --classes` is gone. Dashboard tab Compactor: mode and the four policies in view (always all four, no add/remove), context check, target % and «Keep last» in Advanced settings; all its texts are translated in every language.
 - Dashboard (ROUT-836): Model form › Capabilities is a list with one row per capability (name, short hint, catalog badge with source) and a Yes / No / Not declared segmented control of the same width in every row; restores the `.segmented*` styles the MCP server form still uses. The Models page gets a filter for models with undeclared capabilities, translated in 41 languages. API and CLI unchanged.

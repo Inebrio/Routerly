@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "활성 정책: {{n}} · {{selector}}",
         "optimizer": "활성 단계: {{n}}",
-        "security": "가드레일: {{rules}} · PII 정책: {{pii}}"
+        "security": "가드레일: {{rules}} · PII 정책: {{pii}}",
+        "injection": "인젝션 탐지: 켜짐"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "균형",
       "optimizer-aggressive": "공격적",
       "balanced": "균형",
-      "offline": "오프라인"
+      "offline": "오프라인",
+      "security-injection": "인젝션 방어",
+      "security-pii": "PII 삭제",
+      "security-pii-reversible": "PII 마스킹(복원 가능)",
+      "security-complete": "전체 보호"
     },
     "form": {
       "backToProfiles": "프로필로 돌아가기",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "수신 요청의 프롬프트 인젝션 시도를 차단합니다. 요청과 응답의 내용은 변경하지 않습니다.",
+      "security-pii": "요청과 응답의 이메일, 전화번호, 카드 번호, SSN, IBAN을 플레이스홀더로 대체합니다.",
+      "security-pii-reversible": "요청의 개인 데이터를 마스킹하고 클라이언트에 반환되는 응답에서 복원합니다.",
+      "security-complete": "프롬프트 인젝션 차단과 함께 요청 및 응답의 개인 데이터를 삭제합니다."
     }
   },
   "connectClient": {

@@ -668,9 +668,12 @@ Every profile also has `id`, `kind`, `label`, `version`, `builtin` and, when it
 was produced by [Clone Profile](#clone-profile), `baseId`.
 
 Routerly ships read-only built-ins for all three kinds (`auto`, `cheap`, `fast`,
-`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`, and
-and no security preset). Guardrails and PII policies rewrite the request, so every
-security profile is user-created. "No optimizer" and "no security" are not entries: they
+`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`;
+`security-injection`, `security-pii`, `security-pii-reversible`, `security-complete`).
+The security presets use only judge-free policies (built-in prompt-injection detection
+and PII scrubbing) and are opt-in: no router gets one unless it is assigned, and they
+are code constants, so a release can improve them. Clone one to customize it.
+"No optimizer" and "no security" are not entries: they
 are the router's `optimizerProfileId` / `securityProfileId` set to `null` (see
 [Assign Router Profiles](#assign-router-profiles)). A router either keeps its own inline
 configuration for a kind or is assigned a profile of that kind via

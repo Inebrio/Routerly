@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "سیاست‌های فعال: {{n}} · {{selector}}",
         "optimizer": "گام‌های فعال: {{n}}",
-        "security": "محدودیت‌ها: {{rules}} · سیاست‌های PII: {{pii}}"
+        "security": "محدودیت‌ها: {{rules}} · سیاست‌های PII: {{pii}}",
+        "injection": "تشخیص تزریق: روشن"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "متعادل",
       "optimizer-aggressive": "تهاجمی",
       "balanced": "متعادل",
-      "offline": "آفلاین"
+      "offline": "آفلاین",
+      "security-injection": "سپر تزریق",
+      "security-pii": "حذف PII",
+      "security-pii-reversible": "پنهان‌سازی PII (برگشت‌پذیر)",
+      "security-complete": "محافظت کامل"
     },
     "form": {
       "backToProfiles": "بازگشت به پروفایل‌ها",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "تلاش‌های تزریق پرامپت را در درخواست‌های ورودی مسدود می‌کند. محتوای درخواست‌ها و پاسخ‌ها را تغییر نمی‌دهد.",
+      "security-pii": "ایمیل‌ها، شماره تلفن‌ها، شماره کارت‌ها، SSN و IBAN را در درخواست‌ها و پاسخ‌ها با جایگزین جایگزین می‌کند.",
+      "security-pii-reversible": "داده‌های شخصی را در درخواست‌ها پنهان می‌کند و در پاسخ بازگردانده‌شده به کلاینت بازیابی می‌کند.",
+      "security-complete": "مسدودسازی تزریق پرامپت به‌همراه حذف داده‌های شخصی در درخواست‌ها و پاسخ‌ها."
     }
   },
   "connectClient": {

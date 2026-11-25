@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Sera zilizo hai: {{n}} · {{selector}}",
         "optimizer": "Hatua zilizo hai: {{n}}",
-        "security": "Mipaka ya usalama: {{rules}} · Sera za PII: {{pii}}"
+        "security": "Mipaka ya usalama: {{rules}} · Sera za PII: {{pii}}",
+        "injection": "Utambuzi wa uingizaji: umewashwa"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Kiwiano",
       "optimizer-aggressive": "Kali",
       "balanced": "Kiwiano",
-      "offline": "Bila Mtandao"
+      "offline": "Bila Mtandao",
+      "security-injection": "Kinga ya uingizaji",
+      "security-pii": "Kuficha PII",
+      "security-pii-reversible": "Kuficha PII (inaweza kurudishwa)",
+      "security-complete": "Ulinzi kamili"
     },
     "form": {
       "backToProfiles": "Kurudi kwenye Wasifu",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Huzuia majaribio ya prompt injection katika maombi yanayoingia. Haibadilishi maudhui ya maombi wala majibu.",
+      "security-pii": "Hubadilisha barua pepe, namba za simu, namba za kadi, SSN na IBAN kwa vishikilia nafasi katika maombi na majibu.",
+      "security-pii-reversible": "Huficha data binafsi katika maombi na kuirejesha katika jibu linalorudishwa kwa mteja.",
+      "security-complete": "Kuzuia prompt injection pamoja na kuficha data binafsi katika maombi na majibu."
     }
   },
   "connectClient": {

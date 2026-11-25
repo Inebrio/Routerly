@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "সক্রিয় নীতিসমূহ: {{n}} · {{selector}}",
         "optimizer": "সক্রিয় ধাপসমূহ: {{n}}",
-        "security": "গার্ডরেইলস: {{rules}} · PII নীতিসমূহ: {{pii}}"
+        "security": "গার্ডরেইলস: {{rules}} · PII নীতিসমূহ: {{pii}}",
+        "injection": "ইনজেকশন শনাক্তকরণ: চালু"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "সামঞ্জস্য",
       "optimizer-aggressive": "আগ্রাসী",
       "balanced": "সামঞ্জস্য",
-      "offline": "অফলাইন"
+      "offline": "অফলাইন",
+      "security-injection": "ইনজেকশন শিল্ড",
+      "security-pii": "PII রিড্যাকশন",
+      "security-pii-reversible": "PII মাস্কিং (পূর্বাবস্থায় ফেরানো যায়)",
+      "security-complete": "সম্পূর্ণ সুরক্ষা"
     },
     "form": {
       "backToProfiles": "প্রোফাইলে ফিরুন",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "আগত অনুরোধে প্রম্পট ইনজেকশনের চেষ্টা ব্লক করে। অনুরোধ বা প্রতিক্রিয়ার বিষয়বস্তু পরিবর্তন করে না।",
+      "security-pii": "অনুরোধ ও প্রতিক্রিয়ায় ইমেইল, ফোন নম্বর, কার্ড নম্বর, SSN এবং IBAN প্লেসহোল্ডার দিয়ে প্রতিস্থাপন করে।",
+      "security-pii-reversible": "অনুরোধে ব্যক্তিগত তথ্য মাস্ক করে এবং ক্লায়েন্টকে ফেরত দেওয়া উত্তরে তা পুনরুদ্ধার করে।",
+      "security-complete": "প্রম্পট ইনজেকশন ব্লক করা এবং অনুরোধ ও প্রতিক্রিয়ায় ব্যক্তিগত তথ্য রিড্যাক্ট করা।"
     }
   },
   "connectClient": {

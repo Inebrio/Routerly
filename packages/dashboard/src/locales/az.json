@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Aktiv siyasətlər: {{n}} · {{selector}}",
         "optimizer": "Aktiv addımlar: {{n}}",
-        "security": "Qoruyucu çərçivələr: {{rules}} · PII siyasətləri: {{pii}}"
+        "security": "Qoruyucu çərçivələr: {{rules}} · PII siyasətləri: {{pii}}",
+        "injection": "İnyeksiya aşkarlanması: aktiv"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Balanslı",
       "optimizer-aggressive": "Aqressiv",
       "balanced": "Balanslı",
-      "offline": "Oflayn"
+      "offline": "Oflayn",
+      "security-injection": "İnyeksiya qalxanı",
+      "security-pii": "PII gizlədilməsi",
+      "security-pii-reversible": "PII maskalanması (geri qaytarıla bilən)",
+      "security-complete": "Tam qoruma"
     },
     "form": {
       "backToProfiles": "Profillərə qayıt",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Daxil olan sorğularda prompt inyeksiyası cəhdlərini bloklayır. Sorğu və cavabların məzmununu dəyişmir.",
+      "security-pii": "Sorğu və cavablarda e-poçtları, telefon nömrələrini, kart nömrələrini, SSN və IBAN-ları yertutanlarla əvəz edir.",
+      "security-pii-reversible": "Sorğulardakı şəxsi məlumatları maskalayır və müştəriyə qaytarılan cavabda bərpa edir.",
+      "security-complete": "Prompt inyeksiyasının bloklanması və sorğu ilə cavablarda şəxsi məlumatların gizlədilməsi."
     }
   },
   "connectClient": {

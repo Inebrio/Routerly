@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { SELECTOR_TYPES, type RoutingProfile } from '@routerly/shared'
+import { SELECTOR_TYPES, type RoutingProfile, type SecurityProfile } from '@routerly/shared'
 import { BUILTIN_PROFILES, LEGACY_BUILTIN_PROFILES, DEFAULT_PROFILE_ID, getBuiltin, listBuiltins } from './presets.js'
 
 const ROUTING_IDS = ['auto', 'cheap', 'fast', 'coding']
 const OPTIMIZER_IDS = ['optimizer-safe', 'optimizer-balanced', 'optimizer-aggressive']
-const SECURITY_IDS: string[] = []
+const SECURITY_IDS = ['security-injection', 'security-pii', 'security-pii-reversible', 'security-complete']
 const EXPECTED_IDS = [...ROUTING_IDS, ...OPTIMIZER_IDS, ...SECURITY_IDS]
 
 const routing = (id: string): RoutingProfile => getBuiltin(id) as RoutingProfile
@@ -145,12 +145,26 @@ describe('BUILTIN_PROFILES', () => {
     expect(DEFAULT_PROFILE_ID.optimizer).toBe('optimizer-safe')
   })
 
-  // Guardrails and PII rewrite the request: no router inherits rules from a preset it never chose.
-  it('ships no security preset', () => {
-    expect(listBuiltins('security')).toEqual([])
+  // ROUT-880: generic security presets use only existing judge-free policies and are never a default.
+  it('ships generic security presets built from existing policies only', () => {
+    expect(listBuiltins('security').map(p => p.id)).toEqual(SECURITY_IDS)
+    for (const p of listBuiltins('security') as SecurityProfile[]) {
+      expect(p.builtin).toBe(true)
+      expect(p.guardrails.rules).toEqual([])
+      expect(Object.isFrozen(p)).toBe(true)
+    }
+    const sec = (id: string) => getBuiltin(id) as SecurityProfile
+    expect(sec('security-injection').guardrails.detectInjection).toBe(true)
+    expect(sec('security-injection').pii.policies).toEqual([])
+    expect(sec('security-pii').pii.policies[0]).toMatchObject({ target: 'both', mode: 'redact' })
+    expect(sec('security-pii-reversible').pii.policies[0]).toMatchObject({ target: 'request', mode: 'reversible' })
+    expect(sec('security-complete').guardrails.detectInjection).toBe(true)
+    expect(sec('security-complete').pii.policies).toHaveLength(1)
+  })
+
+  it('has no default security preset', () => {
+    expect('security' in DEFAULT_PROFILE_ID).toBe(false)
     expect(getBuiltin('security-none')).toBeUndefined()
-    expect(getBuiltin('security-standard')).toBeUndefined()
-    expect(getBuiltin('security-strict')).toBeUndefined()
   })
 })
 

@@ -80,7 +80,7 @@ function summarize(profile: Profile): string {
     case 'optimizer':
       return `${profile.optimizers.steps.filter(s => s.enabled).length}/${profile.optimizers.steps.length} steps enabled`;
     case 'security':
-      return `${profile.guardrails.rules.length} guardrail rules, ${profile.pii.policies.length} PII policies`;
+      return `${profile.guardrails.rules.length} guardrail rules, ${profile.pii.policies.length} PII policies${profile.guardrails.detectInjection ? ', injection detection' : ''}`;
   }
 }
 

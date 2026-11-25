@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Politici active: {{n}} · {{selector}}",
         "optimizer": "Pași activi: {{n}}",
-        "security": "Măsuri de protecție: {{rules}} · Politici PII: {{pii}}"
+        "security": "Măsuri de protecție: {{rules}} · Politici PII: {{pii}}",
+        "injection": "Detectare injecție: activă"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Echilibrat",
       "optimizer-aggressive": "Agresiv",
       "balanced": "Echilibrat",
-      "offline": "Deconectat"
+      "offline": "Deconectat",
+      "security-injection": "Scut anti-injecție",
+      "security-pii": "Redactare PII",
+      "security-pii-reversible": "Mascare PII (reversibilă)",
+      "security-complete": "Protecție completă"
     },
     "form": {
       "backToProfiles": "Înapoi la profile",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blochează încercările de prompt injection din cererile primite. Nu modifică conținutul cererilor sau al răspunsurilor.",
+      "security-pii": "Înlocuiește e-mailurile, numerele de telefon, numerele de card, SSN și IBAN cu substituenți în cereri și răspunsuri.",
+      "security-pii-reversible": "Maschează datele personale din cereri și le restaurează în răspunsul returnat clientului.",
+      "security-complete": "Blocarea prompt injection plus redactarea datelor personale în cereri și răspunsuri."
     }
   },
   "connectClient": {

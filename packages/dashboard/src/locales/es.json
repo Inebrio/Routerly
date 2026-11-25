@@ -3582,7 +3582,8 @@
       "summary": {
         "routing": "Políticas activas: {{n}} · {{selector}}",
         "optimizer": "Pasos activos: {{n}}",
-        "security": "Controles: {{rules}} · Políticas de PII: {{pii}}"
+        "security": "Controles: {{rules}} · Políticas de PII: {{pii}}",
+        "injection": "Detección de inyección: activada"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3595,11 @@
       "optimizer-balanced": "Equilibrado",
       "optimizer-aggressive": "Agresivo",
       "balanced": "Equilibrado",
-      "offline": "Desconectado"
+      "offline": "Desconectado",
+      "security-injection": "Escudo anti-inyección",
+      "security-pii": "Redacción de PII",
+      "security-pii-reversible": "Enmascaramiento de PII (reversible)",
+      "security-complete": "Protección completa"
     },
     "form": {
       "backToProfiles": "Volver a Perfiles",
@@ -3655,6 +3660,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Bloquea los intentos de inyección de prompts en las solicitudes entrantes. No modifica el contenido de las solicitudes ni de las respuestas.",
+      "security-pii": "Sustituye correos electrónicos, números de teléfono, números de tarjeta, SSN e IBAN por marcadores en solicitudes y respuestas.",
+      "security-pii-reversible": "Enmascara los datos personales en las solicitudes y los restaura en la respuesta devuelta al cliente.",
+      "security-complete": "Bloqueo de inyección de prompts más redacción de datos personales en solicitudes y respuestas."
     }
   },
   "connectClient": {
