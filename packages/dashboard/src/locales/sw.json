@@ -3760,8 +3760,8 @@
     "fromProfile": "Kutoka kwa wasifu",
     "mediumFromTokens": "Kati kuanzia (tokeni za ingizo)",
     "highFromTokens": "Juu kuanzia (tokeni za ingizo)",
-    "thresholdsHint": "Tokeni za ingizo zilizokadiriwa chini ya kizingiti cha Kati ni ugumu Chini; kuanzia kizingiti cha Juu ni Juu. Acha tupu kwa chaguo-msingi (2000 na 16000).",
-    "hardCapWarning": "Max tokeo la tokeni ni ukomo mgumu: majibu marefu kuliko ukomo yanakatwa (finish_reason length / stop_reason max_tokens). Kwa Anthropic pia inazuia thinking.",
+    "thresholdsHint": "Chini ya Kati: chini. Kuanzia Juu: juu. Kwa tokeni za tokeo, kiwango cha juu hushinda. Tupu = chaguo-msingi (2000 na 16000).",
+    "hardCapWarning": "Kikomo kigumu: majibu marefu zaidi hukatwa.",
     "invalidMax": "Max tokeo la tokeni lazima iwe nambari kamili kati ya {{min}} na {{max}}.",
     "invalidThresholds": "Kizingiti cha Kati lazima kiwe chini kuliko kizingiti cha Juu.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "imechelewa",
         "skipped": "imepuuzwa"
       },
-      "attempts": "Modeli zilizojaribiwa"
+      "attempts": "Modeli zilizojaribiwa",
+      "inactive": {
+        "no_policy": "Usanidi wa simu umewashwa lakini hakuna sera iliyowashwa: ombi halikubadilishwa."
+      }
     },
     "editProfile": "Hariri wasifu",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "Modeli za akiba lazima ziwe tofauti kwa kila mmoja na pia ziwe tofauti na modeli kuu."
     },
     "intro": {
-      "what": "Usanidi wa simu huamua JINSI modeli iliyochaguliwa inavyoitwa: Jitihada, Max tokeo la tokeni na Urefu wa maelezo, kulingana na ukubwa uliokadiriwa wa kila ombi.",
-      "notPolicy": "Haisi sera ya njia (sera huamua IPI modeli itajibu) na si otomatiki: haitafanya chochote hadi utaifungua na kujaza angalau mpangilio mmoja hapa chini. Kwa chaguo-msingi imezimwa.",
-      "when": "Tumia kuweka maombi mafupi yenye gharama nafuu na haraka, na kutoa nafasi zaidi kwa maombi marefu au yanayotumia zana."
+      "what": "Huamua JINSI modeli iliyochaguliwa inaitwa: jitihada, max tokeo la tokeni na urefu wa maelezo, kulingana na ombi."
     },
-    "howTier": "Kila ombi linawekwa katika ngazi kulingana na tokeni za ingizo zilizokadiriwa: Chini chini ya {{mediumFromTokens}}, Kati kuanzia {{mediumFromTokens}} (au ombi lolote lenye zana), Juu kuanzia {{highFromTokens}}. Mipangilio ya ngazi hiyo inatumika kwa simu.",
     "tierRange": {},
     "preview": {
       "title": "Mapitio",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} iko katika hali ya juu lakini hakuna mpangilio umewekwa: haina kitu cha kupendekeza na inachagua tu ngazi.",
-      "values_single_cap": "{{policy}} iko katika hali ya juu, lakini kikomo cha pato kina mwanzo na mwisho sawa ({{value}}): modeli haiwezi kubadilisha."
+      "values_single_cap": "{{policy}} iko katika hali ya juu, lakini kikomo cha pato kina mwanzo na mwisho sawa ({{value}}): modeli haiwezi kubadilisha.",
+      "no_policy_enabled": "Hakuna sera iliyowashwa: ombi halibadilishwi."
     },
     "evidence": "Ili kuona kwamba inafanya kazi, fungua simu katika Matumizi: maelezo ya simu yanaonyesha ngazi, chanzo (Router au wasifu) na mipangilio iliyotumika au iliyokwepa, na kiingizo cha ufuatiliaji \"router:call-config\" kinaonyesha jinsi ngazi ilivyotamkwa.",
     "evidenceLink": "Fungua simu za Router hii katika Matumizi",
     "policies": {
       "title": "Sera zinazohamua ugumu",
-      "intro": "Kama sera za njia, hizi zinaunda orodha iliyopangwa: ya kwanza ina uzito mkubwa zaidi, ya mwisho mdogo. Zote zilizowashwa zinaendesha kwa wakati mmoja, kisha majibu yao yameunganishwa kwa alama za uzani ambazo njia hutumia.",
+      "intro": "Ya kwanza ina uzito zaidi. Sera zilizowashwa hufanya kazi sambamba.",
       "type": {
         "tokens": "Tokeni za ingizo",
         "llm": "Tathmini ya AI",
         "decision": "Modeli ya uamuzi"
       },
       "hint": {
-        "tokens": "Mitambo: inahesabu tokeni za ingizo zilizokadiriwa dhidi ya vizingiti viwili hapa chini. Mara moja, bure na inapatikana kila wakati kama msingi salama.",
-        "llm": "Modeli ya AI husoma ombi na kukadiria ugumu wake. Inagharimu simu moja kwa kila ombi, hivyo chagua modeli ya haraka na nafuu; ongeza modeli za akiba kwa kesi ya kushindwa.",
-        "decision": "Modeli ya uamuzi (si modeli ya mazungumzo) inaainisha ombi. Nafuu na haraka kuliko modeli ya mazungumzo."
+        "tokens": "Hulinganisha tokeni za ingizo na vizingiti. Bila malipo na hupatikana kila wakati.",
+        "llm": "Modeli ya AI hukadiria utata: simu moja ya ziada kwa kila ombi.",
+        "decision": "Modeli ya uamuzi huainisha ombi: haraka na nafuu zaidi."
       },
       "timeout": "Subiri kwa muda wa juu (ms)",
-      "combine": "Sera inayoshindwa au kujibu kuchelewa imeachwa nje: ombi halatupwi kamwe, na bila jibu linalotumika ngazi ya tokeni za ingizo inatumika.",
       "mode": "Hali ya juu: modeli inapendekeza thamani",
       "modeHint": {
         "tier": "Imezimwa: modeli inachagua tu ngazi, na mipangilio itakayotekelezwa ni ile zilizowashwa hapa chini.",
@@ -3879,18 +3879,19 @@
       },
       "modeRange": "Max tokeo la tokeni kati ya {{min}} na {{max}}.",
       "models": "Modeli (kuu na akiba)",
-      "timeoutHint": "Jumla ya muda sheria hii inaweza kusubiri. Inagawanywa kati ya modeli kuu na za akiba."
+      "timeoutHint": "Jumla ya muda sheria hii inaweza kusubiri. Inagawanywa kati ya modeli kuu na za akiba.",
+      "model": "Modeli",
+      "reserves": "Modeli za akiba"
     },
     "mediumFromOutputTokens": "Kati kuanzia (tokeni za pato zilizotakiwa)",
     "highFromOutputTokens": "Juu kuanzia (tokeni za pato zilizotakiwa)",
     "outputThresholdUnused": "Haijatumiwa",
     "outputThresholdsHint": "Hiari. Zinahesabu tokeni za pato ambazo mteja anaomba (Max tokeo la tokeni): ngazi ya juu kati ya ingizo na pato ndiyo inatawala. Acha tupu ili kuhesabu tokeni za ingizo pekee.",
-    "howTierOutput": "Tokeni za pato ambazo mteja anaomba pia huzingatiwa ({{rules}} tokeni za pato). Ngazi ya juu kati ya ngazi hizo mbili ndiyo inatumiwa.",
     "valuesCombined": "Thamani zimeunganishwa kutoka kwa sera",
     "hint": "Mruhusu router kuweka juhudi, max tokeo la tokeni na ufasaha kwa kila ombi, kulingana na ugumu wake unaokadiriwa. Zimwi kwa msingi: inapozimwa, simu ya juu haibadilishwi.",
     "apply": {
       "title": "Itakayotumika",
-      "intro": "Chagua mipangilio ambayo router itaweka kila simu. Ngazi ambayo sheria zinaamua (ndogo, ya kati au ya juu) inachagua thamani; mipangilio ambazo hazijawezeshwa hazitafanyiwa mabadiliko.",
+      "intro": "Chagua router inaweka nini kwenye kila simu; vingine havibadilishwi.",
       "setting": "Tekeleza {{setting}}",
       "override": "Badilisha thamani iliyotumwa na mteja",
       "hint": {
@@ -3904,6 +3905,11 @@
       },
       "custom": "Mpangilio huu unatumia thamani kwa kila ngazi zilizowekwa kabla ya toleo hili: {{list}}. Kuhifadhi kutoka kwenye dashibodi kutawafanya kiotomatiki.",
       "makeAuto": "Fanya kuwa kiotomatiki"
+    },
+    "advanced": {
+      "thresholds": "Vizingiti vya tokeni",
+      "output": "Kikomo cha tokeni za tokeo",
+      "client": "Thamani ambazo mteja ameshatuma"
     }
   },
   "privacy": {

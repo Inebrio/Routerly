@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -485,7 +485,15 @@ export async function routeRequest(
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
     result = { ...result, fallbackStrategy: profile.fallbackStrategy };
     const callDecision = await callDecisionPromise;
-    if (!callDecision) return result;
+    if (!callDecision) {
+      // Enabled but no policy on (ROUT-306): say so in the trace; the request is not touched. Disabled: no event.
+      if (profile.callConfig && callConfigInactiveReason(profile.callConfig) === 'no_policy') {
+        const entry = te('router-response', 'router:call-config', { inactive: 'no_policy', source: profile.id === 'custom' ? 'router' : 'profile' });
+        emit?.(entry);
+        return { ...result, trace: [...result.trace, entry] };
+      }
+      return result;
+    }
     const all = await listEffectiveModels();
     const entry = te('router-response', 'router:call-config', callConfigTraceDetails(
       callDecision,

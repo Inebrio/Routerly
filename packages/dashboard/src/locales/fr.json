@@ -3760,8 +3760,8 @@
     "fromProfile": "Depuis le profil",
     "mediumFromTokens": "Moyenne à partir de (jetons d'entrée)",
     "highFromTokens": "Élevée à partir de (jetons d'entrée)",
-    "thresholdsHint": "Les jetons d'entrée estimés en dessous du seuil moyen sont de faible complexité ; à partir du seuil élevé ils sont élevés. Laissez vide pour les valeurs par défaut (2000 et 16000).",
-    "hardCapWarning": "Jetons max en sortie est un plafond strict : les réponses plus longues que ce plafond sont coupées (finish_reason length / stop_reason max_tokens). Sur Anthropic cela limite aussi thinking.",
+    "thresholdsHint": "Sous Moyenne : faible. À partir de Élevée : élevée. Avec les jetons de sortie, le niveau le plus haut l'emporte. Vide = valeurs par défaut (2000 et 16000).",
+    "hardCapWarning": "Limite stricte : les réponses plus longues sont tronquées.",
     "invalidMax": "Jetons max en sortie doit être un entier entre {{min}} et {{max}}.",
     "invalidThresholds": "Le seuil moyen doit être inférieur au seuil élevé.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "trop lent",
         "skipped": "ignoré"
       },
-      "attempts": "Modèles essayés"
+      "attempts": "Modèles essayés",
+      "inactive": {
+        "no_policy": "La configuration de l'appel est activée mais aucune politique ne l'est : requête non modifiée."
+      }
     },
     "editProfile": "Modifier le profil",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "Les modèles de réserve doivent être différents les uns des autres et du modèle principal."
     },
     "intro": {
-      "what": "La Configuration de l'appel détermine COMMENT le modèle choisi est appelé : l'Effort de raisonnement, les Jetons max en sortie et la Verbosité, selon la taille estimée de chaque requête.",
-      "notPolicy": "Ce n'est pas une politique de routage (les politiques choisissent QUEL modèle répond) et ce n'est pas automatique : cela ne fait rien tant que vous ne l'activez pas et ne remplissez pas au moins un réglage ci‑dessous. Désactivé par défaut.",
-      "when": "Utilisez-la pour garder les requêtes courtes bon marché et rapides, et donner aux requêtes longues ou utilisant des outils plus d'espace."
+      "what": "Décide COMMENT le modèle choisi est appelé : effort, jetons max en sortie et verbosité, selon la requête."
     },
-    "howTier": "Chaque requête est placée dans un niveau selon ses jetons d'entrée estimés : Faible en dessous de {{mediumFromTokens}}, Moyenne à partir de {{mediumFromTokens}} (ou toute requête utilisant des outils), Élevée à partir de {{highFromTokens}}. Les paramètres de ce niveau sont appliqués à l'appel.",
     "tierRange": {},
     "preview": {
       "title": "Aperçu",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} est en mode avancé mais aucune option n'est appliquée : elle n'a rien à proposer et ne fait que choisir le niveau.",
-      "values_single_cap": "{{policy}} est en mode avancé, mais la limite de sortie a la même valeur minimale et maximale ({{value}}) : le modèle ne peut pas la modifier."
+      "values_single_cap": "{{policy}} est en mode avancé, mais la limite de sortie a la même valeur minimale et maximale ({{value}}) : le modèle ne peut pas la modifier.",
+      "no_policy_enabled": "Aucune politique activée : la requête n'est pas modifiée."
     },
     "evidence": "Pour vérifier que cela fonctionne, ouvrez les appels dans Utilisation : le détail de l'appel affiche le niveau, la source (routeur ou profil) et les paramètres appliqués ou ignorés, et l'entrée de trace \"router:call-config\" montre comment le niveau a été décidé.",
     "evidenceLink": "Ouvrir les appels de ce routeur dans Utilisation",
     "policies": {
       "title": "Politiques qui décident la Complexité",
-      "intro": "Comme les politiques de routage, celles-ci forment une liste ordonnée : la première pèse le plus, la dernière le moins. Toutes les politiques activées s'exécutent en parallèle, puis leurs réponses sont combinées avec le même score pondéré que celui utilisé pour le routage.",
+      "intro": "La première pèse le plus. Les politiques activées s'exécutent en parallèle.",
       "type": {
         "tokens": "Jetons d'entrée",
         "llm": "Évaluation par IA",
         "decision": "Modèle de décision"
       },
       "hint": {
-        "tokens": "Mécanique : compte les tokens d'entrée estimés par rapport aux deux seuils ci-dessous. Instantané, gratuit et toujours disponible comme base sûre.",
-        "llm": "Un modèle IA lit la requête et estime sa complexité. Chaque estimation coûte un appel, choisissez donc un modèle rapide et peu coûteux ; ajoutez des réserves en cas d'échec.",
-        "decision": "Un modèle de décision (pas un modèle de chat) classifie la requête. Moins cher et plus rapide qu'un modèle de chat."
+        "tokens": "Compare les jetons d'entrée aux seuils. Gratuite et toujours disponible.",
+        "llm": "Un modèle d'IA estime la complexité : un appel supplémentaire par requête.",
+        "decision": "Un modèle de décision classe la requête : plus rapide et moins cher."
       },
       "timeout": "Attendre au maximum (ms)",
-      "combine": "Une politique qui échoue ou répond trop tard est exclue : la requête n'est jamais échouée, et sans réponse exploitable le niveau basé sur les jetons d'entrée est utilisé.",
       "mode": "Mode avancé : le modèle propose les valeurs",
       "modeHint": {
         "tier": "Désactivé : le modèle se contente de choisir le niveau, et les paramètres appliqués sont ceux activés ci-dessous.",
@@ -3879,18 +3879,19 @@
       },
       "modeRange": "Jetons max en sortie entre {{min}} et {{max}}.",
       "models": "Modèles (principal et réserves)",
-      "timeoutHint": "Temps total d'attente autorisé pour cette règle. Il est partagé entre le modèle principal et les réserves."
+      "timeoutHint": "Temps total d'attente autorisé pour cette règle. Il est partagé entre le modèle principal et les réserves.",
+      "model": "Modèle",
+      "reserves": "Modèles de secours"
     },
     "mediumFromOutputTokens": "Moyenne à partir de (jetons de sortie demandés)",
     "highFromOutputTokens": "Élevée à partir de (jetons de sortie demandés)",
     "outputThresholdUnused": "Non utilisé",
     "outputThresholdsHint": "Facultatif. Ils comptent les jetons de sortie demandés par le client (max tokens) : le niveau le plus élevé entre entrée et sortie gagne. Laissez vide pour ne compter que les jetons d'entrée.",
-    "howTierOutput": "Les jetons de sortie demandés par le client comptent aussi ({{rules}} jetons de sortie). Le niveau le plus élevé des deux est utilisé.",
     "valuesCombined": "valeurs combinées à partir des politiques",
     "hint": "Laisse le routeur fixer l'effort, le nombre maximal de jetons en sortie et la verbosité de chaque requête selon sa complexité estimée. Désactivée par défaut : désactivée, l'appel vers le fournisseur n'est pas modifié.",
     "apply": {
       "title": "À appliquer",
-      "intro": "Choisissez les paramètres que le routeur applique à chaque appel. Le niveau déterminé par les règles (faible, moyen ou élevé) choisit la valeur ; les paramètres désactivés ne sont pas modifiés.",
+      "intro": "Choisissez ce que le routeur définit à chaque appel ; le reste reste inchangé.",
       "setting": "Appliquer {{setting}}",
       "override": "Remplacer la valeur envoyée par le client",
       "hint": {
@@ -3904,6 +3905,11 @@
       },
       "custom": "Cette configuration utilise des valeurs par niveau définies avant cette version : {{list}}. Les enregistrer depuis le tableau de bord les rend automatiques.",
       "makeAuto": "Rendre automatique"
+    },
+    "advanced": {
+      "thresholds": "Seuils de jetons",
+      "output": "Limite de jetons en sortie",
+      "client": "Valeurs déjà envoyées par le client"
     }
   },
   "privacy": {

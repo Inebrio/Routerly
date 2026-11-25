@@ -3760,8 +3760,8 @@
     "fromProfile": "Profiilista",
     "mediumFromTokens": "Keskitaso alkaen (syöttötokenit)",
     "highFromTokens": "Korkea alkaen (syöttötokenit)",
-    "thresholdsHint": "Arvioidut syöttötokenit keskikynnyksen alapuolella ovat matalaa monimutkaisuutta; korkean kynnyksen alkaen ne ovat korkeaa. Jätä tyhjäksi oletusarvoille (2000 ja 16000).",
-    "hardCapWarning": "Suurin ulostulotokeneiden määrä on kovakatto: siitä pidemmät vastaukset katkaistaan (finish_reason length / stop_reason max_tokens). Anthropicissa se myös rajoittaa thinking.",
+    "thresholdsHint": "Alle Keskitason: matala. Korkeasta alkaen: korkea. Ulostulotokeneilla korkeampi taso voittaa. Tyhjä = oletukset (2000 ja 16000).",
+    "hardCapWarning": "Kova raja: pidemmät vastaukset katkaistaan.",
     "invalidMax": "Suurin ulostulotokeneiden määrä on oltava kokonaisluku välillä {{min}}–{{max}}.",
     "invalidThresholds": "Keskikynnyksen on oltava pienempi kuin korkean kynnyksen.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "liian hidas",
         "skipped": "ohitettu"
       },
-      "attempts": "Yritetyt mallit"
+      "attempts": "Yritetyt mallit",
+      "inactive": {
+        "no_policy": "Puhelun asetukset ovat päällä, mutta mikään käytäntö ei ole käytössä: pyyntöä ei muokattu."
+      }
     },
     "editProfile": "Muokkaa profiilia",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "Varamallien on oltava erilaisia toisistaan ja myös ensisijaisesta mallista."
     },
     "intro": {
-      "what": "Puhelun asetukset päättävät, MITEN valittua mallia kutsutaan: Panostus, Suurin ulostulotokeneiden määrä ja Yksityiskohtaisuus arvioidun pyynnön koon mukaan.",
-      "notPolicy": "Se ei ole reitityskäytäntö (käytännöt valitsevat, MIKÄ malli vastaa) eikä se ole automaattinen: se ei tee mitään ennen kuin otat sen käyttöön ja täytät vähintään yhden asetuksen alla. Oletuksena pois päältä.",
-      "when": "Käytä sitä pitämään lyhyet pyynnöt edullisina ja nopeina, ja antamaan pitkille tai työkaluja käyttäville pyynnöille enemmän tilaa."
+      "what": "Päättää, MITEN valittua mallia kutsutaan: panostus, suurin ulostulotokeneiden määrä ja yksityiskohtaisuus, pyynnön perusteella."
     },
-    "howTier": "Jokainen pyyntö sijoitetaan arvioitujen syöttötokenien perusteella tasolle: Matala alle {{mediumFromTokens}}, Keskitaso alkaen {{mediumFromTokens}} (tai mikä tahansa työkaluja käyttävä pyyntö), Korkea alkaen {{highFromTokens}}. Tämän tason asetuksia sovelletaan kutsuun.",
     "tierRange": {},
     "preview": {
       "title": "Esikatselu",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} on edistyneessä tilassa, mutta sille ei ole määritelty asetuksia: se ei voi ehdottaa arvoja, vaan vain valitsee tason.",
-      "values_single_cap": "{{policy}} on edistyneessä tilassa, mutta ulostulon raja alkaa ja päättyy samaan arvoon ({{value}}), joten malli ei voi muuttaa sitä."
+      "values_single_cap": "{{policy}} on edistyneessä tilassa, mutta ulostulon raja alkaa ja päättyy samaan arvoon ({{value}}), joten malli ei voi muuttaa sitä.",
+      "no_policy_enabled": "Mikään käytäntö ei ole käytössä: pyyntöä ei muokata."
     },
     "evidence": "Todistaaksesi, että se toimii, avaa kutsut kohdasta Käyttö: kutsun tiedoissa näytetään taso, lähde (reititin tai profiili) ja sovelletut tai ohitetut asetukset, ja jäljityskirjausmerkintä \"router:call-config\" näyttää, miten taso päätettiin.",
     "evidenceLink": "Avaa tämän reitittimen kutsut kohdassa Käyttö",
     "policies": {
       "title": "Monimutkaisuutta päättävät käytännöt",
-      "intro": "Kuten reitityskäytännöt, nämä muodostavat järjestetyn listan: ensimmäinen painaa eniten, viimeinen vähiten. Kaikki käytössä olevat suoritetaan rinnakkain, ja niiden vastaukset yhdistetään samalla painotetulla pisteytyksellä, jota reititys käyttää.",
+      "intro": "Ensimmäinen painaa eniten. Käytössä olevat käytännöt toimivat rinnakkain.",
       "type": {
         "tokens": "Syöttötokenit",
         "llm": "tekoälyarviointi",
         "decision": "Päätösmalli"
       },
       "hint": {
-        "tokens": "Mekaaninen: laskee arvioidut syötteen tokenit alla olevia kahta kynnystä vastaan. Välitön, ilmainen ja aina käytettävissä turvallisena perustana.",
-        "llm": "Tekoälymalli lukee pyynnön ja arvioi sen monimutkaisuuden. Se vaatii yhden kutsun per pyyntö, joten valitse nopea ja edullinen malli; lisää varamalleja virhetilanteiden varalta.",
-        "decision": "Päätösmalli (ei keskustelumalli) luokittelee pyynnön. Halvempi ja nopeampi kuin keskustelumalli."
+        "tokens": "Vertaa syöttötokeneita kynnysarvoihin. Ilmainen ja aina käytettävissä.",
+        "llm": "Tekoälymalli arvioi monimutkaisuuden: yksi lisäkutsu pyyntöä kohti.",
+        "decision": "Päätösmalli luokittelee pyynnön: nopeampi ja edullisempi."
       },
       "timeout": "Odota enintään (ms)",
-      "combine": "Käytäntö, joka epäonnistuu tai vastaa liian myöhään, jätetään pois: pyyntöä ei koskaan epäonnistuteta, ja jos ei ole käytettävää vastausta, käytetään syöttötoken-tasoa.",
       "mode": "Edistynyt tila: malli ehdottaa arvoja",
       "modeHint": {
         "tier": "Pois päältä: malli vain valitsee tason, ja käytössä ovat alla kytketyt asetukset.",
@@ -3879,18 +3879,19 @@
       },
       "modeRange": "Suurin ulostulotokeneiden määrä välillä {{min}}–{{max}}.",
       "models": "Mallit (ensisijainen ja varamallit)",
-      "timeoutHint": "Säännön sallima enimmäisaika. Se jaetaan ensisijaisen mallin ja varamallien kesken."
+      "timeoutHint": "Säännön sallima enimmäisaika. Se jaetaan ensisijaisen mallin ja varamallien kesken.",
+      "model": "Malli",
+      "reserves": "Varamallit"
     },
     "mediumFromOutputTokens": "Keskitaso alkaen (pyydetyt ulostulotokenit)",
     "highFromOutputTokens": "Korkea alkaen (pyydetyt ulostulotokenit)",
     "outputThresholdUnused": "Ei käytössä",
     "outputThresholdsHint": "Valinnainen. Ne laskevat asiakkaan pyytämät ulostulotokenit (enintään pyydetyt tokenit): syötteen ja ulostulon korkeampi taso voittaa. Jätä tyhjäksi, jos haluat laskea vain syötteen tokenit.",
-    "howTierOutput": "Asiakkaan pyytämät ulostulotokenit lasketaan myös ({{rules}} ulostulotokenit). Suurempi näistä kahdesta tasosta käytetään.",
     "valuesCombined": "arvot yhdistetty käytännöistä",
     "hint": "Anna reitittimen asettaa ponnistelun määrä, max-lähtötunnukset ja laajuus jokaiselle pyynnölle oletetun monimutkaisuuden perusteella. Oletuksena pois päältä: pois päältä ollessa ylöspäin menevä kutsu ei muutu.",
     "apply": {
       "title": "Sovellettavat asetukset",
-      "intro": "Valitse, mitkä asetukset reititin asettaa jokaisella kutsulla. Sääntöjen valitsema taso (matala, keskitaso tai korkea) määrää arvon; pois päältä jätettyjä asetuksia ei kosketa.",
+      "intro": "Valitse, mitä Router asettaa jokaisessa kutsussa; loppuun ei kosketa.",
       "setting": "Sovella {{setting}}",
       "override": "Korvaa asiakkaan lähettämä arvo",
       "hint": {
@@ -3904,6 +3905,11 @@
       },
       "custom": "Tämä kokoonpano käyttää aiemmin asetettuja tasonkohtaisia arvoja: {{list}}. Kojelaudalta tallentaessa ne otetaan käyttöön automaattisesti.",
       "makeAuto": "Tee automaattiseksi"
+    },
+    "advanced": {
+      "thresholds": "Tokenkynnykset",
+      "output": "Ulostulotokenien raja",
+      "client": "Asiakkaan jo lähettämät arvot"
     }
   },
   "privacy": {

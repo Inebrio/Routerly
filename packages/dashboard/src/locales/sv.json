@@ -3760,8 +3760,8 @@
     "fromProfile": "Från profil",
     "mediumFromTokens": "Medel från (ingångstokens)",
     "highFromTokens": "Hög från (ingångstokens)",
-    "thresholdsHint": "Uppskattade ingångstokens under medelgränsen är låg komplexitet; från höggränsen är de hög. Lämna tomt för standardvärdena (2000 och 16000).",
-    "hardCapWarning": "Max antal outputtokens är en strikt gräns: svar som är längre än gränsen klipps (finish_reason length / stop_reason max_tokens). På Anthropic begränsar det också thinking.",
+    "thresholdsHint": "Under Medel: låg. Från Hög: hög. Med outputtokens vinner den högre nivån. Tomt = standard (2000 och 16000).",
+    "hardCapWarning": "Hård gräns: längre svar kapas.",
     "invalidMax": "Max antal outputtokens måste vara ett heltal mellan {{min}} och {{max}}.",
     "invalidThresholds": "Medelgränsen måste vara lägre än höggränsen.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "för långsam",
         "skipped": "hoppades över"
       },
-      "attempts": "Försökta modeller"
+      "attempts": "Försökta modeller",
+      "inactive": {
+        "no_policy": "Anropskonfigurationen är på men ingen policy är aktiverad: förfrågan ändrades inte."
+      }
     },
     "editProfile": "Redigera profil",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "Reservmodeller måste skilja sig från varandra och från huvudmodellen."
     },
     "intro": {
-      "what": "Anropskonfiguration avgör HUR den valda modellen anropas: Ansträngning, Max antal outputtokens och Detaljnivå, enligt den uppskattade storleken på varje förfrågan.",
-      "notPolicy": "Det är inte en routningsregel (regler väljer VILKEN modell som svarar) och det är inte automatiskt: det gör inget förrän du aktiverar det och fyller i minst en inställning nedan. Det är avstängt som standard.",
-      "when": "Använd det för att hålla korta förfrågningar billiga och snabba, och för att ge långa eller förfrågningar som använder verktyg mer utrymme."
+      "what": "Bestämmer HUR den valda modellen anropas: ansträngning, max antal outputtokens och detaljnivå, utifrån förfrågan."
     },
-    "howTier": "Varje förfrågan placeras i en nivå utifrån uppskattade ingångstokens: Låg under {{mediumFromTokens}}, Medel från {{mediumFromTokens}} (eller varje förfrågan med verktyg), Hög från {{highFromTokens}}. Inställningarna för den nivån tillämpas på anropet.",
     "tierRange": {},
     "preview": {
       "title": "Förhandsgranskning",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} är i avancerat läge men ingen inställning tillämpas: den har inget att föreslå och väljer bara nivå.",
-      "values_single_cap": "{{policy}} är i avancerat läge, men utgångsgränsen har samma start och slut ({{value}}): modellen kan inte ändra den."
+      "values_single_cap": "{{policy}} är i avancerat läge, men utgångsgränsen har samma start och slut ({{value}}): modellen kan inte ändra den.",
+      "no_policy_enabled": "Ingen policy är aktiverad: förfrågan ändras inte."
     },
     "evidence": "För att se att det fungerar, öppna anropen i Användning: anropsdetaljen visar nivån, källan (Router eller profil) och vilka inställningar som tillämpades eller hoppades över, och spårposten \"router:call-config\" visar hur nivån bestämdes.",
     "evidenceLink": "Öppna denna Routers anrop i Användning",
     "policies": {
       "title": "Regler som avgör komplexiteten",
-      "intro": "Likt routningsreglerna bildar dessa en ordnad lista: den första väger mest, den sista minst. Alla aktiverade körs parallellt, och deras svar kombineras sedan med samma viktade poängsättning som routningen använder.",
+      "intro": "Den första väger tyngst. Aktiverade policyer körs parallellt.",
       "type": {
         "tokens": "Ingångstokens",
         "llm": "AI-bedömning",
         "decision": "Beslutsmodell"
       },
       "hint": {
-        "tokens": "Mekanisk: räknar de uppskattade inmatningstokens mot de två trösklarna nedan. Omedelbar, gratis och alltid tillgänglig som en säker bas.",
-        "llm": "En AI-modell läser förfrågan och uppskattar dess komplexitet. Den kostar ett anrop per förfrågan, så välj en snabb och billig modell; lägg till reserver om den misslyckas.",
-        "decision": "En beslutsmodell (inte en chattmodell) klassificerar förfrågan. Billigare och snabbare än en chattmodell."
+        "tokens": "Jämför ingångstokens med tröskelvärdena. Gratis och alltid tillgänglig.",
+        "llm": "En AI-modell uppskattar komplexiteten: ett extra anrop per förfrågan.",
+        "decision": "En beslutsmodell klassificerar förfrågan: snabbare och billigare."
       },
       "timeout": "Vänta högst (ms)",
-      "combine": "En regel som misslyckas eller svarar för sent utelämnas: förfrågan misslyckas aldrig, och utan användbart svar används ingångstokensnivån.",
       "mode": "Avancerat läge: modellen föreslår värdena",
       "modeHint": {
         "tier": "Av: modellen väljer endast nivå, och de inställningar som tillämpas är de som är aktiverade nedan.",
@@ -3879,18 +3879,19 @@
       },
       "modeRange": "Max antal outputtokens mellan {{min}} och {{max}}.",
       "models": "Modeller (huvud och reserver)",
-      "timeoutHint": "Total tid denna regel får vänta. Den delas mellan huvudmodellen och reserverna."
+      "timeoutHint": "Total tid denna regel får vänta. Den delas mellan huvudmodellen och reserverna.",
+      "model": "Modell",
+      "reserves": "Reservmodeller"
     },
     "mediumFromOutputTokens": "Medel från (begärda outputtokens)",
     "highFromOutputTokens": "Hög från (begärda outputtokens)",
     "outputThresholdUnused": "Ej använd",
     "outputThresholdsHint": "Valfritt. De räknar de outputtokens som klienten begär (max tokens): den högre nivån mellan ingångs- och outputtrösklarna vinner. Lämna tomt för att endast räkna ingångstokens.",
-    "howTierOutput": "De outputtokens som klienten begär räknas också ({{rules}} outputtokens). Den högre av de två nivåerna används.",
     "valuesCombined": "Värden kombinerade från reglerna",
     "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream.",
     "apply": {
       "title": "Vad som ska tillämpas",
-      "intro": "Välj vilka inställningar routern ska sätta för varje anrop. Nivån som reglerna bestämmer (låg, medel eller hög) väljer värdet; inställningar som är avstängda påverkas inte.",
+      "intro": "Välj vad Router ställer in vid varje anrop; resten lämnas orört.",
       "setting": "Tillämpa {{setting}}",
       "override": "Ersätt värdet som skickats av klienten",
       "hint": {
@@ -3904,6 +3905,11 @@
       },
       "custom": "Denna konfiguration använder nivåspecifika värden som sattes innan denna version: {{list}}. Att spara från instrumentpanelen gör dem automatiska.",
       "makeAuto": "Automatisera"
+    },
+    "advanced": {
+      "thresholds": "Tokentrösklar",
+      "output": "Gräns för outputtokens",
+      "client": "Värden som klienten redan skickat"
     }
   },
   "privacy": {

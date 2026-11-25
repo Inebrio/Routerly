@@ -3760,8 +3760,8 @@
     "fromProfile": "Dari profil",
     "mediumFromTokens": "Sederhana dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
-    "thresholdsHint": "Token input dianggarkan di bawah ambang Sederhana adalah kerumitan Rendah; dari ambang Tinggi adalah kerumitan Tinggi. Biarkan kosong untuk nilai lalai (2000 dan 16000).",
-    "hardCapWarning": "Token output maksimum adalah had tegas: respons yang lebih panjang daripada had akan dipotong (finish_reason length / stop_reason max_tokens). Pada Anthropic ia juga mengehadkan thinking.",
+    "thresholdsHint": "Di bawah Sederhana: rendah. Dari Tinggi: tinggi. Dengan token output, tahap lebih tinggi menang. Kosong = lalai (2000 dan 16000).",
+    "hardCapWarning": "Had keras: jawapan yang lebih panjang dipotong.",
     "invalidMax": "Token output maksimum mesti nombor bulat antara {{min}} dan {{max}}.",
     "invalidThresholds": "Ambang Sederhana mesti lebih rendah daripada ambang Tinggi.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "terlalu perlahan",
         "skipped": "dilangkau"
       },
-      "attempts": "Model dicuba"
+      "attempts": "Model dicuba",
+      "inactive": {
+        "no_policy": "Konfigurasi panggilan dihidupkan tetapi tiada dasar diaktifkan: permintaan tidak diubah suai."
+      }
     },
     "editProfile": "Sunting profil",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "Model sandaran mesti berbeza antara satu sama lain dan daripada model utama."
     },
     "intro": {
-      "what": "Konfigurasi panggilan menentukan BAGAIMANA model terpilih dipanggil: Usaha, Token output maksimum dan Perincian, mengikut saiz anggaran setiap permintaan.",
-      "notPolicy": "Ia bukan polisi Routing (polisi memilih MANA model yang menjawab) dan ia bukan automatik: ia tidak melakukan apa-apa sehingga anda mengaktifkannya dan mengisi sekurang-kurangnya satu tetapan di bawah. Ia dimatikan secara lalai.",
-      "when": "Gunakan ia untuk memastikan permintaan pendek kekal murah dan pantas, dan memberi permintaan panjang atau yang menggunakan alat lebih ruang."
+      "what": "Menentukan BAGAIMANA model yang dipilih dipanggil: usaha, token output maksimum dan perincian, berdasarkan permintaan."
     },
-    "howTier": "Setiap permintaan diletakkan dalam tahap berdasarkan anggaran token inputnya: Rendah di bawah {{mediumFromTokens}}, Sederhana dari {{mediumFromTokens}} (atau sebarang permintaan dengan alat), Tinggi dari {{highFromTokens}}. Tetapan bagi tahap tersebut diterapkan pada panggilan.",
     "tierRange": {},
     "preview": {
       "title": "Pratonton",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} berada dalam mod lanjutan tetapi tiada tetapan digunakan: ia tiada apa untuk dicadangkan dan hanya memilih tahap.",
-      "values_single_cap": "{{policy}} berada dalam mod lanjutan, tetapi had keluaran mempunyai permulaan dan akhir yang sama ({{value}}): model tidak boleh mengubahnya."
+      "values_single_cap": "{{policy}} berada dalam mod lanjutan, tetapi had keluaran mempunyai permulaan dan akhir yang sama ({{value}}): model tidak boleh mengubahnya.",
+      "no_policy_enabled": "Tiada dasar diaktifkan: permintaan tidak diubah suai."
     },
     "evidence": "Untuk melihat bahawa ia berfungsi, buka panggilan di Penggunaan: butiran panggilan menunjukkan tahap, sumber (Router atau profil) dan tetapan yang diterapkan atau dilangkau, dan entri jejak \"router:call-config\" menunjukkan bagaimana tahap diputuskan.",
     "evidenceLink": "Buka panggilan Router ini di Penggunaan",
     "policies": {
       "title": "Polisi yang menentukan kerumitan",
-      "intro": "Seperti polisi Routing, ini membentuk senarai berurutan: yang pertama mempunyai berat paling besar, yang terakhir paling kecil. Semua polisi yang diaktifkan berjalan selari, kemudian jawapan mereka digabungkan dengan skor berwajaran yang sama yang digunakan oleh Routing.",
+      "intro": "Yang pertama paling berat. Dasar yang diaktifkan berjalan selari.",
       "type": {
         "tokens": "Token input",
         "llm": "Penilaian AI",
         "decision": "Model keputusan"
       },
       "hint": {
-        "tokens": "Mekanik: mengira anggaran token input terhadap dua ambang di bawah. Segera, percuma dan sentiasa tersedia sebagai asas selamat.",
-        "llm": "Model AI membaca permintaan dan menganggarkan kompleksitinya. Ia mengenakan satu panggilan setiap permintaan, jadi pilih model yang pantas dan murah; tambah sandaran sekiranya ia gagal.",
-        "decision": "Model keputusan (bukan model sembang) mengklasifikasikan permintaan. Lebih murah dan lebih pantas daripada model sembang."
+        "tokens": "Membandingkan token input dengan ambang. Percuma dan sentiasa tersedia.",
+        "llm": "Model AI menganggar kerumitan: satu panggilan tambahan bagi setiap permintaan.",
+        "decision": "Model keputusan mengklasifikasikan permintaan: lebih pantas dan murah."
       },
       "timeout": "Tunggu paling lama (ms)",
-      "combine": "Polisi yang gagal atau menjawab terlalu lambat dikeluarkan: permintaan tidak pernah gagal, dan tanpa jawapan yang boleh digunakan tahap token input digunakan.",
       "mode": "Mod lanjutan: model mencadangkan nilai",
       "modeHint": {
         "tier": "Mati: model hanya memilih tahap, dan tetapan yang dipakai ialah yang diaktifkan di bawah.",
@@ -3879,18 +3879,19 @@
       },
       "modeRange": "Token output maksimum antara {{min}} dan {{max}}.",
       "models": "Model (utama dan sandaran)",
-      "timeoutHint": "Jumlah masa peraturan ini boleh menunggu. Ia dikongsi antara model utama dan model sandaran."
+      "timeoutHint": "Jumlah masa peraturan ini boleh menunggu. Ia dikongsi antara model utama dan model sandaran.",
+      "model": "Model",
+      "reserves": "Model simpanan"
     },
     "mediumFromOutputTokens": "Sederhana dari (token output yang diminta)",
     "highFromOutputTokens": "Tinggi dari (token output yang diminta)",
     "outputThresholdUnused": "Tidak digunakan",
     "outputThresholdsHint": "Pilihan. Ia mengira token output yang diminta oleh klien (maks token): tahap yang lebih tinggi antara input dan output menang. Biarkan kosong untuk mengira hanya token input.",
-    "howTierOutput": "Token output yang diminta oleh klien juga dikira ({{rules}} token output). Tahap yang lebih tinggi antara kedua-duanya digunakan.",
     "valuesCombined": "nilai digabungkan daripada polisi",
     "hint": "Biarkan penghala menetapkan usaha, token output maksima dan keterperincian bagi setiap permintaan, berdasarkan anggaran kerumitannya. Dimatikan secara lalai: apabila mati, panggilan huluan tidak diubah.",
     "apply": {
       "title": "Yang hendak dipakai",
-      "intro": "Pilih tetapan yang router tetapkan pada setiap panggilan. Tahap yang diputuskan oleh peraturan (rendah, sederhana atau tinggi) menentukan nilai; tetapan yang dimatikan tidak disentuh.",
+      "intro": "Pilih apa yang ditetapkan router pada setiap panggilan; selebihnya tidak diubah.",
       "setting": "Gunakan {{setting}}",
       "override": "Gantikan nilai yang dihantar oleh klien",
       "hint": {
@@ -3904,6 +3905,11 @@
       },
       "custom": "Konfigurasi ini menggunakan nilai per-tahap yang ditetapkan sebelum versi ini: {{list}}. Menyimpan dari papan pemuka akan menjadikannya automatik.",
       "makeAuto": "Jadikan automatik"
+    },
+    "advanced": {
+      "thresholds": "Ambang token",
+      "output": "Had token output",
+      "client": "Nilai yang telah dihantar oleh klien"
     }
   },
   "privacy": {

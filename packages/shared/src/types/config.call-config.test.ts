@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { validateCallConfig, callSettingSupport } from './config.js';
 import type { CallConfig, ModelConfig } from './config.js';
 
-const cfg = (extra: Partial<CallConfig> = {}): CallConfig => ({ enabled: true, tiers: {}, ...extra });
+const cfg = (extra: Partial<CallConfig> = {}): CallConfig => ({ enabled: true, tiers: {}, policies: [{ type: 'tokens', enabled: true }], ...extra });
 
 describe('validateCallConfig', () => {
   it('accepts undefined, empty and defaults', () => {
@@ -46,7 +46,23 @@ describe('callSettingSupport', () => {
   });
 });
 
-import { callTierFor, callConfigWarnings } from './config.js';
+import { callTierFor, callConfigWarnings, callConfigInactiveReason, effectiveCallPolicies } from './config.js';
+describe('no policy on by default (ROUT-306)', () => {
+  it('absent policies = none', () => {
+    expect(effectiveCallPolicies({})).toEqual([]);
+  });
+  it('callConfigInactiveReason: off, no_policy, null', () => {
+    expect(callConfigInactiveReason(undefined)).toBe('off');
+    expect(callConfigInactiveReason({ enabled: false, policies: [{ type: 'tokens', enabled: true }] })).toBe('off');
+    expect(callConfigInactiveReason({ enabled: true })).toBe('no_policy');
+    expect(callConfigInactiveReason({ enabled: true, policies: [{ type: 'tokens', enabled: false }] })).toBe('no_policy');
+    expect(callConfigInactiveReason({ enabled: true, policies: [{ type: 'tokens', enabled: true }] })).toBeNull();
+  });
+  it('warns no_policy_enabled only when on without a policy', () => {
+    expect(callConfigWarnings({ enabled: true, tiers: {} }).map(w => w.code)).toEqual(['no_policy_enabled']);
+    expect(callConfigWarnings({ enabled: false, tiers: {} })).toEqual([]);
+  });
+});
 describe('callTierFor', () => {
   it('uses the thresholds (defaults 2000/16000) and tools force at least medium', () => {
     expect(callTierFor(1999, false, {})).toBe('low');

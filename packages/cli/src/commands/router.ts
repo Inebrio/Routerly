@@ -6,7 +6,7 @@ import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpt
 import type { RankingDecisionConfig } from '@routerly/shared';
 import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
-import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
+import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
@@ -1448,13 +1448,14 @@ Examples:
     .requiredOption('--tokens <n>', 'Estimated input tokens of the example request')
     .option('--output-tokens <n>', 'Output tokens the example request asks for (max_tokens); counts only with output thresholds')
     .option('--tools', 'The example request carries tools (at least medium)')
+    .option('--json', 'Output { tier, applied, reason } as JSON (reason: off | no_policy | null)')
     .addHelpText('after', `
 Examples:
   routerly router call-config preview my-api --tokens 500
   routerly router call-config preview my-api --tokens 3000 --tools
   routerly router call-config preview my-api --tokens 100 --output-tokens 20000
 `)
-    .action(async (nameOrId: string, opts: { tokens: string; outputTokens?: string; tools?: boolean }) => {
+    .action(async (nameOrId: string, opts: { tokens: string; outputTokens?: string; tools?: boolean; json?: boolean }) => {
       try {
         const tokens = Number(opts.tokens);
         if (!Number.isInteger(tokens) || tokens < 0) throw new Error('--tokens must be an integer of 0 or more');
@@ -1466,6 +1467,10 @@ Examples:
           const profiles = await api<Profile[]>('GET', '/api/profiles?kind=routing');
           const profile = profiles.find(p => p.id === router.routingProfileId);
           if (profile?.kind === 'routing') callConfig = profile.callConfig;
+        }
+        if (opts.json) {
+          console.log(JSON.stringify(callConfig ? previewCallConfig(callConfig, tokens, opts.tools === true, outputTokens) : { reason: 'off', tier: null, applied: null }, null, 2));
+          return;
         }
         console.log(callConfig ? previewCallConfigText(callConfig, tokens, opts.tools === true, outputTokens) : 'Call configuration is not configured: nothing is changed on the call.');
       } catch (err) {
@@ -1483,7 +1488,7 @@ Examples:
     .option('--verbosity <level>', 'Verbosity for --tier: low, medium, high or unset')
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
-    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[>reserve...][@ms], decision=<model>[>reserve...][@ms]; "-" before a name switches it off; "default" = tokens only')
+    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[>reserve...][@ms], decision=<model>[>reserve...][@ms]; "-" before a name switches it off; "none" = no policy')
     .option('--policy-mode <list>', 'Mode of the model policies: llm=values,decision=tier (values = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; tier = default)')
     .option('--medium-from-output-tokens <n|none>', 'Output tokens requested by the client (max_tokens) from which the tier is at least medium; none = not used')
     .option('--high-from-output-tokens <n|none>', 'Output tokens requested by the client from which the tier is high; none = not used')
@@ -1491,6 +1496,8 @@ Examples:
     .option('--json', 'Output the saved router as JSON')
     .addHelpText('after', `
 Examples:
+  routerly router call-config set my-api --policies tokens          # turn the mechanical policy on
+  routerly router call-config set my-api --policies none
   routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
   routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserve after ">", tried in order
   routerly router call-config set my-api --policy-mode llm=values
@@ -1553,10 +1560,11 @@ Examples:
           if (Object.keys(next).length) cc.thresholds = next; else delete cc.thresholds;
         }
         if (opts.policies) {
-          const policies = parseCallPolicies(opts.policies);
-          if (policies) cc.policies = policies; else delete cc.policies;
+          cc.policies = parseCallPolicies(opts.policies);
         }
         if (opts.policyMode) cc.policies = applyPolicyModes(cc, opts.policyMode);
+        // An enabled config must list its policies (no default any more, the API answers 400 otherwise): keep the meaning, none on.
+        if (cc.enabled && cc.policies === undefined) cc.policies = [];
 
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));

@@ -1237,6 +1237,12 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(screen.getByText(/2000 \/ 16000/)).toBeTruthy();
   });
 
+  it('enabled with no policy on (ROUT-306): says so, no tier, request not modified', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:call-config', panel: 'router-response', details: { inactive: 'no_policy', source: 'router' } }} />);
+    expect(screen.getByTestId('call-config-trace-inactive')).toHaveTextContent('Call configuration is on but no policy is enabled: request not modified.');
+    expect(screen.queryByTestId('call-config-trace-desired')).toBeNull();
+  });
+
   it('values mode: proposal column, adjustments, combined values and the warning, always visible (ROUT-841 v3, L10)', () => {
     const { container } = render(
       <TraceEntryRenderer entry={{

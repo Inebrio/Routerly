@@ -1434,31 +1434,15 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .select-clear { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; padding: 2px; margin-inline-start: 4px; color: var(--text-muted); cursor: pointer; border-radius: 4px; }
 .select-clear:hover, .select-clear:focus-visible { color: var(--text-primary); background: var(--surface-active); }
 
-.call-config-panel { background: var(--surface-active); border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
 .call-config-off { font-size: 0.82rem; color: var(--text-muted); padding: 10px 14px; background: var(--surface-active); border: 1px dashed var(--border); border-radius: 8px; }
-.call-config-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.call-config-tier { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-surface); min-width: 0; }
-.call-config-tier-title { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
-.call-config-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.call-config-field > .form-label { font-size: 0.75rem; margin: 0; }
-.call-config-policies { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.call-config-policy { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--bg-surface); }
-.call-config-policy-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.call-config-policy-order { display: inline-flex; gap: 2px; }
-.call-config-policy-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .call-config-thresholds { display: flex; flex-wrap: wrap; gap: 12px; }
-.call-config-policy-mode { grid-column: 1 / -1; }
 .call-config-thresholds > div { width: 170px; max-width: 100%; }
-.call-config-note { font-size: 0.75rem; color: var(--text-muted); margin: 0; line-height: 1.45; }
+.call-config-note { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 12px; line-height: 1.45; }
 .call-config-warning { font-size: 0.78rem; color: var(--warning-text); background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: 6px; padding: 8px 12px; line-height: 1.45; }
-.call-config-intro { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0 0 12px; }
-.call-config-intro p { margin: 0 0 6px; }
 .call-config-preview-inputs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .call-config-preview-inputs .form-input { width: 120px; }
 .call-config-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
 .call-config-heading > .form-label { margin: 0; }
-.call-config-note { margin: 4px 0 12px; }
-.call-config-panel .call-config-note { margin: 6px 0 0; }
 
 /* ── SortableList (shared ordered list: drag handle + keyboard move buttons) ── */
 .sortable-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }

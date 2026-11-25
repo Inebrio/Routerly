@@ -3760,8 +3760,8 @@
     "fromProfile": "Do perfil",
     "mediumFromTokens": "Média a partir de (tokens de entrada)",
     "highFromTokens": "Alta a partir de (tokens de entrada)",
-    "thresholdsHint": "Tokens de entrada estimados abaixo do limite Média são considerados de complexidade Baixa; a partir do limite Alta são considerados de complexidade Alta. Deixe vazio para os padrões (2000 e 16000).",
-    "hardCapWarning": "Máx. de tokens de saída é um limite rígido: respostas mais longas que o limite são cortadas (finish_reason length / stop_reason max_tokens). No Anthropic, também limita thinking.",
+    "thresholdsHint": "Abaixo de Média: baixa. A partir de Alta: alta. Com tokens de saída, vence o nível mais alto. Vazio = padrões (2000 e 16000).",
+    "hardCapWarning": "Limite rígido: respostas mais longas são cortadas.",
     "invalidMax": "Máx. de tokens de saída deve ser um inteiro entre {{min}} e {{max}}.",
     "invalidThresholds": "O limite Média deve ser menor que o limite Alta.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "muito lento",
         "skipped": "ignorado"
       },
-      "attempts": "Modelos testados"
+      "attempts": "Modelos testados",
+      "inactive": {
+        "no_policy": "A configuração da chamada está ativada, mas nenhuma política está ativa: requisição não modificada."
+      }
     },
     "editProfile": "Editar perfil",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "Os modelos de reserva devem ser diferentes entre si e do modelo principal."
     },
     "intro": {
-      "what": "Configuração da chamada decide COMO o modelo escolhido é chamado: Esforço, Máx. de tokens de saída e Verbosidade, de acordo com o tamanho estimado de cada requisição.",
-      "notPolicy": "Não é uma política de roteamento (as políticas escolhem QUAL modelo responde) e não é automático: não faz nada até você habilitá‑lo e preencher pelo menos uma configuração abaixo. Está desativado por padrão.",
-      "when": "Use‑o para manter requisições curtas econômicas e rápidas, e para dar mais espaço a requisições longas ou que usam ferramentas."
+      "what": "Decide COMO o modelo escolhido é chamado: esforço, máx. de tokens de saída e verbosidade, de acordo com a requisição."
     },
-    "howTier": "Cada requisição é colocada em um nível a partir da estimativa de tokens de entrada: Baixa abaixo de {{mediumFromTokens}}, Média a partir de {{mediumFromTokens}} (ou qualquer requisição com ferramentas), Alta a partir de {{highFromTokens}}. As configurações desse nível são aplicadas à chamada.",
     "tierRange": {},
     "preview": {
       "title": "Visualização",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} está em modo avançado, mas nenhuma configuração foi aplicada: não há nada a propor e ele apenas escolhe o nível.",
-      "values_single_cap": "{{policy}} está em modo avançado, mas o limite de saída tem o mesmo início e fim ({{value}}): o modelo não pode mudá-lo."
+      "values_single_cap": "{{policy}} está em modo avançado, mas o limite de saída tem o mesmo início e fim ({{value}}): o modelo não pode mudá-lo.",
+      "no_policy_enabled": "Nenhuma política ativa: a requisição não é modificada."
     },
     "evidence": "Para ver que funciona, abra as chamadas em Uso: o detalhe da chamada mostra o nível, a fonte (Router ou perfil) e as configurações aplicadas ou ignoradas, e a entrada de rastreio \"router:call-config\" mostra como o nível foi decidido.",
     "evidenceLink": "Abra as chamadas deste Router em Uso",
     "policies": {
       "title": "Políticas que decidem a complexidade",
-      "intro": "Como as políticas de roteamento, estas formam uma lista ordenada: a primeira tem mais peso, a última menos. Todas as habilitadas rodam em paralelo e então suas respostas são combinadas com a mesma pontuação ponderada que o roteamento usa.",
+      "intro": "A primeira pesa mais. As políticas ativas rodam em paralelo.",
       "type": {
         "tokens": "Tokens de entrada",
         "llm": "Avaliação por IA",
         "decision": "Modelo de decisão"
       },
       "hint": {
-        "tokens": "Mecânico: conta os tokens de entrada estimados em relação aos dois limiares abaixo. Instantâneo, gratuito e sempre disponível como base segura.",
-        "llm": "Um modelo de IA lê a solicitação e estima sua complexidade. Custa uma chamada por requisição, então escolha um modelo rápido e barato; adicione reservas caso ele falhe.",
-        "decision": "Um modelo de decisão (não um modelo de chat) classifica a requisição. Mais barato e mais rápido que um modelo de chat."
+        "tokens": "Compara os tokens de entrada com os limites. Gratuita e sempre disponível.",
+        "llm": "Um modelo de IA estima a complexidade: uma chamada extra por requisição.",
+        "decision": "Um modelo de decisão classifica a requisição: mais rápido e barato."
       },
       "timeout": "Aguardar no máximo (ms)",
-      "combine": "Uma política que falha ou responde com atraso é desconsiderada: a requisição nunca é abortada, e sem resposta utilizável é usado o nível de tokens de entrada.",
       "mode": "Modo avançado: o modelo propõe os valores",
       "modeHint": {
         "tier": "Desligado: o modelo apenas escolhe o nível, e as configurações aplicadas são as que estiverem ativadas abaixo.",
@@ -3879,18 +3879,19 @@
       },
       "modeRange": "Máx. de tokens de saída entre {{min}} e {{max}}.",
       "models": "Modelos (principal e reservas)",
-      "timeoutHint": "Tempo total que esta regra pode aguardar. É compartilhado entre o modelo principal e as reservas."
+      "timeoutHint": "Tempo total que esta regra pode aguardar. É compartilhado entre o modelo principal e as reservas.",
+      "model": "Modelo",
+      "reserves": "Modelos reserva"
     },
     "mediumFromOutputTokens": "Média a partir de (tokens de saída solicitados)",
     "highFromOutputTokens": "Alta a partir de (tokens de saída solicitados)",
     "outputThresholdUnused": "Não usado",
     "outputThresholdsHint": "Opcional. Eles contam os tokens de saída que o cliente solicita (máx. tokens): vence o nível mais alto entre entrada e saída. Deixe vazio para contar apenas os tokens de entrada.",
-    "howTierOutput": "Os tokens de saída que o cliente solicita também contam ({{rules}} tokens de saída). É utilizado o nível mais alto entre os dois.",
     "valuesCombined": "valores combinados pelas políticas",
     "hint": "Deixe o router definir esforço, máximo de tokens de saída e verbosidade de cada requisição, com base na complexidade estimada. Desativada por padrão: desligada, a chamada ao provedor não muda.",
     "apply": {
       "title": "O que aplicar",
-      "intro": "Escolha quais configurações o Router aplica em cada chamada. O nível decidido pelas regras (baixo, médio ou alto) seleciona o valor; configurações desativadas não são alteradas.",
+      "intro": "Escolha o que o router define em cada chamada; o resto não é alterado.",
       "setting": "Aplicar {{setting}}",
       "override": "Substituir o valor enviado pelo cliente",
       "hint": {
@@ -3904,6 +3905,11 @@
       },
       "custom": "Esta configuração usa valores por nível definidos antes desta versão: {{list}}. Salvar pelo painel os torna automáticos.",
       "makeAuto": "Tornar automático"
+    },
+    "advanced": {
+      "thresholds": "Limites de tokens",
+      "output": "Limite de tokens de saída",
+      "client": "Valores já enviados pelo cliente"
     }
   },
   "privacy": {

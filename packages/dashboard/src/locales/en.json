@@ -3760,8 +3760,8 @@
     "fromProfile": "From profile",
     "mediumFromTokens": "Medium from (input tokens)",
     "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason length / stop_reason max_tokens). On Anthropic it also caps thinking.",
+    "thresholdsHint": "Below Medium: low. From High: high. With output tokens the higher level wins. Empty = defaults (2000 and 16000).",
+    "hardCapWarning": "Hard limit: longer answers are cut off.",
     "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
     "invalidThresholds": "The medium threshold must be lower than the high threshold.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "too slow",
         "skipped": "skipped"
       },
-      "attempts": "Models tried"
+      "attempts": "Models tried",
+      "inactive": {
+        "no_policy": "Call configuration is on but no policy is enabled: request not modified."
+      }
     },
     "editProfile": "Edit profile",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "Reserve models must be different from each other and from the main model."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Decides HOW the chosen model is called: effort, max output tokens and verbosity, based on the request."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
     "tierRange": {},
     "preview": {
       "title": "Preview",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} is in advanced mode but no setting is applied: it has nothing to propose and only chooses the level.",
-      "values_single_cap": "{{policy}} is in advanced mode, but the output cap has the same start and end ({{value}}): the model cannot change it."
+      "values_single_cap": "{{policy}} is in advanced mode, but the output cap has the same start and end ({{value}}): the model cannot change it.",
+      "no_policy_enabled": "No policy is enabled: the request is not modified."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
     "evidenceLink": "Open this router's calls in Usage",
     "policies": {
       "title": "Policies that decide the complexity",
-      "intro": "Like the routing policies, these form an ordered list: the first one weighs most, the last one least. All the enabled ones run in parallel, then their answers are combined with the same weighted scoring the routing uses.",
+      "intro": "The first weighs most. Enabled policies run in parallel.",
       "type": {
         "tokens": "Input tokens",
         "llm": "AI assessment",
         "decision": "Decision model"
       },
       "hint": {
-        "tokens": "Mechanical: counts the estimated input tokens against the two thresholds below. Instant, free and always available as the safe base.",
-        "llm": "An AI model reads the request and estimates its complexity. It costs one call per request, so pick a fast, inexpensive model; add reserves in case it fails.",
-        "decision": "A decision model (not a chat model) classifies the request. Cheaper and faster than a chat model."
+        "tokens": "Compares input tokens with the thresholds. Free and always available.",
+        "llm": "An AI model estimates the complexity: one extra call per request.",
+        "decision": "A decision model classifies the request: faster and cheaper."
       },
       "timeout": "Wait at most (ms)",
-      "combine": "A policy that fails or answers too late is left out: the request is never failed, and with no usable answer the input-token tier is used.",
       "mode": "Advanced mode: the model proposes the values",
       "modeHint": {
         "tier": "Off: the model only chooses the level, and the settings applied are the ones switched on below.",
@@ -3879,17 +3879,18 @@
       },
       "modeRange": "Max output tokens between {{min}} and {{max}}.",
       "models": "Models (main and reserves)",
-      "timeoutHint": "Total time this rule may wait. It is shared between the main model and the reserves."
+      "timeoutHint": "Total time this rule may wait. It is shared between the main model and the reserves.",
+      "model": "Model",
+      "reserves": "Reserve models"
     },
     "mediumFromOutputTokens": "Medium from (output tokens requested)",
     "highFromOutputTokens": "High from (output tokens requested)",
     "outputThresholdUnused": "Not used",
     "outputThresholdsHint": "Optional. They count the output tokens the client asks for (max tokens): the higher tier between input and output wins. Leave empty to count only the input tokens.",
-    "howTierOutput": "The output tokens the client asks for count too ({{rules}} output tokens). The higher of the two tiers is used.",
     "valuesCombined": "values combined from the policies",
     "apply": {
       "title": "What to apply",
-      "intro": "Choose which settings the router sets on each call. The level the rules decide (low, medium or high) picks the value; settings left off are not touched.",
+      "intro": "Choose what the router sets on each call; the rest is left untouched.",
       "setting": "Apply {{setting}}",
       "override": "Replace the value sent by the client",
       "hint": {
@@ -3903,6 +3904,11 @@
       },
       "custom": "This configuration uses per-level values set before this version: {{list}}. Saving from the dashboard makes them automatic.",
       "makeAuto": "Make automatic"
+    },
+    "advanced": {
+      "thresholds": "Token thresholds",
+      "output": "Output token limit",
+      "client": "Values already sent by the client"
     }
   },
   "privacy": {

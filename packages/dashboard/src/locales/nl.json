@@ -3760,8 +3760,8 @@
     "fromProfile": "Van profiel",
     "mediumFromTokens": "Gemiddeld vanaf (invoertokens)",
     "highFromTokens": "Hoog vanaf (invoertokens)",
-    "thresholdsHint": "Geschatte invoertokens onder de Gemiddeld-drempel zijn lage complexiteit; vanaf de Hoog-drempel zijn ze hoog. Laat leeg voor de standaardwaarden (2000 en 16000).",
-    "hardCapWarning": "Max. uitvoer tokens is een harde limiet: antwoorden die langer zijn dan de limiet worden afgekapt (finish_reason length / stop_reason max_tokens). Bij Anthropic beperkt het ook thinking.",
+    "thresholdsHint": "Onder Gemiddeld: laag. Vanaf Hoog: hoog. Bij uitvoertokens wint het hoogste niveau. Leeg = standaardwaarden (2000 en 16000).",
+    "hardCapWarning": "Harde limiet: langere antwoorden worden afgekapt.",
     "invalidMax": "Max. uitvoer tokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
     "invalidThresholds": "De Gemiddeld-drempel moet lager zijn dan de Hoog-drempel.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "te traag",
         "skipped": "overgeslagen"
       },
-      "attempts": "Geprobeerde modellen"
+      "attempts": "Geprobeerde modellen",
+      "inactive": {
+        "no_policy": "Oproepconfiguratie staat aan maar er is geen beleid ingeschakeld: verzoek niet gewijzigd."
+      }
     },
     "editProfile": "Profiel bewerken",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "Reservemodellen moeten verschillend zijn van elkaar en van het hoofdmodel."
     },
     "intro": {
-      "what": "Oproepconfiguratie bepaalt HOE het gekozen model wordt aangeroepen: Inspanning, Max. uitvoer tokens en Detailniveau, afhankelijk van de geschatte omvang van elk verzoek.",
-      "notPolicy": "Het is geen routeringsbeleid (beleid bepaalt WELK model antwoordt) en het is niet automatisch: het doet niets totdat u het inschakelt en ten minste één instelling hieronder invult. Standaard staat het uit.",
-      "when": "Gebruik het om korte verzoeken goedkoop en snel te houden, en lange verzoeken of verzoeken die hulpmiddelen gebruiken meer ruimte te geven."
+      "what": "Bepaalt HOE het gekozen model wordt aangeroepen: inspanning, max. uitvoer tokens en detailniveau, op basis van het verzoek."
     },
-    "howTier": "Elk verzoek wordt ingedeeld in een niveau op basis van de geschatte invoertokens: Laag onder {{mediumFromTokens}}, Gemiddeld vanaf {{mediumFromTokens}} (of elk verzoek met hulpmiddelen), Hoog vanaf {{highFromTokens}}. De instellingen van dat niveau worden op de oproep toegepast.",
     "tierRange": {},
     "preview": {
       "title": "Voorvertoning",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} staat in geavanceerde modus maar er is geen instelling toegepast: er is niets om voor te stellen en alleen het niveau wordt gekozen.",
-      "values_single_cap": "{{policy}} staat in geavanceerde modus, maar de uitvoerlimiet heeft dezelfde begin- en eindwaarde ({{value}}): het model kan deze niet aanpassen."
+      "values_single_cap": "{{policy}} staat in geavanceerde modus, maar de uitvoerlimiet heeft dezelfde begin- en eindwaarde ({{value}}): het model kan deze niet aanpassen.",
+      "no_policy_enabled": "Geen beleid ingeschakeld: het verzoek wordt niet gewijzigd."
     },
     "evidence": "Om te zien dat het werkt, open de oproepen in Gebruik: de oproepdetails tonen het niveau, de bron (Router of profiel) en de instellingen die toegepast of overgeslagen zijn, en de trace-invoer \"router:call-config\" toont hoe het niveau is bepaald.",
     "evidenceLink": "Open de oproepen van deze Router in Gebruik",
     "policies": {
       "title": "Beleid dat de complexiteit bepaalt",
-      "intro": "Net als het routeringsbeleid vormen deze een geordende lijst: de eerste weegt het zwaarst, de laatste het minst. Al het ingeschakelde beleid wordt parallel uitgevoerd; daarna worden hun antwoorden gecombineerd met dezelfde gewogen score die de routering gebruikt.",
+      "intro": "De eerste weegt het zwaarst. Ingeschakelde beleidsregels draaien parallel.",
       "type": {
         "tokens": "Invoertokens",
         "llm": "AI-beoordeling",
         "decision": "Beslissingsmodel"
       },
       "hint": {
-        "tokens": "Mechanisch: telt de geschatte input-tokens tegen de twee onderstaande drempels. Direct, gratis en altijd beschikbaar als veilige basis.",
-        "llm": "Een AI-model leest het verzoek en schat de complexiteit. Het kost één oproep per verzoek; kies daarom een snel, goedkoop model en voeg reservemodellen toe voor het geval het faalt.",
-        "decision": "Een beslissingsmodel (geen chatmodel) classificeert het verzoek. Goedkoper en sneller dan een chatmodel."
+        "tokens": "Vergelijkt invoertokens met de drempels. Gratis en altijd beschikbaar.",
+        "llm": "Een AI-model schat de complexiteit: één extra aanroep per verzoek.",
+        "decision": "Een beslissingsmodel classificeert het verzoek: sneller en goedkoper."
       },
       "timeout": "Wacht maximaal (ms)",
-      "combine": "Een beleid dat faalt of te laat antwoordt wordt weggelaten: het verzoek wordt nooit geweigerd, en zonder bruikbaar antwoord wordt het niveau op basis van invoertokens gebruikt.",
       "mode": "Geavanceerde modus: het model doet voorstellen voor de waarden",
       "modeHint": {
         "tier": "Uit: het model kiest alleen het niveau; de toegepaste instellingen zijn degene die hieronder zijn ingeschakeld.",
@@ -3879,18 +3879,19 @@
       },
       "modeRange": "Max. uitvoer tokens tussen {{min}} en {{max}}.",
       "models": "Modellen (hoofd en reserves)",
-      "timeoutHint": "Totale tijd dat deze regel mag wachten. Deze wordt gedeeld tussen het hoofdmodel en de reserves."
+      "timeoutHint": "Totale tijd dat deze regel mag wachten. Deze wordt gedeeld tussen het hoofdmodel en de reserves.",
+      "model": "Model",
+      "reserves": "Reservemodellen"
     },
     "mediumFromOutputTokens": "Gemiddeld vanaf (aangevraagde uitvoertokens)",
     "highFromOutputTokens": "Hoog vanaf (aangevraagde uitvoertokens)",
     "outputThresholdUnused": "Niet gebruikt",
     "outputThresholdsHint": "Optioneel. Ze tellen de uitvoertokens die de client vraagt (max. uitvoer tokens): het hogere niveau tussen invoer en uitvoer wint. Laat leeg om alleen de invoertokens te tellen.",
-    "howTierOutput": "De uitvoertokens die de client vraagt tellen ook mee ({{rules}} uitvoertokens). Het hogere van de twee niveaus wordt gebruikt.",
     "valuesCombined": "waarden gecombineerd uit beleid",
     "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd.",
     "apply": {
       "title": "Wat toepassen",
-      "intro": "Kies welke instellingen de router bij elke oproep instelt. Het niveau dat de regels bepalen (laag, gemiddeld of hoog) bepaalt de waarde; uitgeschakelde instellingen worden niet aangepast.",
+      "intro": "Kies wat de Router bij elke aanroep instelt; de rest blijft ongewijzigd.",
       "setting": "Pas {{setting}} toe",
       "override": "Vervang de door de client verzonden waarde",
       "hint": {
@@ -3904,6 +3905,11 @@
       },
       "custom": "Deze configuratie gebruikt per-niveauwaarden die vóór deze versie zijn ingesteld: {{list}}. Opslaan via het dashboard maakt ze automatisch.",
       "makeAuto": "Automatisch maken"
+    },
+    "advanced": {
+      "thresholds": "Tokendrempels",
+      "output": "Limiet uitvoertokens",
+      "client": "Waarden die de client al heeft verzonden"
     }
   },
   "privacy": {

@@ -27,11 +27,11 @@ const run = (policies: CallPolicy[] | undefined, over: Partial<CallPolicyDeps> =
   decideCallConfig(short, cfg(policies), 'router', { router, deps: deps(over) });
 
 describe('call-config policies', () => {
-  it('without policies behaves exactly as the mechanical tier', async () => {
+  it('without policies (none on by default) the decision falls back to the mechanical tier', async () => {
     const d = await run(undefined);
     expect(d.tier).toBe('low');
     expect(d.desired).toEqual(tiers.low);
-    expect(d.fallback).toBeUndefined();
+    expect(d.fallback).toBe(true);
   });
 
   it('the llm policy lifts a short but hard request when it is listed first', async () => {

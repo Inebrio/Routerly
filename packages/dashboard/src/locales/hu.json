@@ -3760,8 +3760,8 @@
     "fromProfile": "Profilból",
     "mediumFromTokens": "Közepes innen (bemeneti tokenek)",
     "highFromTokens": "Magas innen (bemeneti tokenek)",
-    "thresholdsHint": "A becsült bemeneti tokenek a közepes küszöb alatt alacsony összetettségűnek számítanak; a magas küszöbtől magasnak. Hagyja üresen az alapértelmezett értékekhez (2000 és 16000).",
-    "hardCapWarning": "A Maximális kimeneti tokenek kemény korlát: a korlátnál hosszabb válaszok le lesznek vágva (finish_reason length / stop_reason max_tokens). Az Anthropicnál ez a thinking-et is korlátozza.",
+    "thresholdsHint": "Közepes alatt: alacsony. Magastól: magas. Kimeneti tokeneknél a magasabb szint nyer. Üres = alapértékek (2000 és 16000).",
+    "hardCapWarning": "Kemény korlát: a hosszabb válaszok csonkolódnak.",
     "invalidMax": "A Maximális kimeneti tokenek értéke egész szám kell legyen {{min}} és {{max}} között.",
     "invalidThresholds": "A közepes küszöbnek kisebbnek kell lennie, mint a magas küszöb.",
     "tier": {
@@ -3820,7 +3820,10 @@
         "timeout": "túl lassú",
         "skipped": "kihagyva"
       },
-      "attempts": "Próbált modellek"
+      "attempts": "Próbált modellek",
+      "inactive": {
+        "no_policy": "A hívás konfiguráció be van kapcsolva, de nincs engedélyezett szabályzat: a kérés nem módosult."
+      }
     },
     "editProfile": "Profil szerkesztése",
     "error": {
@@ -3833,11 +3836,8 @@
       "invalid_policy_fallback": "A tartalék modelleknek különbözőnek kell lenniük egymástól és a fő modelltől."
     },
     "intro": {
-      "what": "A hívás konfiguráció eldönti, HOGYAN hívják meg a kiválasztott modellt: Erőfeszítés, Maximális kimeneti tokenek és Részletesség a kérés becsült mérete szerint.",
-      "notPolicy": "Ez nem egy útválasztási irányelv (az irányelvek döntik el, MELYIK modell válaszol) és nem automatikus: nem csinál semmit, amíg be nem kapcsolja és legalább egy beállítást meg nem ad a lentiek közül. Alapértelmezésben ki van kapcsolva.",
-      "when": "Használja rövid kérések olcsón és gyorsan tartására, valamint hogy a hosszú vagy eszközöket használó kéréseknek több helyet biztosítson."
+      "what": "Azt dönti el, HOGYAN hívja a rendszer a kiválasztott modellt: erőfeszítés, maximális kimeneti tokenek és részletesség, a kérés alapján."
     },
-    "howTier": "Minden kérés egy szintbe kerül a becsült bemeneti tokenek alapján: Alacsony a {{mediumFromTokens}} alatt, Közepes a {{mediumFromTokens}}-től (vagy bármely eszközt használó kérés), Magas a {{highFromTokens}}-től. Az adott szint beállításai kerülnek alkalmazásra a hívásnál.",
     "tierRange": {},
     "preview": {
       "title": "Előnézet",
@@ -3853,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} fejlett módban van, de nincs alkalmazott beállítás: nincs mit javasolnia, csak a szintet választja.",
-      "values_single_cap": "{{policy}} fejlett módban van, de a kimeneti korlát kezdete és vége megegyezik ({{value}}): a modell nem tudja megváltoztatni."
+      "values_single_cap": "{{policy}} fejlett módban van, de a kimeneti korlát kezdete és vége megegyezik ({{value}}): a modell nem tudja megváltoztatni.",
+      "no_policy_enabled": "Nincs engedélyezett szabályzat: a kérés nem módosul."
     },
     "evidence": "Annak megtekintéséhez, hogy működik, nyissa meg a hívásokat a Használatban: a hívás részlete megmutatja a szintet, a forrást (Router vagy profil) és az alkalmazott vagy kihagyott beállításokat, és a nyomkövetési bejegyzés \"router:call-config\" megmutatja, hogyan döntötték el a szintet.",
     "evidenceLink": "Nyissa meg ennek a Routernek a hívásait a Használatban",
     "policies": {
       "title": "Az összetettséget meghatározó irányelvek",
-      "intro": "Az útválasztási irányelvekhez hasonlóan ezek is rendezett listát alkotnak: az elsőnek van a legnagyobb súlya, az utolsónak a legkisebb. Minden engedélyezett párhuzamosan fut, majd válaszaikat az útválasztásnál használt súlyozott pontozással egyesítik.",
+      "intro": "Az első számít a legtöbbet. Az engedélyezett szabályzatok párhuzamosan futnak.",
       "type": {
         "tokens": "Bemeneti tokenek",
         "llm": "AI-értékelés",
         "decision": "Döntési modell"
       },
       "hint": {
-        "tokens": "Mechanikus: a becsült bemeneti tokeneket a két alábbi küszöbértékhez méri. Azonnali, ingyenes és mindig elérhető biztonsági alapként.",
-        "llm": "Egy AI modell elolvassa a kérést és megbecsüli a bonyolultságát. Ez kérésenként egy hívásba kerül, ezért válassz gyors, olcsó modellt; adj hozzá tartalékokat, ha hibázna.",
-        "decision": "Egy döntési modell (nem csevegő modell) osztályozza a kérést. Olcsóbb és gyorsabb, mint a csevegő modell."
+        "tokens": "Összehasonlítja a bemeneti tokeneket a küszöbökkel. Ingyenes és mindig elérhető.",
+        "llm": "Egy AI-modell megbecsüli a bonyolultságot: kérésenként egy extra hívás.",
+        "decision": "Egy döntési modell osztályozza a kérést: gyorsabb és olcsóbb."
       },
       "timeout": "Maximum várakozás (ms)",
-      "combine": "Egy olyan irányelv, amely hibázik vagy túl későn válaszol, ki lesz hagyva: a kérés soha nem lesz sikertelen, és ha nincs használható válasz, a bemeneti-token szerinti szintet használjuk.",
       "mode": "Haladó mód: a modell javasolja az értékeket",
       "modeHint": {
         "tier": "Kikapcsolva: a modell csak a szintet választja; az alkalmazott beállítások azok, amelyeket alul kapcsolnak be.",
@@ -3879,18 +3879,19 @@
       },
       "modeRange": "Maximális kimeneti tokenek {{min}} és {{max}} között.",
       "models": "Modellek (fő és tartalékok)",
-      "timeoutHint": "Ennyi ideig várhat összesen ez a szabály. Megosztva a fő modell és a tartalékok között."
+      "timeoutHint": "Ennyi ideig várhat összesen ez a szabály. Megosztva a fő modell és a tartalékok között.",
+      "model": "Modell",
+      "reserves": "Tartalék modellek"
     },
     "mediumFromOutputTokens": "Közepes innen (kért kimeneti tokenek)",
     "highFromOutputTokens": "Magas innen (kért kimeneti tokenek)",
     "outputThresholdUnused": "Nem használva",
     "outputThresholdsHint": "Opcionális. Számolják a kliens által kért kimeneti tokeneket (maximális tokenek): a bemenet és kimenet közül a magasabb szint érvényesül. Hagyja üresen, ha csak a bemeneti tokeneket akarja számolni.",
-    "howTierOutput": "A kliens által kért kimeneti tokenek is számítanak ({{rules}} kimeneti tokenek). A két szint közül a magasabbat használjuk.",
     "valuesCombined": "Irányelvekből kombinált értékek",
     "hint": "Engedélyezze, hogy a router a becsült összetettség alapján állítsa be az erőforrásokat, a maximális kimeneti tokeneket és a részletességet minden kéréshez. Alapértelmezésben ki van kapcsolva: kikapcsolt állapotban a felső szintű hívás nem változik.",
     "apply": {
       "title": "Mit alkalmazzon",
-      "intro": "Válaszd ki, mely beállításokat állítja a router hívásonként. A szabályok által kiválasztott szint (alacsony, közepes vagy magas) határozza meg az értéket; a kikapcsolt beállításokat nem módosítja.",
+      "intro": "Válassza ki, mit állítson be a Router minden híváskor; a többihez nem nyúl.",
       "setting": "Alkalmaz {{setting}}",
       "override": "A kliens által küldött érték felülírása",
       "hint": {
@@ -3904,6 +3905,11 @@
       },
       "custom": "Ez a konfiguráció korábban beállított, szintenkénti értékeket használ: {{list}}. Az irányítópulton történő mentés automatikussá teszi őket.",
       "makeAuto": "Automatizálás"
+    },
+    "advanced": {
+      "thresholds": "Token-küszöbök",
+      "output": "Kimeneti token korlát",
+      "client": "A kliens által már elküldött értékek"
     }
   },
   "privacy": {
