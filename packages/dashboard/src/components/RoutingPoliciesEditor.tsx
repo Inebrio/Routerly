@@ -6,6 +6,7 @@ import { CONTEXT_POLICY_DEFAULTS, type ContextPolicyConfig } from '@routerly/sha
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
+import { toModelOptions } from '../utils/models';
 import { contextPolicyError } from './routingPolicyValidation';
 
 export type PolicyItem = RoutingPolicy & {
@@ -217,7 +218,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     <div style={{ paddingLeft: 30, paddingTop: 4, display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <div>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.routingModels')}</label>
-                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={availableModels.map(m => m.id)} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
+                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={toModelOptions(availableModels)} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
                       </div>
 
                       <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
@@ -395,7 +396,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                       {/* --- Embedding Model --- */}
                       <div>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.embeddingModels')}</label>
-                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={availableModels.filter(m => m.capabilities?.embedding === true).map(m => m.id)} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
+                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={toModelOptions(availableModels.filter(m => m.capabilities?.embedding === true))} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
                       </div>
 
                       {/* --- Intents --- */}

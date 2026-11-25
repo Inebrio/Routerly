@@ -36,6 +36,8 @@ describe('RankingAlgorithmField — decision model (ROUT-299)', () => {
   it('edits the minimum confidence as a percentage, keeps the models, empty goes back to the default', () => {
     const onDecisionChange = vi.fn();
     render(<RankingAlgorithmField value="decision-model" decision={{ model: 'jev', fallbackModelIds: ['jev2'] }} onChange={vi.fn()} onDecisionChange={onDecisionChange} />);
+    expect(screen.queryByLabelText('Minimum confidence')).toBeNull(); // advanced: closed by default
+    fireEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
     const input = screen.getByLabelText('Minimum confidence') as HTMLInputElement;
     expect(input.value).toBe('50');
     fireEvent.change(input, { target: { value: '40' } });

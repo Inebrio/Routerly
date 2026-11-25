@@ -4047,7 +4047,7 @@
     "deleteAll": "Delete all captured text"
   },
   "decision": {
-    "egressNotice": "This provider answers questions about content, so the text of requests and responses a feature sends to it is shared with that third party. Use it only if your data policy allows."
+    "egressNotice": "This provider is an external service: the text of requests and responses is sent to it, so it is shared with a third party. Use it only if your data policy allows."
   },
   "mcpServers": {
     "title": "MCP servers",

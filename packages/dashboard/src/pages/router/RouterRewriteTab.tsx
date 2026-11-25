@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, ShieldOff } from 'lucide-react';
 import { REWRITE_DEFAULTS, REWRITE_INTENSITIES, type RewriteConfig, type RewriteIntensity } from '@routerly/shared';
 import { updateRouter, getModels, type Model } from '../../api';
-import { modelsOfKind } from '../../utils/models';
+import { modelsOfKind, toModelOptions } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { Toggle } from '../../components/Toggle';
@@ -166,7 +166,7 @@ export function RouterRewriteTab() {
             <ModelFallbackList
               ids={modelIds}
               onChange={ids => { setModelId(ids[0] ?? ''); setFallbackIds(ids.slice(1)); }}
-              options={models.map(m => m.id)}
+              options={toModelOptions(models)}
               ariaLabel={t('routers.rewrite.model')}
               disabled={disabled}
               keepOne={false}

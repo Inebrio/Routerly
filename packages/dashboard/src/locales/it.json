@@ -523,8 +523,8 @@
         },
         "decision-model": {
           "label": "Modello decisionale",
-          "description": "Un modello decisionale riceve la richiesta e i risultati di tutte le policy e ordina ogni candidato. Se non risponde o è troppo incerto, ordina l'algoritmo predefinito.",
-          "orchestratorDescription": "Un modello decisionale riceve la richiesta e i segnali di ogni router candidato (salute, frequenza, equità, prestazioni, budget) e li ordina. Se non risponde o è troppo incerto, ordina l'algoritmo predefinito."
+          "description": "Un modello decisionale riceve la richiesta e i risultati di tutte le policy e ordina ogni candidato. Se non risponde o è troppo incerto, la classifica la stila l'algoritmo predefinito.",
+          "orchestratorDescription": "Un modello decisionale riceve la richiesta e i segnali di ogni router candidato (salute, frequenza, equità, prestazioni, budget) e li ordina. Se non risponde o è troppo incerto, la classifica la stila l'algoritmo predefinito."
         }
       },
       "fromProfileHint": "Mostrato dal profilo di routing assegnato. Modificalo nella pagina del profilo.",
@@ -4048,7 +4048,7 @@
     "deleteAll": "Elimina tutto il testo catturato"
   },
   "decision": {
-    "egressNotice": "Questo provider risponde a domande sul contenuto, quindi il testo delle richieste e delle risposte che una funzione gli invia viene condiviso con tale terza parte. Usalo solo se la tua policy sui dati lo consente."
+    "egressNotice": "Questo provider è un servizio esterno: gli vengono inviati il testo delle richieste e delle risposte, quindi viene condiviso con una terza parte. Usalo solo se la tua policy sui dati lo consente."
   },
   "mcpServers": {
     "title": "Server MCP",

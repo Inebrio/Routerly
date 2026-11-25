@@ -230,7 +230,7 @@ export function CallConfigEditor({ value, onChange, readOnly = false, source = '
                         <ModelFallbackList
                           ids={policyModelIds(p)}
                           onChange={ids => patchPolicy(i, { ids })}
-                          options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').map(o => o.value)}
+                          options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat')}
                           ariaLabel={`${t(`callConfig.policies.type.${p.type}`)} ${t('callConfig.policies.models')}`}
                           disabled={readOnly}
                           testId={`call-config-fallback-${p.type}`}
