@@ -60,13 +60,18 @@ A demo shows the decision-model ranking algorithm working on real traffic. The c
 ```bash
 # language of the instance: every user without a personal choice opens in Italian
 routerly service configure --default-language it
-# already there? (do not duplicate: `connections list` first)
-routerly connections list --json | grep -q '"typesafe"' || \
-routerly connections add --provider-id typesafe --label "TypeSafe AI – modelli decisionali" --api-key "$TYPESAFE_API_KEY"
-routerly connections import typesafe jev-latest           # model typesafe/jev-latest, enabled
+# A connection added from the catalog already holds `jev-latest` (disabled, new): enable it, do not import it again.
+# Model ids take the connection name at creation (`typesafe/jev-latest`), so add with the default name and rename after.
+# Already there? Skip the `add` and the rename.
+if ! routerly connections list --json | grep -q '"typesafe"'; then
+  routerly connections add --provider-id typesafe --api-key "$TYPESAFE_API_KEY"
+  routerly connections edit typesafe --label "TypeSafe AI – modelli decisionali"   # the model id does not change
+fi
+routerly model enable typesafe/jev-latest
 routerly model test typesafe/jev-latest                   # must answer ok (type decision); on error do not go on
 
-routerly router create demo-modello-decisionale           # then add the five real models
+routerly router create --name demo-modello-decisionale    # prints the router token once: keep it for the requests
+# five real chat models of the instance (`routerly model list`); swap an id the instance does not have
 for m in openai/gpt-5-nano openai/gpt-5-mini anthropic/claude-haiku-4-5 deepseek/deepseek-chat gemini/gemini-3.5-flash; do
   routerly router model add demo-modello-decisionale "$m"
 done
