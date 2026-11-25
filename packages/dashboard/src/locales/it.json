@@ -2296,7 +2296,7 @@
           "origin_measured": "Misurato da Routerly"
         },
         "freeWindow": "Finestra della quota gratuita",
-        "freeWindowHint": "Finestra di questa connessione che contiene la quota gratuita, letta dalla politica quota-first. Vuoto = nessuna quota gratuita.",
+        "freeWindowHint": "Finestra di questa connessione che contiene la quota gratuita, letta dalla policy quota-first. Vuoto = nessuna quota gratuita.",
         "freeWindowNone": "Nessuna"
       }
     },
