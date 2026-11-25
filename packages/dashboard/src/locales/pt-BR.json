@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Inclinação",
         "nearReset": "Reset próximo abaixo (compartilhamento de tempo 0–1)",
-        "nearResetBoost": "Impulso quando o reset está próximo"
+        "nearResetBoost": "Impulso quando o reset está próximo",
+        "minElapsed": "Ignorar o início da janela (parte do tempo 0–0.5)",
+        "kinds": "Janelas consideradas",
+        "kindsPlaceholder": "Sessão, dia, semana e mês",
+        "kind": {
+          "session": "Sessão",
+          "daily": "Dia",
+          "weekly": "Semana",
+          "monthly": "Mês",
+          "rolling": "Deslizante (duração no nome da janela)"
+        },
+        "errors": {
+          "invalid": "As configurações de limitação por janela não são válidas.",
+          "outOfRange": "{{field}} deve estar entre {{min}} e {{max}}.",
+          "notANumber": "{{field}} deve ser um número.",
+          "unknownKey": "Configuração desconhecida “{{key}}”.",
+          "invalidKind": "Este tipo de janela não é válido.",
+          "duplicateKind": "Um tipo de janela está duplicado.",
+          "emptyKinds": "Escolha pelo menos um tipo de janela.",
+          "notAnObject": "As configurações devem ser um objeto."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modelos de fallback",
@@ -517,6 +537,20 @@
         "unavailable": "o modelo de decisão não respondeu ({{message}})",
         "uncertain": "o modelo de decisão estava muito incerto (confiança {{confidence}}%)",
         "skipped": "o modelo de decisão não foi consultado ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Janela",
+        "expected": "Uso esperado",
+        "used": "Usado",
+        "configInvalid": "Configurações salvas inválidas — padrões usados",
+        "priceUnknown": "Preço não definido",
+        "unscored": "Não avaliado por esta política",
+        "reason": {
+          "no_connection": "sem conexão",
+          "no_data": "sem dados de cota",
+          "read_error": "não foi possível ler a cota",
+          "no_usable_window": "nenhuma janela para comparar"
+        }
       }
     },
     "rankingAlgorithm": {

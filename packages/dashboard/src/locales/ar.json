@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "الانحدار",
         "nearReset": "إعادة التعيين قريبة أدناه (حصة زمنية 0–1)",
-        "nearResetBoost": "تعزيز عند قرب إعادة التعيين"
+        "nearResetBoost": "تعزيز عند قرب إعادة التعيين",
+        "minElapsed": "تجاهل بداية النافذة (حصة زمنية 0–0.5)",
+        "kinds": "النوافذ المشمولة",
+        "kindsPlaceholder": "جلسة، يوم، أسبوع وشهر",
+        "kind": {
+          "session": "جلسة",
+          "daily": "يوم",
+          "weekly": "أسبوع",
+          "monthly": "شهر",
+          "rolling": "دوراني (الطول في اسم النافذة)"
+        },
+        "errors": {
+          "invalid": "إعدادات تزامن النوافذ غير صالحة.",
+          "outOfRange": "{{field}} يجب أن يكون بين {{min}} و{{max}}.",
+          "notANumber": "{{field}} يجب أن يكون رقماً.",
+          "unknownKey": "إعداد غير معروف “{{key}}”.",
+          "invalidKind": "نوع النافذة غير صالح.",
+          "duplicateKind": "تم إدراج نوع نافذة مرتين.",
+          "emptyKinds": "اختر نوع نافذة واحد على الأقل.",
+          "notAnObject": "يجب أن تكون الإعدادات كائنًا."
+        }
       },
       "settings": {
         "fallbackModelIds": "النماذج الاحتياطية",
@@ -517,6 +537,20 @@
         "unavailable": "نموذج القرار لم يرد ({{message}})",
         "uncertain": "كان نموذج القرار غير متأكد بدرجة كافية (الثقة {{confidence}}%)",
         "skipped": "لم يُستشر نموذج القرار ({{message}})"
+      },
+      "policyDetail": {
+        "window": "نافذة",
+        "expected": "الاستخدام المتوقع",
+        "used": "المستخدم",
+        "configInvalid": "الإعدادات المحفوظة غير صالحة، تم استخدام القيم الافتراضية",
+        "priceUnknown": "السعر غير محدد",
+        "unscored": "غير مُقَيّم بواسطة هذه السياسة",
+        "reason": {
+          "no_connection": "لا يوجد اتصال",
+          "no_data": "لا توجد بيانات الحصة",
+          "read_error": "تعذر قراءة الحصة",
+          "no_usable_window": "لا توجد نافذة للمقارنة"
+        }
       }
     },
     "rankingAlgorithm": {

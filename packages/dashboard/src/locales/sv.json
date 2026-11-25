@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Branthet",
         "nearReset": "Återställ nära nedan (tidsandel 0–1)",
-        "nearResetBoost": "Förstärkning vid nära återställning"
+        "nearResetBoost": "Förstärkning vid nära återställning",
+        "minElapsed": "Ignorera början av ett fönster (tidsandel 0–0,5)",
+        "kinds": "Beaktade fönster",
+        "kindsPlaceholder": "Session, dag, vecka och månad",
+        "kind": {
+          "session": "Session",
+          "daily": "Dag",
+          "weekly": "Vecka",
+          "monthly": "Månad",
+          "rolling": "Rullande (längd i fönsternamnet)"
+        },
+        "errors": {
+          "invalid": "Inställningarna för tidsfönster är ogiltiga.",
+          "outOfRange": "{{field}} måste vara mellan {{min}} och {{max}}.",
+          "notANumber": "{{field}} måste vara ett tal.",
+          "unknownKey": "Okänd inställning “{{key}}”.",
+          "invalidKind": "Denna fönstertyp är ogiltig.",
+          "duplicateKind": "En fönstertyp är angiven två gånger.",
+          "emptyKinds": "Välj minst en fönstertyp.",
+          "notAnObject": "Inställningarna måste vara ett objekt."
+        }
       },
       "settings": {
         "fallbackModelIds": "Reservmodeller",
@@ -517,6 +537,20 @@
         "unavailable": "beslutsmodellen svarade inte ({{message}})",
         "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)",
         "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fönster",
+        "expected": "Förväntad användning",
+        "used": "Använt",
+        "configInvalid": "Sparade inställningar ogiltiga — standardvärden används",
+        "priceUnknown": "Pris ej angivet",
+        "unscored": "Inte poängsatt av denna policy",
+        "reason": {
+          "no_connection": "ingen anslutning",
+          "no_data": "ingen kvotdata",
+          "read_error": "kvoten kunde inte läsas",
+          "no_usable_window": "inget fönster att jämföra"
+        }
       }
     },
     "rankingAlgorithm": {

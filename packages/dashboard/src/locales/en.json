@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Steepness",
         "nearReset": "Reset near below (time share 0–1)",
-        "nearResetBoost": "Boost when reset is near"
+        "nearResetBoost": "Boost when reset is near",
+        "minElapsed": "Ignore the start of a window (time share 0–0.5)",
+        "kinds": "Windows considered",
+        "kindsPlaceholder": "Session, day, week and month",
+        "kind": {
+          "session": "Session",
+          "daily": "Day",
+          "weekly": "Week",
+          "monthly": "Month",
+          "rolling": "Rolling (length in the window name)"
+        },
+        "errors": {
+          "invalid": "The window pacing settings are not valid.",
+          "outOfRange": "{{field}} must be between {{min}} and {{max}}.",
+          "notANumber": "{{field}} must be a number.",
+          "unknownKey": "Unknown setting “{{key}}”.",
+          "invalidKind": "This window kind is not valid.",
+          "duplicateKind": "A window kind is listed twice.",
+          "emptyKinds": "Choose at least one kind of window.",
+          "notAnObject": "The settings must be an object."
+        }
       },
       "settings": {
         "fallbackModelIds": "Fallback models",
@@ -517,6 +537,20 @@
         "unavailable": "the decision model did not answer ({{message}})",
         "uncertain": "the decision model was too unsure (confidence {{confidence}}%)",
         "skipped": "the decision model was not asked ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Window",
+        "expected": "Expected use",
+        "used": "Used",
+        "configInvalid": "Saved settings not valid, defaults used",
+        "priceUnknown": "Price not set",
+        "unscored": "Not scored by this policy",
+        "reason": {
+          "no_connection": "no connection",
+          "no_data": "no quota data",
+          "read_error": "quota could not be read",
+          "no_usable_window": "no window to compare"
+        }
       }
     },
     "rankingAlgorithm": {

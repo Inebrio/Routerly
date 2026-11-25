@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Kemiringan",
         "nearReset": "Reset mendekati bawah (porsi waktu 0–1)",
-        "nearResetBoost": "Dorongan saat reset mendekat"
+        "nearResetBoost": "Dorongan saat reset mendekat",
+        "minElapsed": "Abaikan awal jendela (porsi waktu 0–0.5)",
+        "kinds": "Jendela yang dipertimbangkan",
+        "kindsPlaceholder": "Sesi, hari, minggu dan bulan",
+        "kind": {
+          "session": "Sesi",
+          "daily": "Hari",
+          "weekly": "Minggu",
+          "monthly": "Bulan",
+          "rolling": "Rolling (panjang di nama jendela)"
+        },
+        "errors": {
+          "invalid": "Pengaturan window pacing tidak valid.",
+          "outOfRange": "{{field}} harus antara {{min}} dan {{max}}.",
+          "notANumber": "{{field}} harus berupa angka.",
+          "unknownKey": "Pengaturan “{{key}}” tidak dikenal.",
+          "invalidKind": "Jenis jendela ini tidak valid.",
+          "duplicateKind": "Jenis jendela tercantum dua kali.",
+          "emptyKinds": "Pilih setidaknya satu jenis jendela.",
+          "notAnObject": "Pengaturan harus berupa objek."
+        }
       },
       "settings": {
         "fallbackModelIds": "Model cadangan",
@@ -517,6 +537,20 @@
         "unavailable": "model keputusan tidak menjawab ({{message}})",
         "uncertain": "model keputusan terlalu tidak yakin (tingkat kepercayaan {{confidence}}%)",
         "skipped": "model keputusan tidak ditanya ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Jendela",
+        "expected": "Perkiraan penggunaan",
+        "used": "Terpakai",
+        "configInvalid": "Pengaturan tersimpan tidak valid, nilai default digunakan",
+        "priceUnknown": "Harga belum diatur",
+        "unscored": "Tidak dinilai oleh kebijakan ini",
+        "reason": {
+          "no_connection": "tidak ada koneksi",
+          "no_data": "tidak ada data kuota",
+          "read_error": "gagal membaca kuota",
+          "no_usable_window": "tidak ada jendela untuk dibandingkan"
+        }
       }
     },
     "rankingAlgorithm": {

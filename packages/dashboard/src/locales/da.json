@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Stejlhed",
         "nearReset": "Nulstil nær under (tidsandel 0–1)",
-        "nearResetBoost": "Boost når nulstilling nærmer sig"
+        "nearResetBoost": "Boost når nulstilling nærmer sig",
+        "minElapsed": "Ignorer starten af et vindue (tidsandel 0–0,5)",
+        "kinds": "Medtagne vinduer",
+        "kindsPlaceholder": "Session, dag, uge og måned",
+        "kind": {
+          "session": "Session",
+          "daily": "Dag",
+          "weekly": "Uge",
+          "monthly": "Måned",
+          "rolling": "Rullende (længde i vinduets navn)"
+        },
+        "errors": {
+          "invalid": "Indstillingerne for vindues-pacing er ikke gyldige.",
+          "outOfRange": "{{field}} skal være mellem {{min}} og {{max}}.",
+          "notANumber": "{{field}} skal være et tal.",
+          "unknownKey": "Ukendt indstilling “{{key}}”.",
+          "invalidKind": "Denne vinduestype er ikke gyldig.",
+          "duplicateKind": "En vinduestype er angivet to gange.",
+          "emptyKinds": "Vælg mindst én vinduestype.",
+          "notAnObject": "Indstillingerne skal være et objekt."
+        }
       },
       "settings": {
         "fallbackModelIds": "Reservemodeller",
@@ -517,6 +537,20 @@
         "unavailable": "beslutningsmodellen svarede ikke ({{message}})",
         "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
         "skipped": "beslutningsmodellen blev ikke spurgt ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Vindue",
+        "expected": "Forventet brug",
+        "used": "Brugt",
+        "configInvalid": "Gemte indstillinger er ugyldige, standardværdier bruges",
+        "priceUnknown": "Pris ikke angivet",
+        "unscored": "Ikke vurderet af denne politik",
+        "reason": {
+          "no_connection": "ingen forbindelse",
+          "no_data": "ingen kvotedata",
+          "read_error": "kvoten kunne ikke læses",
+          "no_usable_window": "intet vindue at sammenligne med"
+        }
       }
     },
     "rankingAlgorithm": {

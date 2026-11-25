@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Eğim",
         "nearReset": "Yakın Sıfırlama Altında (zaman payı 0–1)",
-        "nearResetBoost": "Sıfırlama Yakınındayken Artış"
+        "nearResetBoost": "Sıfırlama Yakınındayken Artış",
+        "minElapsed": "Bir pencerenin başlangıcını yoksay (zaman payı 0–0.5)",
+        "kinds": "Düşünülen pencereler",
+        "kindsPlaceholder": "Oturum, gün, hafta ve ay",
+        "kind": {
+          "session": "Oturum",
+          "daily": "Gün",
+          "weekly": "Hafta",
+          "monthly": "Ay",
+          "rolling": "Kaydırmalı (pencere adında uzunluk)"
+        },
+        "errors": {
+          "invalid": "Pencere zamanlaması ayarları geçersiz.",
+          "outOfRange": "{{field}} {{min}} ile {{max}} arasında olmalı.",
+          "notANumber": "{{field}} bir sayı olmalı.",
+          "unknownKey": "Bilinmeyen ayar “{{key}}”.",
+          "invalidKind": "Bu pencere türü geçerli değil.",
+          "duplicateKind": "Aynı pencere türü iki kez listelenmiş.",
+          "emptyKinds": "En az bir pencere türü seçin.",
+          "notAnObject": "Ayarlar bir nesne olmalı."
+        }
       },
       "settings": {
         "fallbackModelIds": "Yedek modeller",
@@ -517,6 +537,20 @@
         "unavailable": "karar modeli yanıt vermedi ({{message}})",
         "uncertain": "karar modeli çok güvensizdi (güven {{confidence}}%)",
         "skipped": "karar modeline sorulmadı ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Pencere",
+        "expected": "Beklenen kullanım",
+        "used": "Kullanılan",
+        "configInvalid": "Kaydedilen ayarlar geçersiz; varsayılanlar kullanıldı",
+        "priceUnknown": "Fiyat belirlenmemiş",
+        "unscored": "Bu politika tarafından puanlanmadı",
+        "reason": {
+          "no_connection": "bağlantı yok",
+          "no_data": "kota verisi yok",
+          "read_error": "kota okunamadı",
+          "no_usable_window": "karşılaştırılacak pencere yok"
+        }
       }
     },
     "rankingAlgorithm": {

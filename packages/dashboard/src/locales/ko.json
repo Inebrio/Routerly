@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "급격도",
         "nearReset": "리셋 근처 하한 (시간 비율 0–1)",
-        "nearResetBoost": "리셋 근처일 때 부스트"
+        "nearResetBoost": "리셋 근처일 때 부스트",
+        "minElapsed": "윈도우 시작 무시(시간 비율 0–0.5)",
+        "kinds": "대상 윈도우",
+        "kindsPlaceholder": "세션, 일, 주, 월",
+        "kind": {
+          "session": "세션",
+          "daily": "일",
+          "weekly": "주",
+          "monthly": "월",
+          "rolling": "롤링(윈도우 이름에 길이 포함)"
+        },
+        "errors": {
+          "invalid": "윈도우 페이싱 설정이 유효하지 않습니다.",
+          "outOfRange": "{{field}}는 {{min}}과 {{max}} 사이여야 합니다.",
+          "notANumber": "{{field}}는 숫자여야 합니다.",
+          "unknownKey": "알 수 없는 설정 “{{key}}”입니다.",
+          "invalidKind": "이 윈도우 종류는 유효하지 않습니다.",
+          "duplicateKind": "동일한 윈도우 종류가 중복되어 있습니다.",
+          "emptyKinds": "최소 하나의 윈도우 종류를 선택하세요.",
+          "notAnObject": "설정은 객체여야 합니다."
+        }
       },
       "settings": {
         "fallbackModelIds": "대체 모델",
@@ -517,6 +537,20 @@
         "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
         "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)",
         "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
+      },
+      "policyDetail": {
+        "window": "윈도우",
+        "expected": "예상 사용량",
+        "used": "사용됨",
+        "configInvalid": "저장된 설정이 유효하지 않아 기본값이 사용되었습니다.",
+        "priceUnknown": "가격 미설정",
+        "unscored": "이 정책으로 평가되지 않음",
+        "reason": {
+          "no_connection": "연결 없음",
+          "no_data": "쿼터 데이터 없음",
+          "read_error": "쿼터를 읽을 수 없음",
+          "no_usable_window": "비교할 윈도우 없음"
+        }
       }
     },
     "rankingAlgorithm": {

@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Înclinare",
         "nearReset": "Reset aproape dedesubt (timp 0–1)",
-        "nearResetBoost": "Impuls când resetarea e aproape"
+        "nearResetBoost": "Impuls când resetarea e aproape",
+        "minElapsed": "Ignoră începutul unei ferestre (proporție de timp 0–0.5)",
+        "kinds": "Ferestre luate în considerare",
+        "kindsPlaceholder": "Sesiune, zi, săptămână și lună",
+        "kind": {
+          "session": "Sesiune",
+          "daily": "Zi",
+          "weekly": "Săptămână",
+          "monthly": "Lună",
+          "rolling": "Rolling (lungime în numele ferestrei)"
+        },
+        "errors": {
+          "invalid": "Setările de pacing ale ferestrei nu sunt valide.",
+          "outOfRange": "{{field}} trebuie să fie între {{min}} și {{max}}.",
+          "notANumber": "{{field}} trebuie să fie un număr.",
+          "unknownKey": "Setare necunoscută “{{key}}”.",
+          "invalidKind": "Acest tip de fereastră nu este valid.",
+          "duplicateKind": "Un tip de fereastră este listat de două ori.",
+          "emptyKinds": "Alege cel puțin un tip de fereastră.",
+          "notAnObject": "Setările trebuie să fie un obiect."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modele de rezervă",
@@ -517,6 +537,20 @@
         "unavailable": "modelul de decizie nu a răspuns ({{message}})",
         "uncertain": "modelul de decizie a fost prea nesigur (încredere {{confidence}}%)",
         "skipped": "modelul de decizie nu a fost consultat ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fereastră",
+        "expected": "Utilizare estimată",
+        "used": "Utilizat",
+        "configInvalid": "Setările salvate nu sunt valide; se folosesc valorile implicite",
+        "priceUnknown": "Preț neconfigurat",
+        "unscored": "Neevaluat de această politică",
+        "reason": {
+          "no_connection": "fără conexiune",
+          "no_data": "fără date despre cotă",
+          "read_error": "cota nu a putut fi citită",
+          "no_usable_window": "nicio fereastră pentru comparare"
+        }
       }
     },
     "rankingAlgorithm": {

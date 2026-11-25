@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Strmost",
         "nearReset": "Reset blízko níže (časový podíl 0–1)",
-        "nearResetBoost": "Zvýšení při blízkém resetu"
+        "nearResetBoost": "Zvýšení při blízkém resetu",
+        "minElapsed": "Ignorovat začátek okna (časový podíl 0–0,5)",
+        "kinds": "Zahrnutá okna",
+        "kindsPlaceholder": "Sezení, den, týden a měsíc",
+        "kind": {
+          "session": "Sezení",
+          "daily": "Den",
+          "weekly": "Týden",
+          "monthly": "Měsíc",
+          "rolling": "Klouzavé (délka v názvu okna)"
+        },
+        "errors": {
+          "invalid": "Nastavení řízení oken není platné.",
+          "outOfRange": "{{field}} musí být mezi {{min}} a {{max}}.",
+          "notANumber": "{{field}} musí být číslem.",
+          "unknownKey": "Neznámé nastavení „{{key}}“.",
+          "invalidKind": "Tento typ okna není platný.",
+          "duplicateKind": "Typ okna je uveden dvakrát.",
+          "emptyKinds": "Vyberte alespoň jeden typ okna.",
+          "notAnObject": "Nastavení musí být objektem."
+        }
       },
       "settings": {
         "fallbackModelIds": "Záložní modely",
@@ -517,6 +537,20 @@
         "unavailable": "rozhodovací model neodpověděl ({{message}})",
         "uncertain": "rozhodovací model byl příliš nejistý (důvěra {{confidence}}%)",
         "skipped": "rozhodovací model nebyl dotázán ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Okno",
+        "expected": "Očekávané použití",
+        "used": "Použito",
+        "configInvalid": "Uložená nastavení nejsou platná, použity výchozí hodnoty",
+        "priceUnknown": "Cena není nastavena",
+        "unscored": "Touto politikou nehodnoceno",
+        "reason": {
+          "no_connection": "žádné připojení",
+          "no_data": "žádná data o kvótě",
+          "read_error": "kvótu se nepodařilo načíst",
+          "no_usable_window": "žádné okno ke srovnání"
+        }
       }
     },
     "rankingAlgorithm": {

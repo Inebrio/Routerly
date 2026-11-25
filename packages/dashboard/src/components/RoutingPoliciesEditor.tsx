@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Plus, Trash2, GripVertical, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CONTEXT_POLICY_DEFAULTS, type ContextPolicyConfig } from '@routerly/shared';
+import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, type ContextPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
 import { toModelOptions } from '../utils/models';
-import { contextPolicyError } from './routingPolicyValidation';
+import { contextPolicyError, windowPacingProblems } from './routingPolicyValidation';
+import { AdvancedSettings } from './AdvancedSettings';
+import { MultiSelect } from './MultiSelect';
 
 export type PolicyItem = RoutingPolicy & {
   internalId: string;
@@ -805,24 +807,67 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                       </div>
                     </div>
                   )}
-                  {policy.type === 'window-pacing' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                      {([['gain', 0.05, 'gain', '1'], ['nearReset', 0.05, 'nearReset', '0.2'], ['nearResetBoost', 0.1, 'nearResetBoost', '1.5']] as const).map(([key, step, label, ph]) => (
-                        <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t(`common.routingPolicies.windowPacing.${label}`)}</label>
-                          <input
-                            type="number" min={0} step={step}
-                            className="form-input"
-                            aria-label={t(`common.routingPolicies.windowPacing.${label}`)}
-                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                            placeholder={ph}
-                            value={policy.config?.[key] ?? ''}
-                            onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
-                          />
+                  {policy.type === 'window-pacing' && policy.enabled && (() => {
+                    // Parameters live in the closed "Advanced settings" (L13); they open by themselves with a custom value or an error.
+                    const cfg = (policy.config ?? {}) as Record<string, unknown>;
+                    const problems = windowPacingProblems(cfg);
+                    const kindsValue = Array.isArray(cfg.kinds) ? (cfg.kinds as string[]) : [];
+                    const fieldLabel = (f: string) => t(`common.routingPolicies.windowPacing.${f}`);
+                    const errorsOf = (f: string) => problems.filter(pr => pr.path === f).map(pr => t(pr.key, { ...pr.params, field: fieldLabel(f), defaultValue: '' }));
+                    const numField = (key: 'gain' | 'nearReset' | 'nearResetBoost' | 'minElapsed', step: number) => {
+                      const { min, max } = WINDOW_PACING_RANGES[key];
+                      const errs = errorsOf(key);
+                      return (
+                        <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', minWidth: 220 }}>{fieldLabel(key)}</label>
+                            <input
+                              type="number" min={min} max={max} step={step}
+                              className="form-input"
+                              aria-label={fieldLabel(key)}
+                              aria-invalid={errs.length > 0}
+                              style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                              placeholder={String(WINDOW_PACING_DEFAULTS[key])}
+                              value={cfg[key] === undefined ? '' : String(cfg[key])}
+                              onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                              onMouseDown={e => e.stopPropagation()}
+                            />
+                          </div>
+                          {errs.map((m, k) => <div key={k} className="form-error" role="alert" style={{ margin: 0 }}>{m}</div>)}
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      );
+                    };
+                    const kindErrors = errorsOf('kinds');
+                    return (
+                      <div style={{ paddingLeft: 30 }}>
+                        <AdvancedSettings
+                          testId={`window-pacing-advanced-${idx}`}
+                          forceOpen={problems.length > 0 || Object.values(cfg).some(v => v !== undefined)}
+                        >
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                              <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{fieldLabel('kinds')}</label>
+                              <MultiSelect
+                                ariaLabel={fieldLabel('kinds')}
+                                options={WINDOW_PACING_KINDS.map(k => ({ value: k, label: t(`common.routingPolicies.windowPacing.kind.${k}`) }))}
+                                value={kindsValue}
+                                placeholder={t('common.routingPolicies.windowPacing.kindsPlaceholder')}
+                                onChange={v => updatePolicyConfig(idx, { kinds: v.length === 0 ? undefined : v })}
+                              />
+                              {kindErrors.map((m, k) => <div key={k} className="form-error" role="alert" style={{ margin: 0 }}>{m}</div>)}
+                            </div>
+                            {numField('gain', 0.1)}
+                            {numField('nearReset', 0.05)}
+                            {numField('nearResetBoost', 0.1)}
+                            {numField('minElapsed', 0.01)}
+                            {problems.filter(pr => !['kinds', 'gain', 'nearReset', 'nearResetBoost', 'minElapsed'].includes(pr.path)).map((pr, k) => (
+                              <div key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, pr.params)}</div>
+                            ))}
+                          </div>
+                        </AdvancedSettings>
+                      </div>
+                    );
+                  })()}
                   {policy.type === 'rate-limit' && policy.enabled && (
                     <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>

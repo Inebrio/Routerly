@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Strmosť",
         "nearReset": "Reset blízko dole (časový podiel 0–1)",
-        "nearResetBoost": "Posilnenie pri blízkosti resetu"
+        "nearResetBoost": "Posilnenie pri blízkosti resetu",
+        "minElapsed": "Ignorovať začiatok okna (časový podiel 0–0.5)",
+        "kinds": "Zohľadnené okná",
+        "kindsPlaceholder": "Relácia, deň, týždeň a mesiac",
+        "kind": {
+          "session": "Relácia",
+          "daily": "Deň",
+          "weekly": "Týždeň",
+          "monthly": "Mesiac",
+          "rolling": "Posuvné (dĺžka v názve okna)"
+        },
+        "errors": {
+          "invalid": "Nastavenia časovania okien sú neplatné.",
+          "outOfRange": "{{field}} musí byť medzi {{min}} a {{max}}.",
+          "notANumber": "{{field}} musí byť číslom.",
+          "unknownKey": "Neznáme nastavenie “{{key}}”.",
+          "invalidKind": "Tento druh okna nie je platný.",
+          "duplicateKind": "Druh okna je uvedený dvakrát.",
+          "emptyKinds": "Vyberte aspoň jeden druh okna.",
+          "notAnObject": "Nastavenia musia byť objektom."
+        }
       },
       "settings": {
         "fallbackModelIds": "Záložné modely",
@@ -517,6 +537,20 @@
         "unavailable": "rozhodovací model neodpovedal ({{message}})",
         "uncertain": "rozhodovací model bol príliš neistý (istota {{confidence}}%)",
         "skipped": "rozhodovací model nebol oslovený ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Okno",
+        "expected": "Očakávané použitie",
+        "used": "Použité",
+        "configInvalid": "Uložené nastavenia nie sú platné, použili sa predvolené hodnoty",
+        "priceUnknown": "Cena nie je nastavená",
+        "unscored": "Nie je hodnotené touto politikou",
+        "reason": {
+          "no_connection": "žiadne pripojenie",
+          "no_data": "žiadne údaje o kvóte",
+          "read_error": "kvótu nebolo možné prečítať",
+          "no_usable_window": "žiadne okno na porovnanie"
+        }
       }
     },
     "rankingAlgorithm": {

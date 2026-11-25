@@ -78,14 +78,41 @@ describe('budget-remaining near-limit penalty (ROUT-683)', () => {
 });
 
 describe('window-pacing config (ROUT-572)', () => {
-  it('stores gain, nearReset and nearResetBoost as policy config', () => {
-    render(<Harness initial={[{ internalId: mkPolicyId(), type: 'window-pacing', enabled: true }]} />);
-    const [gain, near, boost] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
-    expect([gain!.placeholder, near!.placeholder, boost!.placeholder]).toEqual(['1', '0.2', '1.5']);
+  const wp = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'window-pacing', enabled: true, ...(config && { config }) });
+
+  it('shows no parameter until Advanced settings is opened (closed by default)', () => {
+    render(<Harness initial={[wp()]} />);
+    expect(screen.getByTestId('window-pacing-advanced-0')).toBeInTheDocument();
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(4);
+  });
+
+  it('stores the numeric parameters; placeholders are the defaults; an emptied field drops the key', () => {
+    render(<Harness initial={[wp()]} />);
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    const [gain, near, boost, min] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    expect([gain!.placeholder, near!.placeholder, boost!.placeholder, min!.placeholder]).toEqual(['1', '0.2', '1.5', '0.05']);
     fireEvent.change(gain!, { target: { value: '0.5' } });
     fireEvent.change(boost!, { target: { value: '2' } });
-    expect(latest[0]!.config).toEqual({ gain: 0.5, nearResetBoost: 2 });
+    fireEvent.change(min!, { target: { value: '0.1' } });
+    expect(latest[0]!.config).toEqual({ gain: 0.5, nearResetBoost: 2, minElapsed: 0.1 });
     fireEvent.change(gain!, { target: { value: '' } });
-    expect(latest[0]!.config).toEqual({ nearResetBoost: 2 });
+    expect(JSON.parse(JSON.stringify(latest[0]!.config))).toEqual({ nearResetBoost: 2, minElapsed: 0.1 });
+  });
+
+  it('opens by itself with a custom value, and shows the inline error of an invalid one; Save is blocked', () => {
+    render(<Harness initial={[wp({ gain: 20, gian: 1 })]} />);
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(4);
+    const alerts = screen.getAllByRole('alert').map(a => a.textContent);
+    expect(alerts.length).toBe(2);
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.windowPacing.errors.invalid');
+    fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '2' } });
+    expect(screen.getAllByRole('alert')).toHaveLength(1);                         // the typo key stays
+  });
+
+  it('a valid config does not block Save; a disabled policy is not checked', () => {
+    expect(policiesConfigError([{ type: 'window-pacing', enabled: true, config: { gain: 2, kinds: ['session'] } }])).toBeUndefined();
+    expect(policiesConfigError([{ type: 'window-pacing', enabled: false, config: { gain: -1 } }])).toBeUndefined();
   });
 });

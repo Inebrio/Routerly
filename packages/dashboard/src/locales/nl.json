@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Steilheid",
         "nearReset": "Reset dichtbij beneden (tijdsbeschikking 0–1)",
-        "nearResetBoost": "Boost bij naderende reset"
+        "nearResetBoost": "Boost bij naderende reset",
+        "minElapsed": "Negeer het begin van een venster (tijdsdeel 0–0.5)",
+        "kinds": "Beschouwde vensters",
+        "kindsPlaceholder": "Sessie, dag, week en maand",
+        "kind": {
+          "session": "Sessie",
+          "daily": "Dag",
+          "weekly": "Week",
+          "monthly": "Maand",
+          "rolling": "Rollend (lengte in de vensternaam)"
+        },
+        "errors": {
+          "invalid": "De vensterpacing-instellingen zijn ongeldig.",
+          "outOfRange": "{{field}} moet tussen {{min}} en {{max}} liggen.",
+          "notANumber": "{{field}} moet een getal zijn.",
+          "unknownKey": "Onbekende instelling “{{key}}”.",
+          "invalidKind": "Dit venstertype is ongeldig.",
+          "duplicateKind": "Een venstertype staat twee keer vermeld.",
+          "emptyKinds": "Kies minstens één venstertype.",
+          "notAnObject": "De instellingen moeten een object zijn."
+        }
       },
       "settings": {
         "fallbackModelIds": "Terugvalmodellen",
@@ -517,6 +537,20 @@
         "unavailable": "het beslissingsmodel gaf geen antwoord ({{message}})",
         "uncertain": "het beslissingsmodel was te onzeker (vertrouwen {{confidence}}%)",
         "skipped": "het beslismodel is niet geraadpleegd ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Venster",
+        "expected": "Verwacht gebruik",
+        "used": "Gebruikt",
+        "configInvalid": "Opgeslagen instellingen ongeldig, standaardwaarden gebruikt",
+        "priceUnknown": "Prijs niet ingesteld",
+        "unscored": "Niet gescoord door dit beleid",
+        "reason": {
+          "no_connection": "geen verbinding",
+          "no_data": "geen quotagegevens",
+          "read_error": "Quota kon niet worden gelezen",
+          "no_usable_window": "geen venster om mee te vergelijken"
+        }
       }
     },
     "rankingAlgorithm": {

@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Bratthet",
         "nearReset": "Nær nullstilling under (tidsandel 0–1)",
-        "nearResetBoost": "Forsterkning nær nullstilling"
+        "nearResetBoost": "Forsterkning nær nullstilling",
+        "minElapsed": "Ignorer starten av et tidsvindu (tidsandel 0–0,5)",
+        "kinds": "Vindu som vurderes",
+        "kindsPlaceholder": "økt, dag, uke og måned",
+        "kind": {
+          "session": "Økt",
+          "daily": "Dag",
+          "weekly": "Uke",
+          "monthly": "Måned",
+          "rolling": "Rullende (lengde i vindusnavnet)"
+        },
+        "errors": {
+          "invalid": "Innstillingene for vindustakt er ikke gyldige.",
+          "outOfRange": "{{field}} må være mellom {{min}} og {{max}}.",
+          "notANumber": "{{field}} må være et tall.",
+          "unknownKey": "Ukjent innstilling “{{key}}”.",
+          "invalidKind": "Denne vindustypen er ikke gyldig.",
+          "duplicateKind": "En vindustype er oppført to ganger.",
+          "emptyKinds": "Velg minst én vindustype.",
+          "notAnObject": "Innstillingene må være et objekt."
+        }
       },
       "settings": {
         "fallbackModelIds": "Reservemodeller",
@@ -517,6 +537,20 @@
         "unavailable": "beslutningsmodellen svarte ikke ({{message}})",
         "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
         "skipped": "beslutningsmodellen ble ikke spurt ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Vindu",
+        "expected": "Forventet bruk",
+        "used": "Brukt",
+        "configInvalid": "Lagrede innstillinger er ikke gyldige. Standardverdier brukt.",
+        "priceUnknown": "Pris ikke satt",
+        "unscored": "Ikke vurdert av denne policyen",
+        "reason": {
+          "no_connection": "ingen forbindelse",
+          "no_data": "ingen kvotedata",
+          "read_error": "kvoten kunne ikke leses",
+          "no_usable_window": "inget vindu å sammenligne med"
+        }
       }
     },
     "rankingAlgorithm": {

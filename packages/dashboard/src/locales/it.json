@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Pendenza",
         "nearReset": "Reset vicino sotto (quota di tempo 0–1)",
-        "nearResetBoost": "Maggiorazione a reset vicino"
+        "nearResetBoost": "Maggiorazione a reset vicino",
+        "minElapsed": "Ignora l'inizio di una finestra (quota di tempo 0–0,5)",
+        "kinds": "Finestre considerate",
+        "kindsPlaceholder": "Sessione, giorno, settimana e mese",
+        "kind": {
+          "session": "Sessione",
+          "daily": "Giorno",
+          "weekly": "Settimana",
+          "monthly": "Mese",
+          "rolling": "Mobile (durata nel nome della finestra)"
+        },
+        "errors": {
+          "invalid": "Le impostazioni del ritmo delle finestre non sono valide.",
+          "outOfRange": "{{field}} deve essere tra {{min}} e {{max}}.",
+          "notANumber": "{{field}} deve essere un numero.",
+          "unknownKey": "Impostazione sconosciuta «{{key}}».",
+          "invalidKind": "Questo tipo di finestra non è valido.",
+          "duplicateKind": "Un tipo di finestra è elencato due volte.",
+          "emptyKinds": "Scegli almeno un tipo di finestra.",
+          "notAnObject": "Le impostazioni devono essere un oggetto."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modelli di riserva",
@@ -517,6 +537,20 @@
         "unavailable": "il modello decisionale non ha risposto ({{message}})",
         "uncertain": "il modello decisionale era troppo incerto (sicurezza {{confidence}}%)",
         "skipped": "il modello decisionale non è stato interpellato ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Finestra",
+        "expected": "Consumo atteso",
+        "used": "Consumato",
+        "configInvalid": "Impostazioni salvate non valide, usati i valori di default",
+        "priceUnknown": "Prezzo non impostato",
+        "unscored": "Non valutati da questa policy",
+        "reason": {
+          "no_connection": "nessuna connessione",
+          "no_data": "nessun dato di quota",
+          "read_error": "quota non leggibile",
+          "no_usable_window": "nessuna finestra da confrontare"
+        }
       }
     },
     "rankingAlgorithm": {

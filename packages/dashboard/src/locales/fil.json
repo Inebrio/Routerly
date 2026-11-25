@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Tapang",
         "nearReset": "Malapit na mag-reset sa ibaba (time share 0–1)",
-        "nearResetBoost": "Pagsulong kapag malapit nang mag-reset"
+        "nearResetBoost": "Pagsulong kapag malapit nang mag-reset",
+        "minElapsed": "Laktawan ang simula ng window (bahagi ng oras 0–0.5)",
+        "kinds": "Mga window na isinasaalang-alang",
+        "kindsPlaceholder": "Sesyon, araw, linggo at buwan",
+        "kind": {
+          "session": "Sesyon",
+          "daily": "Araw",
+          "weekly": "Linggo",
+          "monthly": "Buwan",
+          "rolling": "Rolling (haba sa pangalan ng window)"
+        },
+        "errors": {
+          "invalid": "Hindi wasto ang mga setting ng window pacing.",
+          "outOfRange": "{{field}} ay dapat nasa pagitan ng {{min}} at {{max}}.",
+          "notANumber": "{{field}} ay dapat isang numero.",
+          "unknownKey": "Hindi kilalang setting “{{key}}”.",
+          "invalidKind": "Hindi wasto ang uri ng window.",
+          "duplicateKind": "Nabanggit nang dalawang beses ang isang uri ng window.",
+          "emptyKinds": "Pumili ng hindi bababa sa isang uri ng window.",
+          "notAnObject": "Ang mga setting ay dapat isang object."
+        }
       },
       "settings": {
         "fallbackModelIds": "Mga fallback model",
@@ -517,6 +537,20 @@
         "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
         "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
         "skipped": "hindi tinanong ang decision model ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Window",
+        "expected": "Inaasahang paggamit",
+        "used": "Ginamit",
+        "configInvalid": "Hindi wasto ang naka-save na mga setting; ginamit ang default",
+        "priceUnknown": "Walang naka-set na presyo",
+        "unscored": "Hindi nasusukat ng polisiyang ito",
+        "reason": {
+          "no_connection": "walang koneksyon",
+          "no_data": "walang datos ng quota",
+          "read_error": "hindi mabasa ang quota",
+          "no_usable_window": "walang window na maihahambing"
+        }
       }
     },
     "rankingAlgorithm": {

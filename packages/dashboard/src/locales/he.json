@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "שיפוע",
         "nearReset": "איפוס קרוב מתחת (שיעור זמן 0–1)",
-        "nearResetBoost": "הגבר כאשר האיפוס קרוב"
+        "nearResetBoost": "הגבר כאשר האיפוס קרוב",
+        "minElapsed": "התעלם מתחילת החלון (חלק זמן 0–0.5)",
+        "kinds": "חלונות נלקחים בחשבון",
+        "kindsPlaceholder": "סשן, יום, שבוע וחודש",
+        "kind": {
+          "session": "סשן",
+          "daily": "יום",
+          "weekly": "שבוע",
+          "monthly": "חודש",
+          "rolling": "גלילה (האורך בשם החלון)"
+        },
+        "errors": {
+          "invalid": "הגדרות תזמון החלונות אינן תקינות.",
+          "outOfRange": "{{field}} חייב להיות בין {{min}} ל-{{max}}.",
+          "notANumber": "{{field}} חייב להיות מספר.",
+          "unknownKey": "הגדרה לא מוכרת “{{key}}”.",
+          "invalidKind": "סוג חלון זה אינו תקין.",
+          "duplicateKind": "סוג חלון זה מופיע פעמיים.",
+          "emptyKinds": "בחר לפחות סוג חלון אחד.",
+          "notAnObject": "ההגדרות חייבות להיות אובייקט."
+        }
       },
       "settings": {
         "fallbackModelIds": "מודלי גיבוי",
@@ -517,6 +537,20 @@
         "unavailable": "מודל ההחלטה לא השיב ({{message}})",
         "uncertain": "מודל ההחלטה לא היה בטוח מספיק (רמת ביטחון {{confidence}}%)",
         "skipped": "מודל ההחלטה לא נשאל ({{message}})"
+      },
+      "policyDetail": {
+        "window": "חלון",
+        "expected": "שימוש צפוי",
+        "used": "נוצל",
+        "configInvalid": "ההגדרות השמורות אינן תקינות, נעשה שימוש בברירות מחדל",
+        "priceUnknown": "המחיר לא הוגדר",
+        "unscored": "לא מדורג לפי מדיניות זו",
+        "reason": {
+          "no_connection": "אין חיבור",
+          "no_data": "אין נתוני מכסה",
+          "read_error": "לא ניתן לקרוא את המיכסה",
+          "no_usable_window": "אין חלון להשוואה"
+        }
       }
     },
     "rankingAlgorithm": {

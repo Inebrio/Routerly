@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "傾斜",
         "nearReset": "リセット直前以下（時間配分 0–1）",
-        "nearResetBoost": "リセット直前のブースト"
+        "nearResetBoost": "リセット直前のブースト",
+        "minElapsed": "ウィンドウの開始を無視（時間比 0–0.5）",
+        "kinds": "対象ウィンドウ",
+        "kindsPlaceholder": "セッション、日、週、月",
+        "kind": {
+          "session": "セッション",
+          "daily": "日",
+          "weekly": "週",
+          "monthly": "月",
+          "rolling": "ローリング（ウィンドウ名に長さを含む）"
+        },
+        "errors": {
+          "invalid": "ウィンドウのペーシング設定が無効です。",
+          "outOfRange": "{{field}} は {{min}} から {{max}} の間でなければなりません。",
+          "notANumber": "{{field}} は数値でなければなりません。",
+          "unknownKey": "不明な設定 “{{key}}”。",
+          "invalidKind": "このウィンドウ種別は無効です。",
+          "duplicateKind": "同じウィンドウ種別が重複しています。",
+          "emptyKinds": "少なくとも1つのウィンドウ種別を選択してください。",
+          "notAnObject": "設定はオブジェクトである必要があります。"
+        }
       },
       "settings": {
         "fallbackModelIds": "フォールバックモデル",
@@ -517,6 +537,20 @@
         "unavailable": "意思決定モデルが応答しませんでした（{{message}}）",
         "uncertain": "意思決定モデルは確信が得られませんでした（信頼度 {{confidence}}%）",
         "skipped": "意思決定モデルには問い合わせていません ({{message}})"
+      },
+      "policyDetail": {
+        "window": "ウィンドウ",
+        "expected": "想定使用量",
+        "used": "使用量",
+        "configInvalid": "保存された設定が無効なため、既定値が使用されました",
+        "priceUnknown": "価格未設定",
+        "unscored": "このポリシーでは評価されていません",
+        "reason": {
+          "no_connection": "接続なし",
+          "no_data": "クォータデータなし",
+          "read_error": "クォータの読み取りに失敗しました",
+          "no_usable_window": "比較するウィンドウがありません"
+        }
       }
     },
     "rankingAlgorithm": {

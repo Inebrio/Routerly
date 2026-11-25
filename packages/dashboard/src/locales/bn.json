@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "স্টিপনেস",
         "nearReset": "রিসেটের কাছে নিচে (সময় ভাগ 0–1)",
-        "nearResetBoost": "রিসেটের কাছে থাকলে বুস্ট"
+        "nearResetBoost": "রিসেটের কাছে থাকলে বুস্ট",
+        "minElapsed": "উইন্ডোর শুরু উপেক্ষা করুন (সময়ের ভাগ 0–0.5)",
+        "kinds": "বিবেচিত উইন্ডোসমূহ",
+        "kindsPlaceholder": "সেশন, দিন, সপ্তাহ ও মাস",
+        "kind": {
+          "session": "সেশন",
+          "daily": "দিন",
+          "weekly": "সপ্তাহ",
+          "monthly": "মাস",
+          "rolling": "রোলিং (উইন্ডো নামের দৈর্ঘ্য)"
+        },
+        "errors": {
+          "invalid": "উইন্ডো পেসিং সেটিংস বৈধ নয়.",
+          "outOfRange": "{{field}} অবশ্যই {{min}} এবং {{max}} এর মধ্যে হতে হবে.",
+          "notANumber": "{{field}} অবশ্যই একটি সংখ্যা হতে হবে.",
+          "unknownKey": "অজানা সেটিং “{{key}}”.",
+          "invalidKind": "এই উইন্ডো ধরন বৈধ নয়.",
+          "duplicateKind": "একই উইন্ডো ধরন দুইবার তালিকাভুক্ত.",
+          "emptyKinds": "কমপক্ষে একটি উইন্ডো ধরন নির্বাচন করুন.",
+          "notAnObject": "সেটিংস একটি অবজেক্ট হতে হবে."
+        }
       },
       "settings": {
         "fallbackModelIds": "ফলব্যাক মডেল",
@@ -517,6 +537,20 @@
         "unavailable": "সিদ্ধান্ত মডেল উত্তর দেয়নি ({{message}})",
         "uncertain": "সিদ্ধান্ত মডেল খুব অনিশ্চিত ছিল (আস্থা {{confidence}}%)",
         "skipped": "সিদ্ধান্ত মডেলকে জিজ্ঞাসা করা হয়নি ({{message}})"
+      },
+      "policyDetail": {
+        "window": "উইন্ডো",
+        "expected": "প্রত্যাশিত ব্যবহার",
+        "used": "ব্যবহৃত",
+        "configInvalid": "সংরক্ষিত সেটিংস বৈধ নয়, ডিফল্ট ব্যবহার করা হয়েছে",
+        "priceUnknown": "মূল্য সেট করা হয়নি",
+        "unscored": "এই নীতিতে স্কোর নেই",
+        "reason": {
+          "no_connection": "সংযোগ নেই",
+          "no_data": "কোটা তথ্য নেই",
+          "read_error": "কোটা পড়া যায়নি",
+          "no_usable_window": "তুলনা করার জন্য কোনো উইন্ডো নেই"
+        }
       }
     },
     "rankingAlgorithm": {

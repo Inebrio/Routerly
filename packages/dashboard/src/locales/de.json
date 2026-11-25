@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Steilheit",
         "nearReset": "Reset nah unten (Zeitanteil 0–1)",
-        "nearResetBoost": "Boost bei nahe am Reset"
+        "nearResetBoost": "Boost bei nahe am Reset",
+        "minElapsed": "Beginn eines Fensters ignorieren (Zeitanteil 0–0.5)",
+        "kinds": "Berücksichtigte Fenster",
+        "kindsPlaceholder": "Sitzung, Tag, Woche und Monat",
+        "kind": {
+          "session": "Sitzung",
+          "daily": "Tag",
+          "weekly": "Woche",
+          "monthly": "Monat",
+          "rolling": "Gleitend (Länge im Fensternamen)"
+        },
+        "errors": {
+          "invalid": "Die Einstellungen zur Fenster-Taktung sind ungültig.",
+          "outOfRange": "{{field}} muss zwischen {{min}} und {{max}} liegen.",
+          "notANumber": "{{field}} muss eine Zahl sein.",
+          "unknownKey": "Unbekannte Einstellung “{{key}}”.",
+          "invalidKind": "Dieser Fenstertyp ist ungültig.",
+          "duplicateKind": "Ein Fenstertyp ist doppelt aufgeführt.",
+          "emptyKinds": "Wähle mindestens eine Fensterart.",
+          "notAnObject": "Die Einstellungen müssen ein Objekt sein."
+        }
       },
       "settings": {
         "fallbackModelIds": "Fallback-Modelle",
@@ -517,6 +537,20 @@
         "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
         "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)",
         "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fenster",
+        "expected": "Erwartete Nutzung",
+        "used": "Genutzt",
+        "configInvalid": "Gespeicherte Einstellungen ungültig, Standardwerte verwendet",
+        "priceUnknown": "Preis nicht gesetzt",
+        "unscored": "Von dieser Richtlinie nicht bewertet",
+        "reason": {
+          "no_connection": "keine Verbindung",
+          "no_data": "keine Kontingentdaten",
+          "read_error": "Kontingentdaten konnten nicht gelesen werden",
+          "no_usable_window": "kein Fenster zum Vergleichen"
+        }
       }
     },
     "rankingAlgorithm": {

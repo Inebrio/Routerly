@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Eğimlik",
         "nearReset": "Sıfırlamaya yaxın aşağı (vaxt payı 0–1)",
-        "nearResetBoost": "Sıfırlama yaxın olanda artım"
+        "nearResetBoost": "Sıfırlama yaxın olanda artım",
+        "minElapsed": "Pəncərənin başlanğıcını nəzərə alma (vaxt payı 0–0.5)",
+        "kinds": "Nəzərə alınan pəncərələr",
+        "kindsPlaceholder": "Sessiya, gün, həftə və ay",
+        "kind": {
+          "session": "Sessiya",
+          "daily": "Gün",
+          "weekly": "Həftə",
+          "monthly": "Ay",
+          "rolling": "Sürüşən (uzunluğu pəncərə adında)"
+        },
+        "errors": {
+          "invalid": "Pəncərə tənzimləmələri etibarlı deyil.",
+          "outOfRange": "{{field}} {{min}} ilə {{max}} arasında olmalıdır.",
+          "notANumber": "{{field}} rəqəm olmalıdır.",
+          "unknownKey": "Naməlum ayar “{{key}}”.",
+          "invalidKind": "Bu pəncərə növü etibarlı deyil.",
+          "duplicateKind": "Eyni pəncərə növü iki dəfə göstərilib.",
+          "emptyKinds": "Ən azı bir pəncərə növü seçin.",
+          "notAnObject": "Tənzimləmələr obyekt olmalıdır."
+        }
       },
       "settings": {
         "fallbackModelIds": "Ehtiyat modellər",
@@ -517,6 +537,20 @@
         "unavailable": "qərar modeli cavab vermədi ({{message}})",
         "uncertain": "qərar modeli çox əmin deyildi (etibar {{confidence}}%)",
         "skipped": "qərar modelinə müraciət edilmədi ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Pəncərə",
+        "expected": "Gözlənilən istifadə",
+        "used": "İstifadə olunub",
+        "configInvalid": "Saxlanmış tənzimləmələr etibarlı deyil, standart dəyərlər istifadə edildi",
+        "priceUnknown": "Qiymət təyin edilməyib",
+        "unscored": "Bu siyasət tərəfindən qiymətləndirilməyib",
+        "reason": {
+          "no_connection": "əlaqə yoxdur",
+          "no_data": "kvota məlumatı yoxdur",
+          "read_error": "kvota oxuna bilmədi",
+          "no_usable_window": "müqayisə üçün pəncərə yoxdur"
+        }
       }
     },
     "rankingAlgorithm": {

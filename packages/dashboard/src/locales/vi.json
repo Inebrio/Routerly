@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Độ dốc",
         "nearReset": "Gần đặt lại bên dưới (chia sẻ thời gian 0–1)",
-        "nearResetBoost": "Tăng khi gần đặt lại"
+        "nearResetBoost": "Tăng khi gần đặt lại",
+        "minElapsed": "Bỏ qua phần đầu của cửa sổ (tỷ lệ thời gian 0–0.5)",
+        "kinds": "Các cửa sổ được xét",
+        "kindsPlaceholder": "Phiên, ngày, tuần và tháng",
+        "kind": {
+          "session": "Phiên",
+          "daily": "Ngày",
+          "weekly": "Tuần",
+          "monthly": "Tháng",
+          "rolling": "Trượt (độ dài trong tên cửa sổ)"
+        },
+        "errors": {
+          "invalid": "Thiết lập phân bổ cửa sổ không hợp lệ.",
+          "outOfRange": "{{field}} phải nằm trong khoảng {{min}} đến {{max}}.",
+          "notANumber": "{{field}} phải là một số.",
+          "unknownKey": "Cài đặt “{{key}}” không xác định.",
+          "invalidKind": "Loại cửa sổ này không hợp lệ.",
+          "duplicateKind": "Một loại cửa sổ xuất hiện hai lần.",
+          "emptyKinds": "Chọn ít nhất một loại cửa sổ.",
+          "notAnObject": "Thiết lập phải là một đối tượng."
+        }
       },
       "settings": {
         "fallbackModelIds": "Mô hình dự phòng",
@@ -517,6 +537,20 @@
         "unavailable": "mô hình quyết định không trả lời ({{message}})",
         "uncertain": "mô hình quyết định không đủ chắc chắn (độ tin cậy {{confidence}}%)",
         "skipped": "không hỏi mô hình quyết định ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Cửa sổ",
+        "expected": "Dự kiến sử dụng",
+        "used": "Đã sử dụng",
+        "configInvalid": "Cài đặt đã lưu không hợp lệ, dùng mặc định",
+        "priceUnknown": "Giá chưa đặt",
+        "unscored": "Không được chấm điểm bởi chính sách này",
+        "reason": {
+          "no_connection": "không có kết nối",
+          "no_data": "không có dữ liệu hạn mức",
+          "read_error": "không thể đọc hạn mức",
+          "no_usable_window": "không có cửa sổ để so sánh"
+        }
       }
     },
     "rankingAlgorithm": {

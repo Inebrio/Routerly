@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Inclinação",
         "nearReset": "Reset próximo abaixo (compartilhamento 0–1)",
-        "nearResetBoost": "Impulso perto do reset"
+        "nearResetBoost": "Impulso perto do reset",
+        "minElapsed": "Ignorar o início da janela (fração do tempo 0–0,5)",
+        "kinds": "Janelas consideradas",
+        "kindsPlaceholder": "Sessão, dia, semana e mês",
+        "kind": {
+          "session": "Sessão",
+          "daily": "Dia",
+          "weekly": "Semana",
+          "monthly": "Mês",
+          "rolling": "Deslizante (comprimento no nome da janela)"
+        },
+        "errors": {
+          "invalid": "As definições de limitação por janela não são válidas.",
+          "outOfRange": "{{field}} tem de estar entre {{min}} e {{max}}.",
+          "notANumber": "{{field}} tem de ser um número.",
+          "unknownKey": "Definição desconhecida «{{key}}».",
+          "invalidKind": "Este tipo de janela não é válido.",
+          "duplicateKind": "Um tipo de janela está duplicado.",
+          "emptyKinds": "Escolha pelo menos um tipo de janela.",
+          "notAnObject": "As definições têm de ser um objecto."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modelos de recurso",
@@ -517,6 +537,20 @@
         "unavailable": "o modelo de decisão não respondeu ({{message}})",
         "uncertain": "o modelo de decisão estava demasiado incerto (confiança {{confidence}}%)",
         "skipped": "o modelo de decisão não foi consultado ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Janela",
+        "expected": "Uso previsto",
+        "used": "Usado",
+        "configInvalid": "Definições guardadas inválidas; usados valores predefinidos",
+        "priceUnknown": "Preço não definido",
+        "unscored": "Não avaliado por esta política",
+        "reason": {
+          "no_connection": "sem ligação",
+          "no_data": "sem dados de quota",
+          "read_error": "quota não pôde ser lida",
+          "no_usable_window": "sem janela para comparar"
+        }
       }
     },
     "rankingAlgorithm": {

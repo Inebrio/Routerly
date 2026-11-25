@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Lépcsősség",
         "nearReset": "Újraindításhoz közeli alatti (időszelet 0–1)",
-        "nearResetBoost": "Erősítés újraindításkor"
+        "nearResetBoost": "Erősítés újraindításkor",
+        "minElapsed": "Ablak elejének figyelmen kívül hagyása (időrész 0–0,5)",
+        "kinds": "Figyelembe vett ablakok",
+        "kindsPlaceholder": "Munkamenet, nap, hét és hónap",
+        "kind": {
+          "session": "Munkamenet",
+          "daily": "Nap",
+          "weekly": "Hét",
+          "monthly": "Hónap",
+          "rolling": "Csúszó (hossz az ablak nevében)"
+        },
+        "errors": {
+          "invalid": "Az ablak-ütemezés beállításai nem érvényesek.",
+          "outOfRange": "{{field}} értéke {{min}} és {{max}} között kell legyen.",
+          "notANumber": "{{field}} számnak kell lennie.",
+          "unknownKey": "Ismeretlen beállítás “{{key}}”.",
+          "invalidKind": "Ez az ablaktípus nem érvényes.",
+          "duplicateKind": "Egy ablaktípus kétszer szerepel.",
+          "emptyKinds": "Válassz legalább egy ablaktípust.",
+          "notAnObject": "A beállításoknak objektumnak kell lenniük."
+        }
       },
       "settings": {
         "fallbackModelIds": "Tartalék modellek",
@@ -517,6 +537,20 @@
         "unavailable": "a döntési modell nem válaszolt ({{message}})",
         "uncertain": "a döntési modell túl bizonytalan volt (bizalom {{confidence}}%)",
         "skipped": "a döntési modellt nem kérdezte meg ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Ablak",
+        "expected": "Várható használat",
+        "used": "Használt",
+        "configInvalid": "A mentett beállítások érvénytelenek, alapértelmezett értékek kerültek használatra.",
+        "priceUnknown": "Ár nincs megadva",
+        "unscored": "Ezt a szabályzatot nem pontozta",
+        "reason": {
+          "no_connection": "nincs kapcsolat",
+          "no_data": "nincs kvótaadat",
+          "read_error": "A kvótát nem sikerült beolvasni",
+          "no_usable_window": "nincs összehasonlítható ablak"
+        }
       }
     },
     "rankingAlgorithm": {

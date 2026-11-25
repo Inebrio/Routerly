@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Pente",
         "nearReset": "Proche réinitialisation (part de temps 0–1)",
-        "nearResetBoost": "Boost proche de la réinitialisation"
+        "nearResetBoost": "Boost proche de la réinitialisation",
+        "minElapsed": "Ignorer le début d'une fenêtre (part de temps 0–0,5)",
+        "kinds": "Fenêtres prises en compte",
+        "kindsPlaceholder": "Session, jour, semaine et mois",
+        "kind": {
+          "session": "Session",
+          "daily": "Jour",
+          "weekly": "Semaine",
+          "monthly": "Mois",
+          "rolling": "Glissant (longueur dans le nom de la fenêtre)"
+        },
+        "errors": {
+          "invalid": "Les paramètres des fenêtres ne sont pas valides.",
+          "outOfRange": "{{field}} doit être entre {{min}} et {{max}}.",
+          "notANumber": "{{field}} doit être un nombre.",
+          "unknownKey": "Paramètre inconnu “{{key}}”.",
+          "invalidKind": "Ce type de fenêtre n'est pas valide.",
+          "duplicateKind": "Un type de fenêtre est indiqué deux fois.",
+          "emptyKinds": "Choisissez au moins un type de fenêtre.",
+          "notAnObject": "Les paramètres doivent être un objet."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modèles de secours",
@@ -517,6 +537,20 @@
         "unavailable": "le modèle de décision n'a pas répondu ({{message}})",
         "uncertain": "le modèle de décision était trop incertain (confiance {{confidence}}%)",
         "skipped": "le modèle de décision n'a pas été consulté ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fenêtre",
+        "expected": "Utilisation prévue",
+        "used": "Utilisé",
+        "configInvalid": "Paramètres enregistrés non valides, valeurs par défaut utilisées",
+        "priceUnknown": "Prix non défini",
+        "unscored": "Non évalué par cette politique",
+        "reason": {
+          "no_connection": "pas de connexion",
+          "no_data": "pas de données de quota",
+          "read_error": "le quota n'a pas pu être lu",
+          "no_usable_window": "aucune fenêtre pour comparer"
+        }
       }
     },
     "rankingAlgorithm": {

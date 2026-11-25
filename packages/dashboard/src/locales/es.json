@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Pendiente",
         "nearReset": "Reinicio cercano por debajo (proporción 0–1)",
-        "nearResetBoost": "Impulso cerca del reinicio"
+        "nearResetBoost": "Impulso cerca del reinicio",
+        "minElapsed": "Ignorar el inicio de una ventana (fracción de tiempo 0–0.5)",
+        "kinds": "Ventanas consideradas",
+        "kindsPlaceholder": "Sesión, día, semana y mes",
+        "kind": {
+          "session": "Sesión",
+          "daily": "Día",
+          "weekly": "Semana",
+          "monthly": "Mes",
+          "rolling": "Rodante (duración en el nombre de la ventana)"
+        },
+        "errors": {
+          "invalid": "La configuración de ritmo de ventanas no es válida.",
+          "outOfRange": "{{field}} debe estar entre {{min}} y {{max}}.",
+          "notANumber": "{{field}} debe ser un número.",
+          "unknownKey": "Ajuste desconocido “{{key}}”.",
+          "invalidKind": "Este tipo de ventana no es válido.",
+          "duplicateKind": "Un tipo de ventana está duplicado.",
+          "emptyKinds": "Selecciona al menos un tipo de ventana.",
+          "notAnObject": "La configuración debe ser un objeto."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modelos de respaldo",
@@ -517,6 +537,20 @@
         "unavailable": "el modelo de decisión no respondió ({{message}})",
         "uncertain": "el modelo de decisión tenía demasiada incertidumbre (confianza {{confidence}}%)",
         "skipped": "no se consultó al modelo de decisión ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Ventana",
+        "expected": "Uso esperado",
+        "used": "Usado",
+        "configInvalid": "Ajustes guardados no válidos, se usaron los valores predeterminados",
+        "priceUnknown": "Precio no establecido",
+        "unscored": "No puntuado por esta política",
+        "reason": {
+          "no_connection": "sin conexión",
+          "no_data": "sin datos de cuota",
+          "read_error": "no se pudo leer la cuota",
+          "no_usable_window": "no hay ventana para comparar"
+        }
       }
     },
     "rankingAlgorithm": {

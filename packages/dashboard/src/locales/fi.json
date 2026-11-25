@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Jyrkkyys",
         "nearReset": "Nollauksen lähestyessä alle (aikajako 0–1)",
-        "nearResetBoost": "Tehostus nollauksen lähestyessä"
+        "nearResetBoost": "Tehostus nollauksen lähestyessä",
+        "minElapsed": "Ohita ikkunan alku (aikaosuus 0–0,5)",
+        "kinds": "Huomioitavat ikkunat",
+        "kindsPlaceholder": "Istunto, päivä, viikko ja kuukausi",
+        "kind": {
+          "session": "Istunto",
+          "daily": "Päivä",
+          "weekly": "Viikko",
+          "monthly": "Kuukausi",
+          "rolling": "Liukuva (pituus ikkunan nimessä)"
+        },
+        "errors": {
+          "invalid": "Ikkunoiden ajoitusasetukset eivät ole kelvolliset.",
+          "outOfRange": "{{field}}:n on oltava välillä {{min}}–{{max}}.",
+          "notANumber": "{{field}} on oltava numero.",
+          "unknownKey": "Tuntematon asetus “{{key}}”.",
+          "invalidKind": "Tämä ikkunatyyppi ei ole kelvollinen.",
+          "duplicateKind": "Ikkunatyyppi on lueteltu kahteen kertaan.",
+          "emptyKinds": "Valitse vähintään yksi ikkunatyyppi.",
+          "notAnObject": "Asetusten on oltava objekti."
+        }
       },
       "settings": {
         "fallbackModelIds": "Varamallit",
@@ -517,6 +537,20 @@
         "unavailable": "päätösmalli ei vastannut ({{message}})",
         "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)",
         "skipped": "päätösmallilta ei kysytty ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Ikkuna",
+        "expected": "Odotettu käyttö",
+        "used": "Käytetty",
+        "configInvalid": "Tallennetut asetukset eivät ole kelvollisia, käytetään oletusarvoja",
+        "priceUnknown": "Hinta määrittämättä",
+        "unscored": "Ei pisteytetty tämän politiikan mukaan",
+        "reason": {
+          "no_connection": "ei yhteyttä",
+          "no_data": "ei kiintiötietoja",
+          "read_error": "kiintiötä ei voitu lukea",
+          "no_usable_window": "ei vertailtavaa ikkunaa"
+        }
       }
     },
     "rankingAlgorithm": {

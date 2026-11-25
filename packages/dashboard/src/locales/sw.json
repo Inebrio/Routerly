@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Ukuwasha",
         "nearReset": "Ukaribu wa upya chini (mgawanyo wa muda 0–1)",
-        "nearResetBoost": "Ongeza nguvu wakati upya uko karibu"
+        "nearResetBoost": "Ongeza nguvu wakati upya uko karibu",
+        "minElapsed": "Puuzilia mwanzo wa dirisha (sehemu ya muda 0–0.5)",
+        "kinds": "Dirisha zinazozingatiwa",
+        "kindsPlaceholder": "Kikao, siku, wiki na mwezi",
+        "kind": {
+          "session": "Kikao",
+          "daily": "Siku",
+          "weekly": "Wiki",
+          "monthly": "Mwezi",
+          "rolling": "Inayoendelea (urefu katika jina la dirisha)"
+        },
+        "errors": {
+          "invalid": "Mipangilio ya dirisha si halali.",
+          "outOfRange": "{{field}} lazima iwe kati ya {{min}} na {{max}}.",
+          "notANumber": "{{field}} lazima iwe nambari.",
+          "unknownKey": "Mpangilio usiojulikana “{{key}}”.",
+          "invalidKind": "Aina hii ya dirisha si halali.",
+          "duplicateKind": "Aina ya dirisha imeorodheshwa mara mbili.",
+          "emptyKinds": "Chagua angalau aina moja ya dirisha.",
+          "notAnObject": "Mipangilio lazima yawe object."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modeli mbadala",
@@ -517,6 +537,20 @@
         "unavailable": "mfano wa maamuzi haukujibu ({{message}})",
         "uncertain": "mfano wa maamuzi haukuwa na uhakika wa kutosha (uhakika {{confidence}}%)",
         "skipped": "modeli ya maamuzi haikuulizwa ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Dirisha",
+        "expected": "Matumizi yanayotarajiwa",
+        "used": "Imetumika",
+        "configInvalid": "Mipangilio yaliyohifadhiwa hayako sahihi, thamani za msingi zimetumika",
+        "priceUnknown": "Bei haijawekwa",
+        "unscored": "Haijapimwa na sera hii",
+        "reason": {
+          "no_connection": "hakuna muunganisho",
+          "no_data": "hakuna data ya kikomo",
+          "read_error": "data ya kikomo haikuweza kusomwa",
+          "no_usable_window": "hakuna dirisha la kulinganisha"
+        }
       }
     },
     "rankingAlgorithm": {

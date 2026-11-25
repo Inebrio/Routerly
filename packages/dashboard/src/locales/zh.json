@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "陡度",
         "nearReset": "重置临近（时间占比 0–1）",
-        "nearResetBoost": "重置临近时加成"
+        "nearResetBoost": "重置临近时加成",
+        "minElapsed": "忽略窗口开始（时间占比 0–0.5）",
+        "kinds": "考虑的窗口",
+        "kindsPlaceholder": "会话、日、周和月",
+        "kind": {
+          "session": "会话",
+          "daily": "日",
+          "weekly": "周",
+          "monthly": "月",
+          "rolling": "滚动（长度在窗口名中）"
+        },
+        "errors": {
+          "invalid": "窗口节奏设置无效。",
+          "outOfRange": "{{field}} 必须在 {{min}} 到 {{max}} 之间。",
+          "notANumber": "{{field}} 必须是数字。",
+          "unknownKey": "未知设置 “{{key}}”。",
+          "invalidKind": "此窗口类型无效。",
+          "duplicateKind": "出现重复的窗口类型。",
+          "emptyKinds": "至少选择一种窗口类型。",
+          "notAnObject": "设置必须为对象。"
+        }
       },
       "settings": {
         "fallbackModelIds": "备用模型",
@@ -517,6 +537,20 @@
         "unavailable": "决策模型未返回答案（{{message}}）",
         "uncertain": "决策模型不够确定（置信度 {{confidence}}%）",
         "skipped": "未询问决策模型（{{message}}）"
+      },
+      "policyDetail": {
+        "window": "窗口",
+        "expected": "预期使用",
+        "used": "已使用",
+        "configInvalid": "保存的设置无效，已使用默认值",
+        "priceUnknown": "价格未设置",
+        "unscored": "未被此策略评分",
+        "reason": {
+          "no_connection": "无连接",
+          "no_data": "无配额数据",
+          "read_error": "无法读取配额",
+          "no_usable_window": "无可比较的窗口"
+        }
       }
     },
     "rankingAlgorithm": {

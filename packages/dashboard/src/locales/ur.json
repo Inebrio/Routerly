@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "تیزی",
         "nearReset": "نیچے ری سیٹ کے قریب (وقت کا حصہ 0–1)",
-        "nearResetBoost": "ری سیٹ کے قریب بوسٹ"
+        "nearResetBoost": "ری سیٹ کے قریب بوسٹ",
+        "minElapsed": "ونڈو کے آغاز کو نظر انداز کریں (وقت کا حصہ 0–0.5)",
+        "kinds": "مدنظر ونڈوز",
+        "kindsPlaceholder": "سیشن، دن، ہفتہ اور ماہ",
+        "kind": {
+          "session": "سیشن",
+          "daily": "دن",
+          "weekly": "ہفتہ",
+          "monthly": "ماہ",
+          "rolling": "رولنگ (لمبائی ونڈو کے نام میں)"
+        },
+        "errors": {
+          "invalid": "ونڈو پیسنگ کی ترتیبات درست نہیں ہیں۔",
+          "outOfRange": "{{field}} کی قدر {{min}} اور {{max}} کے درمیان ہونی چاہیے۔",
+          "notANumber": "{{field}} عدد ہونا چاہیے۔",
+          "unknownKey": "نامعلوم سیٹنگ “{{key}}”۔",
+          "invalidKind": "یہ ونڈو قسم درست نہیں ہے۔",
+          "duplicateKind": "ایک ونڈو قسم دو بار درج ہے۔",
+          "emptyKinds": "کم از کم ایک ونڈو قسم منتخب کریں۔",
+          "notAnObject": "ترتیبات ایک آبجیکٹ ہونی چاہئیں۔"
+        }
       },
       "settings": {
         "fallbackModelIds": "متبادل ماڈلز",
@@ -517,6 +537,20 @@
         "unavailable": "فیصلہ کرنے والے ماڈل نے جواب نہیں دیا ({{message}})",
         "uncertain": "فیصلہ کرنے والا ماڈل بہت غیر یقینی تھا (اعتماد {{confidence}}%)",
         "skipped": "فیصلہ ماڈل سے نہیں پوچھا گیا ({{message}})"
+      },
+      "policyDetail": {
+        "window": "ونڈو",
+        "expected": "متوقع استعمال",
+        "used": "استعمال شدہ",
+        "configInvalid": "محفوظ ترتیبات درست نہیں، ڈیفالٹس استعمال کیے گئے۔",
+        "priceUnknown": "قیمت مقرر نہیں۔",
+        "unscored": "اس پالیسی کے ذریعے اسکور نہیں ہوا۔",
+        "reason": {
+          "no_connection": "کنکشن نہیں",
+          "no_data": "کوٹا کا ڈیٹا نہیں",
+          "read_error": "کوٹا پڑھا نہیں جا سکا",
+          "no_usable_window": "موازنہ کے لیے کوئی ونڈو نہیں"
+        }
       }
     },
     "rankingAlgorithm": {

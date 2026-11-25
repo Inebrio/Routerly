@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Kecerunan",
         "nearReset": "Reset hampir bawah (bahagian masa 0–1)",
-        "nearResetBoost": "Dorongan ketika reset hampir"
+        "nearResetBoost": "Dorongan ketika reset hampir",
+        "minElapsed": "Abaikan permulaan tetingkap (bahagian masa 0–0.5)",
+        "kinds": "Tetingkap yang dipertimbangkan",
+        "kindsPlaceholder": "Sesi, hari, minggu dan bulan",
+        "kind": {
+          "session": "Sesi",
+          "daily": "Hari",
+          "weekly": "Minggu",
+          "monthly": "Bulan",
+          "rolling": "Bergulir (panjang dalam nama tetingkap)"
+        },
+        "errors": {
+          "invalid": "Tetapan kawalan tetingkap tidak sah.",
+          "outOfRange": "{{field}} mesti antara {{min}} dan {{max}}.",
+          "notANumber": "{{field}} mesti nombor.",
+          "unknownKey": "Tetapan tidak diketahui “{{key}}”.",
+          "invalidKind": "Jenis tetingkap ini tidak sah.",
+          "duplicateKind": "Jenis tetingkap disenaraikan dua kali.",
+          "emptyKinds": "Pilih sekurang-kurangnya satu jenis tetingkap.",
+          "notAnObject": "Tetapan mesti berbentuk objek."
+        }
       },
       "settings": {
         "fallbackModelIds": "Model sandaran",
@@ -517,6 +537,20 @@
         "unavailable": "model keputusan tidak menjawab ({{message}})",
         "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)",
         "skipped": "model keputusan tidak ditanya ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Tetingkap",
+        "expected": "Penggunaan dijangka",
+        "used": "Digunakan",
+        "configInvalid": "Tetapan disimpan tidak sah, lalai digunakan",
+        "priceUnknown": "Harga belum ditetapkan",
+        "unscored": "Tidak dinilai oleh polisi ini",
+        "reason": {
+          "no_connection": "tiada sambungan",
+          "no_data": "tiada data kuota",
+          "read_error": "kuota tidak dapat dibaca",
+          "no_usable_window": "tiada tetingkap untuk dibandingkan"
+        }
       }
     },
     "rankingAlgorithm": {

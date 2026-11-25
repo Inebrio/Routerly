@@ -249,7 +249,27 @@
       "windowPacing": {
         "gain": "Stromość",
         "nearReset": "Reset blisko poniżej (udział czasu 0–1)",
-        "nearResetBoost": "Wzmocnienie przy bliskim resecie"
+        "nearResetBoost": "Wzmocnienie przy bliskim resecie",
+        "minElapsed": "Ignoruj początek okna (udział czasu 0–0,5)",
+        "kinds": "Uwzględniane okna",
+        "kindsPlaceholder": "Sesja, dzień, tydzień i miesiąc",
+        "kind": {
+          "session": "Sesja",
+          "daily": "Dzień",
+          "weekly": "Tydzień",
+          "monthly": "Miesiąc",
+          "rolling": "Przesuwane (długość w nazwie okna)"
+        },
+        "errors": {
+          "invalid": "Ustawienia sterowania oknem są nieprawidłowe.",
+          "outOfRange": "{{field}} musi być między {{min}} a {{max}}.",
+          "notANumber": "{{field}} musi być liczbą.",
+          "unknownKey": "Nieznane ustawienie “{{key}}”.",
+          "invalidKind": "Ten typ okna jest nieprawidłowy.",
+          "duplicateKind": "Ten rodzaj okna podano dwukrotnie.",
+          "emptyKinds": "Wybierz co najmniej jeden rodzaj okna.",
+          "notAnObject": "Ustawienia muszą być obiektem."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modele zapasowe",
@@ -517,6 +537,20 @@
         "unavailable": "model decyzyjny nie odpowiedział ({{message}})",
         "uncertain": "model decyzyjny był zbyt niepewny (pewność {{confidence}}%)",
         "skipped": "nie zapytano modelu decyzyjnego ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Okno",
+        "expected": "Oczekiwane użycie",
+        "used": "Użyte",
+        "configInvalid": "Zapisane ustawienia są nieprawidłowe, użyto domyślnych",
+        "priceUnknown": "Cena nie ustawiona",
+        "unscored": "Nie oceniane przez tę politykę",
+        "reason": {
+          "no_connection": "brak połączenia",
+          "no_data": "brak danych o limicie",
+          "read_error": "nie można odczytać limitu",
+          "no_usable_window": "brak okna do porównania"
+        }
       }
     },
     "rankingAlgorithm": {
