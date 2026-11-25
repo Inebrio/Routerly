@@ -7,6 +7,7 @@ vi.mock('./policies/capability.js', () => ({ capabilityPolicy: vi.fn() }))
 vi.mock('./policies/cheapest.js', () => ({ cheapestPolicy: vi.fn() }))
 
 import { routeRequest } from './router.js'
+import { RANKING_MAP } from './ranking/index.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed } from '../budget/budget.js'
 import { quotaReservePolicy } from './policies/quota-reserve.js'
@@ -38,6 +39,18 @@ describe('demotes (quota-reserve)', () => {
     expect(emit.mock.calls.some(c => c[0].message === 'router:demotes' && c[0].details.demoted.quota[0] === 'quota-reserve')).toBe(true)
     const result = r.trace.find(t => t.message === 'router:result')!
     expect((result.details as any).final[1].demoted).toBe(true)
+  })
+
+  it('asks the decision model once, on the non-demoted group; demoted ranked by default algorithm', async () => {
+    mockModels([mk('quota'), mk('pay'), mk('pay2')]); vi.mocked(isAllowed).mockResolvedValue(true)
+    vi.mocked(quotaReservePolicy).mockResolvedValue({ routing: ['quota', 'pay', 'pay2'].map(model => ({ model, point: 0.5 })), demotes: ['quota'] })
+    const real = RANKING_MAP['decision-model']
+    const spy = vi.spyOn(RANKING_MAP, 'decision-model').mockImplementation(async input => real({ ...input, decision: undefined }))
+    const r = await routeRequest(request, { ...router(['quota', 'pay', 'pay2'], [QR]), rankingAlgorithm: 'decision-model' } as RouterConfig)
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy.mock.calls[0]![0].scoringCandidates.map(c => c.model.id).sort()).toEqual(['pay', 'pay2'])
+    expect(r.models.at(-1)!.model).toBe('quota')
+    spy.mockRestore()
   })
 
   it('all demoted: used normally (never blocked), no demoted flag', async () => {
