@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Ativado",
+        "disabled": "Desativado",
+        "new": "Novo",
+        "unavailable": "Indisponível",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "não disponível no provedor"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Órfão",
+        "orphanHint": "A conexão deste modelo não existe mais. Ele não pode rotear: remova-o.",
         "usedBy": "Usado por: {{routers}}",
-        "byTest": "detectado pelo teste"
+        "byTest": "detectado pelo teste",
+        "connection_disabled": "Conexão desativada",
+        "connectionDisabledHint": "A conexão deste modelo está desativada: ele não recebe tráfego. Ative a conexão."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Este catálogo não tem modelos verificados: nenhum modelo é proposto. Ainda é possível adicionar modelos a partir da lista que o próprio provedor oferece.",
     "propose": "Propor um modelo",
     "syncNotVerified": "{{count}} modelos do catálogo não estão verificados e não foram propostos."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Estes modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros."
   }
 }

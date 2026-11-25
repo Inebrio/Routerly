@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "مفعّل",
+        "disabled": "معطّل",
+        "new": "جديد",
+        "unavailable": "غير متاح",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "غير متوفر من المزود"
         },
-        "orphan": "Orphan",
+        "orphan": "يتيم",
         "orphanHint": "الاتصال المرتبط بهذا النموذج لم يعد موجودًا. لا يمكنه التوجيه: قم بإزالته.",
         "usedBy": "يستخدمه: {{routers}}",
-        "byTest": "اكتُشف بالاختبار"
+        "byTest": "اكتُشف بالاختبار",
+        "connection_disabled": "الاتصال معطّل",
+        "connectionDisabledHint": "الاتصال الخاص بهذا النموذج معطّل: لا يستقبل أي حركة. فعّل الاتصال."
       },
       "state": {
         "enable": "Enable",
@@ -4222,5 +4224,8 @@
     "noneVerified": "لا يحتوي هذا الكتالوج على نماذج تم التحقق منها: لا يتم اقتراح أي نموذج. ما زال بإمكانك إضافة النماذج من القائمة التي يوفرها المزوّد نفسه.",
     "propose": "اقتراح نموذج",
     "syncNotVerified": "{{count}} من نماذج الكتالوج لم يتم التحقق منها ولم يتم اقتراحها."
+  },
+  "apiErrors": {
+    "model_not_selectable": "لا يمكن لهذه النماذج استقبال الحركة: {{models}}. فعّلها من صفحة النماذج أو اختر غيرها."
   }
 }

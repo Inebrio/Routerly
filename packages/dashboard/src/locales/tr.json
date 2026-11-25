@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Etkin",
+        "disabled": "Devre dışı",
+        "new": "Yeni",
+        "unavailable": "Kullanılamıyor",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "sağlayıcıda mevcut değil"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Sahipsiz",
+        "orphanHint": "Bu modelin bağlantısı artık mevcut değil. Yönlendirme yapamaz: kaldırın.",
         "usedBy": "Kullananlar: {{routers}}",
-        "byTest": "testle tespit edildi"
+        "byTest": "testle tespit edildi",
+        "connection_disabled": "Bağlantı devre dışı",
+        "connectionDisabledHint": "Bu modelin bağlantısı devre dışı: trafik almıyor. Bağlantıyı etkinleştirin."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Bu katalogda doğrulanmış model yok: hiçbir model önerilmiyor. Yine de modelleri sağlayıcının kendi sunduğu listeden ekleyebilirsiniz.",
     "propose": "Model öner",
     "syncNotVerified": "{{count}} katalog modeli doğrulanmadı ve önerilmedi."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Bu modeller trafik alamaz: {{models}}. Modeller sayfasında etkinleştirin veya başkalarını seçin."
   }
 }

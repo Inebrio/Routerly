@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "เปิดใช้งาน",
+        "disabled": "ปิดใช้งาน",
+        "new": "ใหม่",
+        "unavailable": "ไม่พร้อมใช้งาน",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ผู้ให้บริการไม่มีให้บริการนี้"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "ไม่มีการเชื่อมต่อ",
+        "orphanHint": "การเชื่อมต่อของโมเดลนี้ไม่มีอยู่แล้ว จึงกำหนดเส้นทางไม่ได้: โปรดลบออก",
         "usedBy": "ใช้งานโดย: {{routers}}",
-        "byTest": "ตรวจพบจากการทดสอบ"
+        "byTest": "ตรวจพบจากการทดสอบ",
+        "connection_disabled": "ปิดใช้การเชื่อมต่อ",
+        "connectionDisabledHint": "การเชื่อมต่อของโมเดลนี้ถูกปิดใช้งาน จึงไม่ได้รับทราฟฟิก โปรดเปิดใช้การเชื่อมต่อ"
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "แคตตาล็อกนี้ไม่มีโมเดลที่ผ่านการตรวจสอบ: ไม่มีการเสนอโมเดลใด ๆ แต่ยังเพิ่มโมเดลจากรายการที่ผู้ให้บริการเสนอเองได้",
     "propose": "เสนอโมเดล",
     "syncNotVerified": "โมเดลในแคตตาล็อก {{count}} รายการยังไม่ผ่านการตรวจสอบและไม่ได้ถูกเสนอ"
+  },
+  "apiErrors": {
+    "model_not_selectable": "โมเดลเหล่านี้รับทราฟฟิกไม่ได้: {{models}} โปรดเปิดใช้ในหน้าโมเดลหรือเลือกโมเดลอื่น"
   }
 }

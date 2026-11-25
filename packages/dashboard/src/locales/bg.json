@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Активиран",
+        "disabled": "Деактивиран",
+        "new": "Нов",
+        "unavailable": "Недостъпен",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "не е наличен при доставчика"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Осиротял",
+        "orphanHint": "Връзката на този модел вече не съществува. Той не може да маршрутизира: премахнете го.",
         "usedBy": "Използван от: {{routers}}",
-        "byTest": "открито от тест"
+        "byTest": "открито от тест",
+        "connection_disabled": "Връзката е деактивирана",
+        "connectionDisabledHint": "Връзката на този модел е деактивирана: той не получава трафик. Активирайте връзката."
       },
       "state": {
         "enable": "Enable",
@@ -4222,5 +4224,8 @@
     "noneVerified": "Този каталог няма проверени модели: не се предлага нито един модел. Все пак можете да добавяте модели от списъка, който предлага самият доставчик.",
     "propose": "Предложи модел",
     "syncNotVerified": "{{count}} модела от каталога не са проверени и не бяха предложени."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Тези модели не могат да получават трафик: {{models}}. Активирайте ги в „Модели“ или изберете други."
   }
 }

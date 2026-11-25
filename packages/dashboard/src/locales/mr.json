@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "सक्षम",
+        "disabled": "अक्षम",
+        "new": "नवीन",
+        "unavailable": "अनुपलब्ध",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "प्रदात्याकडे उपलब्ध नाही"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "अनाथ",
+        "orphanHint": "या मॉडेलचे कनेक्शन आता अस्तित्वात नाही. ते रूट करू शकत नाही: ते काढून टाका.",
         "usedBy": "याचा वापर करणारे: {{routers}}",
-        "byTest": "चाचणीत आढळले"
+        "byTest": "चाचणीत आढळले",
+        "connection_disabled": "कनेक्शन अक्षम",
+        "connectionDisabledHint": "या मॉडेलचे कनेक्शन अक्षम आहे: त्याला कोणतीही रहदारी मिळत नाही. कनेक्शन सक्षम करा."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "या कॅटलॉगमध्ये कोणतेही सत्यापित मॉडेल नाही: कोणतेही मॉडेल सुचवले जात नाही. तरीही प्रोव्हायडर स्वतः देत असलेल्या यादीतून मॉडेल जोडता येतात.",
     "propose": "मॉडेल सुचवा",
     "syncNotVerified": "कॅटलॉगमधील {{count}} मॉडेल सत्यापित नाहीत आणि सुचवले गेले नाहीत."
+  },
+  "apiErrors": {
+    "model_not_selectable": "ही मॉडेल्स रहदारी स्वीकारू शकत नाहीत: {{models}}. त्यांना मॉडेल्समध्ये सक्षम करा किंवा दुसरी निवडा."
   }
 }

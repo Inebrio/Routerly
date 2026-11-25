@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "સક્ષમ",
+        "disabled": "અક્ષમ",
+        "new": "નવું",
+        "unavailable": "અનુપલબ્ધ",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "પ્રદાતા પાસે उपलब्ध નથી"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "અનાથ",
+        "orphanHint": "આ મોડેલનું કનેક્શન હવે અસ્તિત્વમાં નથી. તે રૂટ કરી શકતું નથી: તેને દૂર કરો.",
         "usedBy": "વાપરનારા: {{routers}}",
-        "byTest": "પરીક્ષણ દ્વારા શોધાયું"
+        "byTest": "પરીક્ષણ દ્વારા શોધાયું",
+        "connection_disabled": "કનેક્શન અક્ષમ",
+        "connectionDisabledHint": "આ મોડેલનું કનેક્શન અક્ષમ છે: તેને કોઈ ટ્રાફિક મળતો નથી. કનેક્શન સક્ષમ કરો."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "આ કેટલોગમાં કોઈ ચકાસાયેલ મોડેલ નથી: કોઈ મોડેલ સૂચવાતું નથી. છતાં પ્રોવાઇડર પોતે આપે છે તે સૂચિમાંથી મોડેલ ઉમેરી શકાય છે.",
     "propose": "મોડેલ સૂચવો",
     "syncNotVerified": "કેટલોગના {{count}} મોડેલ ચકાસાયેલા નથી અને સૂચવાયા નથી."
+  },
+  "apiErrors": {
+    "model_not_selectable": "આ મોડેલો ટ્રાફિક મેળવી શકતા નથી: {{models}}. તેમને મોડેલ્સમાં સક્ષમ કરો અથવા બીજા પસંદ કરો."
   }
 }

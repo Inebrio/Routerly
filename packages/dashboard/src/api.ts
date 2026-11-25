@@ -1,5 +1,6 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { UpdateErrorCode } from '@routerly/shared';
+import i18n from './i18n';
+import type { ApiErrorField, UpdateErrorCode } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
@@ -134,7 +135,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
-export type ApiError = Error & { status?: number; code?: string; fields?: { path: string; message: string }[] };
+export type ApiError = Error & { status?: number; code?: string; fields?: ApiErrorField[] };
+
+/** `model_not_selectable` in the operator's language: which models and why. The service sentence stays for scripts. */
+function notSelectableText(fields: ApiErrorField[]): string {
+  const models = [...new Map(fields.map(f => [f.modelId, f.status]))]
+    .map(([id, status]) => `${id} (${i18n.t(`models.page.status.${status}`)})`)
+    .join(', ');
+  return i18n.t('apiErrors.model_not_selectable', { models });
+}
 
 function httpError(message: string, status: number, code?: string, fields?: ApiError['fields']): ApiError {
   const err: ApiError = new Error(message);
@@ -171,7 +180,9 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     // requireMfa: any refused call tells App to send the user to 2FA enrolment, also for
     // roles that cannot read the settings (ROUT-633).
     if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
-    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
+    const fields = Array.isArray(body.fields) ? body.fields : undefined;
+    const message = code === 'model_not_selectable' && fields ? notSelectableText(fields) : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
+    throw httpError(message, res.status, code, fields);
   }
   return data as T;
 }
@@ -293,6 +304,8 @@ export interface Model {
   id: string; name: string; provider: string; endpoint: string;
   /** Present when the model is bound to a connection (shared or dedicated). */
   connectionId?: string;
+  /** False when the model's connection is disabled: it receives no traffic. */
+  connectionEnabled?: boolean;
   upstreamModelId?: string;
   /** Absent = price not tracked (ROUT-547): not 0 (free). */
   cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
@@ -1371,9 +1384,11 @@ export type {
 
 /** Body of a create: kind and label are required, the rest defaults server-side. */
 export type CreateProfileBody =
+  /** `baseId`: the profile a copy starts from; the models it already holds are not refused. */
+  { baseId?: string } & (
   | ({ kind: 'routing'; label: string } & Partial<Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'>> & { privacyRequirements?: PrivacyRequirements })
   | ({ kind: 'optimizer'; label: string } & Partial<Pick<OptimizerProfile, 'optimizers'>>)
-  | ({ kind: 'security'; label: string } & Partial<Pick<SecurityProfile, 'guardrails' | 'pii'>>);
+  | ({ kind: 'security'; label: string } & Partial<Pick<SecurityProfile, 'guardrails' | 'pii'>>));
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<

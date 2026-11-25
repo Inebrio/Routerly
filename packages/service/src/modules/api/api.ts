@@ -17,11 +17,12 @@ import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterTok
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
+import { modelNotSelectableBody } from './model-refs.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { ROUTING_POLICY_TYPES, isDecisionModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, isDecisionModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
@@ -271,7 +272,7 @@ function inferFieldOverrides(
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance',
+  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance', 'connectionEnabled',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
@@ -1067,13 +1068,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // MODELS
   // ══════════════════════════════════════════════════════════════════════════════
 
-  fastify.get('/api/models', async (req, reply) => {
+  fastify.get<{ Querystring: { status?: string } }>('/api/models', async (req, reply) => {
     if (!requirePerm(req, 'model:read', reply)) return;
+    const { status } = req.query;
+    if (status !== undefined && !(MODEL_STATUSES as readonly string[]).includes(status)) {
+      const message = `status must be one of: ${MODEL_STATUSES.join(', ')}`;
+      return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'status', message }] });
+    }
     const models = await listEffectiveModelsIncludingDisabled();
     // Orphans (connection gone) are listed too, so they can be seen and removed.
     const orphans = await listOrphanModels();
     // Strip secrets before sending to client (use /api/models/:id/apikey to retrieve)
-    return reply.send([...models, ...orphans].map(redactModelSecrets));
+    const all = [...models, ...orphans];
+    return reply.send((status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(redactModelSecrets));
   });
 
   // Bulk enable/disable. Acting on a model clears its `isNew` mark. All-or-nothing: one unknown id writes nothing.
@@ -1904,6 +1911,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (contextPolicyError) return reply.status(400).send({ error: contextPolicyError });
     const routingModelsError = await validateRoutingModels(req.body);
     if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
+    // Exception targets must be among `models`, checked there; `match` is a client-side name, not a reference.
+    const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined });
+    if (notSelectable) return reply.status(400).send(notSelectable);
     let createdRouter: RouterConfig = router;
     const finalRouters = await updateConfig('routers', (routers) => {
       // Passthrough names are scoped to Passthroughs only — a Passthrough is
@@ -2058,6 +2068,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         const err = await unknownModelError(req.body.models, (stored.models ?? []).map(m => m.modelId));
         if (err) return reply.status(400).send({ error: err });
       }
+      const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined }, stored);
+      if (notSelectable) return reply.status(400).send(notSelectable);
     }
 
     // Everything that reads or validates against the stored router list — the
@@ -2251,6 +2263,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (stored) {
         const modelsError = await validateRoutingModels({ guardrails: guardrailsParsed }, stored);
         if (modelsError) return reply.status(400).send({ error: modelsError });
+        const notSelectable = await modelNotSelectableBody({ guardrails: guardrailsParsed }, stored);
+        if (notSelectable) return reply.status(400).send(notSelectable);
       }
     }
     let piiParsed: PiiConfig | undefined;
@@ -2474,6 +2488,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const parsed = updateTokenBodySchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token', parsed.error));
+    if (parsed.data.models !== undefined) {
+      const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
+      const notSelectable = stored && await modelNotSelectableBody({ models: parsed.data.models }, stored);
+      if (notSelectable) return reply.status(400).send(notSelectable);
+    }
 
     let updatedToken!: RouterToken;
     await updateConfig('routers', (routers) => {

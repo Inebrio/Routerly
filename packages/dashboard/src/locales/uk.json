@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Увімкнено",
+        "disabled": "Вимкнено",
+        "new": "Нова",
+        "unavailable": "Недоступна",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "недоступна у постачальника"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Без підключення",
+        "orphanHint": "Підключення цієї моделі більше не існує. Вона не може маршрутизувати: видаліть її.",
         "usedBy": "Використовують: {{routers}}",
-        "byTest": "виявлено тестом"
+        "byTest": "виявлено тестом",
+        "connection_disabled": "Підключення вимкнено",
+        "connectionDisabledHint": "Підключення цієї моделі вимкнено: вона не отримує трафік. Увімкніть підключення."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "У цьому каталозі немає перевірених моделей: жодна модель не пропонується. Моделі все одно можна додати зі списку, який надає сам провайдер.",
     "propose": "Запропонувати модель",
     "syncNotVerified": "Моделей каталогу без перевірки: {{count}}. Їх не було запропоновано."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Ці моделі не можуть отримувати трафік: {{models}}. Увімкніть їх на сторінці моделей або виберіть інші."
   }
 }

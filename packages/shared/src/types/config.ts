@@ -317,9 +317,22 @@ export interface ModelInstance {
 /** Why a catalog model cannot route: gone from the catalog, deprecated, proven missing by a test (`not_offered`), or of a kind the gateway cannot serve. */
 export type ModelUnavailable = 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
 
-/** A model is routable unless the operator disabled it or the catalog no longer offers it. */
-export function isModelRoutable(m: { enabled?: boolean; unavailable?: unknown }): boolean {
-  return m.enabled !== false && !m.unavailable;
+/** Every state a model can be shown in, filtered by (`GET /api/models?status=`) and refused for. */
+export const MODEL_STATUSES = ['enabled', 'disabled', 'new', 'unavailable', 'connection_disabled', 'orphan'] as const;
+export type ModelStatus = (typeof MODEL_STATUSES)[number];
+
+/** The one reading of a model's flags. When several apply, the one the operator has to fix first wins. */
+export function modelStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: unknown; orphan?: boolean; connectionEnabled?: boolean }): ModelStatus {
+  if (m.orphan) return 'orphan';
+  if (m.unavailable) return 'unavailable';
+  if (m.connectionEnabled === false) return 'connection_disabled';
+  if (m.enabled === false) return m.isNew ? 'new' : 'disabled';
+  return 'enabled';
+}
+
+/** Whether a model can receive traffic: the single rule for routing, lists, selection and validation. */
+export function isModelRoutable(m: Parameters<typeof modelStatus>[0]): boolean {
+  return modelStatus(m) === 'enabled';
 }
 
 export interface PricingTier {
@@ -552,7 +565,11 @@ export interface ModelConfig {
 }
 
 /** Effective model computed from ModelInstance + ProviderConnection. Carries connectionId so resilience keys can target the real connection. */
-export type EffectiveModel = ModelConfig & { connectionId: string };
+export type EffectiveModel = ModelConfig & {
+  connectionId: string;
+  /** False when the model's connection is disabled. Read-only, set by resolveEffectiveModel, never stored nor accepted on input. */
+  connectionEnabled?: boolean;
+};
 
 /**
  * The three-way distinction an entity's `kind` picks between. A plain

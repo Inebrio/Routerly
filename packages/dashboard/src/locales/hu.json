@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Engedélyezve",
+        "disabled": "Letiltva",
+        "new": "Új",
+        "unavailable": "Nem elérhető",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "a szolgáltatónál nem elérhető"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Árva",
+        "orphanHint": "A modell kapcsolata már nem létezik. Nem tud útválasztani: távolítsa el.",
         "usedBy": "Felhasználók: {{routers}}",
-        "byTest": "a teszt észlelte"
+        "byTest": "a teszt észlelte",
+        "connection_disabled": "Kapcsolat letiltva",
+        "connectionDisabledHint": "A modell kapcsolata le van tiltva: nem kap forgalmat. Engedélyezze a kapcsolatot."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Ez a katalógus nem tartalmaz ellenőrzött modellt: egyetlen modellt sem javasol. Modelleket ettől még hozzáadhat a szolgáltató saját listájáról.",
     "propose": "Modell javaslata",
     "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat."
   }
 }
