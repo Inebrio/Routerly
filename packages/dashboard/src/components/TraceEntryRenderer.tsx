@@ -415,6 +415,16 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {t('common.trace.rankingAlgorithm')}: <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{t(`common.rankingAlgorithm.options.${e.details.rankingAlgorithm}.label`, { defaultValue: String(e.details.rankingAlgorithm) })}</span>
             </div>
           )}
+          {e.details?.decision && (
+            <div
+              data-testid="trace-ranking-decision"
+              style={{ fontSize: '0.8rem', color: e.details.decision.defaultApplied ? '#fbbf24' : 'var(--text-secondary)' }}
+            >
+              {e.details.decision.defaultApplied
+                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: e.details.decision.message ?? '', confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
+                : t('common.trace.decisionBy', { model: e.details.decision.model, confidence: Math.round((e.details.decision.confidence ?? 0) * 100), ms: e.details.decision.latencyMs })}
+            </div>
+          )}
           {/* Final ranking */}
           {e.details?.final?.length > 0 ? (
             <>

@@ -502,7 +502,14 @@
         "outputPerMillion": "Cena výstupu za milion"
       },
       "noChange": "Beze změny oproti předchozímu kroku",
-      "changesFromPrevious": "Změny oproti předchozímu kroku"
+      "changesFromPrevious": "Změny oproti předchozímu kroku",
+      "decisionBy": "Seřazeno rozhodovacím modelem {{model}}, důvěra {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Použit výchozí algoritmus: {{reason}}",
+      "decisionReason": {
+        "unavailable": "rozhodovací model neodpověděl ({{message}})",
+        "uncertain": "rozhodovací model byl příliš nejistý (důvěra {{confidence}}%)",
+        "skipped": "rozhodovací model nebyl dotázán ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmus řazení",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Vážený průměr skóre pravidel, nejlepší skóre první.",
           "orchestratorDescription": "Vážený průměr kvality pravidel určuje pořadí kandidátních Routerů."
+        },
+        "decision-model": {
+          "label": "Rozhodovací model",
+          "description": "Rozhodovací model obdrží požadavek a výsledky všech politik a seřadí všechny kandidáty. Pokud nemůže odpovědět nebo je příliš nejistý, použije se místo něj výchozí algoritmus.",
+          "orchestratorDescription": "Rozhodovací model obdrží požadavek a signály každého kandidátského routeru (health, rate, fairness, performance, budget) a seřadí je. Pokud nemůže odpovědět nebo je příliš nejistý, použije se místo něj výchozí algoritmus."
         }
       },
-      "fromProfileHint": "Zobrazeno z přiřazeného směrovacího profilu. Změňte to na stránce profilu."
+      "fromProfileHint": "Zobrazeno z přiřazeného směrovacího profilu. Změňte to na stránce profilu.",
+      "decisionModels": "Rozhodovací modely a rezervy",
+      "minConfidence": "Minimální jistota",
+      "minConfidenceHint": "Pod touto průměrnou jistotou rozhodovacího modelu seřadí kandidáty výchozí algoritmus. Výchozí: {{value}} %.",
+      "noDecisionModel": "Žádný rozhodovací model není k dispozici. Přidejte jeden v Models."
     },
     "clear": "Vymazat",
     "sortable": {

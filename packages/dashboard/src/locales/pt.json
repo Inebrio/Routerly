@@ -502,7 +502,14 @@
         "outputPerMillion": "Preço de saída por milhão"
       },
       "noChange": "Sem alterações em relação ao passo anterior",
-      "changesFromPrevious": "Alterações em relação ao passo anterior"
+      "changesFromPrevious": "Alterações em relação ao passo anterior",
+      "decisionBy": "Classificado pelo modelo de decisão {{model}}, confiança {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Algoritmo predefinido aplicado: {{reason}}",
+      "decisionReason": {
+        "unavailable": "o modelo de decisão não respondeu ({{message}})",
+        "uncertain": "o modelo de decisão estava demasiado incerto (confiança {{confidence}}%)",
+        "skipped": "o modelo de decisão não foi consultado ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de classificação",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Média ponderada das pontuações das políticas, melhor pontuação primeiro.",
           "orchestratorDescription": "A média ponderada das pontuações de qualidade da política ordena os routers candidatos."
+        },
+        "decision-model": {
+          "label": "Modelo de decisão",
+          "description": "Um modelo de decisão recebe o pedido e os resultados de todas as políticas, e classifica todos os candidatos. Se não conseguir responder ou estiver demasiado incerto, o algoritmo predefinido é usado para classificar.",
+          "orchestratorDescription": "Um modelo de decisão recebe o pedido e os sinais de cada router candidato (saúde, taxa, equidade, desempenho, orçamento) e classifica-os. Se não conseguir responder ou estiver demasiado incerto, o algoritmo predefinido classifica em seu lugar."
         }
       },
-      "fromProfileHint": "Mostrado a partir do perfil de encaminhamento atribuído. Altere na página do perfil."
+      "fromProfileHint": "Mostrado a partir do perfil de encaminhamento atribuído. Altere na página do perfil.",
+      "decisionModels": "Modelo de decisão e reservas",
+      "minConfidence": "Confiança mínima",
+      "minConfidenceHint": "Abaixo desta confiança média do modelo de decisão, o algoritmo predefinido ordena os candidatos. Predefinição: {{value}}%.",
+      "noDecisionModel": "Nenhum modelo de decisão disponível. Adicione um em Modelos."
     },
     "clear": "Limpar",
     "sortable": {

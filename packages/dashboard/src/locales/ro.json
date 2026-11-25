@@ -502,7 +502,14 @@
         "outputPerMillion": "Preț de ieșire per milion"
       },
       "noChange": "Nicio modificare față de pasul anterior",
-      "changesFromPrevious": "Modificări față de pasul anterior"
+      "changesFromPrevious": "Modificări față de pasul anterior",
+      "decisionBy": "Clasificat de modelul de decizie {{model}}, încredere {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "S-a aplicat algoritmul implicit: {{reason}}",
+      "decisionReason": {
+        "unavailable": "modelul de decizie nu a răspuns ({{message}})",
+        "uncertain": "modelul de decizie a fost prea nesigur (încredere {{confidence}}%)",
+        "skipped": "modelul de decizie nu a fost consultat ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmul de clasificare",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Media ponderată a scorurilor politicii, cel mai bun scor primul.",
           "orchestratorDescription": "Media ponderată a scorurilor de calitate a politicii ordonează routerele candidate."
+        },
+        "decision-model": {
+          "label": "Model de decizie",
+          "description": "Un model de decizie primește cererea și rezultatele tuturor politicilor și ordonează candidații. Dacă nu poate răspunde sau este prea nesigur, algoritmul implicit efectuează ordonarea.",
+          "orchestratorDescription": "Un model de decizie primește cererea și semnalele fiecărui router candidat (stare de sănătate, rată, echitate, performanță, buget) și îi ordonează. Dacă nu poate răspunde sau este prea nesigur, algoritmul implicit efectuează ordonarea."
         }
       },
-      "fromProfileHint": "Afișat din profilul de rutare asignat. Modifică-l pe pagina profilului."
+      "fromProfileHint": "Afișat din profilul de rutare asignat. Modifică-l pe pagina profilului.",
+      "decisionModels": "Model de decizie și rezerve",
+      "minConfidence": "Încredere minimă",
+      "minConfidenceHint": "Sub această încredere medie a modelului de decizie, algoritmul implicit ordonează candidații. Implicit: {{value}}%.",
+      "noDecisionModel": "Nu există niciun model de decizie disponibil. Adaugă unul în Modele."
     },
     "clear": "Șterge",
     "sortable": {

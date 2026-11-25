@@ -502,7 +502,14 @@
         "outputPerMillion": "Ausgabepreis pro Million"
       },
       "noChange": "Keine Änderung gegenüber dem vorherigen Schritt",
-      "changesFromPrevious": "Änderungen gegenüber dem vorherigen Schritt"
+      "changesFromPrevious": "Änderungen gegenüber dem vorherigen Schritt",
+      "decisionBy": "Vom Entscheidungsmodell {{model}} gerankt, Konfidenz {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standardalgorithmus angewendet: {{reason}}",
+      "decisionReason": {
+        "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
+        "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)",
+        "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking-Algorithmus",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Gewichtetes Mittel der Richtlinien-Scores, der beste Score zuerst.",
           "orchestratorDescription": "Gewichtetes Mittel der Richtlinien-Qualitätswerte ordnet die Kandidaten-Router."
+        },
+        "decision-model": {
+          "label": "Entscheidungsmodell",
+          "description": "Ein Entscheidungsmodell erhält die Anfrage und die Ergebnisse aller Richtlinien und sortiert alle Kandidaten. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking.",
+          "orchestratorDescription": "Ein Entscheidungsmodell erhält die Anfrage und die Signale jedes Kandidaten-Routers (Zustand, Rate, Fairness, Leistung, Budget) und sortiert diese. Wenn es nicht antworten kann oder zu unsicher ist, übernimmt stattdessen der Standardalgorithmus das Ranking."
         }
       },
-      "fromProfileHint": "Angezeigt aus dem zugewiesenen Routing-Profil. Ändere es auf der Profilseite."
+      "fromProfileHint": "Angezeigt aus dem zugewiesenen Routing-Profil. Ändere es auf der Profilseite.",
+      "decisionModels": "Entscheidungsmodell und Reserven",
+      "minConfidence": "Mindestsicherheit",
+      "minConfidenceHint": "Liegt die mittlere Sicherheit des Entscheidungsmodells darunter, ordnet der Standardalgorithmus die Kandidaten. Standard: {{value}} %.",
+      "noDecisionModel": "Kein Entscheidungsmodell verfügbar. Fügen Sie eines unter Modelle hinzu."
     },
     "clear": "Leeren",
     "sortable": {

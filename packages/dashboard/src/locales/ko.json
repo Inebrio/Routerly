@@ -502,7 +502,14 @@
         "outputPerMillion": "백만당 출력 가격"
       },
       "noChange": "이전 단계에서 변경 없음",
-      "changesFromPrevious": "이전 단계에서 변경된 내용"
+      "changesFromPrevious": "이전 단계에서 변경된 내용",
+      "decisionBy": "결정 모델 {{model}}에 의해 순위화됨, 신뢰도 {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "기본 알고리즘 적용: {{reason}}",
+      "decisionReason": {
+        "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
+        "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)",
+        "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "순위 알고리즘",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "정책 점수의 가중 평균, 최고 점수 우선.",
           "orchestratorDescription": "정책 품질 점수의 가중 평균이 후보 Router의 순서를 결정합니다."
+        },
+        "decision-model": {
+          "label": "결정 모델",
+          "description": "결정 모델은 요청과 모든 정책의 결과를 받아 각 후보의 순위를 매깁니다. 응답할 수 없거나 불확실성이 너무 높으면 대신 기본 알고리즘이 순위를 매깁니다.",
+          "orchestratorDescription": "결정 모델은 요청과 각 후보 라우터의 신호(상태, 비율, 공정성, 성능, 예산)를 받아 이들을 순위화합니다. 응답할 수 없거나 불확실성이 너무 높으면 대신 기본 알고리즘이 순위를 매깁니다."
         }
       },
-      "fromProfileHint": "할당된 라우팅 프로필에서 표시됩니다. 프로필 페이지에서 변경하세요."
+      "fromProfileHint": "할당된 라우팅 프로필에서 표시됩니다. 프로필 페이지에서 변경하세요.",
+      "decisionModels": "결정 모델 및 예비",
+      "minConfidence": "최소 신뢰도",
+      "minConfidenceHint": "결정 모델의 평균 신뢰도가 이보다 낮으면 기본 알고리즘이 후보 순위를 정합니다. 기본값: {{value}}%.",
+      "noDecisionModel": "사용 가능한 결정 모델이 없습니다. 모델에서 하나 추가하세요."
     },
     "clear": "지우기",
     "sortable": {

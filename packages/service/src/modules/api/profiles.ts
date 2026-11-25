@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
+import { rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
+import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
@@ -82,6 +84,7 @@ const CREATE_SCHEMAS = {
     callConfig: callConfigSchema.nullable().optional(),
     privacyRequirements: privacyRequirementsSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    rankingDecision: rankingDecisionSchema,
   }),
   optimizer: z.object({
     kind: z.literal('optimizer'),
@@ -122,6 +125,7 @@ const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
     callConfig: callConfigSchema.nullable().optional(),
     privacyRequirements: privacyRequirementsSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    rankingDecision: rankingDecisionSchema,
     traceContent: z.boolean().optional(),
   }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
   optimizer: z.object({
@@ -182,6 +186,11 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
 
+    if (parsed.data.kind === 'routing') {
+      const rankingError = await rankingDecisionError(parsed.data.rankingAlgorithm, parsed.data.rankingDecision);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
+    }
+
     // `callConfig: null` means "none": the key is never stored.
     const { callConfig: createCallConfig, privacyRequirements: createPrivacy, ...createRest } = parsed.data as typeof parsed.data & { callConfig?: unknown; privacyRequirements?: unknown };
     const profile = { ...createRest, ...(createCallConfig ? { callConfig: createCallConfig } : {}), ...(createPrivacy ? { privacyRequirements: createPrivacy } : {}), id: randomUUID(), version: 1, builtin: false } as Profile;
@@ -230,6 +239,13 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
         { policies: current.policies },
       );
       if (modelsError) return reply.status(400).send({ error: modelsError });
+    }
+
+    if (current.kind === 'routing') {
+      // The choice as it will be stored: the patch over what the profile already has.
+      const next = { ...(current as RoutingProfile), ...(parsed.data as Partial<RoutingProfile>) };
+      const rankingError = await rankingDecisionError(next.rankingAlgorithm, next.rankingDecision);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
     }
 
     if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {

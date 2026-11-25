@@ -502,7 +502,14 @@
         "outputPerMillion": "Giá đầu ra mỗi triệu"
       },
       "noChange": "Không thay đổi so với bước trước",
-      "changesFromPrevious": "Thay đổi so với bước trước"
+      "changesFromPrevious": "Thay đổi so với bước trước",
+      "decisionBy": "Được xếp hạng bởi mô hình quyết định {{model}}, độ tin cậy {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Đã áp dụng thuật toán mặc định: {{reason}}",
+      "decisionReason": {
+        "unavailable": "mô hình quyết định không trả lời ({{message}})",
+        "uncertain": "mô hình quyết định không đủ chắc chắn (độ tin cậy {{confidence}}%)",
+        "skipped": "không hỏi mô hình quyết định ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Thuật toán xếp hạng",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Trung bình trọng số của các điểm chính sách, điểm cao nhất trước.",
           "orchestratorDescription": "Trung bình trọng số của điểm chất lượng chính sách để sắp xếp các router ứng viên."
+        },
+        "decision-model": {
+          "label": "Mô hình quyết định",
+          "description": "Mô hình quyết định nhận yêu cầu và kết quả của tất cả các chính sách, rồi xếp hạng từng ứng viên. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế.",
+          "orchestratorDescription": "Mô hình quyết định nhận yêu cầu và các tín hiệu của từng router ứng viên (sức khỏe, tỷ lệ, công bằng, hiệu năng, ngân sách), rồi xếp hạng chúng. Nếu không thể trả lời hoặc không đủ chắc chắn, thuật toán mặc định sẽ xếp hạng thay thế."
         }
       },
-      "fromProfileHint": "Hiển thị từ hồ sơ định tuyến được gán. Thay đổi nó trên trang hồ sơ."
+      "fromProfileHint": "Hiển thị từ hồ sơ định tuyến được gán. Thay đổi nó trên trang hồ sơ.",
+      "decisionModels": "Mô hình quyết định và dự phòng",
+      "minConfidence": "Độ tin cậy tối thiểu",
+      "minConfidenceHint": "Nếu độ tin cậy trung bình của mô hình quyết định thấp hơn mức này, thuật toán mặc định sẽ xếp hạng các ứng viên. Mặc định: {{value}}%.",
+      "noDecisionModel": "Không có mô hình quyết định nào. Thêm một mô hình trong Models."
     },
     "clear": "Xóa",
     "sortable": {

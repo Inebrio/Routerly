@@ -502,7 +502,14 @@
         "outputPerMillion": "Harga output setiap juta"
       },
       "noChange": "Tiada perubahan daripada langkah sebelumnya",
-      "changesFromPrevious": "Perubahan daripada langkah sebelumnya"
+      "changesFromPrevious": "Perubahan daripada langkah sebelumnya",
+      "decisionBy": "Diberi peringkat oleh model keputusan {{model}}, keyakinan {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Algoritma lalai digunakan: {{reason}}",
+      "decisionReason": {
+        "unavailable": "model keputusan tidak menjawab ({{message}})",
+        "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)",
+        "skipped": "model keputusan tidak ditanya ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritma penarafan",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Purata berwajaran skor polisi, skor terbaik dahulu.",
           "orchestratorDescription": "Purata berwajaran skor kualiti polisi mengatur router calon."
+        },
+        "decision-model": {
+          "label": "Model keputusan",
+          "description": "Model keputusan menerima permintaan dan keputusan semua polisi, dan memberi peringkat setiap calon. Jika ia tidak dapat menjawab atau terlalu tidak pasti, algoritma lalai yang akan memberi peringkat sebagai gantinya.",
+          "orchestratorDescription": "Model keputusan menerima permintaan dan isyarat bagi setiap Router calon (kesihatan, kadar, kesaksamaan, prestasi, bajet) dan memberi peringkat kepada mereka. Jika ia tidak dapat menjawab atau terlalu tidak pasti, algoritma lalai yang akan memberi peringkat sebagai gantinya."
         }
       },
-      "fromProfileHint": "Dipaparkan dari profil penghalaan yang ditetapkan. Tukarkannya pada halaman profil."
+      "fromProfileHint": "Dipaparkan dari profil penghalaan yang ditetapkan. Tukarkannya pada halaman profil.",
+      "decisionModels": "Model keputusan dan rizab",
+      "minConfidence": "Keyakinan minimum",
+      "minConfidenceHint": "Di bawah keyakinan purata model keputusan ini, algoritma lalai yang menyusun calon. Lalai: {{value}}%.",
+      "noDecisionModel": "Tiada model keputusan tersedia. Tambah satu di Models."
     },
     "clear": "Kosongkan",
     "sortable": {

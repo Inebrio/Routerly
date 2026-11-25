@@ -502,7 +502,14 @@
         "outputPerMillion": "Presyo ng output kada milyon"
       },
       "noChange": "Walang pagbabago mula sa nakaraang hakbang",
-      "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang"
+      "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang",
+      "decisionBy": "Niranggo ayon sa modelo ng desisyon {{model}}, kumpiyansa {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Inilapat ang default na algorithm: {{reason}}",
+      "decisionReason": {
+        "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
+        "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
+        "skipped": "hindi tinanong ang decision model ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Tinimbang na mean ng mga score ng patakaran, pinakamataas na score muna.",
           "orchestratorDescription": "Tinimbang na mean ng mga kalidad na score ng patakaran ang nag-uutos sa mga kandidato ng Router."
+        },
+        "decision-model": {
+          "label": "Modelo ng desisyon",
+          "description": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga resulta ng lahat ng mga polisiya, at niraranggo ang bawat kandidato. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo.",
+          "orchestratorDescription": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga signal ng bawat kandidatong router (health, rate, fairness, performance, budget) at niraranggo ang mga ito. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo."
         }
       },
-      "fromProfileHint": "Ipinapakita mula sa naka-assign na routing profile. Baguhin ito sa pahina ng profile."
+      "fromProfileHint": "Ipinapakita mula sa naka-assign na routing profile. Baguhin ito sa pahina ng profile.",
+      "decisionModels": "Modelo ng desisyon at mga reserba",
+      "minConfidence": "Pinakamababang kumpiyansa",
+      "minConfidenceHint": "Kapag mas mababa rito ang karaniwang kumpiyansa ng decision model, ang default na algorithm ang magraranggo sa mga kandidato. Default: {{value}}%.",
+      "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa Mga Modelo."
     },
     "clear": "I-clear",
     "sortable": {

@@ -502,7 +502,14 @@
         "outputPerMillion": "Kimeneti ár millióként"
       },
       "noChange": "Nincs változás az előző lépéshez képest",
-      "changesFromPrevious": "Változások az előző lépéshez képest"
+      "changesFromPrevious": "Változások az előző lépéshez képest",
+      "decisionBy": "Rangsorolás: döntési modell {{model}}, bizalom {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Alapértelmezett algoritmus alkalmazva: {{reason}}",
+      "decisionReason": {
+        "unavailable": "a döntési modell nem válaszolt ({{message}})",
+        "uncertain": "a döntési modell túl bizonytalan volt (bizalom {{confidence}}%)",
+        "skipped": "a döntési modellt nem kérdezte meg ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rangsorolási algoritmus",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "A szabályzatpontszámok súlyozott átlaga, a legjobb pontszám előrébb.",
           "orchestratorDescription": "A szabályzat minőségi pontszámainak súlyozott átlaga határozza meg a jelölt routerek sorrendjét."
+        },
+        "decision-model": {
+          "label": "Döntési modell",
+          "description": "Egy döntési modell megkapja a kérést és az összes irányelv eredményét, és rangsorolja az összes jelöltet. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást.",
+          "orchestratorDescription": "Egy döntési modell megkapja a kérést és minden jelölt Router jeleit (állapot, sebesség, méltányosság, teljesítmény, költségvetés), majd rangsorolja őket. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást."
         }
       },
-      "fromProfileHint": "A hozzárendelt útválasztási profilból jelenik meg. Változtasd meg a profil oldalán."
+      "fromProfileHint": "A hozzárendelt útválasztási profilból jelenik meg. Változtasd meg a profil oldalán.",
+      "decisionModels": "Döntési modell és tartalékok",
+      "minConfidence": "Minimális bizonyosság",
+      "minConfidenceHint": "A döntési modell ennél kisebb átlagos bizonyossága esetén az alapértelmezett algoritmus rangsorolja a jelölteket. Alapértelmezés: {{value}}%.",
+      "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a Modellek oldalon."
     },
     "clear": "Törlés",
     "sortable": {

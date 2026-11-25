@@ -502,7 +502,14 @@
         "outputPerMillion": "Harga output per juta"
       },
       "noChange": "Tidak ada perubahan dari langkah sebelumnya",
-      "changesFromPrevious": "Perubahan dari langkah sebelumnya"
+      "changesFromPrevious": "Perubahan dari langkah sebelumnya",
+      "decisionBy": "Diurutkan oleh model keputusan {{model}}, tingkat kepercayaan {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Algoritme default diterapkan: {{reason}}",
+      "decisionReason": {
+        "unavailable": "model keputusan tidak menjawab ({{message}})",
+        "uncertain": "model keputusan terlalu tidak yakin (tingkat kepercayaan {{confidence}}%)",
+        "skipped": "model keputusan tidak ditanya ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritma peringkat",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Rata-rata tertimbang dari skor kebijakan, skor terbaik pertama.",
           "orchestratorDescription": "Rata-rata tertimbang dari skor kualitas kebijakan mengurutkan router kandidat."
+        },
+        "decision-model": {
+          "label": "Model keputusan",
+          "description": "Sebuah model keputusan menerima permintaan dan hasil dari semua kebijakan, lalu memberi peringkat setiap kandidat. Jika tidak dapat menjawab atau terlalu ragu, algoritme default yang akan memberi peringkat.",
+          "orchestratorDescription": "Sebuah model keputusan menerima permintaan dan sinyal dari setiap router kandidat (health, rate, fairness, performance, budget) dan memberi peringkat mereka. Jika tidak dapat menjawab atau terlalu ragu, algoritme default yang akan memberi peringkat."
         }
       },
-      "fromProfileHint": "Ditampilkan dari profil routing yang ditetapkan. Ubah di halaman profil."
+      "fromProfileHint": "Ditampilkan dari profil routing yang ditetapkan. Ubah di halaman profil.",
+      "decisionModels": "Model keputusan dan cadangan",
+      "minConfidence": "Keyakinan minimum",
+      "minConfidenceHint": "Di bawah keyakinan rata-rata model keputusan ini, algoritme bawaan yang mengurutkan kandidat. Bawaan: {{value}}%.",
+      "noDecisionModel": "Tidak ada model keputusan tersedia. Tambahkan satu di Models."
     },
     "clear": "Hapus",
     "sortable": {

@@ -502,7 +502,14 @@
         "outputPerMillion": "Cena wyjścia za milion"
       },
       "noChange": "Bez zmian względem poprzedniego kroku",
-      "changesFromPrevious": "Zmiany względem poprzedniego kroku"
+      "changesFromPrevious": "Zmiany względem poprzedniego kroku",
+      "decisionBy": "Uszeregowano przez model decyzyjny {{model}}, pewność {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Zastosowano domyślny algorytm: {{reason}}",
+      "decisionReason": {
+        "unavailable": "model decyzyjny nie odpowiedział ({{message}})",
+        "uncertain": "model decyzyjny był zbyt niepewny (pewność {{confidence}}%)",
+        "skipped": "nie zapytano modelu decyzyjnego ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algorytm rankingu",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Średnia ważona wyników polityk, najlepszy wynik jako pierwszy.",
           "orchestratorDescription": "Średnia ważona wyników jakości polityk ustala kolejność kandydatów na routery."
+        },
+        "decision-model": {
+          "label": "Model decyzyjny",
+          "description": "Model decyzyjny otrzymuje żądanie oraz wyniki wszystkich polityk i ustawia ranking każdego kandydata. Jeśli nie potrafi odpowiedzieć lub jest zbyt niepewny, stosowany jest domyślny algorytm.",
+          "orchestratorDescription": "Model decyzyjny otrzymuje żądanie oraz sygnały każdego kandydującego routera (stan, limit, sprawiedliwość, wydajność, budżet) i ustala ich ranking. Jeśli nie może odpowiedzieć lub jest zbyt niepewny, stosowany jest domyślny algorytm."
         }
       },
-      "fromProfileHint": "Wyświetlane według przypisanego profilu routingu. Zmień to na stronie profilu."
+      "fromProfileHint": "Wyświetlane według przypisanego profilu routingu. Zmień to na stronie profilu.",
+      "decisionModels": "Model decyzyjny i rezerwy",
+      "minConfidence": "Minimalna pewność",
+      "minConfidenceHint": "Poniżej tej średniej pewności modelu decyzyjnego kandydatów szereguje domyślny algorytm. Domyślnie: {{value}}%.",
+      "noDecisionModel": "Brak dostępnego modelu decyzyjnego. Dodaj go w sekcji Modele."
     },
     "clear": "Wyczyść",
     "sortable": {

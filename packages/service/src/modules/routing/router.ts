@@ -499,7 +499,7 @@ export async function routeRequest(
   if (sc.bypass) return withCallConfig(sc.bypass);
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
-  const { models: finalCandidates, scored, abstained } = RANKING_MAP[rankingAlgorithm]({
+  const { models: finalCandidates, scored, abstained, decision: rankingDecision } = await RANKING_MAP[rankingAlgorithm]({
     scoringCandidates,
     successfulResults,
     selector: profile.selector,
@@ -507,6 +507,8 @@ export async function routeRequest(
       routerId: router.id,
       ...(conversationId !== undefined ? { conversationId } : {}),
     },
+    ...(profile.rankingDecision ? { decision: profile.rankingDecision } : {}),
+    env: { request, router, ...(token ? { token } : {}), ...(traceId ? { traceId } : {}), ...(emit ? { emit } : {}), ...(log ? { log } : {}), ...(privacyExtra ? { privacy: privacyExtra } : {}) },
   });
 
   if (abstained.length > 0) {
@@ -543,6 +545,7 @@ export async function routeRequest(
   const recapEntry = te('router-response', 'router:recap', {
     rankingAlgorithm,
     rankingSource: profile.id === CUSTOM_PROFILE_ID ? 'router' : 'profile',
+    ...(rankingDecision ? { decision: rankingDecision } : {}),
     policies: successfulResults.map(r => {
       const scorable = r.routing.filter(e => scoringIds.has(e.model));
       const sorted = [...scorable].sort((a, b) => b.point - a.point);
