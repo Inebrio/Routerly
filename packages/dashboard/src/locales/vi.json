@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Mô hình đầu tiên là mô hình chính. Các mô hình còn lại là dự phòng, được thử theo thứ tự nếu mô hình chính thất bại hoặc quá chậm.",
       "primary": "chính",
+      "reserveLabel": "dự phòng {{n}}",
       "remove": "Xóa mô hình"
     }
   },

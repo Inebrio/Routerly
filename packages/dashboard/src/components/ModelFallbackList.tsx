@@ -49,7 +49,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
               style={{ flex: 1 }}
             />
             {/* Fixed slot on every row, so the selectors line up whether or not the badge is there. */}
-            <span className="model-fallback-badge">{i === 0 && <span className="badge" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t('common.modelFallback.primary')}</span>}</span>
+            <span className="model-fallback-badge"><span className="badge" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{i === 0 ? t('common.modelFallback.primary') : t('common.modelFallback.reserveLabel', { n: i })}</span></span>
           </div>
         )}
         renderActions={(_r, i) => (
@@ -65,14 +65,8 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
           </button>
         )}
       />
-      <button
-        type="button"
-        className="btn-secondary"
-        disabled={disabled || free.length === 0}
-        onClick={() => onChange([...ids, free[0]!.value])}
-        style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6, width: 'fit-content', fontSize: '0.75rem' }}
-      >
-        <Plus size={12} /> {t('common.routingPolicies.addFallbackModel')}
+      <button type="button" className="add-dashed" disabled={disabled || free.length === 0} onClick={() => onChange([...ids, free[0]!.value])}>
+        <Plus size={16} /> {t('common.routingPolicies.addFallbackModel')}
       </button>
     </div>
   );

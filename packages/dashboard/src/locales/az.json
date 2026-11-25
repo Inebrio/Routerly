@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Birinci model əsas modeldir. Digərləri ehtiyat modellərdir və əsas model uğursuz olduqda və ya çox yavaş olduqda sırasıyla sınanır.",
       "primary": "əsas",
+      "reserveLabel": "ehtiyat {{n}}",
       "remove": "Modeli çıxar"
     }
   },

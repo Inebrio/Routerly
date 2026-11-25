@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Den første model er den primære. De andre er reserver, som prøves i rækkefølge, hvis den primære fejler eller er for langsom.",
       "primary": "primær",
+      "reserveLabel": "reserve {{n}}",
       "remove": "Fjern model"
     }
   },

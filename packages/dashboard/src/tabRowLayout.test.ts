@@ -23,6 +23,9 @@ describe('tab rows', () => {
     expect(css).toMatch(/\.section-tabs\[data-more-end\][^{]*{\s*--fade-end: 32px/);
     expect(css).toMatch(/\[dir="rtl"\] \.section-tabs[^{]*{\s*--fade-dir: to left/);
   });
+  it('keep the active tab clear of the fade when it is scrolled into view (ROUT-867)', () => {
+    expect(rule('.section-tabs, .sub-tabs')).toMatch(/scroll-padding-inline:\s*40px/);
+  });
   it('leave the header line to the tab row in both light theme blocks', () => {
     expect(css).toMatch(/\[data-theme="light"\] \.page-header:has\(\.section-tabs\)\s*{[^}]*border-bottom: none/);
     expect(css).toMatch(/:root:not\(\[data-theme="dark"\]\):not\(\[data-theme="light"\]\) \.page-header:has\(\.section-tabs\)\s*{[^}]*border-bottom: none/);

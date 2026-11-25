@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "Ensimmäinen malli on ensisijainen. Muut ovat varalla, ja niitä kokeillaan järjestyksessä, jos ensisijainen epäonnistuu tai on liian hidas.",
       "primary": "ensisijainen",
+      "reserveLabel": "varalla {{n}}",
       "remove": "Poista malli"
     }
   },

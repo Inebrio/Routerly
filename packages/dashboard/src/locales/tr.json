@@ -558,6 +558,7 @@
     "modelFallback": {
       "hint": "İlk model ana modeldir. Diğerleri yedektir; ana model başarısız olursa veya çok yavaşsa sırayla denenir.",
       "primary": "ana",
+      "reserveLabel": "yedek {{n}}",
       "remove": "Modeli kaldır"
     }
   },
