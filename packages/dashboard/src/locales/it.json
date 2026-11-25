@@ -892,7 +892,7 @@
         "maxSizeMb": "Dimensione massima (MB)",
         "retentionHint": "La cronologia di utilizzo/fatturazione più vecchia di questo numero di giorni o che supera questa dimensione viene rimossa dal registro attivo. Lascia entrambi i campi vuoti per nessun limite di conservazione.",
         "traceContentRetention": "Conservazione del testo catturato (ore)",
-        "traceContentRetentionHint": "Per quanto tempo il testo di prompt e risposte catturato resta nelle tracce prima di essere eliminato automaticamente. Predefinito 24. 0 = mai salvato. Se lo riduci, il testo piu' vecchio viene eliminato entro un minuto."
+        "traceContentRetentionHint": "Per quanto tempo il testo di prompt e risposte catturato resta nelle tracce prima di essere eliminato automaticamente. Predefinito 24. 0 = mai salvato. Se lo riduci, il testo più vecchio viene eliminato entro un minuto."
       },
       "internationalization": {
         "heading": "Internazionalizzazione",
@@ -1738,7 +1738,7 @@
           "matchRequired": "Ogni eccezione richiede un pattern.",
           "duplicateMatch": "Corrispondenza duplicata \"{{match}}\".",
           "targetMissing": "La destinazione dell'eccezione \"{{match}}\" non è un modello di questo router.",
-          "targetStale": "Questo modello non e' piu' nel router: scegline un altro.",
+          "targetStale": "Questo modello non è più nel router: scegline un altro.",
           "targetRequired": "Scegli il modello che risponde.",
           "fix": "Correggi le eccezioni evidenziate prima di salvare."
         },
@@ -2088,21 +2088,21 @@
       "model": "Modello di riscrittura",
       "noModel": "Scegli un modello",
       "modelHint": "Usa un modello che non aggiunge filigrana, ad esempio uno locale. Si prova il primo; gli altri lo sostituiscono se fallisce.",
-      "privacy": "Privacy: il testo della risposta (gia' ripulito dalle regole PII) va al modello di riscrittura. Con un modello remoto esce dalla tua infrastruttura. Verifica i termini d'uso del provider e i tuoi obblighi di trasparenza (AI Act) prima di pubblicare testo riscritto.",
-      "intensity": "Intensita'",
+      "privacy": "Privacy: il testo della risposta (già ripulito dalle regole PII) va al modello di riscrittura. Con un modello remoto esce dalla tua infrastruttura. Verifica i termini d'uso del provider e i tuoi obblighi di trasparenza (AI Act) prima di pubblicare testo riscritto.",
+      "intensity": "Intensità",
       "intensities": {
         "light": "Leggera",
         "medium": "Media",
         "strong": "Forte"
       },
       "timeout": "Tempo massimo (ms)",
-      "maxInput": "Risposta piu' lunga da riscrivere (caratteri)",
-      "maxOutput": "Riscrittura piu' lunga accettata (caratteri)",
+      "maxInput": "Risposta più lunga da riscrivere (caratteri)",
+      "maxOutput": "Riscrittura più lunga accettata (caratteri)",
       "maxCost": "Tetto di costo aggiuntivo per riscrittura (USD)",
-      "maxCostHint": "Vuoto: nessun tetto. Una riscrittura che potrebbe costare di piu' viene saltata.",
+      "maxCostHint": "Vuoto: nessun tetto. Una riscrittura che potrebbe costare di più viene saltata.",
       "streamMaxChars": "Streaming: caratteri trattenuti prima della riscrittura",
       "streamTimeout": "Streaming: tempo concesso per raccogliere la risposta (ms)",
-      "streamHint": "In streaming la risposta viene trattenuta finche' non e' riscritta. Oltre un limite si consegna l'originale.",
+      "streamHint": "In streaming la risposta viene trattenuta finché non è riscritta. Oltre un limite si consegna l'originale.",
       "excluded": "Non si riscrivono: errori, rifiuti, chiamate a strumenti, JSON, immagini, audio, codice, citazioni, passthrough nativo.",
       "save": "Salva",
       "saving": "Salvataggio...",
