@@ -1328,7 +1328,9 @@
       "checking": "Sinusuri…",
       "add": "Idagdag",
       "removeConfirm": "Alisin ang repository \"{{url}}\"?",
-      "channelDefault": "Default ng repository"
+      "channelDefault": "Default ng repository",
+      "verifiedOf": "{{verified}} sa {{total}} modelo ang na-verify. Huling na-verify: {{date}}.",
+      "verifiedNone": "0 sa {{total}} modelo ang na-verify: walang iminumungkahing modelo."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Nabigong i-save ang pangkat sa paggastos",
       "deleteFailed": "Nabigong tanggalin ang pangkat sa paggastos"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Mga na-verify na modelo lang ang nakalista sa catalog: may sumagot na totoong tawag, nakumpirma ang uri ng modelo at nasuri ang mga presyo sa opisyal na listahan ng presyo ng provider. Huling na-verify: {{date}}.",
+    "noVerified": "Wala pang na-verify na modelo ang catalog para sa {{provider}}, kaya wala itong iminumungkahi. Magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "propose": "Magmungkahi ng modelo",
+    "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   }
 }

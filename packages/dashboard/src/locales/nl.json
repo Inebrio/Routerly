@@ -1328,7 +1328,9 @@
       "checking": "Controleren...",
       "add": "Toevoegen",
       "removeConfirm": "Repository \"{{url}}\" verwijderen?",
-      "channelDefault": "Standaard van de repository"
+      "channelDefault": "Standaard van de repository",
+      "verifiedOf": "{{verified}} van {{total}} modellen geverifieerd. Laatst geverifieerd: {{date}}.",
+      "verifiedNone": "0 van {{total}} modellen geverifieerd: er wordt geen model voorgesteld."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Uitgaven groep opslaan mislukt",
       "deleteFailed": "Uitgaven groep verwijderen mislukt"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echte aanroep kreeg antwoord, het modeltype is bevestigd en de prijzen zijn gecontroleerd in de officiële prijslijst van de provider. Laatst geverifieerd: {{date}}.",
+    "noVerified": "De catalogus heeft nog geen geverifieerde modellen voor {{provider}} en stelt er dus geen voor. Voeg modellen toe uit de lijst die de provider zelf biedt.",
+    "noneVerified": "Deze catalogus heeft geen geverifieerde modellen: er wordt geen model voorgesteld. Je kunt nog steeds modellen toevoegen uit de lijst die de provider zelf biedt.",
+    "propose": "Een model voorstellen",
+    "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
   }
 }

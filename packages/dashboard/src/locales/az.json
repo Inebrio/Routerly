@@ -1328,7 +1328,9 @@
       "checking": "Yoxlanılır…",
       "add": "Əlavə et",
       "removeConfirm": "\"{{url}}\" anbarı silinsin?",
-      "channelDefault": "Repozitoriyanın standartı"
+      "channelDefault": "Repozitoriyanın standartı",
+      "verifiedOf": "{{total}} modeldən {{verified}} yoxlanılıb. Son yoxlama: {{date}}.",
+      "verifiedNone": "{{total}} modeldən 0 yoxlanılıb: heç bir model təklif olunmur."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Cavab mətni rewrite başlamazdan əvvəl saxlanılır.",
       "streamTimeoutHint": "Vaxtı aşarsa orijinal çatdırılır.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Cavabı yenidən yazın.",
           "description": "Son mətn cavabını aşağıdakı model ilə yenidən yazır. Off: cavablar olduğu kimi çatdırılır, əlavə çağırış və əlavə xərc olmadan."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "Nə yenidən yazılır və nə qədər müddət üçün."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "İstifadəçi yayım istədikdə cavablar necə saxlanılır."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "rewrite çağırışı üçün sərf edilən məbləğ məhdudiyyəti."
+          "title": "Cost"
         }
       }
     },
@@ -4157,5 +4153,12 @@
       "saveFailed": "Xərc qrupunu yadda saxlamaq mümkün olmadı",
       "deleteFailed": "Xərc qrupunu silmək mümkün olmadı"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Kataloqda yalnız yoxlanılmış modellər göstərilir: real sorğuya cavab verilib, modelin növü təsdiqlənib və qiymətlər provayderin rəsmi qiymət siyahısında yoxlanılıb. Son yoxlama: {{date}}.",
+    "noVerified": "Kataloqda hələ {{provider}} üçün yoxlanılmış model yoxdur, buna görə heç bir model təklif etmir. Modelləri provayderin özünün təqdim etdiyi siyahıdan əlavə edin.",
+    "noneVerified": "Bu kataloqda yoxlanılmış model yoxdur: heç bir model təklif olunmur. Modelləri yenə də provayderin özünün təqdim etdiyi siyahıdan əlavə edə bilərsiniz.",
+    "propose": "Model təklif et",
+    "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
   }
 }

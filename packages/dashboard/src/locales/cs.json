@@ -1328,7 +1328,9 @@
       "checking": "Kontroluje se…",
       "add": "Přidat",
       "removeConfirm": "Odstranit repozitář „{{url}}“?",
-      "channelDefault": "Výchozí repozitáře"
+      "channelDefault": "Výchozí repozitáře",
+      "verifiedOf": "Ověřeno {{verified}} z {{total}} modelů. Poslední ověření: {{date}}.",
+      "verifiedNone": "Ověřeno 0 z {{total}} modelů: žádný model se nenabízí."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Nepodařilo se uložit výdajovou skupinu",
       "deleteFailed": "Nepodařilo se smazat výdajovou skupinu"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalog uvádí pouze ověřené modely: skutečné volání vrátilo odpověď, typ modelu byl potvrzen a ceny byly zkontrolovány v oficiálním ceníku poskytovatele. Poslední ověření: {{date}}.",
+    "noVerified": "Katalog zatím nemá žádné ověřené modely pro {{provider}}, proto žádné nenabízí. Přidejte modely ze seznamu, který nabízí sám poskytovatel.",
+    "noneVerified": "Tento katalog neobsahuje žádné ověřené modely: žádný model se nenabízí. Modely lze přesto přidat ze seznamu, který nabízí sám poskytovatel.",
+    "propose": "Navrhnout model",
+    "syncNotVerified": "{{count}} modelů katalogu není ověřeno a nebylo navrženo."
   }
 }

@@ -1328,7 +1328,9 @@
       "checking": "जांच हो रही है...",
       "add": "जोड़ें",
       "removeConfirm": "भंडार \"{{url}}\" हटाएं?",
-      "channelDefault": "रिपॉज़िटरी डिफ़ॉल्ट"
+      "channelDefault": "रिपॉज़िटरी डिफ़ॉल्ट",
+      "verifiedOf": "{{total}} में से {{verified}} मॉडल सत्यापित हैं। अंतिम सत्यापन: {{date}}।",
+      "verifiedNone": "{{total}} में से 0 मॉडल सत्यापित हैं: कोई मॉडल प्रस्तावित नहीं किया जाता।"
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "खर्च समूह सहेजने में विफल",
       "deleteFailed": "खर्च समूह हटाने में विफल"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "कैटलॉग में केवल सत्यापित मॉडल सूचीबद्ध हैं: एक वास्तविक कॉल का उत्तर मिला, मॉडल का प्रकार पुष्ट हुआ और प्रदाता की आधिकारिक मूल्य सूची पर कीमतें जाँची गईं। अंतिम सत्यापन: {{date}}।",
+    "noVerified": "कैटलॉग में {{provider}} के लिए अभी कोई सत्यापित मॉडल नहीं है, इसलिए वह कोई मॉडल प्रस्तावित नहीं करता। मॉडल उस सूची से जोड़ें जो प्रदाता स्वयं देता है।",
+    "noneVerified": "इस कैटलॉग में कोई सत्यापित मॉडल नहीं है: कोई मॉडल प्रस्तावित नहीं किया जाता। फिर भी प्रदाता द्वारा दी गई सूची से मॉडल जोड़े जा सकते हैं।",
+    "propose": "मॉडल प्रस्तावित करें",
+    "syncNotVerified": "कैटलॉग के {{count}} मॉडल सत्यापित नहीं हैं और प्रस्तावित नहीं किए गए।"
   }
 }

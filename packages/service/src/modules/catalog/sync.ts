@@ -1,6 +1,6 @@
 import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
-import { catalogFetcher } from './fetcher.js';
+import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
@@ -83,6 +83,7 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     local: provider === 'ollama',
     embedding: m.capabilities?.embedding === true,
     decision: isDecisionModel(m),
+    ...(m.verified ? { verified: m.verified } : {}),
   };
 }
 
@@ -133,7 +134,8 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
 
     const lookupId = model.upstreamModelId ?? (model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id);
     const entry = providerEntry.models.find(m => m.id === lookupId);
-    if (!entry) continue;
+    // The catalog adds only verified data: an unverified entry never overwrites price, context or capabilities (ROUT-870).
+    if (!entry || !isProposable(entry)) continue;
 
     const catalogDefaults = toCatalogDefaults(entry);
 
@@ -263,6 +265,8 @@ export async function syncConnectionsFromCatalog(
         if (entry.deprecated || seen.has(entry.id)) continue;
         // A kind no router can use is never a "new" model.
         if (!usable(entry.id, entry.capabilities)) continue;
+        // Only verified entries are proposed (ROUT-870); the others are counted so the summary can say it.
+        if (!isProposable(entry)) { if (!present.has(entry.id)) summary.notVerified = (summary.notVerified ?? 0) + 1; continue; }
         newlySeen.push(entry.id);
         if (present.has(entry.id)) continue;
         const id = `${conn.label}/${entry.id}`;

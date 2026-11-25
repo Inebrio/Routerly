@@ -9,7 +9,7 @@ import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALO
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
-import { catalogFetcher } from '../catalog/fetcher.js';
+import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import type { ProviderCatalog } from '../catalog/fetcher.js';
 import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
@@ -435,15 +435,17 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Catalog of the connection's provider, with `present` = already on THIS connection (connection + upstream id).
   // A provider with no catalog (custom, azure-openai...) is a business-rule error: the models come from the upstream.
-  async function connectionCatalog(connectionId: string) {
+  async function connectionCatalog(connectionId: string, opts: { forImport?: boolean } = {}) {
     const connection = (await readConfig('connections')).find(c => c.id === connectionId);
     if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const models = (catalog[connection.providerId]?.models ?? []).filter(m => !m.deprecated);
-    if (models.length === 0) {
-      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; add the model by hand` } };
+    const live = (catalog[connection.providerId]?.models ?? []).filter(m => !m.deprecated);
+    const models = live.filter(isProposable);
+    // An import names its models: one that exists but is not verified is answered per model (`not_verified`), not with this error.
+    if (models.length === 0 && !(opts.forImport && live.length > 0)) {
+      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no verified models for provider "${connection.providerId}" yet (it lists only verified models); add the model by hand` } };
     }
-    return { connection, models };
+    return { connection, models, live };
   }
 
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/catalog', async (req, reply) => {
@@ -461,18 +463,18 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'connections:manage', reply) || !requirePerm(req, 'model:write', reply)) return;
     const parsed = z.object({ models: z.array(z.string().min(1)).min(1).max(2000), enabled: z.boolean().optional() }).strict().safeParse(req.body ?? {});
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid import request', parsed.error));
-    const res = await connectionCatalog(req.params.id);
+    const res = await connectionCatalog(req.params.id, { forImport: true });
     if ('status' in res) return reply.status(res.status).send(res.body);
-    const { connection, models } = res;
+    const { connection, models, live } = res;
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
-    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
+    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'not_verified' | 'already_present' | 'id_taken' }[] = [];
     await updateConfig('instances', (instances) => {
       const next = [...instances];
       const present = upstreamIdsOf(next, connection.id);
       for (const upstreamModelId of new Set(parsed.data.models)) {
         const entry = models.find(m => m.id === upstreamModelId);
-        if (!entry) { skipped.push({ upstreamModelId, reason: 'not_in_catalog' }); continue; }
+        if (!entry) { skipped.push({ upstreamModelId, reason: live.some(m => m.id === upstreamModelId) ? 'not_verified' : 'not_in_catalog' }); continue; }
         if (present.has(upstreamModelId)) { skipped.push({ upstreamModelId, reason: 'already_present' }); continue; }
         const id = `${connection.label}/${upstreamModelId}`;
         if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }

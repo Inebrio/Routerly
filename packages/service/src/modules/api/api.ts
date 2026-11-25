@@ -23,7 +23,7 @@ import { getResilienceStore } from '../resilience/index.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
 import { ROUTING_POLICY_TYPES, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
-import { catalogFetcher } from '../catalog/fetcher.js';
+import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
 import { z } from 'zod';
 import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
@@ -130,8 +130,10 @@ async function parseRewrite(raw: unknown): Promise<{ data: RewriteConfig } | { e
   if (!parsed.success) return { error: validationFailedBody('Invalid rewrite config', parsed.error) };
   const cfg = parsed.data as RewriteConfig;
   if (cfg.enabled && cfg.modelId) {
-    const known = (await listEffectiveModelsIncludingDisabled()).some(m => m.id === cfg.modelId);
-    if (!known) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
+    const ids = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
+    if (!ids.has(cfg.modelId)) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
+    const bad = (cfg.fallbackModelIds ?? []).find(id => !ids.has(id));
+    if (bad) return { error: { error: 'validation_failed', message: `fallback model "${bad}" is not a known model`, fields: [{ path: 'fallbackModelIds', message: 'unknown model' }] } };
   }
   return { data: cfg };
 }
@@ -1662,7 +1664,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     ));
     const entries = Object.entries(catalog).flatMap(([providerKey, providerData]) =>
       providerData.models
-        .filter(m => !m.deprecated)
+        .filter(isProposable)
         .map(m => ({ ...catalogListEntry(providerKey, m), isConfigured: configuredIds.has(m.id) }))
     );
     return reply.send(entries);

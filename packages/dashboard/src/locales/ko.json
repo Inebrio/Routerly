@@ -1328,7 +1328,9 @@
       "checking": "확인 중…",
       "add": "추가",
       "removeConfirm": "저장소 \"{{url}}\"을 제거하시겠어요?",
-      "channelDefault": "저장소 기본값"
+      "channelDefault": "저장소 기본값",
+      "verifiedOf": "모델 {{total}}개 중 {{verified}}개 검증됨. 마지막 검증: {{date}}.",
+      "verifiedNone": "모델 {{total}}개 중 0개 검증됨: 제안되는 모델이 없습니다."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "지출 그룹 저장 실패",
       "deleteFailed": "지출 그룹 삭제 실패"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "카탈로그에는 검증된 모델만 표시됩니다. 실제 호출에 응답이 있었고, 모델 유형이 확인되었으며, 가격이 제공업체의 공식 가격표로 검토되었습니다. 마지막 검증: {{date}}.",
+    "noVerified": "카탈로그에 {{provider}}의 검증된 모델이 아직 없어 제안할 모델이 없습니다. 제공업체가 직접 제공하는 목록에서 모델을 추가하세요.",
+    "noneVerified": "이 카탈로그에는 검증된 모델이 없어 제안되는 모델이 없습니다. 그래도 제공업체가 직접 제공하는 목록에서 모델을 추가할 수 있습니다.",
+    "propose": "모델 제안",
+    "syncNotVerified": "카탈로그 모델 {{count}}개가 검증되지 않아 제안되지 않았습니다."
   }
 }

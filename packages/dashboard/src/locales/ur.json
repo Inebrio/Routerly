@@ -1328,7 +1328,9 @@
       "checking": "چیک کیا جا رہا ہے...",
       "add": "شامل کریں",
       "removeConfirm": "ریپوزٹری \"{{url}}\" ہٹائیں؟",
-      "channelDefault": "ریپوزیٹری کا ڈیفالٹ"
+      "channelDefault": "ریپوزیٹری کا ڈیفالٹ",
+      "verifiedOf": "{{total}} میں سے {{verified}} ماڈلز کی تصدیق ہو چکی ہے۔ آخری تصدیق: {{date}}۔",
+      "verifiedNone": "{{total}} میں سے 0 ماڈلز کی تصدیق ہوئی ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔"
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "خرچ گروپ محفوظ کرنے میں ناکامی",
       "deleteFailed": "خرچ گروپ حذف کرنے میں ناکامی"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "کیٹلاگ میں صرف تصدیق شدہ ماڈلز درج ہیں: ایک حقیقی کال کا جواب ملا، ماڈل کی قسم کی تصدیق ہوئی اور قیمتیں فراہم کنندہ کی سرکاری قیمت فہرست پر جانچی گئیں۔ آخری تصدیق: {{date}}۔",
+    "noVerified": "کیٹلاگ میں {{provider}} کے لیے ابھی کوئی تصدیق شدہ ماڈل نہیں ہے، اس لیے وہ کوئی ماڈل تجویز نہیں کرتا۔ ماڈلز اس فہرست سے شامل کریں جو فراہم کنندہ خود پیش کرتا ہے۔",
+    "noneVerified": "اس کیٹلاگ میں کوئی تصدیق شدہ ماڈل نہیں ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔ پھر بھی فراہم کنندہ کی اپنی پیش کردہ فہرست سے ماڈلز شامل کیے جا سکتے ہیں۔",
+    "propose": "ماڈل تجویز کریں",
+    "syncNotVerified": "کیٹلاگ کے {{count}} ماڈلز کی تصدیق نہیں ہوئی اور انہیں تجویز نہیں کیا گیا۔"
   }
 }

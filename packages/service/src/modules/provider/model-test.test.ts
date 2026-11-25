@@ -15,6 +15,7 @@ describe('classifyTestError (real OpenAI errors, ROUT-862 probe)', () => {
   it.each([
     [{ status: 404, message: '404 The model `gpt-6.2-astra-law` does not exist or you do not have access to it.' }, 'model_not_offered'],
     [{ status: 404, message: '404 The model `o3-mini` has been deprecated' }, 'model_not_offered'],
+    [{ status: 404, message: '404 {"type":"error","error":{"type":"not_found_error","message":"model: claude-mythos-5-2"}}' }, 'model_not_offered'], // Anthropic (ROUT-870)
     [{ status: 404, message: '404 This is not a chat model and thus not supported in the v1/chat/completions endpoint.' }, 'not_chat_model'],
     [{ status: 404, message: '404 This model is only supported in v1/responses' }, 'not_chat_model'],
     [{ status: 400, message: '400 This model requires that either input content or output modality contain audio.' }, 'requires_audio'],

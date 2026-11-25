@@ -1328,7 +1328,9 @@
       "checking": "Denetleniyor…",
       "add": "Ekle",
       "removeConfirm": "\"{{url}}\" deposunu kaldır?",
-      "channelDefault": "Deponun varsayılanı"
+      "channelDefault": "Deponun varsayılanı",
+      "verifiedOf": "{{total}} modelden {{verified}} tanesi doğrulandı. Son doğrulama: {{date}}.",
+      "verifiedNone": "{{total}} modelden 0 tanesi doğrulandı: hiçbir model önerilmiyor."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Harcama grubu kaydedilemedi",
       "deleteFailed": "Harcama grubu silinemedi"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalog yalnızca doğrulanmış modelleri listeler: gerçek bir çağrı yanıtlandı, model türü doğrulandı ve fiyatlar sağlayıcının resmi fiyat listesinde kontrol edildi. Son doğrulama: {{date}}.",
+    "noVerified": "Katalogda henüz {{provider}} için doğrulanmış model yok, bu yüzden hiçbir model önermiyor. Modelleri sağlayıcının kendi sunduğu listeden ekleyin.",
+    "noneVerified": "Bu katalogda doğrulanmış model yok: hiçbir model önerilmiyor. Yine de modelleri sağlayıcının kendi sunduğu listeden ekleyebilirsiniz.",
+    "propose": "Model öner",
+    "syncNotVerified": "{{count}} katalog modeli doğrulanmadı ve önerilmedi."
   }
 }

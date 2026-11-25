@@ -1328,7 +1328,9 @@
       "checking": "Verifica in corso…",
       "add": "Aggiungi",
       "removeConfirm": "Rimuovere il repository \"{{url}}\"?",
-      "channelDefault": "Predefinito del repository"
+      "channelDefault": "Predefinito del repository",
+      "verifiedOf": "{{verified}} di {{total}} modelli verificati. Ultima verifica: {{date}}.",
+      "verifiedNone": "0 di {{total}} modelli verificati: nessun modello viene proposto."
     },
     "about": {
       "headings": {
@@ -2065,11 +2067,11 @@
     },
     "rewrite": {
       "title": "Riscrittura delle risposte",
-      "description": "Riscrive il testo finale della risposta con un modello a tua scelta, per attenuare le filigrane statistiche. Disattivata di default. Gira una sola volta, dopo gli altri controlli sulla risposta, e non dimostra mai che la filigrana sia sparita: non esiste un detector ufficiale, quindi il trace riporta \"verifica non disponibile\".",
+      "description": "Riscrive il testo finale della risposta con un modello a tua scelta, per attenuare le filigrane statistiche. Disattivata di default. Non dimostra mai che la filigrana sia sparita.",
       "noPermission": "Non hai il permesso di vedere la riscrittura delle risposte.",
       "model": "Modello di riscrittura",
       "noModel": "Scegli un modello",
-      "modelHint": "Usa un modello il cui serving non aggiunge filigrana, ad esempio un modello Ollama locale. Il testo della risposta gli viene inviato.",
+      "modelHint": "Usa un modello che non aggiunge filigrana, ad esempio uno locale. Si prova il primo; gli altri lo sostituiscono se fallisce.",
       "privacy": "Privacy: il testo della risposta (gia' ripulito dalle regole PII) va al modello di riscrittura. Con un modello remoto esce dalla tua infrastruttura. Verifica i termini d'uso del provider e i tuoi obblighi di trasparenza (AI Act) prima di pubblicare testo riscritto.",
       "intensity": "Intensita'",
       "intensities": {
@@ -2084,8 +2086,8 @@
       "maxCostHint": "Vuoto: nessun tetto. Una riscrittura che potrebbe costare di piu' viene saltata.",
       "streamMaxChars": "Streaming: caratteri trattenuti prima della riscrittura",
       "streamTimeout": "Streaming: tempo concesso per raccogliere la risposta (ms)",
-      "streamHint": "In streaming la risposta viene trattenuta finche' non e' riscritta, quindi il primo byte arriva dopo. Oltre un limite si consegna l'originale.",
-      "excluded": "Non si riscrivono: errori, rifiuti, chiamate a strumenti, output JSON, immagini e audio, codice, citazioni e il passthrough nativo Anthropic. Il motivo e' nel trace.",
+      "streamHint": "In streaming la risposta viene trattenuta finche' non e' riscritta. Oltre un limite si consegna l'originale.",
+      "excluded": "Non si riscrivono: errori, rifiuti, chiamate a strumenti, JSON, immagini, audio, codice, citazioni, passthrough nativo.",
       "save": "Salva",
       "saving": "Salvataggio...",
       "saved": "Salvato",
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Testo della risposta trattenuto prima che parta la riscrittura.",
       "streamTimeoutHint": "Oltre, viene consegnato l'originale.",
       "policies": {
-        "title": "Policy",
-        "on": "attiva",
-        "off": "disattiva",
         "answer": {
           "title": "Riscrivi la risposta",
           "description": "Riscrive la risposta testuale finale con il modello indicato sotto. Disattivata: le risposte vengono consegnate così come sono, senza chiamate né costi aggiuntivi."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limiti",
-          "subtitle": "Cosa viene riscritto e per quanto tempo."
+          "title": "Limiti"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "Come vengono trattenute le risposte quando il client chiede lo streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Costo",
-          "subtitle": "Limite di spesa per la chiamata di riscrittura."
+          "title": "Costo"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Salvataggio del gruppo di spesa non riuscito",
       "deleteFailed": "Eliminazione del gruppo di spesa non riuscita"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Il catalogo contiene solo modelli verificati: una chiamata reale è riuscita, il tipo di modello è stato confermato e i prezzi sono stati controllati sul listino ufficiale del provider. Ultima verifica: {{date}}.",
+    "noVerified": "Il catalogo non ha ancora modelli verificati per {{provider}}, quindi non ne propone. Aggiungi i modelli dall'elenco che il provider stesso offre.",
+    "noneVerified": "Questo catalogo non contiene modelli verificati: nessun modello viene proposto. Puoi comunque aggiungere i modelli dall'elenco che il provider stesso offre.",
+    "propose": "Proponi un modello",
+    "syncNotVerified": "{{count}} modelli del catalogo non sono verificati e non sono stati proposti."
   }
 }

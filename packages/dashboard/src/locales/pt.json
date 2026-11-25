@@ -1328,7 +1328,9 @@
       "checking": "A verificar…",
       "add": "Adicionar",
       "removeConfirm": "Remover repositório \"{{url}}\"?",
-      "channelDefault": "Predefinição do repositório"
+      "channelDefault": "Predefinição do repositório",
+      "verifiedOf": "{{verified}} de {{total}} modelos verificados. Última verificação: {{date}}.",
+      "verifiedNone": "0 de {{total}} modelos verificados: nenhum modelo é proposto."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Falha ao guardar o grupo de gastos",
       "deleteFailed": "Falha ao eliminar o grupo de gastos"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "O catálogo lista apenas modelos verificados: uma chamada real obteve resposta, o tipo do modelo foi confirmado e os preços foram verificados na tabela de preços oficial do fornecedor. Última verificação: {{date}}.",
+    "noVerified": "O catálogo ainda não tem modelos verificados para {{provider}}, pelo que não propõe nenhum. Adicione modelos a partir da lista que o próprio fornecedor disponibiliza.",
+    "noneVerified": "Este catálogo não tem modelos verificados: nenhum modelo é proposto. Pode, ainda assim, adicionar modelos a partir da lista que o próprio fornecedor disponibiliza.",
+    "propose": "Propor um modelo",
+    "syncNotVerified": "{{count}} modelos do catálogo não estão verificados e não foram propostos."
   }
 }

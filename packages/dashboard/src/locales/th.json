@@ -1328,7 +1328,9 @@
       "checking": "กำลังตรวจสอบ…",
       "add": "เพิ่ม",
       "removeConfirm": "ลบที่เก็บ \"{{url}}\"?",
-      "channelDefault": "ค่าเริ่มต้นของที่เก็บ"
+      "channelDefault": "ค่าเริ่มต้นของที่เก็บ",
+      "verifiedOf": "ตรวจสอบแล้ว {{verified}} จาก {{total}} โมเดล ตรวจสอบล่าสุด: {{date}}",
+      "verifiedNone": "ตรวจสอบแล้ว 0 จาก {{total}} โมเดล: ไม่มีการเสนอโมเดลใด ๆ"
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "บันทึกกลุ่มการใช้จ่ายไม่สำเร็จ",
       "deleteFailed": "ลบกลุ่มการใช้จ่ายไม่สำเร็จ"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "แคตตาล็อกแสดงเฉพาะโมเดลที่ผ่านการตรวจสอบแล้ว: การเรียกใช้จริงได้รับการตอบกลับ ยืนยันประเภทโมเดลแล้ว และตรวจสอบราคากับรายการราคาอย่างเป็นทางการของผู้ให้บริการแล้ว ตรวจสอบล่าสุด: {{date}}",
+    "noVerified": "แคตตาล็อกยังไม่มีโมเดลที่ผ่านการตรวจสอบสำหรับ {{provider}} จึงไม่เสนอโมเดลใด เพิ่มโมเดลจากรายการที่ผู้ให้บริการเสนอเอง",
+    "noneVerified": "แคตตาล็อกนี้ไม่มีโมเดลที่ผ่านการตรวจสอบ: ไม่มีการเสนอโมเดลใด ๆ แต่ยังเพิ่มโมเดลจากรายการที่ผู้ให้บริการเสนอเองได้",
+    "propose": "เสนอโมเดล",
+    "syncNotVerified": "โมเดลในแคตตาล็อก {{count}} รายการยังไม่ผ่านการตรวจสอบและไม่ได้ถูกเสนอ"
   }
 }

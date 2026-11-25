@@ -1328,7 +1328,9 @@
       "checking": "Checking…",
       "add": "Add",
       "removeConfirm": "\"{{url}}\" संग्रह काढून टाका?",
-      "channelDefault": "रिपॉझिटरी डीफॉल्ट"
+      "channelDefault": "रिपॉझिटरी डीफॉल्ट",
+      "verifiedOf": "{{total}} पैकी {{verified}} मॉडेल सत्यापित आहेत. शेवटचे सत्यापन: {{date}}.",
+      "verifiedNone": "{{total}} पैकी 0 मॉडेल सत्यापित आहेत: कोणतेही मॉडेल सुचवले जात नाही."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "खर्च गट जतन करण्यात अयशस्वी",
       "deleteFailed": "खर्च गट हटवण्यात अयशस्वी"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "कॅटलॉगमध्ये फक्त सत्यापित मॉडेल दाखवले जातात: प्रत्यक्ष कॉलला उत्तर मिळाले, मॉडेलचा प्रकार निश्चित झाला आणि प्रोव्हायडरच्या अधिकृत किंमत यादीत किमती तपासल्या गेल्या. शेवटचे सत्यापन: {{date}}.",
+    "noVerified": "कॅटलॉगमध्ये {{provider}} साठी अद्याप कोणतेही सत्यापित मॉडेल नाही, म्हणून तो कोणतेही सुचवत नाही. प्रोव्हायडर स्वतः देत असलेल्या यादीतून मॉडेल जोडा.",
+    "noneVerified": "या कॅटलॉगमध्ये कोणतेही सत्यापित मॉडेल नाही: कोणतेही मॉडेल सुचवले जात नाही. तरीही प्रोव्हायडर स्वतः देत असलेल्या यादीतून मॉडेल जोडता येतात.",
+    "propose": "मॉडेल सुचवा",
+    "syncNotVerified": "कॅटलॉगमधील {{count}} मॉडेल सत्यापित नाहीत आणि सुचवले गेले नाहीत."
   }
 }

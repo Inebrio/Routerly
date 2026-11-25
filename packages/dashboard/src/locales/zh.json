@@ -1328,7 +1328,9 @@
       "checking": "检查中...",
       "add": "添加",
       "removeConfirm": "删除存储库\"{{url}}\"？",
-      "channelDefault": "仓库默认"
+      "channelDefault": "仓库默认",
+      "verifiedOf": "{{total}} 个模型中已验证 {{verified}} 个。最近验证：{{date}}。",
+      "verifiedNone": "{{total}} 个模型中已验证 0 个：不推荐任何模型。"
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "保存消费组失败",
       "deleteFailed": "删除消费组失败"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "目录仅列出已验证的模型：真实调用已获得响应，模型类型已确认，价格已对照提供商官方价目表核实。最近验证：{{date}}。",
+    "noVerified": "目录中尚无 {{provider}} 的已验证模型，因此不推荐任何模型。请从提供商自己提供的列表中添加模型。",
+    "noneVerified": "此目录没有已验证的模型：不推荐任何模型。仍可从提供商自己提供的列表中添加模型。",
+    "propose": "推荐模型",
+    "syncNotVerified": "目录中有 {{count}} 个模型未经验证，未被推荐。"
   }
 }

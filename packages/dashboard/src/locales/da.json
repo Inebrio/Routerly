@@ -1328,7 +1328,9 @@
       "checking": "Kontrollerer…",
       "add": "Tilføj",
       "removeConfirm": "Fjern repository \"{{url}}\"?",
-      "channelDefault": "Repositoriets standard"
+      "channelDefault": "Repositoriets standard",
+      "verifiedOf": "{{verified}} af {{total}} modeller verificeret. Senest verificeret: {{date}}.",
+      "verifiedNone": "0 af {{total}} modeller verificeret: ingen model foreslås."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Kunne ikke gemme forbrugsgruppen",
       "deleteFailed": "Kunne ikke slette forbrugsgruppen"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Kataloget viser kun verificerede modeller: et rigtigt kald blev besvaret, modeltypen blev bekræftet, og priserne blev kontrolleret i udbyderens officielle prisliste. Senest verificeret: {{date}}.",
+    "noVerified": "Kataloget har endnu ingen verificerede modeller for {{provider}}, så det foreslår ingen. Tilføj modeller fra den liste, udbyderen selv tilbyder.",
+    "noneVerified": "Dette katalog har ingen verificerede modeller: ingen model foreslås. Du kan stadig tilføje modeller fra den liste, udbyderen selv tilbyder.",
+    "propose": "Foreslå en model",
+    "syncNotVerified": "{{count}} katalogmodeller er ikke verificerede og blev ikke foreslået."
   }
 }

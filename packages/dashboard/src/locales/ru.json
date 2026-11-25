@@ -1328,7 +1328,9 @@
       "checking": "Проверка…",
       "add": "Добавить",
       "removeConfirm": "Удалить репозиторий \"{{url}}\"?",
-      "channelDefault": "По умолчанию репозитория"
+      "channelDefault": "По умолчанию репозитория",
+      "verifiedOf": "Проверено моделей: {{verified}} из {{total}}. Последняя проверка: {{date}}.",
+      "verifiedNone": "Проверено моделей: 0 из {{total}}. Ни одна модель не предлагается."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Не удалось сохранить группу расходов",
       "deleteFailed": "Не удалось удалить группу расходов"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "В каталоге перечислены только проверенные модели: реальный вызов получил ответ, тип модели подтверждён, а цены сверены с официальным прайс-листом провайдера. Последняя проверка: {{date}}.",
+    "noVerified": "В каталоге пока нет проверенных моделей для {{provider}}, поэтому он ничего не предлагает. Добавьте модели из списка, который предоставляет сам провайдер.",
+    "noneVerified": "В этом каталоге нет проверенных моделей: ни одна модель не предлагается. Модели по-прежнему можно добавить из списка, который предоставляет сам провайдер.",
+    "propose": "Предложить модель",
+    "syncNotVerified": "Моделей каталога без проверки: {{count}}. Они не были предложены."
   }
 }

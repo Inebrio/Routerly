@@ -16,7 +16,7 @@ export function classifyTestError(err: unknown): ModelTestCode {
   if (status === 401 || status === 403) return 'auth_failed';
   if (status === 429) return 'rate_limited';
   if (/not a chat model|only supported in v1\/responses|v1\/responses/i.test(text)) return 'not_chat_model';
-  if (status === 404 && /does not exist|deprecated|model_not_found|not found/i.test(`${text} ${e?.code ?? ''}`)) return 'model_not_offered';
+  if (status === 404 && /does not exist|deprecated|model_not_found|not found|not_found_error/i.test(`${text} ${e?.code ?? ''}`)) return 'model_not_offered';
   if (status === 400 && /audio/i.test(text) && /modalit|requires/i.test(text)) return 'requires_audio';
   if (status === 400 && (e?.code === 'unsupported_parameter' || /unsupported (parameter|value)|is not supported with this model/i.test(text))) return 'unsupported_parameter';
   if (!status && /fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|timed? ?out|aborted|socket|connection error/i.test(`${text} ${e?.cause?.code ?? ''}`)) return 'unreachable';

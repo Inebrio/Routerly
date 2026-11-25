@@ -1328,7 +1328,9 @@
       "checking": "確認中...",
       "add": "追加",
       "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
-      "channelDefault": "リポジトリの既定"
+      "channelDefault": "リポジトリの既定",
+      "verifiedOf": "{{total}} 件中 {{verified}} 件のモデルが検証済みです。最終検証日: {{date}}。",
+      "verifiedNone": "{{total}} 件中 0 件のモデルが検証済み: 提案されるモデルはありません。"
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "支出グループの保存に失敗しました",
       "deleteFailed": "支出グループの削除に失敗しました"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "カタログには検証済みのモデルのみが掲載されます。実際の呼び出しに応答があり、モデルの種類が確認され、価格がプロバイダー公式の価格表で照合されています。最終検証日: {{date}}。",
+    "noVerified": "{{provider}} の検証済みモデルはまだカタログにないため、提案できるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加してください。",
+    "noneVerified": "このカタログには検証済みモデルがありません。提案されるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加することは可能です。",
+    "propose": "モデルを提案する",
+    "syncNotVerified": "カタログのモデル {{count}} 件は未検証のため、提案されませんでした。"
   }
 }

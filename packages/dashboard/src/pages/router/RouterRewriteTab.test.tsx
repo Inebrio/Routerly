@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterRewriteTab } from './RouterRewriteTab';
@@ -57,18 +57,31 @@ beforeEach(() => {
   mockUpdate.mockResolvedValue({ ...base });
 });
 
+const openAdvanced = async () => userEvent.click(await screen.findByRole('button', { name: 'Advanced settings' }));
+const modelSelects = () => within(screen.getByTestId('rewrite-fallback')).getAllByRole('combobox') as HTMLSelectElement[];
+
 describe('RouterRewriteTab', () => {
-  it('shows a policy row with its state checkbox, description and visible defaults, no general switch', async () => {
+  it('off: only the switch and its description; privacy notice and options appear when turned on', async () => {
     renderTab(base);
     const box = await screen.findByRole('switch', { name: 'Rewrite the answer' }) as HTMLInputElement;
     expect(box.checked).toBe(false);
     expect(screen.getByText(/delivered as they are, with no extra call/)).toBeTruthy();
-    expect(screen.getByText(/Time allowed for one rewrite.*Default: 30000\./)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Enable rewrite' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Turn off' })).toBeNull();
+    expect(screen.queryByTestId('rewrite-advanced')).toBeNull();
     expect(screen.queryByText(/EU AI Act/)).toBeNull();
     await userEvent.click(box);
     expect(screen.getByText(/EU AI Act/)).toBeTruthy();
+    expect(screen.getByLabelText('Intensity')).toBeTruthy();
+  });
+
+  it('keeps limits, streaming and cost in Advanced settings, closed by default', async () => {
+    renderTab(withRewrite);
+    await screen.findByLabelText('Intensity');
+    expect(screen.queryByLabelText('Timeout (ms)')).toBeNull();
+    expect(screen.queryByLabelText('Extra cost cap per rewrite (USD)')).toBeNull();
+    await openAdvanced();
+    expect(screen.getByText(/Time allowed for one rewrite.*Default: 30000\./)).toBeTruthy();
+    expect(screen.getByLabelText('Longest rewrite accepted (characters)')).toBeTruthy();
+    expect(screen.getByLabelText('Streaming: characters held before the rewrite')).toBeTruthy();
   });
 
   it('refuses to save an enabled rewrite without a model', async () => {
@@ -79,34 +92,41 @@ describe('RouterRewriteTab', () => {
     expect(mockUpdate).not.toHaveBeenCalled();
   });
 
-  it('saves the chosen options as the router rewrite', async () => {
+  it('saves the chosen options with the ordered reserves as the router rewrite', async () => {
     renderTab(base);
     await userEvent.click(await screen.findByRole('switch', { name: 'Rewrite the answer' }));
-    await userEvent.selectOptions(screen.getByLabelText('Rewrite model'), 'ollama/llama3');
+    await userEvent.click(screen.getByRole('button', { name: 'Add Fallback Model' }));
+    await userEvent.selectOptions(modelSelects()[0]!, 'ollama/llama3');
+    await userEvent.click(screen.getByRole('button', { name: 'Add Fallback Model' }));
     await userEvent.selectOptions(screen.getByLabelText('Intensity'), 'strong');
+    await openAdvanced();
     await userEvent.type(screen.getByLabelText('Timeout (ms)'), '15000');
     await userEvent.type(screen.getByLabelText('Extra cost cap per rewrite (USD)'), '0.02');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     expect(mockUpdate).toHaveBeenCalledWith('r1', {
       name: 'Test', models: base.models,
-      rewrite: { enabled: true, intensity: 'strong', modelId: 'ollama/llama3', timeoutMs: 15000, maxExtraCostUsd: 0.02 },
+      rewrite: { enabled: true, intensity: 'strong', modelId: 'ollama/llama3', fallbackModelIds: ['openai/gpt-4o'], timeoutMs: 15000, maxExtraCostUsd: 0.02 },
     });
     expect(setRouter).toHaveBeenCalled();
   });
 
-  it('loads the stored values and turning it off saves enabled false, keeping the rest', async () => {
-    renderTab(withRewrite);
-    expect(await screen.findByDisplayValue('20000')).toBeTruthy();
-    expect((screen.getByLabelText('Rewrite model') as HTMLSelectElement).value).toBe('ollama/llama3');
+  it('loads the stored models in order and the stored values; turning off saves enabled false, keeping the rest', async () => {
+    renderTab({ ...base, rewrite: { ...withRewrite.rewrite, fallbackModelIds: ['openai/gpt-4o'] } });
+    await screen.findByLabelText('Intensity');
+    expect(modelSelects().map(x => x.value)).toEqual(['ollama/llama3', 'openai/gpt-4o']);
+    expect(screen.getByText('main')).toBeTruthy();
+    await openAdvanced();
+    expect(screen.getByDisplayValue('20000')).toBeTruthy();
     await userEvent.click(screen.getByRole('switch', { name: 'Rewrite the answer' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
-    expect((mockUpdate.mock.calls[0]![1] as { rewrite: Record<string, unknown> }).rewrite).toMatchObject({ enabled: false, modelId: 'ollama/llama3', intensity: 'medium', timeoutMs: 20000 });
+    expect((mockUpdate.mock.calls[0]![1] as { rewrite: Record<string, unknown> }).rewrite).toMatchObject({ enabled: false, modelId: 'ollama/llama3', fallbackModelIds: ['openai/gpt-4o'], intensity: 'medium', timeoutMs: 20000 });
   });
 
   it('rejects a non positive number before any request', async () => {
     renderTab(withRewrite);
+    await openAdvanced();
     const input = await screen.findByDisplayValue('20000');
     await userEvent.clear(input);
     await userEvent.type(input, '-5');
@@ -125,8 +145,9 @@ describe('RouterRewriteTab', () => {
   it('is read-only without the manage permission: no controls to change or save', async () => {
     setAuth(['optimizers:read']);
     renderTab(withRewrite);
-    const model = await screen.findByLabelText('Rewrite model');
-    expect((model as HTMLSelectElement).disabled).toBe(true);
+    await screen.findByLabelText('Intensity');
+    expect(modelSelects()[0]!.disabled).toBe(true);
+    await openAdvanced();
     expect((screen.getByDisplayValue('20000') as HTMLInputElement).disabled).toBe(true);
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect((screen.getByRole('switch', { name: 'Rewrite the answer' }) as HTMLInputElement).disabled).toBe(true);

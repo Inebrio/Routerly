@@ -1328,7 +1328,9 @@
       "checking": "Se verifică…",
       "add": "Adaugă",
       "removeConfirm": "Elimini depozitul \"{{url}}\"?",
-      "channelDefault": "Implicit al depozitului"
+      "channelDefault": "Implicit al depozitului",
+      "verifiedOf": "{{verified}} din {{total}} modele verificate. Ultima verificare: {{date}}.",
+      "verifiedNone": "0 din {{total}} modele verificate: nu se propune niciun model."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Nu s-a putut salva grupul de cheltuieli",
       "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Catalogul listează doar modele verificate: un apel real a primit răspuns, tipul modelului a fost confirmat, iar prețurile au fost verificate în lista oficială de prețuri a furnizorului. Ultima verificare: {{date}}.",
+    "noVerified": "Catalogul nu are încă modele verificate pentru {{provider}}, așa că nu propune niciunul. Adăugați modele din lista oferită chiar de furnizor.",
+    "noneVerified": "Acest catalog nu are modele verificate: nu se propune niciun model. Puteți totuși adăuga modele din lista oferită chiar de furnizor.",
+    "propose": "Propune un model",
+    "syncNotVerified": "{{count}} modele din catalog nu sunt verificate și nu au fost propuse."
   }
 }

@@ -8,6 +8,8 @@ import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { Toggle } from '../../components/Toggle';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { ModelFallbackList } from '../../components/ModelFallbackList';
+import { AdvancedSettings } from '../../components/AdvancedSettings';
 
 const fieldLabel = { fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' } as const;
 const hint = { fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.45 } as const;
@@ -38,6 +40,7 @@ export function RouterRewriteTab() {
 
   const [enabled, setEnabled] = useState(router?.rewrite?.enabled === true);
   const [modelId, setModelId] = useState('');
+  const [fallbackIds, setFallbackIds] = useState<string[]>([]);
   const [intensity, setIntensity] = useState<RewriteIntensity>(REWRITE_DEFAULTS.intensity);
   const [nums, setNums] = useState<Record<NumKey, string>>({ timeoutMs: '', maxInputChars: '', maxOutputChars: '', streamBufferMaxChars: '', streamBufferTimeoutMs: '' });
   const [maxCost, setMaxCost] = useState('');
@@ -62,6 +65,7 @@ export function RouterRewriteTab() {
     const c = router.rewrite;
     setEnabled(c?.enabled === true);
     setModelId(c?.modelId ?? '');
+    setFallbackIds(c?.fallbackModelIds ?? []);
     setIntensity(c?.intensity ?? REWRITE_DEFAULTS.intensity);
     setNums({
       timeoutMs: c?.timeoutMs?.toString() ?? '',
@@ -94,6 +98,7 @@ export function RouterRewriteTab() {
   const positive = (v: string) => v === '' || (Number.isFinite(Number(v)) && Number(v) > 0);
   const numsValid = NUM_FIELDS.every(f => positive(nums[f.key])) && positive(maxCost);
   const modelMissing = enabled && modelId === '';
+  const modelIds = modelId ? [modelId, ...fallbackIds] : [];
 
   async function save() {
     /* v8 ignore next */
@@ -101,7 +106,7 @@ export function RouterRewriteTab() {
     setErr('');
     if (modelMissing) { setErr(t('routers.rewrite.errors.modelRequired')); return; }
     if (!numsValid) { setErr(t('routers.rewrite.errors.invalidNumber')); return; }
-    const cfg: RewriteConfig = { enabled, intensity, ...(modelId ? { modelId } : {}) };
+    const cfg: RewriteConfig = { enabled, intensity, ...(modelId ? { modelId } : {}), ...(modelId && fallbackIds.length ? { fallbackModelIds: fallbackIds } : {}) };
     for (const f of NUM_FIELDS) if (nums[f.key] !== '') cfg[f.key] = Number(nums[f.key]);
     if (maxCost !== '') cfg.maxExtraCostUsd = Number(maxCost);
     setSaving(true);
@@ -118,7 +123,6 @@ export function RouterRewriteTab() {
   }
 
   const intensityOptions = REWRITE_INTENSITIES.map(i => ({ value: i, label: t(`routers.rewrite.intensities.${i}`) }));
-  const modelOptions = models.map(m => ({ value: m.id, label: m.id }));
   const defaultOf: Record<NumKey, number> = {
     timeoutMs: REWRITE_DEFAULTS.timeoutMs, maxInputChars: REWRITE_DEFAULTS.maxInputChars, maxOutputChars: REWRITE_DEFAULTS.maxOutputChars,
     streamBufferMaxChars: REWRITE_DEFAULTS.streamBufferMaxChars, streamBufferTimeoutMs: REWRITE_DEFAULTS.streamBufferTimeoutMs,
@@ -148,94 +152,82 @@ export function RouterRewriteTab() {
     <form noValidate onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
-      <div className="form-group">
-        <label className="form-label">{t('routers.rewrite.policies.title')}</label>
-        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>{t('routers.rewrite.description')}</p>
-        <ul className="sortable-list" aria-label={t('routers.rewrite.policies.title')}>
-          <li className="sortable-row">
-            <div className="sortable-body">
-              <div data-testid="rewrite-policy-answer">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <Toggle
-                    checked={enabled}
+      <div className="form-group" data-testid="rewrite-master">
+        <label className="form-label">{t('routers.rewrite.title')}</label>
+        <p className="call-config-note">{t('routers.rewrite.description')}</p>
+        <Toggle checked={enabled} disabled={disabled} label={t('routers.rewrite.policies.answer.title')} onChange={setEnabled} />
+        {!enabled && <div className="call-config-off">{t('routers.rewrite.policies.answer.description')}</div>}
+      </div>
+
+      {enabled && (
+        <>
+          <div className="form-group" data-testid="rewrite-section-model">
+            <label className="form-label">{t('routers.rewrite.model')}</label>
+            <ModelFallbackList
+              ids={modelIds}
+              onChange={ids => { setModelId(ids[0] ?? ''); setFallbackIds(ids.slice(1)); }}
+              options={models.map(m => m.id)}
+              ariaLabel={t('routers.rewrite.model')}
+              disabled={disabled}
+              keepOne={false}
+              testId="rewrite-fallback"
+            />
+            {modelMissing
+              ? <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.rewrite.errors.modelRequired')}</div>
+              : <div style={hint}>{t('routers.rewrite.modelHint')}</div>}
+          </div>
+
+          <div className="form-group" data-testid="rewrite-section-intensity">
+            <label className="form-label">{t('routers.rewrite.intensity')}</label>
+            <div style={{ maxWidth: 420 }}>
+              <SearchableSelect
+                ariaLabel={t('routers.rewrite.intensity')}
+                value={intensity}
+                onChange={v => setIntensity(v as RewriteIntensity)}
+                disabled={disabled}
+                options={intensityOptions}
+              />
+              <div style={hint}>{t('routers.rewrite.intensityHint')} {t('routers.rewrite.defaultValue', { value: t(`routers.rewrite.intensities.${REWRITE_DEFAULTS.intensity}`) })}</div>
+            </div>
+          </div>
+
+          <div className="notice-info" style={{ marginBottom: 16 }}>{t('routers.rewrite.privacy')}</div>
+
+          <AdvancedSettings forceOpen={!numsValid} testId="rewrite-advanced">
+            {GROUPS.map(g => (
+              <div style={{ marginBottom: 16 }} key={g.id} data-testid={`rewrite-group-${g.id}`}>
+                <span className="form-label">{t(`routers.rewrite.groups.${g.id}.title`)}</span>
+                <div style={grid}>{g.keys.map(numField)}</div>
+              </div>
+            ))}
+            <div style={{ marginBottom: 16 }} data-testid="rewrite-group-cost">
+              <span className="form-label">{t('routers.rewrite.groups.cost.title')}</span>
+              <div style={grid}>
+                <div>
+                  <label htmlFor="rewrite-maxCost" style={fieldLabel}>{t('routers.rewrite.maxCost')}</label>
+                  <input
+                    id="rewrite-maxCost"
+                    type="number"
+                    min={0}
+                    step="any"
+                    className="form-input"
+                    style={{ width: '100%', boxSizing: 'border-box' }}
+                    value={maxCost}
                     disabled={disabled}
-                    label={t('routers.rewrite.policies.answer.title')}
-                    onChange={setEnabled}
+                    onChange={e => setMaxCost(e.target.value)}
                   />
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                    {t(enabled ? 'routers.rewrite.policies.on' : 'routers.rewrite.policies.off')}
-                  </span>
+                  <div style={hint}>{t('routers.rewrite.maxCostHint')}</div>
                 </div>
-                <div style={{ ...hint, marginTop: 2 }}>{t('routers.rewrite.policies.answer.description')}</div>
-                <div style={grid}>
-                  <div>
-                    <span style={fieldLabel}>{t('routers.rewrite.model')}</span>
-                    <SearchableSelect
-                      ariaLabel={t('routers.rewrite.model')}
-                      value={modelId}
-                      onChange={setModelId}
-                      clearable
-                      placeholder={t('routers.rewrite.noModel')}
-                      disabled={disabled}
-                      options={modelOptions}
-                    />
-                    {modelMissing
-                      ? <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.rewrite.errors.modelRequired')}</div>
-                      : <div style={hint}>{t('routers.rewrite.modelHint')}</div>}
-                  </div>
-                  <div>
-                    <span style={fieldLabel}>{t('routers.rewrite.intensity')}</span>
-                    <SearchableSelect
-                      ariaLabel={t('routers.rewrite.intensity')}
-                      value={intensity}
-                      onChange={v => setIntensity(v as RewriteIntensity)}
-                      disabled={disabled}
-                      options={intensityOptions}
-                    />
-                    <div style={hint}>{t('routers.rewrite.intensityHint')} {t('routers.rewrite.defaultValue', { value: t(`routers.rewrite.intensities.${REWRITE_DEFAULTS.intensity}`) })}</div>
-                  </div>
-                </div>
-                {enabled && <div className="notice-info" style={{ marginTop: 12 }}>{t('routers.rewrite.privacy')}</div>}
               </div>
             </div>
-          </li>
-        </ul>
-      </div>
-
-      {GROUPS.map(g => (
-        <div className="form-group" key={g.id}>
-          <label className="form-label">{t(`routers.rewrite.groups.${g.id}.title`)}</label>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 0 }}>{t(`routers.rewrite.groups.${g.id}.subtitle`)}</p>
-          <div style={grid}>{g.keys.map(numField)}</div>
-        </div>
-      ))}
-
-      <div className="form-group">
-        <label className="form-label">{t('routers.rewrite.groups.cost.title')}</label>
-        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 0 }}>{t('routers.rewrite.groups.cost.subtitle')}</p>
-        <div style={grid}>
-          <div>
-            <label htmlFor="rewrite-maxCost" style={fieldLabel}>{t('routers.rewrite.maxCost')}</label>
-            <input
-              id="rewrite-maxCost"
-              type="number"
-              min={0}
-              step="any"
-              className="form-input"
-              style={{ width: '100%', boxSizing: 'border-box' }}
-              value={maxCost}
-              disabled={disabled}
-              onChange={e => setMaxCost(e.target.value)}
-            />
-            <div style={hint}>{t('routers.rewrite.maxCostHint')}</div>
-          </div>
-        </div>
-        <p style={{ ...hint, marginTop: 16 }}>{t('routers.rewrite.streamHint')}</p>
-        <p style={hint}>{t('routers.rewrite.excluded')}</p>
-      </div>
+            <p style={hint}>{t('routers.rewrite.streamHint')}</p>
+            <p style={hint}>{t('routers.rewrite.excluded')}</p>
+          </AdvancedSettings>
+        </>
+      )}
 
       {canManage && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 24 }}>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? t('routers.rewrite.saving') : t('routers.rewrite.save')}
           </button>

@@ -1328,7 +1328,9 @@
       "checking": "পরীক্ষা করা হচ্ছে...",
       "add": "যোগ করুন",
       "removeConfirm": "সংগ্রহস্থল \"{{url}}\" সরাবেন?",
-      "channelDefault": "রিপোজিটরির ডিফল্ট"
+      "channelDefault": "রিপোজিটরির ডিফল্ট",
+      "verifiedOf": "{{total}}টির মধ্যে {{verified}}টি মডেল যাচাই করা হয়েছে। সর্বশেষ যাচাই: {{date}}।",
+      "verifiedNone": "{{total}}টির মধ্যে 0টি মডেল যাচাই করা হয়েছে: কোনো মডেল প্রস্তাব করা হচ্ছে না।"
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "খরচ গ্রুপ সংরক্ষণ করতে ব্যর্থ",
       "deleteFailed": "খরচ গ্রুপ মুছে ফেলতে ব্যর্থ"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "ক্যাটালগে শুধুমাত্র যাচাইকৃত মডেল তালিকাভুক্ত থাকে: একটি প্রকৃত কল সাড়া দিয়েছে, মডেলের ধরন নিশ্চিত হয়েছে এবং প্রোভাইডারের অফিসিয়াল মূল্যতালিকায় দাম মিলিয়ে দেখা হয়েছে। সর্বশেষ যাচাই: {{date}}।",
+    "noVerified": "ক্যাটালগে {{provider}}-এর জন্য এখনও কোনো যাচাইকৃত মডেল নেই, তাই কোনো মডেল প্রস্তাব করা হচ্ছে না। প্রোভাইডার নিজে যে তালিকা দেয় সেখান থেকে মডেল যোগ করুন।",
+    "noneVerified": "এই ক্যাটালগে কোনো যাচাইকৃত মডেল নেই: কোনো মডেল প্রস্তাব করা হচ্ছে না। তবুও প্রোভাইডার নিজে যে তালিকা দেয় সেখান থেকে মডেল যোগ করা যাবে।",
+    "propose": "একটি মডেল প্রস্তাব করুন",
+    "syncNotVerified": "ক্যাটালগের {{count}}টি মডেল যাচাই করা হয়নি এবং প্রস্তাব করা হয়নি।"
   }
 }

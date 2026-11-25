@@ -1328,7 +1328,9 @@
       "checking": "Kontrollerar…",
       "add": "Lägg till",
       "removeConfirm": "Ta bort arkiv \"{{url}}\"?",
-      "channelDefault": "Repositoriets standard"
+      "channelDefault": "Repositoriets standard",
+      "verifiedOf": "{{verified}} av {{total}} modeller verifierade. Senast verifierad: {{date}}.",
+      "verifiedNone": "0 av {{total}} modeller verifierade: ingen modell föreslås."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Misslyckades att spara utgiftsgruppen",
       "deleteFailed": "Misslyckades att ta bort utgiftsgruppen"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalogen visar bara verifierade modeller: ett verkligt anrop besvarades, modelltypen bekräftades och priserna kontrollerades mot leverantörens officiella prislista. Senast verifierad: {{date}}.",
+    "noVerified": "Katalogen har ännu inga verifierade modeller för {{provider}} och föreslår därför inga. Lägg till modeller från listan som leverantören själv erbjuder.",
+    "noneVerified": "Den här katalogen har inga verifierade modeller: ingen modell föreslås. Du kan ändå lägga till modeller från listan som leverantören själv erbjuder.",
+    "propose": "Föreslå en modell",
+    "syncNotVerified": "{{count}} katalogmodeller är inte verifierade och föreslogs inte."
   }
 }

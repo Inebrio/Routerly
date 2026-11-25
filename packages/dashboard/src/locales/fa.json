@@ -1328,7 +1328,9 @@
       "checking": "در حال بررسی…",
       "add": "افزودن",
       "removeConfirm": "مخزن «{{url}}» حذف شود؟",
-      "channelDefault": "پیش‌فرض مخزن"
+      "channelDefault": "پیش‌فرض مخزن",
+      "verifiedOf": "{{verified}} از {{total}} مدل تأیید شده است. آخرین تأیید: {{date}}.",
+      "verifiedNone": "0 از {{total}} مدل تأیید شده است: هیچ مدلی پیشنهاد نمی‌شود."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "ذخیره گروه هزینه ناموفق بود",
       "deleteFailed": "حذف گروه هزینه ناموفق بود"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "کاتالوگ فقط مدل‌های تأییدشده را فهرست می‌کند: یک فراخوانی واقعی پاسخ گرفته، نوع مدل تأیید شده و قیمت‌ها در فهرست قیمت رسمی ارائه‌دهنده بررسی شده است. آخرین تأیید: {{date}}.",
+    "noVerified": "کاتالوگ هنوز مدل تأییدشده‌ای برای {{provider}} ندارد، بنابراین مدلی پیشنهاد نمی‌کند. مدل‌ها را از فهرستی که خود ارائه‌دهنده ارائه می‌دهد اضافه کنید.",
+    "noneVerified": "این کاتالوگ مدل تأییدشده‌ای ندارد: هیچ مدلی پیشنهاد نمی‌شود. همچنان می‌توانید مدل‌ها را از فهرستی که خود ارائه‌دهنده ارائه می‌دهد اضافه کنید.",
+    "propose": "پیشنهاد یک مدل",
+    "syncNotVerified": "{{count}} مدل کاتالوگ تأیید نشده‌اند و پیشنهاد نشدند."
   }
 }

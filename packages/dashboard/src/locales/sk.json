@@ -1328,7 +1328,9 @@
       "checking": "Kontrola…",
       "add": "Pridať",
       "removeConfirm": "Odstrániť úložisko \"{{url}}\"?",
-      "channelDefault": "Predvolený repozitára"
+      "channelDefault": "Predvolený repozitára",
+      "verifiedOf": "Overených {{verified}} z {{total}} modelov. Posledné overenie: {{date}}.",
+      "verifiedNone": "Overených 0 z {{total}} modelov: žiadny model sa neponúka."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "Nepodarilo sa uložiť skupinu výdavkov",
       "deleteFailed": "Nepodarilo sa zmazať skupinu výdavkov"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalóg uvádza iba overené modely: skutočné volanie vrátilo odpoveď, typ modelu bol potvrdený a ceny boli skontrolované v oficiálnom cenníku poskytovateľa. Posledné overenie: {{date}}.",
+    "noVerified": "Katalóg zatiaľ nemá žiadne overené modely pre {{provider}}, preto žiadne neponúka. Pridajte modely zo zoznamu, ktorý ponúka samotný poskytovateľ.",
+    "noneVerified": "Tento katalóg neobsahuje žiadne overené modely: žiadny model sa neponúka. Modely možno aj tak pridať zo zoznamu, ktorý ponúka samotný poskytovateľ.",
+    "propose": "Navrhnúť model",
+    "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
   }
 }

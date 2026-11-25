@@ -7,13 +7,29 @@
         "input": 3,
         "output": 15,
         "contextWindow": 128000,
-        "notes": "Synthetic screenshot fixture model, not a real provider."
+        "notes": "Synthetic screenshot fixture model, not a real provider.",
+        "verified": {
+          "at": "2026-11-23",
+          "how": [
+            "call",
+            "type",
+            "price"
+          ]
+        }
       },
       {
         "id": "fixture-small",
         "input": 0.5,
         "output": 1.5,
-        "contextWindow": 32000
+        "contextWindow": 32000,
+        "verified": {
+          "at": "2026-11-23",
+          "how": [
+            "call",
+            "type",
+            "price"
+          ]
+        }
       }
     ]
   },
@@ -25,19 +41,45 @@
         "input": 2,
         "output": 10,
         "cache": 0.2,
-        "contextWindow": 200000
+        "contextWindow": 200000,
+        "verified": {
+          "at": "2026-11-23",
+          "how": [
+            "call",
+            "type",
+            "price"
+          ]
+        }
       },
       {
         "id": "sample-mini",
         "input": 0.2,
         "output": 0.8,
-        "contextWindow": 16000
+        "contextWindow": 16000,
+        "verified": {
+          "at": "2026-11-23",
+          "how": [
+            "call",
+            "type",
+            "price"
+          ]
+        }
       },
       {
         "id": "sample-embed",
         "input": 0.02,
         "output": 0,
-        "capabilities": { "embedding": true }
+        "capabilities": {
+          "embedding": true
+        },
+        "verified": {
+          "at": "2026-11-23",
+          "how": [
+            "call",
+            "type",
+            "price"
+          ]
+        }
       }
     ]
   },
@@ -48,13 +90,29 @@
         "id": "demo-flagship",
         "input": 4,
         "output": 20,
-        "contextWindow": 100000
+        "contextWindow": 100000,
+        "verified": {
+          "at": "2026-11-23",
+          "how": [
+            "call",
+            "type",
+            "price"
+          ]
+        }
       },
       {
         "id": "demo-fast",
         "input": 0.3,
         "output": 1,
-        "contextWindow": 32000
+        "contextWindow": 32000,
+        "verified": {
+          "at": "2026-11-23",
+          "how": [
+            "call",
+            "type",
+            "price"
+          ]
+        }
       }
     ]
   }

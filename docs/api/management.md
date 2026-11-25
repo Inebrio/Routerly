@@ -165,7 +165,7 @@ GET /api/models/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:read`; `settings:read` is not needed)
 
-Returns the known models per provider, each flagged `isConfigured` when already registered. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
+Returns the verified, non-deprecated catalog models per provider (see [verified models](../concepts/providers.md#verified-models-only)), each flagged `isConfigured` when already registered and carrying `verified: { at, how }`. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
 
 ### List Models
 
@@ -506,9 +506,9 @@ GET /api/connections/:id/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 
-The non-deprecated catalog models of the connection's provider, each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
+The verified, non-deprecated catalog models of the connection's provider (see [verified models](../concepts/providers.md#verified-models-only)), each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
 
-**Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no catalog models: `custom`, `azure-openai`...; add its models by hand with `POST /api/models`) · `403`
+**Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no verified catalog models: `custom`, `azure-openai`, or a provider not verified yet; add its models by hand with `POST /api/models`) · `403`
 
 ### Import Catalog Models into a Connection
 
@@ -520,7 +520,7 @@ POST /api/connections/:id/models/import
 
 Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
 
-**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `already_present` | `id_taken`.
+**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `not_verified` (the catalog lists the model but has not verified it) | `already_present` | `id_taken`.
 
 **Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
 
@@ -2827,7 +2827,7 @@ GET /api/catalog/status
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `settings:read`)
 
-Returns per-repository status information.
+Returns per-repository status information. `totalModels` (non-deprecated), `verifiedModels` (the ones proposed) and `verifiedAt` (latest verification, `null` when none) are computed by the service once the repository has been read: see [verified models](../concepts/providers.md#verified-models-only).
 
 **Response `200`:**
 ```json
@@ -2839,7 +2839,10 @@ Returns per-repository status information.
       "resolvedFile": "providers/providers.20260630120000.json",
       "updatedAt": "2026-06-30T12:00:00.000Z",
       "lastChecked": "2026-06-30T14:30:00.000Z",
-      "error": null
+      "error": null,
+      "totalModels": 240,
+      "verifiedModels": 46,
+      "verifiedAt": "2026-11-24"
     },
     {
       "url": "https://your-org.com/catalog/",

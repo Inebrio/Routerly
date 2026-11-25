@@ -1328,7 +1328,9 @@
       "checking": "તપાસી રહ્યા છીએ…",
       "add": "ઉમેરો",
       "removeConfirm": "Repository \"{{url}}\" દૂર કરો?",
-      "channelDefault": "રિપોઝિટરી ડિફૉલ્ટ"
+      "channelDefault": "રિપોઝિટરી ડિફૉલ્ટ",
+      "verifiedOf": "{{total}} માંથી {{verified}} મોડેલ ચકાસાયેલા છે. છેલ્લે ચકાસણી: {{date}}.",
+      "verifiedNone": "{{total}} માંથી 0 મોડેલ ચકાસાયેલા છે: કોઈ મોડેલ સૂચવાતું નથી."
     },
     "about": {
       "headings": {
@@ -2103,9 +2105,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -4158,5 +4154,12 @@
       "saveFailed": "ખર્ચ જૂથ સંગ્રહવામાં નિષ્ફળ",
       "deleteFailed": "ખર્ચ જૂથ કાઢી નાખવામાં નિષ્ફળ"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "કેટલોગમાં ફક્ત ચકાસાયેલા મોડેલ જ દર્શાવાય છે: વાસ્તવિક કૉલનો જવાબ મળ્યો, મોડેલનો પ્રકાર પુષ્ટિ પામ્યો અને પ્રોવાઇડરની સત્તાવાર કિંમત સૂચિમાં કિંમતો તપાસવામાં આવી. છેલ્લે ચકાસણી: {{date}}.",
+    "noVerified": "કેટલોગમાં {{provider}} માટે હજી કોઈ ચકાસાયેલ મોડેલ નથી, તેથી તે કોઈ સૂચવતું નથી. પ્રોવાઇડર પોતે આપે છે તે સૂચિમાંથી મોડેલ ઉમેરો.",
+    "noneVerified": "આ કેટલોગમાં કોઈ ચકાસાયેલ મોડેલ નથી: કોઈ મોડેલ સૂચવાતું નથી. છતાં પ્રોવાઇડર પોતે આપે છે તે સૂચિમાંથી મોડેલ ઉમેરી શકાય છે.",
+    "propose": "મોડેલ સૂચવો",
+    "syncNotVerified": "કેટલોગના {{count}} મોડેલ ચકાસાયેલા નથી અને સૂચવાયા નથી."
   }
 }

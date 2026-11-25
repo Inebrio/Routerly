@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, Download, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
+import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
+import { useProviderLabels } from '../hooks/useProviderLabels';
 import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type CatalogEntry, type Connection } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
 import { Toggle } from '../components/Toggle';
@@ -68,6 +70,7 @@ export function ModelDiscoveryPage() {
   const canImport = !!connectionId && can('model:write') && can('connections:manage');
   const [connection, setConnection] = useState<Connection | null>(null);
   const { selected, toggle: toggleRow, clear: clearSelected, isPageSelected, togglePage } = useRowSelection();
+  const providerLabel = useProviderLabels();
   const [enableNow, setEnableNow] = useState(true);
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -210,6 +213,7 @@ export function ModelDiscoveryPage() {
         )}
       </div>
       <div className="page-body">
+        <CatalogVerifiedNotice dates={entries.map(e => e.verified?.at)} provider={connection ? providerLabel(connection.providerId) : undefined} />
         {notice && (
           <div role={notice.ok ? 'status' : 'alert'} className={notice.ok ? 'notice-info' : 'form-error'} style={{ marginBottom: 16 }}>
             {notice.text}

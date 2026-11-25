@@ -177,6 +177,14 @@ export function quotaWindowKind(key: string): QuotaWindowKind {
   return 'rolling';
 }
 
+/** How a provider catalog model is verified (ROUT-870): real call answered, model type confirmed, price checked on the official list. */
+export const CATALOG_VERIFICATION_KINDS = ['call', 'type', 'price'] as const;
+
+/** A catalog model the product proposes and imports: not deprecated and verified in every way. */
+export function isVerifiedCatalogModel(m: { deprecated?: boolean | undefined; verified?: { how: string[] } | undefined }): boolean {
+  return !m.deprecated && CATALOG_VERIFICATION_KINDS.every(k => m.verified?.how.includes(k) === true);
+}
+
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
 export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute'] as const;
 
@@ -189,6 +197,8 @@ export interface CatalogSyncSummary {
   /** Model instance ids whose unavailable flag was cleared. */
   restored: string[];
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
+  /** Catalog models the provider offers that are not verified, so not proposed (ROUT-870). Counted by the service. */
+  notVerified?: number;
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
 }
