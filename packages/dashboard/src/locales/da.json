@@ -217,6 +217,7 @@
         "fairness": "Fairness-politik",
         "cheapest": "Billigst-politik",
         "model-preference": "Modelpræferencepolitik",
+        "quota-first": "Quota-first-politik",
         "quota-reserve": "Kvotareservepolitik"
       },
       "descriptions": {
@@ -231,6 +232,7 @@
         "budget-remaining": "Bedømmer modeller baseret på resterende budgetmargin over alle konfigurerede grænser. Foretrækker modeller med mere plads, før deres tærskler nås, hvilket spreder forbruget proaktivt.",
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
+        "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
         "quota-reserve": "Bevarer den sidste del af en udbyderkvote til prioritets-routere. De øvrige routere flytter til en kvote-baseret model efter pay-per-use under Reserve i kvotareserve-politikken; modellen bliver aldrig udelukket, og ingen forespørgsler blokeres."
       },
       "selectModel": "Vælg model",
@@ -261,6 +263,13 @@
         "pseudoCounts": "Pseudotællinger",
         "yes": "ja",
         "no": "nej"
+      },
+      "quotaFirst": {
+        "onExhausted": "Når den gratis kvote er opbrugt",
+        "onExhaustedHint": "Når den gratis kvote er brugt op, forsøges modellen kun, hvis ingen anden er tilgængelig.",
+        "exclude": "Brug kun som sidste udvej",
+        "base": "Basescore",
+        "baseScore": "Basescore (0–1)"
       }
     },
     "securityRules": {
@@ -405,6 +414,7 @@
         "budgetRemaining": "Resterende budget",
         "semanticIntent": "Semantisk hensigt",
         "modelPreference": "Modelpræference",
+        "quotaFirst": "Kvote først",
         "quotaReserve": "Kvotareserve"
       },
       "quota": {
@@ -2310,7 +2320,10 @@
           "origin_header": "Svar-header",
           "origin_declared": "Angivet",
           "origin_measured": "Målt af Routerly"
-        }
+        },
+        "freeWindow": "Vindue for gratis kvote",
+        "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af quota-first-politikken. Tomt = ingen gratis kvote.",
+        "freeWindowNone": "Ingen"
       }
     },
     "tree": {

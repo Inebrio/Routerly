@@ -38,6 +38,8 @@ Read it:
 }
 ```
 
+`freeWindow` (optional) names the window that is this connection's free allowance, read by the `quota-first` routing policy (see [Routing](../concepts/routing.md#quota-first)). Example: `"freeWindow": "requests"`. Without it the policy treats the connection as having no free quota.
+
 No source performs an extra call to the provider, so there is no read cache or read frequency to configure; `headerMaxAgeSec` and `ttlSec` bound how old a value may be. Credentials are never read from anywhere but the connection, and no header that carries a credential is kept.
 
 ## Catalog of sources by provider

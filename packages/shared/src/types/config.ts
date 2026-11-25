@@ -166,6 +166,8 @@ export interface ConnectionQuota {
   /** Seconds a header reading stays valid after it was read. Absent = until the provider's reset. */
   headerMaxAgeSec?: number;
   declared?: DeclaredQuotaWindow[];
+  /** Key of the window that is this connection's free allowance (ROUT-571); the `quota-first` policy reads it. Absent = no free quota. */
+  freeWindow?: string;
 }
 
 /** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
@@ -603,7 +605,7 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-reserve'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 /** Share of a quota window, in percent, kept for priority routers by the `quota-reserve` policy when its config sets none. */

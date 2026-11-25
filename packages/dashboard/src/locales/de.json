@@ -217,6 +217,7 @@
         "fairness": "Fairness-Richtlinie",
         "cheapest": "Günstigste-Richtlinie",
         "model-preference": "Modellpräferenz-Richtlinie",
+        "quota-first": "Quota-first-Richtlinie",
         "quota-reserve": "Kontingent-Reserve-Richtlinie"
       },
       "descriptions": {
@@ -231,6 +232,7 @@
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
+        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
         "quota-reserve": "Beinhaltet den letzten Teil des Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve verschieben die übrigen Router das kontingentbasierte Modell nach dem pay-per-use-Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
       },
       "selectModel": "Modell auswählen",
@@ -261,6 +263,13 @@
         "pseudoCounts": "Pseudozählungen",
         "yes": "ja",
         "no": "nein"
+      },
+      "quotaFirst": {
+        "onExhausted": "Wenn das kostenlose Kontingent aufgebraucht ist",
+        "onExhaustedHint": "Ist das kostenlose Kontingent aufgebraucht, wird das Modell nur versucht, wenn kein anderes verfügbar ist.",
+        "exclude": "Nur als letzte Option verwenden",
+        "base": "Basispunktzahl",
+        "baseScore": "Basispunktzahl (0–1)"
       }
     },
     "securityRules": {
@@ -405,6 +414,7 @@
         "budgetRemaining": "Restbudget",
         "semanticIntent": "Semantischer Intent",
         "modelPreference": "Modellpräferenz",
+        "quotaFirst": "Kontingent zuerst",
         "quotaReserve": "Kontingent-Reserve"
       },
       "quota": {
@@ -2310,7 +2320,10 @@
           "origin_header": "Antwort-Header",
           "origin_declared": "Deklariert",
           "origin_measured": "Von Routerly gemessen"
-        }
+        },
+        "freeWindow": "Fenster des kostenlosen Kontingents",
+        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von der quota-first-Richtlinie. Leer = kein kostenloses Kontingent.",
+        "freeWindowNone": "Keines"
       }
     },
     "tree": {

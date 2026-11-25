@@ -773,9 +773,10 @@ List all routing policies with their priority order, enabled status, and configu
 
 Enable a policy type (adds it to the stack if not present). Optionally pass `--config <json>` for policy-specific settings.
 
-Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`)
+Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`)
 
 ```bash
+routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort"}'
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'

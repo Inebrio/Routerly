@@ -217,6 +217,7 @@
         "fairness": "Politique d'équité",
         "cheapest": "Politique du moins cher",
         "model-preference": "Politique de préférence de modèle",
+        "quota-first": "Politique quota-first",
         "quota-reserve": "Politique de réserve de quota"
       },
       "descriptions": {
@@ -231,6 +232,7 @@
         "budget-remaining": "Note les modèles en fonction de la marge budgétaire restante sur toutes les limites configurées. Préfère les modèles avec plus de marge avant que leurs seuils ne soient atteints, propageant la consommation de manière proactive.",
         "semantic-intent": "Classifie la requête par intention sémantique utilisant les incorporations, puis restreint le pool de candidats aux modèles mappés à cette intention. Les correspondances confiantes filtrent dur le pool ; les correspondances ambiguës fusionnent les 2 meilleurs pools ; les requêtes inconnues passent tous les candidats.",
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques.",
+        "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours.",
         "quota-reserve": "Conserve la dernière partie du quota du fournisseur pour les routeurs prioritaires. En dessous de la réserve, les autres routeurs déplacent le modèle basé sur le quota après les modèles pay-per-use; le modèle n'est jamais exclu et aucune requête n'est bloquée."
       },
       "selectModel": "Sélectionner un modèle",
@@ -261,6 +263,13 @@
         "pseudoCounts": "Pseudo-comptes",
         "yes": "oui",
         "no": "non"
+      },
+      "quotaFirst": {
+        "onExhausted": "Quand le quota gratuit est épuisé",
+        "onExhaustedHint": "Quota gratuit épuisé, le modèle n'est essayé que si aucun autre n'est disponible.",
+        "exclude": "Utiliser seulement en dernier recours",
+        "base": "Score de base",
+        "baseScore": "Score de base (0–1)"
       }
     },
     "securityRules": {
@@ -405,6 +414,7 @@
         "budgetRemaining": "Budget restant",
         "semanticIntent": "Intention sémantique",
         "modelPreference": "Préférence de modèle",
+        "quotaFirst": "Quota d'abord",
         "quotaReserve": "Réserve de quota"
       },
       "quota": {
@@ -2310,7 +2320,10 @@
           "origin_header": "En-tête de réponse",
           "origin_declared": "Déclaré",
           "origin_measured": "Mesuré par Routerly"
-        }
+        },
+        "freeWindow": "Fenêtre du quota gratuit",
+        "freeWindowHint": "Fenêtre de cette connexion qui contient le quota gratuit, lue par la politique quota-first. Vide = pas de quota gratuit.",
+        "freeWindowNone": "Aucune"
       }
     },
     "tree": {

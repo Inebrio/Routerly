@@ -217,6 +217,7 @@
         "fairness": "Kebijakan Keadilan",
         "cheapest": "Kebijakan Termurah",
         "model-preference": "Kebijakan Preferensi Model",
+        "quota-first": "Dasar quota-first",
         "quota-reserve": "Polisi Rizab Kuota"
       },
       "descriptions": {
@@ -231,6 +232,7 @@
         "budget-remaining": "Mencetak model berdasarkan ruang kepala anggaran yang tersisa di seluruh batas yang dikonfigurasi. Lebih suka model dengan lebih banyak ruang sebelum ambang batas mereka tercapai, menyebarkan konsumsi secara proaktif.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
+        "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
         "quota-reserve": "Menyimpan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain beralih kepada model berasaskan kuota selepas pay-per-use; model ini tidak pernah dikecualikan dan tiada permintaan disekat."
       },
       "selectModel": "Pilih model",
@@ -261,6 +263,13 @@
         "pseudoCounts": "Pseudo-kiraan",
         "yes": "ya",
         "no": "tidak"
+      },
+      "quotaFirst": {
+        "onExhausted": "Apabila kuota percuma habis",
+        "onExhaustedHint": "Apabila kuota percuma habis, model hanya dicuba jika tiada model lain yang tersedia.",
+        "exclude": "Gunakan hanya sebagai pilihan terakhir",
+        "base": "Skor asas",
+        "baseScore": "Skor asas (0–1)"
       }
     },
     "securityRules": {
@@ -405,6 +414,7 @@
         "budgetRemaining": "Anggaran Tersisa",
         "semanticIntent": "Niat Semantik",
         "modelPreference": "Preferensi Model",
+        "quotaFirst": "Kuota dahulu",
         "quotaReserve": "Rizab Kuota"
       },
       "quota": {
@@ -2310,7 +2320,10 @@
           "origin_header": "Header respons",
           "origin_declared": "Dinyatakan",
           "origin_measured": "Diukur oleh Routerly"
-        }
+        },
+        "freeWindow": "Tetingkap kuota percuma",
+        "freeWindowHint": "Tetingkap sambungan ini yang memegang kuota percuma, dibaca oleh dasar quota-first. Kosong = tiada kuota percuma.",
+        "freeWindowNone": "Tiada"
       }
     },
     "tree": {

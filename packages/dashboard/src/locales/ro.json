@@ -217,6 +217,7 @@
         "fairness": "Politică de echitate",
         "cheapest": "Politică cea mai ieftină",
         "model-preference": "Politică de preferință model",
+        "quota-first": "Politica quota-first",
         "quota-reserve": "Politică de rezervă a cotei"
       },
       "descriptions": {
@@ -231,6 +232,7 @@
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
+        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
         "quota-reserve": "Păstrează partea finală din cota furnizorului pentru routerele prioritare. În afara rezervei, celelalte routere trec la modelul bazat pe cotă după cele pay-per-use; modelul nu este niciodată exclus și nicio cerere nu este blocată."
       },
       "selectModel": "Selectează model",
@@ -261,6 +263,13 @@
         "pseudoCounts": "Pseudo-numărători",
         "yes": "da",
         "no": "nu"
+      },
+      "quotaFirst": {
+        "onExhausted": "Când cota gratuită este epuizată",
+        "onExhaustedHint": "Când cota gratuită s-a epuizat, modelul este încercat doar dacă nu există altul disponibil.",
+        "exclude": "Folosește doar ca ultimă soluție",
+        "base": "Scor de bază",
+        "baseScore": "Scor de bază (0–1)"
       }
     },
     "securityRules": {
@@ -405,6 +414,7 @@
         "budgetRemaining": "Buget rămas",
         "semanticIntent": "Intenție semantică",
         "modelPreference": "Preferință model",
+        "quotaFirst": "Cota mai întâi",
         "quotaReserve": "Rezervă de cotă"
       },
       "quota": {
@@ -2310,7 +2320,10 @@
           "origin_header": "Antet răspuns",
           "origin_declared": "Declarat",
           "origin_measured": "Măsurat de Routerly"
-        }
+        },
+        "freeWindow": "Fereastra cotei gratuite",
+        "freeWindowHint": "Fereastra acestei conexiuni care conține cota gratuită, citită de politica quota-first. Gol = fără cotă gratuită.",
+        "freeWindowNone": "Niciuna"
       }
     },
     "tree": {

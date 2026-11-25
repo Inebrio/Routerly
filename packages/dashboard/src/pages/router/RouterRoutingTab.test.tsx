@@ -338,6 +338,18 @@ describe('RouterRoutingTab — add / remove policies', () => {
     await waitFor(() => screen.getByText(/Bonus/));
   });
 
+  it('adds a quota-first policy and shows its options', async () => {
+    renderTab();
+    const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
+    await userEvent.selectOptions(sel, 'quota-first');
+    await waitFor(() => screen.getByText('When free quota is exhausted'));
+    screen.getByText('Use only as last resort');
+    // the base score is a parameter: inside the closed Advanced settings (L13)
+    expect(screen.queryByText('Base score (0–1)')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
+    screen.getByText('Base score (0–1)');
+  });
+
   it('adds a rate-limit policy and shows window and max-calls inputs', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
@@ -374,7 +386,7 @@ describe('RouterRoutingTab — add / remove policies', () => {
     // Add all 12 policy types
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
-    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-reserve']) {
+    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve']) {
       await userEvent.selectOptions(sel, type);
     }
     await waitFor(() => {

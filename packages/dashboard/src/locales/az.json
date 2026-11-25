@@ -217,6 +217,7 @@
         "fairness": "Ədalətlilik Siyasəti",
         "cheapest": "Ən Ucuz Siyasəti",
         "model-preference": "Model Üstünlüyü Siyasəti",
+        "quota-first": "Quota-first siyasəti",
         "quota-reserve": "Kvota Rezervasiya Siyasəti"
       },
       "descriptions": {
@@ -231,6 +232,7 @@
         "budget-remaining": "Modelləri bütün konfiqurasiya edilmiş limitlər üzrə qalan büdcə marjasına əsasən qiymətləndirir. Hədlərinə çatmadan daha çox yeri olan modellərə üstünlük verir, istehlakı proaktiv şəkildə yayır.",
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
+        "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
         "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda, digər routerlar kvota əsasında olan modeli pay-per-use-lərdən sonra tətbiq edir; model heç vaxt istisna edilməz və heç bir tələbin icrası bloklanmır."
       },
       "selectModel": "Model seçin",
@@ -261,6 +263,13 @@
         "pseudoCounts": "Psevdo-saylar",
         "yes": "bəli",
         "no": "xeyr"
+      },
+      "quotaFirst": {
+        "onExhausted": "Pulsuz kvota bitdikdə",
+        "onExhaustedHint": "Pulsuz kvota bitdikdə model yalnız başqa model mövcud olmadıqda sınanır.",
+        "exclude": "Yalnız son çarə kimi istifadə et",
+        "base": "Əsas bal",
+        "baseScore": "Əsas bal (0–1)"
       }
     },
     "securityRules": {
@@ -405,6 +414,7 @@
         "budgetRemaining": "Qalan Büdcə",
         "semanticIntent": "Semantik Niyyət",
         "modelPreference": "Model Üstünlüyü",
+        "quotaFirst": "Əvvəlcə kvota",
         "quotaReserve": "Kvota Rezervi"
       },
       "quota": {
@@ -2310,7 +2320,10 @@
           "origin_header": "Cavab başlığı",
           "origin_declared": "Bəyan edilmiş",
           "origin_measured": "Routerly tərəfindən ölçülmüş"
-        }
+        },
+        "freeWindow": "Pulsuz kvota pəncərəsi",
+        "freeWindowHint": "Bu bağlantının pulsuz kvotanı saxlayan pəncərəsi; quota-first siyasəti oxuyur. Boş = pulsuz kvota yoxdur.",
+        "freeWindowNone": "Yoxdur"
       }
     },
     "tree": {

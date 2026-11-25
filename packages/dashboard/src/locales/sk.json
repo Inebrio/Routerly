@@ -217,6 +217,7 @@
         "fairness": "Politika spravodlivosti",
         "cheapest": "Politika najnižšej ceny",
         "model-preference": "Politika uprednostňovania modelu",
+        "quota-first": "Politika quota-first",
         "quota-reserve": "Politika rezervy kvót"
       },
       "descriptions": {
@@ -231,6 +232,7 @@
         "budget-remaining": "Boduje modely na základe zvyšného rozpočtového priestoru vo všetkých nakonfigurovaných limitoch. Uprednostňuje modely s viac miesta pred ich prahmi, proaktívne šíri spotrebu.",
         "semantic-intent": "Klasifikuje požiadavku podľa sémantického zámeru pomocou vkladania, potom obmedzuje pool kandidátov na modely mapované na ten zámer. Istý zhody tvrdý filter pool; neisté zhody spájajú najlepšie 2 poolya; neznáme požiadavky prechádzajú všetci kandidáti.",
         "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám.",
+        "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť.",
         "quota-reserve": "Ukladá poslednú časť kvóty poskytovateľa pre prioritné smerovače. Pod rezervou ostatné smerovače prechádzajú na kvótový model po pay-per-use; model nie je nikdy vylúčený a žiadna požiadavka nie je blokovaná."
       },
       "selectModel": "Vybrať model",
@@ -261,6 +263,13 @@
         "pseudoCounts": "Pseudopočty",
         "yes": "áno",
         "no": "nie"
+      },
+      "quotaFirst": {
+        "onExhausted": "Keď je bezplatná kvóta vyčerpaná",
+        "onExhaustedHint": "Keď sa bezplatná kvóta vyčerpá, model sa skúsi, len ak nie je dostupný iný.",
+        "exclude": "Použiť len ako poslednú možnosť",
+        "base": "Základné skóre",
+        "baseScore": "Základné skóre (0–1)"
       }
     },
     "securityRules": {
@@ -405,6 +414,7 @@
         "budgetRemaining": "Zvyšný rozpočet",
         "semanticIntent": "Sémantický zámer",
         "modelPreference": "Uprednostňovanie modelu",
+        "quotaFirst": "Najprv kvóta",
         "quotaReserve": "Kvótová rezerva"
       },
       "quota": {
@@ -2310,7 +2320,10 @@
           "origin_header": "Hlavička odpovede",
           "origin_declared": "Deklarované",
           "origin_measured": "Merané Routerly"
-        }
+        },
+        "freeWindow": "Okno bezplatnej kvóty",
+        "freeWindowHint": "Okno tohto pripojenia s bezplatnou kvótou, ktoré číta politika quota-first. Prázdne = žiadna bezplatná kvóta.",
+        "freeWindowNone": "Žiadne"
       }
     },
     "tree": {

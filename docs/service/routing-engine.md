@@ -20,6 +20,7 @@ For each incoming request the engine performs the following steps:
 3. **Run policies in parallel** — All enabled policies run at the same time, not one after another. Each policy receives the full candidate set and returns:
    - A **score** for each model (`0.0` – `1.0`)
    - Optionally an **excludes** set (hard filters: excluded models are dropped from the candidate set entirely)
+   - Optionally a **demotes** set (the models go after every other candidate in the final order, never removed; excludes win over demotes)
 
 4. **Policy weights** — Each policy gets a weight from its position in the router's *policy* list (the position of a model in the model list has no effect):
    ```
@@ -217,6 +218,14 @@ Scores models by how much budget headroom they have left across all configured l
 Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose used share is at or above `nearLimit` scores `headroom x (1 - penalty)`. Unset = plain headroom. The policy never excludes.
 
 **Use when:** you want to spread spending across multiple models before any single one runs dry.
+
+---
+
+### `quota-first`
+
+**Type:** scoring (hard filter only when `onExhausted` is `exclude`)
+
+Reads the connection's free window (`quota.freeWindow`) through the quota source chain. Remaining quota: `0.9 + 0.1 x remaining/limit`; exhausted: `baseScore` (default `0.5`) or, with `onExhausted: "last-resort"`, the engine `demotes` outcome (the model moves after all the others and stays servable; never `excludes`); no free window or no valid reading: `baseScore`. Trace fields: `quota_state` (`available | exhausted | unknown | none`), `quota_source`, `stale`, `remaining`, `limit`, `resetsAt`. See [Concepts: Routing](../concepts/routing.md#quota-first).
 
 ---
 

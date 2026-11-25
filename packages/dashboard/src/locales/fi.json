@@ -217,6 +217,7 @@
         "fairness": "Reiluuskäytäntö",
         "cheapest": "Halvin-käytäntö",
         "model-preference": "Mallimieltymyskäytäntö",
+        "quota-first": "Quota-first-käytäntö",
         "quota-reserve": "Kiintiövarauspolitiikka"
       },
       "descriptions": {
@@ -231,6 +232,7 @@
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
+        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
         "quota-reserve": "Pitää toimittajan kiintiön viimeisen osan etusijajärjestyksen reitittimille. Varaus alapuolella muut reitittimet siirtyvät kiintiöihin perustuvasta mallista pay-per-use -malliin; mallia ei koskaan evätä pois eikä pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
@@ -261,6 +263,13 @@
         "pseudoCounts": "Näennäislaskennat",
         "yes": "kyllä",
         "no": "ei"
+      },
+      "quotaFirst": {
+        "onExhausted": "Kun ilmainen kiintiö on käytetty",
+        "onExhaustedHint": "Kun ilmainen kiintiö on käytetty, mallia kokeillaan vain, jos muuta ei ole saatavilla.",
+        "exclude": "Käytä vain viimeisenä keinona",
+        "base": "Peruspisteet",
+        "baseScore": "Peruspisteet (0–1)"
       }
     },
     "securityRules": {
@@ -405,6 +414,7 @@
         "budgetRemaining": "Jäljellä oleva budjetti",
         "semanticIntent": "Semanttinen aikomus",
         "modelPreference": "Mallimieltymys",
+        "quotaFirst": "Kiintiö ensin",
         "quotaReserve": "Kiintiövaraus"
       },
       "quota": {
@@ -2310,7 +2320,10 @@
           "origin_header": "Vastausotsake",
           "origin_declared": "Ilmoitettu",
           "origin_measured": "Mitattu Routerlyn toimesta"
-        }
+        },
+        "freeWindow": "Ilmaisen kiintiön ikkuna",
+        "freeWindowHint": "Tämän yhteyden ikkuna, jossa ilmainen kiintiö on; quota-first-käytäntö lukee sen. Tyhjä = ei ilmaista kiintiötä.",
+        "freeWindowNone": "Ei mitään"
       }
     },
     "tree": {
