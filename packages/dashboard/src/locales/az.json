@@ -2105,9 +2105,6 @@
       "streamMaxCharsHint": "Cavab mətni rewrite başlamazdan əvvəl saxlanılır.",
       "streamTimeoutHint": "Vaxtı aşarsa orijinal çatdırılır.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Cavabı yenidən yazın.",
           "description": "Son mətn cavabını aşağıdakı model ilə yenidən yazır. Off: cavablar olduğu kimi çatdırılır, əlavə çağırış və əlavə xərc olmadan."
@@ -2115,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "Nə yenidən yazılır və nə qədər müddət üçün."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "İstifadəçi yayım istədikdə cavablar necə saxlanılır."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "rewrite çağırışı üçün sərf edilən məbləğ məhdudiyyəti."
+          "title": "Cost"
         }
       }
     },

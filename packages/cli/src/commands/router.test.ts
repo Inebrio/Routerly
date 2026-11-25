@@ -4841,6 +4841,28 @@ describe('router rewrite', () => {
     }
   });
 
+  it('set --fallback-models stores the ordered reserves, shows them, and refuses duplicates or the main model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--fallback-models', 'openai/gpt-4o, local/b');
+    expect(putBody().rewrite).toEqual({ ...rw, fallbackModelIds: ['openai/gpt-4o', 'local/b'] });
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: { ...rw, fallbackModelIds: ['openai/gpt-4o', 'local/b'] } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toContain('openai/gpt-4o > local/b');
+    for (const v of ['a,a', 'ollama/llama3']) {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+      await expect(run('set', 'my-api', '--fallback-models', v)).rejects.toThrow('exit');
+      expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    }
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: { ...rw, fallbackModelIds: ['x'] } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--fallback-models', '');
+    expect(putBody().rewrite).toEqual(rw);
+  });
+
   it('set with no options fails', async () => {
     await expect(run('set', 'my-api')).rejects.toThrow('exit');
   });

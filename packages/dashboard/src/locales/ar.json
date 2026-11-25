@@ -2105,9 +2105,6 @@
       "streamMaxCharsHint": "نص الإجابة محتجز قبل بدء إعادة الكتابة.",
       "streamTimeoutHint": "عند تجاوز الحد، يتم تسليم الأصل.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "إعادة كتابة الإجابة",
           "description": "يعيد كتابة الإجابة النهائية باستخدام النموذج أدناه. الوضع: إيقاف؛ تُسلَّم الإجابة كما هي، بدون استدعاء إضافي وبدون تكلفة إضافية."
@@ -2115,16 +2112,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "ما الذي يُعاد كتابته ولأي مدة."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "كيفية احتجاز الإجابات عند طلب العميل التدفق."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "حد الإنفاق لاستدعاء إعادة الكتابة."
+          "title": "Cost"
         }
       }
     },

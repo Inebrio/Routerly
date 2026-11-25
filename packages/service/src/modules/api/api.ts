@@ -130,8 +130,10 @@ async function parseRewrite(raw: unknown): Promise<{ data: RewriteConfig } | { e
   if (!parsed.success) return { error: validationFailedBody('Invalid rewrite config', parsed.error) };
   const cfg = parsed.data as RewriteConfig;
   if (cfg.enabled && cfg.modelId) {
-    const known = (await listEffectiveModelsIncludingDisabled()).some(m => m.id === cfg.modelId);
-    if (!known) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
+    const ids = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
+    if (!ids.has(cfg.modelId)) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
+    const bad = (cfg.fallbackModelIds ?? []).find(id => !ids.has(id));
+    if (bad) return { error: { error: 'validation_failed', message: `fallback model "${bad}" is not a known model`, fields: [{ path: 'fallbackModelIds', message: 'unknown model' }] } };
   }
   return { data: cfg };
 }
