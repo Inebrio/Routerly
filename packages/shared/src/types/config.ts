@@ -177,6 +177,14 @@ export function quotaWindowKind(key: string): QuotaWindowKind {
   return 'rolling';
 }
 
+/** How a provider catalog model is verified (ROUT-870): real call answered, model type confirmed, price checked on the official list. */
+export const CATALOG_VERIFICATION_KINDS = ['call', 'type', 'price'] as const;
+
+/** A catalog model the product proposes and imports: not deprecated and verified in every way. */
+export function isVerifiedCatalogModel(m: { deprecated?: boolean | undefined; verified?: { how: string[] } | undefined }): boolean {
+  return !m.deprecated && CATALOG_VERIFICATION_KINDS.every(k => m.verified?.how.includes(k) === true);
+}
+
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
 export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute'] as const;
 
@@ -189,8 +197,8 @@ export interface CatalogSyncSummary {
   /** Model instance ids whose unavailable flag was cleared. */
   restored: string[];
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
-  /** How the provider's own model list went (ROUT-862): absent when no connection was checked. Only an `ok` list marks models. */
-  upstream?: { connectionId: string; status: 'ok' | 'unsupported' | 'error'; error?: string; count?: number }[];
+  /** Catalog models the provider offers that are not verified, so not proposed (ROUT-870). Counted by the service. */
+  notVerified?: number;
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
 }
@@ -297,11 +305,13 @@ export interface ModelInstance {
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
   unavailable?: ModelUnavailable;
+  /** Who set `unavailable`: absent = the catalog sync; 'test' = a model test proved it (the sync leaves it alone). */
+  unavailableBy?: 'test';
   /** Catalog sync disabled this model because it became unavailable; sync re-enables it on return. */
   autoDisabled?: boolean;
 }
 
-/** Why a catalog model cannot route: gone from the catalog, deprecated, not offered by the provider, or of a kind the gateway cannot serve. */
+/** Why a catalog model cannot route: gone from the catalog, deprecated, proven missing by a test (`not_offered`), or of a kind the gateway cannot serve. */
 export type ModelUnavailable = 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
 
 /** A model is routable unless the operator disabled it or the catalog no longer offers it. */
@@ -533,6 +543,7 @@ export interface ModelConfig {
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
   unavailable?: ModelUnavailable;
+  unavailableBy?: 'test';
   /** The model's connection no longer exists (GET /api/models only): it cannot route; remove it. */
   orphan?: true;
 }
@@ -612,10 +623,29 @@ export interface RoutingPolicy {
 export const SELECTOR_TYPES = ['argmax', 'weighted-random'] as const;
 export type SelectorType = typeof SELECTOR_TYPES[number];
 
-/** Registered ranking algorithms. ROUT-299 appends 'decision-model'. Order = display order. */
-export const RANKING_ALGORITHMS = ['default'] as const;
+/** Registered ranking algorithms. Order = display order. */
+export const RANKING_ALGORITHMS = ['default', 'decision-model'] as const;
 export type RankingAlgorithmId = typeof RANKING_ALGORITHMS[number];
 export const DEFAULT_RANKING_ALGORITHM: RankingAlgorithmId = 'default';
+
+/**
+ * Settings of the 'decision-model' ranking algorithm (ROUT-299): the decision model that arbitrates between the
+ * policy results, the reserves tried in order when it fails or is too slow, and the budget of the whole decision.
+ * Stored next to `rankingAlgorithm`; ignored when another algorithm is selected.
+ */
+export interface RankingDecisionConfig {
+  model: string;
+  fallbackModelIds?: string[] | undefined;
+  timeoutMs?: number | undefined;
+  /** Mean confidence (0..1) below which the answer is "too uncertain" and the default algorithm ranks. Absent = RANKING_DECISION_MIN_CONFIDENCE. */
+  minConfidence?: number | undefined;
+}
+
+/**
+ * Default of `rankingDecision.minConfidence`, the mean confidence over the pair questions. Calibrated on jev-latest
+ * (24/11/2026): 0.69-0.97 when the policies tell the candidates apart, 0.10-0.26 when the candidates are identical.
+ */
+export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
 
 export type FallbackStrategyType = 'next-best' | 'retry-after-cooldown' | 'abort';
 
@@ -680,10 +710,21 @@ export interface CallPolicy {
   /** `llm` and `decision`: the model to ask, how long to wait for it (a late answer is ignored) and the mode. */
   config?: { model?: string; /** Reserve models, tried in order when the main one fails or is too slow (same name as the llm routing policy). */ fallbackModelIds?: string[]; timeoutMs?: number; mode?: CallPolicyMode }
 }
-/** Absent `policies` = the mechanical policy alone: configurations stored before ROUT-841 keep their behavior. */
-export const DEFAULT_CALL_POLICIES: readonly CallPolicy[] = [{ type: 'tokens', enabled: true }]
+/**
+ * Absent `policies` = no policy: none is on by default, the operator turns them on (ROUT-306). A stored
+ * configuration that was on without `policies` is migrated to `tokens` on (what ran before) at startup.
+ */
 export function effectiveCallPolicies(cfg: { policies?: CallPolicy[] | undefined }): CallPolicy[] {
-  return cfg.policies ?? DEFAULT_CALL_POLICIES.map(p => ({ ...p }))
+  return cfg.policies ?? []
+}
+/**
+ * Why a call configuration changes nothing: `off` (disabled) or `no_policy` (enabled, no policy turned on).
+ * `null` = at least one policy decides. Single source for the service, the dashboard preview, the CLI and MCP.
+ */
+export type CallConfigInactiveReason = 'off' | 'no_policy'
+export function callConfigInactiveReason(cfg: { enabled: boolean; policies?: CallPolicy[] | undefined } | undefined): CallConfigInactiveReason | null {
+  if (!cfg?.enabled) return 'off'
+  return effectiveCallPolicies(cfg).some(p => p.enabled) ? null : 'no_policy'
 }
 /** Positional weight, as in routing: the first enabled policy weighs N, the last 1. */
 export function callPolicyWeights(policies: CallPolicy[]): { policy: CallPolicy; weight: number }[] {
@@ -693,7 +734,7 @@ export function callPolicyWeights(policies: CallPolicy[]): { policy: CallPolicy;
 
 export interface CallConfig {
   enabled: boolean
-  /** Ordered, one per type. First = most relevant. Absent = `[tokens]`. */
+  /** Ordered, one per type. First = most relevant. Absent = no policy on. */
   policies?: CallPolicy[]
   clientValues?: Partial<Record<CallSettingId, CallClientPolicy>>   // missing = 'keep'
   tiers: Partial<Record<CallTier, CallSettings>>
@@ -845,6 +886,7 @@ export type CallConfigWarning =
   | { code: 'low_tier_high_effort' | 'tier_inverted'; setting: CallSettingId; lower: CallTier; higher: CallTier }
   | { code: 'values_nothing_to_propose'; policy: CallPolicyType }
   | { code: 'values_single_cap'; policy: CallPolicyType; value: number }
+  | { code: 'no_policy_enabled' }
 
 const LEVEL_RANK: Record<CallLevel, number> = { low: 1, medium: 2, high: 3 }
 function settingRank(s: CallSettings | undefined, key: CallSettingId): number | undefined {
@@ -856,6 +898,7 @@ function settingRank(s: CallSettings | undefined, key: CallSettingId): number | 
 export function callConfigWarnings(cfg: CallConfig | undefined): CallConfigWarning[] {
   if (!cfg) return []
   const out: CallConfigWarning[] = []
+  if (callConfigInactiveReason(cfg) === 'no_policy') out.push({ code: 'no_policy_enabled' })
   if (cfg.tiers?.low?.effort === 'high') out.push({ code: 'low_tier_high_effort', setting: 'effort', lower: 'low', higher: 'high' })
   for (const setting of CALL_SETTINGS) {
     // Compare each tier with the next one that sets the same setting (a gap, e.g. no medium, is skipped).
@@ -1004,6 +1047,8 @@ export interface RoutingProfile extends ProfileBase {
   privacyRequirements?: PrivacyRequirements;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Settings of the 'decision-model' algorithm. */
+  rankingDecision?: RankingDecisionConfig;
   /** Capture prompt/answer text of the routing and judge calls made with this profile. Off by default; never inherited. */
   traceContent?: boolean;
 }
@@ -1047,6 +1092,7 @@ export interface RouterEffectiveRouting {
   policies: RoutingPolicy[];
   policiesSource: 'profile' | 'router';
   rankingAlgorithm: RankingAlgorithmId;
+  rankingDecision?: RankingDecisionConfig;
   unresolvedProfileId?: string;
   unresolvedOptimizerProfileId?: string;
 }
@@ -1354,6 +1400,8 @@ export interface RouterConfig {
   effectiveRouting?: RouterEffectiveRouting;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Settings of the 'decision-model' algorithm; ignored when a routing profile is bound. */
+  rankingDecision?: RankingDecisionConfig;
   models: RouterModelRef[];
   /** TTFT timeout per model attempt (ms). If the first response byte hasn't arrived
    *  within this time, the attempt is aborted and the next candidate is tried.

@@ -502,7 +502,14 @@
         "outputPerMillion": "Output price per million"
       },
       "noChange": "No change from the previous step",
-      "changesFromPrevious": "Changes from the previous step"
+      "changesFromPrevious": "Changes from the previous step",
+      "decisionBy": "Ranked by decision model {{model}}, confidence {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Default algorithm applied: {{reason}}",
+      "decisionReason": {
+        "unavailable": "the decision model did not answer ({{message}})",
+        "uncertain": "the decision model was too unsure (confidence {{confidence}}%)",
+        "skipped": "the decision model was not asked ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking algorithm",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Weighted mean of the policy scores, best score first.",
           "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+        },
+        "decision-model": {
+          "label": "Decision model",
+          "description": "A decision model receives the request and the results of all the policies, and ranks every candidate. If it cannot answer or is too unsure, the default algorithm ranks instead.",
+          "orchestratorDescription": "A decision model receives the request and the signals of each candidate router (health, rate, fairness, performance, budget) and ranks them. If it cannot answer or is too unsure, the default algorithm ranks instead."
         }
       },
-      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page."
+      "fromProfileHint": "Shown from the assigned routing profile. Change it on the profile page.",
+      "decisionModels": "Decision model and reserves",
+      "minConfidence": "Minimum confidence",
+      "minConfidenceHint": "Below this mean confidence of the decision model, the default algorithm ranks the candidates instead. Default: {{value}}%.",
+      "noDecisionModel": "No decision model available. Add one in Models."
     },
     "clear": "Clear",
     "sortable": {
@@ -1328,7 +1344,9 @@
       "checking": "Checking…",
       "add": "Add",
       "removeConfirm": "Remove repository \"{{url}}\"?",
-      "channelDefault": "Repository default"
+      "channelDefault": "Repository default",
+      "verifiedOf": "{{verified}} of {{total}} models verified. Last verified: {{date}}.",
+      "verifiedNone": "0 of {{total}} models verified: no model is proposed."
     },
     "about": {
       "headings": {
@@ -2065,11 +2083,11 @@
     },
     "rewrite": {
       "title": "Response rewrite",
-      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "description": "Rewrites the final text answer with a model you choose, to attenuate statistical watermarks. Off by default. It never proves a watermark is gone.",
       "noPermission": "You don't have permission to view the response rewrite.",
       "model": "Rewrite model",
       "noModel": "Choose a model",
-      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "modelHint": "Use a model that adds no watermark, such as a local one. The first is tried first; the others replace it if it fails.",
       "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
       "intensity": "Intensity",
       "intensities": {
@@ -2084,8 +2102,8 @@
       "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
       "streamMaxChars": "Streaming: characters held before the rewrite",
       "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
-      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
-      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "streamHint": "With streaming, the answer is held until rewritten. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON, images, audio, code, quotations, native passthrough.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
@@ -2103,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2289,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Refresh the provider list",
-        "failed": "The provider model list is not available: {{reason}}. Presence at the provider is not verified.",
-        "unsupported": "This provider has no model list Routerly can read: presence at the provider cannot be verified.",
-        "syncSkipped": "The provider list could not be read ({{reason}}): nothing was changed."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2441,6 @@
         "modelPreset": "Model Preset",
         "customModelOption": "— custom model name —",
         "customModelPlaceholder": "e.g. my-fine-tuned-model",
-        "upstreamLoading": "Loading the models of this connection…",
-        "upstreamSelectPlaceholder": "Choose a model of the connection",
-        "upstreamRegistered": "already registered",
-        "upstreamEmpty": "The upstream lists no models: type the model name.",
-        "upstreamError": "Could not list the models of this connection: {{message}}",
-        "upstreamRetry": "Retry",
         "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
@@ -2683,7 +2683,7 @@
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
         "usedBy": "Used by: {{routers}}",
-        "offered": "Offered, not added"
+        "byTest": "detected by a test"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2728,6 @@
         "responses_only": "Responses API only"
       },
       "unusable": "Not usable by routers: {{kind}}",
-      "unusableBadge": "Not usable",
-      "offeredNote": "In the catalog",
-      "notInCatalog": "Not in the catalog: the price must be entered",
-      "addFromForm": "Add from the form",
       "columns": {
         "kind": "Type",
         "lastTest": "Last test",
@@ -2762,10 +2758,8 @@
         "verifyDone": "Conformance check finished: {{ok}} done, {{failed}} failed.",
         "verifyNone": "The conformance check runs only on chat models: none is selected.",
         "removeConfirm": "Remove the {{count}} selected models? Routers that use them lose them.",
-        "add": "Add",
-        "addDone": "Added {{added}}, skipped {{skipped}}.",
-        "addFailed": "Adding the models failed",
-        "formOnly": "models not in the catalog are added from the form"
+        "testMarked": "Disabled by the test: {{count}}.",
+        "testEndpoint": "Every model of {{connection}} answers 404: check the connection's endpoint."
       },
       "remove": {
         "inUseOne": "The model \"{{id}}\" is used here. Remove it from these too and delete it?",
@@ -3582,7 +3576,8 @@
       "summary": {
         "routing": "Active policies: {{n}} · {{selector}}",
         "optimizer": "Active steps: {{n}}",
-        "security": "Guardrails: {{rules}} · PII policies: {{pii}}"
+        "security": "Guardrails: {{rules}} · PII policies: {{pii}}",
+        "injection": "Injection detection: on"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3589,11 @@
       "optimizer-balanced": "Balanced",
       "optimizer-aggressive": "Aggressive",
       "balanced": "Balanced",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injection shield",
+      "security-pii": "PII redaction",
+      "security-pii-reversible": "PII masking (reversible)",
+      "security-complete": "Complete protection"
     },
     "form": {
       "backToProfiles": "Back to Profiles",
@@ -3655,6 +3654,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blocks prompt-injection attempts in incoming requests. Does not change the content of requests or responses.",
+      "security-pii": "Replaces emails, phone numbers, card numbers, SSNs and IBANs with placeholders in requests and responses.",
+      "security-pii-reversible": "Masks personal data in requests and restores it in the answer returned to the client.",
+      "security-complete": "Prompt-injection blocking plus redaction of personal data in requests and responses."
     }
   },
   "connectClient": {
@@ -3730,6 +3735,21 @@
       "modelDescription": "lets Routerly pick. Any model id from the",
       "modelsLink": "Models",
       "worksToo": "page works too."
+    },
+    "examples": {
+      "title": "Code examples",
+      "description": "Paste-ready code for your language. Endpoint and model are filled in; replace the token with one from your router.",
+      "router": "Router",
+      "noRouter": "No router chosen",
+      "language": "Language",
+      "variant": "Call type",
+      "variants": {
+        "simple": "Simple call",
+        "streaming": "Streaming",
+        "tools": "Tools"
+      },
+      "tokenLink": "Create or see the tokens of {{name}}",
+      "routersLink": "Pick a router to create its token"
     }
   },
   "callConfig": {
@@ -3740,8 +3760,8 @@
     "fromProfile": "From profile",
     "mediumFromTokens": "Medium from (input tokens)",
     "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason length / stop_reason max_tokens). On Anthropic it also caps thinking.",
+    "thresholdsHint": "Below Medium: low. From High: high. With output tokens the higher level wins. Empty = defaults (2000 and 16000).",
+    "hardCapWarning": "Hard limit: longer answers are cut off.",
     "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
     "invalidThresholds": "The medium threshold must be lower than the high threshold.",
     "tier": {
@@ -3800,7 +3820,10 @@
         "timeout": "too slow",
         "skipped": "skipped"
       },
-      "attempts": "Models tried"
+      "attempts": "Models tried",
+      "inactive": {
+        "no_policy": "Call configuration is on but no policy is enabled: request not modified."
+      }
     },
     "editProfile": "Edit profile",
     "error": {
@@ -3813,11 +3836,8 @@
       "invalid_policy_fallback": "Reserve models must be different from each other and from the main model."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Decides HOW the chosen model is called: effort, max output tokens and verbosity, based on the request."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
     "tierRange": {},
     "preview": {
       "title": "Preview",
@@ -3833,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} is in advanced mode but no setting is applied: it has nothing to propose and only chooses the level.",
-      "values_single_cap": "{{policy}} is in advanced mode, but the output cap has the same start and end ({{value}}): the model cannot change it."
+      "values_single_cap": "{{policy}} is in advanced mode, but the output cap has the same start and end ({{value}}): the model cannot change it.",
+      "no_policy_enabled": "No policy is enabled: the request is not modified."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
     "evidenceLink": "Open this router's calls in Usage",
     "policies": {
       "title": "Policies that decide the complexity",
-      "intro": "Like the routing policies, these form an ordered list: the first one weighs most, the last one least. All the enabled ones run in parallel, then their answers are combined with the same weighted scoring the routing uses.",
+      "intro": "The first weighs most. Enabled policies run in parallel.",
       "type": {
         "tokens": "Input tokens",
         "llm": "AI assessment",
         "decision": "Decision model"
       },
       "hint": {
-        "tokens": "Mechanical: counts the estimated input tokens against the two thresholds below. Instant, free and always available as the safe base.",
-        "llm": "An AI model reads the request and estimates its complexity. It costs one call per request, so pick a fast, inexpensive model; add reserves in case it fails.",
-        "decision": "A decision model (not a chat model) classifies the request. Cheaper and faster than a chat model."
+        "tokens": "Compares input tokens with the thresholds. Free and always available.",
+        "llm": "An AI model estimates the complexity: one extra call per request.",
+        "decision": "A decision model classifies the request: faster and cheaper."
       },
       "timeout": "Wait at most (ms)",
-      "combine": "A policy that fails or answers too late is left out: the request is never failed, and with no usable answer the input-token tier is used.",
       "mode": "Advanced mode: the model proposes the values",
       "modeHint": {
         "tier": "Off: the model only chooses the level, and the settings applied are the ones switched on below.",
@@ -3859,17 +3879,18 @@
       },
       "modeRange": "Max output tokens between {{min}} and {{max}}.",
       "models": "Models (main and reserves)",
-      "timeoutHint": "Total time this rule may wait. It is shared between the main model and the reserves."
+      "timeoutHint": "Total time this rule may wait. It is shared between the main model and the reserves.",
+      "model": "Model",
+      "reserves": "Reserve models"
     },
     "mediumFromOutputTokens": "Medium from (output tokens requested)",
     "highFromOutputTokens": "High from (output tokens requested)",
     "outputThresholdUnused": "Not used",
     "outputThresholdsHint": "Optional. They count the output tokens the client asks for (max tokens): the higher tier between input and output wins. Leave empty to count only the input tokens.",
-    "howTierOutput": "The output tokens the client asks for count too ({{rules}} output tokens). The higher of the two tiers is used.",
     "valuesCombined": "values combined from the policies",
     "apply": {
       "title": "What to apply",
-      "intro": "Choose which settings the router sets on each call. The level the rules decide (low, medium or high) picks the value; settings left off are not touched.",
+      "intro": "Choose what the router sets on each call; the rest is left untouched.",
       "setting": "Apply {{setting}}",
       "override": "Replace the value sent by the client",
       "hint": {
@@ -3883,6 +3904,11 @@
       },
       "custom": "This configuration uses per-level values set before this version: {{list}}. Saving from the dashboard makes them automatic.",
       "makeAuto": "Make automatic"
+    },
+    "advanced": {
+      "thresholds": "Token thresholds",
+      "output": "Output token limit",
+      "client": "Values already sent by the client"
     }
   },
   "privacy": {
@@ -4171,5 +4197,12 @@
       "saveFailed": "Failed to save the spend group",
       "deleteFailed": "Failed to delete the spend group"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "The catalog lists only verified models: a real call answered, the model type was confirmed and prices were checked on the provider's official price list. Last verified: {{date}}.",
+    "noVerified": "The catalog has no verified models for {{provider}} yet, so it proposes none. Add models from the list the provider itself offers.",
+    "noneVerified": "This catalog has no verified models: no model is proposed. Models can still be added from the list the provider itself offers.",
+    "propose": "Propose a model",
+    "syncNotVerified": "{{count}} catalog models are not verified and were not proposed."
   }
 }

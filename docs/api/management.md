@@ -165,7 +165,7 @@ GET /api/models/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:read`; `settings:read` is not needed)
 
-Returns the known models per provider, each flagged `isConfigured` when already registered. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
+Returns the verified, non-deprecated catalog models per provider (see [verified models](../concepts/providers.md#verified-models-only)), each flagged `isConfigured` when already registered and carrying `verified: { at, how }`. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
 
 ### List Models
 
@@ -488,7 +488,7 @@ POST /api/connections/:id/sync
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage`)
 
-Loads and tracks the provider's catalog models for a connection with `catalogSync: true`. New models are created disabled with `isNew: true` and `source: "catalog"`; catalog models the catalog dropped or deprecated get `unavailable: "removed" | "deprecated"` (cleared when they return). The provider decides what exists (ROUT-862): where the provider's own model list can be read (`GET /api/connections/:id/models`), a model becomes `new` only if it is in the catalog **and** the provider lists it **and** its kind is usable; an instance the provider does not list gets `unavailable: "not_offered"`, one whose kind no router can use (realtime, audio, image, responses-only...) gets `unavailable: "unsupported_kind"`. Both are disabled automatically like `removed` (event `config.model_unavailable`, restored when the provider lists it again, only if the sync disabled it). If the list cannot be read (network, 401, invalid answer) nothing is marked and the summary says why. `enabled` and values pinned in `fieldOverrides` are never changed. Audited as `catalog:sync`.
+Loads and tracks the provider's catalog models for a connection with `catalogSync: true`. New models are created disabled with `isNew: true` and `source: "catalog"`; catalog models the catalog dropped or deprecated get `unavailable: "removed" | "deprecated"` (cleared when they return). Nothing is read from the provider (ROUT-862): the sync never calls `/models`. A catalog model whose kind no router can use (realtime, audio, image, responses-only...) is never created as `new`, and an instance of such a kind gets `unavailable: "unsupported_kind"` (disabled automatically like `removed`: event `config.model_unavailable`, restored when the catalog says it is usable again, only if the sync disabled it). An instance a model test marked (`unavailableBy: "test"`, see [Test Models](#test-models)) is left alone by the sync; `removed` and `deprecated` always win. `enabled` and values pinned in `fieldOverrides` are never changed. Audited as `catalog:sync`.
 
 **Response `200`:** `{ added: string[], unavailable: string[], restored: string[], skipped: [{ upstreamModelId, reason }], catalogAvailable: boolean, upstream?: [{ connectionId, status: "ok" | "unsupported" | "error", error?, count? }] }`
 
@@ -506,9 +506,9 @@ GET /api/connections/:id/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 
-The non-deprecated catalog models of the connection's provider, each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model, and `offered`: `true`/`false` when the provider's own list says it serves the model, `null` when that list cannot be read.
+The verified, non-deprecated catalog models of the connection's provider (see [verified models](../concepts/providers.md#verified-models-only)), each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
 
-**Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no catalog models: `custom`, `azure-openai`...; list the upstream with `GET /api/connections/:id/models`) · `403`
+**Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no verified catalog models: `custom`, `azure-openai`, or a provider not verified yet; add its models by hand with `POST /api/models`) · `403`
 
 ### Import Catalog Models into a Connection
 
@@ -520,34 +520,21 @@ POST /api/connections/:id/models/import
 
 Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
 
-**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `already_present` | `id_taken` | `not_offered` (the provider does not list it).
+**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` | `not_verified` (the catalog lists the model but has not verified it) | `already_present` | `id_taken`.
 
 **Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
-
-### List the Upstream Models of a Connection
-
-```
-GET /api/connections/:id/models
-```
-
-**Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`)
-
-The models the provider itself says it serves, read with the connection's key (never returned) and a 10 s timeout, in the provider's own way: OpenAI-compatible `GET <endpoint>/models` (OpenAI, xAI, Groq, Mistral, Together, Fireworks, Cerebras, DeepInfra, DeepSeek, custom...), Anthropic (`x-api-key`, paged), Gemini (key, paged, `supportedGenerationMethods` give the kind) and Ollama (`/api/tags`). The answer is cached in memory for 10 minutes per connection; `?refresh=1` reads again (a sync or a connection change also drops it).
-
-**Response `200`:** `{ models: [{ id, ownedBy?, kind, inCatalog, configured, instanceId? }], source: "upstream" }`. `kind` is what the model is for: `chat`, `embedding`, `decision`, `unknown` (no source says otherwise, treated as chat) are usable by a router; `realtime`, `audio`, `speech`, `transcription`, `image`, `video`, `moderation`, `responses_only` are not. Sources, in order: catalog capabilities, provider metadata, family rules on the id. `inCatalog`: the catalog can price it. `configured`/`instanceId`: already registered on this connection.
-
-**Errors**: `404` `not_found` · `422` `connection_listing_unsupported` (Bedrock, Vertex, Azure, OAuth and web providers have no list) | `connection_has_no_endpoint` · `502` `upstream_unreachable` | `upstream_unauthorized` | `upstream_invalid_response` (upstream failures are 502, never 401, which means "session expired" on this API) · `403`
 
 ### Test Models
 
 ```
 POST /api/models/test
-POST /api/connections/:id/models/test
 ```
 
-**Auth**: `model:read` (the second also `connections:read`). Bodies: `{ "ids": [<model id>, ...] }` and `{ "upstreamIds": [<provider model id>, ...] }`, 1 to 200 each; 4 are probed at a time. The second tests models the provider offers that are **not added** (nothing is stored); `422` `connection_listing_unsupported` when the provider has no list. `POST /api/models/:id/test` tests one model.
+**Auth**: `model:read`; the result is stored only for callers with `model:write`. Body `{ "ids": [<model id>, ...] }`, 1 to 200; 4 are probed at a time. `POST /api/models/:id/test` tests one model.
 
-**Response `200`:** `{ results: [{ id | upstreamId, ok, latencyMs, code?, kind?, detail?, error? }] }`. The probe fits the kind: chat gets a short ping (budget 32 tokens; a reply cut by the limit counts as ok; `max_tokens` is swapped for `max_completion_tokens` when the provider asks), embedding an embeddings call, decision one yes/no question. Kinds a router cannot use are **not called**: `code: "not_testable"` with the `kind`, which is not an error. `code` for a failure: `model_not_offered`, `not_chat_model`, `requires_audio`, `unsupported_parameter`, `auth_failed`, `rate_limited`, `unreachable`, `upstream_error`; surfaces translate the code and show `detail` (the provider's raw text, also in `error` for older clients) only as secondary text.
+**Response `200`:** `{ results: [{ id, ok, latencyMs, code?, kind?, missing?, detail?, error? }], marked: [<model id>], endpointSuspect: [<connection label>] }` (the single test returns the result and `marked: true`). The probe fits the kind: chat gets a short ping (budget 32 tokens; a reply cut by the limit counts as ok; `max_tokens` is swapped for `max_completion_tokens` when the provider asks), embedding an embeddings call, decision one yes/no question. Kinds a router cannot use are **not called**: `code: "not_testable"` with the `kind`, which is not an error. `code` for a failure: `model_not_offered`, `not_chat_model`, `requires_audio`, `unsupported_parameter`, `auth_failed`, `rate_limited`, `unreachable`, `upstream_error`; surfaces translate the code and show `detail` (the provider's raw text, also in `error` for older clients) only as secondary text.
+
+**What a test marks** (only with `model:write`, in one atomic write): a 404 that proves the model is missing (`missing: true`: the body says `model_not_found`, or says the model does not exist / was not found and names the tested id) sets `unavailable: "not_offered"`; `not_chat_model` and `requires_audio` set `unavailable: "unsupported_kind"`. Both set `unavailableBy: "test"`, clear `isNew` and disable an enabled model (`autoDisabled: true`), with the event `config.model_unavailable` (the routers that use it) and the audit `model:disable` (`details.source: "test"`). Auth, rate limit, network and parameter errors, and a bare 404 (wrong endpoint), mark nothing. If every tested model of a connection (at least 2) answers `missing`, nothing is marked and the connection's label is returned in `endpointSuspect`. A successful test of a model marked by a test (or by an older sync as `not_offered`) clears the mark and, if `autoDisabled`, re-enables it (event `config.model_restored`, audit `model:enable`). A model marked `removed`, `deprecated` or `unsupported_kind` by the sync is never overwritten.
 
 ### Delete Connection
 
@@ -668,9 +655,12 @@ Every profile also has `id`, `kind`, `label`, `version`, `builtin` and, when it
 was produced by [Clone Profile](#clone-profile), `baseId`.
 
 Routerly ships read-only built-ins for all three kinds (`auto`, `cheap`, `fast`,
-`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`, and
-and no security preset). Guardrails and PII policies rewrite the request, so every
-security profile is user-created. "No optimizer" and "no security" are not entries: they
+`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`;
+`security-injection`, `security-pii`, `security-pii-reversible`, `security-complete`).
+The security presets use only judge-free policies (built-in prompt-injection detection
+and PII scrubbing) and are opt-in: no router gets one unless it is assigned, and they
+are code constants, so a release can improve them. Clone one to customize it.
+"No optimizer" and "no security" are not entries: they
 are the router's `optimizerProfileId` / `securityProfileId` set to `null` (see
 [Assign Router Profiles](#assign-router-profiles)). A router either keeps its own inline
 configuration for a kind or is assigned a profile of that kind via
@@ -758,8 +748,11 @@ POST /api/profiles
 - `kind`: `routing` | `optimizer` | `security` (required, decides which other
   fields are accepted)
 - `label`: display name (required, non-empty)
-- `rankingAlgorithm`: `routing` only, `default` (the only id today); absent means
+- `rankingAlgorithm`: `routing` only, `default` or `decision-model`; absent means
   `default`. Any other value is a `400`
+- `rankingDecision`: `routing` only, `{ "model": "<decision model id>", "fallbackModelIds"?: [...], "timeoutMs"?: 500..120000, "minConfidence"?: 0..1 }`.
+  Required when `rankingAlgorithm` is `decision-model`; the models must be
+  decision models, without repeats (`400` otherwise)
 - `privacyRequirements`: `routing` only, see [Privacy requirements](#privacy-requirements-router-and-profile-field)
 - everything else is optional and defaults to an empty configuration, so
   `{ "kind": "security", "label": "Empty" }` is a valid body that can be filled
@@ -833,8 +826,8 @@ kind, at least one required. `kind` itself cannot be changed.
 }
 ```
 
-`rankingAlgorithm` (`default`) applies to `routing` profiles; any other value
-is a `400`. See [Concepts: Routing](../concepts/routing.md#ranking-algorithm).
+`rankingAlgorithm` (`default`, `decision-model`) and `rankingDecision` apply to
+`routing` profiles; any other value is a `400`. See [Concepts: Routing](../concepts/routing.md#ranking-algorithm).
 
 Only user-created profiles can be updated. Every successful update bumps the
 profile's `version` field by 1.
@@ -1548,7 +1541,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `honorRequestedModel` | boolean | Default `false`. When `true`, a request that names a model of this router (id `provider/model`, as listed by `GET /v1/models`) is served by that model only; a name that is not a model of the router is answered `404` (`not_found_error` on `/v1/messages`, `model_not_found` on the OpenAI endpoints). `routerly/ada` or no model keeps automatic routing. When `false`, the requested name is only a preference of the routing policies. Router kind only. A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "honorRequestedModel", ... }]`. Requires `router:write`. |
 | `keepModelInToolLoop` | boolean | Default `false`. When `true`, a request whose last message is a tool result (a tool-call loop) is served by the model chosen at the first round of the turn, without scoring again; the other models stay as fallback. Non-boolean: `400 validation_failed`. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |
-| `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
+| `rankingAlgorithm` | string | `default` or `decision-model`. Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). `decision-model` needs `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`, decision models only, `minConfidence` 0..1 with default 0.5, `400` otherwise) and is also returned in `effectiveRouting`. Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
 | `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 
@@ -1747,7 +1740,7 @@ Accepted by `POST /api/routers`, `PUT /api/routers/:id` (permission `router:writ
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `enabled` | boolean | Required |
+| `enabled` | boolean | Required. With `true`, `policies` is required too (`[]` = none): no policy is on by default |
 | `tiers` | object | Required. Keys `low`, `medium`, `high`, each `{ effort?, maxOutputTokens?, verbosity? }` |
 | `effort`, `verbosity` | `low` \| `medium` \| `high` | |
 | `maxOutputTokens` | integer | 16 to 1000000 |
@@ -1760,10 +1753,10 @@ Unknown fields are rejected.
 ```bash
 curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"name":"My App","models":[{"modelId":"gpt-5-mini"}],"callConfig":{"enabled":true,"tiers":{"low":{"effort":"low","maxOutputTokens":512}}}}'
+  -d '{"name":"My App","models":[{"modelId":"gpt-5-mini"}],"callConfig":{"enabled":true,"policies":[{"type":"tokens","enabled":true}],"tiers":{"low":{"effort":"low","maxOutputTokens":512}}}}'
 ```
 
-**Errors**: `400` `{ "error": "Invalid callConfig", "details": ... }` on a router route, where `details` is the flattened validation error; on a profile route the usual `400` invalid-body response. Also `403` insufficient permissions.
+**Errors**: `400` `{ "error": "invalid_call_config", "message": "Invalid callConfig", "fields": [{ "path", "message" }] }` on router and profile routes alike; an enabled configuration without the `policies` key fails on path `policies`. Also `403` insufficient permissions.
 
 The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`, `valuesCombined` when a policy in `values` mode contributed). Validation errors carry `fields[]` with the path, e.g. `thresholds.highFromOutputTokens` or `policies.0.config.mode`.
 
@@ -2558,8 +2551,8 @@ The Playground sends `x-routerly-capture: live`: the text reaches the viewer's l
 | `egress:sent` | Last entry of the request: what was written back to the client | `{ protocol, kind, status?, encoding?, frames?, bytes?, error? }`. `kind` is `json`, `stream`, `block` or `passthrough`. |
 | `router:profile` | Once per routed request, when the routing profile is resolved | `{ profileId, selector, fallbackStrategy, rankingAlgorithm }` |
 | `router:fallback` | Each time a candidate fails and the profile's fallback strategy decides what to do | `{ strategy, action, model, reason, retry?, waitMs? }`. `action` is `retry`, `next`, `abort` or `exhausted`; `reason` is an HTTP status or an error name, never a message. |
-| `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
-| `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
+| `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `decision` (only with `decision-model`: model, confidence, latencyMs, attempts, `defaultApplied`, `reason`: `unavailable` | `uncertain` | `skipped`, `message`), `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
+| `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, decision?, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
 | `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |
 
 ```bash
@@ -2840,7 +2833,7 @@ GET /api/catalog/status
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `settings:read`)
 
-Returns per-repository status information.
+Returns per-repository status information. `totalModels` (non-deprecated), `verifiedModels` (the ones proposed) and `verifiedAt` (latest verification, `null` when none) are computed by the service once the repository has been read: see [verified models](../concepts/providers.md#verified-models-only).
 
 **Response `200`:**
 ```json
@@ -2852,7 +2845,10 @@ Returns per-repository status information.
       "resolvedFile": "providers/providers.20260630120000.json",
       "updatedAt": "2026-06-30T12:00:00.000Z",
       "lastChecked": "2026-06-30T14:30:00.000Z",
-      "error": null
+      "error": null,
+      "totalModels": 240,
+      "verifiedModels": 46,
+      "verifiedAt": "2026-11-24"
     },
     {
       "url": "https://your-org.com/catalog/",

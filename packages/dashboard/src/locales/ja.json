@@ -502,7 +502,14 @@
         "outputPerMillion": "100万あたりの出力価格"
       },
       "noChange": "前のステップから変更なし",
-      "changesFromPrevious": "前のステップからの変更"
+      "changesFromPrevious": "前のステップからの変更",
+      "decisionBy": "意思決定モデル {{model}} によるランク付け、信頼度 {{confidence}}%、{{ms}} ms",
+      "decisionDefault": "デフォルトアルゴリズムが適用されました：{{reason}}",
+      "decisionReason": {
+        "unavailable": "意思決定モデルが応答しませんでした（{{message}}）",
+        "uncertain": "意思決定モデルは確信が得られませんでした（信頼度 {{confidence}}%）",
+        "skipped": "意思決定モデルには問い合わせていません ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "ランキングアルゴリズム",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "ポリシースコアの加重平均、スコアが最も高いものが最優先。",
           "orchestratorDescription": "ポリシー品質スコアの加重平均により候補Routerの順序を決定します。"
+        },
+        "decision-model": {
+          "label": "意思決定モデル",
+          "description": "意思決定モデルはリクエストとすべてのポリシーの結果を受け取り、各候補をランク付けします。回答できないか確信が得られない場合は、代わりにデフォルトのアルゴリズムがランク付けを行います。",
+          "orchestratorDescription": "意思決定モデルはリクエストと各候補ルーターのシグナル（ヘルス、レート、公平性、パフォーマンス、予算）を受け取り、それらをランク付けします。回答できないか確信が得られない場合は、代わりにデフォルトのアルゴリズムがランク付けを行います。"
         }
       },
-      "fromProfileHint": "割り当てられたルーティングプロファイルから表示されています。プロファイルページで変更可能です。"
+      "fromProfileHint": "割り当てられたルーティングプロファイルから表示されています。プロファイルページで変更可能です。",
+      "decisionModels": "意思決定モデルと予備",
+      "minConfidence": "最低信頼度",
+      "minConfidenceHint": "意思決定モデルの平均信頼度がこれを下回る場合、既定のアルゴリズムが候補を順位付けします。既定値: {{value}}%。",
+      "noDecisionModel": "意思決定モデルがありません。モデルで追加してください。"
     },
     "clear": "クリア",
     "sortable": {
@@ -1328,7 +1344,9 @@
       "checking": "確認中...",
       "add": "追加",
       "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
-      "channelDefault": "リポジトリの既定"
+      "channelDefault": "リポジトリの既定",
+      "verifiedOf": "{{total}} 件中 {{verified}} 件のモデルが検証済みです。最終検証日: {{date}}。",
+      "verifiedNone": "{{total}} 件中 0 件のモデルが検証済み: 提案されるモデルはありません。"
     },
     "about": {
       "headings": {
@@ -2103,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2289,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "プロバイダー一覧を更新",
-        "failed": "プロバイダーのモデル一覧を取得できません：{{reason}}。プロバイダー上の存在は確認されていません。",
-        "unsupported": "このプロバイダーにはRouterlyが読み取れるモデル一覧がありません：プロバイダー上の存在は確認できません。",
-        "syncSkipped": "プロバイダー一覧を読み取れませんでした ({{reason}})：何も変更されませんでした。"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2441,6 @@
         "modelPreset": "モデルプリセット",
         "customModelOption": "— カスタムモデル名 —",
         "customModelPlaceholder": "例えば my-fine-tuned-model",
-        "upstreamLoading": "この接続のモデルを読み込み中…",
-        "upstreamSelectPlaceholder": "接続のモデルを選択",
-        "upstreamRegistered": "既に登録済み",
-        "upstreamEmpty": "上流にモデルがありません: モデル名を入力してください。",
-        "upstreamError": "この接続のモデル一覧を取得できませんでした: {{message}}",
-        "upstreamRetry": "再試行",
         "upstreamPriceNote": "価格が公開されていないモデル（別名など）は価格0で登録可能です。その場合、コストは追跡されません。"
       },
       "connection": {
@@ -2682,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "提供中（未追加）",
-        "usedBy": "使用元: {{routers}}"
+        "usedBy": "使用元: {{routers}}",
+        "byTest": "テストで検出"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2728,6 @@
         "responses_only": "Responses APIのみ"
       },
       "unusable": "ルーターで使用不可: {{kind}}",
-      "unusableBadge": "使用不可",
-      "offeredNote": "カタログにあり",
-      "notInCatalog": "カタログにありません：価格を入力する必要があります",
-      "addFromForm": "フォームから追加",
       "columns": {
         "kind": "種類",
         "lastTest": "最終テスト",
@@ -2762,10 +2758,8 @@
         "verifyDone": "準拠チェック完了：{{ok}} 成功、{{failed}} 失敗。",
         "verifyNone": "準拠チェックはChatモデルのみ実行します：選択されていません。",
         "removeConfirm": "選択した{{count}}モデルを削除しますか？それらを使用しているルーターは利用できなくなります。",
-        "add": "追加",
-        "addDone": "追加済み：{{added}}、スキップ：{{skipped}}。",
-        "addFailed": "モデルの追加に失敗しました",
-        "formOnly": "カタログにないモデルはフォームから追加されます"
+        "testMarked": "テストで無効化: {{count}}。",
+        "testEndpoint": "{{connection}} のすべてのモデルが 404 を返します。接続の endpoint を確認してください。"
       },
       "remove": {
         "inUseOne": "モデル \"{{id}}\" はここで使われています。ここからも外して削除しますか?",
@@ -3582,7 +3576,8 @@
       "summary": {
         "routing": "有効なポリシー: {{n}} · {{selector}}",
         "optimizer": "有効なステップ: {{n}}",
-        "security": "ガードレール: {{rules}} · PII ポリシー: {{pii}}"
+        "security": "ガードレール: {{rules}} · PII ポリシー: {{pii}}",
+        "injection": "インジェクション検出:オン"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3589,11 @@
       "optimizer-balanced": "バランス",
       "optimizer-aggressive": "積極的",
       "balanced": "バランス",
-      "offline": "オフライン"
+      "offline": "オフライン",
+      "security-injection": "インジェクション防御",
+      "security-pii": "PII 墨消し",
+      "security-pii-reversible": "PII マスキング(復元可能)",
+      "security-complete": "完全保護"
     },
     "form": {
       "backToProfiles": "プロファイルに戻る",
@@ -3655,6 +3654,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "受信リクエスト内のプロンプトインジェクションの試行をブロックします。リクエストやレスポンスの内容は変更しません。",
+      "security-pii": "リクエストとレスポンス内のメールアドレス、電話番号、カード番号、SSN、IBAN をプレースホルダーに置き換えます。",
+      "security-pii-reversible": "リクエスト内の個人データをマスクし、クライアントに返す回答で元に戻します。",
+      "security-complete": "プロンプトインジェクションのブロックに加え、リクエストとレスポンス内の個人データを墨消しします。"
     }
   },
   "connectClient": {
@@ -3730,6 +3735,21 @@
       "modelDescription": "Routerlyが選ぶことができます。からの任意のモデルID",
       "modelsLink": "モデル",
       "worksToo": "ページも機能します。"
+    },
+    "examples": {
+      "title": "コード例",
+      "description": "そのまま貼り付けできる言語別のコードです。エンドポイントとモデルは既に入力されています。token をお使いの Router で作成したものに置き換えてください。",
+      "router": "Router",
+      "noRouter": "Routerが選択されていません",
+      "language": "言語",
+      "variant": "呼び出しタイプ",
+      "variants": {
+        "simple": "シンプルな呼び出し",
+        "streaming": "ストリーミング",
+        "tools": "ツール"
+      },
+      "tokenLink": "{{name}} の token を作成または表示",
+      "routersLink": "token を作成する Router を選択してください"
     }
   },
   "callConfig": {
@@ -3740,8 +3760,8 @@
     "fromProfile": "プロファイルから",
     "mediumFromTokens": "中（入力トークンから）",
     "highFromTokens": "高（入力トークンから）",
-    "thresholdsHint": "推定入力トークンが中の閾値未満は低と見なされ、中の閾値以上かつ高の閾値未満は中、高の閾値以上は高と見なされます。デフォルト（2000および16000）のままにするには空欄にしてください。",
-    "hardCapWarning": "最大出力トークンは厳格な上限です: 上限を超える応答は切り捨てられます (finish_reason length / stop_reason max_tokens)。Anthropicではthinkingも制限されます。",
+    "thresholdsHint": "中未満: 低。高以上: 高。出力トークンでは高い方のレベルが優先されます。空欄 = デフォルト（2000および16000）。",
+    "hardCapWarning": "厳格な上限: 超える応答は切り捨てられます。",
     "invalidMax": "最大出力トークンは{{min}}から{{max}}までの整数でなければなりません。",
     "invalidThresholds": "中の閾値は高の閾値より小さくなければなりません。",
     "tier": {
@@ -3800,7 +3820,10 @@
         "timeout": "遅すぎる",
         "skipped": "スキップ"
       },
-      "attempts": "試行したモデル"
+      "attempts": "試行したモデル",
+      "inactive": {
+        "no_policy": "呼び出し設定は有効ですが、有効なポリシーがありません: リクエストは変更されません。"
+      }
     },
     "editProfile": "プロファイルを編集",
     "error": {
@@ -3813,11 +3836,8 @@
       "invalid_policy_fallback": "予備モデルは互いに、かつメインモデルと異なる必要があります。"
     },
     "intro": {
-      "what": "呼び出し設定は、選択されたモデルがどのように呼び出されるかを決定します：推論強度、最大出力トークン、詳細度を各リクエストの推定サイズに応じて設定します。",
-      "notPolicy": "これはルーティング方針ではありません（方針はどのモデルが応答するかを決めます）。また自動ではありません: 有効化して下の設定を少なくとも1つ入力するまで何もしません。デフォルトでオフです。",
-      "when": "短いリクエストは安価かつ高速にし、長いリクエストやツールを使うリクエストにはより余裕を与えるために使用してください。"
+      "what": "選択したモデルをどう呼び出すかを決定します: 推論強度、最大出力トークン、詳細度を、リクエストに応じて設定します。"
     },
-    "howTier": "各リクエストは推定入力トークン数に基づいて階層に分類されます: 低は{{mediumFromTokens}}未満、 中は{{mediumFromTokens}}以上（またはツールを使用するリクエスト）、 高は{{highFromTokens}}以上。その階層の設定が呼び出しに適用されます。",
     "tierRange": {},
     "preview": {
       "title": "プレビュー",
@@ -3833,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}}は高度モードですが、設定が適用されていません：提案するものがなく、レベルのみを選択します。",
-      "values_single_cap": "{{policy}}は高度モードですが、出力上限の開始と終了が同じです ({{value}})：モデルはそれを変更できません。"
+      "values_single_cap": "{{policy}}は高度モードですが、出力上限の開始と終了が同じです ({{value}})：モデルはそれを変更できません。",
+      "no_policy_enabled": "有効なポリシーがありません: リクエストは変更されません。"
     },
     "evidence": "動作を確認するには、使用状況でコールを開いてください: コール詳細は階層、ソース（ルーターまたはプロファイル）、適用またはスキップされた設定を表示し、トレースエントリ \"router:call-config\" は階層がどのように決定されたかを示します。",
     "evidenceLink": "このルーターのコールを使用状況で開く",
     "policies": {
       "title": "複雑さを決定する方針",
-      "intro": "ルーティング方針と同様に、これらは順序付きのリストを形成します: 最初の方が最も重く、最後が最も軽い。すべての有効な方針は並列に実行され、その回答はルーティングで使われるのと同じ重み付きスコアリングで統合されます。",
+      "intro": "最初のものが最も重視されます。有効なポリシーは並列で実行されます。",
       "type": {
         "tokens": "入力トークン",
         "llm": "AI評価",
         "decision": "判定モデル"
       },
       "hint": {
-        "tokens": "機械的：推定入力トークン数を下の2つの閾値と照合します。即時・無料で常に利用できる安全な基本手段です。",
-        "llm": "AIモデルがリクエストを解析して複雑さを推定します。リクエストごとに1回の呼び出し料金が発生するため、速く安価なモデルを選び、失敗時に備えて予備を追加してください。",
-        "decision": "判定モデル（チャットモデルではない）がリクエストを分類します。チャットモデルより安価で高速です。"
+        "tokens": "入力トークンを閾値と比較します。無料で常に利用できます。",
+        "llm": "AIモデルが複雑さを推定します: リクエストごとに1回追加で呼び出します。",
+        "decision": "判定モデルがリクエストを分類します: より高速で低コストです。"
       },
       "timeout": "最大待機時間（ms）",
-      "combine": "失敗するか回答が遅れた方針は除外されます: リクエストが失敗することはなく、使用可能な回答がなければ入力トークンに基づく階層が使用されます。",
       "mode": "詳細モード: モデルが値を提案します",
       "modeHint": {
         "tier": "オフ：モデルはレベルのみを選び、適用される設定は下でオンにしたものになります。",
@@ -3859,18 +3879,19 @@
       },
       "modeRange": "最大出力トークンは{{min}}～{{max}}の間です。",
       "models": "モデル（メインと予備）",
-      "timeoutHint": "このルールが待機できる合計時間です。メインモデルと予備で共有されます。"
+      "timeoutHint": "このルールが待機できる合計時間です。メインモデルと予備で共有されます。",
+      "model": "モデル",
+      "reserves": "予備モデル"
     },
     "mediumFromOutputTokens": "中（要求された出力トークンから）",
     "highFromOutputTokens": "高（要求された出力トークンから）",
     "outputThresholdUnused": "使用されない",
     "outputThresholdsHint": "任意です。クライアントが要求する出力トークン数（max_tokens）をカウントします: 入力と出力のうち高い方の階層が採用されます。空欄にすると入力トークンのみをカウントします。",
-    "howTierOutput": "クライアントが要求する出力トークンも考慮されます（{{rules}} の出力トークン）。入力と出力のうち高い方の階層が使用されます。",
     "valuesCombined": "方針から結合された値",
     "hint": "ルーターが推定した複雑さに基づいて、各リクエストの労力、最大出力トークン数、冗長性を設定します。デフォルトはオフ：オフの場合、上流呼び出しは変更されません。",
     "apply": {
       "title": "適用内容",
-      "intro": "ルーターが各呼び出しで設定する項目を選んでください。ルールが決めるレベル（低・中・高）が値を決定します。オフになっている設定は変更されません。",
+      "intro": "routerが各呼び出しで設定する項目を選択します。それ以外は変更されません。",
       "setting": "{{setting}}を適用",
       "override": "クライアントが送信した値を置き換える",
       "hint": {
@@ -3884,6 +3905,11 @@
       },
       "custom": "この構成はこのバージョン以前に設定されたレベル別の値（{{list}}）を使用しています。ダッシュボードから保存すると自動化されます。",
       "makeAuto": "自動化する"
+    },
+    "advanced": {
+      "thresholds": "トークンの閾値",
+      "output": "出力トークンの上限",
+      "client": "クライアントが送信済みの値"
     }
   },
   "privacy": {
@@ -4172,5 +4198,12 @@
       "saveFailed": "支出グループの保存に失敗しました",
       "deleteFailed": "支出グループの削除に失敗しました"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "カタログには検証済みのモデルのみが掲載されます。実際の呼び出しに応答があり、モデルの種類が確認され、価格がプロバイダー公式の価格表で照合されています。最終検証日: {{date}}。",
+    "noVerified": "{{provider}} の検証済みモデルはまだカタログにないため、提案できるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加してください。",
+    "noneVerified": "このカタログには検証済みモデルがありません。提案されるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加することは可能です。",
+    "propose": "モデルを提案する",
+    "syncNotVerified": "カタログのモデル {{count}} 件は未検証のため、提案されませんでした。"
   }
 }

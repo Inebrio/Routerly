@@ -16,11 +16,24 @@ export function classifyTestError(err: unknown): ModelTestCode {
   if (status === 401 || status === 403) return 'auth_failed';
   if (status === 429) return 'rate_limited';
   if (/not a chat model|only supported in v1\/responses|v1\/responses/i.test(text)) return 'not_chat_model';
-  if (status === 404 && /does not exist|deprecated|model_not_found|not found/i.test(`${text} ${e?.code ?? ''}`)) return 'model_not_offered';
+  if (status === 404 && /does not exist|deprecated|model_not_found|not found|not_found_error/i.test(`${text} ${e?.code ?? ''}`)) return 'model_not_offered';
   if (status === 400 && /audio/i.test(text) && /modalit|requires/i.test(text)) return 'requires_audio';
   if (status === 400 && (e?.code === 'unsupported_parameter' || /unsupported (parameter|value)|is not supported with this model/i.test(text))) return 'unsupported_parameter';
   if (!status && /fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|timed? ?out|aborted|socket|connection error/i.test(`${text} ${e?.cause?.code ?? ''}`)) return 'unreachable';
   return 'upstream_error';
+}
+
+/**
+ * True only when a 404 proves THIS model is missing: the body says `model_not_found`, or says the model does not
+ * exist / was not found and names the tested id. A bare "Not Found" (wrong base URL, bad proxy) proves nothing.
+ */
+export function modelMissing(err: unknown, upstreamId: string): boolean {
+  const e = err as { status?: number; code?: string; type?: string; message?: string };
+  const text = `${e?.message ?? err}`;
+  if ((e?.status ?? Number(/^(\d{3})\b/.exec(text)?.[1])) !== 404) return false;
+  if (e?.code === 'model_not_found' || e?.type === 'model_not_found' || /model_not_found/.test(text)) return true;
+  const named = new RegExp(`(^|[^\\w.-])${upstreamId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\w.-])`, 'i');
+  return /model\b[^]*\b(does not exist|not found)/i.test(text) && named.test(text);
 }
 
 /** OpenAI answers 400 when a reasoning model (o3, gpt-5) spends the ping budget thinking: the model exists and serves, so the test passes. */
@@ -55,6 +68,6 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
     if (isOutputLimitError(err)) return { ok: true, latencyMs: Date.now() - t0, kind };
     const detail = err instanceof Error ? err.message : String(err);
     log?.warn({ modelId: model.id, err: detail }, 'model test failed');
-    return { ok: false, latencyMs: Date.now() - t0, code: classifyTestError(err), kind, detail, error: detail };
+    return { ok: false, latencyMs: Date.now() - t0, code: classifyTestError(err), kind, ...(modelMissing(err, upstream) ? { missing: true as const } : {}), detail, error: detail };
   }
 }

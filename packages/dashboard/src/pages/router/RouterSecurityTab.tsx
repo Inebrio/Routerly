@@ -208,10 +208,11 @@ export function RouterSecurityTab() {
               <div className="form-error">{effectiveErr}</div>
             ) : !effective ? (
               <span className="spinner" aria-label={t('routers.security.effective.loading')} />
-            ) : effective.guardrails.rules.length === 0 && effective.pii.policies.length === 0 ? (
+            ) : effective.guardrails.rules.length === 0 && effective.pii.policies.length === 0 && !effective.guardrails.detectInjection ? (
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0 }}>{t('routers.security.effective.empty')}</p>
             ) : (
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                {effective.guardrails.detectInjection && <li>{t('profiles.list.summary.injection')}</li>}
                 {effective.guardrails.rules.map((r, i) => (
                   <li key={`rule-${i}`}>
                     {RULE_TYPE_LABELS[r.type] ?? r.type} ({r.target})

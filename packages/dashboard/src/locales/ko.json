@@ -502,7 +502,14 @@
         "outputPerMillion": "백만당 출력 가격"
       },
       "noChange": "이전 단계에서 변경 없음",
-      "changesFromPrevious": "이전 단계에서 변경된 내용"
+      "changesFromPrevious": "이전 단계에서 변경된 내용",
+      "decisionBy": "결정 모델 {{model}}에 의해 순위화됨, 신뢰도 {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "기본 알고리즘 적용: {{reason}}",
+      "decisionReason": {
+        "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
+        "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)",
+        "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "순위 알고리즘",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "정책 점수의 가중 평균, 최고 점수 우선.",
           "orchestratorDescription": "정책 품질 점수의 가중 평균이 후보 Router의 순서를 결정합니다."
+        },
+        "decision-model": {
+          "label": "결정 모델",
+          "description": "결정 모델은 요청과 모든 정책의 결과를 받아 각 후보의 순위를 매깁니다. 응답할 수 없거나 불확실성이 너무 높으면 대신 기본 알고리즘이 순위를 매깁니다.",
+          "orchestratorDescription": "결정 모델은 요청과 각 후보 라우터의 신호(상태, 비율, 공정성, 성능, 예산)를 받아 이들을 순위화합니다. 응답할 수 없거나 불확실성이 너무 높으면 대신 기본 알고리즘이 순위를 매깁니다."
         }
       },
-      "fromProfileHint": "할당된 라우팅 프로필에서 표시됩니다. 프로필 페이지에서 변경하세요."
+      "fromProfileHint": "할당된 라우팅 프로필에서 표시됩니다. 프로필 페이지에서 변경하세요.",
+      "decisionModels": "결정 모델 및 예비",
+      "minConfidence": "최소 신뢰도",
+      "minConfidenceHint": "결정 모델의 평균 신뢰도가 이보다 낮으면 기본 알고리즘이 후보 순위를 정합니다. 기본값: {{value}}%.",
+      "noDecisionModel": "사용 가능한 결정 모델이 없습니다. 모델에서 하나 추가하세요."
     },
     "clear": "지우기",
     "sortable": {
@@ -1328,7 +1344,9 @@
       "checking": "확인 중…",
       "add": "추가",
       "removeConfirm": "저장소 \"{{url}}\"을 제거하시겠어요?",
-      "channelDefault": "저장소 기본값"
+      "channelDefault": "저장소 기본값",
+      "verifiedOf": "모델 {{total}}개 중 {{verified}}개 검증됨. 마지막 검증: {{date}}.",
+      "verifiedNone": "모델 {{total}}개 중 0개 검증됨: 제안되는 모델이 없습니다."
     },
     "about": {
       "headings": {
@@ -2103,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2289,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "프로바이더 목록 새로고침",
-        "failed": "프로바이더 모델 목록을 사용할 수 없습니다: {{reason}}. 프로바이더에서의 존재 여부가 확인되지 않았습니다.",
-        "unsupported": "이 프로바이더는 Routerly가 읽을 수 있는 모델 목록이 없습니다: 프로바이더에서의 존재 여부를 확인할 수 없습니다.",
-        "syncSkipped": "프로바이더 목록을 읽을 수 없음 ({{reason}}): 변경된 내용이 없습니다."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2441,6 @@
         "modelPreset": "모델 프리셋",
         "customModelOption": "— 사용자 정의 모델 이름 —",
         "customModelPlaceholder": "예: my-fine-tuned-model",
-        "upstreamLoading": "이 연결의 모델 불러오는 중…",
-        "upstreamSelectPlaceholder": "연결의 모델 선택",
-        "upstreamRegistered": "이미 등록됨",
-        "upstreamEmpty": "상류에 모델이 없습니다: 모델 이름을 입력하세요.",
-        "upstreamError": "이 연결의 모델 목록을 가져올 수 없습니다: {{message}}",
-        "upstreamRetry": "재시도",
         "upstreamPriceNote": "출시 가격이 없는 모델(예: 별칭)은 가격 0으로 등록할 수 있습니다. 이 경우 비용은 추적되지 않습니다."
       },
       "connection": {
@@ -2682,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "제공됨(미추가)",
-        "usedBy": "사용처: {{routers}}"
+        "usedBy": "사용처: {{routers}}",
+        "byTest": "테스트에서 감지됨"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2728,6 @@
         "responses_only": "Responses API 전용"
       },
       "unusable": "라우터에서 사용 불가: {{kind}}",
-      "unusableBadge": "사용 불가",
-      "offeredNote": "카탈로그에 있음",
-      "notInCatalog": "카탈로그에 없음: 가격을 입력해야 함",
-      "addFromForm": "폼에서 추가",
       "columns": {
         "kind": "유형",
         "lastTest": "최근 테스트",
@@ -2762,10 +2758,8 @@
         "verifyDone": "적합성 검사 완료: {{ok}} 성공, {{failed}} 실패.",
         "verifyNone": "적합성 검사는 Chat 모델에서만 실행됩니다: 선택된 모델이 없습니다.",
         "removeConfirm": "선택된 {{count}}개의 모델을 제거하시겠습니까? 이를 사용하는 라우터는 더 이상 사용할 수 없습니다.",
-        "add": "추가",
-        "addDone": "추가됨: {{added}}, 건너뜀: {{skipped}}.",
-        "addFailed": "모델 추가 실패",
-        "formOnly": "카탈로그에 없는 모델은 폼에서 추가됩니다"
+        "testMarked": "테스트로 비활성화: {{count}}.",
+        "testEndpoint": "{{connection}}의 모든 모델이 404를 반환합니다. 연결의 endpoint를 확인하세요."
       },
       "remove": {
         "inUseOne": "모델 \"{{id}}\"이(가) 여기에서 사용 중입니다. 여기에서도 제거하고 삭제할까요?",
@@ -3582,7 +3576,8 @@
       "summary": {
         "routing": "활성 정책: {{n}} · {{selector}}",
         "optimizer": "활성 단계: {{n}}",
-        "security": "가드레일: {{rules}} · PII 정책: {{pii}}"
+        "security": "가드레일: {{rules}} · PII 정책: {{pii}}",
+        "injection": "인젝션 탐지: 켜짐"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3589,11 @@
       "optimizer-balanced": "균형",
       "optimizer-aggressive": "공격적",
       "balanced": "균형",
-      "offline": "오프라인"
+      "offline": "오프라인",
+      "security-injection": "인젝션 방어",
+      "security-pii": "PII 삭제",
+      "security-pii-reversible": "PII 마스킹(복원 가능)",
+      "security-complete": "전체 보호"
     },
     "form": {
       "backToProfiles": "프로필로 돌아가기",
@@ -3655,6 +3654,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "수신 요청의 프롬프트 인젝션 시도를 차단합니다. 요청과 응답의 내용은 변경하지 않습니다.",
+      "security-pii": "요청과 응답의 이메일, 전화번호, 카드 번호, SSN, IBAN을 플레이스홀더로 대체합니다.",
+      "security-pii-reversible": "요청의 개인 데이터를 마스킹하고 클라이언트에 반환되는 응답에서 복원합니다.",
+      "security-complete": "프롬프트 인젝션 차단과 함께 요청 및 응답의 개인 데이터를 삭제합니다."
     }
   },
   "connectClient": {
@@ -3730,6 +3735,21 @@
       "modelDescription": "Routerly이 선택할 수 있게 합니다. 모든 모델 ID",
       "modelsLink": "모델",
       "worksToo": "페이지도 작동합니다."
+    },
+    "examples": {
+      "title": "코드 예제",
+      "description": "언어에 바로 붙여넣을 수 있는 코드입니다. 엔드포인트와 모델이 채워져 있습니다. Router에서 발급받은 token으로 교체하세요.",
+      "router": "Router",
+      "noRouter": "선택된 Router가 없습니다",
+      "language": "언어",
+      "variant": "호출 유형",
+      "variants": {
+        "simple": "간단 호출",
+        "streaming": "스트리밍",
+        "tools": "도구"
+      },
+      "tokenLink": "{{name}}의 token을 생성하거나 확인하세요",
+      "routersLink": "token을 생성할 Router를 선택하세요"
     }
   },
   "callConfig": {
@@ -3740,8 +3760,8 @@
     "fromProfile": "프로필에서",
     "mediumFromTokens": "중간부터 (입력 토큰 수)",
     "highFromTokens": "높음부터 (입력 토큰 수)",
-    "thresholdsHint": "추정 입력 토큰 수가 중간 임계값 미만이면 복잡성은 낮음이며, 고임계값부터는 높음입니다. 비워두면 기본값(2000 및 16000)이 사용됩니다.",
-    "hardCapWarning": "최대 출력 토큰 수는 엄격한 상한입니다: 상한보다 긴 응답은 잘립니다 (finish_reason length / stop_reason max_tokens). Anthropic에서는 thinking도 제한합니다.",
+    "thresholdsHint": "중간 미만: 낮음. 높음 이상: 높음. 출력 토큰은 더 높은 수준이 우선합니다. 비움 = 기본값 (2000 및 16000).",
+    "hardCapWarning": "하드 제한: 더 긴 응답은 잘립니다.",
     "invalidMax": "최대 출력 토큰 수는 {{min}}와 {{max}} 사이의 정수여야 합니다.",
     "invalidThresholds": "중간 임계값은 고임계값보다 낮아야 합니다.",
     "tier": {
@@ -3800,7 +3820,10 @@
         "timeout": "너무 느림",
         "skipped": "건너뜀"
       },
-      "attempts": "시도한 모델"
+      "attempts": "시도한 모델",
+      "inactive": {
+        "no_policy": "호출 구성이 켜져 있지만 활성화된 정책이 없습니다: 요청이 수정되지 않았습니다."
+      }
     },
     "editProfile": "프로필 편집",
     "error": {
@@ -3813,11 +3836,8 @@
       "invalid_policy_fallback": "예비 모델은 서로 및 메인 모델과 달라야 합니다."
     },
     "intro": {
-      "what": "호출 구성은 선택된 모델을 어떻게 호출할지 결정합니다: 요청의 추정 크기에 따라 추론 노력, 최대 출력 토큰 수 및 출력 상세도를 설정합니다.",
-      "notPolicy": "이것은 라우팅 정책이 아닙니다(정책은 어떤 모델이 응답할지 선택합니다) 또한 자동으로 동작하지 않습니다: 활성화하고 아래에서 최소 한 가지 설정을 입력해야 동작합니다. 기본적으로 꺼져 있습니다.",
-      "when": "짧은 요청은 저렴하고 빠르게 유지하고, 길거나 도구를 사용하는 요청에는 더 많은 여유를 주려면 사용하세요."
+      "what": "선택된 모델을 어떻게 호출할지 결정합니다: 추론 노력, 최대 출력 토큰 수, 출력 상세도를 요청에 따라 정합니다."
     },
-    "howTier": "각 요청은 추정 입력 토큰 수에 따라 티어에 배치됩니다: 낮음은 {{mediumFromTokens}} 미만, 중간은 {{mediumFromTokens}} 이상(또는 도구가 있는 모든 요청), 높음은 {{highFromTokens}} 이상. 해당 티어의 설정이 호출에 적용됩니다.",
     "tierRange": {},
     "preview": {
       "title": "미리보기",
@@ -3833,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}}가 고급 모드이지만 적용된 설정이 없어 제안할 것이 없고 수준만 선택합니다.",
-      "values_single_cap": "{{policy}}가 고급 모드이지만 출력 한도의 시작과 끝이 동일({{value}})하여 모델이 변경할 수 없습니다."
+      "values_single_cap": "{{policy}}가 고급 모드이지만 출력 한도의 시작과 끝이 동일({{value}})하여 모델이 변경할 수 없습니다.",
+      "no_policy_enabled": "활성화된 정책이 없습니다: 요청이 수정되지 않습니다."
     },
     "evidence": "작동을 확인하려면 사용량에서 호출을 열어보세요: 호출 세부 정보에 티어, 출처(라우터 또는 프로필) 및 적용되거나 건너뛴 설정이 표시되며, 트레이스 항목 \"router:call-config\"는 티어가 어떻게 결정되었는지 보여줍니다.",
     "evidenceLink": "이 라우터의 호출을 사용량에서 열기",
     "policies": {
       "title": "복잡도를 결정하는 정책",
-      "intro": "라우팅 정책과 마찬가지로, 이들은 정렬된 목록을 형성합니다: 첫 번째가 가장 큰 비중을 차지하고 마지막이 가장 적게 차지합니다. 활성화된 정책은 모두 병렬로 실행된 다음, 응답은 라우팅이 사용하는 동일한 가중 점수 방식으로 결합됩니다.",
+      "intro": "첫 번째 정책의 비중이 가장 큽니다. 활성화된 정책은 병렬로 실행됩니다.",
       "type": {
         "tokens": "입력 토큰",
         "llm": "AI 평가",
         "decision": "결정 모델"
       },
       "hint": {
-        "tokens": "기계적: 추정된 입력 토큰을 아래 두 임계값과 비교합니다. 즉시, 무료로 항상 사용 가능하며 안전한 기본값입니다.",
-        "llm": "AI 모델이 요청을 읽고 복잡도를 추정합니다. 요청당 한 번의 호출 비용이 들므로 빠르고 저렴한 모델을 선택하세요; 실패에 대비해 예비 모델을 추가하세요.",
-        "decision": "결정 모델(채팅 모델 아님)은 요청을 분류합니다. 채팅 모델보다 저렴하고 빠릅니다."
+        "tokens": "입력 토큰 수를 임계값과 비교합니다. 무료이며 항상 사용 가능합니다.",
+        "llm": "AI 모델이 복잡도를 추정합니다: 요청당 호출 1회 추가.",
+        "decision": "결정 모델이 요청을 분류합니다: 더 빠르고 저렴합니다."
       },
       "timeout": "최대 대기 시간(ms)",
-      "combine": "실패하거나 응답이 너무 늦은 정책은 제외됩니다: 요청이 실패하지 않으며, 사용 가능한 답변이 없으면 입력 토큰 티어가 사용됩니다.",
       "mode": "고급 모드: 모델이 값을 제안합니다",
       "modeHint": {
         "tier": "해제: 모델은 수준만 선택하며, 적용되는 설정은 아래에서 켜진 항목들입니다.",
@@ -3859,18 +3879,19 @@
       },
       "modeRange": "최대 출력 토큰 수는 {{min}}과 {{max}} 사이여야 합니다.",
       "models": "모델(메인 및 예비)",
-      "timeoutHint": "이 규칙이 대기할 수 있는 전체 시간입니다. 메인 모델과 예비 모델이 공유합니다."
+      "timeoutHint": "이 규칙이 대기할 수 있는 전체 시간입니다. 메인 모델과 예비 모델이 공유합니다.",
+      "model": "모델",
+      "reserves": "예비 모델"
     },
     "mediumFromOutputTokens": "중간부터 (요청된 출력 토큰 수)",
     "highFromOutputTokens": "높음부터 (요청된 출력 토큰 수)",
     "outputThresholdUnused": "사용 안 함",
     "outputThresholdsHint": "선택사항입니다. 클라이언트가 요청한 출력 토큰 수(최대 토큰)를 계산합니다: 입력과 출력 중 높은 쪽의 티어가 적용됩니다. 비워두면 입력 토큰만 계산됩니다.",
-    "howTierOutput": "클라이언트가 요청한 출력 토큰도 계산됩니다 ({{rules}} 출력 토큰). 두 티어 중 더 높은 것이 사용됩니다.",
     "valuesCombined": "정책들로부터 결합된 값",
     "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다.",
     "apply": {
       "title": "적용할 항목",
-      "intro": "라우터가 각 호출에 적용할 설정을 선택하세요. 규칙이 결정한 수준(낮음·중간·높음)이 값을 선택하며, 비활성화된 설정은 건드리지 않습니다.",
+      "intro": "router가 호출마다 설정할 항목을 선택하세요. 나머지는 그대로 유지됩니다.",
       "setting": "{{setting}} 적용",
       "override": "클라이언트가 보낸 값을 대체합니다.",
       "hint": {
@@ -3884,6 +3905,11 @@
       },
       "custom": "이 구성은 이전 버전에서 설정된 레벨별 값을 사용합니다: {{list}}. 대시보드에서 저장하면 자동으로 적용됩니다.",
       "makeAuto": "자동으로 만들기"
+    },
+    "advanced": {
+      "thresholds": "토큰 임계값",
+      "output": "출력 토큰 제한",
+      "client": "클라이언트가 이미 보낸 값"
     }
   },
   "privacy": {
@@ -4172,5 +4198,12 @@
       "saveFailed": "지출 그룹 저장 실패",
       "deleteFailed": "지출 그룹 삭제 실패"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "카탈로그에는 검증된 모델만 표시됩니다. 실제 호출에 응답이 있었고, 모델 유형이 확인되었으며, 가격이 제공업체의 공식 가격표로 검토되었습니다. 마지막 검증: {{date}}.",
+    "noVerified": "카탈로그에 {{provider}}의 검증된 모델이 아직 없어 제안할 모델이 없습니다. 제공업체가 직접 제공하는 목록에서 모델을 추가하세요.",
+    "noneVerified": "이 카탈로그에는 검증된 모델이 없어 제안되는 모델이 없습니다. 그래도 제공업체가 직접 제공하는 목록에서 모델을 추가할 수 있습니다.",
+    "propose": "모델 제안",
+    "syncNotVerified": "카탈로그 모델 {{count}}개가 검증되지 않아 제안되지 않았습니다."
   }
 }

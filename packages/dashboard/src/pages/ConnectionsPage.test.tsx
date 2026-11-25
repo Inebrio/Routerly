@@ -18,9 +18,7 @@ vi.mock('../api', () => ({
   setModelsEnabled: vi.fn(),
   runModelConformance: vi.fn(),
   testModels: vi.fn(),
-  testConnectionModels: vi.fn(),
   importCatalogModels: vi.fn(),
-  getConnectionModels: vi.fn(),
   getConnectionCatalog: vi.fn(),
 }));
 
@@ -44,7 +42,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 
 import { ConnectionsPage } from './ConnectionsPage';
 import { ConnectionDetailPage } from './ConnectionDetailPage';
-import { getConnectionModels, getConnectionCatalog, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModels, getModelUsages, runModelConformance } from '../api';
+import { getConnectionCatalog, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModels, getModelUsages, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -84,11 +82,10 @@ const renderDetail = (id = 'c1') => render(
 beforeEach(() => {
   mockDeleteModel.mockImplementation(async (ids: unknown) => ({ deleted: ids, detached: [] }));
   mockGetModelUsages.mockResolvedValue([]);
-  vi.mocked(getConnectionModels as () => Promise<unknown>).mockResolvedValue({ models: [], source: 'upstream' });
   vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([]);
   mockGetConnections.mockResolvedValue([]);
   mockGetModels.mockResolvedValue([]);
-  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }] }, custom: { endpoint: '', models: [] } });
+  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a', verified: { at: '2026-11-24', how: ['call', 'type', 'price'] } }] }, custom: { endpoint: '', models: [] } });
   mockGetHealth.mockResolvedValue({ providers: [] });
   mockGetUsage.mockResolvedValue({ byModel: {} });
   mockDeleteConnection.mockResolvedValue(undefined);
@@ -279,8 +276,6 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
   });
 
   it('every action is visible; edit/add/import go to dedicated pages with the way back', async () => {
-    // A provider whose list cannot be read keeps the catalog import as the way in.
-    vi.mocked(getConnectionModels as () => Promise<unknown>).mockRejectedValue(Object.assign(new Error('no list'), { code: 'connection_listing_unsupported' }));
     renderDetail();
     await screen.findByText('gpt-a');
     expect(screen.getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe('/dashboard/connections/c1/edit');
@@ -294,49 +289,30 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     expect(screen.getByRole('link', { name: /Back to Connections/ }).getAttribute('href')).toBe('/dashboard/connections');
   });
 
-  it('lists what the provider offers beside the added models: unusable kinds without Add or Test, catalog ones with Add', async () => {
-    vi.mocked(getConnectionModels as () => Promise<unknown>).mockResolvedValue({ source: 'upstream', models: [
-      { id: 'gpt-a', kind: 'unknown', inCatalog: true, configured: true, instanceId: 'gpt-a' },
-      { id: 'gpt-fresh', kind: 'unknown', inCatalog: true, configured: false },
-      { id: 'gpt-realtime-2', kind: 'realtime', inCatalog: true, configured: false },
-      { id: 'weird-model', kind: 'unknown', inCatalog: false, configured: false },
-    ] });
-    vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([
-      { id: 'gpt-fresh', pricing: { inputPer1kTokens: 0.003, outputPer1kTokens: 0.015 }, contextWindow: 200000, present: false },
-    ]);
+  it('catalog with no verified model for the provider: no import, the notice says so and points to Add model (ROUT-870)', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }, { id: 'gpt-b', verified: { at: '2026-11-24', how: ['call', 'type'] } }] } });
     renderDetail();
-    await screen.findByText('gpt-fresh');
-    expect(screen.getAllByText('Offered, not added').length).toBe(3 - 1); // fresh + weird; realtime is "not usable"
-    expect(screen.getByRole('button', { name: 'Add gpt-fresh' })).not.toBeNull();
-    expect(screen.getByText('$15')).not.toBeNull(); // price from the catalog entry, per million
-    expect(screen.getByRole('link', { name: 'Add from the form weird-model' }).getAttribute('href')).toBe('/dashboard/models/new?connection=c1&modelId=weird-model&from=connection');
-    expect(screen.queryByRole('button', { name: 'Test gpt-realtime-2' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Add gpt-realtime-2' })).toBeNull();
-    expect(screen.getByText('Not usable by routers: Realtime')).not.toBeNull();
+    const note = await screen.findByRole('note');
+    await waitFor(() => expect(note.textContent).toMatch(/no verified models for (OpenAI|openai)/));
+    expect(note.textContent).toContain('Add model');
     expect(screen.queryByRole('link', { name: /Import from the catalog/ })).toBeNull();
   });
 
-  it('bulk bar offers Add only when a selected offered row can be added from the catalog', async () => {
-    vi.mocked(getConnectionModels as () => Promise<unknown>).mockResolvedValue({ source: 'upstream', models: [
-      { id: 'gpt-fresh', kind: 'chat', inCatalog: true, configured: false },
-      { id: 'gpt-realtime-2', kind: 'realtime', inCatalog: true, configured: false },
-      { id: 'weird-model', kind: 'unknown', inCatalog: false, configured: false },
-    ] });
-    vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([]);
+  it('verified catalog: the notice gives the date of the last verification (ROUT-870)', async () => {
     renderDetail();
-    await screen.findByText('gpt-fresh');
-    await userEvent.click(screen.getByLabelText('Select gpt-realtime-2'));
-    await userEvent.click(screen.getByLabelText('Select weird-model'));
-    expect(within(screen.getByRole('toolbar')).queryByRole('button', { name: 'Add' })).toBeNull();
-    await userEvent.click(screen.getByLabelText('Select gpt-fresh'));
-    expect(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Add' })).not.toBeNull();
+    const note = await screen.findByRole('note');
+    await waitFor(() => expect(note.textContent).toContain('lists only verified models'));
+    expect(note.textContent).not.toContain('—');
   });
 
-  it('shows why the provider list is missing, never as "nothing offered"', async () => {
-    vi.mocked(getConnectionModels as () => Promise<unknown>).mockRejectedValue(new Error('The upstream rejected the connection\'s key (HTTP 401)'));
+
+  it('shows only the models already in Routerly: no provider list, no refresh button, no offered rows', async () => {
     renderDetail();
     await screen.findByText('gpt-a');
-    await waitFor(() => expect(screen.getByText(/model list is not available: The upstream rejected/)).not.toBeNull());
+    expect(screen.queryByRole('button', { name: /Refresh the provider/i })).toBeNull();
+    expect(screen.queryByText('Offered, not added')).toBeNull();
+    expect(screen.queryByText(/model list is not available/)).toBeNull();
+    expect(screen.getByRole('link', { name: /Import from the catalog/ })).not.toBeNull();
   });
 
   it('toggles and removes a model from its row', async () => {
@@ -392,6 +368,13 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     await userEvent.click(await screen.findByRole('button', { name: /Sync/ }));
     await waitFor(() => expect(mockSyncConnection).toHaveBeenCalledWith('c1'));
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeNull());
+  });
+
+  it('the sync result says how many catalog models are not verified and were not proposed (ROUT-870)', async () => {
+    mockSyncConnection.mockResolvedValue({ catalogAvailable: true, added: [], unavailable: [], restored: [], skipped: [], notVerified: 7 });
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: /Sync/ }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('7 catalog models are not verified and were not proposed.'));
   });
 
   it('Sync disabled when catalog sync is off', async () => {

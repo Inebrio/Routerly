@@ -53,6 +53,20 @@ export async function rewriteText(ctx: ProxyContext, cfg: RewriteConfig, text: s
   const skip = textSkipReason(text, ctx.request)
   if (skip) return { ok: false, reason: skip, skipped: true }
   if (text.length > (cfg.maxInputChars ?? REWRITE_DEFAULTS.maxInputChars)) return { ok: false, reason: 'input-too-long', skipped: true }
+  // Same fallback logic as every model function (ROUT-865): main model first, then the reserves in order.
+  const ids = [cfg.modelId, ...(cfg.fallbackModelIds ?? [])].filter((id): id is string => !!id)
+  let out: Outcome = { ok: false, reason: 'backend-unavailable', skipped: false }
+  for (const id of ids) {
+    out = await rewriteWith(ctx, { ...cfg, modelId: id }, text, signal)
+    // Only a failure of the model itself (or its price) moves on to the next one; a bad result is the text's problem, not the model's.
+    if (out.ok || signal?.aborted || !MODEL_FAILURES.has(out.reason)) return out
+  }
+  return out
+}
+
+const MODEL_FAILURES = new Set<string>(['backend-unavailable', 'backend-error', 'timeout', 'empty-result', 'cost-cap'])
+
+async function rewriteWith(ctx: ProxyContext, cfg: RewriteConfig, text: string, signal?: AbortSignal): Promise<Outcome> {
   const backend = backendFactory.make(cfg, ctx)
   if (!backend) {
     trace(ctx, cfg, 'fallback', { reason: 'backend-unavailable' })

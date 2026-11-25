@@ -1007,7 +1007,7 @@ export function SettingsIntegrationsTab() {
 const DEFAULT_REPO_URL = 'https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/';
 
 export function SettingsCatalogTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { can } = useAuth();
   const canWrite = can('settings:write');
   const canRead = can('settings:read');
@@ -1266,6 +1266,13 @@ export function SettingsCatalogTab() {
                       <Trash2 size={14} />
                     </button>
                   </div>
+                </div>
+              )}
+              {editIdx !== idx && st?.totalModels !== undefined && (
+                <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  {st.verifiedAt
+                    ? t('settings.catalog.verifiedOf', { verified: st.verifiedModels, total: st.totalModels, date: new Date(st.verifiedAt).toLocaleDateString(i18n.language, { timeZone: 'UTC' }) })
+                    : t('settings.catalog.verifiedNone', { total: st.totalModels })}
                 </div>
               )}
             </div>

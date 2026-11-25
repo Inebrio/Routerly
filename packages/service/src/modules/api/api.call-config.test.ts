@@ -42,6 +42,7 @@ beforeEach(() => { mockReadConfig.mockImplementation(async () => []) })
 
 const CONFIG = {
   enabled: true,
+  policies: [{ type: 'tokens', enabled: true }],
   clientValues: { effort: 'override' },
   tiers: { low: { effort: 'low', maxOutputTokens: 256, verbosity: 'low' }, high: { effort: 'high', maxOutputTokens: 4096 } },
   thresholds: { mediumFromTokens: 1000, highFromTokens: 8000 },
@@ -98,6 +99,17 @@ describe('POST /api/routers — callConfig', () => {
     expect(res.statusCode).toBe(400)
     expect(res.json().error).toBe('invalid_call_config')
     expect(res.json().fields[0]).toEqual({ path: 'tiers.low.maxOutputTokens', message: expect.any(String) })
+  })
+
+  it('enabled without the policies key: 400 invalid_call_config on policies; [] and a disabled config are accepted (ROUT-306)', async () => {
+    const { policies: _p, ...noPolicies } = CONFIG
+    const bad = await call('POST', '/api/routers', authWith('router:write'), { name: 'X', callConfig: noPolicies })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json().error).toBe('invalid_call_config')
+    expect(bad.json().fields[0]).toMatchObject({ path: 'policies', message: expect.stringContaining('no default policy any more') })
+    for (const callConfig of [{ ...noPolicies, policies: [] }, { ...noPolicies, enabled: false }]) {
+      expect((await call('POST', '/api/routers', authWith('router:write'), { name: 'X', callConfig })).statusCode).toBe(201)
+    }
   })
 
   it('returns 403 without router:write', async () => {

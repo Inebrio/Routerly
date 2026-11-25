@@ -216,6 +216,47 @@ describe('rewrite processor, non streaming', () => {
   })
 })
 
+describe('rewrite processor, fallback models (ROUT-867)', () => {
+  const TEXT = 'The server replied on 12/03/2026, and Maria Rossi said it will not restart. Details are at https://example.com/a.'
+  const tried: string[] = []
+  const make = (fail: Record<string, 'throw' | 'empty'>) => {
+    tried.length = 0
+    backendFactory.make = (c) => ({
+      id: 'llm', modelId: c.modelId!, estimateCostUsd: async () => 0,
+      rewrite: async () => {
+        tried.push(c.modelId!)
+        if (fail[c.modelId!] === 'throw') throw new RewriteBackendError('timeout')
+        return { text: fail[c.modelId!] === 'empty' ? '' : REWRITTEN, model: c.modelId!, inputTokens: 1, outputTokens: 1, costUsd: 0, durationMs: 1 }
+      },
+    })
+  }
+
+  it('tries the reserves in order when the model fails, and stops at the first that answers', async () => {
+    make({ a: 'throw', b: 'empty' })
+    const { ctx, traces } = ctxOf({ kind: 'json', body: json(TEXT) }, cfg({ modelId: 'a', fallbackModelIds: ['b', 'c', 'd'] }))
+    await run(ctx)
+    expect(tried).toEqual(['a', 'b', 'c'])
+    expect((ctx.result!.body as any).choices[0].message.content).toBe(REWRITTEN)
+    expect(traces.at(-1)).toMatchObject({ message: 'rewrite:applied', details: { modelId: 'c' } })
+  })
+
+  it('delivers the original when every model fails, and does not try another on a bad result', async () => {
+    make({ a: 'throw', b: 'throw' })
+    let r = ctxOf({ kind: 'json', body: json(TEXT) }, cfg({ modelId: 'a', fallbackModelIds: ['b'] }))
+    await run(r.ctx)
+    expect(tried).toEqual(['a', 'b'])
+    expect((r.ctx.result!.body as any).choices[0].message.content).toBe(TEXT)
+    expect(r.traces.at(-1)).toMatchObject({ message: 'rewrite:fallback', details: { reason: 'timeout', modelId: 'b' } })
+    make({})
+    const orig = backendFactory.make
+    backendFactory.make = (c, x) => { const b = orig(c, x)!; return { ...b, rewrite: async (i) => ({ ...(await b.rewrite(i)), text: 'Different text without the protected values.' }) } }
+    r = ctxOf({ kind: 'json', body: json(TEXT) }, cfg({ modelId: 'a', fallbackModelIds: ['b'] }))
+    await run(r.ctx)
+    expect(tried).toEqual(['a'])
+    expect(r.traces.at(-1)!.details.reason).toBe('protected-values-lost')
+  })
+})
+
 describe('rewrite processor, streaming', () => {
   const PARTS = ['The server answered on 12/03/2026 and ', 'Maria Rossi said it will not restart. ', 'See https://example.com/a for details.']
 

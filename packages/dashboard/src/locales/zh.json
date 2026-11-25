@@ -502,7 +502,14 @@
         "outputPerMillion": "每百万输出价格"
       },
       "noChange": "与上一步相比无变化",
-      "changesFromPrevious": "与上一步相比的变化"
+      "changesFromPrevious": "与上一步相比的变化",
+      "decisionBy": "由决策模型 {{model}} 排序，置信度 {{confidence}}%，耗时 {{ms}} ms",
+      "decisionDefault": "已应用默认算法：{{reason}}",
+      "decisionReason": {
+        "unavailable": "决策模型未返回答案（{{message}}）",
+        "uncertain": "决策模型不够确定（置信度 {{confidence}}%）",
+        "skipped": "未询问决策模型（{{message}}）"
+      }
     },
     "rankingAlgorithm": {
       "title": "排名算法",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "策略评分的加权平均，最高分优先。",
           "orchestratorDescription": "策略质量分的加权平均对候选路由器进行排序。"
+        },
+        "decision-model": {
+          "label": "决策模型",
+          "description": "决策模型会接收请求和所有策略的结果，并对每个候选项进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。",
+          "orchestratorDescription": "决策模型会接收请求以及每个候选 Router 的信号（健康状况、速率、公平性、性能、预算），并对它们进行排序。如果它无法给出答案或不够确定，则改用默认算法进行排序。"
         }
       },
-      "fromProfileHint": "显示来自分配的路由配置文件。请在配置文件页面更改。"
+      "fromProfileHint": "显示来自分配的路由配置文件。请在配置文件页面更改。",
+      "decisionModels": "决策模型与保留项",
+      "minConfidence": "最低置信度",
+      "minConfidenceHint": "决策模型的平均置信度低于此值时，由默认算法对候选项排序。默认值：{{value}}%。",
+      "noDecisionModel": "没有可用的决策模型。请在“模型”中添加一个。"
     },
     "clear": "清除",
     "sortable": {
@@ -1328,7 +1344,9 @@
       "checking": "检查中...",
       "add": "添加",
       "removeConfirm": "删除存储库\"{{url}}\"？",
-      "channelDefault": "仓库默认"
+      "channelDefault": "仓库默认",
+      "verifiedOf": "{{total}} 个模型中已验证 {{verified}} 个。最近验证：{{date}}。",
+      "verifiedNone": "{{total}} 个模型中已验证 0 个：不推荐任何模型。"
     },
     "about": {
       "headings": {
@@ -2103,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2289,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "刷新提供方列表",
-        "failed": "提供方模型列表不可用：{{reason}}。因此无法验证其在提供方处的存在。",
-        "unsupported": "该提供方没有 Routerly 可读取的模型列表：无法验证其在提供方处的存在。",
-        "syncSkipped": "无法读取提供方列表（{{reason}}）：未做任何更改。"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2441,6 @@
         "modelPreset": "模型预设",
         "customModelOption": "- 自定义模型名称 -",
         "customModelPlaceholder": "例如my-fine-tuned-model",
-        "upstreamLoading": "正在加载此连接模型…",
-        "upstreamSelectPlaceholder": "选择连接模型",
-        "upstreamRegistered": "已注册",
-        "upstreamEmpty": "上游未列出任何模型：请输入模型名称。",
-        "upstreamError": "无法列出此连接的模型：{{message}}",
-        "upstreamRetry": "重试",
         "upstreamPriceNote": "没有公布价格的模型（如别名）可以注册为价格0：则不会跟踪其成本。"
       },
       "connection": {
@@ -2682,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "已提供，但未添加",
-        "usedBy": "使用者：{{routers}}"
+        "usedBy": "使用者：{{routers}}",
+        "byTest": "由测试检出"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2728,6 @@
         "responses_only": "仅 Responses API"
       },
       "unusable": "路由器无法使用：{{kind}}",
-      "unusableBadge": "不可用",
-      "offeredNote": "在目录中",
-      "notInCatalog": "不在目录中：需填写价格",
-      "addFromForm": "从表单添加",
       "columns": {
         "kind": "类型",
         "lastTest": "上次测试",
@@ -2762,10 +2758,8 @@
         "verifyDone": "一致性检查完成：{{ok}} 成功，{{failed}} 失败。",
         "verifyNone": "一致性检查仅对 Chat 模型运行：未选择任何模型。",
         "removeConfirm": "移除所选的 {{count}} 个模型？使用它们的路由器将失去对这些模型的访问。",
-        "add": "添加",
-        "addDone": "已添加 {{added}}，已跳过 {{skipped}}。",
-        "addFailed": "添加模型失败",
-        "formOnly": "不在目录中的模型通过表单添加"
+        "testMarked": "测试已停用：{{count}}。",
+        "testEndpoint": "{{connection}} 的所有模型都返回 404：请检查连接的 endpoint。"
       },
       "remove": {
         "inUseOne": "模型 \"{{id}}\" 正在此处使用。是否也从这些位置移除并删除?",
@@ -3582,7 +3576,8 @@
       "summary": {
         "routing": "已激活的策略：{{n}} · {{selector}}",
         "optimizer": "已启用的步骤：{{n}}",
-        "security": "防护措施：{{rules}} · PII 策略：{{pii}}"
+        "security": "防护措施：{{rules}} · PII 策略：{{pii}}",
+        "injection": "注入检测:已开启"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3589,11 @@
       "optimizer-balanced": "平衡",
       "optimizer-aggressive": "激进",
       "balanced": "平衡",
-      "offline": "离线"
+      "offline": "离线",
+      "security-injection": "注入防护",
+      "security-pii": "PII 脱敏",
+      "security-pii-reversible": "PII 掩码(可还原)",
+      "security-complete": "全面防护"
     },
     "form": {
       "backToProfiles": "返回配置文件",
@@ -3655,6 +3654,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "拦截传入请求中的提示注入攻击。不会更改请求或响应的内容。",
+      "security-pii": "将请求和响应中的电子邮件、电话号码、银行卡号、SSN 和 IBAN 替换为占位符。",
+      "security-pii-reversible": "对请求中的个人数据进行掩码,并在返回给客户端的回答中还原。",
+      "security-complete": "拦截提示注入,并对请求和响应中的个人数据进行脱敏。"
     }
   },
   "connectClient": {
@@ -3730,6 +3735,21 @@
       "modelDescription": "让Routerly选择。任何来自的模型ID",
       "modelsLink": "模型",
       "worksToo": "页面也有效。"
+    },
+    "examples": {
+      "title": "代码示例",
+      "description": "为你的语言准备的可粘贴代码。端点和模型已填写；请将 token 替换为来自你的 Router 的一个。",
+      "router": "Router",
+      "noRouter": "未选择 Router",
+      "language": "语言",
+      "variant": "调用类型",
+      "variants": {
+        "simple": "简单调用",
+        "streaming": "流式",
+        "tools": "工具"
+      },
+      "tokenLink": "创建或查看 {{name}} 的 tokens",
+      "routersLink": "选择一个 Router 来创建其 token"
     }
   },
   "callConfig": {
@@ -3740,8 +3760,8 @@
     "fromProfile": "来自配置文件",
     "mediumFromTokens": "中 起始于（输入令牌）",
     "highFromTokens": "高 起始于（输入令牌）",
-    "thresholdsHint": "估算的输入令牌数低于中阈值为低复杂性；达到高阈值则为高复杂性。留空以使用默认值（2000 和 16000）。",
-    "hardCapWarning": "最大输出令牌数是硬限制：超过限制的响应会被截断 (finish_reason length / stop_reason max_tokens)。在 Anthropic 上它也限制 thinking。",
+    "thresholdsHint": "低于中：低。从高起：高。对于输出令牌，取较高级别。留空 = 默认值（2000 和 16000）。",
+    "hardCapWarning": "硬性限制：更长的回答会被截断。",
     "invalidMax": "最大输出令牌数必须是介于 {{min}} 与 {{max}} 之间的整数。",
     "invalidThresholds": "中阈值必须低于高阈值。",
     "tier": {
@@ -3800,7 +3820,10 @@
         "timeout": "超时",
         "skipped": "已跳过"
       },
-      "attempts": "已尝试的模型"
+      "attempts": "已尝试的模型",
+      "inactive": {
+        "no_policy": "调用配置已开启，但没有启用的策略：请求未被修改。"
+      }
     },
     "editProfile": "编辑配置文件",
     "error": {
@@ -3813,11 +3836,8 @@
       "invalid_policy_fallback": "备份模型必须彼此不同，且与主模型不同。"
     },
     "intro": {
-      "what": "调用配置决定如何调用所选模型：根据每个请求的估算大小决定推理努力、最大输出令牌数和详尽程度。",
-      "notPolicy": "它不是路由策略（策略决定哪个模型回答），也不是自动的：在您启用并至少填写下面的一项设置之前，它不会起作用。默认关闭。",
-      "when": "用于让短请求保持低成本和快速，并为长请求或使用工具的请求提供更多空间。"
+      "what": "决定如何调用所选模型：推理努力、最大输出令牌数和详尽程度，取决于请求。"
     },
-    "howTier": "每个请求根据估算的输入令牌数被分配到一个层级：低：低于 {{mediumFromTokens}}；中：从 {{mediumFromTokens}} 起（或任何带工具的请求）；高：从 {{highFromTokens}} 起。调用时应用该层级的设置。",
     "tierRange": {},
     "preview": {
       "title": "预览",
@@ -3833,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} 处于高级模式，但没有应用任何设置：它无法提出具体值，只会选择等级。",
-      "values_single_cap": "{{policy}} 处于高级模式，但输出上限的起始值与结束值相同（{{value}}）：模型无法修改它。"
+      "values_single_cap": "{{policy}} 处于高级模式，但输出上限的起始值与结束值相同（{{value}}）：模型无法修改它。",
+      "no_policy_enabled": "没有启用的策略：请求不会被修改。"
     },
     "evidence": "要查看其是否生效，请在 使用 中打开调用：调用详情显示层级、来源（路由器或配置文件）以及已应用或跳过的设置，且跟踪条目 \"router:call-config\" 显示层级是如何决定的。",
     "evidenceLink": "在 使用 中打开此路由器的调用",
     "policies": {
       "title": "决定复杂性的策略",
-      "intro": "与路由策略类似，这些组成一个有序列表：第一个权重最大，最后一个权重最小。所有启用的策略并行运行，然后它们的答案按路由使用的相同加权评分进行合并。",
+      "intro": "第一个权重最大。已启用的策略并行运行。",
       "type": {
         "tokens": "输入令牌",
         "llm": "AI 评估",
         "decision": "决策模型"
       },
       "hint": {
-        "tokens": "机械式：根据下方的两个阈值统计估计的输入令牌数。即时、免费且始终可用，作为安全基础。",
-        "llm": "由 AI 模型读取请求并评估其复杂度。每次请求消耗一次调用，因此请选择快速且廉价的模型；并添加备份以防失败。",
-        "decision": "决策模型（非对话模型）对请求进行分类。比对话模型更便宜且更快。"
+        "tokens": "将输入令牌与阈值比较。免费且始终可用。",
+        "llm": "由 AI 模型估计复杂度：每个请求多一次调用。",
+        "decision": "由决策模型对请求分类：更快、更便宜。"
       },
       "timeout": "最多等待（毫秒）",
-      "combine": "失败或响应过慢的策略将被忽略：请求不会因此失败，若无可用答案则使用基于输入令牌的层级。",
       "mode": "高级模式：模型提议数值",
       "modeHint": {
         "tier": "关闭：模型仅选择等级，实际应用的设置为下方启用的那些。",
@@ -3859,18 +3879,19 @@
       },
       "modeRange": "最大输出令牌数在 {{min}} 到 {{max}} 之间。",
       "models": "模型（主模型与备份）",
-      "timeoutHint": "此规则允许的总等待时间。主模型与备份共享该时间。"
+      "timeoutHint": "此规则允许的总等待时间。主模型与备份共享该时间。",
+      "model": "模型",
+      "reserves": "备用模型"
     },
     "mediumFromOutputTokens": "中 起始于（请求的输出令牌数）",
     "highFromOutputTokens": "高 起始于（请求的输出令牌数）",
     "outputThresholdUnused": "未使用",
     "outputThresholdsHint": "可选。它们统计客户端请求的输出令牌数（最大令牌数）：输入与输出中较高的层级生效。留空则仅计输入令牌。",
-    "howTierOutput": "客户端请求的输出令牌也会计入（{{rules}} 输出令牌）。使用两者中较高的层级。",
     "valuesCombined": "由策略合并的数值",
     "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。",
     "apply": {
       "title": "要应用的设置",
-      "intro": "选择 Router 在每次调用时设置的内容。规则决定的等级（低、中或高）会选择具体数值；未启用的设置将保持不变。",
+      "intro": "选择 router 在每次调用时设置的内容；其余保持不变。",
       "setting": "应用 {{setting}}",
       "override": "替换客户端发送的值",
       "hint": {
@@ -3884,6 +3905,11 @@
       },
       "custom": "此配置使用在此版本之前设置的逐级值：{{list}}。从仪表板保存后将使其自动化。",
       "makeAuto": "设为自动"
+    },
+    "advanced": {
+      "thresholds": "令牌阈值",
+      "output": "输出令牌上限",
+      "client": "客户端已发送的值"
     }
   },
   "privacy": {
@@ -4172,5 +4198,12 @@
       "saveFailed": "保存消费组失败",
       "deleteFailed": "删除消费组失败"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "目录仅列出已验证的模型：真实调用已获得响应，模型类型已确认，价格已对照提供商官方价目表核实。最近验证：{{date}}。",
+    "noVerified": "目录中尚无 {{provider}} 的已验证模型，因此不推荐任何模型。请从提供商自己提供的列表中添加模型。",
+    "noneVerified": "此目录没有已验证的模型：不推荐任何模型。仍可从提供商自己提供的列表中添加模型。",
+    "propose": "推荐模型",
+    "syncNotVerified": "目录中有 {{count}} 个模型未经验证，未被推荐。"
   }
 }

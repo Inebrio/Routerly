@@ -51,11 +51,48 @@ To get a deterministic primary model, add a policy that discriminates: [`model-p
 
 The ranking algorithm decides how the policy results become the order in
 which models are tried. It is a setting on the Router and on routing
-profiles, stored as `rankingAlgorithm`. One value exists today:
+profiles, stored as `rankingAlgorithm`. Two values exist:
 
 | Id | Behaviour |
 |----|-----------|
 | `default` | Weighted mean of the policy scores (a policy that gives every model the same score abstains), then the profile's selector picks the order. |
+| `decision-model` | A [decision model](decision-providers.md) is the arbiter: it receives the request, the policies in order of weight and the result of every policy for every candidate, and says for every pair of candidates which one should serve the request. A candidate's score is its mean probability of winning its pairs; the profile's selector turns those scores into the full order. |
+
+`decision-model` reads its settings from `rankingDecision`
+(`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`): the decision model,
+the reserves tried in order when it fails or is too slow, the time budget of the
+whole decision (default 8000 ms) and the minimum mean confidence over the pair
+questions (0..1, default 0.5) below which the answer counts as too uncertain and
+the default algorithm ranks. The default is calibrated on `jev-latest`: 0.69-0.97
+when the policies tell the candidates apart, 0.10-0.26 when the candidates look
+the same. Raise it to accept only confident rankings, set 0 to always use the
+model's ranking. Policies that give every candidate the same result abstain, as
+in `default`, and are not sent; each result is sent in words and number
+("cheapest excellent (1.00)"), because `jev-latest` does not compare bare
+numbers. The decision model is not asked, and the default algorithm ranks with
+the reason in the trace, when no policy tells the candidates apart (nothing to
+arbitrate), or with fewer than two or more than ten candidates (10 candidates
+are 45 pair questions in one call). It is available wherever the algorithm is: Routers,
+passthrough Routers, routing profiles and Orchestrators (there it arbitrates
+between the signals of each candidate Router: health, rate, fairness,
+performance and budget). It is different from the `decision` policy of the call
+configuration, which is one policy among the others and gives its own opinion on
+the models.
+
+**It never fails the request.** If the decision model does not answer on any
+attempt, answers nonsense, is not allowed by the privacy requirements, or its
+mean confidence is below `minConfidence`, the ranking is made with the `default` algorithm
+and the trace says why (`decision.defaultApplied`, `decision.reason`: `unavailable`
+when no decision model answered, `uncertain` when the confidence is below
+`minConfidence`, `skipped` when the model was not asked; `decision.message` has
+the detail).
+
+**Latency, cost and data.** One extra call to the decision model for every
+routed request while the algorithm is selected (measured on `jev-latest`: about
+0.2 s and 1.3k input tokens with five candidates, 0.4 s and 3.5k with ten). The call is recorded as a
+`routing` call, so its cost appears in the reports as routing cost, separate
+from the client's spend. The request text and the policy results are sent to
+the decision-model service (see the egress notice on the model's connection).
 
 When the field is unset, `default` applies, so existing Routers behave
 exactly as before. A Router bound to a routing profile uses the profile's
@@ -65,7 +102,9 @@ responses are forwarded unchanged.
 
 The routing trace records the algorithm used: `router:profile` carries
 `rankingAlgorithm`, and `router:recap` carries `rankingAlgorithm` and
-`rankingSource` (`router` or `profile`). See [API: Get Routing Trace](../api/management.md#get-routing-trace).
+`rankingSource` (`router` or `profile`); with `decision-model` it also carries
+`decision: { model, confidence, latencyMs, attempts, defaultApplied, reason?, message? }`
+(the dashboard Usage trace and the simulator show it). See [API: Get Routing Trace](../api/management.md#get-routing-trace).
 
 ---
 
@@ -223,8 +262,8 @@ The other 6 (`cheapest`, `context`, `capability`, `llm`, `semantic-intent`,
 `model-preference`) pick among a Router's own models, which an Orchestrator
 has none of.
 
-An Orchestrator has its own `rankingAlgorithm` (same values as above, `default`
-today) that orders its candidate Routers from the per-candidate scores. It is
+An Orchestrator has its own `rankingAlgorithm` (same values as above; with `decision-model` it also has
+`rankingDecision`) that orders its candidate Routers from the per-candidate scores. It is
 always the Orchestrator's own value: a routing profile does not apply to an
 Orchestrator. Each request emits an `orchestrator:recap` trace entry with
 the final candidate order.

@@ -73,7 +73,7 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
 
 ### Choosing the Model of a Custom Connection
 
-For a `custom` provider with a **Preconfigured** connection chosen (and `connections:read`), the **Model** field is a searchable list of the models the connection's upstream offers (`GET <endpoint>/models`), each marked when it is already registered. Choose **custom model name** to type an id the upstream does not list. While loading the list shows a status line; when the upstream cannot be reached or rejects the key the error is shown with **Retry** and the field falls back to typing the name. Models without a published price (aliases) are registered with price 0: their cost is not tracked.
+For a `custom` or OmniRoute connection the **Model** field is a text field: type the id the upstream expects (Routerly does not read the provider's model list). Models without a published price (aliases) are registered with price 0: their cost is not tracked.
 
 ### Preconfigured vs Custom Connection
 
@@ -169,7 +169,7 @@ A connection with **Catalog sync** on loads its provider's models from the Route
 
 - **Enabled** / **Disabled** - routing on or off.
 - **New** - loaded from the catalog, not yet reviewed. Enabling or disabling the model clears the mark.
-- **Unavailable**, with the reason (removed / deprecated / not offered by the provider / unusable type) next to the badge - the catalog dropped or deprecated the model, the provider does not list it, or it is of a type no router can use (realtime, audio, image, responses-only). A model the provider does not list is never proposed as New. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again.
+- **Unavailable**, with the reason (removed / deprecated / not available at the provider / unusable type) next to the badge - the catalog dropped or deprecated the model, a **test** proved the provider does not serve it (404 naming the model; the row says "detected by a test") or that it is no chat model, or it is of a type no router can use (realtime, audio, image, responses-only). A model marked by a test is never proposed as New; a later successful test restores it. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again or a test succeeds.
 
 Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
 

@@ -502,7 +502,14 @@
         "outputPerMillion": "Utdatapris per million"
       },
       "noChange": "Ingen endring fra forrige trinn",
-      "changesFromPrevious": "Endringer fra forrige trinn"
+      "changesFromPrevious": "Endringer fra forrige trinn",
+      "decisionBy": "Rangert av beslutningsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standardalgoritme brukt: {{reason}}",
+      "decisionReason": {
+        "unavailable": "beslutningsmodellen svarte ikke ({{message}})",
+        "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
+        "skipped": "beslutningsmodellen ble ikke spurt ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Vektet gjennomsnitt av policypoeng, beste poeng først.",
           "orchestratorDescription": "Vektet gjennomsnitt av policykvalitetspoeng ordner kandidatrouterne."
+        },
+        "decision-model": {
+          "label": "Beslutningsmodell",
+          "description": "En beslutningsmodell mottar forespørselen og resultatene fra alle policyene, og rangerer alle kandidatene. Hvis den ikke kan svare eller er for usikker, rangerer standardalgoritmen i stedet.",
+          "orchestratorDescription": "En beslutningsmodell mottar forespørselen og signalene fra hver kandidatrouter (helse, rate, rettferdighet, ytelse, budsjett) og rangerer dem. Hvis den ikke kan svare eller er for usikker, rangerer standardalgoritmen i stedet."
         }
       },
-      "fromProfileHint": "Vises fra den tildelte rutingsprofilen. Endre den på profilsiden."
+      "fromProfileHint": "Vises fra den tildelte rutingsprofilen. Endre den på profilsiden.",
+      "decisionModels": "Beslutningsmodell og reserver",
+      "minConfidence": "Minste sikkerhet",
+      "minConfidenceHint": "Under denne gjennomsnittlige sikkerheten til beslutningsmodellen rangerer standardalgoritmen kandidatene. Standard: {{value}} %.",
+      "noDecisionModel": "Ingen beslutningsmodell tilgjengelig. Legg til en i Modeller."
     },
     "clear": "Tøm",
     "sortable": {
@@ -1328,7 +1344,9 @@
       "checking": "Sjekker…",
       "add": "Legg til",
       "removeConfirm": "Fjern repository \"{{url}}\"?",
-      "channelDefault": "Repositoriets standard"
+      "channelDefault": "Repositoriets standard",
+      "verifiedOf": "{{verified}} av {{total}} modeller verifisert. Sist verifisert: {{date}}.",
+      "verifiedNone": "0 av {{total}} modeller verifisert: ingen modell foreslås."
     },
     "about": {
       "headings": {
@@ -2103,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2289,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Oppdater leverandørliste",
-        "failed": "Leverandørens modelliste er ikke tilgjengelig: {{reason}}. Tilstedeværelse hos leverandøren er ikke verifisert.",
-        "unsupported": "Denne leverandøren har ingen modelliste Routerly kan lese: tilstedeværelse hos leverandøren kan ikke verifiseres.",
-        "syncSkipped": "Leverandørlisten kunne ikke leses ({{reason}}): ingenting ble endret."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2441,6 @@
         "modelPreset": "Modellforhåndsinnstilling",
         "customModelOption": "- egendefinert modellnavn -",
         "customModelPlaceholder": "f.eks. min-finjustert-modell",
-        "upstreamLoading": "Laster modellene til denne forbindelsen…",
-        "upstreamSelectPlaceholder": "Velg en modell fra forbindelsen",
-        "upstreamRegistered": "allerede registrert",
-        "upstreamEmpty": "Tilkoblingen har ingen modeller: skriv inn modellnavnet.",
-        "upstreamError": "Kunne ikke liste modellene til denne forbindelsen: {{message}}",
-        "upstreamRetry": "Prøv igjen",
         "upstreamPriceNote": "Modeller uten publisert pris (som aliaser) kan registreres med prisen 0: deres kostnad spores da ikke."
       },
       "connection": {
@@ -2682,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Tilgjengelig, ikke lagt til",
-        "usedBy": "Brukes av: {{routers}}"
+        "usedBy": "Brukes av: {{routers}}",
+        "byTest": "oppdaget av testen"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2728,6 @@
         "responses_only": "Kun Responses API"
       },
       "unusable": "Kan ikke brukes av rutere: {{kind}}",
-      "unusableBadge": "Ikke brukbar",
-      "offeredNote": "I katalogen",
-      "notInCatalog": "Ikke i katalogen: prisen må legges inn",
-      "addFromForm": "Legg til fra skjema",
       "columns": {
         "kind": "Type",
         "lastTest": "Siste test",
@@ -2762,10 +2758,8 @@
         "verifyDone": "Samsvarssjekk fullført: {{ok}} vellykket, {{failed}} feilet.",
         "verifyNone": "Samsvarssjekken kjører bare på Chat-modeller: ingen er valgt.",
         "removeConfirm": "Fjern de {{count}} valgte modellene? Rutere som bruker dem mister dem.",
-        "add": "Legg til",
-        "addDone": "Lagt til {{added}}, hoppet over {{skipped}}.",
-        "addFailed": "Å legge til modellene mislyktes",
-        "formOnly": "Modeller som ikke er i katalogen legges til via skjemaet"
+        "testMarked": "Deaktivert av testen: {{count}}.",
+        "testEndpoint": "Alle modeller i {{connection}} svarer 404: sjekk endepunktet til tilkoblingen."
       },
       "remove": {
         "inUseOne": "Modellen \"{{id}}\" brukes her. Fjerne den også herfra og slette den?",
@@ -3582,7 +3576,8 @@
       "summary": {
         "routing": "Aktive policyer: {{n}} · {{selector}}",
         "optimizer": "Aktive trinn: {{n}}",
-        "security": "Sikkerhetsregler: {{rules}} · PII-policyer: {{pii}}"
+        "security": "Sikkerhetsregler: {{rules}} · PII-policyer: {{pii}}",
+        "injection": "Injeksjonsdeteksjon: på"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3589,11 @@
       "optimizer-balanced": "Balansert",
       "optimizer-aggressive": "Aggressiv",
       "balanced": "Balansert",
-      "offline": "Frakoblet"
+      "offline": "Frakoblet",
+      "security-injection": "Injeksjonsskjold",
+      "security-pii": "PII-sladding",
+      "security-pii-reversible": "PII-maskering (reversibel)",
+      "security-complete": "Full beskyttelse"
     },
     "form": {
       "backToProfiles": "Tilbake til profiler",
@@ -3655,6 +3654,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokkerer forsøk på prompt injection i innkommende forespørsler. Endrer ikke innholdet i forespørsler eller svar.",
+      "security-pii": "Erstatter e-poster, telefonnumre, kortnumre, SSN og IBAN med plassholdere i forespørsler og svar.",
+      "security-pii-reversible": "Maskerer personopplysninger i forespørsler og gjenoppretter dem i svaret som returneres til klienten.",
+      "security-complete": "Blokkering av prompt injection pluss sladding av personopplysninger i forespørsler og svar."
     }
   },
   "connectClient": {
@@ -3730,6 +3735,21 @@
       "modelDescription": "lar Routerly velge. Enhver modell-id fra",
       "modelsLink": "Modeller",
       "worksToo": "siden fungerer også."
+    },
+    "examples": {
+      "title": "Kodeeksempler",
+      "description": "Klar-til-å-lime inn kode for språket ditt. Endepunkt og modell er utfylt; bytt ut token med en fra din router.",
+      "router": "Router",
+      "noRouter": "Ingen router valgt",
+      "language": "Språk",
+      "variant": "Anropstype",
+      "variants": {
+        "simple": "Enkelt anrop",
+        "streaming": "Streaming",
+        "tools": "Verktøy"
+      },
+      "tokenLink": "Opprett eller se tokens for {{name}}",
+      "routersLink": "Velg en router for å opprette dens token"
     }
   },
   "callConfig": {
@@ -3740,8 +3760,8 @@
     "fromProfile": "Fra profil",
     "mediumFromTokens": "Middels fra (inndata-tokens)",
     "highFromTokens": "Høy fra (inndata-tokens)",
-    "thresholdsHint": "Estimert inndata-tokens under den middels terskelen er lav kompleksitet; fra den høye terskelen er kompleksiteten høy. La stå tomt for standardverdiene (2000 og 16000).",
-    "hardCapWarning": "Maks utdata-tokens er en absolutt grense: svar som er lengre enn grensen blir avkortet (finish_reason length / stop_reason max_tokens). På Anthropic begrenser den også thinking.",
+    "thresholdsHint": "Under Middels: lav. Fra Høy: høy. Med utdata-tokens vinner det høyeste nivået. Tom = standard (2000 og 16000).",
+    "hardCapWarning": "Hard grense: lengre svar kuttes.",
     "invalidMax": "Maks utdata-tokens må være et heltall mellom {{min}} og {{max}}.",
     "invalidThresholds": "Den middels terskelen må være lavere enn den høye terskelen.",
     "tier": {
@@ -3800,7 +3820,10 @@
         "timeout": "for treg",
         "skipped": "hoppet over"
       },
-      "attempts": "Modeller prøvd"
+      "attempts": "Modeller prøvd",
+      "inactive": {
+        "no_policy": "Samtalekonfigurasjon er på, men ingen retningslinje er aktiv: forespørselen er ikke endret."
+      }
     },
     "editProfile": "Rediger profil",
     "error": {
@@ -3813,11 +3836,8 @@
       "invalid_policy_fallback": "Reservemodeller må være forskjellige fra hverandre og fra hovedmodellen."
     },
     "intro": {
-      "what": "Samtalekonfigurasjon bestemmer HVORDAN den valgte modellen kalles: Innsats, Maks utdata-tokens og Detaljnivå, i henhold til den estimerte størrelsen på hver forespørsel.",
-      "notPolicy": "Det er ikke en rutingsregel (reglene velger HVILKEN modell som svarer) og det er ikke automatisk: det gjør ingenting før du aktiverer det og fyller ut minst én innstilling nedenfor. Det er av som standard.",
-      "when": "Bruk det for å holde korte forespørsler billige og raske, og gi lange forespørsler eller forespørsler som bruker verktøy mer rom."
+      "what": "Bestemmer HVORDAN den valgte modellen kalles: innsats, maks utdata-tokens og detaljnivå, basert på forespørselen."
     },
-    "howTier": "Hver forespørsel plasseres i et nivå ut fra estimerte inndata-tokens: Lav under {{mediumFromTokens}}, Middels fra {{mediumFromTokens}} (eller enhver forespørsel med verktøy), Høy fra {{highFromTokens}}. Innstillingene for det nivået brukes for anropet.",
     "tierRange": {},
     "preview": {
       "title": "Forhåndsvisning",
@@ -3833,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} er i avansert modus, men ingen innstilling er brukt: den har ingenting å foreslå og velger bare nivået.",
-      "values_single_cap": "{{policy}} er i avansert modus, men utdata-grensen har samme start og slutt ({{value}}): modellen kan ikke endre den."
+      "values_single_cap": "{{policy}} er i avansert modus, men utdata-grensen har samme start og slutt ({{value}}): modellen kan ikke endre den.",
+      "no_policy_enabled": "Ingen retningslinje er aktiv: forespørselen endres ikke."
     },
     "evidence": "For å se at det fungerer, åpne anropene i Bruk: anropsdetaljen viser nivået, kilden (Router eller profil) og hvilke innstillinger som ble brukt eller hoppet over, og sporoppføringen \"router:call-config\" viser hvordan nivået ble avgjort.",
     "evidenceLink": "Åpne denne Routerens anrop i Bruk",
     "policies": {
       "title": "Regler som avgjør kompleksiteten",
-      "intro": "Som rutingsreglene danner disse en ordnet liste: den første veier mest, den siste minst. Alle de aktiverte kjører parallelt, og svarene deres kombineres med samme vektede poengberegning som rutingen bruker.",
+      "intro": "Den første veier tyngst. Aktive retningslinjer kjører parallelt.",
       "type": {
         "tokens": "Inndata-tokens",
         "llm": "AI-vurdering",
         "decision": "Beslutningsmodell"
       },
       "hint": {
-        "tokens": "Mekanisk: teller de estimerte inndata-tokenene mot de to tersklene nedenfor. Umiddelbar, gratis og alltid tilgjengelig som en sikker base.",
-        "llm": "En AI-modell leser forespørselen og estimerer kompleksiteten. Dette koster ett kall per forespørsel, så velg en rask og rimelig modell; legg til reserver i tilfelle den feiler.",
-        "decision": "En beslutningsmodell (ikke en chatmodell) klassifiserer forespørselen. Billigere og raskere enn en chatmodell."
+        "tokens": "Sammenligner inndata-tokens med terskelverdiene. Gratis og alltid tilgjengelig.",
+        "llm": "En AI-modell anslår kompleksiteten: ett ekstra kall per forespørsel.",
+        "decision": "En beslutningsmodell klassifiserer forespørselen: raskere og billigere."
       },
       "timeout": "Vent maks (ms)",
-      "combine": "En regel som feiler eller svarer for sent blir utelatt: forespørselen mislykkes aldri, og uten brukbart svar brukes nivået basert på inndata-tokens.",
       "mode": "Avansert modus: modellen foreslår verdiene",
       "modeHint": {
         "tier": "Av: modellen velger bare nivået, og de innstillingene som brukes er de som er slått på nedenfor.",
@@ -3859,18 +3879,19 @@
       },
       "modeRange": "Maks utdata-tokens mellom {{min}} og {{max}}.",
       "models": "Modeller (hoved og reserver)",
-      "timeoutHint": "Total tid denne regelen kan vente. Den deles mellom hovedmodellen og reserver."
+      "timeoutHint": "Total tid denne regelen kan vente. Den deles mellom hovedmodellen og reserver.",
+      "model": "Modell",
+      "reserves": "Reservemodeller"
     },
     "mediumFromOutputTokens": "Middels fra (etterspurte utdata-tokens)",
     "highFromOutputTokens": "Høy fra (etterspurte utdata-tokens)",
     "outputThresholdUnused": "Ikke brukt",
     "outputThresholdsHint": "Valgfritt. De teller utdata-tokens klienten ber om (maks tokens): det høyeste nivået mellom inndata og utdata vinner. La stå tomt for å telle kun inndata-tokens.",
-    "howTierOutput": "Utdata-tokens klienten ber om teller også ({{rules}} utdata-tokens). Det høyeste av de to nivåene brukes.",
     "valuesCombined": "verdier kombinert fra reglene",
     "hint": "La routeren sette innsats, maks output-tokens og utførlighet for hver forespørsel basert på estimert kompleksitet. Standard er av: når av, endres ikke kallene til upstream.",
     "apply": {
       "title": "Hva som skal brukes",
-      "intro": "Velg hvilke innstillinger routeren setter for hvert kall. Nivået reglene bestemmer (lavt, middels eller høyt) velger verdien; innstillinger som er slått av blir ikke endret.",
+      "intro": "Velg hva routeren setter på hvert kall; resten røres ikke.",
       "setting": "Bruk {{setting}}",
       "override": "Erstatt verdien sendt av klienten",
       "hint": {
@@ -3884,6 +3905,11 @@
       },
       "custom": "Denne konfigurasjonen bruker per-nivå-verdier satt før denne versjonen: {{list}}. Å lagre fra dashbordet gjør dem automatiske.",
       "makeAuto": "Gjør automatisk"
+    },
+    "advanced": {
+      "thresholds": "Token-terskler",
+      "output": "Grense for utdata-tokens",
+      "client": "Verdier klienten allerede har sendt"
     }
   },
   "privacy": {
@@ -4172,5 +4198,12 @@
       "saveFailed": "Kunne ikke lagre utgiftsgruppen",
       "deleteFailed": "Kunne ikke slette utgiftsgruppen"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalogen viser bare verifiserte modeller: et ekte kall ble besvart, modelltypen ble bekreftet og prisene ble kontrollert i leverandørens offisielle prisliste. Sist verifisert: {{date}}.",
+    "noVerified": "Katalogen har ennå ingen verifiserte modeller for {{provider}}, så den foreslår ingen. Legg til modeller fra listen leverandøren selv tilbyr.",
+    "noneVerified": "Denne katalogen har ingen verifiserte modeller: ingen modell foreslås. Du kan likevel legge til modeller fra listen leverandøren selv tilbyr.",
+    "propose": "Foreslå en modell",
+    "syncNotVerified": "{{count}} katalogmodeller er ikke verifisert og ble ikke foreslått."
   }
 }

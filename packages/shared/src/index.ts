@@ -207,12 +207,14 @@ export type {
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
 export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
+export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 
 // Notification event taxonomy (runtime value + derived type)
 export {
-  RANKING_ALGORITHMS, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
+  RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, listedPrice,
-  isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
+  isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel,
 } from './types/config.js';
 export type { CatalogSyncSummary, SsoConfig, SsoGroupMapping, ModelUsage } from './types/config.js';
 export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
@@ -222,13 +224,13 @@ export { PROVIDERS } from './types/config.js';
 // Call configuration (effort / max output tokens / verbosity by request complexity)
 export {
   CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS,
-  validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, DEFAULT_CALL_POLICIES, effectiveCallPolicies, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport,
+  validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, callConfigInactiveReason, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport,
 } from './types/config.js';
 export type {
   CallPolicy, CallPolicyType, CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
-  CallSkipReason, CallSimple, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallPolicyMode, CallValueRanges, CallValueAdjust,
+  CallSkipReason, CallSimple, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallConfigInactiveReason, CallPolicyMode, CallValueRanges, CallValueAdjust,
 } from './types/config.js';
-export type { NotificationEvent, RankingAlgorithmId, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterProfileRef } from './types/config.js';
+export type { NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterProfileRef } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
 
 // Privacy metadata and routing requirements

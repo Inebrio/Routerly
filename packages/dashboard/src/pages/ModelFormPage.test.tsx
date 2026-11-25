@@ -13,7 +13,6 @@ vi.mock('../api', () => ({
   testModel: vi.fn(),
   getProviders: vi.fn(),
   getConnections: vi.fn(),
-  getConnectionModels: vi.fn(),
   getProviderDescriptors: vi.fn(),
   getModelLimits: vi.fn(),
 }));
@@ -50,7 +49,7 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getConnectionModels, getProviderDescriptors } from '../api';
+import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors } from '../api';
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetProviders = vi.mocked(getProviders);
 const mockCreateModel = vi.mocked(createModel as (...a: unknown[]) => Promise<unknown>);
@@ -58,7 +57,6 @@ const mockUpdateModel = vi.mocked(updateModel as (...a: unknown[]) => Promise<un
 const mockTestOpenAIOAuth = vi.mocked(testOpenAIOAuth as (...a: unknown[]) => Promise<unknown>);
 const mockTestModel = vi.mocked(testModel as (...a: unknown[]) => Promise<unknown>);
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
-const mockGetConnectionModels = vi.mocked(getConnectionModels as (id: string) => Promise<unknown>);
 const mockGetDescriptors = vi.mocked(getProviderDescriptors as () => Promise<unknown>);
 
 function makeModel(overrides: Record<string, unknown> = {}) {
@@ -201,7 +199,6 @@ beforeEach(() => {
     { id: 'omniroute', label: 'OmniRoute', supportLevel: 'compatible', nativeCapabilities: {} },
     { id: 'openai', label: 'OpenAI', supportLevel: 'native', nativeCapabilities: {} },
   ]);
-  mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [] });
 });
 
 afterEach(() => { vi.clearAllMocks(); denied.length = 0; });
@@ -3954,84 +3951,31 @@ describe('ModelFormPage — limitRows multiple rows update', () => {
   });
 });
 
-describe('ModelFormPage — models of a custom connection', () => {
+describe('ModelFormPage — models of a custom connection (nothing read from the provider, ROUT-862)', () => {
   const conn = { id: 'c1', providerId: 'custom', providerName: 'omniroute', label: 'omni', endpoint: 'http://o/v1', enabled: true };
-  const open = () => { mockGetConnections.mockResolvedValue([conn]); return renderPage('/dashboard/models/new?connection=c1'); };
-
-  it('offers the upstream models as a choice and fills the model with the picked one', async () => {
-    mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [{ id: 'auto', configured: true }, { id: 'auto/best-coding', configured: false }] });
-    open();
-    const sel = await screen.findByTestId('searchable-Choose a model of the connection') as HTMLSelectElement;
-    expect(mockGetConnectionModels).toHaveBeenCalledWith('c1');
-    await pick(userEvent, sel, 'auto/best-coding');
-    expect(sel.value).toBe('auto/best-coding');
-    expect(screen.queryByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeNull();
-  });
-
-  it('shows the error with a retry and falls back to typing the name', async () => {
-    mockGetConnectionModels.mockRejectedValueOnce(new Error('Cannot reach http://o/v1'));
-    open();
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('Cannot reach http://o/v1'));
-    expect(screen.getByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeTruthy();
-    mockGetConnectionModels.mockResolvedValueOnce({ source: 'upstream', models: [{ id: 'auto', configured: false }] });
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    await screen.findByTestId('searchable-Choose a model of the connection');
-  });
-
-  it('does not ask the service without connections:read', async () => {
-    denied.push('connections:read');
-    open();
-    await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest');
-    expect(mockGetConnectionModels).not.toHaveBeenCalled();
-  });
-});
-
-describe('ModelFormPage — OmniRoute and the live model list (ROUT-616)', () => {
   const omni = { id: 'o1', providerId: 'omniroute', label: 'OmniRoute', endpoint: 'http://localhost:20128/v1', enabled: true };
 
-  it('lists the models of an omniroute connection, no upstream provider field, stores upstreamModelId', async () => {
+  it('a custom connection asks for the model id as a typed field, no picker', async () => {
+    mockGetConnections.mockResolvedValue([conn]);
+    renderPage('/dashboard/models/new?connection=c1');
+    expect(await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeTruthy();
+    expect(screen.queryByTestId('searchable-Choose a model of the connection')).toBeNull();
+  });
+
+  it('an omniroute model is created from the typed upstream id', async () => {
     mockGetConnections.mockResolvedValue([omni]);
-    mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [{ id: 'auto', configured: false }, { id: 'auto/best-coding', configured: false }] });
     renderPage('/dashboard/models/new?connection=o1');
-    const sel = await screen.findByTestId('searchable-Choose a model of the connection') as HTMLSelectElement;
-    expect(mockGetConnectionModels).toHaveBeenCalledWith('o1');
-    expect(screen.queryByPlaceholderText('e.g. deepseek, mistral, groq')).toBeNull();
-    await pick(userEvent, sel, 'auto/best-coding');
+    const input = await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest');
+    fireEvent.change(input, { target: { value: 'auto/best-coding' } });
     fireEvent.submit(document.querySelector('form')!);
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalledWith(expect.objectContaining({ id: 'omniroute/auto/best-coding', provider: 'omniroute', upstreamModelId: 'auto/best-coding' })));
-  });
-
-  it('shows the error with a retry for an omniroute connection that is down', async () => {
-    mockGetConnections.mockResolvedValue([omni]);
-    mockGetConnectionModels.mockRejectedValueOnce(new Error('Cannot reach http://localhost:20128/v1'));
-    renderPage('/dashboard/models/new?connection=o1');
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('Cannot reach'));
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
-  });
-
-  it.each([['openai', 'openai'], ['openai-web', 'openai-web'], ['anthropic-oauth', 'anthropic-oauth']])('does not call the live list for a %s connection', async (providerId) => {
-    mockGetConnections.mockResolvedValue([{ id: 'x1', providerId, label: 'x', enabled: true }]);
-    renderPage('/dashboard/models/new?connection=x1');
-    await waitFor(() => expect(mockGetDescriptors).toHaveBeenCalled());
-    await new Promise(r => setTimeout(r, 50));
-    expect(mockGetConnectionModels).not.toHaveBeenCalled();
-  });
-
-  it('does not call the live list while the descriptors are not loaded', async () => {
-    mockGetDescriptors.mockRejectedValue(new Error('down'));
-    mockGetConnections.mockResolvedValue([omni]);
-    renderPage('/dashboard/models/new?connection=o1');
-    await waitFor(() => expect(mockGetDescriptors).toHaveBeenCalled());
-    await new Promise(r => setTimeout(r, 50));
-    expect(mockGetConnectionModels).not.toHaveBeenCalled();
   });
 
   it('edits an omniroute model: the upstream id comes back whole, with its slash', async () => {
     mockGetConnections.mockResolvedValue([omni]);
     vi.mocked(getModels).mockResolvedValue([{ id: 'omniroute/auto/best-coding', provider: 'omniroute', connectionId: 'o1', upstreamModelId: 'auto/best-coding', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 0 }] as never);
-    mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [{ id: 'auto/best-coding', configured: true }] });
     renderPage('/dashboard/models/omniroute%2Fauto%2Fbest-coding');
-    const sel = await screen.findByTestId('searchable-Choose a model of the connection') as HTMLSelectElement;
-    expect(sel.value).toBe('auto/best-coding');
+    const input = await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest') as HTMLInputElement;
+    await waitFor(() => expect(input.value).toBe('auto/best-coding'));
   });
 });

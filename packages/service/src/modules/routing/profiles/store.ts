@@ -70,6 +70,7 @@ export async function resolveRoutingProfile(router: RouterConfig): Promise<Routi
     policies: structuredClone(router.policies ?? fallback.policies),
     ...(router.callConfig ? { callConfig: structuredClone(router.callConfig) } : {}),
     ...(router.rankingAlgorithm !== undefined ? { rankingAlgorithm: router.rankingAlgorithm } : {}),
+    ...(router.rankingDecision !== undefined ? { rankingDecision: router.rankingDecision } : {}),
   };
 }
 
@@ -109,6 +110,7 @@ export async function describeEffectiveRouting(router: RouterConfig): Promise<Ro
     policies: routing.policies,
     policiesSource: bound ? 'profile' : 'router',
     rankingAlgorithm: routing.rankingAlgorithm ?? 'default',
+    ...(routing.rankingDecision ? { rankingDecision: routing.rankingDecision } : {}),
     ...(routingId && !bound ? { unresolvedProfileId: routingId } : {}),
     ...(router.optimizerProfileId && optimizer?.id !== router.optimizerProfileId ? { unresolvedOptimizerProfileId: router.optimizerProfileId } : {}),
   };

@@ -2,13 +2,15 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
+import { rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
+import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '../routing/profiles/store.js';
 import { getBuiltin } from '../routing/profiles/presets.js';
-import { callConfigSchema } from '../routing/call-config.js';
+import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
@@ -82,6 +84,7 @@ const CREATE_SCHEMAS = {
     callConfig: callConfigSchema.nullable().optional(),
     privacyRequirements: privacyRequirementsSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    rankingDecision: rankingDecisionSchema,
   }),
   optimizer: z.object({
     kind: z.literal('optimizer'),
@@ -122,6 +125,7 @@ const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
     callConfig: callConfigSchema.nullable().optional(),
     privacyRequirements: privacyRequirementsSchema.nullable().optional(),
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    rankingDecision: rankingDecisionSchema,
     traceContent: z.boolean().optional(),
   }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
   optimizer: z.object({
@@ -155,6 +159,15 @@ const assignSchema = z.object({
   security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
 
+/** 400 body: an invalid callConfig gets the same contract as on routers (`invalid_call_config` + fields). */
+function profileBodyError(error: z.ZodError) {
+  const cc = error.issues.filter((i) => i.path[0] === 'callConfig');
+  if (cc.length > 0 && cc.length === error.issues.length) {
+    return invalidCallConfigBody(new z.ZodError(cc.map((i) => ({ ...i, path: i.path.slice(1) }))));
+  }
+  return { error: error.flatten() };
+}
+
 export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════
   // PROFILES (CRUD, all kinds)
@@ -172,7 +185,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/profiles', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     if (misplacedPrivacy(parsed.data.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
     if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
@@ -180,6 +193,11 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
         ? { policies: parsed.data.policies as RoutingPolicy[] }
         : { guardrails: parsed.data.guardrails });
       if (modelsError) return reply.status(400).send({ error: modelsError });
+    }
+
+    if (parsed.data.kind === 'routing') {
+      const rankingError = await rankingDecisionError(parsed.data.rankingAlgorithm, parsed.data.rankingDecision);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
     }
 
     // `callConfig: null` means "none": the key is never stored.
@@ -195,7 +213,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/profiles/clone', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = cloneSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
 
     let profile: Profile;
     try {
@@ -221,7 +239,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const current = userProfiles[idx]!;
     const parsed = PATCH_SCHEMAS[current.kind].safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     if (misplacedPrivacy(current.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
     if (current.kind === 'routing' && (parsed.data as { policies?: RoutingPolicy[] }).policies) {
@@ -230,6 +248,13 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
         { policies: current.policies },
       );
       if (modelsError) return reply.status(400).send({ error: modelsError });
+    }
+
+    if (current.kind === 'routing') {
+      // The choice as it will be stored: the patch over what the profile already has.
+      const next = { ...(current as RoutingProfile), ...(parsed.data as Partial<RoutingProfile>) };
+      const rankingError = await rankingDecisionError(next.rankingAlgorithm, next.rankingDecision);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
     }
 
     if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {
@@ -288,7 +313,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.put<{ Params: { id: string }; Body: unknown }>('/api/routers/:id/profiles', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
     const parsed = assignSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     const body = parsed.data;
 
     const routers = await readConfig('routers');

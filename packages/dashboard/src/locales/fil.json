@@ -502,7 +502,14 @@
         "outputPerMillion": "Presyo ng output kada milyon"
       },
       "noChange": "Walang pagbabago mula sa nakaraang hakbang",
-      "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang"
+      "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang",
+      "decisionBy": "Niranggo ayon sa modelo ng desisyon {{model}}, kumpiyansa {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Inilapat ang default na algorithm: {{reason}}",
+      "decisionReason": {
+        "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
+        "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
+        "skipped": "hindi tinanong ang decision model ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Tinimbang na mean ng mga score ng patakaran, pinakamataas na score muna.",
           "orchestratorDescription": "Tinimbang na mean ng mga kalidad na score ng patakaran ang nag-uutos sa mga kandidato ng Router."
+        },
+        "decision-model": {
+          "label": "Modelo ng desisyon",
+          "description": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga resulta ng lahat ng mga polisiya, at niraranggo ang bawat kandidato. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo.",
+          "orchestratorDescription": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga signal ng bawat kandidatong router (health, rate, fairness, performance, budget) at niraranggo ang mga ito. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo."
         }
       },
-      "fromProfileHint": "Ipinapakita mula sa naka-assign na routing profile. Baguhin ito sa pahina ng profile."
+      "fromProfileHint": "Ipinapakita mula sa naka-assign na routing profile. Baguhin ito sa pahina ng profile.",
+      "decisionModels": "Modelo ng desisyon at mga reserba",
+      "minConfidence": "Pinakamababang kumpiyansa",
+      "minConfidenceHint": "Kapag mas mababa rito ang karaniwang kumpiyansa ng decision model, ang default na algorithm ang magraranggo sa mga kandidato. Default: {{value}}%.",
+      "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa Mga Modelo."
     },
     "clear": "I-clear",
     "sortable": {
@@ -1328,7 +1344,9 @@
       "checking": "Sinusuri…",
       "add": "Idagdag",
       "removeConfirm": "Alisin ang repository \"{{url}}\"?",
-      "channelDefault": "Default ng repository"
+      "channelDefault": "Default ng repository",
+      "verifiedOf": "{{verified}} sa {{total}} modelo ang na-verify. Huling na-verify: {{date}}.",
+      "verifiedNone": "0 sa {{total}} modelo ang na-verify: walang iminumungkahing modelo."
     },
     "about": {
       "headings": {
@@ -2103,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2289,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "I-refresh ang listahan ng provider",
-        "failed": "Hindi magagamit ang listahan ng mga modelo ng provider: {{reason}}. Hindi napapatunayan ang presensya sa provider.",
-        "unsupported": "Walang listahan ng modelo na mababasa ng Routerly para sa provider na ito: hindi mapapatunayan ang presensya sa provider.",
-        "syncSkipped": "Hindi mabasa ang listahan ng provider ({{reason}}): walang nabago."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2441,6 @@
         "modelPreset": "Preset ng Modelo",
         "customModelOption": "— custom na pangalan ng model —",
         "customModelPlaceholder": "hal. my-fine-tuned-model",
-        "upstreamLoading": "Niloload ang mga modelo ng koneksyong ito…",
-        "upstreamSelectPlaceholder": "Pumili ng modelo ng koneksyon",
-        "upstreamRegistered": "naka-rehistro na",
-        "upstreamEmpty": "Walang nakalistang modelo ang upstream: i-type ang pangalan ng modelo.",
-        "upstreamError": "Hindi mailista ang mga modelo ng koneksyon na ito: {{message}}",
-        "upstreamRetry": "Subukang muli",
         "upstreamPriceNote": "Ang mga modelong walang inilathalang presyo (tulad ng mga alias) ay maaaring irehistro gamit ang presyong 0: hindi naitala ang kanilang gastos."
       },
       "connection": {
@@ -2682,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Inalok, hindi pa idinagdag",
-        "usedBy": "Ginagamit ng: {{routers}}"
+        "usedBy": "Ginagamit ng: {{routers}}",
+        "byTest": "natukoy ng test"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2728,6 @@
         "responses_only": "Responses API lamang"
       },
       "unusable": "Hindi magagamit ng mga router: {{kind}}",
-      "unusableBadge": "Hindi magagamit",
-      "offeredNote": "Nasa katalogo",
-      "notInCatalog": "Hindi nasa katalogo: kailangang ilagay ang presyo",
-      "addFromForm": "Idagdag mula sa form",
       "columns": {
         "kind": "Uri",
         "lastTest": "Huling pagsubok",
@@ -2762,10 +2758,8 @@
         "verifyDone": "Tapos na ang pagsusuri ng pagsunod: {{ok}} matagumpay, {{failed}} nabigo.",
         "verifyNone": "Ang pagsusuri ng pagsunod ay tumatakbo lamang sa Chat models: walang napili.",
         "removeConfirm": "Alisin ang {{count}} napiling model? Mawawala ang mga ito sa mga router na gumagamit sa kanila.",
-        "add": "Magdagdag",
-        "addDone": "Idinagdag: {{added}}, nilaktawan: {{skipped}}.",
-        "addFailed": "Nabigo ang pagdagdag ng mga modelo.",
-        "formOnly": "Ang mga modelong hindi nasa katalogo ay idinadagdag mula sa form"
+        "testMarked": "Na-disable ng test: {{count}}.",
+        "testEndpoint": "Lahat ng model ng {{connection}} ay sumasagot ng 404: suriin ang endpoint ng koneksyon."
       },
       "remove": {
         "inUseOne": "Ginagamit dito ang model na \"{{id}}\". Alisin din ito rito at burahin?",
@@ -3582,7 +3576,8 @@
       "summary": {
         "routing": "Aktibong patakaran: {{n}} · {{selector}}",
         "optimizer": "Aktibong hakbang: {{n}}",
-        "security": "Mga pananggalang: {{rules}} · Mga patakaran sa PII: {{pii}}"
+        "security": "Mga pananggalang: {{rules}} · Mga patakaran sa PII: {{pii}}",
+        "injection": "Pagtukoy ng injection: naka-on"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3589,11 @@
       "optimizer-balanced": "Balanseng",
       "optimizer-aggressive": "Agresibo",
       "balanced": "Balanseng",
-      "offline": "Hindi-konektado"
+      "offline": "Hindi-konektado",
+      "security-injection": "Injection shield",
+      "security-pii": "PII redaction",
+      "security-pii-reversible": "PII masking (mababawi)",
+      "security-complete": "Kumpletong proteksyon"
     },
     "form": {
       "backToProfiles": "Bumalik sa Mga Profile",
@@ -3655,6 +3654,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Hinaharang ang mga pagtatangkang prompt injection sa mga papasok na request. Hindi binabago ang nilalaman ng mga request o response.",
+      "security-pii": "Pinapalitan ng placeholder ang mga email, numero ng telepono, numero ng card, SSN at IBAN sa mga request at response.",
+      "security-pii-reversible": "Minamask ang personal na data sa mga request at ibinabalik ito sa sagot na ibinalik sa client.",
+      "security-complete": "Pagharang sa prompt injection at redaction ng personal na data sa mga request at response."
     }
   },
   "connectClient": {
@@ -3730,6 +3735,21 @@
       "modelDescription": "hahayaan ang Routerly na pumili. Kahit anong model id mula sa",
       "modelsLink": "Mga Model",
       "worksToo": "page ay gumagana din."
+    },
+    "examples": {
+      "title": "Mga halimbawa ng code",
+      "description": "Handang i-paste na code para sa iyong wika. Napunan na ang Endpoint at model; palitan ang token ng isa mula sa iyong Router.",
+      "router": "Router",
+      "noRouter": "Walang napiling Router",
+      "language": "Wika",
+      "variant": "Uri ng tawag",
+      "variants": {
+        "simple": "Simpleng tawag",
+        "streaming": "Streaming",
+        "tools": "Tools"
+      },
+      "tokenLink": "Gumawa o tingnan ang mga token ng {{name}}",
+      "routersLink": "Pumili ng Router para gumawa ng token nito"
     }
   },
   "callConfig": {
@@ -3740,8 +3760,8 @@
     "fromProfile": "Mula sa profile",
     "mediumFromTokens": "Katamtaman mula sa (input tokens)",
     "highFromTokens": "Mataas mula sa (input tokens)",
-    "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa Katamtaman na threshold ay mababang kumplikado; mula sa Mataas na threshold ay mataas. Iwanang blangko para sa mga default (2000 at 16000).",
-    "hardCapWarning": "Ang Pinakamataas na output tokens ay isang mahigpit na limitasyon: ang mga tugon na mas mahaba kaysa sa limit ay puputulin (finish_reason length / stop_reason max_tokens). Sa Anthropic pinipigilan din nito ang thinking.",
+    "thresholdsHint": "Mas mababa sa Katamtaman: mababa. Mula sa Mataas: mataas. Sa output tokens, ang mas mataas na antas ang masusunod. Walang laman = default (2000 at 16000).",
+    "hardCapWarning": "Mahigpit na limitasyon: pinuputol ang mas mahahabang sagot.",
     "invalidMax": "Ang Pinakamataas na output tokens ay dapat isang buong bilang sa pagitan ng {{min}} at {{max}}.",
     "invalidThresholds": "Ang threshold ng Katamtaman ay dapat mas mababa kaysa sa threshold ng Mataas.",
     "tier": {
@@ -3800,7 +3820,10 @@
         "timeout": "masyadong mabagal",
         "skipped": "nilaktawan"
       },
-      "attempts": "Mga modelong sinubukan"
+      "attempts": "Mga modelong sinubukan",
+      "inactive": {
+        "no_policy": "Naka-on ang kahulugan ng tawag pero walang naka-enable na patakaran: hindi binago ang request."
+      }
     },
     "editProfile": "I-edit ang profile",
     "error": {
@@ -3813,11 +3836,8 @@
       "invalid_policy_fallback": "Dapat magkakaiba ang mga reserbang modelo sa isa't isa at sa pangunahing modelo."
     },
     "intro": {
-      "what": "Ang Kahulugan ng tawag ang nagpapasya PAANO tatawagin ang napiling modelo: Pagsisikap, Pinakamataas na output tokens at Dami ng salita, ayon sa tinatayang laki ng bawat request.",
-      "notPolicy": "Hindi ito isang patakaran sa Routing (pinipili ng mga patakaran kung ALIN na modelo ang sasagot) at hindi ito awtomatiko: wala itong ginagawa hanggang hindi mo ito pinapagana at hindi ka naglalagay ng kahit isang setting sa ibaba. Hindi ito naka-on bilang default.",
-      "when": "Gamitin ito upang panatilihing mura at mabilis ang maiikling kahilingan, at upang bigyan ng mas maraming puwang ang mahahaba o gumagamit ng mga tool na kahilingan."
+      "what": "Tinutukoy KUNG PAANO tinatawag ang napiling modelo: pagsisikap, pinakamataas na output tokens at dami ng salita, ayon sa request."
     },
-    "howTier": "Ang bawat kahilingan ay inilalagay sa isang antas batay sa tinatayang input tokens nito: Mababa kung mas mababa sa {{mediumFromTokens}}, Katamtaman mula sa {{mediumFromTokens}} (o anumang kahilingan na may mga tool), Mataas mula sa {{highFromTokens}}. Ang mga setting ng antas na iyon ang inilalapat sa tawag.",
     "tierRange": {},
     "preview": {
       "title": "Paunang tingin",
@@ -3833,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} ay nasa advanced mode ngunit walang naka-apply na setting: wala itong maipapanukala at pumipili lang ng antas.",
-      "values_single_cap": "{{policy}} ay nasa advanced mode, pero ang limit ng output ay pareho ang simula at wakas ({{value}}): hindi ito mababago ng modelo."
+      "values_single_cap": "{{policy}} ay nasa advanced mode, pero ang limit ng output ay pareho ang simula at wakas ({{value}}): hindi ito mababago ng modelo.",
+      "no_policy_enabled": "Walang naka-enable na patakaran: hindi binabago ang request."
     },
     "evidence": "Para makita na gumagana ito, buksan ang mga tawag sa Paggamit: ipinapakita ng detalye ng tawag ang antas, ang pinagmulang (Router o profile) at ang mga setting na inilapat o nilaktawan, at ang trace entry \"router:call-config\" ay nagpapakita kung paano napagpasya ang antas.",
     "evidenceLink": "Buksan ang mga tawag ng Router na ito sa Paggamit",
     "policies": {
       "title": "Mga patakaran na nagpasiya ng antas ng kumplikado",
-      "intro": "Katulad ng mga patakaran sa Routing, bumubuo ang mga ito ng isang nakaayos na listahan: ang una ang may pinakamatimbang, ang huli ang pinakababa. Lahat ng pinagana ay tumatakbo nang sabay-sabay, at ang kanilang mga sagot ay pinagsasama gamit ang parehong pamamaraang pag-score na may bigat na ginagamit ng Routing.",
+      "intro": "Ang una ang pinakamabigat. Ang mga naka-enable na patakaran ay sabay na tumatakbo.",
       "type": {
         "tokens": "Mga input token",
         "llm": "Pagsusuri ng AI",
         "decision": "Modelo ng desisyon"
       },
       "hint": {
-        "tokens": "Mekanikal: binibilang ang tinatayang input tokens laban sa dalawang threshold sa ibaba. Agad, libre, at palaging magagamit bilang ligtas na base.",
-        "llm": "Isang AI na modelo ang nagbabasa ng kahilingan at tinatantya ang pagiging kumplikado nito. Nangangailangan ito ng isang tawag kada kahilingan, kaya pumili ng mabilis at murang modelo; magdagdag ng mga reserba sakaling mabigo.",
-        "decision": "Ang modelo ng desisyon (hindi chat na modelo) ay nag-uuri ng kahilingan. Mas mura at mas mabilis kaysa sa chat na modelo."
+        "tokens": "Inihahambing ang input tokens sa mga threshold. Libre at laging available.",
+        "llm": "Tinatantya ng AI model ang pagiging kumplikado: isang dagdag na tawag bawat request.",
+        "decision": "Inuuri ng modelo ng desisyon ang request: mas mabilis at mas mura."
       },
       "timeout": "Maghintay nang hindi hihigit (ms)",
-      "combine": "Ang patakarang nabigo o tumugon nang masyadong huli ay hindi isinasaalang-alang: hindi pinalalagay na nabigo ang kahilingan, at kung walang magagamit na sagot ang antas batay sa input-token ang ginagamit.",
       "mode": "Advanced mode: ipinapanukala ng modelo ang mga halaga",
       "modeHint": {
         "tier": "Hindi aktibo: pinipili lamang ng modelo ang antas, at ang mga setting na ilalapat ay yaong naka-on sa ibaba.",
@@ -3859,18 +3879,19 @@
       },
       "modeRange": "Pinakamataas na output tokens na nasa pagitan ng {{min}} at {{max}}.",
       "models": "Mga modelo (pangunahing at mga reserba)",
-      "timeoutHint": "Kabuuang oras na maaaring hintayin ng patakarang ito. Hahatiin ito sa pagitan ng pangunahing modelo at mga reserba."
+      "timeoutHint": "Kabuuang oras na maaaring hintayin ng patakarang ito. Hahatiin ito sa pagitan ng pangunahing modelo at mga reserba.",
+      "model": "Modelo",
+      "reserves": "Mga reserbang modelo"
     },
     "mediumFromOutputTokens": "Katamtaman mula sa (hiniling na output tokens)",
     "highFromOutputTokens": "Mataas mula sa (hiniling na output tokens)",
     "outputThresholdUnused": "Hindi ginagamit",
     "outputThresholdsHint": "Opsyonal. Binibilang nito ang output tokens na hinihiling ng kliyente (max tokens): ang mas mataas na antas sa pagitan ng input at output ang pipiliin. Iwanang blangko para bilangin lamang ang input tokens.",
-    "howTierOutput": "Binibilang din ang output tokens na hinihiling ng kliyente ({{rules}} output tokens). Ang mas mataas sa dalawang antas ang ginagamit.",
     "valuesCombined": "Mga halagang pinagsama mula sa mga patakaran",
     "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago.",
     "apply": {
       "title": "Ano ang ilalapat",
-      "intro": "Piliin kung anong mga setting ang itatakda ng Router sa bawat tawag. Ang antas na pinipili ng mga patakaran (mababa, katamtaman o mataas) ang magtatakda ng halaga; ang mga setting na naka-off ay hindi babaguhin.",
+      "intro": "Piliin kung ano ang itatakda ng router sa bawat tawag; hindi ginagalaw ang iba.",
       "setting": "Ilapat ang {{setting}}",
       "override": "Palitan ang halagang ipinadala ng kliyente",
       "hint": {
@@ -3884,6 +3905,11 @@
       },
       "custom": "Ang konfigurasyong ito ay gumagamit ng mga halagang itinakda para sa bawat antas bago ang bersyong ito: {{list}}. Ang pag-save mula sa dashboard ay gagawing awtomatiko ang mga ito.",
       "makeAuto": "Gawing awtomatiko"
+    },
+    "advanced": {
+      "thresholds": "Mga threshold ng token",
+      "output": "Limitasyon ng output token",
+      "client": "Mga value na naipadala na ng client"
     }
   },
   "privacy": {
@@ -4172,5 +4198,12 @@
       "saveFailed": "Nabigong i-save ang pangkat sa paggastos",
       "deleteFailed": "Nabigong tanggalin ang pangkat sa paggastos"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Mga na-verify na modelo lang ang nakalista sa catalog: may sumagot na totoong tawag, nakumpirma ang uri ng modelo at nasuri ang mga presyo sa opisyal na listahan ng presyo ng provider. Huling na-verify: {{date}}.",
+    "noVerified": "Wala pang na-verify na modelo ang catalog para sa {{provider}}, kaya wala itong iminumungkahi. Magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "propose": "Magmungkahi ng modelo",
+    "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   }
 }

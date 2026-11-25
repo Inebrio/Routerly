@@ -502,7 +502,14 @@
         "outputPerMillion": "Uitvoerprijs per miljoen"
       },
       "noChange": "Geen wijziging ten opzichte van de vorige stap",
-      "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap"
+      "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap",
+      "decisionBy": "Gerangschikt door beslissingsmodel {{model}}, vertrouwen {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standaardalgoritme toegepast: {{reason}}",
+      "decisionReason": {
+        "unavailable": "het beslissingsmodel gaf geen antwoord ({{message}})",
+        "uncertain": "het beslissingsmodel was te onzeker (vertrouwen {{confidence}}%)",
+        "skipped": "het beslismodel is niet geraadpleegd ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Ranking-algoritme",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Gewogen gemiddelde van de beleidscores, beste score eerst.",
           "orchestratorDescription": "Gewogen gemiddelde van de kwaliteitscores van het beleid bepaalt de volgorde van kandidaat-routers."
+        },
+        "decision-model": {
+          "label": "Beslissingsmodel",
+          "description": "Een beslissingsmodel ontvangt het verzoek en de resultaten van alle policies en rangschikt elke kandidaat. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme.",
+          "orchestratorDescription": "Een beslissingsmodel ontvangt het verzoek en de signalen van elke kandidaat-router (health, rate, fairness, performance, budget) en rangschikt ze. Als het geen antwoord kan geven of te onzeker is, gebruikt het in plaats daarvan het standaardalgoritme."
         }
       },
-      "fromProfileHint": "Getoond op basis van het toegewezen routeringsprofiel. Wijzig dit op de profielpagina."
+      "fromProfileHint": "Getoond op basis van het toegewezen routeringsprofiel. Wijzig dit op de profielpagina.",
+      "decisionModels": "Beslissingsmodel en reserves",
+      "minConfidence": "Minimale zekerheid",
+      "minConfidenceHint": "Onder deze gemiddelde zekerheid van het beslismodel rangschikt het standaardalgoritme de kandidaten. Standaard: {{value}}%.",
+      "noDecisionModel": "Geen beslissingsmodel beschikbaar. Voeg er een toe in Models."
     },
     "clear": "Wissen",
     "sortable": {
@@ -1328,7 +1344,9 @@
       "checking": "Controleren...",
       "add": "Toevoegen",
       "removeConfirm": "Repository \"{{url}}\" verwijderen?",
-      "channelDefault": "Standaard van de repository"
+      "channelDefault": "Standaard van de repository",
+      "verifiedOf": "{{verified}} van {{total}} modellen geverifieerd. Laatst geverifieerd: {{date}}.",
+      "verifiedNone": "0 van {{total}} modellen geverifieerd: er wordt geen model voorgesteld."
     },
     "about": {
       "headings": {
@@ -2103,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2113,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2289,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Ververs de providerlijst",
-        "failed": "De lijst met modellen van de provider is niet beschikbaar: {{reason}}. Aanwezigheid bij de provider is niet geverifieerd.",
-        "unsupported": "Deze provider heeft geen modellenlijst die Routerly kan lezen: aanwezigheid bij de provider kan niet worden geverifieerd.",
-        "syncSkipped": "De lijst met modellen van de provider kon niet worden gelezen ({{reason}}): er is niets gewijzigd."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2441,6 @@
         "modelPreset": "Modelvoorinstelling",
         "customModelOption": "- aangepaste modelnaam -",
         "customModelPlaceholder": "bijv. mijn-fijnafgesteld-model",
-        "upstreamLoading": "Bezig met laden van de modellen van deze verbinding…",
-        "upstreamSelectPlaceholder": "Kies een model van de verbinding",
-        "upstreamRegistered": "reeds geregistreerd",
-        "upstreamEmpty": "De upstream geeft geen modellen op: typ de modelnaam.",
-        "upstreamError": "Kan de modellen van deze verbinding niet opsommen: {{message}}",
-        "upstreamRetry": "Opnieuw proberen",
         "upstreamPriceNote": "Modellen zonder gepubliceerde prijs (zoals aliassen) kunnen worden geregistreerd met prijs 0: de kosten worden dan niet bijgehouden."
       },
       "connection": {
@@ -2682,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Aangeboden, niet toegevoegd",
-        "usedBy": "Gebruikt door: {{routers}}"
+        "usedBy": "Gebruikt door: {{routers}}",
+        "byTest": "gedetecteerd door de test"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2728,6 @@
         "responses_only": "Alleen Responses API"
       },
       "unusable": "Niet bruikbaar door routers: {{kind}}",
-      "unusableBadge": "Niet bruikbaar",
-      "offeredNote": "In de catalogus",
-      "notInCatalog": "Niet in de catalogus: voer de prijs in",
-      "addFromForm": "Toevoegen via formulier",
       "columns": {
         "kind": "Type",
         "lastTest": "Laatste test",
@@ -2762,10 +2758,8 @@
         "verifyDone": "Conformiteitscontrole voltooid: {{ok}} geslaagd, {{failed}} mislukt.",
         "verifyNone": "De conformiteitscontrole draait alleen op Chat-modellen: er is geen geselecteerd.",
         "removeConfirm": "Verwijder de {{count}} geselecteerde modellen? Routers die ze gebruiken verliezen ze.",
-        "add": "Toevoegen",
-        "addDone": "Toegevoegd {{added}}, overgeslagen {{skipped}}.",
-        "addFailed": "Het toevoegen van de modellen is mislukt",
-        "formOnly": "Modellen die niet in de catalogus staan, worden via het formulier toegevoegd"
+        "testMarked": "Door de test uitgeschakeld: {{count}}.",
+        "testEndpoint": "Alle modellen van {{connection}} antwoorden 404: controleer het endpoint van de verbinding."
       },
       "remove": {
         "inUseOne": "Het model \"{{id}}\" wordt hier gebruikt. Ook hier verwijderen en het model verwijderen?",
@@ -3582,7 +3576,8 @@
       "summary": {
         "routing": "Actieve beleidsregels: {{n}} · {{selector}}",
         "optimizer": "Actieve stappen: {{n}}",
-        "security": "Beperkingen: {{rules}} · PII-beleidsregels: {{pii}}"
+        "security": "Beperkingen: {{rules}} · PII-beleidsregels: {{pii}}",
+        "injection": "Injectiedetectie: aan"
       }
     },
     "builtinLabels": {
@@ -3594,7 +3589,11 @@
       "optimizer-balanced": "Gebalanceerd",
       "optimizer-aggressive": "Aggressief",
       "balanced": "Gebalanceerd",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injectiebescherming",
+      "security-pii": "PII-redactie",
+      "security-pii-reversible": "PII-maskering (omkeerbaar)",
+      "security-complete": "Volledige bescherming"
     },
     "form": {
       "backToProfiles": "Terug naar profielen",
@@ -3655,6 +3654,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokkeert pogingen tot prompt-injectie in binnenkomende verzoeken. Wijzigt de inhoud van verzoeken of antwoorden niet.",
+      "security-pii": "Vervangt e-mailadressen, telefoonnummers, kaartnummers, SSN's en IBAN's door plaatsaanduidingen in verzoeken en antwoorden.",
+      "security-pii-reversible": "Maskeert persoonsgegevens in verzoeken en herstelt ze in het antwoord dat naar de client teruggaat.",
+      "security-complete": "Blokkering van prompt-injectie plus redactie van persoonsgegevens in verzoeken en antwoorden."
     }
   },
   "connectClient": {
@@ -3730,6 +3735,21 @@
       "modelDescription": "laat Routerly kiezen. Elk model-ID van de",
       "modelsLink": "Modellen",
       "worksToo": "pagina werkt ook."
+    },
+    "examples": {
+      "title": "Codevoorbeelden",
+      "description": "Klaar-om-te-plakken code voor je programmeertaal. Endpoint en model zijn ingevuld; vervang de token door een token van je Router.",
+      "router": "Router",
+      "noRouter": "Geen Router geselecteerd",
+      "language": "Taal",
+      "variant": "Type oproep",
+      "variants": {
+        "simple": "Eenvoudige oproep",
+        "streaming": "Streaming",
+        "tools": "Tools"
+      },
+      "tokenLink": "Maak of bekijk de tokens van {{name}}",
+      "routersLink": "Kies een Router om een token aan te maken"
     }
   },
   "callConfig": {
@@ -3740,8 +3760,8 @@
     "fromProfile": "Van profiel",
     "mediumFromTokens": "Gemiddeld vanaf (invoertokens)",
     "highFromTokens": "Hoog vanaf (invoertokens)",
-    "thresholdsHint": "Geschatte invoertokens onder de Gemiddeld-drempel zijn lage complexiteit; vanaf de Hoog-drempel zijn ze hoog. Laat leeg voor de standaardwaarden (2000 en 16000).",
-    "hardCapWarning": "Max. uitvoer tokens is een harde limiet: antwoorden die langer zijn dan de limiet worden afgekapt (finish_reason length / stop_reason max_tokens). Bij Anthropic beperkt het ook thinking.",
+    "thresholdsHint": "Onder Gemiddeld: laag. Vanaf Hoog: hoog. Bij uitvoertokens wint het hoogste niveau. Leeg = standaardwaarden (2000 en 16000).",
+    "hardCapWarning": "Harde limiet: langere antwoorden worden afgekapt.",
     "invalidMax": "Max. uitvoer tokens moet een geheel getal zijn tussen {{min}} en {{max}}.",
     "invalidThresholds": "De Gemiddeld-drempel moet lager zijn dan de Hoog-drempel.",
     "tier": {
@@ -3800,7 +3820,10 @@
         "timeout": "te traag",
         "skipped": "overgeslagen"
       },
-      "attempts": "Geprobeerde modellen"
+      "attempts": "Geprobeerde modellen",
+      "inactive": {
+        "no_policy": "Oproepconfiguratie staat aan maar er is geen beleid ingeschakeld: verzoek niet gewijzigd."
+      }
     },
     "editProfile": "Profiel bewerken",
     "error": {
@@ -3813,11 +3836,8 @@
       "invalid_policy_fallback": "Reservemodellen moeten verschillend zijn van elkaar en van het hoofdmodel."
     },
     "intro": {
-      "what": "Oproepconfiguratie bepaalt HOE het gekozen model wordt aangeroepen: Inspanning, Max. uitvoer tokens en Detailniveau, afhankelijk van de geschatte omvang van elk verzoek.",
-      "notPolicy": "Het is geen routeringsbeleid (beleid bepaalt WELK model antwoordt) en het is niet automatisch: het doet niets totdat u het inschakelt en ten minste één instelling hieronder invult. Standaard staat het uit.",
-      "when": "Gebruik het om korte verzoeken goedkoop en snel te houden, en lange verzoeken of verzoeken die hulpmiddelen gebruiken meer ruimte te geven."
+      "what": "Bepaalt HOE het gekozen model wordt aangeroepen: inspanning, max. uitvoer tokens en detailniveau, op basis van het verzoek."
     },
-    "howTier": "Elk verzoek wordt ingedeeld in een niveau op basis van de geschatte invoertokens: Laag onder {{mediumFromTokens}}, Gemiddeld vanaf {{mediumFromTokens}} (of elk verzoek met hulpmiddelen), Hoog vanaf {{highFromTokens}}. De instellingen van dat niveau worden op de oproep toegepast.",
     "tierRange": {},
     "preview": {
       "title": "Voorvertoning",
@@ -3833,25 +3853,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} staat in geavanceerde modus maar er is geen instelling toegepast: er is niets om voor te stellen en alleen het niveau wordt gekozen.",
-      "values_single_cap": "{{policy}} staat in geavanceerde modus, maar de uitvoerlimiet heeft dezelfde begin- en eindwaarde ({{value}}): het model kan deze niet aanpassen."
+      "values_single_cap": "{{policy}} staat in geavanceerde modus, maar de uitvoerlimiet heeft dezelfde begin- en eindwaarde ({{value}}): het model kan deze niet aanpassen.",
+      "no_policy_enabled": "Geen beleid ingeschakeld: het verzoek wordt niet gewijzigd."
     },
     "evidence": "Om te zien dat het werkt, open de oproepen in Gebruik: de oproepdetails tonen het niveau, de bron (Router of profiel) en de instellingen die toegepast of overgeslagen zijn, en de trace-invoer \"router:call-config\" toont hoe het niveau is bepaald.",
     "evidenceLink": "Open de oproepen van deze Router in Gebruik",
     "policies": {
       "title": "Beleid dat de complexiteit bepaalt",
-      "intro": "Net als het routeringsbeleid vormen deze een geordende lijst: de eerste weegt het zwaarst, de laatste het minst. Al het ingeschakelde beleid wordt parallel uitgevoerd; daarna worden hun antwoorden gecombineerd met dezelfde gewogen score die de routering gebruikt.",
+      "intro": "De eerste weegt het zwaarst. Ingeschakelde beleidsregels draaien parallel.",
       "type": {
         "tokens": "Invoertokens",
         "llm": "AI-beoordeling",
         "decision": "Beslissingsmodel"
       },
       "hint": {
-        "tokens": "Mechanisch: telt de geschatte input-tokens tegen de twee onderstaande drempels. Direct, gratis en altijd beschikbaar als veilige basis.",
-        "llm": "Een AI-model leest het verzoek en schat de complexiteit. Het kost één oproep per verzoek; kies daarom een snel, goedkoop model en voeg reservemodellen toe voor het geval het faalt.",
-        "decision": "Een beslissingsmodel (geen chatmodel) classificeert het verzoek. Goedkoper en sneller dan een chatmodel."
+        "tokens": "Vergelijkt invoertokens met de drempels. Gratis en altijd beschikbaar.",
+        "llm": "Een AI-model schat de complexiteit: één extra aanroep per verzoek.",
+        "decision": "Een beslissingsmodel classificeert het verzoek: sneller en goedkoper."
       },
       "timeout": "Wacht maximaal (ms)",
-      "combine": "Een beleid dat faalt of te laat antwoordt wordt weggelaten: het verzoek wordt nooit geweigerd, en zonder bruikbaar antwoord wordt het niveau op basis van invoertokens gebruikt.",
       "mode": "Geavanceerde modus: het model doet voorstellen voor de waarden",
       "modeHint": {
         "tier": "Uit: het model kiest alleen het niveau; de toegepaste instellingen zijn degene die hieronder zijn ingeschakeld.",
@@ -3859,18 +3879,19 @@
       },
       "modeRange": "Max. uitvoer tokens tussen {{min}} en {{max}}.",
       "models": "Modellen (hoofd en reserves)",
-      "timeoutHint": "Totale tijd dat deze regel mag wachten. Deze wordt gedeeld tussen het hoofdmodel en de reserves."
+      "timeoutHint": "Totale tijd dat deze regel mag wachten. Deze wordt gedeeld tussen het hoofdmodel en de reserves.",
+      "model": "Model",
+      "reserves": "Reservemodellen"
     },
     "mediumFromOutputTokens": "Gemiddeld vanaf (aangevraagde uitvoertokens)",
     "highFromOutputTokens": "Hoog vanaf (aangevraagde uitvoertokens)",
     "outputThresholdUnused": "Niet gebruikt",
     "outputThresholdsHint": "Optioneel. Ze tellen de uitvoertokens die de client vraagt (max. uitvoer tokens): het hogere niveau tussen invoer en uitvoer wint. Laat leeg om alleen de invoertokens te tellen.",
-    "howTierOutput": "De uitvoertokens die de client vraagt tellen ook mee ({{rules}} uitvoertokens). Het hogere van de twee niveaus wordt gebruikt.",
     "valuesCombined": "waarden gecombineerd uit beleid",
     "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd.",
     "apply": {
       "title": "Wat toepassen",
-      "intro": "Kies welke instellingen de router bij elke oproep instelt. Het niveau dat de regels bepalen (laag, gemiddeld of hoog) bepaalt de waarde; uitgeschakelde instellingen worden niet aangepast.",
+      "intro": "Kies wat de Router bij elke aanroep instelt; de rest blijft ongewijzigd.",
       "setting": "Pas {{setting}} toe",
       "override": "Vervang de door de client verzonden waarde",
       "hint": {
@@ -3884,6 +3905,11 @@
       },
       "custom": "Deze configuratie gebruikt per-niveauwaarden die vóór deze versie zijn ingesteld: {{list}}. Opslaan via het dashboard maakt ze automatisch.",
       "makeAuto": "Automatisch maken"
+    },
+    "advanced": {
+      "thresholds": "Tokendrempels",
+      "output": "Limiet uitvoertokens",
+      "client": "Waarden die de client al heeft verzonden"
     }
   },
   "privacy": {
@@ -4172,5 +4198,12 @@
       "saveFailed": "Uitgaven groep opslaan mislukt",
       "deleteFailed": "Uitgaven groep verwijderen mislukt"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echte aanroep kreeg antwoord, het modeltype is bevestigd en de prijzen zijn gecontroleerd in de officiële prijslijst van de provider. Laatst geverifieerd: {{date}}.",
+    "noVerified": "De catalogus heeft nog geen geverifieerde modellen voor {{provider}} en stelt er dus geen voor. Voeg modellen toe uit de lijst die de provider zelf biedt.",
+    "noneVerified": "Deze catalogus heeft geen geverifieerde modellen: er wordt geen model voorgesteld. Je kunt nog steeds modellen toevoegen uit de lijst die de provider zelf biedt.",
+    "propose": "Een model voorstellen",
+    "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
   }
 }
