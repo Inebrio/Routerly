@@ -26,7 +26,7 @@ describe('routerly mcp-server', () => {
   it('add sends headers, limit and never prints header values', async () => {
     mockApi.mockResolvedValue(view);
     const lines = out();
-    await run('add', 'files', '--url', 'https://mcp.example.com/mcp', '--header', 'Authorization=Bearer abc', '--limit-calls', '10', '--limit-period', 'hourly');
+    await run('add', 'files', '--url', 'https://mcp.example.com/mcp', '--header', 'Authorization=Bearer abc', '--limit', 'calls:period:hourly:10');
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/mcp-servers', expect.objectContaining({
       id: 'files', label: 'files', headers: { Authorization: 'Bearer abc' },
       limits: [{ metric: 'calls', windowType: 'period', period: 'hourly', value: 10 }],

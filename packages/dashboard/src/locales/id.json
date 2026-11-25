@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} total token",
         "everyRolling": "{{metric}} setiap {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "terpakai: {{used}}",
+      "reached": "Batas tercapai",
+      "resets": "direset {{date}}"
     },
     "savings": {
       "title": "Apa yang dihemat routing",
@@ -4184,7 +4187,7 @@
       "security": "Keamanan",
       "tools": "Alat"
     },
-    "limitsDesc": "Batas panggilan per periode atau jendela bergulir, dihitung dari panggilan yang berhasil. Batas waktu dan batas respons melindungi gerbang dari server yang lambat atau terlalu besar.",
+    "limitsDesc": "Batas panggilan per periode atau jendela bergulir, dihitung dari panggilan yang mencapai server, termasuk yang gagal. Timeout dan batas respons melindungi gateway dari server yang lambat atau berukuran berlebihan.",
     "fixed": {
       "desc": "Ditetapkan oleh Routerly, tidak dapat dikonfigurasi di sini.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Dibuat",
       "expires": "Kedaluwarsa",
       "lastUsed": "Terakhir digunakan",
-      "scope": "Cakupan dan batas",
       "never": "tidak pernah",
       "neverUsed": "belum pernah digunakan",
       "expired": "Kedaluwarsa",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Dihitung hanya untuk rahasia ini; batas server juga berlaku — yang paling ketat akan menentukan.",
       "create": "Buat rahasia",
       "shownOnce": "Salin rahasia sekarang. Ini tidak akan ditampilkan lagi: hanya hash yang disimpan, jadi jika rahasia hilang harus diganti.",
-      "done": "Selesai"
+      "done": "Selesai",
+      "scopeColumn": "Cakupan",
+      "limitsColumn": "Batas (terpakai)",
+      "noLimits": "Tanpa batas: hanya batas server yang berlaku",
+      "edit": "Edit",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Kredensial {{snippet}}… milik gateway \"{{name}}\". Nilainya tidak dapat ditampilkan atau diubah.",
+      "notFound": "Secret tidak ditemukan."
     },
     "connect": {
       "desc": "Arahkan klien MCP ke endpoint dan kirim rahasia di header Authorization. Coba dulu dengan server contoh (lihat panduan).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Tidak ada router",
       "noLimits": "Tidak ada batas: grup ini tidak memblokir apa pun",
-      "used": "terpakai: {{used}}",
-      "reached": "Batas tercapai",
       "edit": "Edit",
       "delete": "Hapus",
       "deleteConfirm": "Hapus grup pengeluaran \"{{name}}\"? Router miliknya tidak lagi dibatasi oleh grup ini.",

@@ -642,6 +642,7 @@ const router = createBrowserRouter([
               { path: 'gateways/new', element: <McpGatewayFormPage /> },
               { path: 'gateways/:id', element: <McpGatewayFormPage /> },
               { path: 'gateways/:id/secrets/new', element: <McpSecretNewPage /> },
+              { path: 'gateways/:id/secrets/:secretId', element: <McpSecretNewPage /> },
             ],
           },
           // Profiles live inside the Router section; the old top-level URLs keep working.

@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} 总令牌",
         "everyRolling": "{{metric}} 每 {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "已用：{{used}}",
+      "reached": "已达上限",
+      "resets": "重置于 {{date}}"
     },
     "savings": {
       "title": "路由节省了什么",
@@ -4184,7 +4187,7 @@
       "security": "安全",
       "tools": "工具"
     },
-    "limitsDesc": "每个周期或滚动窗口内的调用次数限制，仅对成功调用计数。超时和响应上限可保护网关免受慢速或超大响应的服务器影响。",
+    "limitsDesc": "每个周期或滚动窗口内的调用限制，按到达服务器的调用计数，失败的调用也计入。超时和响应上限可保护网关免受缓慢或过大服务器的影响。",
     "fixed": {
       "desc": "由 Routerly 设置，无法在此处配置。",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "创建时间",
       "expires": "过期",
       "lastUsed": "最后使用",
-      "scope": "范围与限制",
       "never": "从不",
       "neverUsed": "从未使用",
       "expired": "已过期",
@@ -4309,7 +4311,14 @@
       "limitsHint": "仅计入此密钥；服务器的限制也适用，以更严格者为准。",
       "create": "创建密钥",
       "shownOnce": "请现在复制密钥。它将不再显示：系统仅存储哈希，丢失后必须替换。",
-      "done": "完成"
+      "done": "完成",
+      "scopeColumn": "范围",
+      "limitsColumn": "限制（已用）",
+      "noLimits": "无限制：仅适用服务器自身的限制",
+      "edit": "编辑",
+      "editTitle": "密钥：{{name}}",
+      "editSubtitle": "网关 \"{{name}}\" 的凭据 {{snippet}}…。其值无法显示或更改。",
+      "notFound": "未找到密钥。"
     },
     "connect": {
       "desc": "将 MCP 客户端指向该端点，并在 Authorization 头中发送密钥。先用示例服务器测试（参见指南）。",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "无 Router",
       "noLimits": "无上限：此组不做阻断",
-      "used": "已用：{{used}}",
-      "reached": "已达上限",
       "edit": "编辑",
       "delete": "删除",
       "deleteConfirm": "删除消费组“{{name}}”？其 Router 将不再受其上限制约。",

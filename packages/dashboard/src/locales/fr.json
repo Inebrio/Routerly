@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} jetons totaux",
         "everyRolling": "{{metric}} chaque {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "utilisé : {{used}}",
+      "reached": "Limite atteinte",
+      "resets": "réinitialisation {{date}}"
     },
     "savings": {
       "title": "Ce que le routage a économisé",
@@ -4184,7 +4187,7 @@
       "security": "Sécurité",
       "tools": "Outils"
     },
-    "limitsDesc": "Limite d'appels par période ou fenêtre glissante, comptée sur les appels réussis. Le délai d'attente et le plafond de réponse protègent la passerelle des serveurs lents ou surdimensionnés.",
+    "limitsDesc": "Limites d'appels par période ou fenêtre glissante, comptées sur les appels qui atteignent le serveur, échecs inclus. Le délai d'expiration et le plafond de réponse protègent la passerelle contre les serveurs lents ou surdimensionnés.",
     "fixed": {
       "desc": "Défini par Routerly, non configurable ici.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Créé",
       "expires": "Expire",
       "lastUsed": "Dernière utilisation",
-      "scope": "Portée et limite",
       "never": "jamais",
       "neverUsed": "jamais utilisé",
       "expired": "Expiré",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Compté uniquement pour ce secret ; la limite du serveur s'applique également et la plus restrictive l'emporte.",
       "create": "Créer un secret",
       "shownOnce": "Copiez le secret maintenant. Il ne sera plus affiché : seul un hachage est stocké, donc un secret perdu doit être remplacé.",
-      "done": "Terminé"
+      "done": "Terminé",
+      "scopeColumn": "Portée",
+      "limitsColumn": "Limites (utilisées)",
+      "noLimits": "Aucune limite : seule celle du serveur s'applique",
+      "edit": "Modifier",
+      "editTitle": "Secret : {{name}}",
+      "editSubtitle": "Identifiant {{snippet}}… de la passerelle « {{name}} ». Sa valeur ne peut être ni affichée ni modifiée.",
+      "notFound": "Secret introuvable."
     },
     "connect": {
       "desc": "Pointez le client MCP vers l'endpoint et envoyez le secret dans l'en-tête Authorization. Essayez d'abord avec le serveur d'exemple (voir le guide).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Aucun router",
       "noLimits": "Aucune limite : ce groupe ne bloque rien",
-      "used": "utilisé : {{used}}",
-      "reached": "Limite atteinte",
       "edit": "Modifier",
       "delete": "Supprimer",
       "deleteConfirm": "Supprimer le groupe de dépense « {{name}} » ? Ses routers ne seront plus limités par celui-ci.",

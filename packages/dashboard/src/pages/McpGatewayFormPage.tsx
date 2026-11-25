@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, ShieldAlert, Edit2, Eye } from 'lucide-react';
 import {
   getMcpGateway, getMcpServers, createMcpGateway, updateMcpGateway, revokeMcpGatewaySecret,
   type McpGatewayView, type McpServerView, type McpGatewayAccess,
@@ -11,7 +11,9 @@ import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CopyBlock } from '../components/CopyBlock';
-import { fmtLimit } from '../components/LimitRowsEditor';
+import { LimitUsageList } from '../components/LimitUsageList';
+import { RowAction } from '../components/RowAction';
+import { useRowLink } from '../hooks/useRowLink';
 
 const SLUG = /^[a-z0-9-]{1,40}$/;
 const LIST = '/dashboard/mcp';
@@ -41,6 +43,7 @@ export function McpGatewayFormPage() {
   const { id } = useParams<{ id?: string }>();
   const { can } = useAuth();
   const creating = !id;
+  const rowLink = useRowLink();
   const canManage = can('mcpgw:manage');
   const [current, setCurrent] = useState<McpGatewayView | null>(null);
   const [servers, setServers] = useState<McpServerView[]>([]);
@@ -195,8 +198,9 @@ export function McpGatewayFormPage() {
         </form>
 
         {!creating && current && (
-          <div style={{ maxWidth: 800 }}>
-            <div className="form-section">
+          <>
+            {/* the table takes the page width, like the other lists; the forms around it stay narrow */}
+            <div className="form-section" style={{ marginTop: 32 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                 <h3 className="section-title" style={{ margin: 0 }}>{t('mcpGateway.sections.secrets')}</h3>
                 {canManage && !open && <Link to={`/dashboard/mcp/gateways/${encodeURIComponent(current.id)}/secrets/new`} className="btn btn-primary btn-sm"><Plus size={13} /> {t('mcpGateway.secrets.add')}</Link>}
@@ -204,29 +208,32 @@ export function McpGatewayFormPage() {
               <p className="section-desc" style={{ marginTop: 12 }}>{open ? t('mcpGateway.secrets.openNote') : t('mcpGateway.secrets.desc')}</p>
               {current.secrets.length === 0 ? <p className="badge-note">{t('mcpGateway.secrets.empty')}</p> : (
                 <div className="table-wrap" style={{ overflowX: 'auto' }}>
-                  <table style={{ minWidth: 700 }}>
+                  <table style={{ minWidth: 900 }}>
                     <thead><tr>
-                      <th>{t('mcpGateway.secrets.name')}</th><th>{t('mcpGateway.secrets.value')}</th><th>{t('mcpGateway.secrets.created')}</th>
-                      <th>{t('mcpGateway.secrets.expires')}</th><th>{t('mcpGateway.secrets.lastUsed')}</th><th>{t('mcpGateway.secrets.scope')}</th><th></th>
+                      <th>{t('mcpGateway.secrets.name')}</th><th>{t('mcpGateway.secrets.created')}</th>
+                      <th>{t('mcpGateway.secrets.expires')}</th><th>{t('mcpGateway.secrets.lastUsed')}</th><th>{t('mcpGateway.secrets.scopeColumn')}</th><th>{t('mcpGateway.secrets.limitsColumn')}</th><th></th>
                     </tr></thead>
                     <tbody>
                       {current.secrets.map(sec => {
                         const left = sec.expiresAt ? Math.ceil((new Date(sec.expiresAt).getTime() - Date.now()) / DAY) : undefined;
+                        const page = `/dashboard/mcp/gateways/${encodeURIComponent(current.id)}/secrets/${encodeURIComponent(sec.id)}`;
+                        const open_ = canManage ? t('mcpGateway.secrets.edit') : t('mcpServers.view');
                         return (
-                          <tr key={sec.id}>
-                            <td style={{ overflowWrap: 'anywhere' }}>{sec.name}</td>
-                            <td><code>{sec.snippet}…</code></td>
+                          <tr key={sec.id} {...rowLink(page)}>
+                            <td style={{ maxWidth: 260, overflowWrap: 'anywhere' }}>
+                              <div>{sec.name}</div>
+                              <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{sec.snippet}…</code>
+                            </td>
                             <td>{new Date(sec.createdAt).toLocaleDateString()}</td>
                             <td>{left === undefined ? <span className="badge-note">{t('mcpGateway.secrets.never')}</span>
                               : left <= 0 ? <span className="badge badge-error">{t('mcpGateway.secrets.expired')}</span>
-                              : <span className={left <= 14 ? 'badge badge-warning' : ''}>{left <= 14 ? t('mcpGateway.secrets.expiresIn', { count: left }) : new Date(sec.expiresAt!).toLocaleDateString()}</span>}</td>
+                              : <span className={left <= 14 ? 'badge badge-warning' : ''}>{left <= 14 ? t('mcpGateway.secrets.expiresIn', { days: left }) : new Date(sec.expiresAt!).toLocaleDateString()}</span>}</td>
                             <td>{sec.lastUsedAt ? new Date(sec.lastUsedAt).toLocaleString() : <span className="badge-note">{t('mcpGateway.secrets.neverUsed')}</span>}</td>
-                            <td style={{ fontSize: '0.8rem' }}>
-                              {sec.scope ? t('mcpGateway.secrets.scoped', { count: Object.values(sec.scope).reduce((n, l) => n + l.length, 0) }) : t('mcpGateway.secrets.wholeGateway')}
-                              {sec.limits?.length ? <div className="badge-note">{sec.limits.map(l => fmtLimit(t, l)).join(', ')}</div> : null}
-                            </td>
-                            <td style={{ textAlign: 'end' }}>
-                              {canManage && <button type="button" className="btn btn-sm btn-danger" onClick={() => setRevoke({ id: sec.id, name: sec.name })} aria-label={`${t('mcpGateway.secrets.revoke')} ${sec.name}`}><Trash2 size={14} /> {t('mcpGateway.secrets.revoke')}</button>}
+                            <td>{sec.scope ? t('mcpGateway.secrets.scoped', { count: Object.values(sec.scope).reduce((n, l) => n + l.length, 0) }) : t('mcpGateway.secrets.wholeGateway')}</td>
+                            <td style={{ fontSize: '0.82rem' }}><LimitUsageList limits={sec.limits} usage={sec.usage} empty={t('mcpGateway.secrets.noLimits')} showReset /></td>
+                            <td className="cell-actions" onClick={e => e.stopPropagation()}>
+                              <RowAction to={page} label={open_} name={`${open_} ${sec.name}`} icon={canManage ? <Edit2 size={14} /> : <Eye size={14} />} />
+                              {canManage && <RowAction danger onClick={() => setRevoke({ id: sec.id, name: sec.name })} label={t('mcpGateway.secrets.revoke')} name={`${t('mcpGateway.secrets.revoke')} ${sec.name}`} icon={<Trash2 size={14} />} />}
                             </td>
                           </tr>
                         );
@@ -237,7 +244,7 @@ export function McpGatewayFormPage() {
               )}
             </div>
 
-            <div className="form-section">
+            <div className="form-section" style={{ maxWidth: 800 }}>
               <h3 className="section-title">{t('mcpGateway.sections.connect')}</h3>
               <p className="section-desc">{t('mcpGateway.connect.desc')}</p>
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.endpoint')}</span><CopyBlock text={endpoint} /></div>
@@ -246,7 +253,7 @@ export function McpGatewayFormPage() {
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.curl')}</span>
                 <CopyBlock text={curlExample(endpoint, open ? '' : t('mcpGateway.connect.placeholder'), exposedFirst)} /></div>
             </div>
-          </div>
+          </>
         )}
       </div>
       {askOpen && (

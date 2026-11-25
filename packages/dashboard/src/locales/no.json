@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} totalt antall tokens",
         "everyRolling": "{{metric}} hver {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "brukt: {{used}}",
+      "reached": "Grense nådd",
+      "resets": "nullstilles {{date}}"
     },
     "savings": {
       "title": "Hva rutingen sparte",
@@ -4184,7 +4187,7 @@
       "security": "Sikkerhet",
       "tools": "Verktøy"
     },
-    "limitsDesc": "Begrensning av kall per periode eller rullerende vindu, telt ved vellykkede kall. Timeout og svargrense beskytter gatewayen mot trege eller for store servere.",
+    "limitsDesc": "Grense for antall kall per periode eller rullerende vindu, talt på kallene som når serveren, inkludert mislykkede. Tidsavbrudd og responsgrense beskytter gatewayen mot trege eller overdimensjonerte servere.",
     "fixed": {
       "desc": "Angitt av Routerly, ikke konfigurerbart her.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Opprettet",
       "expires": "Utløper",
       "lastUsed": "Sist brukt",
-      "scope": "Omfang og begrensning",
       "never": "aldri",
       "neverUsed": "aldri brukt",
       "expired": "Utløpt",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Telles kun for denne hemmeligheten; serverens grense gjelder også, og den strengeste av dem gjelder.",
       "create": "Opprett hemmelighet",
       "shownOnce": "Kopier hemmeligheten nå. Den vises ikke igjen: bare en hash lagres, så en tapt hemmelighet må erstattes.",
-      "done": "Ferdig"
+      "done": "Ferdig",
+      "scopeColumn": "Omfang",
+      "limitsColumn": "Grenser (brukt)",
+      "noLimits": "Ingen grense: bare serverens gjelder",
+      "edit": "Rediger",
+      "editTitle": "Hemmelighet: {{name}}",
+      "editSubtitle": "Legitimasjon {{snippet}}… for gatewayen \"{{name}}\". Verdien kan ikke vises eller endres.",
+      "notFound": "Hemmelighet ikke funnet."
     },
     "connect": {
       "desc": "Pek MCP-klienten mot endepunktet og send hemmeligheten i Authorization-headeren. Prøv først med eksempelserveren (se veiledningen).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Ingen Router",
       "noLimits": "Ingen grenser: denne gruppen blokkerer ingenting",
-      "used": "brukt: {{used}}",
-      "reached": "Grense nådd",
       "edit": "Rediger",
       "delete": "Slett",
       "deleteConfirm": "Slett utgiftsgruppe \"{{name}}\"? Dens Router har ikke lenger noe tak.",

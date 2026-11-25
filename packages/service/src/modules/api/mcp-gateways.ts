@@ -1,11 +1,12 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import { MCP_GATEWAY_SECRET_PREFIX, mcpCatalog, type McpGatewayConfig, type McpGatewaySecret, type McpGatewayView, type Limit, type McpServerConfig } from '@routerly/shared';
+import { MCP_GATEWAY_SECRET_PREFIX, mcpCatalog, type McpGatewayConfig, type McpGatewaySecret, type McpGatewayView, type McpGatewaySecretView, type Limit, type McpServerConfig } from '@routerly/shared';
 import { readConfig, updateConfig } from '../config/loader.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { mintSecret } from '../tokens/tokens.js';
 import { validationFailedBody } from './schemas.js';
 import { discoverTools, UpstreamError } from '../mcp/gateway/upstream.js';
+import { secretUsage } from '../mcp/gateway/gateway.js';
 import { audit, err, requirePerm } from './mcp-servers.js';
 
 // Management API for MCP gateways (named endpoints offered to MCP clients), their secrets and the
@@ -41,9 +42,14 @@ async function endpointOf(id: string): Promise<string> {
   return `${base}/mcp/gateways/${id}`;
 }
 
-/** The view carries no hash: secrets show name, snippet and dates. */
+/** The view carries no hash: secrets show name, snippet, dates and consumption. */
+async function secretViews(secrets: McpGatewaySecret[]): Promise<McpGatewaySecretView[]> {
+  const usage = await secretUsage(secrets);
+  return secrets.map(({ secretHash: _h, ...s }) => ({ ...s, usage: usage.get(s.id) ?? [] }));
+}
+
 export async function gatewayView(g: McpGatewayConfig): Promise<McpGatewayView> {
-  return { ...g, secrets: g.secrets.map(({ secretHash: _h, ...s }) => s), endpoint: await endpointOf(g.id) };
+  return { ...g, secrets: await secretViews(g.secrets), endpoint: await endpointOf(g.id) };
 }
 
 /** Every exposed tool must be switched on at its server. Returns the first offending field. */
@@ -145,7 +151,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
     if (status === 'missing') return reply.status(404).send(notFound(req.params.id));
     if (status === 'full') return reply.status(422).send(err('validation_failed', `A gateway holds at most ${MAX_SECRETS} secrets`));
     audit(req, 'mcp-gateway:secret-create', 'success', { id: req.params.id, secretId: secret.id, name: secret.name });
-    const { secretHash: _h, ...view } = secret;
+    const [view] = await secretViews([secret]);
     return reply.status(201).send({ secret: view, value: raw });
   });
 
@@ -175,7 +181,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
     if (!gwFound) return reply.status(404).send(notFound(req.params.id));
     if (!out) return reply.status(404).send(err('mcp_gateway_secret_not_found', `Secret "${req.params.secretId}" not found`));
     audit(req, 'mcp-gateway:secret-update', 'success', { id: req.params.id, secretId: out.id, name: out.name, fields: Object.keys(b) });
-    const { secretHash: _h, ...view } = out;
+    const [view] = await secretViews([out]);
     return reply.send(view);
   });
 

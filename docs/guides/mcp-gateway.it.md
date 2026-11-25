@@ -57,7 +57,7 @@ La risposta contiene `ciao`. Per Cursor e client simili incolla la configurazion
 ## 5. Guardalo, limitalo, revocalo
 
 - **Usage › Chiamate** (filtro **MCP**): una riga per chiamata con gateway, strumento, esito, durata e chi ha chiamato (il nome del secret, l'utente oppure **Anonimo**).
-- Un limite: `routerly mcp-gateway secret edit demo <idSecret> --limit-calls 5 --limit-period hourly`; la 6ª chiamata nell'ora viene rifiutata con `budget_exceeded`.
+- Un limite: `routerly mcp-gateway secret edit demo <idSecret> --limit calls:period:hourly:5`; la 6ª chiamata nell'ora viene rifiutata con `budget_exceeded`.
 - Revoca: `routerly mcp-gateway secret revoke demo <idSecret>`; la richiesta successiva riceve 401.
 
 ## Cosa si configura e cosa è fisso

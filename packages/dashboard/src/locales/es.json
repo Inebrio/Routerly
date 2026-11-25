@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} rombos totales",
         "everyRolling": "{{metric}} cada {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "usado: {{used}}",
+      "reached": "Límite alcanzado",
+      "resets": "se restablece {{date}}"
     },
     "savings": {
       "title": "Lo que ahorró el enrutamiento",
@@ -4184,7 +4187,7 @@
       "security": "Seguridad",
       "tools": "Herramientas"
     },
-    "limitsDesc": "Límite de llamadas por período o ventana móvil, contado en llamadas exitosas. El tiempo de espera y el límite de respuesta protegen la pasarela de servidores lentos o de gran tamaño.",
+    "limitsDesc": "Límite de llamadas por periodo o ventana móvil, contado sobre las llamadas que llegan al servidor, incluidas las fallidas. El timeout y el límite de respuesta protegen el gateway de servidores lentos o de tamaño excesivo.",
     "fixed": {
       "desc": "Definido por Routerly, no configurable aquí.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Creado",
       "expires": "Expira",
       "lastUsed": "Último uso",
-      "scope": "Alcance y límite",
       "never": "nunca",
       "neverUsed": "nunca usado",
       "expired": "Expirado",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Contabilizado solo para este secreto; también se aplica el límite del servidor y prevalece el más restrictivo.",
       "create": "Crear secreto",
       "shownOnce": "Copia el secreto ahora. No se mostrará de nuevo: solo se almacena un hash, por lo que si se pierde el secreto debe reemplazarse.",
-      "done": "Hecho"
+      "done": "Hecho",
+      "scopeColumn": "Ámbito",
+      "limitsColumn": "Límites (usados)",
+      "noLimits": "Sin límite: solo se aplica el del servidor",
+      "edit": "Editar",
+      "editTitle": "Secreto: {{name}}",
+      "editSubtitle": "Credencial {{snippet}}… del gateway «{{name}}». Su valor no se puede mostrar ni cambiar.",
+      "notFound": "Secreto no encontrado."
     },
     "connect": {
       "desc": "Apunta el cliente MCP al endpoint y envía el secreto en el encabezado Authorization. Pruébalo primero con el servidor de ejemplo (ver la guía).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Sin routers",
       "noLimits": "Sin límites: este grupo no bloquea nada",
-      "used": "usado: {{used}}",
-      "reached": "Límite alcanzado",
       "edit": "Editar",
       "delete": "Eliminar",
       "deleteConfirm": "¿Eliminar el grupo de gasto \"{{name}}\"? Sus routers ya no estarán limitados por él.",

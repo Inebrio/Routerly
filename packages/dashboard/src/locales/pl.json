@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} tokenów razem",
         "everyRolling": "{{metric}} każdy {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "wykorzystano: {{used}}",
+      "reached": "Limit osiągnięty",
+      "resets": "resetuje się {{date}}"
     },
     "savings": {
       "title": "Co routing zaoszczędził",
@@ -4184,7 +4187,7 @@
       "security": "Bezpieczeństwo",
       "tools": "Narzędzia"
     },
-    "limitsDesc": "Limit wywołań na okres lub okno przesuwne, liczony dla udanych wywołań. Limit czasu i ograniczenie rozmiaru odpowiedzi chronią bramę przed wolnymi lub zbyt dużymi serwerami.",
+    "limitsDesc": "Limit wywołań na okres lub ruchome okno, liczony dla wywołań, które dotrą do serwera, łącznie z nieudanymi. Limit czasu i limit rozmiaru odpowiedzi chronią bramę przed wolnymi lub zbyt dużymi serwerami.",
     "fixed": {
       "desc": "Ustawione przez Routerly, niekonfigurowalne tutaj.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Utworzono",
       "expires": "Wygasa",
       "lastUsed": "Ostatnio użyty",
-      "scope": "Zakres i ograniczenie",
       "never": "nigdy",
       "neverUsed": "nigdy nie użyto",
       "expired": "Wygasły",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Liczone tylko dla tego sekretu; obowiązuje też limit serwera i wygra ten bardziej restrykcyjny.",
       "create": "Utwórz sekret",
       "shownOnce": "Skopiuj teraz sekret. Nie zostanie pokazany ponownie: przechowywany jest tylko jego skrót, więc utracony sekret trzeba będzie zastąpić.",
-      "done": "Gotowe"
+      "done": "Gotowe",
+      "scopeColumn": "Zakres",
+      "limitsColumn": "Limity (wykorzystane)",
+      "noLimits": "Brak limitu: obowiązuje tylko limit serwera",
+      "edit": "Edytuj",
+      "editTitle": "Sekret: {{name}}",
+      "editSubtitle": "Poświadczenie {{snippet}}… bramy \"{{name}}\". Jego wartości nie można wyświetlić ani zmienić.",
+      "notFound": "Nie znaleziono sekretu."
     },
     "connect": {
       "desc": "Skieruj klienta MCP na punkt końcowy i wyślij sekret w nagłówku Authorization. Najpierw przetestuj to na przykładowym serwerze (patrz przewodnik).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Brak Routerów",
       "noLimits": "Brak limitów: ta grupa niczego nie blokuje",
-      "used": "wykorzystano: {{used}}",
-      "reached": "Limit osiągnięty",
       "edit": "Edytuj",
       "delete": "Usuń",
       "deleteConfirm": "Usunąć grupę wydatków \"{{name}}\"? Jej Routery nie będą już ograniczane tym limitem.",

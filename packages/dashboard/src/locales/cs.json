@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} celkových tokenů",
         "everyRolling": "{{metric}} každých {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "použito: {{used}}",
+      "reached": "Limit dosažen",
+      "resets": "obnoví se {{date}}"
     },
     "savings": {
       "title": "Co routing ušetřil",
@@ -4184,7 +4187,7 @@
       "security": "Bezpečnost",
       "tools": "Nástroje"
     },
-    "limitsDesc": "Limit volání za období nebo pohyblivé okno, počítáno u úspěšných volání. Časový limit a limit odpovědi chrání bránu před pomalými nebo příliš velkými servery.",
+    "limitsDesc": "Limity volání za období nebo klouzavé okno, počítané z volání, která dorazí na server, včetně neúspěšných. Časový limit a limit odpovědi chrání bránu před pomalými nebo nadměrně velkými servery.",
     "fixed": {
       "desc": "Nastaveno Routerly, zde nelze upravovat.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Vytvořeno",
       "expires": "Vyprší",
       "lastUsed": "Naposledy použito",
-      "scope": "Rozsah a limit",
       "never": "nikdy",
       "neverUsed": "nikdy nepoužito",
       "expired": "Vypršelo",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Počítáno pouze pro tento tajný klíč; limit serveru také platí a rozhoduje ten přísnější.",
       "create": "Vytvořit tajný klíč",
       "shownOnce": "Zkopírujte tajný klíč nyní. Nebude zobrazen znovu: ukládá se pouze jeho hash, takže ztracený tajný klíč musí být nahrazen.",
-      "done": "Hotovo"
+      "done": "Hotovo",
+      "scopeColumn": "Rozsah",
+      "limitsColumn": "Limity (využito)",
+      "noLimits": "Bez limitu: platí pouze limit serveru",
+      "edit": "Upravit",
+      "editTitle": "Tajný údaj: {{name}}",
+      "editSubtitle": "Pověření {{snippet}}… brány \"{{name}}\". Jeho hodnotu nelze zobrazit ani změnit.",
+      "notFound": "Tajný údaj nenalezen."
     },
     "connect": {
       "desc": "Nasměrujte MCP klienta na koncový bod a pošlete tajný klíč v hlavičce Authorization. Nejprve to vyzkoušejte s ukázkovým serverem (viz průvodce).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Žádné routery",
       "noLimits": "Bez limitů: tato skupina nic neblokuje",
-      "used": "použito: {{used}}",
-      "reached": "Limit dosažen",
       "edit": "Upravit",
       "delete": "Smazat",
       "deleteConfirm": "Smazat výdajovou skupinu \"{{name}}\"? Její routery již nebudou touto skupinou omezeny.",

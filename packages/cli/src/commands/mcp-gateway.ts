@@ -3,12 +3,12 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { ask } from '../prompt.js';
+import { describeLimit, parseLimit } from './_limits.js';
 import type { McpGatewayView, McpGatewaySecretView, Limit } from '@routerly/shared';
 
 // `routerly mcp-gateway`: named endpoints offered to MCP clients, with their secrets.
 // Who may CONFIGURE is decided by roles (mcpgw:*); who may CALL by the access mode.
 
-const PERIODS = ['hourly', 'daily', 'weekly', 'monthly', 'yearly'] as const;
 const OPEN_WARNING = 'Open access: anyone who can reach this endpoint can call the exposed tools, without credentials. Calls are recorded as anonymous.';
 
 function fail(message: string): never {
@@ -36,23 +36,20 @@ function describe(g: McpGatewayView): void {
 }
 
 function secretTable(secrets: McpGatewaySecretView[]): void {
-  const table = new Table({ head: ['ID', 'Name', 'Value', 'Expires', 'Last used', 'Limit'] });
+  const table = new Table({ head: ['ID', 'Name', 'Value', 'Expires', 'Last used', 'Limits (used)'] });
   for (const s of secrets) {
     const expired = s.expiresAt && new Date(s.expiresAt).getTime() <= Date.now();
     table.push([s.id, s.name, `${s.snippet}…`, s.expiresAt ? (expired ? chalk.red(`expired ${s.expiresAt.slice(0, 10)}`) : s.expiresAt.slice(0, 10)) : '-', s.lastUsedAt?.slice(0, 16) ?? '-',
-      s.limits?.length ? s.limits.map((l) => `${l.value}/${l.period ?? l.windowType}`).join(', ') : '-']);
+      s.usage.map((u, i) => {
+        const text = `${describeLimit(s.limits![i]!)}: ${u.current} used${u.resetsAt ? `, resets ${new Date(u.resetsAt).toLocaleString()}` : ''}`;
+        return u.remaining <= 0 ? chalk.red(`${text} (reached)`) : text;
+      }).join('\n') || '-']);
   }
   console.log(table.toString());
 }
 
-function callsLimit(calls?: string, period?: string): Limit[] | undefined {
-  if (calls === undefined) return undefined;
-  const value = Number(calls);
-  if (!Number.isFinite(value) || value <= 0) fail('--limit-calls must be a number greater than 0.');
-  const p = (period ?? 'daily') as (typeof PERIODS)[number];
-  if (!PERIODS.includes(p)) fail(`--limit-period must be one of: ${PERIODS.join(', ')}.`);
-  return [{ metric: 'calls', windowType: 'period', period: p, value }];
-}
+const LIMIT_HELP = 'calls limit: calls:period:<period>:<n> or calls:rolling:<amount>:<unit>:<n>. Repeatable';
+const parseCallsLimit = (spec: string, previous: Limit[] = []): Limit[] => parseLimit(spec, previous, ['calls']);
 
 export function makeMcpGatewayCommand(): Command {
   const cmd = new Command('mcp-gateway').description('Manage MCP gateways: named endpoints for MCP clients, with secrets');
@@ -139,15 +136,14 @@ export function makeMcpGatewayCommand(): Command {
   secret.command('add <id> <name>').description('Create a secret. The value is printed ONCE.')
     .option('--expires <iso-date>', 'Expiry (ISO date, in the future)')
     .option('--tool <server/tool>', 'Limit this secret to a tool (repeatable); default: the whole gateway', (v: string, p: string[] = []) => [...p, v])
-    .option('--limit-calls <n>', 'Maximum successful calls per period for this secret').option('--limit-period <period>', `Period (${PERIODS.join('|')}, default daily)`)
+    .option('--limit <spec>', `A ${LIMIT_HELP}`, parseCallsLimit)
     .option('--json', 'Output raw JSON')
-    .action(async (id: string, name: string, o: { expires?: string; tool?: string[]; limitCalls?: string; limitPeriod?: string; json?: boolean }) => {
+    .action(async (id: string, name: string, o: { expires?: string; tool?: string[]; limit?: Limit[]; json?: boolean }) => {
       try {
         const scope: Record<string, string[]> = {};
         for (const spec of o.tool ?? []) { const { server, tool } = parseTool(spec); (scope[server] ??= []).push(tool); }
-        const limits = callsLimit(o.limitCalls, o.limitPeriod);
         const r = await api<{ secret: McpGatewaySecretView; value: string }>('POST', `/api/mcp-gateways/${enc(id)}/secrets`, {
-          name, ...(o.expires ? { expiresAt: new Date(o.expires).toISOString() } : {}), ...(o.tool?.length ? { scope } : {}), ...(limits ? { limits } : {}),
+          name, ...(o.expires ? { expiresAt: new Date(o.expires).toISOString() } : {}), ...(o.tool?.length ? { scope } : {}), ...(o.limit ? { limits: o.limit } : {}),
         });
         if (o.json) return void console.log(JSON.stringify(r, null, 2));
         console.log(chalk.green(`Secret "${r.secret.name}" created (id ${r.secret.id}).`));
@@ -156,12 +152,13 @@ export function makeMcpGatewayCommand(): Command {
     });
   secret.command('list <id>').description('List the secrets of a gateway (never their values)')
     .action(async (id: string) => { try { const g = await get(id); g.secrets.length ? secretTable(g.secrets) : console.log(chalk.yellow('No secrets.')); } catch (err) { handleError(err); } });
-  secret.command('edit <id> <secretId>').description('Change name, expiry, scope or limit of a secret')
+  secret.command('edit <id> <secretId>').description('Change name, expiry or limits of a secret')
     .option('--name <name>').option('--expires <iso-date>').option('--no-expiry', 'Remove the expiry')
-    .option('--limit-calls <n>').option('--limit-period <period>').option('--no-limit', 'Remove the limit')
-    .action(async (id: string, sid: string, o: { name?: string; expires?: string; expiry?: boolean; limitCalls?: string; limitPeriod?: string; limit?: boolean }) => {
+    .option('--limit <spec>', `A ${LIMIT_HELP}; replaces the current limits`, parseCallsLimit).option('--clear-limits', 'Remove all limits')
+    .action(async (id: string, sid: string, o: { name?: string; expires?: string; expiry?: boolean; limit?: Limit[]; clearLimits?: boolean }) => {
       try {
-        const limits = o.limit === false ? [] : callsLimit(o.limitCalls, o.limitPeriod);
+        if (o.limit && o.clearLimits) fail('--limit and --clear-limits cannot be used together.');
+        const limits = o.clearLimits ? [] : o.limit;
         const body = { ...(o.name ? { name: o.name } : {}), ...(o.expires ? { expiresAt: new Date(o.expires).toISOString() } : {}), ...(o.expiry === false ? { expiresAt: null } : {}), ...(limits ? { limits } : {}) };
         if (!Object.keys(body).length) fail('Nothing to change. Pass at least one option.');
         await api('PUT', `/api/mcp-gateways/${enc(id)}/secrets/${enc(sid)}`, body);

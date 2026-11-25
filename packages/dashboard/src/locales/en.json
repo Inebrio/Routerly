@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} total tokens",
         "everyRolling": "{{metric}} every {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "used: {{used}}",
+      "reached": "Limit reached",
+      "resets": "resets {{date}}"
     },
     "savings": {
       "title": "What routing saved",
@@ -4184,7 +4187,7 @@
       "security": "Security",
       "tools": "Tools"
     },
-    "limitsDesc": "Calls limit per period or rolling window, counted on successful calls. Timeout and response cap protect the gateway from slow or oversized servers.",
+    "limitsDesc": "Calls limit per period or rolling window, counted on the calls that reach the server, failed ones included. Timeout and response cap protect the gateway from slow or oversized servers.",
     "fixed": {
       "desc": "Set by Routerly, not configurable here.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Created",
       "expires": "Expires",
       "lastUsed": "Last used",
-      "scope": "Scope and limit",
       "never": "never",
       "neverUsed": "never used",
       "expired": "Expired",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Counted for this secret only; the limit of the server also applies and the tighter one wins.",
       "create": "Create secret",
       "shownOnce": "Copy the secret now. It will not be shown again: only a hash is stored, so a lost secret must be replaced.",
-      "done": "Done"
+      "done": "Done",
+      "scopeColumn": "Scope",
+      "limitsColumn": "Limits (used)",
+      "noLimits": "No limit: only the server's applies",
+      "edit": "Edit",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Credential {{snippet}}… of the gateway \"{{name}}\". Its value cannot be shown or changed.",
+      "notFound": "Secret not found."
     },
     "connect": {
       "desc": "Point the MCP client at the endpoint and send the secret in the Authorization header. Try it first with the example server (see the guide).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "No routers",
       "noLimits": "No limits: this group blocks nothing",
-      "used": "used: {{used}}",
-      "reached": "Limit reached",
       "edit": "Edit",
       "delete": "Delete",
       "deleteConfirm": "Delete spend group \"{{name}}\"? Its routers are no longer capped by it.",

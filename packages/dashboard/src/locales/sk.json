@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} celkových tokenov",
         "everyRolling": "{{metric}} každých {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "použité: {{used}}",
+      "reached": "Limit dosiahnutý",
+      "resets": "resetuje sa {{date}}"
     },
     "savings": {
       "title": "Čo smerovanie ušetrilo",
@@ -4184,7 +4187,7 @@
       "security": "Bezpečnosť",
       "tools": "Nástroje"
     },
-    "limitsDesc": "Limit volaní za obdobie alebo posuvné okno, počítané pri úspešných volaniach. Časový limit a limit odpovede chránia bránu pred pomalými alebo príliš veľkými servermi.",
+    "limitsDesc": "Limit volaní na obdobie alebo posuvné okno, počítané z volaní, ktoré dosiahnu server, vrátane neúspešných. Časový limit a limit odpovede chránia bránu pred pomalými alebo príliš veľkými servermi.",
     "fixed": {
       "desc": "Nastavené Routerly, tu sa nedajú upravovať.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Vytvorené",
       "expires": "Vyprší",
       "lastUsed": "Naposledy použité",
-      "scope": "Rozsah a limit",
       "never": "nikdy",
       "neverUsed": "nikdy nepoužitý",
       "expired": "Vypršané",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Počíta sa iba pre tento tajný kľúč; platí aj limit servera a rozhoduje prísnejší.",
       "create": "Vytvoriť tajný kľúč",
       "shownOnce": "Skopírujte tajný kľúč teraz. Nebude zobrazený znova: uložený je len jeho hash, takže v prípade straty ho treba nahradiť.",
-      "done": "Hotovo"
+      "done": "Hotovo",
+      "scopeColumn": "Rozsah",
+      "limitsColumn": "Limity (použité)",
+      "noLimits": "Bez limitu: platí iba limit servera",
+      "edit": "Upraviť",
+      "editTitle": "Tajný údaj: {{name}}",
+      "editSubtitle": "Poverenie {{snippet}}… brány \"{{name}}\". Jeho hodnotu nie je možné zobraziť ani zmeniť.",
+      "notFound": "Tajný údaj sa nenašiel."
     },
     "connect": {
       "desc": "Smerujte klienta MCP na endpoint a pošlite tajný kľúč v hlavičke Authorization. Skúste to najprv s ukážkovým serverom (pozrite návod).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Žiadne routery",
       "noLimits": "Bez limitov: táto skupina nič neblokuje",
-      "used": "použité: {{used}}",
-      "reached": "Limit dosiahnutý",
       "edit": "Upraviť",
       "delete": "Odstrániť",
       "deleteConfirm": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené.",

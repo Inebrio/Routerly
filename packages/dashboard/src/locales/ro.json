@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} jetoane totale",
         "everyRolling": "{{metric}} fiecare {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "utilizat: {{used}}",
+      "reached": "Limită atinsă",
+      "resets": "se resetează {{date}}"
     },
     "savings": {
       "title": "Ce a salvat rutarea",
@@ -4184,7 +4187,7 @@
       "security": "Securitate",
       "tools": "Instrumente"
     },
-    "limitsDesc": "Limită de apeluri pe perioadă sau fereastră mobilă, numărate la apeluri reușite. Timeout-ul și limita răspunsului protejează poarta de servere lente sau supradimensionate.",
+    "limitsDesc": "Limită de apeluri pe perioadă sau fereastră glisantă, calculată pe apelurile care ajung la server, inclusiv cele eșuate. Timeout-ul și limita de răspuns protejează gateway-ul de servere lente sau supradimensionate.",
     "fixed": {
       "desc": "Setat de Routerly, neconfigurabil aici.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Creat",
       "expires": "Expiră",
       "lastUsed": "Ultima utilizare",
-      "scope": "Domeniu și limită",
       "never": "niciodată",
       "neverUsed": "niciodată folosit",
       "expired": "Expirat",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Se numără doar pentru acest secret; se aplică și limita serverului, iar cea mai strictă prevalează.",
       "create": "Creează secret",
       "shownOnce": "Copiază secretul acum. Nu va mai fi afișat: doar un hash este stocat, deci un secret pierdut trebuie înlocuit.",
-      "done": "Gata"
+      "done": "Gata",
+      "scopeColumn": "Domeniu",
+      "limitsColumn": "Limite (utilizate)",
+      "noLimits": "Fără limită: se aplică doar cea a serverului",
+      "edit": "Editează",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Acreditare {{snippet}}… a gateway-ului \"{{name}}\". Valoarea sa nu poate fi afișată sau modificată.",
+      "notFound": "Secretul nu a fost găsit."
     },
     "connect": {
       "desc": "Direcționează clientul MCP către endpoint și trimite secretul în antetul Authorization. Încearcă mai întâi cu serverul de exemplu (vezi ghidul).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Fără routeri",
       "noLimits": "Fără limite: acest grup nu blochează nimic",
-      "used": "utilizat: {{used}}",
-      "reached": "Limită atinsă",
       "edit": "Editează",
       "delete": "Șterge",
       "deleteConfirm": "Ștergi grupul de cheltuieli \"{{name}}\"? Routerii săi nu vor mai fi limitați de el.",

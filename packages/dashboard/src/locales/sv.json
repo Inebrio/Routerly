@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} totalt tokens",
         "everyRolling": "{{metric}} varje {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "använt: {{used}}",
+      "reached": "Tak uppnått",
+      "resets": "återställs {{date}}"
     },
     "savings": {
       "title": "Vad routningen sparade",
@@ -4184,7 +4187,7 @@
       "security": "Säkerhet",
       "tools": "Verktyg"
     },
-    "limitsDesc": "Begränsningar för anrop per period eller rullande fönster, räknat för lyckade anrop. Timeout och svarstak skyddar gatewayen från långsamma eller för stora servrar.",
+    "limitsDesc": "Anropsgräns per period eller rullande fönster, räknat på de anrop som når servern, inklusive misslyckade. Timeout och svarsgräns skyddar gatewayen mot långsamma eller överdimensionerade servrar.",
     "fixed": {
       "desc": "Angivet av Routerly, kan inte konfigureras här.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Skapad",
       "expires": "Går ut",
       "lastUsed": "Senast använd",
-      "scope": "Omfattning och begränsning",
       "never": "aldrig",
       "neverUsed": "aldrig använd",
       "expired": "Utgånget",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Räknas bara för denna hemlighet; serverns gräns gäller också och den strängare av dem vinner.",
       "create": "Skapa hemlighet",
       "shownOnce": "Kopiera hemligheten nu. Den visas inte igen: endast en hash lagras, så en förlorad hemlighet måste ersättas.",
-      "done": "Klart"
+      "done": "Klart",
+      "scopeColumn": "Omfattning",
+      "limitsColumn": "Gränser (använda)",
+      "noLimits": "Ingen gräns: endast serverns gäller",
+      "edit": "Redigera",
+      "editTitle": "Hemlighet: {{name}}",
+      "editSubtitle": "Autentiseringsuppgift {{snippet}}… för gatewayen \"{{name}}\". Dess värde kan inte visas eller ändras.",
+      "notFound": "Hemligheten hittades inte."
     },
     "connect": {
       "desc": "Peka MCP-klienten mot endpointen och skicka hemligheten i Authorization-headern. Prova först med exempelservern (se guiden).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Inga routers",
       "noLimits": "Inga begränsningar: denna grupp blockerar inget",
-      "used": "använt: {{used}}",
-      "reached": "Tak uppnått",
       "edit": "Redigera",
       "delete": "Ta bort",
       "deleteConfirm": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen.",

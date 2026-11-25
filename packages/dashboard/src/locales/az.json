@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} ümumi token",
         "everyRolling": "{{metric}} hər {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "istifadə olunub: {{used}}",
+      "reached": "Limit çatılıb",
+      "resets": "{{date}} tarixində sıfırlanır"
     },
     "savings": {
       "title": "Yönləndirmə nə qədər qənaət etdi",
@@ -4183,7 +4186,7 @@
       "security": "Təhlükəsizlik",
       "tools": "Alətlər"
     },
-    "limitsDesc": "Müəyyən dövr və ya təkərlənən pəncərə üzrə zənglərə məhdudiyyət; say yalnız uğurlu zənglərə hesablanır. Zaman aşımı və cavab limiti keçidi yavaş və ya həddən artıq böyük serverlərdən qoruyur.",
+    "limitsDesc": "Dövr və ya sürüşən pəncərə üzrə çağırış limiti; serverə çatan çağırışlar sayılır, uğursuzlar da daxil. Timeout və cavab limiti gateway-i yavaş və ya həddindən böyük serverlərdən qoruyur.",
     "fixed": {
       "desc": "Routerly tərəfindən təyin olunur, burada konfiqurasiya edilə bilməz.",
       "maxArgs": {
@@ -4288,7 +4291,6 @@
       "created": "Yaradıldı",
       "expires": "Bitmə tarixi",
       "lastUsed": "Son istifadə",
-      "scope": "Sahə və məhdudiyyət",
       "never": "heç vaxt",
       "neverUsed": "heç istifadə olunmayıb",
       "expired": "Vaxtı bitib",
@@ -4308,7 +4310,14 @@
       "limitsHint": "Yalnız bu sirr üçün hesablanır; serverin limiti də tətbiq edilir və daha məhdud olan qüvvəyə minir.",
       "create": "Sirr yaradın",
       "shownOnce": "Sirrı indi kopyalayın. Yenidən göstərilməyəcək: yalnız hash saxlanılır, ona görə itirilən sirr əvəz edilməlidir.",
-      "done": "Tamam"
+      "done": "Tamam",
+      "scopeColumn": "Əhatə dairəsi",
+      "limitsColumn": "Limitlər (istifadə olunub)",
+      "noLimits": "Limit yoxdur: yalnız serverin öz limiti tətbiq olunur",
+      "edit": "Redaktə et",
+      "editTitle": "Gizli açar: {{name}}",
+      "editSubtitle": "\"{{name}}\" gateway-inin {{snippet}}… etimadnaməsi. Onun dəyəri göstərilə və ya dəyişdirilə bilməz.",
+      "notFound": "Gizli açar tapılmadı."
     },
     "connect": {
       "desc": "MCP client-i Endpoint-ə yönləndirin və sirri Authorization başlığında göndərin. Əvvəlcə nümunə server ilə sınayın (bələdçiyə baxın).",
@@ -4341,8 +4350,6 @@
       },
       "noRouters": "Qrupda Router yoxdur",
       "noLimits": "Limit yoxdur: bu qrup heç nəyi bloklamır",
-      "used": "istifadə olunub: {{used}}",
-      "reached": "Limit çatılıb",
       "edit": "Redaktə et",
       "delete": "Sil",
       "deleteConfirm": "Xərc qrupu \"{{name}}\" silinsin? Onun Routerləri üçün limitlər artıq qüvvədə olmayacaq.",

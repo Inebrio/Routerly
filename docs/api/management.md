@@ -3281,12 +3281,12 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| `GET` | `/api/mcp-gateways`, `/api/mcp-gateways/:id` | `mcpgw:read` | Secrets without hashes. `404 mcp_gateway_not_found` |
+| `GET` | `/api/mcp-gateways`, `/api/mcp-gateways/:id` | `mcpgw:read` | Secrets without hashes, each with `usage`: one `{ metric, window, value, current, remaining, resetsAt? }` per entry of `limits`, same order and shape as a [spend group](#spend-groups)'s. `404 mcp_gateway_not_found` |
 | `POST` | `/api/mcp-gateways` | `mcpgw:manage` | `{ id, label, enabled?, access?: "secrets"\|"open", confirmOpen?, exposes?: { "<server>": ["<tool>"] } }`. `access: "open"` needs `confirmOpen: true`, else `422 mcp_gateway_open_unconfirmed`. Exposed tools must be switched on at their server (`422 mcp_gateway_tool_not_on_server`, `422 mcp_server_not_found`). `409 mcp_gateway_exists` |
 | `PUT` | `/api/mcp-gateways/:id` | `mcpgw:manage` | Partial body; switching to `open` needs `confirmOpen: true` |
 | `DELETE` | `/api/mcp-gateways/:id` | `mcpgw:manage` | `204`; its secrets stop working |
 | `POST` | `/api/mcp-gateways/:id/secrets` | `mcpgw:manage` | `{ name, expiresAt?, scope?: { "<server>": ["<tool>"] }, limits? }` → `201 { secret, value }`. `value` (`sk-rt-mcpgw-…`) is returned **once**; only its hash is stored. An `expiresAt` in the past is `400` |
-| `PUT` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Name, expiry (`null` removes), scope (`null` removes), limits |
+| `PUT` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Name, expiry (`null` removes), scope (`null` removes), limits (`calls` only; `[]` removes; another metric or a value ≤ 0 is `400` with `fields`). Returns the secret with `usage` |
 | `DELETE` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Revokes: the next request with it is refused (`404 mcp_gateway_secret_not_found`) |
 
 ### Catalog

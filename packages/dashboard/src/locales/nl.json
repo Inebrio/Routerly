@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} totaal tokens",
         "everyRolling": "{{metric}} elke {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "gebruikt: {{used}}",
+      "reached": "Limiet bereikt",
+      "resets": "reset {{date}}"
     },
     "savings": {
       "title": "Wat routing heeft bespaard",
@@ -4184,7 +4187,7 @@
       "security": "Beveiliging",
       "tools": "Tools"
     },
-    "limitsDesc": "Limiet voor oproepen per periode of rollend venster, geteld op succesvolle oproepen. Time-out en antwoordlimiet beschermen de gateway tegen trage of te grote servers.",
+    "limitsDesc": "Limiet op aanroepen per periode of rollend venster, geteld op de aanroepen die de server bereiken, inclusief mislukte. Timeout en responslimiet beschermen de gateway tegen trage of te grote servers.",
     "fixed": {
       "desc": "Ingesteld door Routerly, hier niet aan te passen.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Aangemaakt",
       "expires": "Vervalt",
       "lastUsed": "Laatst gebruikt",
-      "scope": "Bereik en limiet",
       "never": "nooit",
       "neverUsed": "nooit gebruikt",
       "expired": "Verlopen",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Telt alleen voor dit geheim; de limiet van de server geldt ook en de strengere limiet heeft voorrang.",
       "create": "Geheim aanmaken",
       "shownOnce": "Kopieer het geheim nu. Het wordt niet opnieuw weergegeven: er wordt alleen een hash opgeslagen, dus een verloren geheim moet worden vervangen.",
-      "done": "Klaar"
+      "done": "Klaar",
+      "scopeColumn": "Bereik",
+      "limitsColumn": "Limieten (gebruikt)",
+      "noLimits": "Geen limiet: alleen die van de server geldt",
+      "edit": "Bewerken",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Referentie {{snippet}}… van de gateway \"{{name}}\". De waarde kan niet worden getoond of gewijzigd.",
+      "notFound": "Secret niet gevonden."
     },
     "connect": {
       "desc": "Richt de MCP-client op het endpoint en stuur het geheim in de Authorization-header. Probeer het eerst met de voorbeeldserver (zie de handleiding).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Geen routers",
       "noLimits": "Geen limieten: deze groep blokkeert niets",
-      "used": "gebruikt: {{used}}",
-      "reached": "Limiet bereikt",
       "edit": "Bewerken",
       "delete": "Verwijderen",
       "deleteConfirm": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt.",

@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} Gesamt-Tokens",
         "everyRolling": "{{metric}} alle {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "verwendet: {{used}}",
+      "reached": "Limit erreicht",
+      "resets": "Zurücksetzung {{date}}"
     },
     "savings": {
       "title": "Was das Routing gespart hat",
@@ -4184,7 +4187,7 @@
       "security": "Sicherheit",
       "tools": "Tools"
     },
-    "limitsDesc": "Aufrufe pro Zeitraum oder rollierendem Fenster, gezählt bei erfolgreichen Aufrufen. Timeout und Antwortlimit schützen das Gateway vor langsamen oder übergroßen Servern.",
+    "limitsDesc": "Begrenzung der Aufrufe pro Zeitraum oder gleitendem Fenster, gezählt auf die Aufrufe, die den Server erreichen, fehlgeschlagene eingeschlossen. Timeout und Antwort-Obergrenze schützen das Gateway vor langsamen oder überdimensionierten Servern.",
     "fixed": {
       "desc": "Von Routerly festgelegt, hier nicht konfigurierbar.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Erstellt",
       "expires": "Läuft ab",
       "lastUsed": "Zuletzt verwendet",
-      "scope": "Geltungsbereich und Beschränkung",
       "never": "nie",
       "neverUsed": "nie verwendet",
       "expired": "Abgelaufen",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Gilt nur für dieses Geheimnis; das Server-Limit gilt ebenfalls und das strengere hat Vorrang.",
       "create": "Geheimnis erstellen",
       "shownOnce": "Kopiere das Geheimnis jetzt. Es wird nicht erneut angezeigt: es wird nur ein Hash gespeichert, daher muss ein verlorenes Geheimnis ersetzt werden.",
-      "done": "Fertig"
+      "done": "Fertig",
+      "scopeColumn": "Geltungsbereich",
+      "limitsColumn": "Limits (verwendet)",
+      "noLimits": "Kein Limit: nur das des Servers gilt",
+      "edit": "Bearbeiten",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Anmeldedaten {{snippet}}… des Gateways \"{{name}}\". Der Wert kann weder angezeigt noch geändert werden.",
+      "notFound": "Secret nicht gefunden."
     },
     "connect": {
       "desc": "Richten Sie den MCP-Client auf den Endpoint und senden Sie das Geheimnis im Authorization-Header. Testen Sie es zuerst mit dem Beispielserver (siehe Anleitung).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Keine Router",
       "noLimits": "Keine Limits: Diese Gruppe blockiert nichts",
-      "used": "verwendet: {{used}}",
-      "reached": "Limit erreicht",
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "deleteConfirm": "Ausgabegruppe „{{name}}“ löschen? Deren Router werden dadurch nicht mehr begrenzt.",

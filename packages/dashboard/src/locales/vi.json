@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} tổng token",
         "everyRolling": "{{metric}} mỗi {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "đã dùng: {{used}}",
+      "reached": "Đã đạt giới hạn",
+      "resets": "đặt lại {{date}}"
     },
     "savings": {
       "title": "Những gì định tuyến đã tiết kiệm",
@@ -4184,7 +4187,7 @@
       "security": "Bảo mật",
       "tools": "Công cụ"
     },
-    "limitsDesc": "Giới hạn số cuộc gọi theo kỳ hoặc cửa sổ lăn, được tính trên các cuộc gọi thành công. Thời gian chờ và giới hạn phản hồi bảo vệ cổng khỏi các máy chủ chậm hoặc trả về quá nhiều dữ liệu.",
+    "limitsDesc": "Giới hạn số lần gọi theo chu kỳ hoặc cửa sổ trượt, được tính trên các lần gọi đến được máy chủ, bao gồm cả các lần thất bại. Thời gian chờ và giới hạn phản hồi bảo vệ cổng kết nối khỏi các máy chủ chậm hoặc quá lớn.",
     "fixed": {
       "desc": "Được Routerly thiết lập, không thể cấu hình tại đây.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Đã tạo",
       "expires": "Hết hạn",
       "lastUsed": "Lần sử dụng cuối",
-      "scope": "Phạm vi và giới hạn",
       "never": "không bao giờ",
       "neverUsed": "chưa từng được dùng",
       "expired": "Đã hết hạn",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Được tính chỉ cho secret này; giới hạn của server cũng áp dụng và giới hạn chặt hơn sẽ được chọn.",
       "create": "Tạo secret",
       "shownOnce": "Sao chép secret ngay bây giờ. Nó sẽ không được hiển thị lại: chỉ một hash được lưu, nên nếu mất secret thì phải thay thế.",
-      "done": "Xong"
+      "done": "Xong",
+      "scopeColumn": "Phạm vi",
+      "limitsColumn": "Giới hạn (đã dùng)",
+      "noLimits": "Không có giới hạn: chỉ giới hạn của máy chủ được áp dụng",
+      "edit": "Sửa",
+      "editTitle": "Bí mật: {{name}}",
+      "editSubtitle": "Thông tin xác thực {{snippet}}… của cổng kết nối \"{{name}}\". Giá trị của nó không thể được hiển thị hoặc thay đổi.",
+      "notFound": "Không tìm thấy bí mật."
     },
     "connect": {
       "desc": "Trỏ client MCP tới endpoint và gửi secret trong header Authorization. Thử trước với máy chủ ví dụ (xem hướng dẫn).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Không có Router nào",
       "noLimits": "Không giới hạn: nhóm này không chặn gì cả",
-      "used": "đã dùng: {{used}}",
-      "reached": "Đã đạt giới hạn",
       "edit": "Chỉnh sửa",
       "delete": "Xóa",
       "deleteConfirm": "Xóa nhóm chi tiêu \"{{name}}\"? Các Router của nhóm này sẽ không còn bị giới hạn nữa.",

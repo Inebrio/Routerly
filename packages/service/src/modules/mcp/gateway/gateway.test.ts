@@ -19,7 +19,7 @@ vi.mock('../../usage/activity.js', () => ({
 vi.mock('../../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../../../lib/crypto-cred.js', () => ({ encryptCredential: (s: string) => `enc:${s}`, decryptCredential: (s: string) => s.replace(/^enc:/, '') }))
 
-import { callGatewayTool, listGatewayTools, type GatewayCaller } from './gateway.js'
+import { callGatewayTool, listGatewayTools, secretUsage, type GatewayCaller } from './gateway.js'
 
 let upstream: HttpServer
 let url = ''
@@ -127,6 +127,38 @@ describe('MCP gateway', () => {
     expect(text(await call(limited, 'demo__echo', { text: 'b' }))).toContain('budget_exceeded')
     // another secret is not affected by the first one's count
     expect((await call(secret({ id: 's2', name: 'other' }), 'demo__echo', { text: 'c' })).isError).toBeUndefined()
+  })
+
+  const daily = (value: number) => [{ metric: 'calls', windowType: 'period', period: 'daily', value }]
+
+  it('a burst of parallel calls cannot pass a limit (ROUT-828)', async () => {
+    const caller = secret({ id: 'burst', limits: daily(3) })
+    const results = await Promise.all(Array.from({ length: 10 }, () => call(caller, 'demo__echo', { text: 'a' })))
+    expect(results.filter((r) => !r.isError)).toHaveLength(3)
+    expect(results.filter((r) => text(r).startsWith('budget_exceeded'))).toHaveLength(7)
+    expect(activity.filter((a) => a.outcome === 'success')).toHaveLength(3)
+  })
+
+  it('upstream errors and withheld results count, refused calls do not; the message and usage say when it resets (ROUT-828)', async () => {
+    const s = (caller: GatewayCaller) => (caller as Extract<GatewayCaller, { kind: 'secret' }>).secret
+    const caller = secret({ id: 'cnt', limits: daily(2) })
+    store.mcpServers = [server({ url: 'http://127.0.0.1:1/mcp', timeoutMs: 1000 })]
+    await call(caller, 'demo__echo', { text: 'a' }) // error: counts
+    await call(caller, 'demo__nope', {}) // blocked: does not
+    expect((await secretUsage([s(caller)])).get('cnt')).toMatchObject([{ metric: 'calls', window: 'daily', value: 2, current: 1, remaining: 1 }])
+    store.profiles = [{ id: 'sec', kind: 'security', version: 1, label: 'S', builtin: false, guardrails: { rules: [{ type: 'regex', target: 'response', block: true, config: { patterns: ['echo:leak'] } }] }, pii: { policies: [] } }]
+    store.mcpServers = [server({ securityProfileId: 'sec' })]
+    await call(caller, 'demo__echo', { text: 'leak' }) // withheld result: reached the upstream
+    expect(text(await call(caller, 'demo__echo', { text: 'a' }))).toMatch(/^budget_exceeded: secret "client" calls limit reached \(2\/2 per daily, resets \d{4}-\d\d-\d\dT/)
+    expect((await secretUsage([s(caller)])).get('cnt')![0]).toMatchObject({ current: 2, remaining: 0 })
+  })
+
+  it('a rolling window lets calls through again once it has passed (ROUT-828)', async () => {
+    const caller = secret({ id: 'roll', limits: [{ metric: 'calls', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'minute', value: 1 }] })
+    await call(caller, 'demo__echo', { text: 'a' })
+    expect((await call(caller, 'demo__echo', { text: 'b' })).isError).toBe(true)
+    activity[0]!.timestamp = new Date(Date.now() - 61_000).toISOString()
+    expect((await call(caller, 'demo__echo', { text: 'c' })).isError).toBeUndefined()
   })
 
   it('rejects a response over the server cap, and reports an unreachable upstream as an error', async () => {

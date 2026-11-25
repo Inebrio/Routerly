@@ -57,8 +57,12 @@ Admin and Operator hold all three; Viewer holds `mcpgw:read`. The permissions ap
 | Security profile on the server, replaced per tool | Redirects are never followed |
 | Access mode, exposure, secrets (name, expiry, scope, limit) | Every address allowed: LAN, localhost, link-local |
 
-Both limits (server and secret) apply and the tighter wins. Successful calls count; when a limit is
-reached the call is refused with `budget_exceeded` and logged as `blocked`. A burst can overshoot by the calls in flight (known, see QUALITY-DEBT).
+Both limits (server and secret) apply and the tighter wins. The windows are the ones of model limits (calendar period or rolling).
+
+- **What counts**: every call that reached the upstream server, whether it succeeded or failed there (including a result withheld by the security profile). Calls Routerly refused before sending them (`blocked`) do not count, so a client that keeps retrying does not push its own window forward.
+- **Concurrency**: calls in flight are counted too, so a burst cannot pass a limit. This holds within one service process; after a restart the count restarts from the activity log.
+- **When a limit is reached** the tool call returns an MCP error (`isError`) starting with `budget_exceeded:` that names the limit, its window and, when known, `resets <ISO date>`. It is logged as `blocked`.
+- **Consumption** of each secret limit is visible in the API (`secrets[].usage`), in `routerly mcp-gateway secret list` and in the secrets table of the gateway.
 
 ## Security profiles on MCP
 

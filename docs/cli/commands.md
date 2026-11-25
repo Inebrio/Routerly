@@ -2516,8 +2516,8 @@ Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> [--url <url> | --from-catalog <entry>] [--label <l>] [--header Name=value]... [--security-profile <id>] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--security-profile <id>|--no-security-profile] [--limit-calls <n>] [--no-limit]
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry>] [--label <l>] [--header Name=value]... [--security-profile <id>] [--timeout-ms <ms>] [--limit <spec>]...
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--security-profile <id>|--no-security-profile] [--limit <spec>]... [--clear-limits]
 routerly mcp-server remove <id>
 routerly mcp-server discover <id>
 routerly mcp-server test <id>
@@ -2546,9 +2546,9 @@ routerly mcp-gateway expose <id> <server/tool>...
 routerly mcp-gateway unexpose <id> <server/tool>...
 routerly mcp-gateway open <id> [--yes]                      # OPEN access: asks to confirm
 routerly mcp-gateway close <id>                             # back to secrets
-routerly mcp-gateway secret add <id> <name> [--expires <date>] [--tool <server/tool>]... [--limit-calls <n> [--limit-period <p>]]
+routerly mcp-gateway secret add <id> <name> [--expires <date>] [--tool <server/tool>]... [--limit <spec>]...
 routerly mcp-gateway secret list <id>
-routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no-expiry] [--limit-calls <n>|--no-limit]
+routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no-expiry] [--limit <spec>]... [--clear-limits]
 routerly mcp-gateway secret revoke <id> <secretId>
 ```
 

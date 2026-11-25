@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} kabuuang tokens",
         "everyRolling": "{{metric}} bawat {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "nagamit: {{used}}",
+      "reached": "Naabot na ang limitasyon",
+      "resets": "mag-reset sa {{date}}"
     },
     "savings": {
       "title": "Ang naitipid ng routing",
@@ -4184,7 +4187,7 @@
       "security": "Seguridad",
       "tools": "Mga tool"
     },
-    "limitsDesc": "Limit ng tawag kada panahon o rolling window, binibilang sa matagumpay na tawag. Pinoprotektahan ng timeout at limit ng tugon ang gateway mula sa mabagal o sobrang laki na mga server.",
+    "limitsDesc": "Limitasyon ng mga tawag bawat panahon o rolling window, binibilang sa mga tawag na umabot sa server, kasama ang mga nabigo. Pinoprotektahan ng timeout at response cap ang gateway mula sa mabagal o sobrang laking mga server.",
     "fixed": {
       "desc": "Itinakda ng Routerly, hindi maaaring baguhin dito.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Nilikha",
       "expires": "May bisa hanggang",
       "lastUsed": "Huling ginamit",
-      "scope": "Saklaw at limitasyon",
       "never": "hindi kailanman",
       "neverUsed": "Hindi pa nagamit",
       "expired": "Nag-expire",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Binibilang para sa sekreto na ito lamang; umiiral din ang limitasyon ng server at ang mas mahigpit ang mananaig.",
       "create": "Lumikha ng sekreto",
       "shownOnce": "Kopyahin ang sekreto ngayon. Hindi na ito muling ipapakita: nakaimbak lamang ang hash, kaya kung mawala ang sekreto kailangan itong palitan.",
-      "done": "Tapos na"
+      "done": "Tapos na",
+      "scopeColumn": "Saklaw",
+      "limitsColumn": "Mga Limitasyon (nagamit)",
+      "noLimits": "Walang limitasyon: ang sa server lang ang nalalapat",
+      "edit": "I-edit",
+      "editTitle": "Lihim: {{name}}",
+      "editSubtitle": "Kredensyal na {{snippet}}… ng gateway na \"{{name}}\". Hindi maipapakita o mababago ang halaga nito.",
+      "notFound": "Hindi natagpuan ang lihim."
     },
     "connect": {
       "desc": "Ituro ang MCP client sa endpoint at ipadala ang sekreto sa Authorization header. Subukan muna ito sa halimbawang server (tingnan ang gabay).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Walang Router",
       "noLimits": "Walang limitasyon: hindi nito hinaharangan ang anuman",
-      "used": "nagamit: {{used}}",
-      "reached": "Naabot na ang limitasyon",
       "edit": "I-edit",
       "delete": "Tanggalin",
       "deleteConfirm": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito.",

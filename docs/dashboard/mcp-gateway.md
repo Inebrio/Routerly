@@ -20,7 +20,7 @@ Table: name and identifier, endpoint, **access** (*With secrets* or *Open*: the 
 | General | Name, identifier (fixed), on/off |
 | Access | **With secrets** / **Open**. Choosing Open asks for a confirmation; while open a warning stays on the page |
 | Exposed tools | Per server, a checkbox for each tool switched on at the server. Tools off at the server are shown disabled with the reason; tools the server no longer offers are marked |
-| Secrets | Name, first characters, created, expiry (with days left), last use, scope and limit, **Revoke** (confirmation). **Add secret** opens `/dashboard/mcp/gateways/<id>/secrets/new` |
+| Secrets | Name with its first characters, created, expiry (with days left), last use, scope, **Limits (used)** (each limit with its consumption, *Limit reached* and when it resets), **Edit** and **Revoke** (confirmation). **Add secret** opens `/dashboard/mcp/gateways/<id>/secrets/new`; **Edit** (or the name) opens `/dashboard/mcp/gateways/<id>/secrets/<secretId>` to change name, expiry, scope and limits, never the value. Both need `mcpgw:manage` |
 | Connect a client | Endpoint, client configuration (JSON with a placeholder), `curl` test |
 
 The secret creation page shows the value **once**, with the wiring for the client. A lost secret is replaced, never recovered.

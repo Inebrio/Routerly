@@ -1,5 +1,6 @@
 // ─── MCP gateway: upstream MCP servers reached through Routerly ──────────────
 import type { Limit } from './config.js';
+import type { SpendGroupUsage } from './spend-groups.js';
 
 /** Scope of an upstream tool: `write` tools act on external systems and are audited. */
 export type McpGatewayToolScope = 'read' | 'write';
@@ -73,7 +74,8 @@ export interface McpGatewayConfig {
   createdAt: string;
 }
 
-export type McpGatewaySecretView = Omit<McpGatewaySecret, 'secretHash'>;
+/** A secret as the API returns it: no hash, plus the consumption of its limits (one entry per limit, same order). */
+export type McpGatewaySecretView = Omit<McpGatewaySecret, 'secretHash'> & { usage: SpendGroupUsage[] };
 export type McpGatewayView = Omit<McpGatewayConfig, 'secrets'> & { secrets: McpGatewaySecretView[]; endpoint: string };
 
 /** A well-known MCP server that can be mapped onto one or more configured servers. */

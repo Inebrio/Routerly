@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} token totali",
         "everyRolling": "{{metric}} ogni {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "usato: {{used}}",
+      "reached": "Limite raggiunto",
+      "resets": "si azzera il {{date}}"
     },
     "savings": {
       "title": "Cosa ha risparmiato il routing",
@@ -3917,7 +3920,6 @@
     "outputThresholdUnused": "Non usato",
     "outputThresholdsHint": "Opzionale. Contano i token di output richiesti dal client (token massimi): vince il livello più alto tra input e output. Lascia vuoto per contare solo i token di input.",
     "valuesCombined": "valori combinati dalle regole",
-    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia.",
     "apply": {
       "title": "Cosa applicare",
       "intro": "Scegli cosa imposta il router su ogni chiamata; il resto non viene toccato.",
@@ -3939,7 +3941,8 @@
       "thresholds": "Soglie dei token",
       "output": "Limite dei token in uscita",
       "client": "Valori già inviati dal client"
-    }
+    },
+    "hint": "Lascia che il router imposti effort, token massimi in output e verbosity di ogni richiesta, in base alla complessità stimata. Disattivata di default: quando è spenta, la chiamata verso il provider non cambia."
   },
   "privacy": {
     "title": "Privacy",
@@ -4185,7 +4188,7 @@
       "security": "Sicurezza",
       "tools": "Strumenti"
     },
-    "limitsDesc": "Limite di chiamate per periodo o finestra mobile, contato sulle chiamate riuscite. Timeout e tetto della risposta proteggono il gateway da server lenti o troppo prolissi.",
+    "limitsDesc": "Limite di chiamate per periodo o finestra mobile, contato sulle chiamate che raggiungono il server, comprese quelle fallite. Timeout e tetto della risposta proteggono il gateway da server lenti o troppo prolissi.",
     "fixed": {
       "desc": "Fissati da Routerly, non configurabili qui.",
       "maxArgs": {
@@ -4290,7 +4293,6 @@
       "created": "Creato",
       "expires": "Scadenza",
       "lastUsed": "Ultimo uso",
-      "scope": "Ambito e limite",
       "never": "mai",
       "neverUsed": "mai usato",
       "expired": "Scaduto",
@@ -4310,7 +4312,14 @@
       "limitsHint": "Conteggiato solo per questo secret; vale anche il limite del server e prevale il più stretto.",
       "create": "Crea secret",
       "shownOnce": "Copia il secret adesso. Non verrà mostrato di nuovo: si conserva solo l'hash, quindi un secret perso va sostituito.",
-      "done": "Fatto"
+      "done": "Fatto",
+      "scopeColumn": "Ambito",
+      "limitsColumn": "Limiti (usati)",
+      "noLimits": "Nessun limite: vale solo quello del server",
+      "edit": "Modifica",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Credenziale {{snippet}}… del gateway «{{name}}». Il valore non si può mostrare né cambiare.",
+      "notFound": "Secret non trovato."
     },
     "connect": {
       "desc": "Punta il client MCP all'endpoint e invia il secret nell'intestazione Authorization. Provalo prima con il server di esempio (vedi la guida).",
@@ -4343,8 +4352,6 @@
       },
       "noRouters": "Nessun router",
       "noLimits": "Nessun limite: il gruppo non blocca nulla",
-      "used": "usato: {{used}}",
-      "reached": "Limite raggiunto",
       "edit": "Modifica",
       "delete": "Elimina",
       "deleteConfirm": "Eliminare il gruppo di spesa \"{{name}}\"? I suoi router non hanno più il suo tetto.",

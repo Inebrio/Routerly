@@ -138,7 +138,10 @@
         "totalTokens": "{{value}}개 전체 토큰",
         "everyRolling": "{{metric}} 매 {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "사용됨: {{used}}",
+      "reached": "한도 도달",
+      "resets": "{{date}}에 초기화"
     },
     "savings": {
       "title": "라우팅이 절약한 비용",
@@ -4184,7 +4187,7 @@
       "security": "보안",
       "tools": "도구"
     },
-    "limitsDesc": "호출은 기간별 또는 롤링 윈도우별로 제한되며, 성공한 호출만 집계됩니다. 타임아웃과 응답 상한은 느리거나 과도한 크기의 서버로부터 게이트웨이를 보호합니다.",
+    "limitsDesc": "기간 또는 롤링 윈도우당 호출 한도로, 서버에 도달한 호출을 기준으로 산정되며 실패한 호출도 포함됩니다. 타임아웃과 응답 상한은 느리거나 과대한 서버로부터 게이트웨이를 보호합니다.",
     "fixed": {
       "desc": "Routerly에서 설정하며 여기서는 구성할 수 없습니다.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "생성일",
       "expires": "만료",
       "lastUsed": "마지막 사용",
-      "scope": "범위 및 제한",
       "never": "없음",
       "neverUsed": "사용된 적 없음",
       "expired": "만료됨",
@@ -4309,7 +4311,14 @@
       "limitsHint": "이 시크릿에 대해서만 계산됩니다. 서버의 제한도 적용되며 더 엄격한 제한이 우선합니다.",
       "create": "시크릿 생성",
       "shownOnce": "지금 시크릿을 복사하세요. 다시 표시되지 않습니다: 해시만 저장되므로 분실한 시크릿은 교체해야 합니다.",
-      "done": "완료"
+      "done": "완료",
+      "scopeColumn": "범위",
+      "limitsColumn": "한도 (사용량)",
+      "noLimits": "한도 없음: 서버의 한도만 적용됩니다",
+      "edit": "편집",
+      "editTitle": "시크릿: {{name}}",
+      "editSubtitle": "게이트웨이 \"{{name}}\"의 자격 증명 {{snippet}}…입니다. 값은 표시하거나 변경할 수 없습니다.",
+      "notFound": "시크릿을 찾을 수 없습니다."
     },
     "connect": {
       "desc": "MCP 클라이언트를 엔드포인트로 지정하고 Authorization 헤더에 시크릿을 전송하세요. 먼저 예제 서버로 시도해 보세요(가이드를 참조).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Router 없음",
       "noLimits": "한도 없음: 이 그룹은 아무 것도 차단하지 않습니다",
-      "used": "사용됨: {{used}}",
-      "reached": "한도 도달",
       "edit": "편집",
       "delete": "삭제",
       "deleteConfirm": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않습니다.",

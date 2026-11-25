@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} total token",
         "everyRolling": "{{metric}} setiap {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "digunakan: {{used}}",
+      "reached": "Had telah dicapai",
+      "resets": "set semula {{date}}"
     },
     "savings": {
       "title": "Apa yang dihemat routing",
@@ -4184,7 +4187,7 @@
       "security": "Keselamatan",
       "tools": "Alat"
     },
-    "limitsDesc": "Had panggilan per tempoh atau tetingkap bergulung, dikira pada panggilan berjaya. Masa tamat dan had respons melindungi gerbang daripada pelayan yang perlahan atau terlalu besar.",
+    "limitsDesc": "Had panggilan setiap tempoh atau tetingkap bergolek, dikira pada panggilan yang sampai ke pelayan, termasuk yang gagal. Timeout dan had respons melindungi gateway daripada pelayan yang perlahan atau bersaiz berlebihan.",
     "fixed": {
       "desc": "Ditetapkan oleh Routerly, tidak boleh dikonfigurasikan di sini.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Dicipta",
       "expires": "Luput",
       "lastUsed": "Terakhir digunakan",
-      "scope": "Skop dan had",
       "never": "tidak pernah",
       "neverUsed": "tidak pernah digunakan",
       "expired": "Telah luput",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Dihitung hanya untuk rahsia ini; had pelayan juga dikenakan dan yang lebih ketat akan digunakan.",
       "create": "Buat rahsia",
       "shownOnce": "Salin rahsia sekarang. Ia tidak akan dipaparkan lagi: hanya hash yang disimpan, jadi rahsia yang hilang mesti diganti.",
-      "done": "Selesai"
+      "done": "Selesai",
+      "scopeColumn": "Skop",
+      "limitsColumn": "Had (digunakan)",
+      "noLimits": "Tiada had: hanya had pelayan yang terpakai",
+      "edit": "Edit",
+      "editTitle": "Rahsia: {{name}}",
+      "editSubtitle": "Kelayakan {{snippet}}… bagi gateway \"{{name}}\". Nilainya tidak boleh dipaparkan atau diubah.",
+      "notFound": "Rahsia tidak ditemui."
     },
     "connect": {
       "desc": "Arahkan klien MCP ke endpoint dan hantar rahsia dalam header Authorization. Cuba dahulu dengan server contoh (lihat panduan).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Tiada Router",
       "noLimits": "Tiada had: kumpulan ini tidak menghalang apa-apa",
-      "used": "digunakan: {{used}}",
-      "reached": "Had telah dicapai",
       "edit": "Edit",
       "delete": "Padam",
       "deleteConfirm": "Padam kumpulan perbelanjaan \"{{name}}\"? Router di bawahnya tidak lagi dihadkan oleh kumpulan ini.",

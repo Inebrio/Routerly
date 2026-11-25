@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} tokens i alt",
         "everyRolling": "{{metric}} hver {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "brugt: {{used}}",
+      "reached": "Loft nået",
+      "resets": "nulstilles {{date}}"
     },
     "savings": {
       "title": "Hvad routing sparede",
@@ -4184,7 +4187,7 @@
       "security": "Sikkerhed",
       "tools": "Værktøjer"
     },
-    "limitsDesc": "Begrænsning af kald per periode eller glidende vindue, talt på succesfulde kald. Timeout og svargrænse beskytter gatewayen mod langsomme eller for store servere.",
+    "limitsDesc": "Grænser for kald pr. periode eller rullende vindue, talt på de kald, der når serveren, inklusive mislykkede. Timeout og svargrænse beskytter gatewayen mod langsomme eller overdimensionerede servere.",
     "fixed": {
       "desc": "Sat af Routerly, ikke konfigurerbart her.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Oprettet",
       "expires": "Udløber",
       "lastUsed": "Sidst brugt",
-      "scope": "Omfang og begrænsning",
       "never": "aldrig",
       "neverUsed": "aldrig brugt",
       "expired": "Udløbet",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Talt kun for denne hemmelighed; serverens grænse gælder også, og den strengere vinder.",
       "create": "Opret hemmelig nøgle",
       "shownOnce": "Kopiér hemmeligheden nu. Den vil ikke blive vist igen: kun en hash gemmes, så en mistet hemmelighed skal erstattes.",
-      "done": "Færdig"
+      "done": "Færdig",
+      "scopeColumn": "Omfang",
+      "limitsColumn": "Grænser (brugt)",
+      "noLimits": "Ingen grænse: kun serverens gælder",
+      "edit": "Rediger",
+      "editTitle": "Hemmelighed: {{name}}",
+      "editSubtitle": "Legitimationsoplysning {{snippet}}… til gatewayen \"{{name}}\". Værdien kan ikke vises eller ændres.",
+      "notFound": "Hemmelighed ikke fundet."
     },
     "connect": {
       "desc": "Peg MCP-klienten mod endepunktet og send hemmeligheden i Authorization header. Prøv det først med eksempelserveren (se guiden).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Ingen Routers",
       "noLimits": "Ingen grænser: denne gruppe blokerer intet",
-      "used": "brugt: {{used}}",
-      "reached": "Loft nået",
       "edit": "Rediger",
       "delete": "Slet",
       "deleteConfirm": "Slet forbrugsgruppe \"{{name}}\"? Dens Routers bliver ikke længere begrænset af den.",

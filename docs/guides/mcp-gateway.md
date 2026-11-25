@@ -60,7 +60,7 @@ The answer to the second call contains `ciao`. For Cursor and similar clients, p
 ## 5. See it, limit it, revoke it
 
 - **Usage › Calls** (filter **MCP**): one row per call with gateway, tool, outcome, duration and the caller (the secret's name).
-- A limit: `routerly mcp-gateway secret edit demo <secretId> --limit-calls 5 --limit-period hourly`; the 6th call in the hour is refused with `budget_exceeded`.
+- A limit: `routerly mcp-gateway secret edit demo <secretId> --limit calls:period:hourly:5`; the 6th call in the hour is refused with `budget_exceeded`.
 - Revoke: `routerly mcp-gateway secret revoke demo <secretId>`; the next request gets 401.
 
 ## Settings you can change, and what is fixed

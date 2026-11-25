@@ -138,7 +138,10 @@
         "totalTokens": "Tokens kwa jumla {{value}}",
         "everyRolling": "{{metric}} kila {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "imetumika: {{used}}",
+      "reached": "Kikomo kimefikiwa",
+      "resets": "huwekwa upya {{date}}"
     },
     "savings": {
       "title": "Kile ambacho njia iliyookoa",
@@ -4184,7 +4187,7 @@
       "security": "Usalama",
       "tools": "Zana"
     },
-    "limitsDesc": "Kikomo cha miito kwa kipindi au dirisha la mzunguko, kinachohesabiwa kwa miito iliyofanikiwa. Muda wa kukata na kikomo cha jibu vinamlinda mlango dhidi ya seva polepole au kubwa kupita kiasi.",
+    "limitsDesc": "Kikomo cha simu kwa kipindi au dirisha linalozunguka, hukihesabu simu zinazofika kwa seva, zikiwemo zilizoshindwa. Muda wa kusubiri na kikomo cha majibu hulinda lango dhidi ya seva za polepole au kubwa kupita kiasi.",
     "fixed": {
       "desc": "Imepangwa na Routerly, haiwezi kubadilishwa hapa.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Imeundwa",
       "expires": "Inaisha",
       "lastUsed": "Imetumika mara ya mwisho",
-      "scope": "Wigo na kikomo",
       "never": "kamwe",
       "neverUsed": "Hakujawahi kutumika",
       "expired": "Imeisha",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Inahesabiwa kwa siri hii pekee; kikomo cha seva pia kinatumika na ile ngumu zaidi ndio itatumika.",
       "create": "Unda siri",
       "shownOnce": "Nakili siri sasa. Haitaonyeshwa tena: hifadhiwa tu kama hash, hivyo siri iliyopotea lazima ibadilishwe.",
-      "done": "Imekamilika"
+      "done": "Imekamilika",
+      "scopeColumn": "Wigo",
+      "limitsColumn": "Vikomo (vilivyotumika)",
+      "noLimits": "Hakuna kikomo: kinatumika cha seva pekee",
+      "edit": "Hariri",
+      "editTitle": "Siri: {{name}}",
+      "editSubtitle": "Kitambulisho {{snippet}}… cha lango \"{{name}}\". Thamani yake haiwezi kuonyeshwa au kubadilishwa.",
+      "notFound": "Siri haipatikani."
     },
     "connect": {
       "desc": "Elekeza mteja wa MCP kwenye endpoint na tuma siri katika kichwa cha Authorization. Jaribu kwanza na seva ya mfano (tazama mwongozo).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Hakuna router",
       "noLimits": "Hakuna mipaka: kundi hili halizuii chochote",
-      "used": "imetumika: {{used}}",
-      "reached": "Kikomo kimefikiwa",
       "edit": "Hariri",
       "delete": "Futa",
       "deleteConfirm": "Futa kundi la matumizi \"{{name}}\"? Router zake hazitakuwa tena na kikomo chake.",

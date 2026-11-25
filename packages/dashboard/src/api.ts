@@ -1648,6 +1648,8 @@ export const updateMcpGateway = (id: string, body: McpGatewayBody) =>
 export const deleteMcpGateway = (id: string) => request<void>(gw(id), { method: 'DELETE' });
 export const createMcpGatewaySecret = (id: string, body: McpSecretBody) =>
   request<{ secret: McpGatewaySecretView; value: string }>(`${gw(id)}/secrets`, { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpGatewaySecret = (id: string, secretId: string, body: Partial<Omit<McpSecretBody, 'expiresAt' | 'scope'>> & { expiresAt?: string | null; scope?: Record<string, string[]> | null }) =>
+  request<McpGatewaySecretView>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'PUT', body: JSON.stringify(body) });
 export const revokeMcpGatewaySecret = (id: string, secretId: string) =>
   request<void>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'DELETE' });
 export const getMcpCatalog = () => request<McpCatalogEntry[]>('/mcp-catalog');

@@ -2,12 +2,11 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
+import { describeLimit, parseLimit } from './_limits.js';
 import type { McpServerView, Limit, McpCatalogEntry } from '@routerly/shared';
 
 // `routerly mcp-server`: upstream MCP servers reached through the gateway (not the
 // client-facing `routerly mcp` tokens). Tools are off until enabled.
-
-const PERIODS = ['hourly', 'daily', 'weekly', 'monthly', 'yearly'] as const;
 
 function fail(message: string): never {
   console.error(chalk.red(message));
@@ -31,25 +30,14 @@ function parseHeaders(specs: string[] = []): Record<string, string> {
   }));
 }
 
-interface LimitOpts { limitCalls?: string; limitPeriod?: string; noLimit?: boolean }
-
-/** `--limit-calls N --limit-period daily` becomes one `calls` limit; `--no-limit` clears. Undefined = leave as is. */
-function limitsFrom(o: LimitOpts): Limit[] | undefined {
-  if (o.noLimit) return [];
-  if (o.limitCalls === undefined) return undefined;
-  const value = Number(o.limitCalls);
-  if (!Number.isFinite(value) || value <= 0) fail('--limit-calls must be a number greater than 0.');
-  const period = (o.limitPeriod ?? 'daily') as (typeof PERIODS)[number];
-  if (!PERIODS.includes(period)) fail(`--limit-period must be one of: ${PERIODS.join(', ')}.`);
-  return [{ metric: 'calls', windowType: 'period', period, value }];
-}
+const parseCallsLimit = (spec: string, previous: Limit[] = []): Limit[] => parseLimit(spec, previous, ['calls']);
 
 function describe(s: McpServerView): void {
   console.log(`${chalk.bold(s.label)} (${s.id}) ${s.enabled ? chalk.green('enabled') : chalk.yellow('disabled')}`);
   console.log(`URL:      ${s.url}${s.catalogId ? chalk.gray(` (from catalog: ${s.catalogId})`) : ''}`);
   console.log(`Security: ${s.securityProfileId ?? 'no profile'}`);
   console.log(`Headers:  ${s.headerNames.length ? s.headerNames.join(', ') + chalk.gray(' (values hidden)') : '-'}`);
-  console.log(`Limits:   ${s.limits?.length ? s.limits.map((l) => `${l.value} calls/${l.period ?? l.windowType}`).join(', ') : 'none'}`);
+  console.log(`Limits:   ${s.limits?.length ? s.limits.map(describeLimit).join(', ') : 'none'}`);
   if (!s.discovered) {
     console.log(chalk.yellow(`No tools discovered yet. Run: routerly mcp-server discover ${s.id}`));
     return;
@@ -92,8 +80,7 @@ export function makeMcpServerCommand(): Command {
     });
 
   const limitOptions = (c: Command) => c
-    .option('--limit-calls <n>', 'Maximum successful calls per period')
-    .option('--limit-period <period>', `Period of the calls limit (${PERIODS.join('|')}, default daily)`);
+    .option('--limit <spec>', 'A calls limit: calls:period:<period>:<n> or calls:rolling:<amount>:<unit>:<n>. Repeatable', parseCallsLimit);
 
   limitOptions(cmd.command('add <id>').description('Add an upstream MCP server (Streamable HTTP). Its tools stay off until enabled.')
     .option('--url <url>', 'Upstream MCP endpoint (http or https); optional with --from-catalog')
@@ -104,9 +91,8 @@ export function makeMcpServerCommand(): Command {
     .option('--timeout-ms <ms>', 'Per-call timeout')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', '\nEvery upstream address is allowed (LAN, localhost, link-local); only http and https URLs.\nExamples:\n  routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc"\n  routerly mcp-server add wiki --from-catalog deepwiki\n  routerly mcp-server discover files\n  routerly mcp-server tool enable files read_file'))
-    .action(async (id: string, o: LimitOpts & { url?: string; fromCatalog?: string; securityProfile?: string; label?: string; header?: string[]; timeoutMs?: string; json?: boolean }) => {
+    .action(async (id: string, o: { limit?: Limit[]; url?: string; fromCatalog?: string; securityProfile?: string; label?: string; header?: string[]; timeoutMs?: string; json?: boolean }) => {
       try {
-        const limits = limitsFrom(o);
         const entry = o.fromCatalog ? (await api<McpCatalogEntry[]>('GET', '/api/mcp-catalog')).find((e) => e.id === o.fromCatalog) : undefined;
         if (o.fromCatalog && !entry) fail(`Catalog entry "${o.fromCatalog}" not found. Run: routerly mcp-server catalog list`);
         const url = o.url ?? entry?.url;
@@ -119,7 +105,7 @@ export function makeMcpServerCommand(): Command {
           ...(entry ? { catalogId: entry.id } : {}),
           ...(o.securityProfile ? { securityProfileId: o.securityProfile } : {}),
           ...(o.timeoutMs ? { timeoutMs: Number(o.timeoutMs) } : {}),
-          ...(limits ?? entry?.limits ? { limits: limits ?? entry?.limits } : {}),
+          ...(o.limit ?? entry?.limits ? { limits: o.limit ?? entry?.limits } : {}),
         });
         if (entry && Object.keys(entry.tools).length) {
           console.log(chalk.gray(`Suggested tools for ${entry.name}: ${Object.entries(entry.tools).map(([n, sc]) => `${n} (${sc})`).join(', ')}. Run discover, then "tool enable".`));
@@ -135,11 +121,12 @@ export function makeMcpServerCommand(): Command {
     .option('--header <Name=value>', 'Set or replace a header (repeatable)', collect)
     .option('--remove-header <Name>', 'Remove a header (repeatable)', collect)
     .option('--security-profile <id>', 'Security profile applied to arguments and results').option('--no-security-profile', 'Remove the security profile')
-    .option('--no-limit', 'Remove the calls limit')
+    .option('--clear-limits', 'Remove all limits')
     .option('--json', 'Output raw JSON'))
-    .action(async (id: string, o: LimitOpts & { label?: string; url?: string; enable?: boolean; disable?: boolean; header?: string[]; removeHeader?: string[]; securityProfile?: string | false; limit?: boolean; json?: boolean }) => {
+    .action(async (id: string, o: { limit?: Limit[]; clearLimits?: boolean; label?: string; url?: string; enable?: boolean; disable?: boolean; header?: string[]; removeHeader?: string[]; securityProfile?: string | false; json?: boolean }) => {
       try {
-        const limits = limitsFrom({ ...o, noLimit: o.limit === false });
+        if (o.limit && o.clearLimits) fail('--limit and --clear-limits cannot be used together.');
+        const limits = o.clearLimits ? [] : o.limit;
         const body: Record<string, unknown> = {
           ...(o.label ? { label: o.label } : {}), ...(o.url ? { url: o.url } : {}),
           ...(o.enable ? { enabled: true } : {}), ...(o.disable ? { enabled: false } : {}),

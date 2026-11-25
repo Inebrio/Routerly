@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} összes token",
         "everyRolling": "{{metric}} minden {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "felhasznált: {{used}}",
+      "reached": "Limit elérve",
+      "resets": "visszaáll: {{date}}"
     },
     "savings": {
       "title": "Amit az útválasztás megtakarított",
@@ -4184,7 +4187,7 @@
       "security": "Biztonság",
       "tools": "Eszközök"
     },
-    "limitsDesc": "Hívások korlátozása periódusonként vagy gördülő ablakban, a sikeres hívások alapján számolva. Az időkorlát és a válaszkorlát megvédik az átjárót a lassú vagy túl nagy választ adó szerverektől.",
+    "limitsDesc": "Hívási korlát periódusonként vagy gördülő időablakban, a szervert elérő hívások alapján számolva, a sikerteleneket is beleértve. Az időtúllépés és a válaszméret-korlát megvédi a gateway-t a lassú vagy túlméretezett szerverektől.",
     "fixed": {
       "desc": "A Routerly állítja be, itt nem konfigurálható.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Létrehozva",
       "expires": "Lejár",
       "lastUsed": "Legutóbb használva",
-      "scope": "Hatókör és korlátozás",
       "never": "soha",
       "neverUsed": "soha nem használt",
       "expired": "Lejárt",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Csak ehhez a titokhoz számít; a szerver korlátja is érvényes, és a szigorúbb érvényesül.",
       "create": "Titok létrehozása",
       "shownOnce": "Másold le a titkot most. Nem lesz újra megjelenítve: csak a hash kerül tárolásra, így elvesztett titkot cserélni kell.",
-      "done": "Kész"
+      "done": "Kész",
+      "scopeColumn": "Hatókör",
+      "limitsColumn": "Korlátok (felhasznált)",
+      "noLimits": "Nincs korlát: csak a szerveré érvényes",
+      "edit": "Szerkesztés",
+      "editTitle": "Titok: {{name}}",
+      "editSubtitle": "A(z) \"{{name}}\" gateway {{snippet}}… hitelesítő adata. Az értéke nem jeleníthető meg és nem módosítható.",
+      "notFound": "A titok nem található."
     },
     "connect": {
       "desc": "Állítsd be az MCP klienst az endpointra, és küldd el a titkot az Authorization fejlécben. Először próbáld ki a példa szerverrel (lásd az útmutatót).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Nincsenek routerek",
       "noLimits": "Nincsenek limitek: ez a csoport semmit sem korlátoz",
-      "used": "felhasznált: {{used}}",
-      "reached": "Limit elérve",
       "edit": "Szerkesztés",
       "delete": "Törlés",
       "deleteConfirm": "Törölni szeretnéd a(z) \"{{name}}\" kiadási csoportot? A hozzá tartozó routerek többé nem lesznek általa korlátozva.",

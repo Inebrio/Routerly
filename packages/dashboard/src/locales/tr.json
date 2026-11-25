@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} toplam jeton",
         "everyRolling": "{{metric}} her {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "kullanıldı: {{used}}",
+      "reached": "Sınır aşıldı",
+      "resets": "{{date}} tarihinde sıfırlanır"
     },
     "savings": {
       "title": "Ne routing tasarruf ettirdi",
@@ -4184,7 +4187,7 @@
       "security": "Güvenlik",
       "tools": "Araçlar"
     },
-    "limitsDesc": "Başarılı çağrılar üzerinden sayılan, dönemlik veya kayar pencere başına çağrı limiti. Zaman aşımı ve yanıt sınırı, ağ geçidini yavaş veya aşırı büyük sunuculardan korur.",
+    "limitsDesc": "Dönem veya kayan pencere başına çağrı limiti; sunucuya ulaşan çağrılar üzerinden sayılır, başarısız olanlar dahil. Zaman aşımı ve yanıt üst sınırı, ağ geçidini yavaş veya aşırı büyük sunuculara karşı korur.",
     "fixed": {
       "desc": "Routerly tarafından ayarlanır, burada yapılandırılamaz.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Oluşturuldu",
       "expires": "Sona erme",
       "lastUsed": "Son kullanım",
-      "scope": "Kapsam ve sınır",
       "never": "asla",
       "neverUsed": "hiç kullanılmadı",
       "expired": "Süresi doldu",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Sadece bu gizli değer için sayılır; sunucunun limiti de geçerlidir ve daha kısıtlayıcı olan uygulanır.",
       "create": "Gizli oluştur",
       "shownOnce": "Gizli anahtarı şimdi kopyalayın. Bir daha gösterilmeyecek: yalnızca bir hash saklanır; kaybolursa yenilenmesi gerekir.",
-      "done": "Tamam"
+      "done": "Tamam",
+      "scopeColumn": "Kapsam",
+      "limitsColumn": "Limitler (kullanılan)",
+      "noLimits": "Limit yok: yalnızca sunucununki geçerli",
+      "edit": "Düzenle",
+      "editTitle": "Gizli değer: {{name}}",
+      "editSubtitle": "\"{{name}}\" ağ geçidinin {{snippet}}… kimlik bilgisi. Değeri gösterilemez veya değiştirilemez.",
+      "notFound": "Gizli değer bulunamadı."
     },
     "connect": {
       "desc": "MCP istemcisini uç noktaya yönlendirin ve gizli değeri Authorization başlığında gönderin. Önce örnek sunucuyla deneyin (kılavuza bakın).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Router yok",
       "noLimits": "Sınır yok: bu grup hiçbir şeyi engellemiyor",
-      "used": "kullanıldı: {{used}}",
-      "reached": "Sınır aşıldı",
       "edit": "Düzenle",
       "delete": "Sil",
       "deleteConfirm": "Harcama grubu \"{{name}}\" silinsin mi? Bağlantılı Router'lar artık bu grup tarafından sınırlandırılmayacak.",

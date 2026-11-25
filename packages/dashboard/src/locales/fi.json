@@ -138,7 +138,10 @@
         "totalTokens": "{{value}} tokenia yhteensä",
         "everyRolling": "{{metric}} joka {{amount}} {{unit}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "käytetty: {{used}}",
+      "reached": "Raja saavutettu",
+      "resets": "nollautuu {{date}}"
     },
     "savings": {
       "title": "Reitityksen säästöt",
@@ -4184,7 +4187,7 @@
       "security": "Tietoturva",
       "tools": "Työkalut"
     },
-    "limitsDesc": "Kutsujen määrä on rajoitettu aikavälin tai liukuvan ikkunan mukaan; lasketaan onnistuneista kutsuista. Aikaraja ja vastauskatto suojaavat yhdyskäytävää hitailta tai liian suurilta palvelimilta.",
+    "limitsDesc": "Kutsujen raja jaksoa tai liukuvaa ikkunaa kohden, laskettuna palvelimelle saapuvista kutsuista, myös epäonnistuneista. Aikakatkaisu ja vastauksen kokoraja suojaavat yhdyskäytävää hitailta tai liian suurilta palvelimilta.",
     "fixed": {
       "desc": "Määritetään Routerlyssä, ei muokattavissa täällä.",
       "maxArgs": {
@@ -4289,7 +4292,6 @@
       "created": "Luotu",
       "expires": "Vanhenee",
       "lastUsed": "Viimeksi käytetty",
-      "scope": "Laajuus ja rajoitus",
       "never": "ei koskaan",
       "neverUsed": "ei koskaan käytetty",
       "expired": "Vanhentunut",
@@ -4309,7 +4311,14 @@
       "limitsHint": "Lasketaan vain tälle salaisuudelle; palvelimen raja on myös voimassa, ja tiukempi raja ratkaisee.",
       "create": "Luo salaisuus",
       "shownOnce": "Kopioi salaisuus nyt. Sitä ei näytetä uudelleen: tallennamme vain hajautusarvon, joten kadonnut salaisuus on korvattava.",
-      "done": "Valmis"
+      "done": "Valmis",
+      "scopeColumn": "Laajuus",
+      "limitsColumn": "Rajat (käytetty)",
+      "noLimits": "Ei rajaa: vain palvelimen oma raja pätee",
+      "edit": "Muokkaa",
+      "editTitle": "Salaisuus: {{name}}",
+      "editSubtitle": "Yhdyskäytävän \"{{name}}\" tunnistetieto {{snippet}}…. Sen arvoa ei voi näyttää eikä muuttaa.",
+      "notFound": "Salaisuutta ei löytynyt."
     },
     "connect": {
       "desc": "Ohjaa MCP-asiakas päätepisteeseen ja lähetä salaisuus Authorization-otsakkeessa. Kokeile ensin esimerkkipalvelimella (katso opas).",
@@ -4342,8 +4351,6 @@
       },
       "noRouters": "Ei routereita",
       "noLimits": "Ei rajoja: tämä ryhmä ei estä mitään",
-      "used": "käytetty: {{used}}",
-      "reached": "Raja saavutettu",
       "edit": "Muokkaa",
       "delete": "Poista",
       "deleteConfirm": "Poista kulutusryhmä \"{{name}}\"? Sen routerit eivät enää ole sen rajoituksen alaisia.",
