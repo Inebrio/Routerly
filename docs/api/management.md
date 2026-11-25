@@ -391,10 +391,10 @@ GET /api/connections
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`)
 
-**Response `200`:** array of connections with `credentials` always `undefined` (never returned by any connections endpoint, on any provider `supportLevel`).
+**Response `200`:** array of connections with `credentials` always `undefined` (never returned by any connections endpoint, on any provider `supportLevel`). `resolvedEndpoint` (read-only) is the endpoint the connection really uses: its own `endpoint`, or the provider default when none was set (e.g. `http://localhost:20128/v1` for `omniroute`); absent when neither exists.
 ```json
 [
-  { "id": "conn-uuid", "providerId": "openai", "label": "Main OpenAI", "enabled": true }
+  { "id": "conn-uuid", "providerId": "openai", "label": "Main OpenAI", "enabled": true, "resolvedEndpoint": "https://api.openai.com/v1" }
 ]
 ```
 
@@ -496,7 +496,7 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 
 `POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
 
-They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[] }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }] }`: the reading that answers for each window after the source chain.
+They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow? }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }] }`: the reading that answers for each window after the source chain.
 
 ### Catalog of a Connection
 
@@ -603,7 +603,7 @@ POST /api/instances
 **Fields:**
 - `connectionId` - id of an existing connection (required)
 - `upstreamModelId` - the provider's model id, e.g. `gpt-5-mini` (required)
-- `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
+- `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (optional). Absent, or `null` on POST/PUT `/api/models`, means the price is not tracked (not free: `0` is free): calls have `cost: null` and join the «calls without a price» count. A price needs `inputPerMillion` and `outputPerMillion` together, one without the other is a `400` with `fields`. When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
 - `capabilities` - `{ tools?, thinking?, vision?, json?, embedding?, streaming?, audio? }`, overrides the connection provider's `nativeCapabilities` (optional). `functionCalling` is accepted as a legacy alias of `tools` (`tools` wins when both are sent); `decision` is derived from the provider and ignored. Unknown keys return `400`. An absent flag means unknown and compatible: only an explicit `false` excludes the model in the `capability` routing policy. `null` or `{}` clears the declarations (`PUT /api/models`, `PATCH /api/instances/:id`); omitting the field keeps them. `GET /api/models` (and the model returned by `POST`/`PUT`) reports `capabilities: null` when none are declared. Requires `model:write` (models) or `connections:manage` (instances).
@@ -1740,7 +1740,7 @@ Accepted by `POST /api/routers`, `PUT /api/routers/:id` (permission `router:writ
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `enabled` | boolean | Required |
+| `enabled` | boolean | Required. With `true`, `policies` is required too (`[]` = none): no policy is on by default |
 | `tiers` | object | Required. Keys `low`, `medium`, `high`, each `{ effort?, maxOutputTokens?, verbosity? }` |
 | `effort`, `verbosity` | `low` \| `medium` \| `high` | |
 | `maxOutputTokens` | integer | 16 to 1000000 |
@@ -1753,10 +1753,10 @@ Unknown fields are rejected.
 ```bash
 curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"name":"My App","models":[{"modelId":"gpt-5-mini"}],"callConfig":{"enabled":true,"tiers":{"low":{"effort":"low","maxOutputTokens":512}}}}'
+  -d '{"name":"My App","models":[{"modelId":"gpt-5-mini"}],"callConfig":{"enabled":true,"policies":[{"type":"tokens","enabled":true}],"tiers":{"low":{"effort":"low","maxOutputTokens":512}}}}'
 ```
 
-**Errors**: `400` `{ "error": "Invalid callConfig", "details": ... }` on a router route, where `details` is the flattened validation error; on a profile route the usual `400` invalid-body response. Also `403` insufficient permissions.
+**Errors**: `400` `{ "error": "invalid_call_config", "message": "Invalid callConfig", "fields": [{ "path", "message" }] }` on router and profile routes alike; an enabled configuration without the `policies` key fails on path `policies`. Also `403` insufficient permissions.
 
 The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`, `valuesCombined` when a policy in `values` mode contributed). Validation errors carry `fields[]` with the path, e.g. `thresholds.highFromOutputTokens` or `policies.0.config.mode`.
 

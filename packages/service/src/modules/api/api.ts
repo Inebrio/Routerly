@@ -13,7 +13,7 @@ import { checkPermissions, fixPermissions, isBypassActive } from '../config/perm
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
-import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -174,7 +174,9 @@ const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillio
 function hoistNestedCost(body: Record<string, unknown>): string | null {
   if (body.cost === undefined) return null;
   const cost = body.cost;
-  if (cost === null || typeof cost !== 'object' || Array.isArray(cost)) return 'cost must be an object';
+  // `cost: null` = price not tracked (ROUT-547), the same state as a model without a stored cost.
+  if (cost === null) { body.priceUntracked = true; delete body.cost; return null; }
+  if (typeof cost !== 'object' || Array.isArray(cost)) return 'cost must be an object';
   for (const [key, value] of Object.entries(cost as Record<string, unknown>)) {
     if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return `cost.${key} is not supported`;
     if (key === 'pricingTiers') {
@@ -189,6 +191,44 @@ function hoistNestedCost(body: Record<string, unknown>): string | null {
   }
   delete body.cost;
   return null;
+}
+
+/**
+ * The stored `cost` of a POST/PUT (ROUT-547). Absent cost = price not tracked, never 0. `cost: null` (hoisted to
+ * `priceUntracked`) removes it. A price needs input AND output: one without the other (and none stored) is a 400
+ * with `fields`. PUT merges onto the stored cost: an omitted field is unchanged, `cachePerMillion: null` removes it,
+ * a full pricing body (input+output) replaces the tiers.
+ */
+export function buildCost(
+  body: { inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number; pricingTiers?: PricingTier[]; priceUntracked?: boolean },
+  existing: ModelInstance | undefined,
+): { cost: TokenCost | undefined } | { error: string; fields: string[] } {
+  const priced = [body.inputPerMillion, body.outputPerMillion, body.cachePerMillion, body.cacheWritePerMillion, body.pricingTiers].some(v => v !== undefined);
+  if (body.priceUntracked) {
+    if (priced) return { error: 'cost: null (price not tracked) cannot be combined with price fields', fields: ['cost'] };
+    return { cost: undefined };
+  }
+  const prev = existing?.cost;
+  if (!priced) return { cost: prev };
+  const input = body.inputPerMillion ?? prev?.inputPerMillion;
+  const output = body.outputPerMillion ?? prev?.outputPerMillion;
+  if (input === undefined || output === undefined) {
+    return { error: 'A price needs inputPerMillion and outputPerMillion together', fields: [input === undefined ? 'inputPerMillion' : 'outputPerMillion'] };
+  }
+  const { cachePerMillion: _c, pricingTiers: _t, ...rest } = prev ?? { inputPerMillion: input, outputPerMillion: output };
+  const fullBody = body.inputPerMillion !== undefined && body.outputPerMillion !== undefined;
+  const cache = body.cachePerMillion === undefined ? _c : body.cachePerMillion ?? undefined;
+  const tiers = body.pricingTiers !== undefined ? body.pricingTiers : fullBody ? undefined : _t;
+  const cacheWrite = body.cacheWritePerMillion ?? (rest as TokenCost).cacheWritePerMillion;
+  return {
+    cost: {
+      inputPerMillion: input,
+      outputPerMillion: output,
+      ...(cache !== undefined ? { cachePerMillion: cache } : {}),
+      ...(cacheWrite !== undefined ? { cacheWritePerMillion: cacheWrite } : {}),
+      ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
+    },
+  };
 }
 
 /**
@@ -209,11 +249,11 @@ function inferFieldOverrides(
   if (body.fieldOverrides !== undefined) return body.fieldOverrides;
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const pinned: Partial<Record<CatalogField, boolean>> = {};
-  if (body.inputPerMillion !== undefined && body.inputPerMillion !== existing?.cost.inputPerMillion) pinned.inputPerMillion = true;
-  if (body.outputPerMillion !== undefined && body.outputPerMillion !== existing?.cost.outputPerMillion) pinned.outputPerMillion = true;
-  if (body.cachePerMillion !== undefined && body.cachePerMillion !== existing?.cost.cachePerMillion) pinned.cachePerMillion = true;
-  if (body.cacheWritePerMillion !== undefined && body.cacheWritePerMillion !== existing?.cost.cacheWritePerMillion) pinned.cacheWritePerMillion = true;
-  if (body.pricingTiers?.length && !same(body.pricingTiers, existing?.cost.pricingTiers)) pinned.pricingTiers = true;
+  if (body.inputPerMillion !== undefined && body.inputPerMillion !== existing?.cost?.inputPerMillion) pinned.inputPerMillion = true;
+  if (body.outputPerMillion !== undefined && body.outputPerMillion !== existing?.cost?.outputPerMillion) pinned.outputPerMillion = true;
+  if (body.cachePerMillion !== undefined && body.cachePerMillion !== existing?.cost?.cachePerMillion) pinned.cachePerMillion = true;
+  if (body.cacheWritePerMillion !== undefined && body.cacheWritePerMillion !== existing?.cost?.cacheWritePerMillion) pinned.cacheWritePerMillion = true;
+  if (body.pricingTiers?.length && !same(body.pricingTiers, existing?.cost?.pricingTiers)) pinned.pricingTiers = true;
   if (body.contextWindow && body.contextWindow !== existing?.contextWindow) pinned.contextWindow = true;
   if (capabilities && !same(capabilities.value, existing?.capabilities && normalizeCapabilities(existing.capabilities))) pinned.capabilities = true;
   if (!Object.keys(pinned).length) return existing?.fieldOverrides;
@@ -282,10 +322,12 @@ function applyCatalogReset(
     if (f === 'contextWindow') instance.contextWindow = defaults[f] ?? 0;
     else if (f === 'capabilities') { if (defaults[f] === undefined) delete instance.capabilities; else instance.capabilities = defaults[f]; }
     else {
-      const cost = { ...instance.cost };
-      if (defaults[f] === undefined) delete (cost as Record<string, unknown>)[f];
-      else (cost as Record<string, unknown>)[f] = defaults[f];
-      instance.cost = cost;
+      const cost = { ...instance.cost } as Record<string, unknown>;
+      if (defaults[f] === undefined) delete cost[f];
+      else cost[f] = defaults[f];
+      // No price left (input/output not published by the catalog): price not tracked, never 0.
+      if (cost.inputPerMillion === undefined || cost.outputPerMillion === undefined) delete instance.cost;
+      else instance.cost = cost as unknown as TokenCost;
     }
   }
 }
@@ -1066,7 +1108,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       awsRegion?: string; awsAccessKeyId?: string; awsSecretAccessKey?: string; awsSessionToken?: string;
       vertexProjectId?: string; vertexLocation?: string; vertexServiceAccountKey?: string;
       connectionId?: string;
-      inputPerMillion: number; outputPerMillion: number;
+      /** Both absent (or `cost: null`) = price not tracked; one without the other is a 400. */
+      inputPerMillion?: number; outputPerMillion?: number; priceUntracked?: boolean;
       cachePerMillion?: number;
       cacheWritePerMillion?: number;
       contextWindow?: number;
@@ -1176,17 +1219,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const overrides = inferFieldOverrides(req.body, undefined, bodyCaps ? { value: bodyCaps } : undefined);
+    const newCost = buildCost(req.body, undefined);
+    if ('error' in newCost) return reply.status(400).send({ error: newCost.error, fields: newCost.fields });
     const instance: ModelInstance = {
       id: req.body.id,
       connectionId,
       upstreamModelId: req.body.upstreamModelId ?? defaultUpstreamModelId(req.body.id),
-      cost: {
-        inputPerMillion: req.body.inputPerMillion,
-        outputPerMillion: req.body.outputPerMillion,
-        ...(req.body.cachePerMillion !== undefined ? { cachePerMillion: req.body.cachePerMillion } : {}),
-        ...(req.body.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: req.body.cacheWritePerMillion } : {}),
-        ...(req.body.pricingTiers?.length ? { pricingTiers: req.body.pricingTiers } : {}),
-      },
+      ...(newCost.cost ? { cost: newCost.cost } : {}),
       contextWindow: req.body.contextWindow ?? 0,
       ...(typeof req.body.timeout === 'number' ? { timeout: req.body.timeout } : {}),
       ...(resolvedLimits?.length ? { limits: resolvedLimits } : {}),
@@ -1215,7 +1254,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       awsRegion?: string; awsAccessKeyId?: string; awsSecretAccessKey?: string; awsSessionToken?: string;
       vertexProjectId?: string; vertexLocation?: string; vertexServiceAccountKey?: string;
       connectionId?: string;
-      inputPerMillion?: number; outputPerMillion?: number;
+      inputPerMillion?: number; outputPerMillion?: number; priceUntracked?: boolean;
       /** PUT: omitted keeps the stored value, null removes it */
       cachePerMillion?: number | null;
       cacheWritePerMillion?: number;
@@ -1374,6 +1413,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const overrides = inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined);
+    const putCost = buildCost(req.body, existing);
+    if ('error' in putCost) return reply.status(400).send({ error: putCost.error, fields: putCost.fields });
     const nextPrivacy = parsedPrivacy.data === undefined ? existing.privacy : parsedPrivacy.data ?? undefined;
     const instance: ModelInstance = {
       id: newId,
@@ -1383,20 +1424,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamModelId: req.body.upstreamModelId ? req.body.upstreamModelId : existing.upstreamModelId,
       // Merge onto the stored cost: an omitted field is unchanged (also cacheWrite), `cachePerMillion: null`
       // removes it. A full pricing body (input+output) still replaces the tiers: omitted = no tiers.
-      cost: (() => {
-        const { cachePerMillion: _c, pricingTiers: _t, ...rest } = existing.cost;
-        const fullBody = req.body.inputPerMillion !== undefined && req.body.outputPerMillion !== undefined;
-        const cache = req.body.cachePerMillion === undefined ? _c : req.body.cachePerMillion ?? undefined;
-        const tiers = req.body.pricingTiers !== undefined ? req.body.pricingTiers : fullBody ? undefined : _t;
-        return {
-          ...rest,
-          ...(req.body.inputPerMillion !== undefined ? { inputPerMillion: req.body.inputPerMillion } : {}),
-          ...(req.body.outputPerMillion !== undefined ? { outputPerMillion: req.body.outputPerMillion } : {}),
-          ...(cache !== undefined ? { cachePerMillion: cache } : {}),
-          ...(req.body.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: req.body.cacheWritePerMillion } : {}),
-          ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
-        };
-      })(),
+      ...(putCost.cost ? { cost: putCost.cost } : {}),
       contextWindow: req.body.contextWindow !== undefined ? req.body.contextWindow : existing.contextWindow,
       // timeout: omitted keeps the existing value, null resets to the default.
       ...(req.body.timeout === undefined
@@ -2944,7 +2972,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         // An embedding model cannot answer a completion call, so repricing the
         // routed traffic on one is meaningless: it never becomes a baseline.
         .filter(m => inPlay.has(m.id) && m.capabilities?.embedding !== true && !isDecisionModel(m))
-        .filter(m => m.cost.inputPerMillion > 0 || m.cost.outputPerMillion > 0)
+        .filter(m => m.cost !== undefined && (m.cost.inputPerMillion > 0 || m.cost.outputPerMillion > 0))
         .map(m => m.id);
       const computed = computeSavings(filtered, allModels, baselineIds);
       if (req.query.savings === '1') savings = computed;

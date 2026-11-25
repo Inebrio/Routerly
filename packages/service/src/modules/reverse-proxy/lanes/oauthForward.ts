@@ -39,7 +39,7 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
     message: 'model:success',
     details: {
       modelId: model.id, inputTokens: u.inputTokens, cachedInputTokens: u.cachedInputTokens, outputTokens: u.outputTokens,
-      latencyMs, totalCostUsd, inputPerMillion: model.cost.inputPerMillion, outputPerMillion: model.cost.outputPerMillion,
+      latencyMs, totalCostUsd, inputPerMillion: model.cost?.inputPerMillion, outputPerMillion: model.cost?.outputPerMillion,
     },
     ...(u.text ? { content: { responseText: u.text } } : {}),
   });

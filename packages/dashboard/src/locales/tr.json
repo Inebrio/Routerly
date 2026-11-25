@@ -216,7 +216,8 @@
         "performance": "Performans İlkesi",
         "fairness": "Adillik İlkesi",
         "cheapest": "En Ucuz İlkesi",
-        "model-preference": "Model Tercihi İlkesi"
+        "model-preference": "Model Tercihi İlkesi",
+        "quota-first": "Quota-first politikası"
       },
       "descriptions": {
         "context": "Modelleri mevcut bağlam penceresine göre puanlar. Bağlam penceresi tahmini istek uzunluğundan daha küçük olan modellere 0 atar, kesme hatalarını önler.",
@@ -229,7 +230,8 @@
         "fairness": "Son başarılı çağrıları daha fazla alan modelleri cezalandırarak trafiği eşit olarak dağıtır. Soft round-robin olarak hareket ederek yükün tek bir modele konsantre olmasını önler.",
         "budget-remaining": "Tüm yapılandırılan limitler arasında kalan bütçe boşluğuna göre modelleri puanlar. Eşik değerlerine vurulmadan önce daha fazla oda olan modelleri tercih eder, tüketimi proaktif olarak yaymak.",
         "semantic-intent": "İstemi anlamsal niyete göre gömme kullanılarak sınıflandırır, ardından aday havuzunu bu niyete eşlenen modellerle sınırlar. Güvenli eşleşmeler havuzu sabit filtreler; belirsiz eşleşmeler en iyi 2 havuzu birleştirir; bilinmeyen istekler tüm adayları geçirir.",
-        "model-preference": "İstemci belirli bir model talep ettiğinde (routerly/ada değil), bu modele yapılandırılabilir bir bonus puan verir. Tercih ifade edilmediğinde, ilke uyuşmazlıktan kaçınır. Listedeki konum, tercihsel ağırlığını diğer ilkeler karşısında kontrol eder."
+        "model-preference": "İstemci belirli bir model talep ettiğinde (routerly/ada değil), bu modele yapılandırılabilir bir bonus puan verir. Tercih ifade edilmediğinde, ilke uyuşmazlıktan kaçınır. Listedeki konum, tercihsel ağırlığını diğer ilkeler karşısında kontrol eder.",
+        "quota-first": "Bağlantısında hâlâ ücretsiz kota olan modelleri tercih eder. Kota bittiğinde model temel puanı alır veya yalnızca son çare olarak denenir."
       },
       "selectModel": "Model seç",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Sahte sayımlar",
         "yes": "evet",
         "no": "hayır"
+      },
+      "quotaFirst": {
+        "onExhausted": "Ücretsiz kota bittiğinde",
+        "onExhaustedHint": "Ücretsiz kota bittiğinde model, yalnızca başka bir model yoksa denenir.",
+        "exclude": "Yalnızca son çare olarak kullan",
+        "base": "Temel puan",
+        "baseScore": "Temel puan (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Hız Sınırı",
         "budgetRemaining": "Kalan Bütçe",
         "semanticIntent": "Anlamsal Niyet",
-        "modelPreference": "Model Tercihi"
+        "modelPreference": "Model Tercihi",
+        "quotaFirst": "Önce kota"
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
@@ -559,6 +569,7 @@
     "modelFallback": {
       "hint": "İlk model ana modeldir. Diğerleri yedektir; ana model başarısız olursa veya çok yavaşsa sırayla denenir.",
       "primary": "ana",
+      "reserveLabel": "yedek {{n}}",
       "remove": "Modeli kaldır"
     }
   },
@@ -2284,7 +2295,10 @@
           "origin_header": "Yanıt başlığı",
           "origin_declared": "Bildirildi",
           "origin_measured": "Routerly tarafından ölçüldü"
-        }
+        },
+        "freeWindow": "Ücretsiz kota penceresi",
+        "freeWindowHint": "Bu bağlantının ücretsiz kotayı taşıyan penceresi; quota-first politikası okur. Boş = ücretsiz kota yok.",
+        "freeWindowNone": "Yok"
       }
     },
     "tree": {
@@ -2441,8 +2455,7 @@
         "upstreamModelDesc": "Yukarı akış API uç noktasına gönderilen model tanımlayıcı.",
         "modelPreset": "Model Ön Ayarı",
         "customModelOption": "— özel model adı —",
-        "customModelPlaceholder": "örn. my-fine-tuned-model",
-        "upstreamPriceNote": "Yayınlanmış fiyatı olmayan modeller (takma adlar gibi) fiyat 0 ile kaydedilebilir: maliyetleri daha sonra takip edilmez."
+        "customModelPlaceholder": "örn. my-fine-tuned-model"
       },
       "connection": {
         "title": "Bağlantı ayrıntıları",
@@ -2522,7 +2535,10 @@
         "timeout": "Zaman aşımı",
         "timeoutHint": "(ms, isteğe bağlı — varsayılan 60000)",
         "notSet": "Ayarlanmadı",
-        "decisionHint": "Boş bırakılırsa, çağrılar için herhangi bir ücret tahsis edilmez (0 olarak saklanır, gerçek bir fiyat değildir)."
+        "decisionHint": "Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
+        "untracked": "Fiyat izlenmiyor",
+        "untrackedHint": "Yayımlanmış fiyatı olmayan sanal modeller için (örneğin OmniRoute takma adları). Ücretsiz (0) ile aynı şey değildir.",
+        "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder."
       },
       "tiers": {
         "title": "Gelişmiş — Fiyatlandırma katmanları",
@@ -2777,7 +2793,9 @@
           "profile": "Profil",
           "experiment": "Deney"
         }
-      }
+      },
+      "untracked": "İzlenmiyor",
+      "untrackedHint": "Fiyat izlenmiyor: çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Bu ücretsiz bir model (0) değildir."
     }
   },
   "experiments": {
@@ -3761,8 +3779,8 @@
     "fromProfile": "Profilden",
     "mediumFromTokens": "Orta eşiği (giriş tokenleri)",
     "highFromTokens": "Yüksek eşiği (giriş tokenleri)",
-    "thresholdsHint": "Tahmini giriş tokenleri orta eşikten aşağıysa düşük karmaşıklık; yüksek eşikten itibaren yüksek. Varsayılanlar için boş bırakın (2000 ve 16000).",
-    "hardCapWarning": "Maks çıktı tokenleri sert bir sınırdır: sınırdan uzun yanıtlar kesilir (finish_reason length / stop_reason max_tokens). Anthropic'te ayrıca thinking'i de sınırlar.",
+    "thresholdsHint": "Orta altında: düşük. Yüksek ve üstü: yüksek. Çıktı tokenlerinde daha yüksek seviye kazanır. Boş = varsayılanlar (2000 ve 16000).",
+    "hardCapWarning": "Sert sınır: daha uzun yanıtlar kesilir.",
     "invalidMax": "Maks çıktı tokenleri {{min}} ile {{max}} arasında bir tamsayı olmalıdır.",
     "invalidThresholds": "Orta eşik, yüksek eşikten daha düşük olmalıdır.",
     "tier": {
@@ -3821,7 +3839,10 @@
         "timeout": "çok yavaş",
         "skipped": "atlandı"
       },
-      "attempts": "Denenen modeller"
+      "attempts": "Denenen modeller",
+      "inactive": {
+        "no_policy": "Çağrı yapılandırması açık ama etkin ilke yok: istek değiştirilmedi."
+      }
     },
     "editProfile": "Profili düzenle",
     "error": {
@@ -3834,11 +3855,8 @@
       "invalid_policy_fallback": "Yedek modeller birbirinden ve ana modelden farklı olmalıdır."
     },
     "intro": {
-      "what": "Çağrı yapılandırması, seçilen modelin NASIL çağrılacağına karar verir: Çaba, Maks çıktı tokenleri ve Ayrıntı düzeyi, her isteğin tahmini boyutuna göre.",
-      "notPolicy": "Bu bir yönlendirme kuralı değildir (kurallar HANGİ modelin cevapladığını seçer) ve otomatik değildir: etkinleştirmeden ve aşağıda en az bir ayar doldurmadan hiçbir şey yapmaz. Varsayılan olarak kapalıdır.",
-      "when": "Kısa istekleri ucuz ve hızlı tutmak, uzun veya araç kullanan isteklere daha fazla alan sağlamak için kullanın."
+      "what": "Seçilen modelin NASIL çağrılacağını belirler: çaba, maks çıktı tokenleri ve ayrıntı düzeyi, isteğe göre."
     },
-    "howTier": "Her istek tahmini giriş tokenlerine göre bir seviyeye yerleştirilir: Düşük, {{mediumFromTokens}}'in altında; Orta, {{mediumFromTokens}}'ten itibaren (veya araç içeren herhangi bir istek); Yüksek, {{highFromTokens}}'ten itibaren. O seviyenin ayarları çağrıya uygulanır.",
     "tierRange": {},
     "preview": {
       "title": "Önizleme",
@@ -3854,25 +3872,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} gelişmiş modda ancak hiçbir ayar uygulanmamış: önerecek bir şeyi yok, sadece seviyesi seçiliyor.",
-      "values_single_cap": "{{policy}} gelişmiş modda, ancak çıktı limiti başlangıç ve bitiş olarak aynı ({{value}}): model bunu değiştiremez."
+      "values_single_cap": "{{policy}} gelişmiş modda, ancak çıktı limiti başlangıç ve bitiş olarak aynı ({{value}}): model bunu değiştiremez.",
+      "no_policy_enabled": "Etkin ilke yok: istek değiştirilmez."
     },
     "evidence": "Bunun çalıştığını görmek için çağrıları Kullanım'da açın: çağrı ayrıntısı seviyeyi, kaynağı (Router veya profil) ve uygulanan veya atlanan ayarları gösterir; iz girdisi \"router:call-config\" seviyenin nasıl kararlaştırıldığını gösterir.",
     "evidenceLink": "Bu Router'ın çağrılarını Kullanım'da aç",
     "policies": {
       "title": "Karmaşıklığı belirleyen kurallar",
-      "intro": "Yönlendirme kuralları gibi, bunlar da sıralı bir liste oluşturur: ilk olan en çok ağırlığa sahiptir, son olan en az. Etkin olanların hepsi paralel çalışır, sonra cevapları yönlendirmenin kullandığı aynı ağırlıklı puanlama ile birleştirilir.",
+      "intro": "İlki en çok ağırlığa sahiptir. Etkin ilkeler paralel çalışır.",
       "type": {
         "tokens": "Giriş tokenleri",
         "llm": "Yapay zekâ değerlendirmesi",
         "decision": "Karar modeli"
       },
       "hint": {
-        "tokens": "Mekanik: tahmini giriş token'larını aşağıdaki iki eşik ile karşılaştırır. Anında, ücretsiz ve güvenli temel olarak her zaman mevcut.",
-        "llm": "Bir yapay zekâ modeli isteği okur ve karmaşıklığını tahmin eder. Her istek için bir çağrı maliyeti vardır; bu yüzden hızlı ve ucuz bir model seçin; başarısızlık durumuna karşı yedek ekleyin.",
-        "decision": "Bir karar modeli (sohbet modeli değil) isteği sınıflandırır. Sohbet modeline göre daha ucuz ve hızlıdır."
+        "tokens": "Giriş tokenlerini eşiklerle karşılaştırır. Ücretsiz ve her zaman kullanılabilir.",
+        "llm": "Bir yapay zekâ modeli karmaşıklığı tahmin eder: istek başına bir ek çağrı.",
+        "decision": "Bir karar modeli isteği sınıflandırır: daha hızlı ve ucuz."
       },
       "timeout": "En fazla bekle (ms)",
-      "combine": "Başarısız olan veya çok geç yanıt veren bir kural dışlanır: istek hiçbir zaman başarısız olmaz ve kullanılabilir cevap yoksa giriş-token seviyesi kullanılır.",
       "mode": "Gelişmiş mod: model değerleri önerir",
       "modeHint": {
         "tier": "Kapalı: model sadece seviyeyi seçer; uygulanacak ayarlar aşağıda açık olanlardır.",
@@ -3880,18 +3898,19 @@
       },
       "modeRange": "Maks çıktı tokenleri {{min}} ile {{max}} arasında.",
       "models": "Modeller (ana ve yedekler)",
-      "timeoutHint": "Bu kuralın bekleyebileceği toplam süre. Ana model ve yedekler arasında paylaşılır."
+      "timeoutHint": "Bu kuralın bekleyebileceği toplam süre. Ana model ve yedekler arasında paylaşılır.",
+      "model": "Model",
+      "reserves": "Yedek modeller"
     },
     "mediumFromOutputTokens": "Orta eşiği (istenen çıktı tokenleri)",
     "highFromOutputTokens": "Yüksek eşiği (istenen çıktı tokenleri)",
     "outputThresholdUnused": "Kullanılmıyor",
     "outputThresholdsHint": "İsteğe bağlı. Bunlar, istemcinin istediği çıktı tokenlerini (max token) sayar: giriş ve çıktı arasında daha yüksek seviye kazanır. Sadece giriş tokenleri sayılacaksa boş bırakın.",
-    "howTierOutput": "İstemcinin istediği çıktı tokenleri de sayılır ({{rules}} çıktı tokenleri). İki seviyeden hangisi daha yüksekse o kullanılır.",
     "valuesCombined": "Kurallardan birleştirilen değerler",
     "hint": "Router’ın tahmin edilen karmaşıklığına göre her istek için effort, max output tokens ve verbosity’i ayarlamasına izin ver. Varsayılan olarak kapalıdır: kapalıyken, upstream çağrı değiştirilmez.",
     "apply": {
       "title": "Uygulanacak ayarlar",
-      "intro": "Yönlendiricinin her çağrıda hangi ayarları belirleyeceğini seçin. Kuralların belirlediği seviye (düşük, orta veya yüksek) değeri seçer; kapalı bırakılan ayarlar değiştirilmez.",
+      "intro": "Router'ın her çağrıda neyi ayarlayacağını seçin; gerisine dokunulmaz.",
       "setting": "Uygula: {{setting}}",
       "override": "İstemcinin gönderdiği değerin üzerine yaz",
       "hint": {
@@ -3905,6 +3924,11 @@
       },
       "custom": "Bu yapılandırma, bu sürümden önce seviyelere göre ayarlanmış değerleri kullanır: {{list}}. Panelden kaydetmek bunları otomatik hale getirir.",
       "makeAuto": "Otomatik yap"
+    },
+    "advanced": {
+      "thresholds": "Token eşikleri",
+      "output": "Çıktı token sınırı",
+      "client": "İstemcinin zaten gönderdiği değerler"
     }
   },
   "privacy": {

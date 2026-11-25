@@ -84,6 +84,28 @@ function auth(perm: string) {
 
 // ─── Step 7.1 ────────────────────────────────────────────────────────────────
 
+describe('GET /api/connections resolvedEndpoint (ROUT-547)', () => {
+  it('a connection without endpoint shows the provider default; its own endpoint wins; custom without one has none', async () => {
+    const app = await buildApp()
+    const headers = auth('connections:read')
+    const base = mockReadConfig.getMockImplementation()!
+    mockReadConfig.mockImplementation(async (type: string) => type === 'connections' ? [
+      { id: 'o1', providerId: 'omniroute', label: 'OmniRoute', enabled: true, credentials: { apiKey: 'sk-secret' } },
+      { id: 'o2', providerId: 'omniroute', label: 'Remote', endpoint: 'http://omni.lan:20128/v1', enabled: true },
+      { id: 'c1', providerId: 'custom', providerName: 'x', label: 'X', endpoint: '', enabled: true },
+    ] : base(type))
+    const res = await app.inject({ method: 'GET', url: '/api/connections', headers })
+    await app.close()
+    const body = res.json() as Array<{ id: string; endpoint?: string; resolvedEndpoint?: string; credentials?: unknown }>
+    expect(res.statusCode).toBe(200)
+    expect(body.find(c => c.id === 'o1')).toMatchObject({ resolvedEndpoint: 'http://localhost:20128/v1' })
+    expect(body.find(c => c.id === 'o1')?.endpoint).toBeUndefined()
+    expect(body.find(c => c.id === 'o1')?.credentials).toBeUndefined()
+    expect(body.find(c => c.id === 'o2')?.resolvedEndpoint).toBe('http://omni.lan:20128/v1')
+    expect(body.find(c => c.id === 'c1')?.resolvedEndpoint).toBeUndefined()
+  })
+})
+
 describe('POST /api/connections', () => {
   it('allows POST /api/connections with connections:manage', async () => {
     const app = await buildApp()

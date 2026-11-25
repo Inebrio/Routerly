@@ -114,7 +114,7 @@ The routing trace records the algorithm used: `router:profile` carries
 
 Selects the model with the lowest estimated cost for the current request. Estimation is based on registered pricing and the input token count. Output tokens are estimated at a configurable multiplier.
 
-**A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. Limit: a model registered with price 0 only because its provider publishes no price (for example virtual upstream aliases such as OmniRoute `auto`) is stored as 0 and counts as free until the schema can keep an unset price.
+**A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. A model whose provider publishes no price (for example the virtual OmniRoute aliases such as `auto`) is saved as *price not tracked* (no `cost`), so it gets the neutral score as well; it is never stored as 0.
 
 **Use when:** cost control is the primary concern.
 
@@ -189,6 +189,14 @@ Scores models by how much of their associated budget is still available. Models 
 **Config (optional):** `{"nearLimit": 0.8, "penalty": 0.5}` takes half of the score off a model that has used 80% or more of any limit (provider quotas included). Scores only: exclusion of an exhausted model is done by the limit check, not by the policy.
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
+
+### `quota-first`
+
+Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
+
+Score: a window with quota left scores `0.9 + 0.1 x remaining/limit` (1.0 when untouched), so on a tie the larger residual wins. At zero remaining the model gets `baseScore` (default `0.5`) or, with `onExhausted: "last-resort"`, is demoted: it goes after every other candidate and is tried only if none of them is available (never removed, so no policy mix can leave a request without candidates). A connection with no `freeWindow`, or a window with no valid reading, scores `baseScore`: missing data neither penalises nor excludes. After the provider's reset the window reads full again. Off unless added to the router; existing policies are unchanged.
+
+**Config (optional):** `{"onExhausted": "base" | "last-resort", "baseScore": 0.5}`. **Order:** like every scorer its weight follows its position; put it above `cheapest` and `budget-remaining` to spend free quota first. **Use when:** you hold free plans or trial allowances you want used before paid capacity.
 
 ### `model-preference`
 

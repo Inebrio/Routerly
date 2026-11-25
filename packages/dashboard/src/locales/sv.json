@@ -216,7 +216,8 @@
         "performance": "Prestandaprincip",
         "fairness": "Rättvissprincip",
         "cheapest": "Billigaste prancip",
-        "model-preference": "Modellpreferensprincip"
+        "model-preference": "Modellpreferensprincip",
+        "quota-first": "Quota-first-policy"
       },
       "descriptions": {
         "context": "Poängsätter modeller baserat på tillgänglig kontextfönster. Tilldelar 0 till modeller vars kontextfönster är mindre än den beräknade förfrågningslängden, vilket förhindrar trunkningsfel.",
@@ -229,7 +230,8 @@
         "fairness": "Distribuerar trafiken jämnt genom att straffa modeller som fick fler lyckade samtal nyligen. Fungerar som ett mjukt rundrobinn för att förhindra att belastningen koncentreras på en enda modell.",
         "budget-remaining": "Poängsätter modeller baserat på återstående budgetutrymme över alla konfigurerade gränser. Föredrar modeller med mer plats innan deras tröskelvärden träffas, vilket sprider förbrukningen proaktivt.",
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
-        "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer."
+        "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
+        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg."
       },
       "selectModel": "Välj modell",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudoräkningar",
         "yes": "ja",
         "no": "nej"
+      },
+      "quotaFirst": {
+        "onExhausted": "När den gratis kvoten är slut",
+        "onExhaustedHint": "När den gratis kvoten är slut prövas modellen bara om ingen annan är tillgänglig.",
+        "exclude": "Använd bara som sista utväg",
+        "base": "Baspoäng",
+        "baseScore": "Baspoäng (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Hastighetsbegränsning",
         "budgetRemaining": "Återstående budget",
         "semanticIntent": "Semantisk avsikt",
-        "modelPreference": "Modellpreferens"
+        "modelPreference": "Modellpreferens",
+        "quotaFirst": "Kvot först"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
@@ -559,6 +569,7 @@
     "modelFallback": {
       "hint": "Den första modellen är huvudmodellen. De andra är reservmodeller och prövas i ordning om huvudmodellen misslyckas eller är för långsam.",
       "primary": "huvud",
+      "reserveLabel": "reserv {{n}}",
       "remove": "Ta bort modell"
     }
   },
@@ -2284,7 +2295,10 @@
           "origin_header": "Svarshuvud",
           "origin_declared": "Deklarerad",
           "origin_measured": "Mätt av Routerly"
-        }
+        },
+        "freeWindow": "Fönster för gratis kvot",
+        "freeWindowHint": "Fönster på denna anslutning med den gratis kvoten, läst av quota-first-policyn. Tomt = ingen gratis kvot.",
+        "freeWindowNone": "Ingen"
       }
     },
     "tree": {
@@ -2441,8 +2455,7 @@
         "upstreamModelDesc": "Modellidentifieraren som skickas till uppströmsAPI-slutpunkten.",
         "modelPreset": "Modellpreset",
         "customModelOption": "— anpassat modellnamn —",
-        "customModelPlaceholder": "t.ex. min-finjusterad-modell",
-        "upstreamPriceNote": "Modeller utan publicerat pris (såsom alias) kan registreras med pris 0: deras kostnad spåras då inte."
+        "customModelPlaceholder": "t.ex. min-finjusterad-modell"
       },
       "connection": {
         "title": "Anslutningsdetaljer",
@@ -2522,7 +2535,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valfritt — standard 60000)",
         "notSet": "Ej angivet",
-        "decisionHint": "Om tomma tilldelas inga kostnader för anropen (lagras som 0, ej ett riktigt pris)."
+        "decisionHint": "Lämnas de tomma spåras inte priset: anropen får inget pris.",
+        "untracked": "Pris spåras inte",
+        "untrackedHint": "För virtuella modeller utan publicerat pris (till exempel OmniRoutes alias). Inte samma sak som gratis (0).",
+        "untrackedLimits": "Anrop till den här modellen får inget pris och räknas inte i kostnadsgränser. Gränser för tokens och förfrågningar gäller fortfarande."
       },
       "tiers": {
         "title": "Avancerat — Prissättningsnivåer",
@@ -2777,7 +2793,9 @@
           "profile": "Profil",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Spåras inte",
+      "untrackedHint": "Pris spåras inte: anropen får inget pris och räknas inte i kostnadsgränser. Detta är ingen gratis modell (0)."
     }
   },
   "experiments": {
@@ -3761,8 +3779,8 @@
     "fromProfile": "Från profil",
     "mediumFromTokens": "Medel från (ingångstokens)",
     "highFromTokens": "Hög från (ingångstokens)",
-    "thresholdsHint": "Uppskattade ingångstokens under medelgränsen är låg komplexitet; från höggränsen är de hög. Lämna tomt för standardvärdena (2000 och 16000).",
-    "hardCapWarning": "Max antal outputtokens är en strikt gräns: svar som är längre än gränsen klipps (finish_reason length / stop_reason max_tokens). På Anthropic begränsar det också thinking.",
+    "thresholdsHint": "Under Medel: låg. Från Hög: hög. Med outputtokens vinner den högre nivån. Tomt = standard (2000 och 16000).",
+    "hardCapWarning": "Hård gräns: längre svar kapas.",
     "invalidMax": "Max antal outputtokens måste vara ett heltal mellan {{min}} och {{max}}.",
     "invalidThresholds": "Medelgränsen måste vara lägre än höggränsen.",
     "tier": {
@@ -3821,7 +3839,10 @@
         "timeout": "för långsam",
         "skipped": "hoppades över"
       },
-      "attempts": "Försökta modeller"
+      "attempts": "Försökta modeller",
+      "inactive": {
+        "no_policy": "Anropskonfigurationen är på men ingen policy är aktiverad: förfrågan ändrades inte."
+      }
     },
     "editProfile": "Redigera profil",
     "error": {
@@ -3834,11 +3855,8 @@
       "invalid_policy_fallback": "Reservmodeller måste skilja sig från varandra och från huvudmodellen."
     },
     "intro": {
-      "what": "Anropskonfiguration avgör HUR den valda modellen anropas: Ansträngning, Max antal outputtokens och Detaljnivå, enligt den uppskattade storleken på varje förfrågan.",
-      "notPolicy": "Det är inte en routningsregel (regler väljer VILKEN modell som svarar) och det är inte automatiskt: det gör inget förrän du aktiverar det och fyller i minst en inställning nedan. Det är avstängt som standard.",
-      "when": "Använd det för att hålla korta förfrågningar billiga och snabba, och för att ge långa eller förfrågningar som använder verktyg mer utrymme."
+      "what": "Bestämmer HUR den valda modellen anropas: ansträngning, max antal outputtokens och detaljnivå, utifrån förfrågan."
     },
-    "howTier": "Varje förfrågan placeras i en nivå utifrån uppskattade ingångstokens: Låg under {{mediumFromTokens}}, Medel från {{mediumFromTokens}} (eller varje förfrågan med verktyg), Hög från {{highFromTokens}}. Inställningarna för den nivån tillämpas på anropet.",
     "tierRange": {},
     "preview": {
       "title": "Förhandsgranskning",
@@ -3854,25 +3872,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} är i avancerat läge men ingen inställning tillämpas: den har inget att föreslå och väljer bara nivå.",
-      "values_single_cap": "{{policy}} är i avancerat läge, men utgångsgränsen har samma start och slut ({{value}}): modellen kan inte ändra den."
+      "values_single_cap": "{{policy}} är i avancerat läge, men utgångsgränsen har samma start och slut ({{value}}): modellen kan inte ändra den.",
+      "no_policy_enabled": "Ingen policy är aktiverad: förfrågan ändras inte."
     },
     "evidence": "För att se att det fungerar, öppna anropen i Användning: anropsdetaljen visar nivån, källan (Router eller profil) och vilka inställningar som tillämpades eller hoppades över, och spårposten \"router:call-config\" visar hur nivån bestämdes.",
     "evidenceLink": "Öppna denna Routers anrop i Användning",
     "policies": {
       "title": "Regler som avgör komplexiteten",
-      "intro": "Likt routningsreglerna bildar dessa en ordnad lista: den första väger mest, den sista minst. Alla aktiverade körs parallellt, och deras svar kombineras sedan med samma viktade poängsättning som routningen använder.",
+      "intro": "Den första väger tyngst. Aktiverade policyer körs parallellt.",
       "type": {
         "tokens": "Ingångstokens",
         "llm": "AI-bedömning",
         "decision": "Beslutsmodell"
       },
       "hint": {
-        "tokens": "Mekanisk: räknar de uppskattade inmatningstokens mot de två trösklarna nedan. Omedelbar, gratis och alltid tillgänglig som en säker bas.",
-        "llm": "En AI-modell läser förfrågan och uppskattar dess komplexitet. Den kostar ett anrop per förfrågan, så välj en snabb och billig modell; lägg till reserver om den misslyckas.",
-        "decision": "En beslutsmodell (inte en chattmodell) klassificerar förfrågan. Billigare och snabbare än en chattmodell."
+        "tokens": "Jämför ingångstokens med tröskelvärdena. Gratis och alltid tillgänglig.",
+        "llm": "En AI-modell uppskattar komplexiteten: ett extra anrop per förfrågan.",
+        "decision": "En beslutsmodell klassificerar förfrågan: snabbare och billigare."
       },
       "timeout": "Vänta högst (ms)",
-      "combine": "En regel som misslyckas eller svarar för sent utelämnas: förfrågan misslyckas aldrig, och utan användbart svar används ingångstokensnivån.",
       "mode": "Avancerat läge: modellen föreslår värdena",
       "modeHint": {
         "tier": "Av: modellen väljer endast nivå, och de inställningar som tillämpas är de som är aktiverade nedan.",
@@ -3880,18 +3898,19 @@
       },
       "modeRange": "Max antal outputtokens mellan {{min}} och {{max}}.",
       "models": "Modeller (huvud och reserver)",
-      "timeoutHint": "Total tid denna regel får vänta. Den delas mellan huvudmodellen och reserverna."
+      "timeoutHint": "Total tid denna regel får vänta. Den delas mellan huvudmodellen och reserverna.",
+      "model": "Modell",
+      "reserves": "Reservmodeller"
     },
     "mediumFromOutputTokens": "Medel från (begärda outputtokens)",
     "highFromOutputTokens": "Hög från (begärda outputtokens)",
     "outputThresholdUnused": "Ej använd",
     "outputThresholdsHint": "Valfritt. De räknar de outputtokens som klienten begär (max tokens): den högre nivån mellan ingångs- och outputtrösklarna vinner. Lämna tomt för att endast räkna ingångstokens.",
-    "howTierOutput": "De outputtokens som klienten begär räknas också ({{rules}} outputtokens). Den högre av de två nivåerna används.",
     "valuesCombined": "Värden kombinerade från reglerna",
     "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream.",
     "apply": {
       "title": "Vad som ska tillämpas",
-      "intro": "Välj vilka inställningar routern ska sätta för varje anrop. Nivån som reglerna bestämmer (låg, medel eller hög) väljer värdet; inställningar som är avstängda påverkas inte.",
+      "intro": "Välj vad Router ställer in vid varje anrop; resten lämnas orört.",
       "setting": "Tillämpa {{setting}}",
       "override": "Ersätt värdet som skickats av klienten",
       "hint": {
@@ -3905,6 +3924,11 @@
       },
       "custom": "Denna konfiguration använder nivåspecifika värden som sattes innan denna version: {{list}}. Att spara från instrumentpanelen gör dem automatiska.",
       "makeAuto": "Automatisera"
+    },
+    "advanced": {
+      "thresholds": "Tokentrösklar",
+      "output": "Gräns för outputtokens",
+      "client": "Värden som klienten redan skickat"
     }
   },
   "privacy": {

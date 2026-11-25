@@ -14,13 +14,12 @@ describe('normalizeCapabilities', () => {
   });
 });
 
-describe('listedPrice', () => {
-  it('shows 0 as unknown only for decision models', async () => {
-    const { listedPrice } = await import('./config.js');
-    expect(listedPrice({ capabilities: { decision: true } }, 0)).toBeUndefined();
-    expect(listedPrice({ capabilities: { decision: true } }, 2)).toBe(2);
-    expect(listedPrice({}, 0)).toBe(0);
-    expect(listedPrice({}, undefined)).toBeUndefined();
+describe('hasPrice', () => {
+  it('absent cost = not tracked; 0 = free', async () => {
+    const { hasPrice } = await import('./config.js');
+    expect(hasPrice({})).toBe(false);
+    expect(hasPrice({ cost: undefined })).toBe(false);
+    expect(hasPrice({ cost: { inputPerMillion: 0, outputPerMillion: 0 } })).toBe(true);
   });
 });
 

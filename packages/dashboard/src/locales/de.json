@@ -216,7 +216,8 @@
         "performance": "Leistungs-Richtlinie",
         "fairness": "Fairness-Richtlinie",
         "cheapest": "Günstigste-Richtlinie",
-        "model-preference": "Modellpräferenz-Richtlinie"
+        "model-preference": "Modellpräferenz-Richtlinie",
+        "quota-first": "Quota-first-Richtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -229,7 +230,8 @@
         "fairness": "Verteilt den Traffic gleichmäßig, indem Modelle benachteiligt werden, die zuletzt mehr erfolgreiche Aufrufe erhalten haben. Wirkt als weiches Round-Robin, um zu verhindern, dass sich die Last auf ein einzelnes Modell konzentriert.",
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
-        "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt."
+        "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
+        "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudozählungen",
         "yes": "ja",
         "no": "nein"
+      },
+      "quotaFirst": {
+        "onExhausted": "Wenn das kostenlose Kontingent aufgebraucht ist",
+        "onExhaustedHint": "Ist das kostenlose Kontingent aufgebraucht, wird das Modell nur versucht, wenn kein anderes verfügbar ist.",
+        "exclude": "Nur als letzte Option verwenden",
+        "base": "Basispunktzahl",
+        "baseScore": "Basispunktzahl (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Ratenbegrenzung",
         "budgetRemaining": "Restbudget",
         "semanticIntent": "Semantischer Intent",
-        "modelPreference": "Modellpräferenz"
+        "modelPreference": "Modellpräferenz",
+        "quotaFirst": "Kontingent zuerst"
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
@@ -559,6 +569,7 @@
     "modelFallback": {
       "hint": "Das erste Modell ist das Hauptmodell. Die anderen sind Reserven, die der Reihe nach ausprobiert werden, falls das Hauptmodell ausfällt oder zu langsam ist.",
       "primary": "Hauptmodell",
+      "reserveLabel": "Reserve {{n}}",
       "remove": "Modell entfernen"
     }
   },
@@ -2284,7 +2295,10 @@
           "origin_header": "Antwort-Header",
           "origin_declared": "Deklariert",
           "origin_measured": "Von Routerly gemessen"
-        }
+        },
+        "freeWindow": "Fenster des kostenlosen Kontingents",
+        "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von der quota-first-Richtlinie. Leer = kein kostenloses Kontingent.",
+        "freeWindowNone": "Keines"
       }
     },
     "tree": {
@@ -2441,8 +2455,7 @@
         "upstreamModelDesc": "Der an den Upstream-API-Endpunkt gesendete Modellbezeichner.",
         "modelPreset": "Modell-Preset",
         "customModelOption": "— benutzerdefinierter Modellname —",
-        "customModelPlaceholder": "z. B. mein-feinabgestimmtes-modell",
-        "upstreamPriceNote": "Modelle ohne veröffentlichten Preis (wie Aliase) können mit Preis 0 registriert werden: Deren Kosten werden dann nicht erfasst."
+        "customModelPlaceholder": "z. B. mein-feinabgestimmtes-modell"
       },
       "connection": {
         "title": "Verbindungsdetails",
@@ -2522,7 +2535,10 @@
         "timeout": "Zeitlimit",
         "timeoutHint": "(ms, optional — Standardwert 60000)",
         "notSet": "Nicht gesetzt",
-        "decisionHint": "Werden sie leer gelassen, werden keine Kosten für dessen Aufrufe zugewiesen (als 0 gespeichert, kein realer Preis)."
+        "decisionHint": "Bleiben sie leer, wird der Preis nicht erfasst: Die Aufrufe erhalten keinen Preis.",
+        "untracked": "Preis nicht erfasst",
+        "untrackedHint": "Für virtuelle Modelle ohne veröffentlichten Preis (zum Beispiel die OmniRoute-Aliasse). Nicht dasselbe wie kostenlos (0).",
+        "untrackedLimits": "Aufrufe dieses Modells erhalten keinen Preis und zählen nicht in Kostenlimits. Token- und Anfragelimits gelten weiterhin."
       },
       "tiers": {
         "title": "Erweitert — Preisstufen",
@@ -2777,7 +2793,9 @@
           "profile": "Profil",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Nicht erfasst",
+      "untrackedHint": "Preis nicht erfasst: Die Aufrufe erhalten keinen Preis und zählen nicht in Kostenlimits. Das ist kein kostenloses Modell (0)."
     }
   },
   "experiments": {
@@ -3761,8 +3779,8 @@
     "fromProfile": "Vom Profil",
     "mediumFromTokens": "Mittel ab (Eingabe-Tokens)",
     "highFromTokens": "Hoch ab (Eingabe-Tokens)",
-    "thresholdsHint": "Geschätzte Eingabe-Tokens unter der Mittel-Schwelle gelten als Niedrig, ab der Hoch-Schwelle als Hoch. Leer lassen für die Standardwerte (2000 und 16000).",
-    "hardCapWarning": "Max. Ausgabe-Tokens ist eine harte Obergrenze: längere Antworten werden abgeschnitten (finish_reason length / stop_reason max_tokens). Bei Anthropic begrenzt es zusätzlich thinking.",
+    "thresholdsHint": "Unter Mittel: niedrig. Ab Hoch: hoch. Bei Ausgabe-Tokens gewinnt die höhere Stufe. Leer = Standardwerte (2000 und 16000).",
+    "hardCapWarning": "Harte Grenze: längere Antworten werden abgeschnitten.",
     "invalidMax": "Max. Ausgabe-Tokens muss eine ganze Zahl zwischen {{min}} und {{max}} sein.",
     "invalidThresholds": "Die Mittel-Schwelle muss niedriger sein als die Hoch-Schwelle.",
     "tier": {
@@ -3821,7 +3839,10 @@
         "timeout": "zu langsam",
         "skipped": "übersprungen"
       },
-      "attempts": "Versuchte Modelle"
+      "attempts": "Versuchte Modelle",
+      "inactive": {
+        "no_policy": "Aufrufkonfiguration ist aktiv, aber keine Richtlinie ist aktiviert: Anfrage nicht verändert."
+      }
     },
     "editProfile": "Profil bearbeiten",
     "error": {
@@ -3834,11 +3855,8 @@
       "invalid_policy_fallback": "Reserve-Modelle müssen sich voneinander und vom Hauptmodell unterscheiden."
     },
     "intro": {
-      "what": "Die Aufrufkonfiguration entscheidet WIE das gewählte Modell aufgerufen wird: Aufwand, Max. Ausgabe-Tokens und Ausführlichkeit, abhängig von der geschätzten Größe jeder Anfrage.",
-      "notPolicy": "Sie ist keine Routing-Richtlinie (Richtlinien wählen WELCHES Modell antwortet) und sie ist nicht automatisch: sie tut nichts, bis Sie sie aktivieren und unten mindestens eine Einstellung ausfüllen. Standardmäßig ist sie deaktiviert.",
-      "when": "Verwenden Sie sie, um kurze Anfragen günstig und schnell zu halten und langen oder Anfragen mit Werkzeugen mehr Raum zu geben."
+      "what": "Legt fest, WIE das gewählte Modell aufgerufen wird: Aufwand, max. Ausgabe-Tokens und Ausführlichkeit, abhängig von der Anfrage."
     },
-    "howTier": "Jede Anfrage wird anhand der geschätzten Eingabe-Tokens einer Stufe zugeordnet: Niedrig unter {{mediumFromTokens}}, Mittel ab {{mediumFromTokens}} (oder jede Anfrage mit Werkzeugen), Hoch ab {{highFromTokens}}. Die Einstellungen dieser Stufe werden auf den Aufruf angewendet.",
     "tierRange": {},
     "preview": {
       "title": "Vorschau",
@@ -3854,25 +3872,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} ist im erweiterten Modus, aber es wurde keine Einstellung angewendet: es hat nichts vorzuschlagen und wählt nur die Stufe.",
-      "values_single_cap": "{{policy}} ist im erweiterten Modus, aber das Ausgabelimit hat denselben Anfangs- und Endwert ({{value}}): das Modell kann es nicht ändern."
+      "values_single_cap": "{{policy}} ist im erweiterten Modus, aber das Ausgabelimit hat denselben Anfangs- und Endwert ({{value}}): das Modell kann es nicht ändern.",
+      "no_policy_enabled": "Keine Richtlinie aktiv: Die Anfrage wird nicht verändert."
     },
     "evidence": "Um zu sehen, dass es funktioniert, öffnen Sie die Aufrufe in Nutzung: die Aufrufdetails zeigen die Stufe, die Quelle (Router oder Profil) und die angewendeten oder übersprungenen Einstellungen, und der Trace-Eintrag \"router:call-config\" zeigt, wie die Stufe entschieden wurde.",
     "evidenceLink": "Öffnen Sie die Aufrufe dieses Routers in Nutzung",
     "policies": {
       "title": "Richtlinien, die die Komplexität bestimmen",
-      "intro": "Wie die Routing-Richtlinien bilden diese eine geordnete Liste: die erste wiegt am stärksten, die letzte am wenigsten. Alle aktivierten werden parallel ausgeführt, dann werden ihre Antworten mit derselben gewichteten Bewertung kombiniert, die das Routing verwendet.",
+      "intro": "Die erste hat das größte Gewicht. Aktive Richtlinien laufen parallel.",
       "type": {
         "tokens": "Eingabe-Tokens",
         "llm": "KI-Einschätzung",
         "decision": "Entscheidungsmodell"
       },
       "hint": {
-        "tokens": "Mechanisch: zählt die geschätzten Eingabetokens gegen die beiden untenstehenden Schwellenwerte. Sofort, kostenlos und immer als sichere Basis verfügbar.",
-        "llm": "Ein KI-Modell liest die Anfrage und schätzt ihre Komplexität. Es kostet einen Aufruf pro Anfrage, wähle also ein schnelles, kostengünstiges Modell; füge Reserven hinzu für den Fall, dass es fehlschlägt.",
-        "decision": "Ein Entscheidungsmodell (kein Chat-Modell) klassifiziert die Anfrage. Günstiger und schneller als ein Chat-Modell."
+        "tokens": "Vergleicht Eingabe-Tokens mit den Schwellen. Kostenlos und immer verfügbar.",
+        "llm": "Ein KI-Modell schätzt die Komplexität: ein zusätzlicher Aufruf pro Anfrage.",
+        "decision": "Ein Entscheidungsmodell klassifiziert die Anfrage: schneller und günstiger."
       },
       "timeout": "Maximale Wartezeit (ms)",
-      "combine": "Eine Richtlinie, die fehlschlägt oder zu spät antwortet, bleibt außen vor: die Anfrage wird niemals fehlschlagen, und ohne verwertbare Antwort wird die Stufe anhand der Eingabe-Tokens verwendet.",
       "mode": "Erweiterter Modus: das Modell schlägt die Werte vor",
       "modeHint": {
         "tier": "Aus: Das Modell wählt nur die Stufe, und die angewendeten Einstellungen sind die unten aktivierten.",
@@ -3880,18 +3898,19 @@
       },
       "modeRange": "Max. Ausgabe-Tokens zwischen {{min}} und {{max}}.",
       "models": "Modelle (Haupt- und Reservemodelle)",
-      "timeoutHint": "Gesamtzeit, die diese Regel warten darf. Sie wird zwischen dem Hauptmodell und den Reserven geteilt."
+      "timeoutHint": "Gesamtzeit, die diese Regel warten darf. Sie wird zwischen dem Hauptmodell und den Reserven geteilt.",
+      "model": "Modell",
+      "reserves": "Reservemodelle"
     },
     "mediumFromOutputTokens": "Mittel ab (angeforderte Ausgabe-Tokens)",
     "highFromOutputTokens": "Hoch ab (angeforderte Ausgabe-Tokens)",
     "outputThresholdUnused": "Nicht verwendet",
     "outputThresholdsHint": "Optional. Sie zählen die vom Client angefragten Ausgabe-Tokens (maximale Tokens): die höhere Stufe zwischen Eingabe und Ausgabe gewinnt. Leer lassen, um nur die Eingabe-Tokens zu zählen.",
-    "howTierOutput": "Die vom Client angefragten Ausgabe-Tokens zählen ebenfalls ({{rules}} Ausgabe-Tokens). Es wird die höhere der beiden Stufen verwendet.",
     "valuesCombined": "Werte aus den Richtlinien kombiniert",
     "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert.",
     "apply": {
       "title": "Anzuwendende Einstellungen",
-      "intro": "Wähle aus, welche Einstellungen der Router bei jedem Aufruf setzt. Die von den Regeln gewählte Stufe (niedrig, mittel oder hoch) bestimmt den Wert; deaktivierte Einstellungen werden nicht verändert.",
+      "intro": "Wählen Sie, was der Router bei jedem Aufruf setzt; der Rest bleibt unverändert.",
       "setting": "{{setting}} anwenden",
       "override": "Den vom Client gesendeten Wert ersetzen",
       "hint": {
@@ -3905,6 +3924,11 @@
       },
       "custom": "Diese Konfiguration verwendet pro Stufe voreingestellte Werte aus früheren Versionen: {{list}}. Beim Speichern im Dashboard werden sie automatisch übernommen.",
       "makeAuto": "Automatisieren"
+    },
+    "advanced": {
+      "thresholds": "Token-Schwellen",
+      "output": "Limit für Ausgabe-Tokens",
+      "client": "Vom Client bereits gesendete Werte"
     }
   },
   "privacy": {

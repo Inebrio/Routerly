@@ -216,7 +216,8 @@
         "performance": "Politică de performanță",
         "fairness": "Politică de echitate",
         "cheapest": "Politică cea mai ieftină",
-        "model-preference": "Politică de preferință model"
+        "model-preference": "Politică de preferință model",
+        "quota-first": "Politica quota-first"
       },
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
@@ -229,7 +230,8 @@
         "fairness": "Distribuie traficul uniform penalizând modelele care au primit mai multe apeluri reușite recent. Funcționează ca o rotire soft pentru a preveni concentrarea încărcăturii pe un singur model.",
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
-        "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici."
+        "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
+        "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudo-numărători",
         "yes": "da",
         "no": "nu"
+      },
+      "quotaFirst": {
+        "onExhausted": "Când cota gratuită este epuizată",
+        "onExhaustedHint": "Când cota gratuită s-a epuizat, modelul este încercat doar dacă nu există altul disponibil.",
+        "exclude": "Folosește doar ca ultimă soluție",
+        "base": "Scor de bază",
+        "baseScore": "Scor de bază (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Limită de rată",
         "budgetRemaining": "Buget rămas",
         "semanticIntent": "Intenție semantică",
-        "modelPreference": "Preferință model"
+        "modelPreference": "Preferință model",
+        "quotaFirst": "Cota mai întâi"
       },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
@@ -559,6 +569,7 @@
     "modelFallback": {
       "hint": "Primul model este modelul principal. Celelalte sunt rezerve, încercate în ordine dacă principalul eșuează sau este prea lent.",
       "primary": "principal",
+      "reserveLabel": "rezervă {{n}}",
       "remove": "Elimină modelul"
     }
   },
@@ -2284,7 +2295,10 @@
           "origin_header": "Antet răspuns",
           "origin_declared": "Declarat",
           "origin_measured": "Măsurat de Routerly"
-        }
+        },
+        "freeWindow": "Fereastra cotei gratuite",
+        "freeWindowHint": "Fereastra acestei conexiuni care conține cota gratuită, citită de politica quota-first. Gol = fără cotă gratuită.",
+        "freeWindowNone": "Niciuna"
       }
     },
     "tree": {
@@ -2441,8 +2455,7 @@
         "upstreamModelDesc": "Identificatorul modelului trimis la punctul terminal API amonte.",
         "modelPreset": "Preset model",
         "customModelOption": "— nume model personalizat —",
-        "customModelPlaceholder": "ex. modelul-meu-fine-tuned",
-        "upstreamPriceNote": "Modelele fără un preț publicat (cum ar fi aliasurile) pot fi înregistrate cu preț 0: costul lor nu este urmărit."
+        "customModelPlaceholder": "ex. modelul-meu-fine-tuned"
       },
       "connection": {
         "title": "Detalii conexiune",
@@ -2522,7 +2535,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opțional — implicit 60000)",
         "notSet": "Nedefinit",
-        "decisionHint": "Dacă sunt lăsate goale, niciun cost nu este atribuit apelurilor sale (stocat ca 0, nu un preț real)."
+        "decisionHint": "Lăsate goale, prețul nu este urmărit: apelurile sale nu au preț.",
+        "untracked": "Preț neurmărit",
+        "untrackedHint": "Pentru modele virtuale fără preț publicat (de exemplu aliasurile OmniRoute). Nu înseamnă același lucru cu gratuit (0).",
+        "untrackedLimits": "Apelurile către acest model nu au preț și nu se numără în limitele de cost. Limitele de tokeni și de cereri se aplică în continuare."
       },
       "tiers": {
         "title": "Avansat — niveluri de prețuri",
@@ -2777,7 +2793,9 @@
           "profile": "Profil",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Neurmărit",
+      "untrackedHint": "Preț neurmărit: apelurile nu au preț și nu se numără în limitele de cost. Nu este un model gratuit (0)."
     }
   },
   "experiments": {
@@ -3761,8 +3779,8 @@
     "fromProfile": "Din profil",
     "mediumFromTokens": "Mediu de la (tokeni de intrare)",
     "highFromTokens": "Ridicat de la (tokeni de intrare)",
-    "thresholdsHint": "Tokenii de intrare estimați sub pragul Mediu sunt de complexitate Scăzută; de la pragul Ridicat sunt de complexitate Ridicată. Lăsați gol pentru valorile implicite (2000 și 16000).",
-    "hardCapWarning": "Maxim tokeni ieșire este un plafon strict: răspunsurile mai lungi decât plafonul sunt tăiate (finish_reason length / stop_reason max_tokens). Pe Anthropic limitează și thinking.",
+    "thresholdsHint": "Sub Mediu: scăzut. De la Ridicat: ridicat. Cu tokeni de ieșire câștigă nivelul mai mare. Gol = implicit (2000 și 16000).",
+    "hardCapWarning": "Limită strictă: răspunsurile mai lungi sunt tăiate.",
     "invalidMax": "Maxim tokeni ieșire trebuie să fie un întreg între {{min}} și {{max}}.",
     "invalidThresholds": "Pragul Mediu trebuie să fie mai mic decât pragul Ridicat.",
     "tier": {
@@ -3821,7 +3839,10 @@
         "timeout": "prea lent",
         "skipped": "omise"
       },
-      "attempts": "Modele încercate"
+      "attempts": "Modele încercate",
+      "inactive": {
+        "no_policy": "Configurarea apelului este activă, dar nicio politică nu este activă: cerere nemodificată."
+      }
     },
     "editProfile": "Editați profilul",
     "error": {
@@ -3834,11 +3855,8 @@
       "invalid_policy_fallback": "Modelele de rezervă trebuie să fie diferite între ele și față de modelul principal."
     },
     "intro": {
-      "what": "Configurare apel decide CUM este apelat modelul ales: Efort, Maxim tokeni ieșire și Verbositate, în funcție de dimensiunea estimată a fiecărei cereri.",
-      "notPolicy": "Nu este o politică de rutare (politicile aleg CARE model răspunde) și nu este automat: nu face nimic până nu o activați și completați măcar o setare mai jos. Este dezactivată implicit.",
-      "when": "Folosiți‑o pentru a păstra cererile scurte ieftine și rapide și pentru a oferi cererilor lungi sau care folosesc instrumente mai mult spațiu."
+      "what": "Decide CUM este apelat modelul ales: efort, maxim tokeni ieșire și verbozitate, în funcție de cerere."
     },
-    "howTier": "Fiecare cerere este încadrată într‑un nivel pe baza tokenilor de intrare estimați: Scăzut sub {{mediumFromTokens}}, Mediu de la {{mediumFromTokens}} (sau orice cerere cu instrumente), Ridicat de la {{highFromTokens}}. Setările acelui nivel se aplică apelului.",
     "tierRange": {},
     "preview": {
       "title": "Previzualizare",
@@ -3854,25 +3872,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} este în modul avansat, dar nicio setare nu este aplicată: nu are nimic de propus și doar alege nivelul.",
-      "values_single_cap": "{{policy}} este în modul avansat, dar limita de ieșire are aceeași valoare de început și de sfârșit ({{value}}): modelul nu o poate modifica."
+      "values_single_cap": "{{policy}} este în modul avansat, dar limita de ieșire are aceeași valoare de început și de sfârșit ({{value}}): modelul nu o poate modifica.",
+      "no_policy_enabled": "Nicio politică activă: cererea nu este modificată."
     },
     "evidence": "Pentru a vedea că funcționează, deschideți apelurile din Utilizare: detaliul apelului arată nivelul, sursa (Router sau profil) și setările aplicate sau omise, iar intrarea din traseu \"router:call-config\" arată cum s‑a decis nivelul.",
     "evidenceLink": "Deschideți apelurile acestui Router în Utilizare",
     "policies": {
       "title": "Politici care decid complexitatea",
-      "intro": "Ca și politicile de rutare, acestea formează o listă ordonată: primul cântărește cel mai mult, ultimul cel mai puțin. Toate politicile activate rulează în paralel, apoi răspunsurile lor sunt combinate cu aceeași ponderare folosită de rutare.",
+      "intro": "Prima cântărește cel mai mult. Politicile active rulează în paralel.",
       "type": {
         "tokens": "Tokeni intrare",
         "llm": "Evaluare AI",
         "decision": "Model de decizie"
       },
       "hint": {
-        "tokens": "Mecanic: numără tokenii estimați de intrare în raport cu cele două praguri de mai jos. Instant, gratuit și întotdeauna disponibil ca bază sigură.",
-        "llm": "Un model AI citește cererea și estimează complexitatea acesteia. Costă un apel per cerere, așa că alege un model rapid și ieftin; adaugă rezerve în caz că eșuează.",
-        "decision": "Un model de decizie (nu un model de chat) clasifică cererea. Mai ieftin și mai rapid decât un model de chat."
+        "tokens": "Compară tokenii de intrare cu pragurile. Gratuită și mereu disponibilă.",
+        "llm": "Un model AI estimează complexitatea: un apel suplimentar per cerere.",
+        "decision": "Un model de decizie clasifică cererea: mai rapid și mai ieftin."
       },
       "timeout": "Așteptați cel mult (ms)",
-      "combine": "O politică care eșuează sau răspunde prea târziu este exclusă: cererea nu e niciodată eșuată, iar în lipsa unui răspuns utilizabil se folosește nivelul determinat de tokenii de intrare.",
       "mode": "Mod avansat: modelul propune valorile",
       "modeHint": {
         "tier": "Dezactivat: modelul alege doar nivelul, iar setările aplicate sunt cele activate mai jos.",
@@ -3880,18 +3898,19 @@
       },
       "modeRange": "Maxim tokeni ieșire între {{min}} și {{max}}.",
       "models": "Modele (principal și rezerve)",
-      "timeoutHint": "Timpul total pe care această regulă îl poate aștepta. Este împărțit între modelul principal și rezerve."
+      "timeoutHint": "Timpul total pe care această regulă îl poate aștepta. Este împărțit între modelul principal și rezerve.",
+      "model": "Model",
+      "reserves": "Modele de rezervă"
     },
     "mediumFromOutputTokens": "Mediu de la (tokeni de ieșire solicitați)",
     "highFromOutputTokens": "Ridicat de la (tokeni de ieșire solicitați)",
     "outputThresholdUnused": "Neutilizat",
     "outputThresholdsHint": "Opțional. Contorizează tokenii de ieșire pe care clientul îi cere (maxim tokeni): câștigă nivelul mai înalt dintre intrare și ieșire. Lăsați gol pentru a contoriza doar tokenii de intrare.",
-    "howTierOutput": "Și tokenii de ieșire pe care îi cere clientul contează ({{rules}} tokeni de ieșire). Este folosit nivelul mai înalt dintre cele două.",
     "valuesCombined": "Valori combinate din politici",
     "hint": "Permite routerului să seteze efortul, numărul maxim de tokeni de ieșire și nivelul de detaliu pentru fiecare cerere, bazat pe complexitatea estimată. Implicit oprit: când este oprit, apelul upstream nu este modificat.",
     "apply": {
       "title": "Ce se aplică",
-      "intro": "Alege ce setări aplică routerul la fiecare apel. Nivelul decis de reguli (scăzut, mediu sau ridicat) stabilește valoarea; setările dezactivate nu sunt modificate.",
+      "intro": "Alege ce setează Router-ul la fiecare apel; restul rămâne neschimbat.",
       "setting": "Aplică {{setting}}",
       "override": "Înlocuiește valoarea trimisă de client",
       "hint": {
@@ -3905,6 +3924,11 @@
       },
       "custom": "Această configurație folosește valorile pe nivel setate înainte de această versiune: {{list}}. Salvarea din panoul de control le face automate.",
       "makeAuto": "Setează automat"
+    },
+    "advanced": {
+      "thresholds": "Praguri de tokeni",
+      "output": "Limită de tokeni de ieșire",
+      "client": "Valori deja trimise de client"
     }
   },
   "privacy": {

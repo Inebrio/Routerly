@@ -218,6 +218,13 @@ describe('ModelDiscoveryPage — loaded state', () => {
     });
   });
 
+  it('ROUT-547: an entry with no published price says "Not tracked" in both price columns, not 0 and not free', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry({ id: 'auto/best-coding', pricing: null })]);
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText('Not tracked')).toHaveLength(2));
+    expect(screen.queryByText('free')).toBeNull();
+  });
+
   it('formats context as M when >= 1M', async () => {
     mockGetCatalog.mockResolvedValue([makeEntry({ contextWindow: 1_000_000 })]);
     renderPage();

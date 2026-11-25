@@ -133,6 +133,7 @@ const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'budget-remaining': 'common.trace.policyType.budgetRemaining',
   'semantic-intent': 'common.trace.policyType.semanticIntent',
   'model-preference': 'common.trace.policyType.modelPreference',
+  'quota-first': 'common.trace.policyType.quotaFirst',
 };
 
 function policyTypeLabel(t: TFunction, type: string): string {
@@ -786,6 +787,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ))}
         </Box>
 
+      ) : isCallConfig && e.details?.inactive ? (
+        <Box
+          color="#8b5cf6"
+          title={t('callConfig.trace.title')}
+          badge={<Pill text={t(`callConfig.trace.source.${e.details?.source === 'profile' ? 'profile' : 'router'}`)} color="#94a3b8" />}
+        >
+          <div className="call-config-warning" role="note" data-testid="call-config-trace-inactive">{t(`callConfig.trace.inactive.${String(e.details.inactive)}`)}</div>
+        </Box>
       ) : isCallConfig ? (
         <Box
           color="#8b5cf6"

@@ -4159,7 +4159,7 @@ describe('branch coverage extras', () => {
 // ─── router call-config ──────────────────────────────────────────────────────
 
 describe('router call-config', () => {
-  const cc = { enabled: true, tiers: { low: { effort: 'low', maxOutputTokens: 512 } } };
+  const cc = { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low', maxOutputTokens: 512 } } };
   let out: string[];
   let err: string[];
   let exitSpy: ReturnType<typeof vi.spyOn>;
@@ -4239,11 +4239,26 @@ describe('router call-config', () => {
     ]);
   });
 
-  it('set --policies default removes the list (back to the mechanical policy)', async () => {
-    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: [{ type: 'tokens', enabled: true }] } }]);
+  it('set --policies default is refused (no default policy any more), none saves an empty list (ROUT-306)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    await expect(run('set', 'my-api', '--policies', 'default')).rejects.toThrow();
+    expect(err.join('\n')).toContain('no default policy any more');
+    expect(mockApi).not.toHaveBeenCalledWith('PUT', expect.anything(), expect.anything());
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
-    await run('set', 'my-api', '--policies', 'default');
-    expect(putBody().callConfig).not.toHaveProperty('policies');
+    await run('set', 'my-api', '--policies', 'none');
+    expect((putBody().callConfig as { policies: unknown }).policies).toEqual([]);
+    expect(out.join('\n')).toContain('no policy is enabled');
+  });
+
+  it('set on an enabled config saved without policies sends [] (never the API 400) and warns', async () => {
+    const { policies: _p, ...noPolicies } = cc;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: noPolicies }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--thresholds', '3000,20000');
+    expect((putBody().callConfig as { policies: unknown }).policies).toEqual([]);
+    expect(out.join('\n')).toContain('--policies tokens');
   });
 
   it('set --policies rejects an unknown policy without calling the service', async () => {
@@ -4252,10 +4267,16 @@ describe('router call-config', () => {
     expect(mockApi).not.toHaveBeenCalledWith('PUT', expect.anything(), expect.anything());
   });
 
-  it('show prints the policies in order, marking the default and the switched-off ones', async () => {
+  it('show prints the policies in order, marking the switched-off ones; no policy = "(none on)" with the warning', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     await run('show', 'my-api');
-    expect(out.join('\n')).toMatch(/Policies:\s+tokens.*\(default\)/);
+    expect(out.join('\n')).toMatch(/Policies:\s+tokens/);
+    expect(out.join('\n')).not.toContain('(default)');
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: undefined } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/Policies:\s+\(none on\)/);
+    expect(out.join('\n')).toContain('no policy is enabled');
     out.length = 0;
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: [{ type: 'llm', enabled: false, config: { model: 'a/b' } }, { type: 'tokens', enabled: true }] } }]);
     await run('show', 'my-api');
@@ -4263,7 +4284,7 @@ describe('router call-config', () => {
   });
 
   it('preview says which tier a request of N tokens falls in and how it is called', async () => {
-    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { enabled: true, tiers: { low: { effort: 'low' }, medium: { effort: 'medium', maxOutputTokens: 2048 } } } }]);
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' }, medium: { effort: 'medium', maxOutputTokens: 2048 } } } }]);
     await run('preview', 'my-api', '--tokens', '100', '--tools');
     expect(out.join('\n')).toContain('is tier medium');
     expect(out.join('\n')).toContain('max-output-tokens=2048');
@@ -4317,6 +4338,28 @@ describe('router call-config', () => {
     expect(out.join('\n')).toContain('asking for 20000 output tokens is tier high');
   });
 
+  it('preview without a policy on or with the config off: says so, no tier; --json gives reason (ROUT-306)', async () => {
+    for (const [callConfig, reason, text] of [
+      [{ ...cc, policies: [] }, 'no_policy', 'No policy is enabled: the request is sent unchanged.'],
+      [{ ...cc, policies: undefined }, 'no_policy', 'No policy is enabled'],
+      [{ ...cc, enabled: false }, 'off', 'OFF'],
+    ] as const) {
+      out.length = 0;
+      mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig }]);
+      await run('preview', 'my-api', '--tokens', '100');
+      expect(out.join('\n')).toContain(text);
+      expect(out.join('\n')).not.toContain('is tier');
+      out.length = 0;
+      mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig }]);
+      await run('preview', 'my-api', '--tokens', '100', '--json');
+      expect(JSON.parse(out.join('\n'))).toEqual({ reason, tier: null, applied: null });
+    }
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    await run('preview', 'my-api', '--tokens', '100', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ reason: null, tier: 'low', applied: cc.tiers.low });
+  });
+
   it('preview rejects a non numeric --tokens', async () => {
     await expect(run('preview', 'my-api', '--tokens', 'abc')).rejects.toThrow();
   });
@@ -4328,7 +4371,7 @@ describe('router call-config', () => {
     expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
     expect(putBody()).toEqual({
       name: 'my-api', models: [],
-      callConfig: { enabled: true, tiers: { low: cc.tiers.low, high: { effort: 'high', verbosity: 'low' } } },
+      callConfig: { enabled: true, policies: cc.policies, tiers: { low: cc.tiers.low, high: { effort: 'high', verbosity: 'low' } } },
     });
   });
 
@@ -4338,6 +4381,7 @@ describe('router call-config', () => {
     await run('set', 'my-api', '--enable', '--tier', 'medium', '--max-output-tokens', '1024', '--client-values', 'effort=override, verbosity=keep', '--thresholds', '3000,20000');
     expect(putBody().callConfig).toEqual({
       enabled: true,
+      policies: [],
       tiers: { medium: { maxOutputTokens: 1024 } },
       clientValues: { effort: 'override', verbosity: 'keep' },
       thresholds: { mediumFromTokens: 3000, highFromTokens: 20000 },
@@ -4348,7 +4392,7 @@ describe('router call-config', () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--tier', 'low', '--effort', 'unset', '--max-output-tokens', 'unset', '--disable');
-    expect(putBody().callConfig).toEqual({ enabled: false, tiers: {} });
+    expect(putBody().callConfig).toEqual({ enabled: false, policies: cc.policies, tiers: {} });
   });
 
   it('set --from-file replaces the whole config', async () => {
@@ -4360,7 +4404,7 @@ describe('router call-config', () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--from-file', file);
-    expect(putBody().callConfig).toEqual({ enabled: true, tiers: { high: { effort: 'high' } } });
+    expect(putBody().callConfig).toEqual({ enabled: true, policies: [], tiers: { high: { effort: 'high' } } });
   });
 
   it('set warns on stderr when a routing profile is bound, still saves', async () => {

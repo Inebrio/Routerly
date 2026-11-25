@@ -216,7 +216,8 @@
         "performance": "Política de Desempenho",
         "fairness": "Política de Justiça",
         "cheapest": "Política de Mais Barato",
-        "model-preference": "Política de Preferência de Modelo"
+        "model-preference": "Política de Preferência de Modelo",
+        "quota-first": "Política quota-first"
       },
       "descriptions": {
         "context": "Avalia modelos com base na janela de contexto disponível. Atribui 0 a modelos cuja janela de contexto é menor que o comprimento estimado do pedido, prevenindo erros de truncamento.",
@@ -229,7 +230,8 @@
         "fairness": "Distribui o tráfego uniformemente penalizando modelos que receberam mais chamadas bem-sucedidas recentemente. Atua como um round-robin suave para evitar que a carga se concentre num único modelo.",
         "budget-remaining": "Avalia modelos com base na margem de orçamento restante em todos os limites configurados. Prefere modelos com mais espaço antes dos seus limiares serem atingidos, espalhando o consumo proativamente.",
         "semantic-intent": "Classifica o pedido por intenção semântica usando incorporações, depois restringe o conjunto de candidatos aos modelos mapeados para essa intenção. Correspondências confiantes filtram rigidamente o conjunto; correspondências ambíguas mesclam os 2 melhores conjuntos; pedidos desconhecidos passam todos os candidatos.",
-        "model-preference": "Quando o cliente solicita um modelo específico (não routerly/ada), atribui uma pontuação de bónus configurável a esse modelo. Quando nenhuma preferência é expressa, a política abstém-se. A posição na lista controla o peso da preferência contra outras políticas."
+        "model-preference": "Quando o cliente solicita um modelo específico (não routerly/ada), atribui uma pontuação de bónus configurável a esse modelo. Quando nenhuma preferência é expressa, a política abstém-se. A posição na lista controla o peso da preferência contra outras políticas.",
+        "quota-first": "Prefere os modelos cuja ligação ainda tem quota gratuita. Ao esgotar-se, o modelo recebe a pontuação base ou só é tentado como último recurso."
       },
       "selectModel": "Selecionar modelo",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudocontagens",
         "yes": "sim",
         "no": "não"
+      },
+      "quotaFirst": {
+        "onExhausted": "Quando a quota gratuita se esgota",
+        "onExhaustedHint": "Com a quota gratuita esgotada, o modelo só é tentado se nenhum outro estiver disponível.",
+        "exclude": "Usar apenas como último recurso",
+        "base": "Pontuação base",
+        "baseScore": "Pontuação base (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Limite de Taxa",
         "budgetRemaining": "Orçamento Restante",
         "semanticIntent": "Intenção Semântica",
-        "modelPreference": "Preferência de Modelo"
+        "modelPreference": "Preferência de Modelo",
+        "quotaFirst": "Quota primeiro"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto da resposta",
@@ -559,6 +569,7 @@
     "modelFallback": {
       "hint": "O primeiro modelo é o principal. Os outros são reservas, tentadas por ordem caso o principal falhe ou seja demasiado lento.",
       "primary": "principal",
+      "reserveLabel": "reserva {{n}}",
       "remove": "Remover modelo"
     }
   },
@@ -2284,7 +2295,10 @@
           "origin_header": "Cabeçalho de resposta",
           "origin_declared": "Declarado",
           "origin_measured": "Medido pelo Routerly"
-        }
+        },
+        "freeWindow": "Janela da quota gratuita",
+        "freeWindowHint": "Janela desta ligação que contém a quota gratuita, lida pela política quota-first. Vazio = sem quota gratuita.",
+        "freeWindowNone": "Nenhuma"
       }
     },
     "tree": {
@@ -2441,8 +2455,7 @@
         "upstreamModelDesc": "O identificador do modelo enviado para o ponto final da API ascendente.",
         "modelPreset": "Predefinição de Modelo",
         "customModelOption": "— nome de modelo personalizado —",
-        "customModelPlaceholder": "ex. meu-modelo-afinado",
-        "upstreamPriceNote": "Modelos sem preço publicado (como alias) podem ser registados com preço 0: o seu custo não é então rastreado."
+        "customModelPlaceholder": "ex. meu-modelo-afinado"
       },
       "connection": {
         "title": "Detalhes da ligação",
@@ -2522,7 +2535,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opcional — padrão 60000)",
         "notSet": "Não definido",
-        "decisionHint": "Se deixados vazios, não é atribuído nenhum custo às suas chamadas (armazenado como 0, não um preço real)."
+        "decisionHint": "Se ficarem vazios, o preço não é monitorizado: as suas chamadas não têm preço.",
+        "untracked": "Preço não monitorizado",
+        "untrackedHint": "Para modelos virtuais sem preço publicado (por exemplo, os aliases do OmniRoute). Não equivale a gratuito (0).",
+        "untrackedLimits": "As chamadas a este modelo não têm preço e não contam nos limites de custo. Os limites de tokens e de pedidos continuam a aplicar-se."
       },
       "tiers": {
         "title": "Avançado — Escalões de preços",
@@ -2777,7 +2793,9 @@
           "profile": "Perfil",
           "experiment": "Experiência"
         }
-      }
+      },
+      "untracked": "Não monitorizado",
+      "untrackedHint": "Preço não monitorizado: as chamadas não têm preço e não contam nos limites de custo. Não é um modelo gratuito (0)."
     }
   },
   "experiments": {
@@ -3761,8 +3779,8 @@
     "fromProfile": "Do perfil",
     "mediumFromTokens": "Média a partir de (tokens de entrada)",
     "highFromTokens": "Alta a partir de (tokens de entrada)",
-    "thresholdsHint": "Os tokens de entrada estimados abaixo do limiar médio são de baixa complexidade; a partir do limiar alto são de alta complexidade. Deixe vazio para os valores por defeito (2000 e 16000).",
-    "hardCapWarning": "Máx. de tokens de saída é um limite rígido: respostas mais longas que o limite são truncadas (finish_reason length / stop_reason max_tokens). Na Anthropic também limita thinking.",
+    "thresholdsHint": "Abaixo de Média: baixa. A partir de Alta: alta. Com tokens de saída, vence o nível mais alto. Vazio = predefinições (2000 e 16000).",
+    "hardCapWarning": "Limite rígido: as respostas mais longas são cortadas.",
     "invalidMax": "Máx. de tokens de saída deve ser um inteiro entre {{min}} e {{max}}.",
     "invalidThresholds": "O limiar médio deve ser inferior ao limiar alto.",
     "tier": {
@@ -3821,7 +3839,10 @@
         "timeout": "lento demais",
         "skipped": "ignorado"
       },
-      "attempts": "Modelos tentados"
+      "attempts": "Modelos tentados",
+      "inactive": {
+        "no_policy": "A configuração da chamada está ativa, mas nenhuma política está ativa: pedido não modificado."
+      }
     },
     "editProfile": "Editar perfil",
     "error": {
@@ -3834,11 +3855,8 @@
       "invalid_policy_fallback": "Os modelos de reserva têm de ser diferentes entre si e do modelo principal."
     },
     "intro": {
-      "what": "A configuração da chamada decide COMO o modelo escolhido é chamado: Esforço, Máx. de tokens de saída e Verbosidade, de acordo com o tamanho estimado de cada pedido.",
-      "notPolicy": "Não é uma política de encaminhamento (as políticas escolhem QUAL modelo responde) e não é automática: não faz nada até que a ative e preencha pelo menos uma definição abaixo. Está desativada por defeito.",
-      "when": "Use-a para manter pedidos curtos baratos e rápidos, e para dar mais espaço a pedidos longos ou que usam ferramentas."
+      "what": "Decide COMO o modelo escolhido é chamado: esforço, máx. de tokens de saída e verbosidade, consoante o pedido."
     },
-    "howTier": "Cada pedido é colocado num nível com base nos tokens de entrada estimados: Baixa abaixo de {{mediumFromTokens}}, Média a partir de {{mediumFromTokens}} (ou qualquer pedido com ferramentas), Alta a partir de {{highFromTokens}}. As definições desse nível são aplicadas à chamada.",
     "tierRange": {},
     "preview": {
       "title": "Pré-visualização",
@@ -3854,25 +3872,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} está em modo avançado mas nenhuma definição está aplicada: não tem nada para propor e apenas escolhe o nível.",
-      "values_single_cap": "{{policy}} está em modo avançado, mas o limite de saída tem o mesmo início e fim ({{value}}): o modelo não consegue alterá-lo."
+      "values_single_cap": "{{policy}} está em modo avançado, mas o limite de saída tem o mesmo início e fim ({{value}}): o modelo não consegue alterá-lo.",
+      "no_policy_enabled": "Nenhuma política ativa: o pedido não é modificado."
     },
     "evidence": "Para ver que funciona, abra as chamadas em Utilização: o detalhe da chamada mostra o nível, a origem (Router ou perfil) e as definições aplicadas ou ignoradas, e a entrada de rastreio \"router:call-config\" mostra como o nível foi decidido.",
     "evidenceLink": "Abra as chamadas deste Router em Utilização",
     "policies": {
       "title": "Políticas que decidem a complexidade",
-      "intro": "Tal como as políticas de encaminhamento, estas formam uma lista ordenada: a primeira tem mais peso, a última menos. Todas as ativadas correm em paralelo, depois as suas respostas são combinadas com a mesma pontuação ponderada que o encaminhamento usa.",
+      "intro": "A primeira pesa mais. As políticas ativas funcionam em paralelo.",
       "type": {
         "tokens": "Tokens de entrada",
         "llm": "Avaliação por IA",
         "decision": "Modelo de decisão"
       },
       "hint": {
-        "tokens": "Mecânico: conta os tokens de entrada estimados em relação aos dois limiares abaixo. Imediato, gratuito e sempre disponível como base segura.",
-        "llm": "Um modelo de IA lê o pedido e estima a sua complexidade. Custa uma chamada por pedido, por isso escolha um modelo rápido e barato; adicione reservas caso falhe.",
-        "decision": "Um modelo de decisão (não um modelo de chat) classifica o pedido. Mais barato e rápido que um modelo de chat."
+        "tokens": "Compara os tokens de entrada com os limiares. Gratuita e sempre disponível.",
+        "llm": "Um modelo de IA estima a complexidade: uma chamada extra por pedido.",
+        "decision": "Um modelo de decisão classifica o pedido: mais rápido e económico."
       },
       "timeout": "Aguardar no máximo (ms)",
-      "combine": "Uma política que falha ou responde tarde demais é excluída: o pedido nunca falha e, sem resposta utilizável, é usado o nível de tokens de entrada.",
       "mode": "Modo avançado: o modelo propõe os valores",
       "modeHint": {
         "tier": "Desligado: o modelo só escolhe o nível e são aplicadas as definições ativadas abaixo.",
@@ -3880,18 +3898,19 @@
       },
       "modeRange": "Máx. de tokens de saída entre {{min}} e {{max}}.",
       "models": "Modelos (principal e reservas)",
-      "timeoutHint": "Tempo total que esta regra pode aguardar. É partilhado entre o modelo principal e as reservas."
+      "timeoutHint": "Tempo total que esta regra pode aguardar. É partilhado entre o modelo principal e as reservas.",
+      "model": "Modelo",
+      "reserves": "Modelos de reserva"
     },
     "mediumFromOutputTokens": "Média a partir de (tokens de saída solicitados)",
     "highFromOutputTokens": "Alta a partir de (tokens de saída solicitados)",
     "outputThresholdUnused": "Não utilizado",
     "outputThresholdsHint": "Opcional. Contam os tokens de saída que o cliente pede (máx. tokens): vence o nível mais alto entre entrada e saída. Deixe vazio para contar apenas os tokens de entrada.",
-    "howTierOutput": "Os tokens de saída que o cliente pede também contam ({{rules}} tokens de saída). É utilizado o nível mais alto dos dois.",
     "valuesCombined": "valores combinados pelas políticas",
     "hint": "Deixa o router definir esforço, máximo de tokens de saída e verbosidade de cada pedido, com base na complexidade estimada. Desativada por defeito: desligada, a chamada ao fornecedor não muda.",
     "apply": {
       "title": "O que aplicar",
-      "intro": "Escolha que definições o router aplica em cada chamada. O nível decidido pelas regras (baixo, médio ou alto) determina o valor; definições desativadas não são alteradas.",
+      "intro": "Escolha o que o router define em cada chamada; o resto não é alterado.",
       "setting": "Aplicar {{setting}}",
       "override": "Substituir o valor enviado pelo cliente",
       "hint": {
@@ -3905,6 +3924,11 @@
       },
       "custom": "Esta configuração usa valores por nível definidos antes desta versão: {{list}}. Guardar no painel torna-os automáticos.",
       "makeAuto": "Tornar automático"
+    },
+    "advanced": {
+      "thresholds": "Limiares de tokens",
+      "output": "Limite de tokens de saída",
+      "client": "Valores já enviados pelo cliente"
     }
   },
   "privacy": {

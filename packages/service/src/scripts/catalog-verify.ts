@@ -55,7 +55,7 @@ async function checkModel(provider: string, entry: Entry, conn: ProviderConnecti
   const kind = modelKind(entry);
   const instance: ModelInstance = {
     id: `${provider}/${entry.id}`, connectionId: conn.id, upstreamModelId: entry.id,
-    cost: { inputPerMillion: entry.input, outputPerMillion: entry.output }, contextWindow: 0,
+    ...(entry.input !== undefined && entry.output !== undefined ? { cost: { inputPerMillion: entry.input, outputPerMillion: entry.output } } : {}), contextWindow: 0,
     ...(entry.capabilities ? { capabilities: entry.capabilities } : {}),
   };
   let res: ModelTestResult;

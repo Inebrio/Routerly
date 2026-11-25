@@ -20,8 +20,9 @@ export type ProviderCatalog = Record<string, {
   endpoint: string;
   models: Array<{
     id: string;
-    input: number;
-    output: number;
+    /** Absent = price not published (ROUT-547): imported as "price not tracked", never as 0. */
+    input?: number;
+    output?: number;
     cache?: number;
     cacheWrite?: number;
     contextWindow?: number;
@@ -46,6 +47,16 @@ export type ProviderCatalog = Record<string, {
   }>;
 }>;
 
+const OMNIROUTE_ALIASES = [
+  'auto', 'auto/best-chat', 'auto/best-coding', 'auto/best-coding-fast', 'auto/best-fast', 'auto/best-reasoning',
+  'auto/coding', 'auto/fast', 'auto/pro-chat', 'auto/pro-coding', 'auto/pro-fast', 'auto/pro-reasoning',
+];
+
+// Verification of the aliases (ROUT-870 rule, ROUT-547): call = `auto` answered on a live OmniRoute 3.8.52 (16/11); type =
+// chat completions; price = OmniRoute publishes none for a virtual alias, so "no price" is the checked price. Whether an
+// alias answers depends on the combos configured in the user's OmniRoute: Test on the model tells (QUALITY-DEBT).
+const OMNIROUTE_VERIFIED = { at: '2026-11-16', how: ['call', 'type', 'price'] };
+
 // ponytail: built-in because released services reject a provider they do not know, so the shared remote
 // catalog must not list it yet; move to Routerly-Providers once every supported release knows `typesafe`.
 // Remote entries override it. Verified like the default catalog (ROUT-870), or the catalog would not propose it:
@@ -61,10 +72,14 @@ const BUILTIN_CATALOG: ProviderCatalog = {
       verified: { at: '2026-11-25', how: ['call', 'type', 'price'] },
     }],
   },
-  // OmniRoute (ROUT-616): endpoint from the shared providers.json, no models (aliases `auto/*` have no price, the
-  // user picks them from the live /v1/models list). Same reason as typesafe for not being in the remote catalog yet:
-  // 0.6.0 services do not know the provider (publication: ROUT-876).
-  omniroute: { endpoint: providersConf.omniroute.endpoint, models: [] },
+  // OmniRoute (ROUT-616, ROUT-547): endpoint from the shared providers.json. The models are the stable routing
+  // aliases of OmniRoute (verified on a live 3.8.54): virtual, so no price and no context window. Specific
+  // upstream ids (`ds/...`) depend on the user's OmniRoute and are typed by hand. Same reason as typesafe for not
+  // being in the remote catalog yet: 0.6.0 services do not know the provider (publication: ROUT-876).
+  omniroute: {
+    endpoint: providersConf.omniroute.endpoint,
+    models: OMNIROUTE_ALIASES.map(id => ({ id, notes: 'OmniRoute routing alias: virtual model, price not published.', verified: OMNIROUTE_VERIFIED })),
+  },
 };
 
 /** A model the catalog proposes and imports (see isVerifiedCatalogModel). Tracking of models already imported ignores this. */

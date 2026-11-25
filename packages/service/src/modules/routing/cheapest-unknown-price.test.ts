@@ -18,7 +18,7 @@ afterEach(() => { vi.clearAllMocks() })
 
 const model = (id: string, cost: unknown): ModelConfig => ({
   id, name: id, provider: 'openai', endpoint: 'https://api.openai.com/v1',
-  cost: cost as ModelConfig['cost'], contextWindow: 128_000,
+  ...(cost === undefined ? {} : { cost: cost as NonNullable<ModelConfig['cost']> }), contextWindow: 128_000,
 })
 
 async function run(models: ModelConfig[]) {
@@ -64,6 +64,15 @@ describe('cheapest: price not configured through the router (ROUT-510)', () => {
     ])
     expect(routing.find(r => r.model === 'virtual')).toMatchObject({ point: 0.5, priceUnknown: true })
     expect(routing.find(r => r.model === 'paid')!.point).toBe(1)
+    expect(result.models[0]!.model).toBe('paid')
+  })
+
+  it('a model with no cost at all (price not tracked, ROUT-547) is neutral, never the free 1.0', async () => {
+    const { result, routing } = await run([
+      model('omniroute/auto', undefined),
+      model('paid', { inputPerMillion: 2, outputPerMillion: 2 }),
+    ])
+    expect(routing.find(r => r.model === 'omniroute/auto')).toMatchObject({ point: 0.5, priceUnknown: true })
     expect(result.models[0]!.model).toBe('paid')
   })
 })

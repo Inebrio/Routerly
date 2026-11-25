@@ -402,6 +402,29 @@ describe('routerly model add', () => {
     expect(out.join(' ')).not.toContain('preset');
   });
 
+  it('add --price-untracked sends cost: null, even for a known preset id', async () => {
+    mockApi.mockResolvedValue({});
+    await run('add', '--id', 'omniroute/auto', '--provider', 'omniroute', '--price-untracked');
+    const body = mockApi.mock.calls[0]![2] as Record<string, unknown>;
+    expect(body['cost']).toBeNull();
+    expect(body['inputPerMillion']).toBeUndefined();
+  });
+
+  it('add --price-untracked with --output-price is refused with a clear error', async () => {
+    const { err } = await run('add', '--id', 'x', '--provider', 'omniroute', '--price-untracked', '--output-price', '2');
+    expect(err.join(' ')).toContain('--price-untracked cannot be combined');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('list and show print "untracked" for a model without cost, $0 for a free one', async () => {
+    const { cost: _c, ...noCost } = baseModel as Record<string, unknown>;
+    mockApi.mockResolvedValue([{ ...noCost, id: 'omniroute/auto' }, { ...baseModel, id: 'llama', cost: { inputPerMillion: 0, outputPerMillion: 0 } }]);
+    const { out } = await run('list');
+    const text = out.join('\n');
+    expect(text).toContain('untracked');
+    expect(text).toContain('$0');
+  });
+
   it('uses explicit --input-price and --output-price over preset', async () => {
     mockApi.mockResolvedValue(baseModel);
     await run('add', '--id', 'gpt-4o', '--provider', 'openai', '--input-price', '2.5', '--output-price', '10');
@@ -866,6 +889,21 @@ describe('routerly model edit', () => {
     expect(putBody['inputPerMillion']).toBe(3);
     expect(putBody['outputPerMillion']).toBe(15);
     expect(putBody['limits']).toEqual(limits);
+  });
+
+  it('edit --price-untracked sends cost: null and no price fields', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--price-untracked');
+    const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(putBody['cost']).toBeNull();
+    expect(putBody['inputPerMillion']).toBeUndefined();
+    expect(putBody['outputPerMillion']).toBeUndefined();
+  });
+
+  it('edit --price-untracked with --input-price is refused before any request', async () => {
+    const { err } = await run('edit', 'gpt-4o', '--price-untracked', '--input-price', '1');
+    expect(err.join(' ')).toContain('--price-untracked cannot be combined');
+    expect(mockApi).not.toHaveBeenCalled();
   });
 
   it('sends cache price when --cache-price provided', async () => {

@@ -216,7 +216,8 @@
         "performance": "Performance Policy",
         "fairness": "Fairness Policy",
         "cheapest": "Cheapest Policy",
-        "model-preference": "Model Preference Policy"
+        "model-preference": "Model Preference Policy",
+        "quota-first": "Quota-first policy"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -229,7 +230,8 @@
         "fairness": "Distributes traffic evenly by penalizing models that received more successful calls recently. Acts as a soft round-robin to prevent load from concentrating on a single model.",
         "budget-remaining": "Scores models based on remaining budget headroom across all configured limits. Prefers models with more room before their thresholds are hit, spreading consumption proactively.",
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
-        "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies."
+        "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
+        "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort."
       },
       "selectModel": "Select model",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudo-counts",
         "yes": "yes",
         "no": "no"
+      },
+      "quotaFirst": {
+        "onExhausted": "When free quota is exhausted",
+        "onExhaustedHint": "When free quota runs out, the model is tried only if no other is available.",
+        "exclude": "Use only as last resort",
+        "base": "Base score",
+        "baseScore": "Base score (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Rate Limit",
         "budgetRemaining": "Budget Remaining",
         "semanticIntent": "Semantic Intent",
-        "modelPreference": "Model Preference"
+        "modelPreference": "Model Preference",
+        "quotaFirst": "Quota First"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -559,6 +569,7 @@
     "modelFallback": {
       "hint": "The first model is the main one. The others are reserves, tried in order if the main one fails or is too slow.",
       "primary": "main",
+      "reserveLabel": "reserve {{n}}",
       "remove": "Remove model"
     }
   },
@@ -2284,7 +2295,10 @@
           "origin_header": "Response header",
           "origin_declared": "Declared",
           "origin_measured": "Measured by Routerly"
-        }
+        },
+        "freeWindow": "Free quota window",
+        "freeWindowHint": "Window of this connection that holds the free quota, read by the quota-first policy. Empty = no free quota.",
+        "freeWindowNone": "None"
       }
     },
     "tree": {
@@ -2441,8 +2455,7 @@
         "upstreamModelDesc": "The model identifier sent to the upstream API endpoint.",
         "modelPreset": "Model Preset",
         "customModelOption": "— custom model name —",
-        "customModelPlaceholder": "e.g. my-fine-tuned-model",
-        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
+        "customModelPlaceholder": "e.g. my-fine-tuned-model"
       },
       "connection": {
         "title": "Connection details",
@@ -2522,7 +2535,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, optional — default 60000)",
         "notSet": "Not set",
-        "decisionHint": "The fields are optional: left empty, no cost is attributed to its calls (stored as 0, not a real price)."
+        "decisionHint": "Left empty, the price is not tracked: its calls are not priced.",
+        "untracked": "Price not tracked",
+        "untrackedHint": "For virtual models with no published price (for example the OmniRoute aliases). It is not the same as free (0).",
+        "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply."
       },
       "tiers": {
         "title": "Advanced — Pricing tiers",
@@ -2777,7 +2793,9 @@
           "profile": "Profile",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Not tracked",
+      "untrackedHint": "Price not tracked: the calls are not priced and do not count in cost limits. This is not a free model (0)."
     }
   },
   "experiments": {
@@ -3761,8 +3779,8 @@
     "fromProfile": "From profile",
     "mediumFromTokens": "Medium from (input tokens)",
     "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason length / stop_reason max_tokens). On Anthropic it also caps thinking.",
+    "thresholdsHint": "Below Medium: low. From High: high. With output tokens the higher level wins. Empty = defaults (2000 and 16000).",
+    "hardCapWarning": "Hard limit: longer answers are cut off.",
     "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
     "invalidThresholds": "The medium threshold must be lower than the high threshold.",
     "tier": {
@@ -3821,7 +3839,10 @@
         "timeout": "too slow",
         "skipped": "skipped"
       },
-      "attempts": "Models tried"
+      "attempts": "Models tried",
+      "inactive": {
+        "no_policy": "Call configuration is on but no policy is enabled: request not modified."
+      }
     },
     "editProfile": "Edit profile",
     "error": {
@@ -3834,11 +3855,8 @@
       "invalid_policy_fallback": "Reserve models must be different from each other and from the main model."
     },
     "intro": {
-      "what": "Call configuration decides HOW the chosen model is called: reasoning effort, max output tokens and verbosity, according to the estimated size of each request.",
-      "notPolicy": "It is not a routing policy (policies choose WHICH model answers) and it is not automatic: it does nothing until you enable it and fill in at least one setting below. It is off by default.",
-      "when": "Use it to keep short requests cheap and fast, and to give long or tool-using requests more room."
+      "what": "Decides HOW the chosen model is called: effort, max output tokens and verbosity, based on the request."
     },
-    "howTier": "Each request is placed in a tier from its estimated input tokens: Low below {{mediumFromTokens}}, Medium from {{mediumFromTokens}} (or any request with tools), High from {{highFromTokens}}. The settings of that tier are applied to the call.",
     "tierRange": {},
     "preview": {
       "title": "Preview",
@@ -3854,25 +3872,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} is in advanced mode but no setting is applied: it has nothing to propose and only chooses the level.",
-      "values_single_cap": "{{policy}} is in advanced mode, but the output cap has the same start and end ({{value}}): the model cannot change it."
+      "values_single_cap": "{{policy}} is in advanced mode, but the output cap has the same start and end ({{value}}): the model cannot change it.",
+      "no_policy_enabled": "No policy is enabled: the request is not modified."
     },
     "evidence": "To see that it works, open the calls in Usage: the call detail shows the tier, the source (router or profile) and the settings applied or skipped, and the trace entry \"router:call-config\" shows how the tier was decided.",
     "evidenceLink": "Open this router's calls in Usage",
     "policies": {
       "title": "Policies that decide the complexity",
-      "intro": "Like the routing policies, these form an ordered list: the first one weighs most, the last one least. All the enabled ones run in parallel, then their answers are combined with the same weighted scoring the routing uses.",
+      "intro": "The first weighs most. Enabled policies run in parallel.",
       "type": {
         "tokens": "Input tokens",
         "llm": "AI assessment",
         "decision": "Decision model"
       },
       "hint": {
-        "tokens": "Mechanical: counts the estimated input tokens against the two thresholds below. Instant, free and always available as the safe base.",
-        "llm": "An AI model reads the request and estimates its complexity. It costs one call per request, so pick a fast, inexpensive model; add reserves in case it fails.",
-        "decision": "A decision model (not a chat model) classifies the request. Cheaper and faster than a chat model."
+        "tokens": "Compares input tokens with the thresholds. Free and always available.",
+        "llm": "An AI model estimates the complexity: one extra call per request.",
+        "decision": "A decision model classifies the request: faster and cheaper."
       },
       "timeout": "Wait at most (ms)",
-      "combine": "A policy that fails or answers too late is left out: the request is never failed, and with no usable answer the input-token tier is used.",
       "mode": "Advanced mode: the model proposes the values",
       "modeHint": {
         "tier": "Off: the model only chooses the level, and the settings applied are the ones switched on below.",
@@ -3880,17 +3898,18 @@
       },
       "modeRange": "Max output tokens between {{min}} and {{max}}.",
       "models": "Models (main and reserves)",
-      "timeoutHint": "Total time this rule may wait. It is shared between the main model and the reserves."
+      "timeoutHint": "Total time this rule may wait. It is shared between the main model and the reserves.",
+      "model": "Model",
+      "reserves": "Reserve models"
     },
     "mediumFromOutputTokens": "Medium from (output tokens requested)",
     "highFromOutputTokens": "High from (output tokens requested)",
     "outputThresholdUnused": "Not used",
     "outputThresholdsHint": "Optional. They count the output tokens the client asks for (max tokens): the higher tier between input and output wins. Leave empty to count only the input tokens.",
-    "howTierOutput": "The output tokens the client asks for count too ({{rules}} output tokens). The higher of the two tiers is used.",
     "valuesCombined": "values combined from the policies",
     "apply": {
       "title": "What to apply",
-      "intro": "Choose which settings the router sets on each call. The level the rules decide (low, medium or high) picks the value; settings left off are not touched.",
+      "intro": "Choose what the router sets on each call; the rest is left untouched.",
       "setting": "Apply {{setting}}",
       "override": "Replace the value sent by the client",
       "hint": {
@@ -3904,6 +3923,11 @@
       },
       "custom": "This configuration uses per-level values set before this version: {{list}}. Saving from the dashboard makes them automatic.",
       "makeAuto": "Make automatic"
+    },
+    "advanced": {
+      "thresholds": "Token thresholds",
+      "output": "Output token limit",
+      "client": "Values already sent by the client"
     }
   },
   "privacy": {

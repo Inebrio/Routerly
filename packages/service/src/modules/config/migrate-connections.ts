@@ -75,7 +75,7 @@ function buildInstance(model: ModelConfig, connId: string): ModelInstance {
     id: model.id,
     connectionId: connId,
     upstreamModelId: model.upstreamModelId ?? defaultUpstreamModelId(model.id),
-    cost: model.cost,
+    ...(model.cost !== undefined ? { cost: model.cost } : {}),
     // ponytail: no catalog lookup here, 0 means "unknown until user edits" — acceptable since this is a one-shot migration of pre-existing data, not new-model creation
     contextWindow: model.contextWindow ?? 0,
   };

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { SectionTabs } from './SectionTabs';
 import { SubTabs } from './SubTabs';
@@ -94,6 +94,41 @@ describe('SectionTabs', () => {
       expect(wheel(row, { deltaX: 300, deltaY: 10 }).defaultPrevented).toBe(false);
       row = setup({ scrollWidth: 400, clientWidth: 400 });
       expect(wheel(row, { deltaY: 100 }).defaultPrevented).toBe(false);
+    });
+
+    it('marks the hidden side when the tabs grow after mount, without any scroll', async () => {
+      // jsdom has no ResizeObserver: record what the hook observes and fire it by hand.
+      const observed: Element[] = [];
+      let fire = () => {};
+      const Orig = globalThis.ResizeObserver;
+      globalThis.ResizeObserver = class {
+        constructor(cb: () => void) { fire = cb; }
+        observe(t: Element) { observed.push(t); }
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver;
+      try {
+        cleanup();
+        const view = (n: number) => <MemoryRouter><SectionTabs tabs={tabs.slice(0, n)} label="Main" /></MemoryRouter>;
+        const { rerender } = render(view(2));
+        const row = screen.getByRole('tablist');
+        expect(row.hasAttribute('data-more-end')).toBe(false);
+        // Labels/fonts settle: the tabs widen, the row keeps its width, no scroll event.
+        expect(observed).toContain(row.children[0]);
+        size(row, { scrollWidth: 1557, clientWidth: 1136 });
+        fire();
+        expect(row.hasAttribute('data-more-end')).toBe(true);
+        // A tab added later is observed and the mark is recomputed.
+        size(row, { scrollWidth: 400, clientWidth: 1136 });
+        fire();
+        expect(row.hasAttribute('data-more-end')).toBe(false);
+        size(row, { scrollWidth: 1600, clientWidth: 1136 });
+        rerender(view(3));
+        await waitFor(() => expect(row.hasAttribute('data-more-end')).toBe(true));
+        expect(observed).toContain(row.children[2]);
+      } finally {
+        globalThis.ResizeObserver = Orig;
+      }
     });
 
     it('reverses the direction in RTL', () => {

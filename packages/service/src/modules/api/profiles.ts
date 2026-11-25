@@ -10,7 +10,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '../routing/profiles/store.js';
 import { getBuiltin } from '../routing/profiles/presets.js';
-import { callConfigSchema } from '../routing/call-config.js';
+import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
@@ -40,7 +40,7 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 // ── Zod schemas ────────────────────────────────────────────────────────────────
 
 const routingPolicySchema = z.object({
-  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference']),
+  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-first']),
   enabled: z.boolean(),
   config: z.any().optional(),
 }).superRefine((p, ctx) => {
@@ -159,6 +159,15 @@ const assignSchema = z.object({
   security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
 
+/** 400 body: an invalid callConfig gets the same contract as on routers (`invalid_call_config` + fields). */
+function profileBodyError(error: z.ZodError) {
+  const cc = error.issues.filter((i) => i.path[0] === 'callConfig');
+  if (cc.length > 0 && cc.length === error.issues.length) {
+    return invalidCallConfigBody(new z.ZodError(cc.map((i) => ({ ...i, path: i.path.slice(1) }))));
+  }
+  return { error: error.flatten() };
+}
+
 export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════
   // PROFILES (CRUD, all kinds)
@@ -176,7 +185,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/profiles', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     if (misplacedPrivacy(parsed.data.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
     if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
@@ -204,7 +213,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/profiles/clone', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = cloneSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
 
     let profile: Profile;
     try {
@@ -230,7 +239,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const current = userProfiles[idx]!;
     const parsed = PATCH_SCHEMAS[current.kind].safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     if (misplacedPrivacy(current.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
     if (current.kind === 'routing' && (parsed.data as { policies?: RoutingPolicy[] }).policies) {
@@ -304,7 +313,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.put<{ Params: { id: string }; Body: unknown }>('/api/routers/:id/profiles', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
     const parsed = assignSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     const body = parsed.data;
 
     const routers = await readConfig('routers');

@@ -1,5 +1,5 @@
 import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind } from '@routerly/shared';
-import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
+import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
 import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
@@ -15,8 +15,9 @@ type CatalogModel = ProviderCatalog[string]['models'][number];
 /** Catalog-trackable values of one catalog entry (prices, context window, capabilities). */
 export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
   return {
-    inputPerMillion: entry.input,
-    outputPerMillion: entry.output,
+    // A price the catalog does not publish stays absent: the model is "price not tracked", never 0 (ROUT-547).
+    ...(entry.input !== undefined ? { inputPerMillion: entry.input } : {}),
+    ...(entry.output !== undefined ? { outputPerMillion: entry.output } : {}),
     ...(entry.cache !== undefined ? { cachePerMillion: entry.cache } : {}),
     ...(entry.cacheWrite !== undefined ? { cacheWritePerMillion: entry.cacheWrite } : {}),
     ...(entry.pricingTiers?.length ? {
@@ -78,7 +79,7 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     provider,
     name: m.notes ?? m.id,
     contextWindow: m.contextWindow ?? 0,
-    pricing: { inputPer1kTokens: m.input / 1000, outputPer1kTokens: m.output / 1000 },
+    pricing: m.input !== undefined && m.output !== undefined ? { inputPer1kTokens: m.input / 1000, outputPer1kTokens: m.output / 1000 } : null,
     local: provider === 'ollama',
     embedding: m.capabilities?.embedding === true,
     decision: isDecisionModel(m),
@@ -101,13 +102,13 @@ export function instanceFromCatalogEntry(
     id,
     connectionId,
     upstreamModelId: entry.id,
-    cost: {
-      inputPerMillion: d.inputPerMillion!,
-      outputPerMillion: d.outputPerMillion!,
+    ...(d.inputPerMillion !== undefined && d.outputPerMillion !== undefined ? { cost: {
+      inputPerMillion: d.inputPerMillion,
+      outputPerMillion: d.outputPerMillion,
       ...(d.cachePerMillion !== undefined ? { cachePerMillion: d.cachePerMillion } : {}),
       ...(d.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: d.cacheWritePerMillion } : {}),
       ...(d.pricingTiers !== undefined ? { pricingTiers: d.pricingTiers } : {}),
-    },
+    } } : {}),
     contextWindow: d.contextWindow ?? 0,
     ...(d.capabilities !== undefined ? { capabilities: d.capabilities } : {}),
     catalogDefaults: d,
@@ -143,30 +144,16 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
 
     let modelChanged = false;
 
-    if (!isOverridden('inputPerMillion')) {
-      if (model.cost.inputPerMillion !== catalogDefaults.inputPerMillion) {
-        model.cost.inputPerMillion = catalogDefaults.inputPerMillion!;
-        modelChanged = true;
-      }
-    }
-    if (!isOverridden('outputPerMillion')) {
-      if (model.cost.outputPerMillion !== catalogDefaults.outputPerMillion) {
-        model.cost.outputPerMillion = catalogDefaults.outputPerMillion!;
-        modelChanged = true;
-      }
-    }
-    // A field the catalog no longer carries is removed from the model (unless overridden).
-    for (const field of ['cachePerMillion', 'cacheWritePerMillion'] as const) {
+    // A field the catalog does not carry is removed (unless overridden); without input and output the model
+    // is "price not tracked" (no cost), never a price of 0.
+    const cost: Record<string, unknown> = { ...model.cost };
+    for (const field of ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers'] as const) {
       if (isOverridden(field)) continue;
-      if (model.cost[field] !== catalogDefaults[field]) {
-        if (catalogDefaults[field] === undefined) delete model.cost[field];
-        else model.cost[field] = catalogDefaults[field];
-        modelChanged = true;
-      }
+      if (catalogDefaults[field] === undefined) delete cost[field]; else cost[field] = catalogDefaults[field];
     }
-    if (!isOverridden('pricingTiers') && JSON.stringify(model.cost.pricingTiers) !== JSON.stringify(catalogDefaults.pricingTiers)) {
-      if (catalogDefaults.pricingTiers === undefined) delete model.cost.pricingTiers;
-      else model.cost.pricingTiers = catalogDefaults.pricingTiers;
+    const nextCost = cost.inputPerMillion !== undefined && cost.outputPerMillion !== undefined ? cost as unknown as TokenCost : undefined;
+    if (JSON.stringify(nextCost) !== JSON.stringify(model.cost)) {
+      if (nextCost) model.cost = nextCost; else delete model.cost;
       modelChanged = true;
     }
     // contextWindow is required on the model: 0 means unknown.
@@ -197,10 +184,10 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
     const updatedInstances = instances.map(inst => {
       if (!changedIds.has(inst.id)) return inst;
       const m = byId.get(inst.id)!;
-      const { capabilities: _c, ...rest } = inst;
+      const { capabilities: _c, cost: _k, ...rest } = inst;
       return {
         ...rest,
-        cost: m.cost,
+        ...(m.cost !== undefined ? { cost: m.cost } : {}),
         contextWindow: m.contextWindow ?? inst.contextWindow,
         ...(m.capabilities !== undefined ? { capabilities: m.capabilities } : {}),
         ...(m.catalogDefaults !== undefined ? { catalogDefaults: m.catalogDefaults } : {}),
