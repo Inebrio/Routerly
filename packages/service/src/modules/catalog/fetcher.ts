@@ -53,7 +53,7 @@ export type ProviderCatalog = Record<string, {
 // tokens, output tokens free; `jev-latest` points to jev-1.14.0, 64k context per request).
 const BUILTIN_CATALOG: ProviderCatalog = {
   typesafe: {
-    endpoint: 'https://api.typesafe.ai/v1',
+    endpoint: providersConf.typesafe.endpoint,
     models: [{
       id: 'jev-latest', input: 0.042, output: 0, contextWindow: 64000,
       notes: 'Jev decision model (alias of the latest stable release). Output tokens are free.',

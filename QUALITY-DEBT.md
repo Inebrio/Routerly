@@ -241,3 +241,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-299 (decision model catalog entry, 25/11/2026)
 - Decision-model prices are special-cased as "not published": `listedPrice` (shared `types/config.ts`) shows a 0 price of a decision model as unknown (`-`), the Model form keeps both price fields optional for decision providers. TypeSafe now publishes its price (docs.typesafe.ai/models: $0.042 per million input tokens, output tokens free) and the built-in catalog carries it, so Jev's free output is shown as `-` instead of `0` — what good looks like: an explicit "price not set" state on the model (absent value) instead of 0 meaning "unknown", then drop the decision special case in `listedPrice` and the form — status: open.
+
+## Added by ROUT-299 (TypeSafe demo data, 25/11/2026)
+- CLI `model add` — the `providerEndpoints` map (`packages/cli/src/commands/model.ts`) still writes by hand the endpoints of openai, anthropic, gemini and ollama; gemini differs from `providers.json`. `typesafe` and `omniroute` now read `providersConf`; the others should follow once their values are reconciled. Status: open.
+- Provider endpoints — `typesafe` now has its entry in `shared/src/conf/providers.json` (endpoint only, models in the built-in catalog), so it is the reference for the missing `fireworks` / `cerebras` entries above. Status: fixed for typesafe.

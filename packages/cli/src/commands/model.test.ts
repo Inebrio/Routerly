@@ -411,6 +411,12 @@ describe('routerly model add', () => {
     expect(cost.outputPerMillion).toBe(10);
   });
 
+  it('add with provider typesafe and no --endpoint uses the shared provider list endpoint (ROUT-299)', async () => {
+    mockApi.mockResolvedValue(baseModel);
+    await run('add', '--id', 'jev-latest', '--provider', 'typesafe');
+    expect((mockApi.mock.calls[0]![2] as { endpoint?: string }).endpoint).toBe('https://api.typesafe.ai/v1');
+  });
+
   it('add sends --cache-price and --cache-write-price as flat fields', async () => {
     mockApi.mockResolvedValue(baseModel);
     await run('add', '--id', 'claude-x', '--provider', 'anthropic', '--input-price', '2', '--output-price', '10', '--cache-price', '0.2', '--cache-write-price', '2.5');

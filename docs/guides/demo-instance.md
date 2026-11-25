@@ -53,13 +53,41 @@ Reasoning models (for example Gemini) may return empty content with a very low `
 - Log in as admin and as the viewer; Overview, Models, Routers, Usage and Playground must load without console errors.
 - Playground over plain `http://<lan-ip>` fails (`crypto.randomUUID` needs a secure context): use `ssh -L 3300:localhost:3000 <host>` and open `http://localhost:3300/dashboard`.
 
-## 6. Full-feature demo coverage
+## 6. Decision model (TypeSafe AI)
+
+A demo shows the decision-model ranking algorithm working on real traffic. The connection comes with its base configuration: the endpoint is prefilled by the provider (`https://api.typesafe.ai/v1`, one copy in `packages/shared/src/conf/providers.json`) and the model `jev-latest` comes from the verified catalog. Never write the key in the repository, a comment or a log: read it from the knowledge base at seed time (Homelab/Segreti/TypeSafe AI) into `TYPESAFE_API_KEY`.
+
+```bash
+# language of the instance: every user without a personal choice opens in Italian
+routerly service configure --default-language it
+# already there? (do not duplicate: `connections list` first)
+routerly connections list --json | grep -q '"typesafe"' || \
+routerly connections add --provider-id typesafe --label "TypeSafe AI – modelli decisionali" --api-key "$TYPESAFE_API_KEY"
+routerly connections import typesafe jev-latest           # model typesafe/jev-latest, enabled
+routerly model test typesafe/jev-latest                   # must answer ok (type decision); on error do not go on
+
+routerly router create demo-modello-decisionale           # then add the five real models
+for m in openai/gpt-5-nano openai/gpt-5-mini anthropic/claude-haiku-4-5 deepseek/deepseek-chat gemini/gemini-3.5-flash; do
+  routerly router model add demo-modello-decisionale "$m"
+done
+# policies in this order (the first weighs more)
+for p in cheapest capability context health performance; do
+  routerly router routing policy enable demo-modello-decisionale "$p"
+done
+routerly router routing update demo-modello-decisionale --ranking-algorithm decision-model --ranking-model typesafe/jev-latest
+```
+
+There is no fallback decision model: TypeSafe publishes one verified decision model (`jev-latest`), so the fallback is the default ranking algorithm (the request is served and the trace says so). Send a few real requests and open one in Usage: the trace shows the ranking decided by the model, its confidence, latency and tokens. The decision cost appears as routing cost in the reports.
+
+Seed on the demo boxes: after the seed, keep the personal dashboard language of the demo users consistent (`routerly user list --json` shows the `language` field; a demo user stuck on `en` is moved to `it` with `PATCH /api/me/language` `{"language":"it"}`). Then capture the golden copy again, otherwise the seed is lost at the next clean.
+
+## 7. Full-feature demo coverage
 
 A demo instance is only convincing when every feature has been exercised with real traffic. Use one router per feature (name them `demo-<feature>`), send real requests and check Usage:
 
 | Area | What to create and check |
 |------|--------------------------|
-| Models | Real models only: at least one top-tier model per provider (for example an Opus/Sonnet-class Claude, GPT-5.x, Gemini Pro) next to the cheap ones. Remove fake or test models. |
+| Models | Real models only: at least one top-tier model per provider (for example an Opus/Sonnet-class Claude, GPT-5.x, Gemini Pro) next to the cheap ones. Remove fake or test models, and any fake connection (for example a mock provider on the local network): before removing it, list the routers, profiles, experiments and tokens that reference its models and replace them with real ones, then `routerly connections remove`. Include the TypeSafe AI connection of section 6. |
 | Profiles | Auto, Cheap, Fast, Coding and a cloned custom profile, each assigned to a router. |
 | Routing policies | `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `semantic-intent`, each alone and in combinations. |
 | Routers | `router`, `orchestrator` (two or more candidate routers) and `passthrough` kinds. |

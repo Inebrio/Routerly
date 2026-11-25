@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, PROVIDERS, providersConf, isDecisionModel, listedPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
 import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
@@ -629,8 +629,8 @@ Examples:
         'anthropic-oauth': 'https://api.anthropic.com',
         gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/',
         ollama: 'http://localhost:11434/v1',
-        typesafe: 'https://api.typesafe.ai/v1',
-        omniroute: 'http://localhost:20128/v1',
+        typesafe: providersConf.typesafe.endpoint,
+        omniroute: providersConf.omniroute.endpoint,
         'azure-openai': '',
         bedrock: '',
         vertex: '',
