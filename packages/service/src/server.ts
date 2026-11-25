@@ -12,6 +12,7 @@ import { anthropicRoutes } from './modules/api-reverse-proxy/anthropic.js';
 import { passthroughHandler } from './modules/api-reverse-proxy/passthrough.js';
 import { routerPassthroughRoutes } from './modules/api-reverse-proxy/router-passthrough.js';
 import { mcpHttpRoutes } from './modules/mcp/http.js';
+import { mcpGatewayHttpRoutes } from './modules/mcp/gateway/http.js';
 import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
 import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
@@ -141,6 +142,7 @@ export async function buildServer() {
 
   // ─── MCP Streamable HTTP endpoint (self-authenticating, in auth skip list) ──
   await fastify.register(mcpHttpRoutes);
+  await fastify.register(mcpGatewayHttpRoutes);
 
   // ─── Root redirect ────────────────────────────────────────────────────────
   fastify.get('/', async (_req, reply) => {

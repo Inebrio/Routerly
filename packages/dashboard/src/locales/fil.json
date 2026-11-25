@@ -31,7 +31,8 @@
       "connectApp": "Ikonekta ang app",
       "help": "Tulong",
       "signOut": "Mag-sign Out",
-      "spendGroups": "Mga pangkat sa paggastos"
+      "spendGroups": "Mga pangkat sa paggastos",
+      "mcp": "MCP Gateway"
     },
     "banner": {
       "permissionWarning": "Ang ilang mga configuration files ay may permissive access ({{files}}). Ang startup at mga requests ay patuloy na gumagana. Ayusin ito mula sa Mga Setting → Seguridad, o mula sa host filesystem kung convenient.",
@@ -1028,9 +1029,9 @@
         "experimentsManage": "Mga Eksperimento – Pamahalaan",
         "traceCapture": "Nilalaman ng Trace – Pahintulutan at tanggalin",
         "traceRead": "Nilalaman ng Trace – Tingnan",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP server – Basahin",
+        "mcpgwManage": "MCP server – Pamahalaan",
+        "mcpgwUse": "MCP gateway – Gamitin ang mga tool",
         "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
         "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
       },
@@ -1428,8 +1429,7 @@
       "users": "Mga User",
       "roles": "Mga Role",
       "audit": "Log ng Audit",
-      "about": "Tungkol",
-      "mcpServers": "MCP servers"
+      "about": "Tungkol"
     },
     "sso": {
       "title": "Single sign-on (SSO, OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "Guardrail",
         "judge": "Judge",
         "compaction": "Compaction",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "Ang event na ito ay walang trace id, kaya ipinapakita ito nang mag-isa at hindi kailanman hinahalo sa ibang kahilingan.",
       "unknownCost": "Hindi alam ang halaga",
       "noRouter": "Walang router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Hindi kilala",
+      "byUser": "Personal na token",
+      "security": "Seguridad: {{request}} / {{response}}",
+      "securityHint": "Profile ng seguridad {{profile}}: mga argumento / resulta"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "wala",
+      "passed": "ok",
+      "blocked": "hinadlangan"
     }
   },
   "playground": {
@@ -3540,9 +3551,9 @@
       "experimentsManage": "Mga Eksperimento – Pamahalaan",
       "traceCapture": "Nilalaman ng trace – Pahintulutan at alisin",
       "traceRead": "Nilalaman ng trace – Tingnan",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP server – Basahin",
+      "mcpgwManage": "MCP server – Pamahalaan",
+      "mcpgwUse": "MCP gateway – Gamitin ang mga tool",
       "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
       "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
     },
@@ -3856,7 +3867,6 @@
     "intro": {
       "what": "Tinutukoy KUNG PAANO tinatawag ang napiling modelo: pagsisikap, pinakamataas na output tokens at dami ng salita, ayon sa request."
     },
-    "tierRange": {},
     "preview": {
       "title": "Paunang tingin",
       "tokens": "Mga input tokens ng halimbawang kahilingan",
@@ -3906,7 +3916,6 @@
     "outputThresholdUnused": "Hindi ginagamit",
     "outputThresholdsHint": "Opsyonal. Binibilang nito ang output tokens na hinihiling ng kliyente (max tokens): ang mas mataas na antas sa pagitan ng input at output ang pipiliin. Iwanang blangko para bilangin lamang ang input tokens.",
     "valuesCombined": "Mga halagang pinagsama mula sa mga patakaran",
-    "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago.",
     "apply": {
       "title": "Ano ang ilalapat",
       "intro": "Piliin kung ano ang itatakda ng router sa bawat tawag; hindi ginagalaw ang iba.",
@@ -3928,7 +3937,8 @@
       "thresholds": "Mga threshold ng token",
       "output": "Limitasyon ng output token",
       "client": "Mga value na naipadala na ng client"
-    }
+    },
+    "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago."
   },
   "privacy": {
     "title": "Pribado",
@@ -4091,29 +4101,29 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Magdagdag ng MCP server",
+    "empty": "Wala pang MCP server. Magdagdag upang magamit ng mga kliyente ang mga tool nito sa pamamagitan ng Routerly.",
+    "readOnly": "Maaari mong tingnan ngunit hindi baguhin: kailangan nito ang pahintulot na mcpgw:manage.",
+    "noPermission": "Wala kang pahintulot na makita ang mga MCP server.",
     "edit": "Edit",
     "view": "Tingnan",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Buksan",
+    "disable": "Patayin",
+    "confirmDelete": "Alisin ang MCP server \"{{name}}\"? Mawawala agad ang mga tool nito sa mga kliyente.",
+    "toolsOn": "{{on}} ng {{total}} naka-on",
+    "notDiscovered": "Hindi pa natutuklasan ang mga tool",
+    "noLimit": "Walang limitasyon",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Limitasyon ng tawag",
+      "security": "Profile ng seguridad"
     },
     "state": {
       "enabled": "On",
@@ -4125,37 +4135,195 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Hindi ma-load ang mga MCP server.",
+      "saveFailed": "Hindi masave ang MCP server.",
+      "deleteFailed": "Hindi maalis ang MCP server.",
+      "discoverFailed": "Hindi maabot ang server."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Magdagdag ng MCP server",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Maliliit na letra, numero at gitling. Hindi nababago kapag nalikha; inuuna sa pangalan ng mga tool.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Mga header na ipinapadala sa server",
+      "headersHint": "Para sa awtentikasyon. Ang mga halaga ay naka-encrypt at hindi na muling ipapakita; iwanang walang laman ang halaga upang manatili.",
+      "headerName": "Pangalan ng header",
+      "headerValue": "Halaga ng header",
+      "headerStored": "Naka-imbak – iwanang walang laman para manatili",
+      "addHeader": "Magdagdag ng header",
+      "timeout": "Timeout (segundo)",
+      "limits": "Limitasyon ng tawag",
+      "enabled": "Server bukas",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Bumalik sa mga MCP server"
+      "toolsHint": "Naka-off ang mga tool hanggang buksan. Ang Write ay tandang ang tool ay nagbabago ng ibang bagay: ina-audit ang tawag nito.",
+      "discover": "Hanapin ang mga tool",
+      "discovering": "Kinakausap ang server…",
+      "noTools": "Walang iniaalok na tool ang server.",
+      "toolAccess": "Access sa {{name}}",
+      "missingUpstream": "hindi na iniaalok ng server",
+      "back": "Bumalik sa mga MCP server",
+      "urlHint": "Pinapayagan ang bawat address: LAN, localhost at link-local. Ang tanging nagmamay-ari ng server lang ang nagtatakda ng URL, hindi ang kliyente.",
+      "noHeaders": "Walang headers.",
+      "timeoutHint": "Ang tawag na tatagal ng mas matagal ay piputulin at itatala bilang error.",
+      "maxResponse": "Limit ng tugon (KB)",
+      "maxResponseHint": "Tinatanggihan ang mas mahabang sagot mula sa server.",
+      "test": "Subukan ang koneksyon",
+      "testing": "Sinusubukan...",
+      "testOk": "Gumagana ang koneksyon. Mga tool na inaalok: {{count}}."
+    },
+    "introServers": "Ang mga MCP server na naaabot ng Routerly para sa iyong mga kliyente. I-on ang kanilang mga tool isa-isa bilang read o write; ina-access ng mga kliyente ang mga ito sa pamamagitan ng gateway.",
+    "fromCatalog": "Mula sa katalogo: {{name}}",
+    "noProfile": "Walang profile",
+    "sections": {
+      "general": "Pangkalahatan",
+      "headers": "Mga header",
+      "limits": "Mga limitasyon at oras",
+      "fixed": "Nakatakdang halaga",
+      "security": "Seguridad",
+      "tools": "Mga tool"
+    },
+    "limitsDesc": "Limit ng tawag kada panahon o rolling window, binibilang sa matagumpay na tawag. Pinoprotektahan ng timeout at limit ng tugon ang gateway mula sa mabagal o sobrang laki na mga server.",
+    "fixed": {
+      "desc": "Itinakda ng Routerly, hindi maaaring baguhin dito.",
+      "maxArgs": {
+        "name": "Mga argumento",
+        "value": "Hindi lalampas sa 100 KB, sinusuri ayon sa schema ng tool"
+      },
+      "inflight": {
+        "name": "Sabay-sabay na tawag",
+        "value": "Hindi hihigit sa 10 bawat server"
+      },
+      "session": {
+        "name": "Koneksyon",
+        "value": "Isang maikling sesyon bawat tawag"
+      },
+      "redirects": {
+        "name": "Redirects",
+        "value": "Hindi sinusunod kailanman"
+      },
+      "network": {
+        "name": "Network",
+        "value": "Lahat ng address ay pinapayagan (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Sinusuri ng isang profile ng seguridad (Profiles, Security) ang mga argumentong ipinapadala sa server at ang tekstong ibinabalik nito. Maaaring gumamit ang isang tool sa ibaba ng ibang profile.",
+      "profile": "Profile ng seguridad",
+      "none": "Walang profile",
+      "inherit": "Gaya ng server",
+      "toolProfile": "Profile ng seguridad ng {{name}}",
+      "missing": "Wala na ang profile na ito: na-block ang mga tawag hanggang pumili ka ng iba o i-clear ito.",
+      "notApplicable": "Nalalapat: pagtukoy ng injection at regex na mga patakaran sa mga argumento, regex na mga patakaran sa resulta. Hindi nalalapat sa MCP: semantic, topic at moderation na mga pagsusuri (kailangan ng judge model), prompt injection ng mga instruction (walang system prompt) at mga patakaran sa PII (malinaw na dumadaan ang mga argumento at resulta).",
+      "needsProfilesRead": "kailangan ang profiles:read na permiso para mabago"
+    },
+    "catalog": {
+      "title": "Katalogo",
+      "subtitle": "Magsimula mula sa kilalang MCP server, o ilagay ang sarili mong server.",
+      "desc": "Pumili ng server: napupunan ang pangalan, address, headers at mga mungkahing tool. Maaari mong idagdag nang maramihan ang parehong entry, halimbawa gamit ang magkaibang keys.",
+      "verified": "Napatunayan noong {{date}}",
+      "custom": "Ibang server",
+      "customHint": "Ilagay ang address nang manu-mano.",
+      "propose": "Ang nakalista lamang ay mga entry na naabot at nasubukan. Para magmungkahi ng iba, magbukas ng isyu sa proyekto.",
+      "applySuggested": "I-on ang mga mungkahing tool"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "Mga endpoint na inaalok sa mga MCP client, at ang mga MCP server na naaabot ng Routerly para dito. Ang mga role ang nagtatakda kung sino ang maaaring mag-configure ng bahaging ito; ang access mode ng bawat gateway ang nagtatakda kung sino ang makakatawag nito.",
+    "tabs": {
+      "gateways": "Gateways",
+      "servers": "Mga konektadong server"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Access",
+      "state": "Estado",
+      "exposes": "Inilalantad",
+      "secrets": "Mga lihim"
+    },
+    "access": {
+      "secrets": "May mga lihim",
+      "open": "Bukas",
+      "desc": "Sino ang maaaring tumawag sa gateway na ito. Ang mga lihim ay mga kredensyal para sa mga MCP client, hiwalay sa mga personal na token ng mga user.",
+      "secretsHint": "Dapat magpadala ang mga client ng isa sa mga lihim ng gateway. Gumagana rin ang personal token na may permiso mcpgw:use.",
+      "openWarning": "Bukas na access: sinumang makakaabot sa endpoint na ito ay maaaring tumawag sa mga inilantad na tool nang walang kredensyal. Ina-record ang mga tawag bilang anonymous. Magiging maaabot ang mga server sa iyong LAN o localhost sa pamamagitan nito.",
+      "confirmOpen": "Gagawing bukas ang gateway na ito? Sinumang makakaabot sa endpoint ay makakatawag sa mga inilantad na tool nang walang kredensyal, at ang mga tawag ay maire-record bilang anonymous.",
+      "confirmOpenButton": "Gawing bukas"
+    },
+    "gateways": {
+      "intro": "Ang gateway ay isang endpoint na may pangalan na nag-aalok ng ilang tool mula sa iyong mga konektadong server sa mga MCP client.",
+      "add": "Magdagdag ng gateway",
+      "empty": "Wala pang mga gateway. Magdagdag ng konektadong server, pagkatapos gumawa ng gateway para ialok ang mga tool nito sa mga MCP client.",
+      "exposesCount": "Mga tool: {{tools}} · Mga server: {{servers}}",
+      "noSecretsNeeded": "hindi kinakailangan",
+      "confirmDelete": "Alisin ang gateway \"{{name}}\"? Titigil agad na gumana ang mga lihim nito."
+    },
+    "sections": {
+      "general": "Pangkalahatan",
+      "access": "Pag-access",
+      "exposure": "Mga tool na inilantad",
+      "secrets": "Mga lihim",
+      "connect": "Ikonekta ang kliyente"
+    },
+    "form": {
+      "back": "Bumalik sa MCP Gateway",
+      "titleNew": "Magdagdag ng gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Ang endpoint na kinakonektahan ng mga kliyente, at ang mga tool na iniaalok nito.",
+      "idHint": "Maliit na titik, mga numero, at gitling. Hindi mababago kapag nalikha; bahagi ito ng address ng endpoint.",
+      "enabled": "Gateway naka-on",
+      "exposureDesc": "Piliin ang mga tool na iniaalok ng gateway na ito. Tanging mga tool na pinagana sa kanilang server ang maaaring piliin; kapag hindi na pinagana ng server ang isang tool, mawawala ito sa gateway.",
+      "noServers": "Wala pang nakakonektang server.",
+      "toolOff": "hindi pinagana sa server"
+    },
+    "secrets": {
+      "add": "Magdagdag ng lihim",
+      "desc": "Bawat kliyente ay magkakaroon ng sariling lihim. Ipinapakita ito isang beses, iniimbak lamang bilang hash, at maaaring bawiin nang hiwalay: ang susunod na kahilingan na gamit ito ay tatanggihan.",
+      "openNote": "Bukás ang gateway na ito: hindi kailangan ng mga lihim. Ang mga umiiral na lihim ay patuloy na kumikilala sa kanilang mga tumatawag sa talaan ng tawag.",
+      "empty": "Walang mga lihim. Kung wala nito, hindi makakatawag ang mga kliyente sa gateway na ito.",
+      "name": "Pangalan",
+      "value": "Halaga",
+      "created": "Nilikha",
+      "expires": "May bisa hanggang",
+      "lastUsed": "Huling ginamit",
+      "scope": "Saklaw at limitasyon",
+      "never": "hindi kailanman",
+      "neverUsed": "Hindi pa nagamit",
+      "expired": "Nag-expire",
+      "expiresIn": "{{days}} araw na natitira",
+      "scoped": "Limitado ({{count}})",
+      "wholeGateway": "Buong gateway",
+      "revoke": "Bawiin",
+      "confirmRevoke": "Bawiin ang lihim \"{{name}}\"? Ang mga kliyenteng gumagamit nito ay tatanggihan simula sa susunod na kahilingan.",
+      "back": "Bumalik sa gateway",
+      "newTitle": "Magdagdag ng lihim",
+      "newSubtitle": "Isang kredensyal para sa kliyente ng MCP ng gateway \"{{name}}\".",
+      "namePlaceholder": "hal. Claude Desktop ni Anna",
+      "nameHint": "Pinapangalanan ang kliyente sa talaan ng tawag. Hindi ito kailangang maging natatangi.",
+      "expiryHint": "Iwanang blangko para sa lihim na hindi kailanman mag-e-expire.",
+      "narrow": "Limitahan ang lihim na ito sa ilang tool",
+      "noTools": "Wala pang inilalantad na mga tool ang gateway.",
+      "limitsHint": "Binibilang para sa sekreto na ito lamang; umiiral din ang limitasyon ng server at ang mas mahigpit ang mananaig.",
+      "create": "Lumikha ng sekreto",
+      "shownOnce": "Kopyahin ang sekreto ngayon. Hindi na ito muling ipapakita: nakaimbak lamang ang hash, kaya kung mawala ang sekreto kailangan itong palitan.",
+      "done": "Tapos na"
+    },
+    "connect": {
+      "desc": "Ituro ang MCP client sa endpoint at ipadala ang sekreto sa Authorization header. Subukan muna ito sa halimbawang server (tingnan ang gabay).",
+      "endpoint": "Endpoint",
+      "config": "Konfigurasyon ng kliyente",
+      "configHint": "Para sa mga kliyenteng tumatanggap ng remote server na may mga header (Cursor, Claude Desktop sa pamamagitan ng mcp-remote, at iba pa).",
+      "curl": "Mabilis na pagsubok gamit ang curl",
+      "placeholder": "<iyong secret>"
+    },
+    "errors": {
+      "loadFailed": "Hindi ma-load ang mga MCP gateway.",
+      "saveFailed": "Hindi ma-save ang MCP gateway.",
+      "deleteFailed": "Hindi matanggal ang MCP gateway.",
+      "revokeFailed": "Hindi ma-revoke ang sekreto."
     }
   },
   "spendGroups": {

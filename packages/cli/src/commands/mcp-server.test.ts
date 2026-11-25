@@ -17,7 +17,7 @@ const run = (...args: string[]) => { const c = makeMcpServerCommand(); c.exitOve
 const out = () => { const l: string[] = []; vi.spyOn(console, 'log').mockImplementation((...a) => l.push(a.join(' '))); return l; };
 
 const view: McpServerView = {
-  id: 'files', label: 'Files', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'], allowPrivateNetwork: false,
+  id: 'files', label: 'Files', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'], securityProfileId: null,
   tools: { read_file: { enabled: true, scope: 'read' } }, timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
   discovered: { at: 'x', tools: [{ name: 'read_file', inputSchema: {} }, { name: 'delete_file', inputSchema: {} }] },
 };
@@ -66,5 +66,31 @@ describe('routerly mcp-server', () => {
     vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(run('add', 'x', '--url', 'https://a.b/mcp', '--header', 'novalue')).rejects.toThrow('exit');
     await expect(run('update', 'x')).rejects.toThrow('exit');
+  });
+
+  it('add --from-catalog takes URL, label, catalogId and limit from the entry, and asks for required headers', async () => {
+    const entry = { id: 'deepwiki', name: 'DeepWiki', url: 'https://mcp.deepwiki.com/mcp', headers: [], tools: { ask_wiki_question: 'read' }, description: { en: '', it: '' }, verified: { at: 'x', how: 'x', toolsSeen: ['a'] } };
+    mockApi.mockResolvedValueOnce([entry]).mockResolvedValueOnce(view);
+    out();
+    await run('add', 'wiki', '--from-catalog', 'deepwiki', '--security-profile', 'sec');
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/mcp-servers', expect.objectContaining({ id: 'wiki', label: 'DeepWiki', url: entry.url, catalogId: 'deepwiki', securityProfileId: 'sec' }));
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...entry, headers: [{ name: 'Authorization', required: true, howToGet: { en: '', it: '' } }] }]);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(run('add', 'x', '--from-catalog', 'deepwiki')).rejects.toThrow('exit');
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('tool profile sets and clears the per-tool security profile; test calls the test endpoint', async () => {
+    mockApi.mockResolvedValue(view);
+    out();
+    await run('tool', 'profile', 'files', 'read_file', 'strict');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/files', { tools: { read_file: { enabled: true, scope: 'read', securityProfileId: 'strict' } } });
+    await run('tool', 'profile', 'files', 'read_file');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-servers/files', { tools: { read_file: { enabled: true, scope: 'read' } } });
+    mockApi.mockReset(); mockApi.mockResolvedValue({ ok: true, tools: ['read_file'] });
+    await run('test', 'files');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/mcp-servers/files/test');
   });
 });

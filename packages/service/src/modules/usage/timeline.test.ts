@@ -114,6 +114,9 @@ describe('groupTimeline', () => {
     const proxy = groups.find((g) => g.events[0]!.kind === 'proxy')!;
     expect(mcp).toMatchObject({ userId: 'u1', correlated: false, cost: null, attempts: 0 });
     expect(mcp.events[0]).toMatchObject({ name: 'list_routers', cost: null });
+    const viaGateway = groupTimeline([], [act({ gatewayId: 'main', serverId: 'demo', secretName: 'Claude', security: { profileId: 'p', request: 'passed', response: 'redacted' } }), act({ gatewayId: 'main', anonymous: true })]);
+    expect(viaGateway.flatMap((g) => g.events).map((e) => [e.gatewayId, e.secretName ?? (e.anonymous ? 'anon' : '')]).sort()).toEqual([['main', 'Claude'], ['main', 'anon']]);
+    expect(viaGateway.flatMap((g) => g.events).find((e) => e.secretName)?.security).toMatchObject({ response: 'redacted' });
     expect(proxy).toMatchObject({ routerId: 'rt1', tokenId: 'tk' });
     expect(proxy.events[0]).toMatchObject({ name: 'GET /v1/models', status: 200, cost: null });
   });

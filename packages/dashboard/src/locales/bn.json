@@ -31,7 +31,8 @@
       "connectApp": "অ্যাপ সংযোগ করুন",
       "help": "সহায়তা",
       "signOut": "সাইন আউট",
-      "spendGroups": "খরচ গ্রুপ"
+      "spendGroups": "খরচ গ্রুপ",
+      "mcp": "MCP গেটওয়ে"
     },
     "banner": {
       "permissionWarning": "কিছু কনফিগারেশন ফাইলের অনুমতিসুলভ অ্যাক্সেস রয়েছে ({{files}})। স্টার্টআপ এবং অনুরোধগুলি এখনও কাজ করে। এটি সেটিংস → নিরাপত্তা থেকে ঠিক করুন, বা সুবিধাজনক সময়ে হোস্ট ফাইলসিস্টেম থেকে ঠিক করুন।",
@@ -1028,9 +1029,9 @@
         "experimentsManage": "পরীক্ষা - পরিচালনা",
         "traceCapture": "ট্রেস বিষয়বস্তু – সক্রিয় করুন এবং মুছুন",
         "traceRead": "ট্রেস বিষয়বস্তু – দেখুন",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP সার্ভার – পড়া",
+        "mcpgwManage": "MCP সার্ভার – পরিচালনা",
+        "mcpgwUse": "MCP গেটওয়ে – টুলস ব্যবহার",
         "spendGroupsRead": "খরচ গ্রুপ – পড়ুন",
         "spendGroupsManage": "খরচ গ্রুপ – পরিচালনা করুন"
       },
@@ -1428,8 +1429,7 @@
       "users": "ব্যবহারকারী",
       "roles": "ভূমিকা",
       "audit": "অডিট লগ",
-      "about": "সম্পর্কে",
-      "mcpServers": "MCP servers"
+      "about": "সম্পর্কে"
     },
     "sso": {
       "title": "সিঙ্গেল সাইন-অন (OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "গার্ডরেইল",
         "judge": "বিচারক",
         "compaction": "সংকোচন",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "সমাপ্তি",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "এই ইভেন্টে কোনো ট্রেইস আইডি নেই, তাই এটি একলা দেখানো হয় এবং অন্য কোনো অনুরোধের সাথে একত্রিত হয় না।",
       "unknownCost": "ব্যয় অজানা",
       "noRouter": "রাউটার নেই",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "গেটওয়ে",
+      "anonymous": "অজানা",
+      "byUser": "ব্যক্তিগত টোকেন",
+      "security": "সুরক্ষা: {{request}} / {{response}}",
+      "securityHint": "নিরাপত্তা প্রোফাইল {{profile}}: আর্গুমেন্ট / ফলাফল"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "কোনোটাই নেই",
+      "passed": "সঠিক",
+      "blocked": "অবরুদ্ধ"
     }
   },
   "playground": {
@@ -3540,9 +3551,9 @@
       "experimentsManage": "পরীক্ষা - পরিচালনা",
       "traceCapture": "ট্রেস সামগ্রী – সক্ষম করুন এবং মুছুন",
       "traceRead": "ট্রেস সামগ্রী – দেখুন",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP সার্ভার – পড়া",
+      "mcpgwManage": "MCP সার্ভার – পরিচালনা",
+      "mcpgwUse": "MCP গেটওয়ে – টুলস ব্যবহার",
       "spendGroupsRead": "খরচ গ্রুপ – পড়ুন",
       "spendGroupsManage": "খরচ গ্রুপ – পরিচালনা করুন"
     },
@@ -3856,7 +3867,6 @@
     "intro": {
       "what": "নির্বাচিত মডেলকে কীভাবে কল করা হবে তা ঠিক করে: চেষ্টা, সর্বোচ্চ আউটপুট টোকেন ও বিস্তৃতি, অনুরোধ অনুযায়ী।"
     },
-    "tierRange": {},
     "preview": {
       "title": "পূর্বরূপ",
       "tokens": "উদাহরণ অনুরোধের ইনপুট টোকেন",
@@ -3906,7 +3916,6 @@
     "outputThresholdUnused": "ব্যবহার করা হয় না",
     "outputThresholdsHint": "ঐচ্ছিক। এগুলো ক্লায়েন্ট যে আউটপুট টোকেন চায় (সর্বোচ্চ টোকেন) তা গণনা করে: ইনপুট ও আউটপুটের মধ্যে উচ্চতর স্তরটি জিতবে। শুধুমাত্র ইনপুট টোকেন গণনা করতে খালি রাখুন।",
     "valuesCombined": "নীতিগুলো থেকে সমন্বিত মান",
-    "hint": "রাউটার অনুমানকৃত জটিলতার ভিত্তিতে প্রতিটি অনুরোধের জন্য এফোর্ট, সর্বোচ্চ আউটপুট টোকেন এবং ভার্বোসিটি সেট করতে পারে। ডিফল্টভাবে অফ থাকে: বন্ধ থাকলে, আপস্ট্রিম কল পরিবর্তন করা হয় না।",
     "apply": {
       "title": "কি প্রয়োগ করবেন",
       "intro": "প্রতিটি কলে router কী সেট করবে তা বেছে নিন; বাকিটা অপরিবর্তিত থাকে।",
@@ -3928,7 +3937,8 @@
       "thresholds": "টোকেন সীমা",
       "output": "আউটপুট টোকেন সীমা",
       "client": "ক্লায়েন্ট ইতিমধ্যে পাঠানো মান"
-    }
+    },
+    "hint": "রাউটার অনুমানকৃত জটিলতার ভিত্তিতে প্রতিটি অনুরোধের জন্য এফোর্ট, সর্বোচ্চ আউটপুট টোকেন এবং ভার্বোসিটি সেট করতে পারে। ডিফল্টভাবে অফ থাকে: বন্ধ থাকলে, আপস্ট্রিম কল পরিবর্তন করা হয় না।"
   },
   "privacy": {
     "title": "গোপনীয়তা",
@@ -4091,29 +4101,29 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP সার্ভার যোগ করুন",
+    "empty": "এখনো কোনো MCP সার্ভার নেই। ক্লায়েন্টদের Routerly-এর মাধ্যমে এর টুলস ব্যবহারের জন্য একটি যোগ করুন।",
+    "readOnly": "এটি আপনি দেখতে পারবেন, পরিবর্তন করতে পারবেন না: এর জন্য mcpgw:manage অনুমতি লাগে।",
+    "noPermission": "আপনার MCP সার্ভার দেখার অনুমতি নেই।",
     "edit": "Edit",
     "view": "দেখুন",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "চালু করুন",
+    "disable": "বন্ধ করুন",
+    "confirmDelete": "MCP সার্ভার \"{{name}}\" সরানো হবে? ক্লায়েন্টরা এর টুলস সঙ্গে সাথেই হারাবে।",
+    "toolsOn": "{{total}}-টির মধ্যে {{on}} চালু",
+    "notDiscovered": "এখনো টুলস খুঁজে পাওয়া যায়নি",
+    "noLimit": "সীমা নেই",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "কল সীমা",
+      "security": "নিরাপত্তা প্রোফাইল"
     },
     "state": {
       "enabled": "On",
@@ -4125,37 +4135,195 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP সার্ভার লোড করা যায়নি।",
+      "saveFailed": "MCP সার্ভার সংরক্ষণ করা যায়নি।",
+      "deleteFailed": "MCP সার্ভার সরানো যায়নি।",
+      "discoverFailed": "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।"
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP সার্ভার যোগ করুন",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "ছোট হরফ, সংখ্যা এবং ড্যাশ। একবার তৈরি হলে অপরিবর্তনীয়; এটি টুলের নামের পূর্বে থাকবে।",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "সার্ভারে পাঠানো হেডারসমূহ",
+      "headersHint": "এর প্রমাণিকরণের জন্য। মানগুলো এনক্রিপ্টেড হিসেবে সংরক্ষিত হয় এবং পরে আর দেখানো হবে না; মান খালি রাখলে এটি পরিবর্তন হবে না।",
+      "headerName": "হেডারের নাম",
+      "headerValue": "হেডার মান",
+      "headerStored": "সংরক্ষিত – রাখার জন্য খালি রাখুন",
+      "addHeader": "হেডার যোগ করুন",
+      "timeout": "টাইমআউট (সেকেন্ড)",
+      "limits": "কল সীমা",
+      "enabled": "সার্ভার চালু",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "MCP সার্ভারে ফিরে যান"
+      "toolsHint": "টুলস চালু না করলে বন্ধ থাকবে। Write নির্দেশ করে টুলটি বাইরের কিছু পরিবর্তন করে: এর কলগুলি অডিট হয়।",
+      "discover": "টুলস খুঁজে নিন",
+      "discovering": "সার্ভারে অনুরোধ পাঠানো হচ্ছে…",
+      "noTools": "সার্ভার কোনো টুলস দেয় না।",
+      "toolAccess": "{{name}}-এর অ্যাক্সেস",
+      "missingUpstream": "সার্ভার আর এটি প্রদান করে না",
+      "back": "MCP সার্ভারে ফিরে যান",
+      "urlHint": "সব ধরনের ঠিকানা অনুমোদিত: LAN, localhost এবং link-local। শুধুমাত্র যারা সার্ভার পরিচালনা করেন তাঁরাই URL নির্ধারণ করেন, ক্লায়েন্ট কখনো নয়।",
+      "noHeaders": "কোনো হেডার নেই।",
+      "timeoutHint": "যদি কলটি বেশি সময় নেয় তবে তা কাটা হয় এবং একটি ত্রুটি হিসেবে লগ করা হয়।",
+      "maxResponse": "উত্তর সীমা (KB)",
+      "maxResponseHint": "সার্ভারের দীর্ঘ উত্তর প্রত্যাখ্যান করা হবে।",
+      "test": "সংযোগ পরীক্ষা",
+      "testing": "পরীক্ষা চলছে...",
+      "testOk": "সংযোগ কাজ করছে। উপলব্ধ টুল: {{count}}।"
+    },
+    "introServers": "Routerly আপনার ক্লায়েন্টদের পক্ষে যে MCP সার্ভারগুলিতে পৌঁছায়। তাদের টুলগুলো এক করে চালু করুন — পড়া বা লেখা অনুমতি হিসেবে; ক্লায়েন্টরা একটি গেটওয়ের মাধ্যমে সেগুলোতে পৌঁছায়।",
+    "fromCatalog": "ক্যাটালগ থেকে: {{name}}",
+    "noProfile": "কোনো প্রোফাইল নেই",
+    "sections": {
+      "general": "সাধারণ",
+      "headers": "হেডার",
+      "limits": "সীমা ও সময়",
+      "fixed": "স্থির মান",
+      "security": "নিরাপত্তা",
+      "tools": "টুলস"
+    },
+    "limitsDesc": "কল সীমা নির্দিষ্ট সময়সীমা বা রোলিং উইন্ডোর জন্য, কেবল সফল কলগুলো গণনা করা হয়। টাইমআউট এবং উত্তর সীমা গেটওয়েকে ধীর বা অতিরিক্ত বড় সার্ভার থেকে সুরক্ষা দেয়।",
+    "fixed": {
+      "desc": "Routerly দ্বারা নির্ধারিত, এখানে কনফিগার করা যাবে না।",
+      "maxArgs": {
+        "name": "আর্গুমেন্ট",
+        "value": "সর্বোচ্চ 100 KB, টুলের স্কিমার বিরুদ্ধে যাচাই করা হয়"
+      },
+      "inflight": {
+        "name": "সমান্তরাল কল",
+        "value": "প্রতি সার্ভারে সর্বোচ্চ 10"
+      },
+      "session": {
+        "name": "সংযোগ",
+        "value": "প্রতি কল একটি সংক্ষিপ্ত সেশন"
+      },
+      "redirects": {
+        "name": "রিডাইরেক্ট",
+        "value": "কখনো অনুসরণ করা হবে না"
+      },
+      "network": {
+        "name": "নেটওয়ার্ক",
+        "value": "সব ঠিকানা অনুমোদিত (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "একটি নিরাপত্তা প্রোফাইল (Profiles, Security) সার্ভারে পাঠানো আর্গুমেন্ট এবং সার্ভার যে টেক্সট ফেরত দেয় তা পরীক্ষা করে। নিচের কোনো টুল অন্য প্রোফাইল ব্যবহার করতে পারে।",
+      "profile": "নিরাপত্তা প্রোফাইল",
+      "none": "কোনো প্রোফাইল নেই",
+      "inherit": "সার্ভারের মতোই",
+      "toolProfile": "{{name}} এর নিরাপত্তা প্রোফাইল",
+      "missing": "এই প্রোফাইলটি আর নেই: আপনি অন্যটি না বেছে নেওয়া বা এটি ক্লিয়ার না করা পর্যন্ত কল ব্লক থাকবে।",
+      "notApplicable": "প্রযোজ্য: ইনজেকশন সনাক্তকরণ ও আর্গুমেন্টে regex নিয়ম, ফলে regex নিয়ম। MCP-তে প্রযোজ্য নয়: সেমান্টিক, টপিক ও মডারেশন পরীক্ষা (এগুলোর জন্য বিচারক মডেল দরকার), নির্দেশনার প্রম্পট ইনজেকশন (এখানে system prompt নেই) এবং PII নীতিমালা (আর্গুমেন্ট ও ফলাফল স্পষ্টভাবেই পাঠানো হয়)।",
+      "needsProfilesRead": "পরিবর্তন করতে profiles:read অনুমতি প্রয়োজন"
+    },
+    "catalog": {
+      "title": "ক্যাটালগ",
+      "subtitle": "জানা থাকা কোনো MCP সার্ভার থেকে শুরু করুন, অথবা আপনার নিজের ঠিকানা লিখুন।",
+      "desc": "একটি সার্ভার বাছুন: নাম, ঠিকানা, headers এবং সাজেস্ট করা টুলগুলো পূরণ করে দেওয়া হবে। আপনি একই এন্ট্রি একাধিকবার যোগ করতে পারবেন, উদাহরণস্বরূপ ভিন্ন কী ব্যবহার করে।",
+      "verified": "{{date}}-এ যাচাই করা হয়েছে",
+      "custom": "অন্য একটি সার্ভার",
+      "customHint": "ঠিকানাটি নিজে লিখুন।",
+      "propose": "শুধুমাত্র সেসব এন্ট্রি তালিকাভুক্ত আছে যেগুলোতে পৌঁছানো ও পরীক্ষা করা হয়েছে। অন্য কোনো এন্ট্রি প্রস্তাব করতে প্রকল্পে একটি ইস্যু খুলুন।",
+      "applySuggested": "সাজেস্ট করা টুলগুলো চালু করুন"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP গেটওয়ে",
+    "subtitle": "MCP ক্লায়েন্টদের দেওয়া Endpoints এবং সেই Endpoints-এর জন্য Routerly যে MCP সার্ভারগুলোতে পৌঁছে। রোলগুলো ঠিক করে কে এই অংশ কনফিগার করতে পারবে; প্রতিটি গেটওয়ের অ্যাক্সেস মোড নির্ধারণ করে কে তা কল করতে পারে।",
+    "tabs": {
+      "gateways": "গেটওয়ে",
+      "servers": "সংযুক্ত সার্ভার"
+    },
+    "columns": {
+      "name": "গেটওয়ে",
+      "endpoint": "এন্ডপয়েন্ট",
+      "access": "অ্যাক্সেস",
+      "state": "অবস্থা",
+      "exposes": "উন্মুক্ত করে",
+      "secrets": "সিক্রেটস"
+    },
+    "access": {
+      "secrets": "সিক্রেটস আছে",
+      "open": "খোলা",
+      "desc": "কে এই গেটওয়েকে কল করতে পারবে। সিক্রেটস হলো MCP ক্লায়েন্টদের জন্য প্রমাণপত্র, যা ব্যবহারকারীর ব্যক্তিগত টোকেন থেকে আলাদা।",
+      "secretsHint": "ক্লায়েন্টকে গেটওয়ের কোনো এক সিক্রেট পাঠাতে হবে। mcpgw:use অনুমতিসহ একটি ব্যক্তিগত টোকেনও কাজ করবে।",
+      "openWarning": "ওপেন অ্যাক্সেস: যে কেউ এই এন্ডপয়েন্টে পৌঁছাতে পারে তারা কোনো credentials ছাড়াই উন্মুক্ত টুলগুলো কল করতে পারবে। কলগুলো অ্যানোনিমাস হিসেবে রেকর্ড করা হবে। আপনার LAN বা localhost-এ থাকা সার্ভারগুলো এর মাধ্যমে পৌঁছনো যাবে।",
+      "confirmOpen": "এই গেটওয়েটিকে ওপেন করবেন? যে কেউ এন্ডপয়েন্টে পৌঁছাতে পারে সে ক্রিডেনশিয়াল ছাড়াই উন্মুক্ত টুলগুলো কল করতে পারবে, এবং কলগুলো অ্যানোনিমাস হিসেবে রেকর্ড হবে।",
+      "confirmOpenButton": "ওপেন করুন"
+    },
+    "gateways": {
+      "intro": "গেটওয়ে হলো একটি নামধারী এন্ডপয়েন্ট যা আপনার সংযুক্ত সার্ভারগুলোর কিছু টুল MCP ক্লায়েন্টদের কাছে উপস্থাপন করে।",
+      "add": "গেটওয়ে যোগ করুন",
+      "empty": "এখনও কোনো গেটওয়ে নেই। একটি সংযুক্ত সার্ভার যোগ করুন, তারপর তার টুলগুলো MCP ক্লায়েন্টদের দিতে একটি গেটওয়ে তৈরি করুন।",
+      "exposesCount": "টুলস: {{tools}} · সার্ভার: {{servers}}",
+      "noSecretsNeeded": "প্রয়োজন নেই",
+      "confirmDelete": "গেটওয়ে \"{{name}}\" সরাবেন? এর সিক্রেটগুলো তৎক্ষণাৎ কাজ করা বন্ধ করবে।"
+    },
+    "sections": {
+      "general": "সাধারণ",
+      "access": "অ্যাক্সেস",
+      "exposure": "উন্মুক্ত টুলসমূহ",
+      "secrets": "গোপন",
+      "connect": "একটি ক্লায়েন্ট সংযুক্ত করুন"
+    },
+    "form": {
+      "back": "MCP গেটওয়ে-তে ফিরে যান",
+      "titleNew": "গেটওয়ে যোগ করুন",
+      "titleEdit": "গেটওয়ে: {{name}}",
+      "subtitle": "ক্লায়েন্টরা যে এন্ডপয়েন্টে সংযুক্ত হয় এবং এটি যে টুলগুলো প্রদান করে।",
+      "idHint": "কেবল ছোট হরফ, সংখ্যা এবং ড্যাশ। তৈরি হওয়ার পর পরিবর্তন করা যাবে না; এটি এন্ডপয়েন্ট ঠিকানার অংশ।",
+      "enabled": "গেটওয়ে চালু",
+      "exposureDesc": "এই গেটওয়ে কোন টুলগুলো অফার করবে তা বেছে নিন। শুধুমাত্র সার্ভারে চালু থাকা টুলগুলোই বেছে নেওয়া যাবে; সার্ভার পরে কোনো টুল বন্ধ করলে সেটা গেটওয়ে থেকে অদৃশ্য হয়ে যাবে।",
+      "noServers": "কোনও সংযুক্ত সার্ভার নেই।",
+      "toolOff": "সার্ভারে বন্ধ"
+    },
+    "secrets": {
+      "add": "গোপন যোগ করুন",
+      "desc": "প্রতিটি ক্লায়েন্টের নিজস্ব একটি গোপন থাকে। এটি একবার প্রদর্শিত হয়, কেবল হ্যাশ হিসেবে সংরক্ষিত হয়, এবং পৃথকভাবে বাতিল করা যায়: পরবর্তী সেই গোপন দিয়ে করা অনুরোধটি প্রত্যাখ্যাত হবে।",
+      "openNote": "এই গেটওয়ে খোলা আছে: গোপন দরকার নেই। বিদ্যমান গোপনগুলো কল লগে তাদের কলকারীদের শনাক্ত করে রাখে।",
+      "empty": "কোনও গোপন নেই। এর ছাড়া ক্লায়েন্টরা এই গেটওয়ে কল করতে পারবে না।",
+      "name": "নাম",
+      "value": "মান",
+      "created": "তৈরির তারিখ",
+      "expires": "মেয়াদ শেষ",
+      "lastUsed": "সর্বশেষ ব্যবহৃত",
+      "scope": "ব্যাপ্তি ও সীমা",
+      "never": "কখনই",
+      "neverUsed": "কখনও ব্যবহার করা হয়নি",
+      "expired": "মেয়াদ উত্তীর্ণ",
+      "expiresIn": "{{days}} d বাকি",
+      "scoped": "সীমিত ({{count}})",
+      "wholeGateway": "পুরো গেটওয়ে",
+      "revoke": "বাতিল করুন",
+      "confirmRevoke": "গোপন \"{{name}}\" বাতিল করবেন? এটি ব্যবহারকারী ক্লায়েন্টদের পরবর্তী অনুরোধ থেকে প্রত্যাখ্যাত করা হবে।",
+      "back": "গেটওয়ে-এ ফিরে যান",
+      "newTitle": "গোপন যোগ করুন",
+      "newSubtitle": "গেটওয়ে \"{{name}}\"-এর একটি MCP ক্লায়েন্টের জন্য একটি পরিচয়পত্র।",
+      "namePlaceholder": "যেমন: Anna-এর Claude Desktop",
+      "nameHint": "এটি কল লগে ক্লায়েন্টকে নাম দেয়। অনন্য হওয়া বাধ্যতামূলক নয়।",
+      "expiryHint": "কখনই মেয়াদ শেষ না হওয়া গোপনের জন্য ফাঁকা রাখুন।",
+      "narrow": "এই গোপনটিকে কিছু টুলে সীমাবদ্ধ করুন",
+      "noTools": "গেটওয়ে এখনও কোনো টুল উন্মুক্ত করে না।",
+      "limitsHint": "শুধুমাত্র এই সিক্রেটের জন্য গণনা করা হবে; সার্ভারের সীমাও প্রযোজ্য এবং কঠোরতমটি প্রযোজ্য।",
+      "create": "সিক্রেট তৈরি করুন",
+      "shownOnce": "এখনই সিক্রেটটি কপি করুন। এটি আর দেখানো হবে না: কেবল একটি হ্যাশ সংরক্ষণ করা হয়, তাই হারানো সিক্রেট প্রতিস্থাপন করতে হবে।",
+      "done": "সম্পন্ন"
+    },
+    "connect": {
+      "desc": "MCP ক্লায়েন্টকে এন্ডপয়েন্টের দিকে নির্দেশ করুন এবং Authorization হেডারে সিক্রেট পাঠান। প্রথমে উদাহরণ সার্ভারের মাধ্যমে পরীক্ষা করুন (গাইড দেখুন)।",
+      "endpoint": "এন্ডপয়েন্ট",
+      "config": "ক্লায়েন্ট কনফিগারেশন",
+      "configHint": "হেডারসহ রিমোট সার্ভার নেয় এমন ক্লায়েন্টদের জন্য (Cursor, Claude Desktop through mcp-remote, এবং অন্যান্য)।",
+      "curl": "curl দিয়ে দ্রুত পরীক্ষা",
+      "placeholder": "<আপনার secret>"
+    },
+    "errors": {
+      "loadFailed": "MCP গেটওয়েগুলি লোড করা যায়নি।",
+      "saveFailed": "MCP গেটওয়ে সংরক্ষণ করা যায়নি।",
+      "deleteFailed": "MCP গেটওয়ে অপসারণ করা যায়নি।",
+      "revokeFailed": "সিক্রেট বাতিল করা যায়নি।"
     }
   },
   "spendGroups": {

@@ -30,7 +30,13 @@ export const API_ERROR_CODES = [
   'mcp_server_not_found',
   'mcp_server_exists',
   'mcp_server_unreachable',
-  'mcp_server_url_blocked',
+  'mcp_gateway_not_found',
+  'mcp_gateway_exists',
+  'mcp_gateway_secret_not_found',
+  'mcp_gateway_tool_not_on_server',
+  'mcp_gateway_open_unconfirmed',
+  'mcp_catalog_entry_not_found',
+  'router_has_no_token',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

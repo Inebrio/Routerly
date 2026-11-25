@@ -31,7 +31,8 @@
       "connectApp": "Подключить приложение",
       "help": "Справка",
       "signOut": "Выход",
-      "spendGroups": "Группы расходов"
+      "spendGroups": "Группы расходов",
+      "mcp": "MCP шлюз"
     },
     "banner": {
       "permissionWarning": "Некоторые файлы конфигурации имеют открытый доступ ({{files}}). Запуск и запросы по-прежнему работают. Исправьте это в Параметры → Безопасность или в файловой системе хоста при необходимости.",
@@ -1028,9 +1029,9 @@
         "experimentsManage": "Эксперименты – Управление",
         "traceCapture": "Содержание трасс – Включать и удалять",
         "traceRead": "Содержание трасс – Просмотр",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "Серверы MCP – Чтение",
+        "mcpgwManage": "Серверы MCP – Управление",
+        "mcpgwUse": "MCP gateway – Использование инструментов",
         "spendGroupsRead": "Группы расходов – просмотр",
         "spendGroupsManage": "Группы расходов – управление"
       },
@@ -1428,8 +1429,7 @@
       "users": "Пользователи",
       "roles": "Роли",
       "audit": "Журнал аудита",
-      "about": "О программе",
-      "mcpServers": "MCP servers"
+      "about": "О программе"
     },
     "sso": {
       "title": "Единый вход (OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "Защита",
         "judge": "Судья",
         "compaction": "Уплотнение",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "завершение",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "Это событие не содержит trace id, поэтому показывается отдельно и не объединяется с другим запросом.",
       "unknownCost": "Стоимость неизвестна",
       "noRouter": "Роутер отсутствует",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Шлюз",
+      "anonymous": "Анонимный",
+      "byUser": "Личный токен",
+      "security": "Безопасность: {{request}} / {{response}}",
+      "securityHint": "Профиль безопасности {{profile}}: аргументы / результат"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "нет",
+      "passed": "успешно",
+      "blocked": "заблокировано"
     }
   },
   "playground": {
@@ -3540,9 +3551,9 @@
       "experimentsManage": "Эксперименты – Управление",
       "traceCapture": "Содержание трассировки – Включение и удаление",
       "traceRead": "Содержание трассировки – Просмотр",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "Серверы MCP – Чтение",
+      "mcpgwManage": "Серверы MCP – Управление",
+      "mcpgwUse": "MCP gateway – Использование инструментов",
       "spendGroupsRead": "Группы расходов – просмотр",
       "spendGroupsManage": "Группы расходов – управление"
     },
@@ -3856,7 +3867,6 @@
     "intro": {
       "what": "Определяет, КАК вызывается выбранная модель: усилие, максимальное количество выходных токенов и подробность, в зависимости от запроса."
     },
-    "tierRange": {},
     "preview": {
       "title": "Предварительный просмотр",
       "tokens": "Входные токены примера запроса",
@@ -3906,7 +3916,6 @@
     "outputThresholdUnused": "Не используется",
     "outputThresholdsHint": "Необязательно. Они учитывают выходные токены, которые запрашивает клиент (максимальное количество токенов): побеждает более высокий уровень между входными и выходными. Оставьте пустыми, чтобы учитывать только входные токены.",
     "valuesCombined": "значения, объединённые из политик",
-    "hint": "Позвольте Routerly установить уровень усилий, максимальное количество выходных токенов и подробность для каждого запроса, основываясь на ожидаемой сложности. По умолчанию отключено: когда выключено, параметры upstream вызова не меняются.",
     "apply": {
       "title": "Что применить",
       "intro": "Выберите, что router задаёт при каждом вызове; остальное не затрагивается.",
@@ -3928,7 +3937,8 @@
       "thresholds": "Пороги токенов",
       "output": "Лимит выходных токенов",
       "client": "Значения, уже отправленные клиентом"
-    }
+    },
+    "hint": "Позвольте Routerly установить уровень усилий, максимальное количество выходных токенов и подробность для каждого запроса, основываясь на ожидаемой сложности. По умолчанию отключено: когда выключено, параметры upstream вызова не меняются."
   },
   "privacy": {
     "title": "Конфиденциальность",
@@ -4091,29 +4101,29 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Добавить сервер MCP",
+    "empty": "Серверы MCP ещё не добавлены. Добавьте один, чтобы клиенты могли использовать его инструменты через Routerly.",
+    "readOnly": "Можно только просматривать: нужны права mcpgw:manage.",
+    "noPermission": "У вас нет прав на просмотр серверов MCP.",
     "edit": "Edit",
     "view": "Просмотр",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Включить",
+    "disable": "Выключить",
+    "confirmDelete": "Удалить сервер MCP \"{{name}}\"? Клиенты сразу потеряют доступ к его инструментам.",
+    "toolsOn": "Включено {{on}} из {{total}}",
+    "notDiscovered": "Инструменты ещё не обнаружены",
+    "noLimit": "Без лимита",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Лимит вызовов",
+      "security": "Профиль безопасности"
     },
     "state": {
       "enabled": "On",
@@ -4125,37 +4135,195 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Не удалось загрузить серверы MCP.",
+      "saveFailed": "Не удалось сохранить сервер MCP.",
+      "deleteFailed": "Не удалось удалить сервер MCP.",
+      "discoverFailed": "Сервер недоступен."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Добавить сервер MCP",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Строчные буквы, цифры и дефисы. После создания не меняется; добавляется как префикс к именам инструментов.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Заголовки для сервера",
+      "headersHint": "Для его аутентификации. Значения хранятся зашифрованно и больше не показываются; оставьте значение пустым, чтобы сохранить текущее.",
+      "headerName": "Имя заголовка",
+      "headerValue": "Значение заголовка",
+      "headerStored": "Сохранено – оставьте пустым, чтобы не изменять",
+      "addHeader": "Добавить заголовок",
+      "timeout": "Таймаут (секунды)",
+      "limits": "Лимит вызовов",
+      "enabled": "Сервер включён",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Назад к серверам MCP"
+      "toolsHint": "Инструменты отключены, пока вы не включите их. Write отмечает инструмент, изменяющий данные: такие вызовы контролируются.",
+      "discover": "Обнаружить инструменты",
+      "discovering": "Запрос к серверу...",
+      "noTools": "Сервер не предоставляет инструменты.",
+      "toolAccess": "Доступ к {{name}}",
+      "missingUpstream": "больше не доступен на сервере",
+      "back": "Назад к серверам MCP",
+      "urlHint": "Разрешены все адреса: LAN, localhost и link-local. URL устанавливает только тот, кто управляет сервером, клиент никогда не указывает адрес.",
+      "noHeaders": "Заголовков нет.",
+      "timeoutHint": "Вызов, который занимает больше времени, прерывается и логируется как ошибка.",
+      "maxResponse": "Ограничение ответа (КБ)",
+      "maxResponseHint": "Более длинный ответ от сервера отклоняется.",
+      "test": "Проверить подключение",
+      "testing": "Проверка...",
+      "testOk": "Подключение работает. Доступные инструменты: {{count}}."
+    },
+    "introServers": "Серверы MCP, к которым Routerly обращается от имени ваших клиентов. Включайте их инструменты по одному с правами чтения или записи; клиенты обращаются к ним через шлюз.",
+    "fromCatalog": "Из каталога: {{name}}",
+    "noProfile": "Без профиля",
+    "sections": {
+      "general": "Общие",
+      "headers": "Заголовки",
+      "limits": "Ограничения и тайминги",
+      "fixed": "Фиксированные значения",
+      "security": "Безопасность",
+      "tools": "Инструменты"
+    },
+    "limitsDesc": "Ограничение вызовов за период или скользящее окно, считается по успешным вызовам. Таймаут и ограничение размера ответа защищают шлюз от медленных или слишком больших серверов.",
+    "fixed": {
+      "desc": "Установлено Routerly, не настраивается здесь.",
+      "maxArgs": {
+        "name": "Аргументы",
+        "value": "Не более 100 КБ, проверяется по схеме инструмента"
+      },
+      "inflight": {
+        "name": "Одновременные вызовы",
+        "value": "Не более 10 на сервер"
+      },
+      "session": {
+        "name": "Соединение",
+        "value": "Одна короткая сессия на вызов"
+      },
+      "redirects": {
+        "name": "Перенаправления",
+        "value": "Никогда не выполняются"
+      },
+      "network": {
+        "name": "Сеть",
+        "value": "Разрешены все адреса (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Профиль безопасности (Профили, Безопасность) проверяет аргументы, отправляемые на сервер, и возвращаемый им текст. Инструмент ниже может использовать другой профиль.",
+      "profile": "Профиль безопасности",
+      "none": "Без профиля",
+      "inherit": "Как у сервера",
+      "toolProfile": "Профиль безопасности {{name}}",
+      "missing": "Этот профиль больше не существует: вызовы блокируются, пока вы не выберете другой или не очистите его.",
+      "notApplicable": "Применяется: обнаружение инъекций и правила на основе регулярных выражений для аргументов, правила на основе регулярных выражений для результата. Не применяется к MCP: семантические, тематические и модерационные проверки (требуется модель-судья), инъекции инструкций (нет системного prompt) и политики PII (аргументы и результаты передаются в открытом виде).",
+      "needsProfilesRead": "требует разрешения profiles:read для изменения"
+    },
+    "catalog": {
+      "title": "Каталог",
+      "subtitle": "Начните с известного сервера MCP или укажите свой.",
+      "desc": "Выберите сервер: имя, адрес, заголовки и предлагаемые инструменты будут заполнены. Вы можете добавить одну и ту же запись несколько раз, например с разными ключами.",
+      "verified": "Проверено {{date}}",
+      "custom": "Другой сервер",
+      "customHint": "Введите адрес вручную.",
+      "propose": "В списке только те записи, до которых удалось добраться и протестировать. Чтобы предложить другую, откройте issue в проекте.",
+      "applySuggested": "Включить предлагаемые инструменты"
+    }
+  },
+  "mcpGateway": {
+    "title": "Шлюз MCP",
+    "subtitle": "Конечные точки, предлагаемые клиентам MCP, и MCP-сервера, до которых Routerly добирается. Роли определяют, кто может настраивать эту область; режим доступа каждого шлюза определяет, кто может вызывать его.",
+    "tabs": {
+      "gateways": "Шлюзы",
+      "servers": "Подключённые серверы"
+    },
+    "columns": {
+      "name": "Шлюз",
+      "endpoint": "Конечная точка",
+      "access": "Доступ",
+      "state": "Состояние",
+      "exposes": "Предоставляет",
+      "secrets": "Секреты"
+    },
+    "access": {
+      "secrets": "С секретами",
+      "open": "Открытый",
+      "desc": "Кто может вызывать этот шлюз. Секреты — это учётные данные для клиентов MCP, отдельные от персональных токенов пользователей.",
+      "secretsHint": "Клиенты должны отправить один из секретов шлюза. Также работает персональный токен с разрешением mcpgw:use.",
+      "openWarning": "Открытый доступ: любой, кто может достичь этой конечной точки, может вызывать выставленные инструменты без учётных данных. Вызовы записываются как анонимные. Сервера в вашей LAN или на localhost станут досягаемы через него.",
+      "confirmOpen": "Сделать этот шлюз открытым? Любой, кто может достичь конечной точки, сможет вызывать выставленные инструменты без учётных данных, а вызовы будут записываться как анонимные.",
+      "confirmOpenButton": "Сделать открытым"
+    },
+    "gateways": {
+      "intro": "Шлюз — это именованная конечная точка, которая предлагает некоторые инструменты ваших подключённых серверов клиентам MCP.",
+      "add": "Добавить шлюз",
+      "empty": "Пока нет шлюзов. Добавьте подключённый сервер, затем создайте шлюз, чтобы предложить его инструменты клиентам MCP.",
+      "exposesCount": "Инструменты: {{tools}} · Серверы: {{servers}}",
+      "noSecretsNeeded": "не требуется",
+      "confirmDelete": "Удалить шлюз \"{{name}}\"? Его секреты перестанут работать немедленно."
+    },
+    "sections": {
+      "general": "Общие",
+      "access": "Доступ",
+      "exposure": "Доступные инструменты",
+      "secrets": "Секреты",
+      "connect": "Подключить клиента"
+    },
+    "form": {
+      "back": "Назад к шлюзу MCP",
+      "titleNew": "Добавить шлюз",
+      "titleEdit": "Шлюз: {{name}}",
+      "subtitle": "Точка подключения для клиентов и набор предлагаемых инструментов.",
+      "idHint": "Строчные буквы, цифры и дефисы. Фиксируется при создании; является частью адреса конечной точки.",
+      "enabled": "Шлюз включен",
+      "exposureDesc": "Выберите инструменты, которые будет предлагать этот шлюз. Можно выбирать только те инструменты, которые включены на сервере; если сервер потом отключит инструмент, он исчезнет из шлюза.",
+      "noServers": "Пока нет подключённых серверов.",
+      "toolOff": "отключён на сервере"
+    },
+    "secrets": {
+      "add": "Добавить секрет",
+      "desc": "Каждому клиенту даётся свой секрет. Он показывается один раз, хранится только в виде хэша и может быть отозван отдельно: следующий запрос с ним будет отклонён.",
+      "openNote": "Этот шлюз открыт: секреты не требуются. Существующие секреты по-прежнему идентифицируют их владельцев в журнале вызовов.",
+      "empty": "Секретов нет. Без секрета клиенты не смогут обращаться к этому шлюзу.",
+      "name": "Имя",
+      "value": "Значение",
+      "created": "Создано",
+      "expires": "Истекает",
+      "lastUsed": "Последнее использование",
+      "scope": "Область и лимиты",
+      "never": "никогда",
+      "neverUsed": "никогда не использовался",
+      "expired": "Истёк",
+      "expiresIn": "{{days}} дн. осталось",
+      "scoped": "Ограничено ({{count}})",
+      "wholeGateway": "Весь шлюз",
+      "revoke": "Отозвать",
+      "confirmRevoke": "Отозвать секрет \"{{name}}\"? Последующие запросы клиентов, использующих его, будут отклонены.",
+      "back": "Назад к шлюзу",
+      "newTitle": "Добавить секрет",
+      "newSubtitle": "Учетные данные для MCP-клиента шлюза \"{{name}}\".",
+      "namePlaceholder": "напр., Claude Desktop Анны",
+      "nameHint": "Отображаемое в журнале вызовов имя клиента. Не обязательно уникально.",
+      "expiryHint": "Оставьте пустым для секрета без срока действия.",
+      "narrow": "Ограничить этот секрет некоторыми инструментами",
+      "noTools": "Шлюз пока не предоставляет никаких инструментов.",
+      "limitsHint": "Учитывается только для этого секрета; также применяется лимит сервера — действует более строгий.",
+      "create": "Создать секрет",
+      "shownOnce": "Скопируйте секрет сейчас. Он не будет показан снова: хранится только хэш, поэтому утерянный секрет нужно заменить.",
+      "done": "Готово"
+    },
+    "connect": {
+      "desc": "Укажите клиенту MCP конечную точку и отправьте секрет в заголовке Authorization. Сначала попробуйте с примерным сервером (см. руководство).",
+      "endpoint": "Конечная точка",
+      "config": "Конфигурация клиента",
+      "configHint": "Для клиентов, которые принимают удалённый сервер с заголовками (Cursor, Claude Desktop через mcp-remote и другие).",
+      "curl": "Быстрая проверка с curl",
+      "placeholder": "<ваш секрет>"
+    },
+    "errors": {
+      "loadFailed": "Не удалось загрузить шлюзы MCP.",
+      "saveFailed": "Не удалось сохранить шлюз MCP.",
+      "deleteFailed": "Не удалось удалить шлюз MCP.",
+      "revokeFailed": "Не удалось отозвать секрет."
     }
   },
   "spendGroups": {

@@ -31,7 +31,8 @@
       "connectApp": "Připojit aplikaci",
       "help": "Nápověda",
       "signOut": "Odhlásit se",
-      "spendGroups": "Výdajové skupiny"
+      "spendGroups": "Výdajové skupiny",
+      "mcp": "MCP brána"
     },
     "banner": {
       "permissionWarning": "Některé konfigurační soubory mají volný přístup ({{files}}). Spuštění a požadavky stále fungují. Opravte to v Nastavení → Zabezpečení, nebo v hostitelském filesystému, když je to vhodné.",
@@ -1028,9 +1029,9 @@
         "experimentsManage": "Experimenty – Správa",
         "traceCapture": "Obsah trace – Povolit a mazat",
         "traceRead": "Obsah trace – Zobrazit",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP servery – číst",
+        "mcpgwManage": "MCP servery – spravovat",
+        "mcpgwUse": "MCP gateway – používat nástroje",
         "spendGroupsRead": "Výdajové skupiny – Čtení",
         "spendGroupsManage": "Výdajové skupiny – Správa"
       },
@@ -1428,8 +1429,7 @@
       "users": "Uživatelé",
       "roles": "Role",
       "audit": "Audit log",
-      "about": "O aplikaci",
-      "mcpServers": "MCP servers"
+      "about": "O aplikaci"
     },
     "sso": {
       "title": "Jednotné přihlášení (OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "Ochranný mechanismus",
         "judge": "Hodnotitel",
         "compaction": "Kompakce",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "dokončení",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "Tato událost nemá žádné ID sledování, takže je zobrazena samostatně a nikdy se neslučuje s jiným požadavkem.",
       "unknownCost": "Cena neznámá",
       "noRouter": "Žádný router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Brána",
+      "anonymous": "Anonymní",
+      "byUser": "Osobní token",
+      "security": "Bezpečnost: {{request}} / {{response}}",
+      "securityHint": "Bezpečnostní profil {{profile}}: argumenty / výsledek"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "žádné",
+      "passed": "ok",
+      "blocked": "zablokováno"
     }
   },
   "playground": {
@@ -3540,9 +3551,9 @@
       "experimentsManage": "Experimenty – Správa",
       "traceCapture": "Obsah trasování – povolit a smazat",
       "traceRead": "Obsah trasování – zobrazení",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP servery – číst",
+      "mcpgwManage": "MCP servery – spravovat",
+      "mcpgwUse": "MCP gateway – používat nástroje",
       "spendGroupsRead": "Výdajové skupiny – Čtení",
       "spendGroupsManage": "Výdajové skupiny – Správa"
     },
@@ -3856,7 +3867,6 @@
     "intro": {
       "what": "Určuje, JAK se zvolený model volá: úsilí, maximální počet výstupních tokenů a podrobnost, podle požadavku."
     },
-    "tierRange": {},
     "preview": {
       "title": "Náhled",
       "tokens": "Vstupní tokeny ukázkového požadavku",
@@ -3906,7 +3916,6 @@
     "outputThresholdUnused": "Nepoužito",
     "outputThresholdsHint": "Volitelné. Počítají výstupní tokeny, o které klient žádá (maximální počet tokenů): vybere se vyšší z úrovní podle vstupu a výstupu. Nechte prázdné, pokud chcete počítat pouze vstupní tokeny.",
     "valuesCombined": "hodnoty sloučené z politik",
-    "hint": "Nechte Router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
     "apply": {
       "title": "Co aplikovat",
       "intro": "Vyberte, co router nastaví při každém volání; zbytek zůstane beze změny.",
@@ -3928,7 +3937,8 @@
       "thresholds": "Prahy tokenů",
       "output": "Limit výstupních tokenů",
       "client": "Hodnoty již odeslané klientem"
-    }
+    },
+    "hint": "Nechte Router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění."
   },
   "privacy": {
     "title": "Ochrana soukromí",
@@ -4091,29 +4101,29 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Přidat MCP server",
+    "empty": "Zatím žádné MCP servery. Přidejte jeden, aby mohli klienti používat jeho nástroje přes Routerly.",
+    "readOnly": "Můžete toto zobrazit, ale neměnit: vyžaduje oprávnění mcpgw:manage.",
+    "noPermission": "Nemáte oprávnění zobrazit MCP servery.",
     "edit": "Edit",
     "view": "Zobrazit",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Zapnout",
+    "disable": "Vypnout",
+    "confirmDelete": "Odebrat MCP server „{{name}}“? Klienti okamžitě ztratí jeho nástroje.",
+    "toolsOn": "{{on}} z {{total}} zapnuto",
+    "notDiscovered": "Nástroje dosud nevyhledány",
+    "noLimit": "Bez limitu",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Limit volání",
+      "security": "Bezpečnostní profil"
     },
     "state": {
       "enabled": "On",
@@ -4125,37 +4135,195 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Nepodařilo se načíst MCP servery.",
+      "saveFailed": "Nepodařilo se uložit MCP server.",
+      "deleteFailed": "Nepodařilo se odebrat MCP server.",
+      "discoverFailed": "Server nebyl dostupný."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Přidat MCP server",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Malá písmena, číslice a pomlčky. Po vytvoření již nelze měnit; prefixuje názvy nástrojů.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Hlavičky zasílané serveru",
+      "headersHint": "Pro jeho autentizaci. Hodnoty jsou uloženy šifrovaně a znovu se nezobrazí; ponechte hodnotu prázdnou pro zachování.",
+      "headerName": "Název hlavičky",
+      "headerValue": "Hodnota hlavičky",
+      "headerStored": "Uloženo – nechte prázdné pro ponechání",
+      "addHeader": "Přidat hlavičku",
+      "timeout": "Časový limit (sekundy)",
+      "limits": "Limit volání",
+      "enabled": "Server zapnutý",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Zpět na servery MCP"
+      "toolsHint": "Nástroje jsou vypnuté, dokud je nezapnete. Write označuje nástroj, který mění něco jinde: jeho volání se auditují.",
+      "discover": "Najít nástroje",
+      "discovering": "Dotaz na server…",
+      "noTools": "Server nenabízí žádné nástroje.",
+      "toolAccess": "Přístup k {{name}}",
+      "missingUpstream": "již není nabízeno serverem",
+      "back": "Zpět na servery MCP",
+      "urlHint": "Každá adresa je povolena: LAN, localhost i link-local. URL nastavuje pouze správce serveru, nikdy klient.",
+      "noHeaders": "Žádné hlavičky.",
+      "timeoutHint": "Volání, které trvá déle, je ukončeno a zaznamenáno jako chyba.",
+      "maxResponse": "Limit odpovědi (KB)",
+      "maxResponseHint": "Delší odpověď od serveru je odmítnuta.",
+      "test": "Otestovat připojení",
+      "testing": "Testování...",
+      "testOk": "Připojení funguje. Nabízené nástroje: {{count}}."
+    },
+    "introServers": "MCP servery, na které Routerly přistupuje jménem vašich klientů. Zapínejte jejich nástroje jednotlivě jako čtení nebo zápis; klienti k nim přistupují přes bránu.",
+    "fromCatalog": "Z katalogu: {{name}}",
+    "noProfile": "Bez profilu",
+    "sections": {
+      "general": "Obecné",
+      "headers": "Hlavičky",
+      "limits": "Limity a časování",
+      "fixed": "Pevné hodnoty",
+      "security": "Bezpečnost",
+      "tools": "Nástroje"
+    },
+    "limitsDesc": "Limit volání za období nebo pohyblivé okno, počítáno u úspěšných volání. Časový limit a limit odpovědi chrání bránu před pomalými nebo příliš velkými servery.",
+    "fixed": {
+      "desc": "Nastaveno Routerly, zde nelze upravovat.",
+      "maxArgs": {
+        "name": "Argumenty",
+        "value": "Maximálně 100 KB, kontrolováno vůči schématu nástroje"
+      },
+      "inflight": {
+        "name": "Souběžná volání",
+        "value": "Maximálně 10 na server"
+      },
+      "session": {
+        "name": "Připojení",
+        "value": "Jedna krátká relace na volání"
+      },
+      "redirects": {
+        "name": "Přesměrování",
+        "value": "Nikdy nejsou následována"
+      },
+      "network": {
+        "name": "Síť",
+        "value": "Všechny adresy povoleny (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Bezpečnostní profil (Profily, Bezpečnost) kontroluje argumenty posílané serveru a text, který vrací. Nástroj níže může používat jiný profil.",
+      "profile": "Bezpečnostní profil",
+      "none": "Žádný profil",
+      "inherit": "Stejné jako server",
+      "toolProfile": "Bezpečnostní profil {{name}}",
+      "missing": "Tento profil již neexistuje: volání jsou blokována, dokud nevyberete jiný nebo jej neodstraníte.",
+      "notApplicable": "Platí: detekce injekcí a regex pravidla pro argumenty, regex pravidla pro výsledek. Nepoužije se pro MCP: sémantické, tematické a moderační kontroly (vyžadují hodnotící model), prompt injection instrukcí (není system prompt) a zásady PII (argumenty a výsledky procházejí v čitelné podobě).",
+      "needsProfilesRead": "pro změnu vyžaduje oprávnění profiles:read"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Začněte s známým MCP serverem, nebo zadejte vlastní.",
+      "desc": "Vyberte server: název, adresa, hlavičky a navržené nástroje budou vyplněny. Stejný záznam můžete přidat několikrát, například s různými klíči.",
+      "verified": "Ověřeno dne {{date}}",
+      "custom": "Jiný server",
+      "customHint": "Zadejte adresu ručně.",
+      "propose": "Jsou uvedeny pouze položky, na které se dalo dosáhnout a které byly otestovány. Chcete-li navrhnout jinou, otevřete issue na projektu.",
+      "applySuggested": "Zapnout navržené nástroje"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP brána",
+    "subtitle": "Koncové body nabízené klientům MCP a MCP servery, ke kterým se Routerly připojuje. Role rozhodují, kdo může tuto oblast konfigurovat; režim přístupu každé brány určuje, kdo ji může volat.",
+    "tabs": {
+      "gateways": "Brány",
+      "servers": "Připojené servery"
+    },
+    "columns": {
+      "name": "Brána",
+      "endpoint": "Koncový bod",
+      "access": "Přístup",
+      "state": "Stav",
+      "exposes": "Zpřístupňuje",
+      "secrets": "Tajné klíče"
+    },
+    "access": {
+      "secrets": "S tajnými klíči",
+      "open": "Otevřené",
+      "desc": "Kdo smí volat tuto bránu. Tajné klíče jsou přihlašovací údaje pro klienty MCP, oddělené od osobních tokenů uživatelů.",
+      "secretsHint": "Klienti musí poslat jeden z tajných klíčů brány. Osobní token s oprávněním mcpgw:use také funguje.",
+      "openWarning": "Otevřený přístup: kdokoli, kdo dosáhne tohoto koncového bodu, může volat zpřístupněné nástroje bez přihlašovacích údajů. Volání jsou zaznamenána jako anonymní. Servery ve vaší LAN nebo localhost se tímto stanou dostupnými.",
+      "confirmOpen": "Otevřít tuto bránu? Kdokoli, kdo dosáhne koncového bodu, bude moci volat zpřístupněné nástroje bez přihlašovacích údajů a volání budou zaznamenána jako anonymní.",
+      "confirmOpenButton": "Otevřít"
+    },
+    "gateways": {
+      "intro": "Brána je pojmenovaný koncový bod, který nabízí některé nástroje vašich připojených serverů klientům MCP.",
+      "add": "Přidat bránu",
+      "empty": "Zatím žádné brány. Přidejte připojený server a poté vytvořte bránu, která nabídne jeho nástroje klientům MCP.",
+      "exposesCount": "Nástroje: {{tools}} · Servery: {{servers}}",
+      "noSecretsNeeded": "není potřeba",
+      "confirmDelete": "Odstranit bránu \"{{name}}\"? Její tajné klíče přestanou okamžitě fungovat."
+    },
+    "sections": {
+      "general": "Obecné",
+      "access": "Přístup",
+      "exposure": "Zpřístupněné nástroje",
+      "secrets": "Tajné klíče",
+      "connect": "Připojit klienta"
+    },
+    "form": {
+      "back": "Zpět na MCP bránu",
+      "titleNew": "Přidat bránu",
+      "titleEdit": "Brána: {{name}}",
+      "subtitle": "Koncový bod, ke kterému se klienti připojují, a nástroje, které nabízí.",
+      "idHint": "Malá písmena, číslice a pomlčky. Po vytvoření nelze změnit; je součástí adresy koncového bodu.",
+      "enabled": "Brána zapnuta",
+      "exposureDesc": "Vyberte nástroje, které tato brána nabízí. Lze vybrat pouze nástroje, které mají na svém serveru zapnuto; nástroj, který server později vypne, z brány zmizí.",
+      "noServers": "Zatím žádné připojené servery.",
+      "toolOff": "na serveru vypnuto"
+    },
+    "secrets": {
+      "add": "Přidat tajný klíč",
+      "desc": "Každý klient dostane svůj vlastní tajný klíč. Zobrazí se jednou, je uložen jen jako hash a lze jej individuálně zneplatnit: příští požadavek s ním bude odmítnut.",
+      "openNote": "Tato brána je otevřená: tajné klíče nejsou potřeba. Stávající klíče však stále identifikují volající v záznamu volání.",
+      "empty": "Žádné tajné klíče. Bez tajného klíče klienti nemohou používat tuto bránu.",
+      "name": "Název",
+      "value": "Hodnota",
+      "created": "Vytvořeno",
+      "expires": "Vyprší",
+      "lastUsed": "Naposledy použito",
+      "scope": "Rozsah a limit",
+      "never": "nikdy",
+      "neverUsed": "nikdy nepoužito",
+      "expired": "Vypršelo",
+      "expiresIn": "{{days}} d zbývá",
+      "scoped": "Omezeno ({{count}})",
+      "wholeGateway": "Celá brána",
+      "revoke": "Zneplatnit",
+      "confirmRevoke": "Zneplatnit tajný klíč \"{{name}}\"? Klientům, kteří jej používají, bude následující požadavek odmítnut.",
+      "back": "Zpět na bránu",
+      "newTitle": "Přidat tajný klíč",
+      "newSubtitle": "Pověření pro MCP klienta brány \"{{name}}\".",
+      "namePlaceholder": "např. Claude Desktop Anny",
+      "nameHint": "Pojmenuje klienta v záznamu volání. Nemusí být jedinečné.",
+      "expiryHint": "Nechte prázdné pro tajný klíč, který nikdy nevyprší.",
+      "narrow": "Omezit tento tajný klíč na některé nástroje",
+      "noTools": "Brána zatím nezpřístupňuje žádné nástroje.",
+      "limitsHint": "Počítáno pouze pro tento tajný klíč; limit serveru také platí a rozhoduje ten přísnější.",
+      "create": "Vytvořit tajný klíč",
+      "shownOnce": "Zkopírujte tajný klíč nyní. Nebude zobrazen znovu: ukládá se pouze jeho hash, takže ztracený tajný klíč musí být nahrazen.",
+      "done": "Hotovo"
+    },
+    "connect": {
+      "desc": "Nasměrujte MCP klienta na koncový bod a pošlete tajný klíč v hlavičce Authorization. Nejprve to vyzkoušejte s ukázkovým serverem (viz průvodce).",
+      "endpoint": "Koncový bod",
+      "config": "Konfigurace klienta",
+      "configHint": "Pro klienty, které přijímají vzdálený server s hlavičkami (Cursor, Claude Desktop through mcp-remote, a další).",
+      "curl": "Rychlý test pomocí curl",
+      "placeholder": "<váš secret>"
+    },
+    "errors": {
+      "loadFailed": "Nepodařilo se načíst MCP brány.",
+      "saveFailed": "Nepodařilo se uložit MCP bránu.",
+      "deleteFailed": "Nepodařilo se odstranit MCP bránu.",
+      "revokeFailed": "Nepodařilo se zneplatnit tajný klíč."
     }
   },
   "spendGroups": {

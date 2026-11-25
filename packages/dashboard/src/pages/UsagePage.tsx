@@ -46,7 +46,7 @@ function fmtCost(n: number): string {
 }
 
 /** Who made the call: the client, or Routerly on its own behalf (routing, guardrail, experiment judge, compaction, rewrite). */
-function callerFilterLabel(t: TFunction, key: 'all' | CallType): string {
+function callerFilterLabel(t: TFunction, key: 'all' | 'mcp' | CallType): string {
   return t(`usage.page.caller.${key}`);
 }
 /** The window the page opens on, taken from the presets so label and dates agree. */
@@ -72,7 +72,9 @@ export function UsagePage() {
   const [routerIds, setRouterIds]     = useFilterState<string[]>({ key: 'usage-filters-routerIds', defaultValue: [] });
   const [modelIds, setModelIds]         = useFilterState<string[]>({ key: 'usage-filters-modelIds', defaultValue: [] });
   const [tokenIds, setTokenIds]         = useFilterState<string[]>({ key: 'usage-filters-tokenIds', defaultValue: [] });
-  const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | CallType>({ key: 'usage-filters-callType', defaultValue: 'all' });
+  const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | 'mcp' | CallType>({ key: 'usage-filters-callType', defaultValue: 'all' });
+  // MCP calls are activity, not model calls: the usage statistics never see them, so that filter only narrows the Calls list.
+  const apiCallType = callTypeFilter === 'mcp' ? 'all' : callTypeFilter;
   const [requestTypeFilter, setRequestTypeFilter] = useFilterState<'all' | RequestType>({ key: 'usage-filters-requestType', defaultValue: 'all' });
   const [outcomeFilter, setOutcomeFilter]   = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: 'usage-filters-outcome', defaultValue: 'all' });
   const [sessionId, setSessionId]     = useFilterState<string>({ key: 'usage-filters-sessionId', defaultValue: '' });
@@ -157,7 +159,7 @@ export function UsagePage() {
       routerIds,
       modelIds,
       tokenIds,
-      callType: callTypeFilter,
+      callType: apiCallType,
       requestType: requestTypeFilter,
       outcome: outcomeFilter,
       sessionId: sessionId.trim(),
@@ -211,7 +213,7 @@ export function UsagePage() {
       routerIds,
       modelIds,
       tokenIds,
-      callType: callTypeFilter,
+      callType: apiCallType,
       requestType: requestTypeFilter,
       outcome: outcomeFilter,
       sessionId: sessionId.trim(),
@@ -488,15 +490,15 @@ export function UsagePage() {
             )}
 
 {<>
-            {(callerOptions.length > 1 || callTypeFilter !== 'all') && (
+            {(callerOptions.length > 1 || callTypeFilter !== 'all' || can('mcpgw:read')) && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <FilterLabel>{t('usage.page.filters.caller')}</FilterLabel>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                  {(['all', ...callerOptions] as const).map(f => (
+                  {(['all', ...callerOptions, ...(can('mcpgw:read') || callTypeFilter === 'mcp' ? ['mcp' as const] : [])] as const).map(f => (
                     <button key={f} className={`btn btn-sm ${callTypeFilter === f ? 'btn-primary' : 'btn-secondary'}`}
                       onClick={() => setCallTypeFilter(f)}>
                       {callerFilterLabel(t, f)}
-                      {f !== 'all' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{stats?.byCallType?.[f] ?? 0}</span>}
+                      {f !== 'all' && f !== 'mcp' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{stats?.byCallType?.[f] ?? 0}</span>}
                     </button>
                   ))}
                 </div>

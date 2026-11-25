@@ -46,6 +46,11 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
     durationMs: a.durationMs,
     cost: null,
     ...(a.status !== undefined ? { status: a.status } : {}),
+    ...(a.gatewayId !== undefined ? { gatewayId: a.gatewayId } : {}),
+    ...(a.serverId !== undefined ? { serverId: a.serverId } : {}),
+    ...(a.secretName !== undefined ? { secretName: a.secretName } : {}),
+    ...(a.anonymous ? { anonymous: true } : {}),
+    ...(a.security ? { security: a.security } : {}),
     ...(a.errorMessage !== undefined ? { errorMessage: a.errorMessage } : {}),
   };
 }

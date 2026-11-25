@@ -186,8 +186,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Usage deep link — `?router=<id>` opens one router; a group cannot open Usage on all its routers. Status: open.
 
 ## Added by ROUT-588 (MCP gateway, 20/11/2026)
-- MCP gateway limits are per server only; a limit per token (as models have) is not built. Good looks like: `limits` on the token's gateway scope, same `snapshotLimits`. Status: open.
-- MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket (DNS rebind between check and connect is not covered); `ponytail:` note in `modules/mcp/gateway/ssrf.ts`. Good looks like: a custom agent/`lookup` that refuses non-public addresses at connect. Status: open.
+- MCP gateway limits are per server only; a limit per token (as models have) is not built. Status: fixed in ROUT-588 v2: limits per server and per gateway secret (`McpGatewaySecret.limits`), same `snapshotLimits`, the tighter wins.
+- MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket. Status: closed by decision in ROUT-588 v2: the owner allows every address (LAN, localhost, link-local, 25/11), so there is no address guard to pin; redirects stay refused.
 - MCP gateway calls limit reads the whole activity file per call and counts successes after the fact: a burst can overshoot by the in-flight calls. Good looks like: an indexed counter or a reservation. Status: open.
 - Dashboard permission labels exist twice (`utils/permissionLabels.ts` and `PERM_KEYS` in `notificationChannelFields.tsx`, two locale blocks); ROUT-588 had to add `mcpgw:*` in both. Good looks like: one source. Status: open.
 - i18n — the `mcpServers.*`, `settings.tabs.mcpServers`, `*.perms.mcpgw*` and `common.limitRows.fmt.*` keys of ROUT-588 were translated only in `en` and `it`. Status: resolved 22/11/2026 (ROUT-588, `scripts/i18n-translate.mjs` on those keys only; `timeline.summary.*` no longer exists).
@@ -217,6 +217,16 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-542 (Claude Code guide re-run on the 0.6.1 build, 22/11/2026)
 - Token limits — a limit set on a router token measures the spend of the model on the whole router, not only the calls of that token: `getLimitUsageSnapshot` (`modules/budget/budget.ts`) filters usage records by model, outcome and router, never by token. `docs/concepts/budgets-and-limits.md` says "a token limit counts that token's calls". Evidence: a second token without calls was excluded from haiku at `current: 0.066066` (spend of the first token), `/opt/routerly/evidence/ROUT-542/061/17-trace-token-limit-router-wide.log`. The guide documents the real behaviour and advises one router per developer; fix the code (usage records carry the token) or the docs.
 - CLI report — `routerly report calls` does not list blocked requests while the dashboard Usage page does (status BLOCKED): the two surfaces disagree on what a call is.
+
+## Added by ROUT-589 (Playground router selector, 22/11/2026)
+- i18n — `locales/ta.json` (Tamil) contains Hindi (Devanagari) text in many keys, e.g. `playground.token.unknownToken` = "अज्ञात टोकन"; about 7,500 Devanagari characters in the file. Good looks like: Tamil script throughout. Where: `packages/dashboard/src/locales/ta.json`. Status: open.
+- Playground toolbar — the token inputs and match badges in `TestPage.tsx` still use inline layout styles and literal colours (`#10b981`, `#f59e0b`); only the router select moved to the shared `.form-input--compact`. Good looks like: the token inputs adopt `.form-input--compact` and the badges use status variables. Status: open.
+
+## Added by ROUT-588 v2 (MCP gateway, 25/11/2026)
+- MCP gateway result checks: prompt-injection detection runs on the arguments only, not on the text tools return (the typical MCP threat). Status: closed by decision of the owner (25/11, Q2: no check on results).
+- MCP catalog is a versioned file with a manual `verified` stamp; `catalog verify` reports drift but does not rewrite the file, and entries that need a header value are not probed. Good looks like: a scheduled verification with stored results. Status: open.
+- The Calls filter **MCP** shows without a count (the usage statistics never see MCP activity); a count would need an activity statistics endpoint. Status: open.
+- Locale files other than en/it carry drift unrelated to ROUT-588 (keys of other items missing: `routers.rewrite`, `models.discovery.import`, ...); `npm run i18n:translate -- --check` reports them. Status: open (release task).
 
 ## Added by ROUT-855 (Usage without hiding accordions, 22/11/2026)
 - Playground trace — the Playground still folds its trace (`TraceLog collapsed` phases, `TraceSummary collapsible` turn card with `<details>`) because the log sits next to the conversation. It is a fold of content to read (rule L8/L10): review with a layout that keeps the answer visible without folding. Status: open.
