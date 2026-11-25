@@ -779,8 +779,11 @@ Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-li
 routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort"}'
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
 ```
+
+The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served, see [`model-preference`](../concepts/routing.md#model-preference).
 
 With a router bound to a routing profile, `enable` prints the same stderr warning as `disable` and `reorder` (see below).
 

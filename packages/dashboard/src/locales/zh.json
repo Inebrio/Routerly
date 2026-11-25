@@ -267,6 +267,14 @@
         "exclude": "仅作为最后选择",
         "base": "基础分",
         "baseScore": "基础分（0–1）"
+      },
+      "modelPreference": {
+        "whenClientPicks": "当客户端指定模型时",
+        "prefer": "优先使用",
+        "only": "仅使用该模型",
+        "preferHint": "该模型会获得加分；其他策略仍可能选择别的模型。",
+        "onlyHint": "只由该模型响应，其他策略不运行；路由器中不存在的名称返回 404。",
+        "requiredSetting": "仅客户端指定的模型"
       }
     },
     "securityRules": {

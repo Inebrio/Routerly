@@ -267,6 +267,14 @@
         "exclude": "마지막 수단으로만 사용",
         "base": "기본 점수",
         "baseScore": "기본 점수 (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "클라이언트가 모델을 선택하면",
+        "prefer": "우선 사용",
+        "only": "그 모델만 사용",
+        "preferHint": "해당 모델에 보너스가 부여되며, 다른 정책이 다른 모델을 선택할 수 있습니다.",
+        "onlyHint": "해당 모델만 응답하고 다른 정책은 실행되지 않습니다. 라우터에 없는 이름은 404가 됩니다.",
+        "requiredSetting": "클라이언트 모델만"
       }
     },
     "securityRules": {

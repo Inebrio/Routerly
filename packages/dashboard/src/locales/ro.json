@@ -267,6 +267,14 @@
         "exclude": "Folosește doar ca ultimă soluție",
         "base": "Scor de bază",
         "baseScore": "Scor de bază (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Când clientul alege un model",
+        "prefer": "Preferă-l",
+        "only": "Folosește doar acel model",
+        "preferHint": "Acel model primește un bonus; alte politici pot totuși alege altul.",
+        "onlyHint": "Răspunde doar acel model și nu rulează alte politici; un nume care nu există în router primește 404.",
+        "requiredSetting": "Doar modelul clientului"
       }
     },
     "securityRules": {

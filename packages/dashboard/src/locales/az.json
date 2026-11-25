@@ -267,6 +267,14 @@
         "exclude": "Yalnız son çarə kimi istifadə et",
         "base": "Əsas bal",
         "baseScore": "Əsas bal (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Müştəri model seçdikdə",
+        "prefer": "Üstünlük ver",
+        "only": "Yalnız onu istifadə et",
+        "preferHint": "Həmin model bonus alır; digər siyasətlər yenə də başqa model seçə bilər.",
+        "onlyHint": "Yalnız həmin model xidmət edir, digər siyasətlər işləmir; routerdə olmayan ad 404 qaytarır.",
+        "requiredSetting": "Yalnız müştərinin modeli"
       }
     },
     "securityRules": {

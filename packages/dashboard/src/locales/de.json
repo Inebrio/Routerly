@@ -267,6 +267,14 @@
         "exclude": "Nur als letzte Option verwenden",
         "base": "Basispunktzahl",
         "baseScore": "Basispunktzahl (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Wenn der Client ein Modell wählt",
+        "prefer": "Bevorzugen",
+        "only": "Nur dieses verwenden",
+        "preferHint": "Dieses Modell erhält einen Bonus; andere Richtlinien können trotzdem ein anderes wählen.",
+        "onlyHint": "Nur dieses Modell antwortet, andere Richtlinien laufen nicht; ein Name, den der Router nicht hat, ergibt 404.",
+        "requiredSetting": "Nur das Modell des Clients"
       }
     },
     "securityRules": {

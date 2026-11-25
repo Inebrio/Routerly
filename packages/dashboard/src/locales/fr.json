@@ -267,6 +267,14 @@
         "exclude": "Utiliser seulement en dernier recours",
         "base": "Score de base",
         "baseScore": "Score de base (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Quand le client choisit un modèle",
+        "prefer": "Le préférer",
+        "only": "N'utiliser que celui-là",
+        "preferHint": "Ce modèle reçoit un bonus ; d'autres politiques peuvent encore en choisir un autre.",
+        "onlyHint": "Seul ce modèle répond et aucune autre politique ne s'exécute ; un nom absent du routeur donne une 404.",
+        "requiredSetting": "Seulement le modèle du client"
       }
     },
     "securityRules": {

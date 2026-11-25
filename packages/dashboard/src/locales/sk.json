@@ -267,6 +267,14 @@
         "exclude": "Použiť len ako poslednú možnosť",
         "base": "Základné skóre",
         "baseScore": "Základné skóre (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Keď klient zvolí model",
+        "prefer": "Uprednostniť ho",
+        "only": "Použiť len ten",
+        "preferHint": "Tento model dostane bonus; ostatné politiky môžu stále vybrať iný.",
+        "onlyHint": "Odpovedá len tento model a žiadne ďalšie politiky nebežia; názov, ktorý v routeri nie je, dostane 404.",
+        "requiredSetting": "Len model klienta"
       }
     },
     "securityRules": {

@@ -267,6 +267,14 @@
         "exclude": "Tumia kama chaguo la mwisho tu",
         "base": "Alama ya msingi",
         "baseScore": "Alama ya msingi (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Mteja anapochagua modeli",
+        "prefer": "Ipe kipaumbele",
+        "only": "Tumia hiyo tu",
+        "preferHint": "Modeli hiyo hupata bonasi; sera nyingine bado zinaweza kuchagua tofauti.",
+        "onlyHint": "Modeli hiyo tu hujibu na sera nyingine haziendeshwi; jina lisilo kwenye router hupata 404.",
+        "requiredSetting": "Modeli ya mteja tu"
       }
     },
     "securityRules": {

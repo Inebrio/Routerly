@@ -267,6 +267,14 @@
         "exclude": "Käytä vain viimeisenä keinona",
         "base": "Peruspisteet",
         "baseScore": "Peruspisteet (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Kun asiakas valitsee mallin",
+        "prefer": "Suosi sitä",
+        "only": "Käytä vain sitä",
+        "preferHint": "Kyseinen malli saa bonuksen; muut käytännöt voivat silti valita toisen.",
+        "onlyHint": "Vain kyseinen malli vastaa eikä muita käytäntöjä ajeta; reitittimestä puuttuva nimi palauttaa 404.",
+        "requiredSetting": "Vain asiakkaan malli"
       }
     },
     "securityRules": {

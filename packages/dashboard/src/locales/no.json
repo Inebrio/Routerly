@@ -267,6 +267,14 @@
         "exclude": "Bruk bare som siste utvei",
         "base": "Basescore",
         "baseScore": "Basescore (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Når klienten velger en modell",
+        "prefer": "Foretrekk den",
+        "only": "Bruk bare den",
+        "preferHint": "Modellen får en bonus; andre policyer kan fortsatt velge en annen.",
+        "onlyHint": "Bare den modellen svarer, og ingen andre policyer kjører; et navn som ikke finnes i ruteren gir 404.",
+        "requiredSetting": "Bare klientens modell"
       }
     },
     "securityRules": {
