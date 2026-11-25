@@ -502,7 +502,14 @@
         "outputPerMillion": "Prix de sortie par million"
       },
       "noChange": "Aucun changement depuis l'étape précédente",
-      "changesFromPrevious": "Modifications depuis l'étape précédente"
+      "changesFromPrevious": "Modifications depuis l'étape précédente",
+      "decisionBy": "Classé par le modèle de décision {{model}}, confiance {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Algorithme par défaut appliqué : {{reason}}",
+      "decisionReason": {
+        "unavailable": "le modèle de décision n'a pas répondu ({{message}})",
+        "uncertain": "le modèle de décision était trop incertain (confiance {{confidence}}%)",
+        "skipped": "le modèle de décision n'a pas été consulté ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algorithme de classement",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Moyenne pondérée des scores des règles, meilleur score en premier.",
           "orchestratorDescription": "La moyenne pondérée des scores de qualité des règles ordonne les routeurs candidats."
+        },
+        "decision-model": {
+          "label": "Modèle de décision",
+          "description": "Un modèle de décision reçoit la requête et les résultats de toutes les politiques, et classe chaque candidat. S'il ne peut pas répondre ou s'il est trop incertain, l'algorithme par défaut effectue le classement.",
+          "orchestratorDescription": "Un modèle de décision reçoit la requête et les signaux de chaque routeur candidat (santé, taux, équité, performance, budget) et les classe. S'il ne peut pas répondre ou s'il est trop incertain, l'algorithme par défaut effectue le classement."
         }
       },
-      "fromProfileHint": "Affiché d’après le profil de routage assigné. Modifiez-le sur la page du profil."
+      "fromProfileHint": "Affiché d’après le profil de routage assigné. Modifiez-le sur la page du profil.",
+      "decisionModels": "Modèle de décision et réserves",
+      "minConfidence": "Confiance minimale",
+      "minConfidenceHint": "En dessous de cette confiance moyenne du modèle de décision, l'algorithme par défaut classe les candidats. Par défaut : {{value}} %.",
+      "noDecisionModel": "Aucun modèle de décision disponible. Ajoutez-en un dans Modèles."
     },
     "clear": "Effacer",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "Politiques actives : {{n}} · {{selector}}",
         "optimizer": "Étapes actives : {{n}}",
-        "security": "Garde-fous : {{rules}} · Politiques PII : {{pii}}"
+        "security": "Garde-fous : {{rules}} · Politiques PII : {{pii}}",
+        "injection": "Détection d'injection : activée"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "Équilibré",
       "optimizer-aggressive": "Agressif",
       "balanced": "Équilibré",
-      "offline": "Hors ligne"
+      "offline": "Hors ligne",
+      "security-injection": "Bouclier anti-injection",
+      "security-pii": "Masquage des PII",
+      "security-pii-reversible": "Masquage des PII (réversible)",
+      "security-complete": "Protection complète"
     },
     "form": {
       "backToProfiles": "Retour aux profils",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Bloque les tentatives d'injection de prompt dans les requêtes entrantes. Ne modifie ni les requêtes ni les réponses.",
+      "security-pii": "Remplace les e-mails, numéros de téléphone, numéros de carte, SSN et IBAN par des marqueurs dans les requêtes et les réponses.",
+      "security-pii-reversible": "Masque les données personnelles dans les requêtes et les rétablit dans la réponse renvoyée au client.",
+      "security-complete": "Blocage de l'injection de prompt et masquage des données personnelles dans les requêtes et les réponses."
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "laisse Routerly choisir. N'importe quel ID de modèle du",
       "modelsLink": "Modèles",
       "worksToo": "page fonctionne aussi."
+    },
+    "examples": {
+      "title": "Exemples de code",
+      "description": "Code prêt à coller pour votre langage. Le point de terminaison et le modèle sont remplis ; remplacez le token par celui de votre Router.",
+      "router": "Router",
+      "noRouter": "Aucun Router sélectionné",
+      "language": "Langage",
+      "variant": "Type d'appel",
+      "variants": {
+        "simple": "Appel simple",
+        "streaming": "Streaming",
+        "tools": "Outils"
+      },
+      "tokenLink": "Créer ou voir les tokens de {{name}}",
+      "routersLink": "Sélectionnez un Router pour créer son token"
     }
   },
   "callConfig": {

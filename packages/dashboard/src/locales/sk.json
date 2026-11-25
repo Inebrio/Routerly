@@ -502,7 +502,14 @@
         "outputPerMillion": "Cena výstupu za milión"
       },
       "noChange": "Bez zmeny oproti predchádzajúcemu kroku",
-      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku"
+      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku",
+      "decisionBy": "Zoradené podľa rozhodovacieho modelu {{model}}, istota {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Použitý predvolený algoritmus: {{reason}}",
+      "decisionReason": {
+        "unavailable": "rozhodovací model neodpovedal ({{message}})",
+        "uncertain": "rozhodovací model bol príliš neistý (istota {{confidence}}%)",
+        "skipped": "rozhodovací model nebol oslovený ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Vážený priemer skóre politík, prvé najlepšie skóre.",
           "orchestratorDescription": "Vážený priemer kvality politík určuje poradie kandidátskych routerov."
+        },
+        "decision-model": {
+          "label": "Rozhodovací model",
+          "description": "Rozhodovací model prijme požiadavku a výsledky všetkých politík a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus.",
+          "orchestratorDescription": "Rozhodovací model prijme požiadavku a signály pre každý kandidátsky router (health, rate, fairness, performance, budget) a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus."
         }
       },
-      "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu."
+      "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu.",
+      "decisionModels": "Rozhodovací model a rezervy",
+      "minConfidence": "Minimálna istota",
+      "minConfidenceHint": "Pod touto priemernou istotou rozhodovacieho modelu zoradí kandidátov predvolený algoritmus. Predvolené: {{value}} %.",
+      "noDecisionModel": "Nie je k dispozícii žiadny rozhodovací model. Pridajte jeden v Models."
     },
     "clear": "Vymazať",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "Aktívne politiky: {{n}} · {{selector}}",
         "optimizer": "Aktívne kroky: {{n}}",
-        "security": "Ochranné pravidlá: {{rules}} · PII politiky: {{pii}}"
+        "security": "Ochranné pravidlá: {{rules}} · PII politiky: {{pii}}",
+        "injection": "Detekcia injekcie: zapnutá"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "Vyvážené",
       "optimizer-aggressive": "Agresívne",
       "balanced": "Vyvážené",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Štít proti injekcii",
+      "security-pii": "Redakcia PII",
+      "security-pii-reversible": "Maskovanie PII (vratné)",
+      "security-complete": "Úplná ochrana"
     },
     "form": {
       "backToProfiles": "Späť na Profily",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokuje pokusy o prompt injection v prichádzajúcich požiadavkách. Nemení obsah požiadaviek ani odpovedí.",
+      "security-pii": "Nahrádza e-maily, telefónne čísla, čísla kariet, SSN a IBAN zástupnými symbolmi v požiadavkách a odpovediach.",
+      "security-pii-reversible": "Maskuje osobné údaje v požiadavkách a obnovuje ich v odpovedi vrátenej klientovi.",
+      "security-complete": "Blokovanie prompt injection a redakcia osobných údajov v požiadavkách a odpovediach."
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "Nechá Routerly vybrať. Akékoľvek ID modelu z",
       "modelsLink": "Modely",
       "worksToo": "stránka funguje tiež."
+    },
+    "examples": {
+      "title": "Príklady kódu",
+      "description": "Kód pripravený na vloženie pre váš jazyk. Endpoint a model sú vyplnené; nahraďte token tým z vášho Router.",
+      "router": "Router",
+      "noRouter": "Žiadny Router nebol vybraný",
+      "language": "Jazyk",
+      "variant": "Typ volania",
+      "variants": {
+        "simple": "Jednoduché volanie",
+        "streaming": "Streaming",
+        "tools": "Nástroje"
+      },
+      "tokenLink": "Vytvorte alebo zobrazte tokeny pre {{name}}",
+      "routersLink": "Vyberte Router, aby ste vytvorili jeho token"
     }
   },
   "callConfig": {

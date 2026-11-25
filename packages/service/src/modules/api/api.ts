@@ -13,7 +13,7 @@ import { checkPermissions, fixPermissions, isBypassActive } from '../config/perm
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
-import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -21,7 +21,7 @@ import { validatePassthroughModels, validatePassthroughExceptions, normalizeExce
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { ROUTING_POLICY_TYPES, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, isDecisionModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
@@ -37,6 +37,7 @@ import { testModelConfig, classifyTestError } from '../provider/model-test.js';
 import { mapLimit } from '../../lib/map-limit.js';
 import { runConformance } from '../conformance/runner.js';
 import { invokerFor } from '../conformance/invoker.js';
+import { rankingAlgorithmSchema, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
 import { deleteInstances, findModelUsages } from './instance-delete.js';
 
@@ -1717,7 +1718,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════════
 
   const routerKindSchema = z.enum(['router', 'orchestrator', 'passthrough']).optional();
-  const rankingAlgorithmSchema = z.enum(RANKING_ALGORITHMS).optional();
   const passthroughExceptionsSchema = z.array(
     z.object({ id: z.string().min(1).max(64).optional(), match: z.string().trim().min(1).max(200), targetModelId: z.string().min(1) }).strict(),
   ).max(50).optional();
@@ -1763,6 +1763,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
+      rankingDecision?: RankingDecisionConfig;
     }
   }>('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
@@ -1790,6 +1791,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
     const parsedRanking = rankingAlgorithmSchema.safeParse(req.body.rankingAlgorithm);
     if (!parsedRanking.success) return reply.status(400).send({ error: 'Invalid rankingAlgorithm', details: parsedRanking.error.issues });
+    const parsedRankingDecision = rankingDecisionSchema.safeParse(req.body.rankingDecision);
+    if (!parsedRankingDecision.success) return reply.status(400).send({ error: 'Invalid rankingDecision', details: parsedRankingDecision.error.issues });
+    {
+      const rankingError = await rankingDecisionError(parsedRanking.data, parsedRankingDecision.data);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
+    }
     const parsedCandidates = orchestratorCandidatesSchema.safeParse(req.body.candidates);
     if (!parsedCandidates.success) return reply.status(400).send({ error: 'Invalid candidates', details: parsedCandidates.error.issues });
     // zod's `z.any()` on `limits` types it as `any[] | undefined`, not the stricter
@@ -1871,6 +1878,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.fallbackRoutingModelIds !== undefined && { fallbackRoutingModelIds: req.body.fallbackRoutingModelIds }),
       ...(req.body.policies !== undefined && req.body.policies.length > 0 ? { policies: req.body.policies } : {}),
       ...(parsedRanking.data !== undefined ? { rankingAlgorithm: parsedRanking.data } : {}),
+      ...(parsedRankingDecision.data !== undefined ? { rankingDecision: parsedRankingDecision.data } : {}),
       models: normalizedModels.map(m => ({
         modelId: m.modelId,
         ...(m.prompt ? { prompt: m.prompt } : {}),
@@ -1957,6 +1965,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
+      rankingDecision?: RankingDecisionConfig;
       exceptions?: PassthroughException[];
     };
   }>('/api/routers/:id', async (req, reply) => {
@@ -2019,6 +2028,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
     const parsedRanking = rankingAlgorithmSchema.safeParse(req.body.rankingAlgorithm);
     if (!parsedRanking.success) return reply.status(400).send({ error: 'Invalid rankingAlgorithm', details: parsedRanking.error.issues });
+    const parsedRankingDecision = rankingDecisionSchema.safeParse(req.body.rankingDecision);
+    if (!parsedRankingDecision.success) return reply.status(400).send({ error: 'Invalid rankingDecision', details: parsedRankingDecision.error.issues });
     const parsedCandidates = orchestratorCandidatesSchema.safeParse(req.body.candidates);
     if (!parsedCandidates.success) return reply.status(400).send({ error: 'Invalid candidates', details: parsedCandidates.error.issues });
     const parsedExceptions = passthroughExceptionsSchema.safeParse(req.body.exceptions);
@@ -2036,6 +2047,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const policyErr = unknownPolicyTypeError(req.body.policies);
     if (policyErr) return reply.status(400).send({ error: policyErr });
     if (stored) {
+      const rankingError = await rankingDecisionError(parsedRanking.data ?? stored.rankingAlgorithm, parsedRankingDecision.data ?? stored.rankingDecision);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
       const routingModelsError = await validateRoutingModels(
         { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies, ...(req.body.guardrails ? { guardrails: req.body.guardrails } : {}) },
         stored,
@@ -2189,6 +2202,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(req.body.fallbackRoutingModelIds !== undefined && { fallbackRoutingModelIds: req.body.fallbackRoutingModelIds }),
         ...(req.body.policies !== undefined && { policies: req.body.policies }),
         ...(parsedRanking.data !== undefined ? { rankingAlgorithm: parsedRanking.data } : {}),
+        ...(parsedRankingDecision.data !== undefined ? { rankingDecision: parsedRankingDecision.data } : {}),
         models: normalizedModels.map(m => ({
           modelId: m.modelId,
           ...(m.prompt ? { prompt: m.prompt } : {}),

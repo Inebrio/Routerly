@@ -502,7 +502,14 @@
         "outputPerMillion": "Preț de ieșire per milion"
       },
       "noChange": "Nicio modificare față de pasul anterior",
-      "changesFromPrevious": "Modificări față de pasul anterior"
+      "changesFromPrevious": "Modificări față de pasul anterior",
+      "decisionBy": "Clasificat de modelul de decizie {{model}}, încredere {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "S-a aplicat algoritmul implicit: {{reason}}",
+      "decisionReason": {
+        "unavailable": "modelul de decizie nu a răspuns ({{message}})",
+        "uncertain": "modelul de decizie a fost prea nesigur (încredere {{confidence}}%)",
+        "skipped": "modelul de decizie nu a fost consultat ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmul de clasificare",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Media ponderată a scorurilor politicii, cel mai bun scor primul.",
           "orchestratorDescription": "Media ponderată a scorurilor de calitate a politicii ordonează routerele candidate."
+        },
+        "decision-model": {
+          "label": "Model de decizie",
+          "description": "Un model de decizie primește cererea și rezultatele tuturor politicilor și ordonează candidații. Dacă nu poate răspunde sau este prea nesigur, algoritmul implicit efectuează ordonarea.",
+          "orchestratorDescription": "Un model de decizie primește cererea și semnalele fiecărui router candidat (stare de sănătate, rată, echitate, performanță, buget) și îi ordonează. Dacă nu poate răspunde sau este prea nesigur, algoritmul implicit efectuează ordonarea."
         }
       },
-      "fromProfileHint": "Afișat din profilul de rutare asignat. Modifică-l pe pagina profilului."
+      "fromProfileHint": "Afișat din profilul de rutare asignat. Modifică-l pe pagina profilului.",
+      "decisionModels": "Model de decizie și rezerve",
+      "minConfidence": "Încredere minimă",
+      "minConfidenceHint": "Sub această încredere medie a modelului de decizie, algoritmul implicit ordonează candidații. Implicit: {{value}}%.",
+      "noDecisionModel": "Nu există niciun model de decizie disponibil. Adaugă unul în Modele."
     },
     "clear": "Șterge",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "Politici active: {{n}} · {{selector}}",
         "optimizer": "Pași activi: {{n}}",
-        "security": "Măsuri de protecție: {{rules}} · Politici PII: {{pii}}"
+        "security": "Măsuri de protecție: {{rules}} · Politici PII: {{pii}}",
+        "injection": "Detectare injecție: activă"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "Echilibrat",
       "optimizer-aggressive": "Agresiv",
       "balanced": "Echilibrat",
-      "offline": "Deconectat"
+      "offline": "Deconectat",
+      "security-injection": "Scut anti-injecție",
+      "security-pii": "Redactare PII",
+      "security-pii-reversible": "Mascare PII (reversibilă)",
+      "security-complete": "Protecție completă"
     },
     "form": {
       "backToProfiles": "Înapoi la profile",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blochează încercările de prompt injection din cererile primite. Nu modifică conținutul cererilor sau al răspunsurilor.",
+      "security-pii": "Înlocuiește e-mailurile, numerele de telefon, numerele de card, SSN și IBAN cu substituenți în cereri și răspunsuri.",
+      "security-pii-reversible": "Maschează datele personale din cereri și le restaurează în răspunsul returnat clientului.",
+      "security-complete": "Blocarea prompt injection plus redactarea datelor personale în cereri și răspunsuri."
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "lase Routerly să selecteze. Orice id model din",
       "modelsLink": "Modele",
       "worksToo": "pagina funcționează și."
+    },
+    "examples": {
+      "title": "Exemple de cod",
+      "description": "Cod gata de lipit pentru limbajul tău. Endpointul și modelul sunt completate; înlocuiește tokenul cu unul de la Routerul tău.",
+      "router": "Router",
+      "noRouter": "Nu a fost ales niciun Router",
+      "language": "Limbaj",
+      "variant": "Tip apel",
+      "variants": {
+        "simple": "Apel simplu",
+        "streaming": "Streaming",
+        "tools": "Instrumente"
+      },
+      "tokenLink": "Creează sau vezi token-urile pentru {{name}}",
+      "routersLink": "Alege un Router pentru a crea tokenul acestuia"
     }
   },
   "callConfig": {

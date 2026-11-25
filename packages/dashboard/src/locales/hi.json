@@ -502,7 +502,14 @@
         "outputPerMillion": "आउटपुट मूल्य प्रति मिलियन"
       },
       "noChange": "पिछले चरण से कोई बदलाव नहीं",
-      "changesFromPrevious": "पिछले चरण से बदलाव"
+      "changesFromPrevious": "पिछले चरण से बदलाव",
+      "decisionBy": "निर्णय मॉडल {{model}} द्वारा रैंक किया गया, आत्मविश्वास {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "डिफ़ॉल्ट एल्गोरिदम लागू किया गया: {{reason}}",
+      "decisionReason": {
+        "unavailable": "निर्णय मॉडल ने उत्तर नहीं दिया ({{message}})",
+        "uncertain": "निर्णय मॉडल बहुत अनिश्चित था (आत्मविश्वास {{confidence}}%)",
+        "skipped": "निर्णय मॉडल से नहीं पूछा गया ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "रैंकिंग एल्गोरिथ्म",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "नीति स्कोर का भारित औसत, सर्वोत्तम स्कोर पहले।",
           "orchestratorDescription": "नीति गुणवत्ता स्कोर का भारित औसत उम्मीदवार Router को क्रमबद्ध करता है।"
+        },
+        "decision-model": {
+          "label": "निर्णय मॉडल",
+          "description": "एक निर्णय मॉडल अनुरोध और सभी नीतियों के परिणाम प्राप्त करता है, और हर उम्मीदवार को रैंक करता है। यदि यह उत्तर नहीं दे पाता या बहुत अनिश्चित है, तो डिफ़ॉल्ट एल्गोरिदम रैंक करता है।",
+          "orchestratorDescription": "एक निर्णय मॉडल अनुरोध और प्रत्येक उम्मीदवार router के संकेत (health, rate, fairness, performance, budget) प्राप्त करता है और उन्हें रैंक करता है। यदि यह उत्तर नहीं दे पाता या बहुत अनिश्चित है, तो डिफ़ॉल्ट एल्गोरिदम रैंक करता है।"
         }
       },
-      "fromProfileHint": "निर्दिष्ट किए गए routing प्रोफ़ाइल से दिखाया गया। इसे प्रोफ़ाइल पृष्ठ पर बदलें।"
+      "fromProfileHint": "निर्दिष्ट किए गए routing प्रोफ़ाइल से दिखाया गया। इसे प्रोफ़ाइल पृष्ठ पर बदलें।",
+      "decisionModels": "निर्णय मॉडल और रिज़र्व",
+      "minConfidence": "न्यूनतम विश्वास",
+      "minConfidenceHint": "यदि निर्णय मॉडल का औसत विश्वास इससे कम है, तो उम्मीदवारों को डिफ़ॉल्ट एल्गोरिदम क्रमित करता है। डिफ़ॉल्ट: {{value}}%।",
+      "noDecisionModel": "कोई निर्णय मॉडल उपलब्ध नहीं है। मॉडल्स में एक जोड़ें।"
     },
     "clear": "साफ़ करें",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "सक्रिय नीतियाँ: {{n}} · {{selector}}",
         "optimizer": "सक्रिय चरण: {{n}}",
-        "security": "सुरक्षा नियम: {{rules}} · PII नीतियाँ: {{pii}}"
+        "security": "सुरक्षा नियम: {{rules}} · PII नीतियाँ: {{pii}}",
+        "injection": "इंजेक्शन पहचान: चालू"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "संतुलित",
       "optimizer-aggressive": "आक्रामक",
       "balanced": "संतुलित",
-      "offline": "ऑफ़लाइन"
+      "offline": "ऑफ़लाइन",
+      "security-injection": "इंजेक्शन शील्ड",
+      "security-pii": "PII रिडैक्शन",
+      "security-pii-reversible": "PII मास्किंग (उलटने योग्य)",
+      "security-complete": "पूर्ण सुरक्षा"
     },
     "form": {
       "backToProfiles": "प्रोफाइल पर वापस जाएं",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "आने वाले अनुरोधों में प्रॉम्प्ट इंजेक्शन के प्रयासों को रोकता है। अनुरोधों या प्रतिक्रियाओं की सामग्री नहीं बदलता।",
+      "security-pii": "अनुरोधों और प्रतिक्रियाओं में ईमेल, फ़ोन नंबर, कार्ड नंबर, SSN और IBAN को प्लेसहोल्डर से बदलता है।",
+      "security-pii-reversible": "अनुरोधों में व्यक्तिगत डेटा को मास्क करता है और क्लाइंट को लौटाए गए उत्तर में उसे बहाल करता है।",
+      "security-complete": "प्रॉम्प्ट इंजेक्शन ब्लॉकिंग के साथ अनुरोधों और प्रतिक्रियाओं में व्यक्तिगत डेटा का रिडैक्शन।"
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "Routerly को चुनने देता है। कोई भी मॉडल id",
       "modelsLink": "मॉडल",
       "worksToo": "पृष्ठ भी काम करता है।"
+    },
+    "examples": {
+      "title": "कोड उदाहरण",
+      "description": "आपकी भाषा के लिए पेस्ट-तैयार कोड। एंडपॉइंट और मॉडल पहले से भरे गए हैं; token को अपने Router से प्राप्त एक से बदलें।",
+      "router": "Router",
+      "noRouter": "कोई Router नहीं चुना गया",
+      "language": "भाषा",
+      "variant": "कॉल प्रकार",
+      "variants": {
+        "simple": "सरल कॉल",
+        "streaming": "स्ट्रीमिंग",
+        "tools": "टूल्स"
+      },
+      "tokenLink": "{{name}} के token बनाएँ या देखें",
+      "routersLink": "उसका token बनाने के लिए एक Router चुनें"
     }
   },
   "callConfig": {

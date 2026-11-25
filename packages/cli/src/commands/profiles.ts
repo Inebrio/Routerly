@@ -5,7 +5,8 @@ import { api, ApiError } from '../api.js';
 import { policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import { readPrivacyArg, printPrivacyRequirements } from '../lib/privacy.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, SELECTOR_TYPES, type RankingDecisionConfig } from '@routerly/shared';
+import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { FallbackStrategyType, Profile, ProfileKind, RouterConfig } from '@routerly/shared';
 
 // ponytail: no interactive editor for profile bodies in CLI v1; edit via dashboard or clone+PATCH. Add when a headless-edit need is proven.
@@ -80,7 +81,7 @@ function summarize(profile: Profile): string {
     case 'optimizer':
       return `${profile.optimizers.steps.filter(s => s.enabled).length}/${profile.optimizers.steps.length} steps enabled`;
     case 'security':
-      return `${profile.guardrails.rules.length} guardrail rules, ${profile.pii.policies.length} PII policies`;
+      return `${profile.guardrails.rules.length} guardrail rules, ${profile.pii.policies.length} PII policies${profile.guardrails.detectInjection ? ', injection detection' : ''}`;
   }
 }
 
@@ -89,6 +90,11 @@ function printDetails(profile: Profile): void {
   if (profile.kind === 'routing') {
     console.log(chalk.gray('selector:         ') + profile.selector);
     console.log(chalk.gray('ranking algorithm: ') + (profile.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM));
+    if (profile.rankingAlgorithm === 'decision-model') {
+      const d = profile.rankingDecision;
+      console.log(chalk.gray('decision model:   ') + (d ? d.model + (d.fallbackModelIds?.length ? ` (reserves: ${d.fallbackModelIds.join(', ')})` : '') : chalk.yellow('(not set)')));
+      if (d) console.log(chalk.gray('min confidence:   ') + String(d.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE) + (d.minConfidence === undefined ? chalk.gray(' (default)') : ''));
+    }
     console.log(chalk.gray('fallback strategy: ') + (profile.fallbackStrategy ?? DEFAULT_FALLBACK_STRATEGY));
     console.log(chalk.bold('\nPolicies:'));
     if (profile.policies.length === 0) console.log(chalk.gray('  (none)'));
@@ -194,7 +200,7 @@ Examples:
     });
 
   // ── profiles create ──────────────────────────────────────────────────────────
-  cmd.command('create')
+  addRankingDecisionOptions(cmd.command('create'))
     .description('Create an empty profile of the given kind, to be filled in from the dashboard')
     .requiredOption('--kind <kind>', `Profile kind: ${KINDS.join(', ')}`)
     .requiredOption('--label <label>', 'Label for the new profile')
@@ -211,13 +217,16 @@ Examples:
   routerly profiles create --kind routing --label "Spread" --selector weighted-random
   routerly profiles create --kind routing --label "Strict" --fallback-strategy abort
   routerly profiles create --kind routing --label "My Routing" --ranking-algorithm default
+  routerly profiles create --kind routing --label "Arbiter" --ranking-algorithm decision-model --ranking-model jev
   routerly profiles create --kind routing --label "Capped" --call-config @call-config.json
   routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"tiers":{"low":{"maxOutputTokens":512}}}'
   routerly profiles create --kind security --label "My Guardrails" --json
 `)
-    .action(async (opts: { kind: string; label: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; privacyRequirements?: string; json?: boolean }) => {
+    .action(async (opts: { kind: string; label: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; privacyRequirements?: string; json?: boolean } & RankingDecisionOpts) => {
       try {
         const kind = parseKind(opts.kind);
+        const rankingDecision = rankingDecisionBody(opts);
+        if (rankingDecision && kind !== 'routing') fail('--ranking-model is only valid with --kind routing.');
         if (opts.rankingAlgorithm !== undefined && kind !== 'routing') {
           fail('--ranking-algorithm is only valid with --kind routing.');
         }
@@ -231,6 +240,7 @@ Examples:
           kind,
           label: opts.label,
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
+          ...(rankingDecision ? { rankingDecision } : {}),
           ...(opts.selector !== undefined ? { selector: opts.selector } : {}),
           ...(opts.fallbackStrategy !== undefined ? { fallbackStrategy: opts.fallbackStrategy } : {}),
           ...(callConfig !== undefined ? { callConfig } : {}),
@@ -248,7 +258,7 @@ Examples:
     });
 
   // ── profiles update ──────────────────────────────────────────────────────────
-  cmd.command('update <id>')
+  addRankingDecisionOptions(cmd.command('update <id>'))
     .description('Update a user profile (built-ins cannot be changed)')
     .option('--label <label>', 'New label')
     .addOption(rankingOption('Ranking algorithm (routing profiles only)'))
@@ -272,19 +282,26 @@ Examples:
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --privacy-requirements '{"regions":["us"],"noTraining":true}'
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-privacy-requirements
 `)
-    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; clearCallConfig?: boolean; traceContent?: boolean; privacyRequirements?: string; clearPrivacyRequirements?: boolean; json?: boolean }) => {
+    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; clearCallConfig?: boolean; traceContent?: boolean; privacyRequirements?: string; clearPrivacyRequirements?: boolean; json?: boolean } & RankingDecisionOpts) => {
       try {
         if (opts.privacyRequirements !== undefined && opts.clearPrivacyRequirements) fail('Error: --privacy-requirements and --clear-privacy-requirements are mutually exclusive.');
         if (opts.callConfig !== undefined && opts.clearCallConfig) fail('Error: --call-config and --clear-call-config are mutually exclusive.');
         if (opts.label === undefined && opts.rankingAlgorithm === undefined && opts.selector === undefined && opts.fallbackStrategy === undefined && opts.callConfig === undefined && !opts.clearCallConfig && opts.traceContent === undefined
-          && opts.privacyRequirements === undefined && !opts.clearPrivacyRequirements) {
+          && opts.privacyRequirements === undefined && !opts.clearPrivacyRequirements && opts.rankingModel === undefined && opts.rankingFallbackModels === undefined && opts.rankingTimeoutMs === undefined && opts.rankingMinConfidence === undefined) {
           fail('Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --privacy-requirements and/or --clear-privacy-requirements (or --trace-content).');
+        }
+        let rankingDecision: RankingDecisionConfig | undefined;
+        if (opts.rankingModel !== undefined || opts.rankingFallbackModels !== undefined || opts.rankingTimeoutMs !== undefined || opts.rankingMinConfidence !== undefined) {
+          // Reserves or timeout alone edit the stored settings: read the profile first.
+          const current = opts.rankingModel === undefined ? (await api<Profile[]>('GET', '/api/profiles?kind=routing')).find(p => p.id === id) : undefined;
+          rankingDecision = rankingDecisionBody(opts, current?.kind === 'routing' ? current.rankingDecision : undefined);
         }
         const callConfig = opts.clearCallConfig ? null : opts.callConfig !== undefined ? readCallConfigArg(opts.callConfig) : undefined;
         const privacyRequirements = opts.clearPrivacyRequirements ? null : opts.privacyRequirements !== undefined ? readPrivacyArg(opts.privacyRequirements, 'privacy requirements') : undefined;
         const profile = await api<Profile>('PATCH', `/api/profiles/${encodeURIComponent(id)}`, {
           ...(opts.label !== undefined ? { label: opts.label } : {}),
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
+          ...(rankingDecision ? { rankingDecision } : {}),
           ...(opts.selector !== undefined ? { selector: opts.selector } : {}),
           ...(opts.fallbackStrategy !== undefined ? { fallbackStrategy: opts.fallbackStrategy } : {}),
           ...(callConfig !== undefined ? { callConfig } : {}),

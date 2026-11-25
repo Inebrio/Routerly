@@ -502,7 +502,14 @@
         "outputPerMillion": "Kimeneti ár millióként"
       },
       "noChange": "Nincs változás az előző lépéshez képest",
-      "changesFromPrevious": "Változások az előző lépéshez képest"
+      "changesFromPrevious": "Változások az előző lépéshez képest",
+      "decisionBy": "Rangsorolás: döntési modell {{model}}, bizalom {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Alapértelmezett algoritmus alkalmazva: {{reason}}",
+      "decisionReason": {
+        "unavailable": "a döntési modell nem válaszolt ({{message}})",
+        "uncertain": "a döntési modell túl bizonytalan volt (bizalom {{confidence}}%)",
+        "skipped": "a döntési modellt nem kérdezte meg ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rangsorolási algoritmus",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "A szabályzatpontszámok súlyozott átlaga, a legjobb pontszám előrébb.",
           "orchestratorDescription": "A szabályzat minőségi pontszámainak súlyozott átlaga határozza meg a jelölt routerek sorrendjét."
+        },
+        "decision-model": {
+          "label": "Döntési modell",
+          "description": "Egy döntési modell megkapja a kérést és az összes irányelv eredményét, és rangsorolja az összes jelöltet. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást.",
+          "orchestratorDescription": "Egy döntési modell megkapja a kérést és minden jelölt Router jeleit (állapot, sebesség, méltányosság, teljesítmény, költségvetés), majd rangsorolja őket. Ha nem tud válaszolni, vagy túl bizonytalan, az alapértelmezett algoritmus végzi helyette a rangsorolást."
         }
       },
-      "fromProfileHint": "A hozzárendelt útválasztási profilból jelenik meg. Változtasd meg a profil oldalán."
+      "fromProfileHint": "A hozzárendelt útválasztási profilból jelenik meg. Változtasd meg a profil oldalán.",
+      "decisionModels": "Döntési modell és tartalékok",
+      "minConfidence": "Minimális bizonyosság",
+      "minConfidenceHint": "A döntési modell ennél kisebb átlagos bizonyossága esetén az alapértelmezett algoritmus rangsorolja a jelölteket. Alapértelmezés: {{value}}%.",
+      "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a Modellek oldalon."
     },
     "clear": "Törlés",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "Aktív szabályzatok: {{n}} · {{selector}}",
         "optimizer": "Aktív lépések: {{n}}",
-        "security": "Védőkorlátok: {{rules}} · PII szabályzatok: {{pii}}"
+        "security": "Védőkorlátok: {{rules}} · PII szabályzatok: {{pii}}",
+        "injection": "Injekcióészlelés: be"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "Kiegyensúlyozott",
       "optimizer-aggressive": "Aggresszív",
       "balanced": "Kiegyensúlyozott",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injekció elleni védelem",
+      "security-pii": "PII-kitakarás",
+      "security-pii-reversible": "PII-maszkolás (visszafordítható)",
+      "security-complete": "Teljes védelem"
     },
     "form": {
       "backToProfiles": "Vissza az Profilokhoz",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokkolja a prompt injection kísérleteket a bejövő kérésekben. Nem módosítja a kérések és válaszok tartalmát.",
+      "security-pii": "Az e-mail-címeket, telefonszámokat, kártyaszámokat, SSN-eket és IBAN-okat helyőrzőkre cseréli a kérésekben és válaszokban.",
+      "security-pii-reversible": "Maszkolja a személyes adatokat a kérésekben, és visszaállítja őket az ügyfélnek visszaküldött válaszban.",
+      "security-complete": "Prompt injection blokkolása, valamint a személyes adatok kitakarása a kérésekben és válaszokban."
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "az lehetővé teszi az Routerly válasszon. Bármely modell azonosítója az",
       "modelsLink": "Modellek",
       "worksToo": "oldal működik is."
+    },
+    "examples": {
+      "title": "Kódpéldák",
+      "description": "Külön beilleszthető kód a nyelvedhez. Az endpoint és a modell ki van töltve; cseréld ki a token értékét egy olyanra, amelyet a Routeredtől kaptál.",
+      "router": "Router",
+      "noRouter": "Nincs kiválasztott Router",
+      "language": "Nyelv",
+      "variant": "Hívás típusa",
+      "variants": {
+        "simple": "Egyszerű hívás",
+        "streaming": "Streaming",
+        "tools": "Eszközök"
+      },
+      "tokenLink": "Hozd létre vagy tekintsd meg a {{name}} tokenjeit",
+      "routersLink": "Válassz egy Routert a token létrehozásához"
     }
   },
   "callConfig": {

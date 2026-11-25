@@ -502,7 +502,14 @@
         "outputPerMillion": "Harga output per juta"
       },
       "noChange": "Tidak ada perubahan dari langkah sebelumnya",
-      "changesFromPrevious": "Perubahan dari langkah sebelumnya"
+      "changesFromPrevious": "Perubahan dari langkah sebelumnya",
+      "decisionBy": "Diurutkan oleh model keputusan {{model}}, tingkat kepercayaan {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Algoritme default diterapkan: {{reason}}",
+      "decisionReason": {
+        "unavailable": "model keputusan tidak menjawab ({{message}})",
+        "uncertain": "model keputusan terlalu tidak yakin (tingkat kepercayaan {{confidence}}%)",
+        "skipped": "model keputusan tidak ditanya ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritma peringkat",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Rata-rata tertimbang dari skor kebijakan, skor terbaik pertama.",
           "orchestratorDescription": "Rata-rata tertimbang dari skor kualitas kebijakan mengurutkan router kandidat."
+        },
+        "decision-model": {
+          "label": "Model keputusan",
+          "description": "Sebuah model keputusan menerima permintaan dan hasil dari semua kebijakan, lalu memberi peringkat setiap kandidat. Jika tidak dapat menjawab atau terlalu ragu, algoritme default yang akan memberi peringkat.",
+          "orchestratorDescription": "Sebuah model keputusan menerima permintaan dan sinyal dari setiap router kandidat (health, rate, fairness, performance, budget) dan memberi peringkat mereka. Jika tidak dapat menjawab atau terlalu ragu, algoritme default yang akan memberi peringkat."
         }
       },
-      "fromProfileHint": "Ditampilkan dari profil routing yang ditetapkan. Ubah di halaman profil."
+      "fromProfileHint": "Ditampilkan dari profil routing yang ditetapkan. Ubah di halaman profil.",
+      "decisionModels": "Model keputusan dan cadangan",
+      "minConfidence": "Keyakinan minimum",
+      "minConfidenceHint": "Di bawah keyakinan rata-rata model keputusan ini, algoritme bawaan yang mengurutkan kandidat. Bawaan: {{value}}%.",
+      "noDecisionModel": "Tidak ada model keputusan tersedia. Tambahkan satu di Models."
     },
     "clear": "Hapus",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "Kebijakan aktif: {{n}} · {{selector}}",
         "optimizer": "Langkah aktif: {{n}}",
-        "security": "Batasan keamanan: {{rules}} · Kebijakan PII: {{pii}}"
+        "security": "Batasan keamanan: {{rules}} · Kebijakan PII: {{pii}}",
+        "injection": "Deteksi injeksi: aktif"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "Seimbang",
       "optimizer-aggressive": "Agresif",
       "balanced": "Seimbang",
-      "offline": "Luring"
+      "offline": "Luring",
+      "security-injection": "Perisai injeksi",
+      "security-pii": "Redaksi PII",
+      "security-pii-reversible": "Penyamaran PII (dapat dibalik)",
+      "security-complete": "Perlindungan lengkap"
     },
     "form": {
       "backToProfiles": "Kembali ke Profil",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Memblokir upaya prompt injection pada permintaan masuk. Tidak mengubah isi permintaan maupun respons.",
+      "security-pii": "Mengganti email, nomor telepon, nomor kartu, SSN, dan IBAN dengan placeholder pada permintaan dan respons.",
+      "security-pii-reversible": "Menyamarkan data pribadi pada permintaan dan memulihkannya dalam jawaban yang dikembalikan ke klien.",
+      "security-complete": "Pemblokiran prompt injection plus redaksi data pribadi pada permintaan dan respons."
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "memungkinkan Routerly memilih. ID model apa pun dari",
       "modelsLink": "Model",
       "worksToo": "halaman juga berfungsi."
+    },
+    "examples": {
+      "title": "Contoh kode",
+      "description": "Kode siap-tempel untuk bahasa Anda. Endpoint dan model telah diisi; ganti token dengan salah satu dari router Anda.",
+      "router": "Router",
+      "noRouter": "Tidak ada router yang dipilih",
+      "language": "Bahasa",
+      "variant": "Jenis panggilan",
+      "variants": {
+        "simple": "Panggilan sederhana",
+        "streaming": "Streaming",
+        "tools": "Alat"
+      },
+      "tokenLink": "Buat atau lihat token untuk {{name}}",
+      "routersLink": "Pilih router untuk membuat tokennya"
     }
   },
   "callConfig": {

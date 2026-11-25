@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Examples
 
-Ready-to-run code snippets for calling Routerly from any language. Every example connects to the same two endpoints:
+Ready-to-run code snippets for calling Routerly from any language. The dashboard page **Connect** (and `routerly clients examples <language>`) prints the same code for curl, Python, Node.js, browser, Java, Go, C#, PHP and Ruby, with your gateway address filled in. Every example connects to the same two endpoints:
 
 | Protocol | Endpoint | When to use |
 |----------|----------|-------------|

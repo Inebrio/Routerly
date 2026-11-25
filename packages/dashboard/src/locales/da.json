@@ -502,7 +502,14 @@
         "outputPerMillion": "Outputpris pr. million"
       },
       "noChange": "Ingen ændring fra det forrige trin",
-      "changesFromPrevious": "Ændringer fra det forrige trin"
+      "changesFromPrevious": "Ændringer fra det forrige trin",
+      "decisionBy": "Rangeret af beslutningsmodel {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Standardalgoritme anvendt: {{reason}}",
+      "decisionReason": {
+        "unavailable": "beslutningsmodellen svarede ikke ({{message}})",
+        "uncertain": "beslutningsmodellen var for usikker (konfidens {{confidence}}%)",
+        "skipped": "beslutningsmodellen blev ikke spurgt ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rangeringsalgoritme",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Vægtet gennemsnit af politikpoint, bedst score først.",
           "orchestratorDescription": "Vægtet gennemsnit af politik kvalitetspoeng sorterer kandidat-routere."
+        },
+        "decision-model": {
+          "label": "Beslutningsmodel",
+          "description": "En beslutningsmodel modtager anmodningen og resultaterne fra alle politikker og rangerer hver kandidat. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen.",
+          "orchestratorDescription": "En beslutningsmodel modtager anmodningen og signalerne fra hver kandidat-router (sundhed, rate, retfærdighed, ydeevne, budget) og rangerer dem. Hvis den ikke kan svare eller er for usikker, anvender standardalgoritmen i stedet rangeringen."
         }
       },
-      "fromProfileHint": "Vises fra den tildelte routingprofil. Skift det på profilsiden."
+      "fromProfileHint": "Vises fra den tildelte routingprofil. Skift det på profilsiden.",
+      "decisionModels": "Beslutningsmodel og reserver",
+      "minConfidence": "Mindste sikkerhed",
+      "minConfidenceHint": "Under denne gennemsnitlige sikkerhed for beslutningsmodellen rangerer standardalgoritmen kandidaterne. Standard: {{value}} %.",
+      "noDecisionModel": "Ingen beslutningsmodel tilgængelig. Tilføj en i Models."
     },
     "clear": "Ryd",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "Aktive politikker: {{n}} · {{selector}}",
         "optimizer": "Aktive trin: {{n}}",
-        "security": "Sikkerhedsregler: {{rules}} · PII-politikker: {{pii}}"
+        "security": "Sikkerhedsregler: {{rules}} · PII-politikker: {{pii}}",
+        "injection": "Injektionsdetektering: til"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "Balanceret",
       "optimizer-aggressive": "Aggressiv",
       "balanced": "Balanceret",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injektionsskjold",
+      "security-pii": "PII-redigering",
+      "security-pii-reversible": "PII-maskering (reversibel)",
+      "security-complete": "Komplet beskyttelse"
     },
     "form": {
       "backToProfiles": "Tilbage til profiler",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokerer forsøg på prompt injection i indgående forespørgsler. Ændrer ikke indholdet af forespørgsler eller svar.",
+      "security-pii": "Erstatter e-mails, telefonnumre, kortnumre, SSN og IBAN med pladsholdere i forespørgsler og svar.",
+      "security-pii-reversible": "Maskerer personlige data i forespørgsler og gendanner dem i svaret, der returneres til klienten.",
+      "security-complete": "Blokering af prompt injection samt redigering af personlige data i forespørgsler og svar."
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "lader Routerly vælge. Ethvert model-id fra",
       "modelsLink": "Modeller",
       "worksToo": "siden fungerer også."
+    },
+    "examples": {
+      "title": "Kodeeksempler",
+      "description": "Kode klar til indsættelse til dit sprog. Endpoint og model er udfyldt; udskift token med en fra din Router.",
+      "router": "Router",
+      "noRouter": "Ingen Router valgt",
+      "language": "Sprog",
+      "variant": "Kaldtype",
+      "variants": {
+        "simple": "Simpelt kald",
+        "streaming": "Streaming",
+        "tools": "Værktøjer"
+      },
+      "tokenLink": "Opret eller se tokens for {{name}}",
+      "routersLink": "Vælg en Router for at oprette dens token"
     }
   },
   "callConfig": {

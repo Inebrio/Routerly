@@ -502,7 +502,14 @@
         "outputPerMillion": "Tulosteen hinta miljoonalta"
       },
       "noChange": "Ei muutosta edelliseen vaiheeseen",
-      "changesFromPrevious": "Muutokset edelliseen vaiheeseen"
+      "changesFromPrevious": "Muutokset edelliseen vaiheeseen",
+      "decisionBy": "Järjestetty päätösmallin {{model}} mukaan, luottamus {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Oletusalgoritmi käytössä: {{reason}}",
+      "decisionReason": {
+        "unavailable": "päätösmalli ei vastannut ({{message}})",
+        "uncertain": "päätösmalli oli liian epävarma (luottamus {{confidence}}%)",
+        "skipped": "päätösmallilta ei kysytty ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Sijoitusalgoritmi",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Politiikkapisteiden painotettu keskiarvo, paras piste ensin.",
           "orchestratorDescription": "Politiikan laatupisteiden painotettu keskiarvo järjestää ehdokasreitittimet."
+        },
+        "decision-model": {
+          "label": "Päätösmalli",
+          "description": "Päätösmalli vastaanottaa pyynnön ja kaikkien politiikkojen tulokset ja järjestää kaikki ehdokkaat. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia.",
+          "orchestratorDescription": "Päätösmalli vastaanottaa pyynnön ja kunkin ehdokas Routerin signaalit (health, rate, fairness, performance, budget) ja järjestää ne. Jos se ei pysty vastaamaan tai on liian epävarma, sen sijaan käytetään oletusalgoritmia."
         }
       },
-      "fromProfileHint": "Näytetään määritellystä reititysprofiilista. Muuta profiilisivulla."
+      "fromProfileHint": "Näytetään määritellystä reititysprofiilista. Muuta profiilisivulla.",
+      "decisionModels": "Päätösmalli ja varaukset",
+      "minConfidence": "Vähimmäisvarmuus",
+      "minConfidenceHint": "Jos päätösmallin keskimääräinen varmuus jää tämän alle, oletusalgoritmi järjestää ehdokkaat. Oletus: {{value}} %.",
+      "noDecisionModel": "Päätösmallia ei ole saatavilla. Lisää yksi kohdassa Models."
     },
     "clear": "Tyhjennä",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "Aktiiviset käytännöt: {{n}} · {{selector}}",
         "optimizer": "Aktiiviset vaiheet: {{n}}",
-        "security": "Suojausrajoitukset: {{rules}} · PII-käytännöt: {{pii}}"
+        "security": "Suojausrajoitukset: {{rules}} · PII-käytännöt: {{pii}}",
+        "injection": "Injektion tunnistus: päällä"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "Tasapainoinen",
       "optimizer-aggressive": "Aggressiivinen",
       "balanced": "Tasapainoinen",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injektiosuoja",
+      "security-pii": "PII-tietojen häivytys",
+      "security-pii-reversible": "PII-tietojen maskaus (palautettava)",
+      "security-complete": "Täysi suojaus"
     },
     "form": {
       "backToProfiles": "Takaisin profiileihin",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Estää prompt injection -yritykset saapuvissa pyynnöissä. Ei muuta pyyntöjen tai vastausten sisältöä.",
+      "security-pii": "Korvaa sähköpostiosoitteet, puhelinnumerot, korttinumerot, SSN-tunnukset ja IBAN-tilinumerot paikkamerkeillä pyynnöissä ja vastauksissa.",
+      "security-pii-reversible": "Maskaa henkilötiedot pyynnöissä ja palauttaa ne asiakkaalle palautettavaan vastaukseen.",
+      "security-complete": "Prompt injection -esto sekä henkilötietojen häivytys pyynnöissä ja vastauksissa."
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "antaa Routerlyn valita. Mikä tahansa mallitunnus",
       "modelsLink": "Mallit",
       "worksToo": "-sivulta toimii myös."
+    },
+    "examples": {
+      "title": "Koodiesimerkit",
+      "description": "Liitä suoraan käytettävä koodi kielellesi. Päätepiste ja malli on valmiiksi täytetty; korvaa token yhdeltä Routeriltasi.",
+      "router": "Router",
+      "noRouter": "Routeria ei ole valittu",
+      "language": "Kieli",
+      "variant": "Kutsutyyppi",
+      "variants": {
+        "simple": "Yksinkertainen kutsu",
+        "streaming": "Striimaus",
+        "tools": "Työkalut"
+      },
+      "tokenLink": "Luo tai katso {{name}}-kohteen tokenit",
+      "routersLink": "Valitse Router luodaksesi sen tokenin"
     }
   },
   "callConfig": {

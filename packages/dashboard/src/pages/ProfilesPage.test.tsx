@@ -82,6 +82,10 @@ describe('profileSummary', () => {
     expect(profileSummary(securityProfile as never, tt)).toBe('profiles.list.summary.security|rules=1,pii=1');
   });
 
+  it('adds injection detection to the security summary', () => {
+    expect(profileSummary({ ...securityProfile, guardrails: { detectInjection: true, rules: [] } } as never, tt)).toBe('profiles.list.summary.security|rules=0,pii=1 · profiles.list.summary.injection|');
+  });
+
   it('counts empty configurations as zero', () => {
     expect(profileSummary({ ...routingProfile, policies: [] } as never, tt)).toBe('profiles.list.summary.routing|n=0,selector=argmax');
     expect(profileSummary({ ...optimizerProfile, optimizers: { steps: [] } } as never, tt)).toBe('profiles.list.summary.optimizer|n=0');

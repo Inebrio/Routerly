@@ -502,7 +502,14 @@
         "outputPerMillion": "Precio de salida por millón"
       },
       "noChange": "Sin cambios respecto al paso anterior",
-      "changesFromPrevious": "Cambios respecto al paso anterior"
+      "changesFromPrevious": "Cambios respecto al paso anterior",
+      "decisionBy": "Ordenado por el modelo de decisión {{model}}, confianza {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Algoritmo predeterminado aplicado: {{reason}}",
+      "decisionReason": {
+        "unavailable": "el modelo de decisión no respondió ({{message}})",
+        "uncertain": "el modelo de decisión tenía demasiada incertidumbre (confianza {{confidence}}%)",
+        "skipped": "no se consultó al modelo de decisión ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmo de clasificación",
@@ -513,9 +520,18 @@
           "label": "Default",
           "description": "Media ponderada de las puntuaciones de la política, mejor puntuación primero.",
           "orchestratorDescription": "La media ponderada de las puntuaciones de calidad de la política ordena los routers candidatos."
+        },
+        "decision-model": {
+          "label": "Modelo de decisión",
+          "description": "Un modelo de decisión recibe la solicitud y los resultados de todas las políticas, y ordena todos los candidatos. Si no puede responder o tiene demasiada incertidumbre, el algoritmo predeterminado realiza la clasificación.",
+          "orchestratorDescription": "Un modelo de decisión recibe la solicitud y las señales de cada router candidato (health, rate, fairness, performance, budget) y los ordena. Si no puede responder o tiene demasiada incertidumbre, el algoritmo predeterminado realiza la clasificación."
         }
       },
-      "fromProfileHint": "Mostrado desde el perfil de enrutamiento asignado. Cámbialo en la página de perfiles."
+      "fromProfileHint": "Mostrado desde el perfil de enrutamiento asignado. Cámbialo en la página de perfiles.",
+      "decisionModels": "Modelo de decisión y reservas",
+      "minConfidence": "Confianza mínima",
+      "minConfidenceHint": "Por debajo de esta confianza media del modelo de decisión, el algoritmo predeterminado ordena los candidatos. Predeterminado: {{value}} %.",
+      "noDecisionModel": "No hay modelo de decisión disponible. Añade uno en Modelos."
     },
     "clear": "Borrar",
     "sortable": {
@@ -3564,7 +3580,8 @@
       "summary": {
         "routing": "Políticas activas: {{n}} · {{selector}}",
         "optimizer": "Pasos activos: {{n}}",
-        "security": "Controles: {{rules}} · Políticas de PII: {{pii}}"
+        "security": "Controles: {{rules}} · Políticas de PII: {{pii}}",
+        "injection": "Detección de inyección: activada"
       }
     },
     "builtinLabels": {
@@ -3576,7 +3593,11 @@
       "optimizer-balanced": "Equilibrado",
       "optimizer-aggressive": "Agresivo",
       "balanced": "Equilibrado",
-      "offline": "Desconectado"
+      "offline": "Desconectado",
+      "security-injection": "Escudo anti-inyección",
+      "security-pii": "Redacción de PII",
+      "security-pii-reversible": "Enmascaramiento de PII (reversible)",
+      "security-complete": "Protección completa"
     },
     "form": {
       "backToProfiles": "Volver a Perfiles",
@@ -3637,6 +3658,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Bloquea los intentos de inyección de prompts en las solicitudes entrantes. No modifica el contenido de las solicitudes ni de las respuestas.",
+      "security-pii": "Sustituye correos electrónicos, números de teléfono, números de tarjeta, SSN e IBAN por marcadores en solicitudes y respuestas.",
+      "security-pii-reversible": "Enmascara los datos personales en las solicitudes y los restaura en la respuesta devuelta al cliente.",
+      "security-complete": "Bloqueo de inyección de prompts más redacción de datos personales en solicitudes y respuestas."
     }
   },
   "connectClient": {
@@ -3712,6 +3739,21 @@
       "modelDescription": "deja que Routerly elija. Cualquier ID de modelo de la página",
       "modelsLink": "Modelos",
       "worksToo": "también funciona."
+    },
+    "examples": {
+      "title": "Ejemplos de código",
+      "description": "Código listo para pegar en tu lenguaje. El endpoint y el modelo están rellenados; reemplaza el token por uno de tu router.",
+      "router": "Router",
+      "noRouter": "No se ha elegido ningún router",
+      "language": "Lenguaje",
+      "variant": "Tipo de llamada",
+      "variants": {
+        "simple": "Llamada simple",
+        "streaming": "Streaming",
+        "tools": "Herramientas"
+      },
+      "tokenLink": "Crear o ver los tokens de {{name}}",
+      "routersLink": "Elige un router para crear su token"
     }
   },
   "callConfig": {
