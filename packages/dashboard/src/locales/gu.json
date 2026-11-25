@@ -3735,6 +3735,21 @@
       "modelDescription": "Routerly પસંદ દે છે. કોઈ પણ મોડલ id",
       "modelsLink": "મોડલ્સ",
       "worksToo": "પૃષ્ઠ પણ કામ કરે છે."
+    },
+    "examples": {
+      "title": "કોડ ઉદાહરણો",
+      "description": "તમારી ભાષા માટે પેસ્ટ-તૈયાર કોડ. એન્ડપોઇન્ટ અને મોડેલ ભરાઇ ગયા છે; તમારા Routerમાંથી મળેલા token સાથે બદલો.",
+      "router": "Router",
+      "noRouter": "કોઈ Router પસંદ થયેલું નથી",
+      "language": "ભાષા",
+      "variant": "કોલનો પ્રકાર",
+      "variants": {
+        "simple": "સરળ કોલ",
+        "streaming": "સ્ટ્રીમિંગ",
+        "tools": "ટૂલ્સ"
+      },
+      "tokenLink": "{{name}} ના tokens બનાવો અથવા જુઓ",
+      "routersLink": "તેનો token બનાવવા માટે Router પસંદ કરો"
     }
   },
   "callConfig": {

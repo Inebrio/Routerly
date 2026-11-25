@@ -3735,6 +3735,21 @@
       "modelDescription": "hahayaan ang Routerly na pumili. Kahit anong model id mula sa",
       "modelsLink": "Mga Model",
       "worksToo": "page ay gumagana din."
+    },
+    "examples": {
+      "title": "Mga halimbawa ng code",
+      "description": "Handang i-paste na code para sa iyong wika. Napunan na ang Endpoint at model; palitan ang token ng isa mula sa iyong Router.",
+      "router": "Router",
+      "noRouter": "Walang napiling Router",
+      "language": "Wika",
+      "variant": "Uri ng tawag",
+      "variants": {
+        "simple": "Simpleng tawag",
+        "streaming": "Streaming",
+        "tools": "Tools"
+      },
+      "tokenLink": "Gumawa o tingnan ang mga token ng {{name}}",
+      "routersLink": "Pumili ng Router para gumawa ng token nito"
     }
   },
   "callConfig": {

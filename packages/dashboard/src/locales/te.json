@@ -3735,6 +3735,21 @@
       "modelDescription": "Routerly ను ఎంపిక చేయడానికి సాధ్యం చేస్తుంది.",
       "modelsLink": "మోడల్‌లు",
       "worksToo": "కూడా పనిచేస్తుంది."
+    },
+    "examples": {
+      "title": "కోడ్ ఉదాహరణలు",
+      "description": "మీ భాష కోసం పేస్ట్-రెడీ కోడ్. ఎండ్‌పాయింట్ మరియు మోడల్ ముందే నింపబడ్డాయి; token ను మీ Router నుండి తీసుకున్న ఒకటి తో మార్చండి.",
+      "router": "Router",
+      "noRouter": "ఏ Router ఎంపిక చేయబడలేదు",
+      "language": "భాష",
+      "variant": "కాల్ రకం",
+      "variants": {
+        "simple": "సాధారణ కాల్",
+        "streaming": "స్ట్రీమింగ్",
+        "tools": "సాధనాలు"
+      },
+      "tokenLink": "{{name}} కోసం tokens సృష్టించండి లేదా వీటిని చూడండి",
+      "routersLink": "దాని token సృష్టించడానికి ఒక Router ఎంచుకోండి"
     }
   },
   "callConfig": {

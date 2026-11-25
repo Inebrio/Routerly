@@ -3735,6 +3735,21 @@
       "modelDescription": "позволяет Routerly выбрать. Любой ID модели из",
       "modelsLink": "моделей",
       "worksToo": "страница работает тоже."
+    },
+    "examples": {
+      "title": "Примеры кода",
+      "description": "Код, готовый к вставке для вашего языка. Endpoint и модель уже заполнены; замените token на значение из вашего Router.",
+      "router": "Router",
+      "noRouter": "Router не выбран",
+      "language": "Язык",
+      "variant": "Тип вызова",
+      "variants": {
+        "simple": "Простой вызов",
+        "streaming": "Потоковый",
+        "tools": "Инструменты"
+      },
+      "tokenLink": "Создать или просмотреть tokens для {{name}}",
+      "routersLink": "Выберите Router, чтобы создать его token"
     }
   },
   "callConfig": {

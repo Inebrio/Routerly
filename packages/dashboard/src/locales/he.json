@@ -3735,6 +3735,21 @@
       "modelDescription": "מאפשר ל-Routerly לבחור. כל מזהה מודל מעמוד",
       "modelsLink": "מודלים",
       "worksToo": "עובד גם כן."
+    },
+    "examples": {
+      "title": "דוגמאות קוד",
+      "description": "קוד מוכן להדבקה לשפת התכנות שלך. נקודת הקצה והמודל מולאו; החלף את ה-token באחד מה-router שלך.",
+      "router": "Router",
+      "noRouter": "לא נבחר Router",
+      "language": "שפה",
+      "variant": "סוג קריאה",
+      "variants": {
+        "simple": "קריאה פשוטה",
+        "streaming": "סטרימינג",
+        "tools": "כלים"
+      },
+      "tokenLink": "צור או צפה ב-tokens של {{name}}",
+      "routersLink": "בחר router כדי ליצור את ה-token שלו"
     }
   },
   "callConfig": {

@@ -3735,6 +3735,21 @@
       "modelDescription": "laat Routerly kiezen. Elk model-ID van de",
       "modelsLink": "Modellen",
       "worksToo": "pagina werkt ook."
+    },
+    "examples": {
+      "title": "Codevoorbeelden",
+      "description": "Klaar-om-te-plakken code voor je programmeertaal. Endpoint en model zijn ingevuld; vervang de token door een token van je Router.",
+      "router": "Router",
+      "noRouter": "Geen Router geselecteerd",
+      "language": "Taal",
+      "variant": "Type oproep",
+      "variants": {
+        "simple": "Eenvoudige oproep",
+        "streaming": "Streaming",
+        "tools": "Tools"
+      },
+      "tokenLink": "Maak of bekijk de tokens van {{name}}",
+      "routersLink": "Kies een Router om een token aan te maken"
     }
   },
   "callConfig": {
