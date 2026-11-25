@@ -197,7 +197,7 @@
       "confidenceThreshold": "Soglia di confidenza",
       "ambiguityMargin": "Margine di ambiguità",
       "maxCallsPerWindow": "Chiamate massime per finestra",
-      "addFallbackModel": "Aggiungi modello di fallback",
+      "addFallbackModel": "Aggiungi modello di riserva",
       "autoRoutingLabel": "Routing automatico",
       "autoRoutingHint": "Se attivato, il traffico viene distribuito senza prompt personalizzati. Se disattivato, puoi scrivere prompt specifici che indicano all'AI quando scegliere quale modello di destinazione.",
       "additionalPromptInfoLabel": "Informazioni aggiuntive per il prompt",
