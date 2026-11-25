@@ -570,6 +570,12 @@
       "primary": "مرکزی",
       "reserveLabel": "محفوظ {{n}}",
       "remove": "ماڈل ہٹائیں"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 ہر درخواست بھیجتا ہے، 0.1 دس میں ایک۔"
       },
       "optional": "(اختیاری)",
-      "headersHint": "(اختیاری، ایک فی لائن: کی: ویلیو)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer ٹوکن",
@@ -1311,14 +1316,57 @@
       "enabled": "فعال شدہ",
       "testing": "ٹیسٹ کیا جا رہا ہے...",
       "test": "ٹیسٹ کریں",
-      "removeConfirm": "ہٹائیں؟",
-      "remove": "ہٹائیں",
-      "cancel": "منسوخ کریں",
-      "removeTooltip": "انضمام ہٹائیں",
       "saving": "محفوظ کیا جا رہا ہے...",
       "save": "محفوظ کریں",
       "addButton": "انضمام شامل کریں",
-      "noPermission": "آپ کے پاس انٹیگریشنز دیکھنے کی اجازت نہیں ہے۔"
+      "noPermission": "آپ کے پاس انٹیگریشنز دیکھنے کی اجازت نہیں ہے۔",
+      "intro": "Routerly کے میٹرکس اور درخواستوں کے ٹریس اپنے نگرانی کے ٹولز کو بھیجیں۔",
+      "columns": {
+        "type": "قسم",
+        "destination": "منزل",
+        "traces": "ٹریس",
+        "state": "State"
+      },
+      "notInUse": "استعمال میں نہیں: ‎/metrics پہلی Prometheus انٹیگریشن استعمال کرتا ہے۔",
+      "tracesState": {
+        "on": "آن ({{percent}}%)",
+        "off": "آف",
+        "unavailable": "دستیاب نہیں"
+      },
+      "confirmDelete": "{{destination}} کی طرف {{type}} انٹیگریشن حذف کریں؟ Routerly اسے ڈیٹا بھیجنا بند کر دے گا۔",
+      "form": {
+        "pickTitle": "انٹیگریشن شامل کریں",
+        "pickSubtitle": "منتخب کریں کہ ڈیٹا کہاں بھیجنا ہے۔",
+        "titleNew": "نئی {{type}} انٹیگریشن",
+        "alreadyConfigured": "پہلے سے ترتیب شدہ۔",
+        "openExisting": "اسے کھولیں",
+        "testSaved": "جانچنے کے لیے تبدیلیاں محفوظ کریں: جانچ محفوظ ترتیب استعمال کرتی ہے۔",
+        "willBeRemoved": "محفوظ کرنے پر ہٹا دیا جائے گا",
+        "undo": "واپس لیں"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus میٹرکس اینڈ پوائنٹ آن ہے۔",
+        "disabled": "یہ انٹیگریشن بند ہے۔",
+        "reachable": "منزل نے جواب دیا۔",
+        "accepted": "منزل نے آزمائشی تحریر قبول کر لی۔",
+        "key_valid": "API کلید درست ہے۔",
+        "key_invalid": "API کلید درست نہیں۔",
+        "unauthorized": "ٹوکن درست نہیں۔",
+        "forbidden": "ٹوکن کو اس bucket میں لکھنے کی اجازت نہیں۔",
+        "not_found": "تنظیم “{{org}}” یا bucket “{{bucket}}” نہیں ملا۔",
+        "http_error": "منزل نے HTTP {{status}} کے ساتھ جواب دیا۔",
+        "timeout": "وقت پر کوئی جواب نہیں ملا۔",
+        "unreachable": "منزل تک رسائی ممکن نہیں۔",
+        "unknown": "جانچ نامعلوم نتیجے پر ختم ہوئی۔"
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "اوپر منتقل کریں",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

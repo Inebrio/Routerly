@@ -570,6 +570,12 @@
       "primary": "əsas",
       "reserveLabel": "ehtiyat {{n}}",
       "remove": "Modeli çıxar"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 hər sorğuyu ixrac edir, 0.1 hər ondan birini."
       },
       "optional": "(isteğe bağlı)",
-      "headersHint": "(isteğe bağlı, hər sətirdə bir: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1311,14 +1316,57 @@
       "enabled": "Aktiv",
       "testing": "Sınanır…",
       "test": "Sına",
-      "removeConfirm": "Silinsin?",
-      "remove": "Sil",
-      "cancel": "Ləğv et",
-      "removeTooltip": "İnteqrasiyanı sil",
       "saving": "Saxlanılır…",
       "save": "Saxla",
       "addButton": "İnteqrasiya Əlavə Et",
-      "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur."
+      "noPermission": "İnteqrasiyaları görmək üçün icazəniz yoxdur.",
+      "intro": "Routerly metriklərini və sorğu izlərini monitorinq alətlərinizə göndərin.",
+      "columns": {
+        "type": "Növ",
+        "destination": "Təyinat",
+        "traces": "İzlər",
+        "state": "State"
+      },
+      "notInUse": "İstifadə olunmur: /metrics birinci Prometheus inteqrasiyasından istifadə edir.",
+      "tracesState": {
+        "on": "Aktiv ({{percent}}%)",
+        "off": "Söndürülüb",
+        "unavailable": "Mövcud deyil"
+      },
+      "confirmDelete": "{{destination}} ünvanına olan {{type}} inteqrasiyası silinsin? Routerly ora daha məlumat göndərmir.",
+      "form": {
+        "pickTitle": "İnteqrasiya əlavə et",
+        "pickSubtitle": "Məlumatların hara göndəriləcəyini seçin.",
+        "titleNew": "Yeni {{type}} inteqrasiyası",
+        "alreadyConfigured": "Artıq qurulub.",
+        "openExisting": "Aç",
+        "testSaved": "Sınaqdan keçirmək üçün dəyişiklikləri yadda saxlayın: sınaq saxlanmış konfiqurasiyadan istifadə edir.",
+        "willBeRemoved": "Yadda saxlayanda silinəcək",
+        "undo": "Geri qaytar"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus metrik son nöqtəsi aktivdir.",
+        "disabled": "Bu inteqrasiya söndürülüb.",
+        "reachable": "Təyinat cavab verdi.",
+        "accepted": "Təyinat sınaq yazısını qəbul etdi.",
+        "key_valid": "API açarı etibarlıdır.",
+        "key_invalid": "API açarı etibarsızdır.",
+        "unauthorized": "Token etibarsızdır.",
+        "forbidden": "Tokenin bu bucket üçün yazma icazəsi yoxdur.",
+        "not_found": "“{{org}}” təşkilatı və ya “{{bucket}}” bucket-i tapılmadı.",
+        "http_error": "Təyinat HTTP {{status}} ilə cavab verdi.",
+        "timeout": "Vaxtında cavab gəlmədi.",
+        "unreachable": "Təyinata çatmaq mümkün deyil.",
+        "unknown": "Sınaq tanınmayan nəticə ilə bitdi."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "Yuxarı köçür",
@@ -4140,10 +4188,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

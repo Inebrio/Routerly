@@ -570,6 +570,12 @@
       "primary": "hlavní",
       "reserveLabel": "záloha {{n}}",
       "remove": "Odebrat model"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 exportuje každý požadavek, 0,1 jeden z deseti."
       },
       "optional": "(volitelné)",
-      "headersHint": "(volitelné, jeden na řádek: Klíč: Hodnota)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer token",
@@ -1311,14 +1316,57 @@
       "enabled": "Povoleno",
       "testing": "Testuje se…",
       "test": "Test",
-      "removeConfirm": "Odstranit?",
-      "remove": "Odstranit",
-      "cancel": "Zrušit",
-      "removeTooltip": "Odstranit integraci",
       "saving": "Ukládá se…",
       "save": "Uložit",
       "addButton": "Přidat integraci",
-      "noPermission": "Nemáte oprávnění zobrazit integrace."
+      "noPermission": "Nemáte oprávnění zobrazit integrace.",
+      "intro": "Odesílejte metriky Routerly a trasování požadavků do svých monitorovacích nástrojů.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Cíl",
+        "traces": "Trasování",
+        "state": "State"
+      },
+      "notInUse": "Nepoužívá se: /metrics používá první integraci Prometheus.",
+      "tracesState": {
+        "on": "Zapnuto ({{percent}} %)",
+        "off": "Vypnuto",
+        "unavailable": "Není k dispozici"
+      },
+      "confirmDelete": "Smazat integraci {{type}} do {{destination}}? Routerly do ní přestane posílat data.",
+      "form": {
+        "pickTitle": "Přidat integraci",
+        "pickSubtitle": "Vyberte, kam posílat data.",
+        "titleNew": "Nová integrace {{type}}",
+        "alreadyConfigured": "Již nastaveno.",
+        "openExisting": "Otevřít",
+        "testSaved": "Uložte změny, abyste je mohli otestovat: test používá uloženou konfiguraci.",
+        "willBeRemoved": "Po uložení bude odstraněno",
+        "undo": "Vrátit zpět"
+      },
+      "testResult": {
+        "metrics_enabled": "Koncový bod metrik Prometheus je zapnutý.",
+        "disabled": "Tato integrace je vypnutá.",
+        "reachable": "Cíl odpověděl.",
+        "accepted": "Cíl přijal testovací zápis.",
+        "key_valid": "Klíč API je platný.",
+        "key_invalid": "Klíč API není platný.",
+        "unauthorized": "Token není platný.",
+        "forbidden": "Token nemá oprávnění k zápisu do tohoto bucketu.",
+        "not_found": "Organizace „{{org}}“ nebo bucket „{{bucket}}“ nenalezeny.",
+        "http_error": "Cíl odpověděl HTTP {{status}}.",
+        "timeout": "Odpověď nepřišla včas.",
+        "unreachable": "Cíl není dostupný.",
+        "unknown": "Test skončil nerozpoznaným výsledkem."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "Posunout nahoru",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

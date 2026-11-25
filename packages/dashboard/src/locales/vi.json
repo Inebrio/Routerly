@@ -570,6 +570,12 @@
       "primary": "chính",
       "reserveLabel": "dự phòng {{n}}",
       "remove": "Xóa mô hình"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 xuất mỗi yêu cầu, 0,1 một trong mười."
       },
       "optional": "(tùy chọn)",
-      "headersHint": "(tùy chọn, một trên mỗi dòng: Khóa: Giá trị)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token nhà cung cấp",
@@ -1311,14 +1316,57 @@
       "enabled": "Được bật",
       "testing": "Đang thử…",
       "test": "Thử",
-      "removeConfirm": "Xóa?",
-      "remove": "Xóa",
-      "cancel": "Hủy",
-      "removeTooltip": "Xóa tích hợp",
       "saving": "Đang lưu…",
       "save": "Lưu",
       "addButton": "Thêm tích hợp",
-      "noPermission": "Bạn không có quyền xem các tích hợp."
+      "noPermission": "Bạn không có quyền xem các tích hợp.",
+      "intro": "Gửi số liệu của Routerly và vết yêu cầu đến công cụ giám sát của bạn.",
+      "columns": {
+        "type": "Loại",
+        "destination": "Đích đến",
+        "traces": "Vết",
+        "state": "State"
+      },
+      "notInUse": "Không dùng: /metrics dùng tích hợp Prometheus đầu tiên.",
+      "tracesState": {
+        "on": "Bật ({{percent}}%)",
+        "off": "Tắt",
+        "unavailable": "Không có"
+      },
+      "confirmDelete": "Xóa tích hợp {{type}} đến {{destination}}? Routerly sẽ ngừng gửi dữ liệu đến đó.",
+      "form": {
+        "pickTitle": "Thêm tích hợp",
+        "pickSubtitle": "Chọn nơi gửi dữ liệu.",
+        "titleNew": "Tích hợp {{type}} mới",
+        "alreadyConfigured": "Đã được cấu hình.",
+        "openExisting": "Mở",
+        "testSaved": "Lưu thay đổi để thử: phép thử dùng cấu hình đã lưu.",
+        "willBeRemoved": "Sẽ bị gỡ khi bạn lưu",
+        "undo": "Hoàn tác"
+      },
+      "testResult": {
+        "metrics_enabled": "Điểm cuối số liệu Prometheus đang bật.",
+        "disabled": "Tích hợp này đang tắt.",
+        "reachable": "Đích đến đã phản hồi.",
+        "accepted": "Đích đến đã chấp nhận một lần ghi thử.",
+        "key_valid": "Khóa API hợp lệ.",
+        "key_invalid": "Khóa API không hợp lệ.",
+        "unauthorized": "Token không hợp lệ.",
+        "forbidden": "Token không có quyền ghi vào bucket này.",
+        "not_found": "Không tìm thấy tổ chức “{{org}}” hoặc bucket “{{bucket}}”.",
+        "http_error": "Đích đến phản hồi HTTP {{status}}.",
+        "timeout": "Không có phản hồi kịp thời.",
+        "unreachable": "Không kết nối được đến đích.",
+        "unknown": "Phép thử kết thúc với kết quả không nhận dạng được."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "Di chuyển lên",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

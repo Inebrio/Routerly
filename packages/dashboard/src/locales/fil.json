@@ -570,6 +570,12 @@
       "primary": "pangunahing",
       "reserveLabel": "reserba {{n}}",
       "remove": "Alisin ang modelo"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "Ang 1 ay nag-export ng bawat request, ang 0.1 ay isa sa sampu."
       },
       "optional": "(opsyonal)",
-      "headersHint": "(opsyonal, isa kada linya: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1311,14 +1316,57 @@
       "enabled": "Pinagana",
       "testing": "Sinusuri…",
       "test": "Test",
-      "removeConfirm": "Alisin?",
-      "remove": "Alisin",
-      "cancel": "Kanselahin",
-      "removeTooltip": "Alisin ang integration",
       "saving": "Sine-save…",
       "save": "I-save",
       "addButton": "Magdagdag ng Integration",
-      "noPermission": "Wala kang pahintulot upang makita ang mga integrasyon."
+      "noPermission": "Wala kang pahintulot upang makita ang mga integrasyon.",
+      "intro": "Ipadala ang mga metric ng Routerly at mga trace ng request sa iyong mga monitoring tool.",
+      "columns": {
+        "type": "Uri",
+        "destination": "Destinasyon",
+        "traces": "Mga trace",
+        "state": "State"
+      },
+      "notInUse": "Hindi ginagamit: ginagamit ng /metrics ang unang Prometheus integration.",
+      "tracesState": {
+        "on": "Naka-on ({{percent}}%)",
+        "off": "Naka-off",
+        "unavailable": "Hindi available"
+      },
+      "confirmDelete": "Burahin ang {{type}} integration papunta sa {{destination}}? Hihinto ang Routerly sa pagpapadala ng data rito.",
+      "form": {
+        "pickTitle": "Magdagdag ng integration",
+        "pickSubtitle": "Piliin kung saan ipapadala ang data.",
+        "titleNew": "Bagong {{type}} integration",
+        "alreadyConfigured": "Naka-configure na.",
+        "openExisting": "Buksan",
+        "testSaved": "I-save ang mga pagbabago para masubukan: ang naka-save na configuration ang ginagamit ng pagsubok.",
+        "willBeRemoved": "Aalisin kapag nag-save ka",
+        "undo": "Bawiin"
+      },
+      "testResult": {
+        "metrics_enabled": "Naka-on ang Prometheus metrics endpoint.",
+        "disabled": "Naka-off ang integration na ito.",
+        "reachable": "Sumagot ang destinasyon.",
+        "accepted": "Tinanggap ng destinasyon ang pagsubok na pagsulat.",
+        "key_valid": "Wasto ang API key.",
+        "key_invalid": "Hindi wasto ang API key.",
+        "unauthorized": "Hindi wasto ang token.",
+        "forbidden": "Walang pahintulot sumulat ang token sa bucket na ito.",
+        "not_found": "Hindi nakita ang organisasyong “{{org}}” o bucket na “{{bucket}}”.",
+        "http_error": "Sumagot ang destinasyon ng HTTP {{status}}.",
+        "timeout": "Walang sagot sa takdang oras.",
+        "unreachable": "Hindi maabot ang destinasyon.",
+        "unknown": "Natapos ang pagsubok na may hindi kilalang resulta."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "Ilipat pataas",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

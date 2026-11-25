@@ -570,6 +570,12 @@
       "primary": "основен",
       "reserveLabel": "резервен {{n}}",
       "remove": "Премахни модел"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 експортира всяка заявка, 0.1 — една от десет."
       },
       "optional": "(по избор)",
-      "headersHint": "(по избор, по един на ред: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer токен",
@@ -1311,14 +1316,57 @@
       "enabled": "Активирано",
       "testing": "Тестване…",
       "test": "Тест",
-      "removeConfirm": "Премахване?",
-      "remove": "Премахване",
-      "cancel": "Отказ",
-      "removeTooltip": "Премахване на интеграция",
       "saving": "Запазване…",
       "save": "Запазване",
       "addButton": "Добавяне на интеграция",
-      "noPermission": "Нямате разрешение да преглеждате интеграции."
+      "noPermission": "Нямате разрешение да преглеждате интеграции.",
+      "intro": "Изпращайте метриките на Routerly и трасировките на заявките към инструментите си за наблюдение.",
+      "columns": {
+        "type": "Тип",
+        "destination": "Дестинация",
+        "traces": "Трасировки",
+        "state": "State"
+      },
+      "notInUse": "Не се използва: /metrics използва първата интеграция с Prometheus.",
+      "tracesState": {
+        "on": "Включени ({{percent}}%)",
+        "off": "Изключени",
+        "unavailable": "Не са налични"
+      },
+      "confirmDelete": "Да се изтрие ли интеграцията {{type}} към {{destination}}? Routerly спира да ѝ изпраща данни.",
+      "form": {
+        "pickTitle": "Добавяне на интеграция",
+        "pickSubtitle": "Изберете къде да се изпращат данните.",
+        "titleNew": "Нова интеграция {{type}}",
+        "alreadyConfigured": "Вече е настроена.",
+        "openExisting": "Отваряне",
+        "testSaved": "Запазете промените, за да ги проверите: проверката използва запазената конфигурация.",
+        "willBeRemoved": "Ще бъде премахнато при запазване",
+        "undo": "Отмяна на премахването"
+      },
+      "testResult": {
+        "metrics_enabled": "Крайната точка за метрики на Prometheus е включена.",
+        "disabled": "Тази интеграция е изключена.",
+        "reachable": "Дестинацията отговори.",
+        "accepted": "Дестинацията прие тестов запис.",
+        "key_valid": "API ключът е валиден.",
+        "key_invalid": "API ключът не е валиден.",
+        "unauthorized": "Токенът не е валиден.",
+        "forbidden": "Токенът няма право на запис в този bucket.",
+        "not_found": "Организацията „{{org}}“ или bucket „{{bucket}}“ не е намерен.",
+        "http_error": "Дестинацията отговори с HTTP {{status}}.",
+        "timeout": "Няма отговор навреме.",
+        "unreachable": "Дестинацията е недостъпна.",
+        "unknown": "Проверката приключи с неразпознат резултат."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "Премести нагоре",
@@ -4140,10 +4188,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

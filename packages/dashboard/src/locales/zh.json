@@ -570,6 +570,12 @@
       "primary": "主",
       "reserveLabel": "备用 {{n}}",
       "remove": "移除模型"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1导出每个请求，0.1导出十分之一。"
       },
       "optional": "(可选)",
-      "headersHint": "(可选，每行一个: 密钥: 值)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer令牌",
@@ -1311,14 +1316,57 @@
       "enabled": "已启用",
       "testing": "测试中...",
       "test": "测试",
-      "removeConfirm": "删除？",
-      "remove": "删除",
-      "cancel": "取消",
-      "removeTooltip": "删除集成",
       "saving": "保存中...",
       "save": "保存",
       "addButton": "添加集成",
-      "noPermission": "您无权查看集成。"
+      "noPermission": "您无权查看集成。",
+      "intro": "将 Routerly 的指标和请求追踪发送到你的监控工具。",
+      "columns": {
+        "type": "类型",
+        "destination": "目标",
+        "traces": "追踪",
+        "state": "State"
+      },
+      "notInUse": "未使用：/metrics 使用第一个 Prometheus 集成。",
+      "tracesState": {
+        "on": "开启（{{percent}}%）",
+        "off": "关闭",
+        "unavailable": "不支持"
+      },
+      "confirmDelete": "删除发往 {{destination}} 的 {{type}} 集成？Routerly 将停止向其发送数据。",
+      "form": {
+        "pickTitle": "添加集成",
+        "pickSubtitle": "选择数据发送到哪里。",
+        "titleNew": "新建 {{type}} 集成",
+        "alreadyConfigured": "已配置。",
+        "openExisting": "打开",
+        "testSaved": "请先保存更改再测试：测试使用已保存的配置。",
+        "willBeRemoved": "保存时将移除",
+        "undo": "撤销"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus 指标端点已开启。",
+        "disabled": "此集成已停用。",
+        "reachable": "目标已响应。",
+        "accepted": "目标接受了一次测试写入。",
+        "key_valid": "API 密钥有效。",
+        "key_invalid": "API 密钥无效。",
+        "unauthorized": "令牌无效。",
+        "forbidden": "令牌对此存储桶没有写入权限。",
+        "not_found": "未找到组织“{{org}}”或存储桶“{{bucket}}”。",
+        "http_error": "目标返回 HTTP {{status}}。",
+        "timeout": "未在时限内收到响应。",
+        "unreachable": "无法访问目标。",
+        "unknown": "测试结束，结果无法识别。"
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "上移",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

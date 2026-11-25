@@ -570,6 +570,12 @@
       "primary": "principale",
       "reserveLabel": "riserva {{n}}",
       "remove": "Rimuovi modello"
+    },
+    "headerRows": {
+      "name": "Nome header",
+      "value": "Valore header",
+      "stored": "Salvato – lascia vuoto per mantenerlo",
+      "add": "Aggiungi header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 esporta ogni richiesta, 0,1 una su dieci."
       },
       "optional": "(opzionale)",
-      "headersHint": "(opzionale, uno per riga: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token Bearer",
@@ -1311,14 +1316,57 @@
       "enabled": "Attivato",
       "testing": "Test in corso…",
       "test": "Test",
-      "removeConfirm": "Rimuovere?",
-      "remove": "Rimuovi",
-      "cancel": "Annulla",
-      "removeTooltip": "Rimuovi integrazione",
       "saving": "Salvataggio in corso…",
       "save": "Salva",
       "addButton": "Aggiungi integrazione",
-      "noPermission": "Non hai il permesso di visualizzare le integrazioni."
+      "noPermission": "Non hai il permesso di visualizzare le integrazioni.",
+      "intro": "Invia le metriche di Routerly e le tracce delle richieste ai tuoi strumenti di monitoraggio.",
+      "columns": {
+        "type": "Tipo",
+        "destination": "Destinazione",
+        "traces": "Tracce",
+        "state": "Stato"
+      },
+      "notInUse": "Non in uso: /metrics usa la prima integrazione Prometheus.",
+      "tracesState": {
+        "on": "Attive ({{percent}}%)",
+        "off": "Spente",
+        "unavailable": "Non previste"
+      },
+      "confirmDelete": "Eliminare l'integrazione {{type}} verso {{destination}}? Routerly smette di inviarle dati.",
+      "form": {
+        "pickTitle": "Aggiungi un'integrazione",
+        "pickSubtitle": "Scegli dove inviare i dati.",
+        "titleNew": "Nuova integrazione {{type}}",
+        "alreadyConfigured": "Già configurata.",
+        "openExisting": "Aprila",
+        "testSaved": "Salva le modifiche per provarle: la prova usa la configurazione salvata.",
+        "willBeRemoved": "Verrà rimosso al salvataggio",
+        "undo": "Annulla rimozione"
+      },
+      "testResult": {
+        "metrics_enabled": "L'endpoint delle metriche Prometheus è attivo.",
+        "disabled": "Questa integrazione è disattivata.",
+        "reachable": "La destinazione ha risposto.",
+        "accepted": "La destinazione ha accettato una scrittura di prova.",
+        "key_valid": "La chiave API è valida.",
+        "key_invalid": "La chiave API non è valida.",
+        "unauthorized": "Il token non è valido.",
+        "forbidden": "Il token non ha il permesso di scrittura su questo bucket.",
+        "not_found": "Organizzazione “{{org}}” o bucket “{{bucket}}” non trovati.",
+        "http_error": "La destinazione ha risposto con HTTP {{status}}.",
+        "timeout": "Tempo scaduto: nessuna risposta.",
+        "unreachable": "Destinazione non raggiungibile.",
+        "unknown": "La prova si è conclusa con un esito non riconosciuto."
+      },
+      "edit": "Modifica",
+      "enable": "Attiva",
+      "disable": "Disattiva",
+      "delete": "Elimina",
+      "state": {
+        "enabled": "Attivo",
+        "disabled": "Spento"
+      }
     },
     "catalog": {
       "moveUp": "Sposta su",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Spento di default: Routerly rifiuta server su loopback, rete locale o indirizzi metadata del cloud. Attivalo solo per un server tuo.",
       "headers": "Header inviati al server",
       "headersHint": "Per la sua autenticazione. I valori sono cifrati e non si rivedono più; lascia vuoto un valore per mantenerlo.",
-      "headerName": "Nome header",
-      "headerValue": "Valore header",
-      "headerStored": "Salvato – lascia vuoto per mantenerlo",
-      "addHeader": "Aggiungi header",
       "timeout": "Timeout (secondi)",
       "limits": "Limite chiamate",
       "enabled": "Server attivo",

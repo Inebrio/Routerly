@@ -708,8 +708,8 @@ export interface UsageRecord {
   compactor?: CompactorCallStat;
 }
 
-import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
-export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
+import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
+export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {
   summary: {
@@ -1229,6 +1229,9 @@ export interface AuditPage {
 export const getIntegrations = () =>
   request<Integration[]>('/integrations');
 
+export const getIntegration = (id: string) =>
+  request<Integration>(`/integrations/${encodeURIComponent(id)}`);
+
 export const createIntegration = (body: Record<string, unknown>) =>
   request<Integration>('/integrations', { method: 'POST', body: JSON.stringify(body) });
 
@@ -1239,7 +1242,7 @@ export const deleteIntegration = (id: string) =>
   request<void>(`/integrations/${id}`, { method: 'DELETE' });
 
 export const testIntegration = (id: string) =>
-  request<{ ok: boolean; message: string }>(`/integrations/${id}/test`, { method: 'POST' });
+  request<IntegrationTestResult>(`/integrations/${id}/test`, { method: 'POST' });
 
 export const getAuditLog = (params?: { userId?: string; action?: string; result?: string; from?: string; to?: string; page?: number; pageSize?: number }) => {
   const q = new URLSearchParams();

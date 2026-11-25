@@ -570,6 +570,12 @@
       "primary": "मुख्य",
       "reserveLabel": "राखीव {{n}}",
       "remove": "मॉडेल काढा"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 प्रत्येक विनंती निर्यात करतो, 0.1 दहाहून एक."
       },
       "optional": "(optional)",
-      "headersHint": "(वैकल्पिक, प्रति ओळ: की: मूल्य)",
       "fields": {
         "prometheus": {
           "bearerToken": "वाहक टोकन",
@@ -1311,14 +1316,57 @@
       "enabled": "Enabled",
       "testing": "Testing…",
       "test": "Test",
-      "removeConfirm": "Remove?",
-      "remove": "Remove",
-      "cancel": "Cancel",
-      "removeTooltip": "एकीकरण काढून टाका",
       "saving": "Saving…",
       "save": "Save",
       "addButton": "एकीकरण जोडा",
-      "noPermission": "आपल्याकडे एकत्रीकरणे पाहण्याचा परवानगी नाही."
+      "noPermission": "आपल्याकडे एकत्रीकरणे पाहण्याचा परवानगी नाही.",
+      "intro": "Routerly चे मेट्रिक्स आणि विनंती ट्रेस तुमच्या देखरेख साधनांकडे पाठवा.",
+      "columns": {
+        "type": "प्रकार",
+        "destination": "गंतव्य",
+        "traces": "ट्रेस",
+        "state": "State"
+      },
+      "notInUse": "वापरात नाही: /metrics पहिले Prometheus एकत्रीकरण वापरते.",
+      "tracesState": {
+        "on": "सुरू ({{percent}}%)",
+        "off": "बंद",
+        "unavailable": "उपलब्ध नाही"
+      },
+      "confirmDelete": "{{destination}} कडील {{type}} एकत्रीकरण हटवायचे? Routerly त्याला डेटा पाठवणे थांबवेल.",
+      "form": {
+        "pickTitle": "एकत्रीकरण जोडा",
+        "pickSubtitle": "डेटा कुठे पाठवायचा ते निवडा.",
+        "titleNew": "नवीन {{type}} एकत्रीकरण",
+        "alreadyConfigured": "आधीच कॉन्फिगर केले आहे.",
+        "openExisting": "ते उघडा",
+        "testSaved": "तपासण्यासाठी बदल जतन करा: चाचणी जतन केलेले कॉन्फिगरेशन वापरते.",
+        "willBeRemoved": "जतन करताना काढले जाईल",
+        "undo": "पूर्ववत करा"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus मेट्रिक्स एंडपॉइंट सुरू आहे.",
+        "disabled": "हे एकत्रीकरण बंद आहे.",
+        "reachable": "गंतव्याने उत्तर दिले.",
+        "accepted": "गंतव्याने चाचणी लेखन स्वीकारले.",
+        "key_valid": "API की वैध आहे.",
+        "key_invalid": "API की वैध नाही.",
+        "unauthorized": "टोकन वैध नाही.",
+        "forbidden": "टोकनला या bucket मध्ये लिहिण्याची परवानगी नाही.",
+        "not_found": "संस्था “{{org}}” किंवा bucket “{{bucket}}” आढळले नाही.",
+        "http_error": "गंतव्याने HTTP {{status}} सह उत्तर दिले.",
+        "timeout": "वेळेत उत्तर मिळाले नाही.",
+        "unreachable": "गंतव्यापर्यंत पोहोचता येत नाही.",
+        "unknown": "चाचणी अज्ञात निकालासह संपली."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "वर हलवा",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

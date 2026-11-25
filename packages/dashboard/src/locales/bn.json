@@ -570,6 +570,12 @@
       "primary": "প্রধান",
       "reserveLabel": "বিকল্প {{n}}",
       "remove": "মডেল সরান"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 প্রতিটি অনুরোধ রপ্তানি করে, 0.1 দশটির মধ্যে একটি।"
       },
       "optional": "(ঐচ্ছিক)",
-      "headersHint": "(ঐচ্ছিক, প্রতি লাইন একটি: কী: মূল্য)",
       "fields": {
         "prometheus": {
           "bearerToken": "বিয়ারার টোকেন",
@@ -1311,14 +1316,57 @@
       "enabled": "সক্ষম",
       "testing": "পরীক্ষা করা হচ্ছে...",
       "test": "পরীক্ষা",
-      "removeConfirm": "সরাবেন?",
-      "remove": "সরান",
-      "cancel": "বাতিল করুন",
-      "removeTooltip": "ইন্টিগ্রেশন সরান",
       "saving": "সংরক্ষণ করা হচ্ছে...",
       "save": "সংরক্ষণ করুন",
       "addButton": "ইন্টিগ্রেশন যোগ করুন",
-      "noPermission": "আপনার ইন্টিগ্রেশনগুলি দেখার অনুমতি নেই।"
+      "noPermission": "আপনার ইন্টিগ্রেশনগুলি দেখার অনুমতি নেই।",
+      "intro": "Routerly-র মেট্রিক ও অনুরোধের ট্রেস আপনার মনিটরিং টুলে পাঠান।",
+      "columns": {
+        "type": "ধরন",
+        "destination": "গন্তব্য",
+        "traces": "ট্রেস",
+        "state": "State"
+      },
+      "notInUse": "ব্যবহৃত হচ্ছে না: /metrics প্রথম Prometheus ইন্টিগ্রেশন ব্যবহার করে।",
+      "tracesState": {
+        "on": "চালু ({{percent}}%)",
+        "off": "বন্ধ",
+        "unavailable": "উপলব্ধ নয়"
+      },
+      "confirmDelete": "{{destination}}-এ {{type}} ইন্টিগ্রেশন মুছবেন? Routerly সেখানে ডেটা পাঠানো বন্ধ করবে।",
+      "form": {
+        "pickTitle": "ইন্টিগ্রেশন যোগ করুন",
+        "pickSubtitle": "ডেটা কোথায় পাঠাবেন তা বেছে নিন।",
+        "titleNew": "নতুন {{type}} ইন্টিগ্রেশন",
+        "alreadyConfigured": "আগেই কনফিগার করা আছে।",
+        "openExisting": "এটি খুলুন",
+        "testSaved": "পরীক্ষা করতে পরিবর্তন সংরক্ষণ করুন: পরীক্ষা সংরক্ষিত কনফিগারেশন ব্যবহার করে।",
+        "willBeRemoved": "সংরক্ষণের সময় সরানো হবে",
+        "undo": "পূর্বাবস্থায় ফেরান"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus মেট্রিক এন্ডপয়েন্ট চালু আছে।",
+        "disabled": "এই ইন্টিগ্রেশন বন্ধ আছে।",
+        "reachable": "গন্তব্য সাড়া দিয়েছে।",
+        "accepted": "গন্তব্য একটি পরীক্ষামূলক লেখা গ্রহণ করেছে।",
+        "key_valid": "API কী বৈধ।",
+        "key_invalid": "API কী বৈধ নয়।",
+        "unauthorized": "টোকেন বৈধ নয়।",
+        "forbidden": "এই bucket-এ টোকেনের লেখার অনুমতি নেই।",
+        "not_found": "সংস্থা “{{org}}” বা bucket “{{bucket}}” পাওয়া যায়নি।",
+        "http_error": "গন্তব্য HTTP {{status}} দিয়ে সাড়া দিয়েছে।",
+        "timeout": "সময়মতো কোনো সাড়া মেলেনি।",
+        "unreachable": "গন্তব্যে পৌঁছানো যাচ্ছে না।",
+        "unknown": "পরীক্ষা অজানা ফলাফলে শেষ হয়েছে।"
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "উপরে সরান",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

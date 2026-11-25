@@ -570,6 +570,12 @@
       "primary": "メイン",
       "reserveLabel": "予備 {{n}}",
       "remove": "モデルを削除"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1はすべてのリクエストをエクスポート、0.1は10個に1つ。"
       },
       "optional": "(オプション)",
-      "headersHint": "(オプション、1行に1つ: キー: 値)",
       "fields": {
         "prometheus": {
           "bearerToken": "ベアラートークン",
@@ -1311,14 +1316,57 @@
       "enabled": "有効",
       "testing": "テスト中...",
       "test": "テスト",
-      "removeConfirm": "削除しますか?",
-      "remove": "削除",
-      "cancel": "キャンセル",
-      "removeTooltip": "統合を削除",
       "saving": "保存中...",
       "save": "保存",
       "addButton": "統合を追加",
-      "noPermission": "連携を表示する権限がありません。"
+      "noPermission": "連携を表示する権限がありません。",
+      "intro": "Routerly のメトリクスとリクエストのトレースを監視ツールに送信します。",
+      "columns": {
+        "type": "種類",
+        "destination": "送信先",
+        "traces": "トレース",
+        "state": "State"
+      },
+      "notInUse": "未使用: /metrics は最初の Prometheus 連携を使用します。",
+      "tracesState": {
+        "on": "オン（{{percent}}%）",
+        "off": "オフ",
+        "unavailable": "対象外"
+      },
+      "confirmDelete": "{{destination}} への {{type}} 連携を削除しますか？Routerly はデータの送信を停止します。",
+      "form": {
+        "pickTitle": "連携を追加",
+        "pickSubtitle": "データの送信先を選択してください。",
+        "titleNew": "新しい {{type}} 連携",
+        "alreadyConfigured": "設定済みです。",
+        "openExisting": "開く",
+        "testSaved": "テストするには変更を保存してください。テストは保存済みの設定を使います。",
+        "willBeRemoved": "保存時に削除されます",
+        "undo": "元に戻す"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus メトリクスのエンドポイントは有効です。",
+        "disabled": "この連携は無効です。",
+        "reachable": "送信先が応答しました。",
+        "accepted": "送信先がテスト書き込みを受け付けました。",
+        "key_valid": "API キーは有効です。",
+        "key_invalid": "API キーは無効です。",
+        "unauthorized": "トークンは無効です。",
+        "forbidden": "トークンにこのバケットへの書き込み権限がありません。",
+        "not_found": "組織「{{org}}」またはバケット「{{bucket}}」が見つかりません。",
+        "http_error": "送信先が HTTP {{status}} を返しました。",
+        "timeout": "時間内に応答がありません。",
+        "unreachable": "送信先に到達できません。",
+        "unknown": "テストは不明な結果で終了しました。"
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "上へ移動",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

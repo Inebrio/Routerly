@@ -570,6 +570,12 @@
       "primary": "kuu",
       "reserveLabel": "akiba {{n}}",
       "remove": "Ondoa modeli"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 inaeneza kila ombi, 0.1 moja kwa kumi."
       },
       "optional": "(wa utakata)",
-      "headersHint": "(wa utakata, moja kwa kila mstari: Funguo: Thamani)",
       "fields": {
         "prometheus": {
           "bearerToken": "Ishara ya Mtengezaji",
@@ -1311,14 +1316,57 @@
       "enabled": "Inatumiwa",
       "testing": "Inajaribu…",
       "test": "Jaribio",
-      "removeConfirm": "Ondoa?",
-      "remove": "Ondoa",
-      "cancel": "Ghairi",
-      "removeTooltip": "Ondoa muunganisho",
       "saving": "Inakuhifadhi…",
       "save": "Kutengeneza",
       "addButton": "Ongeza Muunganisho",
-      "noPermission": "Huna ruhusa ya kuona muingiliano."
+      "noPermission": "Huna ruhusa ya kuona muingiliano.",
+      "intro": "Tuma vipimo vya Routerly na ufuatiliaji wa maombi kwenye zana zako za usimamizi.",
+      "columns": {
+        "type": "Aina",
+        "destination": "Lengwa",
+        "traces": "Ufuatiliaji",
+        "state": "State"
+      },
+      "notInUse": "Haitumiki: /metrics hutumia muunganisho wa kwanza wa Prometheus.",
+      "tracesState": {
+        "on": "Umewashwa ({{percent}}%)",
+        "off": "Umezimwa",
+        "unavailable": "Haupatikani"
+      },
+      "confirmDelete": "Futa muunganisho wa {{type}} kwenda {{destination}}? Routerly itaacha kutuma data huko.",
+      "form": {
+        "pickTitle": "Ongeza muunganisho",
+        "pickSubtitle": "Chagua mahali pa kutuma data.",
+        "titleNew": "Muunganisho mpya wa {{type}}",
+        "alreadyConfigured": "Tayari umesanidiwa.",
+        "openExisting": "Ufungue",
+        "testSaved": "Hifadhi mabadiliko ili uyajaribu: jaribio hutumia usanidi uliohifadhiwa.",
+        "willBeRemoved": "Itaondolewa utakapohifadhi",
+        "undo": "Tengua"
+      },
+      "testResult": {
+        "metrics_enabled": "Sehemu ya vipimo vya Prometheus imewashwa.",
+        "disabled": "Muunganisho huu umezimwa.",
+        "reachable": "Lengwa limejibu.",
+        "accepted": "Lengwa limekubali uandishi wa majaribio.",
+        "key_valid": "Ufunguo wa API ni halali.",
+        "key_invalid": "Ufunguo wa API si halali.",
+        "unauthorized": "Tokeni si halali.",
+        "forbidden": "Tokeni haina ruhusa ya kuandika kwenye bucket hii.",
+        "not_found": "Shirika “{{org}}” au bucket “{{bucket}}” haikupatikana.",
+        "http_error": "Lengwa lilijibu kwa HTTP {{status}}.",
+        "timeout": "Hakuna jibu kwa wakati.",
+        "unreachable": "Lengwa halifikiki.",
+        "unknown": "Jaribio limeisha kwa matokeo yasiyotambulika."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "Sogeza juu",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

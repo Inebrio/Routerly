@@ -570,6 +570,12 @@
       "primary": "primær",
       "reserveLabel": "reserve {{n}}",
       "remove": "Fjern model"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 eksporterer hver forespørgsel, 0,1 én ud af ti."
       },
       "optional": "(valgfrit)",
-      "headersHint": "(valgfrit, én pr. linje: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1311,14 +1316,57 @@
       "enabled": "Aktiveret",
       "testing": "Tester…",
       "test": "Test",
-      "removeConfirm": "Fjern?",
-      "remove": "Fjern",
-      "cancel": "Annuller",
-      "removeTooltip": "Fjern integration",
       "saving": "Gemmer…",
       "save": "Gem",
       "addButton": "Tilføj integration",
-      "noPermission": "Du har ikke tilladelse til at se integrationer."
+      "noPermission": "Du har ikke tilladelse til at se integrationer.",
+      "intro": "Send Routerlys målinger og sporinger af forespørgsler til dine overvågningsværktøjer.",
+      "columns": {
+        "type": "Type",
+        "destination": "Destination",
+        "traces": "Sporinger",
+        "state": "State"
+      },
+      "notInUse": "Bruges ikke: /metrics bruger den første Prometheus-integration.",
+      "tracesState": {
+        "on": "Til ({{percent}} %)",
+        "off": "Fra",
+        "unavailable": "Ikke tilgængelige"
+      },
+      "confirmDelete": "Slet {{type}}-integrationen til {{destination}}? Routerly holder op med at sende data dertil.",
+      "form": {
+        "pickTitle": "Tilføj en integration",
+        "pickSubtitle": "Vælg, hvor dataene skal sendes hen.",
+        "titleNew": "Ny {{type}}-integration",
+        "alreadyConfigured": "Allerede konfigureret.",
+        "openExisting": "Åbn den",
+        "testSaved": "Gem ændringerne for at teste dem: testen bruger den gemte konfiguration.",
+        "willBeRemoved": "Fjernes, når du gemmer",
+        "undo": "Fortryd"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-endepunktet for målinger er slået til.",
+        "disabled": "Denne integration er slået fra.",
+        "reachable": "Destinationen svarede.",
+        "accepted": "Destinationen accepterede en testskrivning.",
+        "key_valid": "API-nøglen er gyldig.",
+        "key_invalid": "API-nøglen er ikke gyldig.",
+        "unauthorized": "Tokenet er ikke gyldigt.",
+        "forbidden": "Tokenet har ikke skrivetilladelse til denne bucket.",
+        "not_found": "Organisationen “{{org}}” eller bucketten “{{bucket}}” blev ikke fundet.",
+        "http_error": "Destinationen svarede med HTTP {{status}}.",
+        "timeout": "Intet svar i tide.",
+        "unreachable": "Destinationen kan ikke nås.",
+        "unknown": "Testen sluttede med et ukendt resultat."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "Flyt op",
@@ -4141,10 +4189,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
