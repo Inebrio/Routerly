@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "รีเฟรชรายการผู้ให้บริการ",
-        "failed": "รายการโมเดลของผู้ให้บริการไม่พร้อมใช้งาน: {{reason}}. ไม่สามารถยืนยันการมีอยู่ที่ผู้ให้บริการได้.",
-        "unsupported": "ผู้ให้บริการนี้ไม่มีรายการโมเดลที่ Routerly อ่านได้: ไม่สามารถยืนยันการมีอยู่ที่ผู้ให้บริการได้.",
-        "syncSkipped": "ไม่สามารถอ่านรายการผู้ให้บริการได้ ({{reason}}): ไม่มีการเปลี่ยนแปลงใดๆ."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "โปรไฟล์รุ่น",
         "customModelOption": "- ชื่อรุ่นที่กำหนดเอง -",
         "customModelPlaceholder": "เช่น my-fine-tuned-model",
-        "upstreamLoading": "กำลังโหลดโมเดลของการเชื่อมต่อนี้…",
-        "upstreamSelectPlaceholder": "เลือกโมเดลของการเชื่อมต่อนี้",
-        "upstreamRegistered": "ลงทะเบียนแล้ว",
-        "upstreamEmpty": "แหล่งข้อมูลไม่มีโมเดล: กรุณาพิมพ์ชื่อโมเดล",
-        "upstreamError": "ไม่สามารถแสดงรายการโมเดลของการเชื่อมต่อนี้ได้: {{message}}",
-        "upstreamRetry": "ลองใหม่",
         "upstreamPriceNote": "โมเดลที่ไม่มีราคาที่เผยแพร่ (เช่น อาลิอาส) สามารถลงทะเบียนด้วยราคา 0 ได้: ต้นทุนจะไม่ถูกติดตาม"
       },
       "connection": {
@@ -2682,8 +2670,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "มีในผู้ให้บริการ แต่ยังไม่ได้เพิ่ม",
-        "usedBy": "ใช้งานโดย: {{routers}}"
+        "usedBy": "ใช้งานโดย: {{routers}}",
+        "byTest": "ตรวจพบจากการทดสอบ"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2716,6 @@
         "responses_only": "เฉพาะ Responses API"
       },
       "unusable": "ไม่สามารถใช้กับเราเตอร์ได้: {{kind}}",
-      "unusableBadge": "ไม่สามารถใช้ได้",
-      "offeredNote": "อยู่ในแคตาล็อก",
-      "notInCatalog": "ไม่อยู่ในแคตาล็อก: ต้องใส่ราคา",
-      "addFromForm": "เพิ่มจากแบบฟอร์ม",
       "columns": {
         "kind": "ประเภท",
         "lastTest": "ทดสอบล่าสุด",
@@ -2762,10 +2746,8 @@
         "verifyDone": "การตรวจสอบความสอดคล้องเสร็จสิ้น: {{ok}} ผ่าน, {{failed}} ล้มเหลว.",
         "verifyNone": "การตรวจสอบความสอดคล้องทำงานเฉพาะกับโมเดล Chat: ไม่มีโมเดลที่ถูกเลือก.",
         "removeConfirm": "ลบ {{count}} โมเดลที่เลือกหรือไม่? เราเตอร์ที่ใช้งานจะสูญเสียโมเดลเหล่านี้.",
-        "add": "เพิ่ม",
-        "addDone": "เพิ่มแล้ว {{added}}, ข้าม {{skipped}}.",
-        "addFailed": "การเพิ่มโมเดลล้มเหลว",
-        "formOnly": "โมเดลที่ไม่อยู่ในแคตาล็อกจะถูกเพิ่มผ่านแบบฟอร์ม"
+        "testMarked": "ปิดใช้งานโดยการทดสอบ: {{count}}",
+        "testEndpoint": "ทุกโมเดลของ {{connection}} ตอบ 404: ตรวจสอบ endpoint ของการเชื่อมต่อ"
       },
       "remove": {
         "inUseOne": "โมเดล \"{{id}}\" ถูกใช้งานที่นี่ ต้องการนำออกจากที่นี่ด้วยและลบหรือไม่?",

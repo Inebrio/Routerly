@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Sağlayıcı listesini yenile",
-        "failed": "Sağlayıcı model listesi kullanılamıyor: {{reason}}. Sağlayıcıdaki varlık doğrulanamadı.",
-        "unsupported": "Bu sağlayıcının Routerly tarafından okunabilecek bir model listesi yok: sağlayıcıdaki varlık doğrulanamaz.",
-        "syncSkipped": "Sağlayıcı listesi okunamadı ({{reason}}): hiçbir şey değiştirilmedi."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Model Ön Ayarı",
         "customModelOption": "— özel model adı —",
         "customModelPlaceholder": "örn. my-fine-tuned-model",
-        "upstreamLoading": "Bu bağlantının modelleri yükleniyor…",
-        "upstreamSelectPlaceholder": "Bağlantının bir modelini seçin",
-        "upstreamRegistered": "zaten kayıtlı",
-        "upstreamEmpty": "Upstream model listesi boş: model adını yazın.",
-        "upstreamError": "Bu bağlantının modelleri listelenemedi: {{message}}",
-        "upstreamRetry": "Tekrar dene",
         "upstreamPriceNote": "Yayınlanmış fiyatı olmayan modeller (takma adlar gibi) fiyat 0 ile kaydedilebilir: maliyetleri daha sonra takip edilmez."
       },
       "connection": {
@@ -2682,8 +2670,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Sunuldu, eklenmedi",
-        "usedBy": "Kullananlar: {{routers}}"
+        "usedBy": "Kullananlar: {{routers}}",
+        "byTest": "testle tespit edildi"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2716,6 @@
         "responses_only": "Yalnızca Responses API"
       },
       "unusable": "Yönlendiriciler tarafından kullanılamaz: {{kind}}",
-      "unusableBadge": "Kullanılamaz",
-      "offeredNote": "Katalogda",
-      "notInCatalog": "Katalogda yok: fiyat girilmeli",
-      "addFromForm": "Formdan ekle",
       "columns": {
         "kind": "Tür",
         "lastTest": "Son test",
@@ -2762,10 +2746,8 @@
         "verifyDone": "Uygunluk denetimi tamamlandı: {{ok}} başarılı, {{failed}} başarısız.",
         "verifyNone": "Uygunluk denetimi yalnızca Chat modellerinde çalışır: hiçbir model seçilmedi.",
         "removeConfirm": "Seçili {{count}} model kaldırılsın mı? Kullanan yönlendiriciler bunları kaybeder.",
-        "add": "Ekle",
-        "addDone": "Eklendi: {{added}}, atlandı: {{skipped}}.",
-        "addFailed": "Modellerin eklenmesi başarısız oldu",
-        "formOnly": "Katalogda olmayan modeller form aracılığıyla eklenir"
+        "testMarked": "Test tarafından devre dışı bırakıldı: {{count}}.",
+        "testEndpoint": "{{connection}} bağlantısının tüm modelleri 404 döndürüyor: bağlantının endpoint'ini kontrol edin."
       },
       "remove": {
         "inUseOne": "\"{{id}}\" modeli burada kullanılıyor. Buradan da kaldırılıp silinsin mi?",

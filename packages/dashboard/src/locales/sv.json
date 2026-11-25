@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Uppdatera leverantörslistan",
-        "failed": "Leverantörens modellista är inte tillgänglig: {{reason}}. Närvaro hos leverantören är inte verifierad.",
-        "unsupported": "Denna leverantör har ingen modellista som Routerly kan läsa: närvaro hos leverantören kan inte verifieras.",
-        "syncSkipped": "Leverantörslistan kunde inte läsas ({{reason}}): inget ändrades."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Modellpreset",
         "customModelOption": "— anpassat modellnamn —",
         "customModelPlaceholder": "t.ex. min-finjusterad-modell",
-        "upstreamLoading": "Laddar modellerna för denna anslutning…",
-        "upstreamSelectPlaceholder": "Välj en modell från anslutningen",
-        "upstreamRegistered": "redan registrerad",
-        "upstreamEmpty": "Upstream listar inga modeller: skriv modellnamnet.",
-        "upstreamError": "Kunde inte lista modellerna för denna anslutning: {{message}}",
-        "upstreamRetry": "Försök igen",
         "upstreamPriceNote": "Modeller utan publicerat pris (såsom alias) kan registreras med pris 0: deras kostnad spåras då inte."
       },
       "connection": {
@@ -2682,8 +2670,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Erbjuden, inte tillagd",
-        "usedBy": "Används av: {{routers}}"
+        "usedBy": "Används av: {{routers}}",
+        "byTest": "upptäckt av testet"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2716,6 @@
         "responses_only": "Endast Responses API"
       },
       "unusable": "Kan inte användas av routrar: {{kind}}",
-      "unusableBadge": "Ej användbar",
-      "offeredNote": "I katalogen",
-      "notInCatalog": "Inte i katalogen: pris måste anges",
-      "addFromForm": "Lägg till från formuläret",
       "columns": {
         "kind": "Typ",
         "lastTest": "Senaste test",
@@ -2762,10 +2746,8 @@
         "verifyDone": "Konformitetskontrollen klar: {{ok}} utförda, {{failed}} misslyckades.",
         "verifyNone": "Konformitetskontrollen körs endast på Chat-modeller: ingen är vald.",
         "removeConfirm": "Ta bort de {{count}} valda modellerna? Routrar som använder dem förlorar dem.",
-        "add": "Lägg till",
-        "addDone": "Tillagt: {{added}}, hoppade över: {{skipped}}.",
-        "addFailed": "Det gick inte att lägga till modellerna",
-        "formOnly": "Modeller som inte finns i katalogen läggs till via formuläret"
+        "testMarked": "Inaktiverade av testet: {{count}}.",
+        "testEndpoint": "Alla modeller i {{connection}} svarar 404: kontrollera anslutningens endpoint."
       },
       "remove": {
         "inUseOne": "Modellen \"{{id}}\" används här. Ta bort den även härifrån och radera den?",

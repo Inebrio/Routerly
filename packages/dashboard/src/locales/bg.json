@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Обнови списъка на доставчика",
-        "failed": "Списъкът с модели на доставчика не е достъпен: {{reason}}. Наличието при доставчика не е потвърдено.",
-        "unsupported": "Този доставчик няма списък с модели, който Routerly може да прочете: наличието при доставчика не може да бъде проверено.",
-        "syncSkipped": "Списъкът на доставчика не можа да бъде прочетен ({{reason}}): нищо не е променено."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Предварителна настройка на модела",
         "customModelOption": "— персонализирано име на модел —",
         "customModelPlaceholder": "напр. my-fine-tuned-model",
-        "upstreamLoading": "Зареждане на моделите на тази връзка…",
-        "upstreamSelectPlaceholder": "Изберете модел от връзката",
-        "upstreamRegistered": "вече регистриран",
-        "upstreamEmpty": "Във външния източник няма модели: въведете името на модела.",
-        "upstreamError": "Не можа да се изведе списъкът с модели на тази връзка: {{message}}",
-        "upstreamRetry": "Опитай отново",
         "upstreamPriceNote": "Модели без публикувана цена (като псевдонимите) могат да бъдат регистрирани с цена 0: техните разходи не се следят."
       },
       "connection": {
@@ -2683,7 +2671,7 @@
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
         "usedBy": "Използван от: {{routers}}",
-        "offered": "Предложен, не е добавен"
+        "byTest": "открито от тест"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2716,6 @@
         "responses_only": "Само Responses API"
       },
       "unusable": "Не е използваемо от роутъри: {{kind}}",
-      "unusableBadge": "Неизползваем",
-      "offeredNote": "В каталога",
-      "notInCatalog": "Не е в каталога: трябва да въведете цена",
-      "addFromForm": "Добави от формата",
       "columns": {
         "kind": "Тип",
         "lastTest": "Последен тест",
@@ -2762,10 +2746,8 @@
         "verifyDone": "Проверката за съответствие приключи: {{ok}} успешни, {{failed}} неуспешни.",
         "verifyNone": "Проверката за съответствие се изпълнява само върху Chat модели: няма избрани.",
         "removeConfirm": "Премахване на {{count}} избрани модели? Роутърите, които ги използват, ще ги загубят.",
-        "add": "Добави",
-        "addDone": "Добавени {{added}}, пропуснати {{skipped}}.",
-        "addFailed": "Добавянето на моделите се провали",
-        "formOnly": "Моделите, които не са в каталога, се добавят чрез формата"
+        "testMarked": "Деактивирани от теста: {{count}}.",
+        "testEndpoint": "Всички модели на {{connection}} връщат 404: проверете endpoint-а на връзката."
       },
       "remove": {
         "inUseOne": "Моделът \"{{id}}\" се използва тук. Да бъде ли премахнат и оттук и изтрит?",

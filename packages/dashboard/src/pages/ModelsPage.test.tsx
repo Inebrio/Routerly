@@ -17,7 +17,6 @@ vi.mock('../api', () => ({
   getRouters: vi.fn(),
   setModelsEnabled: vi.fn(),
   testModels: vi.fn(),
-  testConnectionModels: vi.fn(),
   importCatalogModels: vi.fn(),
   routerReferencesModel: (r: { models: { modelId: string }[] }, id: string) => r.models.some(m => m.modelId === id),
 }));
@@ -1593,10 +1592,10 @@ describe('ModelsPage — shared model table (ROUT-862)', () => {
 
   it('bulk test: one call for the selected models, results with a readable reason, raw text only as detail', async () => {
     mockGetModels.mockResolvedValue(kinds());
-    mockTestModels.mockResolvedValue([
+    mockTestModels.mockResolvedValue({ marked: [], endpointSuspect: [], results: [
       { id: 'chat-ok', ok: true, latencyMs: 120 },
       { id: 'fresh', ok: false, latencyMs: 80, code: 'model_not_offered', detail: '404 The model `x` does not exist' },
-    ]);
+    ] });
     renderPage();
     await screen.findByText('chat-ok');
     await userEvent.click(screen.getByLabelText('Select chat-ok'));
@@ -1609,9 +1608,25 @@ describe('ModelsPage — shared model table (ROUT-862)', () => {
     expect(screen.getByText('Test finished: 1 working, 1 failed, 0 not testable.')).toBeTruthy();
   });
 
+  it('bulk test reloads what the service disabled and says how many, and names a connection whose every model answered 404', async () => {
+    mockGetModels.mockResolvedValueOnce(kinds());
+    mockTestModels.mockResolvedValue({ marked: ['fresh'], endpointSuspect: ['openai'], results: [
+      { id: 'fresh', ok: false, latencyMs: 80, code: 'model_not_offered', missing: true, detail: '404 The model `x` does not exist' },
+    ] });
+    renderPage();
+    await screen.findByText('chat-ok');
+    mockGetModels.mockResolvedValue(kinds().map(m => (m.id === 'fresh' ? { ...m, enabled: false, isNew: false, unavailable: 'not_offered', unavailableBy: 'test' } : m)) as never);
+    await userEvent.click(screen.getByLabelText('Select fresh'));
+    await userEvent.click(screen.getByLabelText('Select chat-ok'));
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Test' }));
+    expect(await screen.findByText(/Disabled by the test: 1\./)).toBeTruthy();
+    expect(screen.getByText(/Every model of openai answers 404/)).toBeTruthy();
+    expect(await screen.findByText(/detected by a test/)).toBeTruthy();
+  });
+
   it('bulk test counts a selected model of an unusable kind as not testable instead of hiding it', async () => {
     mockGetModels.mockResolvedValue(kinds());
-    mockTestModels.mockResolvedValue([{ id: 'chat-ok', ok: true, latencyMs: 50 }]);
+    mockTestModels.mockResolvedValue({ marked: [], endpointSuspect: [], results: [{ id: 'chat-ok', ok: true, latencyMs: 50 }] });
     renderPage();
     await screen.findByText('chat-ok');
     await userEvent.click(screen.getByLabelText('Select chat-ok'));

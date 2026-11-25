@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "प्रदाता यादी ताज़ी करा",
-        "failed": "प्रदाता मॉडेल यादी उपलब्ध नाही: {{reason}}. प्रदात्याकडे उपस्थिती पडताळली गेली नाही.",
-        "unsupported": "या प्रदात्याकडे Routerly वाचू शकणारी मॉडेल यादी नाही: प्रदात्याकडे उपस्थिती पडताळता येणार नाही.",
-        "syncSkipped": "प्रदाता यादी वाचता आली नाही ({{reason}}): काहीही बदलले नाही."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "मॉडेल प्रीसेट",
         "customModelOption": "— कस्टम मॉडेल नाव —",
         "customModelPlaceholder": "उदा. my-fine-tuned-model",
-        "upstreamLoading": "या कनेक्शनचे मॉडेल लोड करत आहे…",
-        "upstreamSelectPlaceholder": "या कनेक्शनचा मॉडेल निवडा",
-        "upstreamRegistered": "आधीच नोंदणीकृत",
-        "upstreamEmpty": "अपस्ट्रीममध्ये कोणतेही मॉडेल नाहीत: मॉडेल नाव टाका.",
-        "upstreamError": "या कनेक्शनचे मॉडेल सूचीबद्ध करता आले नाही: {{message}}",
-        "upstreamRetry": "पुन्हा प्रयत्न करा",
         "upstreamPriceNote": "प्रकाशित किंमत नसलेले मॉडेल (उदाहरणार्थ, उपनाम) किंमत 0 ने नोंदवले जाऊ शकतात: त्यांची किंमत नंतर ट्रॅक केली जात नाही."
       },
       "connection": {
@@ -2682,8 +2670,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "प्रस्तावित, जोडलेले नाही",
-        "usedBy": "याचा वापर करणारे: {{routers}}"
+        "usedBy": "याचा वापर करणारे: {{routers}}",
+        "byTest": "चाचणीत आढळले"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2716,6 @@
         "responses_only": "केवळ Responses API"
       },
       "unusable": "राउटर्ससाठी वापरता येणार नाही: {{kind}}",
-      "unusableBadge": "वापरता येणार नाही",
-      "offeredNote": "कॅटलॉगमध्ये",
-      "notInCatalog": "कॅटलॉगमध्ये नाही: किंमत प्रविष्ट करावी लागेल",
-      "addFromForm": "फॉर्ममधून जोडा",
       "columns": {
         "kind": "प्रकार",
         "lastTest": "शेवटची चाचणी",
@@ -2762,10 +2746,8 @@
         "verifyDone": "अनुरूपता तपासणी पूर्ण: {{ok}} यशस्वी, {{failed}} अयशस्वी.",
         "verifyNone": "अनुरूपता तपासणी फक्त Chat मॉडेलवर चालते: कोणतेही निवडलेले नाहीत.",
         "removeConfirm": "निवडलेले {{count}} मॉडेल हटवायचे का? जे राउटर्स त्यांचा वापर करतात ते ते गमावतील.",
-        "add": "जोडा",
-        "addDone": "जोडले: {{added}}, वगळले: {{skipped}}.",
-        "addFailed": "मॉडेल जोडण्यात अयशस्वी",
-        "formOnly": "कॅटलॉगमध्ये नसलेली मॉडेल फॉर्ममधून जोडली जातात"
+        "testMarked": "चाचणीने निष्क्रिय केले: {{count}}.",
+        "testEndpoint": "{{connection}} चे सर्व मॉडेल 404 देतात: कनेक्शनचा endpoint तपासा."
       },
       "remove": {
         "inUseOne": "मॉडेल \"{{id}}\" येथे वापरले जात आहे. ते येथूनही काढून हटवायचे?",

@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "I-refresh ang listahan ng provider",
-        "failed": "Hindi magagamit ang listahan ng mga modelo ng provider: {{reason}}. Hindi napapatunayan ang presensya sa provider.",
-        "unsupported": "Walang listahan ng modelo na mababasa ng Routerly para sa provider na ito: hindi mapapatunayan ang presensya sa provider.",
-        "syncSkipped": "Hindi mabasa ang listahan ng provider ({{reason}}): walang nabago."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Preset ng Modelo",
         "customModelOption": "— custom na pangalan ng model —",
         "customModelPlaceholder": "hal. my-fine-tuned-model",
-        "upstreamLoading": "Niloload ang mga modelo ng koneksyong ito…",
-        "upstreamSelectPlaceholder": "Pumili ng modelo ng koneksyon",
-        "upstreamRegistered": "naka-rehistro na",
-        "upstreamEmpty": "Walang nakalistang modelo ang upstream: i-type ang pangalan ng modelo.",
-        "upstreamError": "Hindi mailista ang mga modelo ng koneksyon na ito: {{message}}",
-        "upstreamRetry": "Subukang muli",
         "upstreamPriceNote": "Ang mga modelong walang inilathalang presyo (tulad ng mga alias) ay maaaring irehistro gamit ang presyong 0: hindi naitala ang kanilang gastos."
       },
       "connection": {
@@ -2682,8 +2670,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Inalok, hindi pa idinagdag",
-        "usedBy": "Ginagamit ng: {{routers}}"
+        "usedBy": "Ginagamit ng: {{routers}}",
+        "byTest": "natukoy ng test"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2716,6 @@
         "responses_only": "Responses API lamang"
       },
       "unusable": "Hindi magagamit ng mga router: {{kind}}",
-      "unusableBadge": "Hindi magagamit",
-      "offeredNote": "Nasa katalogo",
-      "notInCatalog": "Hindi nasa katalogo: kailangang ilagay ang presyo",
-      "addFromForm": "Idagdag mula sa form",
       "columns": {
         "kind": "Uri",
         "lastTest": "Huling pagsubok",
@@ -2762,10 +2746,8 @@
         "verifyDone": "Tapos na ang pagsusuri ng pagsunod: {{ok}} matagumpay, {{failed}} nabigo.",
         "verifyNone": "Ang pagsusuri ng pagsunod ay tumatakbo lamang sa Chat models: walang napili.",
         "removeConfirm": "Alisin ang {{count}} napiling model? Mawawala ang mga ito sa mga router na gumagamit sa kanila.",
-        "add": "Magdagdag",
-        "addDone": "Idinagdag: {{added}}, nilaktawan: {{skipped}}.",
-        "addFailed": "Nabigo ang pagdagdag ng mga modelo.",
-        "formOnly": "Ang mga modelong hindi nasa katalogo ay idinadagdag mula sa form"
+        "testMarked": "Na-disable ng test: {{count}}.",
+        "testEndpoint": "Lahat ng model ng {{connection}} ay sumasagot ng 404: suriin ang endpoint ng koneksyon."
       },
       "remove": {
         "inUseOne": "Ginagamit dito ang model na \"{{id}}\". Alisin din ito rito at burahin?",

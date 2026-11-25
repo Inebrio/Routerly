@@ -99,6 +99,7 @@ export function resolveEffectiveModel(
   if (instance.source !== undefined) result.source = instance.source;
   if (instance.isNew !== undefined) result.isNew = instance.isNew;
   if (instance.unavailable !== undefined) result.unavailable = instance.unavailable;
+  if (instance.unavailableBy !== undefined) result.unavailableBy = instance.unavailableBy;
 
   return result;
 }

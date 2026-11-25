@@ -490,6 +490,9 @@ Examples:
 Chat models get a short ping, embedding models an embeddings call, decision models one yes/no question.
 Audio, realtime, image and responses-only models have no test the gateway can run: they are reported as "not testable"
 with their kind, which is not a failure. Calls are billed by the provider. Exit code 1 when a probe fails.
+A test that proves a model unusable (the provider answers 404 naming the model, or says it is no chat model / needs audio)
+disables it and marks it unavailable, for users with model:write; a later successful test on its id restores it.
+If every tested model of a connection answers 404 nothing is disabled: the connection's endpoint is probably wrong.
 
 Examples:
   routerly model test typesafe/jev-latest
@@ -507,15 +510,21 @@ Examples:
         }
         if (target.length === 0) throw new Error(opts.connection ? 'No model of this connection can be tested.' : 'Give model ids or --connection');
         const results: (ModelTestResult & { id: string })[] = [];
+        const marked: string[] = [], endpointSuspect: string[] = [];
         for (let i = 0; i < target.length; i += 200) {
-          results.push(...(await api<{ results: (ModelTestResult & { id: string })[] }>('POST', '/api/models/test', { ids: target.slice(i, i + 200) })).results);
+          const res = await api<{ results: (ModelTestResult & { id: string })[]; marked?: string[]; endpointSuspect?: string[] }>('POST', '/api/models/test', { ids: target.slice(i, i + 200) });
+          results.push(...res.results); marked.push(...(res.marked ?? [])); endpointSuspect.push(...(res.endpointSuspect ?? []));
         }
-        if (opts.json) console.log(JSON.stringify({ results }, null, 2));
+        if (opts.json) console.log(JSON.stringify({ results, marked, endpointSuspect }, null, 2));
         else for (const r of results) console.log((r.ok ? chalk.green : r.code === 'not_testable' ? chalk.gray : chalk.red)(describeTest(r.id, r)));
         if (!opts.json && results.length > 1) {
           const ok = results.filter(r => r.ok).length;
           const skipped = results.filter(r => r.code === 'not_testable').length;
           console.log(chalk.gray(`\n${ok} ok, ${results.length - ok - skipped} failed, ${skipped} not testable.`));
+        }
+        if (!opts.json) {
+          if (marked.length) console.log(chalk.yellow(`Disabled by the test (unavailable): ${marked.join(', ')}`));
+          for (const c of endpointSuspect) console.log(chalk.yellow(`Every model of "${c}" answers 404: check the connection's endpoint. Nothing was disabled.`));
         }
         if (results.some(r => !r.ok && r.code !== 'not_testable')) process.exitCode = 1;
       } catch (err) {
@@ -527,7 +536,7 @@ Examples:
 
   // ── model add ──
   cmd.command('add')
-    .description('Register a new LLM model (custom endpoint: list its models with `routerly connections models <connection>`)')
+    .description('Register a new LLM model (custom endpoint: give the upstream model id yourself)')
     .addHelpText('after', `
 Examples:
   # OpenAI with automatic pricing preset
@@ -539,7 +548,7 @@ Examples:
   # Ollama local model (no API key, no cost)
   routerly model add --id llama3 --provider ollama --input-price 0 --output-price 0
 
-  # OmniRoute alias (list them: routerly connections models <connection>)
+  # OmniRoute alias (the id is typed by hand: nothing is read from the provider)
   routerly model add --id omniroute/auto/best-coding --provider omniroute --connection omniroute --input-price 0 --output-price 0
 
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
@@ -954,7 +963,7 @@ Examples:
 
   // ── model discover ──
   cmd.command('discover')
-    .description('Browse the built-in model catalog with capabilities and pricing (for the models of a custom endpoint use: routerly connections models <connection>)')
+    .description('Browse the built-in model catalog with capabilities and pricing')
     .option('--provider <name>', 'Filter by provider (openai, anthropic, gemini, ollama)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
