@@ -8,7 +8,7 @@ import type { PrivacyMetadata } from '@routerly/shared';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
-import { MultiSelect } from '../components/MultiSelect';
+import { TriStateToggle } from '../components/TriStateToggle';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
@@ -964,69 +964,52 @@ export function ModelFormPage() {
             ) : (
             <>
               <div className="capability-legend">
+                <span><strong>{t('models.form.capabilities.yes')}</strong>: {t('models.form.capabilities.legendYes')}</span>
+                <span><strong>{t('models.form.capabilities.no')}</strong>: {t('models.form.capabilities.legendNo')}</span>
                 <span><strong>{t('models.form.capabilities.notDeclared')}</strong>: {t('models.form.capabilities.legendUnset')}</span>
                 <FieldBadge field="capabilities" />
               </div>
               {(() => {
                 const catalogCaps = catalogDefaults?.capabilities ? editableCapabilities(catalogDefaults.capabilities) : {};
-                const opt = (k: string) => ({ value: k, label: t(`models.form.capabilities.items.${k}.label`) });
-                const withValue = (v: boolean) => EDITABLE_CAPABILITY_KEYS.filter(k => caps[k] === v);
-                const setGroup = (v: boolean) => (keys: string[]) => {
-                  setCaps(c => {
-                    const next = { ...c } as Record<string, boolean>;
-                    for (const k of EDITABLE_CAPABILITY_KEYS) if (next[k] === v && !keys.includes(k)) delete next[k];
-                    for (const k of keys) next[k] = v;
-                    return next as ModelCapabilities;
-                  });
-                  setOverride('capabilities', true);
-                };
-                const proposed = EDITABLE_CAPABILITY_KEYS.filter(k => catalogCaps[k] !== undefined);
+                const stateLabels = { unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') };
                 return (
-                  <>
-                    <div className="capability-pickers">
-                      {([true, false] as const).map(v => (
-                        <div className="form-group" key={String(v)}>
-                          <span className="form-label">
-                            <strong>{t(v ? 'models.form.capabilities.yes' : 'models.form.capabilities.no')}</strong>
-                            {' · '}{t(v ? 'models.form.capabilities.legendYes' : 'models.form.capabilities.legendNo')}
-                          </span>
-                          <MultiSelect
-                            ariaLabel={t(v ? 'models.form.capabilities.yes' : 'models.form.capabilities.no')}
-                            placeholder={t('models.form.capabilities.notDeclared')}
-                            options={EDITABLE_CAPABILITY_KEYS.map(opt)}
-                            value={withValue(v)}
-                            onChange={setGroup(v)}
+                  <ul className="capability-list">
+                    {EDITABLE_CAPABILITY_KEYS.map(k => {
+                      const label = t(`models.form.capabilities.items.${k}.label`);
+                      const hint = t(`models.form.capabilities.items.${k}.hint`);
+                      const proposed = catalogCaps[k];
+                      const src = catalogDefaults?.capabilitySources?.[k] ?? '';
+                      return (
+                        <li className="capability-row" key={k}>
+                          <div className="capability-text">
+                            <span className="capability-name">
+                              {label}
+                              {proposed !== undefined && (
+                                <span className="capability-catalog" title={httpHost(src) ? src : t('models.form.capabilities.sourceUndeclared')}>
+                                  {t('models.form.capabilities.catalog')}: {proposed ? stateLabels.yes : stateLabels.no}
+                                  {httpHost(src) && <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${t('models.form.capabilities.source')}: ${httpHost(src)}`}><ExternalLink size={11} aria-hidden /></a>}
+                                </span>
+                              )}
+                            </span>
+                            <span className="capability-hint" title={hint}>{hint}</span>
+                          </div>
+                          <TriStateToggle
+                            label={label}
+                            labels={stateLabels}
+                            value={caps[k]}
+                            onChange={v => {
+                              setCaps(c => {
+                                const next = { ...c } as Record<string, boolean>;
+                                if (v === undefined) delete next[k]; else next[k] = v;
+                                return next as ModelCapabilities;
+                              });
+                              setOverride('capabilities', true);
+                            }}
                           />
-                        </div>
-                      ))}
-                    </div>
-                    {proposed.length > 0 && (
-                      <div className="capability-catalog">
-                        <p>
-                          {t('models.form.capabilities.catalog')}:{' '}
-                          {([true, false] as const).map(v => {
-                            const names = proposed.filter(k => catalogCaps[k] === v).map(k => t(`models.form.capabilities.items.${k}.label`));
-                            return names.length ? <span key={String(v)}><strong>{t(v ? 'models.form.capabilities.yes' : 'models.form.capabilities.no')}</strong> {names.join(', ')}{' '}</span> : null;
-                          })}
-                        </p>
-                        {(() => {
-                          const label = (k: string) => t(`models.form.capabilities.items.${k}.label`);
-                          const linked = proposed.filter(k => httpHost(catalogDefaults?.capabilitySources?.[k] ?? ''));
-                          const unlinked = proposed.filter(k => !linked.includes(k));
-                          return (
-                            <p>
-                              {t('models.form.capabilities.source')}:{' '}
-                              {linked.map(k => {
-                                const src = catalogDefaults!.capabilitySources![k]!;
-                                return <span key={k} className="capability-source">{label(k)} <a href={src} title={src} target="_blank" rel="noopener noreferrer">{httpHost(src)} <ExternalLink size={11} aria-hidden /></a></span>;
-                              })}
-                              {unlinked.length > 0 && <span className="capability-source">{unlinked.map(label).join(', ')}: <span>{t('models.form.capabilities.sourceUndeclared')}</span></span>}
-                            </p>
-                          );
-                        })()}
-                      </div>
-                    )}
-                  </>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 );
               })()}
             </>

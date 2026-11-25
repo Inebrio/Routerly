@@ -2459,31 +2459,40 @@
         "legendNo": "যে অনুরোধে এটি লাগে তা এই মডেল এড়িয়ে যায়",
         "items": {
           "tools": {
-            "label": "টুল কলিং"
+            "label": "টুল কলিং",
+            "hint": "ফাংশন ও টুল কল"
           },
           "thinking": {
-            "label": "চিন্তাভাবনা"
+            "label": "চিন্তাভাবনা",
+            "hint": "বর্ধিত যুক্তির আউটপুট"
           },
           "vision": {
-            "label": "ভিশন"
+            "label": "ভিশন",
+            "hint": "ছবির ইনপুট"
           },
           "json": {
-            "label": "JSON আউটপুট"
+            "label": "JSON আউটপুট",
+            "hint": "কাঠামোবদ্ধ JSON উত্তর"
           },
           "embedding": {
-            "label": "এমবেডিং"
+            "label": "এমবেডিং",
+            "hint": "চ্যাটের বদলে ভেক্টর এমবেডিং"
           },
           "streaming": {
-            "label": "স্ট্রিমিং"
+            "label": "স্ট্রিমিং",
+            "hint": "টোকেন স্ট্রিমিং"
           },
           "audio": {
-            "label": "অডিও"
+            "label": "অডিও",
+            "hint": "অডিও ইনপুট ও আউটপুট"
           },
           "reasoningEffort": {
-            "label": "যুক্তির প্রচেষ্টা"
+            "label": "যুক্তির প্রচেষ্টা",
+            "hint": "যুক্তির প্রচেষ্টা সেটিং গ্রহণ করে"
           },
           "verbosity": {
-            "label": "বাচালতা"
+            "label": "বাচালতা",
+            "hint": "বাচালতা সেটিং গ্রহণ করে"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "সমস্ত প্রদানকারী",
         "allConnections": "সমস্ত সংযোগ",
         "searchPlaceholder": "মডেল ফিল্টার...",
-        "allStatuses": "সমস্ত অবস্থা"
+        "allStatuses": "সমস্ত অবস্থা",
+        "allCapabilities": "সব সক্ষমতা",
+        "undeclaredCapabilities": "অঘোষিত সক্ষমতা"
       },
       "discover": "আবিষ্কার",
       "addModel": "মডেল যোগ করুন",

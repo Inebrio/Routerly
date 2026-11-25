@@ -1534,14 +1534,27 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .sso-rule { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(160px, 1.4fr); gap: 8px; align-items: start; flex: 1; min-width: 0; }
 @media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }
 
-/* ─── Model form › Capabilities (ROUT-836) ─── */
+/* ─── Model form › Capabilities (ROUT-836): one row per capability, same columns everywhere ─── */
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.segmented-item { background: var(--bg-elevated); color: var(--text-secondary); border: 0; border-inline-end: 1px solid var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
+.segmented-item:last-child { border-inline-end: 0; }
+.segmented-item.is-active { background: var(--primary); color: #fff; font-weight: 600; }
+.segmented-item.is-no { background: var(--error, #dc2626); color: #fff; }
+.segmented-item.is-unset { background: var(--surface-active, var(--bg-elevated)); color: var(--text-primary); font-weight: 600; }
+.segmented-item:disabled { cursor: default; opacity: 0.6; }
+.segmented-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .capability-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
-.capability-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
-.capability-catalog { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
-.capability-catalog p { margin: 0 0 4px; }
-.capability-source + .capability-source::before { content: ' · '; }
-.capability-catalog a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
-@media (max-width: 720px) { .capability-pickers { grid-template-columns: 1fr; } }
+.capability-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; }
+.capability-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: center; column-gap: 16px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.capability-row:last-child { border-bottom: 0; }
+.capability-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.capability-name { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.capability-hint { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.capability-catalog { font-size: 0.7rem; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
+.capability-catalog a { color: var(--primary); display: inline-flex; }
+.capability-row .segmented { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.capability-row .segmented-item { text-align: center; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) { .capability-row { grid-template-columns: minmax(0, 1fr) 240px; padding: 0 10px; } }
 
 /* Clickable table row (useRowLink): hover as the other rows, keyboard focus visible. */
 tr.row-link { cursor: pointer; }

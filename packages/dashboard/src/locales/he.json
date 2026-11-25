@@ -2459,31 +2459,40 @@
         "legendNo": "בקשות שצריכות זאת מדלגות על מודל זה",
         "items": {
           "tools": {
-            "label": "קריאה לכלים"
+            "label": "קריאה לכלים",
+            "hint": "קריאות לפונקציות ולכלים"
           },
           "thinking": {
-            "label": "חשיבה"
+            "label": "חשיבה",
+            "hint": "פלט הנמקה מורחב"
           },
           "vision": {
-            "label": "ראייה"
+            "label": "ראייה",
+            "hint": "קלט תמונות"
           },
           "json": {
-            "label": "פלט JSON"
+            "label": "פלט JSON",
+            "hint": "תשובות JSON מובנות"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "הטמעות וקטוריות במקום צ'אט"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "הזרמת טוקנים"
           },
           "audio": {
-            "label": "שמע"
+            "label": "שמע",
+            "hint": "קלט ופלט שמע"
           },
           "reasoningEffort": {
-            "label": "מאמץ הנמקה"
+            "label": "מאמץ הנמקה",
+            "hint": "מקבל את הגדרת מאמץ ההנמקה"
           },
           "verbosity": {
-            "label": "מילוליות"
+            "label": "מילוליות",
+            "hint": "מקבל את הגדרת המילוליות"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "כל הספקים",
         "allConnections": "כל החיבורים",
         "searchPlaceholder": "סנן מודלים…",
-        "allStatuses": "כל הדברים"
+        "allStatuses": "כל הדברים",
+        "allCapabilities": "כל היכולות",
+        "undeclaredCapabilities": "יכולות שלא הוצהרו"
       },
       "discover": "גילוי",
       "addModel": "הוסף מודל",

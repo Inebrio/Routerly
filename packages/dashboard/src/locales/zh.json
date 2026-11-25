@@ -2459,31 +2459,40 @@
         "legendNo": "需要该能力的请求会跳过此模型",
         "items": {
           "tools": {
-            "label": "工具调用"
+            "label": "工具调用",
+            "hint": "函数和工具调用"
           },
           "thinking": {
-            "label": "思考"
+            "label": "思考",
+            "hint": "扩展推理输出"
           },
           "vision": {
-            "label": "视觉"
+            "label": "视觉",
+            "hint": "图像输入"
           },
           "json": {
-            "label": "JSON 输出"
+            "label": "JSON 输出",
+            "hint": "结构化 JSON 响应"
           },
           "embedding": {
-            "label": "嵌入"
+            "label": "嵌入",
+            "hint": "向量嵌入，而非聊天"
           },
           "streaming": {
-            "label": "流式传输"
+            "label": "流式传输",
+            "hint": "Token 流式输出"
           },
           "audio": {
-            "label": "音频"
+            "label": "音频",
+            "hint": "音频输入和输出"
           },
           "reasoningEffort": {
-            "label": "推理强度"
+            "label": "推理强度",
+            "hint": "接受推理强度设置"
           },
           "verbosity": {
-            "label": "详细程度"
+            "label": "详细程度",
+            "hint": "接受详细程度设置"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "所有提供商",
         "allConnections": "所有连接",
         "searchPlaceholder": "过滤模型...",
-        "allStatuses": "所有状态"
+        "allStatuses": "所有状态",
+        "allCapabilities": "所有能力",
+        "undeclaredCapabilities": "未声明的能力"
       },
       "discover": "发现",
       "addModel": "添加模型",

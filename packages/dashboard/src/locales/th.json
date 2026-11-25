@@ -2459,31 +2459,40 @@
         "legendNo": "คำขอที่ต้องใช้สิ่งนี้จะข้ามโมเดลนี้",
         "items": {
           "tools": {
-            "label": "การเรียกใช้เครื่องมือ"
+            "label": "การเรียกใช้เครื่องมือ",
+            "hint": "การเรียกฟังก์ชันและเครื่องมือ"
           },
           "thinking": {
-            "label": "การคิด"
+            "label": "การคิด",
+            "hint": "ผลลัพธ์การให้เหตุผลแบบขยาย"
           },
           "vision": {
-            "label": "การมองเห็น"
+            "label": "การมองเห็น",
+            "hint": "อินพุตรูปภาพ"
           },
           "json": {
-            "label": "เอาต์พุต JSON"
+            "label": "เอาต์พุต JSON",
+            "hint": "การตอบกลับ JSON แบบมีโครงสร้าง"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "เวกเตอร์ embedding แทนการแชต"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "การสตรีมโทเค็น"
           },
           "audio": {
-            "label": "เสียง"
+            "label": "เสียง",
+            "hint": "อินพุตและเอาต์พุตเสียง"
           },
           "reasoningEffort": {
-            "label": "ระดับการให้เหตุผล"
+            "label": "ระดับการให้เหตุผล",
+            "hint": "รองรับการตั้งค่าระดับการให้เหตุผล"
           },
           "verbosity": {
-            "label": "ความละเอียดของคำตอบ"
+            "label": "ความละเอียดของคำตอบ",
+            "hint": "รองรับการตั้งค่าความละเอียดของคำตอบ"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "ผู้ให้บริการทั้งหมด",
         "allConnections": "การเชื่อมต่อทั้งหมด",
         "searchPlaceholder": "ตัวกรองรุ่น…",
-        "allStatuses": "สถานะทั้งหมด"
+        "allStatuses": "สถานะทั้งหมด",
+        "allCapabilities": "ความสามารถทั้งหมด",
+        "undeclaredCapabilities": "ความสามารถที่ไม่ได้ประกาศ"
       },
       "discover": "ค้นหา",
       "addModel": "เพิ่มรุ่น",

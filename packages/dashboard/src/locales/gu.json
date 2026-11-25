@@ -2459,31 +2459,40 @@
         "legendNo": "જે વિનંતીઓને આની જરૂર હોય તે આ મોડેલને છોડી દે છે",
         "items": {
           "tools": {
-            "label": "ટૂલ કોલિંગ"
+            "label": "ટૂલ કોલિંગ",
+            "hint": "ફંક્શન અને ટૂલ કોલ"
           },
           "thinking": {
-            "label": "વિચારણા"
+            "label": "વિચારણા",
+            "hint": "વિસ્તૃત તર્ક આઉટપુટ"
           },
           "vision": {
-            "label": "વિઝન"
+            "label": "વિઝન",
+            "hint": "છબી ઇનપુટ"
           },
           "json": {
-            "label": "JSON આઉટપુટ"
+            "label": "JSON આઉટપુટ",
+            "hint": "સંરચિત JSON જવાબો"
           },
           "embedding": {
-            "label": "એમ્બેડિંગ"
+            "label": "એમ્બેડિંગ",
+            "hint": "ચેટને બદલે વેક્ટર એમ્બેડિંગ"
           },
           "streaming": {
-            "label": "સ્ટ્રીમિંગ"
+            "label": "સ્ટ્રીમિંગ",
+            "hint": "ટોકન સ્ટ્રીમિંગ"
           },
           "audio": {
-            "label": "ઑડિયો"
+            "label": "ઑડિયો",
+            "hint": "ઑડિયો ઇનપુટ અને આઉટપુટ"
           },
           "reasoningEffort": {
-            "label": "તર્ક પ્રયાસ"
+            "label": "તર્ક પ્રયાસ",
+            "hint": "તર્ક પ્રયાસ સેટિંગ સ્વીકારે છે"
           },
           "verbosity": {
-            "label": "શબ્દાળુતા"
+            "label": "શબ્દાળુતા",
+            "hint": "શબ્દાળુતા સેટિંગ સ્વીકારે છે"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "બધા પ્રદાતાઓ",
         "allConnections": "બધા કનેક્શન્સ",
         "searchPlaceholder": "ફિલ્ટર મોડલ્સ…",
-        "allStatuses": "બધા સ્થિતિઓ"
+        "allStatuses": "બધા સ્થિતિઓ",
+        "allCapabilities": "બધી ક્ષમતાઓ",
+        "undeclaredCapabilities": "જાહેર ન કરેલી ક્ષમતાઓ"
       },
       "discover": "શોધો",
       "addModel": "મોડલ ઉમેરો",

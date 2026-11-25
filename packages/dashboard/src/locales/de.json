@@ -2459,31 +2459,40 @@
         "legendNo": "Anfragen, die es brauchen, überspringen dieses Modell",
         "items": {
           "tools": {
-            "label": "Tool-Aufrufe"
+            "label": "Tool-Aufrufe",
+            "hint": "Funktions- und Tool-Aufrufe"
           },
           "thinking": {
-            "label": "Denken"
+            "label": "Denken",
+            "hint": "Erweiterte Reasoning-Ausgabe"
           },
           "vision": {
-            "label": "Bildverständnis"
+            "label": "Bildverständnis",
+            "hint": "Bildeingaben"
           },
           "json": {
-            "label": "JSON-Ausgabe"
+            "label": "JSON-Ausgabe",
+            "hint": "Strukturierte JSON-Antworten"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektor-Embeddings statt Chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token-Streaming"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Audio-Ein- und -Ausgabe"
           },
           "reasoningEffort": {
-            "label": "Reasoning-Aufwand"
+            "label": "Reasoning-Aufwand",
+            "hint": "Akzeptiert die Einstellung für den Reasoning-Aufwand"
           },
           "verbosity": {
-            "label": "Ausführlichkeit"
+            "label": "Ausführlichkeit",
+            "hint": "Akzeptiert die Einstellung für die Ausführlichkeit"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "Alle Anbieter",
         "allConnections": "Alle Verbindungen",
         "searchPlaceholder": "Modelle filtern…",
-        "allStatuses": "Alle Stati"
+        "allStatuses": "Alle Stati",
+        "allCapabilities": "Alle Fähigkeiten",
+        "undeclaredCapabilities": "Nicht deklarierte Fähigkeiten"
       },
       "discover": "Entdecken",
       "addModel": "Modell hinzufügen",

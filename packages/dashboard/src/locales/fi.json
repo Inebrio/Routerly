@@ -2459,31 +2459,40 @@
         "legendNo": "tätä vaativat pyynnöt ohittavat tämän mallin",
         "items": {
           "tools": {
-            "label": "Työkalukutsut"
+            "label": "Työkalukutsut",
+            "hint": "Funktio- ja työkalukutsut"
           },
           "thinking": {
-            "label": "Ajattelu"
+            "label": "Ajattelu",
+            "hint": "Laajennettu päättelyn tuloste"
           },
           "vision": {
-            "label": "Näkö"
+            "label": "Näkö",
+            "hint": "Kuvasyötteet"
           },
           "json": {
-            "label": "JSON-tuloste"
+            "label": "JSON-tuloste",
+            "hint": "Jäsennellyt JSON-vastaukset"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektoriupotukset keskustelun sijaan"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Tokenien suoratoisto"
           },
           "audio": {
-            "label": "Ääni"
+            "label": "Ääni",
+            "hint": "Äänisyötteet ja -tulosteet"
           },
           "reasoningEffort": {
-            "label": "Päättelyn vaativuus"
+            "label": "Päättelyn vaativuus",
+            "hint": "Hyväksyy päättelyn vaativuuden asetuksen"
           },
           "verbosity": {
-            "label": "Sanallisuus"
+            "label": "Sanallisuus",
+            "hint": "Hyväksyy sanallisuusasetuksen"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "Kaikki palveluntarjoajat",
         "allConnections": "Kaikki yhteydet",
         "searchPlaceholder": "Suodata malleja…",
-        "allStatuses": "Kaikki tilat"
+        "allStatuses": "Kaikki tilat",
+        "allCapabilities": "Kaikki ominaisuudet",
+        "undeclaredCapabilities": "Ilmoittamattomat ominaisuudet"
       },
       "discover": "Selaa",
       "addModel": "Lisää malli",

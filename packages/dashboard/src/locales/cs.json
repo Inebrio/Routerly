@@ -2459,31 +2459,40 @@
         "legendNo": "požadavky, které to vyžadují, tento model přeskočí",
         "items": {
           "tools": {
-            "label": "Volání nástrojů"
+            "label": "Volání nástrojů",
+            "hint": "Volání funkcí a nástrojů"
           },
           "thinking": {
-            "label": "Uvažování"
+            "label": "Uvažování",
+            "hint": "Rozšířený výstup uvažování"
           },
           "vision": {
-            "label": "Vidění"
+            "label": "Vidění",
+            "hint": "Obrazové vstupy"
           },
           "json": {
-            "label": "Výstup JSON"
+            "label": "Výstup JSON",
+            "hint": "Strukturované odpovědi JSON"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektorové embeddingy místo chatu"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Streamování tokenů"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Zvukové vstupy a výstupy"
           },
           "reasoningEffort": {
-            "label": "Úsilí uvažování"
+            "label": "Úsilí uvažování",
+            "hint": "Přijímá nastavení úsilí uvažování"
           },
           "verbosity": {
-            "label": "Podrobnost"
+            "label": "Podrobnost",
+            "hint": "Přijímá nastavení podrobnosti"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "Všichni poskytovatelé",
         "allConnections": "Všechna připojení",
         "searchPlaceholder": "Filtrovat modely…",
-        "allStatuses": "Všechny stavy"
+        "allStatuses": "Všechny stavy",
+        "allCapabilities": "Všechny schopnosti",
+        "undeclaredCapabilities": "Nedeklarované schopnosti"
       },
       "discover": "Objevit",
       "addModel": "Přidat model",

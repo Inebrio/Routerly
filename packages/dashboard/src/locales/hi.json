@@ -2459,31 +2459,40 @@
         "legendNo": "जिन अनुरोधों को इसकी ज़रूरत है वे इस मॉडल को छोड़ देते हैं",
         "items": {
           "tools": {
-            "label": "टूल कॉलिंग"
+            "label": "टूल कॉलिंग",
+            "hint": "फ़ंक्शन और टूल कॉल"
           },
           "thinking": {
-            "label": "थिंकिंग"
+            "label": "थिंकिंग",
+            "hint": "विस्तृत तर्क आउटपुट"
           },
           "vision": {
-            "label": "विज़न"
+            "label": "विज़न",
+            "hint": "इमेज इनपुट"
           },
           "json": {
-            "label": "JSON आउटपुट"
+            "label": "JSON आउटपुट",
+            "hint": "संरचित JSON उत्तर"
           },
           "embedding": {
-            "label": "एम्बेडिंग"
+            "label": "एम्बेडिंग",
+            "hint": "चैट की जगह वेक्टर एम्बेडिंग"
           },
           "streaming": {
-            "label": "स्ट्रीमिंग"
+            "label": "स्ट्रीमिंग",
+            "hint": "टोकन स्ट्रीमिंग"
           },
           "audio": {
-            "label": "ऑडियो"
+            "label": "ऑडियो",
+            "hint": "ऑडियो इनपुट और आउटपुट"
           },
           "reasoningEffort": {
-            "label": "तर्क प्रयास"
+            "label": "तर्क प्रयास",
+            "hint": "तर्क प्रयास सेटिंग स्वीकार करता है"
           },
           "verbosity": {
-            "label": "विस्तार स्तर"
+            "label": "विस्तार स्तर",
+            "hint": "विस्तार स्तर सेटिंग स्वीकार करता है"
           }
         }
       },
@@ -2565,7 +2574,9 @@
         "allProviders": "सभी प्रदाता",
         "allConnections": "सभी कनेक्शन",
         "searchPlaceholder": "मॉडल फ़िल्टर करें...",
-        "allStatuses": "सभी स्थिति"
+        "allStatuses": "सभी स्थिति",
+        "allCapabilities": "सभी क्षमताएँ",
+        "undeclaredCapabilities": "अघोषित क्षमताएँ"
       },
       "discover": "खोजें",
       "addModel": "मॉडल जोड़ें",
