@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+
+- Decision model calls of the call configuration (ROUT-893): the `decision` policy now records each call (success, error, timeout, reserve) as a `routing` usage record, so Usage and reports show its calls and cost, apart from the client's spend. The trace entry of the policy shows its cost; `decision:ok` / `decision:error` carry `totalCostUsd`. The trace recap «router overhead» now includes decision calls, and its cost is unknown (`null`, shown as —) when one routing call, `llm` too, has no known price (before: summed as 0). No config, API request, CLI or dashboard change. The ranking by decision model and the call configuration now share one record function and one request header.
+
 ### Added
 
 - **`quota-first` routing policy.** Prefers models whose connection still has free quota: the window named by the new `quota.freeWindow` of a connection (API, `connections edit --quota`, dashboard *Free quota window*) is read through the real-quota source chain; a model with quota left scores up to 1.0 (larger residual wins ties), an exhausted one gets `baseScore` or, with `onExhausted: "last-resort"`, is demoted after all the other candidates (never removed), via the new engine outcome `demotes`, missing data scores `baseScore`. Trace shows `quota_state`, `quota_source`, `stale`. Off unless added; other policies unchanged (ROUT-571).
