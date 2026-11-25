@@ -36,7 +36,7 @@ vi.mock('../auth/jwt.js', () => ({
   generateRawToken: vi.fn(() => 'raw-refresh-token-xxxx'),
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
-vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn() }))
+vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn(() => Promise.resolve()) }))
 vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []), isTraceOpen: vi.fn(() => false) }))
 const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
