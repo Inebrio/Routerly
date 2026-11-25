@@ -74,7 +74,7 @@ describe('RouterLayout — loaded state', () => {
     await waitFor(() => expect(screen.getByText('proj-1')).toBeTruthy());
   });
 
-  it('renders all 8 tabs, Connect first, then Dashboard', async () => {
+  it('renders all 8 tabs, Dashboard first, Connect last (ROUT-883)', async () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => {
       expect(screen.getByText('Dashboard')).toBeTruthy();
@@ -85,7 +85,8 @@ describe('RouterLayout — loaded state', () => {
       expect(screen.getByText('Users')).toBeTruthy();
       const labels = Array.from(document.querySelectorAll('a:not(.btn), [title="Save the router first to unlock this tab"]'))
         .map(el => el.textContent?.trim());
-      expect(labels.slice(0, 2)).toEqual(['Connect', 'Dashboard']);
+      expect(labels.slice(0, 2)).toEqual(['Dashboard', 'General']);
+      expect(labels.filter(l => ['Connect', 'Users'].includes(l ?? ''))).toEqual(['Users', 'Connect']);
     });
   });
 
