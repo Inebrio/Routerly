@@ -31,7 +31,8 @@
       "connectApp": "Anslut app",
       "help": "Hjälp",
       "signOut": "Logga ut",
-      "spendGroups": "Utgiftsgrupper"
+      "spendGroups": "Utgiftsgrupper",
+      "mcp": "MCP-gateway"
     },
     "banner": {
       "permissionWarning": "Vissa konfigurationsfiler har tillåtande åtkomst ({{files}}). Start och förfrågningar fungerar fortfarande. Åtgärda det från Inställningar → Säkerhet, eller från värdfilsystemet när det passar.",
@@ -1028,9 +1029,9 @@
         "experimentsManage": "Experiment – Hantera",
         "traceCapture": "Spårinnehåll – Aktivera och ta bort",
         "traceRead": "Spårinnehåll – Visa",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP-servrar – Läs",
+        "mcpgwManage": "MCP-servrar – Hantera",
+        "mcpgwUse": "MCP-gateway – Använd verktyg",
         "spendGroupsRead": "Utgiftsgrupper – Läs",
         "spendGroupsManage": "Utgiftsgrupper – Hantera"
       },
@@ -1428,8 +1429,7 @@
       "users": "Användare",
       "roles": "Roller",
       "audit": "Granskningslogg",
-      "about": "Om",
-      "mcpServers": "MCP servers"
+      "about": "Om"
     },
     "sso": {
       "title": "Enkel inloggning (OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "Skyddskontroll",
         "judge": "Domare",
         "compaction": "Kompaktering",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "Denna händelse har inget spår-ID, så den visas ensam och slås aldrig samman med en annan förfrågan.",
       "unknownCost": "Kostnad okänd",
       "noRouter": "Ingen router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anonym",
+      "byUser": "Personligt token",
+      "security": "Säkerhet: {{request}} / {{response}}",
+      "securityHint": "Säkerhetsprofil {{profile}}: argument / resultat"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "ingen",
+      "passed": "ok",
+      "blocked": "blockerat"
     }
   },
   "playground": {
@@ -3540,9 +3551,9 @@
       "experimentsManage": "Experiment – Hantera",
       "traceCapture": "Spårningsinnehåll – Aktivera och radera",
       "traceRead": "Spårningsinnehåll – Visa",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP-servrar – Läs",
+      "mcpgwManage": "MCP-servrar – Hantera",
+      "mcpgwUse": "MCP-gateway – Använd verktyg",
       "spendGroupsRead": "Utgiftsgrupper – Läs",
       "spendGroupsManage": "Utgiftsgrupper – Hantera"
     },
@@ -3856,7 +3867,6 @@
     "intro": {
       "what": "Bestämmer HUR den valda modellen anropas: ansträngning, max antal outputtokens och detaljnivå, utifrån förfrågan."
     },
-    "tierRange": {},
     "preview": {
       "title": "Förhandsgranskning",
       "tokens": "Ingångstokens för exempelbegäran",
@@ -3906,7 +3916,6 @@
     "outputThresholdUnused": "Ej använd",
     "outputThresholdsHint": "Valfritt. De räknar de outputtokens som klienten begär (max tokens): den högre nivån mellan ingångs- och outputtrösklarna vinner. Lämna tomt för att endast räkna ingångstokens.",
     "valuesCombined": "Värden kombinerade från reglerna",
-    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream.",
     "apply": {
       "title": "Vad som ska tillämpas",
       "intro": "Välj vad Router ställer in vid varje anrop; resten lämnas orört.",
@@ -3928,7 +3937,8 @@
       "thresholds": "Tokentrösklar",
       "output": "Gräns för outputtokens",
       "client": "Värden som klienten redan skickat"
-    }
+    },
+    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream."
   },
   "privacy": {
     "title": "Integritet",
@@ -4091,29 +4101,29 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Lägg till MCP-server",
+    "empty": "Inga MCP-servrar än. Lägg till en för att låta klienter använda dess verktyg via Routerly.",
+    "readOnly": "Du kan se detta men inte ändra: det kräver mcpgw:manage-behörighet.",
+    "noPermission": "Du har inte behörighet att se MCP-servrar.",
     "edit": "Edit",
     "view": "Visa",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Slå på",
+    "disable": "Stäng av",
+    "confirmDelete": "Ta bort MCP-servern \"{{name}}\"? Klienter förlorar dess verktyg direkt.",
+    "toolsOn": "{{on}} av {{total}} påslagna",
+    "notDiscovered": "Verktyg inte upptäckta än",
+    "noLimit": "Ingen gräns",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Anropsgräns",
+      "security": "Säkerhetsprofil"
     },
     "state": {
       "enabled": "On",
@@ -4125,37 +4135,195 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Kunde inte ladda MCP-servrar.",
+      "saveFailed": "Kunde inte spara MCP-servern.",
+      "deleteFailed": "Kunde inte ta bort MCP-servern.",
+      "discoverFailed": "Servern kunde inte nås."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Lägg till MCP-server",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Små bokstäver, siffror och bindestreck. Fast när den skapats; den prefixar verktygsnamnen.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Headers som skickas till servern",
+      "headersHint": "För dess autentisering. Värden sparas krypterat och visas aldrig mer; lämna ett värde tomt för att behålla det.",
+      "headerName": "Header-namn",
+      "headerValue": "Header-värde",
+      "headerStored": "Sparad – lämna tom för att behålla",
+      "addHeader": "Lägg till header",
+      "timeout": "Tidsgräns (sekunder)",
+      "limits": "Anropsgräns",
+      "enabled": "Server påslagen",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Tillbaka till MCP-servrar"
+      "toolsHint": "Verktyg är av tills du slår på dem. Write markerar ett verktyg som ändrar saker någon annanstans: dess anrop loggas.",
+      "discover": "Upptäck verktyg",
+      "discovering": "Frågar servern…",
+      "noTools": "Servern erbjuder inga verktyg.",
+      "toolAccess": "Åtkomst till {{name}}",
+      "missingUpstream": "erbjuds inte längre av servern",
+      "back": "Tillbaka till MCP-servrar",
+      "urlHint": "Alla adresser är tillåtna: LAN, localhost och länk-lokal. Endast den som hanterar servern anger URL:en, aldrig klienten.",
+      "noHeaders": "Inga headers.",
+      "timeoutHint": "Ett anrop som tar längre tid avslutas och loggas som ett fel.",
+      "maxResponse": "Svarstak (KB)",
+      "maxResponseHint": "Ett längre svar från servern nekas.",
+      "test": "Testa anslutning",
+      "testing": "Testar...",
+      "testOk": "Anslutningen fungerar. Tillgängliga verktyg: {{count}}."
+    },
+    "introServers": "MCP-servrarna som Routerly når på uppdrag av dina klienter. Slå på deras verktyg ett i taget, som läs- eller skrivbehörighet; klienterna når dem via en gateway.",
+    "fromCatalog": "Från katalogen: {{name}}",
+    "noProfile": "Ingen profil",
+    "sections": {
+      "general": "Allmänt",
+      "headers": "Headers",
+      "limits": "Begränsningar och tidsgränser",
+      "fixed": "Fasta värden",
+      "security": "Säkerhet",
+      "tools": "Verktyg"
+    },
+    "limitsDesc": "Begränsningar för anrop per period eller rullande fönster, räknat för lyckade anrop. Timeout och svarstak skyddar gatewayen från långsamma eller för stora servrar.",
+    "fixed": {
+      "desc": "Angivet av Routerly, kan inte konfigureras här.",
+      "maxArgs": {
+        "name": "Argument",
+        "value": "Högst 100 KB, kontrolleras mot verktygets schema"
+      },
+      "inflight": {
+        "name": "Samtidiga anrop",
+        "value": "Högst 10 per server"
+      },
+      "session": {
+        "name": "Anslutning",
+        "value": "En kort session per anrop"
+      },
+      "redirects": {
+        "name": "Omdirigeringar",
+        "value": "Följs aldrig"
+      },
+      "network": {
+        "name": "Nätverk",
+        "value": "Alla adresser tillåtna (LAN, localhost, länk-lokal)"
+      }
+    },
+    "security": {
+      "desc": "En säkerhetsprofil (Profiler, Säkerhet) kontrollerar argumenten som skickas till servern och texten den returnerar. Ett verktyg nedan kan använda en annan profil.",
+      "profile": "Säkerhetsprofil",
+      "none": "Ingen profil",
+      "inherit": "Samma som servern",
+      "toolProfile": "Säkerhetsprofil för {{name}}",
+      "missing": "Denna profil finns inte längre: anrop blockeras tills du väljer en annan eller tar bort den.",
+      "notApplicable": "Gäller: injektionsdetektion och regex-regler på argumenten, regex-regler på resultatet. Gäller inte för MCP: semantiska-, ämnes- och modereringskontroller (de kräver en domarmodell), promptinjektion av instruktioner (det finns ingen systemprompt) och PII-policyer (argument och resultat skickas i klartext).",
+      "needsProfilesRead": "behöver behörigheten profiles:read för att ändra"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Börja från en känd MCP-server, eller ange din egen.",
+      "desc": "Välj en server: namn, adress, headers och föreslagna verktyg fylls i. Du kan lägga till samma post flera gånger, till exempel med olika nycklar.",
+      "verified": "Verifierad den {{date}}",
+      "custom": "En annan server",
+      "customHint": "Ange adressen själv.",
+      "propose": "Endast poster som nåtts och testats listas. För att föreslå en annan, öppna en issue i projektet.",
+      "applySuggested": "Aktivera de föreslagna verktygen"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP-gateway",
+    "subtitle": "Endpunkter som erbjuds MCP-klienter, och de MCP-servrar som Routerly når för dem. Roller avgör vem som kan konfigurera detta område; åtkomstläget för varje gateway avgör vem som kan anropa den.",
+    "tabs": {
+      "gateways": "Gateways",
+      "servers": "Anslutna servrar"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpunkt",
+      "access": "Åtkomst",
+      "state": "Status",
+      "exposes": "Exponerar",
+      "secrets": "Secrets"
+    },
+    "access": {
+      "secrets": "Med secrets",
+      "open": "Öppen",
+      "desc": "Vem som får anropa denna gateway. Secrets är behörighetsuppgifter för MCP-klienter, separata från användarnas personliga tokens.",
+      "secretsHint": "Klienter måste skicka en av gatewayens secrets. En personlig token med behörigheten mcpgw:use fungerar också.",
+      "openWarning": "Öppen åtkomst: vem som helst som kan nå den här endpointen kan anropa de exponerade verktygen utan autentisering. Anrop loggas som anonyma. Servrar på ditt LAN eller localhost blir nåbara genom den.",
+      "confirmOpen": "Göra denna gateway öppen? Vem som helst som kan nå endpointen kommer att kunna anropa de exponerade verktygen utan autentisering, och anropen loggas som anonyma.",
+      "confirmOpenButton": "Gör den öppen"
+    },
+    "gateways": {
+      "intro": "En gateway är en endpoint med ett namn som erbjuder vissa verktyg från dina anslutna servrar till MCP-klienter.",
+      "add": "Lägg till gateway",
+      "empty": "Inga gateways ännu. Lägg till en ansluten server och skapa sedan en gateway för att erbjuda dess verktyg till MCP-klienter.",
+      "exposesCount": "Verktyg: {{tools}} · Servrar: {{servers}}",
+      "noSecretsNeeded": "behövs inte",
+      "confirmDelete": "Ta bort gatewayn \"{{name}}\"? Dess secrets slutar fungera omedelbart."
+    },
+    "sections": {
+      "general": "Allmänt",
+      "access": "Åtkomst",
+      "exposure": "Exponerade verktyg",
+      "secrets": "Hemligheter",
+      "connect": "Anslut en klient"
+    },
+    "form": {
+      "back": "Tillbaka till MCP Gateway",
+      "titleNew": "Lägg till gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Den slutpunkt som klienter ansluter till och vilka verktyg den erbjuder.",
+      "idHint": "Gemener, siffror och bindestreck. Fast när den skapats; ingår i slutpunktens adress.",
+      "enabled": "Gateway på",
+      "exposureDesc": "Välj vilka verktyg denna gateway erbjuder. Endast verktyg som är aktiverade på sin server kan väljas; ett verktyg som servern senare stänger av försvinner från gatewayn.",
+      "noServers": "Inga anslutna servrar ännu.",
+      "toolOff": "avstängt på servern"
+    },
+    "secrets": {
+      "add": "Lägg till hemlighet",
+      "desc": "Varje klient får sin egen hemlighet. Den visas en gång, lagras endast som en hash, och kan återkallas individuellt: nästa förfrågan med den avslås.",
+      "openNote": "Denna gateway är öppen: hemligheter behövs inte. Befintliga hemligheter identifierar fortfarande sina anropare i anropsloggen.",
+      "empty": "Inga hemligheter. Utan en kan klienter inte anropa denna gateway.",
+      "name": "Namn",
+      "value": "Värde",
+      "created": "Skapad",
+      "expires": "Går ut",
+      "lastUsed": "Senast använd",
+      "scope": "Omfattning och begränsning",
+      "never": "aldrig",
+      "neverUsed": "aldrig använd",
+      "expired": "Utgånget",
+      "expiresIn": "{{days}} d kvar",
+      "scoped": "Begränsad ({{count}})",
+      "wholeGateway": "Hela gatewayn",
+      "revoke": "Återkalla",
+      "confirmRevoke": "Återkalla hemligheten \"{{name}}\"? Klienter som använder den nekas från nästa förfrågan.",
+      "back": "Tillbaka till gatewayn",
+      "newTitle": "Lägg till hemlighet",
+      "newSubtitle": "En legitimation för en MCP-klient till gatewayn \"{{name}}\".",
+      "namePlaceholder": "t.ex. Claude Desktop för Anna",
+      "nameHint": "Namnger klienten i anropsloggen. Det behöver inte vara unikt.",
+      "expiryHint": "Lämna tomt för en hemlighet som aldrig går ut.",
+      "narrow": "Begränsa denna hemlighet till vissa verktyg",
+      "noTools": "Gatewayn exponerar inga verktyg ännu.",
+      "limitsHint": "Räknas bara för denna hemlighet; serverns gräns gäller också och den strängare av dem vinner.",
+      "create": "Skapa hemlighet",
+      "shownOnce": "Kopiera hemligheten nu. Den visas inte igen: endast en hash lagras, så en förlorad hemlighet måste ersättas.",
+      "done": "Klart"
+    },
+    "connect": {
+      "desc": "Peka MCP-klienten mot endpointen och skicka hemligheten i Authorization-headern. Prova först med exempelservern (se guiden).",
+      "endpoint": "Slutpunkt",
+      "config": "Klientkonfiguration",
+      "configHint": "För klienter som tar en fjärrserver med headers (Cursor, Claude Desktop through mcp-remote, and others).",
+      "curl": "Snabbtest med curl",
+      "placeholder": "<din hemlighet>"
+    },
+    "errors": {
+      "loadFailed": "Kunde inte läsa in MCP-gateways.",
+      "saveFailed": "Kunde inte spara MCP-gateway.",
+      "deleteFailed": "Kunde inte ta bort MCP-gateway.",
+      "revokeFailed": "Kunde inte återkalla hemligheten."
     }
   },
   "spendGroups": {

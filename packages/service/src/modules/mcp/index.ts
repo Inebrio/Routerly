@@ -1,6 +1,7 @@
 import { defineModule, type RouterlyModule } from '../../core/index.js'
 import { MCP_TOOLS } from '../../core/tokens.js'
 import { readConfig, writeConfig } from '../config/loader.js'
+import { migrateMcpGateway } from './gateway/migrate.js'
 import { createMcpToolRegistry, type McpToolEntry } from './registry.js'
 import { startStdioServer } from './stdio.js'
 import {
@@ -52,6 +53,7 @@ export const mcpModule: RouterlyModule = defineModule({
       return { ...role, permissions }
     })
     if (changed) await writeConfig('roles', cleaned)
+    await migrateMcpGateway()
   },
   register({ container }) {
     container.register(MCP_TOOLS, createMcpToolRegistry())

@@ -28,6 +28,7 @@ import { makeSpendGroupsCommand } from './commands/spend-groups.js';
 import { makeClientsCommand } from './commands/clients.js';
 import { makeMcpCommand } from './commands/mcp.js';
 import { makeMcpServerCommand } from './commands/mcp-server.js';
+import { makeMcpGatewayCommand } from './commands/mcp-gateway.js';
 import { makeTokenCommand } from './commands/token.js';
 import { makePermissionsCommand } from './commands/permissions.js';
 import { makeSsoCommand } from './commands/sso.js';
@@ -67,6 +68,7 @@ program.addCommand(makeSpendGroupsCommand());
 program.addCommand(makeClientsCommand());
 program.addCommand(makeMcpCommand());
 program.addCommand(makeMcpServerCommand());
+program.addCommand(makeMcpGatewayCommand());
 program.addCommand(makeTokenCommand());
 program.addCommand(makePermissionsCommand());
 

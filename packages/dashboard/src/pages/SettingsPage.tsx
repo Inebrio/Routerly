@@ -1841,7 +1841,6 @@ const TABS = [
   { path: 'security',      labelKey: 'settings.tabs.security' },
   { path: 'notifications', labelKey: 'settings.tabs.notifications' },
   { path: 'integrations',  labelKey: 'settings.tabs.integrations' },
-  { path: 'mcp-servers',   labelKey: 'settings.tabs.mcpServers' },
   { path: 'catalog',       labelKey: 'settings.tabs.catalog' },
   { path: 'users',         labelKey: 'settings.tabs.users' },
   { path: 'roles',         labelKey: 'settings.tabs.roles' },

@@ -31,7 +31,8 @@
       "connectApp": "连接应用",
       "help": "帮助",
       "signOut": "登出",
-      "spendGroups": "消费组"
+      "spendGroups": "消费组",
+      "mcp": "MCP 网关"
     },
     "banner": {
       "permissionWarning": "某些配置文件具有宽松的访问权限 ({{files}})。启动和请求仍然有效。从设置 → 安全中进行修复，或在方便时从主机文件系统中进行修复.",
@@ -1028,9 +1029,9 @@
         "experimentsManage": "实验 - 管理",
         "traceCapture": "跟踪内容 – 启用并删除",
         "traceRead": "跟踪内容 – 查看",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP 服务器 – 只读",
+        "mcpgwManage": "MCP 服务器 – 管理",
+        "mcpgwUse": "MCP 网关 – 使用工具",
         "spendGroupsRead": "消费组 - 读取",
         "spendGroupsManage": "消费组 - 管理"
       },
@@ -1428,8 +1429,7 @@
       "users": "用户",
       "roles": "角色",
       "audit": "审计日志",
-      "about": "关于",
-      "mcpServers": "MCP servers"
+      "about": "关于"
     },
     "sso": {
       "title": "单点登录 (OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "防护栏",
         "judge": "判断",
         "compaction": "压缩",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "完成",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "该事件没有跟踪ID，因此单独显示，且不会与其他请求合并。",
       "unknownCost": "成本未知",
       "noRouter": "无路由器",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "网关",
+      "anonymous": "匿名",
+      "byUser": "个人令牌",
+      "security": "安全：{{request}} / {{response}}",
+      "securityHint": "安全配置文件 {{profile}}：参数 / 结果"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "无",
+      "passed": "通过",
+      "blocked": "已阻止"
     }
   },
   "playground": {
@@ -3540,9 +3551,9 @@
       "experimentsManage": "实验 - 管理",
       "traceCapture": "跟踪内容 – 启用和删除",
       "traceRead": "跟踪内容 – 查看",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP 服务器 – 只读",
+      "mcpgwManage": "MCP 服务器 – 管理",
+      "mcpgwUse": "MCP 网关 – 使用工具",
       "spendGroupsRead": "消费组 - 读取",
       "spendGroupsManage": "消费组 - 管理"
     },
@@ -3856,7 +3867,6 @@
     "intro": {
       "what": "决定如何调用所选模型：推理努力、最大输出令牌数和详尽程度，取决于请求。"
     },
-    "tierRange": {},
     "preview": {
       "title": "预览",
       "tokens": "示例请求的输入令牌数",
@@ -3906,7 +3916,6 @@
     "outputThresholdUnused": "未使用",
     "outputThresholdsHint": "可选。它们统计客户端请求的输出令牌数（最大令牌数）：输入与输出中较高的层级生效。留空则仅计输入令牌。",
     "valuesCombined": "由策略合并的数值",
-    "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。",
     "apply": {
       "title": "要应用的设置",
       "intro": "选择 router 在每次调用时设置的内容；其余保持不变。",
@@ -3928,7 +3937,8 @@
       "thresholds": "令牌阈值",
       "output": "输出令牌上限",
       "client": "客户端已发送的值"
-    }
+    },
+    "hint": "让路由器根据估算的复杂度为每个请求设置effort、最大输出令牌数和详细程度。默认关闭：关闭时，上游调用不变。"
   },
   "privacy": {
     "title": "隐私",
@@ -4091,29 +4101,29 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "添加 MCP 服务器",
+    "empty": "尚无 MCP 服务器。添加后，客户端可通过 Routerly 使用其工具。",
+    "readOnly": "只能查看无法更改：需要 mcpgw:manage 权限。",
+    "noPermission": "你没有权限查看 MCP 服务器。",
     "edit": "Edit",
     "view": "查看",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "开启",
+    "disable": "关闭",
+    "confirmDelete": "移除 MCP 服务器 \"{{name}}\"？客户端将立即失去其工具。",
+    "toolsOn": "{{on}} / {{total}} 已开启",
+    "notDiscovered": "尚未发现工具",
+    "noLimit": "无限制",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "调用限制",
+      "security": "安全配置文件"
     },
     "state": {
       "enabled": "On",
@@ -4125,37 +4135,195 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "无法加载 MCP 服务器。",
+      "saveFailed": "无法保存 MCP 服务器。",
+      "deleteFailed": "无法移除 MCP 服务器。",
+      "discoverFailed": "无法连接到服务器。"
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "添加 MCP 服务器",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "小写字母、数字和短横线。创建后不可更改；作为工具名的前缀。",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "发送到服务器的 Header",
+      "headersHint": "用于认证。值加密存储，之后不再显示；留空表示保持原值。",
+      "headerName": "Header 名称",
+      "headerValue": "Header 值",
+      "headerStored": "已存储 – 留空以保持",
+      "addHeader": "添加 Header",
+      "timeout": "超时时间（秒）",
+      "limits": "调用限制",
+      "enabled": "服务器已开启",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "返回 MCP 服务器"
+      "toolsHint": "工具默认关闭，需要手动开启。Write 标记的工具会更改其他内容，调用会被审计。",
+      "discover": "发现工具",
+      "discovering": "正在请求服务器…",
+      "noTools": "服务器未提供工具。",
+      "toolAccess": "访问 {{name}}",
+      "missingUpstream": "服务器已不再提供",
+      "back": "返回 MCP 服务器",
+      "urlHint": "允许所有地址：局域网、localhost 和本地链路。只有服务器管理员设置 URL，客户端无法设置。",
+      "noHeaders": "无请求头。",
+      "timeoutHint": "超时调用将被中断并记录为错误。",
+      "maxResponse": "响应上限（KB）",
+      "maxResponseHint": "来自服务器的更长响应将被拒绝。",
+      "test": "测试连接",
+      "testing": "测试中...",
+      "testOk": "连接正常。提供的工具：{{count}}。"
+    },
+    "introServers": "这些是 Routerly 代表您的客户端访问的 MCP 服务器。将它们的工具逐一开启为读取或写入；客户端通过网关访问这些服务器。",
+    "fromCatalog": "来自目录：{{name}}",
+    "noProfile": "无配置文件",
+    "sections": {
+      "general": "常规",
+      "headers": "头部",
+      "limits": "限制与超时",
+      "fixed": "固定值",
+      "security": "安全",
+      "tools": "工具"
+    },
+    "limitsDesc": "每个周期或滚动窗口内的调用次数限制，仅对成功调用计数。超时和响应上限可保护网关免受慢速或超大响应的服务器影响。",
+    "fixed": {
+      "desc": "由 Routerly 设置，无法在此处配置。",
+      "maxArgs": {
+        "name": "参数",
+        "value": "最多 100 KB，会根据工具的模式进行校验。"
+      },
+      "inflight": {
+        "name": "并发调用数",
+        "value": "每台服务器最多 10 个"
+      },
+      "session": {
+        "name": "连接",
+        "value": "每次调用一个短连接"
+      },
+      "redirects": {
+        "name": "重定向",
+        "value": "从不跟随"
+      },
+      "network": {
+        "name": "网络",
+        "value": "允许所有地址（局域网、localhost、本地链路）"
+      }
+    },
+    "security": {
+      "desc": "安全配置文件（Profiles、Security）会检查发送给服务器的参数及其返回的文本。下方的工具可以使用另一个配置文件。",
+      "profile": "安全配置文件",
+      "none": "无配置文件",
+      "inherit": "与服务器相同",
+      "toolProfile": "{{name}} 的安全配置文件",
+      "missing": "此配置文件不再存在：在您选择另一个或清除之前，调用将被阻止。",
+      "notApplicable": "适用范围：对参数进行注入检测和正则规则，对结果应用正则规则。不适用于 MCP：语义、主题和内容审核（需要裁判模型）、指令提示词注入（无系统提示词）以及 PII 策略（参数和结果均为明文）。",
+      "needsProfilesRead": "需要 profiles:read 权限才能更改"
+    },
+    "catalog": {
+      "title": "目录",
+      "subtitle": "从已知的 MCP 服务器开始，或输入您自己的服务器地址。",
+      "desc": "选择一个服务器：名称、地址、请求头和建议的工具会被填入。您可以多次添加相同的条目，例如使用不同的密钥。",
+      "verified": "已于 {{date}} 验证",
+      "custom": "其他服务器",
+      "customHint": "手动输入地址。",
+      "propose": "仅列出已可访问并测试过的条目。要提议其它条目，请在项目中提交 issue。",
+      "applySuggested": "启用建议的工具"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP 网关",
+    "subtitle": "为 MCP 客户端提供的端点，以及 Routerly 为这些端点所连接的 MCP 服务器。角色决定谁可以配置此区域；每个网关的访问模式决定谁可以调用它。",
+    "tabs": {
+      "gateways": "网关",
+      "servers": "已连接的服务器"
+    },
+    "columns": {
+      "name": "网关",
+      "endpoint": "端点",
+      "access": "访问",
+      "state": "状态",
+      "exposes": "公开",
+      "secrets": "密钥"
+    },
+    "access": {
+      "secrets": "使用密钥",
+      "open": "开放",
+      "desc": "谁可以调用此网关。密钥是供 MCP 客户端使用的凭据，独立于用户的个人令牌。",
+      "secretsHint": "客户端必须发送该网关的某个密钥。具有 mcpgw:use 权限的个人令牌也可使用。",
+      "openWarning": "开放访问：任何能够访问该端点的人都可以在无需凭据的情况下调用被公开的工具。调用将被记录为匿名。您局域网或本机上的服务器也会因此变得可被访问。",
+      "confirmOpen": "将此网关设置为开放？任何能够访问该端点的人都将能在无需凭据的情况下调用被公开的工具，且调用将被记录为匿名。",
+      "confirmOpenButton": "设为开放"
+    },
+    "gateways": {
+      "intro": "网关是带有名称的端点，将您已连接服务器的部分工具提供给 MCP 客户端。",
+      "add": "添加网关",
+      "empty": "尚无网关。先添加已连接的服务器，然后创建网关以向 MCP 客户端提供其工具。",
+      "exposesCount": "工具：{{tools}} · 服务器：{{servers}}",
+      "noSecretsNeeded": "无需",
+      "confirmDelete": "移除网关 \"{{name}}\"？其密钥将立即失效。"
+    },
+    "sections": {
+      "general": "常规",
+      "access": "访问",
+      "exposure": "公开的工具",
+      "secrets": "密钥",
+      "connect": "连接客户端"
+    },
+    "form": {
+      "back": "返回 MCP Gateway",
+      "titleNew": "添加网关",
+      "titleEdit": "网关: {{name}}",
+      "subtitle": "客户端连接的端点，以及它提供的工具。",
+      "idHint": "小写字母、数字和连字符。创建后固定；它是端点地址的一部分。",
+      "enabled": "启用网关",
+      "exposureDesc": "选择此网关提供的工具。只有在其服务器上已启用的工具才能被选择；如果服务器随后关闭某个工具，该工具会从网关中消失。",
+      "noServers": "尚无已连接的服务器。",
+      "toolOff": "在服务器端已关闭"
+    },
+    "secrets": {
+      "add": "添加密钥",
+      "desc": "每个客户端都有自己的密钥。密钥只显示一次，仅以哈希形式存储，并可单独撤销：下一次使用该密钥的请求将被拒绝。",
+      "openNote": "此网关为开放模式：不需要密钥。已存在的密钥仍会在调用日志中识别调用者。",
+      "empty": "没有密钥。没有密钥的情况下，客户端无法调用此网关。",
+      "name": "名称",
+      "value": "值",
+      "created": "创建时间",
+      "expires": "过期",
+      "lastUsed": "最后使用",
+      "scope": "范围与限制",
+      "never": "从不",
+      "neverUsed": "从未使用",
+      "expired": "已过期",
+      "expiresIn": "剩余 {{days}} 天",
+      "scoped": "受限 ({{count}})",
+      "wholeGateway": "整个网关",
+      "revoke": "撤销",
+      "confirmRevoke": "撤销密钥 \"{{name}}\"? 使用该密钥的客户端从下一次请求起将被拒绝。",
+      "back": "返回网关",
+      "newTitle": "添加密钥",
+      "newSubtitle": "为网关 \"{{name}}\" 的 MCP 客户端创建的凭证。",
+      "namePlaceholder": "例如 Anna 的 Claude Desktop",
+      "nameHint": "在调用日志中标识客户端。不必唯一。",
+      "expiryHint": "留空表示密钥永不过期。",
+      "narrow": "将此密钥限制为某些工具",
+      "noTools": "该网关尚未公开任何工具。",
+      "limitsHint": "仅计入此密钥；服务器的限制也适用，以更严格者为准。",
+      "create": "创建密钥",
+      "shownOnce": "请现在复制密钥。它将不再显示：系统仅存储哈希，丢失后必须替换。",
+      "done": "完成"
+    },
+    "connect": {
+      "desc": "将 MCP 客户端指向该端点，并在 Authorization 头中发送密钥。先用示例服务器测试（参见指南）。",
+      "endpoint": "端点",
+      "config": "客户端配置",
+      "configHint": "适用于使用远程服务器并支持 HTTP 头的客户端（如 Cursor、Claude Desktop 通过 mcp-remote 等）。",
+      "curl": "使用 curl 快速测试",
+      "placeholder": "<你的密钥>"
+    },
+    "errors": {
+      "loadFailed": "无法加载 MCP 网关。",
+      "saveFailed": "无法保存 MCP 网关。",
+      "deleteFailed": "无法删除 MCP 网关。",
+      "revokeFailed": "无法吊销密钥。"
     }
   },
   "spendGroups": {

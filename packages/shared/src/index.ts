@@ -298,6 +298,8 @@ export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js'
 // Static configuration data
 import providersConf from './conf/providers.json' with { type: 'json' };
 export { providersConf };
+import mcpCatalogConf from './conf/mcp-catalog.json' with { type: 'json' };
+export const mcpCatalog = mcpCatalogConf as unknown as import('./types/mcp-gateway.js').McpCatalogEntry[];
 export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 
@@ -305,5 +307,5 @@ export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './typ
 export { MODEL_KINDS, MODEL_TEST_CODES, isUsableKind, kindFromId, modelKind } from './types/model-kind.js';
 export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-kind.js';
 
-export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView } from './types/mcp-gateway.js';
-export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR } from './types/mcp-gateway.js';
+export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView, McpGatewaySecret, McpGatewayAccess, McpGatewayConfig, McpGatewaySecretView, McpGatewayView, McpCatalogEntry } from './types/mcp-gateway.js';
+export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR, MCP_GATEWAY_SECRET_PREFIX } from './types/mcp-gateway.js';

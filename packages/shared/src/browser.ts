@@ -6,6 +6,8 @@
 // Static configuration data (JSON, safe in any environment)
 import providersConf from './conf/providers.json' with { type: 'json' };
 export { providersConf };
+import mcpCatalogConf from './conf/mcp-catalog.json' with { type: 'json' };
+export const mcpCatalog = mcpCatalogConf as unknown as import('./types/mcp-gateway.js').McpCatalogEntry[];
 
 // Static notification event list and secret-field map (safe for browser — plain data)
 export {
@@ -209,5 +211,5 @@ export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
 
-export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView } from './types/mcp-gateway.js';
-export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR } from './types/mcp-gateway.js';
+export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView, McpGatewaySecret, McpGatewayAccess, McpGatewayConfig, McpGatewaySecretView, McpGatewayView, McpCatalogEntry } from './types/mcp-gateway.js';
+export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR, MCP_GATEWAY_SECRET_PREFIX } from './types/mcp-gateway.js';

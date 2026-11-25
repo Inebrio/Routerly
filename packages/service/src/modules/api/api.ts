@@ -59,6 +59,7 @@ import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { spendGroupsRoutes } from './spend-groups.js';
 import { mcpServersRoutes } from './mcp-servers.js';
+import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
@@ -727,6 +728,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(experimentsRoutes);
   await fastify.register(spendGroupsRoutes);
   await fastify.register(mcpServersRoutes);
+  await fastify.register(mcpGatewaysRoutes);
   await fastify.register(mcpApiRoutes);
   await fastify.register(accessTokenRoutes);
   await fastify.register(ssoRoutes);

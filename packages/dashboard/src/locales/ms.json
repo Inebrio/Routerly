@@ -31,7 +31,8 @@
       "connectApp": "Hubungkan aplikasi",
       "help": "Bantuan",
       "signOut": "Keluar",
-      "spendGroups": "Kumpulan perbelanjaan"
+      "spendGroups": "Kumpulan perbelanjaan",
+      "mcp": "Gerbang MCP"
     },
     "banner": {
       "permissionWarning": "Beberapa file konfigurasi mempunyai akses permisif ({{files}}). Permulaan dan permintaan masih berfungsi. Perbaiki dari Pengaturan → Keamanan, atau dari filesystem host apabila diperlukan.",
@@ -1028,9 +1029,9 @@
         "experimentsManage": "Eksperimen – Kelola",
         "traceCapture": "Kandungan jejak – Aktifkan dan padam",
         "traceRead": "Kandungan jejak – Lihat",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "Pelayan MCP – Lihat",
+        "mcpgwManage": "Pelayan MCP – Urus",
+        "mcpgwUse": "MCP gateway – Guna alat",
         "spendGroupsRead": "Kumpulan perbelanjaan – Baca",
         "spendGroupsManage": "Kumpulan perbelanjaan – Urus"
       },
@@ -1428,8 +1429,7 @@
       "users": "Pengguna",
       "roles": "Peran",
       "audit": "Log Audit",
-      "about": "Tentang",
-      "mcpServers": "MCP servers"
+      "about": "Tentang"
     },
     "sso": {
       "title": "Log masuk tunggal (OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "Penjaga",
         "judge": "Hakim",
         "compaction": "Pemampatan",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "penyelesaian",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "Acara ini tidak mempunyai id jejak, jadi ia dipaparkan sendirian dan tidak pernah digabung dengan permintaan lain.",
       "unknownCost": "Kos tidak diketahui",
       "noRouter": "Tiada router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gerbang",
+      "anonymous": "Tanpa nama",
+      "byUser": "Token peribadi",
+      "security": "Keselamatan: {{request}} / {{response}}",
+      "securityHint": "Profil keselamatan {{profile}}: argumen / hasil"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "tiada",
+      "passed": "ok",
+      "blocked": "disekat"
     }
   },
   "playground": {
@@ -3540,9 +3551,9 @@
       "experimentsManage": "Eksperimen – Kelola",
       "traceCapture": "Kandungan jejak – Aktifkan dan hapus",
       "traceRead": "Kandungan jejak – Lihat",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "Pelayan MCP – Lihat",
+      "mcpgwManage": "Pelayan MCP – Urus",
+      "mcpgwUse": "MCP gateway – Guna alat",
       "spendGroupsRead": "Kumpulan perbelanjaan – Baca",
       "spendGroupsManage": "Kumpulan perbelanjaan – Urus"
     },
@@ -3856,7 +3867,6 @@
     "intro": {
       "what": "Menentukan BAGAIMANA model yang dipilih dipanggil: usaha, token output maksimum dan perincian, berdasarkan permintaan."
     },
-    "tierRange": {},
     "preview": {
       "title": "Pratonton",
       "tokens": "Token input bagi permintaan contoh",
@@ -3906,7 +3916,6 @@
     "outputThresholdUnused": "Tidak digunakan",
     "outputThresholdsHint": "Pilihan. Ia mengira token output yang diminta oleh klien (maks token): tahap yang lebih tinggi antara input dan output menang. Biarkan kosong untuk mengira hanya token input.",
     "valuesCombined": "nilai digabungkan daripada polisi",
-    "hint": "Biarkan penghala menetapkan usaha, token output maksima dan keterperincian bagi setiap permintaan, berdasarkan anggaran kerumitannya. Dimatikan secara lalai: apabila mati, panggilan huluan tidak diubah.",
     "apply": {
       "title": "Yang hendak dipakai",
       "intro": "Pilih apa yang ditetapkan router pada setiap panggilan; selebihnya tidak diubah.",
@@ -3928,7 +3937,8 @@
       "thresholds": "Ambang token",
       "output": "Had token output",
       "client": "Nilai yang telah dihantar oleh klien"
-    }
+    },
+    "hint": "Biarkan penghala menetapkan usaha, token output maksima dan keterperincian bagi setiap permintaan, berdasarkan anggaran kerumitannya. Dimatikan secara lalai: apabila mati, panggilan huluan tidak diubah."
   },
   "privacy": {
     "title": "Privasi",
@@ -4091,29 +4101,29 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Tambah pelayan MCP",
+    "empty": "Belum ada pelayan MCP. Tambah satu untuk membolehkan klien guna alatnya melalui Routerly.",
+    "readOnly": "Anda hanya boleh melihat, tidak mengubah: perlu keizinan mcpgw:manage.",
+    "noPermission": "Anda tiada kebenaran untuk melihat pelayan MCP.",
     "edit": "Edit",
     "view": "Lihat",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Hidupkan",
+    "disable": "Matikan",
+    "confirmDelete": "Buang pelayan MCP \"{{name}}\"? Klien akan kehilangan alatnya serta-merta.",
+    "toolsOn": "{{on}} daripada {{total}} dihidupkan",
+    "notDiscovered": "Alat belum ditemui lagi",
+    "noLimit": "Tiada had",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Had panggilan",
+      "security": "Profil keselamatan"
     },
     "state": {
       "enabled": "On",
@@ -4125,37 +4135,195 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Tidak dapat memuat pelayan MCP.",
+      "saveFailed": "Tidak dapat menyimpan pelayan MCP.",
+      "deleteFailed": "Tidak dapat membuang pelayan MCP.",
+      "discoverFailed": "Pelayan tidak dapat dihubungi."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Tambah pelayan MCP",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Huruf kecil, angka dan sengkang. Tetap selepas dicipta; ia mengambil awalan nama alat.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Pengepala dihantar ke pelayan",
+      "headersHint": "Untuk pengesahan. Nilai disimpan dengan enkripsi dan tidak akan dipaparkan semula; biarkan kosong untuk kekal.",
+      "headerName": "Nama pengepala",
+      "headerValue": "Nilai pengepala",
+      "headerStored": "Disimpan – biar kosong untuk kekalkan",
+      "addHeader": "Tambah pengepala",
+      "timeout": "Had masa (saat)",
+      "limits": "Had panggilan",
+      "enabled": "Pelayan dihidupkan",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Kembali ke pelayan MCP"
+      "toolsHint": "Alat dimatikan sehingga anda menghidupkannya. Write menanda alat yang mengubah sesuatu di tempat lain: panggilannya diaudit.",
+      "discover": "Cari alat",
+      "discovering": "Bertanya kepada pelayan…",
+      "noTools": "Pelayan tidak menawarkan sebarang alat.",
+      "toolAccess": "Akses ke {{name}}",
+      "missingUpstream": "tidak lagi ditawarkan oleh pelayan",
+      "back": "Kembali ke pelayan MCP",
+      "urlHint": "Setiap alamat dibenarkan: LAN, localhost dan link-local. Hanya pengurus pelayan yang menetapkan URL, bukan klien.",
+      "noHeaders": "Tiada header.",
+      "timeoutHint": "Panggilan yang mengambil masa lebih lama akan diputuskan dan direkodkan sebagai ralat.",
+      "maxResponse": "Had respons (KB)",
+      "maxResponseHint": "Jawapan yang lebih panjang dari server akan ditolak.",
+      "test": "Uji sambungan",
+      "testing": "Menguji...",
+      "testOk": "Sambungan berfungsi. Alat ditawarkan: {{count}}."
+    },
+    "introServers": "Pelayan MCP yang dicapai Routerly bagi pihak pelanggan anda. Hidupkan alat mereka satu persatu, sebagai baca atau tulis; pelanggan mengaksesnya melalui gerbang.",
+    "fromCatalog": "Daripada katalog: {{name}}",
+    "noProfile": "Tiada profil",
+    "sections": {
+      "general": "Umum",
+      "headers": "Header",
+      "limits": "Had dan masa",
+      "fixed": "Nilai tetap",
+      "security": "Keselamatan",
+      "tools": "Alat"
+    },
+    "limitsDesc": "Had panggilan per tempoh atau tetingkap bergulung, dikira pada panggilan berjaya. Masa tamat dan had respons melindungi gerbang daripada pelayan yang perlahan atau terlalu besar.",
+    "fixed": {
+      "desc": "Ditetapkan oleh Routerly, tidak boleh dikonfigurasikan di sini.",
+      "maxArgs": {
+        "name": "Argumen",
+        "value": "Paling banyak 100 KB, diperiksa mengikut skema alat"
+      },
+      "inflight": {
+        "name": "Panggilan serentak",
+        "value": "Paling banyak 10 setiap pelayan"
+      },
+      "session": {
+        "name": "Sambungan",
+        "value": "Satu sesi pendek bagi setiap panggilan"
+      },
+      "redirects": {
+        "name": "Pengalihan",
+        "value": "Tidak pernah diikuti"
+      },
+      "network": {
+        "name": "Rangkaian",
+        "value": "Semua alamat dibenarkan (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Profil keselamatan (Profil, Keselamatan) memeriksa argumen yang dihantar ke pelayan dan teks yang dikembalikan. Alat di bawah boleh menggunakan profil lain.",
+      "profile": "Profil keselamatan",
+      "none": "Tiada profil",
+      "inherit": "Sama seperti pelayan",
+      "toolProfile": "Profil keselamatan bagi {{name}}",
+      "missing": "Profil ini tidak lagi wujud: panggilan disekat sehingga anda memilih yang lain atau mengosongkannya.",
+      "notApplicable": "Diterapkan: pengesanan suntikan dan peraturan regex pada argumen, peraturan regex pada hasil. Tidak terpakai untuk MCP: semakan semantik, topik dan moderasi (memerlukan model penilai), suntikan arahan prompt (tiada system prompt) dan polisi PII (argumen serta hasil dihantar secara jelas).",
+      "needsProfilesRead": "memerlukan kebenaran profiles:read untuk menukar"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Mula daripada pelayan MCP yang diketahui, atau masukkan pelayan anda sendiri.",
+      "desc": "Pilih pelayan: nama, alamat, header dan alat yang disyorkan akan diisi. Anda boleh menambah entri yang sama beberapa kali, contohnya dengan kunci yang berbeza.",
+      "verified": "Disahkan pada {{date}}",
+      "custom": "Pelayan lain",
+      "customHint": "Masukkan alamat sendiri.",
+      "propose": "Hanya entri yang telah dicapai dan diuji disenaraikan. Untuk mencadangkan yang lain, buka isu pada projek.",
+      "applySuggested": "Aktifkan alat yang disyorkan"
+    }
+  },
+  "mcpGateway": {
+    "title": "Gerbang MCP",
+    "subtitle": "Titik akhir yang ditawarkan kepada klien MCP, dan pelayan MCP yang Routerly capai untuknya. Peranan menentukan siapa boleh mengkonfigurasi kawasan ini; mod akses setiap gerbang menentukan siapa boleh memanggilnya.",
+    "tabs": {
+      "gateways": "Gerbang",
+      "servers": "Pelayan yang disambungkan"
+    },
+    "columns": {
+      "name": "Gerbang",
+      "endpoint": "Titik akhir",
+      "access": "Akses",
+      "state": "Status",
+      "exposes": "Mendedahkan",
+      "secrets": "Rahsia"
+    },
+    "access": {
+      "secrets": "Dengan rahsia",
+      "open": "Terbuka",
+      "desc": "Siapa yang boleh memanggil gerbang ini. Rahsia adalah kredensial untuk klien MCP, berasingan daripada token peribadi pengguna.",
+      "secretsHint": "Klien mesti menghantar salah satu rahsia gerbang. Token peribadi dengan kebenaran mcpgw:use juga berfungsi.",
+      "openWarning": "Akses terbuka: sesiapa yang boleh mengakses titik akhir ini boleh memanggil alat yang didedahkan tanpa kelayakan. Panggilan direkodkan sebagai tanpa nama. Pelayan pada LAN atau localhost anda boleh diakses melalui gerbang ini.",
+      "confirmOpen": "Jadikan gerbang ini terbuka? Sesiapa yang boleh mengakses titik akhir akan dapat memanggil alat yang didedahkan tanpa kelayakan, dan panggilan direkodkan sebagai tanpa nama.",
+      "confirmOpenButton": "Jadikan terbuka"
+    },
+    "gateways": {
+      "intro": "Gerbang ialah titik akhir bernama yang menawarkan beberapa alat daripada pelayan yang disambungkan kepada klien MCP.",
+      "add": "Tambah gerbang",
+      "empty": "Tiada gerbang lagi. Tambah pelayan yang disambungkan, kemudian cipta gerbang untuk menawarkan alatnya kepada klien MCP.",
+      "exposesCount": "Alat: {{tools}} · Pelayan: {{servers}}",
+      "noSecretsNeeded": "tidak diperlukan",
+      "confirmDelete": "Buang gerbang \"{{name}}\"? Rahsianya akan berhenti berfungsi serta-merta."
+    },
+    "sections": {
+      "general": "Umum",
+      "access": "Akses",
+      "exposure": "Alat yang didedahkan",
+      "secrets": "Rahsia",
+      "connect": "Sambungkan klien"
+    },
+    "form": {
+      "back": "Kembali ke MCP Gateway",
+      "titleNew": "Tambah gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Titik akhir yang disambungkan klien dan alat yang ditawarkannya.",
+      "idHint": "Huruf kecil, angka dan tanda sempang. Tetap setelah dibuat; ia merupakan sebahagian alamat titik akhir.",
+      "enabled": "Gateway aktif",
+      "exposureDesc": "Pilih alat yang ditawarkan oleh gateway ini. Hanya alat yang dihidupkan pada pelayan mereka boleh dipilih; alat yang kemudian dimatikan oleh pelayan akan hilang dari gateway.",
+      "noServers": "Belum ada pelayan yang disambungkan.",
+      "toolOff": "dimatikan pada pelayan"
+    },
+    "secrets": {
+      "add": "Tambah rahsia",
+      "desc": "Setiap klien mendapat rahsia sendiri. Ia ditunjukkan sekali, disimpan hanya sebagai hash, dan boleh ditarik semula secara berasingan: permintaan seterusnya yang menggunakannya akan ditolak.",
+      "openNote": "Gateway ini terbuka: rahsia tidak diperlukan. Rahsia sedia ada masih mengenal pasti pemanggilnya dalam log panggilan.",
+      "empty": "Tiada rahsia. Tanpa rahsia, klien tidak boleh memanggil gateway ini.",
+      "name": "Nama",
+      "value": "Nilai",
+      "created": "Dicipta",
+      "expires": "Luput",
+      "lastUsed": "Terakhir digunakan",
+      "scope": "Skop dan had",
+      "never": "tidak pernah",
+      "neverUsed": "tidak pernah digunakan",
+      "expired": "Telah luput",
+      "expiresIn": "{{days}} d lagi",
+      "scoped": "Terhad ({{count}})",
+      "wholeGateway": "Keseluruhan gateway",
+      "revoke": "Tarik balik",
+      "confirmRevoke": "Tarik balik rahsia \"{{name}}\"? Klien yang menggunakannya akan ditolak pada permintaan seterusnya.",
+      "back": "Kembali ke gateway",
+      "newTitle": "Tambah rahsia",
+      "newSubtitle": "Satu kelayakan untuk klien MCP bagi gateway \"{{name}}\".",
+      "namePlaceholder": "cth. Claude Desktop milik Anna",
+      "nameHint": "Memberi nama pada klien dalam log panggilan. Ia tidak perlu unik.",
+      "expiryHint": "Biarkan kosong untuk rahsia yang tidak pernah luput.",
+      "narrow": "Hadkan rahsia ini kepada beberapa alat",
+      "noTools": "Gateway ini belum mendedahkan sebarang alat.",
+      "limitsHint": "Dihitung hanya untuk rahsia ini; had pelayan juga dikenakan dan yang lebih ketat akan digunakan.",
+      "create": "Buat rahsia",
+      "shownOnce": "Salin rahsia sekarang. Ia tidak akan dipaparkan lagi: hanya hash yang disimpan, jadi rahsia yang hilang mesti diganti.",
+      "done": "Selesai"
+    },
+    "connect": {
+      "desc": "Arahkan klien MCP ke endpoint dan hantar rahsia dalam header Authorization. Cuba dahulu dengan server contoh (lihat panduan).",
+      "endpoint": "Endpoint",
+      "config": "Konfigurasi klien",
+      "configHint": "Untuk klien yang menggunakan server jauh dengan header (Cursor, Claude Desktop melalui mcp-remote, dan lain-lain).",
+      "curl": "Ujian pantas dengan curl",
+      "placeholder": "<secret anda>"
+    },
+    "errors": {
+      "loadFailed": "Tidak dapat memuatkan gerbang MCP.",
+      "saveFailed": "Tidak dapat menyimpan gerbang MCP.",
+      "deleteFailed": "Tidak dapat mengalih keluar gerbang MCP.",
+      "revokeFailed": "Tidak dapat membatalkan rahsia."
     }
   },
   "spendGroups": {

@@ -31,7 +31,8 @@
       "connectApp": "Connect app",
       "help": "Help",
       "signOut": "Sign Out",
-      "spendGroups": "Spend groups"
+      "spendGroups": "Spend groups",
+      "mcp": "MCP Gateway"
     },
     "banner": {
       "permissionWarning": "Some configuration files have permissive access ({{files}}). Startup and requests still work. Fix it from Settings → Security, or on the host filesystem when convenient.",
@@ -1428,8 +1429,7 @@
       "users": "Users",
       "roles": "Roles",
       "audit": "Audit Log",
-      "about": "About",
-      "mcpServers": "MCP servers"
+      "about": "About"
     },
     "sso": {
       "title": "Single sign-on (OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "Guardrail",
         "judge": "Judge",
         "compaction": "Compaction",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
       "unknownCost": "Cost unknown",
       "noRouter": "No router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anonymous",
+      "byUser": "Personal token",
+      "security": "Security: {{request}} / {{response}}",
+      "securityHint": "Security profile {{profile}}: arguments / result"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "none",
+      "passed": "ok",
+      "blocked": "blocked"
     }
   },
   "playground": {
@@ -4090,7 +4101,6 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
     "add": "Add MCP server",
     "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
     "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
@@ -4112,7 +4122,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Security profile"
     },
     "state": {
       "enabled": "On",
@@ -4136,8 +4147,6 @@
       "id": "Identifier",
       "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
       "headerName": "Header name",
@@ -4154,7 +4163,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "Back to MCP servers"
+      "back": "Back to MCP servers",
+      "urlHint": "Every address is allowed: LAN, localhost and link-local. Only who manages the server sets the URL, never the client.",
+      "noHeaders": "No headers.",
+      "timeoutHint": "A call that takes longer is cut and logged as an error.",
+      "maxResponse": "Response cap (KB)",
+      "maxResponseHint": "A longer answer from the server is refused.",
+      "test": "Test connection",
+      "testing": "Testing...",
+      "testOk": "The connection works. Tools offered: {{count}}."
+    },
+    "introServers": "The MCP servers Routerly reaches on behalf of your clients. Switch their tools on one by one, as read or write; clients reach them through a gateway.",
+    "fromCatalog": "From the catalog: {{name}}",
+    "noProfile": "No profile",
+    "sections": {
+      "general": "General",
+      "headers": "Headers",
+      "limits": "Limits and timing",
+      "fixed": "Fixed values",
+      "security": "Security",
+      "tools": "Tools"
+    },
+    "limitsDesc": "Calls limit per period or rolling window, counted on successful calls. Timeout and response cap protect the gateway from slow or oversized servers.",
+    "fixed": {
+      "desc": "Set by Routerly, not configurable here.",
+      "maxArgs": {
+        "name": "Arguments",
+        "value": "At most 100 KB, checked against the tool's schema"
+      },
+      "inflight": {
+        "name": "Concurrent calls",
+        "value": "At most 10 per server"
+      },
+      "session": {
+        "name": "Connection",
+        "value": "One short session per call"
+      },
+      "redirects": {
+        "name": "Redirects",
+        "value": "Never followed"
+      },
+      "network": {
+        "name": "Network",
+        "value": "All addresses allowed (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "A security profile (Profiles, Security) checks the arguments sent to the server and the text it returns. A tool below can use another profile.",
+      "profile": "Security profile",
+      "none": "No profile",
+      "inherit": "Same as the server",
+      "toolProfile": "Security profile of {{name}}",
+      "missing": "This profile no longer exists: calls are blocked until you pick another or clear it.",
+      "notApplicable": "Applies: injection detection and regex rules on the arguments, regex rules on the result. Does not apply to MCP: semantic, topic and moderation checks (they need a judge model), prompt injection of instructions (there is no system prompt) and PII policies (arguments and results pass in clear).",
+      "needsProfilesRead": "needs the profiles:read permission to change"
+    },
+    "catalog": {
+      "title": "Catalog",
+      "subtitle": "Start from a known MCP server, or enter your own.",
+      "desc": "Pick a server: name, address, headers and suggested tools are filled in. You can add the same entry several times, for example with different keys.",
+      "verified": "Verified on {{date}}",
+      "custom": "Another server",
+      "customHint": "Enter the address yourself.",
+      "propose": "Only entries that were reached and tested are listed. To propose another one, open an issue on the project.",
+      "applySuggested": "Switch on the suggested tools"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "Endpoints offered to MCP clients, and the MCP servers Routerly reaches for them. Roles decide who can configure this area; the access mode of each gateway decides who can call it.",
+    "tabs": {
+      "gateways": "Gateways",
+      "servers": "Connected servers"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Access",
+      "state": "State",
+      "exposes": "Exposes",
+      "secrets": "Secrets"
+    },
+    "access": {
+      "secrets": "With secrets",
+      "open": "Open",
+      "desc": "Who may call this gateway. Secrets are credentials for MCP clients, separate from the personal tokens of users.",
+      "secretsHint": "Clients must send one of the gateway's secrets. A personal token with the mcpgw:use permission also works.",
+      "openWarning": "Open access: anyone who can reach this endpoint can call the exposed tools, with no credentials. Calls are recorded as anonymous. Servers on your LAN or localhost become reachable through it.",
+      "confirmOpen": "Make this gateway open? Anyone who can reach the endpoint will be able to call the exposed tools without credentials, and the calls are recorded as anonymous.",
+      "confirmOpenButton": "Make it open"
+    },
+    "gateways": {
+      "intro": "A gateway is an endpoint with a name that offers some tools of your connected servers to MCP clients.",
+      "add": "Add gateway",
+      "empty": "No gateways yet. Add a connected server, then create a gateway to offer its tools to MCP clients.",
+      "exposesCount": "Tools: {{tools}} · Servers: {{servers}}",
+      "noSecretsNeeded": "not needed",
+      "confirmDelete": "Remove the gateway \"{{name}}\"? Its secrets stop working immediately."
+    },
+    "sections": {
+      "general": "General",
+      "access": "Access",
+      "exposure": "Exposed tools",
+      "secrets": "Secrets",
+      "connect": "Connect a client"
+    },
+    "form": {
+      "back": "Back to MCP Gateway",
+      "titleNew": "Add gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "The endpoint clients connect to, and the tools it offers.",
+      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it is part of the endpoint address.",
+      "enabled": "Gateway on",
+      "exposureDesc": "Pick the tools this gateway offers. Only tools switched on at their server can be picked; a tool the server later turns off disappears from the gateway.",
+      "noServers": "No connected servers yet.",
+      "toolOff": "off at the server"
+    },
+    "secrets": {
+      "add": "Add secret",
+      "desc": "Each client gets its own secret. It is shown once, stored only as a hash, and can be revoked on its own: the next request with it is refused.",
+      "openNote": "This gateway is open: secrets are not needed. Existing secrets still identify their callers in the call log.",
+      "empty": "No secrets. Without one, clients cannot call this gateway.",
+      "name": "Name",
+      "value": "Value",
+      "created": "Created",
+      "expires": "Expires",
+      "lastUsed": "Last used",
+      "scope": "Scope and limit",
+      "never": "never",
+      "neverUsed": "never used",
+      "expired": "Expired",
+      "expiresIn": "{{days}} d left",
+      "scoped": "Limited ({{count}})",
+      "wholeGateway": "Whole gateway",
+      "revoke": "Revoke",
+      "confirmRevoke": "Revoke the secret \"{{name}}\"? Clients using it are refused from the next request.",
+      "back": "Back to the gateway",
+      "newTitle": "Add secret",
+      "newSubtitle": "A credential for an MCP client of the gateway \"{{name}}\".",
+      "namePlaceholder": "e.g. Claude Desktop of Anna",
+      "nameHint": "Names the client in the call log. It does not have to be unique.",
+      "expiryHint": "Leave empty for a secret that never expires.",
+      "narrow": "Limit this secret to some tools",
+      "noTools": "The gateway exposes no tools yet.",
+      "limitsHint": "Counted for this secret only; the limit of the server also applies and the tighter one wins.",
+      "create": "Create secret",
+      "shownOnce": "Copy the secret now. It will not be shown again: only a hash is stored, so a lost secret must be replaced.",
+      "done": "Done"
+    },
+    "connect": {
+      "desc": "Point the MCP client at the endpoint and send the secret in the Authorization header. Try it first with the example server (see the guide).",
+      "endpoint": "Endpoint",
+      "config": "Client configuration",
+      "configHint": "For clients that take a remote server with headers (Cursor, Claude Desktop through mcp-remote, and others).",
+      "curl": "Quick test with curl",
+      "placeholder": "<your secret>"
+    },
+    "errors": {
+      "loadFailed": "Could not load the MCP gateways.",
+      "saveFailed": "Could not save the MCP gateway.",
+      "deleteFailed": "Could not remove the MCP gateway.",
+      "revokeFailed": "Could not revoke the secret."
     }
   },
   "spendGroups": {

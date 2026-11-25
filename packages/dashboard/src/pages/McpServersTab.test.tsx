@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 vi.mock('../api', () => ({ getMcpServers: vi.fn(), updateMcpServer: vi.fn(), deleteMcpServer: vi.fn() }));
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
-import { McpServersPage } from './McpServersPage';
+import { McpServersTab } from './McpServersTab';
 import { getMcpServers, updateMcpServer, deleteMcpServer } from '../api';
 import { useAuth } from '../AuthContext';
 
@@ -16,7 +16,7 @@ const mDelete = vi.mocked(deleteMcpServer as (...a: unknown[]) => Promise<unknow
 
 const server = {
   id: 'files', label: 'Files', url: 'https://mcp.example.com/mcp', enabled: true, headerNames: ['Authorization'],
-  allowPrivateNetwork: false, timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
+  securityProfileId: null, timeoutMs: 30000, maxResponseBytes: 1e6, createdAt: 'x',
   tools: { read_file: { enabled: true, scope: 'read' } },
   limits: [{ metric: 'calls', windowType: 'period', period: 'hourly', value: 2 }],
   discovered: { at: 'x', tools: [{ name: 'read_file', description: 'Read a file', inputSchema: {} }, { name: 'delete_file', inputSchema: {} }] },
@@ -25,7 +25,7 @@ const server = {
 function setAuth(perms: string[]) {
   vi.mocked(useAuth).mockReturnValue({ can: (p: string) => perms.includes(p) } as unknown as ReturnType<typeof useAuth>);
 }
-const renderPage = () => render(<MemoryRouter><McpServersPage /></MemoryRouter>);
+const renderPage = () => render(<MemoryRouter><McpServersTab /></MemoryRouter>);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -33,7 +33,7 @@ beforeEach(() => {
   setAuth(['mcpgw:read', 'mcpgw:manage']);
 });
 
-describe('McpServersPage', () => {
+describe('McpServersTab', () => {
   it('lists servers with state, tools on and the calls limit, never header values', async () => {
     renderPage();
     expect(await screen.findByText('Files')).toBeInTheDocument();
@@ -45,10 +45,10 @@ describe('McpServersPage', () => {
   it('every row action is a visible labelled control; edit and add lead to their own page (no row menu)', async () => {
     renderPage();
     await screen.findByText('Files');
-    expect(screen.getByRole('link', { name: 'Edit Files' })).toHaveAttribute('href', '/dashboard/settings/mcp-servers/files');
+    expect(screen.getByRole('link', { name: 'Edit Files' })).toHaveAttribute('href', '/dashboard/mcp/servers/files');
     expect(screen.getByRole('button', { name: 'Turn off Files' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete Files' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Add MCP server/ })).toHaveAttribute('href', '/dashboard/settings/mcp-servers/new');
+    expect(screen.getByRole('link', { name: /Add MCP server/ })).toHaveAttribute('href', '/dashboard/mcp/servers/new');
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
@@ -91,7 +91,7 @@ describe('McpServersPage', () => {
     await screen.findByText('Files');
     expect(screen.queryByRole('link', { name: /Add MCP server/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Turn off|Delete/ })).toBeNull();
-    expect(screen.getByRole('link', { name: 'View Files' })).toHaveAttribute('href', '/dashboard/settings/mcp-servers/files');
+    expect(screen.getByRole('link', { name: 'View Files' })).toHaveAttribute('href', '/dashboard/mcp/servers/files');
     expect(screen.getByText(/mcpgw:manage/)).toBeInTheDocument();
   });
 });

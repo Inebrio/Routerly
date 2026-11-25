@@ -31,7 +31,8 @@
       "connectApp": "App verbinden",
       "help": "Help",
       "signOut": "Afmelden",
-      "spendGroups": "Uitgaven groepen"
+      "spendGroups": "Uitgaven groepen",
+      "mcp": "MCP-gateway"
     },
     "banner": {
       "permissionWarning": "Sommige configuratiebestanden hebben permissieve toegang ({{files}}). Opstarten en aanvragen werken nog steeds. Repareer het vanuit Instellingen → Beveiliging, of vanuit het hostbestandssysteem indien nodig.",
@@ -1028,9 +1029,9 @@
         "experimentsManage": "Experimenten - Beheren",
         "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
         "traceRead": "Trace-inhoud – Bekijken",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP-servers – Lezen",
+        "mcpgwManage": "MCP-servers – Beheren",
+        "mcpgwUse": "MCP-gateway – Tools gebruiken",
         "spendGroupsRead": "Uitgaven groepen – Lezen",
         "spendGroupsManage": "Uitgaven groepen – Beheren"
       },
@@ -1428,8 +1429,7 @@
       "users": "Gebruikers",
       "roles": "Rollen",
       "audit": "Audit-logboek",
-      "about": "Over",
-      "mcpServers": "MCP servers"
+      "about": "Over"
     },
     "sso": {
       "title": "Eenmalige aanmelding (OIDC)",
@@ -3119,7 +3119,8 @@
         "guardrail": "Garantie",
         "judge": "Rechter",
         "compaction": "Compactie",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "voltooiing",
@@ -3267,7 +3268,12 @@
       "uncorrelatedHint": "Dit evenement bevat geen trace id, dus wordt het alleen getoond en nooit samengevoegd met een andere aanvraag.",
       "unknownCost": "Kosten onbekend",
       "noRouter": "Geen router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anoniem",
+      "byUser": "Persoonlijk token",
+      "security": "Beveiliging: {{request}} / {{response}}",
+      "securityHint": "Beveiligingsprofiel {{profile}}: argumenten / resultaat"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3295,6 +3301,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "geen",
+      "passed": "ok",
+      "blocked": "geblokkeerd"
     }
   },
   "playground": {
@@ -3540,9 +3551,9 @@
       "experimentsManage": "Experimenten - Beheren",
       "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
       "traceRead": "Trace-inhoud – Bekijken",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP-servers – Lezen",
+      "mcpgwManage": "MCP-servers – Beheren",
+      "mcpgwUse": "MCP-gateway – Tools gebruiken",
       "spendGroupsRead": "Uitgaven groepen – Lezen",
       "spendGroupsManage": "Uitgaven groepen – Beheren"
     },
@@ -3856,7 +3867,6 @@
     "intro": {
       "what": "Bepaalt HOE het gekozen model wordt aangeroepen: inspanning, max. uitvoer tokens en detailniveau, op basis van het verzoek."
     },
-    "tierRange": {},
     "preview": {
       "title": "Voorvertoning",
       "tokens": "Invoertokens van het voorbeeldverzoek",
@@ -3906,7 +3916,6 @@
     "outputThresholdUnused": "Niet gebruikt",
     "outputThresholdsHint": "Optioneel. Ze tellen de uitvoertokens die de client vraagt (max. uitvoer tokens): het hogere niveau tussen invoer en uitvoer wint. Laat leeg om alleen de invoertokens te tellen.",
     "valuesCombined": "waarden gecombineerd uit beleid",
-    "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd.",
     "apply": {
       "title": "Wat toepassen",
       "intro": "Kies wat de Router bij elke aanroep instelt; de rest blijft ongewijzigd.",
@@ -3928,7 +3937,8 @@
       "thresholds": "Tokendrempels",
       "output": "Limiet uitvoertokens",
       "client": "Waarden die de client al heeft verzonden"
-    }
+    },
+    "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd."
   },
   "privacy": {
     "title": "Privacy",
@@ -4091,29 +4101,29 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP-server toevoegen",
+    "empty": "Nog geen MCP-servers. Voeg er één toe zodat clients de tools via Routerly kunnen gebruiken.",
+    "readOnly": "Je kunt dit bekijken maar niet wijzigen: hiervoor is mcpgw:manage-rechten nodig.",
+    "noPermission": "Je hebt geen toestemming om MCP-servers te bekijken.",
     "edit": "Edit",
     "view": "Bekijken",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Inschakelen",
+    "disable": "Uitschakelen",
+    "confirmDelete": "MCP-server \"{{name}}\" verwijderen? Clients verliezen direct toegang tot deze tools.",
+    "toolsOn": "{{on}} van {{total}} aan",
+    "notDiscovered": "Tools nog niet ontdekt",
+    "noLimit": "Geen limiet",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Oproepenlimiet",
+      "security": "Beveiligingsprofiel"
     },
     "state": {
       "enabled": "On",
@@ -4125,37 +4135,195 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Kan de MCP-servers niet laden.",
+      "saveFailed": "Kan de MCP-server niet opslaan.",
+      "deleteFailed": "Kan de MCP-server niet verwijderen.",
+      "discoverFailed": "De server kon niet worden bereikt."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP-server toevoegen",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Kleine letters, cijfers en streepjes. Vast na het aanmaken; het prefixeert de tolnamen.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Headers naar de server",
+      "headersHint": "Voor authenticatie. Waarden worden versleuteld opgeslagen en nooit opnieuw getoond; laat een waarde leeg om deze te behouden.",
+      "headerName": "Headernaam",
+      "headerValue": "Headerwaarde",
+      "headerStored": "Opgeslagen – laat leeg om te behouden",
+      "addHeader": "Header toevoegen",
+      "timeout": "Timeout (seconden)",
+      "limits": "Oproepenlimiet",
+      "enabled": "Server aan",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Terug naar MCP-servers"
+      "toolsHint": "Tools zijn uit totdat je ze inschakelt. Write markeert een tool die elders iets wijzigt: deze oproepen worden geaudit.",
+      "discover": "Tools ontdekken",
+      "discovering": "Server wordt gevraagd…",
+      "noTools": "De server biedt geen tools aan.",
+      "toolAccess": "Toegang tot {{name}}",
+      "missingUpstream": "niet langer beschikbaar op de server",
+      "back": "Terug naar MCP-servers",
+      "urlHint": "Elk adres is toegestaan: LAN, localhost en link-local. Alleen degene die de server beheert stelt de URL in, nooit de client.",
+      "noHeaders": "Geen headers.",
+      "timeoutHint": "Een oproep die langer duurt wordt afgebroken en als fout geregistreerd.",
+      "maxResponse": "Antwoordlimiet (KB)",
+      "maxResponseHint": "Een langer antwoord van de server wordt geweigerd.",
+      "test": "Verbinding testen",
+      "testing": "Testen...",
+      "testOk": "De verbinding werkt. Aangeboden tools: {{count}}."
+    },
+    "introServers": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway.",
+    "fromCatalog": "Uit de catalogus: {{name}}",
+    "noProfile": "Geen profiel",
+    "sections": {
+      "general": "Algemeen",
+      "headers": "Headers",
+      "limits": "Limieten en timing",
+      "fixed": "Vaste waarden",
+      "security": "Beveiliging",
+      "tools": "Tools"
+    },
+    "limitsDesc": "Limiet voor oproepen per periode of rollend venster, geteld op succesvolle oproepen. Time-out en antwoordlimiet beschermen de gateway tegen trage of te grote servers.",
+    "fixed": {
+      "desc": "Ingesteld door Routerly, hier niet aan te passen.",
+      "maxArgs": {
+        "name": "Argumenten",
+        "value": "Maximaal 100 KB, gecontroleerd aan de hand van het schema van de tool"
+      },
+      "inflight": {
+        "name": "Gelijktijdige oproepen",
+        "value": "Maximaal 10 per server"
+      },
+      "session": {
+        "name": "Verbinding",
+        "value": "Eén korte sessie per oproep"
+      },
+      "redirects": {
+        "name": "Redirects",
+        "value": "Nooit gevolgd"
+      },
+      "network": {
+        "name": "Netwerk",
+        "value": "Alle adressen toegestaan (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Een beveiligingsprofiel (Profielen, Beveiliging) controleert de argumenten die naar de server worden gestuurd en de tekst die deze teruggeeft. Een tool hieronder kan een ander profiel gebruiken.",
+      "profile": "Beveiligingsprofiel",
+      "none": "Geen profiel",
+      "inherit": "Zelfde als de server",
+      "toolProfile": "Beveiligingsprofiel van {{name}}",
+      "missing": "Dit profiel bestaat niet meer: oproepen worden geblokkeerd totdat je een ander kiest of het verwijdert.",
+      "notApplicable": "Toegepast: injectiedetectie en regex-regels op de argumenten, regex-regels op het resultaat. Niet van toepassing op MCP: semantische, onderwerp- en moderatiecontroles (deze vereisen een judge model), promptinjectie van instructies (er is geen systeem prompt) en PII-beleid (argumenten en resultaten worden onversleuteld doorgegeven).",
+      "needsProfilesRead": "heeft de profiles:read-permissie nodig om te wijzigen"
+    },
+    "catalog": {
+      "title": "Catalogus",
+      "subtitle": "Begin met een bekende MCP-server, of voer je eigen in.",
+      "desc": "Kies een server: naam, adres, headers en voorgestelde tools worden ingevuld. Je kunt dezelfde invoer meerdere keren toevoegen, bijvoorbeeld met verschillende keys.",
+      "verified": "Geverifieerd op {{date}}",
+      "custom": "Een andere server",
+      "customHint": "Voer zelf het adres in.",
+      "propose": "Er worden alleen vermeldingen getoond die bereikbaar en getest zijn. Wil je er een ander voorstellen, open dan een issue in het project.",
+      "applySuggested": "Schakel de voorgestelde tools in"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "Endpoints aangeboden aan MCP-clients, en de MCP-servers die Routerly daarvoor bereikt. Rollen bepalen wie dit gebied kan configureren; de toegangsmodus van elke gateway bepaalt wie deze kan aanroepen.",
+    "tabs": {
+      "gateways": "Gateways",
+      "servers": "Aangesloten servers"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Toegang",
+      "state": "Status",
+      "exposes": "Biedt aan",
+      "secrets": "Geheimen"
+    },
+    "access": {
+      "secrets": "Met geheimen",
+      "open": "Open",
+      "desc": "Wie deze gateway mag aanroepen. Secrets zijn referenties voor MCP-clients, apart van de persoonlijke tokens van gebruikers.",
+      "secretsHint": "Clients moeten een van de secrets van de gateway meesturen. Een persoonlijk token met de permissie mcpgw:use werkt ook.",
+      "openWarning": "Open toegang: iedereen die dit endpoint kan bereiken kan de blootgestelde tools aanroepen, zonder referenties. Oproepen worden geregistreerd als anoniem. Servers op je LAN of localhost worden hierdoor bereikbaar.",
+      "confirmOpen": "Gateway open maken? Iedereen die het endpoint kan bereiken kan de blootgestelde tools aanroepen zonder referenties, en de oproepen worden als anoniem geregistreerd.",
+      "confirmOpenButton": "Open maken"
+    },
+    "gateways": {
+      "intro": "Een gateway is een endpoint met een naam die enkele tools van je aangesloten servers aanbiedt aan MCP-clients.",
+      "add": "Gateway toevoegen",
+      "empty": "Nog geen gateways. Voeg een aangesloten server toe en maak dan een gateway aan om diens tools aan MCP-clients aan te bieden.",
+      "exposesCount": "Hulpmiddelen: {{tools}} · Servers: {{servers}}",
+      "noSecretsNeeded": "niet nodig",
+      "confirmDelete": "Gateway \"{{name}}\" verwijderen? De secrets werken direct niet meer."
+    },
+    "sections": {
+      "general": "Algemeen",
+      "access": "Toegang",
+      "exposure": "Beschikbare tools",
+      "secrets": "Geheimen",
+      "connect": "Verbind een client"
+    },
+    "form": {
+      "back": "Terug naar MCP Gateway",
+      "titleNew": "Gateway toevoegen",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Het eindpunt waarmee clients verbinding maken en de tools die het aanbiedt.",
+      "idHint": "Kleine letters, cijfers en koppeltekens. Eenmaal aangemaakt vast; het maakt deel uit van het eindpuntadres.",
+      "enabled": "Gateway aan",
+      "exposureDesc": "Kies de tools die deze gateway aanbiedt. Alleen tools die op hun server zijn ingeschakeld kunnen gekozen worden; een tool die de server later uitschakelt verdwijnt uit de gateway.",
+      "noServers": "Nog geen verbonden servers.",
+      "toolOff": "uitgeschakeld op de server"
+    },
+    "secrets": {
+      "add": "Geheim toevoegen",
+      "desc": "Elke client krijgt een eigen geheim. Het wordt één keer getoond, alleen als hash opgeslagen, en kan individueel worden ingetrokken: het volgende verzoek ermee wordt geweigerd.",
+      "openNote": "Deze gateway is open: geheimen zijn niet nodig. Bestaande geheimen identificeren hun oproepers nog steeds in het oproeplog.",
+      "empty": "Geen geheimen. Zonder geheim kunnen clients deze gateway niet aanroepen.",
+      "name": "Naam",
+      "value": "Waarde",
+      "created": "Aangemaakt",
+      "expires": "Vervalt",
+      "lastUsed": "Laatst gebruikt",
+      "scope": "Bereik en limiet",
+      "never": "nooit",
+      "neverUsed": "nooit gebruikt",
+      "expired": "Verlopen",
+      "expiresIn": "{{days}} d over",
+      "scoped": "Beperkt ({{count}})",
+      "wholeGateway": "Hele gateway",
+      "revoke": "Intrekken",
+      "confirmRevoke": "Het geheim \"{{name}}\" intrekken? Clients die het gebruiken worden vanaf het volgende verzoek geweigerd.",
+      "back": "Terug naar de gateway",
+      "newTitle": "Geheim toevoegen",
+      "newSubtitle": "Een referentie voor een MCP-client van de gateway \"{{name}}\".",
+      "namePlaceholder": "bijv. Claude Desktop van Anna",
+      "nameHint": "Naam van de client in het oproeplog. Het hoeft niet uniek te zijn.",
+      "expiryHint": "Laat leeg voor een geheim dat nooit verloopt.",
+      "narrow": "Beperk dit geheim tot bepaalde tools",
+      "noTools": "De gateway biedt nog geen tools aan.",
+      "limitsHint": "Telt alleen voor dit geheim; de limiet van de server geldt ook en de strengere limiet heeft voorrang.",
+      "create": "Geheim aanmaken",
+      "shownOnce": "Kopieer het geheim nu. Het wordt niet opnieuw weergegeven: er wordt alleen een hash opgeslagen, dus een verloren geheim moet worden vervangen.",
+      "done": "Klaar"
+    },
+    "connect": {
+      "desc": "Richt de MCP-client op het endpoint en stuur het geheim in de Authorization-header. Probeer het eerst met de voorbeeldserver (zie de handleiding).",
+      "endpoint": "Endpoint",
+      "config": "Clientconfiguratie",
+      "configHint": "Voor clients die een externe server met headers accepteren (Cursor, Claude Desktop via mcp-remote, en anderen).",
+      "curl": "Snelle test met curl",
+      "placeholder": "<jouw secret>"
+    },
+    "errors": {
+      "loadFailed": "Kon de MCP-gateways niet laden.",
+      "saveFailed": "Kon de MCP-gateway niet opslaan.",
+      "deleteFailed": "Kon de MCP-gateway niet verwijderen.",
+      "revokeFailed": "Kon het geheim niet intrekken."
     }
   },
   "spendGroups": {
