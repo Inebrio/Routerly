@@ -3,6 +3,9 @@ import { CONFIG_STORE } from '../../core/tokens.js'
 import { readConfig, writeConfig, appendUsageRecord } from './loader.js'
 import { migrateModelsToConnections } from './migrate-connections.js'
 import { migrateAccessTokens } from './migrate-access-tokens.js'
+import { migrateCompactorClasses } from './migrate-compactor-classes.js'
+import { migrateCallConfigPolicies } from './migrate-call-config-policies.js'
+import { runOnce } from './run-once.js'
 import {
   migrateProjectConfigs,
   migrateSettings,
@@ -33,7 +36,7 @@ import {
  * calls in server.ts/bootstrap.ts relied on implicitly.
  */
 export const configModule = defineModule({
-  manifest: { id: 'config', version: '0.6.0' },
+  manifest: { id: 'config', version: '0.6.1' },
   async migrate() {
     // Independent catch: the two migrations touch different files, so a
     // failure in one must not skip the other (the behaviour before they moved
@@ -92,6 +95,14 @@ export const configModule = defineModule({
        
       console.log(`[startup] folded ${tokensMigrated} MCP/API token(s) into user.accessTokens (users.json backed up)`)
     }
+    await runOnce('compactor-classes-rout-866', async () => {
+      const n = await migrateCompactorClasses()
+      if (n > 0) console.log(`[startup] compactor: removed allowedClasses on ${n} router(s), blocked policies switched off (routers.json backed up)`)
+    })
+    await runOnce('call-config-explicit-policies-rout-306', async () => {
+      const n = await migrateCallConfigPolicies()
+      if (n > 0) console.log(`[startup] call configuration: ${n} enabled router/profile config(s) without policies now list the tokens policy on (files backed up)`)
+    })
     // migrateUsageToNdjson() deliberately does NOT run here: this migrate()
     // is wrapped by the kernel in a best-effort try/catch that logs and
     // continues startup on failure (kernel.ts), but a corrupted legacy

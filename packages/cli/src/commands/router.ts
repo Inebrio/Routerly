@@ -2,11 +2,13 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
+import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
+import type { RankingDecisionConfig } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
-import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
+import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
-import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, OptimizerClass, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { instancesById, modelStatus } from '../lib/model-status.js';
 
@@ -179,11 +181,20 @@ function parseLimitSpec(spec: string, idLabel: string = 'model'): { id: string; 
 
 // ─── Helper: effective routing (computed by the service, ROUT-685) ───────────
 
+function rankingDecisionText(d: RankingDecisionConfig | undefined): string {
+  if (!d) return chalk.yellow('(not set: the default algorithm ranks)');
+  return d.model + (d.fallbackModelIds?.length ? chalk.gray(` (reserves: ${d.fallbackModelIds.join(', ')})`) : '')
+    + chalk.gray(` · min confidence ${d.minConfidence ?? RANKING_DECISION_MIN_CONFIDENCE}${d.minConfidence === undefined ? ' (default)' : ''}`);
+}
+
 /** What the routing really applies: the service's `effectiveRouting`, never recomputed here. */
 function effectiveOf(router: RouterConfig): RouterEffectiveRouting {
   return router.effectiveRouting ?? {
     routingProfile: null, optimizerProfile: null, policies: router.policies ?? [],
     policiesSource: 'router', rankingAlgorithm: router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM,
+    // Passthrough and orchestrator have no routing profile: the service sends no
+    // effectiveRouting for them, the router's own decision model is what ranks.
+    ...(router.rankingDecision ? { rankingDecision: router.rankingDecision } : {}),
   };
 }
 
@@ -268,6 +279,7 @@ Examples:
             routingProfileId: router.routingProfileId ?? router.profileId ?? null,
             ...(eff.routingProfile ? { routingProfile: { id: eff.routingProfile.id, label: eff.routingProfile.label, version: eff.routingProfile.version } } : {}),
             rankingAlgorithm: eff.rankingAlgorithm,
+            ...(eff.rankingDecision ? { rankingDecision: eff.rankingDecision } : {}),
             rankingSource: eff.policiesSource,
             policies: eff.policies,
             effectiveRouting: eff,
@@ -280,6 +292,7 @@ Examples:
         const fallbacks = router.fallbackRoutingModelIds ?? [];
         console.log(chalk.gray(`  Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
         console.log(chalk.gray(`  Ranking algorithm: `) + eff.rankingAlgorithm + chalk.gray(eff.routingProfile ? ` (profile ${eff.routingProfile.label})` : ' (router)'));
+        if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`  Decision model:  `) + rankingDecisionText(eff.rankingDecision));
         printProfileLines(eff, '  ');
         if (eff.policies.length === 0) {
           console.log(chalk.gray('\n  No routing policies configured.'));
@@ -294,7 +307,7 @@ Examples:
     });
 
   // routing update <router>
-  cmd.command('update <router>')
+  addRankingDecisionOptions(cmd.command('update <router>'))
     .description('Update routing model, auto-routing and ranking algorithm settings')
     .addHelpText('after', `
 Examples:
@@ -309,15 +322,19 @@ Examples:
 
   # Set the ranking algorithm (how policy results become the candidate order)
   routerly router routing update my-api --ranking-algorithm default
+
+  # Let a decision model arbitrate between the policy results (reserves are optional)
+  routerly router routing update my-api --ranking-algorithm decision-model --ranking-model jev --ranking-fallback-models jev-backup
 `)
     .option('--routing-model <id>', 'Model ID to use for routing decisions')
     .option('--fallback-models <ids>', 'Comma-separated fallback routing model IDs')
     .option('--auto-routing', 'Enable auto-routing')
     .option('--no-auto-routing', 'Disable auto-routing')
     .addOption(new Option('--ranking-algorithm <id>', 'Ranking algorithm: how policy results become the candidate order').choices(RANKING_ALGORITHMS))
-    .action(async (nameOrId: string, opts: { routingModel?: string; fallbackModels?: string; autoRouting?: boolean; rankingAlgorithm?: string }) => {
+    .action(async (nameOrId: string, opts: { routingModel?: string; fallbackModels?: string; autoRouting?: boolean; rankingAlgorithm?: string } & RankingDecisionOpts) => {
       try {
         const router = await resolveRouter(nameOrId);
+        const rankingDecision = rankingDecisionBody(opts, router.rankingDecision);
         const body: Record<string, unknown> = {
           name: router.name,
           models: router.models,
@@ -329,8 +346,9 @@ Examples:
             ? opts.fallbackModels.split(',').map(s => s.trim()).filter(Boolean)
             : router.fallbackRoutingModelIds,
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
+          ...(rankingDecision !== undefined ? { rankingDecision } : {}),
         };
-        if (opts.rankingAlgorithm !== undefined) {
+        if (opts.rankingAlgorithm !== undefined || rankingDecision !== undefined) {
           const profile = effectiveOf(router).routingProfile;
           if (profile) {
             console.error(chalk.yellow(`warning: router uses profile "${profile.label}"; its ranking algorithm applies`));
@@ -1431,13 +1449,14 @@ Examples:
     .requiredOption('--tokens <n>', 'Estimated input tokens of the example request')
     .option('--output-tokens <n>', 'Output tokens the example request asks for (max_tokens); counts only with output thresholds')
     .option('--tools', 'The example request carries tools (at least medium)')
+    .option('--json', 'Output { tier, applied, reason } as JSON (reason: off | no_policy | null)')
     .addHelpText('after', `
 Examples:
   routerly router call-config preview my-api --tokens 500
   routerly router call-config preview my-api --tokens 3000 --tools
   routerly router call-config preview my-api --tokens 100 --output-tokens 20000
 `)
-    .action(async (nameOrId: string, opts: { tokens: string; outputTokens?: string; tools?: boolean }) => {
+    .action(async (nameOrId: string, opts: { tokens: string; outputTokens?: string; tools?: boolean; json?: boolean }) => {
       try {
         const tokens = Number(opts.tokens);
         if (!Number.isInteger(tokens) || tokens < 0) throw new Error('--tokens must be an integer of 0 or more');
@@ -1449,6 +1468,10 @@ Examples:
           const profiles = await api<Profile[]>('GET', '/api/profiles?kind=routing');
           const profile = profiles.find(p => p.id === router.routingProfileId);
           if (profile?.kind === 'routing') callConfig = profile.callConfig;
+        }
+        if (opts.json) {
+          console.log(JSON.stringify(callConfig ? previewCallConfig(callConfig, tokens, opts.tools === true, outputTokens) : { reason: 'off', tier: null, applied: null }, null, 2));
+          return;
         }
         console.log(callConfig ? previewCallConfigText(callConfig, tokens, opts.tools === true, outputTokens) : 'Call configuration is not configured: nothing is changed on the call.');
       } catch (err) {
@@ -1466,7 +1489,7 @@ Examples:
     .option('--verbosity <level>', 'Verbosity for --tier: low, medium, high or unset')
     .option('--client-values <list>', 'Per-setting policy, e.g. effort=override,verbosity=keep (keep = respect what the client sent)')
     .option('--thresholds <medium>,<high>', 'Estimated input tokens at which the medium and high tiers start')
-    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[@ms], decision=<model>[@ms]; "-" before a name switches it off; "default" = tokens only')
+    .option('--policies <list>', 'Ordered policies that decide the tier, first = most relevant: tokens, llm=<model>[>reserve...][@ms], decision=<model>[>reserve...][@ms]; "-" before a name switches it off; "none" = no policy')
     .option('--policy-mode <list>', 'Mode of the model policies: llm=values,decision=tier (values = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; tier = default)')
     .option('--medium-from-output-tokens <n|none>', 'Output tokens requested by the client (max_tokens) from which the tier is at least medium; none = not used')
     .option('--high-from-output-tokens <n|none>', 'Output tokens requested by the client from which the tier is high; none = not used')
@@ -1474,7 +1497,10 @@ Examples:
     .option('--json', 'Output the saved router as JSON')
     .addHelpText('after', `
 Examples:
+  routerly router call-config set my-api --policies tokens          # turn the mechanical policy on
+  routerly router call-config set my-api --policies none
   routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens
+  routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserve after ">", tried in order
   routerly router call-config set my-api --policy-mode llm=values
   routerly router call-config set my-api --high-from-output-tokens 16000
   routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
@@ -1535,10 +1561,11 @@ Examples:
           if (Object.keys(next).length) cc.thresholds = next; else delete cc.thresholds;
         }
         if (opts.policies) {
-          const policies = parseCallPolicies(opts.policies);
-          if (policies) cc.policies = policies; else delete cc.policies;
+          cc.policies = parseCallPolicies(opts.policies);
         }
         if (opts.policyMode) cc.policies = applyPolicyModes(cc, opts.policyMode);
+        // An enabled config must list its policies (no default any more, the API answers 400 otherwise): keep the meaning, none on.
+        if (cc.enabled && cc.policies === undefined) cc.policies = [];
 
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));
@@ -1682,7 +1709,6 @@ Examples:
 // ─── compactor ───────────────────────────────────────────────────────────────
 
 const COMPACTOR_MODES: readonly CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
-const COMPACTOR_CLASSES: readonly OptimizerClass[] = ['lossless', 'recoverable', 'lossy'];
 
 function collect(value: string, previous: string[] = []): string[] {
   return [...previous, value];
@@ -1694,7 +1720,7 @@ function pickPolicyId(flag: string, raw: string): CompactorPolicyId {
 }
 
 interface CompactorSetOpts {
-  mode?: string; target?: string; classes?: string; summaryModel?: string; contextCheck?: string;
+  mode?: string; target?: string; summaryModel?: string; contextCheck?: string;
   enable?: string[]; disable?: string[]; order?: string; keep?: string[]; json?: boolean;
 }
 
@@ -1709,12 +1735,6 @@ function applyCompactorOptions(stored: CompactorConfig | undefined, opts: Compac
     const n = Number(opts.target);
     if (!Number.isInteger(n) || n < 10 || n > 100) cliFail('Error: --target must be an integer from 10 to 100 (percent of the context window).');
     cfg.targetPercent = n;
-  }
-  if (opts.classes !== undefined) {
-    const classes = opts.classes.split(',').map(c => c.trim()).filter(Boolean);
-    const bad = classes.find(c => !(COMPACTOR_CLASSES as readonly string[]).includes(c));
-    if (!classes.length || bad) cliFail(`Error: --classes must be a comma-separated list of: ${COMPACTOR_CLASSES.join(', ')}${bad ? `. Got "${bad}"` : ''}.`);
-    cfg.allowedClasses = [...new Set(classes)] as OptimizerClass[];
   }
   if (opts.summaryModel !== undefined) cfg.summaryModelId = opts.summaryModel;
   if (opts.contextCheck !== undefined) {
@@ -1758,7 +1778,6 @@ function printCompactor(cfg: CompactorConfig | undefined): void {
   console.log(`  ${label('Mode:')}${cfg.mode}`);
   console.log(`  ${label('Context check:')}${cfg.contextCheck === false ? chalk.yellow('off') : 'on'}`);
   console.log(`  ${label('Target:')}${cfg.targetPercent ?? 80}% of the context window`);
-  console.log(`  ${label('Classes:')}${(cfg.allowedClasses ?? ['lossless', 'recoverable']).join(', ')}`);
   if (cfg.summaryModelId) console.log(`  ${label('Summary model:')}${cfg.summaryModelId}`);
   console.log(`  ${label('Policies:')}${cfg.policies.length ? '' : chalk.gray('(none)')}`);
   cfg.policies.forEach((p, i) => {
@@ -1803,7 +1822,6 @@ Examples:
     .description('Create or modify the router compactor (only the options you pass change)')
     .option('--mode <mode>', `When to compact: ${COMPACTOR_MODES.join(', ')}`)
     .option('--target <percent>', 'Percent of the model context window to aim for (10-100, default 80)')
-    .option('--classes <list>', `Policy classes allowed to run, comma-separated: ${COMPACTOR_CLASSES.join(', ')}`)
     .option('--summary-model <id>', 'Model used by the llm-summary policy')
     .option('--context-check <on|off>', 'Skip an attempt whose model cannot hold the request (default on)')
     .option('--enable <policy>', `Enable a policy, appended if absent (repeatable): ${COMPACTOR_POLICY_IDS.join(', ')}`, collect)
@@ -1815,7 +1833,7 @@ Examples:
 Examples:
   routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
   routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
-  routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+  routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
   routerly router compactor set my-api --order condense,clear-tool-results --disable truncate-oldest
 `)
     .action(async (nameOrId: string, opts: CompactorSetOpts) => {
@@ -1862,7 +1880,7 @@ Examples:
 // ─── rewrite (ROUT-562) ──────────────────────────────────────────────────────
 
 interface RewriteSetOpts {
-  enable?: boolean; disable?: boolean; model?: string; intensity?: string; timeout?: string; maxInput?: string; maxOutput?: string;
+  enable?: boolean; disable?: boolean; model?: string; fallbackModels?: string; intensity?: string; timeout?: string; maxInput?: string; maxOutput?: string;
   maxCost?: string; streamMaxChars?: string; streamTimeout?: string; json?: boolean;
 }
 
@@ -1881,6 +1899,11 @@ function applyRewriteOptions(stored: RewriteConfig | undefined, opts: RewriteSet
   if (opts.enable) cfg.enabled = true;
   if (opts.disable) cfg.enabled = false;
   if (opts.model !== undefined) cfg.modelId = opts.model;
+  if (opts.fallbackModels !== undefined) {
+    const ids = opts.fallbackModels.split(',').map(x => x.trim()).filter(Boolean);
+    if (ids.length) cfg.fallbackModelIds = ids; else delete cfg.fallbackModelIds;
+    if (new Set(ids).size !== ids.length || (cfg.modelId && ids.includes(cfg.modelId))) cliFail('Error: --fallback-models must not repeat a model or the main model.');
+  }
   if (opts.intensity !== undefined) {
     if (!(REWRITE_INTENSITIES as readonly string[]).includes(opts.intensity)) cliFail(`Error: --intensity must be one of: ${REWRITE_INTENSITIES.join(', ')}.`);
     cfg.intensity = opts.intensity as RewriteIntensity;
@@ -1905,6 +1928,7 @@ function printRewrite(cfg: RewriteConfig | undefined): void {
   console.log(`  ${label('State:')}${cfg.enabled ? chalk.green('on') : chalk.yellow('off')}`);
   console.log(`  ${label('Backend:')}${cfg.backend ?? d.backend}`);
   console.log(`  ${label('Model:')}${cfg.modelId ?? chalk.gray('(none)')}`);
+  console.log(`  ${label('Fallback models:')}${cfg.fallbackModelIds?.length ? cfg.fallbackModelIds.join(' > ') : chalk.gray('(none)')}`);
   console.log(`  ${label('Intensity:')}${cfg.intensity ?? d.intensity}`);
   console.log(`  ${label('Timeout:')}${cfg.timeoutMs ?? d.timeoutMs} ms`);
   console.log(`  ${label('Max input:')}${cfg.maxInputChars ?? d.maxInputChars} chars`);
@@ -1948,6 +1972,7 @@ Examples:
     .option('--enable', 'Turn the rewrite on (needs --model)')
     .option('--disable', 'Turn the rewrite off, the configuration is kept')
     .option('--model <id>', 'Chat model that rewrites: a local/Ollama or OpenAI-compatible model whose serving adds no watermark')
+    .option('--fallback-models <ids>', 'Comma-separated reserve models, tried in order when the main one fails (empty string clears)')
     .option('--intensity <level>', `How far the text may move: ${REWRITE_INTENSITIES.join(', ')} (default light)`)
     .option('--timeout <ms>', 'Time allowed to the model call (default 30000)')
     .option('--max-input <chars>', 'Longer answers are not rewritten (default 20000)')
@@ -2058,34 +2083,6 @@ Examples:
       }
     });
 
-  // ── router chat ─────────────────────────────────────────────────────────────
-  // Same capability as the dashboard playground router selector: the service adds the router's token.
-  cmd.command('chat <router> <message>')
-    .description('Send one message to a router through the playground proxy (no token needed; uses your login)')
-    .option('--model <id>', 'Model id (default: the router routing model, else its first model)')
-    .option('--json', 'Output the raw response JSON')
-    .addHelpText('after', `
-Needs router:read and token:read; the router must have a valid token.
-
-Examples:
-  routerly router chat my-api "Say hello"
-  routerly router chat my-api "Say hello" --model openai/gpt-4o --json
-`)
-    .action(async (nameOrId: string, message: string, opts: { model?: string; json?: boolean }) => {
-      try {
-        const router = await resolveRouter(nameOrId);
-        const model = opts.model ?? router.routingModelId ?? router.models[0]?.modelId ?? '';
-        const res = await api<{ choices?: Array<{ message?: { content?: string } }> }>(
-          'POST', `/api/routers/${encodeURIComponent(router.id)}/playground/chat/completions`,
-          { model, messages: [{ role: 'user', content: message }], stream: false },
-        );
-        console.log(opts.json ? JSON.stringify(res, null, 2) : (res.choices?.[0]?.message?.content ?? ''));
-      } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
-    });
-
   // ── router show ─────────────────────────────────────────────────────────────
   cmd.command('show <router>')
     .description('Show full details of a router')
@@ -2116,9 +2113,9 @@ Examples:
         if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
-        console.log(chalk.gray(`  Requested model: `) + (router.honorRequestedModel ? 'served as named (404 if not a model of this router)' : 'chosen by routing policies'));
+        console.log(chalk.gray(`  Client-chosen model: `) + (router.honorRequestedModel ? 'always served (error if not a model of this router)' : 'routing chooses; the name only counts with the model-preference policy'));
         console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
-        console.log(chalk.gray(`  Tool-call loops: `) + (router.keepModelInToolLoop ? 'model of the first round kept' : 'routed on every request'));
+        console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -2133,6 +2130,7 @@ Examples:
         if (eff.policies.length === 0) console.log(chalk.gray('      (none)'));
         for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);
         console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm);
+        if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`    Decision model:  `) + rankingDecisionText(eff.rankingDecision));
 
         await printSecurityPipeline(router.id);
 
@@ -2340,12 +2338,12 @@ Units:    second | minute | hour | day | week | month
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
-    .option('--honor-requested-model', 'Serve the model named in the request when it is a model of this router (id provider/model); any other name gets a 404. For clients with a model picker (Claude Desktop Cowork)')
-    .option('--no-honor-requested-model', 'Let the routing policies choose the model; the requested name is only a preference (default)')
+    .option('--honor-requested-model', 'Always serve the model the client chose (id provider/model) when it is a model of this router; any other name gets a 404 model_not_available. For clients with a model picker, such as Claude Desktop Cowork')
+    .option('--no-honor-requested-model', 'Let routing choose the model; the client\'s name only counts if the routing profile has the model-preference policy (default)')
     .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold, while the other routers move to a pay-per-use model')
     .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
-    .option('--keep-model-in-tool-loop', 'While a client runs a tool-call loop (sends tool results back), keep the model chosen at the first round and skip routing again')
-    .option('--no-keep-model-in-tool-loop', 'Route every request on its own, also inside tool-call loops (default)')
+    .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
+    .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])

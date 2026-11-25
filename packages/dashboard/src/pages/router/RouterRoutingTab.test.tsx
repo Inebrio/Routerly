@@ -1491,7 +1491,7 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     expect(screen.getAllByTestId('searchable-Select model').length).toBe(2);
   });
 
-  it('llm model drag handlers do not crash', async () => {
+  it('llm model list reorders from the shared fallback list (keyboard)', async () => {
     renderTab({
       ...mockRouter,
       policies: [{
@@ -1504,15 +1504,13 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
       const rows = document.querySelectorAll('[id^="llm-model-row-"]');
       expect(rows.length).toBe(2);
     });
-    const { fireEvent } = await import('@testing-library/react');
-    const llmRows = document.querySelectorAll('[id^="llm-model-row-"]');
-    fireEvent.dragStart(llmRows[0]!, { dataTransfer: { effectAllowed: '' } });
-    fireEvent.dragEnter(llmRows[1]!);
-    fireEvent.dragEnd(llmRows[0]!);
-    expect(document.querySelectorAll('[id^="llm-model-row-"]').length).toBe(2);
+    const { fireEvent, within } = await import('@testing-library/react');
+    fireEvent.click(within(screen.getByTestId('llm-fallback')).getByRole('button', { name: 'Move item 2 up' }));
+    const values = Array.from(screen.getByTestId('llm-fallback').querySelectorAll('[data-testid="searchable-Select model"]')).map(el => (el as HTMLSelectElement).value);
+    expect(values).toEqual(['openai/gpt-4o-mini', 'openai/gpt-4o']);
   });
 
-  it('sem model drag handlers do not crash', async () => {
+  it('sem model list reorders from the shared fallback list (keyboard)', async () => {
     renderTab({
       ...mockRouter,
       policies: [{
@@ -1529,12 +1527,11 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
       const rows = document.querySelectorAll('[id^="sem-model-row-"]');
       expect(rows.length).toBe(2);
     });
-    const { fireEvent } = await import('@testing-library/react');
-    const semRows = document.querySelectorAll('[id^="sem-model-row-"]');
-    fireEvent.dragStart(semRows[0]!, { dataTransfer: { effectAllowed: '' } });
-    fireEvent.dragEnter(semRows[1]!);
-    fireEvent.dragEnd(semRows[0]!);
-    expect(document.querySelectorAll('[id^="sem-model-row-"]').length).toBe(2);
+    const { fireEvent, within } = await import('@testing-library/react');
+    fireEvent.click(within(screen.getByTestId('sem-fallback')).getByRole('button', { name: 'Move item 2 up' }));
+    const values = Array.from(screen.getByTestId('sem-fallback').querySelectorAll('[data-testid="searchable-Select model"]')).map(el => (el as HTMLSelectElement).value);
+    // ada-002 is not in the mocked pool, so its select shows empty: the order still flipped.
+    expect(values).toEqual(['', 'openai/text-embedding-3-small']);
   });
 
   it('dragEnter with same idx is a no-op (no reorder)', async () => {

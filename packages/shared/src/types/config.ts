@@ -7,7 +7,7 @@ import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
-export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra'] as const;
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute'] as const;
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -67,7 +67,7 @@ export interface RouterPrivacyDiagnostics {
     modelId: string;
     /** Only for an orchestrator: the candidate router owning the model. */
     routerId?: string;
-    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent';
+    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config';
     /** Always true when requirements are not active. */
     eligible: boolean;
     /** Empty when eligible. */
@@ -177,8 +177,16 @@ export function quotaWindowKind(key: string): QuotaWindowKind {
   return 'rolling';
 }
 
+/** How a provider catalog model is verified (ROUT-870): real call answered, model type confirmed, price checked on the official list. */
+export const CATALOG_VERIFICATION_KINDS = ['call', 'type', 'price'] as const;
+
+/** A catalog model the product proposes and imports: not deprecated and verified in every way. */
+export function isVerifiedCatalogModel(m: { deprecated?: boolean | undefined; verified?: { how: string[] } | undefined }): boolean {
+  return !m.deprecated && CATALOG_VERIFICATION_KINDS.every(k => m.verified?.how.includes(k) === true);
+}
+
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
-export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai'] as const;
+export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute'] as const;
 
 /** Result of one catalog sync run on a connection (or the total of a run). */
 export interface CatalogSyncSummary {
@@ -189,6 +197,8 @@ export interface CatalogSyncSummary {
   /** Model instance ids whose unavailable flag was cleared. */
   restored: string[];
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
+  /** Catalog models the provider offers that are not verified, so not proposed (ROUT-870). Counted by the service. */
+  notVerified?: number;
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
 }
@@ -294,10 +304,15 @@ export interface ModelInstance {
   /** Catalog-added and the operator has not acted on it yet (implies disabled). */
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
-  unavailable?: 'removed' | 'deprecated';
+  unavailable?: ModelUnavailable;
+  /** Who set `unavailable`: absent = the catalog sync; 'test' = a model test proved it (the sync leaves it alone). */
+  unavailableBy?: 'test';
   /** Catalog sync disabled this model because it became unavailable; sync re-enables it on return. */
   autoDisabled?: boolean;
 }
+
+/** Why a catalog model cannot route: gone from the catalog, deprecated, proven missing by a test (`not_offered`), or of a kind the gateway cannot serve. */
+export type ModelUnavailable = 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
 
 /** A model is routable unless the operator disabled it or the catalog no longer offers it. */
 export function isModelRoutable(m: { enabled?: boolean; unavailable?: unknown }): boolean {
@@ -527,7 +542,8 @@ export interface ModelConfig {
   /** Catalog-added and the operator has not acted on it yet (implies disabled). */
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
-  unavailable?: 'removed' | 'deprecated';
+  unavailable?: ModelUnavailable;
+  unavailableBy?: 'test';
   /** The model's connection no longer exists (GET /api/models only): it cannot route; remove it. */
   orphan?: true;
 }
@@ -616,10 +632,29 @@ export interface RoutingPolicy {
 export const SELECTOR_TYPES = ['argmax', 'weighted-random'] as const;
 export type SelectorType = typeof SELECTOR_TYPES[number];
 
-/** Registered ranking algorithms. ROUT-299 appends 'decision-model'. Order = display order. */
-export const RANKING_ALGORITHMS = ['default'] as const;
+/** Registered ranking algorithms. Order = display order. */
+export const RANKING_ALGORITHMS = ['default', 'decision-model'] as const;
 export type RankingAlgorithmId = typeof RANKING_ALGORITHMS[number];
 export const DEFAULT_RANKING_ALGORITHM: RankingAlgorithmId = 'default';
+
+/**
+ * Settings of the 'decision-model' ranking algorithm (ROUT-299): the decision model that arbitrates between the
+ * policy results, the reserves tried in order when it fails or is too slow, and the budget of the whole decision.
+ * Stored next to `rankingAlgorithm`; ignored when another algorithm is selected.
+ */
+export interface RankingDecisionConfig {
+  model: string;
+  fallbackModelIds?: string[] | undefined;
+  timeoutMs?: number | undefined;
+  /** Mean confidence (0..1) below which the answer is "too uncertain" and the default algorithm ranks. Absent = RANKING_DECISION_MIN_CONFIDENCE. */
+  minConfidence?: number | undefined;
+}
+
+/**
+ * Default of `rankingDecision.minConfidence`, the mean confidence over the pair questions. Calibrated on jev-latest
+ * (24/11/2026): 0.69-0.97 when the policies tell the candidates apart, 0.10-0.26 when the candidates are identical.
+ */
+export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
 
 export type FallbackStrategyType = 'next-best' | 'retry-after-cooldown' | 'abort';
 
@@ -682,12 +717,23 @@ export interface CallPolicy {
   type: CallPolicyType
   enabled: boolean
   /** `llm` and `decision`: the model to ask, how long to wait for it (a late answer is ignored) and the mode. */
-  config?: { model?: string; timeoutMs?: number; mode?: CallPolicyMode }
+  config?: { model?: string; /** Reserve models, tried in order when the main one fails or is too slow (same name as the llm routing policy). */ fallbackModelIds?: string[]; timeoutMs?: number; mode?: CallPolicyMode }
 }
-/** Absent `policies` = the mechanical policy alone: configurations stored before ROUT-841 keep their behavior. */
-export const DEFAULT_CALL_POLICIES: readonly CallPolicy[] = [{ type: 'tokens', enabled: true }]
+/**
+ * Absent `policies` = no policy: none is on by default, the operator turns them on (ROUT-306). A stored
+ * configuration that was on without `policies` is migrated to `tokens` on (what ran before) at startup.
+ */
 export function effectiveCallPolicies(cfg: { policies?: CallPolicy[] | undefined }): CallPolicy[] {
-  return cfg.policies ?? DEFAULT_CALL_POLICIES.map(p => ({ ...p }))
+  return cfg.policies ?? []
+}
+/**
+ * Why a call configuration changes nothing: `off` (disabled) or `no_policy` (enabled, no policy turned on).
+ * `null` = at least one policy decides. Single source for the service, the dashboard preview, the CLI and MCP.
+ */
+export type CallConfigInactiveReason = 'off' | 'no_policy'
+export function callConfigInactiveReason(cfg: { enabled: boolean; policies?: CallPolicy[] | undefined } | undefined): CallConfigInactiveReason | null {
+  if (!cfg?.enabled) return 'off'
+  return effectiveCallPolicies(cfg).some(p => p.enabled) ? null : 'no_policy'
 }
 /** Positional weight, as in routing: the first enabled policy weighs N, the last 1. */
 export function callPolicyWeights(policies: CallPolicy[]): { policy: CallPolicy; weight: number }[] {
@@ -697,7 +743,7 @@ export function callPolicyWeights(policies: CallPolicy[]): { policy: CallPolicy;
 
 export interface CallConfig {
   enabled: boolean
-  /** Ordered, one per type. First = most relevant. Absent = `[tokens]`. */
+  /** Ordered, one per type. First = most relevant. Absent = no policy on. */
   policies?: CallPolicy[]
   clientValues?: Partial<Record<CallSettingId, CallClientPolicy>>   // missing = 'keep'
   tiers: Partial<Record<CallTier, CallSettings>>
@@ -717,7 +763,7 @@ export interface AppliedCallConfig {
 
 // ── Validation (one source for service, CLI and dashboard) ──
 
-export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds' | 'duplicate_policy' | 'policy_model_required' | 'invalid_policy_timeout' | 'invalid_policy_mode'
+export type CallConfigIssueCode = 'invalid_max_output_tokens' | 'invalid_thresholds' | 'duplicate_policy' | 'policy_model_required' | 'invalid_policy_timeout' | 'invalid_policy_mode' | 'invalid_policy_fallback'
 export interface CallConfigIssue { code: CallConfigIssueCode; path: string; message: string }
 
 export function effectiveCallThresholds(cfg: { thresholds?: CallConfig['thresholds'] | undefined }): { mediumFromTokens: number; highFromTokens: number } {
@@ -744,6 +790,10 @@ export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue
     if (p.type !== 'tokens' && p.enabled && !p.config?.model) issues.push({ code: 'policy_model_required', path: `policies.${i}.config.model`, message: `policy "${p.type}" needs a model` })
     const t = p.config?.timeoutMs
     if (t !== undefined && (!Number.isInteger(t) || t < 500 || t > 60_000)) issues.push({ code: 'invalid_policy_timeout', path: `policies.${i}.config.timeoutMs`, message: 'timeoutMs must be an integer between 500 and 60000' })
+    const fb = p.config?.fallbackModelIds
+    if (fb !== undefined && (!CALL_MODEL_POLICY_TYPES.includes(p.type) || fb.some(m => typeof m !== 'string' || m === '') || new Set([...(p.config?.model ? [p.config.model] : []), ...fb]).size !== fb.length + (p.config?.model ? 1 : 0))) {
+      issues.push({ code: 'invalid_policy_fallback', path: `policies.${i}.config.fallbackModelIds`, message: 'fallbackModelIds must be non-empty model ids, without duplicates and different from the main model' })
+    }
     const mode = p.config?.mode
     if (mode !== undefined && (!(CALL_POLICY_MODES as readonly string[]).includes(mode) || !CALL_MODEL_POLICY_TYPES.includes(p.type))) {
       issues.push({ code: 'invalid_policy_mode', path: `policies.${i}.config.mode`, message: `mode must be one of ${CALL_POLICY_MODES.join(', ')} and is allowed only on ${CALL_MODEL_POLICY_TYPES.join(', ')}` })
@@ -761,6 +811,56 @@ export function validateCallConfig(cfg: CallConfig | undefined): CallConfigIssue
     issues.push({ code: 'invalid_thresholds', path: 'thresholds.highFromOutputTokens', message: `mediumFromOutputTokens (${mo}) must be lower than highFromOutputTokens (${ho})` })
   }
   return issues
+}
+
+/**
+ * Simple form of the per-setting values (ROUT-865): the operator no longer fills a column per level; each setting is
+ * applied or not, and the level is whatever the policies decide. Stored as the same `tiers` as always.
+ * effort/verbosity on: low->low, medium->medium, high->high. Output cap on: low->min, high->max, medium->their mean.
+ */
+export interface CallSimple {
+  effort: boolean
+  verbosity: boolean
+  maxOutputTokens: { min: number; max: number } | null
+}
+export function callSettingsFromSimple(simple: CallSimple): CallConfig['tiers'] {
+  const tiers: CallConfig['tiers'] = {}
+  for (const tier of CALL_TIERS) {
+    const s: CallSettings = {}
+    if (simple.effort) s.effort = tier
+    if (simple.verbosity) s.verbosity = tier
+    const cap = simple.maxOutputTokens
+    if (cap) s.maxOutputTokens = tier === 'low' ? cap.min : tier === 'high' ? cap.max : Math.round((cap.min + cap.max) / 2)
+    if (Object.keys(s).length > 0) tiers[tier] = s
+  }
+  return tiers
+}
+/** The simple form a stored `tiers` was generated from, or `custom` when it has per-level values the simple form cannot say. */
+export function simpleFromCallSettings(tiers: CallConfig['tiers'] | undefined): CallSimple | 'custom' {
+  const get = (t: CallTier): CallSettings => tiers?.[t] ?? {}
+  const level = (key: 'effort' | 'verbosity'): boolean | 'custom' => {
+    const v = CALL_TIERS.map(t => get(t)[key])
+    if (v.every(x => x === undefined)) return false
+    return CALL_TIERS.every((t, i) => v[i] === t) ? true : 'custom'
+  }
+  const effort = level('effort')
+  const verbosity = level('verbosity')
+  const [lo, mid, hi] = CALL_TIERS.map(t => get(t).maxOutputTokens)
+  let cap: CallSimple['maxOutputTokens'] | 'custom' = null
+  if (lo !== undefined || mid !== undefined || hi !== undefined) {
+    cap = lo !== undefined && hi !== undefined && lo <= hi && mid === Math.round((lo + hi) / 2) ? { min: lo, max: hi } : 'custom'
+  }
+  if (effort === 'custom' || verbosity === 'custom' || cap === 'custom') return 'custom'
+  return { effort, verbosity, maxOutputTokens: cap }
+}
+/** Readable list of what in a stored config is set per level and not reproducible by the simple form (empty = simple). */
+export function customCallSettings(tiers: CallConfig['tiers'] | undefined): CallSettingId[] {
+  if (simpleFromCallSettings(tiers) !== 'custom') return []
+  return CALL_SETTINGS.filter(setting => simpleFromCallSettings({ low: pick(tiers, 'low', setting), medium: pick(tiers, 'medium', setting), high: pick(tiers, 'high', setting) }) === 'custom')
+}
+function pick(tiers: CallConfig['tiers'] | undefined, tier: CallTier, setting: CallSettingId): CallSettings {
+  const v = tiers?.[tier]?.[setting]
+  return v === undefined ? {} : { [setting]: v }
 }
 
 /** Output tokens the client asked for (`max_tokens`, `max_completion_tokens`, Responses `max_output_tokens`), or undefined. */
@@ -795,6 +895,7 @@ export type CallConfigWarning =
   | { code: 'low_tier_high_effort' | 'tier_inverted'; setting: CallSettingId; lower: CallTier; higher: CallTier }
   | { code: 'values_nothing_to_propose'; policy: CallPolicyType }
   | { code: 'values_single_cap'; policy: CallPolicyType; value: number }
+  | { code: 'no_policy_enabled' }
 
 const LEVEL_RANK: Record<CallLevel, number> = { low: 1, medium: 2, high: 3 }
 function settingRank(s: CallSettings | undefined, key: CallSettingId): number | undefined {
@@ -806,6 +907,7 @@ function settingRank(s: CallSettings | undefined, key: CallSettingId): number | 
 export function callConfigWarnings(cfg: CallConfig | undefined): CallConfigWarning[] {
   if (!cfg) return []
   const out: CallConfigWarning[] = []
+  if (callConfigInactiveReason(cfg) === 'no_policy') out.push({ code: 'no_policy_enabled' })
   if (cfg.tiers?.low?.effort === 'high') out.push({ code: 'low_tier_high_effort', setting: 'effort', lower: 'low', higher: 'high' })
   for (const setting of CALL_SETTINGS) {
     // Compare each tier with the next one that sets the same setting (a gap, e.g. no medium, is skipped).
@@ -911,7 +1013,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
 // Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
-  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
+  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom', 'omniroute',
   'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity', 'zerogpu', 'deepinfra',
 ])
 
@@ -954,6 +1056,8 @@ export interface RoutingProfile extends ProfileBase {
   privacyRequirements?: PrivacyRequirements;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Settings of the 'decision-model' algorithm. */
+  rankingDecision?: RankingDecisionConfig;
   /** Capture prompt/answer text of the routing and judge calls made with this profile. Off by default; never inherited. */
   traceContent?: boolean;
 }
@@ -997,6 +1101,7 @@ export interface RouterEffectiveRouting {
   policies: RoutingPolicy[];
   policiesSource: 'profile' | 'router';
   rankingAlgorithm: RankingAlgorithmId;
+  rankingDecision?: RankingDecisionConfig;
   unresolvedProfileId?: string;
   unresolvedOptimizerProfileId?: string;
 }
@@ -1250,7 +1355,7 @@ export interface PlaygroundPreset {
 export const DEFAULT_ROUTER_TIMEOUT_MS = 30000;
 
 /** Providers that run on local/slow hardware: a cold model can exceed the default TTFT timeout (ROUT-505). */
-export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom'];
+export const LOCAL_SLOW_PROVIDERS = ['ollama', 'custom', 'omniroute'];
 /** Timeout suggested to routers that include a local provider. */
 export const RECOMMENDED_LOCAL_TIMEOUT_MS = 30000;
 
@@ -1304,6 +1409,8 @@ export interface RouterConfig {
   effectiveRouting?: RouterEffectiveRouting;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Settings of the 'decision-model' algorithm; ignored when a routing profile is bound. */
+  rankingDecision?: RankingDecisionConfig;
   models: RouterModelRef[];
   /** TTFT timeout per model attempt (ms). If the first response byte hasn't arrived
    *  within this time, the attempt is aborted and the next candidate is tried.
@@ -1375,6 +1482,17 @@ export interface RouterConfig {
   privacyRequirements?: PrivacyRequirements;
   /** Passthrough only. Ordered; first match wins. Evaluated only on the token-authenticated lanes. */
   exceptions?: PassthroughException[];
+}
+
+/**
+ * One place a model is used, as reported before deleting it: a router of any kind,
+ * a user profile or an experiment. Deleting with cascade removes the model from it.
+ */
+export interface ModelUsage {
+  modelId: string;
+  type: RouterKind | 'profile' | 'experiment';
+  id: string;
+  name: string;
 }
 
 /** True when the router references the model directly or through one of its tokens. */
@@ -1700,6 +1818,8 @@ export interface AvailableReleases {
   channels: string[];
   /** Version each named channel points to right now (e.g. { stable: '0.6.0' }); a channel that cannot be resolved is omitted */
   channelVersions?: Record<string, string>;
+  /** Set when GitHub could not be queried (nothing resolved): why, so clients explain the empty list */
+  errorCode?: UpdateErrorCode;
   /** Semver version tags (e.g. 'v0.2.0', 'v0.1.5') */
   versions: string[];
 }
@@ -1721,12 +1841,19 @@ export interface UpdateInfo {
   /**
    * Outcome of the check: `ok` (compared against the channel), `disabled`
    * (checking is switched off on this instance, no request was made) or
-   * `error` (the request failed; `latestVersion` is empty and `available` false).
+   * `error` (the request failed; `latestVersion` is empty and `available` false) or
+   * `no_channel` (the configured channel is not a release channel, e.g. a local
+   * build: nothing to check, no request was made, not a failure).
    */
-  status: 'ok' | 'disabled' | 'error';
-  /** Failure reason, present only when `status` is `error` */
+  status: 'ok' | 'disabled' | 'error' | 'no_channel';
+  /** Failure kind, present only when `status` is `error`: lets clients translate the message */
+  errorCode?: UpdateErrorCode;
+  /** Failure reason in English (logs, CLI --json), present only when `status` is `error` */
   error?: string;
 }
+
+/** Why an update lookup failed: channel without release (404), GitHub limit, network. */
+export type UpdateErrorCode = 'channel_not_found' | 'rate_limited' | 'network';
 
 // ─── Notification config types ────────────────────────────────────────────────
 

@@ -122,7 +122,7 @@ const output: Processor<ProxyContext> = {
 }
 
 export const piiModule: RouterlyModule = defineModule({
-  manifest: { id: 'pii', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0' } },
+  manifest: { id: 'pii', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1' } },
   register({ container }) {
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(input)

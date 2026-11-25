@@ -5,6 +5,8 @@ import type { TFunction } from 'i18next';
 import { CONTEXT_POLICY_DEFAULTS, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
+import { ModelFallbackList } from './ModelFallbackList';
+import { toModelOptions } from '../utils/models';
 import { contextPolicyError } from './routingPolicyValidation';
 
 export type PolicyItem = RoutingPolicy & {
@@ -62,8 +64,6 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
 
   // Drag state
   const [draggedPolicyIdx, setDraggedPolicyIdx] = useState<number | null>(null);
-  const [draggedLlmModelIdx, setDraggedLlmModelIdx] = useState<number | null>(null);
-  const [draggedSemModelIdx, setDraggedSemModelIdx] = useState<number | null>(null);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   function updatePolicyConfig(idx: number, configUpdates: any) {
@@ -103,37 +103,6 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
     });
   }
 
-  function onDragStartSemModel(e: React.DragEvent, mIdx: number) {
-    setDraggedSemModelIdx(mIdx);
-    e.dataTransfer.effectAllowed = 'move';
-    /* v8 ignore next 3 */
-    setTimeout(() => {
-      const el = document.getElementById(`sem-model-row-${mIdx}`);
-      if (el) el.style.opacity = '0.4';
-    }, 0);
-  }
-
-  function onDragEnterSemModel(e: React.DragEvent, policyIdx: number, targetIdx: number) {
-    e.preventDefault();
-    /* v8 ignore next */
-    if (draggedSemModelIdx === null || draggedSemModelIdx === targetIdx) return;
-    const pol = policies[policyIdx]!;
-    const ids = getSemModelIds(pol);
-    const copy = [...ids];
-    const dragged = copy[draggedSemModelIdx]!;
-    copy.splice(draggedSemModelIdx, 1);
-    copy.splice(targetIdx, 0, dragged);
-    setSemModelIds(policyIdx, copy);
-    setDraggedSemModelIdx(targetIdx);
-  }
-
-  function onDragEndSemModel(_e: React.DragEvent, mIdx: number) {
-    setDraggedSemModelIdx(null);
-    const el = document.getElementById(`sem-model-row-${mIdx}`);
-    /* v8 ignore next */
-    if (el) el.style.opacity = '1';
-  }
-
   // --- LLM Routing Model Helpers ---
   function getLlmModelIds(policy: PolicyItem): string[] {
     const primary = policy.config?.routingModelId;
@@ -148,37 +117,6 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
       routingModelId: newIds[0] ?? '',
       fallbackModelIds: newIds.slice(1),
     });
-  }
-
-  function onDragStartLlmModel(e: React.DragEvent, mIdx: number) {
-    setDraggedLlmModelIdx(mIdx);
-    e.dataTransfer.effectAllowed = 'move';
-    /* v8 ignore next 3 */
-    setTimeout(() => {
-      const el = document.getElementById(`llm-model-row-${mIdx}`);
-      if (el) el.style.opacity = '0.4';
-    }, 0);
-  }
-
-  function onDragEnterLlmModel(e: React.DragEvent, policyIdx: number, targetIdx: number) {
-    e.preventDefault();
-    /* v8 ignore next */
-    if (draggedLlmModelIdx === null || draggedLlmModelIdx === targetIdx) return;
-    const policy = policies[policyIdx]!;
-    const ids = getLlmModelIds(policy);
-    const copy = [...ids];
-    const dragged = copy[draggedLlmModelIdx]!;
-    copy.splice(draggedLlmModelIdx, 1);
-    copy.splice(targetIdx, 0, dragged);
-    setLlmModelIds(policyIdx, copy);
-    setDraggedLlmModelIdx(targetIdx);
-  }
-
-  function onDragEndLlmModel(_e: React.DragEvent, mIdx: number) {
-    setDraggedLlmModelIdx(null);
-    const el = document.getElementById(`llm-model-row-${mIdx}`);
-    /* v8 ignore next */
-    if (el) el.style.opacity = '1';
   }
 
   // Policy Drag Drop
@@ -280,71 +218,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     <div style={{ paddingLeft: 30, paddingTop: 4, display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <div>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.routingModels')}</label>
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8, marginTop: -4 }}>The first model is the primary. The others are tried in order if the primary fails.</p>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                          {getLlmModelIds(policy).map((modelId, mIdx) => {
-                            const usedIds = new Set(getLlmModelIds(policy).filter((_, i) => i !== mIdx));
-                            const opts = availableModels
-                              .filter(m => !usedIds.has(m.id))
-                              .sort((a, b) => a.id.localeCompare(b.id))
-                              .map(m => ({ value: m.id, label: m.id }));
-                            return (
-                              <div
-                                key={mIdx}
-                                id={`llm-model-row-${mIdx}`}
-                                draggable
-                                onDragStart={e => onDragStartLlmModel(e, mIdx)}
-                                onDragEnter={e => onDragEnterLlmModel(e, idx, mIdx)}
-                                onDragEnd={e => onDragEndLlmModel(e, mIdx)}
-                                /* v8 ignore next */
-                                onDragOver={e => e.preventDefault()}
-                                style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'grab', transition: 'opacity 0.2s' }}
-                              >
-                                <div style={{ color: 'var(--text-muted)', flexShrink: 0 }}><GripVertical size={14} /></div>
-                                <SearchableSelect
-                                  options={opts}
-                                  value={modelId}
-                                  onChange={val => {
-                                    const ids = getLlmModelIds(policy);
-                                    const copy = [...ids];
-                                    copy[mIdx] = val;
-                                    setLlmModelIds(idx, copy);
-                                  }}
-                                  placeholder={t('common.routingPolicies.selectModel')}
-                                  style={{ flex: 1 }}
-                                />
-                                {mIdx === 0 && (
-                                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', flexShrink: 0, minWidth: 48, textAlign: 'right' }}>primary</span>
-                                )}
-                                <button
-                                  type="button"
-                                  className="btn-icon danger"
-                                  disabled={getLlmModelIds(policy).length === 1}
-                                  onClick={() => {
-                                    const ids = getLlmModelIds(policy).filter((_, i) => i !== mIdx);
-                                    setLlmModelIds(idx, ids);
-                                  }}
-                                  style={{ padding: 4, flexShrink: 0, opacity: getLlmModelIds(policy).length === 1 ? 0.3 : 1 }}
-                                >
-                                  <Trash2 size={14} />
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const usedIds = new Set(getLlmModelIds(policy));
-                            const firstAvail = availableModels.find(m => !usedIds.has(m.id));
-                            /* v8 ignore next */
-                          if (firstAvail) setLlmModelIds(idx, [...getLlmModelIds(policy), firstAvail.id]);
-                          }}
-                          disabled={availableModels.filter(m => !new Set(getLlmModelIds(policy)).has(m.id)).length === 0}
-                          style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', background: 'none', border: '1px dashed var(--border)', borderRadius: 4, color: 'var(--text-secondary)', fontSize: '0.75rem', cursor: 'pointer', marginTop: 6, width: 'fit-content', opacity: availableModels.filter(m => !new Set(getLlmModelIds(policy)).has(m.id)).length === 0 ? 0.4 : 1 }}
-                        >
-                          <Plus size={12} /> {t('common.routingPolicies.addFallbackModel')}
-                        </button>
+                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={toModelOptions(availableModels)} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
                       </div>
 
                       <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
@@ -522,73 +396,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                       {/* --- Embedding Model --- */}
                       <div>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.embeddingModels')}</label>
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8, marginTop: -4 }}>The first model is the primary. The others are tried in order if the primary fails.</p>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                          {getSemModelIds(policy).map((modelId, mIdx) => {
-                            const embeddingModels = availableModels.filter(m => m.capabilities?.embedding === true);
-                            const usedIds = new Set(getSemModelIds(policy).filter((_, i) => i !== mIdx));
-                            const opts = embeddingModels
-                              .filter(m => !usedIds.has(m.id))
-                              .sort((a, b) => a.id.localeCompare(b.id))
-                              .map(m => ({ value: m.id, label: m.id }));
-                            return (
-                              <div
-                                key={mIdx}
-                                id={`sem-model-row-${mIdx}`}
-                                draggable
-                                onDragStart={e => onDragStartSemModel(e, mIdx)}
-                                onDragEnter={e => onDragEnterSemModel(e, idx, mIdx)}
-                                onDragEnd={e => onDragEndSemModel(e, mIdx)}
-                                /* v8 ignore next */
-                                onDragOver={e => e.preventDefault()}
-                                style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'grab', transition: 'opacity 0.2s' }}
-                              >
-                                <div style={{ color: 'var(--text-muted)', flexShrink: 0 }}><GripVertical size={14} /></div>
-                                <SearchableSelect
-                                  options={opts}
-                                  value={modelId}
-                                  onChange={val => {
-                                    const ids = getSemModelIds(policy);
-                                    const copy = [...ids];
-                                    copy[mIdx] = val;
-                                    setSemModelIds(idx, copy);
-                                  }}
-                                  placeholder={t('common.routingPolicies.selectModel')}
-                                  style={{ flex: 1 }}
-                                />
-                                {mIdx === 0 && (
-                                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', flexShrink: 0, minWidth: 48, textAlign: 'right' }}>primary</span>
-                                )}
-                                <button
-                                  type="button"
-                                  className="btn-icon danger"
-                                  disabled={getSemModelIds(policy).length === 1}
-                                  onClick={() => {
-                                    const ids = getSemModelIds(policy).filter((_, i) => i !== mIdx);
-                                    setSemModelIds(idx, ids);
-                                  }}
-                                  style={{ padding: 4, flexShrink: 0, opacity: getSemModelIds(policy).length === 1 ? 0.3 : 1 }}
-                                >
-                                  <Trash2 size={14} />
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const embeddingModels = availableModels.filter(m => m.capabilities?.embedding === true);
-                            const usedIds = new Set(getSemModelIds(policy));
-                            const firstAvail = embeddingModels.find(m => !usedIds.has(m.id));
-                            /* v8 ignore next */
-                            if (firstAvail) setSemModelIds(idx, [...getSemModelIds(policy), firstAvail.id]);
-                          }}
-                          disabled={availableModels.filter(m => m.capabilities?.embedding === true && !new Set(getSemModelIds(policy)).has(m.id)).length === 0}
-                          style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', background: 'none', border: '1px dashed var(--border)', borderRadius: 4, color: 'var(--text-secondary)', fontSize: '0.75rem', cursor: 'pointer', marginTop: 6, width: 'fit-content', opacity: availableModels.filter(m => m.capabilities?.embedding === true && !new Set(getSemModelIds(policy)).has(m.id)).length === 0 ? 0.4 : 1 }}
-                        >
-                          <Plus size={12} /> {t('common.routingPolicies.addFallbackModel')}
-                        </button>
+                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={toModelOptions(availableModels.filter(m => m.capabilities?.embedding === true))} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
                       </div>
 
                       {/* --- Intents --- */}

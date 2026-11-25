@@ -691,6 +691,22 @@ describe('TraceEntryRenderer — router:intake', () => {
     expect(screen.getByText('60 / 60')).toBeTruthy();
   });
 
+  it('names the spend group whose limit excluded the model', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'router:intake',
+        details: {
+          model: 'openai/gpt-4o',
+          messageCount: 1,
+          excludedByLimits: [
+            { model: 'anthropic/claude-3', violated: [{ metric: 'calls', window: 'monthly', current: 2, limit: 2, group: 'team-a' }] },
+          ],
+        },
+      }} />
+    );
+    expect(screen.getByText('Group: team-a')).toBeTruthy();
+  });
+
   it('renders excluded model with empty violated array (exc.violated?.length falsy path)', () => {
     render(
       <TraceEntryRenderer entry={{
@@ -1221,6 +1237,12 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(screen.getByText(/2000 \/ 16000/)).toBeTruthy();
   });
 
+  it('enabled with no policy on (ROUT-306): says so, no tier, request not modified', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:call-config', panel: 'router-response', details: { inactive: 'no_policy', source: 'router' } }} />);
+    expect(screen.getByTestId('call-config-trace-inactive')).toHaveTextContent('Call configuration is on but no policy is enabled: request not modified.');
+    expect(screen.queryByTestId('call-config-trace-desired')).toBeNull();
+  });
+
   it('values mode: proposal column, adjustments, combined values and the warning, always visible (ROUT-841 v3, L10)', () => {
     const { container } = render(
       <TraceEntryRenderer entry={{
@@ -1435,5 +1457,41 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
     render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { m: ['quota-reserve'] } } }} />);
     expect(screen.getByText('Models moved last')).toBeTruthy();
     expect(screen.getByText(/Quota Reserve/)).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
+  const recap = (decision: Record<string, unknown>) => render(
+    <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,
+  );
+
+  it('decided by the model: model, confidence and latency', () => {
+    recap({ model: 'jev-latest', confidence: 0.97, latencyMs: 183, defaultApplied: false, attempts: [] });
+    expect(screen.getByTestId('trace-ranking-decision').textContent).toMatch(/jev-latest.*97%.*183 ms/);
+    cleanup();
+  });
+
+  it('model not asked: says so with the reason, no made-up confidence', () => {
+    recap({ reason: 'skipped', message: 'no policy tells the candidates apart: nothing to arbitrate', defaultApplied: true, attempts: [], latencyMs: 0 });
+    const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
+    expect(text).toContain('was not asked (no policy tells the candidates apart');
+    expect(text).not.toContain('%');
+    cleanup();
+  });
+
+  it('reserve took over: the attempts say which model failed (readable) and which answered', () => {
+    recap({ model: 'b', confidence: 0.9, latencyMs: 80, defaultApplied: false, attempts: [
+      { model: 'a', status: 'failed', reason: 'fetch failed', latencyMs: 10 }, { model: 'b', status: 'ok', latencyMs: 80 },
+    ] });
+    const text = screen.getByTestId('trace-ranking-decision-attempts').textContent ?? '';
+    expect(text).toMatch(/a \(.*: Provider not reachable\) → b \(/);
+    expect(text).not.toContain('fetch failed');
+    cleanup();
+  });
+
+  it('default applied after a network error: no raw runtime message', () => {
+    recap({ reason: 'unavailable', message: 'fetch failed', defaultApplied: true, attempts: [{ model: 'a', status: 'failed', reason: 'fetch failed', latencyMs: 5 }], latencyMs: 5 });
+    expect(screen.getByTestId('trace-ranking-decision').textContent).not.toContain('fetch failed');
+    cleanup();
   });
 });

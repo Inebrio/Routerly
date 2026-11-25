@@ -2,7 +2,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
+
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
+
+/** A network failure of the decision service as the raw runtime message ("fetch failed", ECONNREFUSED...) is not for the operator. */
+const NETWORK_ERROR = /fetch failed|failed to fetch|econn|enotfound|eai_again|etimedout|socket|network/i;
+const decisionErrorText = (t: TFunction, message: string): string => (NETWORK_ERROR.test(message) ? t('models.table.test.code.unreachable') : message);
 
 /**
  * TraceEntryRenderer
@@ -118,7 +123,7 @@ const OPTIMIZER_COLORS: Record<string, string> = {
 const REWRITE_COLORS: Record<string, string> = { applied: '#34d399', skipped: '#94a3b8', fallback: '#f59e0b' };
 const COMPACTOR_COLORS: Record<string, string> = {
   'fits': '#94a3b8', 'compacted': '#4ade80', 'applied': '#4ade80', 'noop': '#94a3b8',
-  'target-missed': '#f59e0b', 'skipped-class': '#94a3b8', 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
+  'target-missed': '#f59e0b', 'skipped-class': '#94a3b8' /* stored records only: no longer produced since ROUT-866 */, 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
   'disabled': '#94a3b8', 'failed': '#ef4444',
 };
 
@@ -400,6 +405,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                       <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                         <span style={{ color: '#fca5a5', fontWeight: 600 }}>{v.metric}</span>
                         <span>{v.window}</span>
+                        {v.group && <span>{t('spendGroups.list.columns.name')}: {v.group}</span>}
                         <span style={{ marginLeft: 'auto', color: '#f87171' }}>{v.current} / {v.limit}</span>
                       </div>
                     ))}
@@ -415,6 +421,23 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {e.details?.rankingAlgorithm && (
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
               {t('common.trace.rankingAlgorithm')}: <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{t(`common.rankingAlgorithm.options.${e.details.rankingAlgorithm}.label`, { defaultValue: String(e.details.rankingAlgorithm) })}</span>
+            </div>
+          )}
+          {e.details?.decision && (
+            <div
+              data-testid="trace-ranking-decision"
+              style={{ fontSize: '0.8rem', color: e.details.decision.defaultApplied ? '#fbbf24' : 'var(--text-secondary)' }}
+            >
+              {e.details.decision.defaultApplied
+                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: decisionErrorText(t, e.details.decision.message ?? ''), confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
+                : t('common.trace.decisionBy', { model: e.details.decision.model, confidence: Math.round((e.details.decision.confidence ?? 0) * 100), ms: e.details.decision.latencyMs })}
+              {/* Which models were asked, in order: shows which reserve took over, or why none did. */}
+              {Array.isArray(e.details.decision.attempts) && (e.details.decision.attempts.length > 1 || (e.details.decision.attempts[0] && e.details.decision.attempts[0].status !== 'ok')) && (
+                <div data-testid="trace-ranking-decision-attempts" style={{ color: 'var(--text-muted)', marginTop: 2 }}>
+                  {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload */}
+                  {e.details.decision.attempts.map((a: any) => `${String(a.model)} (${t(`callConfig.trace.attemptStatus.${String(a.status)}`)}${a.reason ? `: ${decisionErrorText(t, String(a.reason))}` : ''})`).join(' → ')}
+                </div>
+              )}
             </div>
           )}
           {/* Final ranking */}
@@ -765,6 +788,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ))}
         </Box>
 
+      ) : isCallConfig && e.details?.inactive ? (
+        <Box
+          color="#8b5cf6"
+          title={t('callConfig.trace.title')}
+          badge={<Pill text={t(`callConfig.trace.source.${e.details?.source === 'profile' ? 'profile' : 'router'}`)} color="#94a3b8" />}
+        >
+          <div className="call-config-warning" role="note" data-testid="call-config-trace-inactive">{t(`callConfig.trace.inactive.${String(e.details.inactive)}`)}</div>
+        </Box>
       ) : isCallConfig ? (
         <Box
           color="#8b5cf6"
@@ -804,6 +835,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 </span>
               )}
               {p.error && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
+              {Array.isArray(p.attempts) && p.attempts.length > 1 && (
+                <div data-testid="call-config-trace-attempts" style={{ flexBasis: '100%', color: 'var(--text-muted)' }}>
+                  {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+                  {p.attempts.map((a: any) => `${String(a.model)} (${t(`callConfig.trace.attemptStatus.${String(a.status)}`)}${a.reason ? `: ${String(a.reason)}` : ''})`).join(' → ')}
+                </div>
+              )}
             </div>
           ))}
           {e.details?.fallback && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('callConfig.trace.fallback')}</div>}

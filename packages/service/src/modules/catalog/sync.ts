@@ -1,6 +1,6 @@
-import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS } from '@routerly/shared';
+import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance } from '@routerly/shared';
-import { catalogFetcher } from './fetcher.js';
+import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
@@ -82,6 +82,7 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     local: provider === 'ollama',
     embedding: m.capabilities?.embedding === true,
     decision: isDecisionModel(m),
+    ...(m.verified ? { verified: m.verified } : {}),
   };
 }
 
@@ -132,7 +133,8 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
 
     const lookupId = model.upstreamModelId ?? (model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id);
     const entry = providerEntry.models.find(m => m.id === lookupId);
-    if (!entry) continue;
+    // The catalog adds only verified data: an unverified entry never overwrites price, context or capabilities (ROUT-870).
+    if (!entry || !isProposable(entry)) continue;
 
     const catalogDefaults = toCatalogDefaults(entry);
 
@@ -216,7 +218,24 @@ export interface CatalogSyncOptions {
   actor?: { id: string; email: string; endpoint: string };
 }
 
-type Unavailability = { modelId: string; connectionId: string; reason: 'removed' | 'deprecated' };
+type Unavailability = { modelId: string; connectionId: string; reason: NonNullable<ModelInstance['unavailable']> };
+
+/** Event for models that stopped or resumed routing, with the routers that use them (shared by the sync and the model test). */
+export async function notifyAvailability(
+  nowUnavailable: Unavailability[],
+  nowRestored: { modelId: string; connectionId: string }[],
+): Promise<void> {
+  if (!nowUnavailable.length && !nowRestored.length) return;
+  const routers = await readConfig('routers').catch(() => []);
+  const usedBy = (modelId: string) =>
+    routers.filter(r => routerUsesModel(r, modelId)).map(r => ({ id: r.id, name: r.name ?? r.id }));
+  for (const u of nowUnavailable) {
+    void emitEvent('config.model_unavailable', 'warning', { ...u, routers: usedBy(u.modelId) }).catch(() => {});
+  }
+  for (const r of nowRestored) {
+    void emitEvent('config.model_restored', 'info', { ...r, routers: usedBy(r.modelId) }).catch(() => {});
+  }
+}
 
 /**
  * Loads and tracks the catalog models of every connection with `catalogSync` on: new catalog
@@ -253,9 +272,14 @@ export async function syncConnectionsFromCatalog(
       const present = upstreamIdsOf(next, conn.id);
       const seen = new Set(conn.catalogSeen ?? []);
       const newlySeen: string[] = [];
+      const usable = (id: string, caps: { embedding?: boolean; decision?: boolean } | null | undefined) => isUsableKind(modelKind({ id, capabilities: caps }));
 
       for (const entry of providerEntry.models) {
         if (entry.deprecated || seen.has(entry.id)) continue;
+        // A kind no router can use is never a "new" model.
+        if (!usable(entry.id, entry.capabilities)) continue;
+        // Only verified entries are proposed (ROUT-870); the others are counted so the summary can say it.
+        if (!isProposable(entry)) { if (!present.has(entry.id)) summary.notVerified = (summary.notVerified ?? 0) + 1; continue; }
         newlySeen.push(entry.id);
         if (present.has(entry.id)) continue;
         const id = `${conn.label}/${entry.id}`;
@@ -273,9 +297,14 @@ export async function syncConnectionsFromCatalog(
       next.forEach((inst, idx) => {
         if (inst.connectionId !== conn.id || inst.source !== 'catalog') return;
         const entry = byUpstream.get(upstreamOf(inst));
-        const want: ModelInstance['unavailable'] = !entry ? 'removed' : entry.deprecated ? 'deprecated' : undefined;
+        // removed/deprecated always win. A mark set by a test (or a legacy not_offered, which only a test could
+        // have proven) stays until a test succeeds: the sync does not lift it and does not produce not_offered.
+        const keep = inst.unavailableBy === 'test' || inst.unavailable === 'not_offered';
+        const want: ModelInstance['unavailable'] = !entry ? 'removed' : entry.deprecated ? 'deprecated'
+          : keep ? inst.unavailable
+          : !usable(upstreamOf(inst), inst.capabilities) ? 'unsupported_kind' : undefined;
         if (want === inst.unavailable) return;
-        const { unavailable: was, autoDisabled: wasAuto, ...rest } = inst;
+        const { unavailable: was, autoDisabled: wasAuto, unavailableBy: _by, ...rest } = inst;
         if (want) {
           next[idx] = {
             ...rest, unavailable: want,
@@ -305,17 +334,7 @@ export async function syncConnectionsFromCatalog(
     }));
   }
 
-  if (nowUnavailable.length || nowRestored.length) {
-    const routers = await readConfig('routers').catch(() => []);
-    const usedBy = (modelId: string) =>
-      routers.filter(r => routerUsesModel(r, modelId)).map(r => ({ id: r.id, name: r.name ?? r.id }));
-    for (const u of nowUnavailable) {
-      void emitEvent('config.model_unavailable', 'warning', { ...u, routers: usedBy(u.modelId) }).catch(() => {});
-    }
-    for (const r of nowRestored) {
-      void emitEvent('config.model_restored', 'info', { ...r, routers: usedBy(r.modelId) }).catch(() => {});
-    }
-  }
+  await notifyAvailability(nowUnavailable, nowRestored);
 
   if (summary.added.length || summary.unavailable.length || summary.restored.length || summary.skipped.length) {
     await logAudit({

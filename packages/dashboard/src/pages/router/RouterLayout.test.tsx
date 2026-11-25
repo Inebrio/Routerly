@@ -74,7 +74,7 @@ describe('RouterLayout — loaded state', () => {
     await waitFor(() => expect(screen.getByText('proj-1')).toBeTruthy());
   });
 
-  it('renders all 8 tabs, Dashboard first', async () => {
+  it('renders all 8 tabs, Dashboard first, Connect last (ROUT-883)', async () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => {
       expect(screen.getByText('Dashboard')).toBeTruthy();
@@ -85,7 +85,8 @@ describe('RouterLayout — loaded state', () => {
       expect(screen.getByText('Users')).toBeTruthy();
       const labels = Array.from(document.querySelectorAll('a:not(.btn), [title="Save the router first to unlock this tab"]'))
         .map(el => el.textContent?.trim());
-      expect(labels[0]).toBe('Dashboard');
+      expect(labels.slice(0, 2)).toEqual(['Dashboard', 'General']);
+      expect(labels.filter(l => ['Connect', 'Users'].includes(l ?? ''))).toEqual(['Users', 'Connect']);
     });
   });
 
@@ -117,7 +118,7 @@ describe('RouterLayout — loaded state', () => {
     );
     await waitFor(() => {
       const tab = screen.getByText('Dashboard').closest('a')!;
-      expect(tab.getAttribute('style')).toContain('var(--primary)');
+      expect(tab.className).toContain('active');
     });
   });
 
@@ -325,5 +326,15 @@ describe('RouterLayout — rewrite tab (ROUT-562)', () => {
       expect(screen.queryByText('Rewrite')).toBeNull();
       unmount();
     }
+  });
+});
+
+describe('RouterLayout — Connect tab position (ROUT-883)', () => {
+  it('is the last tab, after Users', async () => {
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+    const hrefs = screen.getAllByRole('tab').map(tab => tab.getAttribute('href'));
+    expect(hrefs[hrefs.length - 1]).toBe('/dashboard/routers/proj-1/connect');
+    expect(hrefs[hrefs.length - 2]).toBe('/dashboard/routers/proj-1/users');
   });
 });

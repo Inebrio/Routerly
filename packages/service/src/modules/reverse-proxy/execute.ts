@@ -73,6 +73,8 @@ export interface LLMCallContext {
   traceId?: string;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;
+  /** Aborts the non-streaming upstream call (call-config policy attempt that ran out of time). */
+  signal?: AbortSignal;
   /** End-user id from the OpenAI `user` field (#96) */
   endUserId?: string;
   /** Session id (#94) */
@@ -504,7 +506,7 @@ export async function llmChat(
   const chatTimeoutMs = routerTimeoutMs(model, ctx);
   let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId));
+    const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, ctx.signal));
     const response = chatTimeoutMs
       ? await Promise.race([
           call,

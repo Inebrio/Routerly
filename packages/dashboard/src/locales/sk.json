@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Prehľad",
       "providers": "Poskytovatelia",
+      "connections": "Pripojenia",
       "models": "Modely",
       "profiles": "Profily",
       "routers": "Smerovacie moduly",
@@ -427,7 +428,6 @@
       },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
-      "capturedText": "Zachytený text",
       "responseJson": "JSON odpovede",
       "cacheEmbeddingCall": "VOLANIE VKLADANIA CACHE",
       "fallbackAttempt": "náhradný pokus #{{attempt}}",
@@ -491,6 +491,7 @@
       "policiesFailed": "Politiky zlyhali a neboli zaradené do hodnotenia",
       "rankingAlgorithm": "Algoritmus hodnotenia",
       "orchestratorRecap": "ORCHESTRÁTOR HODNOTENIA",
+      "capturedText": "Zachytený text",
       "compactor": {
         "check": "KONTROLA KOMPAKTORA",
         "step": "COMPACTOR {{id}}",
@@ -524,7 +525,14 @@
         "outputPerMillion": "Cena výstupu za milión"
       },
       "noChange": "Bez zmeny oproti predchádzajúcemu kroku",
-      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku"
+      "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku",
+      "decisionBy": "Zoradené podľa rozhodovacieho modelu {{model}}, istota {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Použitý predvolený algoritmus: {{reason}}",
+      "decisionReason": {
+        "unavailable": "rozhodovací model neodpovedal ({{message}})",
+        "uncertain": "rozhodovací model bol príliš neistý (istota {{confidence}}%)",
+        "skipped": "rozhodovací model nebol oslovený ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",
@@ -535,9 +543,18 @@
           "label": "Default",
           "description": "Vážený priemer skóre politík, prvé najlepšie skóre.",
           "orchestratorDescription": "Vážený priemer kvality politík určuje poradie kandidátskych routerov."
+        },
+        "decision-model": {
+          "label": "Rozhodovací model",
+          "description": "Rozhodovací model prijme požiadavku a výsledky všetkých politík a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus.",
+          "orchestratorDescription": "Rozhodovací model prijme požiadavku a signály pre každý kandidátsky router (health, rate, fairness, performance, budget) a zoradí kandidátov. Ak nedokáže odpovedať alebo je príliš neistý, použije sa predvolený algoritmus."
         }
       },
-      "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu."
+      "fromProfileHint": "Zobrazené podľa priradeného smerovacieho profilu. Zmeňte ho na stránke profilu.",
+      "decisionModels": "Rozhodovací model a rezervy",
+      "minConfidence": "Minimálna istota",
+      "minConfidenceHint": "Pod touto priemernou istotou rozhodovacieho modelu zoradí kandidátov predvolený algoritmus. Predvolené: {{value}} %.",
+      "noDecisionModel": "Nie je k dispozícii žiadny rozhodovací model. Pridajte jeden v Models."
     },
     "clear": "Vymazať",
     "sortable": {
@@ -549,6 +566,23 @@
       "previous": "Predchádzajúce",
       "next": "Ďalší",
       "pageOf": "Strana {{page}} z {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "V tomto období žiadne požiadavky",
+      "periodDescDate": "Boli požiadavky v iných obdobiach; posledná bola {{date}}.",
+      "periodDescGeneric": "Vyskúšajte širšie obdobie, aby ste videli staršie požiadavky.",
+      "showAll": "Zobraziť celé obdobie",
+      "openUsage": "Otvoriť Usage",
+      "sendTest": "Odoslať testovaciu požiadavku",
+      "connectClient": "Pripojiť klienta",
+      "needsPermission": "Nemáte povolenie na tento krok: požiadajte administrátora."
+    },
+    "advancedSettings": "Pokročilé nastavenia",
+    "modelFallback": {
+      "hint": "Prvý model je hlavný. Ostatné sú rezervné — skúšajú sa v poradí, ak hlavný zlyhá alebo je príliš pomalý.",
+      "primary": "hlavný",
+      "reserveLabel": "záloha {{n}}",
+      "remove": "Odstrániť model"
     }
   },
   "profile": {
@@ -880,9 +914,9 @@
         "noLimit": "Bez limitu",
         "maxAgeDays": "Maximálny vek (dni)",
         "maxSizeMb": "Maximálna veľkosť (MB)",
+        "retentionHint": "História používania/fakturácie staršia ako tento počet dní alebo presahujúca túto veľkosť sa vypúšťa z aktívneho záznam. Nechajte obe prázdne bez limitu uchovania.",
         "traceContentRetention": "Ukladanie zachyteného textu (hodiny)",
-        "traceContentRetentionHint": "Ako dlho sa uchováva zachytený text promptu a odpovede v trasách pred automatickým vymazaním. Predvolené 24. 0 = nikdy neukladať. Ak hodnotu znížite, starší text sa vymaže do minúty.",
-        "retentionHint": "História používania/fakturácie staršia ako tento počet dní alebo presahujúca túto veľkosť sa vypúšťa z aktívneho záznam. Nechajte obe prázdne bez limitu uchovania."
+        "traceContentRetentionHint": "Ako dlho sa uchováva zachytený text promptu a odpovede v trasách pred automatickým vymazaním. Predvolené 24. 0 = nikdy neukladať. Ak hodnotu znížite, starší text sa vymaže do minúty."
       },
       "internationalization": {
         "heading": "Internacionalizácia",
@@ -1334,7 +1368,9 @@
       "checking": "Kontrola…",
       "add": "Pridať",
       "removeConfirm": "Odstrániť úložisko \"{{url}}\"?",
-      "channelDefault": "Predvolený repozitára"
+      "channelDefault": "Predvolený repozitára",
+      "verifiedOf": "Overených {{verified}} z {{total}} modelov. Posledné overenie: {{date}}.",
+      "verifiedNone": "Overených 0 z {{total}} modelov: žiadny model sa neponúka."
     },
     "about": {
       "headings": {
@@ -1357,7 +1393,15 @@
       },
       "noCheckPerformed": "Kontrola aktualizácie ešte nebola vykonaná.",
       "updateCheckDisabled": "Kontrola aktualizácií je na tejto inštancii zakázaná.",
-      "updateCheckFailed": "Kontrola aktualizácií zlyhala: {{error}}",
+      "noReleaseChannel": "Táto inštalácia nesleduje žiadny kanál vydaní: nie je čo kontrolovať. Vyberte vyššie kanál, aby ste dostávali aktualizácie.",
+      "chooseChannel": "Vybrať kanál",
+      "retry": "Skúsiť znova",
+      "releasesUnavailable": "Zoznam verzií nie je k dispozícii: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Pre kanál „{{channel}}“ zatiaľ nebolo zverejnené žiadne vydanie.",
+        "rate_limited": "Bol dosiahnutý limit požiadaviek GitHubu. Skúste to znova o niekoľko minút.",
+        "network": "GitHub nie je dostupný. Skontrolujte pripojenie a skúste to znova."
+      },
       "checkForUpdates": "Skontrolovať aktualizácie",
       "checking": "Kontrola…",
       "updateTo": "Aktualizovať na v{{version}}",
@@ -1493,7 +1537,6 @@
     },
     "dashboard": {
       "period": "Perioda",
-      "noTraffic": "Žiadny provoz pre tento smerovací modul v zvolenom období.",
       "stats": {
         "savings": "Úspory",
         "vsPrefix": "vs",
@@ -1509,7 +1552,9 @@
         "reliability": "Spoľahlivosť",
         "errorsAndBlocked": "{{errors}} chýb · {{blocked}} zablokovaných",
         "errorsAndBlocked_one": "{{errors}} chyba · {{blocked}} zablokovaných",
-        "errorsAndBlocked_other": "{{errors}} chýb · {{blocked}} zablokovaných"
+        "errorsAndBlocked_other": "{{errors}} chýb · {{blocked}} zablokovaných",
+        "notMeasuredValue": "Nezmerané",
+        "passthroughHint": "Passthrough preposiela odpoveď bez čítania jej tokenov"
       },
       "tokens": {
         "input": "Vstupné tokeny:",
@@ -1547,7 +1592,8 @@
           "cost": "Náklady",
           "p95Latency": "p95 latencie",
           "errors": "Chyby"
-        }
+        },
+        "empty": "Žiadne volanie sa nedostalo k modelu: všetky boli zablokované alebo zlyhali pred odoslaním."
       },
       "compactor": {
         "heading": "Čo kompaktr spravil",
@@ -1558,6 +1604,16 @@
           "summaryCost": "Celkové náklady"
         },
         "hint": "Tokeny odstránené z požiadaviek, ktoré nevykročili cez modelové okno. Celkové náklady sú za sumarizácie volané samotným kompaktorom; cachovaná sumarizácia nič nestojí."
+      },
+      "emptyState": {
+        "neverTitle": "Tento router zatiaľ neprijal žiadne požiadavky",
+        "neverDesc": "Tu uvidíte náklady a úspory smerovania, časy odozvy, spoľahlivosť a ktoré modely sú používané, hneď ako klient začne posielať požiadavky tomuto routeru.",
+        "noTargets": "Najprv musí router mať modely, kam posielať požiadavky.",
+        "noToken": "Najprv vytvorte token, ktorý klienti používajú na volanie tohto routeru.",
+        "readyToSend": "Odošlite testovaciu požiadavku alebo pripojte klienta, aby sa táto stránka naplnila.",
+        "configureRouting": "Nastavte smerovanie",
+        "configureOrchestrator": "Nastavte orchestrátor",
+        "createToken": "Vytvorte token"
       }
     },
     "general": {
@@ -1612,7 +1668,6 @@
         "routerNamePlaceholder": "Moja aplikácia",
         "passthroughPath": "Cesta",
         "passthroughPathHint": "Stáva sa súčasťou URL adresy, ktorú volajú klienti: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Pokročilé nastavenia",
         "ttftTimeout": "TTFT časový limit (ms)",
         "ttftTimeoutHint": "Ak model neposielá prvý bajt odpovede v tomto čase, Routerly ho zruší a skúsi ďalšieho kandidáta. Pri streamovaní obmedzuje čakanie na prvú časť; bez streamovania čakanie na celú odpoveď. Nastavte na 0, aby ste čakali tak dlho, ako to poskytovateľ trvá.",
         "ttftTimeoutLocalWarning": "Lokálne modely (Ollama, custom): studený štart môže prekročiť krátky časový limit a skončiť chybou \"Upstream provider error\". Odporúčané: {{recommended}} ms alebo viac.",
@@ -1622,15 +1677,15 @@
         "moderationFallback": "Náhrada pri moderovaní",
         "moderationFallbackHint": "Keď poskytovateľ odmietne požiadavku z dôvodu zásad obsahu (chybou alebo značkou odmietnutia v odpovedi), skúsi sa iný model tohto routera u iného poskytovateľa (najviac dva). Vypnuté: klient dostane pôvodné odmietnutie. Odmietnutý prompt sa odošle náhradnému modelu.",
         "moderationFallbackToggle": "Pri odmietnutí moderovaním prepnúť model",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
+        "honorRequestedModel": "Model vybraný klientom",
+        "honorRequestedModelHint": "Niektoré klientské aplikácie umožňujú používateľovi vybrať model, napríklad volič v Claude Desktop Cowork. Zapnuté: požiadavka ide presne na model, ktorý používateľ zvolil, ak je tento model jedným z modelov tohto Routeru; inak klient dostane chybu \"model nie je dostupný\". Vypnuté: model vyberá smerovanie a voľba klienta sa započítava len v prípade, že profil smerovania používa 'Politika uprednostňovania modelu'. routerly/ada vždy necháva výber modelu na smerovaní.",
+        "honorRequestedModelToggle": "Vždy použiť model vybraný klientom",
+        "keepModelInToolLoop": "Rovnaký model počas používania nástroja",
+        "keepModelInToolLoopHint": "Keď model používa nástroj (napríklad webové vyhľadávanie), klient ho spustí a pošle výsledok späť ako novú požiadavku, takže odpoveď môže vyžadovať niekoľko kôl. Zapnuté: každé kolo ide modelu zvolenému v prvom kole bez opätovného smerovania, takže model sa počas odpovede nezmení a proces je rýchlejší. Ak už tento model nie je dostupný, smerovanie vyberie model znova. Vypnuté: každé kolo sa opäť smeruje a odpoveď môže poskytnúť iný model.",
+        "keepModelInToolLoopToggle": "Použiť rovnaký model pre každé kolo",
         "quotaPriority": "Priorita kvóty",
         "quotaPriorityHint": "Prioritný smerovač naďalej používa kvótový model aj mimo rezervy politiky Kvótová rezerva; ostatné smerovače prechádzajú na model pay-per-use. Platí to iba vtedy, keď smerovač používa túto politiku.",
         "quotaPriorityToggle": "Prioritný smerovač pre kvótu",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
         "notificationChannels": "Kanály notifikácií",
         "notificationChannelsHint": "Posielať udalosti tohto routera aj do týchto kanálov, okrem kanálov zhodujúcich sa globálne.",
         "saveChanges": "Uložiť zmeny",
@@ -1741,10 +1796,10 @@
         "ariaLabel": "Profil optimalizátora",
         "builtinLabel": "{{label}} (zabudované)",
         "hint": "Kroky pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke Profily alebo prepnite na Vlastný, aby ste začali od ich kópie.",
-        "none": "Žiadny profil",
-        "noneHint": "Na tomto Routeri sa nevykonávajú žiadne optimalizačné operácie. Kroky uložené pod Vlastné sú zachované, ale nepoužívajú sa.",
         "disabledSuffix": "(zakázané)",
-        "thresholdSuffix": ", prah {{threshold}}"
+        "thresholdSuffix": ", prah {{threshold}}",
+        "none": "Žiadny profil",
+        "noneHint": "Na tomto Routeri sa nevykonávajú žiadne optimalizačné operácie. Kroky uložené pod Vlastné sú zachované, ale nepoužívajú sa."
       },
       "customHint": "Ťahajte na zmenu poradia, prepnite na povolenie. Niektorí optimalizátory používajú prah na kontrolu, ako agresívne skrátia.",
       "saveButton": "Uložiť optimalizátorov",
@@ -1945,11 +2000,11 @@
         "ariaLabel": "Profil bezpečnosti",
         "builtinLabel": "{{label}} (zabudované)",
         "hint": "Chránidlá a politiky PII pochádzajú z profilu a nasledujú jeho zmeny. Upravte ich na stránke Profily alebo prepnite na Vlastný, aby ste začali od ich kópie.",
-        "none": "Žiadny profil",
-        "noneHint": "Na tento Router sa nevzťahuje žiadny guardrail ani politika PII. Pravidlá uložené pod Vlastné sú zachované, ale nepoužívajú sa.",
         "blockingSuffix": ", blokuje",
         "disabledSuffix": ", zakázané",
-        "piiRedaction": "Redakcia PII ({{target}})"
+        "piiRedaction": "Redakcia PII ({{target}})",
+        "none": "Žiadny profil",
+        "noneHint": "Na tento Router sa nevzťahuje žiadny guardrail ani politika PII. Pravidlá uložené pod Vlastné sú zachované, ale nepoužívajú sa."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1967,14 +2022,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Neuložená zmena: tento router bude používať vlastné nastavenia. Nič sa neuplatní, kým neuložíte.",
-      "pendingNone": "Neuložená zmena: tento Router nepoužije žiadny profil. Nič sa neuplatní, kým neuložíte.",
       "pendingProfile": "Neuložená zmena: tento router bude používať profil „{{label}}“. Nič sa neuplatní, kým neuložíte.",
       "discard": "Zahodiť zmenu",
       "startFromAria": "Začať vlastné nastavenia z profilu",
       "startFromPlaceholder": "Začať z profilu…",
       "startFromButton": "Kopírovať do vlastných",
       "replaceConfirm": "Týmto nahradíte aktuálne vlastné nastavenia v editore kópiou profilu. Uložené nastavenia sa zmenia len po uložení.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Neuložená zmena: tento Router nepoužije žiadny profil. Nič sa neuplatní, kým neuložíte."
     },
     "compactor": {
       "title": "Compactor",
@@ -1988,82 +2043,62 @@
       },
       "mode": "Kedy kompaktnovať",
       "modes": {
-        "never": "Never",
+        "never": "Nikdy",
         "if-needed": "Len ak je to potrebné",
         "over-threshold": "Nad cieľom",
-        "always": "Always"
+        "always": "Vždy"
       },
       "target": "Cieľ (% okna zvoleného modelu)",
       "summaryModel": "Sumárny model",
       "noSummaryModel": "Žiadny sumárny model",
-      "classes": "Povolené triedy strát",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Bez straty",
+        "recoverable": "Obnoviteľné",
+        "lossy": "So stratou"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Politiky",
         "subtitle": "(od najmenej po najviac destruktívne, zastaví sa pod cieľom)",
-        "empty": "Žiadne politiky. Pridajte jednu nižšie.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Povoliť {{label}}",
         "keep": "Ponechať poslednú",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Pridať politiku",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "Zap.",
+        "off": "Vyp.",
+        "keepHint": "Posledné položky zostávajú nedotknuté. Predvolené: automaticky."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Uložiť",
+      "saving": "Ukladá sa...",
+      "saved": "Uložené",
       "errors": {
         "loadFailed": "Nepodarilo sa načítať modely",
         "saveFailed": "Chyba pri ukladaní kompakcie",
         "targetRange": "Cieľ musí byť celé číslo od 10 do 100.",
         "summaryModelRequired": "Vyberte sumárny model: politika LLM sumára je povolená."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Politiky sa nikdy nespúšťajú.",
+        "if-needed": "Politiky sa spustia, iba ak sa požiadavka nezmestí do okna.",
+        "over-threshold": "Politiky sa spustia, keď požiadavka presiahne cieľ.",
+        "always": "Politiky sa spúšťajú pri každej požiadavke."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Predvolené: Iba ak je to potrebné.",
+      "targetHint": "Predvolené {{value}}. Kompaktovanie sa zastaví, keď je požiadavka pod týmto podielom okna.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Vymazať výsledky nástrojov",
+          "description": "Nahradí obsah starých výsledkov nástrojov krátkym zástupným textom. Agent môže nástroj spustiť znova."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Zhustiť",
+          "description": "Zhustí staré kolá do kompaktnej podoby a nedávne ponechá nedotknuté."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Zhrnutie LLM",
+          "description": "Zhrnie najstaršie kolá pomocou modelu. Stojí jedno volanie navyše, uložené do cache na reláciu."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Skrátiť najstaršie",
+          "description": "Odstraňuje najstaršie kolá, kým sa požiadavka nezmestí do cieľa."
         }
       }
     },
@@ -2113,9 +2148,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2123,16 +2155,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2166,18 +2195,31 @@
         "edit": "Upraviť",
         "remove": "Odstrániť",
         "sync": "Synchronizovať modely z katalógu",
-        "syncOff": "Synchronizácia katalógu je pre toto pripojenie vypnutá. Zapnite ju v nastaveniach pripojenia."
+        "syncOff": "Synchronizácia katalógu je pre toto pripojenie vypnutá. Zapnite ju v nastaveniach pripojenia.",
+        "disable": "Vypnúť pripojenie",
+        "enable": "Zapnúť pripojenie",
+        "disableHint": "Vypne toto pripojenie poskytovateľa: všetky jeho modely opustia smerovanie a vykonávanie. Nič sa nevymaže; môžete ho znova zapnúť.",
+        "enableHint": "Znova zapne toto pripojenie: jeho zapnuté modely sa vrátia do smerovania."
       },
       "counts": {
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Povolených: {{count}}",
+        "enabled_other": "Povolených: {{count}}",
+        "newToEnable": "Nových na povolenie: {{count}}",
+        "newToEnable_other": "Nových na povolenie: {{count}}"
       },
       "sync": {
         "done": "{{label}} synchronizované: {{added}} pridaných, {{unavailable}} nedostupných, {{restored}} obnovených, {{skipped}} preskočených.",
         "catalogUnavailable": "{{label}}: katalóg momentálne nie je k dispozícii, nič sa nezmenilo.",
         "failed": "Synchronizácia katalógu zlyhala"
+      },
+      "disableConfirm": "Vypnúť pripojenie \"{{label}}\"? Všetky jeho modely prestanú byť používané routermi a bránou, kým ho znova nezapnete. Modely, poverenia a nastavenia zostávajú zachované. Routery bez iného kandidáta odpovedia chybou.",
+      "columns": {
+        "modelsHint": "Celkový počet modelov, koľko je povolených a koľko nových čaká na povolenie.",
+        "usageHint": "Požiadavky prijaté modelmi tohto pripojenia od začiatku aktuálneho mesiaca."
       }
     },
     "form": {
@@ -2426,12 +2468,6 @@
         "modelPreset": "Predvolba modelu",
         "customModelOption": "— názov vlastného modelu —",
         "customModelPlaceholder": "napr. my-fine-tuned-model",
-        "upstreamLoading": "Načítavajú sa modely tohto pripojenia…",
-        "upstreamSelectPlaceholder": "Vyberte model pripojenia",
-        "upstreamRegistered": "už je registrovaný",
-        "upstreamEmpty": "Upstream nezobrazuje žiadne modely: napíšte názov modelu.",
-        "upstreamError": "Nepodarilo sa získať zoznam modelov tohto pripojenia: {{message}}",
-        "upstreamRetry": "Skúsiť znova",
         "upstreamPriceNote": "Modely bez zverejnenej ceny (napríklad aliasy) možno registrovať s cenou 0: ich náklady sa potom nesledovali."
       },
       "connection": {
@@ -2577,7 +2613,9 @@
         "allProviders": "Všetci poskytovatelia",
         "allConnections": "Všetky pripojenia",
         "searchPlaceholder": "Filtrovať modely…",
-        "allStatuses": "Všetky stavy"
+        "allStatuses": "Všetky stavy",
+        "allCapabilities": "Všetky schopnosti",
+        "undeclaredCapabilities": "Nedeklarované schopnosti"
       },
       "discover": "Objav",
       "addModel": "Pridať model",
@@ -2589,13 +2627,13 @@
       "columns": {
         "id": "ID",
         "provider": "Poskytovateľ",
-        "endpoint": "Koncový bod",
         "input": "Vstup $/1M",
         "output": "Výstup $/1M",
         "cache": "Cache $/1M",
         "context": "Veľkosť kontextu",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Koncový bod"
       },
       "actions": {
         "test": "Test",
@@ -2605,11 +2643,11 @@
         "verify": "Spustiť kontrolu zhody"
       },
       "pagination": {
+        "total": "({{count}} model)",
+        "total_other": "({{count}} modelov)",
         "previous": "← Predchádzajúce",
         "next": "Ďalší →",
-        "pageOf": "Strana {{page}} z {{totalPages}}",
-        "total": "({{count}} model)",
-        "total_other": "({{count}} modelov)"
+        "pageOf": "Strana {{page}} z {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Žiadne modely nie sú nakonfigurované.",
@@ -2666,11 +2704,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "u poskytovateľa nedostupné"
         },
-        "usedBy": "Používa: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Používa: {{routers}}",
+        "byTest": "zistené testom"
       },
       "state": {
         "enable": "Enable",
@@ -2697,6 +2737,72 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Ešte neoverené: spustite kontrolu zhody, aby ste preukázali schopnosti tohto modelu.",
         "error": "Kontrola zhody zlyhala: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Rozhodovanie",
+        "unknown": "Nezaradené",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Reč (TTS)",
+        "transcription": "Prepis",
+        "image": "Obrázok",
+        "video": "Video",
+        "moderation": "Moderácia",
+        "responses_only": "Iba Responses API"
+      },
+      "unusable": "Nepoužiteľné pre routery: {{kind}}",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Posledný test",
+        "actions": "Akcie"
+      },
+      "filters": {
+        "allKinds": "Všetky typy"
+      },
+      "test": {
+        "ok": "Funguje ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Poskytovateľ to neponúka",
+          "not_chat_model": "Nie je model Chat: funguje iba cez iné API",
+          "requires_audio": "Vyžaduje audio vstup alebo výstup",
+          "unsupported_parameter": "Model neprijíma niektorý parameter požiadavky",
+          "auth_failed": "Poskytovateľ zamietol kľúč",
+          "rate_limited": "Dosažený limit požiadaviek: skúste neskôr",
+          "unreachable": "Poskytovateľ nedostupný",
+          "not_testable": "Netestovateľné ({{kind}})",
+          "upstream_error": "Poskytovateľ vrátil chybu"
+        }
+      },
+      "bulk": {
+        "test": "Otestovať",
+        "testDone": "Test dokončený: {{ok}} funguje, {{failed}} zlyhalo, {{skipped}} netestovateľné.",
+        "verify": "Overiť súlad",
+        "verifyConfirm": "Kontrola súladu odošle niekoľko požiadaviek na každý z {{count}} modelov Chat a spotrebuje tokeny. Pokračovať?",
+        "verifyDone": "Kontrola súladu dokončená: {{ok}} úspešných, {{failed}} zlyhalo.",
+        "verifyNone": "Kontrola súladu beží iba na modeloch Chat: žiadny nie je vybraný.",
+        "removeConfirm": "Odstrániť {{count}} vybrané modely? Routery, ktoré ich používajú, o ne prídu.",
+        "testMarked": "Testom vypnuté: {{count}}.",
+        "testEndpoint": "Všetky modely pripojenia {{connection}} vracajú 404: skontrolujte endpoint pripojenia."
+      },
+      "remove": {
+        "inUseOne": "Model \"{{id}}\" sa tu používa. Odstrániť ho aj odtiaľto a vymazať?",
+        "inUseMany": "Vybrané modely: {{total}}; použité tu: {{count}}. Odstrániť ich aj odtiaľto a vymazať všetky vybrané modely?",
+        "cascadeConfirm": "Odstrániť všade a vymazať",
+        "cascadeHint": "Každý názov sa otvorí na novej karte. Po potvrdení sa modely odstránia z týchto routerov, profilov a experimentov a vymažú jednou operáciou: ak niektorý krok zlyhá, nič sa nezmení.",
+        "done": "Odstránené modely: {{count}}.",
+        "doneCascade": "Odstránené modely: {{count}}; odstránené použitia: {{uses}}.",
+        "failed": "Odstránenie zlyhalo: nič sa nezmenilo.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrátor",
+          "passthrough": "Passthrough router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
       }
     }
   },
@@ -2871,6 +2977,17 @@
     "connectCard": {
       "title": "Pripojiť klienta",
       "desc": "Nasmerujte Claude Code, Codex, Cursor a {{count}} ďalších na túto bránu."
+    },
+    "empty": {
+      "title": "Routerly zatiaľ nespracoval žiadne požiadavky",
+      "desc": "Tu uvidíte náklady, tokeny, úspory, spoľahlivosť a najpoužívanejšie modely, hneď ako klient začne posielať požiadavky routeru.",
+      "noProvider": "Najprv pridajte poskytovateľa.",
+      "noModels": "Najprv pridajte modely, na ktoré chcete smerovať požiadavky.",
+      "noRouter": "Najprv vytvorte router.",
+      "ready": "Odošlite testovaciu požiadavku, aby sa táto stránka naplnila.",
+      "addProvider": "Pridajte poskytovateľa",
+      "addModels": "Pridajte modely",
+      "createRouter": "Vytvorte router"
     }
   },
   "login": {
@@ -3267,10 +3384,6 @@
       "guardrailTokensTitle": "Tokeny chránidla rozhodcu",
       "stop": "Zastaviť",
       "inputPlaceholder": "Poslať rovnakú správu obom modelom..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Vložte token"
     }
   },
   "help": {
@@ -3369,7 +3482,11 @@
     "ssoBadge": "Jednotné prihlasovanie",
     "ssoBadgeHint": "Vytvorený jednotným prihlasovaním: nemôže sa prihlásiť heslom.",
     "suspendedBadge": "Pozastavený",
-    "suspendedHint": "Skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Nemôže používať Routerly, kým sa znova neprihlási s priradenou skupinou."
+    "suspendedHint": "Skupiny jeho poskytovateľa identity už nezodpovedajú žiadnej role. Nemôže používať Routerly, kým sa znova neprihlási s priradenou skupinou.",
+    "actions": {
+      "edit": "Upraviť",
+      "delete": "Odstrániť"
+    }
   },
   "userEdit": {
     "title": "Upraviť používateľa",
@@ -3451,8 +3568,16 @@
       "title": "Profily",
       "subtitle": "Opätovne použiteľné konfigurácie smerovaniia, optimalizátora a bezpečnosti",
       "noPermission": "Nemáte oprávnenie na zobrazenie profilov.",
-      "newProfile": "Nový {{kind}} profil",
-      "empty": "Zatiaľ nie sú žiadne {{kind}} profily.",
+      "newProfile": {
+        "routing": "Vytvorte nový profil Smerovania",
+        "optimizer": "Vytvorte nový profil Optimalizátora",
+        "security": "Vytvorte nový profil Bezpečnosti"
+      },
+      "empty": {
+        "routing": "Zatiaľ nie sú žiadne profily Smerovania.",
+        "optimizer": "Zatiaľ nie sú žiadne profily Optimalizátora.",
+        "security": "Zatiaľ nie sú žiadne profily Bezpečnosti."
+      },
       "builtin": "Zabudované",
       "custom": "Vlastný",
       "view": "Pozrieť",
@@ -3474,14 +3599,39 @@
       "errors": {
         "loadFailed": "Nepodarilo sa načítať profily",
         "deleteFailed": "Nepodarilo sa odstrániť profil"
+      },
+      "summary": {
+        "routing": "Aktívne politiky: {{n}} · {{selector}}",
+        "optimizer": "Aktívne kroky: {{n}}",
+        "security": "Ochranné pravidlá: {{rules}} · PII politiky: {{pii}}",
+        "injection": "Detekcia injekcie: zapnutá"
       }
+    },
+    "builtinLabels": {
+      "auto": "Automatické",
+      "cheap": "Lacné",
+      "fast": "Rýchle",
+      "coding": "Kódovanie",
+      "optimizer-safe": "Bezpečné",
+      "optimizer-balanced": "Vyvážené",
+      "optimizer-aggressive": "Agresívne",
+      "balanced": "Vyvážené",
+      "offline": "Offline",
+      "security-injection": "Štít proti injekcii",
+      "security-pii": "Redakcia PII",
+      "security-pii-reversible": "Maskovanie PII (vratné)",
+      "security-complete": "Úplná ochrana"
     },
     "form": {
       "backToProfiles": "Späť na Profily",
-      "newProfileTitle": "Nový {{kind}} profil",
+      "newProfileTitle": {
+        "routing": "Vytvorte nový profil Smerovania",
+        "optimizer": "Vytvorte nový profil Optimalizátora",
+        "security": "Vytvorte nový profil Bezpečnosti"
+      },
       "editProfileTitle": "Upraviť {{label}}",
       "builtinHint": "Zabudované profily nie je možné upravovať. Klonovať jedno na prispôsobenie.",
-      "assignHint": "{{article}} {{kind}} profil je možné priradiť ľubovoľnému počtu smerovacie modulov.",
+      "assignHint": "Tento profil možno priradiť ľubovoľnému počtu Routerov.",
       "noPermission": "Nemáte oprávnenie na zobrazenie profilov.",
       "label": "Štítok",
       "optimizers": "Optimalizátory",
@@ -3531,6 +3681,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blokuje pokusy o prompt injection v prichádzajúcich požiadavkách. Nemení obsah požiadaviek ani odpovedí.",
+      "security-pii": "Nahrádza e-maily, telefónne čísla, čísla kariet, SSN a IBAN zástupnými symbolmi v požiadavkách a odpovediach.",
+      "security-pii-reversible": "Maskuje osobné údaje v požiadavkách a obnovuje ich v odpovedi vrátenej klientovi.",
+      "security-complete": "Blokovanie prompt injection a redakcia osobných údajov v požiadavkách a odpovediach."
     }
   },
   "connectClient": {
@@ -3606,24 +3762,33 @@
       "modelDescription": "Nechá Routerly vybrať. Akékoľvek ID modelu z",
       "modelsLink": "Modely",
       "worksToo": "stránka funguje tiež."
+    },
+    "examples": {
+      "title": "Príklady kódu",
+      "description": "Kód pripravený na vloženie pre váš jazyk. Endpoint a model sú vyplnené; nahraďte token tým z vášho Router.",
+      "router": "Router",
+      "noRouter": "Žiadny Router nebol vybraný",
+      "language": "Jazyk",
+      "variant": "Typ volania",
+      "variants": {
+        "simple": "Jednoduché volanie",
+        "streaming": "Streaming",
+        "tools": "Nástroje"
+      },
+      "tokenLink": "Vytvorte alebo zobrazte tokeny pre {{name}}",
+      "routersLink": "Vyberte Router, aby ste vytvorili jeho token"
     }
   },
   "callConfig": {
     "title": "Konfigurácia volania",
-    "hint": "Nechajte router nastaviť úsilie, max. výstupné tokeny a podrobnosť pre každú žiadosť podľa odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie na zdroj sa nemení.",
     "fromProfileHint": "Zobrazuje sa konfigurácia priradeného smerovacieho profilu. Upravte ju na stránke profilu.",
     "enable": "Povoliť konfiguráciu volania",
     "disabled": "Konfigurácia volania je vypnutá. Požiadavky sa zasielajú s parametrami, ktoré odoslal klient.",
     "fromProfile": "Z profilu",
-    "tierColumn": "Zložitosť",
-    "unset": "Nastavené nie je",
-    "clientPolicy": "Nahradiť hodnotu klienta pre",
-    "keep": "Ponechať hodnotu klienta",
-    "override": "Nahradiť hodnotou Routera",
     "mediumFromTokens": "Stredná od (vstupné tokeny)",
     "highFromTokens": "Vysoká od (vstupné tokeny)",
-    "thresholdsHint": "Odhadované vstupné tokeny pod stredným prahom sa považujú za nízku zložitosť; od vysokého prahu za vysokú. Nechajte prázdne pre predvolené hodnoty (2000 a 16000).",
-    "hardCapWarning": "Maximálny počet výstupných tokenov je tvrdý limit: odpovede dlhšie ako limit sú skrátené (finish_reason length / stop_reason max_tokens). U Anthropic to tiež obmedzuje thinking.",
+    "thresholdsHint": "Pod Stredná: nízka. Od Vysoká: vysoká. Pri výstupných tokenoch vyhráva vyššia úroveň. Prázdne = predvolené (2000 a 16000).",
+    "hardCapWarning": "Pevný limit: dlhšie odpovede sa orežú.",
     "invalidMax": "Maximálny počet výstupných tokenov musí byť celé číslo medzi {{min}} a {{max}}.",
     "invalidThresholds": "Stredný prah musí byť nižší ako vysoký prah.",
     "tier": {
@@ -3675,30 +3840,32 @@
       "valuesCombined": "Zkombinované z politík",
       "warning": {
         "low_tier_high_effort": "Úroveň Nízka s Úsilím Vysoká: použitá, nie zablokovaná. Skontrolujte návrhy pokročilého režimu alebo stĺpce úrovní."
+      },
+      "attemptStatus": {
+        "ok": "odpovedané",
+        "failed": "zlyhané",
+        "timeout": "príliš pomalé",
+        "skipped": "preskočené"
+      },
+      "attempts": "Vyskúšané modely",
+      "inactive": {
+        "no_policy": "Konfigurácia volania je zapnutá, ale nie je povolená žiadna politika: požiadavka sa nemení."
       }
     },
     "editProfile": "Upraviť profil",
-    "clientPolicyHint": "Vypnuté: hodnota, ktorú už klient posiela, sa ponechá. Zapnuté: hodnotu nahradí hodnota Routera.",
     "error": {
       "invalid_max_output_tokens": "Maximálny počet výstupných tokenov musí byť celé číslo medzi {{min}} a {{max}}.",
       "invalid_thresholds": "Stredný prah musí byť nižší ako vysoký prah.",
       "duplicate_policy": "Každá politika sa môže vyskytnúť len raz.",
       "policy_model_required": "Vyberte model pre každú povolenú politiku založenú na modeli.",
       "invalid_policy_timeout": "Doba čakania musí byť medzi 500 a 60000 ms.",
-      "invalid_policy_mode": "Pokročilý režim je dostupný len pre politiky založené na modeli."
+      "invalid_policy_mode": "Pokročilý režim je dostupný len pre politiky založené na modeli.",
+      "invalid_policy_fallback": "Rezervné modely musia byť odlišné medzi sebou aj od hlavného modelu."
     },
     "intro": {
-      "what": "Konfigurácia volania rozhoduje, AKO sa má volať vybraný model: Úsilie, Maximálny počet výstupných tokenov a Verbóznosť podľa odhadovanej veľkosti každej požiadavky.",
-      "notPolicy": "Nie je to smerovacia politika (politiky rozhodujú, KTORÝ model odpovedá) a nie je automatická: nič nerobí, kým ju nepovolíte a nevypĺníte aspoň jedno nastavenie nižšie. Predvolene je vypnutá.",
-      "when": "Použite ju, aby boli krátke požiadavky lacné a rýchle a dlhé alebo používajúce nástroje požiadavky mali viac priestoru."
+      "what": "Určuje, AKO sa zvolený model volá: úsilie, maximálny počet výstupných tokenov a verbóznosť, podľa požiadavky."
     },
-    "howTier": "Každá požiadavka je zaradená do úrovne podľa odhadovaných vstupných tokenov: Nízka pod {{mediumFromTokens}}, Stredná od {{mediumFromTokens}} (alebo každá požiadavka s nástrojmi), Vysoká od {{highFromTokens}}. Nastavenia danej úrovne sa použijú pri volaní.",
-    "tierRange": {
-      "low": "Menej než {{mediumFromTokens}} tokenov, bez nástrojov",
-      "medium": "Od {{mediumFromTokens}} tokenov, alebo s nástrojmi",
-      "high": "Od {{highFromTokens}} tokenov"
-    },
-    "clientPolicyExample": "Príklad: klient pošle maximálny počet výstupných tokenov 1000 a úroveň hovorí 512. Vypnuté: odošle sa 1000 (klient vyhráva). Zapnuté: odošle sa 512 (Router vyhráva).",
+    "tierRange": {},
     "preview": {
       "title": "Náhľad",
       "tokens": "Vstupné tokeny príkladovej požiadavky",
@@ -3712,45 +3879,65 @@
       "outputTokensUnit": "požadované výstupné tokeny"
     },
     "warning": {
-      "low_tier_high_effort": "Úroveň Nízka žiada Úsilie Vysoká, čo je opak toho, na čo je Nízka určená. Skontrolujte, či je to zamýšľané.",
-      "tier_inverted": "{{setting}}: {{lower}} je nastavené vyššie ako {{higher}}. Menšie požiadavky dostávajú viac než väčšie. Skontrolujte, či je to zamýšľané.",
-      "values_nothing_to_propose": "{{policy}} je v pokročilom režime, ale žiadny stĺpec úrovne nemá hodnotu: nie je čo navrhnúť, takže iba vyberie úroveň.",
-      "values_single_cap": "{{policy}} je v pokročilom režime, ale len jedna úroveň nastavuje Maximálny počet výstupných tokenov ({{value}}): model to nemôže zmeniť."
+      "values_nothing_to_propose": "{{policy}} je v rozšírenom režime, ale žiadne nastavenie nie je použité: nemá čo navrhnúť a len vyberá úroveň.",
+      "values_single_cap": "{{policy}} je v rozšírenom režime, ale limit výstupu má rovnaký začiatok a koniec ({{value}}): model ho nemôže zmeniť.",
+      "no_policy_enabled": "Nie je povolená žiadna politika: požiadavka sa nemení."
     },
     "evidence": "Ak chcete vidieť, že to funguje, otvorte volania v sekcii Používanie: detail volania zobrazuje úroveň, zdroj (Router alebo profil) a nastavenia aplikované alebo preskočené, a položka v trase \"router:call-config\" ukazuje, ako bola úroveň rozhodnutá.",
     "evidenceLink": "Otvorte volania tohto Routera v sekcii Používanie",
     "policies": {
       "title": "Politiky, ktoré rozhodujú o zložitosti",
-      "intro": "Rovnako ako smerovacie politiky tvoria tieto usporiadaný zoznam: prvá má najväčšiu váhu, posledná najmenšiu. Všetky povolené bežia paralelne, potom sú ich odpovede skombinované rovnakým váženým skórovaním, aké používa smerovanie.",
+      "intro": "Prvá má najväčšiu váhu. Povolené politiky bežia paralelne.",
       "type": {
         "tokens": "Vstupné tokeny",
-        "llm": "Malý chatovací model",
+        "llm": "Hodnotenie AI",
         "decision": "Rozhodovací model"
       },
       "hint": {
-        "tokens": "Mechanické: počíta odhadované vstupné tokeny proti dvom prahom nižšie. Okamžité, zadarmo a vždy bezpečný základ.",
-        "llm": "Malý, rýchly chatovací model prečíta požiadavku a odporučí zložitosť. Stojí to jedno ďalšie volanie (viditeľné v sekcii Používanie a v trase). Krátka otázka môže stále vyžadovať veľa uvažovania: táto politika to zistí.",
-        "decision": "Rozhodovací model (nie chatovací) klasifikuje požiadavku. Lacnejší a rýchlejší než chatovací model."
+        "tokens": "Porovnáva vstupné tokeny s prahmi. Zadarmo a vždy dostupné.",
+        "llm": "Model AI odhadne zložitosť: jedno volanie navyše na požiadavku.",
+        "decision": "Rozhodovací model požiadavku klasifikuje: rýchlejšie a lacnejšie."
       },
-      "model": "Model",
-      "modelPlaceholder": "Vyberte model",
       "timeout": "Čakať maximálne (ms)",
-      "moveUp": "Presunúť {{name}} nahor",
-      "moveDown": "Presunúť {{name}} nadol",
-      "combine": "Politika, ktorá zlyhá alebo odpovie príliš neskoro, sa vynechá: požiadavka nikdy nie je zablokovaná, a ak nie je žiadna použiteľná odpoveď, použije sa úroveň podľa vstupných tokenov.",
       "mode": "Pokročilý režim: model navrhuje hodnoty",
       "modeHint": {
-        "tier": "Vypnuté: model vyberie úroveň a hodnoty sú tie v stĺpcoch úrovní nižšie.",
+        "tier": "Vypnuté: model len vyberá úroveň a použité nastavenia sú tie, ktoré sú nižšie zapnuté.",
         "values": "Zapnuté: model tiež navrhuje Úsilie, Maximálny počet výstupných tokenov a Verbóznosť v rámci rozsahu hodnôt, ktoré ste vyplnili v stĺpcoch úrovní. Návrhy sa kombinujú s ostatnými politikami podľa pozície, rovnako ako úroveň."
       },
-      "modeRange": "Maximálny počet výstupných tokenov medzi {{min}} a {{max}}."
+      "modeRange": "Maximálny počet výstupných tokenov medzi {{min}} a {{max}}.",
+      "models": "Modely (hlavný a rezervy)",
+      "timeoutHint": "Celkový čas, ktorý môže toto pravidlo čakať. Je zdieľaný medzi hlavným modelom a rezervami.",
+      "model": "Model",
+      "reserves": "Záložné modely"
     },
     "mediumFromOutputTokens": "Stredná od (požadované výstupné tokeny)",
     "highFromOutputTokens": "Vysoká od (požadované výstupné tokeny)",
     "outputThresholdUnused": "Nepoužíva sa",
     "outputThresholdsHint": "Voliteľné. Počítajú výstupné tokeny, o ktoré klient žiada (maximálny počet výstupných tokenov): vyššia úroveň medzi vstupom a výstupom vyhrá. Nechajte prázdne, ak chcete počítať iba vstupné tokeny.",
-    "howTierOutput": "Počítajú sa aj výstupné tokeny, o ktoré klient žiada ({{rules}} požadované výstupné tokeny). Použije sa vyššia z oboch úrovní.",
-    "valuesCombined": "hodnoty skombinované z politík"
+    "valuesCombined": "hodnoty skombinované z politík",
+    "hint": "Nechajte router nastaviť úsilie, max. výstupné tokeny a podrobnosť pre každú žiadosť podľa odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie na zdroj sa nemení.",
+    "apply": {
+      "title": "Čo použiť",
+      "intro": "Vyberte, čo Router nastaví pri každom volaní; zvyšok zostane nezmenený.",
+      "setting": "Použiť {{setting}}",
+      "override": "Nahradiť hodnotu odoslanú klientom",
+      "hint": {
+        "effort": "Nízke, stredné alebo vysoké úsilie podľa úrovne určenej pravidlami.",
+        "maxOutputTokens": "Strop sa mení od najnižšej po najvyššiu hodnotu uvedenú nižšie podľa zvolenej úrovne.",
+        "verbosity": "Krátke, štandardné alebo podrobné odpovede podľa úrovne určenej pravidlami."
+      },
+      "cap": {
+        "min": "Od (tokenov)",
+        "max": "Do (tokenov)"
+      },
+      "custom": "Táto konfigurácia používa hodnoty pre úrovne nastavené pred touto verziou: {{list}}. Uložením v ovládacom paneli sa stanú automatickými.",
+      "makeAuto": "Nastaviť automaticky"
+    },
+    "advanced": {
+      "thresholds": "Prahy tokenov",
+      "output": "Limit výstupných tokenov",
+      "client": "Hodnoty už odoslané klientom"
+    }
   },
   "privacy": {
     "title": "Súkromie",
@@ -3848,7 +4035,8 @@
         "candidate": "Kandidát",
         "routing-llm": "Routing LLM",
         "guardrail": "Ochranná brzda",
-        "semantic-intent": "Sémantický zámer"
+        "semantic-intent": "Sémantický zámer",
+        "call-config": "Konfigurácia volaní"
       },
       "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4000,7 +4188,18 @@
       "edit": "Upraviť",
       "delete": "Odstrániť",
       "deleteConfirm": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené.",
-      "deleteConfirmChildren": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené a jej podskupiny sa presunú k nadradenej skupine."
+      "deleteConfirmChildren": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené a jej podskupiny sa presunú k nadradenej skupine.",
+      "intro": {
+        "title": "Na čo slúžia skupiny výdavkov",
+        "body": "Skupina výdavkov zhromažďuje routery tímu, projektu alebo API kľúča pod jedným spoločným stropom. Ich výdavky sa spočítajú spolu a keď sa dosiahne limit skupiny, každý router zo skupiny (a z jej podskupín) je zamietnutý, kým sa okno resetuje.",
+        "steps": {
+          "create": "Vytvorte skupinu a dajte jej názov; vložte ju pod nadriadenú skupinu, aby ste modelovali organizáciu > tím.",
+          "assign": "Priraďte routery, ktorých požiadavky sa musia počítať pre skupinu.",
+          "limit": "Nastavte jeden alebo viac limitov (náklady, požiadavky alebo tokeny) na časové obdobie alebo posuvné okno.",
+          "watch": "Sledujte výdavky tu a otvorte <usageLink>Používanie</usageLink>, aby ste videli požiadavky; stopa zamietnutej požiadavky uvádza skupinu, ktorá ju zablokovala."
+        }
+      },
+      "emptyAction": "Vytvorte prvú skupinu"
     },
     "form": {
       "newTitle": "Nová skupina výdavkov",
@@ -4026,5 +4225,12 @@
       "saveFailed": "Nepodarilo sa uložiť skupinu výdavkov",
       "deleteFailed": "Nepodarilo sa zmazať skupinu výdavkov"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalóg uvádza iba overené modely: skutočné volanie vrátilo odpoveď, typ modelu bol potvrdený a ceny boli skontrolované v oficiálnom cenníku poskytovateľa. Posledné overenie: {{date}}.",
+    "noVerified": "Katalóg zatiaľ nemá žiadne overené modely pre {{provider}}, preto žiadne neponúka. Pridajte modely zo zoznamu, ktorý ponúka samotný poskytovateľ.",
+    "noneVerified": "Tento katalóg neobsahuje žiadne overené modely: žiadny model sa neponúka. Modely možno aj tak pridať zo zoznamu, ktorý ponúka samotný poskytovateľ.",
+    "propose": "Navrhnúť model",
+    "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
   }
 }

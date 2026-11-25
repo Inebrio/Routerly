@@ -9,7 +9,7 @@ import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALO
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
-import { catalogFetcher } from '../catalog/fetcher.js';
+import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import type { ProviderCatalog } from '../catalog/fetcher.js';
 import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
@@ -323,45 +323,6 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send({ windows: await getConnectionQuotaWindows(req.params.id) });
   });
 
-  // Models the connection's upstream offers (GET <endpoint>/models, OpenAI-compatible). The key is read here,
-  // never returned. Upstream failures are 502, not 401: a 401 from the management API means "session expired".
-  fastify.get<{ Params: { id: string } }>('/api/connections/:id/models', async (req, reply) => {
-    if (!requirePerm(req, 'connections:read', reply)) return;
-    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
-    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
-    if (!connection.endpoint) {
-      return reply.status(422).send({ error: 'connection_has_no_endpoint', message: 'This connection has no endpoint to list models from' });
-    }
-    const apiKey = typeof connection.credentials?.apiKey === 'string' ? connection.credentials.apiKey : '';
-    let res: Response;
-    try {
-      res = await fetch(`${connection.endpoint.replace(/\/+$/, '')}/models`, {
-        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-        signal: AbortSignal.timeout(10_000),
-      });
-    } catch (err) {
-      req.log.warn({ connectionId: connection.id, err: err instanceof Error ? err.message : String(err) }, 'upstream model list failed');
-      return reply.status(502).send({ error: 'upstream_unreachable', message: `Cannot reach ${connection.endpoint}: ${err instanceof Error ? err.message : String(err)}` });
-    }
-    if (res.status === 401 || res.status === 403) {
-      return reply.status(502).send({ error: 'upstream_unauthorized', message: `The upstream rejected the connection's key (HTTP ${res.status})` });
-    }
-    const body = res.ok ? await res.json().catch(() => undefined) as { data?: unknown } | undefined : undefined;
-    if (!body || !Array.isArray(body.data)) {
-      return reply.status(502).send({ error: 'upstream_invalid_response', message: `The upstream did not return an OpenAI-style model list (HTTP ${res.status})` });
-    }
-    const registered = new Set((await readConfig('instances')).filter(i => i.connectionId === connection.id)
-      .map(i => i.upstreamModelId ?? ''));
-    const models = (body.data as { id?: unknown; owned_by?: unknown }[])
-      .filter(m => typeof m.id === 'string' && m.id !== '')
-      .map(m => ({
-        id: m.id as string,
-        ...(typeof m.owned_by === 'string' ? { ownedBy: m.owned_by } : {}),
-        configured: registered.has(m.id as string),
-      }));
-    return reply.send({ models, source: 'upstream' });
-  });
-
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = connectionSchema.safeParse(req.body);
@@ -474,15 +435,17 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Catalog of the connection's provider, with `present` = already on THIS connection (connection + upstream id).
   // A provider with no catalog (custom, azure-openai...) is a business-rule error: the models come from the upstream.
-  async function connectionCatalog(connectionId: string) {
+  async function connectionCatalog(connectionId: string, opts: { forImport?: boolean } = {}) {
     const connection = (await readConfig('connections')).find(c => c.id === connectionId);
     if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const models = (catalog[connection.providerId]?.models ?? []).filter(m => !m.deprecated);
-    if (models.length === 0) {
-      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; list the upstream models with: routerly connections models ${connection.label}` } };
+    const live = (catalog[connection.providerId]?.models ?? []).filter(m => !m.deprecated);
+    const models = live.filter(isProposable);
+    // An import names its models: one that exists but is not verified is answered per model (`not_verified`), not with this error.
+    if (models.length === 0 && !(opts.forImport && live.length > 0)) {
+      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no verified models for provider "${connection.providerId}" yet (it lists only verified models); add the model by hand` } };
     }
-    return { connection, models };
+    return { connection, models, live };
   }
 
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/catalog', async (req, reply) => {
@@ -500,18 +463,18 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'connections:manage', reply) || !requirePerm(req, 'model:write', reply)) return;
     const parsed = z.object({ models: z.array(z.string().min(1)).min(1).max(2000), enabled: z.boolean().optional() }).strict().safeParse(req.body ?? {});
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid import request', parsed.error));
-    const res = await connectionCatalog(req.params.id);
+    const res = await connectionCatalog(req.params.id, { forImport: true });
     if ('status' in res) return reply.status(res.status).send(res.body);
-    const { connection, models } = res;
+    const { connection, models, live } = res;
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
-    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
+    const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'not_verified' | 'already_present' | 'id_taken' }[] = [];
     await updateConfig('instances', (instances) => {
       const next = [...instances];
       const present = upstreamIdsOf(next, connection.id);
       for (const upstreamModelId of new Set(parsed.data.models)) {
         const entry = models.find(m => m.id === upstreamModelId);
-        if (!entry) { skipped.push({ upstreamModelId, reason: 'not_in_catalog' }); continue; }
+        if (!entry) { skipped.push({ upstreamModelId, reason: live.some(m => m.id === upstreamModelId) ? 'not_verified' : 'not_in_catalog' }); continue; }
         if (present.has(upstreamModelId)) { skipped.push({ upstreamModelId, reason: 'already_present' }); continue; }
         const id = `${connection.label}/${upstreamModelId}`;
         if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }
@@ -573,9 +536,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(updated);
   });
 
-  fastify.delete<{ Params: { id: string } }>('/api/instances/:id', async (req, reply) => {
+  fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const res = await deleteInstance(req.params.id);
+    const res = await deleteInstance(req.params.id, req.query.cascade === 'true' || req.query.cascade === '1');
     if (!res.ok) return reply.status(res.status).send(res.body);
     audit(req, 'instance:delete', 'success', { id: req.params.id });
     return reply.status(204).send();

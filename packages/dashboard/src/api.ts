@@ -1,11 +1,12 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import type { UpdateErrorCode } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
 const BASE = '/api';
 
-export function authHeaders(): Record<string, string> {
+function authHeaders(): Record<string, string> {
   const token = localStorage.getItem('lr_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -321,8 +322,10 @@ export interface Model {
   source?: 'catalog';
   /** Catalog-added and not yet acted on by an operator. */
   isNew?: boolean;
-  /** Set by sync when the catalog dropped or deprecated the model. */
-  unavailable?: 'removed' | 'deprecated';
+  /** Dropped or deprecated in the catalog (sync), or proven missing / of a kind no router can use (sync or a test: see `unavailableBy`). */
+  unavailable?: 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
+  /** Absent = the catalog sync set `unavailable`; 'test' = a model test proved it. */
+  unavailableBy?: 'test';
   /** Connection no longer exists: cannot route, can only be removed. */
   orphan?: true;
 }
@@ -341,6 +344,8 @@ export interface CatalogEntry {
   local?: boolean;
   embedding?: boolean;
   decision?: boolean;
+  /** Verification record of the catalog entry (ROUT-870). */
+  verified?: { at: string; how: string[] };
   isConfigured: boolean;
 }
 
@@ -354,7 +359,7 @@ export const getConnectionCatalog = (connectionId: string) =>
   request<ConnectionCatalogEntry[]>(`/connections/${encodeURIComponent(connectionId)}/catalog`);
 /** Imports catalog models (upstream ids) into a connection. Partial: what cannot be imported comes back in `skipped`. */
 export const importCatalogModels = (connectionId: string, models: string[], enabled = true) =>
-  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] }>(
+  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'not_verified' | 'already_present' | 'id_taken' }[] }>(
     `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled }) });
 
 export type ProviderCatalog = Record<string, {
@@ -368,6 +373,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
+    verified?: { at: string; how: string[] };
     capabilities?: { embedding?: boolean; decision?: boolean };
   }>;
 }>;
@@ -383,6 +389,10 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Non-deprecated models of the repository, how many are verified and when the latest was (set by the service). */
+  totalModels?: number;
+  verifiedModels?: number;
+  verifiedAt?: string | null;
 }
 export const getCatalogStatus = () => request<RepoStatus[]>('/catalog/status');
 export const createModel = (data: {
@@ -417,13 +427,25 @@ export const updateModel = (id: string, data: {
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
-export const deleteModel = (id: string) => request<void>(`/models/${encodeURIComponent(id)}`, { method: 'DELETE' });
+/** Where the models are used (routers, profiles, experiments): shown before deleting them. */
+export const getModelUsages = (ids: string[]) =>
+  request<{ usages: ModelUsage[] }>('/models/usages', { method: 'POST', body: JSON.stringify({ ids }) }).then(r => r.usages);
+/** All or nothing. `cascade` first removes the models from every router, profile and experiment that uses them. */
+export const deleteModels = (ids: string[], cascade = false) =>
+  request<{ deleted: string[]; detached: ModelUsage[] }>('/models/delete', { method: 'POST', body: JSON.stringify({ ids, cascade }) });
 export const runModelConformance = (id: string): Promise<ConformanceResult> =>
   request<ConformanceResult>(`/models/${encodeURIComponent(id)}/conformance`, { method: 'POST' });
-export const testModel = (id: string): Promise<{ ok: boolean; latencyMs: number; error?: string }> =>
-  request<{ ok: boolean; latencyMs: number; error?: string }>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' })
-    // never reject: callers show a spinner until this resolves
-    .catch((e: unknown) => ({ ok: false, latencyMs: 0, error: e instanceof Error ? e.message : String(e) }));
+/** Never rejects: callers show a spinner until this resolves. A transport failure is reported as an upstream error. */
+const failedTest = (e: unknown): ModelTestResult => ({ ok: false, latencyMs: 0, code: 'upstream_error', detail: e instanceof Error ? e.message : String(e), error: e instanceof Error ? e.message : String(e) });
+export const testModel = (id: string): Promise<ModelTestResult> =>
+  request<ModelTestResult>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' }).catch(failedTest);
+/** What a bulk test returns: one result per id, the ids a test disabled (404 naming the model, or a kind no router can use), and connections whose every model answered 404 (wrong endpoint: nothing was disabled). */
+export interface TestModelsOutcome { results: (ModelTestResult & { id: string })[]; marked: string[]; endpointSuspect: string[] }
+/** Tests several models (max 200), one result per id. */
+export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
+  request<TestModelsOutcome>('/models/test', { method: 'POST', body: JSON.stringify({ ids }) })
+    .then(r => ({ results: r.results, marked: r.marked ?? [], endpointSuspect: r.endpointSuspect ?? [] }))
+    .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
   type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference' | 'quota-reserve';
@@ -972,7 +994,8 @@ export interface UpdateInfo {
   channel: string;
   releaseUrl?: string;
   checkedAt: string;
-  status: 'ok' | 'disabled' | 'error';
+  status: 'ok' | 'disabled' | 'error' | 'no_channel';
+  errorCode?: UpdateErrorCode;
   error?: string;
 }
 
@@ -1015,6 +1038,8 @@ export interface AvailableReleases {
   versions: string[];
   /** Version each named channel currently points to; unresolved channels are omitted. */
   channelVersions?: Record<string, string>;
+  /** Set when GitHub could not be queried: why the version list is empty. */
+  errorCode?: UpdateErrorCode;
 }
 export const getAvailableReleases = () => request<AvailableReleases>('/system/releases');
 
@@ -1177,9 +1202,6 @@ export const createPlaygroundPreset = (routerId: string, data: { name: string; s
 export const deletePlaygroundPreset = (routerId: string, presetId: string) =>
   request<void>(`/routers/${routerId}/playground-presets/${presetId}`, { method: 'DELETE' });
 
-/** Playground chat of a router: the service adds the router's token, the browser never sees it (ROUT-589). */
-export const playgroundChatUrl = (routerId: string) => `${BASE}/routers/${encodeURIComponent(routerId)}/playground/chat/completions`;
-
 // ── Audit ─────────────────────────────────────────────────────────────────────
 
 export interface AuditEntry {
@@ -1265,9 +1287,7 @@ export interface Connection {
 export const getConnectionQuota = (id: string) =>
   request<{ windows: QuotaWindowStatus[] }>(`/connections/${encodeURIComponent(id)}/quota`);
 export const getConnections = () => request<Connection[]>('/connections');
-/** Models the connection's upstream offers (GET <endpoint>/models); `configured` = already registered on this connection. */
-export const getConnectionModels = (id: string) =>
-  request<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: 'upstream' }>(`/connections/${encodeURIComponent(id)}/models`);
+/** Models the provider says it serves (cached 10 min; `refresh` reads again). `kind`: what the model is for; `inCatalog`: the catalog can price it; `instanceId`: the model already added. */
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;

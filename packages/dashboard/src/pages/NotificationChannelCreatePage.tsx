@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { SubTabs } from '../components/SubTabs';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ShieldOff } from 'lucide-react';
@@ -174,27 +175,9 @@ export function NotificationChannelCreatePage() {
       <form onSubmit={handleSubmit} autoComplete="off" style={{ maxWidth: 600 }}>
         {error && <div className="form-error" style={{ marginBottom: 16 }}>{error}</div>}
 
-        {/* Tab bar */}
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginBottom: 24 }}>
-          {(['connection', 'routing', 'recipients'] as const).map(tab => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              style={{
-                padding: '0 4px 12px',
-                background: 'none', border: 'none', cursor: 'pointer',
-                fontSize: '0.9rem', fontWeight: 500,
-                color: activeTab === tab ? 'var(--primary)' : 'var(--text-secondary)',
-                borderBottom: activeTab === tab ? '2px solid var(--primary)' : '2px solid transparent',
-                marginBottom: -1,
-                transition: 'all 0.2s',
-                textTransform: 'capitalize',
-              }}
-            >
-              {t(`settings.notifications.form.tabs.${tab}`)}
-            </button>
-          ))}
+        <div style={{ marginBottom: 24 }}>
+          <SubTabs label={t('settings.notifications.form.sections.channelSettings')} value={activeTab} onChange={setActiveTab}
+            tabs={(['connection', 'routing', 'recipients'] as const).map(tab => ({ key: tab, label: t(`settings.notifications.form.tabs.${tab}`) }))} />
         </div>
 
         {activeTab === 'connection' && (

@@ -282,6 +282,46 @@ describe('clients endpoints', () => {
   });
 });
 
+// ─── clients examples ──────────────────────────────────────────────────────
+
+describe('clients examples', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('lists languages and variants without a language', async () => {
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'examples']);
+    expect(lines.join('\n')).toContain('curl, python');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('prints the snippet with the gateway root and a token placeholder', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'http://localhost:3000/' }] });
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'examples', 'curl', '--variant', 'streaming', '--router', 'Demo']);
+    const out = lines.join('\n');
+    expect(out).toContain('http://localhost:3000/v1/chat/completions');
+    expect(out).toContain('sk-rt-YOUR_TOKEN');
+    expect(out).toContain('curl -N');
+    expect(out).toContain('Router: Demo');
+  });
+
+  it('--json wraps the code', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'http://h' }] });
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'examples', 'python', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toMatchObject({ language: 'python', variant: 'simple' });
+  });
+
+  it('exits 1 on an unknown language', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'clients', 'examples', 'cobol'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});
+
 // ─── clients doctor ────────────────────────────────────────────────────────
 
 describe('clients doctor', () => {
