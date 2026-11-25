@@ -71,7 +71,7 @@ export function RouterLayout() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingBottom: 24 }}>
           <button className="btn-icon" onClick={() => navigate('/dashboard/routers')} title={t('routers.layout.backToRoutersTitle')}>
             <ArrowLeft size={18} />

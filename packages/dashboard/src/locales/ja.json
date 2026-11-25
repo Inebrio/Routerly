@@ -1344,7 +1344,9 @@
       "checking": "確認中...",
       "add": "追加",
       "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
-      "channelDefault": "リポジトリの既定"
+      "channelDefault": "リポジトリの既定",
+      "verifiedOf": "{{total}} 件中 {{verified}} 件のモデルが検証済みです。最終検証日: {{date}}。",
+      "verifiedNone": "{{total}} 件中 0 件のモデルが検証済み: 提案されるモデルはありません。"
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "プロバイダー一覧を更新",
-        "failed": "プロバイダーのモデル一覧を取得できません：{{reason}}。プロバイダー上の存在は確認されていません。",
-        "unsupported": "このプロバイダーにはRouterlyが読み取れるモデル一覧がありません：プロバイダー上の存在は確認できません。",
-        "syncSkipped": "プロバイダー一覧を読み取れませんでした ({{reason}})：何も変更されませんでした。"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "モデルプリセット",
         "customModelOption": "— カスタムモデル名 —",
         "customModelPlaceholder": "例えば my-fine-tuned-model",
-        "upstreamLoading": "この接続のモデルを読み込み中…",
-        "upstreamSelectPlaceholder": "接続のモデルを選択",
-        "upstreamRegistered": "既に登録済み",
-        "upstreamEmpty": "上流にモデルがありません: モデル名を入力してください。",
-        "upstreamError": "この接続のモデル一覧を取得できませんでした: {{message}}",
-        "upstreamRetry": "再試行",
         "upstreamPriceNote": "価格が公開されていないモデル（別名など）は価格0で登録可能です。その場合、コストは追跡されません。"
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "これが必要なリクエストはこのモデルをスキップ",
         "items": {
           "tools": {
-            "label": "ツール呼び出し"
+            "label": "ツール呼び出し",
+            "hint": "関数とツールの呼び出し"
           },
           "thinking": {
-            "label": "思考"
+            "label": "思考",
+            "hint": "拡張推論の出力"
           },
           "vision": {
-            "label": "ビジョン"
+            "label": "ビジョン",
+            "hint": "画像入力"
           },
           "json": {
-            "label": "JSON出力"
+            "label": "JSON出力",
+            "hint": "構造化されたJSON応答"
           },
           "embedding": {
-            "label": "エンベディング"
+            "label": "エンベディング",
+            "hint": "チャットではなくベクトル埋め込み"
           },
           "streaming": {
-            "label": "ストリーミング"
+            "label": "ストリーミング",
+            "hint": "トークンのストリーミング"
           },
           "audio": {
-            "label": "音声"
+            "label": "音声",
+            "hint": "音声の入力と出力"
           },
           "reasoningEffort": {
-            "label": "推論の強度"
+            "label": "推論の強度",
+            "hint": "推論強度の設定を受け付ける"
           },
           "verbosity": {
-            "label": "詳細度"
+            "label": "詳細度",
+            "hint": "詳細度の設定を受け付ける"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "すべてのプロバイダー",
         "allConnections": "すべての接続",
         "searchPlaceholder": "モデルをフィルター...",
-        "allStatuses": "すべてのステータス"
+        "allStatuses": "すべてのステータス",
+        "allCapabilities": "すべての機能",
+        "undeclaredCapabilities": "未宣言の機能"
       },
       "discover": "発見",
       "addModel": "モデルを追加",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "提供中（未追加）",
-        "usedBy": "使用元: {{routers}}"
+        "usedBy": "使用元: {{routers}}",
+        "byTest": "テストで検出"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Responses APIのみ"
       },
       "unusable": "ルーターで使用不可: {{kind}}",
-      "unusableBadge": "使用不可",
-      "offeredNote": "カタログにあり",
-      "notInCatalog": "カタログにありません：価格を入力する必要があります",
-      "addFromForm": "フォームから追加",
       "columns": {
         "kind": "種類",
         "lastTest": "最終テスト",
@@ -2767,10 +2758,8 @@
         "verifyDone": "準拠チェック完了：{{ok}} 成功、{{failed}} 失敗。",
         "verifyNone": "準拠チェックはChatモデルのみ実行します：選択されていません。",
         "removeConfirm": "選択した{{count}}モデルを削除しますか？それらを使用しているルーターは利用できなくなります。",
-        "add": "追加",
-        "addDone": "追加済み：{{added}}、スキップ：{{skipped}}。",
-        "addFailed": "モデルの追加に失敗しました",
-        "formOnly": "カタログにないモデルはフォームから追加されます"
+        "testMarked": "テストで無効化: {{count}}。",
+        "testEndpoint": "{{connection}} のすべてのモデルが 404 を返します。接続の endpoint を確認してください。"
       },
       "remove": {
         "inUseOne": "モデル \"{{id}}\" はここで使われています。ここからも外して削除しますか?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "支出グループの保存に失敗しました",
       "deleteFailed": "支出グループの削除に失敗しました"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "カタログには検証済みのモデルのみが掲載されます。実際の呼び出しに応答があり、モデルの種類が確認され、価格がプロバイダー公式の価格表で照合されています。最終検証日: {{date}}。",
+    "noVerified": "{{provider}} の検証済みモデルはまだカタログにないため、提案できるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加してください。",
+    "noneVerified": "このカタログには検証済みモデルがありません。提案されるモデルはありません。プロバイダー自身が提供する一覧からモデルを追加することは可能です。",
+    "propose": "モデルを提案する",
+    "syncNotVerified": "カタログのモデル {{count}} 件は未検証のため、提案されませんでした。"
   }
 }

@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "bağlantı",
-          "routing": "yönləndirmə",
-          "recipients": "alıcılar"
+          "connection": "Bağlantı",
+          "routing": "Yönləndirmə",
+          "recipients": "Alıcılar"
         },
         "sections": {
           "channelSettings": "Kanal parametrləri",
@@ -1344,7 +1344,9 @@
       "checking": "Yoxlanılır…",
       "add": "Əlavə et",
       "removeConfirm": "\"{{url}}\" anbarı silinsin?",
-      "channelDefault": "Repozitoriyanın standartı"
+      "channelDefault": "Repozitoriyanın standartı",
+      "verifiedOf": "{{total}} modeldən {{verified}} yoxlanılıb. Son yoxlama: {{date}}.",
+      "verifiedNone": "{{total}} modeldən 0 yoxlanılıb: heç bir model təklif olunmur."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Cavab mətni rewrite başlamazdan əvvəl saxlanılır.",
       "streamTimeoutHint": "Vaxtı aşarsa orijinal çatdırılır.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Cavabı yenidən yazın.",
           "description": "Son mətn cavabını aşağıdakı model ilə yenidən yazır. Off: cavablar olduğu kimi çatdırılır, əlavə çağırış və əlavə xərc olmadan."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "Nə yenidən yazılır və nə qədər müddət üçün."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "İstifadəçi yayım istədikdə cavablar necə saxlanılır."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "rewrite çağırışı üçün sərf edilən məbləğ məhdudiyyəti."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Kataloqdan idxal et"
     },
     "detail": {
-      "notFound": "Bağlantı tapılmadı.",
-      "listing": {
-        "refresh": "Provayder siyahısını yenilə",
-        "failed": "Provayder model siyahısı əlçatan deyil: {{reason}}. Provayderdə mövcudluğu təsdiqlənmədi.",
-        "unsupported": "Bu provayderdə Routerly tərəfindən oxunan model siyahısı yoxdur: provayderdə mövcudluq təsdiqlənə bilməz.",
-        "syncSkipped": "Provayder siyahısı oxuna bilmədi ({{reason}}): heç nə dəyişdirilmədi."
-      }
+      "notFound": "Bağlantı tapılmadı."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Model Şablonu",
         "customModelOption": "— xüsusi model adı —",
         "customModelPlaceholder": "məs. my-fine-tuned-model",
-        "upstreamLoading": "Bu əlaqənin modelləri yüklənir...",
-        "upstreamSelectPlaceholder": "Əlaqənin modelini seçin",
-        "upstreamRegistered": "artıq qeydiyyatdan keçib",
-        "upstreamEmpty": "Yuxarı axında heç bir model yoxdur: model adını yaz.",
-        "upstreamError": "Bu əlaqənin modelləri siyahıya alına bilmədi: {{message}}",
-        "upstreamRetry": "Yenidən cəhd et",
         "upstreamPriceNote": "Qiyməti dərc olunmamış modellər (məsələn, ləqəblər) 0 qiymətlə qeydiyyata alına bilər: onların xərci izlənilmir."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "bunu tələb edən sorğular bu modeli keçir",
         "items": {
           "tools": {
-            "label": "Alət çağırışı"
+            "label": "Alət çağırışı",
+            "hint": "Funksiya və alət çağırışları"
           },
           "thinking": {
-            "label": "Düşünmə"
+            "label": "Düşünmə",
+            "hint": "Genişləndirilmiş əsaslandırma çıxışı"
           },
           "vision": {
-            "label": "Görmə"
+            "label": "Görmə",
+            "hint": "Şəkil girişləri"
           },
           "json": {
-            "label": "JSON çıxışı"
+            "label": "JSON çıxışı",
+            "hint": "Strukturlaşdırılmış JSON cavabları"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Çat əvəzinə vektor embedding-ləri"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Tokenlərin axınla ötürülməsi"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Audio giriş və çıxışları"
           },
           "reasoningEffort": {
-            "label": "Əsaslandırma səyi"
+            "label": "Əsaslandırma səyi",
+            "hint": "Əsaslandırma səyi parametrini qəbul edir"
           },
           "verbosity": {
-            "label": "Ətraflılıq"
+            "label": "Ətraflılıq",
+            "hint": "Ətraflılıq parametrini qəbul edir"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Bütün provayderlər",
         "allConnections": "Bütün bağlantılar",
         "searchPlaceholder": "Modelləri filtrlə…",
-        "allStatuses": "Bütün statuslar"
+        "allStatuses": "Bütün statuslar",
+        "allCapabilities": "Bütün imkanlar",
+        "undeclaredCapabilities": "Bəyan edilməmiş imkanlar"
       },
       "discover": "Kəşf et",
       "addModel": "Model Əlavə Et",
@@ -2688,7 +2683,7 @@
         "orphan": "Orphan",
         "orphanHint": "Bu modelin bağlantısı artıq mövcud deyil. O yönləndirə bilmir: onu silin.",
         "usedBy": "İstifadə edənlər: {{routers}}",
-        "offered": "Təklif olunur, əlavə edilməyib"
+        "byTest": "testlə aşkarlandı"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Yalnız Responses API"
       },
       "unusable": "Routerlər üçün istifadə edilə bilməz: {{kind}}",
-      "unusableBadge": "İstifadə edilə bilməz",
-      "offeredNote": "Kataloqda",
-      "notInCatalog": "Kataloqda deyil: qiymət daxil edilməlidir",
-      "addFromForm": "Formdan əlavə et",
       "columns": {
         "kind": "Növ",
         "lastTest": "Son test",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Uyğunluq yoxlaması tamamlandı: {{ok}} uğurlu, {{failed}} uğursuz.",
         "verifyNone": "Uyğunluq yoxlaması yalnız Chat modellərində işləyir: heç biri seçilməyib.",
         "removeConfirm": "Seçilmiş {{count}} modeli silmək istəyirsiniz? Onlardan istifadə edən routerlər onları itirəcək.",
-        "add": "Əlavə et",
-        "addDone": "Əlavə olundu: {{added}}, keçildi: {{skipped}}.",
-        "addFailed": "Modellərin əlavə edilməsi uğursuz oldu",
-        "formOnly": "Kataloqda olmayan modellər form vasitəsilə əlavə edilir"
+        "testMarked": "Testlə deaktiv edildi: {{count}}.",
+        "testEndpoint": "{{connection}} üzrə bütün modellər 404 qaytarır: bağlantının endpoint-ini yoxlayın."
       },
       "remove": {
         "inUseOne": "\"{{id}}\" modeli burada istifadə olunur. Buradan da çıxarılıb silinsin?",
@@ -4176,5 +4165,12 @@
       "saveFailed": "Xərc qrupunu yadda saxlamaq mümkün olmadı",
       "deleteFailed": "Xərc qrupunu silmək mümkün olmadı"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Kataloqda yalnız yoxlanılmış modellər göstərilir: real sorğuya cavab verilib, modelin növü təsdiqlənib və qiymətlər provayderin rəsmi qiymət siyahısında yoxlanılıb. Son yoxlama: {{date}}.",
+    "noVerified": "Kataloqda hələ {{provider}} üçün yoxlanılmış model yoxdur, buna görə heç bir model təklif etmir. Modelləri provayderin özünün təqdim etdiyi siyahıdan əlavə edin.",
+    "noneVerified": "Bu kataloqda yoxlanılmış model yoxdur: heç bir model təklif olunmur. Modelləri yenə də provayderin özünün təqdim etdiyi siyahıdan əlavə edə bilərsiniz.",
+    "propose": "Model təklif et",
+    "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
   }
 }

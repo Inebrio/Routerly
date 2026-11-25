@@ -1344,7 +1344,9 @@
       "checking": "পরীক্ষা করা হচ্ছে...",
       "add": "যোগ করুন",
       "removeConfirm": "সংগ্রহস্থল \"{{url}}\" সরাবেন?",
-      "channelDefault": "রিপোজিটরির ডিফল্ট"
+      "channelDefault": "রিপোজিটরির ডিফল্ট",
+      "verifiedOf": "{{total}}টির মধ্যে {{verified}}টি মডেল যাচাই করা হয়েছে। সর্বশেষ যাচাই: {{date}}।",
+      "verifiedNone": "{{total}}টির মধ্যে 0টি মডেল যাচাই করা হয়েছে: কোনো মডেল প্রস্তাব করা হচ্ছে না।"
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "প্রোভাইডার তালিকা রিফ্রেশ করুন",
-        "failed": "প্রোভাইডারের মডেল তালিকা উপলব্ধ নেই: {{reason}}। প্রোভাইডারে উপস্থিতি যাচাই করা হয়নি।",
-        "unsupported": "এই প্রোভাইডারের কাছে Routerly পড়তে পারার মতো কোনো মডেল তালিকা নেই: প্রোভাইডারে উপস্থিতি যাচাই করা যায় না।",
-        "syncSkipped": "প্রোভাইডার তালিকা পড়া যায়নি ({{reason}}): কিছুই পরিবর্তিত হয়নি।"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "মডেল প্রিসেট",
         "customModelOption": "— কাস্টম মডেল নাম —",
         "customModelPlaceholder": "যেমন my-fine-tuned-model",
-        "upstreamLoading": "এই সংযোগের মডেলগুলো লোড হচ্ছে…",
-        "upstreamSelectPlaceholder": "সংযোগের একটি মডেল নির্বাচন করুন",
-        "upstreamRegistered": "ইতিমধ্যে নিবন্ধিত",
-        "upstreamEmpty": "আপস্ট্রিমে কোন মডেল তালিকা নেই: মডেলের নাম টাইপ করুন।",
-        "upstreamError": "এই সংযোগের মডেল তালিকা করতে পারেনি: {{message}}",
-        "upstreamRetry": "আবার চেষ্টা করুন",
         "upstreamPriceNote": "প্রকাশিত মূল্যবিহীন মডেল (যেমন আলিয়াস) মূল্য ০ দিয়ে নিবন্ধিত হতে পারে: তাদের খরচ তখন ট্র্যাক হয় না।"
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "যে অনুরোধে এটি লাগে তা এই মডেল এড়িয়ে যায়",
         "items": {
           "tools": {
-            "label": "টুল কলিং"
+            "label": "টুল কলিং",
+            "hint": "ফাংশন ও টুল কল"
           },
           "thinking": {
-            "label": "চিন্তাভাবনা"
+            "label": "চিন্তাভাবনা",
+            "hint": "বর্ধিত যুক্তির আউটপুট"
           },
           "vision": {
-            "label": "ভিশন"
+            "label": "ভিশন",
+            "hint": "ছবির ইনপুট"
           },
           "json": {
-            "label": "JSON আউটপুট"
+            "label": "JSON আউটপুট",
+            "hint": "কাঠামোবদ্ধ JSON উত্তর"
           },
           "embedding": {
-            "label": "এমবেডিং"
+            "label": "এমবেডিং",
+            "hint": "চ্যাটের বদলে ভেক্টর এমবেডিং"
           },
           "streaming": {
-            "label": "স্ট্রিমিং"
+            "label": "স্ট্রিমিং",
+            "hint": "টোকেন স্ট্রিমিং"
           },
           "audio": {
-            "label": "অডিও"
+            "label": "অডিও",
+            "hint": "অডিও ইনপুট ও আউটপুট"
           },
           "reasoningEffort": {
-            "label": "যুক্তির প্রচেষ্টা"
+            "label": "যুক্তির প্রচেষ্টা",
+            "hint": "যুক্তির প্রচেষ্টা সেটিং গ্রহণ করে"
           },
           "verbosity": {
-            "label": "বাচালতা"
+            "label": "বাচালতা",
+            "hint": "বাচালতা সেটিং গ্রহণ করে"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "সমস্ত প্রদানকারী",
         "allConnections": "সমস্ত সংযোগ",
         "searchPlaceholder": "মডেল ফিল্টার...",
-        "allStatuses": "সমস্ত অবস্থা"
+        "allStatuses": "সমস্ত অবস্থা",
+        "allCapabilities": "সব সক্ষমতা",
+        "undeclaredCapabilities": "অঘোষিত সক্ষমতা"
       },
       "discover": "আবিষ্কার",
       "addModel": "মডেল যোগ করুন",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "প্রদত্ত, যোগ করা হয়নি",
-        "usedBy": "ব্যবহারকারী: {{routers}}"
+        "usedBy": "ব্যবহারকারী: {{routers}}",
+        "byTest": "পরীক্ষায় শনাক্ত"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "শুধুমাত্র Responses API"
       },
       "unusable": "রাউটার দ্বারা ব্যবহারযোগ্য নয়: {{kind}}",
-      "unusableBadge": "ব্যবহারযোগ্য নয়",
-      "offeredNote": "ক্যাটালগে আছে",
-      "notInCatalog": "ক্যাটালগে নেই: মূল্য প্রবেশ করাতে হবে",
-      "addFromForm": "ফর্ম থেকে যোগ করুন",
       "columns": {
         "kind": "প্রকার",
         "lastTest": "শেষ পরীক্ষা",
@@ -2767,10 +2758,8 @@
         "verifyDone": "সঙ্গতি পরীক্ষা শেষ: {{ok}} সফল, {{failed}} ব্যর্থ।",
         "verifyNone": "সঙ্গতি পরীক্ষা শুধুমাত্র Chat মডেলে চলে: কোনো মডেল নির্বাচিত নেই।",
         "removeConfirm": "নির্বাচিত {{count}}টি মডেল মুছতে চান? এগুলো ব্যবহার করা রাউটারগুলো সেগুলো আর ব্যবহার করতে পারবে না।",
-        "add": "যোগ করুন",
-        "addDone": "যোগ করা হয়েছে {{added}}, বর্জিত {{skipped}}।",
-        "addFailed": "মডেল যোগ করা ব্যর্থ হয়েছে",
-        "formOnly": "ক্যাটালগে 없는 মডেলগুলো ফর্ম থেকে যোগ করা হবে"
+        "testMarked": "পরীক্ষায় নিষ্ক্রিয় করা হয়েছে: {{count}}।",
+        "testEndpoint": "{{connection}}-এর সব মডেল 404 দিচ্ছে: সংযোগের endpoint যাচাই করুন।"
       },
       "remove": {
         "inUseOne": "মডেল \"{{id}}\" এখানে ব্যবহৃত হচ্ছে। এখান থেকেও সরিয়ে মুছে ফেলবেন?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "খরচ গ্রুপ সংরক্ষণ করতে ব্যর্থ",
       "deleteFailed": "খরচ গ্রুপ মুছে ফেলতে ব্যর্থ"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "ক্যাটালগে শুধুমাত্র যাচাইকৃত মডেল তালিকাভুক্ত থাকে: একটি প্রকৃত কল সাড়া দিয়েছে, মডেলের ধরন নিশ্চিত হয়েছে এবং প্রোভাইডারের অফিসিয়াল মূল্যতালিকায় দাম মিলিয়ে দেখা হয়েছে। সর্বশেষ যাচাই: {{date}}।",
+    "noVerified": "ক্যাটালগে {{provider}}-এর জন্য এখনও কোনো যাচাইকৃত মডেল নেই, তাই কোনো মডেল প্রস্তাব করা হচ্ছে না। প্রোভাইডার নিজে যে তালিকা দেয় সেখান থেকে মডেল যোগ করুন।",
+    "noneVerified": "এই ক্যাটালগে কোনো যাচাইকৃত মডেল নেই: কোনো মডেল প্রস্তাব করা হচ্ছে না। তবুও প্রোভাইডার নিজে যে তালিকা দেয় সেখান থেকে মডেল যোগ করা যাবে।",
+    "propose": "একটি মডেল প্রস্তাব করুন",
+    "syncNotVerified": "ক্যাটালগের {{count}}টি মডেল যাচাই করা হয়নি এবং প্রস্তাব করা হয়নি।"
   }
 }

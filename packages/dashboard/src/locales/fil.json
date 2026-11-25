@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "Koneksyon",
+          "routing": "Pagruruta",
+          "recipients": "Mga tatanggap"
         },
         "sections": {
           "channelSettings": "Mga Setting ng Channel",
@@ -1344,7 +1344,9 @@
       "checking": "Sinusuri…",
       "add": "Idagdag",
       "removeConfirm": "Alisin ang repository \"{{url}}\"?",
-      "channelDefault": "Default ng repository"
+      "channelDefault": "Default ng repository",
+      "verifiedOf": "{{verified}} sa {{total}} modelo ang na-verify. Huling na-verify: {{date}}.",
+      "verifiedNone": "0 sa {{total}} modelo ang na-verify: walang iminumungkahing modelo."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "I-refresh ang listahan ng provider",
-        "failed": "Hindi magagamit ang listahan ng mga modelo ng provider: {{reason}}. Hindi napapatunayan ang presensya sa provider.",
-        "unsupported": "Walang listahan ng modelo na mababasa ng Routerly para sa provider na ito: hindi mapapatunayan ang presensya sa provider.",
-        "syncSkipped": "Hindi mabasa ang listahan ng provider ({{reason}}): walang nabago."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Preset ng Modelo",
         "customModelOption": "— custom na pangalan ng model —",
         "customModelPlaceholder": "hal. my-fine-tuned-model",
-        "upstreamLoading": "Niloload ang mga modelo ng koneksyong ito…",
-        "upstreamSelectPlaceholder": "Pumili ng modelo ng koneksyon",
-        "upstreamRegistered": "naka-rehistro na",
-        "upstreamEmpty": "Walang nakalistang modelo ang upstream: i-type ang pangalan ng modelo.",
-        "upstreamError": "Hindi mailista ang mga modelo ng koneksyon na ito: {{message}}",
-        "upstreamRetry": "Subukang muli",
         "upstreamPriceNote": "Ang mga modelong walang inilathalang presyo (tulad ng mga alias) ay maaaring irehistro gamit ang presyong 0: hindi naitala ang kanilang gastos."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "nilalaktawan ng mga request na nangangailangan nito ang modelong ito",
         "items": {
           "tools": {
-            "label": "Pag-tawag ng tool"
+            "label": "Pag-tawag ng tool",
+            "hint": "Mga tawag sa function at tool"
           },
           "thinking": {
-            "label": "Pag-iisip"
+            "label": "Pag-iisip",
+            "hint": "Pinalawig na output ng pangangatwiran"
           },
           "vision": {
-            "label": "Paningin"
+            "label": "Paningin",
+            "hint": "Mga input na larawan"
           },
           "json": {
-            "label": "JSON output"
+            "label": "JSON output",
+            "hint": "Mga nakabalangkas na tugon sa JSON"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Mga vector embedding sa halip na chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Pag-stream ng token"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Mga input at output na audio"
           },
           "reasoningEffort": {
-            "label": "Pagsisikap sa pangangatwiran"
+            "label": "Pagsisikap sa pangangatwiran",
+            "hint": "Tumatanggap ng setting ng pagsisikap sa pangangatwiran"
           },
           "verbosity": {
-            "label": "Pagkamasalita"
+            "label": "Pagkamasalita",
+            "hint": "Tumatanggap ng setting ng pagkamasalita"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Lahat ng provider",
         "allConnections": "Lahat ng koneksyon",
         "searchPlaceholder": "I-filter ang mga model…",
-        "allStatuses": "Lahat ng status"
+        "allStatuses": "Lahat ng status",
+        "allCapabilities": "Lahat ng kakayahan",
+        "undeclaredCapabilities": "Mga kakayahang hindi idineklara"
       },
       "discover": "Tuklasin",
       "addModel": "Magdagdag ng Model",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Inalok, hindi pa idinagdag",
-        "usedBy": "Ginagamit ng: {{routers}}"
+        "usedBy": "Ginagamit ng: {{routers}}",
+        "byTest": "natukoy ng test"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Responses API lamang"
       },
       "unusable": "Hindi magagamit ng mga router: {{kind}}",
-      "unusableBadge": "Hindi magagamit",
-      "offeredNote": "Nasa katalogo",
-      "notInCatalog": "Hindi nasa katalogo: kailangang ilagay ang presyo",
-      "addFromForm": "Idagdag mula sa form",
       "columns": {
         "kind": "Uri",
         "lastTest": "Huling pagsubok",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Tapos na ang pagsusuri ng pagsunod: {{ok}} matagumpay, {{failed}} nabigo.",
         "verifyNone": "Ang pagsusuri ng pagsunod ay tumatakbo lamang sa Chat models: walang napili.",
         "removeConfirm": "Alisin ang {{count}} napiling model? Mawawala ang mga ito sa mga router na gumagamit sa kanila.",
-        "add": "Magdagdag",
-        "addDone": "Idinagdag: {{added}}, nilaktawan: {{skipped}}.",
-        "addFailed": "Nabigo ang pagdagdag ng mga modelo.",
-        "formOnly": "Ang mga modelong hindi nasa katalogo ay idinadagdag mula sa form"
+        "testMarked": "Na-disable ng test: {{count}}.",
+        "testEndpoint": "Lahat ng model ng {{connection}} ay sumasagot ng 404: suriin ang endpoint ng koneksyon."
       },
       "remove": {
         "inUseOne": "Ginagamit dito ang model na \"{{id}}\". Alisin din ito rito at burahin?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Nabigong i-save ang pangkat sa paggastos",
       "deleteFailed": "Nabigong tanggalin ang pangkat sa paggastos"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Mga na-verify na modelo lang ang nakalista sa catalog: may sumagot na totoong tawag, nakumpirma ang uri ng modelo at nasuri ang mga presyo sa opisyal na listahan ng presyo ng provider. Huling na-verify: {{date}}.",
+    "noVerified": "Wala pang na-verify na modelo ang catalog para sa {{provider}}, kaya wala itong iminumungkahi. Magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "propose": "Magmungkahi ng modelo",
+    "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   }
 }

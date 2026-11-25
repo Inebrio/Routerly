@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "Connection",
+          "routing": "Routing",
+          "recipients": "Recipients"
         },
         "sections": {
           "channelSettings": "Channel settings",
@@ -1344,7 +1344,9 @@
       "checking": "Checking…",
       "add": "Add",
       "removeConfirm": "Remove repository \"{{url}}\"?",
-      "channelDefault": "Repository default"
+      "channelDefault": "Repository default",
+      "verifiedOf": "{{verified}} of {{total}} models verified. Last verified: {{date}}.",
+      "verifiedNone": "0 of {{total}} models verified: no model is proposed."
     },
     "about": {
       "headings": {
@@ -2081,11 +2083,11 @@
     },
     "rewrite": {
       "title": "Response rewrite",
-      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "description": "Rewrites the final text answer with a model you choose, to attenuate statistical watermarks. Off by default. It never proves a watermark is gone.",
       "noPermission": "You don't have permission to view the response rewrite.",
       "model": "Rewrite model",
       "noModel": "Choose a model",
-      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "modelHint": "Use a model that adds no watermark, such as a local one. The first is tried first; the others replace it if it fails.",
       "privacy": "Privacy: the answer text (already cleaned by the PII rules) goes to the rewrite model. With a remote model, it leaves your infrastructure. Check the provider terms of use and your transparency duties (EU AI Act) before publishing rewritten text.",
       "intensity": "Intensity",
       "intensities": {
@@ -2100,8 +2102,8 @@
       "maxCostHint": "Empty: no cap. A rewrite that could cost more is skipped.",
       "streamMaxChars": "Streaming: characters held before the rewrite",
       "streamTimeout": "Streaming: time allowed to collect the answer (ms)",
-      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
-      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "streamHint": "With streaming, the answer is held until rewritten. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON, images, audio, code, quotations, native passthrough.",
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved",
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Refresh the provider list",
-        "failed": "The provider model list is not available: {{reason}}. Presence at the provider is not verified.",
-        "unsupported": "This provider has no model list Routerly can read: presence at the provider cannot be verified.",
-        "syncSkipped": "The provider list could not be read ({{reason}}): nothing was changed."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Model Preset",
         "customModelOption": "— custom model name —",
         "customModelPlaceholder": "e.g. my-fine-tuned-model",
-        "upstreamLoading": "Loading the models of this connection…",
-        "upstreamSelectPlaceholder": "Choose a model of the connection",
-        "upstreamRegistered": "already registered",
-        "upstreamEmpty": "The upstream lists no models: type the model name.",
-        "upstreamError": "Could not list the models of this connection: {{message}}",
-        "upstreamRetry": "Retry",
         "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "requests that need it skip this model",
         "items": {
           "tools": {
-            "label": "Tool calling"
+            "label": "Tool calling",
+            "hint": "Function and tool calls"
           },
           "thinking": {
-            "label": "Thinking"
+            "label": "Thinking",
+            "hint": "Extended reasoning output"
           },
           "vision": {
-            "label": "Vision"
+            "label": "Vision",
+            "hint": "Image inputs"
           },
           "json": {
-            "label": "JSON output"
+            "label": "JSON output",
+            "hint": "Structured JSON responses"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vector embeddings instead of chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token streaming"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Audio inputs and outputs"
           },
           "reasoningEffort": {
-            "label": "Reasoning effort"
+            "label": "Reasoning effort",
+            "hint": "Accepts the reasoning effort setting"
           },
           "verbosity": {
-            "label": "Verbosity"
+            "label": "Verbosity",
+            "hint": "Accepts the verbosity setting"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "All providers",
         "allConnections": "All connections",
         "searchPlaceholder": "Filter models…",
-        "allStatuses": "All statuses"
+        "allStatuses": "All statuses",
+        "allCapabilities": "All capabilities",
+        "undeclaredCapabilities": "Undeclared capabilities"
       },
       "discover": "Discover",
       "addModel": "Add Model",
@@ -2688,7 +2683,7 @@
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
         "usedBy": "Used by: {{routers}}",
-        "offered": "Offered, not added"
+        "byTest": "detected by a test"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Responses API only"
       },
       "unusable": "Not usable by routers: {{kind}}",
-      "unusableBadge": "Not usable",
-      "offeredNote": "In the catalog",
-      "notInCatalog": "Not in the catalog: the price must be entered",
-      "addFromForm": "Add from the form",
       "columns": {
         "kind": "Type",
         "lastTest": "Last test",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Conformance check finished: {{ok}} done, {{failed}} failed.",
         "verifyNone": "The conformance check runs only on chat models: none is selected.",
         "removeConfirm": "Remove the {{count}} selected models? Routers that use them lose them.",
-        "add": "Add",
-        "addDone": "Added {{added}}, skipped {{skipped}}.",
-        "addFailed": "Adding the models failed",
-        "formOnly": "models not in the catalog are added from the form"
+        "testMarked": "Disabled by the test: {{count}}.",
+        "testEndpoint": "Every model of {{connection}} answers 404: check the connection's endpoint."
       },
       "remove": {
         "inUseOne": "The model \"{{id}}\" is used here. Remove it from these too and delete it?",
@@ -4176,5 +4165,12 @@
       "saveFailed": "Failed to save the spend group",
       "deleteFailed": "Failed to delete the spend group"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "The catalog lists only verified models: a real call answered, the model type was confirmed and prices were checked on the provider's official price list. Last verified: {{date}}.",
+    "noVerified": "The catalog has no verified models for {{provider}} yet, so it proposes none. Add models from the list the provider itself offers.",
+    "noneVerified": "This catalog has no verified models: no model is proposed. Models can still be added from the list the provider itself offers.",
+    "propose": "Propose a model",
+    "syncNotVerified": "{{count}} catalog models are not verified and were not proposed."
   }
 }

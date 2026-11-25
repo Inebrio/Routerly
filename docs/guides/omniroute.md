@@ -30,13 +30,9 @@ Models created on this connection get the `omniroute/` ID prefix (for example `o
 
 ## Add models
 
-List what OmniRoute offers, then register the models you want to route to. Routerly sends the part after the `omniroute/` prefix to OmniRoute, so `omniroute/auto` calls the OmniRoute alias `auto`:
+Register the models you want to route to; you type the id yourself (Routerly does not read OmniRoute's model list). Routerly sends the part after the `omniroute/` prefix to OmniRoute, so `omniroute/auto` calls the OmniRoute alias `auto`:
 
-```bash
-routerly connections models omniroute
-```
-
-In the dashboard, **Models › Add**, provider **OmniRoute**, **Preconfigured**, your connection: the **Model** field is a searchable list of the same models.
+In the dashboard, **Models › Add**, provider **OmniRoute**, **Preconfigured**, your connection: type the id in the **Model** field.
 
 ```bash
 routerly model add --id omniroute/auto --provider omniroute --connection omniroute \
@@ -47,7 +43,7 @@ OmniRoute aliases are virtual models without a price. Set `--input-price` and `-
 
 ## Model ids
 
-`routerly connections models` (and the model form) read the list from OmniRoute's `/v1/models`, which can hold several hundred ids. Use ids OmniRoute resolves unambiguously: an alias such as `auto` or `auto/best-coding`, or a provider-prefixed id such as `ds/deepseek-v4-flash`. A bare upstream id that several OmniRoute providers serve (for example `deepseek-chat`) is rejected by OmniRoute with a 400 `Ambiguous model` error.
+OmniRoute's `/v1/models` can hold several hundred ids; list it yourself with the `curl` above. Use ids OmniRoute resolves unambiguously: an alias such as `auto` or `auto/best-coding`, or a provider-prefixed id such as `ds/deepseek-v4-flash`. A bare upstream id that several OmniRoute providers serve (for example `deepseek-chat`) is rejected by OmniRoute with a 400 `Ambiguous model` error.
 
 A router chooses among its own target models; the `model` field of the client request does not select one.
 

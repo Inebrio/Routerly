@@ -322,8 +322,10 @@ export interface Model {
   source?: 'catalog';
   /** Catalog-added and not yet acted on by an operator. */
   isNew?: boolean;
-  /** Set by sync: dropped or deprecated in the catalog, not offered by the provider, or of a kind no router can use. */
+  /** Dropped or deprecated in the catalog (sync), or proven missing / of a kind no router can use (sync or a test: see `unavailableBy`). */
   unavailable?: 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
+  /** Absent = the catalog sync set `unavailable`; 'test' = a model test proved it. */
+  unavailableBy?: 'test';
   /** Connection no longer exists: cannot route, can only be removed. */
   orphan?: true;
 }
@@ -342,6 +344,8 @@ export interface CatalogEntry {
   local?: boolean;
   embedding?: boolean;
   decision?: boolean;
+  /** Verification record of the catalog entry (ROUT-870). */
+  verified?: { at: string; how: string[] };
   isConfigured: boolean;
 }
 
@@ -350,12 +354,12 @@ export interface LimitStatus { metric: LimitMetric; window: string; value: numbe
 export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 /** Catalog of one connection's provider; `present` = already on THAT connection. 422 `connection_without_catalog` when the provider has none. */
-export type ConnectionCatalogEntry = Omit<CatalogEntry, 'isConfigured'> & { present: boolean; /** Does the provider serve it; null = its list cannot be read. */ offered?: boolean | null };
+export type ConnectionCatalogEntry = Omit<CatalogEntry, 'isConfigured'> & { present: boolean };
 export const getConnectionCatalog = (connectionId: string) =>
   request<ConnectionCatalogEntry[]>(`/connections/${encodeURIComponent(connectionId)}/catalog`);
 /** Imports catalog models (upstream ids) into a connection. Partial: what cannot be imported comes back in `skipped`. */
 export const importCatalogModels = (connectionId: string, models: string[], enabled = true) =>
-  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' | 'not_offered' }[] }>(
+  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'not_verified' | 'already_present' | 'id_taken' }[] }>(
     `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled }) });
 
 export type ProviderCatalog = Record<string, {
@@ -369,6 +373,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
+    verified?: { at: string; how: string[] };
     capabilities?: { embedding?: boolean; decision?: boolean };
   }>;
 }>;
@@ -384,6 +389,10 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Non-deprecated models of the repository, how many are verified and when the latest was (set by the service). */
+  totalModels?: number;
+  verifiedModels?: number;
+  verifiedAt?: string | null;
 }
 export const getCatalogStatus = () => request<RepoStatus[]>('/catalog/status');
 export const createModel = (data: {
@@ -430,14 +439,13 @@ export const runModelConformance = (id: string): Promise<ConformanceResult> =>
 const failedTest = (e: unknown): ModelTestResult => ({ ok: false, latencyMs: 0, code: 'upstream_error', detail: e instanceof Error ? e.message : String(e), error: e instanceof Error ? e.message : String(e) });
 export const testModel = (id: string): Promise<ModelTestResult> =>
   request<ModelTestResult>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' }).catch(failedTest);
+/** What a bulk test returns: one result per id, the ids a test disabled (404 naming the model, or a kind no router can use), and connections whose every model answered 404 (wrong endpoint: nothing was disabled). */
+export interface TestModelsOutcome { results: (ModelTestResult & { id: string })[]; marked: string[]; endpointSuspect: string[] }
 /** Tests several models (max 200), one result per id. */
-export const testModels = (ids: string[]): Promise<(ModelTestResult & { id: string })[]> =>
-  request<{ results: (ModelTestResult & { id: string })[] }>('/models/test', { method: 'POST', body: JSON.stringify({ ids }) })
-    .then(r => r.results).catch(e => ids.map(id => ({ id, ...failedTest(e) })));
-/** Tests models the provider offers that are not added yet (nothing is stored). */
-export const testConnectionModels = (connectionId: string, upstreamIds: string[]): Promise<(ModelTestResult & { upstreamId: string })[]> =>
-  request<{ results: (ModelTestResult & { upstreamId: string })[] }>(`/connections/${encodeURIComponent(connectionId)}/models/test`, { method: 'POST', body: JSON.stringify({ upstreamIds }) })
-    .then(r => r.results).catch(e => upstreamIds.map(upstreamId => ({ upstreamId, ...failedTest(e) })));
+export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
+  request<TestModelsOutcome>('/models/test', { method: 'POST', body: JSON.stringify({ ids }) })
+    .then(r => ({ results: r.results, marked: r.marked ?? [], endpointSuspect: r.endpointSuspect ?? [] }))
+    .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
   type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference';
@@ -1279,9 +1287,6 @@ export const getConnectionQuota = (id: string) =>
   request<{ windows: QuotaWindowStatus[] }>(`/connections/${encodeURIComponent(id)}/quota`);
 export const getConnections = () => request<Connection[]>('/connections');
 /** Models the provider says it serves (cached 10 min; `refresh` reads again). `kind`: what the model is for; `inCatalog`: the catalog can price it; `instanceId`: the model already added. */
-export interface UpstreamModelRow { id: string; ownedBy?: string; kind: ModelKind; inCatalog: boolean; configured: boolean; instanceId?: string }
-export const getConnectionModels = (id: string, refresh = false) =>
-  request<{ models: UpstreamModelRow[]; source: 'upstream' }>(`/connections/${encodeURIComponent(id)}/models${refresh ? '?refresh=1' : ''}`);
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;

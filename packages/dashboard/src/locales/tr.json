@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "bağlantı",
-          "routing": "yönlendirme",
-          "recipients": "alıcılar"
+          "connection": "Bağlantı",
+          "routing": "Yönlendirme",
+          "recipients": "Alıcılar"
         },
         "sections": {
           "channelSettings": "Kanal ayarları",
@@ -1344,7 +1344,9 @@
       "checking": "Denetleniyor…",
       "add": "Ekle",
       "removeConfirm": "\"{{url}}\" deposunu kaldır?",
-      "channelDefault": "Deponun varsayılanı"
+      "channelDefault": "Deponun varsayılanı",
+      "verifiedOf": "{{total}} modelden {{verified}} tanesi doğrulandı. Son doğrulama: {{date}}.",
+      "verifiedNone": "{{total}} modelden 0 tanesi doğrulandı: hiçbir model önerilmiyor."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Sağlayıcı listesini yenile",
-        "failed": "Sağlayıcı model listesi kullanılamıyor: {{reason}}. Sağlayıcıdaki varlık doğrulanamadı.",
-        "unsupported": "Bu sağlayıcının Routerly tarafından okunabilecek bir model listesi yok: sağlayıcıdaki varlık doğrulanamaz.",
-        "syncSkipped": "Sağlayıcı listesi okunamadı ({{reason}}): hiçbir şey değiştirilmedi."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Model Ön Ayarı",
         "customModelOption": "— özel model adı —",
         "customModelPlaceholder": "örn. my-fine-tuned-model",
-        "upstreamLoading": "Bu bağlantının modelleri yükleniyor…",
-        "upstreamSelectPlaceholder": "Bağlantının bir modelini seçin",
-        "upstreamRegistered": "zaten kayıtlı",
-        "upstreamEmpty": "Upstream model listesi boş: model adını yazın.",
-        "upstreamError": "Bu bağlantının modelleri listelenemedi: {{message}}",
-        "upstreamRetry": "Tekrar dene",
         "upstreamPriceNote": "Yayınlanmış fiyatı olmayan modeller (takma adlar gibi) fiyat 0 ile kaydedilebilir: maliyetleri daha sonra takip edilmez."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "bunu gerektiren istekler bu modeli atlar",
         "items": {
           "tools": {
-            "label": "Araç çağırma"
+            "label": "Araç çağırma",
+            "hint": "Fonksiyon ve araç çağrıları"
           },
           "thinking": {
-            "label": "Düşünme"
+            "label": "Düşünme",
+            "hint": "Genişletilmiş akıl yürütme çıktısı"
           },
           "vision": {
-            "label": "Görü"
+            "label": "Görü",
+            "hint": "Görsel girdileri"
           },
           "json": {
-            "label": "JSON çıktısı"
+            "label": "JSON çıktısı",
+            "hint": "Yapılandırılmış JSON yanıtları"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Sohbet yerine vektör embedding'leri"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token akışı"
           },
           "audio": {
-            "label": "Ses"
+            "label": "Ses",
+            "hint": "Ses girdileri ve çıktıları"
           },
           "reasoningEffort": {
-            "label": "Akıl yürütme eforu"
+            "label": "Akıl yürütme eforu",
+            "hint": "Akıl yürütme eforu ayarını kabul eder"
           },
           "verbosity": {
-            "label": "Ayrıntı düzeyi"
+            "label": "Ayrıntı düzeyi",
+            "hint": "Ayrıntı düzeyi ayarını kabul eder"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Tüm sağlayıcılar",
         "allConnections": "Tüm bağlantılar",
         "searchPlaceholder": "Modelleri filtrele…",
-        "allStatuses": "Tüm durumlar"
+        "allStatuses": "Tüm durumlar",
+        "allCapabilities": "Tüm yetenekler",
+        "undeclaredCapabilities": "Bildirilmemiş yetenekler"
       },
       "discover": "Keşfet",
       "addModel": "Model Ekle",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Sunuldu, eklenmedi",
-        "usedBy": "Kullananlar: {{routers}}"
+        "usedBy": "Kullananlar: {{routers}}",
+        "byTest": "testle tespit edildi"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Yalnızca Responses API"
       },
       "unusable": "Yönlendiriciler tarafından kullanılamaz: {{kind}}",
-      "unusableBadge": "Kullanılamaz",
-      "offeredNote": "Katalogda",
-      "notInCatalog": "Katalogda yok: fiyat girilmeli",
-      "addFromForm": "Formdan ekle",
       "columns": {
         "kind": "Tür",
         "lastTest": "Son test",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Uygunluk denetimi tamamlandı: {{ok}} başarılı, {{failed}} başarısız.",
         "verifyNone": "Uygunluk denetimi yalnızca Chat modellerinde çalışır: hiçbir model seçilmedi.",
         "removeConfirm": "Seçili {{count}} model kaldırılsın mı? Kullanan yönlendiriciler bunları kaybeder.",
-        "add": "Ekle",
-        "addDone": "Eklendi: {{added}}, atlandı: {{skipped}}.",
-        "addFailed": "Modellerin eklenmesi başarısız oldu",
-        "formOnly": "Katalogda olmayan modeller form aracılığıyla eklenir"
+        "testMarked": "Test tarafından devre dışı bırakıldı: {{count}}.",
+        "testEndpoint": "{{connection}} bağlantısının tüm modelleri 404 döndürüyor: bağlantının endpoint'ini kontrol edin."
       },
       "remove": {
         "inUseOne": "\"{{id}}\" modeli burada kullanılıyor. Buradan da kaldırılıp silinsin mi?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Harcama grubu kaydedilemedi",
       "deleteFailed": "Harcama grubu silinemedi"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalog yalnızca doğrulanmış modelleri listeler: gerçek bir çağrı yanıtlandı, model türü doğrulandı ve fiyatlar sağlayıcının resmi fiyat listesinde kontrol edildi. Son doğrulama: {{date}}.",
+    "noVerified": "Katalogda henüz {{provider}} için doğrulanmış model yok, bu yüzden hiçbir model önermiyor. Modelleri sağlayıcının kendi sunduğu listeden ekleyin.",
+    "noneVerified": "Bu katalogda doğrulanmış model yok: hiçbir model önerilmiyor. Yine de modelleri sağlayıcının kendi sunduğu listeden ekleyebilirsiniz.",
+    "propose": "Model öner",
+    "syncNotVerified": "{{count}} katalog modeli doğrulanmadı ve önerilmedi."
   }
 }

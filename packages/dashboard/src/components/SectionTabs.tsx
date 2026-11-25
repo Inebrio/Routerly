@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useTabRowScroll } from '../hooks/useTabRowScroll';
 
 export interface SectionTab { to: string; label: string; end?: boolean; icon?: ReactNode; disabled?: boolean | undefined; hint?: string; active?: boolean }
 
@@ -12,9 +13,7 @@ export interface SectionTab { to: string; label: string; end?: boolean; icon?: R
  */
 export function SectionTabs({ tabs, label }: { tabs: SectionTab[]; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { pathname } = useLocation();
-  // The scrollbar is hidden: bring the active tab into view when the row overflows.
-  useEffect(() => { ref.current?.querySelector('.section-tab.active')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }); }, [pathname]);
+  useTabRowScroll(ref, useLocation().pathname + tabs.map(t => t.active ? t.to : '').join());
   return (
     <div className="section-tabs" role="tablist" aria-label={label} ref={ref}>
       {tabs.map(tab => tab.disabled ? (

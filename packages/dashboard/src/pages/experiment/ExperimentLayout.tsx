@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, Outlet, NavLink, useLocation, useOutletContext } from 'react-router-dom';
+import { useNavigate, useParams, Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, Settings, Key, BarChart3 } from 'lucide-react';
+import { SectionTabs } from '../../components/SectionTabs';
 import { getExperiment, type MaskedExperiment } from '../../api';
 
 export function ExperimentLayout() {
@@ -48,8 +49,8 @@ export function ExperimentLayout() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingBottom: 24 }}>
+      <div className="page-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button className="btn-icon" onClick={() => navigate('/dashboard/experiments')} title={t('experiments.layout.backToExperiments')}>
             <ArrowLeft size={18} />
           </button>
@@ -63,55 +64,12 @@ export function ExperimentLayout() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)' }}>
-          {tabs.map(tab => {
-            /* v8 ignore next */
-            const isActive = currentTab === tab.id || (currentTab === id && tab.id === 'config');
-            if (tab.disabled) {
-              return (
-                <div
-                  key={tab.id}
-                  style={{
-                    padding: '0 4px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    fontSize: '0.9rem',
-                    fontWeight: 500,
-                    color: 'var(--text-muted)',
-                    cursor: 'not-allowed',
-                    borderBottom: '2px solid transparent',
-                  }}
-                  title={t('experiments.layout.disabledTabTitle')}
-                >
-                  {tab.icon} {tab.label}
-                </div>
-              );
-            }
-
-            return (
-              <NavLink
-                key={tab.id}
-                to={isNew ? '#' : `/dashboard/experiments/${id}/${tab.id}`}
-                style={{
-                  padding: '0 4px 12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: '0.9rem',
-                  fontWeight: 500,
-                  color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
-                  borderBottom: isActive ? '2px solid var(--primary)' : '2px solid transparent',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s',
-                  marginBottom: -1, // overlap the border
-                }}
-              >
-                {tab.icon} {tab.label}
-              </NavLink>
-            );
-          })}
-        </div>
+        <SectionTabs label={isNew ? t('experiments.layout.newExperiment') : experiment?.name || t('experiments.layout.loading')} tabs={tabs.map(tab => ({
+          to: isNew ? '#' : `/dashboard/experiments/${id}/${tab.id}`,
+          label: tab.label, icon: tab.icon, disabled: tab.disabled, hint: t('experiments.layout.disabledTabTitle'),
+          /* v8 ignore next */
+          active: currentTab === tab.id || (currentTab === id && tab.id === 'config'),
+        }))} />
       </div>
 
       <div className="page-body" style={{ paddingTop: 32 }}>

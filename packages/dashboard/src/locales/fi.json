@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "yhteys",
-          "routing": "reititys",
-          "recipients": "vastaanottajat"
+          "connection": "Yhteys",
+          "routing": "Reititys",
+          "recipients": "Vastaanottajat"
         },
         "sections": {
           "channelSettings": "Kanavan asetukset",
@@ -1344,7 +1344,9 @@
       "checking": "Tarkistetaan…",
       "add": "Lisää",
       "removeConfirm": "Poistetaanko repositorio \"{{url}}\"?",
-      "channelDefault": "Repositorion oletus"
+      "channelDefault": "Repositorion oletus",
+      "verifiedOf": "{{verified}} / {{total}} mallia vahvistettu. Viimeksi vahvistettu: {{date}}.",
+      "verifiedNone": "0 / {{total}} mallia vahvistettu: yhtään mallia ei ehdoteta."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Päivitä palveluntarjoajalista",
-        "failed": "Palveluntarjoajan mallilista ei ole saatavilla: {{reason}}. Läsnäoloa palveluntarjoajalla ei ole vahvistettu.",
-        "unsupported": "Tällä palveluntarjoajalla ei ole Routerlyn luettavaa mallilistaa: mallien läsnäoloa ei voi varmistaa.",
-        "syncSkipped": "Palveluntarjoajan lista ei ollut luettavissa ({{reason}}): mitään ei muutettu."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Malliesiasetus",
         "customModelOption": "— mukautettu mallin nimi —",
         "customModelPlaceholder": "esim. my-fine-tuned-model",
-        "upstreamLoading": "Ladataan tämän yhteyden malleja…",
-        "upstreamSelectPlaceholder": "Valitse yhteyden malli",
-        "upstreamRegistered": "jo rekisteröity",
-        "upstreamEmpty": "Ylävirta ei listaa malleja: kirjoita mallin nimi.",
-        "upstreamError": "Mallien listausta ei voitu suorittaa tästä yhteydestä: {{message}}",
-        "upstreamRetry": "Yritä uudelleen",
         "upstreamPriceNote": "Mallien, joilla ei ole julkista hintaa (kuten alias), voi rekisteröidä hinnaksi 0: sitä ei tällöin seurata kustannuksena."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "tätä vaativat pyynnöt ohittavat tämän mallin",
         "items": {
           "tools": {
-            "label": "Työkalukutsut"
+            "label": "Työkalukutsut",
+            "hint": "Funktio- ja työkalukutsut"
           },
           "thinking": {
-            "label": "Ajattelu"
+            "label": "Ajattelu",
+            "hint": "Laajennettu päättelyn tuloste"
           },
           "vision": {
-            "label": "Näkö"
+            "label": "Näkö",
+            "hint": "Kuvasyötteet"
           },
           "json": {
-            "label": "JSON-tuloste"
+            "label": "JSON-tuloste",
+            "hint": "Jäsennellyt JSON-vastaukset"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektoriupotukset keskustelun sijaan"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Tokenien suoratoisto"
           },
           "audio": {
-            "label": "Ääni"
+            "label": "Ääni",
+            "hint": "Äänisyötteet ja -tulosteet"
           },
           "reasoningEffort": {
-            "label": "Päättelyn vaativuus"
+            "label": "Päättelyn vaativuus",
+            "hint": "Hyväksyy päättelyn vaativuuden asetuksen"
           },
           "verbosity": {
-            "label": "Sanallisuus"
+            "label": "Sanallisuus",
+            "hint": "Hyväksyy sanallisuusasetuksen"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Kaikki palveluntarjoajat",
         "allConnections": "Kaikki yhteydet",
         "searchPlaceholder": "Suodata malleja…",
-        "allStatuses": "Kaikki tilat"
+        "allStatuses": "Kaikki tilat",
+        "allCapabilities": "Kaikki ominaisuudet",
+        "undeclaredCapabilities": "Ilmoittamattomat ominaisuudet"
       },
       "discover": "Selaa",
       "addModel": "Lisää malli",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Tarjolla, ei lisätty",
-        "usedBy": "Käyttävät: {{routers}}"
+        "usedBy": "Käyttävät: {{routers}}",
+        "byTest": "testin havaitsema"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Vain Responses API"
       },
       "unusable": "Ei käytettävissä reitittimille: {{kind}}",
-      "unusableBadge": "Ei käytettävissä",
-      "offeredNote": "Katalogissa",
-      "notInCatalog": "Ei katalogissa: hinta on syötettävä",
-      "addFromForm": "Lisää lomakkeesta",
       "columns": {
         "kind": "Tyyppi",
         "lastTest": "Viimeisin testi",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Vaatimustenmukaisuustarkistus valmis: {{ok}} onnistui, {{failed}} epäonnistui.",
         "verifyNone": "Vaatimustenmukaisuustarkistus ajetaan vain Chat-malleilla: ei yhtään valittu.",
         "removeConfirm": "Poistetaanko valitut {{count}} mallia? Reitittimet, jotka käyttävät niitä, menettävät ne.",
-        "add": "Lisää",
-        "addDone": "Lisätty {{added}}, ohitettu {{skipped}}.",
-        "addFailed": "Mallien lisääminen epäonnistui",
-        "formOnly": "Katalogin ulkopuoliset mallit lisätään lomakkeelta"
+        "testMarked": "Testi poisti käytöstä: {{count}}.",
+        "testEndpoint": "Kaikki yhteyden {{connection}} mallit vastaavat 404: tarkista yhteyden endpoint."
       },
       "remove": {
         "inUseOne": "Mallia \"{{id}}\" käytetään täällä. Poistetaanko se myös täältä ja poistetaan malli?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Kulutusryhmän tallennus epäonnistui",
       "deleteFailed": "Kulutusryhmän poistaminen epäonnistui"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Luettelossa on vain vahvistettuja malleja: todellinen kutsu sai vastauksen, mallin tyyppi vahvistettiin ja hinnat tarkistettiin palveluntarjoajan virallisesta hinnastosta. Viimeksi vahvistettu: {{date}}.",
+    "noVerified": "Luettelossa ei vielä ole vahvistettuja malleja palveluntarjoajalle {{provider}}, joten se ei ehdota yhtään. Lisää mallit palveluntarjoajan itse tarjoamasta luettelosta.",
+    "noneVerified": "Tässä luettelossa ei ole vahvistettuja malleja: yhtään mallia ei ehdoteta. Malleja voi silti lisätä palveluntarjoajan itse tarjoamasta luettelosta.",
+    "propose": "Ehdota mallia",
+    "syncNotVerified": "{{count}} luettelon mallia ei ole vahvistettu, eikä niitä ehdotettu."
   }
 }

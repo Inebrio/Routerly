@@ -1871,7 +1871,7 @@ Examples:
 // ─── rewrite (ROUT-562) ──────────────────────────────────────────────────────
 
 interface RewriteSetOpts {
-  enable?: boolean; disable?: boolean; model?: string; intensity?: string; timeout?: string; maxInput?: string; maxOutput?: string;
+  enable?: boolean; disable?: boolean; model?: string; fallbackModels?: string; intensity?: string; timeout?: string; maxInput?: string; maxOutput?: string;
   maxCost?: string; streamMaxChars?: string; streamTimeout?: string; json?: boolean;
 }
 
@@ -1890,6 +1890,11 @@ function applyRewriteOptions(stored: RewriteConfig | undefined, opts: RewriteSet
   if (opts.enable) cfg.enabled = true;
   if (opts.disable) cfg.enabled = false;
   if (opts.model !== undefined) cfg.modelId = opts.model;
+  if (opts.fallbackModels !== undefined) {
+    const ids = opts.fallbackModels.split(',').map(x => x.trim()).filter(Boolean);
+    if (ids.length) cfg.fallbackModelIds = ids; else delete cfg.fallbackModelIds;
+    if (new Set(ids).size !== ids.length || (cfg.modelId && ids.includes(cfg.modelId))) cliFail('Error: --fallback-models must not repeat a model or the main model.');
+  }
   if (opts.intensity !== undefined) {
     if (!(REWRITE_INTENSITIES as readonly string[]).includes(opts.intensity)) cliFail(`Error: --intensity must be one of: ${REWRITE_INTENSITIES.join(', ')}.`);
     cfg.intensity = opts.intensity as RewriteIntensity;
@@ -1914,6 +1919,7 @@ function printRewrite(cfg: RewriteConfig | undefined): void {
   console.log(`  ${label('State:')}${cfg.enabled ? chalk.green('on') : chalk.yellow('off')}`);
   console.log(`  ${label('Backend:')}${cfg.backend ?? d.backend}`);
   console.log(`  ${label('Model:')}${cfg.modelId ?? chalk.gray('(none)')}`);
+  console.log(`  ${label('Fallback models:')}${cfg.fallbackModelIds?.length ? cfg.fallbackModelIds.join(' > ') : chalk.gray('(none)')}`);
   console.log(`  ${label('Intensity:')}${cfg.intensity ?? d.intensity}`);
   console.log(`  ${label('Timeout:')}${cfg.timeoutMs ?? d.timeoutMs} ms`);
   console.log(`  ${label('Max input:')}${cfg.maxInputChars ?? d.maxInputChars} chars`);
@@ -1957,6 +1963,7 @@ Examples:
     .option('--enable', 'Turn the rewrite on (needs --model)')
     .option('--disable', 'Turn the rewrite off, the configuration is kept')
     .option('--model <id>', 'Chat model that rewrites: a local/Ollama or OpenAI-compatible model whose serving adds no watermark')
+    .option('--fallback-models <ids>', 'Comma-separated reserve models, tried in order when the main one fails (empty string clears)')
     .option('--intensity <level>', `How far the text may move: ${REWRITE_INTENSITIES.join(', ')} (default light)`)
     .option('--timeout <ms>', 'Time allowed to the model call (default 30000)')
     .option('--max-input <chars>', 'Longer answers are not rewritten (default 20000)')

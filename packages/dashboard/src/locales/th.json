@@ -1344,7 +1344,9 @@
       "checking": "กำลังตรวจสอบ…",
       "add": "เพิ่ม",
       "removeConfirm": "ลบที่เก็บ \"{{url}}\"?",
-      "channelDefault": "ค่าเริ่มต้นของที่เก็บ"
+      "channelDefault": "ค่าเริ่มต้นของที่เก็บ",
+      "verifiedOf": "ตรวจสอบแล้ว {{verified}} จาก {{total}} โมเดล ตรวจสอบล่าสุด: {{date}}",
+      "verifiedNone": "ตรวจสอบแล้ว 0 จาก {{total}} โมเดล: ไม่มีการเสนอโมเดลใด ๆ"
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "รีเฟรชรายการผู้ให้บริการ",
-        "failed": "รายการโมเดลของผู้ให้บริการไม่พร้อมใช้งาน: {{reason}}. ไม่สามารถยืนยันการมีอยู่ที่ผู้ให้บริการได้.",
-        "unsupported": "ผู้ให้บริการนี้ไม่มีรายการโมเดลที่ Routerly อ่านได้: ไม่สามารถยืนยันการมีอยู่ที่ผู้ให้บริการได้.",
-        "syncSkipped": "ไม่สามารถอ่านรายการผู้ให้บริการได้ ({{reason}}): ไม่มีการเปลี่ยนแปลงใดๆ."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "โปรไฟล์รุ่น",
         "customModelOption": "- ชื่อรุ่นที่กำหนดเอง -",
         "customModelPlaceholder": "เช่น my-fine-tuned-model",
-        "upstreamLoading": "กำลังโหลดโมเดลของการเชื่อมต่อนี้…",
-        "upstreamSelectPlaceholder": "เลือกโมเดลของการเชื่อมต่อนี้",
-        "upstreamRegistered": "ลงทะเบียนแล้ว",
-        "upstreamEmpty": "แหล่งข้อมูลไม่มีโมเดล: กรุณาพิมพ์ชื่อโมเดล",
-        "upstreamError": "ไม่สามารถแสดงรายการโมเดลของการเชื่อมต่อนี้ได้: {{message}}",
-        "upstreamRetry": "ลองใหม่",
         "upstreamPriceNote": "โมเดลที่ไม่มีราคาที่เผยแพร่ (เช่น อาลิอาส) สามารถลงทะเบียนด้วยราคา 0 ได้: ต้นทุนจะไม่ถูกติดตาม"
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "คำขอที่ต้องใช้สิ่งนี้จะข้ามโมเดลนี้",
         "items": {
           "tools": {
-            "label": "การเรียกใช้เครื่องมือ"
+            "label": "การเรียกใช้เครื่องมือ",
+            "hint": "การเรียกฟังก์ชันและเครื่องมือ"
           },
           "thinking": {
-            "label": "การคิด"
+            "label": "การคิด",
+            "hint": "ผลลัพธ์การให้เหตุผลแบบขยาย"
           },
           "vision": {
-            "label": "การมองเห็น"
+            "label": "การมองเห็น",
+            "hint": "อินพุตรูปภาพ"
           },
           "json": {
-            "label": "เอาต์พุต JSON"
+            "label": "เอาต์พุต JSON",
+            "hint": "การตอบกลับ JSON แบบมีโครงสร้าง"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "เวกเตอร์ embedding แทนการแชต"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "การสตรีมโทเค็น"
           },
           "audio": {
-            "label": "เสียง"
+            "label": "เสียง",
+            "hint": "อินพุตและเอาต์พุตเสียง"
           },
           "reasoningEffort": {
-            "label": "ระดับการให้เหตุผล"
+            "label": "ระดับการให้เหตุผล",
+            "hint": "รองรับการตั้งค่าระดับการให้เหตุผล"
           },
           "verbosity": {
-            "label": "ความละเอียดของคำตอบ"
+            "label": "ความละเอียดของคำตอบ",
+            "hint": "รองรับการตั้งค่าความละเอียดของคำตอบ"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "ผู้ให้บริการทั้งหมด",
         "allConnections": "การเชื่อมต่อทั้งหมด",
         "searchPlaceholder": "ตัวกรองรุ่น…",
-        "allStatuses": "สถานะทั้งหมด"
+        "allStatuses": "สถานะทั้งหมด",
+        "allCapabilities": "ความสามารถทั้งหมด",
+        "undeclaredCapabilities": "ความสามารถที่ไม่ได้ประกาศ"
       },
       "discover": "ค้นหา",
       "addModel": "เพิ่มรุ่น",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "มีในผู้ให้บริการ แต่ยังไม่ได้เพิ่ม",
-        "usedBy": "ใช้งานโดย: {{routers}}"
+        "usedBy": "ใช้งานโดย: {{routers}}",
+        "byTest": "ตรวจพบจากการทดสอบ"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "เฉพาะ Responses API"
       },
       "unusable": "ไม่สามารถใช้กับเราเตอร์ได้: {{kind}}",
-      "unusableBadge": "ไม่สามารถใช้ได้",
-      "offeredNote": "อยู่ในแคตาล็อก",
-      "notInCatalog": "ไม่อยู่ในแคตาล็อก: ต้องใส่ราคา",
-      "addFromForm": "เพิ่มจากแบบฟอร์ม",
       "columns": {
         "kind": "ประเภท",
         "lastTest": "ทดสอบล่าสุด",
@@ -2767,10 +2758,8 @@
         "verifyDone": "การตรวจสอบความสอดคล้องเสร็จสิ้น: {{ok}} ผ่าน, {{failed}} ล้มเหลว.",
         "verifyNone": "การตรวจสอบความสอดคล้องทำงานเฉพาะกับโมเดล Chat: ไม่มีโมเดลที่ถูกเลือก.",
         "removeConfirm": "ลบ {{count}} โมเดลที่เลือกหรือไม่? เราเตอร์ที่ใช้งานจะสูญเสียโมเดลเหล่านี้.",
-        "add": "เพิ่ม",
-        "addDone": "เพิ่มแล้ว {{added}}, ข้าม {{skipped}}.",
-        "addFailed": "การเพิ่มโมเดลล้มเหลว",
-        "formOnly": "โมเดลที่ไม่อยู่ในแคตาล็อกจะถูกเพิ่มผ่านแบบฟอร์ม"
+        "testMarked": "ปิดใช้งานโดยการทดสอบ: {{count}}",
+        "testEndpoint": "ทุกโมเดลของ {{connection}} ตอบ 404: ตรวจสอบ endpoint ของการเชื่อมต่อ"
       },
       "remove": {
         "inUseOne": "โมเดล \"{{id}}\" ถูกใช้งานที่นี่ ต้องการนำออกจากที่นี่ด้วยและลบหรือไม่?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "บันทึกกลุ่มการใช้จ่ายไม่สำเร็จ",
       "deleteFailed": "ลบกลุ่มการใช้จ่ายไม่สำเร็จ"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "แคตตาล็อกแสดงเฉพาะโมเดลที่ผ่านการตรวจสอบแล้ว: การเรียกใช้จริงได้รับการตอบกลับ ยืนยันประเภทโมเดลแล้ว และตรวจสอบราคากับรายการราคาอย่างเป็นทางการของผู้ให้บริการแล้ว ตรวจสอบล่าสุด: {{date}}",
+    "noVerified": "แคตตาล็อกยังไม่มีโมเดลที่ผ่านการตรวจสอบสำหรับ {{provider}} จึงไม่เสนอโมเดลใด เพิ่มโมเดลจากรายการที่ผู้ให้บริการเสนอเอง",
+    "noneVerified": "แคตตาล็อกนี้ไม่มีโมเดลที่ผ่านการตรวจสอบ: ไม่มีการเสนอโมเดลใด ๆ แต่ยังเพิ่มโมเดลจากรายการที่ผู้ให้บริการเสนอเองได้",
+    "propose": "เสนอโมเดล",
+    "syncNotVerified": "โมเดลในแคตตาล็อก {{count}} รายการยังไม่ผ่านการตรวจสอบและไม่ได้ถูกเสนอ"
   }
 }

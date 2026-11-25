@@ -1344,7 +1344,9 @@
       "checking": "जांच हो रही है...",
       "add": "जोड़ें",
       "removeConfirm": "भंडार \"{{url}}\" हटाएं?",
-      "channelDefault": "रिपॉज़िटरी डिफ़ॉल्ट"
+      "channelDefault": "रिपॉज़िटरी डिफ़ॉल्ट",
+      "verifiedOf": "{{total}} में से {{verified}} मॉडल सत्यापित हैं। अंतिम सत्यापन: {{date}}।",
+      "verifiedNone": "{{total}} में से 0 मॉडल सत्यापित हैं: कोई मॉडल प्रस्तावित नहीं किया जाता।"
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "प्रोवाइडर सूची ताज़ा करें",
-        "failed": "प्रोवाइडर मॉडल सूची उपलब्ध नहीं है: {{reason}}. प्रोवाइडर पर मौजूदगी सत्यापित नहीं हुई है।",
-        "unsupported": "इस प्रोवाइडर के पास कोई मॉडल सूची नहीं है जिसे Routerly पढ़ सके: प्रोवाइडर पर मौजूदगी सत्यापित नहीं की जा सकती।",
-        "syncSkipped": "प्रोवाइडर सूची पढ़ी नहीं जा सकी ({{reason}}): कुछ भी नहीं बदला गया।"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "मॉडल प्रीसेट",
         "customModelOption": "— कस्टम मॉडल नाम —",
         "customModelPlaceholder": "जैसे my-fine-tuned-model",
-        "upstreamLoading": "इस कनेक्शन के मॉडल लोड हो रहे हैं…",
-        "upstreamSelectPlaceholder": "कनेक्शन का एक मॉडल चुनें",
-        "upstreamRegistered": "पहले से पंजीकृत",
-        "upstreamEmpty": "अपस्ट्रीम कोई मॉडल सूचीबद्ध नहीं करता: मॉडल का नाम टाइप करें।",
-        "upstreamError": "इस कनेक्शन के मॉडल सूचीबद्ध नहीं कर सके: {{message}}",
-        "upstreamRetry": "पुनः प्रयास करें",
         "upstreamPriceNote": "जिन मॉडलों की प्रकाशित कीमत नहीं है (जैसे उपनाम), उन्हें कीमत 0 के साथ पंजीकृत किया जा सकता है: तब उनकी लागत ट्रैक नहीं की जाती।"
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "जिन अनुरोधों को इसकी ज़रूरत है वे इस मॉडल को छोड़ देते हैं",
         "items": {
           "tools": {
-            "label": "टूल कॉलिंग"
+            "label": "टूल कॉलिंग",
+            "hint": "फ़ंक्शन और टूल कॉल"
           },
           "thinking": {
-            "label": "थिंकिंग"
+            "label": "थिंकिंग",
+            "hint": "विस्तृत तर्क आउटपुट"
           },
           "vision": {
-            "label": "विज़न"
+            "label": "विज़न",
+            "hint": "इमेज इनपुट"
           },
           "json": {
-            "label": "JSON आउटपुट"
+            "label": "JSON आउटपुट",
+            "hint": "संरचित JSON उत्तर"
           },
           "embedding": {
-            "label": "एम्बेडिंग"
+            "label": "एम्बेडिंग",
+            "hint": "चैट की जगह वेक्टर एम्बेडिंग"
           },
           "streaming": {
-            "label": "स्ट्रीमिंग"
+            "label": "स्ट्रीमिंग",
+            "hint": "टोकन स्ट्रीमिंग"
           },
           "audio": {
-            "label": "ऑडियो"
+            "label": "ऑडियो",
+            "hint": "ऑडियो इनपुट और आउटपुट"
           },
           "reasoningEffort": {
-            "label": "तर्क प्रयास"
+            "label": "तर्क प्रयास",
+            "hint": "तर्क प्रयास सेटिंग स्वीकार करता है"
           },
           "verbosity": {
-            "label": "विस्तार स्तर"
+            "label": "विस्तार स्तर",
+            "hint": "विस्तार स्तर सेटिंग स्वीकार करता है"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "सभी प्रदाता",
         "allConnections": "सभी कनेक्शन",
         "searchPlaceholder": "मॉडल फ़िल्टर करें...",
-        "allStatuses": "सभी स्थिति"
+        "allStatuses": "सभी स्थिति",
+        "allCapabilities": "सभी क्षमताएँ",
+        "undeclaredCapabilities": "अघोषित क्षमताएँ"
       },
       "discover": "खोजें",
       "addModel": "मॉडल जोड़ें",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "प्रस्तावित, जोड़ा नहीं गया",
-        "usedBy": "द्वारा उपयोग किया गया: {{routers}}"
+        "usedBy": "द्वारा उपयोग किया गया: {{routers}}",
+        "byTest": "परीक्षण में पाया गया"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "केवल Responses API"
       },
       "unusable": "राउटरों द्वारा उपयोग योग्य नहीं: {{kind}}",
-      "unusableBadge": "उपयोग योग्य नहीं",
-      "offeredNote": "कैटलॉग में",
-      "notInCatalog": "कैटलॉग में नहीं: कीमत दर्ज करनी होगी",
-      "addFromForm": "फॉर्म से जोड़ें",
       "columns": {
         "kind": "प्रकार",
         "lastTest": "पिछला परीक्षण",
@@ -2767,10 +2758,8 @@
         "verifyDone": "अनुपालन जाँच समाप्त: {{ok}} सफल, {{failed}} असफल।",
         "verifyNone": "अनुपालन चेक केवल Chat मॉडल पर चलता है: कोई चयनित नहीं है।",
         "removeConfirm": "क्या चयनित {{count}} मॉडल हटाएँ? जो राउटर इन्हें उपयोग करते हैं, वे इन्हें खो देंगे।",
-        "add": "जोड़ें",
-        "addDone": "जोड़े गए {{added}}, छोड़े गए {{skipped}}।",
-        "addFailed": "मॉडल जोड़ना विफल रहा",
-        "formOnly": "कैटलॉग में नहीं होने वाले मॉडल फॉर्म से जोड़े जाते हैं"
+        "testMarked": "परीक्षण द्वारा निष्क्रिय: {{count}}।",
+        "testEndpoint": "{{connection}} के सभी मॉडल 404 दे रहे हैं: कनेक्शन का endpoint जाँचें।"
       },
       "remove": {
         "inUseOne": "मॉडल \"{{id}}\" यहाँ उपयोग में है। क्या इसे यहाँ से भी हटाकर हटा दें?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "खर्च समूह सहेजने में विफल",
       "deleteFailed": "खर्च समूह हटाने में विफल"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "कैटलॉग में केवल सत्यापित मॉडल सूचीबद्ध हैं: एक वास्तविक कॉल का उत्तर मिला, मॉडल का प्रकार पुष्ट हुआ और प्रदाता की आधिकारिक मूल्य सूची पर कीमतें जाँची गईं। अंतिम सत्यापन: {{date}}।",
+    "noVerified": "कैटलॉग में {{provider}} के लिए अभी कोई सत्यापित मॉडल नहीं है, इसलिए वह कोई मॉडल प्रस्तावित नहीं करता। मॉडल उस सूची से जोड़ें जो प्रदाता स्वयं देता है।",
+    "noneVerified": "इस कैटलॉग में कोई सत्यापित मॉडल नहीं है: कोई मॉडल प्रस्तावित नहीं किया जाता। फिर भी प्रदाता द्वारा दी गई सूची से मॉडल जोड़े जा सकते हैं।",
+    "propose": "मॉडल प्रस्तावित करें",
+    "syncNotVerified": "कैटलॉग के {{count}} मॉडल सत्यापित नहीं हैं और प्रस्तावित नहीं किए गए।"
   }
 }

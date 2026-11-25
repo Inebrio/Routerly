@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "连接",
+          "routing": "路由",
+          "recipients": "收件人"
         },
         "sections": {
           "channelSettings": "频道设置",
@@ -1344,7 +1344,9 @@
       "checking": "检查中...",
       "add": "添加",
       "removeConfirm": "删除存储库\"{{url}}\"？",
-      "channelDefault": "仓库默认"
+      "channelDefault": "仓库默认",
+      "verifiedOf": "{{total}} 个模型中已验证 {{verified}} 个。最近验证：{{date}}。",
+      "verifiedNone": "{{total}} 个模型中已验证 0 个：不推荐任何模型。"
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "刷新提供方列表",
-        "failed": "提供方模型列表不可用：{{reason}}。因此无法验证其在提供方处的存在。",
-        "unsupported": "该提供方没有 Routerly 可读取的模型列表：无法验证其在提供方处的存在。",
-        "syncSkipped": "无法读取提供方列表（{{reason}}）：未做任何更改。"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "模型预设",
         "customModelOption": "- 自定义模型名称 -",
         "customModelPlaceholder": "例如my-fine-tuned-model",
-        "upstreamLoading": "正在加载此连接模型…",
-        "upstreamSelectPlaceholder": "选择连接模型",
-        "upstreamRegistered": "已注册",
-        "upstreamEmpty": "上游未列出任何模型：请输入模型名称。",
-        "upstreamError": "无法列出此连接的模型：{{message}}",
-        "upstreamRetry": "重试",
         "upstreamPriceNote": "没有公布价格的模型（如别名）可以注册为价格0：则不会跟踪其成本。"
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "需要该能力的请求会跳过此模型",
         "items": {
           "tools": {
-            "label": "工具调用"
+            "label": "工具调用",
+            "hint": "函数和工具调用"
           },
           "thinking": {
-            "label": "思考"
+            "label": "思考",
+            "hint": "扩展推理输出"
           },
           "vision": {
-            "label": "视觉"
+            "label": "视觉",
+            "hint": "图像输入"
           },
           "json": {
-            "label": "JSON 输出"
+            "label": "JSON 输出",
+            "hint": "结构化 JSON 响应"
           },
           "embedding": {
-            "label": "嵌入"
+            "label": "嵌入",
+            "hint": "向量嵌入，而非聊天"
           },
           "streaming": {
-            "label": "流式传输"
+            "label": "流式传输",
+            "hint": "Token 流式输出"
           },
           "audio": {
-            "label": "音频"
+            "label": "音频",
+            "hint": "音频输入和输出"
           },
           "reasoningEffort": {
-            "label": "推理强度"
+            "label": "推理强度",
+            "hint": "接受推理强度设置"
           },
           "verbosity": {
-            "label": "详细程度"
+            "label": "详细程度",
+            "hint": "接受详细程度设置"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "所有提供商",
         "allConnections": "所有连接",
         "searchPlaceholder": "过滤模型...",
-        "allStatuses": "所有状态"
+        "allStatuses": "所有状态",
+        "allCapabilities": "所有能力",
+        "undeclaredCapabilities": "未声明的能力"
       },
       "discover": "发现",
       "addModel": "添加模型",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "已提供，但未添加",
-        "usedBy": "使用者：{{routers}}"
+        "usedBy": "使用者：{{routers}}",
+        "byTest": "由测试检出"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "仅 Responses API"
       },
       "unusable": "路由器无法使用：{{kind}}",
-      "unusableBadge": "不可用",
-      "offeredNote": "在目录中",
-      "notInCatalog": "不在目录中：需填写价格",
-      "addFromForm": "从表单添加",
       "columns": {
         "kind": "类型",
         "lastTest": "上次测试",
@@ -2767,10 +2758,8 @@
         "verifyDone": "一致性检查完成：{{ok}} 成功，{{failed}} 失败。",
         "verifyNone": "一致性检查仅对 Chat 模型运行：未选择任何模型。",
         "removeConfirm": "移除所选的 {{count}} 个模型？使用它们的路由器将失去对这些模型的访问。",
-        "add": "添加",
-        "addDone": "已添加 {{added}}，已跳过 {{skipped}}。",
-        "addFailed": "添加模型失败",
-        "formOnly": "不在目录中的模型通过表单添加"
+        "testMarked": "测试已停用：{{count}}。",
+        "testEndpoint": "{{connection}} 的所有模型都返回 404：请检查连接的 endpoint。"
       },
       "remove": {
         "inUseOne": "模型 \"{{id}}\" 正在此处使用。是否也从这些位置移除并删除?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "保存消费组失败",
       "deleteFailed": "删除消费组失败"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "目录仅列出已验证的模型：真实调用已获得响应，模型类型已确认，价格已对照提供商官方价目表核实。最近验证：{{date}}。",
+    "noVerified": "目录中尚无 {{provider}} 的已验证模型，因此不推荐任何模型。请从提供商自己提供的列表中添加模型。",
+    "noneVerified": "此目录没有已验证的模型：不推荐任何模型。仍可从提供商自己提供的列表中添加模型。",
+    "propose": "推荐模型",
+    "syncNotVerified": "目录中有 {{count}} 个模型未经验证，未被推荐。"
   }
 }

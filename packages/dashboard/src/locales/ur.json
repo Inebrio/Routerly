@@ -1344,7 +1344,9 @@
       "checking": "چیک کیا جا رہا ہے...",
       "add": "شامل کریں",
       "removeConfirm": "ریپوزٹری \"{{url}}\" ہٹائیں؟",
-      "channelDefault": "ریپوزیٹری کا ڈیفالٹ"
+      "channelDefault": "ریپوزیٹری کا ڈیفالٹ",
+      "verifiedOf": "{{total}} میں سے {{verified}} ماڈلز کی تصدیق ہو چکی ہے۔ آخری تصدیق: {{date}}۔",
+      "verifiedNone": "{{total}} میں سے 0 ماڈلز کی تصدیق ہوئی ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔"
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "پرووائیڈر کی فہرست تازہ کریں",
-        "failed": "پرووائیڈر ماڈل کی فہرست دستیاب نہیں ہے: {{reason}}. پرووائیڈر پر موجودگی کی تصدیق نہیں ہوئی.",
-        "unsupported": "اس پرووائیڈر کے پاس ایسی ماڈل فہرست نہیں ہے جسے Routerly پڑھ سکے: پرووائیڈر پر موجودگی کی تصدیق ممکن نہیں.",
-        "syncSkipped": "پرووائیڈر فہرست پڑھی نہیں جا سکی ({{reason}}): کچھ تبدیل نہیں ہوا."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "ماڈل پریسیٹ",
         "customModelOption": "— حسب ضرورت ماڈل نام —",
         "customModelPlaceholder": "مثال my-fine-tuned-model",
-        "upstreamLoading": "اس کنکشن کے ماڈلز لوڈ ہو رہے ہیں…",
-        "upstreamSelectPlaceholder": "کنکشن کا ایک ماڈل منتخب کریں",
-        "upstreamRegistered": "پہلے ہی رجسٹرڈ",
-        "upstreamEmpty": "اوپر والے کی کوئی ماڈل فہرست نہیں: ماڈل کا نام ٹائپ کریں۔",
-        "upstreamError": "اس کنکشن کے ماڈلز کی فہرست نہیں بنائی جا سکی: {{message}}",
-        "upstreamRetry": "دوبارہ کوشش کریں",
         "upstreamPriceNote": "وہ ماڈلز جن کی قیمت شائع نہیں کی گئی (جیسے کہ عرفیات) قیمت 0 کے ساتھ رجسٹر کیے جا سکتے ہیں: ان کی لاگت پھر ٹریک نہیں کی جاتی۔"
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "جن درخواستوں کو اس کی ضرورت ہو وہ اس ماڈل کو چھوڑ دیتی ہیں",
         "items": {
           "tools": {
-            "label": "ٹول کالنگ"
+            "label": "ٹول کالنگ",
+            "hint": "فنکشن اور ٹول کالز"
           },
           "thinking": {
-            "label": "سوچ"
+            "label": "سوچ",
+            "hint": "توسیع شدہ استدلال کا آؤٹ پٹ"
           },
           "vision": {
-            "label": "بصارت"
+            "label": "بصارت",
+            "hint": "تصویری ان پٹ"
           },
           "json": {
-            "label": "JSON آؤٹ پٹ"
+            "label": "JSON آؤٹ پٹ",
+            "hint": "ساختہ JSON جوابات"
           },
           "embedding": {
-            "label": "ایمبیڈنگ"
+            "label": "ایمبیڈنگ",
+            "hint": "چیٹ کی بجائے ویکٹر ایمبیڈنگز"
           },
           "streaming": {
-            "label": "سٹریمنگ"
+            "label": "سٹریمنگ",
+            "hint": "ٹوکن سٹریمنگ"
           },
           "audio": {
-            "label": "آڈیو"
+            "label": "آڈیو",
+            "hint": "آڈیو ان پٹ اور آؤٹ پٹ"
           },
           "reasoningEffort": {
-            "label": "استدلال کی کوشش"
+            "label": "استدلال کی کوشش",
+            "hint": "استدلال کی کوشش کی ترتیب قبول کرتا ہے"
           },
           "verbosity": {
-            "label": "تفصیل کی سطح"
+            "label": "تفصیل کی سطح",
+            "hint": "تفصیل کی سطح کی ترتیب قبول کرتا ہے"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "تمام فراہم کنندگان",
         "allConnections": "تمام کنکشنز",
         "searchPlaceholder": "ماڈلز فلٹر کریں...",
-        "allStatuses": "تمام حیثیتیں"
+        "allStatuses": "تمام حیثیتیں",
+        "allCapabilities": "تمام صلاحیتیں",
+        "undeclaredCapabilities": "غیر اعلان شدہ صلاحیتیں"
       },
       "discover": "دریافت",
       "addModel": "ماڈل شامل کریں",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "پیش کیا گیا، شامل نہیں",
-        "usedBy": "استعمال کنندہ: {{routers}}"
+        "usedBy": "استعمال کنندہ: {{routers}}",
+        "byTest": "ٹیسٹ نے شناخت کیا"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "صرف Responses API"
       },
       "unusable": "روٹرز کے لیے قابل استعمال نہیں: {{kind}}",
-      "unusableBadge": "قابل استعمال نہیں",
-      "offeredNote": "کیٹلاگ میں",
-      "notInCatalog": "کیٹلاگ میں نہیں: قیمت درج کرنا ضروری ہے",
-      "addFromForm": "فارم سے شامل کریں",
       "columns": {
         "kind": "قسم",
         "lastTest": "آخری جانچ",
@@ -2767,10 +2758,8 @@
         "verifyDone": "مطابقت کی جانچ مکمل: {{ok}} کامیاب، {{failed}} ناکام.",
         "verifyNone": "مطابقت جانچ صرف Chat ماڈلز پر چلتی ہے: کوئی منتخب نہیں ہے.",
         "removeConfirm": "کیا {{count}} منتخب ماڈلز کو ہٹایا جائے؟ جو روٹرز انہیں استعمال کرتے ہیں وہ انہیں کھو دیں گے.",
-        "add": "شامل کریں",
-        "addDone": "شامل کیے گئے: {{added}}، چھوڑ دیے گئے: {{skipped}}.",
-        "addFailed": "ماڈلز شامل کرنا ناکام رہا",
-        "formOnly": "کیٹلاگ میں نہ ہونے والے ماڈلز فارم سے شامل کیے جاتے ہیں"
+        "testMarked": "ٹیسٹ نے غیر فعال کیے: {{count}}۔",
+        "testEndpoint": "{{connection}} کے تمام ماڈل 404 دے رہے ہیں: کنکشن کا endpoint چیک کریں۔"
       },
       "remove": {
         "inUseOne": "ماڈل \"{{id}}\" یہاں استعمال ہو رہا ہے۔ کیا اسے یہاں سے بھی ہٹا کر حذف کر دیں؟",
@@ -4177,5 +4166,12 @@
       "saveFailed": "خرچ گروپ محفوظ کرنے میں ناکامی",
       "deleteFailed": "خرچ گروپ حذف کرنے میں ناکامی"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "کیٹلاگ میں صرف تصدیق شدہ ماڈلز درج ہیں: ایک حقیقی کال کا جواب ملا، ماڈل کی قسم کی تصدیق ہوئی اور قیمتیں فراہم کنندہ کی سرکاری قیمت فہرست پر جانچی گئیں۔ آخری تصدیق: {{date}}۔",
+    "noVerified": "کیٹلاگ میں {{provider}} کے لیے ابھی کوئی تصدیق شدہ ماڈل نہیں ہے، اس لیے وہ کوئی ماڈل تجویز نہیں کرتا۔ ماڈلز اس فہرست سے شامل کریں جو فراہم کنندہ خود پیش کرتا ہے۔",
+    "noneVerified": "اس کیٹلاگ میں کوئی تصدیق شدہ ماڈل نہیں ہے: کوئی ماڈل تجویز نہیں کیا جاتا۔ پھر بھی فراہم کنندہ کی اپنی پیش کردہ فہرست سے ماڈلز شامل کیے جا سکتے ہیں۔",
+    "propose": "ماڈل تجویز کریں",
+    "syncNotVerified": "کیٹلاگ کے {{count}} ماڈلز کی تصدیق نہیں ہوئی اور انہیں تجویز نہیں کیا گیا۔"
   }
 }

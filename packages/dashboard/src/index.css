@@ -1229,10 +1229,13 @@ td .badge {
   border-bottom: 1px solid #E2E8F0;
 }
 [data-theme="light"] .page-header p { font-size: 14px; color: #64748B; }
+/* A header with tabs draws no line of its own: the tab row owns the single line. */
+[data-theme="light"] .page-header:has(.section-tabs) { padding-bottom: 0; border-bottom: none; }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header { padding-bottom: 20px; border-bottom: 1px solid #E2E8F0; }
   :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header p { font-size: 14px; color: #64748B; }
+  :root:not([data-theme="dark"]):not([data-theme="light"]) .page-header:has(.section-tabs) { padding-bottom: 0; border-bottom: none; }
 }
 
 /* ─── Tables (light) — fix testo visibilità ──────────────────────────────── */
@@ -1534,25 +1537,54 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .sso-rule { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(160px, 1.4fr); gap: 8px; align-items: start; flex: 1; min-width: 0; }
 @media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }
 
-/* ─── Model form › Capabilities (ROUT-836) ─── */
+/* ─── Model form › Capabilities (ROUT-836): one row per capability, same columns everywhere ─── */
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.segmented-item { background: var(--bg-elevated); color: var(--text-secondary); border: 0; border-inline-end: 1px solid var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
+.segmented-item:last-child { border-inline-end: 0; }
+.segmented-item.is-active { background: var(--primary); color: #fff; font-weight: 600; }
+.segmented-item.is-no { background: var(--error, #dc2626); color: #fff; }
+.segmented-item.is-unset { background: var(--surface-active, var(--bg-elevated)); color: var(--text-primary); font-weight: 600; }
+.segmented-item:disabled { cursor: default; opacity: 0.6; }
+.segmented-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .capability-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
-.capability-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
-.capability-catalog { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
-.capability-catalog p { margin: 0 0 4px; }
-.capability-source + .capability-source::before { content: ' · '; }
-.capability-catalog a { color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
-@media (max-width: 720px) { .capability-pickers { grid-template-columns: 1fr; } }
+.capability-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; }
+.capability-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: center; column-gap: 16px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.capability-row:last-child { border-bottom: 0; }
+.capability-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.capability-name { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.capability-hint { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.capability-catalog { font-size: 0.7rem; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
+.capability-catalog a { color: var(--primary); display: inline-flex; }
+.capability-row .segmented { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.capability-row .segmented-item { text-align: center; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) { .capability-row { grid-template-columns: minmax(0, 1fr) 240px; padding: 0 10px; } }
 
 /* Clickable table row (useRowLink): hover as the other rows, keyboard focus visible. */
 tr.row-link { cursor: pointer; }
 tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Row actions stay in a real table cell so the row border and hover run to the last column. */
+.cell-actions { text-align: end; white-space: nowrap; }
+.cell-actions > * { vertical-align: middle; }
+.cell-actions > * + * { margin-inline-start: 6px; }
 
 /* ── Tab hierarchy (ROUT-860): page title > section tabs (strong) > sub-tabs (quiet) ── */
 .section-tabs {
   display: flex; gap: 28px; margin-top: 16px; box-shadow: inset 0 -1px 0 var(--border);
   overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
+/* No system scrollbar on tab rows (useTabRowScroll keeps them reachable); fade marks the side with more tabs. */
 .section-tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
+.section-tabs[data-more-start], .section-tabs[data-more-end], .sub-tabs[data-more-start], .sub-tabs[data-more-end] {
+  -webkit-mask-image: linear-gradient(var(--fade-dir, to right), transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%), linear-gradient(#000, #000);
+  mask-image: linear-gradient(var(--fade-dir, to right), transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% 100%, 100% 1px; mask-size: 100% 100%, 100% 1px;
+  -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.section-tabs[data-more-start], .sub-tabs[data-more-start] { --fade-start: 32px; }
+.section-tabs[data-more-end], .sub-tabs[data-more-end] { --fade-end: 32px; }
+[dir="rtl"] .section-tabs, [dir="rtl"] .sub-tabs { --fade-dir: to left; }
 .section-tab {
   display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
   padding: 0 2px 12px; text-decoration: none;
@@ -1567,6 +1599,9 @@ tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
   display: inline-flex; gap: 2px; margin: 16px 0 0; padding: 3px; max-width: 100%;
   background: var(--bg-elevated); border-radius: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
 }
+/* Sub-tabs under the section tabs: same space above (tab line) and below (page content), 24px. */
+.section-tabs + .sub-tabs { margin-top: 24px; }
+.page-header:has(> .section-tabs + .sub-tabs) { margin-bottom: 24px; }
 .sub-tab {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   padding: 5px 12px; border: none; border-radius: 6px; background: none; cursor: pointer;

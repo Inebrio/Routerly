@@ -1155,6 +1155,18 @@ describe('SettingsCatalogTab', () => {
     expect(screen.getByText('beta')).toBeTruthy();
   });
 
+  it('ROUT-870 says how many models of each repository are verified, and that none is proposed when none is', async () => {
+    const custom = 'https://x.example/';
+    mockGetSettings.mockResolvedValue({ ...baseSettings, providerRepos: [defaultRepo, { url: custom, enabled: true }] } as never);
+    mockGetCatalogStatus.mockResolvedValue([
+      { url: defaultRepo.url, enabled: true, resolvedFile: 'p.json', updatedAt: null, lastChecked: null, error: null, totalModels: 240, verifiedModels: 46, verifiedAt: '2026-11-24' },
+      { url: custom, enabled: true, resolvedFile: 'p.json', updatedAt: null, lastChecked: null, error: null, totalModels: 12, verifiedModels: 0, verifiedAt: null },
+    ] as never);
+    renderCatalog();
+    expect((await screen.findByText(/46 of 240 models verified\. Last verified:/)).textContent).toContain('2026');
+    expect(screen.getByText('0 of 12 models verified: no model is proposed.')).toBeTruthy();
+  });
+
   it('ROUT-633 the remove button has an accessible name', async () => {
     renderCatalog();
     await screen.findByText(/Routerly-Providers/);
@@ -2490,9 +2502,9 @@ describe('SettingsPage', () => {
     expect(screen.getByTestId('general-outlet')).toBeTruthy();
   });
 
-  it('tab links are NavLinks (rendered as anchor tags)', () => {
+  it('tabs are SectionTabs links with role tab', () => {
     renderPage();
-    const links = screen.getAllByRole('link');
+    const links = screen.getAllByRole('tab');
     const tabLabels = links.map(l => l.textContent);
     expect(tabLabels).toContain('General');
     expect(tabLabels).toContain('About');

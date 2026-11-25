@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "forbindelse",
-          "routing": "ruting",
-          "recipients": "mottakere"
+          "connection": "Forbindelse",
+          "routing": "Ruting",
+          "recipients": "Mottakere"
         },
         "sections": {
           "channelSettings": "Kanalinnstillinger",
@@ -1344,7 +1344,9 @@
       "checking": "Sjekker…",
       "add": "Legg til",
       "removeConfirm": "Fjern repository \"{{url}}\"?",
-      "channelDefault": "Repositoriets standard"
+      "channelDefault": "Repositoriets standard",
+      "verifiedOf": "{{verified}} av {{total}} modeller verifisert. Sist verifisert: {{date}}.",
+      "verifiedNone": "0 av {{total}} modeller verifisert: ingen modell foreslås."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Oppdater leverandørliste",
-        "failed": "Leverandørens modelliste er ikke tilgjengelig: {{reason}}. Tilstedeværelse hos leverandøren er ikke verifisert.",
-        "unsupported": "Denne leverandøren har ingen modelliste Routerly kan lese: tilstedeværelse hos leverandøren kan ikke verifiseres.",
-        "syncSkipped": "Leverandørlisten kunne ikke leses ({{reason}}): ingenting ble endret."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Modellforhåndsinnstilling",
         "customModelOption": "- egendefinert modellnavn -",
         "customModelPlaceholder": "f.eks. min-finjustert-modell",
-        "upstreamLoading": "Laster modellene til denne forbindelsen…",
-        "upstreamSelectPlaceholder": "Velg en modell fra forbindelsen",
-        "upstreamRegistered": "allerede registrert",
-        "upstreamEmpty": "Tilkoblingen har ingen modeller: skriv inn modellnavnet.",
-        "upstreamError": "Kunne ikke liste modellene til denne forbindelsen: {{message}}",
-        "upstreamRetry": "Prøv igjen",
         "upstreamPriceNote": "Modeller uten publisert pris (som aliaser) kan registreres med prisen 0: deres kostnad spores da ikke."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "forespørsler som trenger det hopper over denne modellen",
         "items": {
           "tools": {
-            "label": "Verktøykall"
+            "label": "Verktøykall",
+            "hint": "Funksjons- og verktøykall"
           },
           "thinking": {
-            "label": "Tenkning"
+            "label": "Tenkning",
+            "hint": "Utvidet resonnementsutdata"
           },
           "vision": {
-            "label": "Syn"
+            "label": "Syn",
+            "hint": "Bildeinndata"
           },
           "json": {
-            "label": "JSON-utdata"
+            "label": "JSON-utdata",
+            "hint": "Strukturerte JSON-svar"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektor-embeddings i stedet for chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token-streaming"
           },
           "audio": {
-            "label": "Lyd"
+            "label": "Lyd",
+            "hint": "Lydinndata og -utdata"
           },
           "reasoningEffort": {
-            "label": "Resonnementsinnsats"
+            "label": "Resonnementsinnsats",
+            "hint": "Godtar innstillingen for resonnementsinnsats"
           },
           "verbosity": {
-            "label": "Ordrikhet"
+            "label": "Ordrikhet",
+            "hint": "Godtar innstillingen for ordrikhet"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Alle leverandører",
         "allConnections": "Alle forbindelser",
         "searchPlaceholder": "Filtrer modeller…",
-        "allStatuses": "Alle statuser"
+        "allStatuses": "Alle statuser",
+        "allCapabilities": "Alle egenskaper",
+        "undeclaredCapabilities": "Ikke-deklarerte egenskaper"
       },
       "discover": "Oppdag",
       "addModel": "Legg til modell",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Tilgjengelig, ikke lagt til",
-        "usedBy": "Brukes av: {{routers}}"
+        "usedBy": "Brukes av: {{routers}}",
+        "byTest": "oppdaget av testen"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Kun Responses API"
       },
       "unusable": "Kan ikke brukes av rutere: {{kind}}",
-      "unusableBadge": "Ikke brukbar",
-      "offeredNote": "I katalogen",
-      "notInCatalog": "Ikke i katalogen: prisen må legges inn",
-      "addFromForm": "Legg til fra skjema",
       "columns": {
         "kind": "Type",
         "lastTest": "Siste test",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Samsvarssjekk fullført: {{ok}} vellykket, {{failed}} feilet.",
         "verifyNone": "Samsvarssjekken kjører bare på Chat-modeller: ingen er valgt.",
         "removeConfirm": "Fjern de {{count}} valgte modellene? Rutere som bruker dem mister dem.",
-        "add": "Legg til",
-        "addDone": "Lagt til {{added}}, hoppet over {{skipped}}.",
-        "addFailed": "Å legge til modellene mislyktes",
-        "formOnly": "Modeller som ikke er i katalogen legges til via skjemaet"
+        "testMarked": "Deaktivert av testen: {{count}}.",
+        "testEndpoint": "Alle modeller i {{connection}} svarer 404: sjekk endepunktet til tilkoblingen."
       },
       "remove": {
         "inUseOne": "Modellen \"{{id}}\" brukes her. Fjerne den også herfra og slette den?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Kunne ikke lagre utgiftsgruppen",
       "deleteFailed": "Kunne ikke slette utgiftsgruppen"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalogen viser bare verifiserte modeller: et ekte kall ble besvart, modelltypen ble bekreftet og prisene ble kontrollert i leverandørens offisielle prisliste. Sist verifisert: {{date}}.",
+    "noVerified": "Katalogen har ennå ingen verifiserte modeller for {{provider}}, så den foreslår ingen. Legg til modeller fra listen leverandøren selv tilbyr.",
+    "noneVerified": "Denne katalogen har ingen verifiserte modeller: ingen modell foreslås. Du kan likevel legge til modeller fra listen leverandøren selv tilbyr.",
+    "propose": "Foreslå en modell",
+    "syncNotVerified": "{{count}} katalogmodeller er ikke verifisert og ble ikke foreslått."
   }
 }

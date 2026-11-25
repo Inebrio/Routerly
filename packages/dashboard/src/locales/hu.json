@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "kapcsolat",
-          "routing": "útválasztás",
-          "recipients": "címzettek"
+          "connection": "Kapcsolat",
+          "routing": "Útválasztás",
+          "recipients": "Címzettek"
         },
         "sections": {
           "channelSettings": "Csatorna beállításai",
@@ -1344,7 +1344,9 @@
       "checking": "Ellenőrzés…",
       "add": "Hozzáadás",
       "removeConfirm": "\"{{url}}\" adattár eltávolítása?",
-      "channelDefault": "A tároló alapértelmezése"
+      "channelDefault": "A tároló alapértelmezése",
+      "verifiedOf": "{{total}} modellből {{verified}} ellenőrizve. Utolsó ellenőrzés: {{date}}.",
+      "verifiedNone": "{{total}} modellből 0 ellenőrizve: egyetlen modellt sem javasol."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Szolgáltatók listájának frissítése",
-        "failed": "A szolgáltató modell-listája nem elérhető: {{reason}}. A szolgáltatónál való jelenlét nincs ellenőrizve.",
-        "unsupported": "Ennek a szolgáltatónak nincs olyan modell-listája, amelyet a Routerly el tud olvasni: a szolgáltatónál való jelenlét nem ellenőrizhető.",
-        "syncSkipped": "A szolgáltató listája nem olvasható ({{reason}}): semmi sem változott."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Modell Előbeállítás",
         "customModelOption": "– egyéni modell nevet –",
         "customModelPlaceholder": "pl. a-fine-tuned-modell",
-        "upstreamLoading": "A kapcsolat modelljeinek betöltése...",
-        "upstreamSelectPlaceholder": "Válassz egy modellt a kapcsolathoz",
-        "upstreamRegistered": "már regisztrálva",
-        "upstreamEmpty": "A kapcsolat nem listáz modellneveket: írd be a modell nevét.",
-        "upstreamError": "Nem sikerült listázni a kapcsolat modelljeit: {{message}}",
-        "upstreamRetry": "Újrapróbálkozás",
         "upstreamPriceNote": "Az ár nélkül közzétett modellek (pl. aliasok) 0 árral regisztrálhatók: így költségük nem kerül követésre."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "az ezt igénylő kérések kihagyják ezt a modellt",
         "items": {
           "tools": {
-            "label": "Eszközhívás"
+            "label": "Eszközhívás",
+            "hint": "Függvény- és eszközhívások"
           },
           "thinking": {
-            "label": "Gondolkodás"
+            "label": "Gondolkodás",
+            "hint": "Kiterjesztett érvelési kimenet"
           },
           "vision": {
-            "label": "Látás"
+            "label": "Látás",
+            "hint": "Képbemenetek"
           },
           "json": {
-            "label": "JSON kimenet"
+            "label": "JSON kimenet",
+            "hint": "Strukturált JSON válaszok"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektoros embeddingek csevegés helyett"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Tokenek streamelése"
           },
           "audio": {
-            "label": "Hang"
+            "label": "Hang",
+            "hint": "Hangbemenetek és -kimenetek"
           },
           "reasoningEffort": {
-            "label": "Érvelési erőfeszítés"
+            "label": "Érvelési erőfeszítés",
+            "hint": "Elfogadja az érvelési erőfeszítés beállítást"
           },
           "verbosity": {
-            "label": "Bőbeszédűség"
+            "label": "Bőbeszédűség",
+            "hint": "Elfogadja a bőbeszédűség beállítást"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Az összes szolgáltató",
         "allConnections": "Az összes kapcsolat",
         "searchPlaceholder": "Modellek szűrése…",
-        "allStatuses": "Minden állapot"
+        "allStatuses": "Minden állapot",
+        "allCapabilities": "Minden képesség",
+        "undeclaredCapabilities": "Nem deklarált képességek"
       },
       "discover": "Felfedezés",
       "addModel": "Modell Hozzáadása",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Felajánlott, nincs hozzáadva",
-        "usedBy": "Felhasználók: {{routers}}"
+        "usedBy": "Felhasználók: {{routers}}",
+        "byTest": "a teszt észlelte"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Csak Responses API"
       },
       "unusable": "Routerek számára nem használható: {{kind}}",
-      "unusableBadge": "Nem használható",
-      "offeredNote": "A katalógusban",
-      "notInCatalog": "Nincs a katalógusban: meg kell adni az árat",
-      "addFromForm": "Űrlapról hozzáad",
       "columns": {
         "kind": "Típus",
         "lastTest": "Utolsó teszt",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Megfelelőség-ellenőrzés befejeződött: {{ok}} sikeres, {{failed}} sikertelen.",
         "verifyNone": "A megfelelőség-ellenőrzés csak Chat modelleken fut: egy sem lett kiválasztva.",
         "removeConfirm": "Eltávolítod a kiválasztott {{count}} modellt? Az őket használó routerek elveszítik őket.",
-        "add": "Hozzáad",
-        "addDone": "Hozzáadva: {{added}}, kihagyva: {{skipped}}.",
-        "addFailed": "A modellek hozzáadása sikertelen",
-        "formOnly": "A katalógusban nem szereplő modelleket űrlapról adjuk hozzá"
+        "testMarked": "A teszt kikapcsolta: {{count}}.",
+        "testEndpoint": "A(z) {{connection}} összes modellje 404-et ad: ellenőrizd a kapcsolat endpointját."
       },
       "remove": {
         "inUseOne": "A(z) \"{{id}}\" modell itt használatban van. Innen is eltávolítja és törli?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Nem sikerült elmenteni a kiadási csoportot",
       "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "A katalógus csak ellenőrzött modelleket sorol fel: egy valódi hívásra válasz érkezett, a modell típusa megerősítést nyert, az árakat pedig a szolgáltató hivatalos árlistáján ellenőrizték. Utolsó ellenőrzés: {{date}}.",
+    "noVerified": "A katalógusban még nincs ellenőrzött modell a(z) {{provider}} szolgáltatóhoz, ezért nem javasol egyet sem. Adjon hozzá modelleket a szolgáltató saját listájáról.",
+    "noneVerified": "Ez a katalógus nem tartalmaz ellenőrzött modellt: egyetlen modellt sem javasol. Modelleket ettől még hozzáadhat a szolgáltató saját listájáról.",
+    "propose": "Modell javaslata",
+    "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
   }
 }

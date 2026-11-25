@@ -111,11 +111,11 @@ describe('NotificationChannelCreatePage — form view', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /Create Channel/ })).toBeTruthy());
   }
 
-  it('shows form with 3 tabs when provider is pre-selected', async () => {
+  it('shows form with 3 tabs (SubTabs) when provider is pre-selected', async () => {
     await renderWithProvider();
-    expect(screen.getByRole('button', { name: 'connection' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'routing' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'recipients' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Connection' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Routing' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Recipients' })).toBeTruthy();
   });
 
   it('shows connection tab content by default', async () => {
@@ -125,13 +125,13 @@ describe('NotificationChannelCreatePage — form view', () => {
 
   it('switches to routing tab', async () => {
     await renderWithProvider();
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     expect(screen.getByTestId('routing-edit-fields')).toBeTruthy();
   });
 
   it('switches to recipients tab', async () => {
     await renderWithProvider();
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     expect(screen.getByTestId('recipients-edit-fields')).toBeTruthy();
   });
 
@@ -181,7 +181,7 @@ describe('NotificationChannelCreatePage — form view', () => {
 
   it('submit deletes empty events array (lines 83-84)', async () => {
     await renderWithProvider('webhook');
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     await userEvent.click(screen.getByTestId('set-events-empty'));
     await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
@@ -191,7 +191,7 @@ describe('NotificationChannelCreatePage — form view', () => {
 
   it('submit keeps non-empty events array (line 83 branch not taken)', async () => {
     await renderWithProvider('webhook');
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     await userEvent.click(screen.getByTestId('set-events-full'));
     await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
@@ -201,7 +201,7 @@ describe('NotificationChannelCreatePage — form view', () => {
 
   it('submit deletes targets when all inner arrays empty (line 93)', async () => {
     await renderWithProvider('webhook');
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-empty'));
     await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
@@ -211,7 +211,7 @@ describe('NotificationChannelCreatePage — form view', () => {
 
   it('submit keeps targets when roles non-empty (lines 89, 92)', async () => {
     await renderWithProvider('webhook');
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-full'));
     await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
@@ -221,7 +221,7 @@ describe('NotificationChannelCreatePage — form view', () => {
 
   it('keeps targets when permissions non-empty (line 90)', async () => {
     await renderWithProvider('webhook');
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-permissions'));
     await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
@@ -231,7 +231,7 @@ describe('NotificationChannelCreatePage — form view', () => {
 
   it('keeps targets when users non-empty (line 91)', async () => {
     await renderWithProvider('webhook');
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-users'));
     await userEvent.click(screen.getByRole('button', { name: /Create Channel/ }));
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());

@@ -1344,7 +1344,9 @@
       "checking": "در حال بررسی…",
       "add": "افزودن",
       "removeConfirm": "مخزن «{{url}}» حذف شود؟",
-      "channelDefault": "پیش‌فرض مخزن"
+      "channelDefault": "پیش‌فرض مخزن",
+      "verifiedOf": "{{verified}} از {{total}} مدل تأیید شده است. آخرین تأیید: {{date}}.",
+      "verifiedNone": "0 از {{total}} مدل تأیید شده است: هیچ مدلی پیشنهاد نمی‌شود."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "به‌روزرسانی فهرست ارائه‌دهندگان",
-        "failed": "فهرست مدل‌های ارائه‌دهنده در دسترس نیست: {{reason}}. حضور در ارائه‌دهنده تأیید نشده است.",
-        "unsupported": "این ارائه‌دهنده فهرست مدل‌هایی ندارد که Routerly بتواند بخواند: حضور در ارائه‌دهنده قابل تأیید نیست.",
-        "syncSkipped": "فهرست ارائه‌دهنده قابل خواندن نبود ({{reason}}): هیچ تغییری انجام نشد."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "پیش‌تنظیم مدل",
         "customModelOption": "— نام مدل سفارشی —",
         "customModelPlaceholder": "مثلاً my-fine-tuned-model",
-        "upstreamLoading": "در حال بارگذاری مدل‌های این اتصال…",
-        "upstreamSelectPlaceholder": "انتخاب یک مدل از اتصال",
-        "upstreamRegistered": "قبلاً ثبت شده",
-        "upstreamEmpty": "لیست upstream مدلی ندارد: نام مدل را تایپ کنید.",
-        "upstreamError": "امکان فهرست کردن مدل‌های این اتصال نیست: {{message}}",
-        "upstreamRetry": "تلاش مجدد",
         "upstreamPriceNote": "مدل‌های بدون قیمت منتشر شده (مانند aliases) می‌توانند با قیمت ۰ ثبت شوند: هزینه آن‌ها سپس ردیابی نمی‌شود."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "درخواست‌هایی که به آن نیاز دارند از این مدل می‌گذرند",
         "items": {
           "tools": {
-            "label": "فراخوانی ابزار"
+            "label": "فراخوانی ابزار",
+            "hint": "فراخوانی توابع و ابزارها"
           },
           "thinking": {
-            "label": "تفکر"
+            "label": "تفکر",
+            "hint": "خروجی استدلال گسترده"
           },
           "vision": {
-            "label": "بینایی"
+            "label": "بینایی",
+            "hint": "ورودی‌های تصویری"
           },
           "json": {
-            "label": "خروجی JSON"
+            "label": "خروجی JSON",
+            "hint": "پاسخ‌های ساختاریافته JSON"
           },
           "embedding": {
-            "label": "امبدینگ"
+            "label": "امبدینگ",
+            "hint": "امبدینگ برداری به‌جای گفتگو"
           },
           "streaming": {
-            "label": "استریم"
+            "label": "استریم",
+            "hint": "استریم توکن‌ها"
           },
           "audio": {
-            "label": "صوت"
+            "label": "صوت",
+            "hint": "ورودی و خروجی صوتی"
           },
           "reasoningEffort": {
-            "label": "تلاش استدلال"
+            "label": "تلاش استدلال",
+            "hint": "تنظیم تلاش استدلال را می‌پذیرد"
           },
           "verbosity": {
-            "label": "اطناب"
+            "label": "اطناب",
+            "hint": "تنظیم اطناب را می‌پذیرد"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "همه ارائه‌دهندگان",
         "allConnections": "همه اتصالات",
         "searchPlaceholder": "فیلتر مدل‌ها…",
-        "allStatuses": "تمام وضعیت‌ها"
+        "allStatuses": "تمام وضعیت‌ها",
+        "allCapabilities": "همه قابلیت‌ها",
+        "undeclaredCapabilities": "قابلیت‌های اعلام‌نشده"
       },
       "discover": "کشف",
       "addModel": "افزودن مدل",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "در کاتالوگ، اضافه نشده",
-        "usedBy": "استفاده شده توسط: {{routers}}"
+        "usedBy": "استفاده شده توسط: {{routers}}",
+        "byTest": "شناسایی‌شده با آزمون"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "فقط Responses API"
       },
       "unusable": "برای روترها قابل استفاده نیست: {{kind}}",
-      "unusableBadge": "غیرقابل استفاده",
-      "offeredNote": "در کاتالوگ",
-      "notInCatalog": "در کاتالوگ نیست: قیمت باید وارد شود",
-      "addFromForm": "افزودن از فرم",
       "columns": {
         "kind": "نوع",
         "lastTest": "آخرین تست",
@@ -2767,10 +2758,8 @@
         "verifyDone": "بررسی تطابق تمام شد: {{ok}} موفق، {{failed}} ناموفق",
         "verifyNone": "بررسی تطابق تنها روی مدل‌های Chat اجرا می‌شود: هیچ مدلی انتخاب نشده",
         "removeConfirm": "حذف {{count}} مدل انتخاب‌شده؟ روترهایی که از آن‌ها استفاده می‌کنند، آن‌ها را از دست خواهند داد.",
-        "add": "افزودن",
-        "addDone": "اضافه شد: {{added}}، رد شد: {{skipped}}",
-        "addFailed": "افزودن مدل‌ها ناموفق بود",
-        "formOnly": "مدل‌هایی که در کاتالوگ نیستند از طریق فرم اضافه می‌شوند"
+        "testMarked": "غیرفعال‌شده توسط آزمون: {{count}}.",
+        "testEndpoint": "همه مدل‌های {{connection}} پاسخ 404 می‌دهند: نقطه پایانی اتصال را بررسی کنید."
       },
       "remove": {
         "inUseOne": "مدل \"{{id}}\" اینجا استفاده می‌شود. از اینجا هم حذف و سپس پاک شود؟",
@@ -4177,5 +4166,12 @@
       "saveFailed": "ذخیره گروه هزینه ناموفق بود",
       "deleteFailed": "حذف گروه هزینه ناموفق بود"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "کاتالوگ فقط مدل‌های تأییدشده را فهرست می‌کند: یک فراخوانی واقعی پاسخ گرفته، نوع مدل تأیید شده و قیمت‌ها در فهرست قیمت رسمی ارائه‌دهنده بررسی شده است. آخرین تأیید: {{date}}.",
+    "noVerified": "کاتالوگ هنوز مدل تأییدشده‌ای برای {{provider}} ندارد، بنابراین مدلی پیشنهاد نمی‌کند. مدل‌ها را از فهرستی که خود ارائه‌دهنده ارائه می‌دهد اضافه کنید.",
+    "noneVerified": "این کاتالوگ مدل تأییدشده‌ای ندارد: هیچ مدلی پیشنهاد نمی‌شود. همچنان می‌توانید مدل‌ها را از فهرستی که خود ارائه‌دهنده ارائه می‌دهد اضافه کنید.",
+    "propose": "پیشنهاد یک مدل",
+    "syncNotVerified": "{{count}} مدل کاتالوگ تأیید نشده‌اند و پیشنهاد نشدند."
   }
 }

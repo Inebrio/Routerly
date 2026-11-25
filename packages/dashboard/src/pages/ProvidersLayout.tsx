@@ -13,7 +13,7 @@ export function ProvidersLayout() {
   const { can } = useAuth();
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <h1>{t('app.nav.providers')}</h1>
         <SectionTabs
           label={t('app.nav.providers')}

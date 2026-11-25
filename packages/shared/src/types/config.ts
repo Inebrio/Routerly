@@ -177,6 +177,14 @@ export function quotaWindowKind(key: string): QuotaWindowKind {
   return 'rolling';
 }
 
+/** How a provider catalog model is verified (ROUT-870): real call answered, model type confirmed, price checked on the official list. */
+export const CATALOG_VERIFICATION_KINDS = ['call', 'type', 'price'] as const;
+
+/** A catalog model the product proposes and imports: not deprecated and verified in every way. */
+export function isVerifiedCatalogModel(m: { deprecated?: boolean | undefined; verified?: { how: string[] } | undefined }): boolean {
+  return !m.deprecated && CATALOG_VERIFICATION_KINDS.every(k => m.verified?.how.includes(k) === true);
+}
+
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
 export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute'] as const;
 
@@ -189,8 +197,8 @@ export interface CatalogSyncSummary {
   /** Model instance ids whose unavailable flag was cleared. */
   restored: string[];
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
-  /** How the provider's own model list went (ROUT-862): absent when no connection was checked. Only an `ok` list marks models. */
-  upstream?: { connectionId: string; status: 'ok' | 'unsupported' | 'error'; error?: string; count?: number }[];
+  /** Catalog models the provider offers that are not verified, so not proposed (ROUT-870). Counted by the service. */
+  notVerified?: number;
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
 }
@@ -297,11 +305,13 @@ export interface ModelInstance {
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
   unavailable?: ModelUnavailable;
+  /** Who set `unavailable`: absent = the catalog sync; 'test' = a model test proved it (the sync leaves it alone). */
+  unavailableBy?: 'test';
   /** Catalog sync disabled this model because it became unavailable; sync re-enables it on return. */
   autoDisabled?: boolean;
 }
 
-/** Why a catalog model cannot route: gone from the catalog, deprecated, not offered by the provider, or of a kind the gateway cannot serve. */
+/** Why a catalog model cannot route: gone from the catalog, deprecated, proven missing by a test (`not_offered`), or of a kind the gateway cannot serve. */
 export type ModelUnavailable = 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
 
 /** A model is routable unless the operator disabled it or the catalog no longer offers it. */
@@ -533,6 +543,7 @@ export interface ModelConfig {
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
   unavailable?: ModelUnavailable;
+  unavailableBy?: 'test';
   /** The model's connection no longer exists (GET /api/models only): it cannot route; remove it. */
   orphan?: true;
 }

@@ -3,7 +3,7 @@ import type { ModelInstance, ModelTestCode, ModelTestResult, RouterConfig } from
 import { api } from '../api.js';
 
 export type UnavailableReason = NonNullable<ModelInstance['unavailable']>;
-/** Words for each reason a sync marks a model unavailable (the first two keep the text scripts already parse). */
+/** Words for each reason a model is unavailable: the sync (removed, deprecated, kind) or a test (not_offered, kind). */
 const UNAVAILABLE_TEXT: Record<UnavailableReason, string> = {
   removed: 'removed',
   deprecated: 'deprecated',

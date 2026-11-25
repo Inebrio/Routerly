@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "kết nối",
-          "routing": "định tuyến",
-          "recipients": "người nhận"
+          "connection": "Kết nối",
+          "routing": "Định tuyến",
+          "recipients": "Người nhận"
         },
         "sections": {
           "channelSettings": "Cài đặt kênh",
@@ -1344,7 +1344,9 @@
       "checking": "Đang kiểm tra…",
       "add": "Thêm",
       "removeConfirm": "Xóa kho lưu trữ \"{{url}}\"?",
-      "channelDefault": "Mặc định của kho"
+      "channelDefault": "Mặc định của kho",
+      "verifiedOf": "Đã xác minh {{verified}}/{{total}} mô hình. Xác minh lần cuối: {{date}}.",
+      "verifiedNone": "Đã xác minh 0/{{total}} mô hình: không có mô hình nào được đề xuất."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Làm mới danh sách nhà cung cấp",
-        "failed": "Danh sách mô hình của nhà cung cấp không khả dụng: {{reason}}. Không xác minh được sự tồn tại tại nhà cung cấp.",
-        "unsupported": "Nhà cung cấp này không có danh sách mô hình mà Routerly có thể đọc: không thể xác minh sự tồn tại tại nhà cung cấp.",
-        "syncSkipped": "Không thể đọc danh sách nhà cung cấp ({{reason}}): không có gì thay đổi."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Cài sẵn mô hình",
         "customModelOption": "— tên mô hình tùy chỉnh —",
         "customModelPlaceholder": "ví dụ: my-fine-tuned-model",
-        "upstreamLoading": "Đang tải mô hình của kết nối này…",
-        "upstreamSelectPlaceholder": "Chọn một mô hình của kết nối",
-        "upstreamRegistered": "đã đăng ký",
-        "upstreamEmpty": "Danh sách nhà cung cấp không có mô hình: nhập tên mô hình.",
-        "upstreamError": "Không thể liệt kê mô hình của kết nối này: {{message}}",
-        "upstreamRetry": "Thử lại",
         "upstreamPriceNote": "Các mô hình không có giá công bố (chẳng hạn như bí danh) có thể được đăng ký với giá 0: chi phí của chúng sau đó sẽ không được theo dõi."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
         "items": {
           "tools": {
-            "label": "Gọi công cụ"
+            "label": "Gọi công cụ",
+            "hint": "Lệnh gọi hàm và công cụ"
           },
           "thinking": {
-            "label": "Suy luận"
+            "label": "Suy luận",
+            "hint": "Đầu ra suy luận mở rộng"
           },
           "vision": {
-            "label": "Thị giác"
+            "label": "Thị giác",
+            "hint": "Đầu vào hình ảnh"
           },
           "json": {
-            "label": "Đầu ra JSON"
+            "label": "Đầu ra JSON",
+            "hint": "Phản hồi JSON có cấu trúc"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embedding vector thay vì chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Truyền token theo luồng"
           },
           "audio": {
-            "label": "Âm thanh"
+            "label": "Âm thanh",
+            "hint": "Đầu vào và đầu ra âm thanh"
           },
           "reasoningEffort": {
-            "label": "Mức nỗ lực suy luận"
+            "label": "Mức nỗ lực suy luận",
+            "hint": "Chấp nhận cài đặt mức nỗ lực suy luận"
           },
           "verbosity": {
-            "label": "Độ chi tiết"
+            "label": "Độ chi tiết",
+            "hint": "Chấp nhận cài đặt độ chi tiết"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Tất cả nhà cung cấp",
         "allConnections": "Tất cả kết nối",
         "searchPlaceholder": "Lọc mô hình…",
-        "allStatuses": "Tất cả trạng thái"
+        "allStatuses": "Tất cả trạng thái",
+        "allCapabilities": "Tất cả khả năng",
+        "undeclaredCapabilities": "Khả năng chưa khai báo"
       },
       "discover": "Khám phá",
       "addModel": "Thêm mô hình",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Được cung cấp, chưa được thêm",
-        "usedBy": "Được sử dụng bởi: {{routers}}"
+        "usedBy": "Được sử dụng bởi: {{routers}}",
+        "byTest": "được phát hiện qua kiểm thử"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Chỉ Responses API"
       },
       "unusable": "Không thể sử dụng cho các router: {{kind}}",
-      "unusableBadge": "Không dùng được",
-      "offeredNote": "Có trong danh mục",
-      "notInCatalog": "Không có trong danh mục: phải nhập giá",
-      "addFromForm": "Thêm từ biểu mẫu",
       "columns": {
         "kind": "Loại",
         "lastTest": "Lần kiểm tra cuối",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Kiểm tra tương thích hoàn tất: {{ok}} thành công, {{failed}} thất bại.",
         "verifyNone": "Kiểm tra tương thích chỉ chạy trên mô hình Chat: không có mô hình nào được chọn.",
         "removeConfirm": "Xóa {{count}} mô hình được chọn? Các router đang dùng sẽ mất chúng.",
-        "add": "Thêm",
-        "addDone": "Đã thêm {{added}}, bỏ qua {{skipped}}.",
-        "addFailed": "Thêm mô hình không thành công",
-        "formOnly": "Các mô hình không có trong danh mục sẽ được thêm từ biểu mẫu"
+        "testMarked": "Đã tắt bởi kiểm thử: {{count}}.",
+        "testEndpoint": "Mọi mô hình của {{connection}} trả về 404: hãy kiểm tra endpoint của kết nối."
       },
       "remove": {
         "inUseOne": "Mô hình \"{{id}}\" đang được dùng ở đây. Gỡ khỏi các nơi này và xóa?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Lưu nhóm chi tiêu thất bại",
       "deleteFailed": "Xóa nhóm chi tiêu thất bại"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Danh mục chỉ liệt kê các mô hình đã được xác minh: một lệnh gọi thực đã được phản hồi, loại mô hình đã được xác nhận và giá đã được đối chiếu với bảng giá chính thức của nhà cung cấp. Xác minh lần cuối: {{date}}.",
+    "noVerified": "Danh mục chưa có mô hình đã xác minh nào cho {{provider}} nên không đề xuất mô hình nào. Hãy thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
+    "noneVerified": "Danh mục này không có mô hình đã xác minh: không có mô hình nào được đề xuất. Bạn vẫn có thể thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
+    "propose": "Đề xuất một mô hình",
+    "syncNotVerified": "{{count}} mô hình trong danh mục chưa được xác minh và không được đề xuất."
   }
 }

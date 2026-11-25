@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "verbinding",
-          "routing": "routering",
-          "recipients": "ontvangers"
+          "connection": "Verbinding",
+          "routing": "Routering",
+          "recipients": "Ontvangers"
         },
         "sections": {
           "channelSettings": "Kanaalinstellingen",
@@ -1344,7 +1344,9 @@
       "checking": "Controleren...",
       "add": "Toevoegen",
       "removeConfirm": "Repository \"{{url}}\" verwijderen?",
-      "channelDefault": "Standaard van de repository"
+      "channelDefault": "Standaard van de repository",
+      "verifiedOf": "{{verified}} van {{total}} modellen geverifieerd. Laatst geverifieerd: {{date}}.",
+      "verifiedNone": "0 van {{total}} modellen geverifieerd: er wordt geen model voorgesteld."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Ververs de providerlijst",
-        "failed": "De lijst met modellen van de provider is niet beschikbaar: {{reason}}. Aanwezigheid bij de provider is niet geverifieerd.",
-        "unsupported": "Deze provider heeft geen modellenlijst die Routerly kan lezen: aanwezigheid bij de provider kan niet worden geverifieerd.",
-        "syncSkipped": "De lijst met modellen van de provider kon niet worden gelezen ({{reason}}): er is niets gewijzigd."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Modelvoorinstelling",
         "customModelOption": "- aangepaste modelnaam -",
         "customModelPlaceholder": "bijv. mijn-fijnafgesteld-model",
-        "upstreamLoading": "Bezig met laden van de modellen van deze verbinding…",
-        "upstreamSelectPlaceholder": "Kies een model van de verbinding",
-        "upstreamRegistered": "reeds geregistreerd",
-        "upstreamEmpty": "De upstream geeft geen modellen op: typ de modelnaam.",
-        "upstreamError": "Kan de modellen van deze verbinding niet opsommen: {{message}}",
-        "upstreamRetry": "Opnieuw proberen",
         "upstreamPriceNote": "Modellen zonder gepubliceerde prijs (zoals aliassen) kunnen worden geregistreerd met prijs 0: de kosten worden dan niet bijgehouden."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "verzoeken die het nodig hebben slaan dit model over",
         "items": {
           "tools": {
-            "label": "Tool-aanroepen"
+            "label": "Tool-aanroepen",
+            "hint": "Functie- en tool-aanroepen"
           },
           "thinking": {
-            "label": "Denken"
+            "label": "Denken",
+            "hint": "Uitgebreide redeneeruitvoer"
           },
           "vision": {
-            "label": "Visie"
+            "label": "Visie",
+            "hint": "Afbeeldingsinvoer"
           },
           "json": {
-            "label": "JSON-uitvoer"
+            "label": "JSON-uitvoer",
+            "hint": "Gestructureerde JSON-antwoorden"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vector-embeddings in plaats van chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Token-streaming"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Audio-invoer en -uitvoer"
           },
           "reasoningEffort": {
-            "label": "Redeneerinspanning"
+            "label": "Redeneerinspanning",
+            "hint": "Accepteert de instelling voor redeneerinspanning"
           },
           "verbosity": {
-            "label": "Uitgebreidheid"
+            "label": "Uitgebreidheid",
+            "hint": "Accepteert de instelling voor uitgebreidheid"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Alle providers",
         "allConnections": "Alle verbindingen",
         "searchPlaceholder": "Modellen filteren...",
-        "allStatuses": "Alle statussen"
+        "allStatuses": "Alle statussen",
+        "allCapabilities": "Alle mogelijkheden",
+        "undeclaredCapabilities": "Niet-gedeclareerde mogelijkheden"
       },
       "discover": "Ontdekken",
       "addModel": "Model toevoegen",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Aangeboden, niet toegevoegd",
-        "usedBy": "Gebruikt door: {{routers}}"
+        "usedBy": "Gebruikt door: {{routers}}",
+        "byTest": "gedetecteerd door de test"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Alleen Responses API"
       },
       "unusable": "Niet bruikbaar door routers: {{kind}}",
-      "unusableBadge": "Niet bruikbaar",
-      "offeredNote": "In de catalogus",
-      "notInCatalog": "Niet in de catalogus: voer de prijs in",
-      "addFromForm": "Toevoegen via formulier",
       "columns": {
         "kind": "Type",
         "lastTest": "Laatste test",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Conformiteitscontrole voltooid: {{ok}} geslaagd, {{failed}} mislukt.",
         "verifyNone": "De conformiteitscontrole draait alleen op Chat-modellen: er is geen geselecteerd.",
         "removeConfirm": "Verwijder de {{count}} geselecteerde modellen? Routers die ze gebruiken verliezen ze.",
-        "add": "Toevoegen",
-        "addDone": "Toegevoegd {{added}}, overgeslagen {{skipped}}.",
-        "addFailed": "Het toevoegen van de modellen is mislukt",
-        "formOnly": "Modellen die niet in de catalogus staan, worden via het formulier toegevoegd"
+        "testMarked": "Door de test uitgeschakeld: {{count}}.",
+        "testEndpoint": "Alle modellen van {{connection}} antwoorden 404: controleer het endpoint van de verbinding."
       },
       "remove": {
         "inUseOne": "Het model \"{{id}}\" wordt hier gebruikt. Ook hier verwijderen en het model verwijderen?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Uitgaven groep opslaan mislukt",
       "deleteFailed": "Uitgaven groep verwijderen mislukt"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "De catalogus bevat alleen geverifieerde modellen: een echte aanroep kreeg antwoord, het modeltype is bevestigd en de prijzen zijn gecontroleerd in de officiële prijslijst van de provider. Laatst geverifieerd: {{date}}.",
+    "noVerified": "De catalogus heeft nog geen geverifieerde modellen voor {{provider}} en stelt er dus geen voor. Voeg modellen toe uit de lijst die de provider zelf biedt.",
+    "noneVerified": "Deze catalogus heeft geen geverifieerde modellen: er wordt geen model voorgesteld. Je kunt nog steeds modellen toevoegen uit de lijst die de provider zelf biedt.",
+    "propose": "Een model voorstellen",
+    "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
   }
 }

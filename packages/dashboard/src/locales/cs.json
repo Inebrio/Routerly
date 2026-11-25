@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "připojení",
-          "routing": "směrování",
-          "recipients": "příjemci"
+          "connection": "Připojení",
+          "routing": "Směrování",
+          "recipients": "Příjemci"
         },
         "sections": {
           "channelSettings": "Nastavení kanálu",
@@ -1344,7 +1344,9 @@
       "checking": "Kontroluje se…",
       "add": "Přidat",
       "removeConfirm": "Odstranit repozitář „{{url}}“?",
-      "channelDefault": "Výchozí repozitáře"
+      "channelDefault": "Výchozí repozitáře",
+      "verifiedOf": "Ověřeno {{verified}} z {{total}} modelů. Poslední ověření: {{date}}.",
+      "verifiedNone": "Ověřeno 0 z {{total}} modelů: žádný model se nenabízí."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Aktualizovat seznam poskytovatelů",
-        "failed": "Seznam modelů poskytovatele není dostupný: {{reason}}. Přítomnost u poskytovatele nelze ověřit.",
-        "unsupported": "Tento poskytovatel nemá seznam modelů, který by Routerly mohl číst: přítomnost u poskytovatele nelze ověřit.",
-        "syncSkipped": "Seznam poskytovatele se nepodařilo načíst ({{reason}}): nic nebylo změněno."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Přednastavení modelu",
         "customModelOption": "— vlastní název modelu —",
         "customModelPlaceholder": "např. my-fine-tuned-model",
-        "upstreamLoading": "Načítají se modely tohoto připojení…",
-        "upstreamSelectPlaceholder": "Vyberte model připojení",
-        "upstreamRegistered": "již registrováno",
-        "upstreamEmpty": "Upstream neuvádí žádné modely: napište název modelu.",
-        "upstreamError": "Nepodařilo se vypsat modely tohoto připojení: {{message}}",
-        "upstreamRetry": "Zkusit znovu",
         "upstreamPriceNote": "Modely bez zveřejněné ceny (např. aliasy) lze registrovat s cenou 0: jejich náklady se pak nesledují."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "požadavky, které to vyžadují, tento model přeskočí",
         "items": {
           "tools": {
-            "label": "Volání nástrojů"
+            "label": "Volání nástrojů",
+            "hint": "Volání funkcí a nástrojů"
           },
           "thinking": {
-            "label": "Uvažování"
+            "label": "Uvažování",
+            "hint": "Rozšířený výstup uvažování"
           },
           "vision": {
-            "label": "Vidění"
+            "label": "Vidění",
+            "hint": "Obrazové vstupy"
           },
           "json": {
-            "label": "Výstup JSON"
+            "label": "Výstup JSON",
+            "hint": "Strukturované odpovědi JSON"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Vektorové embeddingy místo chatu"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Streamování tokenů"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Zvukové vstupy a výstupy"
           },
           "reasoningEffort": {
-            "label": "Úsilí uvažování"
+            "label": "Úsilí uvažování",
+            "hint": "Přijímá nastavení úsilí uvažování"
           },
           "verbosity": {
-            "label": "Podrobnost"
+            "label": "Podrobnost",
+            "hint": "Přijímá nastavení podrobnosti"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Všichni poskytovatelé",
         "allConnections": "Všechna připojení",
         "searchPlaceholder": "Filtrovat modely…",
-        "allStatuses": "Všechny stavy"
+        "allStatuses": "Všechny stavy",
+        "allCapabilities": "Všechny schopnosti",
+        "undeclaredCapabilities": "Nedeklarované schopnosti"
       },
       "discover": "Objevit",
       "addModel": "Přidat model",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Nabízeno, nepřidáno",
-        "usedBy": "Používají: {{routers}}"
+        "usedBy": "Používají: {{routers}}",
+        "byTest": "zjištěno testem"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Pouze Responses API"
       },
       "unusable": "Nepoužitelné pro routery: {{kind}}",
-      "unusableBadge": "Nepoužitelné",
-      "offeredNote": "V katalogu",
-      "notInCatalog": "Není v katalogu: je třeba zadat cenu",
-      "addFromForm": "Přidat z formuláře",
       "columns": {
         "kind": "Typ",
         "lastTest": "Poslední test",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Kontrola shody dokončena: {{ok}} úspěšných, {{failed}} selhalo.",
         "verifyNone": "Kontrola shody se provádí pouze na Chat modelech: žádný není vybrán.",
         "removeConfirm": "Odebrat {{count}} vybraných modelů? Routery, které je používají, o ně přijdou.",
-        "add": "Přidat",
-        "addDone": "Přidáno {{added}}, přeskočeno {{skipped}}.",
-        "addFailed": "Přidání modelů selhalo",
-        "formOnly": "Modely, které nejsou v katalogu, se přidávají přes formulář"
+        "testMarked": "Testem vypnuto: {{count}}.",
+        "testEndpoint": "Všechny modely připojení {{connection}} vracejí 404: zkontrolujte endpoint připojení."
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" se zde používá. Odebrat jej i odsud a smazat?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Nepodařilo se uložit výdajovou skupinu",
       "deleteFailed": "Nepodařilo se smazat výdajovou skupinu"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalog uvádí pouze ověřené modely: skutečné volání vrátilo odpověď, typ modelu byl potvrzen a ceny byly zkontrolovány v oficiálním ceníku poskytovatele. Poslední ověření: {{date}}.",
+    "noVerified": "Katalog zatím nemá žádné ověřené modely pro {{provider}}, proto žádné nenabízí. Přidejte modely ze seznamu, který nabízí sám poskytovatel.",
+    "noneVerified": "Tento katalog neobsahuje žádné ověřené modely: žádný model se nenabízí. Modely lze přesto přidat ze seznamu, který nabízí sám poskytovatel.",
+    "propose": "Navrhnout model",
+    "syncNotVerified": "{{count}} modelů katalogu není ověřeno a nebylo navrženo."
   }
 }

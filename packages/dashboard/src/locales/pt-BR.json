@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "conexão",
-          "routing": "roteamento",
-          "recipients": "destinatários"
+          "connection": "Conexão",
+          "routing": "Roteamento",
+          "recipients": "Destinatários"
         },
         "sections": {
           "channelSettings": "Configurações de canal",
@@ -1344,7 +1344,9 @@
       "checking": "Verificando…",
       "add": "Adicionar",
       "removeConfirm": "Remover repositório \"{{url}}\"?",
-      "channelDefault": "Padrão do repositório"
+      "channelDefault": "Padrão do repositório",
+      "verifiedOf": "{{verified}} de {{total}} modelos verificados. Última verificação: {{date}}.",
+      "verifiedNone": "0 de {{total}} modelos verificados: nenhum modelo é proposto."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Atualizar lista de provedores",
-        "failed": "A lista de modelos do provedor não está disponível: {{reason}}. A presença no provedor não foi verificada.",
-        "unsupported": "Este provedor não tem uma lista de modelos que o Routerly possa ler: a presença no provedor não pode ser verificada.",
-        "syncSkipped": "A lista do provedor não pôde ser lida ({{reason}}): nada foi alterado."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Predefinição de Modelo",
         "customModelOption": "— nome de modelo personalizado —",
         "customModelPlaceholder": "ex. meu-modelo-ajustado",
-        "upstreamLoading": "Carregando os modelos desta conexão…",
-        "upstreamSelectPlaceholder": "Escolha um modelo da conexão",
-        "upstreamRegistered": "já registrado",
-        "upstreamEmpty": "O upstream não lista modelos: digite o nome do modelo.",
-        "upstreamError": "Não foi possível listar os modelos desta conexão: {{message}}",
-        "upstreamRetry": "Tentar novamente",
         "upstreamPriceNote": "Modelos sem preço publicado (como aliases) podem ser registrados com preço 0: seu custo não é rastreado."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "requisições que precisam disso pulam este modelo",
         "items": {
           "tools": {
-            "label": "Chamada de ferramentas"
+            "label": "Chamada de ferramentas",
+            "hint": "Chamadas de funções e ferramentas"
           },
           "thinking": {
-            "label": "Raciocínio"
+            "label": "Raciocínio",
+            "hint": "Saída de raciocínio estendido"
           },
           "vision": {
-            "label": "Visão"
+            "label": "Visão",
+            "hint": "Entradas de imagem"
           },
           "json": {
-            "label": "Saída JSON"
+            "label": "Saída JSON",
+            "hint": "Respostas JSON estruturadas"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embeddings vetoriais em vez de chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Transmissão de tokens"
           },
           "audio": {
-            "label": "Áudio"
+            "label": "Áudio",
+            "hint": "Entradas e saídas de áudio"
           },
           "reasoningEffort": {
-            "label": "Esforço de raciocínio"
+            "label": "Esforço de raciocínio",
+            "hint": "Aceita a configuração de esforço de raciocínio"
           },
           "verbosity": {
-            "label": "Verbosidade"
+            "label": "Verbosidade",
+            "hint": "Aceita a configuração de verbosidade"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Todos os provedores",
         "allConnections": "Todas as conexões",
         "searchPlaceholder": "Filtrar modelos…",
-        "allStatuses": "Todos os status"
+        "allStatuses": "Todos os status",
+        "allCapabilities": "Todas as capacidades",
+        "undeclaredCapabilities": "Capacidades não declaradas"
       },
       "discover": "Descobrir",
       "addModel": "Adicionar Modelo",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Oferecido, não adicionado",
-        "usedBy": "Usado por: {{routers}}"
+        "usedBy": "Usado por: {{routers}}",
+        "byTest": "detectado pelo teste"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Somente Responses API"
       },
       "unusable": "Não utilizável por roteadores: {{kind}}",
-      "unusableBadge": "Não utilizável",
-      "offeredNote": "No catálogo",
-      "notInCatalog": "Não está no catálogo: é preciso inserir o preço",
-      "addFromForm": "Adicionar via formulário",
       "columns": {
         "kind": "Tipo",
         "lastTest": "Último teste",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Verificação de conformidade concluída: {{ok}} bem-sucedidos, {{failed}} falharam.",
         "verifyNone": "A verificação de conformidade roda apenas em modelos Chat: nenhum selecionado.",
         "removeConfirm": "Remover os {{count}} modelos selecionados? Roteadores que os usam perderão acesso a eles.",
-        "add": "Adicionar",
-        "addDone": "Adicionados {{added}}, ignorados {{skipped}}.",
-        "addFailed": "Falha ao adicionar os modelos",
-        "formOnly": "Modelos não presentes no catálogo são adicionados via formulário"
+        "testMarked": "Desativados pelo teste: {{count}}.",
+        "testEndpoint": "Todos os modelos de {{connection}} respondem 404: verifique o endpoint da conexão."
       },
       "remove": {
         "inUseOne": "O modelo \"{{id}}\" é usado aqui. Removê-lo também daqui e excluí-lo?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Falha ao salvar o grupo de gastos",
       "deleteFailed": "Falha ao excluir o grupo de gastos"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "O catálogo lista apenas modelos verificados: uma chamada real foi respondida, o tipo do modelo foi confirmado e os preços foram conferidos na tabela de preços oficial do provedor. Última verificação: {{date}}.",
+    "noVerified": "O catálogo ainda não tem modelos verificados para {{provider}}, portanto não propõe nenhum. Adicione modelos a partir da lista que o próprio provedor oferece.",
+    "noneVerified": "Este catálogo não tem modelos verificados: nenhum modelo é proposto. Ainda é possível adicionar modelos a partir da lista que o próprio provedor oferece.",
+    "propose": "Propor um modelo",
+    "syncNotVerified": "{{count}} modelos do catálogo não estão verificados e não foram propostos."
   }
 }

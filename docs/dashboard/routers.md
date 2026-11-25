@@ -19,6 +19,8 @@ On every router page the header shows the routing profile and the optimizer prof
 
 Click any router to open its detail view, which has eight tabs.
 
+Tab rows (here, in Settings, Profile and the other sections) have no scrollbar: when the tabs do not fit, the side with more tabs fades, the mouse wheel over the row scrolls it sideways, and the active tab is always kept in view.
+
 ---
 
 ## Dashboard Tab

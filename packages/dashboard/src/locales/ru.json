@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "соединение",
-          "routing": "маршрутизация",
-          "recipients": "получатели"
+          "connection": "Соединение",
+          "routing": "Маршрутизация",
+          "recipients": "Получатели"
         },
         "sections": {
           "channelSettings": "Параметры канала",
@@ -1344,7 +1344,9 @@
       "checking": "Проверка…",
       "add": "Добавить",
       "removeConfirm": "Удалить репозиторий \"{{url}}\"?",
-      "channelDefault": "По умолчанию репозитория"
+      "channelDefault": "По умолчанию репозитория",
+      "verifiedOf": "Проверено моделей: {{verified}} из {{total}}. Последняя проверка: {{date}}.",
+      "verifiedNone": "Проверено моделей: 0 из {{total}}. Ни одна модель не предлагается."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Обновить список провайдеров",
-        "failed": "Список моделей провайдера недоступен: {{reason}}. Наличие у провайдера не подтверждено.",
-        "unsupported": "У этого провайдера нет списка моделей, который Routerly может прочитать: наличие у провайдера не может быть проверено.",
-        "syncSkipped": "Список провайдера не удалось прочитать ({{reason}}): ничего не изменено."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Предустановка модели",
         "customModelOption": "— пользовательское имя модели —",
         "customModelPlaceholder": "например my-fine-tuned-model",
-        "upstreamLoading": "Загрузка моделей этого подключения…",
-        "upstreamSelectPlaceholder": "Выберите модель подключения",
-        "upstreamRegistered": "уже зарегистрирована",
-        "upstreamEmpty": "В списке вверх по потоку нет моделей: введите название модели.",
-        "upstreamError": "Не удалось получить список моделей этого подключения: {{message}}",
-        "upstreamRetry": "Повторить попытку",
         "upstreamPriceNote": "Модели без опубликованной цены (например, алиасы) можно зарегистрировать с ценой 0: их стоимость при этом не учитывается."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "запросы, которым это нужно, пропускают эту модель",
         "items": {
           "tools": {
-            "label": "Вызов инструментов"
+            "label": "Вызов инструментов",
+            "hint": "Вызовы функций и инструментов"
           },
           "thinking": {
-            "label": "Рассуждение"
+            "label": "Рассуждение",
+            "hint": "Расширенный вывод рассуждений"
           },
           "vision": {
-            "label": "Зрение"
+            "label": "Зрение",
+            "hint": "Входные изображения"
           },
           "json": {
-            "label": "Вывод JSON"
+            "label": "Вывод JSON",
+            "hint": "Структурированные ответы JSON"
           },
           "embedding": {
-            "label": "Эмбеддинги"
+            "label": "Эмбеддинги",
+            "hint": "Векторные эмбеддинги вместо чата"
           },
           "streaming": {
-            "label": "Стриминг"
+            "label": "Стриминг",
+            "hint": "Потоковая передача токенов"
           },
           "audio": {
-            "label": "Аудио"
+            "label": "Аудио",
+            "hint": "Аудиовход и аудиовыход"
           },
           "reasoningEffort": {
-            "label": "Усилие рассуждения"
+            "label": "Усилие рассуждения",
+            "hint": "Принимает параметр усилия рассуждения"
           },
           "verbosity": {
-            "label": "Подробность"
+            "label": "Подробность",
+            "hint": "Принимает параметр подробности"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Все провайдеры",
         "allConnections": "Все соединения",
         "searchPlaceholder": "Фильтр моделей…",
-        "allStatuses": "Все статусы"
+        "allStatuses": "Все статусы",
+        "allCapabilities": "Все возможности",
+        "undeclaredCapabilities": "Не объявленные возможности"
       },
       "discover": "Обнаружить",
       "addModel": "Добавить модель",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Предложено, не добавлено",
-        "usedBy": "Используют: {{routers}}"
+        "usedBy": "Используют: {{routers}}",
+        "byTest": "обнаружено тестом"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Только Responses API"
       },
       "unusable": "Не поддерживается роутерами: {{kind}}",
-      "unusableBadge": "Не поддерживается",
-      "offeredNote": "В каталоге",
-      "notInCatalog": "Нет в каталоге: необходимо указать цену",
-      "addFromForm": "Добавить через форму",
       "columns": {
         "kind": "Тип",
         "lastTest": "Последний тест",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Проверка соответствия завершена: {{ok}} успешно, {{failed}} неудачно.",
         "verifyNone": "Проверка соответствия выполняется только для Chat-моделей: ни одна не выбрана.",
         "removeConfirm": "Удалить {{count}} выбранных моделей? Роутеры, которые их используют, потеряют их.",
-        "add": "Добавить",
-        "addDone": "Добавлено: {{added}}, пропущено: {{skipped}}.",
-        "addFailed": "Не удалось добавить модели",
-        "formOnly": "Модели, не в каталоге, добавляются через форму"
+        "testMarked": "Отключено тестом: {{count}}.",
+        "testEndpoint": "Все модели {{connection}} отвечают 404: проверьте endpoint подключения."
       },
       "remove": {
         "inUseOne": "Модель \"{{id}}\" используется здесь. Удалить её и отсюда и удалить модель?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Не удалось сохранить группу расходов",
       "deleteFailed": "Не удалось удалить группу расходов"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "В каталоге перечислены только проверенные модели: реальный вызов получил ответ, тип модели подтверждён, а цены сверены с официальным прайс-листом провайдера. Последняя проверка: {{date}}.",
+    "noVerified": "В каталоге пока нет проверенных моделей для {{provider}}, поэтому он ничего не предлагает. Добавьте модели из списка, который предоставляет сам провайдер.",
+    "noneVerified": "В этом каталоге нет проверенных моделей: ни одна модель не предлагается. Модели по-прежнему можно добавить из списка, который предоставляет сам провайдер.",
+    "propose": "Предложить модель",
+    "syncNotVerified": "Моделей каталога без проверки: {{count}}. Они не были предложены."
   }
 }

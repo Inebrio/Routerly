@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "koneksi",
-          "routing": "routing",
-          "recipients": "penerima"
+          "connection": "Koneksi",
+          "routing": "Routing",
+          "recipients": "Penerima"
         },
         "sections": {
           "channelSettings": "Pengaturan saluran",
@@ -1344,7 +1344,9 @@
       "checking": "Memeriksa…",
       "add": "Tambah",
       "removeConfirm": "Hapus repositori \"{{url}}\"?",
-      "channelDefault": "Bawaan repositori"
+      "channelDefault": "Bawaan repositori",
+      "verifiedOf": "{{verified}} dari {{total}} model terverifikasi. Terakhir diverifikasi: {{date}}.",
+      "verifiedNone": "0 dari {{total}} model terverifikasi: tidak ada model yang diusulkan."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Segarkan daftar penyedia",
-        "failed": "Daftar model penyedia tidak tersedia: {{reason}}. Keberadaan di penyedia tidak diverifikasi.",
-        "unsupported": "Penyedia ini tidak memiliki daftar model yang dapat dibaca oleh Routerly: keberadaan di penyedia tidak dapat diverifikasi.",
-        "syncSkipped": "Daftar penyedia tidak dapat dibaca ({{reason}}): tidak ada yang diubah."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Preset Model",
         "customModelOption": "— nama model kustom —",
         "customModelPlaceholder": "mis. model-fine-tuned-saya",
-        "upstreamLoading": "Memuat model koneksi ini…",
-        "upstreamSelectPlaceholder": "Pilih model koneksi",
-        "upstreamRegistered": "sudah terdaftar",
-        "upstreamEmpty": "Upstream tidak mencantumkan model: ketik nama model.",
-        "upstreamError": "Tidak dapat mencantumkan model koneksi ini: {{message}}",
-        "upstreamRetry": "Coba lagi",
         "upstreamPriceNote": "Model tanpa harga yang dipublikasikan (seperti alias) dapat didaftarkan dengan harga 0: biayanya tidak dilacak."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "permintaan yang membutuhkannya melewati model ini",
         "items": {
           "tools": {
-            "label": "Pemanggilan tool"
+            "label": "Pemanggilan tool",
+            "hint": "Panggilan fungsi dan tool"
           },
           "thinking": {
-            "label": "Berpikir"
+            "label": "Berpikir",
+            "hint": "Keluaran penalaran yang diperluas"
           },
           "vision": {
-            "label": "Visi"
+            "label": "Visi",
+            "hint": "Input gambar"
           },
           "json": {
-            "label": "Keluaran JSON"
+            "label": "Keluaran JSON",
+            "hint": "Respons JSON terstruktur"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embedding vektor, bukan chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Streaming token"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Input dan output audio"
           },
           "reasoningEffort": {
-            "label": "Upaya penalaran"
+            "label": "Upaya penalaran",
+            "hint": "Menerima pengaturan upaya penalaran"
           },
           "verbosity": {
-            "label": "Verbositas"
+            "label": "Verbositas",
+            "hint": "Menerima pengaturan verbositas"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Semua penyedia",
         "allConnections": "Semua koneksi",
         "searchPlaceholder": "Saringan model…",
-        "allStatuses": "Semua status"
+        "allStatuses": "Semua status",
+        "allCapabilities": "Semua kemampuan",
+        "undeclaredCapabilities": "Kemampuan belum dideklarasikan"
       },
       "discover": "Temukan",
       "addModel": "Tambah Model",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Ditawarkan, belum ditambahkan",
-        "usedBy": "Digunakan oleh: {{routers}}"
+        "usedBy": "Digunakan oleh: {{routers}}",
+        "byTest": "terdeteksi oleh uji"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Hanya Responses API"
       },
       "unusable": "Tidak dapat digunakan oleh router: {{kind}}",
-      "unusableBadge": "Tidak dapat digunakan",
-      "offeredNote": "Di katalog",
-      "notInCatalog": "Tidak ada di katalog: harga harus diisi",
-      "addFromForm": "Tambahkan dari formulir",
       "columns": {
         "kind": "Tipe",
         "lastTest": "Tes terakhir",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Pemeriksaan kesesuaian selesai: {{ok}} berhasil, {{failed}} gagal.",
         "verifyNone": "Pemeriksaan kesesuaian hanya dijalankan pada model Chat: tidak ada yang dipilih.",
         "removeConfirm": "Hapus {{count}} model terpilih? Router yang menggunakannya akan kehilangan model tersebut.",
-        "add": "Tambahkan",
-        "addDone": "Ditambahkan {{added}}, diabaikan {{skipped}}.",
-        "addFailed": "Gagal menambahkan model",
-        "formOnly": "Model yang tidak ada di katalog ditambahkan dari formulir"
+        "testMarked": "Dinonaktifkan oleh uji: {{count}}.",
+        "testEndpoint": "Semua model {{connection}} menjawab 404: periksa endpoint koneksi."
       },
       "remove": {
         "inUseOne": "Model \"{{id}}\" digunakan di sini. Lepaskan juga dari sini lalu hapus?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Gagal menyimpan grup pengeluaran",
       "deleteFailed": "Gagal menghapus grup pengeluaran"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Katalog hanya mencantumkan model yang telah diverifikasi: panggilan nyata dijawab, tipe model dikonfirmasi, dan harga diperiksa pada daftar harga resmi penyedia. Terakhir diverifikasi: {{date}}.",
+    "noVerified": "Katalog belum memiliki model terverifikasi untuk {{provider}}, sehingga tidak mengusulkan model apa pun. Tambahkan model dari daftar yang ditawarkan penyedia itu sendiri.",
+    "noneVerified": "Katalog ini tidak memiliki model terverifikasi: tidak ada model yang diusulkan. Model tetap dapat ditambahkan dari daftar yang ditawarkan penyedia itu sendiri.",
+    "propose": "Usulkan model",
+    "syncNotVerified": "{{count}} model katalog belum diverifikasi dan tidak diusulkan."
   }
 }

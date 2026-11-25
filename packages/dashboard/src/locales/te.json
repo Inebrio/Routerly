@@ -1344,7 +1344,9 @@
       "checking": "తనిఖీ చేస్తోంది…",
       "add": "జోడించండి",
       "removeConfirm": "భాండారం \"{{url}}\" తీసివేయండి?",
-      "channelDefault": "రిపోజిటరీ డిఫాల్ట్"
+      "channelDefault": "రిపోజిటరీ డిఫాల్ట్",
+      "verifiedOf": "{{total}} మోడల్స్‌లో {{verified}} ధృవీకరించబడ్డాయి. చివరి ధృవీకరణ: {{date}}.",
+      "verifiedNone": "{{total}} మోడల్స్‌లో 0 ధృవీకరించబడ్డాయి: ఏ మోడల్ సూచించబడదు."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "ప్రొవైడర్ జాబితాను నవీకరించండి",
-        "failed": "ప్రొవైడర్ మోడల్ జాబితా అందుబాటులో లేదు: {{reason}}. ప్రొవైడర్ వద్ద ఉనికి నిర్ధారించబడలేదు.",
-        "unsupported": "ఈ ప్రొవైడర్‌కు Routerly చదవగల మోడల్ జాబితా లేదు: ప్రొవైడర్ వద్ద ఉనికి నిర్ధారించలేం.",
-        "syncSkipped": "ప్రొవైడర్ జాబితా చదవలేకపోయాం ({{reason}}): ఎటువంటి మార్పు చేయబడలేదు."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "మోడల్ ప్రీసెట్",
         "customModelOption": "— కస్టమ్ మోడల్ నామం —",
         "customModelPlaceholder": "ఉదాహరణకు my-fine-tuned-model",
-        "upstreamLoading": "ఈ కనెక్షన్ యొక్క మోడల్స్ లోడ్ అవుతున్నాయి...",
-        "upstreamSelectPlaceholder": "కనెక్షన్ యొక్క మోడల్ ఎంచుకోండి",
-        "upstreamRegistered": "ఇప్పుడే నమోదు చేశారు",
-        "upstreamEmpty": "అప్‍స్ట్రీమ్ మోడల్స్ జాబితా లేదు: మోడల్ పేరు టైప్ చేయండి.",
-        "upstreamError": "ఈ కనెక్షన్ యొక్క మోడల్స్ జాబితా పొందలేకపోయాం: {{message}}",
-        "upstreamRetry": "మళ్లీ ప్రయత్నించండి",
         "upstreamPriceNote": "ప్రచురించబడని ధర ఉన్న మోడళ్లు (ఉదా: అలియాసులు) ధర 0తో నమోదు చేయవచ్చు: వాటి ఖర్చు తరువాత ట్రాక్ చేయబడదు."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "ఇది అవసరమైన అభ్యర్థనలు ఈ మోడల్‌ను దాటవేస్తాయి",
         "items": {
           "tools": {
-            "label": "టూల్ కాలింగ్"
+            "label": "టూల్ కాలింగ్",
+            "hint": "ఫంక్షన్ మరియు టూల్ కాల్స్"
           },
           "thinking": {
-            "label": "ఆలోచన"
+            "label": "ఆలోచన",
+            "hint": "విస్తృత తార్కిక అవుట్‌పుట్"
           },
           "vision": {
-            "label": "విజన్"
+            "label": "విజన్",
+            "hint": "చిత్ర ఇన్‌పుట్‌లు"
           },
           "json": {
-            "label": "JSON అవుట్‌పుట్"
+            "label": "JSON అవుట్‌పుట్",
+            "hint": "నిర్మాణాత్మక JSON ప్రతిస్పందనలు"
           },
           "embedding": {
-            "label": "ఎంబెడ్డింగ్"
+            "label": "ఎంబెడ్డింగ్",
+            "hint": "చాట్‌కు బదులుగా వెక్టర్ ఎంబెడ్డింగ్‌లు"
           },
           "streaming": {
-            "label": "స్ట్రీమింగ్"
+            "label": "స్ట్రీమింగ్",
+            "hint": "టోకెన్ స్ట్రీమింగ్"
           },
           "audio": {
-            "label": "ఆడియో"
+            "label": "ఆడియో",
+            "hint": "ఆడియో ఇన్‌పుట్‌లు మరియు అవుట్‌పుట్‌లు"
           },
           "reasoningEffort": {
-            "label": "తార్కిక ప్రయత్నం"
+            "label": "తార్కిక ప్రయత్నం",
+            "hint": "తార్కిక ప్రయత్న సెట్టింగ్‌ను అంగీకరిస్తుంది"
           },
           "verbosity": {
-            "label": "వివరణ స్థాయి"
+            "label": "వివరణ స్థాయి",
+            "hint": "వివరణ స్థాయి సెట్టింగ్‌ను అంగీకరిస్తుంది"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "అన్ని ప్రదాతలు",
         "allConnections": "అన్ని కనెక్షన్‌లు",
         "searchPlaceholder": "ఫిల్టర్ మోడల్‌లు…",
-        "allStatuses": "అన్ని స్థితులు"
+        "allStatuses": "అన్ని స్థితులు",
+        "allCapabilities": "అన్ని సామర్థ్యాలు",
+        "undeclaredCapabilities": "ప్రకటించని సామర్థ్యాలు"
       },
       "discover": "కనుగొనుట",
       "addModel": "మోడల్ జోడించండి",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "అందుబాటులో ఉంది, జోడించబడలేదు",
-        "usedBy": "వాడుతుంది: {{routers}}"
+        "usedBy": "వాడుతుంది: {{routers}}",
+        "byTest": "పరీక్షలో గుర్తించబడింది"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Responses API మాత్రమే"
       },
       "unusable": "రౌటర్లకు ఉపయోగించలేవు: {{kind}}",
-      "unusableBadge": "ఉపయోగించలేనిది",
-      "offeredNote": "కేటలాగ్‌లో ఉంది",
-      "notInCatalog": "కేటలాగ్‌లో లేదు: ధరను నమోదు చేయాలి",
-      "addFromForm": "ఫారమ్ నుండి జోడించు",
       "columns": {
         "kind": "రకం",
         "lastTest": "చివరి పరీక్ష",
@@ -2767,10 +2758,8 @@
         "verifyDone": "అనుకూలత తనిఖీ ముగిసింది: {{ok}} విజయవంతం, {{failed}} విఫలమయ్యాయి.",
         "verifyNone": "అనుకూలత తనిఖీ కేవలం Chat మోడల్స్‌పై నడుస్తుంది: ఎటువంటి ఎంపిక లేదు.",
         "removeConfirm": "ఎంపిక చేసిన {{count}} మోడళ్లను తొలగించాలా? వాటిని ఉపయోగించే రౌటర్లు అవి కోల్పోతాయి.",
-        "add": "జోడించు",
-        "addDone": "జోడించబడినవి {{added}}, మినహాయించబడినవి {{skipped}}.",
-        "addFailed": "మోడళ్లను జోడించడం విఫలమైంది",
-        "formOnly": "కేటలాగ్‌లో లేని మోడళ్లు ఫారమ్ నుండి జోడించబడతాయి"
+        "testMarked": "పరీక్ష ద్వారా నిలిపివేయబడినవి: {{count}}.",
+        "testEndpoint": "{{connection}} లోని అన్ని మోడల్స్ 404 ఇస్తున్నాయి: కనెక్షన్ endpoint ను తనిఖీ చేయండి."
       },
       "remove": {
         "inUseOne": "మోడల్ \"{{id}}\" ఇక్కడ వాడుకలో ఉంది. ఇక్కడ నుండి కూడా తీసివేసి తొలగించాలా?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "ఖర్చు గుంపును సేవ్ చేయడంలో విఫలమైంది",
       "deleteFailed": "ఖర్చు గుంపును తొలగించడంలో విఫలమైంది"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "కేటలాగ్‌లో ధృవీకరించిన మోడల్స్ మాత్రమే ఉంటాయి: నిజమైన కాల్‌కు స్పందన వచ్చింది, మోడల్ రకం నిర్ధారించబడింది, ప్రొవైడర్ అధికారిక ధరల జాబితాలో ధరలు తనిఖీ చేయబడ్డాయి. చివరి ధృవీకరణ: {{date}}.",
+    "noVerified": "{{provider}} కోసం కేటలాగ్‌లో ఇంకా ధృవీకరించిన మోడల్స్ లేవు, అందువల్ల ఏదీ సూచించదు. ప్రొవైడర్ స్వయంగా అందించే జాబితా నుండి మోడల్స్‌ను జోడించండి.",
+    "noneVerified": "ఈ కేటలాగ్‌లో ధృవీకరించిన మోడల్స్ లేవు: ఏ మోడల్ సూచించబడదు. అయినా ప్రొవైడర్ స్వయంగా అందించే జాబితా నుండి మోడల్స్‌ను జోడించవచ్చు.",
+    "propose": "మోడల్‌ను సూచించండి",
+    "syncNotVerified": "కేటలాగ్‌లోని {{count}} మోడల్స్ ధృవీకరించబడలేదు, అవి సూచించబడలేదు."
   }
 }

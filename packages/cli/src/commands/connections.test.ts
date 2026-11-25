@@ -438,13 +438,6 @@ describe('connections sync', () => {
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('1 added'));
   });
 
-  it('says when the provider list could not be read: nothing is marked unavailable (ROUT-862)', async () => {
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'openai' }]).mockResolvedValueOnce({ ...summary, upstream: [{ connectionId: 'c1', status: 'error', error: 'timeout' }] });
-    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'sync', 'openai']);
-    const printed = vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n');
-    expect(printed).toContain('Provider list not read (timeout)');
-  });
-
   it('--json prints the summary', async () => {
     mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'openai' }]).mockResolvedValueOnce(summary);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'sync', 'c1', '--json']);
@@ -530,54 +523,9 @@ describe('connections --catalog-sync', () => {
   });
 });
 
-describe('connections models', () => {
-  const models = { source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', configured: true }, { id: 'auto/best-coding', configured: false }] };
-
-  it('lists the upstream models of a connection resolved by label', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockResolvedValueOnce(models);
-    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni']);
-    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/connections/c1/models');
-    expect(String(log.mock.calls[0]![0])).toContain('auto/best-coding');
-  });
-
-  it('shows the type of each model, marks an unusable one and passes --refresh (ROUT-862)', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'openai' }]).mockResolvedValueOnce({ source: 'upstream', models: [
-      { id: 'gpt-4o', kind: 'chat', inCatalog: true, configured: true, instanceId: 'openai/gpt-4o' },
-      { id: 'gpt-realtime', kind: 'realtime', inCatalog: false, configured: false },
-    ] });
-    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'openai', '--refresh']);
-    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/connections/c1/models?refresh=1');
-    const printed = log.mock.calls.map(c => c.join(' ')).join('\n');
-    expect(printed).toContain('realtime (not usable)');
-    expect(printed).toContain('2 models, 1 usable by a router, 1 registered');
-  });
-
-  it('says plainly that a provider cannot list its models and points to the catalog', async () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'bedrock' }]).mockRejectedValueOnce(new ApiError(422, 'The provider "bedrock" has no model list'));
-    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'bedrock'])).rejects.toThrow('exit');
-    expect(String(err.mock.calls[0]![0])).toContain('routerly connections catalog bedrock');
-  });
-
-  it('--json prints the service answer', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockResolvedValueOnce(models);
-    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'c1', '--json']);
-    expect(JSON.parse(String(log.mock.calls[0]![0]))).toEqual(models);
-  });
-
-  it('prints the service message and exits 1 on an upstream error', async () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockRejectedValueOnce(new ApiError(502, 'Cannot reach http://x/v1'));
-    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni'])).rejects.toThrow('exit');
-    expect(String(err.mock.calls[0]![0])).toContain('502');
-    expect(exit).toHaveBeenCalledWith(1);
+describe('connections models (removed, ROUT-862)', () => {
+  it('has no models subcommand: nothing is read from the provider', () => {
+    expect(makeConnectionsCommand().commands.map(c => c.name())).not.toContain('models');
   });
 });
 
@@ -603,17 +551,32 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(out()).toContain('3 models, 1 already on "openai"');
   });
 
-  it('catalog shows whether the provider offers each model (ROUT-862)', async () => {
-    mockWithList(list, () => [{ ...cat[1]!, offered: false }, { ...cat[2]!, offered: true }, { ...cat[0]!, offered: null }]);
+  it('catalog shows the verification date and says the catalog lists only verified models (ROUT-870)', async () => {
+    mockWithList(list, () => [{ ...cat[0], verified: { at: '2026-11-23', how: ['call', 'type'] } }]);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
-    expect(out()).toMatch(/gpt-b.*no/);
-    expect(out()).toContain('unknown');
+    expect(out()).toContain('2026-11-23 (call+type)');
+    expect(out()).toContain('lists only verified models');
+  });
+
+
+  it('catalog has no Offered column: nothing says what the provider serves (ROUT-862)', async () => {
+    mockWithList(list, () => cat);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
+    expect(out()).not.toContain('Offered');
   });
 
   it('catalog --json prints the entries with present', async () => {
     mockWithList(list, () => cat);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai', '--json']);
     expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])[0]).toMatchObject({ id: 'gpt-a', present: true });
+  });
+
+  it('import says what not_verified means and where to add the model (ROUT-870)', async () => {
+    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_verified' }] }));
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
+    expect(out()).toContain('x (not_verified)');
+    expect(out()).toContain('routerly model add');
   });
 
   it('import posts the models enabled and prints added and skipped', async () => {

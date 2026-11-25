@@ -1344,7 +1344,9 @@
       "checking": "בודק…",
       "add": "הוסף",
       "removeConfirm": "להסיר את המאגר \"{{url}}\"?",
-      "channelDefault": "ברירת המחדל של המאגר"
+      "channelDefault": "ברירת המחדל של המאגר",
+      "verifiedOf": "{{verified}} מתוך {{total}} מודלים אומתו. אימות אחרון: {{date}}.",
+      "verifiedNone": "0 מתוך {{total}} מודלים אומתו: לא מוצע אף מודל."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "רענן את רשימת הספקים",
-        "failed": "רשימת המודלים של הספק אינה זמינה: {{reason}}. הנוכחות אצל הספק לא אומתה.",
-        "unsupported": "לספק זה אין רשימת מודלים ש-Routerly יכול לקרוא: לא ניתן לאמת את הנוכחות אצל הספק.",
-        "syncSkipped": "לא ניתן לקרוא את רשימת הספק ({{reason}}): לא בוצעו שינויים."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "תבנית מודל",
         "customModelOption": "— שם מודל מותאם אישית —",
         "customModelPlaceholder": "לדוגמה my-fine-tuned-model",
-        "upstreamLoading": "טוען את דגמי החיבור הזה…",
-        "upstreamSelectPlaceholder": "בחר דגם של החיבור",
-        "upstreamRegistered": "כבר רשום",
-        "upstreamEmpty": "לא מופיעים דגמים במעלה הזרם: הקלד את שם הדגם.",
-        "upstreamError": "לא ניתן לרשום את דגמי החיבור: {{message}}",
-        "upstreamRetry": "נסה שוב",
         "upstreamPriceNote": "מודלים ללא מחיר פומבי (כגון כינויים) יכולים להירשם עם מחיר 0: העלות שלהם לא תתועד."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "בקשות שצריכות זאת מדלגות על מודל זה",
         "items": {
           "tools": {
-            "label": "קריאה לכלים"
+            "label": "קריאה לכלים",
+            "hint": "קריאות לפונקציות ולכלים"
           },
           "thinking": {
-            "label": "חשיבה"
+            "label": "חשיבה",
+            "hint": "פלט הנמקה מורחב"
           },
           "vision": {
-            "label": "ראייה"
+            "label": "ראייה",
+            "hint": "קלט תמונות"
           },
           "json": {
-            "label": "פלט JSON"
+            "label": "פלט JSON",
+            "hint": "תשובות JSON מובנות"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "הטמעות וקטוריות במקום צ'אט"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "הזרמת טוקנים"
           },
           "audio": {
-            "label": "שמע"
+            "label": "שמע",
+            "hint": "קלט ופלט שמע"
           },
           "reasoningEffort": {
-            "label": "מאמץ הנמקה"
+            "label": "מאמץ הנמקה",
+            "hint": "מקבל את הגדרת מאמץ ההנמקה"
           },
           "verbosity": {
-            "label": "מילוליות"
+            "label": "מילוליות",
+            "hint": "מקבל את הגדרת המילוליות"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "כל הספקים",
         "allConnections": "כל החיבורים",
         "searchPlaceholder": "סנן מודלים…",
-        "allStatuses": "כל הדברים"
+        "allStatuses": "כל הדברים",
+        "allCapabilities": "כל היכולות",
+        "undeclaredCapabilities": "יכולות שלא הוצהרו"
       },
       "discover": "גילוי",
       "addModel": "הוסף מודל",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "מוצע, לא נוסף",
-        "usedBy": "בשימוש על ידי: {{routers}}"
+        "usedBy": "בשימוש על ידי: {{routers}}",
+        "byTest": "זוהה בבדיקה"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Responses API בלבד"
       },
       "unusable": "לא ניתן לשימוש בראוטרים: {{kind}}",
-      "unusableBadge": "לא לשימוש",
-      "offeredNote": "בקטלוג",
-      "notInCatalog": "לא בקטלוג: יש להזין מחיר",
-      "addFromForm": "הוסף מהטופס",
       "columns": {
         "kind": "סוג",
         "lastTest": "בדיקה אחרונה",
@@ -2767,10 +2758,8 @@
         "verifyDone": "בדיקת התאימות הושלמה: {{ok}} עברו, {{failed}} נכשלו.",
         "verifyNone": "בדיקת התאימות פועלת רק על דגמי Chat: לא נבחר אף אחד.",
         "removeConfirm": "להסיר את {{count}} המודלים הנבחרים? ראוטרים שמשתמשים בהם יאבדו אותם.",
-        "add": "הוסף",
-        "addDone": "נוספו {{added}}, דלגו {{skipped}}.",
-        "addFailed": "הוספת המודלים נכשלה",
-        "formOnly": "מודלים שאינם בקטלוג נוספים דרך הטופס"
+        "testMarked": "כובו בבדיקה: {{count}}.",
+        "testEndpoint": "כל המודלים של {{connection}} מחזירים 404: בדקו את ה-endpoint של החיבור."
       },
       "remove": {
         "inUseOne": "המודל \"{{id}}\" נמצא בשימוש כאן. להסיר אותו גם מכאן ולמחוק אותו?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "נכשל בשמירת קבוצת ההוצאה",
       "deleteFailed": "נכשל במחיקת קבוצת ההוצאה"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "הקטלוג מציג רק מודלים מאומתים: קריאה אמיתית נענתה, סוג המודל אושר והמחירים נבדקו מול מחירון הספק הרשמי. אימות אחרון: {{date}}.",
+    "noVerified": "בקטלוג עדיין אין מודלים מאומתים עבור {{provider}}, ולכן הוא לא מציע אף מודל. הוסיפו מודלים מהרשימה שהספק עצמו מציע.",
+    "noneVerified": "בקטלוג זה אין מודלים מאומתים: לא מוצע אף מודל. עדיין אפשר להוסיף מודלים מהרשימה שהספק עצמו מציע.",
+    "propose": "הצעת מודל",
+    "syncNotVerified": "{{count}} מודלים בקטלוג אינם מאומתים ולא הוצעו."
   }
 }

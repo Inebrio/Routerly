@@ -1344,7 +1344,9 @@
       "checking": "சோதனை…",
       "add": "சேர்க்கவும்",
       "removeConfirm": "\"{{url}}\" களஞ்சியம் நீக்க?",
-      "channelDefault": "களஞ்சிய இயல்புநிலை"
+      "channelDefault": "களஞ்சிய இயல்புநிலை",
+      "verifiedOf": "{{total}} மாடல்களில் {{verified}} சரிபார்க்கப்பட்டன. கடைசி சரிபார்ப்பு: {{date}}.",
+      "verifiedNone": "{{total}} மாடல்களில் 0 சரிபார்க்கப்பட்டன: எந்த மாடலும் பரிந்துரைக்கப்படவில்லை."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "ப்ரொவைடர் பட்டியலை புதுப்பிக்கவும்",
-        "failed": "ப்ரொவைடர் மாடல் பட்டியல் கிடைக்கவில்லை: {{reason}}. ப்ரொவைடரில் இருப்பு சரிபார்க்கப்படவில்லை.",
-        "unsupported": "இந்த ப்ரொவைடரின் எந்தமாலும Routerly வாசிக்கக்கூடிய மாடல் பட்டியல் இல்லை: ப்ரொவைடரில்நிலை சரிபார்க்கப்படமுடியாது.",
-        "syncSkipped": "ப்ரொவைடர் பட்டியலை வாசிக்க முடியவில்லை ({{reason}}): எதுவும மாற்றப்படவில்லை."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "மாதிரி முன்",
         "customModelOption": "— தனிப்பயன் மாதிரி பெயர் —",
         "customModelPlaceholder": "எ.கா. my-fine-tuned-model",
-        "upstreamLoading": "இந்த இணைப்பின் மாதிரிகள் ஏற்றப்படுகிறது…",
-        "upstreamSelectPlaceholder": "இணைப்பின் மாதிரியை தேர்ந்தெடு",
-        "upstreamRegistered": "ஏற்கனவே பதிவு செய்யப்பட்டுள்ளன",
-        "upstreamEmpty": "மேல்நிலை எந்த மாதிரிகளும் பட்டியலிடவில்லை: மாதிரி பெயரை உள்ளிடவும்.",
-        "upstreamError": "இந்த இணைப்பின் மாதிரிகளைப் பட்டியலிட முடியவில்லை: {{message}}",
-        "upstreamRetry": "மீண்டும் முயற்சி செய்",
         "upstreamPriceNote": "பிரசுரிக்கப்பட்ட விலை இல்லாத மாடல்கள் (உதாரணமாக அலையாசிகள்) விலை 0 ஆக பதிவு செய்யப்படலாம்: அவற்றின் செலவு பின்னர் கண்காணிக்கப்படாது."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "இது தேவைப்படும் கோரிக்கைகள் இந்த மாடலைத் தவிர்க்கும்",
         "items": {
           "tools": {
-            "label": "கருவி அழைப்பு"
+            "label": "கருவி அழைப்பு",
+            "hint": "செயல்பாடு மற்றும் கருவி அழைப்புகள்"
           },
           "thinking": {
-            "label": "சிந்தனை"
+            "label": "சிந்தனை",
+            "hint": "விரிவான காரணமறிதல் வெளியீடு"
           },
           "vision": {
-            "label": "பார்வை"
+            "label": "பார்வை",
+            "hint": "படம் உள்ளீடுகள்"
           },
           "json": {
-            "label": "JSON வெளியீடு"
+            "label": "JSON வெளியீடு",
+            "hint": "கட்டமைக்கப்பட்ட JSON பதில்கள்"
           },
           "embedding": {
-            "label": "எம்பெடிங்"
+            "label": "எம்பெடிங்",
+            "hint": "அரட்டைக்குப் பதிலாக வெக்டர் எம்பெடிங்"
           },
           "streaming": {
-            "label": "ஸ்ட்ரீமிங்"
+            "label": "ஸ்ட்ரீமிங்",
+            "hint": "டோக்கன் ஸ்ட்ரீமிங்"
           },
           "audio": {
-            "label": "ஆடியோ"
+            "label": "ஆடியோ",
+            "hint": "ஆடியோ உள்ளீடு மற்றும் வெளியீடு"
           },
           "reasoningEffort": {
-            "label": "காரணமறிதல் முயற்சி"
+            "label": "காரணமறிதல் முயற்சி",
+            "hint": "காரணமறிதல் முயற்சி அமைப்பை ஏற்கிறது"
           },
           "verbosity": {
-            "label": "விரிவுத்தன்மை"
+            "label": "விரிவுத்தன்மை",
+            "hint": "விரிவுத்தன்மை அமைப்பை ஏற்கிறது"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "அனைத்து வழங்குநர்கள்",
         "allConnections": "அனைத்து இணைப்புகள்",
         "searchPlaceholder": "மாதிரிகளை வடிகட்ட…",
-        "allStatuses": "அனைத்து நிலைகள்"
+        "allStatuses": "அனைத்து நிலைகள்",
+        "allCapabilities": "அனைத்து திறன்கள்",
+        "undeclaredCapabilities": "அறிவிக்கப்படாத திறன்கள்"
       },
       "discover": "கண்ட",
       "addModel": "மாதிரி சேர்க்கவும்",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "வழங்கப்படுகிறது, சேர்க்கப்படவில்லை",
-        "usedBy": "பயன்படுத்தப்படுகிறது: {{routers}}"
+        "usedBy": "பயன்படுத்தப்படுகிறது: {{routers}}",
+        "byTest": "சோதனையில் கண்டறியப்பட்டது"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Responses API மட்டும்"
       },
       "unusable": "ரூட்டர்களால் பயன்படுத்த இயலாது: {{kind}}",
-      "unusableBadge": "பயன்படுத்த இயலாது",
-      "offeredNote": "கட்டாலாகில் உள்ளது",
-      "notInCatalog": "கட்டாலாகில் இல்லை: விலையை உள்ளிட வேண்டும்",
-      "addFromForm": "படிவத்திலிருந்து சேர்க்கவும்",
       "columns": {
         "kind": "வகை",
         "lastTest": "கடைசி சோதனை",
@@ -2767,10 +2758,8 @@
         "verifyDone": "ஒத்திசைவு சோதனை முடிந்தது: {{ok}} முடிந்தது, {{failed}} தோல்வியடைந்தது.",
         "verifyNone": "ஒத்திசைவு சோதனை Chat மாடல்களில் மட்டும் இயங்கும்: எதுவும் தேர்ந்தெடுக்கப்படவில்லை.",
         "removeConfirm": "தேர்ந்தெடுக்கப்பட்ட {{count}} மாடல்களை நீக்கவா? அவற்றைப் பயன்படுத்தும் ரூட்டர்கள் அவற்றை இழக்கும்.",
-        "add": "சேர்",
-        "addDone": "சேர்க்கப்பட்டது: {{added}}, தவிர்க்கப்பட்டது: {{skipped}}.",
-        "addFailed": "மாடல்களை சேர்ப்பதில் தோல்வி",
-        "formOnly": "கட்டாலாகில் இல்லாத மாடல்கள் படிவத்திலிருந்து சேர்க்கப்படுகின்றன"
+        "testMarked": "சோதனையால் முடக்கப்பட்டவை: {{count}}.",
+        "testEndpoint": "{{connection}} இன் அனைத்து மாடல்களும் 404 தருகின்றன: இணைப்பின் endpoint ஐச் சரிபார்க்கவும்."
       },
       "remove": {
         "inUseOne": "மாடல் \"{{id}}\" இங்கு பயன்படுத்தப்படுகிறது. இங்கிருந்தும் நீக்கி அழிக்கவா?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "செலவு குழுவை சேமிக்க முடியவில்லை",
       "deleteFailed": "செலவு குழுவை அழிக்க முடியவில்லை"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "பட்டியலில் சரிபார்க்கப்பட்ட மாடல்கள் மட்டுமே உள்ளன: உண்மையான அழைப்புக்கு பதில் கிடைத்தது, மாடல் வகை உறுதிசெய்யப்பட்டது, வழங்குநரின் அதிகாரப்பூர்வ விலைப் பட்டியலில் விலைகள் சரிபார்க்கப்பட்டன. கடைசி சரிபார்ப்பு: {{date}}.",
+    "noVerified": "{{provider}} க்கான சரிபார்க்கப்பட்ட மாடல்கள் பட்டியலில் இன்னும் இல்லை, எனவே எதுவும் பரிந்துரைக்கப்படவில்லை. வழங்குநர் தானே வழங்கும் பட்டியலிலிருந்து மாடல்களைச் சேர்க்கவும்.",
+    "noneVerified": "இந்தப் பட்டியலில் சரிபார்க்கப்பட்ட மாடல்கள் இல்லை: எந்த மாடலும் பரிந்துரைக்கப்படவில்லை. இருந்தாலும் வழங்குநர் தானே வழங்கும் பட்டியலிலிருந்து மாடல்களைச் சேர்க்கலாம்.",
+    "propose": "மாடலைப் பரிந்துரைக்கவும்",
+    "syncNotVerified": "பட்டியலின் {{count}} மாடல்கள் சரிபார்க்கப்படவில்லை, அவை பரிந்துரைக்கப்படவில்லை."
   }
 }

@@ -1122,9 +1122,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "conexiune",
-          "routing": "rutare",
-          "recipients": "destinatari"
+          "connection": "Conexiune",
+          "routing": "Rutare",
+          "recipients": "Destinatari"
         },
         "sections": {
           "channelSettings": "Setări canal",
@@ -1344,7 +1344,9 @@
       "checking": "Se verifică…",
       "add": "Adaugă",
       "removeConfirm": "Elimini depozitul \"{{url}}\"?",
-      "channelDefault": "Implicit al depozitului"
+      "channelDefault": "Implicit al depozitului",
+      "verifiedOf": "{{verified}} din {{total}} modele verificate. Ultima verificare: {{date}}.",
+      "verifiedNone": "0 din {{total}} modele verificate: nu se propune niciun model."
     },
     "about": {
       "headings": {
@@ -2119,9 +2121,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2129,16 +2128,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2305,13 +2301,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Reîmprospătează lista furnizorilor",
-        "failed": "Lista de modele a furnizorului nu este disponibilă: {{reason}}. Prezența la furnizor nu este verificată.",
-        "unsupported": "Acest furnizor nu are o listă de modele pe care Routerly să o poată citi: prezența la furnizor nu poate fi verificată.",
-        "syncSkipped": "Lista furnizorului nu a putut fi citită ({{reason}}): nu s-a schimbat nimic."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2451,12 +2441,6 @@
         "modelPreset": "Preset model",
         "customModelOption": "— nume model personalizat —",
         "customModelPlaceholder": "ex. modelul-meu-fine-tuned",
-        "upstreamLoading": "Se încarcă modelele acestei conexiuni…",
-        "upstreamSelectPlaceholder": "Alege un model al conexiunii",
-        "upstreamRegistered": "deja înregistrat",
-        "upstreamEmpty": "Lista upstream nu conține modele: tastează numele modelului.",
-        "upstreamError": "Nu s-au putut lista modelele acestei conexiuni: {{message}}",
-        "upstreamRetry": "Reîncearcă",
         "upstreamPriceNote": "Modelele fără un preț publicat (cum ar fi aliasurile) pot fi înregistrate cu preț 0: costul lor nu este urmărit."
       },
       "connection": {
@@ -2487,31 +2471,40 @@
         "legendNo": "cererile care au nevoie de asta ocolesc acest model",
         "items": {
           "tools": {
-            "label": "Apelarea instrumentelor"
+            "label": "Apelarea instrumentelor",
+            "hint": "Apeluri de funcții și instrumente"
           },
           "thinking": {
-            "label": "Gândire"
+            "label": "Gândire",
+            "hint": "Ieșire de raționament extins"
           },
           "vision": {
-            "label": "Viziune"
+            "label": "Viziune",
+            "hint": "Intrări de imagine"
           },
           "json": {
-            "label": "Ieșire JSON"
+            "label": "Ieșire JSON",
+            "hint": "Răspunsuri JSON structurate"
           },
           "embedding": {
-            "label": "Embedding"
+            "label": "Embedding",
+            "hint": "Embeddinguri vectoriale în loc de chat"
           },
           "streaming": {
-            "label": "Streaming"
+            "label": "Streaming",
+            "hint": "Transmiterea token-urilor"
           },
           "audio": {
-            "label": "Audio"
+            "label": "Audio",
+            "hint": "Intrări și ieșiri audio"
           },
           "reasoningEffort": {
-            "label": "Efort de raționament"
+            "label": "Efort de raționament",
+            "hint": "Acceptă setarea efortului de raționament"
           },
           "verbosity": {
-            "label": "Verbozitate"
+            "label": "Verbozitate",
+            "hint": "Acceptă setarea verbozității"
           }
         }
       },
@@ -2593,7 +2586,9 @@
         "allProviders": "Toți furnizorii",
         "allConnections": "Toate conexiunile",
         "searchPlaceholder": "Filtrează modele…",
-        "allStatuses": "Toate stările"
+        "allStatuses": "Toate stările",
+        "allCapabilities": "Toate capabilitățile",
+        "undeclaredCapabilities": "Capabilități nedeclarate"
       },
       "discover": "Descoperă",
       "addModel": "Adaugă model",
@@ -2687,8 +2682,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Oferit, neadăugat",
-        "usedBy": "Folosit de: {{routers}}"
+        "usedBy": "Folosit de: {{routers}}",
+        "byTest": "detectat de test"
       },
       "state": {
         "enable": "Enable",
@@ -2733,10 +2728,6 @@
         "responses_only": "Doar Responses API"
       },
       "unusable": "Nu poate fi folosit de routere: {{kind}}",
-      "unusableBadge": "Neutilizabil",
-      "offeredNote": "În catalog",
-      "notInCatalog": "Nu este în catalog: trebuie introdus prețul",
-      "addFromForm": "Adaugă din formular",
       "columns": {
         "kind": "Tip",
         "lastTest": "Ultimul test",
@@ -2767,10 +2758,8 @@
         "verifyDone": "Verificarea conformității s-a încheiat: {{ok}} reușite, {{failed}} eșuate.",
         "verifyNone": "Verificarea conformității se rulează doar pe modelele Chat: niciunul nu este selectat.",
         "removeConfirm": "Eliminați cele {{count}} modele selectate? Routerele care le folosesc le vor pierde.",
-        "add": "Adaugă",
-        "addDone": "Adăugate {{added}}, omise {{skipped}}.",
-        "addFailed": "Adăugarea modelelor a eșuat",
-        "formOnly": "modelele care nu sunt în catalog sunt adăugate din formular"
+        "testMarked": "Dezactivate de test: {{count}}.",
+        "testEndpoint": "Toate modelele din {{connection}} răspund 404: verifică endpoint-ul conexiunii."
       },
       "remove": {
         "inUseOne": "Modelul \"{{id}}\" este folosit aici. Îl scoateți și de aici și îl ștergeți?",
@@ -4177,5 +4166,12 @@
       "saveFailed": "Nu s-a putut salva grupul de cheltuieli",
       "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Catalogul listează doar modele verificate: un apel real a primit răspuns, tipul modelului a fost confirmat, iar prețurile au fost verificate în lista oficială de prețuri a furnizorului. Ultima verificare: {{date}}.",
+    "noVerified": "Catalogul nu are încă modele verificate pentru {{provider}}, așa că nu propune niciunul. Adăugați modele din lista oferită chiar de furnizor.",
+    "noneVerified": "Acest catalog nu are modele verificate: nu se propune niciun model. Puteți totuși adăuga modele din lista oferită chiar de furnizor.",
+    "propose": "Propune un model",
+    "syncNotVerified": "{{count}} modele din catalog nu sunt verificate și nu au fost propuse."
   }
 }
