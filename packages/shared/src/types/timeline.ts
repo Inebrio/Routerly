@@ -64,6 +64,12 @@ export interface TimelineEvent {
   clientAborted?: true;
   /** mcp tool name / proxy `METHOD /path` */
   name?: string;
+  /** MCP calls through a gateway: which gateway and server, who called (secret name, or anonymous), and the security checks. */
+  gatewayId?: string;
+  serverId?: string;
+  secretName?: string;
+  anonymous?: boolean;
+  security?: { profileId: string; request: string; response: string };
   /** HTTP status, proxy events only */
   status?: number;
   /** Usage record id (links to /api/usage/:id). Absent on activity events. */
