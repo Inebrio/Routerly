@@ -160,7 +160,7 @@ export function SearchableSelect({
                   onMouseEnter={e => { if (opt.value !== value) (e.currentTarget as HTMLElement).style.background = 'var(--bg-surface)'; }}
                   onMouseLeave={e => { if (opt.value !== value) (e.currentTarget as HTMLElement).style.background = 'var(--bg-elevated)'; }}
                 >
-                  <div>{opt.label}</div>
+                  <div style={{ overflowWrap: 'anywhere' }}>{opt.label}</div>
                   {opt.description && (
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.4 }}>{opt.description}</div>
                   )}

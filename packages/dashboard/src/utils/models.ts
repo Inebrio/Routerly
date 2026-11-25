@@ -12,7 +12,7 @@ export const modelsOfKind = (models: Model[], kind: ModelKind): Model[] =>
 /** The model id (`<connection>/<model>`) is the one label every selector shows; the provider goes in the description. */
 export const modelLabel = (m: Pick<Model, 'id'>): string => m.id;
 
-/** Options for a model selector: provider/id as label. Decision features pass kind 'decision'. */
+/** Options for a model selector: id as label, provider as description. Decision features pass kind 'decision'. */
 export const modelOptions = (models: Model[], kind: ModelKind): SelectOption[] =>
   modelsOfKind(models, kind).map(m => ({ value: m.id, label: modelLabel(m), description: m.provider }));
 

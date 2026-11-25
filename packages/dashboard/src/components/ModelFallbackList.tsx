@@ -31,7 +31,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
   const free = options.filter(o => !ids.includes(o.value)).sort(byLabel);
   const rows = ids.map((id, i) => ({ id, i }));
   return (
-    <div data-testid={testId}>
+    <div className="model-fallback" data-testid={testId}>
       {!reservesOnly && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('common.modelFallback.hint')}</p>}
       <SortableList
         items={rows}
@@ -41,7 +41,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
         disabled={!!disabled}
         onChange={next => onChange(next.map(r => r.id))}
         renderItem={({ id, i }) => (
-          <div {...(rowIdPrefix ? { id: `${rowIdPrefix}-${i}` } : {})} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div {...(rowIdPrefix ? { id: `${rowIdPrefix}-${i}` } : {})} className="model-fallback-row">
             <SearchableSelect
               options={[...options.filter(o => o.value === id || !ids.includes(o.value))].sort(byLabel)}
               value={id}
