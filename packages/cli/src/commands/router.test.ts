@@ -1692,6 +1692,29 @@ describe('ranking algorithm (ROUT-298)', () => {
     expect(lines.join('\n')).toMatch(/jev.*min confidence 0\.3/);
   });
 
+  it.each(['passthrough', 'orchestrator'] as const)('routing show reads the decision model of a %s (no effectiveRouting from the service)', async (kind) => {
+    mockApi.mockResolvedValue([{ ...baseRouter, kind, rankingAlgorithm: 'decision-model', rankingDecision: { model: 'jev-latest' } }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toMatchObject({ rankingAlgorithm: 'decision-model', rankingDecision: { model: 'jev-latest' } });
+    lines.length = 0;
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api']);
+    expect(lines.join('\n')).toMatch(/Decision model:\s+jev-latest/);
+    expect(lines.join('\n')).not.toContain('the default algorithm ranks');
+  });
+
+  it('router show prints the decision model on its own line, without double parentheses', async () => {
+    mockApi.mockResolvedValue([{ ...baseRouter, kind: 'passthrough', rankingAlgorithm: 'decision-model' }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toMatch(/Ranking:\s+decision-model\n/);
+    expect(out).toMatch(/Decision model:\s+\(not set: the default algorithm ranks\)/);
+    expect(out).not.toContain('((');
+  });
+
   it('routing update sends the confidence threshold and keeps the stored model', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, rankingDecision: { model: 'jev', fallbackModelIds: ['jev2'] } }]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-min-confidence', '0.3']);

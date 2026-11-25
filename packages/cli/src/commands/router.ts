@@ -192,6 +192,9 @@ function effectiveOf(router: RouterConfig): RouterEffectiveRouting {
   return router.effectiveRouting ?? {
     routingProfile: null, optimizerProfile: null, policies: router.policies ?? [],
     policiesSource: 'router', rankingAlgorithm: router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM,
+    // Passthrough and orchestrator have no routing profile: the service sends no
+    // effectiveRouting for them, the router's own decision model is what ranks.
+    ...(router.rankingDecision ? { rankingDecision: router.rankingDecision } : {}),
   };
 }
 
@@ -2098,7 +2101,8 @@ Examples:
         console.log(chalk.gray(`    Policies${eff.policiesSource === 'profile' ? ' (from the routing profile)' : ' (from the router)'}:`));
         if (eff.policies.length === 0) console.log(chalk.gray('      (none)'));
         for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);
-        console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm + (eff.rankingAlgorithm === 'decision-model' ? ` (${rankingDecisionText(eff.rankingDecision)})` : ''));
+        console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm);
+        if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`    Decision model:  `) + rankingDecisionText(eff.rankingDecision));
 
         await printSecurityPipeline(router.id);
 
