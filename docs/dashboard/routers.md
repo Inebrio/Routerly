@@ -170,6 +170,8 @@ Available policies: `cheapest`, `health`, `performance`, `capability`, `context`
 
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
 
+`window-pacing` shows only its switch and a one-line description; **Advanced settings** (closed, opens by itself with a custom value or an error) holds **Windows considered**, **Steepness**, **Reset near below**, **Boost when reset is near** and **Ignore the start of a window**. Empty fields keep the defaults (shown as placeholders). A value out of range or an unknown key shows an inline error and blocks Save. In Usage, the call's routing trace shows, per candidate, the window, expected and used share, the quota source and whether it was stale, and the candidates the policy could not score with the reason.
+
 The `context` policy, when enabled, shows an **Allow compaction** toggle. With it on, **Feasibility ratio** (a number above 1, placeholder 2) and **Compaction score** (0 to 1, placeholder 0.8) appear. Empty fields keep the service defaults. A ratio of 1 or less, or a score outside 0 to 1, blocks the save. The toggle only has an effect when the router's [Compactor](#compactor-tab) is active. The same fields appear in the routing profile form. They are hidden for orchestrators.
 
 ### Call settings tab
