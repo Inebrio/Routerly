@@ -3736,6 +3736,21 @@
       "modelDescription": "Routerly seçmesini sağlar. Herhangi bir model kimliği",
       "modelsLink": "Modeller",
       "worksToo": "sayfasından de çalışır."
+    },
+    "examples": {
+      "title": "Kod örnekleri",
+      "description": "Diliniz için yapıştırmaya hazır kod. Endpoint ve model dolduruldu; token'ı Router'ınızdan alacağınız bir token ile değiştirin.",
+      "router": "Router",
+      "noRouter": "Herhangi bir Router seçilmedi",
+      "language": "Dil",
+      "variant": "Çağrı türü",
+      "variants": {
+        "simple": "Basit çağrı",
+        "streaming": "Akış",
+        "tools": "Araçlar"
+      },
+      "tokenLink": "{{name}} için token'ları oluşturun veya görüntüleyin",
+      "routersLink": "token oluşturmak için bir Router seçin"
     }
   },
   "callConfig": {

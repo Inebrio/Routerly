@@ -3736,6 +3736,21 @@
       "modelDescription": "seçimi Routerly-yə həvalə edir. Bura",
       "modelsLink": "Modellər",
       "worksToo": "səhifəsindəki hər hansı model ID-si də işləyir."
+    },
+    "examples": {
+      "title": "Kod nümunələri",
+      "description": "Dilin üçün yapışdırmağa hazır kod. Endpoint və model artıq doldurulub; tokenu Router-dən götürdüyün biriylə əvəz et.",
+      "router": "Router",
+      "noRouter": "Heç bir Router seçilməyib",
+      "language": "Dil",
+      "variant": "Çağırış növü",
+      "variants": {
+        "simple": "Sadə çağırış",
+        "streaming": "Axın",
+        "tools": "Alətlər"
+      },
+      "tokenLink": "{{name}} üçün tokenləri yarat və ya bax",
+      "routersLink": "Token yaratmaq üçün bir Router seç"
     }
   },
   "callConfig": {

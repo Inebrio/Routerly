@@ -3736,6 +3736,21 @@
       "modelDescription": "به روترلی اجازه انتخاب می‌دهد. هر شناسه مدل از صفحه",
       "modelsLink": "مدل‌ها",
       "worksToo": "نیز کار می‌کند."
+    },
+    "examples": {
+      "title": "نمونه‌های کد",
+      "description": "کد آماده برای چسباندن برای زبان شما. Endpoint و مدل پر شده‌اند؛ token را با یکی از Router خود جایگزین کنید.",
+      "router": "Router",
+      "noRouter": "هیچ Router انتخاب نشده است",
+      "language": "زبان",
+      "variant": "نوع فراخوانی",
+      "variants": {
+        "simple": "فراخوانی ساده",
+        "streaming": "استریمینگ",
+        "tools": "ابزارها"
+      },
+      "tokenLink": "ایجاد یا مشاهده tokens مربوط به {{name}}",
+      "routersLink": "یک Router را انتخاب کنید تا token آن را ایجاد کنید"
     }
   },
   "callConfig": {

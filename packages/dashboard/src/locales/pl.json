@@ -3736,6 +3736,21 @@
       "modelDescription": "niech Routerly wybierze. Każdy identyfikator modelu z",
       "modelsLink": "Modele",
       "worksToo": "strona działa również."
+    },
+    "examples": {
+      "title": "Przykłady kodu",
+      "description": "Kod gotowy do wklejenia dla wybranego języka. Endpoint i model są wypełnione; zamień token na ten z Routera.",
+      "router": "Router",
+      "noRouter": "Nie wybrano Routera",
+      "language": "Język",
+      "variant": "Typ wywołania",
+      "variants": {
+        "simple": "Proste wywołanie",
+        "streaming": "Strumieniowanie",
+        "tools": "Narzędzia"
+      },
+      "tokenLink": "Utwórz lub zobacz tokeny dla {{name}}",
+      "routersLink": "Wybierz Router, aby utworzyć jego token"
     }
   },
   "callConfig": {

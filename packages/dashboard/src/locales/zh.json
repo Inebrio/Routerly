@@ -3736,6 +3736,21 @@
       "modelDescription": "让Routerly选择。任何来自的模型ID",
       "modelsLink": "模型",
       "worksToo": "页面也有效。"
+    },
+    "examples": {
+      "title": "代码示例",
+      "description": "为你的语言准备的可粘贴代码。端点和模型已填写；请将 token 替换为来自你的 Router 的一个。",
+      "router": "Router",
+      "noRouter": "未选择 Router",
+      "language": "语言",
+      "variant": "调用类型",
+      "variants": {
+        "simple": "简单调用",
+        "streaming": "流式",
+        "tools": "工具"
+      },
+      "tokenLink": "创建或查看 {{name}} 的 tokens",
+      "routersLink": "选择一个 Router 来创建其 token"
     }
   },
   "callConfig": {

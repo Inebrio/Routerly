@@ -3736,6 +3736,21 @@
       "modelDescription": "lets Routerly pick. Any model id from the",
       "modelsLink": "Models",
       "worksToo": "page works too."
+    },
+    "examples": {
+      "title": "Code examples",
+      "description": "Paste-ready code for your language. Endpoint and model are filled in; replace the token with one from your router.",
+      "router": "Router",
+      "noRouter": "No router chosen",
+      "language": "Language",
+      "variant": "Call type",
+      "variants": {
+        "simple": "Simple call",
+        "streaming": "Streaming",
+        "tools": "Tools"
+      },
+      "tokenLink": "Create or see the tokens of {{name}}",
+      "routersLink": "Pick a router to create its token"
     }
   },
   "callConfig": {

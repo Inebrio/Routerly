@@ -207,6 +207,8 @@ export type {
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
 export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
+export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 
 // Notification event taxonomy (runtime value + derived type)
 export {

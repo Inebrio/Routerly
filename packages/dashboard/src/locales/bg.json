@@ -3736,6 +3736,21 @@
       "modelDescription": "оставя Routerly да избере. Работи и всеки идентификатор на модел от",
       "modelsLink": "Модели",
       "worksToo": "страницата."
+    },
+    "examples": {
+      "title": "Примери за код",
+      "description": "Код, готов за поставяне за вашия език. Крайна точка и модел са попълнени; заменете token с такъв от вашия Router.",
+      "router": "Router",
+      "noRouter": "Не е избран Router",
+      "language": "Език",
+      "variant": "Тип повикване",
+      "variants": {
+        "simple": "Просто повикване",
+        "streaming": "Поточно",
+        "tools": "Инструменти"
+      },
+      "tokenLink": "Създайте или вижте token-ите на {{name}}",
+      "routersLink": "Изберете Router, за да създадете неговия token"
     }
   },
   "callConfig": {

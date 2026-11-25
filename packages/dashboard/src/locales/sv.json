@@ -3736,6 +3736,21 @@
       "modelDescription": "låter Routerly välja. Vilket modell-id som helst från",
       "modelsLink": "Modeller",
       "worksToo": "sidan fungerar också."
+    },
+    "examples": {
+      "title": "Kodexempel",
+      "description": "Färdig kod att klistra in för ditt språk. Endpoint och modell är ifyllda; ersätt token med en från din Router.",
+      "router": "Router",
+      "noRouter": "Ingen Router vald",
+      "language": "Språk",
+      "variant": "Typ av anrop",
+      "variants": {
+        "simple": "Enkelt anrop",
+        "streaming": "Streaming",
+        "tools": "Verktyg"
+      },
+      "tokenLink": "Skapa eller visa tokens för {{name}}",
+      "routersLink": "Välj en Router för att skapa dess token"
     }
   },
   "callConfig": {

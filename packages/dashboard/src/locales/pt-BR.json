@@ -3736,6 +3736,21 @@
       "modelDescription": "permite que Routerly escolha. Qualquer id de modelo da página",
       "modelsLink": "Modelos",
       "worksToo": "também funciona."
+    },
+    "examples": {
+      "title": "Exemplos de código",
+      "description": "Código pronto para colar para sua linguagem. O endpoint e o modelo já estão preenchidos; substitua o token por um do seu Router.",
+      "router": "Router",
+      "noRouter": "Nenhum Router selecionado",
+      "language": "Linguagem",
+      "variant": "Tipo de chamada",
+      "variants": {
+        "simple": "Chamada simples",
+        "streaming": "Streaming",
+        "tools": "Ferramentas"
+      },
+      "tokenLink": "Crie ou veja os tokens de {{name}}",
+      "routersLink": "Escolha um Router para criar seu token"
     }
   },
   "callConfig": {

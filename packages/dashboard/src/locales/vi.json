@@ -3736,6 +3736,21 @@
       "modelDescription": "cho phép Routerly chọn. Bất kỳ ID mô hình nào từ",
       "modelsLink": "Mô hình",
       "worksToo": "trang cũng hoạt động."
+    },
+    "examples": {
+      "title": "Ví dụ mã",
+      "description": "Đoạn mã sẵn sàng dán cho ngôn ngữ của bạn. Endpoint và mô hình đã được điền sẵn; thay token bằng token lấy từ Router của bạn.",
+      "router": "Router",
+      "noRouter": "Chưa chọn Router",
+      "language": "Ngôn ngữ",
+      "variant": "Loại gọi",
+      "variants": {
+        "simple": "Gọi đơn giản",
+        "streaming": "Streaming",
+        "tools": "Công cụ"
+      },
+      "tokenLink": "Tạo hoặc xem các token của {{name}}",
+      "routersLink": "Chọn một Router để tạo token cho nó"
     }
   },
   "callConfig": {

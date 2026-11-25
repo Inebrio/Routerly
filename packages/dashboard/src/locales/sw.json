@@ -3736,6 +3736,21 @@
       "modelDescription": "hayaruhusu Routerly kuchagua. Kitambulisho yeyote cha modeli kutoka",
       "modelsLink": "Modeli",
       "worksToo": "ukurasa kinafanya kazi pia."
+    },
+    "examples": {
+      "title": "Mifano ya msimbo",
+      "description": "Msimbo tayari kwa ubandikaji kwa lugha yako. Endpoint na modeli zimejazwa; badilisha token kwa ile kutoka kwa router yako.",
+      "router": "Router",
+      "noRouter": "Hakuna router iliyochaguliwa",
+      "language": "Lugha",
+      "variant": "Aina ya wito",
+      "variants": {
+        "simple": "Wito rahisi",
+        "streaming": "Mtiririko",
+        "tools": "Zana"
+      },
+      "tokenLink": "Tengeneza au tazama token za {{name}}",
+      "routersLink": "Chagua router ili kuunda token yake"
     }
   },
   "callConfig": {
