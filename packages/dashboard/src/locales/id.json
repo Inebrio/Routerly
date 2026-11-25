@@ -3761,8 +3761,8 @@
     "fromProfile": "Dari profil",
     "mediumFromTokens": "Sedang dari (token input)",
     "highFromTokens": "Tinggi dari (token input)",
-    "thresholdsHint": "Perkiraan token input di bawah ambang Sedang adalah kompleksitas Rendah; dari ambang Tinggi adalah Tinggi. Biarkan kosong untuk nilai default (2000 dan 16000).",
-    "hardCapWarning": "Maks token keluaran adalah batas keras: respons yang lebih panjang dari batas akan dipotong (finish_reason length / stop_reason max_tokens). Pada Anthropic juga membatasi thinking.",
+    "thresholdsHint": "Di bawah Sedang: rendah. Mulai Tinggi: tinggi. Dengan token keluaran, level yang lebih tinggi menang. Kosong = default (2000 dan 16000).",
+    "hardCapWarning": "Batas keras: jawaban yang lebih panjang dipotong.",
     "invalidMax": "Maks token keluaran harus bilangan bulat antara {{min}} dan {{max}}.",
     "invalidThresholds": "Ambang Sedang harus lebih rendah dari ambang Tinggi.",
     "tier": {
@@ -3821,7 +3821,10 @@
         "timeout": "terlalu lambat",
         "skipped": "dilewati"
       },
-      "attempts": "Model yang dicoba"
+      "attempts": "Model yang dicoba",
+      "inactive": {
+        "no_policy": "Konfigurasi panggilan aktif tetapi tidak ada kebijakan aktif: permintaan tidak diubah."
+      }
     },
     "editProfile": "Sunting profil",
     "error": {
@@ -3834,11 +3837,8 @@
       "invalid_policy_fallback": "Model cadangan harus berbeda satu sama lain dan berbeda dari model utama."
     },
     "intro": {
-      "what": "Konfigurasi panggilan menentukan BAGAIMANA model yang dipilih dipanggil: Upaya, Maks token keluaran, dan Keterperincian, sesuai dengan perkiraan ukuran setiap permintaan.",
-      "notPolicy": "Ini bukan kebijakan Routing (kebijakan memilih MANA model yang menjawab) dan bukan otomatis: tidak melakukan apa-apa sampai Anda mengaktifkannya dan mengisi setidaknya satu pengaturan di bawah. Secara default nonaktif.",
-      "when": "Gunakan untuk menjaga agar permintaan pendek murah dan cepat, dan memberi permintaan panjang atau yang menggunakan alat lebih banyak ruang."
+      "what": "Menentukan BAGAIMANA model terpilih dipanggil: upaya, maks token keluaran, dan keterperincian, sesuai permintaan."
     },
-    "howTier": "Setiap permintaan ditempatkan dalam tingkat berdasarkan perkiraan token input: Rendah di bawah {{mediumFromTokens}}, Sedang dari {{mediumFromTokens}} (atau permintaan mana pun dengan alat), Tinggi dari {{highFromTokens}}. Pengaturan tingkat tersebut diterapkan pada panggilan.",
     "tierRange": {},
     "preview": {
       "title": "Pratinjau",
@@ -3854,25 +3854,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} berada dalam mode lanjutan tetapi tidak ada pengaturan yang diterapkan: tidak ada yang bisa diusulkan dan hanya memilih tingkat.",
-      "values_single_cap": "{{policy}} berada dalam mode lanjutan, tetapi batas keluaran memiliki nilai awal dan akhir yang sama ({{value}}): model tidak dapat mengubahnya."
+      "values_single_cap": "{{policy}} berada dalam mode lanjutan, tetapi batas keluaran memiliki nilai awal dan akhir yang sama ({{value}}): model tidak dapat mengubahnya.",
+      "no_policy_enabled": "Tidak ada kebijakan aktif: permintaan tidak diubah."
     },
     "evidence": "Untuk melihat bahwa ini bekerja, buka panggilan di Penggunaan: detail panggilan menunjukkan tingkat, sumber (Router atau profil) dan pengaturan yang diterapkan atau dilewati, dan entri jejak \"router:call-config\" menunjukkan bagaimana tingkat diputuskan.",
     "evidenceLink": "Buka panggilan Router ini di Penggunaan",
     "policies": {
       "title": "Kebijakan yang menentukan kompleksitas",
-      "intro": "Seperti kebijakan Routing, ini membentuk daftar berurutan: yang pertama memiliki bobot terbesar, yang terakhir paling kecil. Semua kebijakan yang diaktifkan berjalan paralel, lalu jawaban mereka digabungkan dengan penilaian berbobot yang sama yang digunakan Routing.",
+      "intro": "Yang pertama paling berbobot. Kebijakan yang aktif berjalan paralel.",
       "type": {
         "tokens": "Token input",
         "llm": "Penilaian AI",
         "decision": "Model keputusan"
       },
       "hint": {
-        "tokens": "Mekanis: menghitung perkiraan token input terhadap dua ambang di bawah. Instan, gratis, dan selalu tersedia sebagai dasar yang aman.",
-        "llm": "Model AI membaca permintaan dan memperkirakan kompleksitasnya. Ini memakan satu panggilan per permintaan, jadi pilih model yang cepat dan murah; tambahkan cadangan jika terjadi kegagalan.",
-        "decision": "Model keputusan (bukan model obrolan) mengklasifikasikan permintaan. Lebih murah dan lebih cepat daripada model obrolan."
+        "tokens": "Membandingkan token input dengan ambang batas. Gratis dan selalu tersedia.",
+        "llm": "Model AI memperkirakan kompleksitas: satu panggilan tambahan per permintaan.",
+        "decision": "Model keputusan mengklasifikasikan permintaan: lebih cepat dan murah."
       },
       "timeout": "Tunggu paling lama (ms)",
-      "combine": "Kebijakan yang gagal atau menjawab terlambat dikecualikan: permintaan tidak pernah gagal, dan tanpa jawaban yang dapat digunakan, tingkat token input digunakan.",
       "mode": "Mode lanjutan: model mengusulkan nilai",
       "modeHint": {
         "tier": "Nonaktif: model hanya memilih tingkat, dan pengaturan yang diterapkan adalah yang diaktifkan di bawah.",
@@ -3880,18 +3880,19 @@
       },
       "modeRange": "Maks token keluaran antara {{min}} dan {{max}}.",
       "models": "Model (utama dan cadangan)",
-      "timeoutHint": "Total waktu yang boleh ditunggu aturan ini. Waktu ini dibagi antara model utama dan model cadangan."
+      "timeoutHint": "Total waktu yang boleh ditunggu aturan ini. Waktu ini dibagi antara model utama dan model cadangan.",
+      "model": "Model",
+      "reserves": "Model cadangan"
     },
     "mediumFromOutputTokens": "Sedang dari (token keluaran yang diminta)",
     "highFromOutputTokens": "Tinggi dari (token keluaran yang diminta)",
     "outputThresholdUnused": "Tidak digunakan",
     "outputThresholdsHint": "Opsional. Mereka menghitung token keluaran yang diminta klien (maks token): tingkat yang lebih tinggi antara input dan keluaran menang. Biarkan kosong untuk menghitung hanya token input.",
-    "howTierOutput": "Token keluaran yang diminta klien juga dihitung ({{rules}} token keluaran). Tingkat yang lebih tinggi dari kedua sumber digunakan.",
     "valuesCombined": "nilai digabung dari kebijakan",
     "hint": "Biarkan router mengatur effort, max output tokens, dan verbosity untuk setiap permintaan, berdasarkan perkiraan kompleksitasnya. Default nonaktif: saat nonaktif, panggilan upstream tidak diubah.",
     "apply": {
       "title": "Yang akan diterapkan",
-      "intro": "Pilih pengaturan yang akan diatur Router pada setiap panggilan. Tingkat yang dipilih aturan (rendah, sedang, atau tinggi) menentukan nilainya; pengaturan yang dimatikan tidak diubah.",
+      "intro": "Pilih apa yang diatur Router pada setiap panggilan; sisanya tidak diubah.",
       "setting": "Terapkan {{setting}}",
       "override": "Ganti nilai yang dikirim oleh klien",
       "hint": {
@@ -3905,6 +3906,11 @@
       },
       "custom": "Konfigurasi ini menggunakan nilai per-tingkat yang disetel sebelum versi ini: {{list}}. Menyimpan dari dasbor akan membuatnya otomatis.",
       "makeAuto": "Jadikan otomatis"
+    },
+    "advanced": {
+      "thresholds": "Ambang batas token",
+      "output": "Batas token keluaran",
+      "client": "Nilai yang sudah dikirim klien"
     }
   },
   "privacy": {

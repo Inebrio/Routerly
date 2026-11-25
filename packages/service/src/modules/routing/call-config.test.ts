@@ -19,6 +19,7 @@ const req = (content: string, extra: Partial<ChatCompletionRequest> = {}): ChatC
 
 const ALL: CallConfig = {
   enabled: true,
+  policies: [{ type: 'tokens', enabled: true }],
   tiers: {
     low: { effort: 'low', maxOutputTokens: 256, verbosity: 'low' },
     medium: { effort: 'medium', maxOutputTokens: 1024, verbosity: 'medium' },
@@ -54,6 +55,19 @@ describe('pickCallConfig', () => {
   it('source is router for the custom profile, profile otherwise', () => {
     expect(pickCallConfig(p('custom', ALL))?.source).toBe('router');
     expect(pickCallConfig(p('u1', ALL))?.source).toBe('profile');
+  });
+  it('enabled without a policy on (ROUT-306) or disabled: none applies', () => {
+    expect(pickCallConfig(p('custom', (({ policies: _p, ...rest }) => rest)(ALL)))).toBeUndefined();
+    expect(pickCallConfig(p('custom', { ...ALL, policies: [{ type: 'tokens', enabled: false }] }))).toBeUndefined();
+    expect(pickCallConfig(p('custom', { ...ALL, enabled: false }))).toBeUndefined();
+  });
+  it('schema: enabled needs the policies key (400 path policies); [] and a disabled config without it are valid', () => {
+    const { policies: _p, ...noPol } = ALL;
+    const bad = callConfigSchema.safeParse(noPol);
+    expect(bad.success).toBe(false);
+    expect(bad.success ? [] : bad.error.issues.map(i => i.path.join('.'))).toEqual(['policies']);
+    expect(callConfigSchema.safeParse({ ...noPol, policies: [] }).success).toBe(true);
+    expect(callConfigSchema.safeParse({ ...noPol, enabled: false }).success).toBe(true);
   });
 });
 

@@ -7,9 +7,10 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable } from '@routerly/shared'
+import { isModelRoutable, callConfigInactiveReason } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
+import { resolveRoutingProfile } from '../../routing/profiles/store.js'
 import { routeRequest } from '../../routing/router.js'
 import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
 import { resolveRankingAlgorithm } from '../../routing/ranking/index.js'
@@ -151,6 +152,9 @@ export const routePreviewTool: McpToolEntry = {
     const request: ChatCompletionRequest = { model: inp.model ?? '', messages: inp.messages ?? [] }
     const result = await routeRequest(request, resolved.router)
     const call = result.callDecision
+    // Config present but doing nothing (off, or on with no policy): say why. No config at all: field absent.
+    const profileCallConfig = (await resolveRoutingProfile(resolved.router)).callConfig
+    const inactiveReason = !call && profileCallConfig ? callConfigInactiveReason(profileCallConfig) : null
     // Dry compactor decision per candidate (routers only; orchestrators and passthrough never compact).
     let models: unknown[] = result.models
     if ((resolved.router.kind ?? 'router') === 'router') {
@@ -169,7 +173,11 @@ export const routePreviewTool: McpToolEntry = {
     return jsonResult({
       models,
       trace: result.trace,
-      ...(call ? { callConfig: { tier: call.tier, source: call.source, signals: call.signals, desired: call.desired } } : {}),
+      ...(call
+        ? { callConfig: { tier: call.tier, source: call.source, signals: call.signals, desired: call.desired } }
+        : inactiveReason
+          ? { callConfig: { tier: null, reason: inactiveReason } }
+          : {}),
     })
   },
 }

@@ -28,6 +28,13 @@ describe('ModelFallbackList', () => {
     expect(screen.getByText('reserve 2')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /add fallback model/i })).toHaveClass('add-dashed');
   });
+  it('reserves only (main chosen elsewhere): no main label, no hint, reserves numbered from 1', () => {
+    setup(['b', 'c'], { reservesOnly: true });
+    expect(screen.queryByText('main')).toBeNull();
+    expect(screen.queryByText(/first model is the main one/i)).toBeNull();
+    expect(screen.getByText('reserve 1')).toBeInTheDocument();
+    expect(screen.getByText('reserve 2')).toBeInTheDocument();
+  });
   it('adds the first model not yet used', () => {
     const onChange = setup(['a']);
     fireEvent.click(screen.getByRole('button', { name: /add fallback model/i }));

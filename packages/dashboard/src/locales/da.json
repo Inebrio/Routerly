@@ -3761,8 +3761,8 @@
     "fromProfile": "Fra profil",
     "mediumFromTokens": "Mellem fra (indgående tokener)",
     "highFromTokens": "Høj fra (indgående tokener)",
-    "thresholdsHint": "Estimerede indgående tokener under Mellem-tærsklen er lav kompleksitet; fra Høj-tærsklen er de høj. Lad stå tom for standardværdierne (2000 og 16000).",
-    "hardCapWarning": "Maks output-token er en hård grænse: svar, der er længere end grænsen, klippes (finish_reason length / stop_reason max_tokens). På Anthropic begrænser den også thinking.",
+    "thresholdsHint": "Under Mellem: lav. Fra Høj: høj. Med output-token vinder det højeste niveau. Tom = standard (2000 og 16000).",
+    "hardCapWarning": "Fast grænse: længere svar afkortes.",
     "invalidMax": "Maks output-token skal være et heltal mellem {{min}} og {{max}}.",
     "invalidThresholds": "Mellem-tærsklen skal være lavere end Høj-tærsklen.",
     "tier": {
@@ -3821,7 +3821,10 @@
         "timeout": "for langsom",
         "skipped": "sprunget over"
       },
-      "attempts": "Forsøgte modeller"
+      "attempts": "Forsøgte modeller",
+      "inactive": {
+        "no_policy": "Opkaldskonfiguration er slået til, men ingen politik er aktiv: anmodningen ændres ikke."
+      }
     },
     "editProfile": "Rediger profil",
     "error": {
@@ -3834,11 +3837,8 @@
       "invalid_policy_fallback": "Reservemodeller skal være forskellige fra hinanden og fra den primære model."
     },
     "intro": {
-      "what": "Opkaldskonfiguration bestemmer, HVORDAN den valgte model kaldes: Indsats, Maks output-token og Detaljeringsgrad, i henhold til den estimerede størrelse af hver anmodning.",
-      "notPolicy": "Det er ikke en routingpolitik (politikker vælger, HVILKEN model svarer) og det er ikke automatisk: det gør intet, før du aktiverer det og udfylder mindst én indstilling nedenfor. Det er som standard slået fra.",
-      "when": "Brug det til at holde korte anmodninger billige og hurtige, og for at give lange eller anmodninger, der bruger værktøjer, mere plads."
+      "what": "Bestemmer HVORDAN den valgte model kaldes: indsats, maks output-token og detaljeringsgrad, ud fra anmodningen."
     },
-    "howTier": "Hver anmodning placeres i et niveau ud fra estimerede indgående tokener: Lav under {{mediumFromTokens}}, Mellem fra {{mediumFromTokens}} (eller enhver anmodning, der bruger værktøjer), Høj fra {{highFromTokens}}. Indstillingerne for det niveau anvendes på kaldet.",
     "tierRange": {},
     "preview": {
       "title": "Forhåndsvisning",
@@ -3854,25 +3854,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} er i avanceret tilstand, men ingen indstilling er anvendt: den har intet at foreslå og vælger kun niveauet.",
-      "values_single_cap": "{{policy}} er i avanceret tilstand, men output-grænsen har samme start og slut ({{value}}): modellen kan ikke ændre den."
+      "values_single_cap": "{{policy}} er i avanceret tilstand, men output-grænsen har samme start og slut ({{value}}): modellen kan ikke ændre den.",
+      "no_policy_enabled": "Ingen politik er aktiv: anmodningen ændres ikke."
     },
     "evidence": "For at se, at det virker, åbn kald i Forbrug: kaldets detaljer viser niveauet, kilden (Router eller profil) og de indstillinger, der blev anvendt eller sprunget over, og sporingselementet \"router:call-config\" viser, hvordan niveauet blev besluttet.",
     "evidenceLink": "Åbn kald for denne Router i Forbrug",
     "policies": {
       "title": "Politikker, der bestemmer kompleksiteten",
-      "intro": "Ligesom Routing-politikkerne danner disse en ordnet liste: den første vejer mest, den sidste mindst. Alle aktiverede kører parallelt; deres svar kombineres derefter med den samme vægtede scoring, som Routing bruger.",
+      "intro": "Den første vejer tungest. Aktive politikker kører parallelt.",
       "type": {
         "tokens": "Indgående tokener",
         "llm": "AI-vurdering",
         "decision": "Beslutningsmodel"
       },
       "hint": {
-        "tokens": "Mekanisk: tæller de estimerede input-tokens mod de to tærskler nedenfor. Øjeblikkelig, gratis og altid tilgængelig som en sikker base.",
-        "llm": "En AI-model læser forespørgslen og estimerer dens kompleksitet. Den koster et kald per forespørgsel, så vælg en hurtig og billig model; tilføj reserver i tilfælde af fejl.",
-        "decision": "En beslutningsmodel (ikke en chatmodel) klassificerer anmodningen. Billigere og hurtigere end en chatmodel."
+        "tokens": "Sammenligner indgående tokener med tærsklerne. Gratis og altid tilgængelig.",
+        "llm": "En AI-model vurderer kompleksiteten: ét ekstra kald pr. anmodning.",
+        "decision": "En beslutningsmodel klassificerer anmodningen: hurtigere og billigere."
       },
       "timeout": "Vent højst (ms)",
-      "combine": "En politik, der fejler eller svarer for sent, udelades: anmodningen fejler aldrig, og uden brugbart svar bruges niveauet baseret på indgående tokener.",
       "mode": "Avanceret tilstand: modellen foreslår værdierne",
       "modeHint": {
         "tier": "Fra: modellen vælger kun niveauet, og de anvendte indstillinger er dem, der slås til nedenfor.",
@@ -3880,18 +3880,19 @@
       },
       "modeRange": "Maks output-token mellem {{min}} og {{max}}.",
       "models": "Modeller (primær og reserver)",
-      "timeoutHint": "Samlet tid denne regel må vente. Den deles mellem den primære model og reserverne."
+      "timeoutHint": "Samlet tid denne regel må vente. Den deles mellem den primære model og reserverne.",
+      "model": "Model",
+      "reserves": "Reservemodeller"
     },
     "mediumFromOutputTokens": "Mellem fra (anmodede udgående tokener)",
     "highFromOutputTokens": "Høj fra (anmodede udgående tokener)",
     "outputThresholdUnused": "Ikke brugt",
     "outputThresholdsHint": "Valgfrit. De tæller de udgående tokener, som klienten anmoder om (max_tokens): det højere niveau mellem input og output vinder. Lad stå tomt for kun at tælle de indgående tokener.",
-    "howTierOutput": "De udgående tokener, som klienten anmoder om, tæller også ({{rules}} udgående tokener). Det højere af de to niveauer bruges.",
     "valuesCombined": "værdier kombineret fra politikkerne",
     "hint": "Lad routeren indstille indsats, max output tokens og detaljeringsgrad for hver forespørgsel baseret på dens estimerede kompleksitet. Standard er slået fra: når det er fra, ændres opkaldet opstrøms ikke.",
     "apply": {
       "title": "Hvad der anvendes",
-      "intro": "Vælg hvilke indstillinger routeren sætter ved hvert kald. Niveauet som reglerne vælger (lavt, mellem eller højt) bestemmer værdien; indstillinger, der er slået fra, berøres ikke.",
+      "intro": "Vælg, hvad routeren sætter ved hvert kald; resten røres ikke.",
       "setting": "Anvend {{setting}}",
       "override": "Erstat værdien sendt af klienten",
       "hint": {
@@ -3905,6 +3906,11 @@
       },
       "custom": "Denne konfiguration bruger værdier pr. niveau indstillet før denne version: {{list}}. Gemmer du fra dashboardet, bliver de automatiske.",
       "makeAuto": "Gør automatisk"
+    },
+    "advanced": {
+      "thresholds": "Token-tærskler",
+      "output": "Grænse for output-token",
+      "client": "Værdier, klienten allerede har sendt"
     }
   },
   "privacy": {

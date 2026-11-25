@@ -17,20 +17,22 @@ interface ModelFallbackListProps {
   testId?: string;
   /** DOM id prefix of each row (`<prefix>-<index>`), for deep links and tests. */
   rowIdPrefix?: string;
+  /** The list holds only the reserves (the main model is chosen elsewhere): no "primary" badge, reserves numbered from 1. */
+  reservesOnly?: boolean;
 }
 
 /**
  * One product, one fallback list (ROUT-865): the main model plus reserves, ordered, used by every function that
  * asks a model (routing AI, semantic intent, call configuration, rewriting). Drag or up/down to change the order.
  */
-export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled, keepOne = true, testId = 'model-fallback', rowIdPrefix }: ModelFallbackListProps) {
+export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled, keepOne = true, testId = 'model-fallback', rowIdPrefix, reservesOnly = false }: ModelFallbackListProps) {
   const { t } = useTranslation();
   const byLabel = (a: SelectOption, b: SelectOption) => a.label.localeCompare(b.label);
   const free = options.filter(o => !ids.includes(o.value)).sort(byLabel);
   const rows = ids.map((id, i) => ({ id, i }));
   return (
     <div data-testid={testId}>
-      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('common.modelFallback.hint')}</p>
+      {!reservesOnly && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('common.modelFallback.hint')}</p>}
       <SortableList
         items={rows}
         getKey={r => `${r.i}:${r.id}`}
@@ -49,7 +51,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
               style={{ flex: 1 }}
             />
             {/* Fixed slot on every row, so the selectors line up whether or not the badge is there. */}
-            <span className="model-fallback-badge"><span className="badge" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{i === 0 ? t('common.modelFallback.primary') : t('common.modelFallback.reserveLabel', { n: i })}</span></span>
+            <span className="model-fallback-badge"><span className="badge" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{i === 0 && !reservesOnly ? t('common.modelFallback.primary') : t('common.modelFallback.reserveLabel', { n: reservesOnly ? i + 1 : i })}</span></span>
           </div>
         )}
         renderActions={(_r, i) => (
