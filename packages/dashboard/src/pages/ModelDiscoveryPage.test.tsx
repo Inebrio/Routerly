@@ -792,6 +792,16 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(screen.queryByText('2 selected')).toBeNull();
   });
 
+  it('a provider with no verified catalog models is not an error: only the localized notice, no raw English message (ROUT-299)', async () => {
+    mockConnCatalog.mockRejectedValue(Object.assign(new Error('The catalog has no verified models for provider "x" yet'), { status: 422, code: 'connection_without_catalog' }));
+    renderImport();
+    expect(await screen.findByText(/has no verified models for/)).toBeTruthy(); // CatalogVerifiedNotice (catalog.noVerified)
+    expect(screen.queryByText(/yet \(it lists only/)).toBeNull();
+    expect(screen.queryByText(/Could not load|Failed to load/i)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('No models match your filters.')).toBeNull();
+  });
+
   it('"Enable right away" off imports the models disabled', async () => {
     imp().mockResolvedValue({ added: ['Main/a'], skipped: [] });
     const user = userEvent.setup();

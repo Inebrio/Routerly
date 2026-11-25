@@ -504,6 +504,7 @@
       "noChange": "No change from the previous step",
       "changesFromPrevious": "Changes from the previous step",
       "decisionBy": "Ranked by decision model {{model}}, confidence {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Decision model",
       "decisionDefault": "Default algorithm applied: {{reason}}",
       "decisionReason": {
         "unavailable": "the decision model did not answer ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, optional — default 60000)",
         "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
+        "decisionHint": "The fields are optional: left empty, no cost is attributed to its calls (stored as 0, not a real price)."
       },
       "tiers": {
         "title": "Advanced — Pricing tiers",

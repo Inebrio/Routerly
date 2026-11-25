@@ -504,6 +504,7 @@
       "noChange": "Nessuna modifica dal passo precedente",
       "changesFromPrevious": "Modifiche rispetto al passo precedente",
       "decisionBy": "Classifica del modello decisionale {{model}}, sicurezza {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modello decisionale",
       "decisionDefault": "Applicato l'algoritmo predefinito: {{reason}}",
       "decisionReason": {
         "unavailable": "il modello decisionale non ha risposto ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opzionale — default 60000)",
         "notSet": "Non impostato",
-        "decisionHint": "Il prezzo di questo provider non è pubblicato, quindi i campi sono facoltativi. Se lasciati vuoti, non viene attribuito alcun costo alle sue chiamate (memorizzato come 0, non un prezzo reale)."
+        "decisionHint": "I campi sono facoltativi: se lasciati vuoti, alle sue chiamate non viene attribuito alcun costo (memorizzato come 0, non è un prezzo reale)."
       },
       "tiers": {
         "title": "Avanzato — fasce di prezzo",

@@ -504,6 +504,7 @@
       "noChange": "Walang pagbabago mula sa nakaraang hakbang",
       "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang",
       "decisionBy": "Niranggo ayon sa modelo ng desisyon {{model}}, kumpiyansa {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modelo ng desisyon",
       "decisionDefault": "Inilapat ang default na algorithm: {{reason}}",
       "decisionReason": {
         "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opsyonal — default 60000)",
         "notSet": "Hindi nakatakda",
-        "decisionHint": "Hindi inilathala ang presyo ng provider na ito kaya opsyonal ang mga patlang. Kapag walang laman, walang gastos ang itinalaga sa mga tawag (itatabi bilang 0, hindi totoong presyo)."
+        "decisionHint": "Kapag walang laman, walang gastos ang itinalaga sa mga tawag (itatabi bilang 0, hindi totoong presyo)."
       },
       "tiers": {
         "title": "Advanced — Mga tier ng presyo",

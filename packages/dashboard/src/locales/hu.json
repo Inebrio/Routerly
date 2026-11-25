@@ -504,6 +504,7 @@
       "noChange": "Nincs változás az előző lépéshez képest",
       "changesFromPrevious": "Változások az előző lépéshez képest",
       "decisionBy": "Rangsorolás: döntési modell {{model}}, bizalom {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Döntési modell",
       "decisionDefault": "Alapértelmezett algoritmus alkalmazva: {{reason}}",
       "decisionReason": {
         "unavailable": "a döntési modell nem válaszolt ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Időtúllépés",
         "timeoutHint": "(ms, opcionális — alapértelmezett 60000)",
         "notSet": "Nincs beállítva",
-        "decisionHint": "Ennek a szolgáltatónak nincs közzétett ára, így a mezők opcionálisak. Üresen hagyva nem keletkezik költség a hívásokra (0-ként tárolva, nem valós ár)."
+        "decisionHint": "Üresen hagyva nem keletkezik költség a hívásokra (0-ként tárolva, nem valós ár)."
       },
       "tiers": {
         "title": "Fejlett – Ár szintek",

@@ -504,6 +504,7 @@
       "noChange": "Tiada perubahan daripada langkah sebelumnya",
       "changesFromPrevious": "Perubahan daripada langkah sebelumnya",
       "decisionBy": "Diberi peringkat oleh model keputusan {{model}}, keyakinan {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model keputusan",
       "decisionDefault": "Algoritma lalai digunakan: {{reason}}",
       "decisionReason": {
         "unavailable": "model keputusan tidak menjawab ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Masa tamat",
         "timeoutHint": "(ms, pilihan — lalai 60000)",
         "notSet": "Tidak ditetapkan",
-        "decisionHint": "Harga penyedia ini tidak diterbitkan, jadi medan adalah pilihan. Jika kosong, tiada kos dikaitkan dengan panggilannya (disimpan sebagai 0, bukan harga sebenar)."
+        "decisionHint": "Jika kosong, tiada kos dikaitkan dengan panggilannya (disimpan sebagai 0, bukan harga sebenar)."
       },
       "tiers": {
         "title": "Lanjutan — Tingkat harga",

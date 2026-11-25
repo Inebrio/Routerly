@@ -504,6 +504,7 @@
       "noChange": "Sin cambios respecto al paso anterior",
       "changesFromPrevious": "Cambios respecto al paso anterior",
       "decisionBy": "Ordenado por el modelo de decisión {{model}}, confianza {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modelo de decisión",
       "decisionDefault": "Algoritmo predeterminado aplicado: {{reason}}",
       "decisionReason": {
         "unavailable": "el modelo de decisión no respondió ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Tiempo de espera",
         "timeoutHint": "(ms, opcional — por defecto 60000)",
         "notSet": "No establecido",
-        "decisionHint": "El precio de este proveedor no está publicado, por lo que los campos son opcionales. Si se dejan vacíos, no se atribuye costo a sus llamadas (se almacena como 0, no es un precio real)."
+        "decisionHint": "Si se dejan vacíos, no se atribuye costo a sus llamadas (se almacena como 0, no es un precio real)."
       },
       "tiers": {
         "title": "Avanzado — Niveles de precio",

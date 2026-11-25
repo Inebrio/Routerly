@@ -508,7 +508,10 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       const merged = await fetcher.get('0.2.0');
       expect(merged['openai']).toBeDefined();
-      expect(merged['typesafe']?.models[0]).toMatchObject({ id: 'jev-latest', capabilities: { decision: true } });
+      expect(merged['typesafe']?.models[0]).toMatchObject({ id: 'jev-latest', capabilities: { decision: true }, input: 0.042, output: 0 });
+      const { isProposable } = await import('./fetcher.js');
+      // Verified (ROUT-299): the catalog proposes it, so a TypeSafe connection loads it instead of "no verified models".
+      expect(isProposable(merged['typesafe']!.models[0]!)).toBe(true);
 
       const remote = JSON.stringify({ typesafe: { endpoint: 'https://r/v1', models: [] } });
       mockFetch({ 'providers.json': { ok: true, body: remote } });

@@ -504,6 +504,7 @@
       "noChange": "Bez zmian względem poprzedniego kroku",
       "changesFromPrevious": "Zmiany względem poprzedniego kroku",
       "decisionBy": "Uszeregowano przez model decyzyjny {{model}}, pewność {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model decyzyjny",
       "decisionDefault": "Zastosowano domyślny algorytm: {{reason}}",
       "decisionReason": {
         "unavailable": "model decyzyjny nie odpowiedział ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Limit czasu",
         "timeoutHint": "(ms, opcjonalne — domyślnie 60000)",
         "notSet": "Nie ustawiono",
-        "decisionHint": "Cena tego dostawcy nie jest opublikowana, więc pola te są opcjonalne. Pozostawione puste, nie przypisuje się kosztu do jego wywołań (przechowywane jako 0, a nie prawdziwa cena)."
+        "decisionHint": "Pozostawione puste, nie przypisuje się kosztu do jego wywołań (przechowywane jako 0, a nie prawdziwa cena)."
       },
       "tiers": {
         "title": "Zaawansowane - Poziomy cen",

@@ -504,6 +504,7 @@
       "noChange": "Không thay đổi so với bước trước",
       "changesFromPrevious": "Thay đổi so với bước trước",
       "decisionBy": "Được xếp hạng bởi mô hình quyết định {{model}}, độ tin cậy {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Mô hình quyết định",
       "decisionDefault": "Đã áp dụng thuật toán mặc định: {{reason}}",
       "decisionReason": {
         "unavailable": "mô hình quyết định không trả lời ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Thời gian chờ",
         "timeoutHint": "(ms, tùy chọn — mặc định 60000)",
         "notSet": "Chưa đặt",
-        "decisionHint": "Giá của nhà cung cấp này không được công bố, do đó các trường này là tùy chọn. Nếu để trống, sẽ không tính chi phí cho các cuộc gọi của nó (được lưu là 0, không phải giá thực)."
+        "decisionHint": "Nếu để trống, sẽ không tính chi phí cho các cuộc gọi của nó (được lưu là 0, không phải giá thực)."
       },
       "tiers": {
         "title": "Nâng cao - Tầng định giá",

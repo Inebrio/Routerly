@@ -504,6 +504,7 @@
       "noChange": "Ei muutosta edelliseen vaiheeseen",
       "changesFromPrevious": "Muutokset edelliseen vaiheeseen",
       "decisionBy": "Järjestetty päätösmallin {{model}} mukaan, luottamus {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Päätösmalli",
       "decisionDefault": "Oletusalgoritmi käytössä: {{reason}}",
       "decisionReason": {
         "unavailable": "päätösmalli ei vastannut ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Aikakatkaisu",
         "timeoutHint": "(ms, valinnainen — oletus 60000)",
         "notSet": "Ei asetettu",
-        "decisionHint": "Tämän palveluntarjoajan hintaa ei ole julkaistu, joten kentät ovat valinnaisia. Jätä tyhjäksi, niin sen kutsujen kustannuksia ei kohdenneta (tallennetaan arvoksi 0, ei todellinen hinta)."
+        "decisionHint": "Jätä tyhjäksi, niin sen kutsujen kustannuksia ei kohdenneta (tallennetaan arvoksi 0, ei todellinen hinta)."
       },
       "tiers": {
         "title": "Lisäasetukset — Hinnoitteluportaat",

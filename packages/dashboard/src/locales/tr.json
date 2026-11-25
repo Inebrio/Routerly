@@ -504,6 +504,7 @@
       "noChange": "Önceki adıma göre değişiklik yok",
       "changesFromPrevious": "Önceki adıma göre değişiklikler",
       "decisionBy": "Sıralama karar modeli {{model}} tarafından yapıldı, güven {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Karar modeli",
       "decisionDefault": "Varsayılan algoritma uygulandı: {{reason}}",
       "decisionReason": {
         "unavailable": "karar modeli yanıt vermedi ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Zaman aşımı",
         "timeoutHint": "(ms, isteğe bağlı — varsayılan 60000)",
         "notSet": "Ayarlanmadı",
-        "decisionHint": "Bu sağlayıcının fiyatı yayınlanmamıştır, bu nedenle alanlar isteğe bağlıdır. Boş bırakılırsa, çağrılar için herhangi bir ücret tahsis edilmez (0 olarak saklanır, gerçek bir fiyat değildir)."
+        "decisionHint": "Boş bırakılırsa, çağrılar için herhangi bir ücret tahsis edilmez (0 olarak saklanır, gerçek bir fiyat değildir)."
       },
       "tiers": {
         "title": "Gelişmiş — Fiyatlandırma katmanları",

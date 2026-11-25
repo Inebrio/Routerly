@@ -1457,3 +1457,33 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
     cleanup();
   });
 });
+
+describe('TraceEntryRenderer — decision model call entries (ROUT-299)', () => {
+  it('decision:error: titled box, readable status and error, never the raw runtime message', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'typesafe/jev-latest', latencyMs: 1, timedOut: false, error: 'fetch failed' } }} />);
+    expect(screen.getByText('Decision model')).toBeTruthy();
+    expect(screen.getByText('failed')).toBeTruthy();
+    expect(screen.getByText('typesafe/jev-latest')).toBeTruthy();
+    expect(screen.getByTestId('trace-decision-error').textContent).toBe('Provider not reachable');
+    expect(document.body.textContent).not.toContain('fetch failed');
+    expect(document.body.textContent).not.toContain('decision:error');
+    expect(document.body.textContent).not.toContain('timedOut');
+    cleanup();
+  });
+
+  it('decision:error after a timeout: says "too slow"; a vendor error is kept as written', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:error', details: { model: 'm', latencyMs: 3000, timedOut: true, error: 'HTTP 401: invalid api key' } }} />);
+    expect(screen.getByText('too slow')).toBeTruthy();
+    expect(screen.getByTestId('trace-decision-error').textContent).toBe('HTTP 401: invalid api key');
+    cleanup();
+  });
+
+  it('decision:ok: model, latency and tokens, no error line', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:ok', details: { model: 'typesafe/jev-latest', latencyMs: 183, inputTokens: 420, outputTokens: 3 } }} />);
+    expect(screen.getByText('answered')).toBeTruthy();
+    expect(document.body.textContent).toContain('183 ms');
+    expect(document.body.textContent).toContain('420');
+    expect(screen.queryByTestId('trace-decision-error')).toBeNull();
+    cleanup();
+  });
+});

@@ -504,6 +504,7 @@
       "noChange": "Ingen ændring fra det forrige trin",
       "changesFromPrevious": "Ændringer fra det forrige trin",
       "decisionBy": "Rangeret af beslutningsmodel {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutningsmodel",
       "decisionDefault": "Standardalgoritme anvendt: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutningsmodellen svarede ikke ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valgfrit — standard 60000)",
         "notSet": "Ikke sat",
-        "decisionHint": "Prisen for denne udbyder er ikke offentliggjort, så felterne er valgfrie. Hvis de efterlades tomme, tillægges der ingen omkostning for kald (gemmes som 0, ikke en reel pris)."
+        "decisionHint": "Hvis de efterlades tomme, tillægges der ingen omkostning for kald (gemmes som 0, ikke en reel pris)."
       },
       "tiers": {
         "title": "Avanceret — Prissætningstrin",

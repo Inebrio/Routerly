@@ -504,6 +504,7 @@
       "noChange": "Geen wijziging ten opzichte van de vorige stap",
       "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap",
       "decisionBy": "Gerangschikt door beslissingsmodel {{model}}, vertrouwen {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslissingsmodel",
       "decisionDefault": "Standaardalgoritme toegepast: {{reason}}",
       "decisionReason": {
         "unavailable": "het beslissingsmodel gaf geen antwoord ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Time-out",
         "timeoutHint": "(ms, optioneel — standaard 60000)",
         "notSet": "Niet ingesteld",
-        "decisionHint": "De prijs van deze provider is niet gepubliceerd, dus zijn de velden optioneel. Laat leeg, er worden geen kosten aan de oproepen toegerekend (opgeslagen als 0, geen echte prijs)."
+        "decisionHint": "Laat leeg, er worden geen kosten aan de oproepen toegerekend (opgeslagen als 0, geen echte prijs)."
       },
       "tiers": {
         "title": "Geavanceerd - Prijstrappen",

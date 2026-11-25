@@ -504,6 +504,7 @@
       "noChange": "Aucun changement depuis l'étape précédente",
       "changesFromPrevious": "Modifications depuis l'étape précédente",
       "decisionBy": "Classé par le modèle de décision {{model}}, confiance {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Modèle de décision",
       "decisionDefault": "Algorithme par défaut appliqué : {{reason}}",
       "decisionReason": {
         "unavailable": "le modèle de décision n'a pas répondu ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Délai d'attente",
         "timeoutHint": "(ms, optionnel — par défaut 60000)",
         "notSet": "Non défini",
-        "decisionHint": "Le prix de ce fournisseur n’est pas publié, donc les champs sont optionnels. S’ils sont laissés vides, aucun coût n’est attribué à ses appels (stocké comme 0, ce n’est pas un prix réel)."
+        "decisionHint": "S’ils sont laissés vides, aucun coût n’est attribué à ses appels (stocké comme 0, ce n’est pas un prix réel)."
       },
       "tiers": {
         "title": "Avancé - Niveaux de tarification",

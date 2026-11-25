@@ -48,14 +48,17 @@ export type ProviderCatalog = Record<string, {
 
 // ponytail: built-in because released services reject a provider they do not know, so the shared remote
 // catalog must not list it yet; move to Routerly-Providers once every supported release knows `typesafe`.
-// Remote entries override it. Price 0: TypeSafe does not publish one, the operator sets the contract price.
+// Remote entries override it. Verified like the default catalog (ROUT-870), or the catalog would not propose it:
+// real call (model test, type `decision`) and price of https://docs.typesafe.ai/models ($0.042 per million input
+// tokens, output tokens free; `jev-latest` points to jev-1.14.0, 64k context per request).
 const BUILTIN_CATALOG: ProviderCatalog = {
   typesafe: {
     endpoint: 'https://api.typesafe.ai/v1',
     models: [{
-      id: 'jev-latest', input: 0, output: 0,
-      notes: 'Jev decision model. Price not published: set your contract price.',
+      id: 'jev-latest', input: 0.042, output: 0, contextWindow: 64000,
+      notes: 'Jev decision model (alias of the latest stable release). Output tokens are free.',
       capabilities: { decision: true },
+      verified: { at: '2026-11-25', how: ['call', 'type', 'price'] },
     }],
   },
   // OmniRoute (ROUT-616): endpoint from the shared providers.json, no models (aliases `auto/*` have no price, the

@@ -504,6 +504,7 @@
       "noChange": "Ingen endring fra forrige trinn",
       "changesFromPrevious": "Endringer fra forrige trinn",
       "decisionBy": "Rangert av beslutningsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutningsmodell",
       "decisionDefault": "Standardalgoritme brukt: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutningsmodellen svarte ikke ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valgfritt — standard 60000)",
         "notSet": "Ikke satt",
-        "decisionHint": "Prisen for denne leverandøren er ikke publisert, derfor er feltene valgfrie. Hvis tomme tilskrives ingen kostnad til kallene (lagret som 0, ikke en faktisk pris)."
+        "decisionHint": "Hvis tomme tilskrives ingen kostnad til kallene (lagret som 0, ikke en faktisk pris)."
       },
       "tiers": {
         "title": "Avansert - prisnivåer",

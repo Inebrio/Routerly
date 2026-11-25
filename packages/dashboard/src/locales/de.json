@@ -504,6 +504,7 @@
       "noChange": "Keine Änderung gegenüber dem vorherigen Schritt",
       "changesFromPrevious": "Änderungen gegenüber dem vorherigen Schritt",
       "decisionBy": "Vom Entscheidungsmodell {{model}} gerankt, Konfidenz {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Entscheidungsmodell",
       "decisionDefault": "Standardalgorithmus angewendet: {{reason}}",
       "decisionReason": {
         "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Zeitlimit",
         "timeoutHint": "(ms, optional — Standardwert 60000)",
         "notSet": "Nicht gesetzt",
-        "decisionHint": "Der Preis dieses Anbieters ist nicht veröffentlicht, daher sind die Felder optional. Werden sie leer gelassen, werden keine Kosten für dessen Aufrufe zugewiesen (als 0 gespeichert, kein realer Preis)."
+        "decisionHint": "Werden sie leer gelassen, werden keine Kosten für dessen Aufrufe zugewiesen (als 0 gespeichert, kein realer Preis)."
       },
       "tiers": {
         "title": "Erweitert — Preisstufen",

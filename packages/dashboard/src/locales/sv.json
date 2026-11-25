@@ -504,6 +504,7 @@
       "noChange": "Ingen ändring från föregående steg",
       "changesFromPrevious": "Ändringar från föregående steg",
       "decisionBy": "Rangordnad av beslutsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutsmodell",
       "decisionDefault": "Standardalgoritm tillämpad: {{reason}}",
       "decisionReason": {
         "unavailable": "beslutsmodellen svarade inte ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valfritt — standard 60000)",
         "notSet": "Ej angivet",
-        "decisionHint": "Priset för denna leverantör är inte publicerat, så fälten är valfria. Om tomma tilldelas inga kostnader för anropen (lagras som 0, ej ett riktigt pris)."
+        "decisionHint": "Om tomma tilldelas inga kostnader för anropen (lagras som 0, ej ett riktigt pris)."
       },
       "tiers": {
         "title": "Avancerat — Prissättningsnivåer",

@@ -227,11 +227,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyRouter  = e.message === 'router:privacy';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
+  const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isDecisionCall;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -886,7 +887,25 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
         </Box>
 
-      ) : isEgressSent ? (
+      ) : isDecisionCall ? (() => {
+        // One call to a decision model (ROUT-299): the same words as the recap's "Models tried" line, never the raw runtime error.
+        const failed = e.message === 'decision:error';
+        const color = failed ? '#ef4444' : '#a78bfa';
+        const status = failed ? (e.details?.timedOut ? 'timeout' : 'failed') : 'ok';
+        return (
+          <Box color={color} title={t('common.trace.decisionCall')} badge={<Pill text={t(`callConfig.trace.attemptStatus.${status}`)} color={color} />}>
+            <Facts items={[
+              ...(e.details?.model ? [[t('common.trace.model'), String(e.details.model)] as [string, React.ReactNode]] : []),
+              ...(e.details?.latencyMs != null ? [[t('usage.record.fields.latency'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
+              ...(e.details?.inputTokens != null ? [[t('usage.record.fields.inputTokens'), String(e.details.inputTokens)] as [string, React.ReactNode]] : []),
+              ...(e.details?.outputTokens != null ? [[t('usage.record.fields.outputTokens'), String(e.details.outputTokens)] as [string, React.ReactNode]] : []),
+            ]} />
+            {failed && e.details?.error && (
+              <div data-testid="trace-decision-error" style={{ fontSize: '0.78rem', color: 'var(--danger)' }}>{decisionErrorText(t, String(e.details.error))}</div>
+            )}
+          </Box>
+        );
+      })() : isEgressSent ? (
         <Box
           color={e.details?.error ? '#ef4444' : '#0ea5e9'}
           title={t('common.trace.egressSent')}

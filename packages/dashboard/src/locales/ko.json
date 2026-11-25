@@ -504,6 +504,7 @@
       "noChange": "이전 단계에서 변경 없음",
       "changesFromPrevious": "이전 단계에서 변경된 내용",
       "decisionBy": "결정 모델 {{model}}에 의해 순위화됨, 신뢰도 {{confidence}}%, {{ms}} ms",
+      "decisionCall": "결정 모델",
       "decisionDefault": "기본 알고리즘 적용: {{reason}}",
       "decisionReason": {
         "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "타임아웃",
         "timeoutHint": "(ms, 선택 사항 — 기본값 60000)",
         "notSet": "설정 안 함",
-        "decisionHint": "이 공급자의 가격이 공개되지 않아 필드는 선택 사항입니다. 비워두면 호출 비용이 할당되지 않습니다(0으로 저장하며 실제 가격이 아님)."
+        "decisionHint": "비워두면 호출 비용이 할당되지 않습니다(0으로 저장하며 실제 가격이 아님)."
       },
       "tiers": {
         "title": "고급 — 가격 책정 계층",

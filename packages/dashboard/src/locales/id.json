@@ -504,6 +504,7 @@
       "noChange": "Tidak ada perubahan dari langkah sebelumnya",
       "changesFromPrevious": "Perubahan dari langkah sebelumnya",
       "decisionBy": "Diurutkan oleh model keputusan {{model}}, tingkat kepercayaan {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model keputusan",
       "decisionDefault": "Algoritme default diterapkan: {{reason}}",
       "decisionReason": {
         "unavailable": "model keputusan tidak menjawab ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Batas Waktu",
         "timeoutHint": "(ms, opsional — default 60000)",
         "notSet": "Belum disetel",
-        "decisionHint": "Harga penyedia ini tidak dipublikasikan, jadi kolom bersifat opsional. Jika dikosongkan, tidak ada biaya yang dibebankan untuk panggilannya (disimpan sebagai 0, bukan harga asli)."
+        "decisionHint": "Jika dikosongkan, tidak ada biaya yang dibebankan untuk panggilannya (disimpan sebagai 0, bukan harga asli)."
       },
       "tiers": {
         "title": "Lanjutan — Tingkatan harga",

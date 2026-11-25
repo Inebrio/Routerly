@@ -504,6 +504,7 @@
       "noChange": "与上一步相比无变化",
       "changesFromPrevious": "与上一步相比的变化",
       "decisionBy": "由决策模型 {{model}} 排序，置信度 {{confidence}}%，耗时 {{ms}} ms",
+      "decisionCall": "决策模型",
       "decisionDefault": "已应用默认算法：{{reason}}",
       "decisionReason": {
         "unavailable": "决策模型未返回答案（{{message}}）",
@@ -2521,7 +2522,7 @@
         "timeout": "超时",
         "timeoutHint": "（毫秒，选填 — 默认60000）",
         "notSet": "未设置",
-        "decisionHint": "该提供者的价格未公开，因此字段为可选。留空时，其调用不计费（存为0，不是真实价格）。"
+        "decisionHint": "留空时，其调用不计费（存为0，不是真实价格）。"
       },
       "tiers": {
         "title": "高级 - 定价等级",

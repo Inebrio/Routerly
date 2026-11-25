@@ -504,6 +504,7 @@
       "noChange": "Beze změny oproti předchozímu kroku",
       "changesFromPrevious": "Změny oproti předchozímu kroku",
       "decisionBy": "Seřazeno rozhodovacím modelem {{model}}, důvěra {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Rozhodovací model",
       "decisionDefault": "Použit výchozí algoritmus: {{reason}}",
       "decisionReason": {
         "unavailable": "rozhodovací model neodpověděl ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, volitelné — výchozí 60000)",
         "notSet": "Nastaveno není",
-        "decisionHint": "Cena tohoto poskytovatele není zveřejněna, proto jsou pole volitelná. Pokud je necháte prázdná, náklady na jeho volání nejsou přičítány (uloženo jako 0, není skutečná cena)."
+        "decisionHint": "Pokud je necháte prázdná, náklady na jeho volání nejsou přičítány (uloženo jako 0, není skutečná cena)."
       },
       "tiers": {
         "title": "Pokročilé — Cenové úrovně",

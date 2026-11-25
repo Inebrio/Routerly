@@ -504,6 +504,7 @@
       "noChange": "Əvvəlki addımdan dəyişiklik yoxdur",
       "changesFromPrevious": "Əvvəlki addımdan dəyişikliklər",
       "decisionBy": "Qərar modeli {{model}} tərəfindən sıralandı, etibar {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Qərar modeli",
       "decisionDefault": "Standart alqoritm tətbiq edildi: {{reason}}",
       "decisionReason": {
         "unavailable": "qərar modeli cavab vermədi ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Zaman Aşımı",
         "timeoutHint": "(ms, optional — varsayılan 60000)",
         "notSet": "Təyin edilməyib",
-        "decisionHint": "Bu təminatçının qiyməti dərc olunmayıb, ona görə sahələr seçimlidir. Boş saxlanarsa, zənglərinə heç bir xərc aid edilmir (0 kimi saxlanılır, əsl qiymət deyil)."
+        "decisionHint": "Boş saxlanarsa, zənglərinə heç bir xərc aid edilmir (0 kimi saxlanılır, əsl qiymət deyil)."
       },
       "tiers": {
         "title": "Əlavə — Qiymət pillələri",

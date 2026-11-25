@@ -504,6 +504,7 @@
       "noChange": "前のステップから変更なし",
       "changesFromPrevious": "前のステップからの変更",
       "decisionBy": "意思決定モデル {{model}} によるランク付け、信頼度 {{confidence}}%、{{ms}} ms",
+      "decisionCall": "意思決定モデル",
       "decisionDefault": "デフォルトアルゴリズムが適用されました：{{reason}}",
       "decisionReason": {
         "unavailable": "意思決定モデルが応答しませんでした（{{message}}）",
@@ -2521,7 +2522,7 @@
         "timeout": "タイムアウト",
         "timeoutHint": "(ミリ秒、任意 — デフォルト60000)",
         "notSet": "未設定",
-        "decisionHint": "このプロバイダーの価格は公開されていないため、入力は任意です。空欄の場合、呼び出しにコストは割り当てられません（0として保存され、実際の価格ではありません）。"
+        "decisionHint": "空欄の場合、呼び出しにコストは割り当てられません（0として保存され、実際の価格ではありません）。"
       },
       "tiers": {
         "title": "詳細 — 価格階層",

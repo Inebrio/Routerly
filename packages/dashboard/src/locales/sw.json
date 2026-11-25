@@ -504,6 +504,7 @@
       "noChange": "Hakuna mabadiliko kutoka hatua ya awali",
       "changesFromPrevious": "Mabadiliko kutoka hatua ya awali",
       "decisionBy": "Imepangwa na mfano wa maamuzi {{model}}, uhakika {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Mfano wa maamuzi",
       "decisionDefault": "Algoritimu ya chaguo-msingi ilitumika: {{reason}}",
       "decisionReason": {
         "unavailable": "mfano wa maamuzi haukujibu ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Muda wa kusubiri",
         "timeoutHint": "(ms, hiari — kutumia 60000 kama chaguo msingi)",
         "notSet": "Haijapangwa",
-        "decisionHint": "Bei ya muuzaji huyu haijachapishwa, kwa hivyo sehemu hizi ni hiari. Ikiwa haijaandikwa, hakuna gharama inayotolewa kwa simu zake (inahifadhiwa kama 0, si bei halisi)."
+        "decisionHint": "Ikiwa haijaandikwa, hakuna gharama inayotolewa kwa simu zake (inahifadhiwa kama 0, si bei halisi)."
       },
       "tiers": {
         "title": "Zamani — Tabaka la bei",

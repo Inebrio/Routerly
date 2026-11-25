@@ -504,6 +504,7 @@
       "noChange": "Bez zmeny oproti predchádzajúcemu kroku",
       "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku",
       "decisionBy": "Zoradené podľa rozhodovacieho modelu {{model}}, istota {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Rozhodovací model",
       "decisionDefault": "Použitý predvolený algoritmus: {{reason}}",
       "decisionReason": {
         "unavailable": "rozhodovací model neodpovedal ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Časový limit",
         "timeoutHint": "(ms, voliteľné — predvolené 60000)",
         "notSet": "Nastavené nie je",
-        "decisionHint": "Cena tohto poskytovateľa nie je zverejnená, takže polia sú voliteľné. Ak sú prázdne, žiadne náklady nie sú pripisované jeho volaniam (uložené ako 0, nie skutočná cena)."
+        "decisionHint": "Ak sú prázdne, žiadne náklady nie sú pripisované jeho volaniam (uložené ako 0, nie skutočná cena)."
       },
       "tiers": {
         "title": "Pokročilé — Cenové stupne",

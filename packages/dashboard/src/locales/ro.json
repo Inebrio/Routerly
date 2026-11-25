@@ -504,6 +504,7 @@
       "noChange": "Nicio modificare față de pasul anterior",
       "changesFromPrevious": "Modificări față de pasul anterior",
       "decisionBy": "Clasificat de modelul de decizie {{model}}, încredere {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Model de decizie",
       "decisionDefault": "S-a aplicat algoritmul implicit: {{reason}}",
       "decisionReason": {
         "unavailable": "modelul de decizie nu a răspuns ({{message}})",
@@ -2521,7 +2522,7 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opțional — implicit 60000)",
         "notSet": "Nedefinit",
-        "decisionHint": "Prețul acestui furnizor nu este publicat, deci câmpurile sunt opționale. Dacă sunt lăsate goale, niciun cost nu este atribuit apelurilor sale (stocat ca 0, nu un preț real)."
+        "decisionHint": "Dacă sunt lăsate goale, niciun cost nu este atribuit apelurilor sale (stocat ca 0, nu un preț real)."
       },
       "tiers": {
         "title": "Avansat — niveluri de prețuri",
