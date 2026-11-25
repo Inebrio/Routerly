@@ -307,3 +307,5 @@ export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-ki
 
 export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView } from './types/mcp-gateway.js';
 export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR } from './types/mcp-gateway.js';
+export { INTEGRATION_TEST_CODES } from './types/config.js';
+export type { IntegrationTestCode, IntegrationTestResult } from './types/config.js';
