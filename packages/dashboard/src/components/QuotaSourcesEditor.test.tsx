@@ -7,6 +7,12 @@ import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from './QuotaSo
 const t = i18n.t.bind(i18n);
 const decl = { window: 'unified-7d', unit: 'percent' as const, used: 40, declaredAt: '2026-01-15T10:00:00.000Z' };
 
+describe('freeWindow', () => {
+  it('is kept on save and alone makes a quota to send', () => {
+    expect(quotaForSave({ freeWindow: 'daily' })).toEqual({ freeWindow: 'daily' });
+  });
+});
+
 describe('quotaForSave / quotaSourcesInvalid', () => {
   it('nothing set is null (clears on update, omitted on create)', () => {
     expect(quotaForSave(undefined)).toBeNull();

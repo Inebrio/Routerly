@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { ModelFallbackList } from './ModelFallbackList';
 
-const options = ['a', 'b', 'c'];
+const options = ['a', 'b', 'c'].map(v => ({ value: v, label: v }));
 const setup = (ids: string[], extra: object = {}) => {
   const onChange = vi.fn();
   render(<ModelFallbackList ids={ids} onChange={onChange} options={options} ariaLabel="Models" {...extra} />);
@@ -15,6 +15,25 @@ describe('ModelFallbackList', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getAllByText('main')).toHaveLength(1);
     expect(screen.getByText(/first model is the main one/i)).toBeInTheDocument();
+  });
+  it('rows are compact and every row has the badge slot, so the selectors line up', () => {
+    const { container } = render(<ModelFallbackList ids={['a', 'b']} onChange={vi.fn()} options={options} ariaLabel="Models" />);
+    expect(container.querySelector('.sortable-list.compact')).not.toBeNull();
+    expect(container.querySelectorAll('.model-fallback-badge')).toHaveLength(2);
+  });
+  it('labels every row: main, then reserve 1, reserve 2; the add button is the shared dashed one', () => {
+    setup(['a', 'b', 'c']);
+    expect(screen.getByText('main')).toBeInTheDocument();
+    expect(screen.getByText('reserve 1')).toBeInTheDocument();
+    expect(screen.getByText('reserve 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add fallback model/i })).toHaveClass('add-dashed');
+  });
+  it('reserves only (main chosen elsewhere): no main label, no hint, reserves numbered from 1', () => {
+    setup(['b', 'c'], { reservesOnly: true });
+    expect(screen.queryByText('main')).toBeNull();
+    expect(screen.queryByText(/first model is the main one/i)).toBeNull();
+    expect(screen.getByText('reserve 1')).toBeInTheDocument();
+    expect(screen.getByText('reserve 2')).toBeInTheDocument();
   });
   it('adds the first model not yet used', () => {
     const onChange = setup(['a']);

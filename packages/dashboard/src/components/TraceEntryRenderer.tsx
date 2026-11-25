@@ -2,7 +2,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
+
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
+
+/** A network failure of the decision service as the raw runtime message ("fetch failed", ECONNREFUSED...) is not for the operator. */
+const NETWORK_ERROR = /fetch failed|failed to fetch|econn|enotfound|eai_again|etimedout|socket|network/i;
+const decisionErrorText = (t: TFunction, message: string): string => (NETWORK_ERROR.test(message) ? t('models.table.test.code.unreachable') : message);
 
 /**
  * TraceEntryRenderer
@@ -128,6 +133,7 @@ const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'budget-remaining': 'common.trace.policyType.budgetRemaining',
   'semantic-intent': 'common.trace.policyType.semanticIntent',
   'model-preference': 'common.trace.policyType.modelPreference',
+  'quota-first': 'common.trace.policyType.quotaFirst',
 };
 
 function policyTypeLabel(t: TFunction, type: string): string {
@@ -421,8 +427,15 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               style={{ fontSize: '0.8rem', color: e.details.decision.defaultApplied ? '#fbbf24' : 'var(--text-secondary)' }}
             >
               {e.details.decision.defaultApplied
-                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: e.details.decision.message ?? '', confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
+                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: decisionErrorText(t, e.details.decision.message ?? ''), confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
                 : t('common.trace.decisionBy', { model: e.details.decision.model, confidence: Math.round((e.details.decision.confidence ?? 0) * 100), ms: e.details.decision.latencyMs })}
+              {/* Which models were asked, in order: shows which reserve took over, or why none did. */}
+              {Array.isArray(e.details.decision.attempts) && (e.details.decision.attempts.length > 1 || (e.details.decision.attempts[0] && e.details.decision.attempts[0].status !== 'ok')) && (
+                <div data-testid="trace-ranking-decision-attempts" style={{ color: 'var(--text-muted)', marginTop: 2 }}>
+                  {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload */}
+                  {e.details.decision.attempts.map((a: any) => `${String(a.model)} (${t(`callConfig.trace.attemptStatus.${String(a.status)}`)}${a.reason ? `: ${decisionErrorText(t, String(a.reason))}` : ''})`).join(' → ')}
+                </div>
+              )}
             </div>
           )}
           {/* Final ranking */}

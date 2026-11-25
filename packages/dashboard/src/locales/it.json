@@ -217,7 +217,8 @@
         "performance": "Policy di performance",
         "fairness": "Policy di equità",
         "cheapest": "Policy modello più economico",
-        "model-preference": "Policy preferenza modello"
+        "model-preference": "Policy preferenza modello",
+        "quota-first": "Policy quota-first"
       },
       "descriptions": {
         "context": "Valuta i modelli in base alla finestra di contesto disponibile. Assegna 0 ai modelli la cui finestra di contesto è inferiore alla lunghezza stimata della richiesta, per evitare errori di troncamento.",
@@ -230,7 +231,8 @@
         "fairness": "Distribuisce il traffico in modo uniforme penalizzando i modelli che hanno recentemente ricevuto più chiamate riuscite. Agisce come un round-robin morbido per evitare che il carico si concentri su un unico modello.",
         "budget-remaining": "Valuta i modelli in base al margine di budget residuo su tutti i limiti configurati. Favorisce i modelli con più margine prima di raggiungere le loro soglie, distribuendo il consumo in modo proattivo.",
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
-        "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy."
+        "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
+        "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta."
       },
       "selectModel": "Seleziona modello",
       "context": {
@@ -259,6 +261,13 @@
         "pseudoCounts": "Pseudo-conteggi",
         "yes": "sì",
         "no": "no"
+      },
+      "quotaFirst": {
+        "onExhausted": "A quota gratuita esaurita",
+        "onExhaustedHint": "A quota gratuita esaurita il modello è tentato solo se nessun altro è disponibile.",
+        "exclude": "Usa solo come ultima scelta",
+        "base": "Punteggio base",
+        "baseScore": "Punteggio base (0–1)"
       }
     },
     "securityRules": {
@@ -402,7 +411,8 @@
         "rateLimit": "Limitazione di frequenza",
         "budgetRemaining": "Budget residuo",
         "semanticIntent": "Intent semantico",
-        "modelPreference": "Preferenza modello"
+        "modelPreference": "Preferenza modello",
+        "quotaFirst": "Quota prima"
       },
       "systemPrompt": "System prompt",
       "responseText": "Testo risposta",
@@ -524,8 +534,8 @@
         },
         "decision-model": {
           "label": "Modello decisionale",
-          "description": "Un modello decisionale riceve la richiesta e i risultati di tutte le policy e ordina ogni candidato. Se non risponde o è troppo incerto, ordina l'algoritmo predefinito.",
-          "orchestratorDescription": "Un modello decisionale riceve la richiesta e i segnali di ogni router candidato (salute, frequenza, equità, prestazioni, budget) e li ordina. Se non risponde o è troppo incerto, ordina l'algoritmo predefinito."
+          "description": "Un modello decisionale riceve la richiesta e i risultati di tutte le policy e ordina ogni candidato. Se non risponde o è troppo incerto, la classifica la stila l'algoritmo predefinito.",
+          "orchestratorDescription": "Un modello decisionale riceve la richiesta e i segnali di ogni router candidato (salute, frequenza, equità, prestazioni, budget) e li ordina. Se non risponde o è troppo incerto, la classifica la stila l'algoritmo predefinito."
         }
       },
       "fromProfileHint": "Mostrato dal profilo di routing assegnato. Modificalo nella pagina del profilo.",
@@ -559,6 +569,7 @@
     "modelFallback": {
       "hint": "Il primo modello è quello principale. Gli altri sono riserve, provate in ordine se il principale fallisce o è troppo lento.",
       "primary": "principale",
+      "reserveLabel": "riserva {{n}}",
       "remove": "Rimuovi modello"
     }
   },
@@ -893,7 +904,7 @@
         "maxSizeMb": "Dimensione massima (MB)",
         "retentionHint": "La cronologia di utilizzo/fatturazione più vecchia di questo numero di giorni o che supera questa dimensione viene rimossa dal registro attivo. Lascia entrambi i campi vuoti per nessun limite di conservazione.",
         "traceContentRetention": "Conservazione del testo catturato (ore)",
-        "traceContentRetentionHint": "Per quanto tempo il testo di prompt e risposte catturato resta nelle tracce prima di essere eliminato automaticamente. Predefinito 24. 0 = mai salvato. Se lo riduci, il testo piu' vecchio viene eliminato entro un minuto."
+        "traceContentRetentionHint": "Per quanto tempo il testo di prompt e risposte catturato resta nelle tracce prima di essere eliminato automaticamente. Predefinito 24. 0 = mai salvato. Se lo riduci, il testo più vecchio viene eliminato entro un minuto."
       },
       "internationalization": {
         "heading": "Internazionalizzazione",
@@ -1738,7 +1749,7 @@
           "matchRequired": "Ogni eccezione richiede un pattern.",
           "duplicateMatch": "Corrispondenza duplicata \"{{match}}\".",
           "targetMissing": "La destinazione dell'eccezione \"{{match}}\" non è un modello di questo router.",
-          "targetStale": "Questo modello non e' piu' nel router: scegline un altro.",
+          "targetStale": "Questo modello non è più nel router: scegline un altro.",
           "targetRequired": "Scegli il modello che risponde.",
           "fix": "Correggi le eccezioni evidenziate prima di salvare."
         },
@@ -2088,21 +2099,21 @@
       "model": "Modello di riscrittura",
       "noModel": "Scegli un modello",
       "modelHint": "Usa un modello che non aggiunge filigrana, ad esempio uno locale. Si prova il primo; gli altri lo sostituiscono se fallisce.",
-      "privacy": "Privacy: il testo della risposta (gia' ripulito dalle regole PII) va al modello di riscrittura. Con un modello remoto esce dalla tua infrastruttura. Verifica i termini d'uso del provider e i tuoi obblighi di trasparenza (AI Act) prima di pubblicare testo riscritto.",
-      "intensity": "Intensita'",
+      "privacy": "Privacy: il testo della risposta (già ripulito dalle regole PII) va al modello di riscrittura. Con un modello remoto esce dalla tua infrastruttura. Verifica i termini d'uso del provider e i tuoi obblighi di trasparenza (AI Act) prima di pubblicare testo riscritto.",
+      "intensity": "Intensità",
       "intensities": {
         "light": "Leggera",
         "medium": "Media",
         "strong": "Forte"
       },
       "timeout": "Tempo massimo (ms)",
-      "maxInput": "Risposta piu' lunga da riscrivere (caratteri)",
-      "maxOutput": "Riscrittura piu' lunga accettata (caratteri)",
+      "maxInput": "Risposta più lunga da riscrivere (caratteri)",
+      "maxOutput": "Riscrittura più lunga accettata (caratteri)",
       "maxCost": "Tetto di costo aggiuntivo per riscrittura (USD)",
-      "maxCostHint": "Vuoto: nessun tetto. Una riscrittura che potrebbe costare di piu' viene saltata.",
+      "maxCostHint": "Vuoto: nessun tetto. Una riscrittura che potrebbe costare di più viene saltata.",
       "streamMaxChars": "Streaming: caratteri trattenuti prima della riscrittura",
       "streamTimeout": "Streaming: tempo concesso per raccogliere la risposta (ms)",
-      "streamHint": "In streaming la risposta viene trattenuta finche' non e' riscritta. Oltre un limite si consegna l'originale.",
+      "streamHint": "In streaming la risposta viene trattenuta finché non è riscritta. Oltre un limite si consegna l'originale.",
       "excluded": "Non si riscrivono: errori, rifiuti, chiamate a strumenti, JSON, immagini, audio, codice, citazioni, passthrough nativo.",
       "save": "Salva",
       "saving": "Salvataggio...",
@@ -2283,7 +2294,10 @@
           "origin_header": "Intestazione di risposta",
           "origin_declared": "Dichiarato",
           "origin_measured": "Misurato da Routerly"
-        }
+        },
+        "freeWindow": "Finestra della quota gratuita",
+        "freeWindowHint": "Finestra di questa connessione che contiene la quota gratuita, letta dalla policy quota-first. Vuoto = nessuna quota gratuita.",
+        "freeWindowNone": "Nessuna"
       }
     },
     "tree": {
@@ -4080,7 +4094,7 @@
     "deleteAll": "Elimina tutto il testo catturato"
   },
   "decision": {
-    "egressNotice": "Questo provider risponde a domande sul contenuto, quindi il testo delle richieste e delle risposte che una funzione gli invia viene condiviso con tale terza parte. Usalo solo se la tua policy sui dati lo consente."
+    "egressNotice": "Questo provider è un servizio esterno: gli vengono inviati il testo delle richieste e delle risposte, quindi viene condiviso con una terza parte. Usalo solo se la tua policy sui dati lo consente."
   },
   "mcpServers": {
     "title": "Server MCP",

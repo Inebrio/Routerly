@@ -217,7 +217,8 @@
         "performance": "性能策略",
         "fairness": "公平性策略",
         "cheapest": "最便宜策略",
-        "model-preference": "模型偏好策略"
+        "model-preference": "模型偏好策略",
+        "quota-first": "quota-first 策略"
       },
       "descriptions": {
         "context": "根据可用的上下文窗口对模型进行评分。为上下文窗口小于估计请求长度的模型分配0，防止截断错误。",
@@ -230,7 +231,8 @@
         "fairness": "通过惩罚最近成功调用较多的模型来均匀分配流量。充当软轮转以防止负载集中在单个模型上。",
         "budget-remaining": "根据所有配置限制中的剩余预算余量对模型进行评分。优先选择在达到阈值前有更多空间的模型，主动分散消耗。",
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
-        "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。"
+        "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。",
+        "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。"
       },
       "selectModel": "选择模型",
       "context": {
@@ -259,6 +261,13 @@
         "pseudoCounts": "伪计数",
         "yes": "是",
         "no": "否"
+      },
+      "quotaFirst": {
+        "onExhausted": "免费额度用尽时",
+        "onExhaustedHint": "免费额度用尽后，仅在没有其他可用模型时才会尝试该模型。",
+        "exclude": "仅作为最后选择",
+        "base": "基础分",
+        "baseScore": "基础分（0–1）"
       }
     },
     "securityRules": {
@@ -402,7 +411,8 @@
         "rateLimit": "速率限制",
         "budgetRemaining": "预算剩余",
         "semanticIntent": "语义意图",
-        "modelPreference": "模型偏好"
+        "modelPreference": "模型偏好",
+        "quotaFirst": "额度优先"
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
@@ -559,6 +569,7 @@
     "modelFallback": {
       "hint": "第一个模型为主模型。其余为备份，会按顺序尝试，当主模型失败或太慢时使用。",
       "primary": "主",
+      "reserveLabel": "备用 {{n}}",
       "remove": "移除模型"
     }
   },
@@ -2283,7 +2294,10 @@
           "origin_header": "响应头",
           "origin_declared": "已声明",
           "origin_measured": "由 Routerly 测量"
-        }
+        },
+        "freeWindow": "免费额度窗口",
+        "freeWindowHint": "此连接中承载免费额度的窗口，由 quota-first 策略读取。留空 = 无免费额度。",
+        "freeWindowNone": "无"
       }
     },
     "tree": {

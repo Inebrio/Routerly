@@ -328,7 +328,7 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
                   <ModelFallbackList
                     ids={policyModelIds(p).slice(1)}
                     onChange={ids => patchPolicy(i, { ids: [p.config?.model ?? '', ...ids] })}
-                    options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').map(o => o.value).filter(id => id !== p.config?.model)}
+                    options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').filter(o => o.value !== p.config?.model)}
                     ariaLabel={`${t(`callConfig.policies.type.${p.type}`)} ${t('callConfig.policies.reserves')}`}
                     disabled={readOnly}
                     keepOne={false}
