@@ -572,10 +572,10 @@
       "remove": "Modeli çıxar"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Başlıq adı",
+      "value": "Başlıq dəyəri",
+      "stored": "Saxlanılıb – saxlamaq üçün boş qoyun",
+      "add": "Başlıq əlavə et"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "İnteqrasiyaları yükləmək alınmadı",
         "updateFailed": "İnteqrasiyanı yeniləmək alınmadı",
         "saveFailed": "İnteqrasiyanı saxlamaq alınmadı",
-        "deleteFailed": "İnteqrasiyanı silmək alınmadı"
+        "deleteFailed": "İnteqrasiyanı silmək alınmadı",
+        "notFound": "Bu inteqrasiya mövcud deyil və ya silinib."
       },
       "empty": "Hələ heç bir inteqrasiya konfiqurasiya edilməyib.",
       "enabled": "Aktiv",
@@ -1325,7 +1326,7 @@
         "type": "Növ",
         "destination": "Təyinat",
         "traces": "İzlər",
-        "state": "State"
+        "state": "Vəziyyət"
       },
       "notInUse": "İstifadə olunmur: /metrics birinci Prometheus inteqrasiyasından istifadə edir.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Təyinata çatmaq mümkün deyil.",
         "unknown": "Sınaq tanınmayan nəticə ilə bitdi."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Redaktə et",
+      "enable": "Aktivləşdir",
+      "disable": "Söndür",
+      "delete": "Sil",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Aktiv",
+        "disabled": "Söndürülüb"
       }
     },
     "catalog": {

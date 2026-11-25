@@ -1310,7 +1310,8 @@
         "loadFailed": "Failed to load integrations",
         "updateFailed": "Failed to update integration",
         "saveFailed": "Failed to save integration",
-        "deleteFailed": "Failed to delete integration"
+        "deleteFailed": "Failed to delete integration",
+        "notFound": "This integration does not exist or has been deleted."
       },
       "empty": "No integrations configured yet.",
       "enabled": "Enabled",

@@ -572,10 +572,10 @@
       "remove": "모델 제거"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "헤더 이름",
+      "value": "헤더 값",
+      "stored": "저장됨 – 유지하려면 비워 두세요",
+      "add": "헤더 추가"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "통합 로드 실패",
         "updateFailed": "통합 업데이트 실패",
         "saveFailed": "통합 저장 실패",
-        "deleteFailed": "통합 삭제 실패"
+        "deleteFailed": "통합 삭제 실패",
+        "notFound": "이 연동은 없거나 삭제되었습니다."
       },
       "empty": "아직 통합이 구성되지 않았습니다.",
       "enabled": "활성화됨",
@@ -1325,7 +1326,7 @@
         "type": "유형",
         "destination": "대상",
         "traces": "트레이스",
-        "state": "State"
+        "state": "상태"
       },
       "notInUse": "사용 안 함: /metrics는 첫 번째 Prometheus 연동을 사용합니다.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "대상에 연결할 수 없습니다.",
         "unknown": "테스트가 알 수 없는 결과로 끝났습니다."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "편집",
+      "enable": "켜기",
+      "disable": "끄기",
+      "delete": "삭제",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "켜짐",
+        "disabled": "꺼짐"
       }
     },
     "catalog": {

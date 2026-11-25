@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ShieldOff } from 'lucide-react';
 import { INTEGRATION_TEST_CODES } from '@routerly/shared';
-import { getIntegration, getIntegrations, createIntegration, updateIntegration, testIntegration, type Integration, type IntegrationType, type IntegrationTraces, type IntegrationTestResult } from '../api';
+import { getIntegration, getIntegrations, createIntegration, updateIntegration, testIntegration, type Integration, type IntegrationType, type IntegrationTraces, type IntegrationTestResult, type ApiError } from '../api';
 import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { useFieldErrors } from '../hooks/useFieldErrors';
@@ -101,7 +101,8 @@ export function IntegrationFormPage() {
       ? getIntegration(id).then(i => { setSavedRecord(i); start(toDraft(i.type, i)); })
       : getIntegrations().then(list => { setSavedRecord(null); setExistingPrometheus(list.find(i => i.type === 'prometheus')); start(toDraft(requested)); });
     load
-      .catch(e => setLoadError(e instanceof Error ? e.message : t('settings.integrations.errors.loadFailed')))
+      .catch((e: unknown) => setLoadError((e as ApiError).code === 'integration_not_found' ? t('settings.integrations.errors.notFound')
+        : e instanceof Error ? e.message : t('settings.integrations.errors.loadFailed')))
       .finally(() => setLoading(false));
   }, [id, requested, allowed]);
 

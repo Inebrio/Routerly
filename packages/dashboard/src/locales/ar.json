@@ -572,10 +572,10 @@
       "remove": "إزالة النموذج"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "اسم الترويسة",
+      "value": "قيمة الترويسة",
+      "stored": "محفوظة – اتركها فارغة للإبقاء عليها",
+      "add": "إضافة ترويسة"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "تعذّر تحميل التكاملات",
         "updateFailed": "تعذّر تحديث التكامل",
         "saveFailed": "تعذّر حفظ التكامل",
-        "deleteFailed": "تعذّر حذف التكامل"
+        "deleteFailed": "تعذّر حذف التكامل",
+        "notFound": "هذا التكامل غير موجود أو تم حذفه."
       },
       "empty": "لا توجد تكاملات مُعدّة بعد.",
       "enabled": "مفعّل",
@@ -1325,7 +1326,7 @@
         "type": "النوع",
         "destination": "الوجهة",
         "traces": "الآثار",
-        "state": "State"
+        "state": "الحالة"
       },
       "notInUse": "غير مستخدم: يستخدم /metrics أول تكامل Prometheus.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "تعذّر الوصول إلى الوجهة.",
         "unknown": "انتهى الاختبار بنتيجة غير معروفة."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "تعديل",
+      "enable": "تشغيل",
+      "disable": "إيقاف",
+      "delete": "حذف",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "مفعّل",
+        "disabled": "متوقف"
       }
     },
     "catalog": {

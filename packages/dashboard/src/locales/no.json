@@ -572,10 +572,10 @@
       "remove": "Fjern modell"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Headernavn",
+      "value": "Headerverdi",
+      "stored": "Lagret – la stå tomt for å beholde",
+      "add": "Legg til header"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Kunne ikke laste integrasjoner",
         "updateFailed": "Kunne ikke oppdatere integrasjon",
         "saveFailed": "Kunne ikke lagre integrasjon",
-        "deleteFailed": "Kunne ikke slette integrasjon"
+        "deleteFailed": "Kunne ikke slette integrasjon",
+        "notFound": "Denne integrasjonen finnes ikke eller er slettet."
       },
       "empty": "Ingen integrasjoner konfigurert ennå.",
       "enabled": "Aktivert",
@@ -1325,7 +1326,7 @@
         "type": "Type",
         "destination": "Mål",
         "traces": "Sporinger",
-        "state": "State"
+        "state": "Tilstand"
       },
       "notInUse": "Ikke i bruk: /metrics bruker den første Prometheus-integrasjonen.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Målet kan ikke nås.",
         "unknown": "Testen endte med et ukjent resultat."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Rediger",
+      "enable": "Slå på",
+      "disable": "Slå av",
+      "delete": "Slett",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "På",
+        "disabled": "Av"
       }
     },
     "catalog": {

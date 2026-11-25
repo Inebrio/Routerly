@@ -572,10 +572,10 @@
       "remove": "Modell eltávolítása"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Fejléc neve",
+      "value": "Fejléc értéke",
+      "stored": "Mentve – hagyja üresen a megtartáshoz",
+      "add": "Fejléc hozzáadása"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Az integráció betöltése sikertelen",
         "updateFailed": "Az integráció frissítése sikertelen",
         "saveFailed": "Az integráció mentése sikertelen",
-        "deleteFailed": "Az integráció törlése sikertelen"
+        "deleteFailed": "Az integráció törlése sikertelen",
+        "notFound": "Ez az integráció nem létezik, vagy törölték."
       },
       "empty": "Nincsenek konfigurált integrációk.",
       "enabled": "Engedélyezve",
@@ -1325,7 +1326,7 @@
         "type": "Típus",
         "destination": "Cél",
         "traces": "Nyomkövetések",
-        "state": "State"
+        "state": "Állapot"
       },
       "notInUse": "Nincs használatban: a /metrics az első Prometheus-integrációt használja.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "A cél nem érhető el.",
         "unknown": "A teszt ismeretlen eredménnyel zárult."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Szerkesztés",
+      "enable": "Bekapcsolás",
+      "disable": "Kikapcsolás",
+      "delete": "Törlés",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Bekapcsolva",
+        "disabled": "Kikapcsolva"
       }
     },
     "catalog": {

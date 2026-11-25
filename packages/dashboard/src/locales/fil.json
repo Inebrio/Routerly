@@ -572,10 +572,10 @@
       "remove": "Alisin ang modelo"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Pangalan ng header",
+      "value": "Halaga ng header",
+      "stored": "Naka-save – iwang blangko para panatilihin",
+      "add": "Magdagdag ng header"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Nabigong i-load ang mga integration",
         "updateFailed": "Nabigong i-update ang integration",
         "saveFailed": "Nabigong i-save ang integration",
-        "deleteFailed": "Nabigong burahin ang integration"
+        "deleteFailed": "Nabigong burahin ang integration",
+        "notFound": "Wala ang integration na ito o nabura na."
       },
       "empty": "Walang nakakonfigureng integration pa.",
       "enabled": "Pinagana",
@@ -1325,7 +1326,7 @@
         "type": "Uri",
         "destination": "Destinasyon",
         "traces": "Mga trace",
-        "state": "State"
+        "state": "Katayuan"
       },
       "notInUse": "Hindi ginagamit: ginagamit ng /metrics ang unang Prometheus integration.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Hindi maabot ang destinasyon.",
         "unknown": "Natapos ang pagsubok na may hindi kilalang resulta."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "I-edit",
+      "enable": "I-on",
+      "disable": "I-off",
+      "delete": "Burahin",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Naka-on",
+        "disabled": "Naka-off"
       }
     },
     "catalog": {

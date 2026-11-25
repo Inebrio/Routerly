@@ -572,10 +572,10 @@
       "remove": "Fjern model"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Headernavn",
+      "value": "Headerværdi",
+      "stored": "Gemt – lad stå tomt for at beholde",
+      "add": "Tilføj header"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Kunne ikke indlæse integrationer",
         "updateFailed": "Kunne ikke opdatere integration",
         "saveFailed": "Kunne ikke gemme integration",
-        "deleteFailed": "Kunne ikke slette integration"
+        "deleteFailed": "Kunne ikke slette integration",
+        "notFound": "Denne integration findes ikke eller er blevet slettet."
       },
       "empty": "Ingen integrationer konfigureret endnu.",
       "enabled": "Aktiveret",
@@ -1325,7 +1326,7 @@
         "type": "Type",
         "destination": "Destination",
         "traces": "Sporinger",
-        "state": "State"
+        "state": "Tilstand"
       },
       "notInUse": "Bruges ikke: /metrics bruger den første Prometheus-integration.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Destinationen kan ikke nås.",
         "unknown": "Testen sluttede med et ukendt resultat."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Rediger",
+      "enable": "Slå til",
+      "disable": "Slå fra",
+      "delete": "Slet",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Til",
+        "disabled": "Fra"
       }
     },
     "catalog": {

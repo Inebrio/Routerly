@@ -572,10 +572,10 @@
       "remove": "ماڈل ہٹائیں"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "ہیڈر کا نام",
+      "value": "ہیڈر کی قدر",
+      "stored": "محفوظ – برقرار رکھنے کے لیے خالی چھوڑیں",
+      "add": "ہیڈر شامل کریں"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "انضمامات لوڈ کرنے میں ناکام",
         "updateFailed": "انضمام اپ ڈیٹ کرنے میں ناکام",
         "saveFailed": "انضمام محفوظ کرنے میں ناکام",
-        "deleteFailed": "انضمام حذف کرنے میں ناکام"
+        "deleteFailed": "انضمام حذف کرنے میں ناکام",
+        "notFound": "یہ انٹیگریشن موجود نہیں یا حذف کر دی گئی ہے۔"
       },
       "empty": "ابھی کوئی انضمامات کنفیگر شدہ نہیں۔",
       "enabled": "فعال شدہ",
@@ -1325,7 +1326,7 @@
         "type": "قسم",
         "destination": "منزل",
         "traces": "ٹریس",
-        "state": "State"
+        "state": "حالت"
       },
       "notInUse": "استعمال میں نہیں: ‎/metrics پہلی Prometheus انٹیگریشن استعمال کرتا ہے۔",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "منزل تک رسائی ممکن نہیں۔",
         "unknown": "جانچ نامعلوم نتیجے پر ختم ہوئی۔"
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "ترمیم",
+      "enable": "آن کریں",
+      "disable": "بند کریں",
+      "delete": "حذف کریں",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "آن",
+        "disabled": "بند"
       }
     },
     "catalog": {

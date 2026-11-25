@@ -572,10 +572,10 @@
       "remove": "मॉडेल काढा"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "हेडरचे नाव",
+      "value": "हेडरचे मूल्य",
+      "stored": "जतन केलेले – ठेवण्यासाठी रिकामे सोडा",
+      "add": "हेडर जोडा"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "एकीकरण लोड करणे अपयशी",
         "updateFailed": "एकीकरण अपडेट करणे अपयशी",
         "saveFailed": "एकीकरण सेव्ह करणे अपयशी",
-        "deleteFailed": "एकीकरण हटवणे अपयशी"
+        "deleteFailed": "एकीकरण हटवणे अपयशी",
+        "notFound": "हे एकत्रीकरण अस्तित्वात नाही किंवा हटवले आहे."
       },
       "empty": "अजून कोणतेही एकीकरण कॉन्फिगर केले नाही.",
       "enabled": "Enabled",
@@ -1325,7 +1326,7 @@
         "type": "प्रकार",
         "destination": "गंतव्य",
         "traces": "ट्रेस",
-        "state": "State"
+        "state": "स्थिती"
       },
       "notInUse": "वापरात नाही: /metrics पहिले Prometheus एकत्रीकरण वापरते.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "गंतव्यापर्यंत पोहोचता येत नाही.",
         "unknown": "चाचणी अज्ञात निकालासह संपली."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "संपादित करा",
+      "enable": "सुरू करा",
+      "disable": "बंद करा",
+      "delete": "हटवा",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "सुरू",
+        "disabled": "बंद"
       }
     },
     "catalog": {

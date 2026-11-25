@@ -572,10 +572,10 @@
       "remove": "Премахни модел"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Име на заглавката",
+      "value": "Стойност на заглавката",
+      "stored": "Запазено – оставете празно, за да остане",
+      "add": "Добавяне на заглавка"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Зареждането на интеграциите е неуспешно",
         "updateFailed": "Актуализирането на интеграцията е неуспешно",
         "saveFailed": "Запазването на интеграцията е неуспешно",
-        "deleteFailed": "Изтриването на интеграцията е неуспешно"
+        "deleteFailed": "Изтриването на интеграцията е неуспешно",
+        "notFound": "Тази интеграция не съществува или е изтрита."
       },
       "empty": "Все още няма конфигурирани интеграции.",
       "enabled": "Активирано",
@@ -1325,7 +1326,7 @@
         "type": "Тип",
         "destination": "Дестинация",
         "traces": "Трасировки",
-        "state": "State"
+        "state": "Състояние"
       },
       "notInUse": "Не се използва: /metrics използва първата интеграция с Prometheus.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Дестинацията е недостъпна.",
         "unknown": "Проверката приключи с неразпознат резултат."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Редактиране",
+      "enable": "Включване",
+      "disable": "Изключване",
+      "delete": "Изтриване",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Включена",
+        "disabled": "Изключена"
       }
     },
     "catalog": {

@@ -572,10 +572,10 @@
       "remove": "Ondoa modeli"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Jina la kichwa",
+      "value": "Thamani ya kichwa",
+      "stored": "Imehifadhiwa – acha wazi ili ibaki",
+      "add": "Ongeza kichwa"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Kushindwa kupakia maunganisho",
         "updateFailed": "Kushindwa kuboreshwa muunganisho",
         "saveFailed": "Kushindwa kuhifadhi muunganisho",
-        "deleteFailed": "Kushindwa kufuta muunganisho"
+        "deleteFailed": "Kushindwa kufuta muunganisho",
+        "notFound": "Muunganisho huu haupo au umefutwa."
       },
       "empty": "Hakuna maunganisho yenye msanidi bado.",
       "enabled": "Inatumiwa",
@@ -1325,7 +1326,7 @@
         "type": "Aina",
         "destination": "Lengwa",
         "traces": "Ufuatiliaji",
-        "state": "State"
+        "state": "Hali"
       },
       "notInUse": "Haitumiki: /metrics hutumia muunganisho wa kwanza wa Prometheus.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Lengwa halifikiki.",
         "unknown": "Jaribio limeisha kwa matokeo yasiyotambulika."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Hariri",
+      "enable": "Washa",
+      "disable": "Zima",
+      "delete": "Futa",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Imewashwa",
+        "disabled": "Imezimwa"
       }
     },
     "catalog": {

@@ -572,10 +572,10 @@
       "remove": "حذف مدل"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "نام سرآیند",
+      "value": "مقدار سرآیند",
+      "stored": "ذخیره‌شده – برای نگه‌داشتن خالی بگذارید",
+      "add": "افزودن سرآیند"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "بارگذاری یکپارچه‌سازی‌ها ناموفق بود",
         "updateFailed": "به‌روزرسانی یکپارچه‌سازی ناموفق بود",
         "saveFailed": "ذخیره یکپارچه‌سازی ناموفق بود",
-        "deleteFailed": "حذف یکپارچه‌سازی ناموفق بود"
+        "deleteFailed": "حذف یکپارچه‌سازی ناموفق بود",
+        "notFound": "این یکپارچه‌سازی وجود ندارد یا حذف شده است."
       },
       "empty": "هنوز یکپارچه‌سازی‌ای پیکربندی نشده است.",
       "enabled": "فعال",
@@ -1325,7 +1326,7 @@
         "type": "نوع",
         "destination": "مقصد",
         "traces": "ردگیری‌ها",
-        "state": "State"
+        "state": "وضعیت"
       },
       "notInUse": "استفاده نمی‌شود: ‎/metrics از نخستین یکپارچه‌سازی Prometheus استفاده می‌کند.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "مقصد در دسترس نیست.",
         "unknown": "آزمون با نتیجه‌ای ناشناخته پایان یافت."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "ویرایش",
+      "enable": "روشن‌کردن",
+      "disable": "خاموش‌کردن",
+      "delete": "حذف",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "روشن",
+        "disabled": "خاموش"
       }
     },
     "catalog": {

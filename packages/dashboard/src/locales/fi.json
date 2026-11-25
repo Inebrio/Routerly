@@ -572,10 +572,10 @@
       "remove": "Poista malli"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Otsakkeen nimi",
+      "value": "Otsakkeen arvo",
+      "stored": "Tallennettu – jätä tyhjäksi säilyttääksesi",
+      "add": "Lisää otsake"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Integraatioiden lataaminen epäonnistui",
         "updateFailed": "Integraation päivitys epäonnistui",
         "saveFailed": "Integraation tallennus epäonnistui",
-        "deleteFailed": "Integraation poisto epäonnistui"
+        "deleteFailed": "Integraation poisto epäonnistui",
+        "notFound": "Tätä integraatiota ei ole tai se on poistettu."
       },
       "empty": "Integraatioita ei ole vielä määritetty.",
       "enabled": "Käytössä",
@@ -1325,7 +1326,7 @@
         "type": "Tyyppi",
         "destination": "Kohde",
         "traces": "Jäljet",
-        "state": "State"
+        "state": "Tila"
       },
       "notInUse": "Ei käytössä: /metrics käyttää ensimmäistä Prometheus-integraatiota.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Kohteeseen ei saada yhteyttä.",
         "unknown": "Testi päättyi tuntemattomaan tulokseen."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Muokkaa",
+      "enable": "Ota käyttöön",
+      "disable": "Poista käytöstä",
+      "delete": "Poista",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Päällä",
+        "disabled": "Pois"
       }
     },
     "catalog": {

@@ -572,10 +572,10 @@
       "remove": "Model verwijderen"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Headernaam",
+      "value": "Headerwaarde",
+      "stored": "Opgeslagen – leeg laten om te behouden",
+      "add": "Header toevoegen"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Kan integratied niet laden",
         "updateFailed": "Kan integratie niet bijwerken",
         "saveFailed": "Kan integratie niet opslaan",
-        "deleteFailed": "Kan integratie niet verwijderen"
+        "deleteFailed": "Kan integratie niet verwijderen",
+        "notFound": "Deze integratie bestaat niet of is verwijderd."
       },
       "empty": "Nog geen integraties geconfigureerd.",
       "enabled": "Ingeschakeld",
@@ -1325,7 +1326,7 @@
         "type": "Type",
         "destination": "Bestemming",
         "traces": "Traces",
-        "state": "State"
+        "state": "Status"
       },
       "notInUse": "Niet in gebruik: /metrics gebruikt de eerste Prometheus-integratie.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Bestemming niet bereikbaar.",
         "unknown": "De test eindigde met een onbekend resultaat."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Bewerken",
+      "enable": "Inschakelen",
+      "disable": "Uitschakelen",
+      "delete": "Verwijderen",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Aan",
+        "disabled": "Uit"
       }
     },
     "catalog": {

@@ -572,10 +572,10 @@
       "remove": "Supprimer le modèle"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Nom de l’en-tête",
+      "value": "Valeur de l’en-tête",
+      "stored": "Enregistré : laissez vide pour le conserver",
+      "add": "Ajouter un en-tête"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Impossible de charger les intégrations",
         "updateFailed": "Impossible de mettre à jour l'intégration",
         "saveFailed": "Impossible d'enregistrer l'intégration",
-        "deleteFailed": "Impossible de supprimer l'intégration"
+        "deleteFailed": "Impossible de supprimer l'intégration",
+        "notFound": "Cette intégration n’existe pas ou a été supprimée."
       },
       "empty": "Aucune intégration configurée pour l'instant.",
       "enabled": "Activé",
@@ -1325,7 +1326,7 @@
         "type": "Type",
         "destination": "Destination",
         "traces": "Traces",
-        "state": "State"
+        "state": "État"
       },
       "notInUse": "Non utilisée : /metrics utilise la première intégration Prometheus.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Destination inaccessible.",
         "unknown": "Le test s’est terminé avec un résultat non reconnu."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Modifier",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "delete": "Supprimer",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Activée",
+        "disabled": "Désactivée"
       }
     },
     "catalog": {

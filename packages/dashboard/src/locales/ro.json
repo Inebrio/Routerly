@@ -572,10 +572,10 @@
       "remove": "Elimină modelul"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Numele antetului",
+      "value": "Valoarea antetului",
+      "stored": "Salvat – lăsați gol pentru a păstra",
+      "add": "Adăugare antet"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Nu s-a putut încărca integrări",
         "updateFailed": "Nu s-a putut actualiza integrare",
         "saveFailed": "Nu s-a putut salva integrare",
-        "deleteFailed": "Nu s-a putut șterge integrare"
+        "deleteFailed": "Nu s-a putut șterge integrare",
+        "notFound": "Această integrare nu există sau a fost ștearsă."
       },
       "empty": "Nicio integrare configurată încă.",
       "enabled": "Activat",
@@ -1325,7 +1326,7 @@
         "type": "Tip",
         "destination": "Destinație",
         "traces": "Urme",
-        "state": "State"
+        "state": "Stare"
       },
       "notInUse": "Neutilizată: /metrics folosește prima integrare Prometheus.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Destinația nu poate fi accesată.",
         "unknown": "Testul s-a încheiat cu un rezultat necunoscut."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Editare",
+      "enable": "Activare",
+      "disable": "Dezactivare",
+      "delete": "Ștergere",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Activă",
+        "disabled": "Dezactivată"
       }
     },
     "catalog": {

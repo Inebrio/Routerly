@@ -572,10 +572,10 @@
       "remove": "મોડેલ દૂર કરો"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "હેડરનું નામ",
+      "value": "હેડરનું મૂલ્ય",
+      "stored": "સાચવેલું – રાખવા માટે ખાલી છોડો",
+      "add": "હેડર ઉમેરો"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "એકીકરણો લોડ નિષ્ફળ",
         "updateFailed": "એકીકરણ અપડેટ નિષ્ફળ",
         "saveFailed": "એકીકરણ સાચવવું નિષ્ફળ",
-        "deleteFailed": "એકીકરણ દૂર કરવું નિષ્ફળ"
+        "deleteFailed": "એકીકરણ દૂર કરવું નિષ્ફળ",
+        "notFound": "આ ઇન્ટિગ્રેશન અસ્તિત્વમાં નથી અથવા કાઢી નાખવામાં આવ્યું છે."
       },
       "empty": "હજુ કોઈ એકીકરણો ગઠીત નથી.",
       "enabled": "સક્ષમ",
@@ -1325,7 +1326,7 @@
         "type": "પ્રકાર",
         "destination": "ગંતવ્ય",
         "traces": "ટ્રેસ",
-        "state": "State"
+        "state": "સ્થિતિ"
       },
       "notInUse": "ઉપયોગમાં નથી: /metrics પ્રથમ Prometheus ઇન્ટિગ્રેશન વાપરે છે.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "ગંતવ્ય સુધી પહોંચી શકાતું નથી.",
         "unknown": "ચકાસણી અજાણ્યા પરિણામ સાથે પૂરી થઈ."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "સંપાદિત કરો",
+      "enable": "ચાલુ કરો",
+      "disable": "બંધ કરો",
+      "delete": "કાઢી નાખો",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "ચાલુ",
+        "disabled": "બંધ"
       }
     },
     "catalog": {

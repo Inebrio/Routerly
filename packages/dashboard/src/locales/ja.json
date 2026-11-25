@@ -572,10 +572,10 @@
       "remove": "モデルを削除"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "ヘッダー名",
+      "value": "ヘッダーの値",
+      "stored": "保存済み – 維持するには空欄のまま",
+      "add": "ヘッダーを追加"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "統合の読み込みに失敗しました",
         "updateFailed": "統合の更新に失敗しました",
         "saveFailed": "統合の保存に失敗しました",
-        "deleteFailed": "統合の削除に失敗しました"
+        "deleteFailed": "統合の削除に失敗しました",
+        "notFound": "この連携は存在しないか、削除されています。"
       },
       "empty": "統合がまだ構成されていません。",
       "enabled": "有効",
@@ -1325,7 +1326,7 @@
         "type": "種類",
         "destination": "送信先",
         "traces": "トレース",
-        "state": "State"
+        "state": "状態"
       },
       "notInUse": "未使用: /metrics は最初の Prometheus 連携を使用します。",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "送信先に到達できません。",
         "unknown": "テストは不明な結果で終了しました。"
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "編集",
+      "enable": "オンにする",
+      "disable": "オフにする",
+      "delete": "削除",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "オン",
+        "disabled": "オフ"
       }
     },
     "catalog": {

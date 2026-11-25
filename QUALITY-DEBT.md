@@ -257,3 +257,4 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - `docs/api/management.md` still shows a `name` field in the integration examples. Status: open (ROUT-908).
 - The back-link header of create/edit pages is inline markup repeated in MCP server, notification channel and integration pages (shared `PageHeader` is ROUT-873). Status: open.
 
+- The whole `mcpServers.*` namespace (and part of the other newer namespaces) is still English in about 39 locales. ROUT-878 translated only the strings it reuses (`common.headerRows.*`, `settings.integrations.*`). Where: `packages/dashboard/src/locales`. Status: open.

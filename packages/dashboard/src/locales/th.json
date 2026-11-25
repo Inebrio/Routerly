@@ -572,10 +572,10 @@
       "remove": "ลบโมเดล"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "ชื่อเฮดเดอร์",
+      "value": "ค่าเฮดเดอร์",
+      "stored": "บันทึกแล้ว – เว้นว่างเพื่อคงค่าเดิม",
+      "add": "เพิ่มเฮดเดอร์"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "ไม่สามารถโหลดการรวม",
         "updateFailed": "ไม่สามารถอัปเดตการรวม",
         "saveFailed": "ไม่สามารถบันทึกการรวม",
-        "deleteFailed": "ไม่สามารถลบการรวม"
+        "deleteFailed": "ไม่สามารถลบการรวม",
+        "notFound": "ไม่มีการผสานรวมนี้หรือถูกลบไปแล้ว"
       },
       "empty": "ยังไม่มีการรวมที่กำหนดค่า",
       "enabled": "เปิดใช้งาน",
@@ -1325,7 +1326,7 @@
         "type": "ประเภท",
         "destination": "ปลายทาง",
         "traces": "เทรซ",
-        "state": "State"
+        "state": "สถานะ"
       },
       "notInUse": "ไม่ได้ใช้: /metrics ใช้การผสานรวม Prometheus รายการแรก",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "ติดต่อปลายทางไม่ได้",
         "unknown": "การทดสอบจบด้วยผลลัพธ์ที่ไม่รู้จัก"
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "แก้ไข",
+      "enable": "เปิด",
+      "disable": "ปิด",
+      "delete": "ลบ",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "เปิดอยู่",
+        "disabled": "ปิดอยู่"
       }
     },
     "catalog": {

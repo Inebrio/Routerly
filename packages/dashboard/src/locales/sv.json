@@ -572,10 +572,10 @@
       "remove": "Ta bort modell"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Rubriknamn",
+      "value": "Rubrikvärde",
+      "stored": "Sparat – lämna tomt för att behålla",
+      "add": "Lägg till rubrik"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Misslyckades att ladda integreringar",
         "updateFailed": "Misslyckades att uppdatera integrering",
         "saveFailed": "Misslyckades att spara integrering",
-        "deleteFailed": "Misslyckades att ta bort integrering"
+        "deleteFailed": "Misslyckades att ta bort integrering",
+        "notFound": "Den här integrationen finns inte eller har tagits bort."
       },
       "empty": "Inga integreringar konfigurerade ännu.",
       "enabled": "Aktiverad",
@@ -1325,7 +1326,7 @@
         "type": "Typ",
         "destination": "Mål",
         "traces": "Spårningar",
-        "state": "State"
+        "state": "Läge"
       },
       "notInUse": "Används inte: /metrics använder den första Prometheus-integrationen.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Målet kan inte nås.",
         "unknown": "Testet avslutades med ett okänt resultat."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Redigera",
+      "enable": "Slå på",
+      "disable": "Stäng av",
+      "delete": "Ta bort",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "På",
+        "disabled": "Av"
       }
     },
     "catalog": {

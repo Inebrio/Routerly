@@ -4086,7 +4086,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const existing = settings.integrations ?? [];
     if (parsed.data.type === 'prometheus' && firstPrometheus(existing)) {
       const message = 'A Prometheus integration already exists: /metrics uses only one.';
-      return reply.status(409).send({ error: 'integration_exists', message, fields: [{ path: 'type', message }] });
+      return reply.status(409).send({ error: 'integration_exists', message, fields: [{ path: 'type', message: 'only one is allowed' }] });
     }
     const intg = { ...parsed.data, id: randomUUID(), enabled: parsed.data.enabled ?? true } as unknown as Integration;
     await writeIntegrations(settings, [...existing, intg]);

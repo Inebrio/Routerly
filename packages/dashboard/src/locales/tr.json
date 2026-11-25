@@ -572,10 +572,10 @@
       "remove": "Modeli kaldır"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Başlık adı",
+      "value": "Başlık değeri",
+      "stored": "Kayıtlı – korumak için boş bırakın",
+      "add": "Başlık ekle"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Entegrasyonları yüklemek başarısız oldu",
         "updateFailed": "Entegrasyonu güncellemek başarısız oldu",
         "saveFailed": "Entegrasyonu kaydetmek başarısız oldu",
-        "deleteFailed": "Entegrasyonu silmek başarısız oldu"
+        "deleteFailed": "Entegrasyonu silmek başarısız oldu",
+        "notFound": "Bu entegrasyon yok veya silinmiş."
       },
       "empty": "Henüz hiçbir entegrasyon yapılandırılmadı.",
       "enabled": "Etkin",
@@ -1325,7 +1326,7 @@
         "type": "Tür",
         "destination": "Hedef",
         "traces": "İzler",
-        "state": "State"
+        "state": "Durum"
       },
       "notInUse": "Kullanılmıyor: /metrics ilk Prometheus entegrasyonunu kullanır.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Hedefe ulaşılamıyor.",
         "unknown": "Deneme tanınmayan bir sonuçla bitti."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Düzenle",
+      "enable": "Aç",
+      "disable": "Kapat",
+      "delete": "Sil",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Açık",
+        "disabled": "Kapalı"
       }
     },
     "catalog": {

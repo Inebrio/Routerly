@@ -572,10 +572,10 @@
       "remove": "Hapus model"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Nama header",
+      "value": "Nilai header",
+      "stored": "Tersimpan – biarkan kosong untuk mempertahankan",
+      "add": "Tambah header"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Gagal memuat integrasi",
         "updateFailed": "Gagal memperbarui integrasi",
         "saveFailed": "Gagal menyimpan integrasi",
-        "deleteFailed": "Gagal menghapus integrasi"
+        "deleteFailed": "Gagal menghapus integrasi",
+        "notFound": "Integrasi ini tidak ada atau sudah dihapus."
       },
       "empty": "Belum ada integrasi yang dikonfigurasi.",
       "enabled": "Diaktifkan",
@@ -1325,7 +1326,7 @@
         "type": "Jenis",
         "destination": "Tujuan",
         "traces": "Jejak",
-        "state": "State"
+        "state": "Status"
       },
       "notInUse": "Tidak dipakai: /metrics memakai integrasi Prometheus pertama.",
       "tracesState": {
@@ -1360,12 +1361,12 @@
         "unknown": "Pengujian selesai dengan hasil yang tidak dikenal."
       },
       "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "enable": "Aktifkan",
+      "disable": "Nonaktifkan",
+      "delete": "Hapus",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Aktif",
+        "disabled": "Nonaktif"
       }
     },
     "catalog": {

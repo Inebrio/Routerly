@@ -572,10 +572,10 @@
       "remove": "Удалить модель"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Имя заголовка",
+      "value": "Значение заголовка",
+      "stored": "Сохранено – оставьте пустым, чтобы не менять",
+      "add": "Добавить заголовок"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Не удалось загрузить интеграции",
         "updateFailed": "Не удалось обновить интеграцию",
         "saveFailed": "Не удалось сохранить интеграцию",
-        "deleteFailed": "Не удалось удалить интеграцию"
+        "deleteFailed": "Не удалось удалить интеграцию",
+        "notFound": "Эта интеграция не существует или удалена."
       },
       "empty": "Ещё не настроены интеграции.",
       "enabled": "Включено",
@@ -1325,7 +1326,7 @@
         "type": "Тип",
         "destination": "Назначение",
         "traces": "Трассировки",
-        "state": "State"
+        "state": "Состояние"
       },
       "notInUse": "Не используется: /metrics использует первую интеграцию Prometheus.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Получатель недоступен.",
         "unknown": "Проверка завершилась с неизвестным результатом."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Изменить",
+      "enable": "Включить",
+      "disable": "Выключить",
+      "delete": "Удалить",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Включена",
+        "disabled": "Выключена"
       }
     },
     "catalog": {

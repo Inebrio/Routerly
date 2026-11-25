@@ -572,10 +572,10 @@
       "remove": "Видалити модель"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Назва заголовка",
+      "value": "Значення заголовка",
+      "stored": "Збережено – залиште порожнім, щоб не змінювати",
+      "add": "Додати заголовок"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Не вдалося завантажити інтеграції",
         "updateFailed": "Не вдалося оновити інтеграцію",
         "saveFailed": "Не вдалося зберегти інтеграцію",
-        "deleteFailed": "Не вдалося видалити інтеграцію"
+        "deleteFailed": "Не вдалося видалити інтеграцію",
+        "notFound": "Ця інтеграція не існує або її видалено."
       },
       "empty": "Немає налаштованих інтеграцій.",
       "enabled": "Ввімкнено",
@@ -1325,7 +1326,7 @@
         "type": "Тип",
         "destination": "Призначення",
         "traces": "Трасування",
-        "state": "State"
+        "state": "Стан"
       },
       "notInUse": "Не використовується: /metrics використовує першу інтеграцію Prometheus.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Одержувач недоступний.",
         "unknown": "Перевірка завершилася з невідомим результатом."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Редагувати",
+      "enable": "Увімкнути",
+      "disable": "Вимкнути",
+      "delete": "Видалити",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Увімкнено",
+        "disabled": "Вимкнено"
       }
     },
     "catalog": {

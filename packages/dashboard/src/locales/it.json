@@ -572,10 +572,10 @@
       "remove": "Rimuovi modello"
     },
     "headerRows": {
-      "name": "Nome header",
-      "value": "Valore header",
+      "name": "Nome intestazione",
+      "value": "Valore intestazione",
       "stored": "Salvato – lascia vuoto per mantenerlo",
-      "add": "Aggiungi header"
+      "add": "Aggiungi intestazione"
     }
   },
   "profile": {
@@ -1310,12 +1310,13 @@
         "loadFailed": "Impossibile caricare le integrazioni",
         "updateFailed": "Impossibile aggiornare l'integrazione",
         "saveFailed": "Impossibile salvare l'integrazione",
-        "deleteFailed": "Impossibile eliminare l'integrazione"
+        "deleteFailed": "Impossibile eliminare l'integrazione",
+        "notFound": "Questa integrazione non esiste o è stata eliminata."
       },
       "empty": "Nessuna integrazione configurata ancora.",
       "enabled": "Attivato",
-      "testing": "Test in corso…",
-      "test": "Test",
+      "testing": "Prova in corso…",
+      "test": "Prova",
       "saving": "Salvataggio in corso…",
       "save": "Salva",
       "addButton": "Aggiungi integrazione",

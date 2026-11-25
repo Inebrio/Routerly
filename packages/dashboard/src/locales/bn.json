@@ -572,10 +572,10 @@
       "remove": "মডেল সরান"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "হেডারের নাম",
+      "value": "হেডারের মান",
+      "stored": "সংরক্ষিত – রাখতে খালি রাখুন",
+      "add": "হেডার যোগ করুন"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "ইন্টিগ্রেশন লোড করতে ব্যর্থ",
         "updateFailed": "ইন্টিগ্রেশন আপডেট করতে ব্যর্থ",
         "saveFailed": "ইন্টিগ্রেশন সংরক্ষণ করতে ব্যর্থ",
-        "deleteFailed": "ইন্টিগ্রেশন মুছতে ব্যর্থ"
+        "deleteFailed": "ইন্টিগ্রেশন মুছতে ব্যর্থ",
+        "notFound": "এই ইন্টিগ্রেশনটি নেই বা মুছে ফেলা হয়েছে।"
       },
       "empty": "এখনও কোন ইন্টিগ্রেশন কনফিগার করা হয়নি।",
       "enabled": "সক্ষম",
@@ -1325,7 +1326,7 @@
         "type": "ধরন",
         "destination": "গন্তব্য",
         "traces": "ট্রেস",
-        "state": "State"
+        "state": "অবস্থা"
       },
       "notInUse": "ব্যবহৃত হচ্ছে না: /metrics প্রথম Prometheus ইন্টিগ্রেশন ব্যবহার করে।",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "গন্তব্যে পৌঁছানো যাচ্ছে না।",
         "unknown": "পরীক্ষা অজানা ফলাফলে শেষ হয়েছে।"
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "সম্পাদনা",
+      "enable": "চালু করুন",
+      "disable": "বন্ধ করুন",
+      "delete": "মুছুন",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "চালু",
+        "disabled": "বন্ধ"
       }
     },
     "catalog": {

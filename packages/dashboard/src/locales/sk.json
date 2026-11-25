@@ -572,10 +572,10 @@
       "remove": "Odstrániť model"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "Názov hlavičky",
+      "value": "Hodnota hlavičky",
+      "stored": "Uložené – nechajte prázdne na zachovanie",
+      "add": "Pridať hlavičku"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "Nepodarilo sa načítať integrácie",
         "updateFailed": "Nepodarilo sa aktualizovať integráciu",
         "saveFailed": "Nepodarilo sa uložiť integráciu",
-        "deleteFailed": "Nepodarilo sa odstrániť integráciu"
+        "deleteFailed": "Nepodarilo sa odstrániť integráciu",
+        "notFound": "Táto integrácia neexistuje alebo bola odstránená."
       },
       "empty": "Ešte nie sú nakonfigurované žiadne integrácie.",
       "enabled": "Povolené",
@@ -1325,7 +1326,7 @@
         "type": "Typ",
         "destination": "Cieľ",
         "traces": "Trasovania",
-        "state": "State"
+        "state": "Stav"
       },
       "notInUse": "Nepoužíva sa: /metrics používa prvú integráciu Prometheus.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "Cieľ nie je dostupný.",
         "unknown": "Test sa skončil nerozpoznaným výsledkom."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "Upraviť",
+      "enable": "Zapnúť",
+      "disable": "Vypnúť",
+      "delete": "Odstrániť",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "Zapnuté",
+        "disabled": "Vypnuté"
       }
     },
     "catalog": {

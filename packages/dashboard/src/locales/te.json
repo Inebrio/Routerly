@@ -572,10 +572,10 @@
       "remove": "మోడల్ తీసివేయి"
     },
     "headerRows": {
-      "name": "Header name",
-      "value": "Header value",
-      "stored": "Stored – leave empty to keep",
-      "add": "Add header"
+      "name": "హెడర్ పేరు",
+      "value": "హెడర్ విలువ",
+      "stored": "సేవ్ చేయబడింది – ఉంచడానికి ఖాళీగా వదలండి",
+      "add": "హెడర్ జోడించు"
     }
   },
   "profile": {
@@ -1310,7 +1310,8 @@
         "loadFailed": "సమన్వయాలను లోడ్ చేయడం విఫలమైంది",
         "updateFailed": "సమన్వయం నవీకరించడం విఫలమైంది",
         "saveFailed": "సమన్వయం సేవ చేయడం విఫలమైంది",
-        "deleteFailed": "సమన్వయం తొలగించడం విఫలమైంది"
+        "deleteFailed": "సమన్వయం తొలగించడం విఫలమైంది",
+        "notFound": "ఈ ఇంటిగ్రేషన్ లేదు లేదా తొలగించబడింది."
       },
       "empty": "ఇంకా ఎటువంటి సమన్వయాలు ఆర్డర చేయబడలేదు.",
       "enabled": "ప్రారంభం చేయబడింది",
@@ -1325,7 +1326,7 @@
         "type": "రకం",
         "destination": "గమ్యం",
         "traces": "ట్రేస్‌లు",
-        "state": "State"
+        "state": "స్థితి"
       },
       "notInUse": "వాడుకలో లేదు: /metrics మొదటి Prometheus ఇంటిగ్రేషన్‌ను వాడుతుంది.",
       "tracesState": {
@@ -1359,13 +1360,13 @@
         "unreachable": "గమ్యాన్ని చేరుకోలేము.",
         "unknown": "పరీక్ష గుర్తించని ఫలితంతో ముగిసింది."
       },
-      "edit": "Edit",
-      "enable": "Turn on",
-      "disable": "Turn off",
-      "delete": "Delete",
+      "edit": "సవరించు",
+      "enable": "ఆన్ చేయి",
+      "disable": "ఆఫ్ చేయి",
+      "delete": "తొలగించు",
       "state": {
-        "enabled": "On",
-        "disabled": "Off"
+        "enabled": "ఆన్",
+        "disabled": "ఆఫ్"
       }
     },
     "catalog": {

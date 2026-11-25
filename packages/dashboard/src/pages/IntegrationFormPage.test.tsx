@@ -153,9 +153,9 @@ describe('IntegrationFormPage', () => {
   });
 
   it('unknown id: error and a way back', async () => {
-    mGet.mockRejectedValue(new Error('Integration "nope" not found'));
+    mGet.mockRejectedValue(Object.assign(new Error('Integration "nope" not found'), { code: 'integration_not_found' }));
     renderAt(`${BASE}/nope`);
-    expect((await screen.findByRole('alert')).textContent).toContain('not found');
+    expect((await screen.findByRole('alert')).textContent).toBe('This integration does not exist or has been deleted.');
     expect(screen.getByRole('button', { name: /Integrations/ })).toBeTruthy();
   });
 
