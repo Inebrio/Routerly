@@ -456,6 +456,8 @@ Shows the current update status for the active channel. The service checks for n
 | **Available version** | The latest version on the active channel, or "Up to date" if already current |
 | **Last checked** | Timestamp of the most recent check against the GitHub Releases API |
 
+If the configured channel is not a release channel (for example `custom` from a local build), the section says there is nothing to check and the Channel picker asks you to choose one. If GitHub cannot be reached, the request limit is reached or the channel has no release yet, the section explains it in your language and the button becomes **Retry**; the same reason appears under the Channel picker when the version list is empty.
+
 When update checking is switched off on the instance (the service is not running in production, or `ROUTERLY_DISABLE_UPDATE_CHECK=true`), the Current version is still shown and the section says that the update check is disabled instead of "Up to date". If the check fails (network error, GitHub rate limit), the section shows the error instead of a result.
 
 **Check for updates** forces an immediate check against the GitHub Releases API and refreshes the displayed result.

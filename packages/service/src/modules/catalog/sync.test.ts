@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
 
 vi.mock('./fetcher.js', () => ({
+  isProposable: (m: { deprecated?: boolean; verified?: { how: string[] } }) => !m.deprecated && ['call', 'type', 'price'].every(k => m.verified?.how.includes(k)),
   catalogFetcher: { get: vi.fn(), getStatus: vi.fn() },
 }));
 vi.mock('../config/loader.js', () => {
@@ -67,7 +68,8 @@ function makeModel(overrides: Partial<ModelConfig> = {}): ModelConfig {
 }
 
 function openaiCatalog(models: Array<{ id: string; input: number; output: number; [k: string]: unknown }>) {
-  return { openai: { endpoint: 'https://api.openai.com/v1', models } };
+  const VERIFIED = { at: '2026-11-23', how: ['call', 'type', 'price'] };
+  return { openai: { endpoint: 'https://api.openai.com/v1', models: models.map(m => ({ verified: VERIFIED, ...m })) } };
 }
 
 beforeEach(() => {
@@ -445,14 +447,22 @@ describe('syncModelsFromCatalog', () => {
       mockGet.mockResolvedValue({
         openai: {
           endpoint: '...', models: [
-            { id: 'gpt-4', input: 5, output: 60 },
-            { id: 'gpt-5', input: 30, output: 10 },
+            { id: 'gpt-4', input: 5, output: 60, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
+            { id: 'gpt-5', input: 30, output: 10, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
           ],
         },
       });
       mockModels([m1, m2]);
       await syncModelsFromCatalog('0.3.0');
       expect(mockWriteConfig).toHaveBeenCalledTimes(1);
+    });
+
+    it('an unverified catalog entry never overwrites the price of a model already imported (ROUT-870)', async () => {
+      const m1 = makeModel({ id: 'openai/gpt-4', cost: { inputPerMillion: 99, outputPerMillion: 60 } });
+      mockGet.mockResolvedValue({ openai: { endpoint: '...', models: [{ id: 'gpt-4', input: 5, output: 60 }] } });
+      mockModels([m1]);
+      expect(await syncModelsFromCatalog('0.3.0')).toBe(false);
+      expect(mockWriteConfig).not.toHaveBeenCalled();
     });
 
     it('returns false with empty models list', async () => {
@@ -570,6 +580,16 @@ describe('syncConnectionsFromCatalog', () => {
 
       mockGet.mockResolvedValue(cat({ id: 'old', input: 1, output: 2 }, { id: 'gpt-4o', input: 5, output: 15 }));
       expect((await syncConnectionsFromCatalog('0.6.0')).added).toEqual(['openai/old']);
+    });
+
+    it('does not propose a model without a verification record, and offers it once verified (ROUT-870)', async () => {
+      const state = seed({ connections: [conn()] });
+      mockGet.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'ghost', input: 1, output: 2 }] } });
+      expect((await syncConnectionsFromCatalog('0.6.0')).added).toEqual([]);
+      expect(state.connections[0].catalogSeen ?? []).toEqual([]);
+      expect((await syncConnectionsFromCatalog('0.6.0')).notVerified).toBe(1);
+      mockGet.mockResolvedValue(cat({ id: 'ghost', input: 1, output: 2 }));
+      expect((await syncConnectionsFromCatalog('0.6.0')).added).toEqual(['openai/ghost']);
     });
 
     it('does not re-add a model the operator deleted (catalogSeen)', async () => {
@@ -844,5 +864,63 @@ describe('toCatalogDefaults capabilitySources', () => {
     } as never });
     expect(out.capabilitySources).toEqual({ streaming: 'http://ok.example/p' });
     expect(toCatalogDefaults({ ...base, capabilitySources: { vision: 'javascript:alert(1)' } as never })).not.toHaveProperty('capabilitySources');
+  });
+});
+
+
+// ROUT-862: nothing arrives from the provider's /models; kinds and test marks are decided locally.
+describe('syncConnectionsFromCatalog without the provider list', () => {
+  afterEach(() => { vi.unstubAllGlobals(); })
+
+  it('never calls the network and creates as new only catalog entries of a usable kind', async () => {
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    const state = seed({ connections: [conn()] });
+    mockGet.mockResolvedValue(cat(
+      { id: 'gpt-4o', input: 5, output: 15 }, { id: 'gpt-realtime-2', input: 1, output: 2 }, { id: 'text-embedding-3-small', input: 0.1, output: 0 },
+    ));
+    const summary = await syncConnectionsFromCatalog('0.6.0');
+    expect(summary.added).toEqual(['openai/gpt-4o', 'openai/text-embedding-3-small']);
+    expect(summary).not.toHaveProperty('upstream');
+    expect(state.instances.every(i => i.isNew)).toBe(true);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('flags an unusable kind and restores it when the catalog says it is usable', async () => {
+    const rt = inst({ id: 'openai/gpt-realtime-2', upstreamModelId: 'gpt-realtime-2', source: 'catalog', enabled: true });
+    const state = seed({ connections: [conn({ catalogSeen: ['gpt-realtime-2'] })], instances: [rt] });
+    mockGet.mockResolvedValue(cat({ id: 'gpt-realtime-2', input: 1, output: 2 }));
+    const summary = await syncConnectionsFromCatalog('0.6.0');
+    expect(summary.unavailable).toEqual(['openai/gpt-realtime-2']);
+    expect(state.instances[0]).toMatchObject({ unavailable: 'unsupported_kind', enabled: false, autoDisabled: true });
+  });
+
+  it('leaves a mark set by a test alone: no change, no event, twice in a row', async () => {
+    const m = inst({ id: 'openai/gpt-4o', upstreamModelId: 'gpt-4o', source: 'catalog', enabled: false, autoDisabled: true, unavailable: 'unsupported_kind', unavailableBy: 'test' });
+    const state = seed({ connections: [conn({ catalogSeen: ['gpt-4o'] })], instances: [m] });
+    mockGet.mockResolvedValue(cat({ id: 'gpt-4o', input: 5, output: 15 }));
+    vi.mocked(emitEvent).mockClear();
+    for (let i = 0; i < 2; i++) {
+      const summary = await syncConnectionsFromCatalog('0.6.0');
+      expect(summary).toMatchObject({ unavailable: [], restored: [] });
+    }
+    expect(state.instances[0]).toEqual(m);
+    expect(emitEvent).not.toHaveBeenCalled();
+  });
+
+  it('keeps a not_offered written by the previous build (no unavailableBy): only a test lifts it', async () => {
+    const m = inst({ id: 'openai/gpt-4o', upstreamModelId: 'gpt-4o', source: 'catalog', enabled: false, autoDisabled: true, unavailable: 'not_offered' });
+    const state = seed({ connections: [conn({ catalogSeen: ['gpt-4o'] })], instances: [m] });
+    mockGet.mockResolvedValue(cat({ id: 'gpt-4o', input: 5, output: 15 }));
+    await syncConnectionsFromCatalog('0.6.0');
+    expect(state.instances[0]).toEqual(m);
+  });
+
+  it('removed from the catalog wins over a test mark and drops unavailableBy', async () => {
+    const m = inst({ id: 'openai/gpt-4o', upstreamModelId: 'gpt-4o', source: 'catalog', enabled: false, autoDisabled: true, unavailable: 'unsupported_kind', unavailableBy: 'test' });
+    const state = seed({ connections: [conn({ catalogSeen: ['gpt-4o'] })], instances: [m] });
+    mockGet.mockResolvedValue(cat({ id: 'other', input: 5, output: 15 }));
+    await syncConnectionsFromCatalog('0.6.0');
+    expect(state.instances[0]).toMatchObject({ unavailable: 'removed' });
+    expect(state.instances[0]).not.toHaveProperty('unavailableBy');
   });
 });

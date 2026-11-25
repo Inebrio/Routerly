@@ -7,7 +7,7 @@ sidebar_position: 6
 
 A router normally decides only **which model** answers. A call configuration lets it also decide **how the model is called**: reasoning effort, output token cap and verbosity, chosen by how complex the request looks.
 
-It is off by default. With no call configuration, or with `enabled: false`, Routerly does not read or write any of these parameters: the payload sent to the provider is byte-identical to what it was before the feature existed.
+It is off by default, and so is every policy: the operator turns them on. With no call configuration, with `enabled: false`, or enabled with **no policy turned on**, Routerly does not read or write any of these parameters: the payload sent to the provider is byte-identical to what it was before the feature existed.
 
 ## What you can set
 
@@ -49,7 +49,7 @@ An orchestrator has no call configuration of its own: the configuration of the c
   },
   "thresholds": { "mediumFromTokens": 2000, "highFromTokens": 16000, "highFromOutputTokens": 16000 },
   "policies": [
-    { "type": "llm", "enabled": true, "config": { "model": "openai/gpt-5-nano", "timeoutMs": 5000, "mode": "values" } },
+    { "type": "llm", "enabled": true, "config": { "model": "openai/gpt-5-nano", "fallbackModelIds": ["openai/gpt-5-mini"], "timeoutMs": 8000, "mode": "values" } },
     { "type": "tokens", "enabled": true }
   ]
 }
@@ -58,6 +58,7 @@ An orchestrator has no call configuration of its own: the configuration of the c
 | Field | Description |
 |-------|-------------|
 | `enabled` | Required. `false` keeps the data but changes nothing on the wire |
+| `policies` | Required when `enabled` is `true` (send `[]` for none): there is no default policy any more. See [How the tier is chosen](#how-the-tier-is-chosen) |
 | `tiers` | Required, may be empty. Settings for `low`, `medium`, `high`. A tier with no settings changes nothing |
 | `clientValues` | Per setting, `keep` (default) or `override`. See [Client values](#client-values) |
 | `thresholds` | Estimated input tokens where `medium` and `high` start. Defaults `2000` and `16000`. `mediumFromTokens` must be lower than `highFromTokens`. Optional `mediumFromOutputTokens` / `highFromOutputTokens`: see [Output thresholds](#output-thresholds) |
@@ -71,14 +72,18 @@ The tier is decided by an ordered list of **policies**, built like the routing p
 | Type | What it does |
 |------|--------------|
 | `tokens` | Mechanical, instant, free. 1. Estimated input tokens (about 4 characters per token) at or above `highFromTokens`: **high**. 2. Otherwise at or above `mediumFromTokens`, or the request carries tools: **medium**. 3. Otherwise: **low**. This is the default and the safe base |
-| `llm` | A small, fast chat model (`config.model`) reads the request and recommends the tier. It sees what token counts cannot: a short question can need deep reasoning. One extra call, cost and latency visible in Usage and in the trace |
+| `llm` (dashboard: **AI assessment**) | A fast chat model (`config.model`) reads the request and recommends the tier. It sees what token counts cannot: a short question can need deep reasoning. One extra call, cost and latency visible in Usage and in the trace |
 | `decision` | A decision model (`capabilities.decision`, `config.model`) classifies the request through the decision module |
 
 Each policy gives points per tier (1 for the tier it recommends, 0.4 for the next, 0 for the farthest; a decision model gives its probabilities). A policy that does not tell the tiers apart abstains. The tier with the best weighted score wins; a tie goes to the most relevant policy, then to the `tokens` tier.
 
 **It never fails the request.** A model policy has its own deadline (`config.timeoutMs`, default 8000, 500..60000): when it fails, is late or answers nonsense, it is left out and recorded as `failed` or `timeout` in the trace. With no usable answer the `tokens` tier is used (`fallback`). A configuration without `policies` behaves exactly as before (`tokens` alone). The simulator preview (dashboard and `router call-config preview`) shows the mechanical tier only: the model policies read the real request.
 
-Set them in the dashboard (Call settings tab: switch, order buttons, model, wait time) or with `routerly router call-config set <router> --policies llm=openai/gpt-5-nano@5000,tokens` (`-name` switches one off, `default` = `tokens` alone).
+**Reserve models.** A model policy (`llm`, `decision`) may list `config.fallbackModelIds`: reserves tried in order when the main model is missing, fails, is not eligible for the router's privacy requirements or is too slow. `timeoutMs` stays the whole wait of the policy: each attempt gets an equal share of the time left (at least 500 ms) and is aborted when it runs out, then the next model is tried; with no reserve the behaviour is the same as before. Reserves must be non-empty, different from each other and from the main model (`422`/`400` `invalid_policy_fallback`); a `decision` model cannot back an `llm` policy and the reverse. The trace entry lists `attempts` (`model`, `status` `ok`/`failed`/`timeout`/`skipped`, `reason`, `latencyMs`) and `model` is the one that answered. Every model of an enabled policy, reserves included, appears in the router's privacy diagnostics with role `call-config`.
+
+Set them in the dashboard (Call settings tab: switch, drag or buttons to reorder, models with reserves, wait time under Advanced settings) or with `routerly router call-config set <router> --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@5000,tokens` (`>` separates the main model from the reserves) (`-name` switches one off, `none` = no policy; `default` is no longer accepted).
+
+**No policy is on by default.** A configuration that is enabled but has no enabled policy changes nothing: the request goes to the provider unchanged, the trace shows `router:call-config` with `inactive: "no_policy"`, the dashboard warns and `router call-config preview` says "No policy is enabled". Saving an enabled configuration without the `policies` key answers `400 invalid_call_config` on `policies`; the dashboard and `router call-config set` always send the list. On update, a one-time migration (`call-config-explicit-policies-rout-306`, backup of `routers.json` / `profiles.json`) gives `tokens` on to every configuration that was **enabled** without `policies` (what ran until now); disabled configurations are left as they are and open with no policy on. A `routers.json` edited by hand that is enabled without `policies` runs no policy; the first save from the dashboard or CLI writes the list explicitly.
 
 ### Output thresholds
 
@@ -104,6 +109,8 @@ A model policy (`llm`, `decision`) has a `config.mode`:
 The `llm` policy is asked for a JSON object `{"tier", "effort", "maxOutputTokens", "verbosity"}` with only the managed keys and their range written in the prompt. The `decision` policy gets one Choice question per managed level and a Score question (1 to 5) on the answer length; the score becomes the cap linearly: 1 = the lowest value of the range, 5 = the highest.
 
 A final result with tier `low` and effort `high` is applied, not blocked, and the trace carries the warning `low_tier_high_effort`. After the combination, client values (`keep` / `override`) and per-model support apply exactly as below.
+
+**Dashboard.** The tab does not show a block per level: each setting has an **Apply** switch and the level the policies decide picks the value (effort and verbosity: low, medium, high; output cap: low = start of the range, high = end, medium = their rounded mean). That is stored as the same `tiers` as always, so the API and the CLI are unchanged; per-level flags on the CLI (`--tier`, `--effort`...) remain valid and are deprecated in favour of the dashboard form.
 
 The settings of that tier are then applied to whichever candidate model serves the request. On a fallback, the settings are worked out again for the new model, so a setting written for one candidate never reaches another.
 

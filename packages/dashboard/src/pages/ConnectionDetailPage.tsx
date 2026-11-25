@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Plus, Trash2, Edit2, RefreshCw, Telescope, Power, PowerOff, ShieldOff } from 'lucide-react';
 import {
-  getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, syncConnection,
-  type Connection, type Model, type ProviderHealth,
+  getConnections, deleteConnection, updateConnection, getModels, getProviders, syncConnection,
+  type Connection, type Model,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { ModelRows } from '../components/ModelRows';
+import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
+import { ModelTable, type StatusFilter } from '../components/ModelTable';
+import { ProviderBadge } from '../components/ProviderBadge';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
+import { isVerifiedCatalogModel } from '@routerly/shared';
 
 /** One connection and its models (`/connections/:id`). Every action is a visible button; forms are separate pages. */
 export function ConnectionDetailPage() {
@@ -22,17 +25,19 @@ export function ConnectionDetailPage() {
   const canManage = can('connections:manage');
   const canReadModels = can('model:read');
   const canWriteModels = can('model:write');
-  const canReadHealth = can('report:read');
 
   const [conn, setConn] = useState<Connection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [models, setModels] = useState<Model[]>([]);
-  const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
+  const [statusFilter, setStatusFilter] = useState<StatusFilter | ''>('');
   const [hasCatalog, setHasCatalog] = useState(false);
+  const [catalogListed, setCatalogListed] = useState(false);
+  const [verifiedDates, setVerifiedDates] = useState<Array<string | undefined>>([]);
   const [syncing, setSyncing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDisable, setConfirmDisable] = useState(false);
 
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
@@ -47,8 +52,14 @@ export function ConnectionDetailPage() {
         const enrichFailed = () => live && setError(t('connections.tree.loadFailed'));
         if (found && canReadModels) {
           getModels().then(ms => live && setModels(ms)).catch(enrichFailed);
-          getProviders().then(p => live && setHasCatalog((p[found.providerId]?.models ?? []).some(m => !m.deprecated))).catch(() => {});
-          if (canReadHealth) getProviderHealth().then(({ providers }) => live && setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
+          getProviders().then(p => {
+            if (!live) return;
+            const entries = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated);
+            const verified = entries.filter(isVerifiedCatalogModel);
+            setCatalogListed(entries.length > 0);
+            setHasCatalog(verified.length > 0);
+            setVerifiedDates(verified.map(m => m.verified?.at));
+          }).catch(() => {});
         }
       })
       .catch(e => live && setError(e instanceof Error ? e.message : t('connections.list.errors.loadFailed')))
@@ -84,8 +95,6 @@ export function ConnectionDetailPage() {
   }
 
   const own = models.filter(m => m.connectionId === conn.id);
-  const fresh = own.filter(m => m.isNew).length;
-  const unavailable = own.filter(m => m.unavailable).length;
 
   async function handleSync(c: Connection) {
     setSyncing(true); setError(''); setNotice('');
@@ -93,6 +102,7 @@ export function ConnectionDetailPage() {
       const sum = await syncConnection(c.id);
       setNotice(sum.catalogAvailable
         ? t('connections.list.sync.done', { label: c.label, added: sum.added.length, unavailable: sum.unavailable.length, restored: sum.restored.length, skipped: sum.skipped.length })
+          + (sum.notVerified ? ` ${t('catalog.syncNotVerified', { count: sum.notVerified })}` : '')
         : t('connections.list.sync.catalogUnavailable', { label: c.label }));
       if (canReadModels) setModels(await getModels().catch(() => models));
     } catch (e) {
@@ -103,6 +113,7 @@ export function ConnectionDetailPage() {
   }
 
   async function handleToggle(c: Connection) {
+    setConfirmDisable(false);
     setError('');
     try {
       const updated = await updateConnection(c.id, { enabled: !c.enabled });
@@ -129,8 +140,7 @@ export function ConnectionDetailPage() {
         {back}
         <h1>{conn.label}</h1>
         <p>
-          <span className={`badge badge-${conn.providerId}`}>{providerLabel(conn.providerId)}</span>
-          {conn.providerName && <span style={{ marginInlineStart: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.providerName}</span>}
+          <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
           <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || '—'}</span>
           <span style={{ marginInlineStart: 10, color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
             {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
@@ -141,12 +151,14 @@ export function ConnectionDetailPage() {
         {error && <div className="form-error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         {notice && <div role="status" className="form-error" style={{ marginBottom: 20, background: 'rgba(16,185,129,0.08)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.2)' }}>{notice}</div>}
 
+        {(catalogListed || conn.catalogSync) && <CatalogVerifiedNotice dates={verifiedDates} provider={providerLabel(conn.providerId)} />}
+
         {canManage && (
           <div className="toolbar" style={{ marginBottom: 16 }}>
             <div className="toolbar-actions" style={{ flexWrap: 'wrap' }}>
               <Link to={`/dashboard/connections/${encodeURIComponent(conn.id)}/edit`} className="btn btn-secondary"><Edit2 size={14} /> {t('connections.list.actions.edit')}</Link>
-              <button type="button" className="btn btn-secondary" onClick={() => void handleToggle(conn)}>
-                {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('models.page.state.disableRow') : t('models.page.state.enableRow')}
+              <button type="button" className="btn btn-secondary" title={conn.enabled ? t('connections.list.actions.disableHint') : t('connections.list.actions.enableHint')} onClick={() => (conn.enabled ? setConfirmDisable(true) : void handleToggle(conn))}>
+                {conn.enabled ? <PowerOff size={14} /> : <Power size={14} />} {conn.enabled ? t('connections.list.actions.disable') : t('connections.list.actions.enable')}
               </button>
               <button type="button" className="btn btn-secondary" disabled={!conn.catalogSync || syncing} title={conn.catalogSync ? undefined : t('connections.list.actions.syncOff')} onClick={() => void handleSync(conn)}>
                 {syncing ? <span className="spinner" role="status" aria-label={t('connections.list.actions.sync')} /> : <RefreshCw size={14} />} {t('connections.list.actions.sync')}
@@ -159,24 +171,26 @@ export function ConnectionDetailPage() {
         {canReadModels && (
           <>
             <div className="toolbar">
-              <span className="toolbar-title">
-                {t('connections.tree.modelCount', { count: own.length })}
-                {fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.new', { count: fresh })}</span>}
-                {unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: unavailable })}</span>}
-              </span>
-              {canWriteModels && (
-                <div className="toolbar-actions">
-                  <Link to={`/dashboard/models/new?connection=${encodeURIComponent(conn.id)}&from=connection`} className="btn btn-primary"><Plus size={14} /> {t('connections.tree.addModel')}</Link>
-                  {hasCatalog && canManage && (
-                    <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(conn.id)}`} className="btn btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
-                  )}
-                </div>
-              )}
+              <div className="toolbar-actions">
+                {canWriteModels && <Link to={`/dashboard/models/new?connection=${encodeURIComponent(conn.id)}&from=connection`} className="btn btn-primary"><Plus size={14} /> {t('connections.tree.addModel')}</Link>}
+                {canWriteModels && hasCatalog && canManage && (
+                  <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(conn.id)}`} className="btn btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
+                )}
+              </div>
             </div>
-            <ModelRows models={own} health={health} canWrite={canWriteModels} connectionId={conn.id} connectionEnabled={conn.enabled} onModelsChange={fn => setModels(fn)} onError={setError} />
+            <ModelTable
+              models={own}
+              statusFilter={statusFilter}
+              onStatusFilter={setStatusFilter}
+              canWrite={canWriteModels}
+              from={{ connectionId: conn.id }}
+              onModelsChange={fn => setModels(fn)}
+              onError={setError}
+            />
           </>
         )}
       </div>
+      {confirmDisable && <ConfirmDialog message={t('connections.list.disableConfirm', { label: conn.label })} confirmLabel={t('connections.list.actions.disable')} onConfirm={() => void handleToggle(conn)} onCancel={() => setConfirmDisable(false)} />}
       {confirmDelete && <ConfirmDialog message={t('connections.list.deleteConfirm', { label: conn.label })} onConfirm={() => void handleDelete(conn)} onCancel={() => setConfirmDelete(false)} />}
     </>
   );

@@ -36,7 +36,7 @@ function defaultEndpoint(providerId: string): string {
  * how well Routerly speaks to the provider, not what an operator has to bring to use it.
  */
 const CLOUD_PROVIDERS = new Set(['azure-openai', 'bedrock', 'vertex']);
-const SELF_HOSTED_PROVIDERS = new Set(['ollama', 'custom']);
+const SELF_HOSTED_PROVIDERS = new Set(['ollama', 'custom', 'omniroute']);
 const PROVIDER_GROUPS = ['directApi', 'cloudPlatform', 'subscription', 'browserSession', 'selfHosted'] as const;
 
 function providerGroup(p: ProviderDescriptor): typeof PROVIDER_GROUPS[number] {

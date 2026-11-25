@@ -36,7 +36,7 @@ vi.mock('../auth/jwt.js', () => ({
   generateRawToken: vi.fn(() => 'raw-refresh-token-xxxx'),
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
-vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn() }))
+vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn(() => Promise.resolve()) }))
 vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []), isTraceOpen: vi.fn(() => false) }))
 const mockChatCompletion = vi.fn()
 const mockEmbed = vi.fn()
@@ -83,12 +83,13 @@ vi.mock('../auth/totp.js', () => ({
   hashBackupCode: vi.fn((code: string) => `hashed_${code}`),
 }))
 vi.mock('../catalog/fetcher.js', () => ({
+  isProposable: (m: { deprecated?: boolean; verified?: { how: string[] } }) => !m.deprecated && ['call', 'type', 'price'].every(k => m.verified?.how.includes(k)),
   catalogFetcher: {
     get: vi.fn().mockResolvedValue({
-      openai:    { endpoint: 'https://api.openai.com/v1',    models: [{ id: 'gpt-4o',     input: 5,    output: 15,   contextWindow: 128000 }, { id: 'gpt-4o-mini', input: 0.15, output: 0.6, contextWindow: 128000 }] },
-      anthropic: { endpoint: 'https://api.anthropic.com',    models: [{ id: 'claude-sonnet-4-5', input: 3, output: 15, contextWindow: 200000 }] },
-      gemini:    { endpoint: 'https://generativelanguage.google.com', models: [{ id: 'gemini-2.0-flash', input: 0.1, output: 0.4, contextWindow: 1048576 }] },
-      ollama:    { endpoint: 'http://localhost:11434/v1',    models: [{ id: 'llama3', input: 0, output: 0, contextWindow: 8192 }] },
+      openai:    { endpoint: 'https://api.openai.com/v1',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gpt-4o',     input: 5,    output: 15,   contextWindow: 128000 }, { verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gpt-4o-mini', input: 0.15, output: 0.6, contextWindow: 128000 }] },
+      anthropic: { endpoint: 'https://api.anthropic.com',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'claude-sonnet-4-5', input: 3, output: 15, contextWindow: 200000 }] },
+      gemini:    { endpoint: 'https://generativelanguage.google.com', models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'gemini-2.0-flash', input: 0.1, output: 0.4, contextWindow: 1048576 }] },
+      ollama:    { endpoint: 'http://localhost:11434/v1',    models: [{ verified: { at: '2026-11-23', how: ['call', 'type', 'price'] }, id: 'llama3', input: 0, output: 0, contextWindow: 8192 }] },
     }),
     setRepos: vi.fn(),
     invalidate: vi.fn(),
@@ -1543,6 +1544,109 @@ describe('DELETE /api/models/:id', () => {
     expect(res.json().error).toContain('My Router')
     expect(res.json().usedBy).toEqual(['r1'])
     expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  describe('cascade delete (ROUT-862)', () => {
+    const inst = (id: string) => ({ id, connectionId: 'c', upstreamModelId: id, cost: {}, contextWindow: 0 })
+    const routers = () => [
+      { id: 'r1', name: 'Assistente clienti', models: [{ modelId: 'openai/used' }, { modelId: 'openai/keep' }], tokens: [],
+        policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'openai/used', fallbackModelIds: ['openai/keep'] } }] },
+      { id: 'r2', name: 'Supporto', kind: 'router', models: [{ modelId: 'openai/used' }], tokens: [{ id: 't', models: [{ modelId: 'openai/used' }] }] },
+      { id: 'r3', name: 'Altro', models: [{ modelId: 'openai/keep' }], tokens: [] },
+    ]
+    const seedCascade = (store: Record<string, unknown>) => {
+      setupAdminAuth()
+      mockReadConfig.mockImplementation(async (t: string) => {
+        if (t === 'users') return [adminUser]
+        if (t === 'roles') return []
+        return store[t] ?? []
+      })
+      mockWriteConfig.mockClear()
+      mockWriteConfig.mockResolvedValue(undefined)
+    }
+    const written = (key: string) => mockWriteConfig.mock.calls.filter(c => c[0] === key).map(c => c[1])
+
+    it('lists where a model is used, with router names and kinds', async () => {
+      seedCascade({ instances: [inst('openai/used')], routers: routers(),
+        profiles: [{ id: 'p1', kind: 'routing', label: 'Economico', policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'openai/used' } }] }] })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/models/usages', headers: adminAuthHeaders(), payload: { ids: ['openai/used'] } })
+      await app.close()
+      expect(res.statusCode).toBe(200)
+      expect(res.json().usages).toEqual([
+        { modelId: 'openai/used', type: 'router', id: 'r1', name: 'Assistente clienti' },
+        { modelId: 'openai/used', type: 'router', id: 'r2', name: 'Supporto' },
+        { modelId: 'openai/used', type: 'profile', id: 'p1', name: 'Economico' },
+      ])
+    })
+
+    it('without cascade refuses with the structured usages and writes nothing', async () => {
+      seedCascade({ instances: [inst('openai/used')], routers: routers() })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused', headers: adminAuthHeaders() })
+      await app.close()
+      expect(res.statusCode).toBe(409)
+      expect(res.json().code).toBe('model_in_use')
+      expect(res.json().usages.map((u: { id: string }) => u.id)).toEqual(['r1', 'r2'])
+      expect(mockWriteConfig).not.toHaveBeenCalled()
+    })
+
+    it('with cascade removes the model from both routers, then deletes it', async () => {
+      seedCascade({ instances: [inst('openai/used'), inst('openai/keep')], routers: routers() })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused?cascade=true', headers: adminAuthHeaders() })
+      await app.close()
+      expect(res.statusCode).toBe(204)
+      const [r1, r2, r3] = written('routers')[0] as any[]
+      expect(r1.models).toEqual([{ modelId: 'openai/keep' }])
+      // the scoring model slot is taken over by its first fallback
+      expect(r1.policies[0].config).toEqual({ routingModelId: 'openai/keep' })
+      expect(r1.name).toBe('Assistente clienti')
+      expect(r2.models).toEqual([])
+      expect(r2.tokens[0].models).toEqual([])
+      expect(r3).toEqual(routers()[2])
+      expect(written('instances')[0]).toEqual([inst('openai/keep')])
+    })
+
+    it('bulk delete: one 409 summary for all models, then one cascade', async () => {
+      const store = { instances: [inst('openai/used'), inst('openai/keep'), inst('openai/free')], routers: routers(),
+        experiments: [{ id: 'e1', name: 'A/B', variants: [], tokens: [], judge: { enabled: true, modelId: 'openai/free', criteria: [], sampleRate: 1 } }] }
+      seedCascade(store)
+      const app = await buildApp()
+      const refused = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/used', 'openai/free'] } })
+      expect(refused.statusCode).toBe(409)
+      expect(refused.json().usages.map((u: { modelId: string; id: string }) => `${u.modelId}@${u.id}`)).toEqual(['openai/used@r1', 'openai/used@r2', 'openai/free@e1'])
+      expect(mockWriteConfig).not.toHaveBeenCalled()
+      const res = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/used', 'openai/free'], cascade: true } })
+      await app.close()
+      expect(res.statusCode).toBe(200)
+      expect(res.json().deleted).toEqual(['openai/used', 'openai/free'])
+      expect((written('experiments')[0] as any[])[0].judge).toBeUndefined()
+      expect(written('instances')[0]).toEqual([inst('openai/keep')])
+    })
+
+    it('rolls back the routers when deleting the model fails: no partial change', async () => {
+      const store = { instances: [inst('openai/used')], routers: routers() }
+      seedCascade(store)
+      mockWriteConfig.mockImplementation(async (key: string) => { if (key === 'instances') throw new Error('disk full') })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'DELETE', url: '/api/models/openai%2Fused?cascade=true', headers: adminAuthHeaders() })
+      await app.close()
+      expect(res.statusCode).toBe(500)
+      const routerWrites = written('routers')
+      expect(routerWrites).toHaveLength(2)
+      expect(routerWrites[1]).toEqual(routers())
+    })
+
+    it('bulk delete answers 404 naming a missing id and writes nothing', async () => {
+      seedCascade({ instances: [inst('openai/keep')] })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/models/delete', headers: adminAuthHeaders(), payload: { ids: ['openai/keep', 'nope'] } })
+      await app.close()
+      expect(res.statusCode).toBe(404)
+      expect(res.json().missing).toEqual(['nope'])
+      expect(mockWriteConfig).not.toHaveBeenCalled()
+    })
   })
 
   it('returns 404 for nonexistent model', async () => {
@@ -6496,6 +6600,8 @@ describe('PUT /api/models/:id — cascade rename (lines 349-370)', () => {
     expect(routersCall?.[1][0].models[0].modelId).toBe('gpt4-renamed')
     const connectionsCall = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
     expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4-renamed')).toBeTruthy()
+    // ROUT-861: the connection label is not overwritten with the model's name
+    expect(connectionsCall?.[1].find((c: { id: string }) => c.id === 'conn-for-gpt4-renamed').label).toBe('GPT-4')
   })
 
   it('returns 409 when renaming to existing model ID', async () => {
@@ -15266,7 +15372,7 @@ describe('Optimizers API', () => {
     const bad = [
       { ...compactorBody, mode: 'sometimes' },
       { ...compactorBody, targetPercent: 5 },
-      { ...compactorBody, allowedClasses: ['nuclear'] },
+      { ...compactorBody, allowedClasses: ['lossless'] },
       { ...compactorBody, policies: [{ id: 'condense', enabled: true }, { id: 'condense', enabled: false }] },
       { ...compactorBody, policies: [{ id: 'nope', enabled: true }] },
       { ...compactorBody, policies: [{ id: 'condense', enabled: true, keep: -1 }] },
@@ -16441,5 +16547,151 @@ describe('PUT /api/routers/:id — keepModelInToolLoop (ROUT-764)', () => {
     const res = await put({ keepModelInToolLoop: 'yes' })
     expect(res.statusCode).toBe(400)
     expect(res.json().fields).toEqual([{ path: 'keepModelInToolLoop', message: 'expected a boolean' }])
+  })
+})
+
+// ─── POST /api/models/test (ROUT-862) ─────────────────────────────────────────
+
+describe('POST /api/models/test', () => {
+  it('tests several models, one result per id; unusable kinds are not_testable, unknown ids reported, errors classified', async () => {
+    setupAdminAuth()
+    const cost = { inputPerMillion: 1, outputPerMillion: 1 }
+    const instances = [
+      { id: 'o/gpt-5', connectionId: 'c', upstreamModelId: 'gpt-5', cost, contextWindow: 0 },
+      { id: 'o/gpt-realtime-2', connectionId: 'c', upstreamModelId: 'gpt-realtime-2', cost, contextWindow: 0 },
+      { id: 'o/gone', connectionId: 'c', upstreamModelId: 'gone', cost, contextWindow: 0 },
+    ]
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return instances
+      if (t === 'connections') return [{ id: 'c', providerId: 'openai', endpoint: 'https://api.openai.com/v1', credentials: { apiKey: 'k' } }]
+      return []
+    })
+    mockChatCompletion.mockReset()
+    mockChatCompletion.mockImplementation(async (r: { model: string }) => {
+      if (r.model === 'gone') throw Object.assign(new Error('404 The model `gone` does not exist'), { status: 404 })
+      return { choices: [] }
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/models/test', headers: adminAuthHeaders(), payload: { ids: ['o/gpt-5', 'o/gpt-realtime-2', 'o/gone', 'nope'] } })
+    const bad = await app.inject({ method: 'POST', url: '/api/models/test', headers: adminAuthHeaders(), payload: { ids: [] } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const byId = Object.fromEntries(res.json().results.map((r: { id: string }) => [r.id, r]))
+    expect(byId['o/gpt-5']).toMatchObject({ ok: true })
+    expect(byId['o/gpt-realtime-2']).toMatchObject({ ok: false, code: 'not_testable', kind: 'realtime' })
+    expect(byId['o/gone']).toMatchObject({ ok: false, code: 'model_not_offered' })
+    expect(byId['nope']).toMatchObject({ ok: false })
+    expect(bad.statusCode).toBe(400)
+  })
+})
+
+// ─── What a model test proves about the instance (ROUT-862) ──────────────────
+
+describe('model test marks and unmarks the instance', () => {
+  const cost = { inputPerMillion: 1, outputPerMillion: 1 }
+  const inst = (id: string, extra: Record<string, unknown> = {}) => ({ id, connectionId: 'c', upstreamModelId: id.split('/')[1], cost, contextWindow: 0, source: 'catalog', ...extra })
+  let state: Record<string, any>
+  const seed = async (instances: any[], opts: { reader?: boolean; connections?: any[] } = {}) => {
+    vi.mocked((await import('../notifications/emitter.js')).emitEvent).mockResolvedValue(undefined as never)
+    state = {
+      instances,
+      connections: opts.connections ?? [{ id: 'c', providerId: 'openai', label: 'o', endpoint: 'https://api.openai.com/v1', credentials: { apiKey: 'k' } }],
+      routers: [{ id: 'r1', name: 'Assistente', models: [{ modelId: 'o/gone' }] }],
+      users: [opts.reader ? { ...adminUser, roleId: 'reader' } : adminUser],
+      roles: opts.reader ? [{ id: 'reader', name: 'Reader', permissions: ['model:read'] }] : [],
+    }
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => state[t] ?? [])
+    mockWriteConfig.mockImplementation(async (t: string, v: any) => { state[t] = v })
+    mockChatCompletion.mockReset()
+  }
+  const notFound = (m: string) => Object.assign(new Error(`404 The model \`${m}\` does not exist or you do not have access to it.`), { status: 404 })
+  const post = async (url: string, payload?: unknown) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url, headers: adminAuthHeaders(), payload: payload as any })
+    await app.close()
+    return res
+  }
+  const emitted = async () => vi.mocked((await import('../notifications/emitter.js')).emitEvent)
+  const byId = (id: string) => state.instances.find((i: any) => i.id === id)
+
+  it('a 404 naming the model disables it, drops isNew, notifies with the routers and audits model:disable source test', async () => {
+    await seed([inst('o/gone', { isNew: true, enabled: false }), inst('o/ok', { enabled: true })])
+    mockChatCompletion.mockImplementation(async (r: { model: string }) => { if (r.model === 'gone') throw notFound('gone'); return { choices: [] } })
+    const res = await post('/api/models/test', { ids: ['o/gone', 'o/ok'] })
+    expect(res.json().marked).toEqual(['o/gone'])
+    expect(byId('o/gone')).toMatchObject({ unavailable: 'not_offered', unavailableBy: 'test', enabled: false })
+    expect(byId('o/gone')).not.toHaveProperty('isNew')
+    expect(byId('o/ok')).not.toHaveProperty('unavailable')
+    expect((await emitted())).toHaveBeenCalledWith('config.model_unavailable', 'warning', expect.objectContaining({ modelId: 'o/gone', reason: 'not_offered', routers: [{ id: 'r1', name: 'Assistente' }] }))
+    expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'model:disable', details: { id: 'o/gone', reason: 'not_offered', source: 'test' } }))
+  })
+
+  it('an enabled model is disabled with autoDisabled, and a later success restores it', async () => {
+    await seed([inst('o/gone', { enabled: true })])
+    mockChatCompletion.mockRejectedValueOnce(notFound('gone'))
+    expect((await post('/api/models/o%2Fgone/test')).json()).toMatchObject({ ok: false, code: 'model_not_offered', marked: true })
+    expect(byId('o/gone')).toMatchObject({ unavailable: 'not_offered', enabled: false, autoDisabled: true })
+    mockChatCompletion.mockResolvedValueOnce({ choices: [] })
+    expect((await post('/api/models/o%2Fgone/test')).json()).toMatchObject({ ok: true })
+    expect(byId('o/gone')).not.toHaveProperty('unavailable')
+    expect(byId('o/gone')).not.toHaveProperty('unavailableBy')
+    expect(byId('o/gone')).not.toHaveProperty('autoDisabled')
+    expect(byId('o/gone').enabled).not.toBe(false)
+    expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'model:enable', details: { id: 'o/gone', reason: 'test_passed', source: 'test' } }))
+  })
+
+  it('a bare 404 (wrong endpoint), 401, a network error and unsupported_parameter mark nothing', async () => {
+    await seed([inst('o/a', { enabled: true })])
+    for (const err of [
+      Object.assign(new Error('404 Not Found'), { status: 404 }),
+      Object.assign(new Error('401 bad key'), { status: 401 }),
+      new Error('fetch failed'),
+      Object.assign(new Error('400 Unsupported parameter: max_tokens'), { status: 400, code: 'unsupported_parameter' }),
+    ]) {
+      mockChatCompletion.mockRejectedValueOnce(err)
+      await post('/api/models/o%2Fa/test')
+    }
+    expect(byId('o/a')).toEqual(inst('o/a', { enabled: true }))
+  })
+
+  it('every tested model of a connection answers 404: nobody is marked, the summary names the connection', async () => {
+    await seed([inst('o/a', { enabled: true }), inst('o/b', { enabled: true })])
+    mockChatCompletion.mockImplementation(async (r: { model: string }) => { throw notFound(r.model) })
+    const res = await post('/api/models/test', { ids: ['o/a', 'o/b'] })
+    expect(res.json()).toMatchObject({ marked: [], endpointSuspect: ['o'] })
+    expect(state.instances.some((i: any) => i.unavailable)).toBe(false)
+  })
+
+  it('404 on one of three marks only that one', async () => {
+    await seed([inst('o/a', { enabled: true }), inst('o/b', { enabled: true }), inst('o/c', { enabled: true })])
+    mockChatCompletion.mockImplementation(async (r: { model: string }) => { if (r.model === 'b') throw notFound('b'); return { choices: [] } })
+    const res = await post('/api/models/test', { ids: ['o/a', 'o/b', 'o/c'] })
+    expect(res.json().marked).toEqual(['o/b'])
+  })
+
+  it('not_chat_model and requires_audio mark unsupported_kind; removed is never overwritten', async () => {
+    await seed([inst('o/x', { enabled: true }), inst('o/y', { enabled: true }), inst('o/z', { enabled: false, autoDisabled: true, unavailable: 'removed' })])
+    mockChatCompletion.mockImplementation(async (r: { model: string }) => {
+      if (r.model === 'x') throw Object.assign(new Error('404 This is not a chat model and thus not supported in the v1/chat/completions endpoint'), { status: 404 })
+      throw Object.assign(new Error('400 This model requires that either input content or output modality contain audio'), { status: 400 })
+    })
+    await post('/api/models/test', { ids: ['o/x', 'o/y', 'o/z'] })
+    expect(byId('o/x')).toMatchObject({ unavailable: 'unsupported_kind', unavailableBy: 'test' })
+    expect(byId('o/y')).toMatchObject({ unavailable: 'unsupported_kind', unavailableBy: 'test' })
+    expect(byId('o/z')).toMatchObject({ unavailable: 'removed' })
+    expect(byId('o/z')).not.toHaveProperty('unavailableBy')
+  })
+
+  it('without model:write the result shows but state, events and audit stay untouched', async () => {
+    await seed([inst('o/gone', { enabled: true })], { reader: true })
+    mockChatCompletion.mockRejectedValue(notFound('gone'))
+    const res = await post('/api/models/o%2Fgone/test')
+    expect(res.json()).toMatchObject({ ok: false, code: 'model_not_offered' })
+    expect(res.json()).not.toHaveProperty('marked')
+    expect(byId('o/gone')).toEqual(inst('o/gone', { enabled: true }))
+    expect(vi.mocked(logAudit)).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'model:disable' }))
   })
 })

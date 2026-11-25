@@ -17,7 +17,7 @@ async function withUpstream<T>(server: McpServerConfig, fn: (c: Client) => Promi
   if (blocked) throw new UpstreamError(blocked, true)
   const headers = Object.fromEntries(Object.entries(server.headers ?? {}).map(([k, v]) => [k, decryptCredential(v)]))
   const transport = new StreamableHTTPClientTransport(new URL(server.url), { requestInit: { headers }, fetch: noRedirectFetch })
-  const client = new Client({ name: 'routerly-gateway', version: '0.6.0' })
+  const client = new Client({ name: 'routerly-gateway', version: '0.6.1' })
   try {
     await client.connect(transport as Parameters<typeof client.connect>[0], { timeout: server.timeoutMs })
     return await fn(client)

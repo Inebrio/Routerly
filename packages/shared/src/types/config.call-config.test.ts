@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { validateCallConfig, callSettingSupport } from './config.js';
 import type { CallConfig, ModelConfig } from './config.js';
 
-const cfg = (extra: Partial<CallConfig> = {}): CallConfig => ({ enabled: true, tiers: {}, ...extra });
+const cfg = (extra: Partial<CallConfig> = {}): CallConfig => ({ enabled: true, tiers: {}, policies: [{ type: 'tokens', enabled: true }], ...extra });
 
 describe('validateCallConfig', () => {
   it('accepts undefined, empty and defaults', () => {
@@ -46,7 +46,23 @@ describe('callSettingSupport', () => {
   });
 });
 
-import { callTierFor, callConfigWarnings } from './config.js';
+import { callTierFor, callConfigWarnings, callConfigInactiveReason, effectiveCallPolicies } from './config.js';
+describe('no policy on by default (ROUT-306)', () => {
+  it('absent policies = none', () => {
+    expect(effectiveCallPolicies({})).toEqual([]);
+  });
+  it('callConfigInactiveReason: off, no_policy, null', () => {
+    expect(callConfigInactiveReason(undefined)).toBe('off');
+    expect(callConfigInactiveReason({ enabled: false, policies: [{ type: 'tokens', enabled: true }] })).toBe('off');
+    expect(callConfigInactiveReason({ enabled: true })).toBe('no_policy');
+    expect(callConfigInactiveReason({ enabled: true, policies: [{ type: 'tokens', enabled: false }] })).toBe('no_policy');
+    expect(callConfigInactiveReason({ enabled: true, policies: [{ type: 'tokens', enabled: true }] })).toBeNull();
+  });
+  it('warns no_policy_enabled only when on without a policy', () => {
+    expect(callConfigWarnings({ enabled: true, tiers: {} }).map(w => w.code)).toEqual(['no_policy_enabled']);
+    expect(callConfigWarnings({ enabled: false, tiers: {} })).toEqual([]);
+  });
+});
 describe('callTierFor', () => {
   it('uses the thresholds (defaults 2000/16000) and tools force at least medium', () => {
     expect(callTierFor(1999, false, {})).toBe('low');
@@ -141,3 +157,39 @@ describe('values mode helpers', () => {
     expect(callConfigWarnings({ enabled: true, tiers: { low: { maxOutputTokens: 900 } }, policies: pol })).toEqual([{ code: 'values_single_cap', policy: 'llm', value: 900 }])
   })
 })
+
+describe('simple call settings (ROUT-865)', () => {
+  it('round trip: simple -> tiers -> simple', async () => {
+    const { callSettingsFromSimple, simpleFromCallSettings } = await import('./config.js');
+    for (const simple of [
+      { effort: false, verbosity: false, maxOutputTokens: null },
+      { effort: true, verbosity: false, maxOutputTokens: null },
+      { effort: true, verbosity: true, maxOutputTokens: { min: 200, max: 4000 } },
+      { effort: false, verbosity: false, maxOutputTokens: { min: 300, max: 300 } },
+    ]) expect(simpleFromCallSettings(callSettingsFromSimple(simple))).toEqual(simple);
+    expect(callSettingsFromSimple({ effort: true, verbosity: false, maxOutputTokens: { min: 200, max: 4000 } }).medium).toEqual({ effort: 'medium', maxOutputTokens: 2100 });
+  });
+  it('per-level values are custom and listed', async () => {
+    const { simpleFromCallSettings, customCallSettings } = await import('./config.js');
+    const t = { low: { effort: 'high' as const, maxOutputTokens: 100 }, medium: { effort: 'medium' as const, maxOutputTokens: 150 }, high: { effort: 'high' as const, maxOutputTokens: 200 } };
+    expect(simpleFromCallSettings(t)).toBe('custom');
+    expect(customCallSettings(t)).toEqual(['effort']);
+    expect(simpleFromCallSettings({ low: { maxOutputTokens: 100 }, high: { maxOutputTokens: 300 } })).toBe('custom');
+  });
+  it('values mode with apply off for a setting: not_managed', async () => {
+    const { callSettingsFromSimple, callValueRanges, normalizeProposedValue } = await import('./config.js');
+    const ranges = callValueRanges({ tiers: callSettingsFromSimple({ effort: true, verbosity: false, maxOutputTokens: null }) });
+    expect(ranges.effort).toEqual([1, 3]);
+    expect(normalizeProposedValue('verbosity', 'high', ranges)).toEqual({ adjusted: 'not_managed' });
+    expect(callValueRanges({ tiers: callSettingsFromSimple({ effort: false, verbosity: false, maxOutputTokens: { min: 100, max: 900 } }) }).maxOutputTokens).toEqual([100, 900]);
+  });
+  it('fallback validation: duplicate, empty, same as main, wrong policy', async () => {
+    const { validateCallConfig } = await import('./config.js');
+    const c = (config: object, type = 'llm') => validateCallConfig({ enabled: true, tiers: {}, policies: [{ type: type as 'llm', enabled: true, config: { model: 'a', ...config } }] }).map(i => i.code);
+    expect(c({ fallbackModelIds: ['b', 'c'] })).toEqual([]);
+    expect(c({ fallbackModelIds: ['b', 'b'] })).toEqual(['invalid_policy_fallback']);
+    expect(c({ fallbackModelIds: [''] })).toEqual(['invalid_policy_fallback']);
+    expect(c({ fallbackModelIds: ['a'] })).toEqual(['invalid_policy_fallback']);
+    expect(c({ fallbackModelIds: ['b'] }, 'tokens')).toEqual(['invalid_policy_fallback']);
+  });
+});

@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, callConfigInactiveReason, isDecisionModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -236,17 +236,12 @@ export async function scoreCandidates(
             limit: v.value,
             current: v.current,
             remaining: v.remaining,
+            ...(v.group ? { group: v.group } : {}),
           })),
         },
         'routing: model excluded — limit exceeded',
       );
     }
-  }
-
-  if (validCandidates.length === 0) {
-    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
-    // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error('all_models_limits_exceeded');
   }
 
   // ── Emit intake subito ────────────────────────────────────────────────────
@@ -264,12 +259,21 @@ export async function scoreCandidates(
               limit: v.value,
               current: v.current,
               remaining: v.remaining,
+              ...(v.group ? { group: v.group } : {}),
             })),
           })),
         }
       : {}),
   });
   emit?.(intakeEntry);
+
+  // After the intake entry, so the trace of a refused request still says which limit
+  // (and which spend group) excluded every model.
+  if (validCandidates.length === 0) {
+    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
+    // passthrough fallback branch — reword it there too, or the fallback stops firing.
+    throw new Error('all_models_limits_exceeded');
+  }
 
   // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
   // Il client rimanda i risultati del tool: serve il modello scelto al primo round, senza scoring.
@@ -483,7 +487,15 @@ export async function routeRequest(
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
     result = { ...result, fallbackStrategy: profile.fallbackStrategy };
     const callDecision = await callDecisionPromise;
-    if (!callDecision) return result;
+    if (!callDecision) {
+      // Enabled but no policy on (ROUT-306): say so in the trace; the request is not touched. Disabled: no event.
+      if (profile.callConfig && callConfigInactiveReason(profile.callConfig) === 'no_policy') {
+        const entry = te('router-response', 'router:call-config', { inactive: 'no_policy', source: profile.id === 'custom' ? 'router' : 'profile' });
+        emit?.(entry);
+        return { ...result, trace: [...result.trace, entry] };
+      }
+      return result;
+    }
     const all = await listEffectiveModels();
     const entry = te('router-response', 'router:call-config', callConfigTraceDetails(
       callDecision,
@@ -497,7 +509,7 @@ export async function routeRequest(
   if (sc.bypass) return withCallConfig(sc.bypass);
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
-  const { models: finalCandidates, scored, abstained } = RANKING_MAP[rankingAlgorithm]({
+  const { models: finalCandidates, scored, abstained, decision: rankingDecision } = await RANKING_MAP[rankingAlgorithm]({
     scoringCandidates,
     successfulResults,
     selector: profile.selector,
@@ -505,6 +517,8 @@ export async function routeRequest(
       routerId: router.id,
       ...(conversationId !== undefined ? { conversationId } : {}),
     },
+    ...(profile.rankingDecision ? { decision: profile.rankingDecision } : {}),
+    env: { request, router, ...(token ? { token } : {}), ...(traceId ? { traceId } : {}), ...(emit ? { emit } : {}), ...(log ? { log } : {}), ...(privacyExtra ? { privacy: privacyExtra } : {}) },
   });
 
   if (abstained.length > 0) {
@@ -541,6 +555,7 @@ export async function routeRequest(
   const recapEntry = te('router-response', 'router:recap', {
     rankingAlgorithm,
     rankingSource: profile.id === CUSTOM_PROFILE_ID ? 'router' : 'profile',
+    ...(rankingDecision ? { decision: rankingDecision } : {}),
     policies: successfulResults.map(r => {
       const scorable = r.routing.filter(e => scoringIds.has(e.model));
       const sorted = [...scorable].sort((a, b) => b.point - a.point);

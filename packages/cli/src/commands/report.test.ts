@@ -183,6 +183,19 @@ describe('report usage', () => {
     expect(out.join('\n')).toContain('No usage records');
   });
 
+  it('suggests a wider period and how to connect a client when a router has no calls', async () => {
+    mockWithRouters({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 } });
+    const text = (await run('usage', '--router', 'my-proj')).out.join('\n');
+    expect(text).toContain('Try --period all');
+    expect(text).toContain('routerly clients list');
+  });
+
+  it('does not suggest a wider period when the period is already all, nor adds a hint to --json', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 } });
+    expect((await run('usage', '--period', 'all')).out.join('\n')).not.toContain('Try --period all');
+    expect((await run('usage', '--json')).out.join('\n')).not.toContain('Try --period');
+  });
+
   it('outputs JSON with --json flag', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage', '--json');
@@ -739,6 +752,13 @@ describe('report savings', () => {
     mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, comparedCalls: 0 } });
     const { out } = await run('savings', '--period', 'daily');
     expect(out.join('\n')).toContain('No comparable calls for period: daily');
+  });
+
+  it('adds the hints only when the period had no calls at all', async () => {
+    mockApi.mockResolvedValue({ ...savingsFixture, summary: { ...savingsFixture.summary, totalCalls: 0 }, savings: { ...savingsFixture.savings, comparedCalls: 0 } });
+    expect((await run('savings', '--period', 'daily')).out.join('\n')).toContain('Try --period all');
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, comparedCalls: 0 } });
+    expect((await run('savings', '--period', 'daily')).out.join('\n')).not.toContain('Try --period all');
   });
 
   it('outputs the savings block alone with --json', async () => {

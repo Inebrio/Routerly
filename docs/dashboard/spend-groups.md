@@ -15,6 +15,11 @@ Experiments, because a group spans routers and belongs to none of them.
 
 ## List
 
+The page opens with a short explanation (always visible) of what groups are for:
+gather the routers of a team, a project or an API key under one shared ceiling.
+With no groups, the empty state offers **Create the first group** (needs
+`spend-groups:manage`). Used cost is shown as money (`$12.35`).
+
 Groups appear parent first, children indented. Per group: name and description,
 the routers in it, and each limit with what is used so far. A limit that is
 reached shows a **Limit reached** badge (text, not only colour).

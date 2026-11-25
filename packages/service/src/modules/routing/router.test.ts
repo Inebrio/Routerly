@@ -713,6 +713,18 @@ describe('routeRequest', () => {
     expect(intakeCall![0].details.excludedByLimits[0].model).toBe('m1')
   })
 
+  it('every model over a spend-group limit: the intake trace names the group before the refusal', async () => {
+    mockModels([makeModel('m1')])
+    mockIsAllowed.mockResolvedValue(false)
+    mockGetViolatedLimits.mockResolvedValue([
+      { metric: 'calls' as any, window: 'monthly', value: 2, current: 2, remaining: 0, source: 'estimated' as const, group: 'team-a' },
+    ])
+    const emit = vi.fn()
+    await expect(routeRequest(request, makeRouter(['m1'], [{ type: 'cheapest', enabled: true }]), undefined, emit)).rejects.toThrow('all_models_limits_exceeded')
+    const intake = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:intake')
+    expect(intake.details.excludedByLimits[0].violated[0]).toMatchObject({ metric: 'calls', group: 'team-a' })
+  })
+
   it('policy error emit: emits policy:error:<type> entry when policy throws', async () => {
     mockModels([makeModel('m1'), makeModel('m2')])
     mockIsAllowed.mockResolvedValue(true)

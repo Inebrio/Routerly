@@ -20,6 +20,7 @@
     "nav": {
       "overview": "Pangkalahatang-ideya",
       "providers": "Mga Provider",
+      "connections": "Mga Koneksyon",
       "models": "Mga Model",
       "profiles": "Mga Profile",
       "routers": "Mga Router",
@@ -412,7 +413,6 @@
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
-      "capturedText": "Na-capture na teksto",
       "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
@@ -476,6 +476,7 @@
       "policiesFailed": "Nabigo ang mga patakaran at hindi isinama sa ranggo",
       "rankingAlgorithm": "Algorithm ng pagraranggo",
       "orchestratorRecap": "ORCHESTRATOR RANKING",
+      "capturedText": "Na-capture na teksto",
       "compactor": {
         "check": "COMPACTOR CHECK",
         "step": "COMPACTOR {{id}}",
@@ -509,7 +510,14 @@
         "outputPerMillion": "Presyo ng output kada milyon"
       },
       "noChange": "Walang pagbabago mula sa nakaraang hakbang",
-      "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang"
+      "changesFromPrevious": "Mga pagbabago mula sa nakaraang hakbang",
+      "decisionBy": "Niranggo ayon sa modelo ng desisyon {{model}}, kumpiyansa {{confidence}}%, {{ms}} ms",
+      "decisionDefault": "Inilapat ang default na algorithm: {{reason}}",
+      "decisionReason": {
+        "unavailable": "hindi sumagot ang modelo ng desisyon ({{message}})",
+        "uncertain": "masyadong hindi tiyak ang modelo ng desisyon (kumpiyansa {{confidence}}%)",
+        "skipped": "hindi tinanong ang decision model ({{message}})"
+      }
     },
     "rankingAlgorithm": {
       "title": "Algorithm ng pagraranggo",
@@ -520,9 +528,18 @@
           "label": "Default",
           "description": "Tinimbang na mean ng mga score ng patakaran, pinakamataas na score muna.",
           "orchestratorDescription": "Tinimbang na mean ng mga kalidad na score ng patakaran ang nag-uutos sa mga kandidato ng Router."
+        },
+        "decision-model": {
+          "label": "Modelo ng desisyon",
+          "description": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga resulta ng lahat ng mga polisiya, at niraranggo ang bawat kandidato. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo.",
+          "orchestratorDescription": "Tumatanggap ang modelo ng desisyon ng kahilingan at ng mga signal ng bawat kandidatong router (health, rate, fairness, performance, budget) at niraranggo ang mga ito. Kung hindi ito makasagot o masyadong hindi tiyak, ang default na algorithm ang magraranggo."
         }
       },
-      "fromProfileHint": "Ipinapakita mula sa naka-assign na routing profile. Baguhin ito sa pahina ng profile."
+      "fromProfileHint": "Ipinapakita mula sa naka-assign na routing profile. Baguhin ito sa pahina ng profile.",
+      "decisionModels": "Modelo ng desisyon at mga reserba",
+      "minConfidence": "Pinakamababang kumpiyansa",
+      "minConfidenceHint": "Kapag mas mababa rito ang karaniwang kumpiyansa ng decision model, ang default na algorithm ang magraranggo sa mga kandidato. Default: {{value}}%.",
+      "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa Mga Modelo."
     },
     "clear": "I-clear",
     "sortable": {
@@ -534,6 +551,23 @@
       "previous": "Nauna",
       "next": "Susunod",
       "pageOf": "Pahina {{page}} ng {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "Walang kahilingan sa panahong ito",
+      "periodDescDate": "May mga kahilingan sa ibang mga panahon; ang pinakabago ay noong {{date}}.",
+      "periodDescGeneric": "Subukang mas malawak na panahon upang makita ang mas maagang mga kahilingan.",
+      "showAll": "Ipakita ang lahat ng oras",
+      "openUsage": "Buksan ang Usage",
+      "sendTest": "Magpadala ng test na kahilingan",
+      "connectClient": "Ikonekta ang isang kliyente",
+      "needsPermission": "Wala kang pahintulot para sa hakbang na ito: humingi sa administrator."
+    },
+    "advancedSettings": "Mga advanced na setting",
+    "modelFallback": {
+      "hint": "Ang unang modelo ang pangunahing. Ang mga sumusunod ay mga reserba na sinusubukan nang sunod-sunod kung mabigo o masyadong mabagal ang pangunahing modelo.",
+      "primary": "pangunahing",
+      "reserveLabel": "reserba {{n}}",
+      "remove": "Alisin ang modelo"
     }
   },
   "profile": {
@@ -865,9 +899,9 @@
         "noLimit": "Walang limitasyon",
         "maxAgeDays": "Max na edad (araw)",
         "maxSizeMb": "Max na laki (MB)",
+        "retentionHint": "Ang kasaysayan ng usage/billing na mas matanda sa bilang na ito ng araw, o lumagpas sa laking ito, ay tinatanggal mula sa aktibong log. Iwanang blangko ang dalawa upang walang limitasyon sa retention.",
         "traceContentRetention": "Pagtagal ng pag-iingat ng nakuha na teksto (oras)",
-        "traceContentRetentionHint": "Gaano katagal iniingatan ang nakuha na prompt at response na teksto sa mga trace bago ito awtomatikong delete. Default ay 24. 0 = hindi iniingatan. Kapag binawasan, ang mga lumang teksto ay nade-delete sa loob ng isang minuto.",
-        "retentionHint": "Ang kasaysayan ng usage/billing na mas matanda sa bilang na ito ng araw, o lumagpas sa laking ito, ay tinatanggal mula sa aktibong log. Iwanang blangko ang dalawa upang walang limitasyon sa retention."
+        "traceContentRetentionHint": "Gaano katagal iniingatan ang nakuha na prompt at response na teksto sa mga trace bago ito awtomatikong delete. Default ay 24. 0 = hindi iniingatan. Kapag binawasan, ang mga lumang teksto ay nade-delete sa loob ng isang minuto."
       },
       "internationalization": {
         "heading": "Pandaigdigang Wika",
@@ -1097,9 +1131,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "connection",
-          "routing": "routing",
-          "recipients": "recipients"
+          "connection": "Koneksyon",
+          "routing": "Pagruruta",
+          "recipients": "Mga tatanggap"
         },
         "sections": {
           "channelSettings": "Mga Setting ng Channel",
@@ -1319,7 +1353,9 @@
       "checking": "Sinusuri…",
       "add": "Idagdag",
       "removeConfirm": "Alisin ang repository \"{{url}}\"?",
-      "channelDefault": "Default ng repository"
+      "channelDefault": "Default ng repository",
+      "verifiedOf": "{{verified}} sa {{total}} modelo ang na-verify. Huling na-verify: {{date}}.",
+      "verifiedNone": "0 sa {{total}} modelo ang na-verify: walang iminumungkahing modelo."
     },
     "about": {
       "headings": {
@@ -1342,7 +1378,15 @@
       },
       "noCheckPerformed": "Walang update check na isinagawa pa.",
       "updateCheckDisabled": "Hindi pinagana ang tsek ng update sa instance na ito.",
-      "updateCheckFailed": "Nabigong i-check ang update: {{error}}",
+      "noReleaseChannel": "Hindi sumusunod ang installation na ito sa anumang release channel: walang update na susuriin. Pumili ng channel sa itaas para makatanggap ng mga update.",
+      "chooseChannel": "Pumili ng channel",
+      "retry": "Subukan ulit",
+      "releasesUnavailable": "Hindi available ang listahan ng bersyon: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "Wala pang nailathalang release para sa channel na \"{{channel}}\".",
+        "rate_limited": "Naabot na ang limitasyon ng request ng GitHub. Subukan muli sa loob ng ilang minuto.",
+        "network": "Hindi maabot ang GitHub. Suriin ang koneksyon at subukan muli."
+      },
       "checkForUpdates": "Suriin ang mga update",
       "checking": "Sinusuri…",
       "updateTo": "I-update sa v{{version}}",
@@ -1478,7 +1522,6 @@
     },
     "dashboard": {
       "period": "Panahon",
-      "noTraffic": "Walang trapiko para sa router na ito sa napiling panahon.",
       "stats": {
         "savings": "Naitipid",
         "vsPrefix": "laban sa",
@@ -1494,7 +1537,9 @@
         "reliability": "Kaasahan",
         "errorsAndBlocked": "{{errors}} error · {{blocked}} nahadlangan",
         "errorsAndBlocked_one": "{{errors}} error · {{blocked}} nahadlangan",
-        "errorsAndBlocked_other": "{{errors}} error · {{blocked}} nahadlangan"
+        "errorsAndBlocked_other": "{{errors}} error · {{blocked}} nahadlangan",
+        "notMeasuredValue": "Hindi nasukat",
+        "passthroughHint": "Pinapasa ng Passthrough ang tugon nang hindi binabasa ang mga token nito"
       },
       "tokens": {
         "input": "Mga input token:",
@@ -1532,7 +1577,8 @@
           "cost": "Gastos",
           "p95Latency": "p95 latency",
           "errors": "Mga Error"
-        }
+        },
+        "empty": "Walang tawag ang umabot sa isang modelo: lahat ay na-block o nabigo bago maipadala."
       },
       "compactor": {
         "heading": "Ang ginawa ng compactor",
@@ -1543,6 +1589,16 @@
           "summaryCost": "Kabuuang gastos"
         },
         "hint": "Mga token na tinanggal mula sa mga kahilingang hindi kasya sa model window. Ang summary cost ay ang bayarin mula sa sariling summarization calls ng compactor; ang cached summary ay walang gastos."
+      },
+      "emptyState": {
+        "neverTitle": "Hindi pa nakakatanggap ang router na ito ng anumang kahilingan",
+        "neverDesc": "Dito mo makikita ang gastos at pagtitipid ng routing, oras ng tugon, pagiging maaasahan, at kung aling mga modelo ang pinupuntahan ng trapiko, sa sandaling magpadala ng kahilingan ang isang kliyente sa router na ito.",
+        "noTargets": "Una, kailangan ng router ng mga modelo na pagpapadalhan ng mga kahilingan.",
+        "noToken": "Una, gumawa ng token na gagamitin ng mga kliyente para tawagan ang router na ito.",
+        "readyToSend": "Magpadala ng test na kahilingan o ikonekta ang isang kliyente para mapunan ang pahinang ito.",
+        "configureRouting": "I-configure ang routing",
+        "configureOrchestrator": "I-configure ang orchestrator",
+        "createToken": "Gumawa ng token"
       }
     },
     "general": {
@@ -1597,7 +1653,6 @@
         "routerNamePlaceholder": "Aking App",
         "passthroughPath": "Landas",
         "passthroughPathHint": "Nagiging bahagi ng URL na tinatawag ng mga kliyente: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "Mga advanced na setting",
         "ttftTimeout": "TTFT Timeout (ms)",
         "ttftTimeoutHint": "Kung hindi nagpapadala ang model ng unang response byte sa loob ng oras na ito, ihihinto ito ng Routerly at susubukan ang susunod na kandidato. Kapag streaming, nililimitahan nito ang paghihintay sa unang bahagi; kapag hindi streaming, ang paghihintay sa buong response. Itakda sa 0 upang hintayin kung magkano ang gugugol ng provider.",
         "ttftTimeoutLocalWarning": "Mga lokal na model (Ollama, custom): ang cold start ay maaaring lumampas sa maikling timeout at mabigo sa \"Upstream provider error\". Inirerekomenda: {{recommended}} ms o higit pa.",
@@ -1607,12 +1662,12 @@
         "moderationFallback": "Fallback sa moderation",
         "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
         "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation",
-        "honorRequestedModel": "Requested model",
-        "honorRequestedModelHint": "The model named by the client (for example the one chosen in the Claude Desktop Cowork picker) is served exactly as named, on this router's models only; a name that is not one of this router's models gets a 404 error. Off: the routing policies choose the model and the requested name is only a preference. \"routerly/ada\" always uses automatic routing.",
-        "honorRequestedModelToggle": "Serve the model the client names",
-        "keepModelInToolLoop": "Tool-call loops",
-        "keepModelInToolLoopHint": "While a client runs a tool-call loop (it sends tool results back), keep the model chosen at the first round of the turn and skip routing again: no extra routing-model call and no model switch inside the turn. If that model is no longer eligible, normal routing applies. Off: every request is routed on its own.",
-        "keepModelInToolLoopToggle": "Keep the model during tool-call loops",
+        "honorRequestedModel": "Modelo na pinili ng kliyente",
+        "honorRequestedModelHint": "May ilang kliyente na pinapayagan ang gumagamit na pumili ng modelo, halimbawa ang picker sa Claude Desktop Cowork. On: ang kahilingan ay ipinapadala eksaktong sa modelong pinili ng kliyente, kung ito ay isa sa mga modelo ng Router na ito; kung hindi, makakatanggap ang kliyente ng error na \"model not available\". Off: ang routing ang pipili ng modelo, at ang pagpili ng kliyente ay mabibilang lamang kung ang routing profile ay gumagamit ng 'Patakaran sa Kagustuhan ng Model'. \"routerly/ada\" ay palaging nagpapahintulot na piliin ng routing.",
+        "honorRequestedModelToggle": "Palaging gamitin ang modelong pinili ng kliyente",
+        "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
+        "keepModelInToolLoopHint": "Kapag ang modelo ay gumamit ng tool (halimbawa isang web search), pinapatakbo ito ng kliyente at isinusumite ang resulta bilang bagong kahilingan, kaya ang isang sagot ay maaaring tumagal ng ilang hakbang. On: bawat hakbang ay ipinapadala sa modelong pinili noong una, nang hindi inuulit ang routing, kaya hindi magbabago ang modelo sa kalagitnaan at mas mabilis ang tugon. Kung hindi na available ang modelong iyon, pipiliin muli ng routing. Off: bawat hakbang ay daraan muli sa routing at maaaring ibang modelo ang sasagot.",
+        "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga Pagbabago",
@@ -1723,10 +1778,10 @@
         "ariaLabel": "Optimizer Profile",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Ang mga hakbang ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa Custom upang magsimula mula sa kopya nito.",
-        "none": "Walang profile",
-        "noneHint": "Walang optimizer na tumatakbo sa router na ito. Ang mga hakbang na nasa ilalim ng Custom ay nananatili pero hindi ginagamit.",
         "disabledSuffix": "(naka-disable)",
-        "thresholdSuffix": ", threshold {{threshold}}"
+        "thresholdSuffix": ", threshold {{threshold}}",
+        "none": "Walang profile",
+        "noneHint": "Walang optimizer na tumatakbo sa router na ito. Ang mga hakbang na nasa ilalim ng Custom ay nananatili pero hindi ginagamit."
       },
       "customHint": "I-drag upang ayusin ulit, i-toggle upang paganahin. May mga optimizer na gumagamit ng threshold upang kontrolin kung gaano agresibo ang pagbawas.",
       "saveButton": "I-save ang mga Optimizer",
@@ -1927,11 +1982,11 @@
         "ariaLabel": "Security Profile",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Ang guardrails at PII policies ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa Custom upang magsimula mula sa kopya nito.",
-        "none": "Walang profile",
-        "noneHint": "Walang guardrail at walang patakaran sa PII ang inilalapat sa router na ito. Ang mga panuntunan na naka-save sa ilalim ng Custom ay pinananatili ngunit hindi ginagamit.",
         "blockingSuffix": ", humaharang",
         "disabledSuffix": ", naka-disable",
-        "piiRedaction": "Pagtatanggal ng PII ({{target}})"
+        "piiRedaction": "Pagtatanggal ng PII ({{target}})",
+        "none": "Walang profile",
+        "noneHint": "Walang guardrail at walang patakaran sa PII ang inilalapat sa router na ito. Ang mga panuntunan na naka-save sa ilalim ng Custom ay pinananatili ngunit hindi ginagamit."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1949,14 +2004,14 @@
     },
     "profileDraft": {
       "pendingCustom": "Hindi na-save na pagbabago: gagamit ang router na ito ng sariling custom na mga setting. Walang mailalapat hangga't hindi mo sine-save.",
-      "pendingNone": "Hindi na-save na pagbabago: ang router na ito ay gagamit ng walang profile. Walang inilalapat hanggang sa iyong i-save.",
       "pendingProfile": "Hindi na-save na pagbabago: gagamit ang router na ito ng profile na “{{label}}”. Walang mailalapat hangga't hindi mo sine-save.",
       "discard": "Itapon ang pagbabago",
       "startFromAria": "Simulan ang custom na mga setting mula sa isang profile",
       "startFromPlaceholder": "Magsimula mula sa isang profile…",
       "startFromButton": "Kopyahin sa custom",
       "replaceConfirm": "Papalitan nito ang custom na mga setting na kasalukuyang nasa editor ng isang kopya ng profile. Nagbabago ang naka-store na mga setting lamang kapag nag-save ka.",
-      "replaceConfirmButton": "Replace"
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "Hindi na-save na pagbabago: ang router na ito ay gagamit ng walang profile. Walang inilalapat hanggang sa iyong i-save."
     },
     "compactor": {
       "title": "Compactor",
@@ -1970,82 +2025,62 @@
       },
       "mode": "Kailan paiikliin",
       "modes": {
-        "never": "Never",
+        "never": "Hindi kailanman",
         "if-needed": "Kung kinakailangan lamang",
         "over-threshold": "Lampas sa target",
-        "always": "Always"
+        "always": "Palagi"
       },
       "target": "Target (% ng window ng piniling modelo)",
       "summaryModel": "Modelo ng buod",
       "noSummaryModel": "Walang modelo ng buod",
-      "classes": "Mga pinapayagang klase ng pagkawala",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Walang nawawala",
+        "recoverable": "Mababawi",
+        "lossy": "May nawawala"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Mga Patakaran",
         "subtitle": "(pinakamaliit hanggang pinaka-destruktibo, humihinto kapag nasa ilalim ng target)",
-        "empty": "Walang mga patakaran. Magdagdag sa ibaba.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "I-enable ang {{label}}",
         "keep": "Panatilihin ang huli",
-        "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Magdagdag ng patakaran",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "keepAuto": "awtomatiko",
+        "on": "Naka-on",
+        "off": "Naka-off",
+        "keepHint": "Hindi gagalawin ang mga kamakailang item. Default: awtomatiko."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "I-save",
+      "saving": "Sine-save...",
+      "saved": "Na-save",
       "errors": {
         "loadFailed": "Nabigong mag-load ng mga modelo",
         "saveFailed": "Error sa pag-save ng compactor",
         "targetRange": "Ang target ay dapat isang buong bilang mula 10 hanggang 100.",
         "summaryModelRequired": "Pumili ng modelo ng buod: naka-enable ang patakaran ng LLM summary."
       },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
-      },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Hindi kailanman tatakbo ang mga patakaran.",
+        "if-needed": "Tatakbo lang ang mga patakaran kapag hindi kasya ang request sa window.",
+        "over-threshold": "Tatakbo ang mga patakaran kapag lumampas ang request sa target.",
+        "always": "Tatakbo ang mga patakaran sa bawat request."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Default: Kung kinakailangan lamang.",
+      "targetHint": "Default {{value}}. Hihinto ang compaction kapag mas mababa na ang request sa bahaging ito ng window.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "I-clear ang resulta ng tool",
+          "description": "Pinapalitan ng maikling placeholder ang nilalaman ng mga lumang resulta ng tool. Maaaring patakbuhin muli ng agent ang tool."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Paikliin",
+          "description": "Pinaiikli ang mga lumang turn at iniiwang buo ang mga kamakailan."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "Buod ng LLM",
+          "description": "Binubuod ang pinakalumang mga turn gamit ang isang modelo. May dagdag na isang tawag, naka-cache para sa session."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Putulin ang pinakaluma",
+          "description": "Tinatanggal ang pinakalumang mga turn hanggang kumasya ang request sa target."
         }
       }
     },
@@ -2095,9 +2130,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2105,16 +2137,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2148,18 +2177,31 @@
         "edit": "I-edit",
         "remove": "Alisin",
         "sync": "I-sync ang mga modelo mula sa katalogo",
-        "syncOff": "Naka-off ang pagsi-sync ng katalogo para sa koneksyon na ito. Paganahin ito sa mga setting ng koneksyon."
+        "syncOff": "Naka-off ang pagsi-sync ng katalogo para sa koneksyon na ito. Paganahin ito sa mga setting ng koneksyon.",
+        "disable": "Huwag paganahin ang koneksyon",
+        "enable": "Paganahin ang koneksyon",
+        "disableHint": "Pinapatay ang koneksyon ng provider na ito: lahat ng mga modelo nito ay hindi na ginagamit sa routing at execution. Wala'ng binubura; maaari mo itong paganahin ulit.",
+        "enableHint": "Pinapagana muli ang koneksyon na ito: ang mga pinaganahang modelo nito ay bumabalik sa routing."
       },
       "counts": {
         "new": "{{count}} new",
         "new_other": "{{count}} new",
         "unavailable": "{{count}} unavailable",
-        "unavailable_other": "{{count}} unavailable"
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "Naka-enable: {{count}}",
+        "enabled_other": "Naka-enable: {{count}}",
+        "newToEnable": "Bago na ie-enable: {{count}}",
+        "newToEnable_other": "Bago na ie-enable: {{count}}"
       },
       "sync": {
         "done": "Na-sync ang {{label}}: {{added}} nadagdag, {{unavailable}} hindi magagamit, {{restored}} naibalik, {{skipped}} nilaktawan.",
         "catalogUnavailable": "{{label}}: hindi ngayon available ang katalogo, walang nagbago.",
         "failed": "Nabigong mag-sync ang katalogo"
+      },
+      "disableConfirm": "Huwag paganahin ang koneksyon \"{{label}}\"? Lahat ng mga modelo nito ay ititigil sa paggamit ng mga routers at gateway hanggang sa muli mo itong paganahin. Ang mga modelo, kredensyal, at mga setting ay nananatili. Ang mga routers na walang ibang kandidato ay sasagot ng error.",
+      "columns": {
+        "modelsHint": "Kabuuang model, ilan ang naka-enable at ilang bago ang naghihintay ma-enable.",
+        "usageHint": "Mga request na natanggap ng mga model ng koneksyong ito mula simula ng kasalukuyang buwan."
       }
     },
     "form": {
@@ -2408,12 +2450,6 @@
         "modelPreset": "Preset ng Modelo",
         "customModelOption": "— custom na pangalan ng model —",
         "customModelPlaceholder": "hal. my-fine-tuned-model",
-        "upstreamLoading": "Niloload ang mga modelo ng koneksyong ito…",
-        "upstreamSelectPlaceholder": "Pumili ng modelo ng koneksyon",
-        "upstreamRegistered": "naka-rehistro na",
-        "upstreamEmpty": "Walang nakalistang modelo ang upstream: i-type ang pangalan ng modelo.",
-        "upstreamError": "Hindi mailista ang mga modelo ng koneksyon na ito: {{message}}",
-        "upstreamRetry": "Subukang muli",
         "upstreamPriceNote": "Ang mga modelong walang inilathalang presyo (tulad ng mga alias) ay maaaring irehistro gamit ang presyong 0: hindi naitala ang kanilang gastos."
       },
       "connection": {
@@ -2559,7 +2595,9 @@
         "allProviders": "Lahat ng provider",
         "allConnections": "Lahat ng koneksyon",
         "searchPlaceholder": "I-filter ang mga model…",
-        "allStatuses": "Lahat ng status"
+        "allStatuses": "Lahat ng status",
+        "allCapabilities": "Lahat ng kakayahan",
+        "undeclaredCapabilities": "Mga kakayahang hindi idineklara"
       },
       "discover": "Tuklasin",
       "addModel": "Magdagdag ng Model",
@@ -2571,13 +2609,13 @@
       "columns": {
         "id": "ID",
         "provider": "Provider",
-        "endpoint": "Endpoint",
         "input": "Input $/1M",
         "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Sukat ng Konteksto",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Endpoint"
       },
       "actions": {
         "test": "Test",
@@ -2587,11 +2625,11 @@
         "verify": "Patakbuhin ang pagsuri ng pagsunod"
       },
       "pagination": {
+        "total": "({{count}} modelo)",
+        "total_other": "({{count}} na model)",
         "previous": "← Nauna",
         "next": "Susunod →",
-        "pageOf": "Pahina {{page}} ng {{totalPages}}",
-        "total": "({{count}} modelo)",
-        "total_other": "({{count}} na model)"
+        "pageOf": "Pahina {{page}} ng {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Walang nakakonfigureng model.",
@@ -2648,11 +2686,13 @@
         "unavailable": "Unavailable",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "hindi available sa provider"
         },
-        "usedBy": "Ginagamit ng: {{routers}}",
         "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it."
+        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "usedBy": "Ginagamit ng: {{routers}}",
+        "byTest": "natukoy ng test"
       },
       "state": {
         "enable": "Enable",
@@ -2679,6 +2719,72 @@
         "failedCases": "Failed: {{cases}}",
         "notRun": "Hindi pa nasusuri: patakbuhin ang pagsuri ng pagsunod para patunayan ang kakayahan ng modelong ito.",
         "error": "Nabigo ang pagsuri ng pagsunod: {{error}}"
+      }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Desisyon",
+        "unknown": "Hindi naka-kategorya",
+        "realtime": "Realtime",
+        "audio": "Audio",
+        "speech": "Pagsasalita (TTS)",
+        "transcription": "Transkripsyon",
+        "image": "Larawan",
+        "video": "Video",
+        "moderation": "Moderasyon",
+        "responses_only": "Responses API lamang"
+      },
+      "unusable": "Hindi magagamit ng mga router: {{kind}}",
+      "columns": {
+        "kind": "Uri",
+        "lastTest": "Huling pagsubok",
+        "actions": "Mga aksyon"
+      },
+      "filters": {
+        "allKinds": "Lahat ng uri"
+      },
+      "test": {
+        "ok": "Gumagana ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "Hindi inaalok ng provider",
+          "not_chat_model": "Hindi Chat model: gumagana lang ito sa pamamagitan ng ibang API",
+          "requires_audio": "Kailangan ng audio input o output",
+          "unsupported_parameter": "Ang isang parameter ng request ay hindi tinatanggap ng modelong ito",
+          "auth_failed": "Tinanggihan ng provider ang key",
+          "rate_limited": "Naabot ang rate limit: subukang muli mamaya",
+          "unreachable": "Hindi maaabot ang provider",
+          "not_testable": "Hindi masusubukan ({{kind}})",
+          "upstream_error": "Nagbalik ng error ang provider"
+        }
+      },
+      "bulk": {
+        "test": "Subukan",
+        "testDone": "Natapos ang pagsubok: {{ok}} gumagana, {{failed}} nabigo, {{skipped}} hindi masusubukan.",
+        "verify": "Suriin ang pagsunod",
+        "verifyConfirm": "Magpapadala ang pagsusuri ng pagsunod ng ilang request sa bawat isa sa {{count}} Chat models at gagamit ng tokens. Magpapatuloy?",
+        "verifyDone": "Tapos na ang pagsusuri ng pagsunod: {{ok}} matagumpay, {{failed}} nabigo.",
+        "verifyNone": "Ang pagsusuri ng pagsunod ay tumatakbo lamang sa Chat models: walang napili.",
+        "removeConfirm": "Alisin ang {{count}} napiling model? Mawawala ang mga ito sa mga router na gumagamit sa kanila.",
+        "testMarked": "Na-disable ng test: {{count}}.",
+        "testEndpoint": "Lahat ng model ng {{connection}} ay sumasagot ng 404: suriin ang endpoint ng koneksyon."
+      },
+      "remove": {
+        "inUseOne": "Ginagamit dito ang model na \"{{id}}\". Alisin din ito rito at burahin?",
+        "inUseMany": "Mga napiling model: {{total}}; ginagamit dito: {{count}}. Alisin din ang mga ito rito at burahin ang lahat ng napiling model?",
+        "cascadeConfirm": "Alisin sa lahat at burahin",
+        "cascadeHint": "Bawat pangalan ay bubukas sa bagong tab. Sa pagkumpirma, aalisin ang mga model sa mga router, profile at eksperimentong ito at buburahin sa iisang operasyon: kapag pumalya ang isang hakbang, walang magbabago.",
+        "done": "Mga model na inalis: {{count}}.",
+        "doneCascade": "Mga model na inalis: {{count}}; mga paggamit na inalis: {{uses}}.",
+        "failed": "Hindi naalis: walang binago.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orchestrator",
+          "passthrough": "Passthrough router",
+          "profile": "Profile",
+          "experiment": "Eksperimento"
+        }
       }
     }
   },
@@ -2853,6 +2959,17 @@
     "connectCard": {
       "title": "Ikonekta ang isang client",
       "desc": "Ituro ang Claude Code, Codex, Cursor at {{count}} pa sa gateway na ito."
+    },
+    "empty": {
+      "title": "Hindi pa naiproseso ng Routerly ang anumang kahilingan",
+      "desc": "Dito makikita mo ang gastos, mga token, pagtitipid, pagiging maaasahan, at ang pinaka-ginagamit na mga modelo, sa sandaling magpadala ng kahilingan ang isang kliyente sa isang router.",
+      "noProvider": "Una, magdagdag ng provider.",
+      "noModels": "Una, idagdag ang mga modelong nais mong padalhan.",
+      "noRouter": "Una, gumawa ng router.",
+      "ready": "Magpadala ng test na kahilingan para mapunan ang pahinang ito.",
+      "addProvider": "Magdagdag ng provider",
+      "addModels": "Magdagdag ng mga modelo",
+      "createRouter": "Gumawa ng router"
     }
   },
   "login": {
@@ -3249,10 +3366,6 @@
       "guardrailTokensTitle": "Guardrail judge tokens",
       "stop": "Ihinto",
       "inputPlaceholder": "Ipadala ang parehong mensahe sa dalawang model..."
-    },
-    "router": {
-      "label": "Router",
-      "pasteToken": "Mag-paste ng token"
     }
   },
   "help": {
@@ -3351,7 +3464,11 @@
     "ssoBadge": "SSO",
     "ssoBadgeHint": "Ginawa ng single sign-on: hindi ito makakapag-sign in gamit ang password.",
     "suspendedBadge": "Naka-suspend",
-    "suspendedHint": "Hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Hindi nito magagamit ang Routerly hanggang sa mag-sign in itong muli gamit ang naka-map na grupo."
+    "suspendedHint": "Hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Hindi nito magagamit ang Routerly hanggang sa mag-sign in itong muli gamit ang naka-map na grupo.",
+    "actions": {
+      "edit": "I-edit",
+      "delete": "Alisin"
+    }
   },
   "userEdit": {
     "title": "I-edit ang User",
@@ -3433,8 +3550,16 @@
       "title": "Mga Profile",
       "subtitle": "Maaaring gamitin ulit ang mga konfigurasyon ng routing, optimizer at seguridad",
       "noPermission": "Walang ka permiso upang tingnan ang mga profile.",
-      "newProfile": "Bagong Profile ng {{kind}}",
-      "empty": "Walang profile ng {{kind}} pa.",
+      "newProfile": {
+        "routing": "Lumikha ng bagong Routing profile",
+        "optimizer": "Lumikha ng bagong Optimizer profile",
+        "security": "Lumikha ng bagong Seguridad profile"
+      },
+      "empty": {
+        "routing": "Wala pang Routing profile.",
+        "optimizer": "Wala pang Optimizer profile.",
+        "security": "Wala pang Seguridad profile."
+      },
       "builtin": "Built-in",
       "custom": "Custom",
       "view": "Tingnan",
@@ -3456,14 +3581,39 @@
       "errors": {
         "loadFailed": "Nabigong i-load ang mga profile",
         "deleteFailed": "Nabigong burahin ang profile"
+      },
+      "summary": {
+        "routing": "Aktibong patakaran: {{n}} · {{selector}}",
+        "optimizer": "Aktibong hakbang: {{n}}",
+        "security": "Mga pananggalang: {{rules}} · Mga patakaran sa PII: {{pii}}",
+        "injection": "Pagtukoy ng injection: naka-on"
       }
+    },
+    "builtinLabels": {
+      "auto": "Awtomatiko",
+      "cheap": "Mura",
+      "fast": "Mabilis",
+      "coding": "Pagkodigo",
+      "optimizer-safe": "Ligtas",
+      "optimizer-balanced": "Balanseng",
+      "optimizer-aggressive": "Agresibo",
+      "balanced": "Balanseng",
+      "offline": "Hindi-konektado",
+      "security-injection": "Injection shield",
+      "security-pii": "PII redaction",
+      "security-pii-reversible": "PII masking (mababawi)",
+      "security-complete": "Kumpletong proteksyon"
     },
     "form": {
       "backToProfiles": "Bumalik sa Mga Profile",
-      "newProfileTitle": "Bagong Profile ng {{kind}}",
+      "newProfileTitle": {
+        "routing": "Bagong Routing profile",
+        "optimizer": "Bagong Optimizer profile",
+        "security": "Bagong Seguridad profile"
+      },
       "editProfileTitle": "I-edit ang {{label}}",
       "builtinHint": "Hindi maaaring i-edit ang mga built-in na profile. I-clone ang isa upang i-customize ito.",
-      "assignHint": "Maaaring itakda ang {{article}} {{kind}} profile sa kahit ilang router.",
+      "assignHint": "Maaaring italaga ang profile na ito sa kahit ilang Router.",
       "noPermission": "Walang ka permiso upang tingnan ang mga profile.",
       "label": "Label",
       "optimizers": "Mga Optimizer",
@@ -3513,6 +3663,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Hinaharang ang mga pagtatangkang prompt injection sa mga papasok na request. Hindi binabago ang nilalaman ng mga request o response.",
+      "security-pii": "Pinapalitan ng placeholder ang mga email, numero ng telepono, numero ng card, SSN at IBAN sa mga request at response.",
+      "security-pii-reversible": "Minamask ang personal na data sa mga request at ibinabalik ito sa sagot na ibinalik sa client.",
+      "security-complete": "Pagharang sa prompt injection at redaction ng personal na data sa mga request at response."
     }
   },
   "connectClient": {
@@ -3588,24 +3744,33 @@
       "modelDescription": "hahayaan ang Routerly na pumili. Kahit anong model id mula sa",
       "modelsLink": "Mga Model",
       "worksToo": "page ay gumagana din."
+    },
+    "examples": {
+      "title": "Mga halimbawa ng code",
+      "description": "Handang i-paste na code para sa iyong wika. Napunan na ang Endpoint at model; palitan ang token ng isa mula sa iyong Router.",
+      "router": "Router",
+      "noRouter": "Walang napiling Router",
+      "language": "Wika",
+      "variant": "Uri ng tawag",
+      "variants": {
+        "simple": "Simpleng tawag",
+        "streaming": "Streaming",
+        "tools": "Tools"
+      },
+      "tokenLink": "Gumawa o tingnan ang mga token ng {{name}}",
+      "routersLink": "Pumili ng Router para gumawa ng token nito"
     }
   },
   "callConfig": {
     "title": "Kahulugan ng tawag",
-    "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago.",
     "fromProfileHint": "Ipinapakita ang konfigurasyon ng itinalagang routing profile. I-edit ito sa pahina ng profile.",
     "enable": "Paganahin ang Kahulugan ng tawag",
     "disabled": "Hindi naka-on ang Kahulugan ng tawag. Ipinapasa ang mga request gamit ang mga parameter na ipinadala ng kliyente.",
     "fromProfile": "Mula sa profile",
-    "tierColumn": "Antas ng kumplikado",
-    "unset": "Hindi nakatakda",
-    "clientPolicy": "Palitan ang halaga ng kliyente para sa",
-    "keep": "Panatilihin ang halaga ng kliyente",
-    "override": "Palitan gamit ang halaga ng Router",
     "mediumFromTokens": "Katamtaman mula sa (input tokens)",
     "highFromTokens": "Mataas mula sa (input tokens)",
-    "thresholdsHint": "Ang tinatayang input tokens na mas mababa sa Katamtaman na threshold ay mababang kumplikado; mula sa Mataas na threshold ay mataas. Iwanang blangko para sa mga default (2000 at 16000).",
-    "hardCapWarning": "Ang Pinakamataas na output tokens ay isang mahigpit na limitasyon: ang mga tugon na mas mahaba kaysa sa limit ay puputulin (finish_reason length / stop_reason max_tokens). Sa Anthropic pinipigilan din nito ang thinking.",
+    "thresholdsHint": "Mas mababa sa Katamtaman: mababa. Mula sa Mataas: mataas. Sa output tokens, ang mas mataas na antas ang masusunod. Walang laman = default (2000 at 16000).",
+    "hardCapWarning": "Mahigpit na limitasyon: pinuputol ang mas mahahabang sagot.",
     "invalidMax": "Ang Pinakamataas na output tokens ay dapat isang buong bilang sa pagitan ng {{min}} at {{max}}.",
     "invalidThresholds": "Ang threshold ng Katamtaman ay dapat mas mababa kaysa sa threshold ng Mataas.",
     "tier": {
@@ -3657,30 +3822,32 @@
       "valuesCombined": "Pinagsama mula sa mga patakaran",
       "warning": {
         "low_tier_high_effort": "Antas Mababa na may Pagsisikap Mataas: ipinapatupad, hindi hinaharang. Suriin ang mga panukala sa advanced mode o ang mga kolum ng antas."
+      },
+      "attemptStatus": {
+        "ok": "sumagot",
+        "failed": "nabigo",
+        "timeout": "masyadong mabagal",
+        "skipped": "nilaktawan"
+      },
+      "attempts": "Mga modelong sinubukan",
+      "inactive": {
+        "no_policy": "Naka-on ang kahulugan ng tawag pero walang naka-enable na patakaran: hindi binago ang request."
       }
     },
     "editProfile": "I-edit ang profile",
-    "clientPolicyHint": "Patay: ang halagang ipinapadala na ng kliyente ay pinananatili. Bukas: pinalitan ito ng halaga ng Router.",
     "error": {
       "invalid_max_output_tokens": "Ang Pinakamataas na output tokens ay dapat isang buong bilang sa pagitan ng {{min}} at {{max}}.",
       "invalid_thresholds": "Ang threshold ng Katamtaman ay dapat mas mababa kaysa sa threshold ng Mataas.",
       "duplicate_policy": "Ang bawat patakaran ay maaaring lumitaw lamang nang isang beses.",
       "policy_model_required": "Pumili ng modelo para sa bawat pinagana na patakarang batay sa modelo.",
       "invalid_policy_timeout": "Ang oras ng paghihintay ay dapat nasa pagitan ng 500 at 60000 ms.",
-      "invalid_policy_mode": "Ang advanced mode ay magagamit lamang para sa mga patakarang batay sa modelo."
+      "invalid_policy_mode": "Ang advanced mode ay magagamit lamang para sa mga patakarang batay sa modelo.",
+      "invalid_policy_fallback": "Dapat magkakaiba ang mga reserbang modelo sa isa't isa at sa pangunahing modelo."
     },
     "intro": {
-      "what": "Ang Kahulugan ng tawag ang nagpapasya PAANO tatawagin ang napiling modelo: Pagsisikap, Pinakamataas na output tokens at Dami ng salita, ayon sa tinatayang laki ng bawat request.",
-      "notPolicy": "Hindi ito isang patakaran sa Routing (pinipili ng mga patakaran kung ALIN na modelo ang sasagot) at hindi ito awtomatiko: wala itong ginagawa hanggang hindi mo ito pinapagana at hindi ka naglalagay ng kahit isang setting sa ibaba. Hindi ito naka-on bilang default.",
-      "when": "Gamitin ito upang panatilihing mura at mabilis ang maiikling kahilingan, at upang bigyan ng mas maraming puwang ang mahahaba o gumagamit ng mga tool na kahilingan."
+      "what": "Tinutukoy KUNG PAANO tinatawag ang napiling modelo: pagsisikap, pinakamataas na output tokens at dami ng salita, ayon sa request."
     },
-    "howTier": "Ang bawat kahilingan ay inilalagay sa isang antas batay sa tinatayang input tokens nito: Mababa kung mas mababa sa {{mediumFromTokens}}, Katamtaman mula sa {{mediumFromTokens}} (o anumang kahilingan na may mga tool), Mataas mula sa {{highFromTokens}}. Ang mga setting ng antas na iyon ang inilalapat sa tawag.",
-    "tierRange": {
-      "low": "Baba sa {{mediumFromTokens}} tokens, walang mga tool",
-      "medium": "Mula sa {{mediumFromTokens}} tokens, o may mga tool",
-      "high": "Mula sa {{highFromTokens}} tokens"
-    },
-    "clientPolicyExample": "Halimbawa: nagpapadala ang kliyente ng pinakamataas na tokens na 1000 at sinasabi ng antas na 512. Patay: ipinapadala ang 1000 (panalo ang kliyente). Bukas: ipinapadala ang 512 (panalo ang Router).",
+    "tierRange": {},
     "preview": {
       "title": "Paunang tingin",
       "tokens": "Mga input tokens ng halimbawang kahilingan",
@@ -3694,45 +3861,65 @@
       "outputTokensUnit": "hiniling na output tokens"
     },
     "warning": {
-      "low_tier_high_effort": "Ang antas Mababa ay humihiling ng Pagsisikap Mataas, na kabaligtaran ng layunin ng Mababa. Suriin kung ito ay intensyonal.",
-      "tier_inverted": "{{setting}}: ang {{lower}} ay nakatakda nang mas mataas kaysa sa {{higher}}. Ang mas maliit na kahilingan ay nakakakuha ng higit kaysa sa mas malalaki. Tiyaking ito ay sinasadya.",
-      "values_nothing_to_propose": "{{policy}} ay nasa advanced mode, ngunit walang kolum ng antas na may halaga: walang maipapanukala, kaya pinipili lamang nito ang antas.",
-      "values_single_cap": "{{policy}} ay nasa advanced mode, ngunit isang antas lamang ang nagtatalaga ng Pinakamataas na output tokens ({{value}}): hindi ito mababago ng modelo."
+      "values_nothing_to_propose": "{{policy}} ay nasa advanced mode ngunit walang naka-apply na setting: wala itong maipapanukala at pumipili lang ng antas.",
+      "values_single_cap": "{{policy}} ay nasa advanced mode, pero ang limit ng output ay pareho ang simula at wakas ({{value}}): hindi ito mababago ng modelo.",
+      "no_policy_enabled": "Walang naka-enable na patakaran: hindi binabago ang request."
     },
     "evidence": "Para makita na gumagana ito, buksan ang mga tawag sa Paggamit: ipinapakita ng detalye ng tawag ang antas, ang pinagmulang (Router o profile) at ang mga setting na inilapat o nilaktawan, at ang trace entry \"router:call-config\" ay nagpapakita kung paano napagpasya ang antas.",
     "evidenceLink": "Buksan ang mga tawag ng Router na ito sa Paggamit",
     "policies": {
       "title": "Mga patakaran na nagpasiya ng antas ng kumplikado",
-      "intro": "Katulad ng mga patakaran sa Routing, bumubuo ang mga ito ng isang nakaayos na listahan: ang una ang may pinakamatimbang, ang huli ang pinakababa. Lahat ng pinagana ay tumatakbo nang sabay-sabay, at ang kanilang mga sagot ay pinagsasama gamit ang parehong pamamaraang pag-score na may bigat na ginagamit ng Routing.",
+      "intro": "Ang una ang pinakamabigat. Ang mga naka-enable na patakaran ay sabay na tumatakbo.",
       "type": {
         "tokens": "Mga input token",
-        "llm": "Maliit na modelo ng chat",
+        "llm": "Pagsusuri ng AI",
         "decision": "Modelo ng desisyon"
       },
       "hint": {
-        "tokens": "Mekanikal: binibilang ang tinatayang input tokens laban sa dalawang threshold sa ibaba. Agad, libre, at palaging ang ligtas na base.",
-        "llm": "Isang maliit at mabilis na chat na modelo ang bumabasa ng kahilingan at nire-rekomenda ang kumplikado. Nagkakahalaga ito ng isang karagdagang tawag (makikita sa Paggamit at sa trace). Ang maikling tanong ay maaari pa ring mangailangan ng maraming pangangatwiran: nakikita iyon ng patakarang ito.",
-        "decision": "Ang modelo ng desisyon (hindi chat na modelo) ay nag-uuri ng kahilingan. Mas mura at mas mabilis kaysa sa chat na modelo."
+        "tokens": "Inihahambing ang input tokens sa mga threshold. Libre at laging available.",
+        "llm": "Tinatantya ng AI model ang pagiging kumplikado: isang dagdag na tawag bawat request.",
+        "decision": "Inuuri ng modelo ng desisyon ang request: mas mabilis at mas mura."
       },
-      "model": "Modelo",
-      "modelPlaceholder": "Pumili ng modelo",
       "timeout": "Maghintay nang hindi hihigit (ms)",
-      "moveUp": "Itaas ang {{name}}",
-      "moveDown": "Ilipat pababa ang {{name}}",
-      "combine": "Ang patakarang nabigo o tumugon nang masyadong huli ay hindi isinasaalang-alang: hindi pinalalagay na nabigo ang kahilingan, at kung walang magagamit na sagot ang antas batay sa input-token ang ginagamit.",
       "mode": "Advanced mode: ipinapanukala ng modelo ang mga halaga",
       "modeHint": {
-        "tier": "Patay: pinipili ng modelo ang antas, at ang mga halaga ay yaong nasa mga kolum ng antas sa ibaba.",
+        "tier": "Hindi aktibo: pinipili lamang ng modelo ang antas, at ang mga setting na ilalapat ay yaong naka-on sa ibaba.",
         "values": "Bukas: ipinapanukala rin ng modelo ang Pagsisikap, Pinakamataas na output tokens at Dami ng salita, sa loob ng hanay ng mga halagang inilagay mo sa mga kolum ng antas. Pinagsasama ang mga panukala sa iba pang mga patakaran ayon sa posisyon, tulad ng antas."
       },
-      "modeRange": "Pinakamataas na output tokens na nasa pagitan ng {{min}} at {{max}}."
+      "modeRange": "Pinakamataas na output tokens na nasa pagitan ng {{min}} at {{max}}.",
+      "models": "Mga modelo (pangunahing at mga reserba)",
+      "timeoutHint": "Kabuuang oras na maaaring hintayin ng patakarang ito. Hahatiin ito sa pagitan ng pangunahing modelo at mga reserba.",
+      "model": "Modelo",
+      "reserves": "Mga reserbang modelo"
     },
     "mediumFromOutputTokens": "Katamtaman mula sa (hiniling na output tokens)",
     "highFromOutputTokens": "Mataas mula sa (hiniling na output tokens)",
     "outputThresholdUnused": "Hindi ginagamit",
     "outputThresholdsHint": "Opsyonal. Binibilang nito ang output tokens na hinihiling ng kliyente (max tokens): ang mas mataas na antas sa pagitan ng input at output ang pipiliin. Iwanang blangko para bilangin lamang ang input tokens.",
-    "howTierOutput": "Binibilang din ang output tokens na hinihiling ng kliyente ({{rules}} output tokens). Ang mas mataas sa dalawang antas ang ginagamit.",
-    "valuesCombined": "Mga halagang pinagsama mula sa mga patakaran"
+    "valuesCombined": "Mga halagang pinagsama mula sa mga patakaran",
+    "hint": "Hayaan ang router ang magtakda ng pagsisikap, max output tokens at pagiging masalimuot para sa bawat request, batay sa tinatayang pagiging kumplikado nito. Naka-off bilang default: kapag naka-off, ang upstream call ay hindi binabago.",
+    "apply": {
+      "title": "Ano ang ilalapat",
+      "intro": "Piliin kung ano ang itatakda ng router sa bawat tawag; hindi ginagalaw ang iba.",
+      "setting": "Ilapat ang {{setting}}",
+      "override": "Palitan ang halagang ipinadala ng kliyente",
+      "hint": {
+        "effort": "Ang mababa, katamtaman, o mataas na pagsisikap ay sumusunod sa antas na pinili ng mga patakaran.",
+        "maxOutputTokens": "Ang limit ay nagbabago mula sa pinakamababa hanggang sa pinakamataas na halaga sa ibaba habang tumataas ang antas.",
+        "verbosity": "Maikli, normal, o detalyadong mga sagot ayon sa antas na pinili ng mga patakaran."
+      },
+      "cap": {
+        "min": "Mula (tokens)",
+        "max": "Hanggang (tokens)"
+      },
+      "custom": "Ang konfigurasyong ito ay gumagamit ng mga halagang itinakda para sa bawat antas bago ang bersyong ito: {{list}}. Ang pag-save mula sa dashboard ay gagawing awtomatiko ang mga ito.",
+      "makeAuto": "Gawing awtomatiko"
+    },
+    "advanced": {
+      "thresholds": "Mga threshold ng token",
+      "output": "Limitasyon ng output token",
+      "client": "Mga value na naipadala na ng client"
+    }
   },
   "privacy": {
     "title": "Pribado",
@@ -3830,7 +4017,8 @@
         "candidate": "Kandidato",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantikong layunin"
+        "semantic-intent": "Semantikong layunin",
+        "call-config": "Konfigurasyon ng tawag"
       },
       "passthrough": "Ang Passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -3982,7 +4170,18 @@
       "edit": "I-edit",
       "delete": "Tanggalin",
       "deleteConfirm": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito.",
-      "deleteConfirmChildren": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito, at ang mga anak nitong pangkat ay mapapasa sa magulang."
+      "deleteConfirmChildren": "Tanggalin ang pangkat sa paggastos na \"{{name}}\"? Ang mga Router nito ay hindi na malilimitahan nito, at ang mga anak nitong pangkat ay mapapasa sa magulang.",
+      "intro": {
+        "title": "Para saan ang mga grupo ng paggastos",
+        "body": "Ang isang grupo ng paggastos ay pinagsasama ang mga router ng isang koponan, proyekto, o API key sa ilalim ng iisang limitasyon. Ang kanilang paggastos ay binibilang nang sabay-sabay at, kapag naabot na ang limitasyon ng grupo, ang bawat router ng grupo (at ng mga anak nitong grupo) ay hindi papayagan hanggang sa mag-reset ang window.",
+        "steps": {
+          "create": "Gumawa ng grupo at bigyan ito ng pangalan; ilagay ito sa ilalim ng isang magulang na grupo upang magsilbing modelo ng organisasyon > koponan.",
+          "assign": "Itakda ang mga router kung saan ang kanilang mga kahilingan ay dapat bilangin para sa grupo.",
+          "limit": "Magtakda ng isa o higit pang mga limitasyon (gastos, kahilingan o tokens) sa loob ng isang panahon o isang rolling window.",
+          "watch": "Subaybayan ang paggastos dito at buksan ang <usageLink>Paggamit</usageLink> upang makita ang mga kahilingan; ang bakas ng tinanggihang kahilingan ay tinutukoy ang grupong humarang."
+        }
+      },
+      "emptyAction": "Gumawa ng unang grupo"
     },
     "form": {
       "newTitle": "Bagong pangkat sa paggastos",
@@ -4008,5 +4207,12 @@
       "saveFailed": "Nabigong i-save ang pangkat sa paggastos",
       "deleteFailed": "Nabigong tanggalin ang pangkat sa paggastos"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "Mga na-verify na modelo lang ang nakalista sa catalog: may sumagot na totoong tawag, nakumpirma ang uri ng modelo at nasuri ang mga presyo sa opisyal na listahan ng presyo ng provider. Huling na-verify: {{date}}.",
+    "noVerified": "Wala pang na-verify na modelo ang catalog para sa {{provider}}, kaya wala itong iminumungkahi. Magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
+    "propose": "Magmungkahi ng modelo",
+    "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
   }
 }

@@ -2,14 +2,18 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
-import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
+import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
+import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
-import { connectionNotFound, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
+import { connectionNotFound, describeTest, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
+
+/** What a model is for (chat, embedding, realtime...): same rule as the dashboard, from the upstream id and the capabilities. */
+const kindOfModel = (m: { id: string; upstreamModelId?: string; capabilities?: ModelCapabilities }): string =>
+  modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
 
 const MODEL_STATUS_FILTERS = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'] as const;
 type ModelStatusFilter = typeof MODEL_STATUS_FILTERS[number];
@@ -286,6 +290,7 @@ Examples:
               ...(f.source !== undefined ? { source: f.source } : {}),
               ...(f.unavailable !== undefined ? { unavailable: f.unavailable } : {}),
               status: modelStatus(f),
+              kind: kindOfModel(f),
             };
           }), null, 2));
           return;
@@ -298,7 +303,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['ID', 'Provider', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Provider', 'Type', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
         });
         for (const m of models) {
           const overridden = m.fieldOverrides ? Object.values(m.fieldOverrides).some(Boolean) : false;
@@ -308,7 +313,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, m.endpoint, fmtUsd(listedPrice(m, m.cost?.inputPerMillion)), fmtUsd(listedPrice(m, m.cost?.outputPerMillion)), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, fmtUsd(listedPrice(m, m.cost?.inputPerMillion)), fmtUsd(listedPrice(m, m.cost?.outputPerMillion)), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -477,33 +482,61 @@ Examples:
       }
     });
 
-  cmd.command('test <id>')
-    .description('Probe a model with a minimal request and report whether it answers')
-    .option('--json', 'Output raw JSON')
+  cmd.command('test [ids...]')
+    .description('Probe models with a minimal request and report whether they answer, with a readable reason when not')
+    .option('--connection <idOrLabel>', 'Test every model of this connection that a router can use')
+    .option('--json', 'Output raw JSON ({ results })')
     .addHelpText('after', `
-Chat models get a one-token ping, embedding models an embeddings call, decision models one yes/no question.
-Calls are billed by the provider. Exit code 1 when the probe fails.
+Chat models get a short ping, embedding models an embeddings call, decision models one yes/no question.
+Audio, realtime, image and responses-only models have no test the gateway can run: they are reported as "not testable"
+with their kind, which is not a failure. Calls are billed by the provider. Exit code 1 when a probe fails.
+A test that proves a model unusable (the provider answers 404 naming the model, or says it is no chat model / needs audio)
+disables it and marks it unavailable, for users with model:write; a later successful test on its id restores it.
+If every tested model of a connection answers 404 nothing is disabled: the connection's endpoint is probably wrong.
 
 Examples:
   routerly model test typesafe/jev-latest
-  routerly model test gpt-4o --json
+  routerly model test openai/gpt-4o openai/gpt-4o-mini --json
+  routerly model test --connection openai
 `)
-    .action(async (id: string, opts: { json?: boolean }) => {
+    .action(async (ids: string[], opts: { connection?: string; json?: boolean }) => {
       try {
-        const r = await api<{ ok: boolean; latencyMs: number; error?: string }>('POST', `/api/models/${encodeURIComponent(id)}/test`);
-        if (opts.json) console.log(JSON.stringify(r, null, 2));
-        else if (r.ok) console.log(chalk.green(`${id}: ok (${r.latencyMs} ms)`));
-        else console.log(chalk.red(`${id}: failed after ${r.latencyMs} ms — ${r.error ?? 'unknown error'}`));
-        if (!r.ok) process.exitCode = 1;
+        let target = [...ids];
+        if (opts.connection) {
+          const conn = await resolveConnection(opts.connection);
+          const instances = await api<ModelInstance[]>('GET', '/api/instances');
+          target.push(...instances.filter(i => i.connectionId === conn.id && !i.unavailable).map(i => i.id));
+          target = [...new Set(target)];
+        }
+        if (target.length === 0) throw new Error(opts.connection ? 'No model of this connection can be tested.' : 'Give model ids or --connection');
+        const results: (ModelTestResult & { id: string })[] = [];
+        const marked: string[] = [], endpointSuspect: string[] = [];
+        for (let i = 0; i < target.length; i += 200) {
+          const res = await api<{ results: (ModelTestResult & { id: string })[]; marked?: string[]; endpointSuspect?: string[] }>('POST', '/api/models/test', { ids: target.slice(i, i + 200) });
+          results.push(...res.results); marked.push(...(res.marked ?? [])); endpointSuspect.push(...(res.endpointSuspect ?? []));
+        }
+        if (opts.json) console.log(JSON.stringify({ results, marked, endpointSuspect }, null, 2));
+        else for (const r of results) console.log((r.ok ? chalk.green : r.code === 'not_testable' ? chalk.gray : chalk.red)(describeTest(r.id, r)));
+        if (!opts.json && results.length > 1) {
+          const ok = results.filter(r => r.ok).length;
+          const skipped = results.filter(r => r.code === 'not_testable').length;
+          console.log(chalk.gray(`\n${ok} ok, ${results.length - ok - skipped} failed, ${skipped} not testable.`));
+        }
+        if (!opts.json) {
+          if (marked.length) console.log(chalk.yellow(`Disabled by the test (unavailable): ${marked.join(', ')}`));
+          for (const c of endpointSuspect) console.log(chalk.yellow(`Every model of "${c}" answers 404: check the connection's endpoint. Nothing was disabled.`));
+        }
+        if (results.some(r => !r.ok && r.code !== 'not_testable')) process.exitCode = 1;
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        else console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
     });
 
   // ── model add ──
   cmd.command('add')
-    .description('Register a new LLM model (custom endpoint: list its models with `routerly connections models <connection>`)')
+    .description('Register a new LLM model (custom endpoint: give the upstream model id yourself)')
     .addHelpText('after', `
 Examples:
   # OpenAI with automatic pricing preset
@@ -514,6 +547,9 @@ Examples:
 
   # Ollama local model (no API key, no cost)
   routerly model add --id llama3 --provider ollama --input-price 0 --output-price 0
+
+  # OmniRoute alias (the id is typed by hand: nothing is read from the provider)
+  routerly model add --id omniroute/auto/best-coding --provider omniroute --connection omniroute --input-price 0 --output-price 0
 
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
   routerly model add --id jev-latest --provider typesafe --api-key <key>
@@ -594,6 +630,7 @@ Examples:
         gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/',
         ollama: 'http://localhost:11434/v1',
         typesafe: 'https://api.typesafe.ai/v1',
+        omniroute: 'http://localhost:20128/v1',
         'azure-openai': '',
         bedrock: '',
         vertex: '',
@@ -699,20 +736,38 @@ Examples:
     });
 
   // ── model remove ──
-  cmd.command('remove <id>')
-    .description('Remove a registered model')
+  cmd.command('remove <ids...>')
+    .description('Remove registered models (all or none)')
+    .option('--cascade', 'Also remove the models from the routers, profiles and experiments that use them')
     .addHelpText('after', `
+A model in use is not removed: the command lists where it is used.
+With --cascade it is removed from there first, then deleted, in one operation.
+
 Examples:
   routerly model remove gpt-4o
-  routerly model remove my-custom-model
+  routerly model remove openai/gpt-4o openai/gpt-4o-mini
+  routerly model remove openai/gpt-5-mini --cascade
 `)
-    .action(async (id: string) => {
+    .action(async (ids: string[], opts: { cascade?: boolean }) => {
+      const cascade = opts.cascade === true;
       try {
-        await api<void>('DELETE', `/api/models/${encodeURIComponent(id)}`);
-        console.log(chalk.green(`✓ Model "${id}" removed.`));
+        let detached: ModelUsage[] = [];
+        if (ids.length === 1) {
+          await api<void>('DELETE', `/api/models/${encodeURIComponent(ids[0]!)}${cascade ? '?cascade=true' : ''}`);
+        } else {
+          detached = (await api<{ detached: ModelUsage[] }>('POST', '/api/models/delete', { ids, cascade })).detached ?? [];
+        }
+        for (const u of detached) console.log(chalk.dim(`  removed ${u.modelId} from ${u.type} "${u.name}"`));
+        console.log(chalk.green(`✓ ${ids.length === 1 ? `Model "${ids[0]}"` : `${ids.length} models`} removed.`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Model "${id}" not found.`));
+          console.error(chalk.red(ids.length === 1 ? `Model "${ids[0]}" not found.` : 'One or more models not found: nothing removed.'));
+        } else if (err instanceof ApiError && err.status === 409 && !cascade) {
+          const usages = await api<{ usages: ModelUsage[] }>('POST', '/api/models/usages', { ids }).then(r => r.usages ?? [], () => []);
+          console.error(chalk.red('Not removed: in use.'));
+          for (const u of usages) console.error(`  ${u.modelId}  ${u.type} "${u.name}" (${u.id})`);
+          if (!usages.length) console.error(`  ${err.message}`);
+          console.error(chalk.yellow('Run again with --cascade to remove them from there and delete them.'));
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }
@@ -869,7 +924,7 @@ Examples:
     const verb = enabled ? 'enable' : 'disable';
     cmd.command(`${verb} [ids...]`)
       .description(`${enabled ? 'Enable' : 'Disable'} models for routing (acting on a model clears its "new" mark)`)
-      .option('--connection <idOrLabel>', 'Act on every model of this connection (with --new: only the new ones)')
+      .option('--connection <idOrLabel>', 'Act on every model of this connection (with --new: only the new ones the provider offers)')
       .option('--new', 'Only models marked new (needs --connection)')
       .option('--json', 'Output the updated model ids as JSON')
       .addHelpText('after', `
@@ -885,7 +940,7 @@ Examples:
             const conn = await resolveConnection(opts.connection);
             const instances = await api<ModelInstance[]>('GET', '/api/instances');
             target.push(...instances
-              .filter(i => i.connectionId === conn.id && (!opts.new || i.isNew === true))
+              .filter(i => i.connectionId === conn.id && (!opts.new || (i.isNew === true && !i.unavailable)))
               .map(i => i.id));
             target = [...new Set(target)];
           }
@@ -908,7 +963,7 @@ Examples:
 
   // ── model discover ──
   cmd.command('discover')
-    .description('Browse the built-in model catalog with capabilities and pricing (for the models of a custom endpoint use: routerly connections models <connection>)')
+    .description('Browse the built-in model catalog with capabilities and pricing')
     .option('--provider <name>', 'Filter by provider (openai, anthropic, gemini, ollama)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
@@ -927,6 +982,7 @@ Examples:
         pricing: { inputPer1kTokens: number; outputPer1kTokens: number };
         local?: boolean;
         isConfigured: boolean;
+        verified?: { at: string; how: string[] };
       }
 
       let entries: CatalogEntry[];
@@ -956,7 +1012,7 @@ Examples:
       }
 
       const table = new Table({
-        head: ['Model', 'Provider', 'Context', 'Modalities', 'Input /1K', 'Output /1K'].map(h => chalk.cyan(h)),
+        head: ['Model', 'Provider', 'Context', 'Modalities', 'Input /1K', 'Output /1K', 'Verified'].map(h => chalk.cyan(h)),
       });
 
       for (const e of entries) {
@@ -976,11 +1032,13 @@ Examples:
           (e.modalities ?? []).join(', ') || '—',
           priceIn,
           priceOut,
+          e.verified ? `${e.verified.at} (${e.verified.how.join('+')})` : '—',
         ]);
       }
 
       console.log(table.toString());
       console.log(chalk.gray(`\n${entries.length} model${entries.length !== 1 ? 's' : ''} shown. ★ = configured in Routerly.`));
+      console.log(chalk.gray('The catalog lists only verified models (real call answered, type confirmed, prices checked on the official list). To propose another model, open an issue on github.com/Inebrio/Routerly-Providers.'));
     });
 
   return cmd;

@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
 import { updateRouter, getModels, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type Model, type RoutingProfile } from '../../api';
 import { modelsOfKind } from '../../utils/models';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
-import { RankingAlgorithmField } from '../../components/RankingAlgorithmField';
+import { RankingAlgorithmField, rankingDecisionDiffers } from '../../components/RankingAlgorithmField';
 import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type ExceptionRowErrors } from '../../components/PassthroughExceptionsCard';
 import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
@@ -19,6 +19,7 @@ import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../compon
 import { policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
+import { profileLabel } from '../../utils/profiles';
 
 type TargetModel = {
   internalId: string; // for React keys
@@ -54,6 +55,7 @@ export function RouterRoutingTab() {
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
   const [targetModels, setTargetModels] = useState<TargetModel[]>([]);
   const [rankingAlgorithm, setRankingAlgorithm] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
+  const [rankingDecision, setRankingDecision] = useState<RankingDecisionConfig | undefined>(undefined);
   const [exceptions, setExceptions] = useState<ExceptionRow[]>([]);
   // Field errors from the service (422 `fields`), cleared on the next edit.
   const [serverExceptionErrors, setServerExceptionErrors] = useState<ExceptionRowErrors>({});
@@ -99,6 +101,7 @@ export function RouterRoutingTab() {
       }
 
       setRankingAlgorithm(router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
+      setRankingDecision(router.rankingDecision);
       setPrivacyReq(router.privacyRequirements);
       setExceptions((router.exceptions ?? []).map(e => ({ key: e.id, id: e.id, match: e.match, targetModelId: e.targetModelId })));
       setTargetModels(router.models.map(m => ({
@@ -141,6 +144,7 @@ export function RouterRoutingTab() {
     if (!router) return false;
 
     if (rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM)) return true;
+    if (rankingAlgorithm === 'decision-model' && rankingDecisionDiffers(rankingDecision, router.rankingDecision)) return true;
 
     const savedPolicies = router.policies || [];
     if (policies.length !== savedPolicies.length) return true;
@@ -326,6 +330,7 @@ export function RouterRoutingTab() {
         })),
         ...(router.timeoutMs !== undefined && { timeoutMs: router.timeoutMs }),
         ...(rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM) && { rankingAlgorithm }),
+        ...(rankingAlgorithm === 'decision-model' && rankingDecision && rankingDecisionDiffers(rankingDecision, router.rankingDecision) && { rankingDecision }),
         // null clears the stored requirements; only sent when changed so a stale form never overwrites them.
         ...(JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements)) && { privacyRequirements: privacyRequirementsForSave(privacyReq) }),
         ...(isPassthroughRouter && { exceptions: exceptions.map(e => ({ ...(e.id ? { id: e.id } : {}), match: e.match.trim(), targetModelId: e.targetModelId })) }),
@@ -374,9 +379,10 @@ export function RouterRoutingTab() {
   // Auto is the intended default; fall back to any built-in, then to any profile.
   const defaultProfileId = profiles.find(p => p.id === 'auto')?.id ?? profiles.find(p => p.builtin)?.id ?? profiles[0]?.id ?? '';
 
+  const nameOfProfile = (id: string) => { const p = profiles.find(x => x.id === id); return p ? profileLabel(t, p) : id; };
   const profileOptions = [
-    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: `${p.label} ${t('routers.routing.form.builtinSuffix')}` })),
-    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: p.label })),
+    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: `${profileLabel(t, p)} ${t('routers.routing.form.builtinSuffix')}` })),
+    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: profileLabel(t, p) })),
   ];
 
   function onSelectMode(next: 'profile' | 'custom') {
@@ -406,7 +412,7 @@ export function RouterRoutingTab() {
         {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
         {draft.isPending && (
           <PendingProfileNotice
-            profileLabel={draft.isCustom ? null : (profiles.find(p => p.id === assignedProfileId)?.label ?? assignedProfileId)}
+            profileLabel={draft.isCustom ? null : (nameOfProfile(assignedProfileId))}
             onDiscard={draft.discard}
           />
         )}
@@ -446,7 +452,7 @@ export function RouterRoutingTab() {
                 {t('routers.routing.form.profileHint')}
               </p>
               <div style={{ marginTop: 16 }}>
-                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} readOnly source="profile" context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} decision={profiles.find(p => p.id === assignedProfileId)?.rankingDecision} readOnly source="profile" context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               </div>
               <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
@@ -462,7 +468,7 @@ export function RouterRoutingTab() {
               onCopy={copyProfile}
             />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
-              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               <RoutingPoliciesEditor
                 policies={policies}
                 setPolicies={setPolicies}
@@ -710,7 +716,7 @@ export function RouterRoutingTab() {
             <span className="badge badge-neutral" style={{ marginRight: 8 }}>{t('privacy.requirements.fromProfile')}</span>
             {privacyRequirementsText(t, profiles.find(p => p.id === assignedProfileId)?.privacyRequirements)}
             <div style={{ color: 'var(--text-muted)', marginTop: 4 }}>
-              {t('privacy.requirements.fromProfileHint', { label: profiles.find(p => p.id === assignedProfileId)?.label ?? assignedProfileId })}
+              {t('privacy.requirements.fromProfileHint', { label: nameOfProfile(assignedProfileId) })}
             </div>
           </div>
         )}

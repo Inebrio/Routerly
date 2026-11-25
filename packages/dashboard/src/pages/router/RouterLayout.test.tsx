@@ -74,7 +74,7 @@ describe('RouterLayout — loaded state', () => {
     await waitFor(() => expect(screen.getByText('proj-1')).toBeTruthy());
   });
 
-  it('renders all 8 tabs, Dashboard first', async () => {
+  it('renders all 8 tabs, Connect first, then Dashboard', async () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => {
       expect(screen.getByText('Dashboard')).toBeTruthy();
@@ -85,7 +85,7 @@ describe('RouterLayout — loaded state', () => {
       expect(screen.getByText('Users')).toBeTruthy();
       const labels = Array.from(document.querySelectorAll('a:not(.btn), [title="Save the router first to unlock this tab"]'))
         .map(el => el.textContent?.trim());
-      expect(labels[0]).toBe('Dashboard');
+      expect(labels.slice(0, 2)).toEqual(['Connect', 'Dashboard']);
     });
   });
 
@@ -117,7 +117,7 @@ describe('RouterLayout — loaded state', () => {
     );
     await waitFor(() => {
       const tab = screen.getByText('Dashboard').closest('a')!;
-      expect(tab.getAttribute('style')).toContain('var(--primary)');
+      expect(tab.className).toContain('active');
     });
   });
 

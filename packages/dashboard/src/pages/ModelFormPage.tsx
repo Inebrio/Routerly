@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
-import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import type { PrivacyMetadata } from '@routerly/shared';
 import { PrivacyEffects } from '../components/PrivacyEffects';
@@ -227,9 +227,22 @@ function httpHost(url: string): string | null {
   }
 }
 
+/** Upstream model id of an OpenAI-compatible server (custom, OmniRoute): typed by hand, nothing is read from the provider. */
+function UpstreamModelField({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <input className="form-input"
+      aria-label={t('models.form.identification.model')}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      placeholder={t('models.form.identification.upstreamModelPlaceholder')}
+      required />
+  );
+}
+
 /** Dedicated page: create (`/models/new`) or edit (`/models/:id`). `?from=connection&connection=ID` returns to that connection. */
 export function ModelFormPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id: routeId } = useParams<{ id?: string }>();
   const id = routeId;
@@ -286,11 +299,9 @@ export function ModelFormPage() {
   const [decisionProviders, setDecisionProviders] = useState<string[]>([]);
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
-  // Models the saved connection's upstream offers (custom endpoints have no built-in list).
-  const [upstream, setUpstream] = useState<{ status: 'idle' | 'loading' | 'ok' | 'error'; models: { id: string; ownedBy?: string; configured: boolean }[]; error?: string }>({ status: 'idle', models: [] });
-  const [upstreamTick, setUpstreamTick] = useState(0);
-  const [typeManually, setTypeManually] = useState(false);
-  const listUpstream = form.provider === 'custom' && connMode === 'preconfigured' && connectionId !== '' && can('connections:read');
+  // OpenAI-compatible servers (descriptor supportLevel 'compatible': custom, OmniRoute) have no built-in model list.
+  const [compatibleProviders, setCompatibleProviders] = useState<string[]>([]);
+  const isCompatible = compatibleProviders.includes(form.provider);
   const isDecisionProvider = decisionProviders.includes(form.provider);
   const canWrite = can('model:write');
   // The model's own privacy override; undefined until touched, then a save keeps the stored value.
@@ -307,7 +318,10 @@ export function ModelFormPage() {
         ]);
         setCatalog(cat);
         getProviderDescriptors()
-          .then(ds => setDecisionProviders(ds.filter(d => d.nativeCapabilities.decision === true).map(d => d.id)))
+          .then(ds => {
+            setDecisionProviders(ds.filter(d => d.nativeCapabilities.decision === true).map(d => d.id));
+            setCompatibleProviders(ds.filter(d => d.supportLevel === 'compatible').map(d => d.id));
+          })
           .catch(() => {});
         setModels(allModels);
         setConnections(conns);
@@ -407,7 +421,10 @@ export function ModelFormPage() {
     if (!hasCatalog && !overridden) return null;
 
     const fmtDefault = () => {
-      if (typeof defVal === 'number') return String(defVal);
+      const nf = new Intl.NumberFormat(i18n.language);
+      if (typeof defVal === 'number') return nf.format(defVal);
+      // Price tiers read as text ("Oltre 200.000: 2,5 / 15"), never as JSON.
+      if (Array.isArray(defVal)) return (defVal as Array<{ above: number; inputPerMillion: number; outputPerMillion: number }>).map(x => `${t('models.form.tiers.above')} ${nf.format(x.above)}: ${nf.format(x.inputPerMillion)} / ${nf.format(x.outputPerMillion)}`).join('; ');
       /* v8 ignore next */ if (typeof defVal === 'boolean') return defVal ? t('models.form.badge.yes') : t('models.form.badge.no');
       /* v8 ignore else */ if (typeof defVal === 'object') return JSON.stringify(defVal);
       /* v8 ignore next */ return String(defVal);
@@ -492,17 +509,6 @@ export function ModelFormPage() {
     }
   }
 
-  useEffect(() => {
-    setTypeManually(false);
-    if (!listUpstream) { setUpstream({ status: 'idle', models: [] }); return; }
-    let live = true;
-    setUpstream({ status: 'loading', models: [] });
-    getConnectionModels(connectionId)
-      .then(r => { if (live) setUpstream({ status: 'ok', models: r.models }); })
-      .catch((e: Error) => { if (live) setUpstream({ status: 'error', models: [], error: e.message }); });
-    return () => { live = false; };
-  }, [listUpstream, connectionId, upstreamTick]);
-
   function handleProviderChange(provider: Provider) {
     const firstModel = PROVIDER_MODELS[provider]?.[0];
     setIsCustomModel(provider === 'custom');
@@ -562,7 +568,8 @@ export function ModelFormPage() {
       }
       customModel = true;
     } else if (model.id.startsWith(prefix)) {
-      formId = model.id.slice(prefix.length);
+      // Prefer the explicit upstreamModelId (OmniRoute `auto/best-coding`, id `omniroute/auto/best-coding`).
+      formId = model.upstreamModelId ?? model.id.slice(prefix.length);
       if (providerPresets.some(m => m.id === formId)) {
         customModel = false;
       }
@@ -740,7 +747,7 @@ export function ModelFormPage() {
               ...(form.vertexServiceAccountKey ? { vertexServiceAccountKey: form.vertexServiceAccountKey } : {}),
             }),
         // For custom provider, save the exact upstream model ID separately from the Routerly ID.
-        ...(form.provider === 'custom' && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
+        ...((form.provider === 'custom' || isCompatible) && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
         inputPerMillion: parseFloat(form.inputPerMillion) || 0,
         outputPerMillion: parseFloat(form.outputPerMillion) || 0,
         // Omitted keeps the stored price on update: a field emptied on a model that had one is sent as null.
@@ -841,44 +848,16 @@ export function ModelFormPage() {
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
-                  {listUpstream && upstream.status === 'loading' && (
-                    <div className="text-muted" role="status">{t('models.form.identification.upstreamLoading')}</div>
-                  )}
-                  {listUpstream && upstream.status === 'ok' && upstream.models.length > 0 && (
-                    <SearchableSelect
-                      ariaLabel={t('models.form.identification.model')}
-                      options={[
-                        ...upstream.models.map(m => ({
-                          value: m.id, label: m.id,
-                          ...(m.configured || m.ownedBy ? { description: [m.ownedBy, m.configured ? t('models.form.identification.upstreamRegistered') : ''].filter(Boolean).join(' · ') } : {}),
-                        })),
-                        { value: '__custom__', label: t('models.form.identification.customModelOption') },
-                      ]}
-                      value={typeManually ? '__custom__' : form.id}
-                      onChange={v => { if (v === '__custom__') setTypeManually(true); else { setTypeManually(false); setForm(f => ({ ...f, id: v })); } }}
-                      placeholder={t('models.form.identification.upstreamSelectPlaceholder')}
-                    />
-                  )}
-                  {listUpstream && upstream.status === 'ok' && upstream.models.length === 0 && (
-                    <div className="text-muted">{t('models.form.identification.upstreamEmpty')}</div>
-                  )}
-                  {listUpstream && upstream.status === 'error' && (
-                    <div className="form-error" role="alert">
-                      {t('models.form.identification.upstreamError', { message: upstream.error })}{' '}
-                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setUpstreamTick(n => n + 1)}>{t('models.form.identification.upstreamRetry')}</button>
-                    </div>
-                  )}
-                  {(!listUpstream || upstream.status === 'error' || (upstream.status === 'ok' && (typeManually || upstream.models.length === 0))) && (
-                    <input className="form-input" style={{ marginTop: listUpstream ? 6 : 0 }}
-                      aria-label={t('models.form.identification.model')}
-                      value={form.id}
-                      onChange={e => setForm(f => ({ ...f, id: e.target.value }))}
-                      placeholder={t('models.form.identification.upstreamModelPlaceholder')}
-                      required />
-                  )}
+                  <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
                 </div>
               </>
+            ) : isCompatible ? (
+              <div className="form-group">
+                <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
+                <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
+              </div>
             ) : (
               <div className="form-group">
                 <label className="form-label">{t('models.form.identification.modelPreset')}</label>
@@ -985,46 +964,54 @@ export function ModelFormPage() {
             ) : (
             <>
               <div className="capability-legend">
-                <span><strong>{t('models.form.capabilities.notDeclared')}</strong>: {t('models.form.capabilities.legendUnset')}</span>
                 <span><strong>{t('models.form.capabilities.yes')}</strong>: {t('models.form.capabilities.legendYes')}</span>
                 <span><strong>{t('models.form.capabilities.no')}</strong>: {t('models.form.capabilities.legendNo')}</span>
+                <span><strong>{t('models.form.capabilities.notDeclared')}</strong>: {t('models.form.capabilities.legendUnset')}</span>
                 <FieldBadge field="capabilities" />
               </div>
-              <ul className="capability-list">
-                {EDITABLE_CAPABILITY_KEYS.map(k => {
-                  const label = t(`models.form.capabilities.items.${k}.label`);
-                  const catalogCaps = catalogDefaults?.capabilities ? editableCapabilities(catalogDefaults.capabilities) : undefined;
-                  const proposed = catalogCaps && catalogCaps[k] !== undefined ? catalogCaps[k] : undefined;
-                  const src = catalogDefaults?.capabilitySources?.[k];
-                  const host = src ? httpHost(src) : null;
-                  return (
-                    <li className="capability-row" key={k} data-capability={k}>
-                      <div className="capability-text">
-                        <span className="capability-name">{label}</span>
-                        <span className="capability-hint">{t(`models.form.capabilities.items.${k}.hint`)}</span>
-                        {proposed !== undefined && (
-                          <span className="capability-source">
-                            {t('models.form.capabilities.catalog')}: <strong>{proposed ? t('models.form.capabilities.yes') : t('models.form.capabilities.no')}</strong>
-                            {' · '}
-                            {host
-                              ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer">{host} <ExternalLink size={11} aria-hidden /></a></>
-                              : <span>{t('models.form.capabilities.sourceUndeclared')}</span>}
-                          </span>
-                        )}
-                      </div>
-                      <TriStateToggle
-                        label={label}
-                        labels={{ unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') }}
-                        value={caps[k]}
-                        onChange={v => {
-                          setCaps(c => { const { [k]: _drop, ...rest } = c; return v === undefined ? rest : { ...rest, [k]: v }; });
-                          setOverride('capabilities', true);
-                        }}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
+              {(() => {
+                const catalogCaps = catalogDefaults?.capabilities ? editableCapabilities(catalogDefaults.capabilities) : {};
+                const stateLabels = { unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') };
+                return (
+                  <ul className="capability-list">
+                    {EDITABLE_CAPABILITY_KEYS.map(k => {
+                      const label = t(`models.form.capabilities.items.${k}.label`);
+                      const hint = t(`models.form.capabilities.items.${k}.hint`);
+                      const proposed = catalogCaps[k];
+                      const src = catalogDefaults?.capabilitySources?.[k] ?? '';
+                      return (
+                        <li className="capability-row" key={k}>
+                          <div className="capability-text">
+                            <span className="capability-name">
+                              {label}
+                              {proposed !== undefined && (
+                                <span className="capability-catalog" title={httpHost(src) ? src : t('models.form.capabilities.sourceUndeclared')}>
+                                  {t('models.form.capabilities.catalog')}: {proposed ? stateLabels.yes : stateLabels.no}
+                                  {httpHost(src) && <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${t('models.form.capabilities.source')}: ${httpHost(src)}`}><ExternalLink size={11} aria-hidden /></a>}
+                                </span>
+                              )}
+                            </span>
+                            <span className="capability-hint" title={hint}>{hint}</span>
+                          </div>
+                          <TriStateToggle
+                            label={label}
+                            labels={stateLabels}
+                            value={caps[k]}
+                            onChange={v => {
+                              setCaps(c => {
+                                const next = { ...c } as Record<string, boolean>;
+                                if (v === undefined) delete next[k]; else next[k] = v;
+                                return next as ModelCapabilities;
+                              });
+                              setOverride('capabilities', true);
+                            }}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                );
+              })()}
             </>
             )}
           </div>

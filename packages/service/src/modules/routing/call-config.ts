@@ -19,6 +19,7 @@ import {
   type ChatCompletionRequest,
   type ModelConfig,
   type RoutingProfile,
+  callConfigInactiveReason,
 } from '@routerly/shared';
 import { estimateInputTokens } from './request-content.js';
 import type { CallPolicyOutcome } from './call-config-policies.js';
@@ -75,7 +76,7 @@ export const callConfigSchema = z
           .object({
             type: z.enum(CALL_POLICY_TYPES),
             enabled: z.boolean(),
-            config: z.object({ model: z.string().min(1).optional(), timeoutMs: z.number().int().optional(), mode: z.enum(CALL_POLICY_MODES).optional() }).strict().optional(),
+            config: z.object({ model: z.string().min(1).optional(), fallbackModelIds: z.array(z.string().min(1)).optional(), timeoutMs: z.number().int().optional(), mode: z.enum(CALL_POLICY_MODES).optional() }).strict().optional(),
           })
           .strict(),
       )
@@ -87,6 +88,13 @@ export const callConfigSchema = z
   })
   .strict()
   .superRefine((cfg, ctx) => {
+    if (cfg.enabled && cfg.policies === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['policies'],
+        message: 'policies is required when the call configuration is enabled: there is no default policy any more. Send [] for none or list the policies to use.',
+      });
+    }
     for (const i of validateCallConfig(cfg as CallConfig)) ctx.addIssue({ code: 'custom', path: i.path.split('.'), message: i.message });
   });
 
@@ -120,7 +128,8 @@ export interface CallDecision {
  */
 export function pickCallConfig(profile: RoutingProfile): { config: CallConfig; source: 'router' | 'profile' } | undefined {
   const config = profile.callConfig;
-  if (!config?.enabled) return undefined;
+  // Off, or on with no policy turned on (ROUT-306): the request goes through untouched, like a disabled config.
+  if (!config || callConfigInactiveReason(config) !== null) return undefined;
   return { config, source: profile.id === 'custom' ? 'router' : 'profile' };
 }
 
