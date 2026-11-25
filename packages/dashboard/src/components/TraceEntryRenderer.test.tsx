@@ -1440,4 +1440,20 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
     expect(text).not.toContain('%');
     cleanup();
   });
+
+  it('reserve took over: the attempts say which model failed (readable) and which answered', () => {
+    recap({ model: 'b', confidence: 0.9, latencyMs: 80, defaultApplied: false, attempts: [
+      { model: 'a', status: 'failed', reason: 'fetch failed', latencyMs: 10 }, { model: 'b', status: 'ok', latencyMs: 80 },
+    ] });
+    const text = screen.getByTestId('trace-ranking-decision-attempts').textContent ?? '';
+    expect(text).toMatch(/a \(.*: Provider not reachable\) → b \(/);
+    expect(text).not.toContain('fetch failed');
+    cleanup();
+  });
+
+  it('default applied after a network error: no raw runtime message', () => {
+    recap({ reason: 'unavailable', message: 'fetch failed', defaultApplied: true, attempts: [{ model: 'a', status: 'failed', reason: 'fetch failed', latencyMs: 5 }], latencyMs: 5 });
+    expect(screen.getByTestId('trace-ranking-decision').textContent).not.toContain('fetch failed');
+    cleanup();
+  });
 });

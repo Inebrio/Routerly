@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { SearchableSelect } from './SearchableSelect';
+import { SearchableSelect, type SelectOption } from './SearchableSelect';
 import { SortableList } from './SortableList';
 
 interface ModelFallbackListProps {
@@ -8,7 +8,7 @@ interface ModelFallbackListProps {
   ids: string[];
   onChange: (ids: string[]) => void;
   /** Ids the user may pick (already filtered by capability); ids already in the list are left out of each row's options. */
-  options: string[];
+  options: SelectOption[];
   ariaLabel: string;
   disabled?: boolean;
   /** Keep at least one row once there is one (routing policies do). */
@@ -25,7 +25,8 @@ interface ModelFallbackListProps {
  */
 export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled, keepOne = true, testId = 'model-fallback', rowIdPrefix }: ModelFallbackListProps) {
   const { t } = useTranslation();
-  const free = options.filter(o => !ids.includes(o)).sort((a, b) => a.localeCompare(b));
+  const byLabel = (a: SelectOption, b: SelectOption) => a.label.localeCompare(b.label);
+  const free = options.filter(o => !ids.includes(o.value)).sort(byLabel);
   const rows = ids.map((id, i) => ({ id, i }));
   return (
     <div data-testid={testId}>
@@ -34,19 +35,21 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
         items={rows}
         getKey={r => `${r.i}:${r.id}`}
         ariaLabel={ariaLabel}
+        compact
         disabled={!!disabled}
         onChange={next => onChange(next.map(r => r.id))}
         renderItem={({ id, i }) => (
           <div {...(rowIdPrefix ? { id: `${rowIdPrefix}-${i}` } : {})} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <SearchableSelect
-              options={[...options.filter(o => o === id || !ids.includes(o))].sort((a, b) => a.localeCompare(b)).map(value => ({ value, label: value }))}
+              options={[...options.filter(o => o.value === id || !ids.includes(o.value))].sort(byLabel)}
               value={id}
               onChange={val => onChange(ids.map((x, j) => (j === i ? val : x)))}
               placeholder={t('common.routingPolicies.selectModel')}
               disabled={!!disabled}
               style={{ flex: 1 }}
             />
-            {i === 0 && <span className="badge" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', flexShrink: 0 }}>{t('common.modelFallback.primary')}</span>}
+            {/* Fixed slot on every row, so the selectors line up whether or not the badge is there. */}
+            <span className="model-fallback-badge">{i === 0 && <span className="badge" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t('common.modelFallback.primary')}</span>}</span>
           </div>
         )}
         renderActions={(_r, i) => (
@@ -66,7 +69,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
         type="button"
         className="btn-secondary"
         disabled={disabled || free.length === 0}
-        onClick={() => onChange([...ids, free[0]!])}
+        onClick={() => onChange([...ids, free[0]!.value])}
         style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6, width: 'fit-content', fontSize: '0.75rem' }}
       >
         <Plus size={12} /> {t('common.routingPolicies.addFallbackModel')}
