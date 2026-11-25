@@ -1496,4 +1496,21 @@ describe('TraceEntryRenderer — policy:result (ROUT-572)', () => {
     expect(un.textContent).toContain('no quota data');
     expect(un.textContent).not.toContain('no_data');
   });
+
+  it('keeps the extra fields of other policies (quota-first) and the demoted models visible', () => {
+    const qf = {
+      message: 'policy:result:quota-first', panel: 'response',
+      details: {
+        type: 'quota-first', weight: 1,
+        routing: [{ model: 'free', point: 0.5, contribution: 0.5, quota_state: 'exhausted', quota_source: 'header', remaining: 0, limit: 100 }],
+        demotes: ['free'],
+      },
+    };
+    const { container } = render(<TraceEntryRenderer entry={qf as never} />);
+    const text = container.textContent ?? '';
+    expect(text).toContain('exhausted');
+    expect(text).toContain('Response header');
+    expect(text).toContain('demotes');
+    expect(text).not.toContain('contribution');
+  });
 });

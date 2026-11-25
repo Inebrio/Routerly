@@ -9,7 +9,6 @@ import { ModelFallbackList } from './ModelFallbackList';
 import { AdvancedSettings } from './AdvancedSettings';
 import { toModelOptions } from '../utils/models';
 import { contextPolicyError, windowPacingProblems } from './routingPolicyValidation';
-import { AdvancedSettings } from './AdvancedSettings';
 import { MultiSelect } from './MultiSelect';
 
 export type PolicyItem = RoutingPolicy & {
