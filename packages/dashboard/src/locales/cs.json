@@ -216,7 +216,8 @@
         "performance": "Politika výkonu",
         "fairness": "Politika spravedlivosti",
         "cheapest": "Politika nejlevnějšího",
-        "model-preference": "Politika preference modelu"
+        "model-preference": "Politika preference modelu",
+        "quota-first": "Politika quota-first"
       },
       "descriptions": {
         "context": "Hodnotí modely na základě dostupného kontextového okna. Přiřadí 0 modelům, jejichž kontextové okno je menší než odhadovaná délka požadavku, čímž se předchází chybám z oříznutí.",
@@ -229,7 +230,8 @@
         "fairness": "Rozděluje provoz rovnoměrně tím, že penalizuje modely, které v poslední době obdržely více úspěšných volání. Funguje jako mírný round-robin, aby se zátěž nekoncentrovala na jeden model.",
         "budget-remaining": "Hodnotí modely na základě zbývající rezervy rozpočtu ve všech nastavených limitech. Preferuje modely s větší rezervou před dosažením prahové hodnoty, čímž proaktivně rozkládá spotřebu.",
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
-        "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám."
+        "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
+        "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost."
       },
       "selectModel": "Vybrat model",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudopočty",
         "yes": "ano",
         "no": "ne"
+      },
+      "quotaFirst": {
+        "onExhausted": "Když je bezplatná kvóta vyčerpána",
+        "onExhaustedHint": "Když se bezplatná kvóta vyčerpá, model se zkusí, jen pokud není dostupný žádný jiný.",
+        "exclude": "Použít jen jako poslední možnost",
+        "base": "Základní skóre",
+        "baseScore": "Základní skóre (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Omezení rychlosti",
         "budgetRemaining": "Zbývající rozpočet",
         "semanticIntent": "Sémantický záměr",
-        "modelPreference": "Preference modelu"
+        "modelPreference": "Preference modelu",
+        "quotaFirst": "Nejdřív kvóta"
       },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
@@ -558,6 +568,7 @@
     "modelFallback": {
       "hint": "První model je hlavní. Ostatní jsou rezervní a zkouší se za sebou, pokud hlavní selže nebo je příliš pomalý.",
       "primary": "hlavní",
+      "reserveLabel": "záloha {{n}}",
       "remove": "Odebrat model"
     }
   },
@@ -2283,7 +2294,10 @@
           "origin_header": "Hlavička odpovědi",
           "origin_declared": "Deklarováno",
           "origin_measured": "Měřeno Routerly"
-        }
+        },
+        "freeWindow": "Okno bezplatné kvóty",
+        "freeWindowHint": "Okno tohoto připojení s bezplatnou kvótou, které čte politika quota-first. Prázdné = žádná bezplatná kvóta.",
+        "freeWindowNone": "Žádné"
       }
     },
     "tree": {
@@ -3764,8 +3778,8 @@
     "fromProfile": "Ze profilu",
     "mediumFromTokens": "Střední od (vstupních tokenů)",
     "highFromTokens": "Vysoká od (vstupních tokenů)",
-    "thresholdsHint": "Odhadované vstupní tokeny pod středním prahem mají nízkou složitost; od vysokého prahu mají vysokou. Nechte prázdné pro výchozí hodnoty (2000 a 16000).",
-    "hardCapWarning": "Maximální počet výstupních tokenů je tvrdý limit: odpovědi delší než limit budou oříznuty (finish_reason length / stop_reason max_tokens). U Anthropic to také omezuje thinking.",
+    "thresholdsHint": "Pod Střední: nízká. Od Vysoká: vysoká. U výstupních tokenů vyhrává vyšší úroveň. Prázdné = výchozí (2000 a 16000).",
+    "hardCapWarning": "Pevný limit: delší odpovědi se ořezávají.",
     "invalidMax": "Maximální počet výstupních tokenů musí být celé číslo mezi {{min}} a {{max}}.",
     "invalidThresholds": "Střední práh musí být nižší než vysoký práh.",
     "tier": {
@@ -3824,7 +3838,10 @@
         "timeout": "příliš pomalé",
         "skipped": "přeskočeno"
       },
-      "attempts": "Vyzkoušené modely"
+      "attempts": "Vyzkoušené modely",
+      "inactive": {
+        "no_policy": "Konfigurace volání je zapnutá, ale není povolena žádná politika: požadavek se neupravuje."
+      }
     },
     "editProfile": "Upravit profil",
     "error": {
@@ -3837,11 +3854,8 @@
       "invalid_policy_fallback": "Rezervní modely musí být odlišné mezi sebou i od hlavního modelu."
     },
     "intro": {
-      "what": "Konfigurace volání rozhoduje, JAK je vybraný model volán: Úsilí, Maximální počet výstupních tokenů a Podrobnost, podle odhadované velikosti každého požadavku.",
-      "notPolicy": "Není to směrovací politika (politiky volí, KTERÝ model odpoví) a není to automatické: nic nedělá, dokud ji neaktivujete a nevyplníte alespoň jedno nastavení níže. Ve výchozím stavu je vypnutá.",
-      "when": "Použijte ji k tomu, aby krátké požadavky byly levné a rychlé, a aby dlouhým nebo používajícím nástroje požadavkům bylo poskytnuto více prostoru."
+      "what": "Určuje, JAK se zvolený model volá: úsilí, maximální počet výstupních tokenů a podrobnost, podle požadavku."
     },
-    "howTier": "Každý požadavek je zařazen do úrovně podle odhadovaných vstupních tokenů: Nízká pod {{mediumFromTokens}} tokenů, Střední od {{mediumFromTokens}} tokenů (nebo jakýkoli požadavek s nástroji), Vysoká od {{highFromTokens}} tokenů. Nastavení dané úrovně se aplikují na volání.",
     "tierRange": {},
     "preview": {
       "title": "Náhled",
@@ -3857,25 +3871,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} je v pokročilém režimu, ale není zadáno žádné nastavení: nemá co navrhnout a pouze volí úroveň.",
-      "values_single_cap": "{{policy}} je v pokročilém režimu, ale výstupní limit má stejný začátek i konec ({{value}}): model jej nemůže změnit."
+      "values_single_cap": "{{policy}} je v pokročilém režimu, ale výstupní limit má stejný začátek i konec ({{value}}): model jej nemůže změnit.",
+      "no_policy_enabled": "Není povolena žádná politika: požadavek se neupravuje."
     },
     "evidence": "Abyste viděli, že to funguje, otevřete volání ve Využití: detail volání ukáže úroveň, zdroj (Router nebo profil) a nastavení aplikovaná nebo přeskočená, a položka v trace \"router:call-config\" ukáže, jak byla úroveň rozhodnuta.",
     "evidenceLink": "Otevřete volání tohoto Routeru ve Využití",
     "policies": {
       "title": "Politiky, které rozhodují o složitosti",
-      "intro": "Stejně jako směrovací politiky tvoří tyto seřazený seznam: první má největší váhu, poslední nejmenší. Všechny povolené běží paralelně, potom jsou jejich odpovědi sloučeny stejným váženým skórováním, které používá směrování.",
+      "intro": "První má největší váhu. Povolené politiky běží paralelně.",
       "type": {
         "tokens": "Vstupní tokeny",
         "llm": "Hodnocení AI",
         "decision": "Rozhodovací model"
       },
       "hint": {
-        "tokens": "Mechanický: počítá odhadovaný počet vstupních tokenů vůči dvěma níže uvedeným prahem. Okamžitý, zdarma a vždy dostupný jako bezpečný základ.",
-        "llm": "AI model přečte požadavek a odhadne jeho složitost. Stojí to jedno volání na požadavek, proto zvolte rychlý, levný model; přidejte rezervy pro případ selhání.",
-        "decision": "Rozhodovací model (ne chatovací) klasifikuje požadavek. Levnější a rychlejší než chatovací model."
+        "tokens": "Porovnává vstupní tokeny s prahovými hodnotami. Zdarma a vždy dostupné.",
+        "llm": "Model AI odhadne složitost: jedno volání navíc na požadavek.",
+        "decision": "Rozhodovací model požadavek klasifikuje: rychleji a levněji."
       },
       "timeout": "Čekat maximálně (ms)",
-      "combine": "Politika, která selže nebo odpoví příliš pozdě, je vynechána: požadavek nikdy není zamítnut, a při neexistenci použitelné odpovědi se použije úroveň podle vstupních tokenů.",
       "mode": "Pokročilý režim: model navrhuje hodnoty",
       "modeHint": {
         "tier": "Vypnuto: model pouze zvolí úroveň a použijí se nastavení zapnutá níže.",
@@ -3883,18 +3897,19 @@
       },
       "modeRange": "Maximální počet výstupních tokenů mezi {{min}} a {{max}}.",
       "models": "Modely (hlavní a rezervní)",
-      "timeoutHint": "Celkový čas, po který může toto pravidlo čekat. Je sdílen mezi hlavním modelem a rezervami."
+      "timeoutHint": "Celkový čas, po který může toto pravidlo čekat. Je sdílen mezi hlavním modelem a rezervami.",
+      "model": "Model",
+      "reserves": "Záložní modely"
     },
     "mediumFromOutputTokens": "Střední od (požadovaných výstupních tokenů)",
     "highFromOutputTokens": "Vysoká od (požadovaných výstupních tokenů)",
     "outputThresholdUnused": "Nepoužito",
     "outputThresholdsHint": "Volitelné. Počítají výstupní tokeny, o které klient žádá (maximální počet tokenů): vybere se vyšší z úrovní podle vstupu a výstupu. Nechte prázdné, pokud chcete počítat pouze vstupní tokeny.",
-    "howTierOutput": "Do výpočtu se započítávají také výstupní tokeny, o které klient žádá ({{rules}} požadovaných výstupních tokenů). Použije se vyšší z obou úrovní.",
     "valuesCombined": "hodnoty sloučené z politik",
     "hint": "Nechte Router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
     "apply": {
       "title": "Co aplikovat",
-      "intro": "Vyberte, která nastavení router při každém volání nastaví. Úroveň, kterou pravidla určí (nízká, střední nebo vysoká), určí hodnotu; nastavení vypnutá nebudou měněna.",
+      "intro": "Vyberte, co router nastaví při každém volání; zbytek zůstane beze změny.",
       "setting": "Použít {{setting}}",
       "override": "Nahradit hodnotu zaslanou klientem",
       "hint": {
@@ -3908,6 +3923,11 @@
       },
       "custom": "Tato konfigurace používá pro jednotlivé úrovně hodnoty nastavené před touto verzí: {{list}}. Uložením z řídicího panelu se stanou automatickými.",
       "makeAuto": "Nastavit automaticky"
+    },
+    "advanced": {
+      "thresholds": "Prahy tokenů",
+      "output": "Limit výstupních tokenů",
+      "client": "Hodnoty již odeslané klientem"
     }
   },
   "privacy": {

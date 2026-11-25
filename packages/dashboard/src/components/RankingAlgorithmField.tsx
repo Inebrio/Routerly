@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, RANKING_DECISION_MIN_CONFIDENCE, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
+import { AdvancedSettings } from './AdvancedSettings';
 import { ModelFallbackList } from './ModelFallbackList';
 import DecisionEgressNotice from './DecisionEgressNotice';
 import { getModels, type Model } from '../api';
@@ -49,11 +50,11 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
   const inherited = readOnly && source === 'profile';
   const [models, setModels] = useState<Model[]>([]);
   useEffect(() => { if (id === 'decision-model' && !readOnly) getModels().then(setModels).catch(() => setModels([])); }, [id, readOnly]);
-  const decisionOptions = modelOptions(models, 'decision').map(o => o.value);
+  const decisionOptions = modelOptions(models, 'decision');
   const pick = (next: RankingAlgorithmId) => {
     onChange?.(next);
     // Choosing the algorithm pre-selects the first decision model, so the setting is valid at once.
-    if (next === 'decision-model' && !decision && decisionOptions[0]) onDecisionChange?.({ model: decisionOptions[0] });
+    if (next === 'decision-model' && !decision && decisionOptions[0]) onDecisionChange?.({ model: decisionOptions[0].value });
   };
   return (
     <div className="form-group" data-testid="ranking-algorithm-field">
@@ -101,7 +102,7 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
               {decisionOptions.length === 0 && <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 8 }}>{t('common.rankingAlgorithm.noDecisionModel')}</p>}
               <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
               {decision && (
-                <div style={{ marginTop: 14 }}>
+                <AdvancedSettings testId="ranking-advanced" forceOpen={decision.minConfidence !== undefined}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <label className="form-label" style={{ margin: 0 }} htmlFor="ranking-min-confidence">{t('common.rankingAlgorithm.minConfidence')}</label>
                     <input id="ranking-min-confidence" className="form-input" type="number" min={0} max={100} step={5} style={{ width: 100 }}
@@ -117,7 +118,7 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
                     {t('common.rankingAlgorithm.minConfidenceHint', { value: asPercent(RANKING_DECISION_MIN_CONFIDENCE) })}
                   </p>
-                </div>
+                </AdvancedSettings>
               )}
             </>
           )}

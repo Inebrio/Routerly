@@ -5,6 +5,7 @@ import { migrateModelsToConnections } from './migrate-connections.js'
 import { migrateAccessTokens } from './migrate-access-tokens.js'
 import { migrateCompactorClasses } from './migrate-compactor-classes.js'
 import { migrateOmniroute } from './migrate-omniroute.js'
+import { migrateCallConfigPolicies } from './migrate-call-config-policies.js'
 import { runOnce } from './run-once.js'
 import {
   migrateProjectConfigs,
@@ -98,6 +99,10 @@ export const configModule = defineModule({
     await runOnce('compactor-classes-rout-866', async () => {
       const n = await migrateCompactorClasses()
       if (n > 0) console.log(`[startup] compactor: removed allowedClasses on ${n} router(s), blocked policies switched off (routers.json backed up)`)
+    })
+    await runOnce('call-config-explicit-policies-rout-306', async () => {
+      const n = await migrateCallConfigPolicies()
+      if (n > 0) console.log(`[startup] call configuration: ${n} enabled router/profile config(s) without policies now list the tokens policy on (files backed up)`)
     })
     const omnirouteMigrated = await migrateOmniroute()
     if (omnirouteMigrated > 0) {

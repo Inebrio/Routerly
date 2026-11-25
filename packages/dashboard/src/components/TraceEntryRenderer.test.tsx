@@ -1237,6 +1237,12 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(screen.getByText(/2000 \/ 16000/)).toBeTruthy();
   });
 
+  it('enabled with no policy on (ROUT-306): says so, no tier, request not modified', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:call-config', panel: 'router-response', details: { inactive: 'no_policy', source: 'router' } }} />);
+    expect(screen.getByTestId('call-config-trace-inactive')).toHaveTextContent('Call configuration is on but no policy is enabled: request not modified.');
+    expect(screen.queryByTestId('call-config-trace-desired')).toBeNull();
+  });
+
   it('values mode: proposal column, adjustments, combined values and the warning, always visible (ROUT-841 v3, L10)', () => {
     const { container } = render(
       <TraceEntryRenderer entry={{
@@ -1438,6 +1444,22 @@ describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
     const text = screen.getByTestId('trace-ranking-decision').textContent ?? '';
     expect(text).toContain('was not asked (no policy tells the candidates apart');
     expect(text).not.toContain('%');
+    cleanup();
+  });
+
+  it('reserve took over: the attempts say which model failed (readable) and which answered', () => {
+    recap({ model: 'b', confidence: 0.9, latencyMs: 80, defaultApplied: false, attempts: [
+      { model: 'a', status: 'failed', reason: 'fetch failed', latencyMs: 10 }, { model: 'b', status: 'ok', latencyMs: 80 },
+    ] });
+    const text = screen.getByTestId('trace-ranking-decision-attempts').textContent ?? '';
+    expect(text).toMatch(/a \(.*: Provider not reachable\) → b \(/);
+    expect(text).not.toContain('fetch failed');
+    cleanup();
+  });
+
+  it('default applied after a network error: no raw runtime message', () => {
+    recap({ reason: 'unavailable', message: 'fetch failed', defaultApplied: true, attempts: [{ model: 'a', status: 'failed', reason: 'fetch failed', latencyMs: 5 }], latencyMs: 5 });
+    expect(screen.getByTestId('trace-ranking-decision').textContent).not.toContain('fetch failed');
     cleanup();
   });
 });

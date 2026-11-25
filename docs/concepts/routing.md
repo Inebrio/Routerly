@@ -190,6 +190,14 @@ Scores models by how much of their associated budget is still available. Models 
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
 
+### `quota-first`
+
+Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
+
+Score: a window with quota left scores `0.9 + 0.1 x remaining/limit` (1.0 when untouched), so on a tie the larger residual wins. At zero remaining the model gets `baseScore` (default `0.5`) or, with `onExhausted: "last-resort"`, is demoted: it goes after every other candidate and is tried only if none of them is available (never removed, so no policy mix can leave a request without candidates). A connection with no `freeWindow`, or a window with no valid reading, scores `baseScore`: missing data neither penalises nor excludes. After the provider's reset the window reads full again. Off unless added to the router; existing policies are unchanged.
+
+**Config (optional):** `{"onExhausted": "base" | "last-resort", "baseScore": 0.5}`. **Order:** like every scorer its weight follows its position; put it above `cheapest` and `budget-remaining` to spend free quota first. **Use when:** you hold free plans or trial allowances you want used before paid capacity.
+
 ### `model-preference`
 
 Gives the model the client named in the request the score set by `bonus` (default `1.0`) and `0.0` to every other candidate. When the client sends `auto` or the virtual model `routerly/ada`, no candidate matches and the policy does not change the ranking.

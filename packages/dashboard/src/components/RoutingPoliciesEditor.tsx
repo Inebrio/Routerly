@@ -6,13 +6,15 @@ import { CONTEXT_POLICY_DEFAULTS, type ContextPolicyConfig } from '@routerly/sha
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
+import { AdvancedSettings } from './AdvancedSettings';
+import { toModelOptions } from '../utils/models';
 import { contextPolicyError } from './routingPolicyValidation';
 
 export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: `${type} Policy` });
@@ -217,7 +219,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     <div style={{ paddingLeft: 30, paddingTop: 4, display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <div>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.routingModels')}</label>
-                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={availableModels.map(m => m.id)} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
+                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={toModelOptions(availableModels)} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
                       </div>
 
                       <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
@@ -395,7 +397,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                       {/* --- Embedding Model --- */}
                       <div>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.embeddingModels')}</label>
-                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={availableModels.filter(m => m.capabilities?.embedding === true).map(m => m.id)} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
+                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={toModelOptions(availableModels.filter(m => m.capabilities?.embedding === true))} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
                       </div>
 
                       {/* --- Intents --- */}
@@ -802,6 +804,38 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                           onChange={e => updatePolicyConfig(idx, { penalty: e.target.value === '' ? undefined : Number(e.target.value) })}
                         />
                       </div>
+                    </div>
+                  )}
+                  {policy.type === 'quota-first' && policy.enabled && (
+                    <div style={{ paddingLeft: 30 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.onExhausted')}</label>
+                        <select
+                          className="form-input"
+                          aria-label={t('common.routingPolicies.quotaFirst.onExhausted')}
+                          style={{ width: 'auto', padding: '4px 8px', fontSize: '0.8rem' }}
+                          value={policy.config?.onExhausted ?? 'base'}
+                          onChange={e => updatePolicyConfig(idx, { onExhausted: e.target.value })}
+                        >
+                          <option value="base">{t('common.routingPolicies.quotaFirst.base')}</option>
+                          <option value="last-resort">{t('common.routingPolicies.quotaFirst.exclude')}</option>
+                        </select>
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('common.routingPolicies.quotaFirst.onExhaustedHint')}</div>
+                      <AdvancedSettings testId={`advanced-settings-quota-first-${idx}`}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.quotaFirst.baseScore')}</label>
+                          <input
+                            type="number" min={0} max={1} step={0.05}
+                            className="form-input"
+                            aria-label={t('common.routingPolicies.quotaFirst.baseScore')}
+                            style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                            placeholder="0.5"
+                            value={policy.config?.baseScore ?? ''}
+                            onChange={e => updatePolicyConfig(idx, { baseScore: e.target.value === '' ? undefined : Number(e.target.value) })}
+                          />
+                        </div>
+                      </AdvancedSettings>
                     </div>
                   )}
                   {policy.type === 'rate-limit' && policy.enabled && (

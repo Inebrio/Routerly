@@ -216,7 +216,8 @@
         "performance": "Ytelsespolicy",
         "fairness": "Rettferdighetspolicy",
         "cheapest": "Billigste policy",
-        "model-preference": "Modellpreferansepolicy"
+        "model-preference": "Modellpreferansepolicy",
+        "quota-first": "Quota-first-policy"
       },
       "descriptions": {
         "context": "Poengsum-modeller basert på tilgjengelig kontekstvindu. Tildeler 0 til modeller hvis kontekstvindu er mindre enn estimert forespørselslengde, for å forhindre avkuttingsfeil.",
@@ -229,7 +230,8 @@
         "fairness": "Distribuerer trafikk jevnt ved å straffe modeller som mottok flere vellykkede anrop nylig. Fungerer som en mykt round-robin for å forhindre at belastningen konsentreres på en enkelt modell.",
         "budget-remaining": "Poengsum-modeller basert på gjværende budsjettrom på tvers av alle konfigurerte grenser. Foretrekker modeller med mer rom før deres terskelkrysser, for å spre forbruket proaktivt.",
         "semantic-intent": "Klassifiserer forespørselen etter semantisk intensjon ved hjelp av innbygginger, og begrenser deretter kandidatpoolen til modellene som er kartlagt til den intensjonen. Trygge kamper hard-filter poolen; tvetydige kamper slår sammen topp-2-pooler; ukjente forespørsler sender alle kandidater gjennom.",
-        "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer."
+        "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer.",
+        "quota-first": "Foretrekker modeller hvis tilkobling fortsatt har gratis kvote. Når den er brukt opp, får modellen basispoengsummen eller forsøkes bare som siste utvei."
       },
       "selectModel": "Velg modell",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudotellinger",
         "yes": "ja",
         "no": "nei"
+      },
+      "quotaFirst": {
+        "onExhausted": "Når den gratis kvoten er brukt opp",
+        "onExhaustedHint": "Når den gratis kvoten er brukt opp, forsøkes modellen bare hvis ingen annen er tilgjengelig.",
+        "exclude": "Bruk bare som siste utvei",
+        "base": "Basescore",
+        "baseScore": "Basescore (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Anropsbegrensning",
         "budgetRemaining": "Gjværende budsjett",
         "semanticIntent": "Semantisk intensjon",
-        "modelPreference": "Modellpreferanse"
+        "modelPreference": "Modellpreferanse",
+        "quotaFirst": "Kvote først"
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
@@ -558,6 +568,7 @@
     "modelFallback": {
       "hint": "Den første modellen er hovedmodellen. De andre er reserver og prøves i rekkefølge hvis hovedmodellen feiler eller er for treg.",
       "primary": "hoved",
+      "reserveLabel": "reserve {{n}}",
       "remove": "Fjern modell"
     }
   },
@@ -2283,7 +2294,10 @@
           "origin_header": "Respons header",
           "origin_declared": "Deklarert",
           "origin_measured": "Målt av Routerly"
-        }
+        },
+        "freeWindow": "Vindu for gratis kvote",
+        "freeWindowHint": "Vindu på denne tilkoblingen med den gratis kvoten, lest av quota-first-policyen. Tomt = ingen gratis kvote.",
+        "freeWindowNone": "Ingen"
       }
     },
     "tree": {
@@ -3764,8 +3778,8 @@
     "fromProfile": "Fra profil",
     "mediumFromTokens": "Middels fra (inndata-tokens)",
     "highFromTokens": "Høy fra (inndata-tokens)",
-    "thresholdsHint": "Estimert inndata-tokens under den middels terskelen er lav kompleksitet; fra den høye terskelen er kompleksiteten høy. La stå tomt for standardverdiene (2000 og 16000).",
-    "hardCapWarning": "Maks utdata-tokens er en absolutt grense: svar som er lengre enn grensen blir avkortet (finish_reason length / stop_reason max_tokens). På Anthropic begrenser den også thinking.",
+    "thresholdsHint": "Under Middels: lav. Fra Høy: høy. Med utdata-tokens vinner det høyeste nivået. Tom = standard (2000 og 16000).",
+    "hardCapWarning": "Hard grense: lengre svar kuttes.",
     "invalidMax": "Maks utdata-tokens må være et heltall mellom {{min}} og {{max}}.",
     "invalidThresholds": "Den middels terskelen må være lavere enn den høye terskelen.",
     "tier": {
@@ -3824,7 +3838,10 @@
         "timeout": "for treg",
         "skipped": "hoppet over"
       },
-      "attempts": "Modeller prøvd"
+      "attempts": "Modeller prøvd",
+      "inactive": {
+        "no_policy": "Samtalekonfigurasjon er på, men ingen retningslinje er aktiv: forespørselen er ikke endret."
+      }
     },
     "editProfile": "Rediger profil",
     "error": {
@@ -3837,11 +3854,8 @@
       "invalid_policy_fallback": "Reservemodeller må være forskjellige fra hverandre og fra hovedmodellen."
     },
     "intro": {
-      "what": "Samtalekonfigurasjon bestemmer HVORDAN den valgte modellen kalles: Innsats, Maks utdata-tokens og Detaljnivå, i henhold til den estimerte størrelsen på hver forespørsel.",
-      "notPolicy": "Det er ikke en rutingsregel (reglene velger HVILKEN modell som svarer) og det er ikke automatisk: det gjør ingenting før du aktiverer det og fyller ut minst én innstilling nedenfor. Det er av som standard.",
-      "when": "Bruk det for å holde korte forespørsler billige og raske, og gi lange forespørsler eller forespørsler som bruker verktøy mer rom."
+      "what": "Bestemmer HVORDAN den valgte modellen kalles: innsats, maks utdata-tokens og detaljnivå, basert på forespørselen."
     },
-    "howTier": "Hver forespørsel plasseres i et nivå ut fra estimerte inndata-tokens: Lav under {{mediumFromTokens}}, Middels fra {{mediumFromTokens}} (eller enhver forespørsel med verktøy), Høy fra {{highFromTokens}}. Innstillingene for det nivået brukes for anropet.",
     "tierRange": {},
     "preview": {
       "title": "Forhåndsvisning",
@@ -3857,25 +3871,25 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} er i avansert modus, men ingen innstilling er brukt: den har ingenting å foreslå og velger bare nivået.",
-      "values_single_cap": "{{policy}} er i avansert modus, men utdata-grensen har samme start og slutt ({{value}}): modellen kan ikke endre den."
+      "values_single_cap": "{{policy}} er i avansert modus, men utdata-grensen har samme start og slutt ({{value}}): modellen kan ikke endre den.",
+      "no_policy_enabled": "Ingen retningslinje er aktiv: forespørselen endres ikke."
     },
     "evidence": "For å se at det fungerer, åpne anropene i Bruk: anropsdetaljen viser nivået, kilden (Router eller profil) og hvilke innstillinger som ble brukt eller hoppet over, og sporoppføringen \"router:call-config\" viser hvordan nivået ble avgjort.",
     "evidenceLink": "Åpne denne Routerens anrop i Bruk",
     "policies": {
       "title": "Regler som avgjør kompleksiteten",
-      "intro": "Som rutingsreglene danner disse en ordnet liste: den første veier mest, den siste minst. Alle de aktiverte kjører parallelt, og svarene deres kombineres med samme vektede poengberegning som rutingen bruker.",
+      "intro": "Den første veier tyngst. Aktive retningslinjer kjører parallelt.",
       "type": {
         "tokens": "Inndata-tokens",
         "llm": "AI-vurdering",
         "decision": "Beslutningsmodell"
       },
       "hint": {
-        "tokens": "Mekanisk: teller de estimerte inndata-tokenene mot de to tersklene nedenfor. Umiddelbar, gratis og alltid tilgjengelig som en sikker base.",
-        "llm": "En AI-modell leser forespørselen og estimerer kompleksiteten. Dette koster ett kall per forespørsel, så velg en rask og rimelig modell; legg til reserver i tilfelle den feiler.",
-        "decision": "En beslutningsmodell (ikke en chatmodell) klassifiserer forespørselen. Billigere og raskere enn en chatmodell."
+        "tokens": "Sammenligner inndata-tokens med terskelverdiene. Gratis og alltid tilgjengelig.",
+        "llm": "En AI-modell anslår kompleksiteten: ett ekstra kall per forespørsel.",
+        "decision": "En beslutningsmodell klassifiserer forespørselen: raskere og billigere."
       },
       "timeout": "Vent maks (ms)",
-      "combine": "En regel som feiler eller svarer for sent blir utelatt: forespørselen mislykkes aldri, og uten brukbart svar brukes nivået basert på inndata-tokens.",
       "mode": "Avansert modus: modellen foreslår verdiene",
       "modeHint": {
         "tier": "Av: modellen velger bare nivået, og de innstillingene som brukes er de som er slått på nedenfor.",
@@ -3883,18 +3897,19 @@
       },
       "modeRange": "Maks utdata-tokens mellom {{min}} og {{max}}.",
       "models": "Modeller (hoved og reserver)",
-      "timeoutHint": "Total tid denne regelen kan vente. Den deles mellom hovedmodellen og reserver."
+      "timeoutHint": "Total tid denne regelen kan vente. Den deles mellom hovedmodellen og reserver.",
+      "model": "Modell",
+      "reserves": "Reservemodeller"
     },
     "mediumFromOutputTokens": "Middels fra (etterspurte utdata-tokens)",
     "highFromOutputTokens": "Høy fra (etterspurte utdata-tokens)",
     "outputThresholdUnused": "Ikke brukt",
     "outputThresholdsHint": "Valgfritt. De teller utdata-tokens klienten ber om (maks tokens): det høyeste nivået mellom inndata og utdata vinner. La stå tomt for å telle kun inndata-tokens.",
-    "howTierOutput": "Utdata-tokens klienten ber om teller også ({{rules}} utdata-tokens). Det høyeste av de to nivåene brukes.",
     "valuesCombined": "verdier kombinert fra reglene",
     "hint": "La routeren sette innsats, maks output-tokens og utførlighet for hver forespørsel basert på estimert kompleksitet. Standard er av: når av, endres ikke kallene til upstream.",
     "apply": {
       "title": "Hva som skal brukes",
-      "intro": "Velg hvilke innstillinger routeren setter for hvert kall. Nivået reglene bestemmer (lavt, middels eller høyt) velger verdien; innstillinger som er slått av blir ikke endret.",
+      "intro": "Velg hva routeren setter på hvert kall; resten røres ikke.",
       "setting": "Bruk {{setting}}",
       "override": "Erstatt verdien sendt av klienten",
       "hint": {
@@ -3908,6 +3923,11 @@
       },
       "custom": "Denne konfigurasjonen bruker per-nivå-verdier satt før denne versjonen: {{list}}. Å lagre fra dashbordet gjør dem automatiske.",
       "makeAuto": "Gjør automatisk"
+    },
+    "advanced": {
+      "thresholds": "Token-terskler",
+      "output": "Grense for utdata-tokens",
+      "client": "Verdier klienten allerede har sendt"
     }
   },
   "privacy": {
