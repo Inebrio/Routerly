@@ -272,30 +272,26 @@ Export Routerly metrics to external monitoring and observability systems. Integr
 
 Supports: **Prometheus** (pull), **OpenTelemetry**, **Datadog**, **Grafana Cloud**, **InfluxDB**, and **Webhook**.
 
-The Integrations tab provides a **management interface** with a list of configured integrations and options to create, edit, test, enable/disable, and delete them.
+The tab is a table of the configured integrations. Creating and editing happen on their own pages (`/dashboard/settings/integrations/new` and `/dashboard/settings/integrations/:id`). It needs the `settings:write` permission.
 
 ### Integration List
 
-The list displays all configured integrations in a table with:
-- **Name** — friendly label
-- **Type** — integration provider (Prometheus, Datadog, OpenTelemetry, etc.)
-- **Status** — enabled/disabled toggle
-- **Details** — endpoint, URL, or key identifier (truncated for readability)
-- **Actions** — buttons to edit, test, and delete
+- **Type**: Prometheus, OpenTelemetry, Datadog, Grafana Cloud, InfluxDB or Webhook
+- **Destination**: endpoint or URL; the site for Datadog; `/metrics` for Prometheus. A second Prometheus integration saved by an older version is marked *Not in use*: `/metrics` uses the first one.
+- **State**: on or off
+- **Traces**: for OpenTelemetry and Webhook, whether request traces are exported and at which rate; not available for the other types
+- Row actions: **Edit** (also a click on the row), **Turn on / Turn off**, **Delete** (asks for confirmation)
 
-Click a row to expand inline details (endpoint, protocol, headers, etc. depending on type).
-
-![Integrations tab showing configured integrations with enabled toggle, test button, and delete button](../assets/screenshot-settings-integrations.png)
+![Integrations tab: table of integrations with type, destination, state, traces and row actions](../assets/screenshot-settings-integrations.png)
 
 ### Adding an Integration
 
-1. Click **+ Add Integration** to open the create form
-2. Select the integration **Type**: `Prometheus`, `OpenTelemetry`, `Datadog`, `Grafana Cloud`, `InfluxDB`, or `Webhook`
-3. Enter a friendly **Name** (e.g. "Production Datadog")
-4. Fill in **type-specific configuration**:
+1. Click **Add Integration**
+2. Pick the type. Only one Prometheus integration can exist: when there is one, the entry links to it.
+3. Fill in the configuration of the type:
 
    **Prometheus** (pull-based, no push):
-   - **Auth Token** (optional) — if Routerly's `/metrics` endpoint requires bearer authentication
+   - **Bearer Token** (optional) — if Routerly's `/metrics` endpoint requires bearer authentication
 
    **OpenTelemetry** (push):
    - **Endpoint URL** (required) — e.g. `http://localhost:4318`
@@ -323,35 +319,24 @@ Click a row to expand inline details (endpoint, protocol, headers, etc. dependin
    - **Headers** (optional) — custom headers to include with each request
 
 5. For **OpenTelemetry** and **Webhook**, optionally turn on [trace export](#exporting-traces)
-6. Check the **Enabled** toggle to activate immediately upon creation
-7. Click **Create Integration**
-8. Use **Test** to verify connectivity before relying on it for production metrics
+6. Leave **Enabled** on to activate it as soon as it is saved
+7. Click **Save**: the page of the new integration opens, where **Test** is available
 
 ### Editing an Integration
 
-Click the **Edit** button on an integration row to open the edit page. You can change:
-- **Name** — friendly label
-- **Enabled** toggle — pause/resume without deleting
-- **Type-specific config** — provider credentials and settings. Secret fields (API keys, tokens, auth token, secret) show as masked (`***`) when present; clearing the field will leave it unchanged. To update a secret, re-enter it in the text field.
-
-After making changes, click **Update Integration** to save.
+Click **Edit** or the row. Stored secrets and header values are never shown: leave the field empty to keep them, type to replace them. The optional secrets (Prometheus token, Webhook secret) have a **Remove** button. A rejected value is explained under its field. Leaving with unsaved changes asks for confirmation. The sample rate of the trace export is under **Advanced settings**.
 
 ### Testing an Integration
 
-On the list or edit page, click **Test**. Routerly verifies connectivity to the external system and sends a test request if applicable.
-
-- **Prometheus** — test is a no-op (always succeeds; Prometheus pulls metrics from `/metrics`, so outbound connectivity is not checked)
-- **Push types** — sends a real metrics payload and returns success or error details
-
-A toast notification shows the result immediately.
+On the page of a saved integration click **Test**. The test uses the saved configuration, so it is disabled while there are unsaved changes. It answers within 10 seconds: the destination answered or accepted a test write, the key or token was refused, the destination answered with an HTTP error, it did not answer in time, or it could not be reached.
 
 ### Enabling and Disabling
 
-Use the **Enabled** toggle on the list view to pause metric export to an integration without deleting it. Disabled integrations do not receive metric pushes.
+Use the **Turn on / Turn off** action of the row, or the **Enabled** switch on the page. For Prometheus this also turns `/metrics` on or off.
 
 ### Removing an Integration
 
-Click the **Delete** button on a row. You will be asked to confirm deletion.
+Use the **Delete** action of the row and confirm.
 
 ### Metrics Exported
 
