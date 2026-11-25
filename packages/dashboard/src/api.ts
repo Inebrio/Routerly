@@ -448,7 +448,7 @@ export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
     .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
-  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'window-pacing' | 'semantic-intent' | 'model-preference';
+  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'window-pacing' | 'semantic-intent' | 'model-preference' | 'quota-first';
   enabled: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;

@@ -20,6 +20,7 @@ For each incoming request the engine performs the following steps:
 3. **Run policies in parallel** — All enabled policies run at the same time, not one after another. Each policy receives the full candidate set and returns:
    - A **score** for each model (`0.0` – `1.0`)
    - Optionally an **excludes** set (hard filters: excluded models are dropped from the candidate set entirely)
+   - Optionally a **demotes** set (the models go after every other candidate in the final order, never removed; excludes win over demotes)
 
 4. **Policy weights** — Each policy gets a weight from its position in the router's *policy* list (the position of a model in the model list has no effect):
    ```
@@ -227,6 +228,12 @@ Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose 
 Per window `w` of the candidate's connection, filtered by `kinds`: `D` = length (suffix of the key, else kind), `left = resetsAt - now`, `expected = 1 - left / D`, `used = min(1, used / limit)`. The window is skipped, with a reason, when `D` is unknown (`unknown_length`), `resetsAt` is missing (`no_reset`), `limit <= 0` (`no_limit`), `left <= 0` or `left > D` (`inconsistent`) or `expected < minElapsed` (`too_early`). `gap = expected - used`, multiplied by `nearResetBoost` when `gap > 0` and `left <= nearReset x D`. Window score `clamp(0.5 + gain x gap, 0, 1)`. Candidate score: minimum over valid windows (the first wins a tie).
 
 A candidate without a valid window is not in `routing`: it goes in `PolicyOutput.unscored` with `no_connection`, `no_data`, `read_error` or `no_usable_window`, so it neither gains nor loses. `PolicyRoutingEntry.detail` (`window`, `kind`, `expected`, `used`, `quota_source`, `stale`, `config_invalid`) and `unscored` are copied by `router.ts` into the `policy:result:*` trace entry (live and final); `budget-remaining` reports `quota_source` and `stale` the same way. See [routing concepts](../concepts/routing.md#window-pacing).
+
+### `quota-first`
+
+**Type:** scoring (hard filter only when `onExhausted` is `exclude`)
+
+Reads the connection's free window (`quota.freeWindow`) through the quota source chain. Remaining quota: `0.9 + 0.1 x remaining/limit`; exhausted: `baseScore` (default `0.5`) or, with `onExhausted: "last-resort"`, the engine `demotes` outcome (the model moves after all the others and stays servable; never `excludes`); no free window or no valid reading: `baseScore`. Trace fields: `quota_state` (`available | exhausted | unknown | none`), `quota_source`, `stale`, `remaining`, `limit`, `resetsAt`. See [Concepts: Routing](../concepts/routing.md#quota-first).
 
 ---
 

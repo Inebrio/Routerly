@@ -217,7 +217,8 @@
         "performance": "Suorituskykykäytäntö",
         "fairness": "Reiluuskäytäntö",
         "cheapest": "Halvin-käytäntö",
-        "model-preference": "Mallimieltymyskäytäntö"
+        "model-preference": "Mallimieltymyskäytäntö",
+        "quota-first": "Quota-first-käytäntö"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Pisteyttää mallit jäljellä olevan budjettivaran perusteella kaikkien määritettyjen rajojen osalta. Suosii malleja, joilla on enemmän varaa ennen kynnysten täyttymistä, jakaen kulutusta ennakoivasti.",
         "window-pacing": "Rajoittaa palveluntarjoajan kiintiöikkunoiden (istunto, päivä, viikko, kuukausi) kulutusta: suosii malleja, joiden ikkunan kulutus on odotettua hitaampaa, erityisesti nollauksen läheisyydessä, ja välttää etukäteen kuluttavia. Käyttää todellista palveluntarjoajan kiintiötä saatavuuden mukaan; ilman dataa piste on neutraali.",
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
-        "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna."
+        "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
+        "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -285,6 +287,13 @@
         "pseudoCounts": "Näennäislaskennat",
         "yes": "kyllä",
         "no": "ei"
+      },
+      "quotaFirst": {
+        "onExhausted": "Kun ilmainen kiintiö on käytetty",
+        "onExhaustedHint": "Kun ilmainen kiintiö on käytetty, mallia kokeillaan vain, jos muuta ei ole saatavilla.",
+        "exclude": "Käytä vain viimeisenä keinona",
+        "base": "Peruspisteet",
+        "baseScore": "Peruspisteet (0–1)"
       }
     },
     "securityRules": {
@@ -429,7 +438,8 @@
         "budgetRemaining": "Jäljellä oleva budjetti",
         "windowPacing": "Ikkunan tasaus",
         "semanticIntent": "Semanttinen aikomus",
-        "modelPreference": "Mallimieltymys"
+        "modelPreference": "Mallimieltymys",
+        "quotaFirst": "Kiintiö ensin"
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
@@ -2326,7 +2336,10 @@
           "origin_header": "Vastausotsake",
           "origin_declared": "Ilmoitettu",
           "origin_measured": "Mitattu Routerlyn toimesta"
-        }
+        },
+        "freeWindow": "Ilmaisen kiintiön ikkuna",
+        "freeWindowHint": "Tämän yhteyden ikkuna, jossa ilmainen kiintiö on; quota-first-käytäntö lukee sen. Tyhjä = ei ilmaista kiintiötä.",
+        "freeWindowNone": "Ei mitään"
       }
     },
     "tree": {

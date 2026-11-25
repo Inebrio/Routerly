@@ -217,7 +217,8 @@
         "performance": "Præstationspolitik",
         "fairness": "Fairness-politik",
         "cheapest": "Billigst-politik",
-        "model-preference": "Modelpræferencepolitik"
+        "model-preference": "Modelpræferencepolitik",
+        "quota-first": "Quota-first-politik"
       },
       "descriptions": {
         "context": "Bedømmer modeller baseret på tilgængeligt kontekstvindue. Giver 0 til modeller, hvis kontekstvindue er mindre end den estimerede forespørgselslængde, hvilket forhindrer afkortningsfejl.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Bedømmer modeller baseret på resterende budgetmargin over alle konfigurerede grænser. Foretrækker modeller med mere plads, før deres tærskler nås, hvilket spreder forbruget proaktivt.",
         "window-pacing": "Styrer forbruget af udbyderkvotevinduer (session, dag, uge, måned): foretrækker modeller, hvis vindue er under forventet tempo, især tæt på nulstilling, og undgår dem, der ligger foran. Bruger den faktiske udbyderkvote, når tilgængelig; uden data er scoren neutral.",
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
-        "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker."
+        "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
+        "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej."
       },
       "selectModel": "Vælg model",
       "context": {
@@ -285,6 +287,13 @@
         "pseudoCounts": "Pseudotællinger",
         "yes": "ja",
         "no": "nej"
+      },
+      "quotaFirst": {
+        "onExhausted": "Når den gratis kvote er opbrugt",
+        "onExhaustedHint": "Når den gratis kvote er brugt op, forsøges modellen kun, hvis ingen anden er tilgængelig.",
+        "exclude": "Brug kun som sidste udvej",
+        "base": "Basescore",
+        "baseScore": "Basescore (0–1)"
       }
     },
     "securityRules": {
@@ -429,7 +438,8 @@
         "budgetRemaining": "Resterende budget",
         "windowPacing": "Vinduesstyring",
         "semanticIntent": "Semantisk hensigt",
-        "modelPreference": "Modelpræference"
+        "modelPreference": "Modelpræference",
+        "quotaFirst": "Kvote først"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
@@ -2326,7 +2336,10 @@
           "origin_header": "Svar-header",
           "origin_declared": "Angivet",
           "origin_measured": "Målt af Routerly"
-        }
+        },
+        "freeWindow": "Vindue for gratis kvote",
+        "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af quota-first-politikken. Tomt = ingen gratis kvote.",
+        "freeWindowNone": "Ingen"
       }
     },
     "tree": {

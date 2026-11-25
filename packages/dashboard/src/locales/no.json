@@ -217,7 +217,8 @@
         "performance": "Ytelsespolicy",
         "fairness": "Rettferdighetspolicy",
         "cheapest": "Billigste policy",
-        "model-preference": "Modellpreferansepolicy"
+        "model-preference": "Modellpreferansepolicy",
+        "quota-first": "Quota-first-policy"
       },
       "descriptions": {
         "context": "Poengsum-modeller basert på tilgjengelig kontekstvindu. Tildeler 0 til modeller hvis kontekstvindu er mindre enn estimert forespørselslengde, for å forhindre avkuttingsfeil.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Poengsum-modeller basert på gjværende budsjettrom på tvers av alle konfigurerte grenser. Foretrekker modeller med mer rom før deres terskelkrysser, for å spre forbruket proaktivt.",
         "window-pacing": "Styrer forbruk av leverandørkvotervinduer (økt, dag, uke, måned): foretrekker modeller med vindu under forventet tempo, spesielt nær nullstilling, og unngår de som ligger foran. Bruker reell leverandørkvote hvis tilgjengelig; uten data er poengsummen nøytral.",
         "semantic-intent": "Klassifiserer forespørselen etter semantisk intensjon ved hjelp av innbygginger, og begrenser deretter kandidatpoolen til modellene som er kartlagt til den intensjonen. Trygge kamper hard-filter poolen; tvetydige kamper slår sammen topp-2-pooler; ukjente forespørsler sender alle kandidater gjennom.",
-        "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer."
+        "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer.",
+        "quota-first": "Foretrekker modeller hvis tilkobling fortsatt har gratis kvote. Når den er brukt opp, får modellen basispoengsummen eller forsøkes bare som siste utvei."
       },
       "selectModel": "Velg modell",
       "context": {
@@ -285,6 +287,13 @@
         "pseudoCounts": "Pseudotellinger",
         "yes": "ja",
         "no": "nei"
+      },
+      "quotaFirst": {
+        "onExhausted": "Når den gratis kvoten er brukt opp",
+        "onExhaustedHint": "Når den gratis kvoten er brukt opp, forsøkes modellen bare hvis ingen annen er tilgjengelig.",
+        "exclude": "Bruk bare som siste utvei",
+        "base": "Basescore",
+        "baseScore": "Basescore (0–1)"
       }
     },
     "securityRules": {
@@ -429,7 +438,8 @@
         "budgetRemaining": "Gjværende budsjett",
         "windowPacing": "Vinduetempo",
         "semanticIntent": "Semantisk intensjon",
-        "modelPreference": "Modellpreferanse"
+        "modelPreference": "Modellpreferanse",
+        "quotaFirst": "Kvote først"
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
@@ -2326,7 +2336,10 @@
           "origin_header": "Respons header",
           "origin_declared": "Deklarert",
           "origin_measured": "Målt av Routerly"
-        }
+        },
+        "freeWindow": "Vindu for gratis kvote",
+        "freeWindowHint": "Vindu på denne tilkoblingen med den gratis kvoten, lest av quota-first-policyen. Tomt = ingen gratis kvote.",
+        "freeWindowNone": "Ingen"
       }
     },
     "tree": {

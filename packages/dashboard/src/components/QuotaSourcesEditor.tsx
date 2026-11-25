@@ -20,6 +20,7 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
     ...(v.header === false ? { header: false } : {}),
     ...(v.headerMaxAgeSec ? { headerMaxAgeSec: v.headerMaxAgeSec } : {}),
     ...(v.declared?.length ? { declared: v.declared } : {}),
+    ...(v.freeWindow ? { freeWindow: v.freeWindow } : {}),
   };
   return Object.keys(out).length ? out : null;
 }
@@ -52,6 +53,13 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false }: { valu
         <input id="quota-max-age" className="form-input" type="number" min={1} disabled={readOnly || q.header === false}
           value={q.headerMaxAgeSec ?? ''} placeholder={t('connections.form.quota.headerMaxAgePlaceholder')}
           onChange={e => { const { headerMaxAgeSec: _d, ...rest } = q; onChange(e.target.value ? { ...rest, headerMaxAgeSec: Number(e.target.value) } : rest); }} />
+      </div>
+      <div className="form-group">
+        <span style={SUB}>{t('connections.form.quota.freeWindow')}</span>
+        <SearchableSelect ariaLabel={t('connections.form.quota.freeWindow')} value={q.freeWindow ?? ''} disabled={readOnly}
+          onChange={v => { const { freeWindow: _f, ...rest } = q; onChange(v ? { ...rest, freeWindow: v } : rest); }}
+          options={[{ value: '', label: t('connections.form.quota.freeWindowNone') }, ...[...new Set([...WINDOWS, ...(q.freeWindow ? [q.freeWindow] : [])])].map(w => ({ value: w, label: w }))]} />
+        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.quota.freeWindowHint')}</div>
       </div>
       <span className="form-label">{t('connections.form.quota.declared')}</span>
       {declared.length === 0 && <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('connections.form.quota.declaredEmpty')}</div>}

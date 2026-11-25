@@ -217,7 +217,8 @@
         "performance": "Politika výkonu",
         "fairness": "Politika spravodlivosti",
         "cheapest": "Politika najnižšej ceny",
-        "model-preference": "Politika uprednostňovania modelu"
+        "model-preference": "Politika uprednostňovania modelu",
+        "quota-first": "Politika quota-first"
       },
       "descriptions": {
         "context": "Boduje modely na základe dostupného kontextového okna. Prideľuje 0 modelom, ktorých kontextové okno je menšie ako odhadovaná dĺžka požiadavky, čím sa zabráni chybám skracovania.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Boduje modely na základe zvyšného rozpočtového priestoru vo všetkých nakonfigurovaných limitoch. Uprednostňuje modely s viac miesta pred ich prahmi, proaktívne šíri spotrebu.",
         "window-pacing": "Riadi spotrebu kvóty poskytovateľa podľa okien (relácia, deň, týždeň, mesiac): uprednostňuje modely s oknom pod očakávaným tempom, najmä blízko resetu, a vyhýba sa modelom, ktoré sú vpredu. Používa skutočnú kvótu poskytovateľa, ak je dostupná; bez údajov je skóre neutrálne.",
         "semantic-intent": "Klasifikuje požiadavku podľa sémantického zámeru pomocou vkladania, potom obmedzuje pool kandidátov na modely mapované na ten zámer. Istý zhody tvrdý filter pool; neisté zhody spájajú najlepšie 2 poolya; neznáme požiadavky prechádzajú všetci kandidáti.",
-        "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám."
+        "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám.",
+        "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť."
       },
       "selectModel": "Vybrať model",
       "context": {
@@ -285,6 +287,13 @@
         "pseudoCounts": "Pseudopočty",
         "yes": "áno",
         "no": "nie"
+      },
+      "quotaFirst": {
+        "onExhausted": "Keď je bezplatná kvóta vyčerpaná",
+        "onExhaustedHint": "Keď sa bezplatná kvóta vyčerpá, model sa skúsi, len ak nie je dostupný iný.",
+        "exclude": "Použiť len ako poslednú možnosť",
+        "base": "Základné skóre",
+        "baseScore": "Základné skóre (0–1)"
       }
     },
     "securityRules": {
@@ -429,7 +438,8 @@
         "budgetRemaining": "Zvyšný rozpočet",
         "windowPacing": "Riadenie okna",
         "semanticIntent": "Sémantický zámer",
-        "modelPreference": "Uprednostňovanie modelu"
+        "modelPreference": "Uprednostňovanie modelu",
+        "quotaFirst": "Najprv kvóta"
       },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
@@ -2326,7 +2336,10 @@
           "origin_header": "Hlavička odpovede",
           "origin_declared": "Deklarované",
           "origin_measured": "Merané Routerly"
-        }
+        },
+        "freeWindow": "Okno bezplatnej kvóty",
+        "freeWindowHint": "Okno tohto pripojenia s bezplatnou kvótou, ktoré číta politika quota-first. Prázdne = žiadna bezplatná kvóta.",
+        "freeWindowNone": "Žiadne"
       }
     },
     "tree": {

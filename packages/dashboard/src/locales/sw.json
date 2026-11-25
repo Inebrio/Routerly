@@ -217,7 +217,8 @@
         "performance": "Sera ya Utendaji",
         "fairness": "Sera ya Haki",
         "cheapest": "Sera ya Ngumu Kabisa",
-        "model-preference": "Sera ya Upendeleo wa Modeli"
+        "model-preference": "Sera ya Upendeleo wa Modeli",
+        "quota-first": "Sera ya quota-first"
       },
       "descriptions": {
         "context": "Weka alama ya modeli kulingana na dirisha la muktadha linalodumu. Gawia 0 kwa modeli ambayo dirisha la muktadha ni ndogo kuliko urefu wa onyo uliotarajiwa, kuzuia hitilafu za kughairi.",
@@ -231,7 +232,8 @@
         "budget-remaining": "Weka alama ya modeli kulingana na hadhi ya bajeti iliyoenbaki katika vikomo vyote vimesanidiwa. Upendelee modeli na chumba zaidi kabla ya kizingiti chao kufa, kusambaza matumizi kwa matangazo.",
         "window-pacing": "Hudhibiti matumizi ya dirisha la kibali cha mtoa huduma (muda wa kikao, siku, wiki, mwezi): hupendelea mifano iliyo chini ya kasi inayotarajiwa, hasa karibu na upya, na hupitia ile iliyopita. Hutumia kibali halisi cha mtoa huduma inapopatikana; bila data alama ni ya kawaida.",
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
-        "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine."
+        "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
+        "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu."
       },
       "selectModel": "Chagua modeli",
       "context": {
@@ -285,6 +287,13 @@
         "pseudoCounts": "Hesabu bandia",
         "yes": "ndiyo",
         "no": "hapana"
+      },
+      "quotaFirst": {
+        "onExhausted": "Kiasi cha bure kikiisha",
+        "onExhaustedHint": "Kiwango cha bure kikiisha, modeli hujaribiwa tu ikiwa hakuna nyingine inayopatikana.",
+        "exclude": "Tumia kama chaguo la mwisho tu",
+        "base": "Alama ya msingi",
+        "baseScore": "Alama ya msingi (0–1)"
       }
     },
     "securityRules": {
@@ -429,7 +438,8 @@
         "budgetRemaining": "Bajeti Iliyoenbaki",
         "windowPacing": "Sera ya Dirisha",
         "semanticIntent": "Mujibu wa Maana",
-        "modelPreference": "Upendeleo wa Modeli"
+        "modelPreference": "Upendeleo wa Modeli",
+        "quotaFirst": "Kiasi kwanza"
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
@@ -2326,7 +2336,10 @@
           "origin_header": "Kichwa cha majibu",
           "origin_declared": "Zilizotangazwa",
           "origin_measured": "Imehesabiwa na Routerly"
-        }
+        },
+        "freeWindow": "Dirisha la kiasi cha bure",
+        "freeWindowHint": "Dirisha la muunganisho huu lenye kiasi cha bure, linalosomwa na sera ya quota-first. Tupu = hakuna kiasi cha bure.",
+        "freeWindowNone": "Hakuna"
       }
     },
     "tree": {

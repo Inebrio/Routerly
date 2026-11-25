@@ -60,6 +60,8 @@ export interface PolicyOutput {
   excludes?: string[];
   /** Candidates the policy has nothing to say about (no data): not in `routing`, so no point and no penalty. `reason` goes in the trace. */
   unscored?: { model: string; reason: string }[];
+  /** Models moved after all the others in the final order, never removed from the pool (they stay a last resort). Excludes win over demotes. */
+  demotes?: string[];
 }
 
 /** Interfaccia che ogni policy deve implementare */
