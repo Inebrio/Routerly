@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "প্রোভাইডার তালিকা রিফ্রেশ করুন",
-        "failed": "প্রোভাইডারের মডেল তালিকা উপলব্ধ নেই: {{reason}}। প্রোভাইডারে উপস্থিতি যাচাই করা হয়নি।",
-        "unsupported": "এই প্রোভাইডারের কাছে Routerly পড়তে পারার মতো কোনো মডেল তালিকা নেই: প্রোভাইডারে উপস্থিতি যাচাই করা যায় না।",
-        "syncSkipped": "প্রোভাইডার তালিকা পড়া যায়নি ({{reason}}): কিছুই পরিবর্তিত হয়নি।"
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "মডেল প্রিসেট",
         "customModelOption": "— কাস্টম মডেল নাম —",
         "customModelPlaceholder": "যেমন my-fine-tuned-model",
-        "upstreamLoading": "এই সংযোগের মডেলগুলো লোড হচ্ছে…",
-        "upstreamSelectPlaceholder": "সংযোগের একটি মডেল নির্বাচন করুন",
-        "upstreamRegistered": "ইতিমধ্যে নিবন্ধিত",
-        "upstreamEmpty": "আপস্ট্রিমে কোন মডেল তালিকা নেই: মডেলের নাম টাইপ করুন।",
-        "upstreamError": "এই সংযোগের মডেল তালিকা করতে পারেনি: {{message}}",
-        "upstreamRetry": "আবার চেষ্টা করুন",
         "upstreamPriceNote": "প্রকাশিত মূল্যবিহীন মডেল (যেমন আলিয়াস) মূল্য ০ দিয়ে নিবন্ধিত হতে পারে: তাদের খরচ তখন ট্র্যাক হয় না।"
       },
       "connection": {
@@ -2682,8 +2670,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "প্রদত্ত, যোগ করা হয়নি",
-        "usedBy": "ব্যবহারকারী: {{routers}}"
+        "usedBy": "ব্যবহারকারী: {{routers}}",
+        "byTest": "পরীক্ষায় শনাক্ত"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2716,6 @@
         "responses_only": "শুধুমাত্র Responses API"
       },
       "unusable": "রাউটার দ্বারা ব্যবহারযোগ্য নয়: {{kind}}",
-      "unusableBadge": "ব্যবহারযোগ্য নয়",
-      "offeredNote": "ক্যাটালগে আছে",
-      "notInCatalog": "ক্যাটালগে নেই: মূল্য প্রবেশ করাতে হবে",
-      "addFromForm": "ফর্ম থেকে যোগ করুন",
       "columns": {
         "kind": "প্রকার",
         "lastTest": "শেষ পরীক্ষা",
@@ -2762,10 +2746,8 @@
         "verifyDone": "সঙ্গতি পরীক্ষা শেষ: {{ok}} সফল, {{failed}} ব্যর্থ।",
         "verifyNone": "সঙ্গতি পরীক্ষা শুধুমাত্র Chat মডেলে চলে: কোনো মডেল নির্বাচিত নেই।",
         "removeConfirm": "নির্বাচিত {{count}}টি মডেল মুছতে চান? এগুলো ব্যবহার করা রাউটারগুলো সেগুলো আর ব্যবহার করতে পারবে না।",
-        "add": "যোগ করুন",
-        "addDone": "যোগ করা হয়েছে {{added}}, বর্জিত {{skipped}}।",
-        "addFailed": "মডেল যোগ করা ব্যর্থ হয়েছে",
-        "formOnly": "ক্যাটালগে 없는 মডেলগুলো ফর্ম থেকে যোগ করা হবে"
+        "testMarked": "পরীক্ষায় নিষ্ক্রিয় করা হয়েছে: {{count}}।",
+        "testEndpoint": "{{connection}}-এর সব মডেল 404 দিচ্ছে: সংযোগের endpoint যাচাই করুন।"
       },
       "remove": {
         "inUseOne": "মডেল \"{{id}}\" এখানে ব্যবহৃত হচ্ছে। এখান থেকেও সরিয়ে মুছে ফেলবেন?",

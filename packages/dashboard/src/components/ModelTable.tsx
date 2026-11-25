@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Trash2, Edit2, Copy, Server, Search, X, Power, PowerOff, FlaskConical, ShieldCheck, Plus } from 'lucide-react';
+import { Trash2, Edit2, Copy, Server, Search, X, Power, PowerOff, FlaskConical, ShieldCheck } from 'lucide-react';
 import { isModelRoutable, listedPrice, CAPABILITY_KEYS, normalizeCapabilities, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
 import {
-  deleteModels, getModelUsages, runModelConformance, setModelsEnabled, testModels, testConnectionModels, importCatalogModels, type Model,
+  deleteModels, getModelUsages, runModelConformance, setModelsEnabled, testModels, getModels, type Model,
 } from '../api';
 import { useRowSelection } from '../hooks/useRowSelection';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -17,18 +17,8 @@ import { SearchableSelect } from './SearchableSelect';
 import { modelStatus, kindOf, isUsableKind, MODEL_STATUS_BADGE, type ModelStatus } from '../utils/models';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
-/** A model the provider offers that is not added yet (provider page only). Prices and context come from the catalog when it knows the model. */
-export interface OfferedRow {
-  id: string;
-  kind: ModelKind;
-  inCatalog: boolean;
-  input?: number;
-  output?: number;
-  context?: number;
-}
-
-export type StatusFilter = ModelStatus | 'offered';
-export const STATUS_FILTERS: StatusFilter[] = ['enabled', 'disabled', 'new', 'unavailable', 'orphan', 'offered'];
+export type StatusFilter = ModelStatus;
+export const STATUS_FILTERS: StatusFilter[] = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'];
 
 /** A chat model with at least one capability nobody declared (decision models have none to declare). */
 function hasUndeclaredCapabilities(m: Model): boolean {
@@ -46,11 +36,10 @@ function matchesStatus(m: Model, f: StatusFilter): boolean {
     case 'orphan': return m.orphan === true;
     case 'disabled': return m.enabled === false && !m.isNew && !m.unavailable && !m.orphan;
     case 'enabled': return isModelRoutable(m);
-    case 'offered': return false;
   }
 }
 
-type Row = { key: string; id: string; kind: ModelKind; model?: Model; offered?: OfferedRow };
+type Row = { key: string; id: string; kind: ModelKind; model: Model };
 type SortKey = 'id' | 'kind' | 'provider' | 'input' | 'output' | 'cache' | 'context';
 type TestState = 'loading' | ModelTestResult;
 type Confirm = { message: string; onConfirm: () => void; confirmLabel?: string; body?: ReactNode } | null;
@@ -65,10 +54,6 @@ const price = (v: number | null | undefined) => (v != null ? `$${v}` : <span cla
 
 interface Props {
   models: Model[];
-  /** Models the provider offers and the user has not added (provider page). */
-  offered?: OfferedRow[];
-  /** Connection the offered rows belong to: needed to test and add them. */
-  connectionId?: string;
   /** Global list: adds the provider and endpoint columns. */
   showProvider?: boolean;
   /** Extra filters of the page (provider, connection), shown before the table's own. */
@@ -85,18 +70,16 @@ interface Props {
   loading?: boolean;
   /** Text under the empty state; defaults to the models one. */
   onModelsChange: (fn: (ms: Model[]) => Model[]) => void;
-  /** Called after rows were added from the offered list: the page reloads its models. */
-  onAdded?: () => void;
   onError: (message: string) => void;
 }
 
 /**
  * Table of models, shared by the Models page and the provider page (ROUT-862): sortable columns, filters, search, paging,
- * row selection and the bulk bar (enable, disable, test, conformance check, remove, add). Every action is a visible button.
+ * row selection and the bulk bar (enable, disable, test, conformance check, remove). Every action is a visible button.
  */
 export function ModelTable({
-  models, offered = [], connectionId, showProvider = false, toolbarExtra, totalCount, statusFilter, onStatusFilter, canWrite, usedBy,
-  from, loading = false, onModelsChange, onAdded, onError,
+  models, showProvider = false, toolbarExtra, totalCount, statusFilter, onStatusFilter, canWrite, usedBy,
+  from, loading = false, onModelsChange, onError,
 }: Props) {
   const { t } = useTranslation();
   const providerLabel = useProviderLabels();
@@ -113,22 +96,18 @@ export function ModelTable({
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [checking, setChecking] = useState<Record<string, boolean>>({});
 
-  const rows = useMemo<Row[]>(() => [
-    ...models.map(m => ({ key: m.id, id: m.id, kind: kindOf(m), model: m })),
-    ...offered.map(o => ({ key: `offered:${o.id}`, id: o.id, kind: o.kind, offered: o })),
-  ], [models, offered]);
+  const rows = useMemo<Row[]>(() => models.map(m => ({ key: m.id, id: m.id, kind: kindOf(m), model: m })), [models]);
 
   const kindsPresent = useMemo(() => MODEL_KINDS.filter(k => rows.some(r => r.kind === k)), [rows]);
-  const hasOffered = offered.length > 0;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter(r => {
       if (kindFilter && r.kind !== kindFilter) return false;
-      if (capFilter === 'undeclared' && !(r.model && hasUndeclaredCapabilities(r.model))) return false;
-      if (statusFilter === 'offered' ? !r.offered : statusFilter && (!r.model || !matchesStatus(r.model, statusFilter))) return false;
+      if (capFilter === 'undeclared' && !hasUndeclaredCapabilities(r.model)) return false;
+      if (statusFilter && !matchesStatus(r.model, statusFilter)) return false;
       if (!q) return true;
-      return r.id.toLowerCase().includes(q) || (r.model?.provider ?? '').toLowerCase().includes(q) || (r.model?.endpoint ?? '').toLowerCase().includes(q);
+      return r.id.toLowerCase().includes(q) || r.model.provider.toLowerCase().includes(q) || (r.model.endpoint ?? '').toLowerCase().includes(q);
     });
   }, [rows, search, kindFilter, capFilter, statusFilter]);
 
@@ -139,11 +118,11 @@ export function ModelTable({
         case 'id': return r.id;
         case 'kind': return r.kind;
         // One Provider column: provider, then endpoint (the endpoint is shown under the provider badge).
-        case 'provider': return `${m?.provider ?? ''} ${m?.endpoint ?? ''}`;
-        case 'input': return numOrInfinity(m ? m.cost.inputPerMillion : r.offered?.input);
-        case 'output': return numOrInfinity(m ? m.cost.outputPerMillion : r.offered?.output);
-        case 'cache': return numOrInfinity(m?.cost.cachePerMillion);
-        case 'context': return numOrInfinity(m ? m.contextWindow : r.offered?.context);
+        case 'provider': return `${m.provider} ${m.endpoint ?? ''}`;
+        case 'input': return numOrInfinity(m.cost.inputPerMillion);
+        case 'output': return numOrInfinity(m.cost.outputPerMillion);
+        case 'cache': return numOrInfinity(m.cost.cachePerMillion);
+        case 'context': return numOrInfinity(m.contextWindow);
       }
     };
     return [...filtered].sort((a, b) => {
@@ -165,10 +144,9 @@ export function ModelTable({
   const pageKeys = paginated.map(r => r.key);
 
   // "Enable all new" acts on what the filters show: new = added by sync, still disabled, not unavailable.
-  const newIds = useMemo(() => filtered.filter(r => r.model && modelStatus(r.model) === 'new').map(r => r.id), [filtered]);
+  const newIds = useMemo(() => filtered.filter(r => modelStatus(r.model) === 'new').map(r => r.id), [filtered]);
   const selectedRows = rows.filter(r => selected.has(r.key));
-  const selModels = selectedRows.filter(r => r.model);
-  const selOffered = selectedRows.filter(r => r.offered);
+  const selModels = selectedRows;
 
   function handleSort(k: SortKey) {
     if (k === sortKey) setSortDir(d => (d === 'asc' ? 'desc' : 'asc'));
@@ -189,30 +167,31 @@ export function ModelTable({
     } catch (e) { fail(e, t('models.page.state.failed')); } finally { setBusy(false); }
   }
 
-  // Tests the given rows: models by id, offered ones by upstream id. Results land in the "last test" column.
+  // Tests the given rows by id. Results land in the "last test" column. The service may disable what the test proves
+  // unusable (a 404 naming the model, a kind no router can use): the rows are reloaded so badge and reason show at once.
   /** `notTestable`: selected rows of a kind no router can use, left out of the run but counted in the summary. */
   async function runTests(targets: Row[], notTestable = 0) {
-    const mine = targets.filter(r => r.model && !r.model.orphan);
-    const offeredRows = targets.filter(r => r.offered);
-    if (mine.length + offeredRows.length === 0) {
+    const mine = targets.filter(r => !r.model.orphan);
+    if (mine.length === 0) {
       if (notTestable > 0) setNotice(t('models.table.bulk.testDone', { ok: 0, failed: 0, skipped: notTestable }));
       return;
     }
     setBusy(true); onError('');
-    setTests(s => ({ ...s, ...Object.fromEntries([...mine, ...offeredRows].map(r => [r.key, 'loading' as const])) }));
-    const done: Record<string, ModelTestResult> = {};
-    const [a, b] = await Promise.all([
-      mine.length ? testModels(mine.map(r => r.id)) : Promise.resolve([]),
-      offeredRows.length && connectionId ? testConnectionModels(connectionId, offeredRows.map(r => r.id)) : Promise.resolve([]),
-    ]);
-    for (const r of a) done[r.id] = r;
-    for (const r of b) done[`offered:${r.upstreamId}`] = r;
-    setTests(s => ({ ...s, ...done }));
+    setTests(s => ({ ...s, ...Object.fromEntries(mine.map(r => [r.key, 'loading' as const])) }));
+    const { results, marked, endpointSuspect } = await testModels(mine.map(r => r.id));
+    setTests(s => ({ ...s, ...Object.fromEntries(results.map(r => [r.id, r])) }));
+    if (marked.length) {
+      const fresh = await getModels().catch(() => null);
+      if (fresh) { const byId = new Map(fresh.map(m => [m.id, m])); onModelsChange(ms => ms.map(m => byId.get(m.id) ?? m)); }
+    }
     setBusy(false);
-    if (targets.length + notTestable > 1) {
-      const res = Object.values(done);
-      const ok = res.filter(r => r.ok).length, skipped = res.filter(r => r.code === 'not_testable').length;
-      setNotice(t('models.table.bulk.testDone', { ok, failed: res.length - ok - skipped, skipped: skipped + notTestable }));
+    if (targets.length + notTestable > 1 || marked.length || endpointSuspect.length) {
+      const ok = results.filter(r => r.ok).length, skipped = results.filter(r => r.code === 'not_testable').length;
+      setNotice([
+        t('models.table.bulk.testDone', { ok, failed: results.length - ok - skipped, skipped: skipped + notTestable }),
+        marked.length ? t('models.table.bulk.testMarked', { count: marked.length }) : '',
+        ...endpointSuspect.map(label => t('models.table.bulk.testEndpoint', { connection: label })),
+      ].filter(Boolean).join(' '));
     }
   }
 
@@ -263,18 +242,6 @@ export function ModelTable({
       clear();
       setNotice(cascade ? t('models.table.remove.doneCascade', { count: gone.size, uses: res.detached.length }) : t('models.table.remove.done', { count: gone.size }));
     } catch (e) { fail(e, t('models.table.remove.failed')); } finally { setBusy(false); }
-  }
-
-  async function addOffered(targets: Row[]) {
-    const withCatalog = targets.filter(r => r.offered?.inCatalog && isUsableKind(r.kind));
-    if (!connectionId || withCatalog.length === 0) return;
-    setBusy(true); onError(''); setNotice('');
-    try {
-      const res = await importCatalogModels(connectionId, withCatalog.map(r => r.id), true);
-      clear();
-      setNotice(t('models.table.bulk.addDone', { added: res.added.length, skipped: res.skipped.length }));
-      onAdded?.();
-    } catch (e) { fail(e, t('models.table.bulk.addFailed')); } finally { setBusy(false); }
   }
 
   function ask(message: string, fn: () => void) { setConfirm({ message, onConfirm: () => { setConfirm(null); fn(); } }); }
@@ -328,7 +295,7 @@ export function ModelTable({
         <div className="toolbar-actions">
           {toolbarExtra}
           <SearchableSelect
-            options={[{ value: '', label: t('models.page.filters.allStatuses') }, ...STATUS_FILTERS.filter(s => s !== 'offered' || hasOffered).map(s => ({ value: s, label: t(`models.page.status.${s}`) }))]}
+            options={[{ value: '', label: t('models.page.filters.allStatuses') }, ...STATUS_FILTERS.map(s => ({ value: s, label: t(`models.page.status.${s}`) }))]}
             value={statusFilter}
             onChange={v => onStatusFilter(v as StatusFilter | '')}
             placeholder={t('models.page.filters.allStatuses')}
@@ -375,7 +342,6 @@ export function ModelTable({
         <div role="toolbar" aria-label={t('models.page.state.bulkBar')} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12, padding: '8px 12px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8 }}>
           <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginRight: 'auto' }}>
             {t('models.page.state.selected', { count: selected.size })}
-            {selOffered.some(r => !r.offered?.inCatalog && isUsableKind(r.kind)) && <span className="text-muted"> · {t('models.table.bulk.formOnly')}</span>}
           </span>
           {canWrite && (
             <>
@@ -388,9 +354,6 @@ export function ModelTable({
           )}
           {canWrite && selModels.length > 0 && (
             <button type="button" className={btn} disabled={busy} onClick={() => ask(t('models.table.bulk.verifyConfirm', { count: selModels.filter(r => r.kind === 'chat' || r.kind === 'unknown').length }), () => void runConformanceFor(selModels))}><ShieldCheck size={14} /> {t('models.table.bulk.verify')}</button>
-          )}
-          {canWrite && selOffered.some(r => r.offered?.inCatalog && isUsableKind(r.kind)) && (
-            <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void addOffered(selOffered)}><Plus size={14} /> {t('models.table.bulk.add')}</button>
           )}
           {canWrite && selModels.length > 0 && (
             <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => ask(t('models.table.bulk.removeConfirm', { count: selModels.length }), () => void removeModels(selModels))}><Trash2 size={14} /> {t('models.page.actions.remove')}</button>
@@ -429,10 +392,9 @@ export function ModelTable({
               <tbody>
                 {paginated.map(r => {
                   const m = r.model;
-                  const o = r.offered;
                   const usable = isUsableKind(r.kind);
-                  const st = m ? modelStatus(m) : undefined;
-                  const href = m && !m.orphan ? `/dashboard/models/${encodeURIComponent(m.id)}${fromQ}` : undefined;
+                  const st = modelStatus(m);
+                  const href = !m.orphan ? `/dashboard/models/${encodeURIComponent(m.id)}${fromQ}` : undefined;
                   return (
                     // Row click opens the model as in Routers and Users; clicks on the row's own controls keep their action.
                     <tr key={r.key} {...rowLink(href)}>
@@ -449,26 +411,22 @@ export function ModelTable({
                       )}</td>}
                       <td>
                         <div className="badge-stack">
-                          {m && st ? (
-                            <>
-                              <span className={`badge ${MODEL_STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedBy?.(m) : st === 'orphan' ? t('models.page.status.orphanHint') : undefined}>
-                                {t(`models.page.status.${st}`)}
-                              </span>
-                              {st === 'unavailable' && m.unavailable && <span className="badge-note">{m.unavailable === 'unsupported_kind' ? unusableNote(r) : t(`models.page.status.reason.${m.unavailable}`)}</span>}
-                              {m.isNew && m.enabled === false && m.unavailable && <span className="badge badge-completion">{t('models.page.status.new')}</span>}
-                            </>
-                          ) : (
-                            <>
-                              <span className={`badge ${usable ? 'badge-neutral' : 'badge-error'}`}>{usable ? t('models.page.status.offered') : t('models.table.unusableBadge')}</span>
-                              <span className="badge-note">{usable ? (o?.inCatalog ? t('models.table.offeredNote') : t('models.table.notInCatalog')) : unusableNote(r)}</span>
-                            </>
+                          <span className={`badge ${MODEL_STATUS_BADGE[st]}`} title={st === 'unavailable' ? usedBy?.(m) : st === 'orphan' ? t('models.page.status.orphanHint') : undefined}>
+                            {t(`models.page.status.${st}`)}
+                          </span>
+                          {st === 'unavailable' && m.unavailable && (
+                            <span className="badge-note">
+                              {m.unavailable === 'unsupported_kind' ? unusableNote(r) : t(`models.page.status.reason.${m.unavailable}`)}
+                              {m.unavailableBy === 'test' && ` · ${t('models.page.status.byTest')}`}
+                            </span>
                           )}
+                          {m.isNew && m.enabled === false && m.unavailable && <span className="badge badge-completion">{t('models.page.status.new')}</span>}
                         </div>
                       </td>
-                      <td>{m ? price(listedPrice(m, m.cost.inputPerMillion)) : price(o?.input)}</td>
-                      <td>{m ? price(listedPrice(m, m.cost.outputPerMillion)) : price(o?.output)}</td>
-                      <td>{m ? price(m.cost.cachePerMillion) : <span className="text-muted">—</span>}</td>
-                      <td>{(m ? m.contextWindow : o?.context) ? `${((m ? m.contextWindow! : o!.context!) / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
+                      <td>{price(listedPrice(m, m.cost.inputPerMillion))}</td>
+                      <td>{price(listedPrice(m, m.cost.outputPerMillion))}</td>
+                      <td>{price(m.cost.cachePerMillion)}</td>
+                      <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                       <td>{m && !m.orphan && (r.kind === 'chat' || r.kind === 'unknown') ? conformanceCell(m) : <span className="text-muted">—</span>}</td>
                       <td>{usable && !m?.orphan ? testCell(r.key) : <span className="text-muted">—</span>}</td>
                       <td style={{ textAlign: 'right' }}>
@@ -492,11 +450,6 @@ export function ModelTable({
                           )}
                           {canWrite && m && (
                             <RowAction danger disabled={busy} onClick={() => ask(t('models.page.deleteConfirm', { id: m.id }), () => void removeModels([r]))} label={t('models.page.actions.remove')} name={label(t('models.page.actions.remove'), r.id)} icon={<Trash2 size={14} />} />
-                          )}
-                          {canWrite && o && usable && connectionId && (
-                            o.inCatalog
-                              ? <RowAction disabled={busy} onClick={() => void addOffered([r])} label={t('models.table.bulk.add')} name={label(t('models.table.bulk.add'), r.id)} icon={<Plus size={14} />} />
-                              : <RowAction to={`/dashboard/models/new?connection=${encodeURIComponent(connectionId)}&modelId=${encodeURIComponent(r.id)}&from=connection`} label={t('models.table.addFromForm')} name={label(t('models.table.addFromForm'), r.id)} icon={<Plus size={14} />} />
                           )}
                         </div>
                       </td>

@@ -2289,13 +2289,7 @@
       "importFromCatalog": "Import from the catalog"
     },
     "detail": {
-      "notFound": "Connection not found.",
-      "listing": {
-        "refresh": "Làm mới danh sách nhà cung cấp",
-        "failed": "Danh sách mô hình của nhà cung cấp không khả dụng: {{reason}}. Không xác minh được sự tồn tại tại nhà cung cấp.",
-        "unsupported": "Nhà cung cấp này không có danh sách mô hình mà Routerly có thể đọc: không thể xác minh sự tồn tại tại nhà cung cấp.",
-        "syncSkipped": "Không thể đọc danh sách nhà cung cấp ({{reason}}): không có gì thay đổi."
-      }
+      "notFound": "Connection not found."
     }
   },
   "models": {
@@ -2435,12 +2429,6 @@
         "modelPreset": "Cài sẵn mô hình",
         "customModelOption": "— tên mô hình tùy chỉnh —",
         "customModelPlaceholder": "ví dụ: my-fine-tuned-model",
-        "upstreamLoading": "Đang tải mô hình của kết nối này…",
-        "upstreamSelectPlaceholder": "Chọn một mô hình của kết nối",
-        "upstreamRegistered": "đã đăng ký",
-        "upstreamEmpty": "Danh sách nhà cung cấp không có mô hình: nhập tên mô hình.",
-        "upstreamError": "Không thể liệt kê mô hình của kết nối này: {{message}}",
-        "upstreamRetry": "Thử lại",
         "upstreamPriceNote": "Các mô hình không có giá công bố (chẳng hạn như bí danh) có thể được đăng ký với giá 0: chi phí của chúng sau đó sẽ không được theo dõi."
       },
       "connection": {
@@ -2682,8 +2670,8 @@
         },
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "offered": "Được cung cấp, chưa được thêm",
-        "usedBy": "Được sử dụng bởi: {{routers}}"
+        "usedBy": "Được sử dụng bởi: {{routers}}",
+        "byTest": "được phát hiện qua kiểm thử"
       },
       "state": {
         "enable": "Enable",
@@ -2728,10 +2716,6 @@
         "responses_only": "Chỉ Responses API"
       },
       "unusable": "Không thể sử dụng cho các router: {{kind}}",
-      "unusableBadge": "Không dùng được",
-      "offeredNote": "Có trong danh mục",
-      "notInCatalog": "Không có trong danh mục: phải nhập giá",
-      "addFromForm": "Thêm từ biểu mẫu",
       "columns": {
         "kind": "Loại",
         "lastTest": "Lần kiểm tra cuối",
@@ -2762,10 +2746,8 @@
         "verifyDone": "Kiểm tra tương thích hoàn tất: {{ok}} thành công, {{failed}} thất bại.",
         "verifyNone": "Kiểm tra tương thích chỉ chạy trên mô hình Chat: không có mô hình nào được chọn.",
         "removeConfirm": "Xóa {{count}} mô hình được chọn? Các router đang dùng sẽ mất chúng.",
-        "add": "Thêm",
-        "addDone": "Đã thêm {{added}}, bỏ qua {{skipped}}.",
-        "addFailed": "Thêm mô hình không thành công",
-        "formOnly": "Các mô hình không có trong danh mục sẽ được thêm từ biểu mẫu"
+        "testMarked": "Đã tắt bởi kiểm thử: {{count}}.",
+        "testEndpoint": "Mọi mô hình của {{connection}} trả về 404: hãy kiểm tra endpoint của kết nối."
       },
       "remove": {
         "inUseOne": "Mô hình \"{{id}}\" đang được dùng ở đây. Gỡ khỏi các nơi này và xóa?",

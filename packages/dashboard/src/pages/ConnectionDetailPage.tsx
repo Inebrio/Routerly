@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2, Edit2, RefreshCw, Telescope, Power, PowerOff, ShieldOff, ListRestart } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Edit2, RefreshCw, Telescope, Power, PowerOff, ShieldOff } from 'lucide-react';
 import {
-  getConnections, deleteConnection, updateConnection, getModels, getProviders, syncConnection, getConnectionModels, getConnectionCatalog,
-  type ApiError, type Connection, type Model, type UpstreamModelRow, type ConnectionCatalogEntry,
+  getConnections, deleteConnection, updateConnection, getModels, getProviders, syncConnection,
+  type Connection, type Model,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { ModelTable, type OfferedRow, type StatusFilter } from '../components/ModelTable';
+import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { ProviderBadge } from '../components/ProviderBadge';
 import { useAuth } from '../AuthContext';
 
@@ -28,11 +28,6 @@ export function ConnectionDetailPage() {
   const [notice, setNotice] = useState('');
   const [models, setModels] = useState<Model[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter | ''>('');
-  // What the provider says it serves: absent until read; `listing` carries why it cannot be (honest state, never "nothing offered").
-  const [upstream, setUpstream] = useState<UpstreamModelRow[] | null>(null);
-  const [listing, setListing] = useState<{ kind: 'ok' | 'unsupported' | 'error'; reason?: string }>({ kind: 'ok' });
-  const [catalog, setCatalog] = useState<ConnectionCatalogEntry[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
   const [hasCatalog, setHasCatalog] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -52,29 +47,12 @@ export function ConnectionDetailPage() {
         if (found && canReadModels) {
           getModels().then(ms => live && setModels(ms)).catch(enrichFailed);
           getProviders().then(p => live && setHasCatalog((p[found.providerId]?.models ?? []).some(m => !m.deprecated))).catch(() => {});
-          if (live) void loadUpstream(found, false);
         }
       })
       .catch(e => live && setError(e instanceof Error ? e.message : t('connections.list.errors.loadFailed')))
       .finally(() => live && setLoading(false));
     return () => { live = false; };
   }, [id, canRead]);
-
-  // The provider's own list (cached 10 min by the service) and the catalog entries that price it.
-  async function loadUpstream(c: Connection, refresh: boolean) {
-    setRefreshing(true);
-    try {
-      const [res, cat] = await Promise.all([
-        getConnectionModels(c.id, refresh),
-        getConnectionCatalog(c.id).catch(() => [] as ConnectionCatalogEntry[]),
-      ]);
-      setUpstream(res.models); setCatalog(cat); setListing({ kind: 'ok' });
-    } catch (e) {
-      setUpstream(null);
-      const unsupported = (e as ApiError).code === 'connection_listing_unsupported';
-      setListing({ kind: unsupported ? 'unsupported' : 'error', reason: e instanceof Error ? e.message : '' });
-    } finally { setRefreshing(false); }
-  }
 
   const back = (
     <Link to="/dashboard/connections" className="btn-icon" style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
@@ -104,14 +82,6 @@ export function ConnectionDetailPage() {
   }
 
   const own = models.filter(m => m.connectionId === conn.id);
-  const entryOf = new Map(catalog.map(e => [e.id.replace(/^models\//, '').replace(/:latest$/, ''), e]));
-  const offered: OfferedRow[] = (upstream ?? []).filter(u => !u.configured).map(u => {
-    const e = entryOf.get(u.id.replace(/^models\//, '').replace(/:latest$/, ''));
-    return {
-      id: u.id, kind: u.kind, inCatalog: u.inCatalog,
-      ...(e ? { input: e.pricing.inputPer1kTokens * 1000, output: e.pricing.outputPer1kTokens * 1000, ...(e.contextWindow ? { context: e.contextWindow } : {}) } : {}),
-    };
-  });
 
   async function handleSync(c: Connection) {
     setSyncing(true); setError(''); setNotice('');
@@ -119,10 +89,8 @@ export function ConnectionDetailPage() {
       const sum = await syncConnection(c.id);
       setNotice(sum.catalogAvailable
         ? t('connections.list.sync.done', { label: c.label, added: sum.added.length, unavailable: sum.unavailable.length, restored: sum.restored.length, skipped: sum.skipped.length })
-          + (sum.upstream?.some(u => u.status === 'error') ? ` ${t('connections.detail.listing.syncSkipped', { reason: sum.upstream.find(u => u.status === 'error')?.error ?? '' })}` : '')
         : t('connections.list.sync.catalogUnavailable', { label: c.label }));
       if (canReadModels) setModels(await getModels().catch(() => models));
-      await loadUpstream(c, true);
     } catch (e) {
       setError(e instanceof Error ? e.message : t('connections.list.sync.failed'));
     } finally {
@@ -188,30 +156,19 @@ export function ConnectionDetailPage() {
           <>
             <div className="toolbar">
               <div className="toolbar-actions">
-                <button type="button" className="btn btn-secondary" disabled={refreshing} onClick={() => void loadUpstream(conn, true)}>
-                  {refreshing ? <span className="spinner" aria-hidden="true" /> : <ListRestart size={14} />} {t('connections.detail.listing.refresh')}
-                </button>
                 {canWriteModels && <Link to={`/dashboard/models/new?connection=${encodeURIComponent(conn.id)}&from=connection`} className="btn btn-primary"><Plus size={14} /> {t('connections.tree.addModel')}</Link>}
-                {canWriteModels && (
-                  // The provider's list covers the import; the catalog browser stays for providers whose list cannot be read.
-                  hasCatalog && canManage && listing.kind !== 'ok' && (
-                    <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(conn.id)}`} className="btn btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
-                  )
+                {canWriteModels && hasCatalog && canManage && (
+                  <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(conn.id)}`} className="btn btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
                 )}
               </div>
             </div>
-            {listing.kind === 'error' && <div role="status" className="notice-info" style={{ marginBottom: 12 }}>{t('connections.detail.listing.failed', { reason: listing.reason ?? '' })}</div>}
-            {listing.kind === 'unsupported' && <div role="status" className="notice-info" style={{ marginBottom: 12 }}>{t('connections.detail.listing.unsupported')}</div>}
             <ModelTable
               models={own}
-              offered={offered}
-              connectionId={conn.id}
               statusFilter={statusFilter}
               onStatusFilter={setStatusFilter}
               canWrite={canWriteModels}
               from={{ connectionId: conn.id }}
               onModelsChange={fn => setModels(fn)}
-              onAdded={() => { void getModels().then(setModels).catch(() => {}); void loadUpstream(conn, false); }}
               onError={setError}
             />
           </>

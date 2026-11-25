@@ -1691,6 +1691,16 @@ describe('model test (ROUT-244, ROUT-862)', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
+  it('prints what the test disabled and the connection whose every model answered 404, and puts both in --json', async () => {
+    mockApi.mockResolvedValueOnce({ results: [{ id: 'openai/gone', ok: false, latencyMs: 80, code: 'model_not_offered', missing: true }], marked: ['openai/gone'], endpointSuspect: ['omni'] });
+    const { out } = await run('test', 'openai/gone');
+    expect(out.join('\n')).toContain('Disabled by the test (unavailable): openai/gone');
+    expect(out.join('\n')).toContain('Every model of "omni" answers 404');
+    mockApi.mockResolvedValueOnce({ results: [], marked: ['openai/gone'], endpointSuspect: [] });
+    const j = await run('test', 'openai/gone', '--json');
+    expect(JSON.parse(j.out.join('\n'))).toMatchObject({ marked: ['openai/gone'], endpointSuspect: [] });
+  });
+
   it('--connection tests every instance of the connection that is not unavailable, in one call', async () => {
     mockApi
       .mockResolvedValueOnce([{ id: 'c1', label: 'openai' }])

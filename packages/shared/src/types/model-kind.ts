@@ -65,6 +65,8 @@ export interface ModelTestResult {
   /** Absent when ok. `not_testable` is not an error: the kind has no test the gateway can run. */
   code?: ModelTestCode;
   kind?: ModelKind;
+  /** The provider answered that this very model does not exist (404 naming the model): proof, unlike a generic 404. */
+  missing?: true;
   /** Raw upstream text, secondary detail only. */
   detail?: string;
   /** Legacy field kept for older clients: same text as `detail`. */
