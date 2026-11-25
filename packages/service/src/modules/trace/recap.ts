@@ -30,7 +30,14 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
   const attempts = of('model:request', 'request')
   const served = of('model:success', 'response')
   const failed = of('model:error', 'response')
-  const overhead = of('model:success', 'router-response')
+  // Routerly's own calls: llm models and decision models (a failed decision call counts, at cost 0).
+  const overhead = [
+    ...of('model:success', 'router-response'),
+    ...of('decision:ok', 'router-response'),
+    ...of('decision:error', 'router-response'),
+  ]
+  // One call without a known price makes the total unknown, never a partial sum (ROUT-547, ROUT-663).
+  const overheadUnknown = overhead.some((e) => e.details.totalCostUsd === null || e.details.tokensUnknown === true)
   const last = served[served.length - 1]
   const tokensUnknown = served.some((e) => e.details.tokensUnknown === true)
 
@@ -91,7 +98,7 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
       // Routerly's own calls, kept apart so "what did this request cost me" stays
       // the client-facing number and the router's overhead is still visible.
       ...(overhead.length > 0
-        ? { overhead: { calls: overhead.length, costUsd: sum(overhead, 'totalCostUsd') } }
+        ? { overhead: { calls: overhead.length, costUsd: overheadUnknown ? null : sum(overhead, 'totalCostUsd') } }
         : {}),
       ...(rules.length > 0 || triggered.length > 0 || of('guardrail:injected').length > 0
         ? {

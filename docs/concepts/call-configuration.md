@@ -73,7 +73,7 @@ The tier is decided by an ordered list of **policies**, built like the routing p
 |------|--------------|
 | `tokens` | Mechanical, instant, free. 1. Estimated input tokens (about 4 characters per token) at or above `highFromTokens`: **high**. 2. Otherwise at or above `mediumFromTokens`, or the request carries tools: **medium**. 3. Otherwise: **low**. This is the default and the safe base |
 | `llm` (dashboard: **AI assessment**) | A fast chat model (`config.model`) reads the request and recommends the tier. It sees what token counts cannot: a short question can need deep reasoning. One extra call, cost and latency visible in Usage and in the trace |
-| `decision` | A decision model (`capabilities.decision`, `config.model`) classifies the request through the decision module |
+| `decision` | A decision model (`capabilities.decision`, `config.model`) classifies the request through the decision module. Each call, also a failed one, is a `routing` call in Usage and reports, with the cost of the decision model: it is not part of the client's spend |
 
 Each policy gives points per tier (1 for the tier it recommends, 0.4 for the next, 0 for the farthest; a decision model gives its probabilities). A policy that does not tell the tiers apart abstains. The tier with the best weighted score wins; a tie goes to the most relevant policy, then to the `tokens` tier.
 
