@@ -1328,7 +1328,9 @@
       "checking": "Ellenőrzés…",
       "add": "Hozzáadás",
       "removeConfirm": "\"{{url}}\" adattár eltávolítása?",
-      "channelDefault": "A tároló alapértelmezése"
+      "channelDefault": "A tároló alapértelmezése",
+      "verifiedOf": "{{total}} modellből {{verified}} ellenőrizve. Utolsó ellenőrzés: {{date}}.",
+      "verifiedNone": "{{total}} modellből 0 ellenőrizve: egyetlen modellt sem javasol."
     },
     "about": {
       "headings": {
@@ -4154,5 +4156,12 @@
       "saveFailed": "Nem sikerült elmenteni a kiadási csoportot",
       "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
     }
+  },
+  "catalog": {
+    "verifiedNotice": "A katalógus csak ellenőrzött modelleket sorol fel: egy valódi hívásra válasz érkezett, a modell típusa megerősítést nyert, az árakat pedig a szolgáltató hivatalos árlistáján ellenőrizték. Utolsó ellenőrzés: {{date}}.",
+    "noVerified": "A katalógusban még nincs ellenőrzött modell a(z) {{provider}} szolgáltatóhoz, ezért nem javasol egyet sem. Adjon hozzá modelleket a szolgáltató saját listájáról.",
+    "noneVerified": "Ez a katalógus nem tartalmaz ellenőrzött modellt: egyetlen modellt sem javasol. Modelleket ettől még hozzáadhat a szolgáltató saját listájáról.",
+    "propose": "Modell javaslata",
+    "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
   }
 }

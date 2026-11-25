@@ -551,6 +551,14 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(out()).toContain('3 models, 1 already on "openai"');
   });
 
+  it('catalog shows the verification date and says the catalog lists only verified models (ROUT-870)', async () => {
+    mockWithList(list, () => [{ ...cat[0], verified: { at: '2026-11-23', how: ['call', 'type'] } }]);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
+    expect(out()).toContain('2026-11-23 (call+type)');
+    expect(out()).toContain('lists only verified models');
+  });
+
+
   it('catalog has no Offered column: nothing says what the provider serves (ROUT-862)', async () => {
     mockWithList(list, () => cat);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
@@ -561,6 +569,14 @@ describe('connections catalog and import (ROUT-768)', () => {
     mockWithList(list, () => cat);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai', '--json']);
     expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])[0]).toMatchObject({ id: 'gpt-a', present: true });
+  });
+
+  it('import says what not_verified means and where to add the model (ROUT-870)', async () => {
+    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_verified' }] }));
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
+    expect(out()).toContain('x (not_verified)');
+    expect(out()).toContain('routerly model add');
   });
 
   it('import posts the models enabled and prints added and skipped', async () => {

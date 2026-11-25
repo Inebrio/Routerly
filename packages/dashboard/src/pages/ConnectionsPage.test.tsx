@@ -85,7 +85,7 @@ beforeEach(() => {
   vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([]);
   mockGetConnections.mockResolvedValue([]);
   mockGetModels.mockResolvedValue([]);
-  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }] }, custom: { endpoint: '', models: [] } });
+  mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a', verified: { at: '2026-11-24', how: ['call', 'type', 'price'] } }] }, custom: { endpoint: '', models: [] } });
   mockGetHealth.mockResolvedValue({ providers: [] });
   mockGetUsage.mockResolvedValue({ byModel: {} });
   mockDeleteConnection.mockResolvedValue(undefined);
@@ -289,6 +289,23 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     expect(screen.getByRole('link', { name: /Back to Connections/ }).getAttribute('href')).toBe('/dashboard/connections');
   });
 
+  it('catalog with no verified model for the provider: no import, the notice says so and points to Add model (ROUT-870)', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }, { id: 'gpt-b', verified: { at: '2026-11-24', how: ['call', 'type'] } }] } });
+    renderDetail();
+    const note = await screen.findByRole('note');
+    await waitFor(() => expect(note.textContent).toMatch(/no verified models for (OpenAI|openai)/));
+    expect(note.textContent).toContain('Add model');
+    expect(screen.queryByRole('link', { name: /Import from the catalog/ })).toBeNull();
+  });
+
+  it('verified catalog: the notice gives the date of the last verification (ROUT-870)', async () => {
+    renderDetail();
+    const note = await screen.findByRole('note');
+    await waitFor(() => expect(note.textContent).toContain('lists only verified models'));
+    expect(note.textContent).not.toContain('—');
+  });
+
+
   it('shows only the models already in Routerly: no provider list, no refresh button, no offered rows', async () => {
     renderDetail();
     await screen.findByText('gpt-a');
@@ -351,6 +368,13 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     await userEvent.click(await screen.findByRole('button', { name: /Sync/ }));
     await waitFor(() => expect(mockSyncConnection).toHaveBeenCalledWith('c1'));
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeNull());
+  });
+
+  it('the sync result says how many catalog models are not verified and were not proposed (ROUT-870)', async () => {
+    mockSyncConnection.mockResolvedValue({ catalogAvailable: true, added: [], unavailable: [], restored: [], skipped: [], notVerified: 7 });
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: /Sync/ }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('7 catalog models are not verified and were not proposed.'));
   });
 
   it('Sync disabled when catalog sync is off', async () => {
