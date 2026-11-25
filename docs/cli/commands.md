@@ -1061,7 +1061,7 @@ routerly router model add my-api anthropic/claude-opus-4-6 --prompt "Use for com
 A model that cannot receive traffic (disabled, new, unavailable, or on a disabled or deleted connection) cannot be added: exit code `1` with the reason and what to do. The same applies to every command that writes a model into a router, profile or experiment ([`model_not_selectable`](../api/management.md#selecting-a-model-model_not_selectable)). Models already saved there stay.
 
 ```
-Error: Model "openai/gpt-5.1" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/gpt-5.1) or choose another model.: models[1].modelId: model disabled
+Error: Model "openai/gpt-5.1" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/gpt-5.1) or choose another model.
 ```
 
 Rejects `__passthrough__` (exit 1) — the pass-through entry cannot be added

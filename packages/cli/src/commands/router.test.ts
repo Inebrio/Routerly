@@ -1971,7 +1971,7 @@ describe('routing policy reorder', () => {
 
 describe('model add of a model that cannot receive traffic (ROUT-897)', () => {
   it('exits 1 and prints the service sentence, no raw JSON', async () => {
-    const message = 'Model "openai/off" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/off) or choose another model.: models[1].modelId: model disabled';
+    const message = 'Model "openai/off" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/off) or choose another model.';
     mockApi.mockImplementation(async (method: string) => {
       if (method === 'PUT') throw Object.assign(new Error(message), { status: 400, code: 'model_not_selectable' });
       return [{ ...baseRouter, models: [{ modelId: 'openai/ok' }] }];
