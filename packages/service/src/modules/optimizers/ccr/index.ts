@@ -170,8 +170,8 @@ export const ccrOptimizer = {
 export const ccrModule: RouterlyModule = defineModule({
   manifest: {
     id: 'optimizer-ccr',
-    version: '0.6.0',
-    dependsOn: { 'optimizer-core': '^0.6.0' },
+    version: '0.6.1',
+    dependsOn: { 'optimizer-core': '^0.6.1' },
   },
   register({ container }) {
     container.resolve(OPTIMIZER_REGISTRY).register(ccrOptimizer)

@@ -1,6 +1,8 @@
 import React, { useEffect, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshCw, ShieldOff } from 'lucide-react';
+import { RefreshCw, ShieldOff, ScrollText } from 'lucide-react';
+import { EmptyState } from '../components/EmptyState';
+import { Pagination } from '../components/Pagination';
 import { getAuditLog } from '../api';
 import type { AuditEntry } from '../api';
 import { DateRangePicker, parseStoredRange, type DateRange } from '../components/DateRangePicker';
@@ -140,67 +142,37 @@ export function AuditPage() {
       {loading ? (
         <div className="loading-center"><div className="spinner" /></div>
       ) : entries.length === 0 ? (
-        <div style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '40px 0' }}>
-          {t('audit.empty')}
-        </div>
+        <EmptyState icon={<ScrollText size={40} />} title={t('audit.empty')} />
       ) : (
         <>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+          <div className="table-wrap" style={{ overflowX: 'auto' }}>
+            <table className="table-compact">
               <thead>
-                <tr style={{ background: 'var(--bg-secondary)' }}>
+                <tr>
                   {[
                     t('audit.columns.timestamp'), t('audit.columns.user'), t('audit.columns.action'),
                     t('audit.columns.endpoint'), t('audit.columns.result'), t('audit.columns.details'),
                   ].map(h => (
-                    <th key={h} style={{ padding: '8px 12px', textAlign: 'left', fontWeight: 600, whiteSpace: 'nowrap' }}>{h}</th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {entries.map((e, i) => (
-                  <tr key={e.id} style={{ background: i % 2 === 0 ? 'transparent' : 'var(--bg-secondary)' }}>
-                    <td style={{ padding: '7px 12px', whiteSpace: 'nowrap' }}>{fmt(e.timestamp)}</td>
-                    <td style={{ padding: '7px 12px' }}>{e.email || e.userId}</td>
-                    <td style={{ padding: '7px 12px' }}>
-                      <code style={{ fontSize: '0.8rem', background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 3 }}>{e.action}</code>
-                    </td>
-                    <td style={{ padding: '7px 12px', color: 'var(--text-secondary)' }}>{e.endpoint}</td>
-                    <td style={{ padding: '7px 12px' }}>
-                      <span style={{ color: RESULT_COLOR[e.result], fontWeight: 600 }}>{e.result}</span>
-                    </td>
-                    <td style={{ padding: '7px 12px', color: 'var(--text-secondary)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {e.details ? JSON.stringify(e.details) : ''}
-                    </td>
+                {entries.map(e => (
+                  <tr key={e.id}>
+                    <td>{fmt(e.timestamp)}</td>
+                    <td>{e.email || e.userId}</td>
+                    <td><code className="mono">{e.action}</code></td>
+                    <td>{e.endpoint}</td>
+                    <td><span style={{ color: RESULT_COLOR[e.result], fontWeight: 600 }}>{e.result}</span></td>
+                    <td style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.details ? JSON.stringify(e.details) : ''}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          {/* Pagination */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 16, padding: '10px 0' }}>
-            <button
-              className="btn btn-sm btn-secondary"
-              disabled={page <= 1}
-              onClick={() => setPage(p => Math.max(1, p - 1))}
-            >
-              ← {t('audit.pagination.previous')}
-            </button>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              {t('audit.pagination.page', { page: pagination.page, totalPages: pagination.totalPages })}
-              <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>
-                {t('audit.pagination.total', { count: pagination.totalRecords })}
-              </span>
-            </span>
-            <button
-              className="btn btn-sm btn-secondary"
-              disabled={page >= pagination.totalPages}
-              onClick={() => setPage(p => p + 1)}
-            >
-              {t('audit.pagination.next')} →
-            </button>
-          </div>
+          <Pagination page={page} totalPages={pagination.totalPages} onPage={setPage} total={t('audit.pagination.total', { count: pagination.totalRecords })} />
         </>
       )}
     </>

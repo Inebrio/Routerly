@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OPTIMIZER_CATALOG } from '@routerly/shared';
-import { optimizerConfigSchema, optimizerStepSchema } from './schemas.js';
+import { optimizerConfigSchema, optimizerStepSchema, rewriteConfigSchema } from './schemas.js';
 
 describe('optimizerStepSchema', () => {
   // The enum used to be a hand-written literal list. It missed `json-table`
@@ -19,5 +19,16 @@ describe('optimizerStepSchema', () => {
 
   it('rejects an optimizer id the catalog does not publish', () => {
     expect(optimizerStepSchema.safeParse({ id: 'not-an-optimizer', enabled: true }).success).toBe(false);
+  });
+});
+
+describe('rewriteConfigSchema fallbackModelIds (ROUT-867)', () => {
+  const ok = (o: object) => rewriteConfigSchema.safeParse({ enabled: true, modelId: 'a', ...o }).success;
+  it('accepts ordered reserves, refuses repeats and the main model', () => {
+    expect(ok({ fallbackModelIds: ['b', 'c'] })).toBe(true);
+    expect(ok({})).toBe(true);
+    expect(ok({ fallbackModelIds: ['b', 'b'] })).toBe(false);
+    expect(ok({ fallbackModelIds: ['a'] })).toBe(false);
+    expect(ok({ fallbackModelIds: [''] })).toBe(false);
   });
 });

@@ -12,7 +12,8 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
-import type { RankingAlgorithmId, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { ModelTestResult } from '@routerly/shared';
+import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -20,10 +21,10 @@ import { validatePassthroughModels, validatePassthroughExceptions, normalizeExce
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { ROUTING_POLICY_TYPES, isDecisionModel, RANKING_ALGORITHMS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, isDecisionModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
-import { catalogFetcher } from '../catalog/fetcher.js';
-import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry } from '../catalog/sync.js';
+import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
+import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
 import { z } from 'zod';
 import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
 import { stripStoredTraceContent } from '../config/usageNdjson.js';
@@ -31,14 +32,14 @@ import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
 import { encodeRemoteWrite, remoteWriteHeaders } from '../observability/remote-write.js';
 import { otlpSignalUrl } from '../observability/otel.js';
-import { getProviderAdapter } from '../provider/registry.js';
-import { getEmbeddingProvider } from '../embeddings/dispatch.js';
-import { decide } from '../decision/dispatch.js';
 import { loadEffectiveModel } from '../reverse-proxy/execute.js';
+import { testModelConfig, classifyTestError } from '../provider/model-test.js';
+import { mapLimit } from '../../lib/map-limit.js';
 import { runConformance } from '../conformance/runner.js';
 import { invokerFor } from '../conformance/invoker.js';
+import { rankingAlgorithmSchema, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
-import { deleteInstance } from './instance-delete.js';
+import { deleteInstances, findModelUsages } from './instance-delete.js';
 
 const ORPHAN_MESSAGE = 'The connection of this model no longer exists. The model cannot route: remove it.';
 import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
@@ -52,7 +53,6 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { playgroundProxyRoutes } from './playground-proxy.js';
 import { connectionsRoutes, buildConnectionCredentials, validateLimits } from './connections.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
@@ -131,8 +131,10 @@ async function parseRewrite(raw: unknown): Promise<{ data: RewriteConfig } | { e
   if (!parsed.success) return { error: validationFailedBody('Invalid rewrite config', parsed.error) };
   const cfg = parsed.data as RewriteConfig;
   if (cfg.enabled && cfg.modelId) {
-    const known = (await listEffectiveModelsIncludingDisabled()).some(m => m.id === cfg.modelId);
-    if (!known) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
+    const ids = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
+    if (!ids.has(cfg.modelId)) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
+    const bad = (cfg.fallbackModelIds ?? []).find(id => !ids.has(id));
+    if (bad) return { error: { error: 'validation_failed', message: `fallback model "${bad}" is not a known model`, fields: [{ path: 'fallbackModelIds', message: 'unknown model' }] } };
   }
   return { data: cfg };
 }
@@ -229,7 +231,7 @@ function inferFieldOverrides(
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'orphan', 'conformance',
+  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
@@ -679,7 +681,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   await fastify.register(connectionsRoutes);
-  await fastify.register(playgroundProxyRoutes);
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
   await fastify.register(spendGroupsRoutes);
@@ -1348,7 +1349,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         connections.push({
           id: newDedicatedId,
           providerId: provider,
-          label: req.body.name ?? newId,
+          label: suggestConnectionLabel(provider, getProviderDescriptor(provider)?.label, connections.map(c => c.label)),
           endpoint: endpoint ?? '',
           credentials: credentialUpdates,
           enabled: true,
@@ -1357,7 +1358,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         connections[dedIdx] = {
           ...connections[dedIdx]!,
           providerId: provider,
-          label: req.body.name ?? connections[dedIdx]!.label,
           ...(endpoint !== undefined ? { endpoint } : {}),
           credentials: { ...connections[dedIdx]!.credentials, ...credentialUpdates },
         };
@@ -1470,44 +1470,98 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send({ apiKey: model.apiKey ?? null });
   });
 
-  fastify.post<{ Params: { id: string } }>('/api/models/:id/test', async (req, reply) => {
-    if (!requirePerm(req, 'model:read', reply)) return;
+  // One model's test result. The orphan case is reported as a failed test, an unknown id as 404 (null).
+  const testOneModel = async (id: string, log: FastifyRequest['log']): Promise<(ModelTestResult & { id: string }) | null> => {
     const t0 = Date.now();
     try {
       // inside the try: oauth credential resolution can throw, which must surface as ok:false, not a 500
-      const model = await loadEffectiveModel(req.params.id);
+      const model = await loadEffectiveModel(id);
       if (!model) {
-        if (!(await listOrphanModels()).some(m => m.id === req.params.id)) return reply.status(404).send({ error: 'Not found' });
-        return reply.send({ ok: false, latencyMs: Date.now() - t0, error: ORPHAN_MESSAGE });
+        if (!(await listOrphanModels()).some(m => m.id === id)) return null;
+        return { id, ok: false, latencyMs: Date.now() - t0, code: 'upstream_error', detail: ORPHAN_MESSAGE, error: ORPHAN_MESSAGE };
       }
-      if (model.provider === 'openai-oauth') {
-        // Same call as the chat lane (Codex backend, same credential), so Test and traffic agree.
-        const { streamOpenAIOAuthChunks, chunksToChatResponse } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
-        const chunks = streamOpenAIOAuthChunks(
-          { model: model.upstreamModelId ?? model.id, messages: [{ role: 'user', content: 'ping' }], max_tokens: 5 },
-          model, req.log, { traceId: `test-${Date.now()}`, routerId: '' });
-        await chunksToChatResponse(chunks, model.id);
-        return reply.send({ ok: true, latencyMs: Date.now() - t0 });
-      }
-      if (model.capabilities?.embedding === true) {
-        // An embedding model has no chat endpoint: probe /embeddings, as the routing policies do.
-        const embedder = getEmbeddingProvider(
-          model.provider === 'ollama' ? 'ollama' : 'openai', model.endpoint, model.apiKey);
-        await embedder.embed(['ping'], model.upstreamModelId ?? model.id);
-        return reply.send({ ok: true, latencyMs: Date.now() - t0 });
-      }
-      if (isDecisionModel(model)) {
-        // A decision model has no chat endpoint: probe it with one yes/no question.
-        await decide(model, 'Hello', { probe: { type: 'noul', instructions: 'Is this text a greeting?' } });
-        return reply.send({ ok: true, latencyMs: Date.now() - t0 });
-      }
-      const adapter = getProviderAdapter(model);
-      await adapter.chatCompletion({ model: model.upstreamModelId ?? model.id, messages: [{ role: 'user', content: 'ping' }], max_tokens: 5 }, model);
-      return reply.send({ ok: true, latencyMs: Date.now() - t0 });
+      return { id, ...(await testModelConfig(model, log)) };
     } catch (err) {
-      req.log.warn({ modelId: req.params.id, err: err instanceof Error ? err.message : String(err) }, 'model test failed');
-      return reply.send({ ok: false, latencyMs: Date.now() - t0, error: err instanceof Error ? err.message : String(err) });
+      const detail = err instanceof Error ? err.message : String(err);
+      log.warn({ modelId: id, err: detail }, 'model test failed');
+      return { id, ok: false, latencyMs: Date.now() - t0, code: classifyTestError(err), detail, error: detail };
     }
+  };
+
+  // What a test proves about the instance (ROUT-862). Only a test that PROVES it marks: the provider says the model does
+  // not exist (`missing`), or says it is no chat model / needs audio (a certain kind). Auth, rate limit, network and
+  // parameter errors depend on the request or the environment and mark nothing. A success lifts a mark a test set.
+  // One updateConfig = atomic; needs model:write (a reader sees the result, the state stays). Events and audit as the sync.
+  type TestRow = ModelTestResult & { id: string };
+  const markFromTest = async (rows: TestRow[], req: FastifyRequest): Promise<{ marked: string[]; endpointSuspect: string[] }> => {
+    const out = { marked: [] as string[], endpointSuspect: [] as string[] };
+    if (!req.dashUser?.permissions.includes('model:write')) return out;
+    const verdict = (r: TestRow): 'not_offered' | 'unsupported_kind' | undefined =>
+      r.ok ? undefined : r.missing ? 'not_offered' : r.code === 'not_chat_model' || r.code === 'requires_audio' ? 'unsupported_kind' : undefined;
+    const nowUnavailable: { modelId: string; connectionId: string; reason: 'not_offered' | 'unsupported_kind' }[] = [];
+    const nowRestored: { modelId: string; connectionId: string }[] = [];
+    await updateConfig('instances', (instances) => {
+      // Every tested model of a connection answers "does not exist": the endpoint is wrong, not the models.
+      const byConn = new Map<string, TestRow[]>();
+      for (const r of rows) {
+        const inst = instances.find(i => i.id === r.id);
+        if (inst) byConn.set(inst.connectionId, [...(byConn.get(inst.connectionId) ?? []), r]);
+      }
+      const suspect = new Set<string>();
+      for (const [cid, rs] of byConn) if (rs.length >= 2 && rs.every(r => r.missing)) suspect.add(cid);
+      out.endpointSuspect = [...suspect];
+      const byId = new Map(rows.map(r => [r.id, r]));
+      let changed = false;
+      const next = instances.map((inst) => {
+        const r = byId.get(inst.id);
+        if (!r) return inst;
+        const want = verdict(r);
+        const { unavailable: was, autoDisabled: wasAuto, unavailableBy: _by, isNew: _n, ...rest } = inst;
+        if (want && !suspect.has(inst.connectionId)) {
+          if (was && inst.unavailableBy !== 'test') return inst; // removed/deprecated/sync kind: not the test's to overwrite
+          if (was === want) return inst;
+          changed = true;
+          nowUnavailable.push({ modelId: inst.id, connectionId: inst.connectionId, reason: want });
+          return { ...rest, unavailable: want, unavailableBy: 'test' as const, ...(inst.enabled !== false ? { enabled: false, autoDisabled: true } : wasAuto ? { autoDisabled: true } : {}) };
+        }
+        if (r.ok && was && (inst.unavailableBy === 'test' || was === 'not_offered')) {
+          changed = true;
+          nowRestored.push({ modelId: inst.id, connectionId: inst.connectionId });
+          if (!wasAuto) return { ...rest, ...(inst.isNew ? { isNew: true } : {}) };
+          const { enabled: _e, ...restored } = rest;
+          return { ...restored, ...(inst.isNew ? { isNew: true } : {}) };
+        }
+        return inst;
+      });
+      return changed ? next : instances;
+    });
+    await notifyAvailability(nowUnavailable, nowRestored);
+    for (const u of nowUnavailable) audit(req, 'model:disable', 'success', { id: u.modelId, reason: u.reason, source: 'test' });
+    for (const u of nowRestored) audit(req, 'model:enable', 'success', { id: u.modelId, reason: 'test_passed', source: 'test' });
+    out.marked = nowUnavailable.map(u => u.modelId);
+    return out;
+  };
+
+  fastify.post<{ Params: { id: string } }>('/api/models/:id/test', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const r = await testOneModel(req.params.id, req.log);
+    if (!r) return reply.status(404).send({ error: 'Not found' });
+    const { marked } = await markFromTest([r], req);
+    const { id: _id, ...result } = r;
+    return reply.send(marked.length ? { ...result, marked: true } : result);
+  });
+
+  // Test of several models: up to 200 ids, 4 at a time, one result per id (an unknown id is reported, it does not fail the rest).
+  fastify.post<{ Body: unknown }>('/api/models/test', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const parsed = z.object({ ids: z.array(z.string().min(1)).min(1).max(200) }).strict().safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send({ error: 'validation_failed', message: 'Invalid request body', fields: parsed.error.issues.map(i => ({ path: i.path.join('.'), message: i.message })) });
+    const ids = [...new Set(parsed.data.ids)];
+    const results = await mapLimit(ids, 4, async (id) =>
+      (await testOneModel(id, req.log)) ?? { id, ok: false, latencyMs: 0, code: 'upstream_error' as const, detail: 'Model not found', error: 'Model not found' });
+    const { marked, endpointSuspect } = await markFromTest(results, req);
+    const labels = (await readConfig('connections')).filter(c => endpointSuspect.includes(c.id)).map(c => c.label);
+    return reply.send({ results, marked, endpointSuspect: labels });
   });
 
   // Remaining quota and reset time of each limit of the model (ROUT-683). Counters only, no request content.
@@ -1535,14 +1589,38 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(result);
   });
 
-  fastify.delete<{ Params: { id: string } }>('/api/models/:id', async (req, reply) => {
-    if (!requirePerm(req, 'model:write', reply)) return;
-    const res = await deleteInstance(req.params.id);
-    if (!res.ok) return reply.status(res.status).send(res.body);
+  // Where models are used (routers, profiles, experiments): shown before a cascade delete.
+  fastify.post<{ Body: { ids?: unknown } }>('/api/models/usages', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const ids = req.body?.ids;
+    if (!Array.isArray(ids) || ids.length === 0 || !ids.every(i => typeof i === 'string')) return reply.status(400).send({ error: 'ids must be a non-empty list of model ids' });
+    return reply.send({ usages: await findModelUsages(ids) });
+  });
 
-    void emitEvent('config.model_deleted', 'info', { modelId: req.params.id }, { log: req.log });
-    audit(req, 'model:delete', 'success', { id: req.params.id });
-    return reply.status(204).send();
+  const deleteModels = async (req: FastifyRequest, reply: FastifyReply, ids: string[], cascade: boolean) => {
+    const res = await deleteInstances(ids, cascade);
+    if (!res.ok) return reply.status(res.status).send(res.body);
+    for (const id of ids) {
+      void emitEvent('config.model_deleted', 'info', { modelId: id }, { log: req.log });
+      const detached = res.detached.filter(u => u.modelId === id).map(u => ({ type: u.type, id: u.id }));
+      audit(req, 'model:delete', 'success', detached.length ? { id, detached } : { id });
+    }
+    return res;
+  };
+
+  fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/models/:id', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const res = await deleteModels(req, reply, [req.params.id], req.query.cascade === 'true' || req.query.cascade === '1');
+    if (res.ok) return reply.status(204).send();
+  });
+
+  // Bulk delete, all or nothing: one check, one confirmation, one write set.
+  fastify.post<{ Body: { ids?: unknown; cascade?: unknown } }>('/api/models/delete', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const ids = req.body?.ids;
+    if (!Array.isArray(ids) || ids.length === 0 || !ids.every(i => typeof i === 'string')) return reply.status(400).send({ error: 'ids must be a non-empty list of model ids' });
+    const res = await deleteModels(req, reply, [...new Set(ids as string[])], req.body.cascade === true);
+    if (res.ok) return reply.send({ deleted: [...new Set(ids)], detached: res.detached });
   });
 
   // ── Model catalog (dynamic, cross-referenced with configured models) ─────────
@@ -1559,7 +1637,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     ));
     const entries = Object.entries(catalog).flatMap(([providerKey, providerData]) =>
       providerData.models
-        .filter(m => !m.deprecated)
+        .filter(isProposable)
         .map(m => ({ ...catalogListEntry(providerKey, m), isConfigured: configuredIds.has(m.id) }))
     );
     return reply.send(entries);
@@ -1612,7 +1690,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════════
 
   const routerKindSchema = z.enum(['router', 'orchestrator', 'passthrough']).optional();
-  const rankingAlgorithmSchema = z.enum(RANKING_ALGORITHMS).optional();
   const passthroughExceptionsSchema = z.array(
     z.object({ id: z.string().min(1).max(64).optional(), match: z.string().trim().min(1).max(200), targetModelId: z.string().min(1) }).strict(),
   ).max(50).optional();
@@ -1658,6 +1735,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
+      rankingDecision?: RankingDecisionConfig;
     }
   }>('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
@@ -1685,6 +1763,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
     const parsedRanking = rankingAlgorithmSchema.safeParse(req.body.rankingAlgorithm);
     if (!parsedRanking.success) return reply.status(400).send({ error: 'Invalid rankingAlgorithm', details: parsedRanking.error.issues });
+    const parsedRankingDecision = rankingDecisionSchema.safeParse(req.body.rankingDecision);
+    if (!parsedRankingDecision.success) return reply.status(400).send({ error: 'Invalid rankingDecision', details: parsedRankingDecision.error.issues });
+    {
+      const rankingError = await rankingDecisionError(parsedRanking.data, parsedRankingDecision.data);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
+    }
     const parsedCandidates = orchestratorCandidatesSchema.safeParse(req.body.candidates);
     if (!parsedCandidates.success) return reply.status(400).send({ error: 'Invalid candidates', details: parsedCandidates.error.issues });
     // zod's `z.any()` on `limits` types it as `any[] | undefined`, not the stricter
@@ -1766,6 +1850,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.fallbackRoutingModelIds !== undefined && { fallbackRoutingModelIds: req.body.fallbackRoutingModelIds }),
       ...(req.body.policies !== undefined && req.body.policies.length > 0 ? { policies: req.body.policies } : {}),
       ...(parsedRanking.data !== undefined ? { rankingAlgorithm: parsedRanking.data } : {}),
+      ...(parsedRankingDecision.data !== undefined ? { rankingDecision: parsedRankingDecision.data } : {}),
       models: normalizedModels.map(m => ({
         modelId: m.modelId,
         ...(m.prompt ? { prompt: m.prompt } : {}),
@@ -1852,6 +1937,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
       rankingAlgorithm?: RankingAlgorithmId;
+      rankingDecision?: RankingDecisionConfig;
       exceptions?: PassthroughException[];
     };
   }>('/api/routers/:id', async (req, reply) => {
@@ -1914,6 +2000,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
     const parsedRanking = rankingAlgorithmSchema.safeParse(req.body.rankingAlgorithm);
     if (!parsedRanking.success) return reply.status(400).send({ error: 'Invalid rankingAlgorithm', details: parsedRanking.error.issues });
+    const parsedRankingDecision = rankingDecisionSchema.safeParse(req.body.rankingDecision);
+    if (!parsedRankingDecision.success) return reply.status(400).send({ error: 'Invalid rankingDecision', details: parsedRankingDecision.error.issues });
     const parsedCandidates = orchestratorCandidatesSchema.safeParse(req.body.candidates);
     if (!parsedCandidates.success) return reply.status(400).send({ error: 'Invalid candidates', details: parsedCandidates.error.issues });
     const parsedExceptions = passthroughExceptionsSchema.safeParse(req.body.exceptions);
@@ -1931,6 +2019,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const policyErr = unknownPolicyTypeError(req.body.policies);
     if (policyErr) return reply.status(400).send({ error: policyErr });
     if (stored) {
+      const rankingError = await rankingDecisionError(parsedRanking.data ?? stored.rankingAlgorithm, parsedRankingDecision.data ?? stored.rankingDecision);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
       const routingModelsError = await validateRoutingModels(
         { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies, ...(req.body.guardrails ? { guardrails: req.body.guardrails } : {}) },
         stored,
@@ -2084,6 +2174,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(req.body.fallbackRoutingModelIds !== undefined && { fallbackRoutingModelIds: req.body.fallbackRoutingModelIds }),
         ...(req.body.policies !== undefined && { policies: req.body.policies }),
         ...(parsedRanking.data !== undefined ? { rankingAlgorithm: parsedRanking.data } : {}),
+        ...(parsedRankingDecision.data !== undefined ? { rankingDecision: parsedRankingDecision.data } : {}),
         models: normalizedModels.map(m => ({
           modelId: m.modelId,
           ...(m.prompt ? { prompt: m.prompt } : {}),

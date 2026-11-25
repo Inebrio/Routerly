@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import type { ProviderConnection, CatalogSyncSummary, QuotaWindowStatus } from '@routerly/shared';
+import { type ProviderConnection, type CatalogSyncSummary, type QuotaWindowStatus } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
@@ -74,7 +74,8 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
-type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number }; present: boolean };
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number }; present: boolean; verified?: { at: string; how: string[] } };
+const CATALOG_VERIFIED_NOTE = 'The catalog lists only verified models (real call answered, type confirmed, prices checked on the official list). To propose another model, open an issue on github.com/Inebrio/Routerly-Providers.';
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
@@ -141,7 +142,7 @@ Examples:
   )
     .option('--enabled', 'Enable immediately (default: true)')
     .option('--no-enabled', 'Add disabled')
-    .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom and azure-openai)')
+    .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom, omniroute and azure-openai)')
     .option('--no-catalog-sync', 'Do not load models from the catalog')
     .option('--json', 'Output the created connection as JSON (includes the "sync" summary: added/unavailable/restored/skipped)')
     .addHelpText('after', `
@@ -155,6 +156,7 @@ Examples:
     --credentials-json '{"apiKey":"sk-ant-..."}'
   routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \\
     --endpoint https://api.deepseek.com/v1 --api-key sk-...
+  routerly connections add --provider-id omniroute --label "OmniRoute" --api-key sk-omni-...   # endpoint defaults to http://localhost:20128/v1
   routerly connections add --provider-id openai --api-key sk-... \\
     --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 `)
@@ -237,8 +239,8 @@ Examples:
       .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
       .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
   )
-    .option('--enabled', 'Enable the connection')
-    .option('--no-enabled', 'Disable the connection')
+    .option('--enabled', 'Enable the connection: its enabled models return to routing')
+    .option('--no-enabled', 'Disable the connection: ALL its models leave routing and execution (gateway, passthrough, compactor); nothing is deleted, --enabled brings everything back')
     .option('--catalog-sync', 'Track the provider catalog: load new models (disabled) and flag withdrawn ones')
     .option('--no-catalog-sync', 'Stop tracking the provider catalog (existing models are kept)')
     .addHelpText('after', `
@@ -313,6 +315,8 @@ Examples:
         const updated = await api<(ProviderConnection & { sync?: CatalogSyncSummary }) | undefined>('PATCH', `/api/connections/${encodeURIComponent(id)}`, body);
         console.log(chalk.green(`✓ Connection "${idOrLabel}" updated.`));
         printLoadedHint(updated?.label ?? idOrLabel, updated?.sync);
+        if (opts.enabled === false) console.log(chalk.yellow('Disabled: every model of this connection is out of routing; routers with no other candidate answer with an error. Nothing was deleted. Undo with: connections edit <id> --enabled'));
+        else if (opts.enabled === true) console.log('Enabled: the enabled models of this connection are back in routing.');
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
           console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
@@ -396,6 +400,7 @@ Examples:
         if (sync.unavailable.length) console.log(`  Unavailable: ${sync.unavailable.join(', ')}`);
         if (sync.restored.length) console.log(`  Restored:    ${sync.restored.join(', ')}`);
         if (sync.skipped.length) console.log(`  Skipped:     ${sync.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+        if (sync.notVerified) console.log(chalk.gray(`  ${sync.notVerified} catalog model${sync.notVerified === 1 ? ' is' : 's are'} not verified and ${sync.notVerified === 1 ? 'was' : 'were'} not proposed.`));
         printLoadedHint(conn.label ?? idOrLabel, sync);
       } catch (err) {
         if (err instanceof ApiError && err.status === 400 && err.message === 'catalog_sync_disabled') {
@@ -405,39 +410,6 @@ Examples:
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }
-        process.exit(1);
-      }
-    });
-
-  // ── connections models ──
-  cmd.command('models <idOrLabel>')
-    .description("List the models a connection's upstream offers (GET <endpoint>/models)")
-    .option('--json', 'Output as JSON')
-    .addHelpText('after', `
-Examples:
-  routerly connections models omniroute
-  routerly connections models omniroute --json
-Then register one: routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price 0 --output-price 0
-`)
-    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
-      try {
-        const conn = await resolveConnection(idOrLabel);
-        const res = await api<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: string }>(
-          'GET', `/api/connections/${encodeURIComponent(conn.id)}/models`);
-        if (opts.json) {
-          console.log(JSON.stringify(res, null, 2));
-          return;
-        }
-        if (res.models.length === 0) {
-          console.log(chalk.yellow(`The upstream of "${conn.label ?? idOrLabel}" lists no models.`));
-          return;
-        }
-        const table = new Table({ head: ['Model', 'Owned by', 'Registered'].map(h => chalk.cyan(h)) });
-        for (const m of res.models) table.push([m.id, m.ownedBy ?? chalk.gray('-'), m.configured ? chalk.green('yes') : chalk.gray('no')]);
-        console.log(table.toString());
-      } catch (err) {
-        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
-        else console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
     });
@@ -482,21 +454,22 @@ Sources are tried in order: header, declared, measured. A value past its validit
     .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
     .option('--json', 'Output raw JSON (entries with `present`)')
     .addHelpText('after', `
-A provider without a catalog (custom, azure-openai...) answers with an error: list its upstream models with:
-  routerly connections models <connection>
-Import some of them with: routerly connections import <connection> <model...>
+A provider without a catalog (custom, azure-openai...) answers with an error: add its models by hand with:
+  routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price 0 --output-price 0
+Import catalog models with: routerly connections import <connection> <model...>
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
       try {
         const conn = await resolveConnection(idOrLabel);
         const entries = await catalogOf(conn.id);
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
-        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
+        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'Verified', 'On connection'].map(h => chalk.cyan(h)) });
         for (const e of entries) {
-          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', String(e.pricing.inputPer1kTokens), String(e.pricing.outputPer1kTokens), e.present ? chalk.green('yes') : 'no']);
+          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', String(e.pricing.inputPer1kTokens), String(e.pricing.outputPer1kTokens), e.verified ? `${e.verified.at} (${e.verified.how.join('+')})` : '—', e.present ? chalk.green('yes') : 'no']);
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));
+        console.log(chalk.gray(CATALOG_VERIFIED_NOTE));
       } catch (err) { fail(err); }
     });
 
@@ -527,6 +500,7 @@ Models already on the connection, unknown to the catalog or whose id is taken ar
           console.log(chalk.green(`✓ ${res.added.length} model${res.added.length === 1 ? '' : 's'} imported into "${conn.label ?? idOrLabel}"${opts.enable ? '' : ' (disabled)'}.`));
           if (res.added.length) console.log(`  Added:   ${res.added.join(', ')}`);
           if (res.skipped.length) console.log(`  Skipped: ${res.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
+          if (res.skipped.some(s => s.reason === 'not_verified')) console.log(chalk.gray(`  not_verified: the catalog lists the model but has not verified it; add it with "routerly model add" instead. ${CATALOG_VERIFIED_NOTE}`));
         }
         nothing = res.added.length === 0;
       } catch (err) { fail(err); }

@@ -247,7 +247,7 @@ const memory: Processor<ProxyContext> = {
 }
 
 export const routingModule: RouterlyModule = defineModule({
-  manifest: { id: 'routing', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0', resilience: '^0.6.0' } },
+  manifest: { id: 'routing', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1', resilience: '^0.6.1' } },
   async migrate() {
     const idsAssigned = await migrateExceptionIds()
     if (idsAssigned > 0) console.log(`[startup] assigned an id to ${idsAssigned} passthrough exception rule(s)`)

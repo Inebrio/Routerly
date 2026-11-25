@@ -1025,7 +1025,7 @@ describe('ProfilePage — tab navigation', () => {
     mockGetInbox.mockResolvedValue({ items: [], unreadCount: 0, enabled: false });
     renderProfile('profile');
     await waitFor(() => expect(mockGetInbox).toHaveBeenCalled());
-    expect(screen.queryByRole('link', { name: 'Notifications' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Notifications' })).toBeNull();
   });
 
   it('falls back to the profile tab when notifications route is hit but disabled', async () => {
@@ -1042,7 +1042,7 @@ describe('ProfilePage — tab navigation', () => {
     renderProfile('tokens');
     // The tab is always available: a token acts as its owner, limited to what the owner may do.
     await waitFor(() => expect(screen.getByText('Access tokens', { selector: 'h3' })).toBeTruthy());
-    expect(screen.getByRole('link', { name: 'Access tokens' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Access tokens' })).toBeTruthy();
   });
 });
 

@@ -26,7 +26,7 @@ const upstream: Processor<ProxyContext> = {
         allowed,
         ms: Date.now() - startedAt,
         ...(violated.length > 0
-          ? { violated: violated.map((v) => ({ metric: v.metric, window: v.window, limit: v.value, current: v.current })) }
+          ? { violated: violated.map((v) => ({ metric: v.metric, window: v.window, limit: v.value, current: v.current, ...(v.group ? { group: v.group } : {}) })) }
           : {}),
       },
     })
@@ -41,8 +41,8 @@ const upstream: Processor<ProxyContext> = {
 export const budgetModule: RouterlyModule = defineModule({
   manifest: {
     id: 'budget',
-    version: '0.6.0',
-    dependsOn: { 'reverse-proxy': '^0.6.0', 'provider': '^0.6.0' },
+    version: '0.6.1',
+    dependsOn: { 'reverse-proxy': '^0.6.1', 'provider': '^0.6.1' },
   },
   register({ container }) {
     container.register(BUDGET, { isAllowed, getViolatedLimits, getLimitUsageSnapshot })

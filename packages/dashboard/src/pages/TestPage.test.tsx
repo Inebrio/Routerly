@@ -17,8 +17,6 @@ let layoutStore: { width: number | null; collapsed: boolean } = { width: null, c
 
 vi.mock('../api.js', () => ({
   getRouters: vi.fn(),
-  authHeaders: vi.fn(() => ({ Authorization: 'Bearer session-jwt' })),
-  playgroundChatUrl: (id: string) => `/api/routers/${id}/playground/chat/completions`,
   getPlaygroundPresets: vi.fn(),
   createPlaygroundPreset: vi.fn(),
   deletePlaygroundPreset: vi.fn(),
@@ -1115,7 +1113,7 @@ describe('TestPage — stream toggle onChange', () => {
 describe('TestPage — model select onChange', () => {
   it('changing model select updates selected model', async () => {
     await setupWithToken();
-    const modelSelect = screen.getAllByRole('combobox').find(e => e.getAttribute('data-testid') !== 'playground-router-select')!;
+    const modelSelect = screen.getAllByRole('combobox').find(() => true)!;
     await userEvent.selectOptions(modelSelect, 'openai/gpt-4o');
     expect((modelSelect as HTMLSelectElement).value).toBe('openai/gpt-4o');
   });
@@ -3361,50 +3359,24 @@ describe('TestPage — ComparePanel HTTP error non-JSON body', () => {
   });
 });
 
-describe('TestPage — router selector (ROUT-589)', () => {
-  it('sends through the service proxy with the session, no token pasted or in the DOM', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'Hi from router.'));
+describe('TestPage — no token-less Playground (ROUT-589)', () => {
+  it('has no router selector and sends only with the pasted token to /v1/chat/completions', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'Hi.'));
     global.fetch = fetchMock;
-    renderPage();
-    await waitFor(() => expect(screen.getByRole('option', { name: 'Test' })).not.toBeNull());
-    await userEvent.selectOptions(screen.getByTestId('playground-router-select'), 'proj-1');
-    // the paste field is gone, the router shows as the active one
-    expect(screen.queryByPlaceholderText('sk-rt-...')).toBeNull();
+    render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
+    await waitFor(() => expect(getRouters).toHaveBeenCalled());
+    expect(screen.queryByTestId('playground-router-select')).toBeNull();
+    // a preselected router loads models/presets but does not enable sending
+    expect(screen.getByTestId('playground-send-button')).toHaveProperty('disabled', true);
     await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'hello');
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(screen.queryByText('Hi from router.')).not.toBeNull(), { timeout: 4000 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByPlaceholderText('sk-rt-...'), 'sk-rt-testABCDE');
+    await userEvent.click(screen.getByPlaceholderText('Type a message...'));
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled(), { timeout: 4000 });
     const [url, init] = fetchMock.mock.calls[0] as [string, { headers: Record<string, string> }];
-    expect(url).toBe('/api/routers/proj-1/playground/chat/completions');
-    expect(init.headers.Authorization).toBe('Bearer session-jwt');
-    expect(document.body.innerHTML).not.toContain('sk-rt-testABCDE');
-  });
-
-  it('without routers having tokens the selector offers only "paste a token" and pasting works as before', async () => {
-    vi.mocked(getRouters).mockResolvedValue([{ ...FAKE_ROUTER, tokens: [] }] as never);
-    renderPage();
-    await waitFor(() => expect(getRouters).toHaveBeenCalled());
-    expect(screen.getByTestId('playground-router-select').querySelectorAll('option')).toHaveLength(1);
-    expect(screen.getByPlaceholderText('sk-rt-...')).not.toBeNull();
-  });
-});
-
-describe('TestPage — ?router= preselect (ROUT-845)', () => {
-  // ROUT-589: a router with tokens is picked in the selector, ready to send without pasting.
-  it('picks the preselected router in the selector, no token to paste', async () => {
-    render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
-    await waitFor(() => expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('proj-1'));
-    expect(screen.queryByPlaceholderText('sk-rt-...')).toBeNull();
-  });
-  it('a preselected router without tokens is shown, the token is still pasted', async () => {
-    vi.mocked(getRouters).mockResolvedValue([{ ...FAKE_ROUTER, tokens: [] }] as never);
-    render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
-    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
-    expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('');
-    expect(screen.getByPlaceholderText('sk-rt-...')).not.toBeNull();
-  });
-  it('ignores an unknown router id', async () => {
-    render(<MemoryRouter initialEntries={['/dashboard/test?router=nope']}><TestPage /></MemoryRouter>);
-    await waitFor(() => expect(getRouters).toHaveBeenCalled());
-    expect((screen.getByTestId('playground-router-select') as HTMLSelectElement).value).toBe('');
+    expect(url).toBe('/v1/chat/completions');
+    expect(init.headers.Authorization).toBe('Bearer sk-rt-testABCDE');
   });
 });

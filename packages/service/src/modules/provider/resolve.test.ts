@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveEffectiveModel } from './resolve.js';
+import { resolveEffectiveModel, connectionEndpoint } from './resolve.js';
 import { buildUpstreamUrl } from '../api-reverse-proxy/passthrough.js';
 import type { ModelInstance, ProviderConnection } from '@routerly/shared';
 
@@ -91,6 +91,15 @@ describe('resolveEffectiveModel', () => {
     expect(resolveEffectiveModel(inst, conn).endpoint).toMatch(/^https:\/\//);
   });
 
+  it('defaults a missing omniroute endpoint to the local OmniRoute and connectionEndpoint agrees (ROUT-616)', () => {
+    const conn: ProviderConnection = { id: 'c', providerId: 'omniroute', label: 'L', credentials: {}, enabled: true };
+    const inst: ModelInstance = { id: 'omniroute/auto/best-coding', connectionId: 'c', upstreamModelId: 'auto/best-coding', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 1000 };
+    expect(resolveEffectiveModel(inst, conn).endpoint).toBe('http://localhost:20128/v1');
+    expect(connectionEndpoint(conn)).toBe('http://localhost:20128/v1');
+    expect(connectionEndpoint({ ...conn, endpoint: 'http://h:1/v1' })).toBe('http://h:1/v1');
+    expect(connectionEndpoint({ ...conn, providerId: 'custom' })).toBeUndefined();
+  });
+
   describe('model state (ROUT-437)', () => {
     const conn: ProviderConnection = { id: 'c', providerId: 'openai', label: 'L', credentials: { apiKey: 'k' }, enabled: true };
     const base = { id: 'openai/m', connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 1 }, contextWindow: 1000 };
@@ -100,9 +109,14 @@ describe('resolveEffectiveModel', () => {
       expect(eff).toMatchObject({ enabled: false, source: 'catalog', isNew: true, unavailable: 'removed' });
     });
 
+    it('carries who marked the instance unavailable (a test)', () => {
+      const eff = resolveEffectiveModel({ ...base, enabled: false, source: 'catalog', unavailable: 'not_offered', unavailableBy: 'test' } as ModelInstance, conn);
+      expect(eff).toMatchObject({ unavailable: 'not_offered', unavailableBy: 'test' });
+    });
+
     it('leaves the fields absent when the instance has none', () => {
       const eff = resolveEffectiveModel(base as ModelInstance, conn);
-      for (const k of ['enabled', 'source', 'isNew', 'unavailable']) expect(eff).not.toHaveProperty(k);
+      for (const k of ['enabled', 'source', 'isNew', 'unavailable', 'unavailableBy']) expect(eff).not.toHaveProperty(k);
     });
   });
 

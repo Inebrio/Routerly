@@ -19,6 +19,8 @@ export interface DecisionResult {
 
 export interface DecisionOptions {
   timeoutMs?: number;
+  /** Aborts the upstream call (a policy attempt that ran out of time). */
+  signal?: AbortSignal;
 }
 
 export type SafeDecision =

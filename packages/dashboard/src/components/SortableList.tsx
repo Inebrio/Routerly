@@ -14,6 +14,8 @@ interface SortableListProps<T> {
   ariaLabel: string;
   /** Read-only: no handle drag, move buttons disabled. */
   disabled?: boolean;
+  /** Rows with one single-line field (no label above it): tight, content centred. */
+  compact?: boolean;
 }
 
 export function moveItem<T>(items: T[], from: number, to: number): T[] {
@@ -28,13 +30,13 @@ export function moveItem<T>(items: T[], from: number, to: number): T[] {
  * Shared ordered list. Order can be changed by dragging the handle or, for keyboard
  * and assistive technology, with the up/down buttons of each row.
  */
-export function SortableList<T>({ items, getKey, onChange, renderItem, renderActions, ariaLabel, disabled }: SortableListProps<T>) {
+export function SortableList<T>({ items, getKey, onChange, renderItem, renderActions, ariaLabel, disabled, compact }: SortableListProps<T>) {
   const { t } = useTranslation();
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
 
   return (
-    <ul className="sortable-list" aria-label={ariaLabel}>
+    <ul className={`sortable-list${compact ? ' compact' : ''}`} aria-label={ariaLabel}>
       {items.map((item, idx) => (
         <li
           key={getKey(item)}
