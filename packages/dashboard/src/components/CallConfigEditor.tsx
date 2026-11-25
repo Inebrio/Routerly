@@ -167,7 +167,7 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
   const capOn = simple !== 'custom' && simple.maxOutputTokens !== null;
   const cap = simple !== 'custom' ? simple.maxOutputTokens : null;
   const applyToggle = (setting: CallSettingId, on: boolean, toggle: (v: boolean) => void) => (
-    <div data-testid={`call-config-apply-${setting}`}>
+    <div data-testid={`call-config-apply-${setting}`} style={{ marginBottom: 12 }}>
       <Toggle
         checked={on}
         disabled={readOnly || simple === 'custom'}
