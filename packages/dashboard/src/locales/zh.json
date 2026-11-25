@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "发送到上游API端点的模型标识符。",
         "modelPreset": "模型预设",
         "customModelOption": "- 自定义模型名称 -",
-        "customModelPlaceholder": "例如my-fine-tuned-model",
-        "upstreamPriceNote": "没有公布价格的模型（如别名）可以注册为价格0：则不会跟踪其成本。"
+        "customModelPlaceholder": "例如my-fine-tuned-model"
       },
       "connection": {
         "title": "连接详情",
@@ -2535,7 +2534,10 @@
         "timeout": "超时",
         "timeoutHint": "（毫秒，选填 — 默认60000）",
         "notSet": "未设置",
-        "decisionHint": "该提供者的价格未公开，因此字段为可选。留空时，其调用不计费（存为0，不是真实价格）。"
+        "decisionHint": "该提供商的价格未公开,因此这些字段为可选。留空时不追踪价格:其调用不计价。",
+        "untracked": "不追踪价格",
+        "untrackedHint": "适用于没有公开价格的虚拟模型(例如 OmniRoute 别名)。与免费(0)不同。",
+        "untrackedLimits": "对该模型的调用不计价,也不计入成本限额。令牌和请求限额仍然适用。"
       },
       "tiers": {
         "title": "高级 - 定价等级",
@@ -2790,7 +2792,9 @@
           "profile": "配置文件",
           "experiment": "实验"
         }
-      }
+      },
+      "untracked": "不追踪",
+      "untrackedHint": "不追踪价格:调用不计价,也不计入成本限额。这不是免费模型(0)。"
     }
   },
   "experiments": {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
@@ -112,11 +112,23 @@ describe('ConnectionFormPage — create mode', () => {
     for (const group of ['Direct API', 'Cloud platform', 'Subscription', 'Browser session', 'Self-hosted']) {
       expect(screen.queryByText(group)).not.toBeNull();
     }
-    expect(screen.getByRole('group', { name: 'Cloud platform' }).textContent).toBe('AWS Bedrock');
-    expect(screen.getByRole('group', { name: 'Self-hosted' }).textContent).toBe('Ollama');
+    const names = (group: string) => within(screen.getByRole('group', { name: group })).getAllByRole('button').map(b => b.textContent?.replace(/^[A-Z]{2}/, ''));
+    expect(names('Cloud platform')).toEqual(['AWS Bedrock']);
+    expect(names('Self-hosted')).toEqual(['Ollama']);
     // The picked provider is the pressed tile, no dropdown to open.
     expect(screen.getByRole('button', { name: 'OpenAI' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Ollama' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('shows OmniRoute as a provider of its own, with its mark, in the self-hosted group (ROUT-547)', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'omniroute', label: 'OmniRoute', supportLevel: 'compatible' })]);
+    renderNew();
+    const tile = await screen.findByRole('button', { name: 'OmniRoute' });
+    expect(within(screen.getByRole('group', { name: 'Self-hosted' })).getByRole('button', { name: 'OmniRoute' })).toBe(tile);
+    // Own glyph (hub with spokes), not a monogram; decorative: the name is the tile text.
+    expect(tile.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    expect(tile.querySelector('svg text')).toBeNull();
+    expect(tile.querySelector('svg circle')).not.toBeNull();
   });
 
   it('does not submit a web-session connection without its token', async () => {

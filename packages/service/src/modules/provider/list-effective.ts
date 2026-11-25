@@ -31,7 +31,7 @@ export async function listOrphanModels(): Promise<EffectiveModel[]> {
     name: i.upstreamModelId,
     provider: (i.id.includes('/') ? i.id.split('/')[0] : 'custom') as EffectiveModel['provider'],
     connectionId: i.connectionId,
-    cost: i.cost,
+    ...(i.cost !== undefined ? { cost: i.cost } : {}),
     contextWindow: i.contextWindow,
     enabled: false,
     orphan: true,

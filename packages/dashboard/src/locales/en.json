@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "The model identifier sent to the upstream API endpoint.",
         "modelPreset": "Model Preset",
         "customModelOption": "— custom model name —",
-        "customModelPlaceholder": "e.g. my-fine-tuned-model",
-        "upstreamPriceNote": "Models without a published price (such as aliases) can be registered with price 0: their cost is then not tracked."
+        "customModelPlaceholder": "e.g. my-fine-tuned-model"
       },
       "connection": {
         "title": "Connection details",
@@ -2535,7 +2534,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, optional — default 60000)",
         "notSet": "Not set",
-        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, no cost is attributed to its calls (stored as 0, not a real price)."
+        "decisionHint": "The price of this provider is not published, so the fields are optional. Left empty, the price is not tracked: its calls are not priced.",
+        "untracked": "Price not tracked",
+        "untrackedHint": "For virtual models with no published price (for example the OmniRoute aliases). It is not the same as free (0).",
+        "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply."
       },
       "tiers": {
         "title": "Advanced — Pricing tiers",
@@ -2790,7 +2792,9 @@
           "profile": "Profile",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Not tracked",
+      "untrackedHint": "Price not tracked: the calls are not priced and do not count in cost limits. This is not a free model (0)."
     }
   },
   "experiments": {

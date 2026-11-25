@@ -285,7 +285,8 @@ export interface ModelInstance {
   id: string;
   connectionId: string;
   upstreamModelId: string;
-  cost: TokenCost;
+  /** Absent = price not tracked (ROUT-547): the calls are never priced as 0. `0` means free. */
+  cost?: TokenCost;
   contextWindow: number;
   /** Upstream call timeout in ms (default 60000) */
   timeout?: number;
@@ -471,9 +472,8 @@ export interface ModelCapabilities {
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
 export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
-/** Price to display: a decision model stores 0 for a price the provider does not publish, so 0 shows as unknown (undefined). */
-export const listedPrice = (m: { capabilities?: ModelCapabilities | null | undefined }, v: number | null | undefined): number | undefined =>
-  v == null || (v === 0 && isDecisionModel(m)) ? undefined : v;
+/** True when the model has a tracked price (absent `cost` = not tracked, `0` = free). The one place that reads it. */
+export const hasPrice = (m: { cost?: TokenCost | null | undefined }): m is { cost: TokenCost } => m.cost != null;
 
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
@@ -516,7 +516,8 @@ export interface ModelConfig {
    * If absent, the adapter falls back to stripping the provider prefix from `id`.
    */
   upstreamModelId?: string;
-  cost: TokenCost;
+  /** Absent = price not tracked (ROUT-547): calls are not priced and not counted in cost limits. `0` means free. */
+  cost?: TokenCost;
   /** Maximum context window size in tokens */
   contextWindow?: number;
   /** Global usage limits for this model */

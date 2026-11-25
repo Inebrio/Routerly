@@ -492,6 +492,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--connection <id\|label>` | Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |
+| `--price-untracked` | No tracked price (virtual aliases such as OmniRoute `auto/*`): calls are not priced and not counted in cost limits; not the same as free (0). Excludes the price options |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
 | `--cache-price <usd>` | Cache read cost per 1M tokens in USD |
@@ -532,6 +533,7 @@ routerly model edit <id> [field options]
 | `--provider <provider>` | Change provider |
 | `--endpoint <url>` | Change API endpoint |
 | `--api-key <key>` | Update API key |
+| `--price-untracked` | No tracked price (virtual aliases such as OmniRoute `auto/*`): calls are not priced and not counted in cost limits; not the same as free (0). Excludes the price options |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
 | `--cache-price <usd>` | Cache read cost per 1M tokens in USD (empty string resets to the catalog value) |

@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "Identificatorul modelului trimis la punctul terminal API amonte.",
         "modelPreset": "Preset model",
         "customModelOption": "— nume model personalizat —",
-        "customModelPlaceholder": "ex. modelul-meu-fine-tuned",
-        "upstreamPriceNote": "Modelele fără un preț publicat (cum ar fi aliasurile) pot fi înregistrate cu preț 0: costul lor nu este urmărit."
+        "customModelPlaceholder": "ex. modelul-meu-fine-tuned"
       },
       "connection": {
         "title": "Detalii conexiune",
@@ -2535,7 +2534,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, opțional — implicit 60000)",
         "notSet": "Nedefinit",
-        "decisionHint": "Prețul acestui furnizor nu este publicat, deci câmpurile sunt opționale. Dacă sunt lăsate goale, niciun cost nu este atribuit apelurilor sale (stocat ca 0, nu un preț real)."
+        "decisionHint": "Prețul acestui furnizor nu este publicat, deci câmpurile sunt opționale. Lăsate goale, prețul nu este urmărit: apelurile sale nu au preț.",
+        "untracked": "Preț neurmărit",
+        "untrackedHint": "Pentru modele virtuale fără preț publicat (de exemplu aliasurile OmniRoute). Nu înseamnă același lucru cu gratuit (0).",
+        "untrackedLimits": "Apelurile către acest model nu au preț și nu se numără în limitele de cost. Limitele de tokeni și de cereri se aplică în continuare."
       },
       "tiers": {
         "title": "Avansat — niveluri de prețuri",
@@ -2790,7 +2792,9 @@
           "profile": "Profil",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Neurmărit",
+      "untrackedHint": "Preț neurmărit: apelurile nu au preț și nu se numără în limitele de cost. Nu este un model gratuit (0)."
     }
   },
   "experiments": {

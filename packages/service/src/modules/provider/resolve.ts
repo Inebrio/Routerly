@@ -53,7 +53,7 @@ export function resolveEffectiveModel(
     endpoint: connectionEndpoint(connection),
     ...((connection.credentials as Partial<EffectiveModel>) || {}),
     upstreamModelId,
-    cost: instance.cost,
+    ...(instance.cost !== undefined ? { cost: instance.cost } : {}),
     contextWindow: instance.contextWindow,
   };
 

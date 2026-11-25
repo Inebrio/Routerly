@@ -281,6 +281,16 @@ describe('ModelsPage — models list', () => {
     expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
   });
 
+  it('ROUT-547: a model without a tracked price says "Not tracked", not 0 and not a dash', async () => {
+    const { cost: _c, ...noCost } = makeModel({ id: 'untracked-alias' }) as Record<string, unknown>;
+    mockGetModels.mockResolvedValue([noCost, makeModel({ id: 'free', cost: { inputPerMillion: 0, outputPerMillion: 0, cachePerMillion: null } })]);
+    renderPage();
+    await waitFor(() => screen.getByText('untracked-alias'));
+    const cells = (id: string) => Array.from(screen.getByText(id).closest('tr')!.querySelectorAll('td')).map(td => td.textContent);
+    expect(cells('untracked-alias').slice(5, 7)).toEqual(['Not tracked', 'Not tracked']);
+    expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
+  });
+
   it('sorts by provider when Provider header clicked', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'z-model', provider: 'openai' }),

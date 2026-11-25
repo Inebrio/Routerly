@@ -100,7 +100,7 @@ export function ConnectionsPage() {
   const q = search.trim().toLowerCase();
   const visibleConnections = q
     ? connections.filter(c =>
-        [c.label, providerLabel(c.providerId), c.providerName, c.endpoint].some(v => v?.toLowerCase().includes(q))
+        [c.label, providerLabel(c.providerId), c.providerName, c.endpoint || c.resolvedEndpoint].some(v => v?.toLowerCase().includes(q))
         || (canReadModels && modelsOf(c.id).some(m => m.id.toLowerCase().includes(q))))
     : connections;
   const visibleOrphans = q ? orphans.filter(m => m.id.toLowerCase().includes(q)) : orphans;
@@ -229,7 +229,7 @@ export function ConnectionsPage() {
                               <td>
                                 <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
                               </td>
-                              <td className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.endpoint || '—'}</td>
+                              <td className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{conn.endpoint || conn.resolvedEndpoint || '—'}</td>
                               {canReadModels && <td>{renderCount(conn.id)}</td>}
                               {canReadModels && canReadHealth && (
                                 <td title={t('connections.list.columns.usageHint')}>{callsOf(conn.id).toLocaleString()}</td>
