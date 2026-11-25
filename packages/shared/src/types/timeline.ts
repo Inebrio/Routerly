@@ -27,6 +27,13 @@ export interface ActivityRecord {
   userId?: string;
   /** MCP gateway: the upstream server the call went through (`name` is then `<serverId>__<tool>`). */
   serverId?: string;
+  /** MCP gateway the call came through, and who called: a secret (id + name) or nobody (`anonymous`). */
+  gatewayId?: string;
+  secretId?: string;
+  secretName?: string;
+  anonymous?: boolean;
+  /** Outcome of the security-profile checks on an MCP call (never the text or the arguments). */
+  security?: { profileId: string; request: string; response: string };
   /** MCP tool name, or `METHOD /path` without query string for a proxy route. */
   name: string;
   /** HTTP status (proxy) */

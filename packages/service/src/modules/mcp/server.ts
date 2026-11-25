@@ -12,7 +12,6 @@ import type { ServiceContainer } from '../../core/index.js'
 import type { McpToolRegistry } from './registry.js'
 import { logAudit } from '../audit/logger.js'
 import { appendActivity } from '../usage/activity.js'
-import { callGatewayTool, listGatewayTools } from './gateway/gateway.js'
 
 /**
  * Bridge the SDK's generic (OAuth-shaped) `AuthInfo` into our user-scoped
@@ -68,7 +67,7 @@ export function buildMcpServer(registry: McpToolRegistry, container: ServiceCont
         description: tool.description,
         inputSchema: tool.inputSchema as { type: 'object' },
       }))
-    return { tools: [...tools, ...(await listGatewayTools(authCtx))] }
+    return { tools }
   })
 
   server.setRequestHandler(CallToolRequestSchema, async (request, extra): Promise<CallToolResult> => {
@@ -91,9 +90,6 @@ export function buildMcpServer(registry: McpToolRegistry, container: ServiceCont
     }
     const tool = registry.get(name)
     if (!tool) {
-      // Not a built-in: maybe an upstream tool offered through the gateway (it records its own activity).
-      const proxied = await callGatewayTool(name, request.params.arguments, authCtx)
-      if (proxied) return proxied
       record('error', `Unknown tool: ${name}`)
       return errorResult(`Unknown tool: ${name}`)
     }
