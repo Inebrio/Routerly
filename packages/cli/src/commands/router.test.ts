@@ -1969,10 +1969,38 @@ describe('routing policy reorder', () => {
 
 // ─── model subcommands ─────────────────────────────────────────────────────────
 
+describe('model add of a model that cannot receive traffic (ROUT-897)', () => {
+  it('exits 1 and prints the service sentence, no raw JSON', async () => {
+    const message = 'Model "openai/off" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/off) or choose another model.: models[1].modelId: model disabled';
+    mockApi.mockImplementation(async (method: string) => {
+      if (method === 'PUT') throw Object.assign(new Error(message), { status: 400, code: 'model_not_selectable' });
+      return [{ ...baseRouter, models: [{ modelId: 'openai/ok' }] }];
+    });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    const lines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'openai/off']);
+    expect(exit).toHaveBeenCalledWith(1);
+    expect(lines.join('\n')).toContain('Model "openai/off" cannot be selected: it is disabled.');
+    expect(lines.join('\n')).not.toContain('{');
+    mockApi.mockReset();
+  });
+
+  it('shows the connection state of a target', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) =>
+      url === '/api/models' ? [{ id: 'off/m', connectionEnabled: false }] : [{ ...baseRouter, models: [{ modelId: 'off/m' }] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('connection disabled');
+    mockApi.mockReset();
+  });
+});
+
 describe('model list status', () => {
   it('shows Unavailable for a router model the catalog dropped', async () => {
     mockApi.mockImplementation(async (_m: string, url: string) =>
-      url === '/api/instances'
+      url === '/api/models'
         ? [{ id: 'openai/gone', unavailable: 'removed', enabled: false }, { id: 'openai/ok' }]
         : [{ ...baseRouter, models: [{ modelId: 'openai/gone' }, { modelId: 'openai/ok' }] }]);
     const lines: string[] = [];
@@ -1988,7 +2016,7 @@ describe('model list status', () => {
 describe('model list type', () => {
   it('marks embedding models (ROUT-834)', async () => {
     mockApi.mockImplementation(async (_m: string, url: string) =>
-      url === '/api/instances'
+      url === '/api/models'
         ? [{ id: 'llama/emb', capabilities: { embedding: true } }, { id: 'openai/ok' }]
         : [{ ...baseRouter, models: [{ modelId: 'llama/emb' }, { modelId: 'openai/ok' }] }]);
     const lines: string[] = [];

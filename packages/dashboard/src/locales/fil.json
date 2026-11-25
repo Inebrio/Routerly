@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Naka-enable",
+        "disabled": "Naka-disable",
+        "new": "Bago",
+        "unavailable": "Hindi available",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "hindi available sa provider"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Naulila",
+        "orphanHint": "Wala na ang koneksyon ng modelong ito. Hindi ito makakapag-route: alisin ito.",
         "usedBy": "Ginagamit ng: {{routers}}",
-        "byTest": "natukoy ng test"
+        "byTest": "natukoy ng test",
+        "connection_disabled": "Naka-disable ang koneksyon",
+        "connectionDisabledHint": "Naka-disable ang koneksyon ng modelong ito: wala itong natatanggap na traffic. I-enable ang koneksyon."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Walang na-verify na modelo ang catalog na ito: walang iminumungkahing modelo. Maaari pa ring magdagdag ng mga modelo mula sa listahang inaalok mismo ng provider.",
     "propose": "Magmungkahi ng modelo",
     "syncNotVerified": "{{count}} modelo ng catalog ang hindi na-verify at hindi iminungkahi."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba."
   }
 }

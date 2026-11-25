@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Imewashwa",
+        "disabled": "Imezimwa",
+        "new": "Mpya",
+        "unavailable": "Haipatikani",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "Haipatikani kwa mtoa huduma"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Yatima",
+        "orphanHint": "Muunganisho wa modeli hii haupo tena. Haiwezi kuelekeza: iondoe.",
         "usedBy": "Imetumika na: {{routers}}",
-        "byTest": "imegunduliwa na jaribio"
+        "byTest": "imegunduliwa na jaribio",
+        "connection_disabled": "Muunganisho umezimwa",
+        "connectionDisabledHint": "Muunganisho wa modeli hii umezimwa: haipokei trafiki. Washa muunganisho."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Katalogi hii haina miundo iliyothibitishwa: hakuna muundo unaopendekezwa. Bado unaweza kuongeza miundo kutoka kwenye orodha anayotoa mtoa huduma mwenyewe.",
     "propose": "Pendekeza muundo",
     "syncNotVerified": "Miundo {{count}} ya katalogi haijathibitishwa na haikupendekezwa."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Modeli hizi haziwezi kupokea trafiki: {{models}}. Ziwashe kwenye Modeli au chagua nyingine."
   }
 }

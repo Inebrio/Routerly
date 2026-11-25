@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Włączony",
+        "disabled": "Wyłączony",
+        "new": "Nowy",
+        "unavailable": "Niedostępny",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "niedostępny u dostawcy"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Osierocony",
+        "orphanHint": "Połączenie tego modelu już nie istnieje. Nie może trasować: usuń go.",
         "usedBy": "Używany przez: {{routers}}",
-        "byTest": "wykryte przez test"
+        "byTest": "wykryte przez test",
+        "connection_disabled": "Połączenie wyłączone",
+        "connectionDisabledHint": "Połączenie tego modelu jest wyłączone: model nie otrzymuje ruchu. Włącz połączenie."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Ten katalog nie zawiera zweryfikowanych modeli: żaden model nie jest proponowany. Nadal można dodawać modele z listy udostępnianej przez samego dostawcę.",
     "propose": "Zaproponuj model",
     "syncNotVerified": "{{count}} modeli z katalogu nie jest zweryfikowanych i nie zostało zaproponowanych."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne."
   }
 }

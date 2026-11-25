@@ -1,5 +1,5 @@
-import { routerUsesModel } from '@routerly/shared';
-import type { ModelInstance, ModelTestCode, ModelTestResult, RouterConfig } from '@routerly/shared';
+import { modelStatus, routerUsesModel } from '@routerly/shared';
+import type { EffectiveModel, ModelInstance, ModelTestCode, ModelTestResult, RouterConfig } from '@routerly/shared';
 import { api } from '../api.js';
 
 export type UnavailableReason = NonNullable<ModelInstance['unavailable']>;
@@ -11,12 +11,12 @@ const UNAVAILABLE_TEXT: Record<UnavailableReason, string> = {
   unsupported_kind: 'kind no router can use',
 };
 
-/** Availability state of a model as shown by the CLI (same rule as the MCP `status` field). */
-export function modelStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: UnavailableReason; orphan?: boolean }): string {
-  if (m.orphan) return 'orphan (connection missing)';
-  if (m.unavailable) return `unavailable (${UNAVAILABLE_TEXT[m.unavailable]})`;
-  if (m.enabled === false) return m.isNew ? 'new' : 'disabled';
-  return 'enabled';
+/** Availability state of a model as the CLI words it; which state it is comes from the shared `modelStatus`. */
+export function modelStatusText(m: Parameters<typeof modelStatus>[0] & { unavailable?: UnavailableReason }): string {
+  const status = modelStatus(m);
+  if (status === 'orphan') return 'orphan (connection missing)';
+  if (status === 'unavailable') return `unavailable (${UNAVAILABLE_TEXT[m.unavailable!]})`;
+  return status === 'connection_disabled' ? 'connection disabled' : status;
 }
 
 /** Resolve a connection by id or label. Without `connections:read` the value is returned unchanged
@@ -35,9 +35,9 @@ export async function resolveConnection(idOrLabel: string): Promise<{ id: string
   return match;
 }
 
-/** Instances by id. Best-effort: without `connections:read` the map is empty and no status is shown. */
-export async function instancesById(): Promise<Map<string, ModelInstance>> {
-  try { return new Map((await api<ModelInstance[]>('GET', '/api/instances')).map(i => [i.id, i])); }
+/** Models by id, with their connection state. Best-effort: without `model:read` the map is empty and no status is shown. */
+export async function modelsById(): Promise<Map<string, EffectiveModel>> {
+  try { return new Map((await api<EffectiveModel[]>('GET', '/api/models')).map(m => [m.id, m])); }
   catch { return new Map(); }
 }
 

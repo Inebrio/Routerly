@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "ప్రారంభించబడింది",
+        "disabled": "నిలిపివేయబడింది",
+        "new": "కొత్తది",
+        "unavailable": "అందుబాటులో లేదు",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ప్రొవైడర్ వద్ద అందుబాటులో లేదు"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "అనాథ",
+        "orphanHint": "ఈ మోడల్ కనెక్షన్ ఇక లేదు. ఇది రూట్ చేయలేదు: దీన్ని తీసివేయండి.",
         "usedBy": "వాడుతుంది: {{routers}}",
-        "byTest": "పరీక్షలో గుర్తించబడింది"
+        "byTest": "పరీక్షలో గుర్తించబడింది",
+        "connection_disabled": "కనెక్షన్ నిలిపివేయబడింది",
+        "connectionDisabledHint": "ఈ మోడల్ కనెక్షన్ నిలిపివేయబడింది: దీనికి ట్రాఫిక్ రాదు. కనెక్షన్‌ను ప్రారంభించండి."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "ఈ కేటలాగ్‌లో ధృవీకరించిన మోడల్స్ లేవు: ఏ మోడల్ సూచించబడదు. అయినా ప్రొవైడర్ స్వయంగా అందించే జాబితా నుండి మోడల్స్‌ను జోడించవచ్చు.",
     "propose": "మోడల్‌ను సూచించండి",
     "syncNotVerified": "కేటలాగ్‌లోని {{count}} మోడల్స్ ధృవీకరించబడలేదు, అవి సూచించబడలేదు."
+  },
+  "apiErrors": {
+    "model_not_selectable": "ఈ మోడల్‌లు ట్రాఫిక్‌ను స్వీకరించలేవు: {{models}}. వాటిని మోడల్స్‌లో ప్రారంభించండి లేదా వేరే వాటిని ఎంచుకోండి."
   }
 }

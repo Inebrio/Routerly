@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Включена",
+        "disabled": "Отключена",
+        "new": "Новая",
+        "unavailable": "Недоступна",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "не доступно у провайдера"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Без подключения",
+        "orphanHint": "Подключение этой модели больше не существует. Она не может маршрутизировать: удалите её.",
         "usedBy": "Используют: {{routers}}",
-        "byTest": "обнаружено тестом"
+        "byTest": "обнаружено тестом",
+        "connection_disabled": "Подключение отключено",
+        "connectionDisabledHint": "Подключение этой модели отключено: она не получает трафик. Включите подключение."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "В этом каталоге нет проверенных моделей: ни одна модель не предлагается. Модели по-прежнему можно добавить из списка, который предоставляет сам провайдер.",
     "propose": "Предложить модель",
     "syncNotVerified": "Моделей каталога без проверки: {{count}}. Они не были предложены."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Эти модели не могут получать трафик: {{models}}. Включите их на странице моделей или выберите другие."
   }
 }

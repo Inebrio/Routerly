@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Đã bật",
+        "disabled": "Đã tắt",
+        "new": "Mới",
+        "unavailable": "Không khả dụng",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "không có tại nhà cung cấp"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Mồ côi",
+        "orphanHint": "Kết nối của mô hình này không còn tồn tại. Không thể định tuyến: hãy xóa mô hình.",
         "usedBy": "Được sử dụng bởi: {{routers}}",
-        "byTest": "được phát hiện qua kiểm thử"
+        "byTest": "được phát hiện qua kiểm thử",
+        "connection_disabled": "Kết nối đã tắt",
+        "connectionDisabledHint": "Kết nối của mô hình này đã tắt: mô hình không nhận lưu lượng. Hãy bật kết nối."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Danh mục này không có mô hình đã xác minh: không có mô hình nào được đề xuất. Bạn vẫn có thể thêm mô hình từ danh sách do chính nhà cung cấp cung cấp.",
     "propose": "Đề xuất một mô hình",
     "syncNotVerified": "{{count}} mô hình trong danh mục chưa được xác minh và không được đề xuất."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác."
   }
 }

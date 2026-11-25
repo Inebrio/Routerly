@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Povolené",
+        "disabled": "Zakázané",
+        "new": "Nový",
+        "unavailable": "Nedostupný",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "u poskytovateľa nedostupné"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Osirelý",
+        "orphanHint": "Pripojenie tohto modelu už neexistuje. Nemôže smerovať: odstráňte ho.",
         "usedBy": "Používa: {{routers}}",
-        "byTest": "zistené testom"
+        "byTest": "zistené testom",
+        "connection_disabled": "Pripojenie zakázané",
+        "connectionDisabledHint": "Pripojenie tohto modelu je zakázané: nedostáva žiadnu prevádzku. Povoľte pripojenie."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Tento katalóg neobsahuje žiadne overené modely: žiadny model sa neponúka. Modely možno aj tak pridať zo zoznamu, ktorý ponúka samotný poskytovateľ.",
     "propose": "Navrhnúť model",
     "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné."
   }
 }

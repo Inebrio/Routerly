@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktivdir",
+        "disabled": "Deaktivdir",
+        "new": "Yeni",
+        "unavailable": "Əlçatan deyil",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "provayderdə mövcud deyil"
         },
-        "orphan": "Orphan",
+        "orphan": "Sahibsiz",
         "orphanHint": "Bu modelin bağlantısı artıq mövcud deyil. O yönləndirə bilmir: onu silin.",
         "usedBy": "İstifadə edənlər: {{routers}}",
-        "byTest": "testlə aşkarlandı"
+        "byTest": "testlə aşkarlandı",
+        "connection_disabled": "Bağlantı deaktivdir",
+        "connectionDisabledHint": "Bu modelin bağlantısı deaktivdir: o, trafik qəbul etmir. Bağlantını aktivləşdirin."
       },
       "state": {
         "enable": "Enable",
@@ -4222,5 +4224,8 @@
     "noneVerified": "Bu kataloqda yoxlanılmış model yoxdur: heç bir model təklif olunmur. Modelləri yenə də provayderin özünün təqdim etdiyi siyahıdan əlavə edə bilərsiniz.",
     "propose": "Model təklif et",
     "syncNotVerified": "{{count}} kataloq modeli yoxlanılmayıb və təklif olunmayıb."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin."
   }
 }

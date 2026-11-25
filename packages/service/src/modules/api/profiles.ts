@@ -13,6 +13,7 @@ import { getBuiltin } from '../routing/profiles/presets.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
+import { modelNotSelectableBody } from './model-refs.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
@@ -200,6 +201,19 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       if (rankingError) return reply.status(400).send({ error: rankingError });
     }
 
+    // A copy saved from a form names its source: the models the source already holds are not new references.
+    const baseId = (req.body as { baseId?: unknown }).baseId;
+    let base: Profile | undefined;
+    if (baseId !== undefined) {
+      base = (await listProfiles(parsed.data.kind)).find(p => p.id === baseId);
+      if (!base) {
+        const message = `baseId must name an existing ${parsed.data.kind} profile`;
+        return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'baseId', message }] });
+      }
+    }
+    const notSelectable = await modelNotSelectableBody(parsed.data, base);
+    if (notSelectable) return reply.status(400).send(notSelectable);
+
     // `callConfig: null` means "none": the key is never stored.
     const { callConfig: createCallConfig, privacyRequirements: createPrivacy, ...createRest } = parsed.data as typeof parsed.data & { callConfig?: unknown; privacyRequirements?: unknown };
     const profile = { ...createRest, ...(createCallConfig ? { callConfig: createCallConfig } : {}), ...(createPrivacy ? { privacyRequirements: createPrivacy } : {}), id: randomUUID(), version: 1, builtin: false } as Profile;
@@ -264,6 +278,9 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       );
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
+
+    const notSelectable = await modelNotSelectableBody(parsed.data, current);
+    if (notSelectable) return reply.status(400).send(notSelectable);
 
     // The schema for this kind already rejected every field that does not belong
     // to it, so the parsed body can be merged as-is.

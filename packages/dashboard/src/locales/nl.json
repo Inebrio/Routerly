@@ -2687,19 +2687,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Ingeschakeld",
+        "disabled": "Uitgeschakeld",
+        "new": "Nieuw",
+        "unavailable": "Niet beschikbaar",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "niet beschikbaar bij de provider"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Verweesd",
+        "orphanHint": "De verbinding van dit model bestaat niet meer. Het kan niet routeren: verwijder het.",
         "usedBy": "Gebruikt door: {{routers}}",
-        "byTest": "gedetecteerd door de test"
+        "byTest": "gedetecteerd door de test",
+        "connection_disabled": "Verbinding uitgeschakeld",
+        "connectionDisabledHint": "De verbinding van dit model is uitgeschakeld: het ontvangt geen verkeer. Schakel de verbinding in."
       },
       "state": {
         "enable": "Enable",
@@ -4223,5 +4225,8 @@
     "noneVerified": "Deze catalogus heeft geen geverifieerde modellen: er wordt geen model voorgesteld. Je kunt nog steeds modellen toevoegen uit de lijst die de provider zelf biedt.",
     "propose": "Een model voorstellen",
     "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere."
   }
 }
