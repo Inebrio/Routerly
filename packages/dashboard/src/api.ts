@@ -1278,6 +1278,8 @@ export interface Connection {
   label: string;
   credentials?: Record<string, string>;
   endpoint?: string;
+  /** Endpoint really used: `endpoint`, else the provider default (read-only, never sent back). */
+  resolvedEndpoint?: string;
   enabled: boolean;
   privacy?: PrivacyMetadata;
   /** Models of this connection are loaded from the provider catalog (absent = off). */

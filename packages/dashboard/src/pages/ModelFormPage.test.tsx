@@ -4004,4 +4004,33 @@ describe('ModelFormPage — models of a custom connection (nothing read from the
     const input = await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest') as HTMLInputElement;
     await waitFor(() => expect(input.value).toBe('auto/best-coding'));
   });
+
+  describe('with the catalog aliases (ROUT-547)', () => {
+    const omniCatalog = { endpoint: 'http://localhost:20128/v1', models: [{ id: 'auto', capabilities: {} }, { id: 'auto/best-coding', capabilities: {} }] };
+    beforeEach(async () => {
+      const base = await mockGetProviders.getMockImplementation()?.() ?? {};
+      mockGetProviders.mockResolvedValue({ ...(base as object), omniroute: omniCatalog } as never);
+    });
+
+    it('the model is picked from the aliases, plus the custom model entry', async () => {
+      mockGetConnections.mockResolvedValue([omni]);
+      renderPage('/dashboard/models/new?connection=o1');
+      const pick = () => (screen.getAllByTestId('searchable-select') as HTMLSelectElement[]).find(s => [...s.options].some(o => o.value === '__custom__'));
+      await waitFor(() => expect(pick()).toBeTruthy());
+      const select = pick()!;
+      expect([...select.options].map(o => o.value).filter(Boolean)).toEqual(['auto', 'auto/best-coding', '__custom__']);
+      expect(select.value).toBe('auto');
+      fireEvent.change(select, { target: { value: 'auto/best-coding' } });
+      fireEvent.submit(document.querySelector('form')!);
+      await waitFor(() => expect(mockCreateModel).toHaveBeenCalledWith(expect.objectContaining({ id: 'omniroute/auto/best-coding', provider: 'omniroute', upstreamModelId: 'auto/best-coding' })));
+    });
+
+    it('edit: a stored alias is selected in the list, not shown as typed text', async () => {
+      mockGetConnections.mockResolvedValue([omni]);
+      vi.mocked(getModels).mockResolvedValue([{ id: 'omniroute/auto/best-coding', provider: 'omniroute', connectionId: 'o1', upstreamModelId: 'auto/best-coding', contextWindow: 0 }] as never);
+      renderPage('/dashboard/models/omniroute%2Fauto%2Fbest-coding');
+      await waitFor(() => expect(screen.getAllByTestId('searchable-select').some(s => (s as HTMLSelectElement).value === 'auto/best-coding')).toBe(true));
+      expect(screen.queryByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeNull();
+    });
+  });
 });

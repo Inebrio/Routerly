@@ -303,7 +303,8 @@ export function ModelFormPage() {
   const [decisionProviders, setDecisionProviders] = useState<string[]>([]);
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
-  // OpenAI-compatible servers (descriptor supportLevel 'compatible': custom, OmniRoute) have no built-in model list.
+  // OpenAI-compatible servers (descriptor supportLevel 'compatible': custom, OmniRoute) store the upstream id;
+  // with catalog models (OmniRoute aliases) the id is picked from the list like any catalog provider, else typed.
   const [compatibleProviders, setCompatibleProviders] = useState<string[]>([]);
   const isCompatible = compatibleProviders.includes(form.provider);
   const isDecisionProvider = decisionProviders.includes(form.provider);
@@ -868,7 +869,7 @@ export function ModelFormPage() {
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
                 </div>
               </>
-            ) : isCompatible ? (
+            ) : isCompatible && providerModels.length === 0 ? (
               <div className="form-group">
                 <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
                 <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />

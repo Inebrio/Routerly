@@ -143,7 +143,7 @@ export function ConnectionDetailPage() {
         <p>
           <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginInlineEnd: 8 }}><ProviderLogo id={conn.providerId} label={conn.label} size={20} /></span>
           <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
-          <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || '—'}</span>
+          <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || conn.resolvedEndpoint || '—'}</span>
           <span style={{ marginInlineStart: 10, color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
             {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
           </span>

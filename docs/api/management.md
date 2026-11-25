@@ -391,10 +391,10 @@ GET /api/connections
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`)
 
-**Response `200`:** array of connections with `credentials` always `undefined` (never returned by any connections endpoint, on any provider `supportLevel`).
+**Response `200`:** array of connections with `credentials` always `undefined` (never returned by any connections endpoint, on any provider `supportLevel`). `resolvedEndpoint` (read-only) is the endpoint the connection really uses: its own `endpoint`, or the provider default when none was set (e.g. `http://localhost:20128/v1` for `omniroute`); absent when neither exists.
 ```json
 [
-  { "id": "conn-uuid", "providerId": "openai", "label": "Main OpenAI", "enabled": true }
+  { "id": "conn-uuid", "providerId": "openai", "label": "Main OpenAI", "enabled": true, "resolvedEndpoint": "https://api.openai.com/v1" }
 ]
 ```
 

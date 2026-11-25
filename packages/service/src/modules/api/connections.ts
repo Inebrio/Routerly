@@ -5,7 +5,7 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
-import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
+import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, providersConf } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -16,6 +16,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { deleteInstance } from './instance-delete.js';
+import { connectionEndpoint } from '../provider/resolve.js';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
@@ -61,7 +62,12 @@ function syncConnection(req: FastifyRequest, connectionId: string): Promise<Cata
   return syncConnectionsFromCatalog(PRODUCT_VERSION, { connectionId, actor: syncActor(req) }).catch(emptySync);
 }
 
-function redactConnection(connection: ProviderConnection): Omit<ProviderConnection, 'credentials'> & { credentials?: Record<string, unknown> } {
+/** Endpoint the connection really talks to (its own, else its provider's default), for lists that show it. */
+function resolvedEndpoint(connection: ProviderConnection): string | undefined {
+  return connectionEndpoint(connection) || (providersConf as Record<string, { endpoint?: string }>)[connection.providerId]?.endpoint || undefined;
+}
+
+function redactConnection(connection: ProviderConnection): Omit<ProviderConnection, 'credentials'> & { credentials?: Record<string, unknown>; resolvedEndpoint?: string } {
   const safe: Record<string, unknown> = {};
   for (const f of SAFE_CRED_FIELDS) {
     const v = connection.credentials?.[f];
@@ -69,7 +75,9 @@ function redactConnection(connection: ProviderConnection): Omit<ProviderConnecti
   }
   // With exactOptionalPropertyTypes an optional prop is cleared by dropping the
   // key, not by assigning undefined. Same JSON either way.
-  const { credentials: _secret, ...rest } = connection;
+  const { credentials: _secret, ...base } = connection;
+  const endpoint = resolvedEndpoint(connection);
+  const rest = endpoint ? { ...base, resolvedEndpoint: endpoint } : base;
   return Object.keys(safe).length > 0 ? { ...rest, credentials: safe } : rest;
 }
 

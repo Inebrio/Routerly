@@ -6,6 +6,11 @@ import { type ProviderConnection, type CatalogSyncSummary, type QuotaWindowStatu
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
+/** Endpoint the connection uses: its own, else the provider default the server resolved. */
+function endpointOf(c: { endpoint?: string; resolvedEndpoint?: string }): string {
+  return c.endpoint || c.resolvedEndpoint || chalk.gray('-');
+}
+
 // Canonical flat credential field set the server understands (all optional strings).
 // Keys are the camelCase Commander produces from the corresponding `--kebab` flags,
 // so building the credentials object is a straight copy of whichever flags were set.
@@ -116,7 +121,7 @@ Examples:
             c.id,
             c.providerName ? `${c.providerId} (${c.providerName})` : c.providerId,
             c.label,
-            c.endpoint ?? chalk.gray('-'),
+            endpointOf(c),
             c.enabled ? chalk.green('yes') : chalk.gray('no'),
             catalogSyncLabel(c),
           ]);
@@ -358,7 +363,7 @@ Examples:
           { [chalk.cyan('Provider')]: safe.providerId },
           ...(safe.providerName ? [{ [chalk.cyan('Provider name')]: safe.providerName }] : []),
           { [chalk.cyan('Label')]: safe.label },
-          { [chalk.cyan('Endpoint')]: safe.endpoint ?? chalk.gray('-') },
+          { [chalk.cyan('Endpoint')]: endpointOf(safe) },
           { [chalk.cyan('Enabled')]: safe.enabled ? chalk.green('yes') : chalk.gray('no') },
           { [chalk.cyan('Catalog sync')]: catalogSyncLabel(safe as ProviderConnection) },
         );
