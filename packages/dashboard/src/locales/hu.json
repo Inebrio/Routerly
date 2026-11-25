@@ -216,7 +216,8 @@
         "performance": "Teljesítmény Szabályzat",
         "fairness": "Méltányosság Szabályzat",
         "cheapest": "Legolcsóbb Szabályzat",
-        "model-preference": "Modell Preferencia Szabályzat"
+        "model-preference": "Modell Preferencia Szabályzat",
+        "quota-first": "Quota-first szabály"
       },
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
@@ -229,7 +230,8 @@
         "fairness": "Egyenletesen osztja el a forgalmat azáltal, hogy büntet azokat a modelleket, amelyek közelmúltban több sikeres hívást kaptak. Puha körforgásként működik a terhelés egyetlen modellre való összpontosulásának megelőzésére.",
         "budget-remaining": "Modellek pontozása a maradék költségvetési tartalék alapján az összes konfigurált korlát között. Azokat a modelleket részesíti előnyben, amelyeknek több hely van az küszöbértékei előtt, proaktívan terítve a fogyasztást.",
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
-        "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben."
+        "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
+        "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pszeudo-számlálók",
         "yes": "igen",
         "no": "nem"
+      },
+      "quotaFirst": {
+        "onExhausted": "Ha az ingyenes keret kimerült",
+        "onExhaustedHint": "Ha az ingyenes keret elfogyott, a modellt csak akkor próbálja, ha nincs más elérhető.",
+        "exclude": "Csak végső esetben használja",
+        "base": "Alappont",
+        "baseScore": "Alappont (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Sebességkorlát",
         "budgetRemaining": "Maradék Költségvetés",
         "semanticIntent": "Szemantikai Szándék",
-        "modelPreference": "Modell Preferencia"
+        "modelPreference": "Modell Preferencia",
+        "quotaFirst": "Először a keret"
       },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
@@ -2284,7 +2294,10 @@
           "origin_header": "Válaszfejléc",
           "origin_declared": "Bejelentett",
           "origin_measured": "Routerly által mért"
-        }
+        },
+        "freeWindow": "Ingyenes keret ablaka",
+        "freeWindowHint": "A kapcsolat ingyenes keretet tartalmazó ablaka, amelyet a quota-first szabály olvas. Üres = nincs ingyenes keret.",
+        "freeWindowNone": "Nincs"
       }
     },
     "tree": {

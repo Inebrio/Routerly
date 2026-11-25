@@ -216,7 +216,8 @@
         "performance": "Prestatiebeleid",
         "fairness": "Billijkheidsbeleid",
         "cheapest": "Goedkoopste beleid",
-        "model-preference": "Model voorkeurbeleid"
+        "model-preference": "Model voorkeurbeleid",
+        "quota-first": "Quota-first-beleid"
       },
       "descriptions": {
         "context": "Scores modellen op basis van beschikbare contextvenster. Wijst 0 toe aan modellen waarvan het contextvenster kleiner is dan de geschatte aanvraaglengte, waardoor truncatiefouten worden voorkomen.",
@@ -229,7 +230,8 @@
         "fairness": "Distribueert verkeer gelijkmatig door modellen die onlangs meer succesvolle oproepen hebben ontvangen te bestraffen. Werkt als een soft round-robin om te voorkomen dat belasting zich op een enkel model concentreert.",
         "budget-remaining": "Scores modellen op basis van de resterende budgetruimte voor alle geconfigureerde limieten. Geeft de voorkeur aan modellen met meer speelruimte voordat hun drempels worden bereikt, wat consumptie proactief verspreidt.",
         "semantic-intent": "Classificeert het verzoek op basis van semantische intentie met behulp van insluitingen, beperkt vervolgens de kandidaatpool tot de modellen die aan die intentie zijn gekoppeld. Zekere overeenkomsten hard-filteren de pool; dubbelzinnige overeenkomsten voegen top-2-pools samen; onbekende verzoeken geven alle kandidaten door.",
-        "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid."
+        "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
+        "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd."
       },
       "selectModel": "Model selecteren",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudotellingen",
         "yes": "ja",
         "no": "nee"
+      },
+      "quotaFirst": {
+        "onExhausted": "Als het gratis quotum op is",
+        "onExhaustedHint": "Is het gratis tegoed op, dan wordt het model alleen geprobeerd als er geen ander beschikbaar is.",
+        "exclude": "Alleen als laatste redmiddel gebruiken",
+        "base": "Basisscore",
+        "baseScore": "Basisscore (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Snelheidsbeperking",
         "budgetRemaining": "Resterende budget",
         "semanticIntent": "Semantische intentie",
-        "modelPreference": "Modelvoorkeur"
+        "modelPreference": "Modelvoorkeur",
+        "quotaFirst": "Quotum eerst"
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
@@ -2284,7 +2294,10 @@
           "origin_header": "Antwoordheader",
           "origin_declared": "Gedeclareerd",
           "origin_measured": "Gemeten door Routerly"
-        }
+        },
+        "freeWindow": "Venster van het gratis quotum",
+        "freeWindowHint": "Venster van deze verbinding met het gratis quotum, gelezen door het quota-first-beleid. Leeg = geen gratis quotum.",
+        "freeWindowNone": "Geen"
       }
     },
     "tree": {

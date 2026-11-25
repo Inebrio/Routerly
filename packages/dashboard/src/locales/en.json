@@ -216,7 +216,8 @@
         "performance": "Performance Policy",
         "fairness": "Fairness Policy",
         "cheapest": "Cheapest Policy",
-        "model-preference": "Model Preference Policy"
+        "model-preference": "Model Preference Policy",
+        "quota-first": "Quota-first policy"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -229,7 +230,8 @@
         "fairness": "Distributes traffic evenly by penalizing models that received more successful calls recently. Acts as a soft round-robin to prevent load from concentrating on a single model.",
         "budget-remaining": "Scores models based on remaining budget headroom across all configured limits. Prefers models with more room before their thresholds are hit, spreading consumption proactively.",
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
-        "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies."
+        "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
+        "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort."
       },
       "selectModel": "Select model",
       "context": {
@@ -258,6 +260,13 @@
         "pseudoCounts": "Pseudo-counts",
         "yes": "yes",
         "no": "no"
+      },
+      "quotaFirst": {
+        "onExhausted": "When free quota is exhausted",
+        "onExhaustedHint": "When free quota runs out, the model is tried only if no other is available.",
+        "exclude": "Use only as last resort",
+        "base": "Base score",
+        "baseScore": "Base score (0–1)"
       }
     },
     "securityRules": {
@@ -401,7 +410,8 @@
         "rateLimit": "Rate Limit",
         "budgetRemaining": "Budget Remaining",
         "semanticIntent": "Semantic Intent",
-        "modelPreference": "Model Preference"
+        "modelPreference": "Model Preference",
+        "quotaFirst": "Quota First"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -2284,7 +2294,10 @@
           "origin_header": "Response header",
           "origin_declared": "Declared",
           "origin_measured": "Measured by Routerly"
-        }
+        },
+        "freeWindow": "Free quota window",
+        "freeWindowHint": "Window of this connection that holds the free quota, read by the quota-first policy. Empty = no free quota.",
+        "freeWindowNone": "None"
       }
     },
     "tree": {

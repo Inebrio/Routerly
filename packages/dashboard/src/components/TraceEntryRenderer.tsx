@@ -133,6 +133,7 @@ const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
   'budget-remaining': 'common.trace.policyType.budgetRemaining',
   'semantic-intent': 'common.trace.policyType.semanticIntent',
   'model-preference': 'common.trace.policyType.modelPreference',
+  'quota-first': 'common.trace.policyType.quotaFirst',
 };
 
 function policyTypeLabel(t: TFunction, type: string): string {

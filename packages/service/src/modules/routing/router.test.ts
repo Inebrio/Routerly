@@ -866,6 +866,17 @@ describe('routeRequest', () => {
     expect(result.models[0]!.model).toBe('m2')
   })
 
+  it('demotes: the demoted model goes last even with the best score, never removed (ROUT-571/573)', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0.2 }], demotes: ['m1'] })
+    const router = makeRouter(['m1', 'm2'], [{ type: 'cheapest', enabled: true }])
+    expect((await routeRequest(request, router)).models.map(m => m.model)).toEqual(['m2', 'm1'])
+    // every candidate demoted: normal ranking, nothing excluded
+    mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0.2 }], demotes: ['m1', 'm2'] })
+    expect((await routeRequest(request, router)).models.map(m => m.model)).toEqual(['m1', 'm2'])
+  })
+
   it('policy with routing for excluded models only → eligible.length === 0 → abstain (line 237 true branch)', async () => {
     // m1 and m2 are candidates. Policy excludes m1. Policy also returns routing for m1
     // only (not m2). After exclusion, scoringCandidates = [m2].
