@@ -232,7 +232,7 @@ routerly connections edit c1 --clear-privacy
 routerly connections sync <idOrLabel> [--json]
 ```
 
-Re-sync one connection with the provider catalog (needs `connections:manage`). Prints the models added (disabled, marked new), flagged unavailable (removed from the catalog, **not offered by the provider**, or of a kind no router can use), restored and skipped. New models are only those the catalog knows **and** the provider lists. When the provider's list cannot be read it says so and marks nothing. Fails with exit code 1 if catalog sync is off for the connection.
+Re-sync one connection with the provider catalog (needs `connections:manage`). Prints the models added (disabled, marked new), flagged unavailable (removed from the catalog, or of a kind no router can use), restored and skipped. The sync never asks the provider for its model list: new models come from the catalog only. A model the provider does not serve is marked by `model test` (see `not offered by the provider` in `model list`). Fails with exit code 1 if catalog sync is off for the connection.
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
