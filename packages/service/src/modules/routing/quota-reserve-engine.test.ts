@@ -45,7 +45,7 @@ describe('demotes (quota-reserve)', () => {
     mockModels([mk('quota'), mk('pay'), mk('pay2')]); vi.mocked(isAllowed).mockResolvedValue(true)
     vi.mocked(quotaReservePolicy).mockResolvedValue({ routing: ['quota', 'pay', 'pay2'].map(model => ({ model, point: 0.5 })), demotes: ['quota'] })
     const real = RANKING_MAP['decision-model']
-    const spy = vi.spyOn(RANKING_MAP, 'decision-model').mockImplementation(async input => real({ ...input, decision: undefined }))
+    const spy = vi.spyOn(RANKING_MAP, 'decision-model').mockImplementation(async input => { const { decision: _d, ...rest } = input; return real(rest) })
     const r = await routeRequest(request, { ...router(['quota', 'pay', 'pay2'], [QR]), rankingAlgorithm: 'decision-model' } as RouterConfig)
     expect(spy).toHaveBeenCalledTimes(1)
     expect(spy.mock.calls[0]![0].scoringCandidates.map(c => c.model.id).sort()).toEqual(['pay', 'pay2'])
