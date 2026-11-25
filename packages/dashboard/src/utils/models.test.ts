@@ -16,4 +16,8 @@ describe('modelsOfKind', () => {
   it('options carry id and provider', () => {
     expect(modelOptions([chat, dec], 'decision')).toEqual([{ value: 'typesafe/jev', label: 'typesafe/jev', description: 'typesafe' }]);
   });
+  it('label is the id even when the connection name differs from the provider', () => {
+    const m = { id: 'TypeSafe AI/jev-latest', provider: 'typesafe', capabilities: { decision: true } } as Model;
+    expect(modelOptions([m], 'decision')[0]!.label).toBe('TypeSafe AI/jev-latest');
+  });
 });

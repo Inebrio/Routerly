@@ -78,7 +78,7 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
         {t(`common.rankingAlgorithm.options.${id}.${descKey}`)}
       </p>
       {id === 'decision-model' && (
-        <div style={{ marginTop: 14, maxWidth: 420 }} data-testid="ranking-decision-models">
+        <div style={{ marginTop: 14 }} data-testid="ranking-decision-models">
           <label className="form-label">{t('common.rankingAlgorithm.decisionModels')}</label>
           {readOnly ? (
             <>
