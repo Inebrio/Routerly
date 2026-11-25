@@ -3287,7 +3287,6 @@
     "securityState": {
       "none": "nessuno",
       "passed": "ok",
-      "redacted": "mascherato",
       "blocked": "bloccato"
     }
   },
@@ -4148,7 +4147,7 @@
       "toolAccess": "Accesso a {{name}}",
       "missingUpstream": "non più offerto dal server",
       "back": "Torna ai server MCP",
-      "urlHint": "Gli indirizzi LAN e localhost sono sempre consentiti. Quelli link-local e di metadata cloud (169.254.x.x) sono rifiutati.",
+      "urlHint": "Tutti gli indirizzi sono consentiti: LAN, localhost e link-local. L'URL lo imposta solo chi gestisce il server, mai il client.",
       "noHeaders": "Nessuna intestazione.",
       "timeoutHint": "Una chiamata più lenta viene interrotta e registrata come errore.",
       "maxResponse": "Tetto della risposta (KB)",
@@ -4189,7 +4188,7 @@
       },
       "network": {
         "name": "Rete",
-        "value": "LAN e localhost consentiti; 169.254.x.x rifiutati"
+        "value": "Tutti gli indirizzi consentiti (LAN, localhost, link-local)"
       }
     },
     "security": {
@@ -4199,7 +4198,7 @@
       "inherit": "Come il server",
       "toolProfile": "Profilo di sicurezza di {{name}}",
       "missing": "Questo profilo non esiste più: le chiamate sono bloccate finché non ne scegli un altro o lo togli.",
-      "notApplicable": "Si applicano: rilevazione di injection e regole regex sugli argomenti, regole regex e mascheramento dei dati personali sul risultato (i dati personali reversibili funzionano come mascheramento). Non si applicano a MCP: i controlli semantici, per argomento e di moderazione richiedono un modello giudice, e l'iniezione di istruzioni non ha un prompt di sistema.",
+      "notApplicable": "Si applicano: rilevazione di injection e regole regex sugli argomenti, regole regex sul risultato. Non si applicano a MCP: i controlli semantici, per argomento e di moderazione (richiedono un modello giudice), l'iniezione di istruzioni (non c'è un prompt di sistema) e le policy sui dati personali (argomenti e risultati passano in chiaro).",
       "needsProfilesRead": "serve il permesso profiles:read per cambiarlo"
     },
     "catalog": {

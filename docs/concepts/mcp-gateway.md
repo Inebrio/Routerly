@@ -55,7 +55,7 @@ Admin and Operator hold all three; Viewer holds `mcpgw:read`. The permissions ap
 | Timeout per call, response cap per server | At most 10 calls in flight per server |
 | Tool Off / Read / Write | One short session per call |
 | Security profile on the server, replaced per tool | Redirects are never followed |
-| Access mode, exposure, secrets (name, expiry, scope, limit) | LAN and localhost allowed; link-local and metadata addresses refused |
+| Access mode, exposure, secrets (name, expiry, scope, limit) | Every address allowed: LAN, localhost, link-local |
 
 Both limits (server and secret) apply and the tighter wins. Successful calls count; when a limit is
 reached the call is refused with `budget_exceeded` and logged as `blocked`. A burst can overshoot by the calls in flight (known, see QUALITY-DEBT).
@@ -68,18 +68,18 @@ A [security profile](./security.md) (Profiles › Security) can be bound to a se
 |---|---|
 | Injection detection | Applies, on the arguments |
 | Regex rules | Apply: target request = arguments, response = result, both = both; `block` and `log` as for models |
-| PII, redact | Applies: arguments masked before forwarding, result masked before returning |
-| PII, reversible | Works as redact: a tool must not act on a placeholder |
+| Injection detection on the result | **Does not apply**: owner's decision (25/11), only the arguments are checked |
+| PII policies (redact, reversible) | **Do not apply**: owner's decision (25/11), arguments and results pass in clear |
 | Semantic, topic, moderation | **Do not apply**: they need a judge or embedding model charged to a router, and an MCP call has none |
 | Inject | **Does not apply**: there is no system prompt |
 
-A profile that was deleted while bound blocks the calls (prudent) and the page says so. The outcome of the checks is in the call log (`passed`, `masked`, `blocked`), never the text.
+A profile that was deleted while bound blocks the calls (prudent) and the page says so. The outcome of the checks is in the call log (`passed`, `blocked`), never the text.
 
 ## Network exposure (read this)
 
 Connections to servers on your **LAN and localhost are always allowed**. The consequence: whoever holds `mcpgw:manage` can make Routerly reach any service on those networks (databases, panels, internal APIs without authentication), and with an **open** gateway anyone who reaches the endpoint calls the tools of such servers. Mitigations: tools are off by default; the URL is fixed by the administrator and never chosen by the client; redirects are never followed; headers of the client are never forwarded; the audit log records who created or changed a server and its URL; open access needs a confirmation and is marked anonymous in the log; limits and concurrency apply to every gateway.
 
-**Link-local and cloud-metadata addresses** (169.254.0.0/16 incl. 169.254.169.254, fe80::/10, fd00:ec2::254, `metadata.google.internal`) are refused, checked on the socket at connect time (a DNS rebind cannot slip past). Error: `mcp_server_url_blocked`, "Indirizzo link-local/metadata non consentito". Open question for the owner: keep them refused, or allow them like the LAN.
+**Link-local and cloud-metadata addresses** (169.254.0.0/16 incl. 169.254.169.254, fe80::/10) are allowed too, by decision of the owner (25/11): no address is refused. On a cloud host this means that whoever holds `mcpgw:manage` can point a server at the metadata service of the instance (credentials of the instance role). Keep `mcpgw:manage` to trusted roles. Only `http` and `https` URLs are accepted (`400 validation_failed` otherwise).
 
 The full review is in `docs/analysis/ROUT-588-security-review.md` in the repository.
 

@@ -3271,10 +3271,10 @@ Connected MCP servers, gateways (endpoints offered to MCP clients), their secret
 |---|---|---|---|
 | `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
 | `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
-| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, securityProfileId?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `422 mcp_server_url_blocked` (link-local/metadata only: LAN and localhost are always allowed), `400 validation_failed`, `422` with the field when a security profile does not exist |
+| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, securityProfileId?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local), `422` with the field when a security profile does not exist |
 | `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write", securityProfileId? } }`; a tool not listed is off. `securityProfileId`: `null` clears. `limits`: `calls` metric only |
 | `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204`; the server also leaves every gateway that exposed it |
-| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable`, `422 mcp_server_url_blocked` |
+| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` |
 | `POST` | `/api/mcp-servers/:id/test` | `mcpgw:manage` | Same connection, lists the tool names, stores nothing |
 
 ### MCP gateways and secrets

@@ -31,7 +31,8 @@
       "connectApp": "Conectar app",
       "help": "Ayuda",
       "signOut": "Cerrar sesión",
-      "spendGroups": "Grupos de gasto"
+      "spendGroups": "Grupos de gasto",
+      "mcp": "Pasarela MCP"
     },
     "banner": {
       "permissionWarning": "Algunos archivos de configuración tienen acceso permisivo ({{files}}). El inicio y las solicitudes siguen funcionando. Solucionarlo desde Configuración → Seguridad, o desde el sistema de archivos del host cuando sea conveniente.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Guardrail",
         "judge": "Juez",
         "compaction": "Compactación",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Este evento no tiene ID de traza, por lo que se muestra solo y nunca se combina con otra solicitud.",
       "unknownCost": "Costo desconocido",
       "noRouter": "Sin router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Pasarela",
+      "anonymous": "Anónimo",
+      "byUser": "Token personal",
+      "security": "Seguridad: {{request}} / {{response}}",
+      "securityHint": "Perfil de seguridad {{profile}}: argumentos / resultado"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "ninguna",
+      "passed": "ok",
+      "blocked": "bloqueado"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Decide CÓMO se llama al modelo elegido: esfuerzo, tokens máximos de salida y verbosidad, según la solicitud."
     },
-    "tierRange": {},
     "preview": {
       "title": "Vista previa",
       "tokens": "Tokens de entrada de la solicitud de ejemplo",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "No usado",
     "outputThresholdsHint": "Opcional. Cuentan los tokens de salida que pide el cliente (max tokens): gana el nivel más alto entre entrada y salida. Déjalos vacíos para contar solo los tokens de entrada.",
     "valuesCombined": "valores combinados desde las políticas",
-    "hint": "Deja que el router fije el esfuerzo, los tokens máximos de salida y la verbosidad de cada solicitud según su complejidad estimada. Desactivada por defecto: si está apagada, la llamada al proveedor no cambia.",
     "apply": {
       "title": "Qué aplicar",
       "intro": "Elige qué establece el router en cada llamada; el resto no se toca.",
@@ -3909,7 +3919,8 @@
       "thresholds": "Umbrales de tokens",
       "output": "Límite de tokens de salida",
       "client": "Valores ya enviados por el cliente"
-    }
+    },
+    "hint": "Deja que el router fije el esfuerzo, los tokens máximos de salida y la verbosidad de cada solicitud según su complejidad estimada. Desactivada por defecto: si está apagada, la llamada al proveedor no cambia."
   },
   "privacy": {
     "title": "Privacidad",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Perfil de seguridad"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "Volver a los servidores MCP"
+      "back": "Volver a los servidores MCP",
+      "urlHint": "Se permite cualquier dirección: LAN, localhost y link-local. Solo quien administra el servidor establece la URL, nunca el cliente.",
+      "noHeaders": "Sin encabezados.",
+      "timeoutHint": "Una llamada que dure más será interrumpida y registrada como error.",
+      "maxResponse": "Límite de respuesta (KB)",
+      "maxResponseHint": "Una respuesta más larga del servidor será rechazada.",
+      "test": "Probar conexión",
+      "testing": "Probando...",
+      "testOk": "La conexión funciona. Herramientas ofrecidas: {{count}}."
+    },
+    "introServers": "Los servidores MCP a los que Routerly accede en nombre de tus clientes. Activa sus herramientas una por una, como solo lectura o lectura/escritura; los clientes acceden a ellas a través de una pasarela.",
+    "fromCatalog": "Del catálogo: {{name}}",
+    "noProfile": "Sin perfil",
+    "sections": {
+      "general": "General",
+      "headers": "Encabezados",
+      "limits": "Límites y tiempos",
+      "fixed": "Valores fijos",
+      "security": "Seguridad",
+      "tools": "Herramientas"
+    },
+    "limitsDesc": "Límite de llamadas por período o ventana móvil, contado en llamadas exitosas. El tiempo de espera y el límite de respuesta protegen la pasarela de servidores lentos o de gran tamaño.",
+    "fixed": {
+      "desc": "Definido por Routerly, no configurable aquí.",
+      "maxArgs": {
+        "name": "Argumentos",
+        "value": "Como máximo 100 KB, verificado contra el esquema de la herramienta"
+      },
+      "inflight": {
+        "name": "Llamadas concurrentes",
+        "value": "Como máximo 10 por servidor"
+      },
+      "session": {
+        "name": "Conexión",
+        "value": "Una sesión corta por llamada"
+      },
+      "redirects": {
+        "name": "Redirecciones",
+        "value": "Nunca seguidas"
+      },
+      "network": {
+        "name": "Red",
+        "value": "Todas las direcciones permitidas (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Un perfil de seguridad (Perfiles, Seguridad) comprueba los argumentos enviados al servidor y el texto que devuelve. Una herramienta más abajo puede usar otro perfil.",
+      "profile": "Perfil de seguridad",
+      "none": "Sin perfil",
+      "inherit": "Igual que el servidor",
+      "toolProfile": "Perfil de seguridad de {{name}}",
+      "missing": "Este perfil ya no existe: las llamadas se bloquean hasta que elijas otro o lo elimines.",
+      "notApplicable": "Aplica: detección de inyección y reglas regex en los argumentos, reglas regex en el resultado. No aplica a MCP: comprobaciones semánticas, de tema y de moderación (requieren un modelo de juez), inyección de instrucciones (no hay system prompt) ni políticas de PII (los argumentos y resultados pasan en claro).",
+      "needsProfilesRead": "requiere el permiso profiles:read para cambiar"
+    },
+    "catalog": {
+      "title": "Catálogo",
+      "subtitle": "Comienza desde un servidor MCP conocido o introduce uno propio.",
+      "desc": "Elige un servidor: se rellenan nombre, dirección, headers y herramientas sugeridas. Puedes añadir la misma entrada varias veces, por ejemplo con claves distintas.",
+      "verified": "Verificado el {{date}}",
+      "custom": "Otro servidor",
+      "customHint": "Introduce la dirección manualmente.",
+      "propose": "Solo se listan entradas que se alcanzaron y probaron. Para proponer otra, abre un issue en el proyecto.",
+      "applySuggested": "Activar las herramientas sugeridas"
+    }
+  },
+  "mcpGateway": {
+    "title": "Pasarela MCP",
+    "subtitle": "Endpoints ofrecidos a clientes MCP, y los servidores MCP a los que Routerly accede para ofrecerlos. Los roles deciden quién puede configurar esta área; el modo de acceso de cada pasarela decide quién puede llamarla.",
+    "tabs": {
+      "gateways": "Pasarelas",
+      "servers": "Servidores conectados"
+    },
+    "columns": {
+      "name": "Pasarela",
+      "endpoint": "Endpoint",
+      "access": "Acceso",
+      "state": "Estado",
+      "exposes": "Expone",
+      "secrets": "Secretos"
+    },
+    "access": {
+      "secrets": "Con secretos",
+      "open": "Abierto",
+      "desc": "Quién puede llamar a esta pasarela. Los secretos son credenciales para clientes MCP, separadas de los tokens personales de los usuarios.",
+      "secretsHint": "Los clientes deben enviar uno de los secretos de la pasarela. También funciona un token personal con el permiso mcpgw:use.",
+      "openWarning": "Acceso abierto: cualquiera que pueda alcanzar este endpoint puede llamar a las herramientas expuestas, sin credenciales. Las llamadas se registran como anónimas. Los servidores en tu LAN o localhost pasan a ser accesibles a través de él.",
+      "confirmOpen": "¿Abrir esta pasarela? Cualquiera que pueda alcanzar el endpoint podrá llamar a las herramientas expuestas sin credenciales, y las llamadas se registrarán como anónimas.",
+      "confirmOpenButton": "Abrirla"
+    },
+    "gateways": {
+      "intro": "Una pasarela es un endpoint con un nombre que ofrece a clientes MCP algunas herramientas de tus servidores conectados.",
+      "add": "Añadir pasarela",
+      "empty": "Aún no hay pasarelas. Añade un servidor conectado y luego crea una pasarela para ofrecer sus herramientas a clientes MCP.",
+      "exposesCount": "Herramientas: {{tools}} · Servidores: {{servers}}",
+      "noSecretsNeeded": "no necesario",
+      "confirmDelete": "¿Eliminar la pasarela \"{{name}}\"? Sus secretos dejarán de funcionar inmediatamente."
+    },
+    "sections": {
+      "general": "General",
+      "access": "Acceso",
+      "exposure": "Herramientas expuestas",
+      "secrets": "Secretos",
+      "connect": "Conectar un cliente"
+    },
+    "form": {
+      "back": "Volver a MCP Gateway",
+      "titleNew": "Agregar gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "El endpoint al que se conectan los clientes y las herramientas que ofrece.",
+      "idHint": "Letras minúsculas, dígitos y guiones. Se fija una vez creado; forma parte de la dirección del endpoint.",
+      "enabled": "Gateway activado",
+      "exposureDesc": "Elige las herramientas que ofrece este gateway. Solo se pueden elegir las herramientas que estén activadas en su servidor; si el servidor desactiva una herramienta más tarde, ésta desaparece del gateway.",
+      "noServers": "Aún no hay servidores conectados.",
+      "toolOff": "desactivada en el servidor"
+    },
+    "secrets": {
+      "add": "Agregar secreto",
+      "desc": "Cada cliente recibe su propio secreto. Se muestra una vez, se almacena solo como hash y puede revocarse por separado: la siguiente solicitud que lo use será rechazada.",
+      "openNote": "Este gateway es abierto: no se necesitan secretos. Los secretos existentes siguen identificando a sus llamantes en el registro de llamadas.",
+      "empty": "No hay secretos. Sin uno, los clientes no pueden llamar a este gateway.",
+      "name": "Nombre",
+      "value": "Valor",
+      "created": "Creado",
+      "expires": "Expira",
+      "lastUsed": "Último uso",
+      "scope": "Alcance y límite",
+      "never": "nunca",
+      "neverUsed": "nunca usado",
+      "expired": "Expirado",
+      "expiresIn": "{{days}} d restantes",
+      "scoped": "Limitado ({{count}})",
+      "wholeGateway": "Todo el gateway",
+      "revoke": "Revocar",
+      "confirmRevoke": "¿Revocar el secreto \"{{name}}\"? Los clientes que lo usen serán rechazados a partir de la siguiente solicitud.",
+      "back": "Volver al gateway",
+      "newTitle": "Agregar secreto",
+      "newSubtitle": "Una credencial para un cliente MCP del gateway \"{{name}}\".",
+      "namePlaceholder": "p. ej. Claude Desktop de Anna",
+      "nameHint": "Nombra al cliente en el registro de llamadas. No tiene que ser único.",
+      "expiryHint": "Déjalo vacío para un secreto que nunca expira.",
+      "narrow": "Limitar este secreto a algunas herramientas",
+      "noTools": "El gateway aún no expone herramientas.",
+      "limitsHint": "Contabilizado solo para este secreto; también se aplica el límite del servidor y prevalece el más restrictivo.",
+      "create": "Crear secreto",
+      "shownOnce": "Copia el secreto ahora. No se mostrará de nuevo: solo se almacena un hash, por lo que si se pierde el secreto debe reemplazarse.",
+      "done": "Hecho"
+    },
+    "connect": {
+      "desc": "Apunta el cliente MCP al endpoint y envía el secreto en el encabezado Authorization. Pruébalo primero con el servidor de ejemplo (ver la guía).",
+      "endpoint": "Endpoint",
+      "config": "Configuración del cliente",
+      "configHint": "Para clientes que aceptan un servidor remoto con encabezados (Cursor, Claude Desktop a través de mcp-remote y otros).",
+      "curl": "Prueba rápida con curl",
+      "placeholder": "<tu secreto>"
+    },
+    "errors": {
+      "loadFailed": "No se pudieron cargar las pasarelas MCP.",
+      "saveFailed": "No se pudo guardar la pasarela MCP.",
+      "deleteFailed": "No se pudo eliminar la pasarela MCP.",
+      "revokeFailed": "No se pudo revocar el secreto."
     }
   },
   "spendGroups": {

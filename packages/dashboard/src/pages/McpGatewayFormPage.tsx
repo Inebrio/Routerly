@@ -18,11 +18,14 @@ const LIST = '/dashboard/mcp';
 const DAY = 86_400_000;
 
 /** JSON snippet for a client that takes a remote MCP server with headers (Cursor, Claude Desktop through mcp-remote, generic). */
+/** An empty secret (open gateway) leaves the Authorization header out. */
 export function clientConfig(endpoint: string, secret: string): string {
-  return JSON.stringify({ mcpServers: { routerly: { url: endpoint, headers: { Authorization: `Bearer ${secret}` } } } }, null, 2);
+  const server = secret ? { url: endpoint, headers: { Authorization: `Bearer ${secret}` } } : { url: endpoint };
+  return JSON.stringify({ mcpServers: { routerly: server } }, null, 2);
 }
 export function curlExample(endpoint: string, secret: string, tool?: string): string {
-  const head = `curl -s ${endpoint} -H "Authorization: Bearer ${secret}" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream"`;
+  const auth = secret ? ` -H "Authorization: Bearer ${secret}"` : '';
+  const head = `curl -s ${endpoint}${auth} -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream"`;
   const list = `${head} \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
   return tool ? `${list}\n\n${head} \\\n  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"${tool}","arguments":{"text":"ciao"}}}'` : list;
 }
@@ -239,7 +242,7 @@ export function McpGatewayFormPage() {
               <p className="section-desc">{t('mcpGateway.connect.desc')}</p>
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.endpoint')}</span><CopyBlock text={endpoint} /></div>
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.config')}</span><p className="form-hint">{t('mcpGateway.connect.configHint')}</p>
-                <CopyBlock text={clientConfig(endpoint, open ? '<anonimo>' : t('mcpGateway.connect.placeholder'))} /></div>
+                <CopyBlock text={clientConfig(endpoint, open ? '' : t('mcpGateway.connect.placeholder'))} /></div>
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.curl')}</span>
                 <CopyBlock text={curlExample(endpoint, open ? '' : t('mcpGateway.connect.placeholder'), exposedFirst)} /></div>
             </div>

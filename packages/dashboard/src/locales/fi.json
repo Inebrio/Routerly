@@ -31,7 +31,8 @@
       "connectApp": "Yhdistä sovellus",
       "help": "Ohje",
       "signOut": "Kirjaudu ulos",
-      "spendGroups": "Kulutusryhmät"
+      "spendGroups": "Kulutusryhmät",
+      "mcp": "MCP-yhdyskäytävä"
     },
     "banner": {
       "permissionWarning": "Joillakin asetustiedostoilla on luvallinen pääsy ({{files}}). Käynnistys ja pyynnöt toimivat yhä. Korjaa se Asetukset → Turvallisuus -kohdasta, tai isäntäpalvelimen tiedostojärjestelmästä kun siihen on mahdollisuus.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Suojakaide",
         "judge": "Arvioija",
         "compaction": "Tiivistys",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "täydennys",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Tämä tapahtuma ei sisällä jälkitunnusta, joten se näytetään yksinään eikä sitä koskaan yhdistetä toiseen pyyntöön.",
       "unknownCost": "Kustannus tuntematon",
       "noRouter": "Ei reititintä",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Yhdyskäytävä",
+      "anonymous": "Anonyymi",
+      "byUser": "Henkilökohtainen token",
+      "security": "Tietoturva: {{request}} / {{response}}",
+      "securityHint": "Tietoturvaprofiili {{profile}}: argumentit / tulos"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "ei",
+      "passed": "ok",
+      "blocked": "estetty"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Päättää, MITEN valittua mallia kutsutaan: panostus, suurin ulostulotokeneiden määrä ja yksityiskohtaisuus, pyynnön perusteella."
     },
-    "tierRange": {},
     "preview": {
       "title": "Esikatselu",
       "tokens": "Esimerkkipyynnön syöttötokenit",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "Ei käytössä",
     "outputThresholdsHint": "Valinnainen. Ne laskevat asiakkaan pyytämät ulostulotokenit (enintään pyydetyt tokenit): syötteen ja ulostulon korkeampi taso voittaa. Jätä tyhjäksi, jos haluat laskea vain syötteen tokenit.",
     "valuesCombined": "arvot yhdistetty käytännöistä",
-    "hint": "Anna reitittimen asettaa ponnistelun määrä, max-lähtötunnukset ja laajuus jokaiselle pyynnölle oletetun monimutkaisuuden perusteella. Oletuksena pois päältä: pois päältä ollessa ylöspäin menevä kutsu ei muutu.",
     "apply": {
       "title": "Sovellettavat asetukset",
       "intro": "Valitse, mitä Router asettaa jokaisessa kutsussa; loppuun ei kosketa.",
@@ -3909,7 +3919,8 @@
       "thresholds": "Tokenkynnykset",
       "output": "Ulostulotokenien raja",
       "client": "Asiakkaan jo lähettämät arvot"
-    }
+    },
+    "hint": "Anna reitittimen asettaa ponnistelun määrä, max-lähtötunnukset ja laajuus jokaiselle pyynnölle oletetun monimutkaisuuden perusteella. Oletuksena pois päältä: pois päältä ollessa ylöspäin menevä kutsu ei muutu."
   },
   "privacy": {
     "title": "Tietosuoja",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Tietoturvaprofiili"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "Takaisin MCP-palvelimiin"
+      "back": "Takaisin MCP-palvelimiin",
+      "urlHint": "Jokainen osoite on sallittu: LAN, localhost ja link-local. Vain palvelimen hallinnoija asettaa URL-osoitteen, ei koskaan asiakas.",
+      "noHeaders": "Ei otsikoita.",
+      "timeoutHint": "Liian pitkä kutsu keskeytetään ja kirjataan virheeksi.",
+      "maxResponse": "Vastauksen enimmäiskoko (KB)",
+      "maxResponseHint": "Palvelimen pidempi vastaus hylätään.",
+      "test": "Testaa yhteys",
+      "testing": "Testataan...",
+      "testOk": "Yhteys toimii. Tarjolla olevat työkalut: {{count}}."
+    },
+    "introServers": "MCP-palvelimet, joihin Routerly yhdistää asiakkaidesi puolesta. Ota työkalut käyttöön yksitellen luku- tai kirjoitusoikeudella; asiakkaat pääsevät niihin yhdyskäytävän kautta.",
+    "fromCatalog": "Katalogista: {{name}}",
+    "noProfile": "Ei profiilia",
+    "sections": {
+      "general": "Yleiset",
+      "headers": "Otsikot",
+      "limits": "Rajoitukset ja ajoitus",
+      "fixed": "Kiinteät arvot",
+      "security": "Tietoturva",
+      "tools": "Työkalut"
+    },
+    "limitsDesc": "Kutsujen määrä on rajoitettu aikavälin tai liukuvan ikkunan mukaan; lasketaan onnistuneista kutsuista. Aikaraja ja vastauskatto suojaavat yhdyskäytävää hitailta tai liian suurilta palvelimilta.",
+    "fixed": {
+      "desc": "Määritetään Routerlyssä, ei muokattavissa täällä.",
+      "maxArgs": {
+        "name": "Argumentit",
+        "value": "Enintään 100 KB, tarkistetaan työkalun skeemaa vastaan."
+      },
+      "inflight": {
+        "name": "Samanaikaiset kutsut",
+        "value": "Enintään 10 palvelinta kohti"
+      },
+      "session": {
+        "name": "Yhteys",
+        "value": "Yksi lyhyt istunto kutakin kutsua kohden"
+      },
+      "redirects": {
+        "name": "Uudelleenohjaukset",
+        "value": "Ei seurata"
+      },
+      "network": {
+        "name": "Verkko",
+        "value": "Kaikki osoitteet sallittu (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Turvallisuusprofiili (Profiilit, Turvallisuus) tarkistaa palvelimelle lähetetyt argumentit ja sen palauttaman tekstin. Alla oleva työkalu voi käyttää toista profiilia.",
+      "profile": "Turvallisuusprofiili",
+      "none": "Ei profiilia",
+      "inherit": "Sama kuin palvelimella",
+      "toolProfile": "Työkalun {{name}} turvallisuusprofiili",
+      "missing": "Tätä profiilia ei enää ole: kutsut estetään, kunnes valitset toisen tai tyhjennät sen.",
+      "notApplicable": "Soveltaa: injektiotunnistus ja säännöt sallituille sanoille argumenteissa, säännöt sallituille sanoille tuloksessa. Ei sovellu MCP:lle: semanttiset, aihe- ja moderointitarkistukset (vaativat arvioijamallin), ohjeistusten prompt-injektio (ei ole järjestelmäpromptia) eikä henkilötietokäytännöt (argumentit ja tulokset kulkevat selväkielisinä).",
+      "needsProfilesRead": "vaatii profiles:read‑oikeuden muokkaamiseen"
+    },
+    "catalog": {
+      "title": "Luettelo",
+      "subtitle": "Aloita tunnetusta MCP‑palvelimesta tai syötä oma.",
+      "desc": "Valitse palvelin: nimi, osoite, otsikot ja ehdotetut työkalut täytetään. Voit lisätä saman merkinnän useita kertoja, esimerkiksi eri avaimilla.",
+      "verified": "Vahvistettu {{date}}",
+      "custom": "Toinen palvelin",
+      "customHint": "Syötä osoite itse.",
+      "propose": "Listataan vain saavutetut ja testatut merkinnät. Ehdottaaksesi toista, avaa issue projektissa.",
+      "applySuggested": "Ota ehdotetut työkalut käyttöön"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP‑käytävä",
+    "subtitle": "Päätepisteet, joita tarjotaan MCP‑asiakkaille, ja MCP‑palvelimet, joihin Routerly muodostaa yhteyden niitä varten. Roolit päättävät, kuka voi konfiguroida tätä aluetta; kunkin käytävän käyttötila määrää, kuka voi kutsua sitä.",
+    "tabs": {
+      "gateways": "Käytävät",
+      "servers": "Yhdistetyt palvelimet"
+    },
+    "columns": {
+      "name": "Käytävä",
+      "endpoint": "Päätepiste",
+      "access": "Käyttö",
+      "state": "Tila",
+      "exposes": "Tarjoaa",
+      "secrets": "Salaisuudet"
+    },
+    "access": {
+      "secrets": "Salaisuuksia vaaditaan",
+      "open": "Avoin",
+      "desc": "Kuka voi kutsua tätä käytävää. Salaisuudet ovat todennustietoja MCP‑asiakkaille, erillään käyttäjien henkilökohtaisista tokeneista.",
+      "secretsHint": "Asiakkaiden on lähetettävä yksi käytävän salaisuuksista. Henkilökohtainen token, jossa on mcpgw:use‑oikeus, toimii myös.",
+      "openWarning": "Avoin pääsy: kuka tahansa, joka saavuttaa tämän päätepisteen, voi kutsua tarjottuja työkaluja ilman tunnistautumista. Kutsut kirjataan anonyymeina. Tämän kautta LAN‑ tai localhost‑palvelimesi tulevat saavutettaviksi.",
+      "confirmOpen": "Tee tästä käytävästä avoin? Kuka tahansa, joka saavuttaa päätepisteen, voi kutsua tarjottuja työkaluja ilman tunnuksia, ja kutsut kirjataan anonyymeina.",
+      "confirmOpenButton": "Tee avoimeksi"
+    },
+    "gateways": {
+      "intro": "Käytävä on nimetty päätepiste, joka tarjoaa joidenkin yhdistettyjen palvelintesi työkaluja MCP‑asiakkaille.",
+      "add": "Lisää käytävä",
+      "empty": "Ei vielä käytäviä. Lisää yhdistetty palvelin ja luo sitten käytävä tarjotaksesi sen työkaluja MCP‑asiakkaille.",
+      "exposesCount": "Työkalut: {{tools}} · Palvelimet: {{servers}}",
+      "noSecretsNeeded": "ei tarvita",
+      "confirmDelete": "Poistetaanko käytävä \"{{name}}\"? Sen salaisuudet lakkaavat toimimasta välittömästi."
+    },
+    "sections": {
+      "general": "Yleistä",
+      "access": "Pääsy",
+      "exposure": "Tarjotut työkalut",
+      "secrets": "Salaisuudet",
+      "connect": "Yhdistä asiakas"
+    },
+    "form": {
+      "back": "Takaisin MCP Gatewayyn",
+      "titleNew": "Lisää gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Päätepiste, johon asiakkaat yhdistävät, ja sen tarjoamat työkalut.",
+      "idHint": "Pienet kirjaimet, numerot ja viivat. Ei voi muuttaa luomisen jälkeen; se on osa päätepisteen osoitetta.",
+      "enabled": "Gateway käytössä",
+      "exposureDesc": "Valitse työkalut, joita tämä gateway tarjoaa. Vain palvelimella päällä olevat työkalut voidaan valita; jos palvelin myöhemmin poistaa työkalun käytöstä, se katoaa gatewaylta.",
+      "noServers": "Ei vielä yhdistettyjä palvelimia.",
+      "toolOff": "palvelimella pois päältä"
+    },
+    "secrets": {
+      "add": "Lisää salaisuus",
+      "desc": "Jokaiselle asiakkaalle annetaan oma salaisuus. Se näytetään kerran, tallennetaan vain hajautusarvona, ja sen voi peruuttaa erikseen: seuraava sitä käyttävä pyyntö hylätään.",
+      "openNote": "Tämä gateway on avoin: salaisuuksia ei tarvita. Olemassa olevat salaisuudet kuitenkin tunnistavat niiden käyttäjät kutsulokissa.",
+      "empty": "Ei salaisuuksia. Ilman salaisuutta asiakkaat eivät voi kutsua tätä gatewayta.",
+      "name": "Nimi",
+      "value": "Arvo",
+      "created": "Luotu",
+      "expires": "Vanhenee",
+      "lastUsed": "Viimeksi käytetty",
+      "scope": "Laajuus ja rajoitus",
+      "never": "ei koskaan",
+      "neverUsed": "ei koskaan käytetty",
+      "expired": "Vanhentunut",
+      "expiresIn": "{{days}} pv jäljellä",
+      "scoped": "Rajoitettu ({{count}})",
+      "wholeGateway": "Koko gateway",
+      "revoke": "Peruuta",
+      "confirmRevoke": "Kumota salaisuus \"{{name}}\"? Asiakkaat, jotka käyttävät sitä, estetään seuraavasta pyynnöstä lähtien.",
+      "back": "Takaisin gatewayyn",
+      "newTitle": "Lisää salaisuus",
+      "newSubtitle": "Tunnus MCP-asiakkaalle gatewaylle \"{{name}}\".",
+      "namePlaceholder": "esim. Claude Desktop (Anna)",
+      "nameHint": "Nimeää asiakkaan kutsulokissa. Sen ei tarvitse olla yksilöllinen.",
+      "expiryHint": "Jätä tyhjäksi, jos salaisuus ei koskaan vanhene.",
+      "narrow": "Rajoita tämän salaisuuden käyttö tiettyihin työkaluihin",
+      "noTools": "Gateway ei vielä tarjoa työkaluja.",
+      "limitsHint": "Lasketaan vain tälle salaisuudelle; palvelimen raja on myös voimassa, ja tiukempi raja ratkaisee.",
+      "create": "Luo salaisuus",
+      "shownOnce": "Kopioi salaisuus nyt. Sitä ei näytetä uudelleen: tallennamme vain hajautusarvon, joten kadonnut salaisuus on korvattava.",
+      "done": "Valmis"
+    },
+    "connect": {
+      "desc": "Ohjaa MCP-asiakas päätepisteeseen ja lähetä salaisuus Authorization-otsakkeessa. Kokeile ensin esimerkkipalvelimella (katso opas).",
+      "endpoint": "Päätepiste",
+      "config": "Asiakasasetukset",
+      "configHint": "Asiakkaille, jotka käyttävät etäpalvelinta otsakkeiden kanssa (Cursor, Claude Desktop mcp-remote:n kautta jne.).",
+      "curl": "Nopea testi curlilla",
+      "placeholder": "<sinun secret>"
+    },
+    "errors": {
+      "loadFailed": "MCP-yhdyskäytäviä ei voitu ladata.",
+      "saveFailed": "MCP-yhdyskäytävää ei voitu tallentaa.",
+      "deleteFailed": "MCP-yhdyskäytävää ei voitu poistaa.",
+      "revokeFailed": "Salaisuuden peruutus epäonnistui."
     }
   },
   "spendGroups": {

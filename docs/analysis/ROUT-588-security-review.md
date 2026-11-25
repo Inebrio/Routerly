@@ -11,7 +11,7 @@ Required by the owner before closing release 0.6.1. This document is the model o
 
 ## Assets and who attacks
 
-Assets: the systems behind the connected servers (their data and the actions of Write tools), services on the LAN and localhost reachable from Routerly, the upstream headers (credentials), the secrets, the call log. Actors: an MCP client with a valid secret; an MCP client without one; a user with only `mcpgw:read`; a user with `mcpgw:manage`; a malicious or compromised upstream server; a network attacker who can influence DNS.
+Assets: the systems behind the connected servers (their data and the actions of Write tools), services on the LAN and localhost reachable from Routerly, the upstream headers (credentials), the secrets, the call log. Actors: an MCP client with a valid secret; an MCP client without one; a user with only `mcpgw:read`; a user with `mcpgw:manage`; a malicious or compromised upstream server.
 
 ## Threats and controls
 
@@ -22,12 +22,12 @@ Assets: the systems behind the connected servers (their data and the actions of 
 | T3 | Tool off or not exposed is called by guessing the name | `tools/call` runs the same check as `tools/list` | U |
 | T4 | Personal token without `mcpgw:use` reaches the gateway | Effective permissions = token scope ∩ owner's role; needs `mcpgw:use` | U `http.test.ts` |
 | T5 | Open gateway chosen by accident | Never a default; API needs `confirmOpen: true` (422 otherwise); dashboard confirmation and fixed warning; audit `mcp-gateway:access` with a warning; calls logged as anonymous | U `mcp-gateways.test.ts`, `McpGatewayFormPage.test.tsx`, CLI test |
-| T6 | SSRF to cloud metadata / link-local | 169.254.0.0/16, fe80::/10, fd00:ec2::254 refused **on the socket** (custom `lookup` on an undici `Agent`): a DNS answer changed between check and connect is still refused; `metadata.google.internal` refused by name; redirects never followed | U `gateway.test.ts` (169.254.169.254, address classification); B DNS name resolving to 169.254 |
+| T6 | SSRF to cloud metadata / link-local | **Accepted by decision of the owner (25/11, Q1)**: every address is allowed, 169.254.x.x and fe80::/10 included. On a cloud host `mcpgw:manage` can point a server at the instance metadata service. Mitigations: the URL is set only by `mcpgw:manage` (never by the client), only `http`/`https`, redirects never followed, audit of who set which URL | U `mcp-servers.test.ts` (link-local, LAN and localhost accepted, `ftp://` refused); documented |
 | T7 | Reaching internal services on LAN/localhost through the gateway | **Accepted by decision of the owner** (always allowed). Exposure: `mcpgw:manage` can make Routerly reach any internal service; an open gateway lets anyone call such tools. Mitigations: tools off by default, URL fixed by the admin, no client headers forwarded, audit of who set which URL, open mode confirmed and marked anonymous, limits and concurrency | Documented in `docs/concepts/mcp-gateway.md` |
 | T8 | Secret or header value leaking | Secrets: returned once, stored as SHA-256; audit carries name and id only; activity never holds arguments, results, headers or secret values; API views have no hash; headers encrypted at rest and never returned | U (API tests: value absent from list, from the stored file and from the audit calls; activity test); B grep of the box files and logs |
 | T9 | Hostile arguments | Schema validation (Ajv), 100 KB cap, regex and injection checks of the security profile | U |
-| T10 | Hostile or oversized result | Response cap per server; regex block and PII redaction on the result; the result is returned as tool content only | U |
-| T11 | Prompt-injection in results of tools | **Not checked** (`detectInjection` applies to arguments only). Open question to the owner (Q2) | Documented |
+| T10 | Hostile or oversized result | Response cap per server; regex rules on the result text; the result is returned as tool content only. PII policies do not apply to MCP (owner, 25/11, Q3): arguments and results pass in clear | U |
+| T11 | Prompt-injection in results of tools | **Not checked**, by decision of the owner (25/11, Q2): `detectInjection` applies to arguments only | Documented |
 | T12 | Exhaustion | Calls limits on server and secret; 10 in flight per server; timeout | U (limits); known overshoot by in-flight calls |
 | T13 | Management by a user without the permission | Every route checks the permission; UI hides or locks the controls | U (403 matrix, form locks); B four roles in API and UI |
 | T14 | Deleted security profile makes calls unchecked | The call is blocked with the reason (prudent) | U |
@@ -35,16 +35,18 @@ Assets: the systems behind the connected servers (their data and the actions of 
 
 ## Residual risks and decisions needing the owner
 
-- **Q1**: should link-local/metadata stay refused? (now refused).
-- **Q2**: injection detection on results? (now not).
-- **Q3**: PII reversible treated as redact on MCP (now so).
+Decisions of the owner (25/11):
+- **Q1**: no address is refused, link-local and metadata included (T6 accepted).
+- **Q2**: no injection detection on tool results (T11 accepted).
+- **Q3**: PII policies do not apply to MCP calls; data pass in clear.
+- **Q4**: GitHub stays out of the catalog until a test key is provided.
 - Counter of calls limit: overshoot by calls in flight; the activity file is re-read per call (QUALITY-DEBT).
 - `lastUsedAt` of a secret and of a personal token is refreshed at most once a minute.
 
 ## To repeat on the box (Test phase)
 
 1. Four roles (Admin, Operator, Viewer, a custom role with no MCP permission) in API and UI: management actions denied, controls hidden or locked, section absent without `mcpgw:read`, `mcpgw:*` on the Roles page, every change in the Audit Log with user and detail.
-2. Negative matrix: revoked, expired, out-of-scope secret; off or unexposed tool; link-local and rebinding name; redirect; oversized arguments and result.
+2. Negative matrix: revoked, expired, out-of-scope secret; off or unexposed tool; redirect; oversized arguments and result.
 3. `grep` of every secret and header value over logs, audit, activity and API responses: zero hits.
-4. A regex rule blocks an argument; PII redact masks an e-mail in a result.
+4. A regex rule blocks an argument and another one blocks a result; an e-mail passes in clear (PII policies do not apply).
 5. Catalog: `routerly mcp-server catalog verify` returns every entry reached.

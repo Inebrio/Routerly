@@ -31,7 +31,8 @@
       "connectApp": "Tətbiqi qoşun",
       "help": "Kömək",
       "signOut": "Çıxış",
-      "spendGroups": "Xərc qrupları"
+      "spendGroups": "Xərc qrupları",
+      "mcp": "MCP Keçidi"
     },
     "banner": {
       "permissionWarning": "Bəzi konfiqurasiya faylları açıq icazələrə malikdir ({{files}}). Başlanğıc və istəklər əks halda işləyir. Bunu Parametrlər → Təhlükəsizlik-dən düzəldin, və ya ehtiyac olduqda hostun faylsistemindən düzəldin.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Mühafizə",
         "judge": "Qiymətləndirici",
         "compaction": "Sıxılma",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "tamamlama",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Bu hadisənin heç bir iz ID-si yoxdur, buna görə tək göstərilir və heç bir sorğu ilə birləşdirilmir.",
       "unknownCost": "Maliyet məlum deyil",
       "noRouter": "Router yoxdur",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Keçid",
+      "anonymous": "Anonim",
+      "byUser": "Şəxsi token",
+      "security": "Təhlükəsizlik: {{request}} / {{response}}",
+      "securityHint": "Təhlükəsizlik profili {{profile}}: argumentlər / nəticə"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "yox",
+      "passed": "ok",
+      "blocked": "bloklanmış"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Seçilmiş modelin NECƏ çağırılacağını müəyyən edir: səy, maksimum çıxış tokenləri və detallılıq, sorğuya uyğun olaraq."
     },
-    "tierRange": {},
     "preview": {
       "title": "Önizləmə",
       "tokens": "Nümunə sorğunun giriş tokenləri",
@@ -4092,7 +4103,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Təhlükəsizlik profili"
     },
     "state": {
       "enabled": "On",
@@ -4132,7 +4144,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "MCP serverlərinə qayıt"
+      "back": "MCP serverlərinə qayıt",
+      "urlHint": "Hər bir ünvan icazəlidir: LAN, localhost və link-local. URL-i yalnız server idarə edən təyin edir, heç vaxt müştəri deyil.",
+      "noHeaders": "Başlıqlar yoxdur.",
+      "timeoutHint": "Daha uzun çəkən zəng kəsilir və səhv kimi qeydə alınır.",
+      "maxResponse": "Cavab limiti (KB)",
+      "maxResponseHint": "Serverdən gələn daha uzun cavab rədd edilir.",
+      "test": "Bağlantını sına",
+      "testing": "Yoxlanılır...",
+      "testOk": "Əlaqə işləyir. Təklif olunan alətlər: {{count}}."
+    },
+    "introServers": "Routerly-nin müştəriləriniz adından əlaqə qurduğu MCP serverləri. Alətlərini oxuma və yazma olaraq tək-tək aktivləşdirin; müştərilər onlara keçid vasitəsilə çatır.",
+    "fromCatalog": "Kataloqdan: {{name}}",
+    "noProfile": "Profil yoxdur",
+    "sections": {
+      "general": "Ümumi",
+      "headers": "Başlıqlar",
+      "limits": "Limitlər və zamanlama",
+      "fixed": "Sabit dəyərlər",
+      "security": "Təhlükəsizlik",
+      "tools": "Alətlər"
+    },
+    "limitsDesc": "Müəyyən dövr və ya təkərlənən pəncərə üzrə zənglərə məhdudiyyət; say yalnız uğurlu zənglərə hesablanır. Zaman aşımı və cavab limiti keçidi yavaş və ya həddən artıq böyük serverlərdən qoruyur.",
+    "fixed": {
+      "desc": "Routerly tərəfindən təyin olunur, burada konfiqurasiya edilə bilməz.",
+      "maxArgs": {
+        "name": "Argumentlər",
+        "value": "Ən çox 100 KB, alətin sxeminə qarşı yoxlanılır"
+      },
+      "inflight": {
+        "name": "Eyni vaxtlı çağırışlar",
+        "value": "Hər server üçün ən çox 10"
+      },
+      "session": {
+        "name": "Bağlantı",
+        "value": "Hər çağırış üçün bir qısa sessiya"
+      },
+      "redirects": {
+        "name": "Yönləndirmələr",
+        "value": "Heç vaxt izlənmir"
+      },
+      "network": {
+        "name": "Şəbəkə",
+        "value": "Bütün ünvanlara icazə verilir (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Təhlükəsizlik profili (Profillər, Təhlükəsizlik) serverə göndərilən arqumentləri və serverin qaytardığı mətni yoxlayır. Aşağıdakı alət başqa profil istifadə edə bilər.",
+      "profile": "Təhlükəsizlik profili",
+      "none": "Profil yoxdur",
+      "inherit": "Serverlə eynidir",
+      "toolProfile": "{{name}} üçün təhlükəsizlik profili",
+      "missing": "Bu profil artıq mövcud deyil: digərini seçənədək və ya onu təmizləyənədək çağırışlar bloklanır.",
+      "notApplicable": "Tətbiq olunur: argumentlərdə inyeksiya aşkarlanması və regex qaydaları, nəticədə regex qaydaları. MCP-yə tətbiq olunmur: semantik, mövzu və moderator yoxlamaları (bunlar üçün judge modeli lazımdır), təlimatların prompt inyeksiyası (sistem promptu yoxdur) və PII siyasətləri (argument və nəticələr açıq şəkildə ötürülür).",
+      "needsProfilesRead": "dəyişmək üçün profiles:read icazəsi tələb olunur"
+    },
+    "catalog": {
+      "title": "Kataloq",
+      "subtitle": "Məlum bir MCP serverindən başla, ya da öz ünvanını daxil et.",
+      "desc": "Bir server seçin: ad, ünvan, başlıqlar və təklif olunan alətlər doldurulacaq. Eyni qeydi bir neçə dəfə əlavə edə bilərsiniz, məsələn fərqli açarlarla.",
+      "verified": "Təsdiqləndi: {{date}}",
+      "custom": "Başqa server",
+      "customHint": "Ünvanı özünüz daxil edin.",
+      "propose": "Yalnız çatılan və test edilmiş qeydlər göstərilir. Başqasını təklif etmək üçün layihədə issue açın.",
+      "applySuggested": "Təklif olunan alətləri aktiv et"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "MCP klientlərinə təklif olunan endpointlər və Routerly-nin onlara çatdığı MCP serverləri. Rollar bu sahəni kimlərin konfiqurasiya edə biləcəyinə qərar verir; hər gateway-in giriş rejimi kimlərin onu çağıra biləcəyini müəyyən edir.",
+    "tabs": {
+      "gateways": "Gatewaylər",
+      "servers": "Qoşulmuş serverlər"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Giriş",
+      "state": "Vəziyyət",
+      "exposes": "Təqdim edir",
+      "secrets": "Sirlər"
+    },
+    "access": {
+      "secrets": "Sirlər ilə",
+      "open": "Açıq",
+      "desc": "Bu gateway-i kimlər çağıra bilər. Sirlər MCP klientləri üçün etimadnamələrdir, istifadəçilərin şəxsi tokenlərindən ayrı olaraq.",
+      "secretsHint": "Klientlər gateway-in sirlərindən birini göndərməlidirlər. mcpgw:use icazəsinə malik şəxsi token də işləyir.",
+      "openWarning": "Açıq giriş: bu endpointə çata bilən hər kəs heç bir etimadnamə tələb olunmadan təqdim olunan alətləri çağıra bilər. Çağırışlar anonim olaraq qeydə alınır. LAN və localhost-dəki serverlər onun vasitəsilə əlçatan ola bilər.",
+      "confirmOpen": "Bu gateway-i açıq edək? Endpointə çata bilən hər kəs təqdim olunan alətləri etimadnamə olmadan çağıra biləcək və çağırışlar anonim olaraq qeydə alınacaq.",
+      "confirmOpenButton": "Açıq et"
+    },
+    "gateways": {
+      "intro": "Gateway bir adla olan endpoint-dir ki, qoşulmuş serverlərinizin bəzi alətlərini MCP klientlərinə təklif edir.",
+      "add": "Gateway əlavə et",
+      "empty": "Hələ heç bir gateway yoxdur. Qoşulmuş bir server əlavə edin, sonra onun alətlərini MCP klientlərinə təklif etmək üçün gateway yaradın.",
+      "exposesCount": "Alətlər: {{tools}} · Serverlər: {{servers}}",
+      "noSecretsNeeded": "lazım deyil",
+      "confirmDelete": "\"{{name}}\" adlı gateway-i silmək? Onun sirləri dərhal işləməyəcək."
+    },
+    "sections": {
+      "general": "Ümumi",
+      "access": "Giriş",
+      "exposure": "Təqdim olunan alətlər",
+      "secrets": "Sirlər",
+      "connect": "Müştəri qoşun"
+    },
+    "form": {
+      "back": "MCP Gateway-ə qayıt",
+      "titleNew": "Gateway əlavə et",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Müştərilərin qoşulduğu son nöqtə və təqdim etdiyi alətlər.",
+      "idHint": "Kiçik hərflər, rəqəmlər və tirelər. Yaradıldıqdan sonra dəyişməz; son nöqtə ünvanının bir hissəsidir.",
+      "enabled": "Gateway aktivdir",
+      "exposureDesc": "Bu gateway-in təqdim edəcəyi alətləri seçin. Yalnız serverdə aktiv olan alətlər seçilə bilər; server sonra bir aləti söndürsə, o alət gateway-dən yox olur.",
+      "noServers": "Hələ qoşulmuş server yoxdur.",
+      "toolOff": "serverdə söndürülüb"
+    },
+    "secrets": {
+      "add": "Sirr əlavə et",
+      "desc": "Hər müştəriyə öz sirri verilir. O, yalnız bir dəfə göstərilir, yalnız hash kimi saxlanılır və ayrıca ləğv edilə bilər: növbəti onunla edilən sorğu rədd ediləcək.",
+      "openNote": "Bu gateway açıqdır: sirlərə ehtiyac yoxdur. Mövcud sirlər hələ də çağırış jurnalında onların zəng edənlərini müəyyən edir.",
+      "empty": "Sirr yoxdur. Sirsiz müştərilər bu gateway-ə müraciət edə bilməzlər.",
+      "name": "Ad",
+      "value": "Dəyər",
+      "created": "Yaradıldı",
+      "expires": "Bitmə tarixi",
+      "lastUsed": "Son istifadə",
+      "scope": "Sahə və məhdudiyyət",
+      "never": "heç vaxt",
+      "neverUsed": "heç istifadə olunmayıb",
+      "expired": "Vaxtı bitib",
+      "expiresIn": "{{days}} gün qaldı",
+      "scoped": "Məhdud ({{count}})",
+      "wholeGateway": "Bütün gateway",
+      "revoke": "Ləğv et",
+      "confirmRevoke": "Sirr \"{{name}}\" ləğv edilsin? Onu istifadə edən müştərilər növbəti sorğudan rədd ediləcək.",
+      "back": "Gateway-ə qayıt",
+      "newTitle": "Sirr əlavə et",
+      "newSubtitle": "Gateway \"{{name}}\"-in MCP müştərisi üçün bir etimadnamə.",
+      "namePlaceholder": "məsələn Claude Desktop of Anna",
+      "nameHint": "Çağırış jurnalında müştərini adlandırır. Unikal olması tələb olunmur.",
+      "expiryHint": "Heç vaxt bitməyən sirr üçün boş saxlayın.",
+      "narrow": "Bu sirri bəzi alətlərə məhdudlaşdırın",
+      "noTools": "Gateway hələ heç bir alət təqdim etmir.",
+      "limitsHint": "Yalnız bu sirr üçün hesablanır; serverin limiti də tətbiq edilir və daha məhdud olan qüvvəyə minir.",
+      "create": "Sirr yaradın",
+      "shownOnce": "Sirrı indi kopyalayın. Yenidən göstərilməyəcək: yalnız hash saxlanılır, ona görə itirilən sirr əvəz edilməlidir.",
+      "done": "Tamam"
+    },
+    "connect": {
+      "desc": "MCP client-i Endpoint-ə yönləndirin və sirri Authorization başlığında göndərin. Əvvəlcə nümunə server ilə sınayın (bələdçiyə baxın).",
+      "endpoint": "Endpoint",
+      "config": "Client konfiqurasiyası",
+      "configHint": "Başlıqlarla uzaq serveri qəbul edən clientlər üçün (Cursor, Claude Desktop mcp-remote vasitəsilə və digərləri).",
+      "curl": "curl ilə sürətli test",
+      "placeholder": "<sizin sirriniz>"
+    },
+    "errors": {
+      "loadFailed": "MCP keçidlərini yükləmək mümkün olmadı.",
+      "saveFailed": "MCP keçidini saxlamaq mümkün olmadı.",
+      "deleteFailed": "MCP keçidini silmək mümkün olmadı.",
+      "revokeFailed": "Sirr ləğv edilə bilmədi."
     }
   },
   "spendGroups": {

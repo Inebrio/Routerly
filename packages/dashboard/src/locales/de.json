@@ -31,7 +31,8 @@
       "connectApp": "App verbinden",
       "help": "Hilfe",
       "signOut": "Abmelden",
-      "spendGroups": "Ausgabegruppen"
+      "spendGroups": "Ausgabegruppen",
+      "mcp": "MCP-Gateway"
     },
     "banner": {
       "permissionWarning": "Einige Konfigurationsdateien haben permissive Zugriffsrechte ({{files}}). Start und Anfragen funktionieren weiterhin. Behebe dies in Einstellungen → Sicherheit oder im Dateisystem des Hosts, wenn es passt.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Guardrail",
         "judge": "Bewerter",
         "compaction": "Kompaktierung",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "Completion",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Dieses Ereignis hat keine Trace-ID, daher wird es einzeln angezeigt und nie mit einer anderen Anfrage zusammengeführt.",
       "unknownCost": "Kosten unbekannt",
       "noRouter": "Kein Router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anonym",
+      "byUser": "Persönliches Token",
+      "security": "Sicherheit: {{request}} / {{response}}",
+      "securityHint": "Sicherheitsprofil {{profile}}: Argumente / Ergebnis"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "keine",
+      "passed": "ok",
+      "blocked": "blockiert"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Legt fest, WIE das gewählte Modell aufgerufen wird: Aufwand, max. Ausgabe-Tokens und Ausführlichkeit, abhängig von der Anfrage."
     },
-    "tierRange": {},
     "preview": {
       "title": "Vorschau",
       "tokens": "Eingabe-Tokens der Beispielanfrage",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "Nicht verwendet",
     "outputThresholdsHint": "Optional. Sie zählen die vom Client angefragten Ausgabe-Tokens (maximale Tokens): die höhere Stufe zwischen Eingabe und Ausgabe gewinnt. Leer lassen, um nur die Eingabe-Tokens zu zählen.",
     "valuesCombined": "Werte aus den Richtlinien kombiniert",
-    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert.",
     "apply": {
       "title": "Anzuwendende Einstellungen",
       "intro": "Wählen Sie, was der Router bei jedem Aufruf setzt; der Rest bleibt unverändert.",
@@ -3909,7 +3919,8 @@
       "thresholds": "Token-Schwellen",
       "output": "Limit für Ausgabe-Tokens",
       "client": "Vom Client bereits gesendete Werte"
-    }
+    },
+    "hint": "Lass den Router Aufwand, maximale Ausgabe-Tokens und Ausführlichkeit je Anfrage anhand der geschätzten Komplexität festlegen. Standardmäßig aus: ausgeschaltet bleibt der Aufruf an den Anbieter unverändert."
   },
   "privacy": {
     "title": "Datenschutz",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Sicherheitsprofil"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "Zurück zu den MCP-Servern"
+      "back": "Zurück zu den MCP-Servern",
+      "urlHint": "Jede Adresse ist erlaubt: LAN, localhost und link-local. Nur der Server-Administrator legt die URL fest, niemals der Client.",
+      "noHeaders": "Keine Header.",
+      "timeoutHint": "Ein längerer Aufruf wird abgebrochen und als Fehler protokolliert.",
+      "maxResponse": "Antwortlimit (KB)",
+      "maxResponseHint": "Eine längere Antwort des Servers wird abgelehnt.",
+      "test": "Verbindung testen",
+      "testing": "Teste...",
+      "testOk": "Die Verbindung funktioniert. Verfügbare Tools: {{count}}."
+    },
+    "introServers": "Die MCP-Server, auf die Routerly im Auftrag Ihrer Clients zugreift. Schalten Sie deren Tools einzeln ein, als Lese- oder Schreibzugriff; Clients erreichen sie über ein Gateway.",
+    "fromCatalog": "Aus dem Katalog: {{name}}",
+    "noProfile": "Kein Profil",
+    "sections": {
+      "general": "Allgemein",
+      "headers": "Header",
+      "limits": "Limits und Zeitlimits",
+      "fixed": "Feste Werte",
+      "security": "Sicherheit",
+      "tools": "Tools"
+    },
+    "limitsDesc": "Aufrufe pro Zeitraum oder rollierendem Fenster, gezählt bei erfolgreichen Aufrufen. Timeout und Antwortlimit schützen das Gateway vor langsamen oder übergroßen Servern.",
+    "fixed": {
+      "desc": "Von Routerly festgelegt, hier nicht konfigurierbar.",
+      "maxArgs": {
+        "name": "Argumente",
+        "value": "Höchstens 100 KB, anhand des Schemas des Tools geprüft."
+      },
+      "inflight": {
+        "name": "Gleichzeitige Aufrufe",
+        "value": "Maximal 10 pro Server"
+      },
+      "session": {
+        "name": "Verbindung",
+        "value": "Eine kurze Sitzung pro Aufruf"
+      },
+      "redirects": {
+        "name": "Weiterleitungen",
+        "value": "Werden nie gefolgt"
+      },
+      "network": {
+        "name": "Netzwerk",
+        "value": "Alle Adressen erlaubt (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Ein Sicherheitsprofil (Profile, Sicherheit) prüft die an den Server gesendeten Argumente und den zurückgegebenen Text. Ein unten stehendes Tool kann ein anderes Profil verwenden.",
+      "profile": "Sicherheitsprofil",
+      "none": "Kein Profil",
+      "inherit": "Wie beim Server",
+      "toolProfile": "Sicherheitsprofil von {{name}}",
+      "missing": "Dieses Profil existiert nicht mehr: Aufrufe werden blockiert, bis Sie ein anderes auswählen oder es entfernen.",
+      "notApplicable": "Gilt: Injection-Erkennung und Regex-Regeln bei den Argumenten, Regex-Regeln beim Ergebnis. Gilt nicht für MCP: semantische, thematische und Moderationsprüfungen (benötigen ein Richtermodell), Prompt Injection von Anweisungen (es gibt keinen Systemprompt) und PII-Richtlinien (Argumente und Ergebnisse werden im Klartext übertragen).",
+      "needsProfilesRead": "erfordert die Berechtigung profiles:read zum Ändern"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Beginnen Sie mit einem bekannten MCP-Server oder geben Sie einen eigenen ein.",
+      "desc": "Wählen Sie einen Server: Name, Adresse, Header und vorgeschlagene Tools werden ausgefüllt. Sie können denselben Eintrag mehrfach hinzufügen, z. B. mit verschiedenen Schlüsseln.",
+      "verified": "Verifiziert am {{date}}",
+      "custom": "Anderer Server",
+      "customHint": "Geben Sie die Adresse selbst ein.",
+      "propose": "Es werden nur Einträge aufgeführt, die erreicht und getestet wurden. Um einen anderen vorzuschlagen, eröffnen Sie ein Issue im Projekt.",
+      "applySuggested": "Vorgeschlagene Tools aktivieren"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP-Gateway",
+    "subtitle": "An MCP-Clients angebotene Endpunkte und die MCP-Server, die Routerly dafür erreicht. Rollen legen fest, wer diesen Bereich konfigurieren darf; der Zugriffsmodus jedes Gateways bestimmt, wer es aufrufen kann.",
+    "tabs": {
+      "gateways": "Gateways",
+      "servers": "Verbundene Server"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpunkt",
+      "access": "Zugriff",
+      "state": "Status",
+      "exposes": "Stellt bereit",
+      "secrets": "Secrets"
+    },
+    "access": {
+      "secrets": "Mit Secrets",
+      "open": "Offen",
+      "desc": "Wer dieses Gateway aufrufen darf. Secrets sind Berechtigungsnachweise für MCP-Clients, getrennt von den persönlichen Tokens der Benutzer.",
+      "secretsHint": "Clients müssen eines der Secrets des Gateways senden. Ein persönliches Token mit der Berechtigung mcpgw:use funktioniert ebenfalls.",
+      "openWarning": "Offener Zugriff: Jeder, der diesen Endpunkt erreichen kann, kann die bereitgestellten Tools ohne Zugangsdaten aufrufen. Aufrufe werden als anonym protokolliert. Server in Ihrem LAN oder auf localhost werden dadurch erreichbar.",
+      "confirmOpen": "Dieses Gateway offen machen? Jeder, der den Endpunkt erreicht, kann die bereitgestellten Tools ohne Zugangsdaten aufrufen; die Aufrufe werden als anonym protokolliert.",
+      "confirmOpenButton": "Offen machen"
+    },
+    "gateways": {
+      "intro": "Ein Gateway ist ein benannter Endpunkt, der MCP-Clients einige Tools Ihrer verbundenen Server anbietet.",
+      "add": "Gateway hinzufügen",
+      "empty": "Noch keine Gateways. Fügen Sie einen verbundenen Server hinzu und erstellen Sie dann ein Gateway, um dessen Tools MCP-Clients anzubieten.",
+      "exposesCount": "Tools: {{tools}} · Server: {{servers}}",
+      "noSecretsNeeded": "nicht benötigt",
+      "confirmDelete": "Gateway \"{{name}}\" entfernen? Die Secrets dieses Gateways funktionieren sofort nicht mehr."
+    },
+    "sections": {
+      "general": "Allgemein",
+      "access": "Zugriff",
+      "exposure": "Freigegebene Tools",
+      "secrets": "Geheimnisse",
+      "connect": "Client verbinden"
+    },
+    "form": {
+      "back": "Zurück zum MCP-Gateway",
+      "titleNew": "Gateway hinzufügen",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Der Endpunkt, mit dem Clients sich verbinden, und die angebotenen Tools.",
+      "idHint": "Kleinbuchstaben, Ziffern und Bindestriche. Nach der Erstellung fest; es ist Teil der Endpunkt-Adresse.",
+      "enabled": "Gateway aktiv",
+      "exposureDesc": "Wähle die Tools, die dieses Gateway anbietet. Es können nur Tools ausgewählt werden, die auf ihrem Server aktiviert sind; ein Tool, das der Server später deaktiviert, verschwindet aus dem Gateway.",
+      "noServers": "Noch keine verbundenen Server.",
+      "toolOff": "auf dem Server deaktiviert"
+    },
+    "secrets": {
+      "add": "Geheimnis hinzufügen",
+      "desc": "Jeder Client erhält sein eigenes Geheimnis. Es wird einmal angezeigt, nur als Hash gespeichert und kann einzeln widerrufen werden: Die nächste Anfrage mit diesem Geheimnis wird abgewiesen.",
+      "openNote": "Dieses Gateway ist offen: Geheimnisse werden nicht benötigt. Bestehende Geheimnisse identifizieren ihre Aufrufer weiterhin im Aufrufprotokoll.",
+      "empty": "Keine Geheimnisse. Ohne eines können Clients dieses Gateway nicht aufrufen.",
+      "name": "Name",
+      "value": "Wert",
+      "created": "Erstellt",
+      "expires": "Läuft ab",
+      "lastUsed": "Zuletzt verwendet",
+      "scope": "Geltungsbereich und Beschränkung",
+      "never": "nie",
+      "neverUsed": "nie verwendet",
+      "expired": "Abgelaufen",
+      "expiresIn": "{{days}} Tage übrig",
+      "scoped": "Begrenzt ({{count}})",
+      "wholeGateway": "Gesamtes Gateway",
+      "revoke": "Widerrufen",
+      "confirmRevoke": "Das Geheimnis \"{{name}}\" widerrufen? Clients, die es verwenden, werden ab der nächsten Anfrage abgewiesen.",
+      "back": "Zurück zum Gateway",
+      "newTitle": "Geheimnis hinzufügen",
+      "newSubtitle": "Eine Anmeldeinformation für einen MCP-Client des Gateways \"{{name}}\".",
+      "namePlaceholder": "z. B. Claude Desktop von Anna",
+      "nameHint": "Benennt den Client im Aufrufprotokoll. Muss nicht eindeutig sein.",
+      "expiryHint": "Leer lassen für ein Geheimnis, das nie abläuft.",
+      "narrow": "Dieses Geheimnis auf bestimmte Tools beschränken",
+      "noTools": "Das Gateway stellt noch keine Tools bereit.",
+      "limitsHint": "Gilt nur für dieses Geheimnis; das Server-Limit gilt ebenfalls und das strengere hat Vorrang.",
+      "create": "Geheimnis erstellen",
+      "shownOnce": "Kopiere das Geheimnis jetzt. Es wird nicht erneut angezeigt: es wird nur ein Hash gespeichert, daher muss ein verlorenes Geheimnis ersetzt werden.",
+      "done": "Fertig"
+    },
+    "connect": {
+      "desc": "Richten Sie den MCP-Client auf den Endpoint und senden Sie das Geheimnis im Authorization-Header. Testen Sie es zuerst mit dem Beispielserver (siehe Anleitung).",
+      "endpoint": "Endpoint",
+      "config": "Client-Konfiguration",
+      "configHint": "Für Clients, die einen Remote-Server mit Headern akzeptieren (Cursor, Claude Desktop über mcp-remote und andere).",
+      "curl": "Schnelltest mit curl",
+      "placeholder": "<dein Secret>"
+    },
+    "errors": {
+      "loadFailed": "Konnte die MCP-Gateways nicht laden.",
+      "saveFailed": "Konnte das MCP-Gateway nicht speichern.",
+      "deleteFailed": "Konnte das MCP-Gateway nicht entfernen.",
+      "revokeFailed": "Konnte das Geheimnis nicht widerrufen."
     }
   },
   "spendGroups": {

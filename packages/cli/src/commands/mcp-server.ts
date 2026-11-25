@@ -103,7 +103,7 @@ export function makeMcpServerCommand(): Command {
     .option('--header <Name=value>', 'Header sent to the upstream, e.g. Authorization=Bearer ... (repeatable; stored encrypted)', collect)
     .option('--timeout-ms <ms>', 'Per-call timeout')
     .option('--json', 'Output raw JSON')
-    .addHelpText('after', '\nLAN and localhost upstreams are always allowed; link-local and cloud-metadata addresses (169.254.x.x) are refused.\nExamples:\n  routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc"\n  routerly mcp-server add wiki --from-catalog deepwiki\n  routerly mcp-server discover files\n  routerly mcp-server tool enable files read_file'))
+    .addHelpText('after', '\nEvery upstream address is allowed (LAN, localhost, link-local); only http and https URLs.\nExamples:\n  routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc"\n  routerly mcp-server add wiki --from-catalog deepwiki\n  routerly mcp-server discover files\n  routerly mcp-server tool enable files read_file'))
     .action(async (id: string, o: LimitOpts & { url?: string; fromCatalog?: string; securityProfile?: string; label?: string; header?: string[]; timeoutMs?: string; json?: boolean }) => {
       try {
         const limits = limitsFrom(o);

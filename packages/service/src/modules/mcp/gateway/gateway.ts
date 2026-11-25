@@ -83,19 +83,17 @@ export async function callGatewayTool(gw: McpGatewayConfig, caller: GatewayCalle
   const profileId = profileIdFor(server, tool)
   const profile = profileId ? await loadProfile(profileId) : null
   if (profileId && !profile) { security = { profileId, request: 'blocked', response: 'none' }; return blocked(PROFILE_MISSING) }
-  let sendArgs = args
   if (profile && profileId) {
     const g = await guardArguments(profile, args)
     security = { profileId, request: g.ok ? g.state : 'blocked', response: 'none' }
     if (!g.ok) return blocked(g.reason)
-    sendArgs = g.value
   }
 
   if ((inflight.get(server.id) ?? 0) >= MAX_INFLIGHT_PER_SERVER) return blocked('Too many concurrent calls to this server.')
   inflight.set(server.id, (inflight.get(server.id) ?? 0) + 1)
   try {
-    const res = (await callUpstreamTool(server, tool, sendArgs)) as CallToolResult
-    let content = res.content ?? []
+    const res = (await callUpstreamTool(server, tool, args)) as CallToolResult
+    const content = res.content ?? []
     if (Buffer.byteLength(JSON.stringify(content)) > server.maxResponseBytes) {
       record('error', 'Response too large')
       return fail('The upstream response exceeds the size limit configured for this server.')
@@ -104,7 +102,6 @@ export async function callGatewayTool(gw: McpGatewayConfig, caller: GatewayCalle
       const g = await guardResult(profile, content)
       security = { ...security, response: (g.ok ? g.state : 'blocked') as SecurityState }
       if (!g.ok) return blocked(g.reason)
-      content = g.value
     }
     record(res.isError ? 'error' : 'success', res.isError ? 'Upstream tool error' : undefined)
     if (cfg.scope === 'write') {
@@ -117,9 +114,8 @@ export async function callGatewayTool(gw: McpGatewayConfig, caller: GatewayCalle
     }
     return { content, ...(res.isError ? { isError: true } : {}) }
   } catch (err) {
-    const blockedByGuard = err instanceof UpstreamError && err.blocked
     const msg = err instanceof UpstreamError ? err.message : 'Upstream call failed.'
-    record(blockedByGuard ? 'blocked' : 'error', msg)
+    record('error', msg)
     return fail(msg)
   } finally {
     inflight.set(server.id, (inflight.get(server.id) ?? 1) - 1)

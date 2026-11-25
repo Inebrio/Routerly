@@ -31,7 +31,8 @@
       "connectApp": "앱 연결",
       "help": "도움말",
       "signOut": "로그아웃",
-      "spendGroups": "지출 그룹"
+      "spendGroups": "지출 그룹",
+      "mcp": "MCP 게이트웨이"
     },
     "banner": {
       "permissionWarning": "일부 구성 파일에는 허용 가능한 액세스 권한이 있습니다 ({{files}})। 시작 및 요청이 계속 작동합니다. 설정 → 보안에서 수정하거나 편할 때 호스트 파일 시스템에서 수정하세요.",
@@ -3100,7 +3101,8 @@
         "guardrail": "가드레일",
         "judge": "판사",
         "compaction": "압축",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "이 이벤트에는 추적 ID가 없으므로 단독으로 표시되며 다른 요청과 병합되지 않습니다.",
       "unknownCost": "비용 미상",
       "noRouter": "라우터 없음",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "게이트웨이",
+      "anonymous": "익명",
+      "byUser": "개인 토큰",
+      "security": "보안: {{request}} / {{response}}",
+      "securityHint": "보안 프로필 {{profile}}: 인수 / 결과"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "없음",
+      "passed": "통과",
+      "blocked": "차단됨"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "선택된 모델을 어떻게 호출할지 결정합니다: 추론 노력, 최대 출력 토큰 수, 출력 상세도를 요청에 따라 정합니다."
     },
-    "tierRange": {},
     "preview": {
       "title": "미리보기",
       "tokens": "예시 요청의 입력 토큰 수",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "사용 안 함",
     "outputThresholdsHint": "선택사항입니다. 클라이언트가 요청한 출력 토큰 수(최대 토큰)를 계산합니다: 입력과 출력 중 높은 쪽의 티어가 적용됩니다. 비워두면 입력 토큰만 계산됩니다.",
     "valuesCombined": "정책들로부터 결합된 값",
-    "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다.",
     "apply": {
       "title": "적용할 항목",
       "intro": "router가 호출마다 설정할 항목을 선택하세요. 나머지는 그대로 유지됩니다.",
@@ -3909,7 +3919,8 @@
       "thresholds": "토큰 임계값",
       "output": "출력 토큰 제한",
       "client": "클라이언트가 이미 보낸 값"
-    }
+    },
+    "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다."
   },
   "privacy": {
     "title": "개인정보 보호",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "보안 프로필"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "MCP 서버로 돌아가기"
+      "back": "MCP 서버로 돌아가기",
+      "urlHint": "모든 주소가 허용됩니다: LAN, localhost 및 링크-로컬. URL은 항상 서버 관리자가 설정하며, 클라이언트는 절대 설정하지 않습니다.",
+      "noHeaders": "헤더 없음.",
+      "timeoutHint": "오래 걸리는 호출은 중단되고 오류로 기록됩니다.",
+      "maxResponse": "응답 상한 (KB)",
+      "maxResponseHint": "서버의 더 긴 응답은 거부됩니다.",
+      "test": "연결 테스트",
+      "testing": "테스트 중...",
+      "testOk": "연결이 정상입니다. 제공되는 도구: {{count}}."
+    },
+    "introServers": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다.",
+    "fromCatalog": "카탈로그에서: {{name}}",
+    "noProfile": "프로필 없음",
+    "sections": {
+      "general": "일반",
+      "headers": "헤더",
+      "limits": "제한 및 타이밍",
+      "fixed": "고정 값",
+      "security": "보안",
+      "tools": "도구"
+    },
+    "limitsDesc": "호출은 기간별 또는 롤링 윈도우별로 제한되며, 성공한 호출만 집계됩니다. 타임아웃과 응답 상한은 느리거나 과도한 크기의 서버로부터 게이트웨이를 보호합니다.",
+    "fixed": {
+      "desc": "Routerly에서 설정하며 여기서는 구성할 수 없습니다.",
+      "maxArgs": {
+        "name": "인수",
+        "value": "최대 100 KB, 도구의 스키마에 따라 검사됩니다."
+      },
+      "inflight": {
+        "name": "동시 호출",
+        "value": "서버당 최대 10개"
+      },
+      "session": {
+        "name": "연결",
+        "value": "호출당 하나의 단기 세션"
+      },
+      "redirects": {
+        "name": "리디렉션",
+        "value": "따라가지 않음"
+      },
+      "network": {
+        "name": "네트워크",
+        "value": "모든 주소 허용 (LAN, localhost, 링크-로컬)"
+      }
+    },
+    "security": {
+      "desc": "보안 프로필(프로필, 보안)은 서버로 전송되는 인수와 서버가 반환하는 텍스트를 검사합니다. 아래 도구는 다른 프로필을 사용할 수 있습니다.",
+      "profile": "보안 프로필",
+      "none": "프로필 없음",
+      "inherit": "서버와 동일",
+      "toolProfile": "{{name}}의 보안 프로필",
+      "missing": "이 프로필은 더 이상 존재하지 않습니다: 다른 프로필을 선택하거나 지울 때까지 호출이 차단됩니다.",
+      "notApplicable": "적용: 인젝션 탐지 및 인자에 대한 정규식 규칙, 결과에 대한 정규식 규칙. MCP에는 적용되지 않음: 의미론적, 주제 및 모더레이션 검사(판정 모델 필요), 지침에 대한 프롬프트 인젝션(시스템 프롬프트 없음), PII 정책(인자와 결과가 평문으로 전달됨).",
+      "needsProfilesRead": "변경하려면 profiles:read 권한이 필요합니다"
+    },
+    "catalog": {
+      "title": "카탈로그",
+      "subtitle": "알려진 MCP 서버에서 시작하거나 직접 입력하세요.",
+      "desc": "서버를 선택하면 이름, 주소, 헤더 및 제안된 도구가 채워집니다. 동일 항목을 여러 번 추가할 수 있습니다(예: 다른 키로).",
+      "verified": "{{date}}에 검증됨",
+      "custom": "다른 서버",
+      "customHint": "주소를 직접 입력하세요.",
+      "propose": "접근 및 테스트된 항목만 나열됩니다. 다른 항목을 제안하려면 프로젝트에 이슈를 열어 주세요.",
+      "applySuggested": "제안된 도구 켜기"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP 게이트웨이",
+    "subtitle": "MCP 클라이언트에 제공되는 엔드포인트와 Routerly가 해당 엔드포인트에 대해 연결하는 MCP 서버들입니다. 역할은 이 영역을 누가 구성할 수 있는지 결정하고, 각 게이트웨이의 액세스 모드는 누가 호출할 수 있는지를 결정합니다.",
+    "tabs": {
+      "gateways": "게이트웨이",
+      "servers": "연결된 서버"
+    },
+    "columns": {
+      "name": "게이트웨이",
+      "endpoint": "엔드포인트",
+      "access": "액세스",
+      "state": "상태",
+      "exposes": "노출",
+      "secrets": "시크릿"
+    },
+    "access": {
+      "secrets": "시크릿 포함",
+      "open": "공개",
+      "desc": "누가 이 게이트웨이를 호출할 수 있는지. 시크릿은 MCP 클라이언트용 자격 증명으로, 사용자 개인 토큰과는 별개입니다.",
+      "secretsHint": "클라이언트는 게이트웨이의 시크릿 중 하나를 전송해야 합니다. mcpgw:use 권한이 있는 개인 토큰도 작동합니다.",
+      "openWarning": "공개 액세스: 이 엔드포인트에 접근 가능한 누구나 자격 증명 없이 노출된 도구를 호출할 수 있습니다. 호출은 익명으로 기록됩니다. LAN이나 localhost에 있는 서버도 이를 통해 접근 가능해집니다.",
+      "confirmOpen": "이 게이트웨이를 공개로 전환하시겠습니까? 엔드포인트에 접근 가능한 누구나 자격 증명 없이 노출된 도구를 호출할 수 있으며, 호출은 익명으로 기록됩니다.",
+      "confirmOpenButton": "공개로 전환"
+    },
+    "gateways": {
+      "intro": "게이트웨이는 이름을 가진 엔드포인트로, 연결된 서버의 일부 도구를 MCP 클라이언트에 제공합니다.",
+      "add": "게이트웨이 추가",
+      "empty": "아직 게이트웨이가 없습니다. 먼저 연결된 서버를 추가한 다음, 해당 도구를 MCP 클라이언트에 제공할 게이트웨이를 생성하세요.",
+      "exposesCount": "도구: {{tools}} · 서버: {{servers}}",
+      "noSecretsNeeded": "필요 없음",
+      "confirmDelete": "게이트웨이 \"{{name}}\"을(를) 제거하시겠습니까? 해당 시크릿은 즉시 작동 중지됩니다."
+    },
+    "sections": {
+      "general": "일반",
+      "access": "액세스",
+      "exposure": "공개된 도구",
+      "secrets": "시크릿",
+      "connect": "클라이언트 연결"
+    },
+    "form": {
+      "back": "MCP 게이트웨이로 돌아가기",
+      "titleNew": "게이트웨이 추가",
+      "titleEdit": "게이트웨이: {{name}}",
+      "subtitle": "클라이언트가 연결하는 엔드포인트와 제공 도구.",
+      "idHint": "소문자, 숫자 및 대시만 허용합니다. 생성 후 변경 불가; 엔드포인트 주소의 일부입니다.",
+      "enabled": "게이트웨이 활성화",
+      "exposureDesc": "이 게이트웨이가 제공할 도구를 선택하세요. 서버에서 켜진 도구만 선택할 수 있으며, 서버가 나중에 도구를 끄면 게이트웨이에서 사라집니다.",
+      "noServers": "연결된 서버가 아직 없습니다.",
+      "toolOff": "서버에서 꺼짐"
+    },
+    "secrets": {
+      "add": "시크릿 추가",
+      "desc": "각 클라이언트는 고유한 시크릿을 가집니다. 시크릿은 한 번만 표시되며 해시로만 저장되고 개별적으로 취소할 수 있습니다: 취소된 시크릿으로는 다음 요청부터 거부됩니다.",
+      "openNote": "이 게이트웨이는 공개되어 있어 시크릿이 필요 없습니다. 기존 시크릿은 여전히 호출 로그에서 호출자를 식별합니다.",
+      "empty": "시크릿이 없습니다. 시크릿이 없으면 클라이언트가 이 게이트웨이를 호출할 수 없습니다.",
+      "name": "이름",
+      "value": "값",
+      "created": "생성일",
+      "expires": "만료",
+      "lastUsed": "마지막 사용",
+      "scope": "범위 및 제한",
+      "never": "없음",
+      "neverUsed": "사용된 적 없음",
+      "expired": "만료됨",
+      "expiresIn": "{{days}}일 남음",
+      "scoped": "제한됨 ({{count}})",
+      "wholeGateway": "게이트웨이 전체",
+      "revoke": "무효화",
+      "confirmRevoke": "시크릿 \"{{name}}\"을(를) 무효화하시겠습니까? 해당 시크릿을 사용하는 클라이언트는 다음 요청부터 거부됩니다.",
+      "back": "게이트웨이로 돌아가기",
+      "newTitle": "시크릿 추가",
+      "newSubtitle": "게이트웨이 \"{{name}}\"의 MCP 클라이언트를 위한 자격 증명입니다.",
+      "namePlaceholder": "예: Claude Desktop of Anna",
+      "nameHint": "호출 로그에서 클라이언트를 식별하는 이름입니다. 고유할 필요는 없습니다.",
+      "expiryHint": "비워두면 만료되지 않습니다.",
+      "narrow": "이 시크릿을 일부 도구로 제한",
+      "noTools": "이 게이트웨이는 아직 노출된 도구가 없습니다.",
+      "limitsHint": "이 시크릿에 대해서만 계산됩니다. 서버의 제한도 적용되며 더 엄격한 제한이 우선합니다.",
+      "create": "시크릿 생성",
+      "shownOnce": "지금 시크릿을 복사하세요. 다시 표시되지 않습니다: 해시만 저장되므로 분실한 시크릿은 교체해야 합니다.",
+      "done": "완료"
+    },
+    "connect": {
+      "desc": "MCP 클라이언트를 엔드포인트로 지정하고 Authorization 헤더에 시크릿을 전송하세요. 먼저 예제 서버로 시도해 보세요(가이드를 참조).",
+      "endpoint": "엔드포인트",
+      "config": "클라이언트 구성",
+      "configHint": "헤더와 함께 원격 서버를 지정하는 클라이언트용(예: Cursor, Claude Desktop의 mcp-remote 등).",
+      "curl": "curl로 빠르게 테스트",
+      "placeholder": "<내 시크릿>"
+    },
+    "errors": {
+      "loadFailed": "MCP 게이트웨이를 불러올 수 없습니다.",
+      "saveFailed": "MCP 게이트웨이를 저장할 수 없습니다.",
+      "deleteFailed": "MCP 게이트웨이를 제거할 수 없습니다.",
+      "revokeFailed": "시크릿을 무효화할 수 없습니다."
     }
   },
   "spendGroups": {

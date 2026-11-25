@@ -98,10 +98,16 @@ describe('/api/mcp-servers', () => {
     const dup = await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: h, payload: { id: 'demo', label: 'D', url: 'https://example.com/mcp' } })
     expect(dup.statusCode).toBe(409)
     expect(dup.json().error).toBe('mcp_server_exists')
-    const ssrf = await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: h, payload: { id: 'x', label: 'X', url: 'http://169.254.169.254/latest' } })
+    const scheme = await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: h, payload: { id: 'x', label: 'X', url: 'ftp://example.com/mcp' } })
+    // Every address is allowed (Carlo, 25/11): LAN, localhost and link-local/metadata alike.
+    const internal = []
+    for (const [i, url] of ['http://169.254.169.254/mcp', 'http://192.168.1.10:4790/mcp', 'http://localhost:4790/mcp'].entries()) {
+      internal.push(await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: h, payload: { id: `int-${i}`, label: 'I', url } }))
+    }
     await app.close()
-    expect(ssrf.statusCode).toBe(422)
-    expect(ssrf.json().error).toBe('mcp_server_url_blocked')
+    expect(scheme.statusCode).toBe(400)
+    expect(scheme.json().fields.map((f: any) => f.path)).toEqual(['url'])
+    expect(internal.map((r) => r.statusCode)).toEqual([201, 201, 201])
   })
 
   it('updates: null header value keeps the stored one, unlisted header is removed, tools can be enabled', async () => {

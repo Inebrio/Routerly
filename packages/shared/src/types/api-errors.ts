@@ -30,7 +30,6 @@ export const API_ERROR_CODES = [
   'mcp_server_not_found',
   'mcp_server_exists',
   'mcp_server_unreachable',
-  'mcp_server_url_blocked',
   'mcp_gateway_not_found',
   'mcp_gateway_exists',
   'mcp_gateway_secret_not_found',

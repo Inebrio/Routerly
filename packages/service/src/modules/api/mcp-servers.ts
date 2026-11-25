@@ -7,7 +7,6 @@ import { logAudit } from '../audit/logger.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { validationFailedBody } from './schemas.js';
-import { checkUpstreamHost } from '../mcp/gateway/ssrf.js';
 import { getSecurityProfile } from '../routing/profiles/store.js';
 import { discoverTools, UpstreamError } from '../mcp/gateway/upstream.js';
 
@@ -39,7 +38,7 @@ const callsLimits = z.array(limitSchema).refine((l) => l.every((x) => x.metric =
 
 const base = {
   label: z.string().trim().min(1).max(100),
-  url: z.string().trim().url().max(2000),
+  url: z.string().trim().url().max(2000).refine((u) => /^https?:\/\//i.test(u), 'Only http and https upstream URLs are allowed.'),
   enabled: z.boolean(),
   // A null value keeps the stored value of that header; names not listed are removed.
   headers: z.record(z.string().regex(/^[A-Za-z0-9-]{1,100}$/, 'Invalid header name'), z.string().max(4000).nullable()),
@@ -101,8 +100,6 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid MCP server', parsed.error));
     const b = parsed.data;
-    const blocked = await checkUpstreamHost(b.url);
-    if (blocked) return reply.status(422).send({ ...err('mcp_server_url_blocked', blocked), fields: [{ path: 'url', message: blocked }] });
     const bad = await missingProfile([b.securityProfileId, ...Object.values(b.tools ?? {}).map((t) => t.securityProfileId)], ['securityProfileId', ...Object.keys(b.tools ?? {}).map((n) => `tools.${n}.securityProfileId`)]);
     if (bad) return reply.status(422).send({ ...err('validation_failed', bad.message), fields: [bad] });
     const servers = await readConfig('mcpServers');
@@ -135,8 +132,6 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
       if ('issue' in merged) return reply.status(400).send({ ...err('validation_failed', merged.issue.message), fields: [merged.issue] });
       next.headers = merged.headers;
     }
-    const blocked = await checkUpstreamHost(next.url);
-    if (blocked) return reply.status(422).send({ ...err('mcp_server_url_blocked', blocked), fields: [{ path: 'url', message: blocked }] });
     const bad = await missingProfile([next.securityProfileId, ...Object.values(next.tools).map((t) => t.securityProfileId)], ['securityProfileId', ...Object.keys(next.tools).map((n) => `tools.${n}.securityProfileId`)]);
     if (bad) return reply.status(422).send({ ...err('validation_failed', bad.message), fields: [bad] });
     await writeConfig('mcpServers', servers.map((s) => (s.id === next.id ? next : s)));
@@ -173,8 +168,7 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
       audit(req, 'mcp-server:discover', 'success', { id: next.id, tools: tools.length });
       return reply.send(toView(next));
     } catch (e) {
-      const blocked = e instanceof UpstreamError && e.blocked;
-      return reply.status(blocked ? 422 : 502).send(err(blocked ? 'mcp_server_url_blocked' : 'mcp_server_unreachable', (e as Error).message));
+      return reply.status(502).send(err('mcp_server_unreachable', e instanceof UpstreamError ? e.message : 'Upstream call failed.'));
     }
   });
 
@@ -188,8 +182,7 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
       audit(req, 'mcp-server:test', 'success', { id: current.id, tools: tools.length });
       return reply.send({ ok: true, tools: tools.map((t) => t.name) });
     } catch (e) {
-      const blocked = e instanceof UpstreamError && e.blocked;
-      return reply.status(blocked ? 422 : 502).send(err(blocked ? 'mcp_server_url_blocked' : 'mcp_server_unreachable', (e as Error).message));
+      return reply.status(502).send(err('mcp_server_unreachable', e instanceof UpstreamError ? e.message : 'Upstream call failed.'));
     }
   });
 };

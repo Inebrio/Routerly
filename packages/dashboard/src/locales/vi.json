@@ -31,7 +31,8 @@
       "connectApp": "Kết nối ứng dụng",
       "help": "Trợ giúp",
       "signOut": "Đăng xuất",
-      "spendGroups": "Nhóm chi tiêu"
+      "spendGroups": "Nhóm chi tiêu",
+      "mcp": "Cổng MCP"
     },
     "banner": {
       "permissionWarning": "Một số tệp cấu hình có quyền truy cập cho phép ({{files}})। Khởi động và yêu cầu vẫn hoạt động. Sửa nó từ Cài đặt → Bảo mật, hoặc từ hệ thống tệp máy chủ khi thuận tiện.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Tường lửa",
         "judge": "Thẩm phán",
         "compaction": "Nén",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "hoàn thành",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Sự kiện này không chứa trace id, nên được hiển thị riêng lẻ và không bao giờ hợp nhất với yêu cầu khác.",
       "unknownCost": "Chi phí không xác định",
       "noRouter": "Không có router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Cổng",
+      "anonymous": "Ẩn danh",
+      "byUser": "Token cá nhân",
+      "security": "Bảo mật: {{request}} / {{response}}",
+      "securityHint": "Hồ sơ bảo mật {{profile}}: tham số / kết quả"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "không có",
+      "passed": "ok",
+      "blocked": "bị chặn"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Quyết định cách gọi mô hình đã chọn: nỗ lực, số token đầu ra tối đa và độ chi tiết, dựa trên yêu cầu."
     },
-    "tierRange": {},
     "preview": {
       "title": "Xem trước",
       "tokens": "Token đầu vào của yêu cầu ví dụ",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "Không dùng",
     "outputThresholdsHint": "Tùy chọn. Chúng đếm token đầu ra mà máy khách yêu cầu (số token tối đa): cấp cao hơn giữa đầu vào và đầu ra sẽ thắng. Để trống để chỉ tính token đầu vào.",
     "valuesCombined": "các giá trị được kết hợp từ các chínhsách",
-    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi.",
     "apply": {
       "title": "Cài đặt áp dụng",
       "intro": "Chọn những gì router đặt ở mỗi lệnh gọi; phần còn lại giữ nguyên.",
@@ -3909,7 +3919,8 @@
       "thresholds": "Ngưỡng token",
       "output": "Giới hạn token đầu ra",
       "client": "Giá trị client đã gửi sẵn"
-    }
+    },
+    "hint": "Cho phép router thiết lập effort, max output tokens và verbosity cho mỗi yêu cầu, dựa trên độ phức tạp ước tính. Mặc định tắt: khi tắt, cuộc gọi lên nguồn không bị thay đổi."
   },
   "privacy": {
     "title": "Quyền riêng tư",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Hồ sơ bảo mật"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "Quay lại máy chủ MCP"
+      "back": "Quay lại máy chủ MCP",
+      "urlHint": "Mọi địa chỉ đều được phép: LAN, localhost và link-local. Chỉ người quản trị máy chủ mới thiết lập URL, không phải khách hàng.",
+      "noHeaders": "Không có tiêu đề.",
+      "timeoutHint": "Cuộc gọi kéo dài hơn sẽ bị cắt và ghi lại là lỗi.",
+      "maxResponse": "Giới hạn phản hồi (KB)",
+      "maxResponseHint": "Câu trả lời dài hơn từ máy chủ sẽ bị từ chối.",
+      "test": "Kiểm tra kết nối",
+      "testing": "Đang kiểm tra...",
+      "testOk": "Kết nối hoạt động. Công cụ có sẵn: {{count}}."
+    },
+    "introServers": "Các máy chủ MCP mà Routerly truy cập thay mặt cho khách hàng của bạn. Bật lần lượt các công cụ của chúng ở chế độ đọc hoặc ghi; khách hàng truy cập chúng thông qua một cổng.",
+    "fromCatalog": "Từ danh mục: {{name}}",
+    "noProfile": "Không có hồ sơ",
+    "sections": {
+      "general": "Chung",
+      "headers": "Tiêu đề",
+      "limits": "Giới hạn và thời gian",
+      "fixed": "Giá trị cố định",
+      "security": "Bảo mật",
+      "tools": "Công cụ"
+    },
+    "limitsDesc": "Giới hạn số cuộc gọi theo kỳ hoặc cửa sổ lăn, được tính trên các cuộc gọi thành công. Thời gian chờ và giới hạn phản hồi bảo vệ cổng khỏi các máy chủ chậm hoặc trả về quá nhiều dữ liệu.",
+    "fixed": {
+      "desc": "Được Routerly thiết lập, không thể cấu hình tại đây.",
+      "maxArgs": {
+        "name": "Tham số",
+        "value": "Tối đa 100 KB, được kiểm tra theo schema của công cụ"
+      },
+      "inflight": {
+        "name": "Cuộc gọi đồng thời",
+        "value": "Tối đa 10 mỗi máy chủ"
+      },
+      "session": {
+        "name": "Kết nối",
+        "value": "Một phiên ngắn cho mỗi cuộc gọi"
+      },
+      "redirects": {
+        "name": "Chuyển hướng",
+        "value": "Không theo chuyển hướng"
+      },
+      "network": {
+        "name": "Mạng",
+        "value": "Cho phép tất cả địa chỉ (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Một cấu hình bảo mật (Profiles, Security) kiểm tra các đối số gửi đến máy chủ và văn bản máy chủ trả về. Công cụ bên dưới có thể dùng một cấu hình khác.",
+      "profile": "Cấu hình bảo mật",
+      "none": "Không có cấu hình",
+      "inherit": "Giống như máy chủ",
+      "toolProfile": "Cấu hình bảo mật của {{name}}",
+      "missing": "Cấu hình này không còn tồn tại: các cuộc gọi bị chặn cho đến khi bạn chọn cấu hình khác hoặc xóa nó.",
+      "notApplicable": "Áp dụng: phát hiện injection và quy tắc regex trên tham số, quy tắc regex trên kết quả. Không áp dụng cho MCP: kiểm tra ngữ nghĩa, chủ đề và kiểm duyệt (cần mô hình judge), prompt injection của hướng dẫn (không có system prompt) và chính sách PII (tham số và kết quả truyền dưới dạng rõ ràng).",
+      "needsProfilesRead": "cần quyền profiles:read để thay đổi"
+    },
+    "catalog": {
+      "title": "Danh mục",
+      "subtitle": "Bắt đầu từ một máy chủ MCP đã biết, hoặc nhập máy chủ của bạn.",
+      "desc": "Chọn một máy chủ: tên, địa chỉ, headers và công cụ đề xuất sẽ được điền sẵn. Bạn có thể thêm cùng một mục nhiều lần, ví dụ với các khóa khác nhau.",
+      "verified": "Đã xác minh vào {{date}}",
+      "custom": "Một máy chủ khác",
+      "customHint": "Nhập địa chỉ thủ công.",
+      "propose": "Chỉ các mục đã truy cập và kiểm tra mới được liệt kê. Để đề xuất mục khác, mở một issue trên dự án.",
+      "applySuggested": "Bật các công cụ được đề xuất"
+    }
+  },
+  "mcpGateway": {
+    "title": "Cổng MCP",
+    "subtitle": "Các endpoint được cung cấp cho client MCP, và các MCP server mà Routerly kết nối cho chúng. Vai trò quyết định ai có thể cấu hình khu vực này; chế độ truy cập của mỗi cổng quyết định ai có thể gọi nó.",
+    "tabs": {
+      "gateways": "Cổng",
+      "servers": "Máy chủ đã kết nối"
+    },
+    "columns": {
+      "name": "Cổng",
+      "endpoint": "Endpoint",
+      "access": "Truy cập",
+      "state": "Trạng thái",
+      "exposes": "Cung cấp",
+      "secrets": "Bí mật"
+    },
+    "access": {
+      "secrets": "Có bí mật",
+      "open": "Mở",
+      "desc": "Ai có thể gọi cổng này. Secrets là thông tin đăng nhập cho client MCP, tách biệt với token cá nhân của người dùng.",
+      "secretsHint": "Clients phải gửi một trong các bí mật của cổng. Một token cá nhân có quyền mcpgw:use cũng được chấp nhận.",
+      "openWarning": "Truy cập mở: bất kỳ ai có thể tới endpoint này đều có thể gọi các công cụ được phơi bày mà không cần thông tin đăng nhập. Các cuộc gọi được ghi lại là ẩn danh. Các máy chủ trên LAN hoặc localhost của bạn có thể trở nên truy cập được qua cổng này.",
+      "confirmOpen": "Đặt cổng này thành mở? Bất kỳ ai có thể tới endpoint sẽ có thể gọi các công cụ được phơi bày mà không cần thông tin đăng nhập, và các cuộc gọi sẽ được ghi lại là ẩn danh.",
+      "confirmOpenButton": "Đặt thành mở"
+    },
+    "gateways": {
+      "intro": "Một cổng là một endpoint có tên, cung cấp một số công cụ của các máy chủ bạn đã kết nối cho client MCP.",
+      "add": "Thêm cổng",
+      "empty": "Chưa có cổng nào. Thêm một máy chủ đã kết nối, sau đó tạo cổng để cung cấp công cụ của nó cho client MCP.",
+      "exposesCount": "Công cụ: {{tools}} · Máy chủ: {{servers}}",
+      "noSecretsNeeded": "không cần",
+      "confirmDelete": "Xóa cổng \"{{name}}\"? Các bí mật của nó sẽ ngừng hoạt động ngay lập tức."
+    },
+    "sections": {
+      "general": "Chung",
+      "access": "Truy cập",
+      "exposure": "Công cụ công khai",
+      "secrets": "Bí mật",
+      "connect": "Kết nối client"
+    },
+    "form": {
+      "back": "Quay lại MCP Gateway",
+      "titleNew": "Thêm cổng",
+      "titleEdit": "Cổng: {{name}}",
+      "subtitle": "Đây là điểm cuối mà client kết nối tới, và các công cụ nó cung cấp.",
+      "idHint": "Chỉ dùng chữ thường, chữ số và dấu gạch ngang. Không thể thay đổi sau khi tạo; nó là một phần của địa chỉ điểm cuối.",
+      "enabled": "Bật cổng",
+      "exposureDesc": "Chọn các công cụ mà cổng này cung cấp. Chỉ những công cụ được bật trên máy chủ mới có thể chọn; nếu máy chủ tắt công cụ sau này, công cụ đó sẽ biến mất khỏi cổng.",
+      "noServers": "Chưa có máy chủ nào kết nối.",
+      "toolOff": "đã tắt trên máy chủ"
+    },
+    "secrets": {
+      "add": "Thêm bí mật",
+      "desc": "Mỗi client có một bí mật riêng. Bí mật được hiển thị một lần, lưu chỉ dưới dạng băm, và có thể bị thu hồi riêng lẻ: yêu cầu tiếp theo dùng bí mật đó sẽ bị từ chối.",
+      "openNote": "Cổng này là mở: không cần bí mật. Các bí mật hiện có vẫn dùng để nhận diện người gọi trong nhật ký cuộc gọi.",
+      "empty": "Chưa có bí mật. Nếu không có bí mật, client không thể gọi cổng này.",
+      "name": "Tên",
+      "value": "Giá trị",
+      "created": "Đã tạo",
+      "expires": "Hết hạn",
+      "lastUsed": "Lần sử dụng cuối",
+      "scope": "Phạm vi và giới hạn",
+      "never": "không bao giờ",
+      "neverUsed": "chưa từng được dùng",
+      "expired": "Đã hết hạn",
+      "expiresIn": "còn {{days}} ngày",
+      "scoped": "Giới hạn ({{count}})",
+      "wholeGateway": "Toàn bộ cổng",
+      "revoke": "Thu hồi",
+      "confirmRevoke": "Thu hồi bí mật \"{{name}}\"? Các client đang dùng bí mật này sẽ bị từ chối từ yêu cầu tiếp theo.",
+      "back": "Quay về cổng",
+      "newTitle": "Thêm bí mật",
+      "newSubtitle": "Một thông tin đăng nhập cho client MCP của cổng \"{{name}}\".",
+      "namePlaceholder": "ví dụ: Claude Desktop của Anna",
+      "nameHint": "Tên để nhận diện client trong nhật ký cuộc gọi. Không cần phải là duy nhất.",
+      "expiryHint": "Để trống để bí mật không bao giờ hết hạn.",
+      "narrow": "Giới hạn bí mật này cho một số công cụ",
+      "noTools": "Cổng này chưa cung cấp công cụ nào.",
+      "limitsHint": "Được tính chỉ cho secret này; giới hạn của server cũng áp dụng và giới hạn chặt hơn sẽ được chọn.",
+      "create": "Tạo secret",
+      "shownOnce": "Sao chép secret ngay bây giờ. Nó sẽ không được hiển thị lại: chỉ một hash được lưu, nên nếu mất secret thì phải thay thế.",
+      "done": "Xong"
+    },
+    "connect": {
+      "desc": "Trỏ client MCP tới endpoint và gửi secret trong header Authorization. Thử trước với máy chủ ví dụ (xem hướng dẫn).",
+      "endpoint": "Endpoint",
+      "config": "Cấu hình client",
+      "configHint": "Dành cho các client chấp nhận máy chủ từ xa với headers (Cursor, Claude Desktop thông qua mcp-remote, và những ứng dụng khác).",
+      "curl": "Kiểm tra nhanh bằng curl",
+      "placeholder": "<secret của bạn>"
+    },
+    "errors": {
+      "loadFailed": "Không thể tải các MCP gateway.",
+      "saveFailed": "Không thể lưu MCP gateway.",
+      "deleteFailed": "Không thể xóa MCP gateway.",
+      "revokeFailed": "Không thể thu hồi secret."
     }
   },
   "spendGroups": {

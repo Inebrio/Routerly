@@ -43,7 +43,7 @@ describe('migrateMcpGateway', () => {
     expect(db['mcpGateways'] ?? []).toEqual([])
   })
 
-  it('leaves a server that already points to a link-local address configured (calls are refused with the reason)', async () => {
+  it('leaves a server that points to a link-local address configured and enabled (every address is allowed)', async () => {
     db['mcpServers'] = [v1({ url: 'http://169.254.169.254/mcp' })]
     await migrateMcpGateway()
     expect(db['mcpServers'][0].url).toBe('http://169.254.169.254/mcp')

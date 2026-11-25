@@ -31,7 +31,8 @@
       "connectApp": "Pripojiť aplikáciu",
       "help": "Pomoc",
       "signOut": "Odhlásiť sa",
-      "spendGroups": "Skupiny výdavkov"
+      "spendGroups": "Skupiny výdavkov",
+      "mcp": "MCP brána"
     },
     "banner": {
       "permissionWarning": "Niektoré konfiguračné súbory majú prístupné oprávnenia ({{files}}). Spustenie a požiadavky stále fungujú. Opravte to z Nastavenia → Bezpečnosť, alebo zo súborového systému hostiteľa, keď je to vhodné.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Chránidlo",
         "judge": "Rozhodca",
         "compaction": "Kompakcia",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "doplnenie",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Táto udalosť nemá ID záznamu, takže sa zobrazuje samostatne a nikdy sa nespojí s inou požiadavkou.",
       "unknownCost": "Náklad neznámy",
       "noRouter": "Žiadny router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Brána",
+      "anonymous": "Anonymný",
+      "byUser": "Osobný token",
+      "security": "Bezpečnosť: {{request}} / {{response}}",
+      "securityHint": "Bezpečnostný profil {{profile}}: argumenty / výsledok"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "žiadne",
+      "passed": "ok",
+      "blocked": "zablokované"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Určuje, AKO sa zvolený model volá: úsilie, maximálny počet výstupných tokenov a verbóznosť, podľa požiadavky."
     },
-    "tierRange": {},
     "preview": {
       "title": "Náhľad",
       "tokens": "Vstupné tokeny príkladovej požiadavky",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "Nepoužíva sa",
     "outputThresholdsHint": "Voliteľné. Počítajú výstupné tokeny, o ktoré klient žiada (maximálny počet výstupných tokenov): vyššia úroveň medzi vstupom a výstupom vyhrá. Nechajte prázdne, ak chcete počítať iba vstupné tokeny.",
     "valuesCombined": "hodnoty skombinované z politík",
-    "hint": "Nechajte router nastaviť úsilie, max. výstupné tokeny a podrobnosť pre každú žiadosť podľa odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie na zdroj sa nemení.",
     "apply": {
       "title": "Čo použiť",
       "intro": "Vyberte, čo Router nastaví pri každom volaní; zvyšok zostane nezmenený.",
@@ -3909,7 +3919,8 @@
       "thresholds": "Prahy tokenov",
       "output": "Limit výstupných tokenov",
       "client": "Hodnoty už odoslané klientom"
-    }
+    },
+    "hint": "Nechajte router nastaviť úsilie, max. výstupné tokeny a podrobnosť pre každú žiadosť podľa odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie na zdroj sa nemení."
   },
   "privacy": {
     "title": "Súkromie",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Bezpečnostný profil"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "Späť na servery MCP"
+      "back": "Späť na servery MCP",
+      "urlHint": "Povolená je každá adresa: LAN, localhost a link-local. URL nastavuje iba správca servera, nikdy nie klient.",
+      "noHeaders": "Žiadne hlavičky.",
+      "timeoutHint": "Volanie, ktoré trvá dlhšie, sa preruší a zaznamená ako chyba.",
+      "maxResponse": "Limit odpovede (KB)",
+      "maxResponseHint": "Dlhšia odpoveď zo servera bude odmietnutá.",
+      "test": "Otestovať pripojenie",
+      "testing": "Testovanie...",
+      "testOk": "Pripojenie funguje. Ponúkané nástroje: {{count}}."
+    },
+    "introServers": "MCP servery, ku ktorým Routerly pristupuje v mene vašich klientov. Prepnite ich nástroje jednotlivo na čítanie alebo zápis; klienti k nim pristupujú cez bránu.",
+    "fromCatalog": "Z katalógu: {{name}}",
+    "noProfile": "Bez profilu",
+    "sections": {
+      "general": "Všeobecné",
+      "headers": "Hlavičky",
+      "limits": "Limity a časovanie",
+      "fixed": "Pevné hodnoty",
+      "security": "Bezpečnosť",
+      "tools": "Nástroje"
+    },
+    "limitsDesc": "Limit volaní za obdobie alebo posuvné okno, počítané pri úspešných volaniach. Časový limit a limit odpovede chránia bránu pred pomalými alebo príliš veľkými servermi.",
+    "fixed": {
+      "desc": "Nastavené Routerly, tu sa nedajú upravovať.",
+      "maxArgs": {
+        "name": "Argumenty",
+        "value": "Najviac 100 KB, kontrolované podľa schémy nástroja"
+      },
+      "inflight": {
+        "name": "Súbežné volania",
+        "value": "Najviac 10 na server"
+      },
+      "session": {
+        "name": "Pripojenie",
+        "value": "Jedno krátke pripojenie na volanie"
+      },
+      "redirects": {
+        "name": "Presmerovania",
+        "value": "Nikdy sa nesledujú"
+      },
+      "network": {
+        "name": "Sieť",
+        "value": "Všetky adresy povolené (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Bezpečnostný profil (Profily, Bezpečnosť) kontroluje argumenty odosielané serveru a text, ktorý vracia. Nástroj nižšie môže používať iný profil.",
+      "profile": "Bezpečnostný profil",
+      "none": "Žiadny profil",
+      "inherit": "Rovnaký ako server",
+      "toolProfile": "Bezpečnostný profil pre {{name}}",
+      "missing": "Tento profil už neexistuje: volania sú zablokované, kým nevyberiete iný alebo ho nevymažete.",
+      "notApplicable": "Platí: detekcia injekcií a regex pravidlá na argumentoch, regex pravidlá na výsledku. Nepoužíva sa na MCP: sémantické, tematické a moderovacie kontroly (vyžadujú hodnotiaci model), prompt injection inštrukcií (neexistuje systémový prompt) a PII politiky (argumenty a výsledky prechádzajú v čitateľnej forme).",
+      "needsProfilesRead": "na zmenu vyžaduje povolenie profiles:read"
+    },
+    "catalog": {
+      "title": "Katalóg",
+      "subtitle": "Začnite s existujúcim MCP serverom alebo zadajte vlastný.",
+      "desc": "Vyberte server: názov, adresa, hlavičky a navrhované nástroje sa vyplnia. Rovnaký záznam môžete pridať viackrát, napríklad s rôznymi kľúčmi.",
+      "verified": "Overené {{date}}",
+      "custom": "Iný server",
+      "customHint": "Zadajte adresu manuálne.",
+      "propose": "Zoznam obsahuje len záznamy, ktoré boli dosiahnuté a otestované. Ak chcete navrhnúť ďalší, otvorte issue v projekte.",
+      "applySuggested": "Zapnúť navrhované nástroje"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP brána",
+    "subtitle": "Koncové body ponúkané MCP klientom a MCP servery, ku ktorým sa Routerly pripája. Roly rozhodujú, kto môže konfigurovať túto oblasť; režim prístupu každej brány určuje, kto ju môže volať.",
+    "tabs": {
+      "gateways": "Brány",
+      "servers": "Pripojené servery"
+    },
+    "columns": {
+      "name": "Brána",
+      "endpoint": "Koncový bod",
+      "access": "Prístup",
+      "state": "Stav",
+      "exposes": "Ponúka",
+      "secrets": "Tajné kľúče"
+    },
+    "access": {
+      "secrets": "S tajnými kľúčmi",
+      "open": "Otvreté",
+      "desc": "Kto môže volať túto bránu. Tajné kľúče sú poverenia pre MCP klientov, oddelené od osobných tokenov používateľov.",
+      "secretsHint": "Klienti musia poslať jeden z tajných kľúčov brány. Osobný token s povolením mcpgw:use tiež funguje.",
+      "openWarning": "Otvretý prístup: ktokoľvek, kto má prístup k tomuto koncovému bodu, môže volať zverejnené nástroje bez poverení. Volania sa zaznamenávajú ako anonymné. Servery vo vašej LAN alebo na localhost sa takto stanú dosiahnuteľné.",
+      "confirmOpen": "Spraviť túto bránu otvorenou? Ktokoľvek, kto dosiahne koncový bod, bude môcť volať zverejnené nástroje bez poverení a volania budú zaznamenané ako anonymné.",
+      "confirmOpenButton": "Spraviť otvorenou"
+    },
+    "gateways": {
+      "intro": "Brána je pomenovaný koncový bod, ktorý ponúka MCP klientom niektoré nástroje vašich pripojených serverov.",
+      "add": "Pridať bránu",
+      "empty": "Zatiaľ žiadne brány. Najprv pridajte pripojený server a potom vytvorte bránu, aby ste jeho nástroje ponúkli MCP klientom.",
+      "exposesCount": "Nástroje: {{tools}} · Servery: {{servers}}",
+      "noSecretsNeeded": "nie je potrebné",
+      "confirmDelete": "Odstrániť bránu \"{{name}}\"? Jej tajné kľúče prestanú okamžite fungovať."
+    },
+    "sections": {
+      "general": "Všeobecné",
+      "access": "Prístup",
+      "exposure": "Sprístupnené nástroje",
+      "secrets": "Tajné kľúče",
+      "connect": "Pripojiť klienta"
+    },
+    "form": {
+      "back": "Späť na MCP bránu",
+      "titleNew": "Pridať bránu",
+      "titleEdit": "Brána: {{name}}",
+      "subtitle": "Koncový bod, ku ktorému sa klienti pripájajú, a nástroje, ktoré ponúka.",
+      "idHint": "Malé písmená, číslice a pomlčky. Po vytvorení sa nedá zmeniť; je súčasťou adresy koncového bodu.",
+      "enabled": "Brána zapnutá",
+      "exposureDesc": "Vyberte nástroje, ktoré táto brána ponúka. Dajú sa vybrať len nástroje zapnuté na ich serveri; nástroj, ktorý server neskôr vypne, zmizne z brány.",
+      "noServers": "Ešte žiadne pripojené servery.",
+      "toolOff": "vypnuté na serveri"
+    },
+    "secrets": {
+      "add": "Pridať tajný kľúč",
+      "desc": "Každý klient dostane vlastný tajný kľúč. Zobrazí sa raz, ukladá sa iba ako hash a dá sa individuálne zrušiť: nasledujúci požiadavok s ním bude odmietnutý.",
+      "openNote": "Táto brána je otvorená: tajné kľúče nie sú potrebné. Existujúce tajné kľúče však stále identifikujú volajúcich v denníku volaní.",
+      "empty": "Žiadne tajné kľúče. Bez tajného kľúča klienti nemôžu volať túto bránu.",
+      "name": "Názov",
+      "value": "Hodnota",
+      "created": "Vytvorené",
+      "expires": "Vyprší",
+      "lastUsed": "Naposledy použité",
+      "scope": "Rozsah a limit",
+      "never": "nikdy",
+      "neverUsed": "nikdy nepoužitý",
+      "expired": "Vypršané",
+      "expiresIn": "{{days}} dní zostáva",
+      "scoped": "Obmedzené ({{count}})",
+      "wholeGateway": "Celá brána",
+      "revoke": "Zrušiť",
+      "confirmRevoke": "Zrušiť tajný kľúč \"{{name}}\"? Klienti, ktorí ho používajú, budú od nasledujúcej požiadavky odmietnutí.",
+      "back": "Späť na bránu",
+      "newTitle": "Pridať tajný kľúč",
+      "newSubtitle": "Poverenie pre MCP klienta brány \"{{name}}\".",
+      "namePlaceholder": "napr. Claude Desktop Anny",
+      "nameHint": "Pomenovanie klienta v denníku volaní. Nemusí byť jedinečné.",
+      "expiryHint": "Nechajte prázdne pre tajný kľúč, ktorý nikdy nevyprší.",
+      "narrow": "Obmedziť tento tajný kľúč na niektoré nástroje",
+      "noTools": "Brána ešte neponúka žiadne nástroje.",
+      "limitsHint": "Počíta sa iba pre tento tajný kľúč; platí aj limit servera a rozhoduje prísnejší.",
+      "create": "Vytvoriť tajný kľúč",
+      "shownOnce": "Skopírujte tajný kľúč teraz. Nebude zobrazený znova: uložený je len jeho hash, takže v prípade straty ho treba nahradiť.",
+      "done": "Hotovo"
+    },
+    "connect": {
+      "desc": "Smerujte klienta MCP na endpoint a pošlite tajný kľúč v hlavičke Authorization. Skúste to najprv s ukážkovým serverom (pozrite návod).",
+      "endpoint": "Koncový bod",
+      "config": "Konfigurácia klienta",
+      "configHint": "Pre klientov, ktorí prijímajú vzdialený server s hlavičkami (Cursor, Claude Desktop cez mcp-remote a ďalšie).",
+      "curl": "Rýchly test s curl",
+      "placeholder": "<váš secret>"
+    },
+    "errors": {
+      "loadFailed": "Nepodarilo sa načítať MCP brány.",
+      "saveFailed": "Nepodarilo sa uložiť MCP bránu.",
+      "deleteFailed": "Nepodarilo sa odstrániť MCP bránu.",
+      "revokeFailed": "Nepodarilo sa odvolať tajný kľúč."
     }
   },
   "spendGroups": {

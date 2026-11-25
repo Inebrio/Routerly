@@ -3287,7 +3287,6 @@
     "securityState": {
       "none": "none",
       "passed": "ok",
-      "redacted": "masked",
       "blocked": "blocked"
     }
   },
@@ -4147,7 +4146,7 @@
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
       "back": "Back to MCP servers",
-      "urlHint": "LAN and localhost addresses are always allowed. Link-local and cloud-metadata addresses (169.254.x.x) are refused.",
+      "urlHint": "Every address is allowed: LAN, localhost and link-local. Only who manages the server sets the URL, never the client.",
       "noHeaders": "No headers.",
       "timeoutHint": "A call that takes longer is cut and logged as an error.",
       "maxResponse": "Response cap (KB)",
@@ -4188,7 +4187,7 @@
       },
       "network": {
         "name": "Network",
-        "value": "LAN and localhost allowed; 169.254.x.x refused"
+        "value": "All addresses allowed (LAN, localhost, link-local)"
       }
     },
     "security": {
@@ -4198,7 +4197,7 @@
       "inherit": "Same as the server",
       "toolProfile": "Security profile of {{name}}",
       "missing": "This profile no longer exists: calls are blocked until you pick another or clear it.",
-      "notApplicable": "Applies: injection detection and regex rules on the arguments, regex rules and PII redaction on the result (reversible PII works as redaction). Does not apply to MCP: semantic, topic and moderation checks need a judge model, and prompt injection of instructions has no system prompt.",
+      "notApplicable": "Applies: injection detection and regex rules on the arguments, regex rules on the result. Does not apply to MCP: semantic, topic and moderation checks (they need a judge model), prompt injection of instructions (there is no system prompt) and PII policies (arguments and results pass in clear).",
       "needsProfilesRead": "needs the profiles:read permission to change"
     },
     "catalog": {

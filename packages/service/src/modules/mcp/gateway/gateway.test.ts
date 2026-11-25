@@ -20,7 +20,6 @@ vi.mock('../../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(un
 vi.mock('../../../lib/crypto-cred.js', () => ({ encryptCredential: (s: string) => `enc:${s}`, decryptCredential: (s: string) => s.replace(/^enc:/, '') }))
 
 import { callGatewayTool, listGatewayTools, type GatewayCaller } from './gateway.js'
-import { isBlockedAddress } from './ssrf.js'
 
 let upstream: HttpServer
 let url = ''
@@ -130,14 +129,6 @@ describe('MCP gateway', () => {
     expect((await call(secret({ id: 's2', name: 'other' }), 'demo__echo', { text: 'c' })).isError).toBeUndefined()
   })
 
-  it('refuses a link-local upstream and keeps LAN/loopback allowed', async () => {
-    store.mcpServers = [server({ url: 'http://169.254.169.254/mcp' })]
-    const res = await call(secret(), 'demo__echo', { text: 'a' })
-    expect(res.isError).toBe(true)
-    expect(text(res)).toContain('link-local')
-    expect(activity[0]!.outcome).toBe('blocked')
-  })
-
   it('rejects a response over the server cap, and reports an unreachable upstream as an error', async () => {
     store.mcpServers = [server({ maxResponseBytes: 1000 })]
     expect(text(await call(secret(), 'demo__big', {}))).toContain('size limit')
@@ -146,17 +137,22 @@ describe('MCP gateway', () => {
     expect(activity.at(-1)!.outcome).toBe('error')
   })
 
-  it('security profile: a regex rule blocks an argument, PII redact masks the result, a deleted profile blocks', async () => {
+  it('security profile: regex blocks an argument or a result, PII passes in clear, a deleted profile blocks', async () => {
     store.profiles = [{ id: 'sec', kind: 'security', version: 1, label: 'S', builtin: false,
-      guardrails: { rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['forbidden'] } }, { type: 'topic', target: 'both', config: {} }] },
-      pii: { policies: [{ target: 'response', entities: ['EMAIL'], mode: 'reversible' }] } }]
+      guardrails: { rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['forbidden'] } },
+        { type: 'regex', target: 'response', block: true, config: { patterns: ['echo:leak'] } }, { type: 'topic', target: 'both', config: {} }] },
+      pii: { policies: [{ target: 'both', entities: ['EMAIL'], mode: 'redact' }] } }]
     store.mcpServers = [server({ securityProfileId: 'sec' })]
     const blocked = await call(secret(), 'demo__echo', { text: 'a forbidden word' })
     expect(blocked.isError).toBe(true)
     expect(activity[0]).toMatchObject({ outcome: 'blocked', security: { profileId: 'sec', request: 'blocked' } })
+    // PII policies do not apply to MCP (Carlo, 25/11): the e-mail reaches the tool and comes back in clear.
     const ok = await call(secret(), 'demo__echo', { text: 'write to me@example.com' })
-    expect(text(ok)).toBe('echo:write to [EMAIL]')
-    expect(activity[1]!.security).toMatchObject({ request: 'passed', response: 'redacted' })
+    expect(text(ok)).toBe('echo:write to me@example.com')
+    expect(activity[1]!.security).toMatchObject({ request: 'passed', response: 'passed' })
+    const leak = await call(secret(), 'demo__echo', { text: 'leak' })
+    expect(leak.isError).toBe(true)
+    expect(activity[2]).toMatchObject({ outcome: 'blocked', security: { request: 'passed', response: 'blocked' } })
     store.mcpServers = [server({ securityProfileId: 'gone' })]
     const missing = await call(secret(), 'demo__echo', { text: 'a' })
     expect(text(missing)).toContain('non trovato')
@@ -166,10 +162,5 @@ describe('MCP gateway', () => {
     store.profiles = [{ id: 'strict', kind: 'security', version: 1, label: 'S', builtin: false, guardrails: { rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['nope'] } }] }, pii: { policies: [] } }]
     store.mcpServers = [server({ tools: { echo: { enabled: true, scope: 'read', securityProfileId: 'strict' }, big: { enabled: true, scope: 'read' } } })]
     expect((await call(secret(), 'demo__echo', { text: 'nope' })).isError).toBe(true)
-  })
-
-  it('classifies blocked addresses: only link-local and metadata; LAN and loopback pass', () => {
-    for (const ip of ['169.254.169.254', '169.254.1.1', 'fe80::1', '::ffff:169.254.169.254', 'fd00:ec2::254']) expect(isBlockedAddress(ip)).toBe(true)
-    for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '::1', 'fd00::1', '8.8.8.8', '2606:4700::1']) expect(isBlockedAddress(ip)).toBe(false)
   })
 })

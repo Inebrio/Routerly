@@ -186,7 +186,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-588 (MCP gateway, 20/11/2026)
 - MCP gateway limits are per server only; a limit per token (as models have) is not built. Status: fixed in ROUT-588 v2: limits per server and per gateway secret (`McpGatewaySecret.limits`), same `snapshotLimits`, the tighter wins.
-- MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket. Status: fixed in ROUT-588 v2 (custom `lookup` on an undici `Agent`, `guardedLookup`; LAN and localhost allowed by decision, link-local/metadata refused).
+- MCP gateway SSRF guard checks the resolved address at connect time and is not pinned to the socket. Status: closed by decision in ROUT-588 v2: the owner allows every address (LAN, localhost, link-local, 25/11), so there is no address guard to pin; redirects stay refused.
 - MCP gateway calls limit reads the whole activity file per call and counts successes after the fact: a burst can overshoot by the in-flight calls. Good looks like: an indexed counter or a reservation. Status: open.
 - Dashboard permission labels exist twice (`utils/permissionLabels.ts` and `PERM_KEYS` in `notificationChannelFields.tsx`, two locale blocks); ROUT-588 had to add `mcpgw:*` in both. Good looks like: one source. Status: open.
 - i18n — the `mcpServers.*`, `settings.tabs.mcpServers`, `*.perms.mcpgw*` and `common.limitRows.fmt.*` keys of ROUT-588 were translated only in `en` and `it`. Status: resolved 22/11/2026 (ROUT-588, `scripts/i18n-translate.mjs` on those keys only; `timeline.summary.*` no longer exists).
@@ -222,10 +222,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Playground toolbar — the token inputs and match badges in `TestPage.tsx` still use inline layout styles and literal colours (`#10b981`, `#f59e0b`); only the router select moved to the shared `.form-input--compact`. Good looks like: the token inputs adopt `.form-input--compact` and the badges use status variables. Status: open.
 
 ## Added by ROUT-588 v2 (MCP gateway, 25/11/2026)
-- MCP gateway result checks: prompt-injection detection runs on the arguments only, not on the text tools return (the typical MCP threat). Awaiting the owner's answer (Q2). Status: open.
+- MCP gateway result checks: prompt-injection detection runs on the arguments only, not on the text tools return (the typical MCP threat). Status: closed by decision of the owner (25/11, Q2: no check on results).
 - MCP catalog is a versioned file with a manual `verified` stamp; `catalog verify` reports drift but does not rewrite the file, and entries that need a header value are not probed. Good looks like: a scheduled verification with stored results. Status: open.
 - The Calls filter **MCP** shows without a count (the usage statistics never see MCP activity); a count would need an activity statistics endpoint. Status: open.
-- `Allow link-local/metadata` is not an option: decision pending from the owner (Q1). Status: open.
 - Locale files other than en/it carry drift unrelated to ROUT-588 (keys of other items missing: `routers.rewrite`, `models.discovery.import`, ...); `npm run i18n:translate -- --check` reports them. Status: open (release task).
 
 ## Added by ROUT-855 (Usage without hiding accordions, 22/11/2026)

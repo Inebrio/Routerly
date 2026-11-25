@@ -31,7 +31,8 @@
       "connectApp": "Uygulamayı Bağla",
       "help": "Yardım",
       "signOut": "Çıkış Yap",
-      "spendGroups": "Harcama grupları"
+      "spendGroups": "Harcama grupları",
+      "mcp": "MCP Ağ Geçidi"
     },
     "banner": {
       "permissionWarning": "Bazı yapılandırma dosyaları izin verilen erişime sahiptir ({{files}}). Başlatma ve istekler hala çalışıyor. Bunu Ayarlar → Güvenlik bölümünden düzeltin, ya da uygun olduğunda ana bilgisayar dosya sisteminden düzeltin.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Güvenlik Rayı",
         "judge": "Hakim",
         "compaction": "Sıkıştırma",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "tamamlama",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Bu olayda iz kimliği yok, bu yüzden yalnız gösterilir ve başka bir istekle asla birleştirilmez.",
       "unknownCost": "Maliyet bilinmiyor",
       "noRouter": "Yönlendirici yok",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Ağ Geçidi",
+      "anonymous": "Anonim",
+      "byUser": "Kişisel belirteç",
+      "security": "Güvenlik: {{request}} / {{response}}",
+      "securityHint": "Güvenlik profili {{profile}}: argümanlar / sonuç"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "yok",
+      "passed": "tamam",
+      "blocked": "engellendi"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Seçilen modelin NASIL çağrılacağını belirler: çaba, maks çıktı tokenleri ve ayrıntı düzeyi, isteğe göre."
     },
-    "tierRange": {},
     "preview": {
       "title": "Önizleme",
       "tokens": "Örnek isteğin giriş tokenleri",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "Kullanılmıyor",
     "outputThresholdsHint": "İsteğe bağlı. Bunlar, istemcinin istediği çıktı tokenlerini (max token) sayar: giriş ve çıktı arasında daha yüksek seviye kazanır. Sadece giriş tokenleri sayılacaksa boş bırakın.",
     "valuesCombined": "Kurallardan birleştirilen değerler",
-    "hint": "Router’ın tahmin edilen karmaşıklığına göre her istek için effort, max output tokens ve verbosity’i ayarlamasına izin ver. Varsayılan olarak kapalıdır: kapalıyken, upstream çağrı değiştirilmez.",
     "apply": {
       "title": "Uygulanacak ayarlar",
       "intro": "Router'ın her çağrıda neyi ayarlayacağını seçin; gerisine dokunulmaz.",
@@ -3909,7 +3919,8 @@
       "thresholds": "Token eşikleri",
       "output": "Çıktı token sınırı",
       "client": "İstemcinin zaten gönderdiği değerler"
-    }
+    },
+    "hint": "Router’ın tahmin edilen karmaşıklığına göre her istek için effort, max output tokens ve verbosity’i ayarlamasına izin ver. Varsayılan olarak kapalıdır: kapalıyken, upstream çağrı değiştirilmez."
   },
   "privacy": {
     "title": "Gizlilik",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Güvenlik profili"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "MCP sunucularına dön"
+      "back": "MCP sunucularına dön",
+      "urlHint": "Her adres izinlidir: LAN, localhost ve link-local. URL'yi yalnızca sunucuyu yöneten kişi ayarlar, asla istemci değil.",
+      "noHeaders": "Başlık yok.",
+      "timeoutHint": "Daha uzun süren çağrı kesilir ve hata olarak kaydedilir.",
+      "maxResponse": "Yanıt sınırı (KB)",
+      "maxResponseHint": "Sunucudan daha uzun bir yanıt reddedilir.",
+      "test": "Bağlantıyı test et",
+      "testing": "Test ediliyor...",
+      "testOk": "Bağlantı çalışıyor. Sunulan araçlar: {{count}}."
+    },
+    "introServers": "Routerly'nin istemcileriniz adına eriştiği MCP sunucuları. Araçlarını okuma veya yazma olarak tek tek açın; istemciler bunlara bir ağ geçidi üzerinden ulaşır.",
+    "fromCatalog": "Katalogdan: {{name}}",
+    "noProfile": "Profil yok",
+    "sections": {
+      "general": "Genel",
+      "headers": "Başlıklar",
+      "limits": "Sınırlar ve zamanlama",
+      "fixed": "Sabit değerler",
+      "security": "Güvenlik",
+      "tools": "Araçlar"
+    },
+    "limitsDesc": "Başarılı çağrılar üzerinden sayılan, dönemlik veya kayar pencere başına çağrı limiti. Zaman aşımı ve yanıt sınırı, ağ geçidini yavaş veya aşırı büyük sunuculardan korur.",
+    "fixed": {
+      "desc": "Routerly tarafından ayarlanır, burada yapılandırılamaz.",
+      "maxArgs": {
+        "name": "Argümanlar",
+        "value": "En fazla 100 KB, aracın şemasına göre doğrulanır"
+      },
+      "inflight": {
+        "name": "Eşzamanlı çağrılar",
+        "value": "Her sunucu için en fazla 10"
+      },
+      "session": {
+        "name": "Bağlantı",
+        "value": "Çağrı başına bir kısa oturum"
+      },
+      "redirects": {
+        "name": "Yönlendirmeler",
+        "value": "Asla takip edilmez"
+      },
+      "network": {
+        "name": "Ağ",
+        "value": "Tüm adreslere izin verilir (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Bir güvenlik profili (Profiller, Güvenlik) sunucuya gönderilen argümanları ve sunucunun döndürdüğü metni denetler. Aşağıdaki bir araç farklı bir profil kullanabilir.",
+      "profile": "Güvenlik profili",
+      "none": "Profil yok",
+      "inherit": "Sunucuyla aynı",
+      "toolProfile": "{{name}} için güvenlik profili",
+      "missing": "Bu profil artık mevcut değil: başka bir profil seçene kadar veya profili temizleyene kadar çağrılar engellenir.",
+      "notApplicable": "Uygulanır: enjeksiyon tespiti ve argümanlarda regex kuralları, sonuçta regex kuralları. MCP'ye uygulanmaz: semantik, konu ve moderasyon kontrolleri (bir judge model gerekir), talimatların prompt enjeksiyonu (system prompt yoktur) ve KKB (PII) politikaları (argümanlar ve sonuçlar açık geçer).",
+      "needsProfilesRead": "değiştirmek için profiles:read iznine ihtiyaç duyar"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Bilinen bir MCP sunucusundan başlayın veya kendi sunucunuzu girin.",
+      "desc": "Bir sunucu seçin: adı, adresi, başlıkları ve önerilen araçları otomatik doldurulur. Aynı girişi, örneğin farklı anahtarlarla birkaç kez ekleyebilirsiniz.",
+      "verified": "Doğrulandı: {{date}}",
+      "custom": "Başka bir sunucu",
+      "customHint": "Adresi kendiniz girin.",
+      "propose": "Yalnızca erişilip test edilmiş girdiler listelenir. Başka bir sunucu önermek için projede bir issue açın.",
+      "applySuggested": "Önerilen araçları etkinleştir"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Ağ Geçidi",
+    "subtitle": "MCP istemcilerine sunulan uç noktalar ve Routerly'nin bunlar için ulaştığı MCP sunucuları. Roller bu alanı kimin yapılandırabileceğini belirler; her ağ geçidinin erişim modu onu kimin çağırabileceğini belirler.",
+    "tabs": {
+      "gateways": "Ağ Geçitleri",
+      "servers": "Bağlı sunucular"
+    },
+    "columns": {
+      "name": "Ağ Geçidi",
+      "endpoint": "Uç Nokta",
+      "access": "Erişim",
+      "state": "Durum",
+      "exposes": "Sunduğu",
+      "secrets": "Gizli bilgiler"
+    },
+    "access": {
+      "secrets": "Gizli bilgilerle",
+      "open": "Açık",
+      "desc": "Bu ağ geçidini kim çağırabilir. Gizli bilgiler MCP istemcileri için kimlik bilgileri olup, kullanıcıların kişisel tokenlarından ayrıdır.",
+      "secretsHint": "İstemciler ağ geçidinin gizli bilgilerinden birini göndermelidir. mcpgw:use iznine sahip kişisel bir token da çalışır.",
+      "openWarning": "Açık erişim: bu uç noktaya erişebilen herkes kimlik bilgisi olmadan sunulan araçları çağırabilir. Çağrular anonim olarak kaydedilir. LAN veya localhost'taki sunucular bu yoldan ulaşılabilir hale gelir.",
+      "confirmOpen": "Bu ağ geçidini açık hale getirmek istiyor musunuz? Uç noktaya erişebilen herkes kimlik bilgisi olmadan sunulan araçları çağırabilecek ve çağrular anonim olarak kaydedilecektir.",
+      "confirmOpenButton": "Açık hale getir"
+    },
+    "gateways": {
+      "intro": "Bir ağ geçidi, adı olan ve bağlı sunucularınızın bazı araçlarını MCP istemcilerine sunan bir uç noktadır.",
+      "add": "Ağ geçidi ekle",
+      "empty": "Henüz ağ geçidi yok. Önce bir bağlı sunucu ekleyin, sonra araçlarını MCP istemcilerine sunmak için bir ağ geçidi oluşturun.",
+      "exposesCount": "Araçlar: {{tools}} · Sunucular: {{servers}}",
+      "noSecretsNeeded": "gerekli değil",
+      "confirmDelete": "\"{{name}}\" ağ geçidini kaldırmak istiyor musunuz? Gizli bilgiler derhal devre dışı kalacaktır."
+    },
+    "sections": {
+      "general": "Genel",
+      "access": "Erişim",
+      "exposure": "Sunulan araçlar",
+      "secrets": "Gizli anahtarlar",
+      "connect": "Bir istemci bağla"
+    },
+    "form": {
+      "back": "MCP Gateway'e geri dön",
+      "titleNew": "Geçit ekle",
+      "titleEdit": "Geçit: {{name}}",
+      "subtitle": "İstemcilerin bağlandığı uç nokta ve sunduğu araçlar.",
+      "idHint": "Küçük harfler, rakamlar ve tireler. Oluşturulduktan sonra değiştirilemez; uç nokta adresinin bir parçasıdır.",
+      "enabled": "Geçit açık",
+      "exposureDesc": "Bu geçidin sunacağı araçları seçin. Sadece sunucuda etkin olan araçlar seçilebilir; sunucu daha sonra bir aracı kapatırsa o araç geçitten kaybolur.",
+      "noServers": "Henüz bağlı sunucu yok.",
+      "toolOff": "sunucuda kapalı"
+    },
+    "secrets": {
+      "add": "Gizli anahtar ekle",
+      "desc": "Her istemci kendi gizli anahtarını alır. Bir kez gösterilir, yalnızca hash olarak saklanır ve ayrı ayrı iptal edilebilir: sonraki bu anahtarla yapılan istek reddedilir.",
+      "openNote": "Bu geçit açık: gizli anahtarlara gerek yok. Mevcut gizli anahtarlar yine de çağrı günlüğünde çağıranları tanımlar.",
+      "empty": "Gizli anahtar yok. Bir anahtar olmadan istemciler bu geçidi çağıramaz.",
+      "name": "Ad",
+      "value": "Değer",
+      "created": "Oluşturuldu",
+      "expires": "Sona erme",
+      "lastUsed": "Son kullanım",
+      "scope": "Kapsam ve sınır",
+      "never": "asla",
+      "neverUsed": "hiç kullanılmadı",
+      "expired": "Süresi doldu",
+      "expiresIn": "{{days}} g kaldı",
+      "scoped": "Sınırlı ({{count}})",
+      "wholeGateway": "Geçidin tamamı",
+      "revoke": "İptal et",
+      "confirmRevoke": "\"{{name}}\" gizli anahtarını iptal etmek istiyor musunuz? Bunu kullanan istemcilerin bir sonraki isteği reddedilecektir.",
+      "back": "Geçide geri dön",
+      "newTitle": "Gizli anahtar ekle",
+      "newSubtitle": "\"{{name}}\" geçidinin MCP istemcisi için bir kimlik bilgisi.",
+      "namePlaceholder": "örn. Claude Desktop of Anna",
+      "nameHint": "Çağrı kaydında istemciyi adlandırır. Benzersiz olması gerekmez.",
+      "expiryHint": "Süresi hiç dolmayacak bir gizli anahtar için boş bırakın.",
+      "narrow": "Bu gizli anahtarı bazı araçlarla sınırlayın",
+      "noTools": "Geçit henüz araç sunmuyor.",
+      "limitsHint": "Sadece bu gizli değer için sayılır; sunucunun limiti de geçerlidir ve daha kısıtlayıcı olan uygulanır.",
+      "create": "Gizli oluştur",
+      "shownOnce": "Gizli anahtarı şimdi kopyalayın. Bir daha gösterilmeyecek: yalnızca bir hash saklanır; kaybolursa yenilenmesi gerekir.",
+      "done": "Tamam"
+    },
+    "connect": {
+      "desc": "MCP istemcisini uç noktaya yönlendirin ve gizli değeri Authorization başlığında gönderin. Önce örnek sunucuyla deneyin (kılavuza bakın).",
+      "endpoint": "Uç Nokta",
+      "config": "İstemci yapılandırması",
+      "configHint": "Başlıklarla uzak bir sunucu alan istemciler için (Cursor, Claude Desktop mcp-remote aracılığıyla ve diğerleri).",
+      "curl": "curl ile hızlı test",
+      "placeholder": "<gizli anahtarınız>"
+    },
+    "errors": {
+      "loadFailed": "MCP ağ geçitleri yüklenemedi.",
+      "saveFailed": "MCP ağ geçidi kaydedilemedi.",
+      "deleteFailed": "MCP ağ geçidi kaldırılamadı.",
+      "revokeFailed": "Gizli anahtar iptal edilemedi."
     }
   },
   "spendGroups": {

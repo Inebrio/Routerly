@@ -120,5 +120,7 @@ describe('McpGatewayFormPage', () => {
   it('snippets carry the endpoint and the secret in the Authorization header', () => {
     expect(JSON.parse(clientConfig('http://x/mcp/gateways/g', 'S'))).toEqual({ mcpServers: { routerly: { url: 'http://x/mcp/gateways/g', headers: { Authorization: 'Bearer S' } } } });
     expect(curlExample('http://x/mcp/gateways/g', 'S', 'demo__echo')).toContain('"name":"demo__echo"');
+    expect(JSON.parse(clientConfig('http://x/mcp/gateways/g', ''))).toEqual({ mcpServers: { routerly: { url: 'http://x/mcp/gateways/g' } } });
+    expect(curlExample('http://x/mcp/gateways/g', '')).not.toContain('Authorization');
   });
 });

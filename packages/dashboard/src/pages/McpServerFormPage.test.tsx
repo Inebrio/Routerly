@@ -146,7 +146,7 @@ describe('McpServerFormPage', () => {
   it('the page shows the fixed values read-only, and no allow-private-network option exists', async () => {
     renderAt('/dashboard/mcp/servers/files');
     expect(await screen.findByText('At most 10 per server')).toBeInTheDocument();
-    expect(screen.getByText(/LAN and localhost allowed/)).toBeInTheDocument();
+    expect(screen.getByText(/All addresses allowed/)).toBeInTheDocument();
     expect(screen.queryByText(/Allow private network/i)).toBeNull();
   });
 

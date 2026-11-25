@@ -31,7 +31,8 @@
       "connectApp": "Unganisha programu",
       "help": "Msaada",
       "signOut": "Ondoka",
-      "spendGroups": "Vikundi vya matumizi"
+      "spendGroups": "Vikundi vya matumizi",
+      "mcp": "Mlango wa MCP"
     },
     "banner": {
       "permissionWarning": "Baadhi ya faili za usanidi zina ufikiaji unaoruhusa ({{files}}). Kuanza na ombi bado zinafanya kazi. Malizisha kutoka kwa Mipangilio → Usalama, au kutoka kwa mfumo wa faili wa kompyuta wakati inapofaa.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Ngiti",
         "judge": "Wadhamini",
         "compaction": "Kukandamiza",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "kamatafu",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Tukio hili halina kitambulisho cha ufuatiliaji, hivyo linaonyeshwa pekee na halichanganywi na ombi lingine.",
       "unknownCost": "Gharama haijulikani",
       "noRouter": "Hakuna router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Mlango",
+      "anonymous": "Bila jina",
+      "byUser": "Token ya kibinafsi",
+      "security": "Usalama: {{request}} / {{response}}",
+      "securityHint": "Wasifu wa usalama {{profile}}: vigezo / matokeo"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "hakuna",
+      "passed": "sawa",
+      "blocked": "imezuiwa"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Huamua JINSI modeli iliyochaguliwa inaitwa: jitihada, max tokeo la tokeni na urefu wa maelezo, kulingana na ombi."
     },
-    "tierRange": {},
     "preview": {
       "title": "Mapitio",
       "tokens": "Tokeni za ingizo za ombi la mfano",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "Haijatumiwa",
     "outputThresholdsHint": "Hiari. Zinahesabu tokeni za pato ambazo mteja anaomba (Max tokeo la tokeni): ngazi ya juu kati ya ingizo na pato ndiyo inatawala. Acha tupu ili kuhesabu tokeni za ingizo pekee.",
     "valuesCombined": "Thamani zimeunganishwa kutoka kwa sera",
-    "hint": "Mruhusu router kuweka juhudi, max tokeo la tokeni na ufasaha kwa kila ombi, kulingana na ugumu wake unaokadiriwa. Zimwi kwa msingi: inapozimwa, simu ya juu haibadilishwi.",
     "apply": {
       "title": "Itakayotumika",
       "intro": "Chagua router inaweka nini kwenye kila simu; vingine havibadilishwi.",
@@ -3909,7 +3919,8 @@
       "thresholds": "Vizingiti vya tokeni",
       "output": "Kikomo cha tokeni za tokeo",
       "client": "Thamani ambazo mteja ameshatuma"
-    }
+    },
+    "hint": "Mruhusu router kuweka juhudi, max tokeo la tokeni na ufasaha kwa kila ombi, kulingana na ugumu wake unaokadiriwa. Zimwi kwa msingi: inapozimwa, simu ya juu haibadilishwi."
   },
   "privacy": {
     "title": "Faragha",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Wasifu wa usalama"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "Rudi kwenye seva za MCP"
+      "back": "Rudi kwenye seva za MCP",
+      "urlHint": "Anwani zote zinakubaliwa: LAN, localhost na link-local. Ni yule anayedhibiti seva pekee ndiye anaweka URL, si mteja.",
+      "noHeaders": "Hakuna headers.",
+      "timeoutHint": "Ombi linalochukua muda mrefu linakatwa na kurekodiwa kama kosa.",
+      "maxResponse": "Kikomo cha jibu (KB)",
+      "maxResponseHint": "Jibu ndefu kutoka kwa seva linakataliwa.",
+      "test": "Jaribu muunganisho",
+      "testing": "Inajaribu...",
+      "testOk": "Muunganisho unafanya kazi. Zana zilizotolewa: {{count}}."
+    },
+    "introServers": "Seva za MCP ambazo Routerly inawafikia kwa niaba ya wateja wako. Washa zana zao moja baada ya nyingine kama kusoma au kuandika; wateja huzipata kupitia mlango.",
+    "fromCatalog": "Kutoka kwenye katalogi: {{name}}",
+    "noProfile": "Hakuna wasifu",
+    "sections": {
+      "general": "Msingi",
+      "headers": "Vichwa",
+      "limits": "Vikomo na muda",
+      "fixed": "Thamani za kudumu",
+      "security": "Usalama",
+      "tools": "Zana"
+    },
+    "limitsDesc": "Kikomo cha miito kwa kipindi au dirisha la mzunguko, kinachohesabiwa kwa miito iliyofanikiwa. Muda wa kukata na kikomo cha jibu vinamlinda mlango dhidi ya seva polepole au kubwa kupita kiasi.",
+    "fixed": {
+      "desc": "Imepangwa na Routerly, haiwezi kubadilishwa hapa.",
+      "maxArgs": {
+        "name": "Vigezo",
+        "value": "Si zaidi ya 100 KB, inakaguliwa dhidi ya skema ya zana"
+      },
+      "inflight": {
+        "name": "Miito sambamba",
+        "value": "Si zaidi ya 10 kwa kila seva"
+      },
+      "session": {
+        "name": "Muunganisho",
+        "value": "Kikao kimoja kifupi kwa kila ombi"
+      },
+      "redirects": {
+        "name": "Uelekezo",
+        "value": "Hazifuatiwi kamwe"
+      },
+      "network": {
+        "name": "Mtandao",
+        "value": "Anwani zote zinakubaliwa (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Wasifu wa usalama (Profiles, Security) hukagua hoja zinazotumwa kwa seva na maandishi yanayorejeshwa. Chombo hapa chini kinaweza kutumia wasifu mwingine.",
+      "profile": "Wasifu wa usalama",
+      "none": "Hakuna wasifu",
+      "inherit": "Sawa na seva",
+      "toolProfile": "Wasifu wa usalama wa {{name}}",
+      "missing": "Wasifu huu haupo tena: maombi yamezuiliwa hadi uchague mwingine au uondoe chaguo.",
+      "notApplicable": "Inatumika: kugundua sindikizo na sheria za regex kwenye hoja, sheria za regex kwenye matokeo. Haitumiki kwa MCP: ukaguzi wa maana, mada na uangalizi wa maadili (zinahitaji modeli ya hukumu), sindikizo la maagizo ya prompt (hakuna system prompt) na sera za PII (hoja na matokeo hupitishwa wazi).",
+      "needsProfilesRead": "inahitaji ruhusa profiles:read ili kubadilisha"
+    },
+    "catalog": {
+      "title": "Katalogi",
+      "subtitle": "Anza na seva ya MCP inayojulikana, au ingiza yako mwenyewe.",
+      "desc": "Chagua seva: jina, anwani, HTTP headers na zana zilizopendekezwa zitajazwa. Unaweza kuongeza kipengee hicho mara kadhaa, kwa mfano kwa funguo tofauti.",
+      "verified": "Imethibitishwa {{date}}",
+      "custom": "Seva nyingine",
+      "customHint": "Ingiza anwani mwenyewe.",
+      "propose": "Ni rekodi ambazo zilifikika na kujaribiwa tu ndizo zimetajwa. Ili kupendekeza nyingine, fungua issue kwenye mradi.",
+      "applySuggested": "Washa zana zilizopendekezwa"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "Endpoints zinazotolewa kwa wateja wa MCP, na seva za MCP ambazo Routerly inawafikia kwa ajili yao. Majukumu yanaamua nani anaweza kusanidi eneo hili; modi ya ufikiaji ya kila gateway inaamua nani anaweza kuitumia.",
+    "tabs": {
+      "gateways": "Gateways",
+      "servers": "Seva zilizounganishwa"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Ufikiaji",
+      "state": "Hali",
+      "exposes": "Inatoa",
+      "secrets": "Siri"
+    },
+    "access": {
+      "secrets": "Na siri",
+      "open": "Wazi",
+      "desc": "Nani anaweza kuitumia gateway hii. Siri ni vyeti kwa wateja wa MCP, tofauti na tokeni za kibinafsi za watumiaji.",
+      "secretsHint": "Wateja lazima watume moja ya siri za gateway. Tokeni ya kibinafsi yenye ruhusa mcpgw:use pia inafanya kazi.",
+      "openWarning": "Ufikiaji wazi: yeyote anayeweza kufikia endpoint hii anaweza kutumia zana zinazotolewa bila vyeti. Miito inarekodiwa kama zisiojulikana. Seva kwenye LAN yako au localhost zinakuwa zinapatikana kupitia hapa.",
+      "confirmOpen": "Fungua gateway hii iwe wazi? Yeyote anayeweza kufikia endpoint ataweza kutumia zana zilizotolewa bila vyeti, na miito itarekodiwa kama zisiojulikana.",
+      "confirmOpenButton": "Fungua iwe wazi"
+    },
+    "gateways": {
+      "intro": "Gateway ni endpoint yenye jina inayotoa baadhi ya zana za seva zako zilizounganishwa kwa wateja wa MCP.",
+      "add": "Ongeza gateway",
+      "empty": "Hakuna gateways bado. Ongeza seva iliyounganishwa, kisha tengeneza gateway ili kutoa zana zake kwa wateja wa MCP.",
+      "exposesCount": "Zana: {{tools}} · Seva: {{servers}}",
+      "noSecretsNeeded": "haina haja",
+      "confirmDelete": "Ondoa gateway \"{{name}}\"? Siri zake zitakoma kufanya kazi mara moja."
+    },
+    "sections": {
+      "general": "Misingi",
+      "access": "Ufikiaji",
+      "exposure": "Zana zinazotolewa",
+      "secrets": "Siri",
+      "connect": "Unganisha mteja"
+    },
+    "form": {
+      "back": "Rudi kwenye Mlango wa MCP",
+      "titleNew": "Ongeza mlango",
+      "titleEdit": "Mlango: {{name}}",
+      "subtitle": "Anwani ambayo wateja huunganishwa nayo, na zana zinazotolewa.",
+      "idHint": "Herufi ndogo, tarakimu na vibonye. Haibadiliki baada ya kuundwa; ni sehemu ya anwani ya mwisho.",
+      "enabled": "Mlango umewezeshwa",
+      "exposureDesc": "Chagua zana ambazo mlango huu utazitoa. Ni zana tu zilizowashwa kwenye seva zao zinaweza kuchaguliwa; zana ambayo seva itazima baadaye itatoweka kutoka kwenye mlango.",
+      "noServers": "Hakuna seva zilizounganishwa bado.",
+      "toolOff": "zimezimwa kwenye seva"
+    },
+    "secrets": {
+      "add": "Ongeza siri",
+      "desc": "Kila mteja anapata siri yake. Inaonyeshwa mara moja, huhifadhiwa kama hash tu, na inaweza kufutwa pekee yake: ombi linalofuata linalotumia itakataliwa.",
+      "openNote": "Mlango huu ni wazi: siri hazihitajiki. Siri zilizopo bado zinawatambulisha waombaji wao katika kumbukumbu za wito.",
+      "empty": "Hakuna siri. Bila moja, wateja hawawezi kuita mlango huu.",
+      "name": "Jina",
+      "value": "Thamani",
+      "created": "Imeundwa",
+      "expires": "Inaisha",
+      "lastUsed": "Imetumika mara ya mwisho",
+      "scope": "Wigo na kikomo",
+      "never": "kamwe",
+      "neverUsed": "Hakujawahi kutumika",
+      "expired": "Imeisha",
+      "expiresIn": "{{days}} siku zimesalia",
+      "scoped": "Imepunguzwa ({{count}})",
+      "wholeGateway": "Mlango mzima",
+      "revoke": "Ghairi",
+      "confirmRevoke": "Ghairi siri \"{{name}}\"? Wateja wanaoitumia watakataliwa kuanzia ombi linalofuata.",
+      "back": "Rudi kwenye mlango",
+      "newTitle": "Ongeza siri",
+      "newSubtitle": "Cheti kwa mteja wa MCP wa mlango \"{{name}}\".",
+      "namePlaceholder": "kwa mfano: Claude Desktop ya Anna",
+      "nameHint": "Inamtaja mteja katika kumbukumbu za wito. Haihitaji kuwa ya kipekee.",
+      "expiryHint": "Acha tupu kwa siri isiyoisha kamwe.",
+      "narrow": "Weka kikomo kwa siri hii kwa zana fulani",
+      "noTools": "Mlango bado haujatoa zana yoyote.",
+      "limitsHint": "Inahesabiwa kwa siri hii pekee; kikomo cha seva pia kinatumika na ile ngumu zaidi ndio itatumika.",
+      "create": "Unda siri",
+      "shownOnce": "Nakili siri sasa. Haitaonyeshwa tena: hifadhiwa tu kama hash, hivyo siri iliyopotea lazima ibadilishwe.",
+      "done": "Imekamilika"
+    },
+    "connect": {
+      "desc": "Elekeza mteja wa MCP kwenye endpoint na tuma siri katika kichwa cha Authorization. Jaribu kwanza na seva ya mfano (tazama mwongozo).",
+      "endpoint": "Endpoint",
+      "config": "Usanidi wa mteja",
+      "configHint": "Kwa wateja wanaotumia seva ya mbali na vichwa (Cursor, Claude Desktop kupitia mcp-remote, na wengine).",
+      "curl": "Jaribio la haraka kwa curl",
+      "placeholder": "<siri yako>"
+    },
+    "errors": {
+      "loadFailed": "Haikuweza kupakia milango ya MCP.",
+      "saveFailed": "Haikuweza kuhifadhi mlango wa MCP.",
+      "deleteFailed": "Haikuweza kuondoa mlango wa MCP.",
+      "revokeFailed": "Haikuweza kubatilisha siri."
     }
   },
   "spendGroups": {

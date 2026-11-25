@@ -68,10 +68,12 @@ La risposta contiene `ciao`. Per Cursor e client simili incolla la configurazion
 | Timeout per chiamata e tetto della risposta | Al massimo 10 chiamate contemporanee per server |
 | Strumento Spento / Lettura / Scrittura | Una sessione breve per chiamata |
 | Profilo di sicurezza sul server e per singolo strumento | I redirect non vengono mai seguiti |
-| Modalità di accesso, esposizione, nome, scadenza e ambito dei secret | LAN e localhost consentiti; indirizzi 169.254.x.x rifiutati |
+| Modalità di accesso, esposizione, nome, scadenza e ambito dei secret | Tutti gli indirizzi consentiti: LAN, localhost e link-local |
 
 **Permessi** (pagina Ruoli): `mcpgw:read` vede la sezione (secret mai con il valore); `mcpgw:manage` crea e modifica server, gateway, secret, strumenti, limiti e profili; `mcpgw:use` serve solo per chiamare un gateway con un **token personale** (non con un secret). Admin e Operator hanno tutti e tre, Viewer solo `mcpgw:read`. Ogni modifica compare nell'Audit Log con utente e dettaglio.
 
 ## Attenzione: rete interna
 
-I server su LAN e localhost sono sempre consentiti: chi ha `mcpgw:manage` può far raggiungere a Routerly qualsiasi servizio interno, e con un gateway **aperto** chiunque raggiunga l'endpoint ne chiama gli strumenti, senza identità (le chiamate sono registrate come anonime). Gli indirizzi link-local e di metadata cloud (169.254.x.x) restano rifiutati.
+I server su LAN e localhost sono sempre consentiti: chi ha `mcpgw:manage` può far raggiungere a Routerly qualsiasi servizio interno, e con un gateway **aperto** chiunque raggiunga l'endpoint ne chiama gli strumenti, senza identità (le chiamate sono registrate come anonime). Anche gli indirizzi link-local e di metadata cloud (169.254.x.x) sono consentiti (decisione del 25/11): su un host cloud chi ha `mcpgw:manage` può puntare un server al servizio di metadata dell'istanza. Assegna `mcpgw:manage` solo a ruoli fidati.
+
+I profili di sicurezza sulle chiamate MCP applicano la rilevazione di injection e le regole regex agli argomenti e le regole regex al risultato. Le policy sui dati personali (PII) non si applicano: argomenti e risultati passano in chiaro.

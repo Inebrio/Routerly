@@ -31,7 +31,8 @@
       "connectApp": "Alkalmazás csatlakoztatása",
       "help": "Segítség",
       "signOut": "Kijelentkezés",
-      "spendGroups": "Kiadási csoportok"
+      "spendGroups": "Kiadási csoportok",
+      "mcp": "MCP átjáró"
     },
     "banner": {
       "permissionWarning": "Néhány konfigurációs fájlnak megengedő hozzáférése van ({{files}}). Az indítás és a kérések még mindig működnek. Javítsa ki a Beállítások → Biztonság menüből, vagy amikor kényelmes, a gazda fájlrendszeréből.",
@@ -3100,7 +3101,8 @@
         "guardrail": "Örtorny",
         "judge": "Bíró",
         "compaction": "Tömörítés",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "befejezés",
@@ -3248,7 +3250,12 @@
       "uncorrelatedHint": "Ez az esemény nem tartalmaz trace id-t, ezért egyedül jelenik meg és nem kapcsolódik más kéréshez.",
       "unknownCost": "Ismeretlen költség",
       "noRouter": "Nincs router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Átjáró",
+      "anonymous": "Névtelen",
+      "byUser": "Személyes token",
+      "security": "Biztonság: {{request}} / {{response}}",
+      "securityHint": "Biztonsági profil {{profile}}: argumentumok / eredmény"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3276,6 +3283,11 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "securityState": {
+      "none": "nincs",
+      "passed": "ok",
+      "blocked": "blokkolva"
     }
   },
   "playground": {
@@ -3837,7 +3849,6 @@
     "intro": {
       "what": "Azt dönti el, HOGYAN hívja a rendszer a kiválasztott modellt: erőfeszítés, maximális kimeneti tokenek és részletesség, a kérés alapján."
     },
-    "tierRange": {},
     "preview": {
       "title": "Előnézet",
       "tokens": "A példakérés bemeneti tokenjei",
@@ -3887,7 +3898,6 @@
     "outputThresholdUnused": "Nem használva",
     "outputThresholdsHint": "Opcionális. Számolják a kliens által kért kimeneti tokeneket (maximális tokenek): a bemenet és kimenet közül a magasabb szint érvényesül. Hagyja üresen, ha csak a bemeneti tokeneket akarja számolni.",
     "valuesCombined": "Irányelvekből kombinált értékek",
-    "hint": "Engedélyezze, hogy a router a becsült összetettség alapján állítsa be az erőforrásokat, a maximális kimeneti tokeneket és a részletességet minden kéréshez. Alapértelmezésben ki van kapcsolva: kikapcsolt állapotban a felső szintű hívás nem változik.",
     "apply": {
       "title": "Mit alkalmazzon",
       "intro": "Válassza ki, mit állítson be a Router minden híváskor; a többihez nem nyúl.",
@@ -3909,7 +3919,8 @@
       "thresholds": "Token-küszöbök",
       "output": "Kimeneti token korlát",
       "client": "A kliens által már elküldött értékek"
-    }
+    },
+    "hint": "Engedélyezze, hogy a router a becsült összetettség alapján állítsa be az erőforrásokat, a maximális kimeneti tokeneket és a részletességet minden kéréshez. Alapértelmezésben ki van kapcsolva: kikapcsolt állapotban a felső szintű hívás nem változik."
   },
   "privacy": {
     "title": "Adatvédelem",
@@ -4093,7 +4104,8 @@
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "limit": "Calls limit",
+      "security": "Biztonsági profil"
     },
     "state": {
       "enabled": "On",
@@ -4133,7 +4145,167 @@
       "noTools": "The server offers no tools.",
       "toolAccess": "Access to {{name}}",
       "missingUpstream": "no longer offered by the server",
-      "back": "Vissza az MCP-szerverekhez"
+      "back": "Vissza az MCP-szerverekhez",
+      "urlHint": "Minden cím engedélyezett: LAN, localhost és link-local. Csak a szervert kezelő személy állítja be az URL-t, soha nem a kliens.",
+      "noHeaders": "Nincsenek fejlécek.",
+      "timeoutHint": "Ha egy hívás tovább tart, megszakítjuk és hibaként naplózzuk.",
+      "maxResponse": "Válaszkorlát (KB)",
+      "maxResponseHint": "A szervertől érkező hosszabb válasz elutasításra kerül.",
+      "test": "Kapcsolat tesztelése",
+      "testing": "Tesztelés...",
+      "testOk": "A kapcsolat működik. Elérhető eszközök: {{count}}."
+    },
+    "introServers": "Azok az MCP szerverek, amelyeket a Routerly az ügyfeleid nevében ér el. Kapcsold be az eszközeiket egyenként, olvasásra vagy írásra; az ügyfelek egy átjárón keresztül érik el azokat.",
+    "fromCatalog": "A katalógusból: {{name}}",
+    "noProfile": "Nincs profil",
+    "sections": {
+      "general": "Általános",
+      "headers": "Fejlécek",
+      "limits": "Korlátok és időkorlátok",
+      "fixed": "Rögzített értékek",
+      "security": "Biztonság",
+      "tools": "Eszközök"
+    },
+    "limitsDesc": "Hívások korlátozása periódusonként vagy gördülő ablakban, a sikeres hívások alapján számolva. Az időkorlát és a válaszkorlát megvédik az átjárót a lassú vagy túl nagy választ adó szerverektől.",
+    "fixed": {
+      "desc": "A Routerly állítja be, itt nem konfigurálható.",
+      "maxArgs": {
+        "name": "Argumentumok",
+        "value": "Legfeljebb 100 KB, az eszköz sémája alapján ellenőrizve"
+      },
+      "inflight": {
+        "name": "Párhuzamos hívások",
+        "value": "Szerverenként legfeljebb 10"
+      },
+      "session": {
+        "name": "Kapcsolat",
+        "value": "Hívásonként egy rövid munkamenet"
+      },
+      "redirects": {
+        "name": "Átirányítások",
+        "value": "Sosem követjük"
+      },
+      "network": {
+        "name": "Hálózat",
+        "value": "Minden cím engedélyezett (LAN, localhost, link-local)"
+      }
+    },
+    "security": {
+      "desc": "Egy biztonsági profil (Profilok, Biztonság) ellenőrzi a szervernek küldött argumentumokat és a visszaadott szöveget. Az alábbi eszköz egy másik profilt is használhat.",
+      "profile": "Biztonsági profil",
+      "none": "Nincs profil",
+      "inherit": "Ugyanaz, mint a szerveré",
+      "toolProfile": "A {{name}} biztonsági profilja",
+      "missing": "Ez a profil már nem létezik: a hívások blokkolva vannak, amíg nem választasz másikat, vagy nem törlöd.",
+      "notApplicable": "Alkalmazva: injekció felismerés és reguláris kifejezés szabályok az argumentumokon, reguláris kifejezés szabályok az eredményen. Nem vonatkozik MCP-re: szemantikus, témakör és moderációs ellenőrzések (ehhez bíró modell szükséges), prompt injekció utasításokkal (nincs system prompt) és PII szabályzatok (argumentumok és eredmények titkosítatlanul mennek át).",
+      "needsProfilesRead": "a módosításhoz szükséges a profiles:read jogosultság"
+    },
+    "catalog": {
+      "title": "Katalógus",
+      "subtitle": "Kezdj egy ismert MCP szerverrel, vagy add meg a sajátodat.",
+      "desc": "Válassz egy szervert: a név, cím, fejlécek és a javasolt eszközök ki lesznek töltve. Ugyanazt a bejegyzést többször is hozzáadhatod, például különböző kulcsokkal.",
+      "verified": "Ellenőrizve: {{date}}",
+      "custom": "Másik szerver",
+      "customHint": "Add meg a címet.",
+      "propose": "Csak azok a bejegyzések szerepelnek, amelyeket elértek és teszteltek. Ha egy másikat javasolnál, nyiss egy issue-t a projekthez.",
+      "applySuggested": "Kapcsold be a javasolt eszközöket"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP átjáró",
+    "subtitle": "Az MCP klienseknek kínált végpontok, és az a MCP szerverek, amelyeket a Routerly elér hozzájuk. A szerepek döntenek, ki konfigurálhatja ezt a területet; az egyes átjárók hozzáférési módja határozza meg, ki hívhatja őket.",
+    "tabs": {
+      "gateways": "Átjárók",
+      "servers": "Csatlakoztatott szerverek"
+    },
+    "columns": {
+      "name": "Átjáró",
+      "endpoint": "Végpont",
+      "access": "Hozzáférés",
+      "state": "Állapot",
+      "exposes": "Kínál",
+      "secrets": "Titkok"
+    },
+    "access": {
+      "secrets": "Titkokkal",
+      "open": "Nyílt",
+      "desc": "Kik hívhatják ezt az átjárót. A titkok a MCP kliens hitelesítő adatai, külön a felhasználók személyes tokenjeitől.",
+      "secretsHint": "A klienseknek az átjáró egyik titkát kell elküldeniük. Egy személyes token a mcpgw:use jogosultsággal szintén működik.",
+      "openWarning": "Nyílt hozzáférés: bárki, aki eléri ezt a végpontot, hitelesítő adatok nélkül hívhatja a kínált eszközöket. A hívások névtelenként kerülnek rögzítésre. A LAN-on vagy localhoston lévő szerverek ezen keresztül válnak elérhetővé.",
+      "confirmOpen": "Nyíltá tennéd ezt az átjárót? Bárki, aki eléri a végpontot, hitelesítés nélkül hívhatja a kínált eszközöket, és a hívások névtelenként lesznek rögzítve.",
+      "confirmOpenButton": "Tedd nyílttá"
+    },
+    "gateways": {
+      "intro": "Az átjáró egy névvel ellátott végpont, amely a csatlakoztatott szervereid egyes eszközeit kínálja MCP klienseknek.",
+      "add": "Átjáró hozzáadása",
+      "empty": "Még nincs átjáró. Adj hozzá egy csatlakoztatott szervert, majd hozz létre egy átjárót, hogy annak eszközeit MCP klienseknek kínáld.",
+      "exposesCount": "Eszközök: {{tools}} · Szerverek: {{servers}}",
+      "noSecretsNeeded": "nem szükséges",
+      "confirmDelete": "Eltávolítod a \"{{name}}\" átjárót? Titkai azonnal érvénytelenek lesznek."
+    },
+    "sections": {
+      "general": "Általános",
+      "access": "Hozzáférés",
+      "exposure": "Elérhető eszközök",
+      "secrets": "Titkok",
+      "connect": "Kliens csatlakoztatása"
+    },
+    "form": {
+      "back": "Vissza az MCP Gatewayhez",
+      "titleNew": "Átjáró hozzáadása",
+      "titleEdit": "Átjáró: {{name}}",
+      "subtitle": "Az a végpont, amelyhez a kliensek csatlakoznak, és az általa kínált eszközök.",
+      "idHint": "Kisbetűk, számok és kötőjelek. Létrehozás után nem változtatható; része a végpont címének.",
+      "enabled": "Átjáró engedélyezve",
+      "exposureDesc": "Válassza ki, mely eszközöket kínálja ez az átjáró. Csak azok a szerveren bekapcsolt eszközök választhatók; ha a szerver később kikapcsol egy eszközt, az eltűnik az átjáróból.",
+      "noServers": "Még nincs csatlakoztatott szerver.",
+      "toolOff": "kikapcsolva a szerveren"
+    },
+    "secrets": {
+      "add": "Titok hozzáadása",
+      "desc": "Minden kliens saját titkot kap. Egyszer megjelenik, csak hash formában tárolódik, és külön visszavonható: a következő ezzel érkező kérés elutasításra kerül.",
+      "openNote": "Ez az átjáró nyitott: titkok nem szükségesek. A meglévő titkok továbbra is azonosítják a hívókat a hívásnaplóban.",
+      "empty": "Nincsenek titkok. Titok nélkül a kliensek nem hívhatják ezt az átjárót.",
+      "name": "Név",
+      "value": "Érték",
+      "created": "Létrehozva",
+      "expires": "Lejár",
+      "lastUsed": "Legutóbb használva",
+      "scope": "Hatókör és korlátozás",
+      "never": "soha",
+      "neverUsed": "soha nem használt",
+      "expired": "Lejárt",
+      "expiresIn": "{{days}} nap maradt",
+      "scoped": "Korlátozott ({{count}})",
+      "wholeGateway": "Az egész átjáró",
+      "revoke": "Visszavonás",
+      "confirmRevoke": "Visszavonja a titkot \"{{name}}\"? Az azt használó klienseket a következő kéréstől elutasítjuk.",
+      "back": "Vissza az átjáróhoz",
+      "newTitle": "Titok hozzáadása",
+      "newSubtitle": "Hitelesítő adat az MCP kliens számára a \"{{name}}\" átjáróhoz.",
+      "namePlaceholder": "pl. Claude Desktop of Anna",
+      "nameHint": "Megnevezi a klienst a hívásnaplóban. Nem kell, hogy egyedi legyen.",
+      "expiryHint": "Hagyja üresen, ha a titok soha nem jár le.",
+      "narrow": "Korlátozza ezt a titkot bizonyos eszközökre",
+      "noTools": "Az átjáró még nem kínál eszközöket.",
+      "limitsHint": "Csak ehhez a titokhoz számít; a szerver korlátja is érvényes, és a szigorúbb érvényesül.",
+      "create": "Titok létrehozása",
+      "shownOnce": "Másold le a titkot most. Nem lesz újra megjelenítve: csak a hash kerül tárolásra, így elvesztett titkot cserélni kell.",
+      "done": "Kész"
+    },
+    "connect": {
+      "desc": "Állítsd be az MCP klienst az endpointra, és küldd el a titkot az Authorization fejlécben. Először próbáld ki a példa szerverrel (lásd az útmutatót).",
+      "endpoint": "Végpont",
+      "config": "Kliens konfiguráció",
+      "configHint": "Olyan kliensekhez, amelyek távoli szervert vesznek fel fejlécekkel (Cursor, Claude Desktop mcp-remote-on keresztül, és mások).",
+      "curl": "Gyors teszt curl-lal",
+      "placeholder": "<a secret kulcsod>"
+    },
+    "errors": {
+      "loadFailed": "Nem sikerült betölteni az MCP átjárókat.",
+      "saveFailed": "Nem sikerült elmenteni az MCP átjárót.",
+      "deleteFailed": "Nem sikerült eltávolítani az MCP átjárót.",
+      "revokeFailed": "Nem sikerült visszavonni a titkot."
     }
   },
   "spendGroups": {
