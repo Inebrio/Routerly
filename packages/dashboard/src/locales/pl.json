@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "Identyfikator modelu wysłany do punktu końcowego API nadrzędnego.",
         "modelPreset": "Zestaw predefiniowanych modelu",
         "customModelOption": "- niestandardowa nazwa modelu -",
-        "customModelPlaceholder": "np. mój-model-dostrojony",
-        "upstreamPriceNote": "Modele bez opublikowanej ceny (takie jak aliasy) można zarejestrować z ceną 0: ich koszt nie jest wtedy śledzony."
+        "customModelPlaceholder": "np. mój-model-dostrojony"
       },
       "connection": {
         "title": "Szczegóły połączenia",
@@ -2535,7 +2534,10 @@
         "timeout": "Limit czasu",
         "timeoutHint": "(ms, opcjonalne — domyślnie 60000)",
         "notSet": "Nie ustawiono",
-        "decisionHint": "Cena tego dostawcy nie jest opublikowana, więc pola te są opcjonalne. Pozostawione puste, nie przypisuje się kosztu do jego wywołań (przechowywane jako 0, a nie prawdziwa cena)."
+        "decisionHint": "Cena tego dostawcy nie jest opublikowana, więc pola są opcjonalne. Pozostawione puste oznaczają brak śledzenia ceny: wywołania nie mają ceny.",
+        "untracked": "Cena bez śledzenia",
+        "untrackedHint": "Dla modeli wirtualnych bez opublikowanej ceny (na przykład aliasy OmniRoute). To nie to samo co bezpłatny (0).",
+        "untrackedLimits": "Wywołania tego modelu nie mają ceny i nie liczą się do limitów kosztów. Limity tokenów i żądań nadal obowiązują."
       },
       "tiers": {
         "title": "Zaawansowane - Poziomy cen",
@@ -2790,7 +2792,9 @@
           "profile": "Profil",
           "experiment": "Eksperyment"
         }
-      }
+      },
+      "untracked": "Bez śledzenia",
+      "untrackedHint": "Cena bez śledzenia: wywołania nie mają ceny i nie liczą się do limitów kosztów. To nie jest model bezpłatny (0)."
     }
   },
   "experiments": {

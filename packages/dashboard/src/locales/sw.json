@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "Kitambulisho cha modeli kutumwa kwa ncha ya API ya mtoto.",
         "modelPreset": "Kuanzisha Modeli",
         "customModelOption": "— jina la modeli la kawaida —",
-        "customModelPlaceholder": "mf. modeli-yangu-iliyoboreshwa",
-        "upstreamPriceNote": "Modeli zisizo na bei iliyochapishwa (kama aliases) zinaweza kusajiliwa na bei 0: gharama yao haifuatiwi kisha."
+        "customModelPlaceholder": "mf. modeli-yangu-iliyoboreshwa"
       },
       "connection": {
         "title": "Maelezo ya muunganisho",
@@ -2535,7 +2534,10 @@
         "timeout": "Muda wa kusubiri",
         "timeoutHint": "(ms, hiari — kutumia 60000 kama chaguo msingi)",
         "notSet": "Haijapangwa",
-        "decisionHint": "Bei ya muuzaji huyu haijachapishwa, kwa hivyo sehemu hizi ni hiari. Ikiwa haijaandikwa, hakuna gharama inayotolewa kwa simu zake (inahifadhiwa kama 0, si bei halisi)."
+        "decisionHint": "Bei ya mtoa huduma huyu haijachapishwa, kwa hiyo sehemu ni za hiari. Zikiachwa wazi, bei haifuatiliwi: miito yake haina bei.",
+        "untracked": "Bei haifuatiliwi",
+        "untrackedHint": "Kwa miundo pepe isiyo na bei iliyochapishwa (kwa mfano, majina mbadala ya OmniRoute). Si sawa na bure (0).",
+        "untrackedLimits": "Miito kwa muundo huu haina bei na haihesabiwi katika mipaka ya gharama. Mipaka ya tokeni na maombi bado inatumika."
       },
       "tiers": {
         "title": "Zamani — Tabaka la bei",
@@ -2790,7 +2792,9 @@
           "profile": "Wasifu",
           "experiment": "Jaribio"
         }
-      }
+      },
+      "untracked": "Haifuatiliwi",
+      "untrackedHint": "Bei haifuatiliwi: miito haina bei na haihesabiwi katika mipaka ya gharama. Huu si muundo wa bure (0)."
     }
   },
   "experiments": {

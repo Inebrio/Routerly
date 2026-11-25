@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "Kohde-API-päätepisteelle lähetettävä mallitunniste.",
         "modelPreset": "Malliesiasetus",
         "customModelOption": "— mukautettu mallin nimi —",
-        "customModelPlaceholder": "esim. my-fine-tuned-model",
-        "upstreamPriceNote": "Mallien, joilla ei ole julkista hintaa (kuten alias), voi rekisteröidä hinnaksi 0: sitä ei tällöin seurata kustannuksena."
+        "customModelPlaceholder": "esim. my-fine-tuned-model"
       },
       "connection": {
         "title": "Yhteyden tiedot",
@@ -2535,7 +2534,10 @@
         "timeout": "Aikakatkaisu",
         "timeoutHint": "(ms, valinnainen — oletus 60000)",
         "notSet": "Ei asetettu",
-        "decisionHint": "Tämän palveluntarjoajan hintaa ei ole julkaistu, joten kentät ovat valinnaisia. Jätä tyhjäksi, niin sen kutsujen kustannuksia ei kohdenneta (tallennetaan arvoksi 0, ei todellinen hinta)."
+        "decisionHint": "Tämän palveluntarjoajan hintaa ei ole julkaistu, joten kentät ovat valinnaisia. Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
+        "untracked": "Hintaa ei seurata",
+        "untrackedHint": "Virtuaalimalleille, joilla ei ole julkaistua hintaa (esimerkiksi OmniRoute-aliakset). Ei sama kuin ilmainen (0).",
+        "untrackedLimits": "Tämän mallin kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Token- ja pyyntörajoitukset pätevät edelleen."
       },
       "tiers": {
         "title": "Lisäasetukset — Hinnoitteluportaat",
@@ -2790,7 +2792,9 @@
           "profile": "Profiili",
           "experiment": "Koe"
         }
-      }
+      },
+      "untracked": "Ei seurata",
+      "untrackedHint": "Hintaa ei seurata: kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Tämä ei ole ilmainen malli (0)."
     }
   },
   "experiments": {

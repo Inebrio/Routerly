@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "Az felsőbb szintű API-végpontra küldendő modell azonosítója.",
         "modelPreset": "Modell Előbeállítás",
         "customModelOption": "– egyéni modell nevet –",
-        "customModelPlaceholder": "pl. a-fine-tuned-modell",
-        "upstreamPriceNote": "Az ár nélkül közzétett modellek (pl. aliasok) 0 árral regisztrálhatók: így költségük nem kerül követésre."
+        "customModelPlaceholder": "pl. a-fine-tuned-modell"
       },
       "connection": {
         "title": "Kapcsolat részleti",
@@ -2535,7 +2534,10 @@
         "timeout": "Időtúllépés",
         "timeoutHint": "(ms, opcionális — alapértelmezett 60000)",
         "notSet": "Nincs beállítva",
-        "decisionHint": "Ennek a szolgáltatónak nincs közzétett ára, így a mezők opcionálisak. Üresen hagyva nem keletkezik költség a hívásokra (0-ként tárolva, nem valós ár)."
+        "decisionHint": "A szolgáltató ára nincs közzétéve, ezért a mezők nem kötelezők. Üresen hagyva az ár nem követett: a hívásoknak nincs áruk.",
+        "untracked": "Az ár nem követett",
+        "untrackedHint": "Közzétett ár nélküli virtuális modellekhez (például az OmniRoute aliasai). Nem azonos az ingyenessel (0).",
+        "untrackedLimits": "A modell hívásainak nincs ára, és nem számítanak a költséghatárokba. A token- és kérésenkénti korlátok továbbra is érvényesek."
       },
       "tiers": {
         "title": "Fejlett – Ár szintek",
@@ -2790,7 +2792,9 @@
           "profile": "Profil",
           "experiment": "Kísérlet"
         }
-      }
+      },
+      "untracked": "Nem követett",
+      "untrackedHint": "Az ár nem követett: a hívásoknak nincs áruk, és nem számítanak a költséghatárokba. Ez nem ingyenes modell (0)."
     }
   },
   "experiments": {

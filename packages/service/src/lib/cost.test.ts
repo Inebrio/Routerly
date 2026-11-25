@@ -78,3 +78,12 @@ describe('calculateCost', () => {
     expect(cost).toBeCloseTo(0.000003, 9)
   })
 })
+
+describe('calculateCost without a tracked price (ROUT-547)', () => {
+  it('returns null for a model with no cost, 0 for a free one', async () => {
+    const { calculateCost } = await import('./cost.js')
+    const base = { id: 'a', name: 'a', provider: 'omniroute', endpoint: 'http://x', contextWindow: 0 } as never
+    expect(calculateCost(1000, 1000, base)).toBeNull()
+    expect(calculateCost(1000, 1000, { ...(base as object), cost: { inputPerMillion: 0, outputPerMillion: 0 } } as never)).toBe(0)
+  })
+})

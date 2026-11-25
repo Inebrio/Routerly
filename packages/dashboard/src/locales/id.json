@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "Pengidentifikasi model yang dikirim ke endpoint API upstream.",
         "modelPreset": "Preset Model",
         "customModelOption": "— nama model kustom —",
-        "customModelPlaceholder": "mis. model-fine-tuned-saya",
-        "upstreamPriceNote": "Model tanpa harga yang dipublikasikan (seperti alias) dapat didaftarkan dengan harga 0: biayanya tidak dilacak."
+        "customModelPlaceholder": "mis. model-fine-tuned-saya"
       },
       "connection": {
         "title": "Detail koneksi",
@@ -2535,7 +2534,10 @@
         "timeout": "Batas Waktu",
         "timeoutHint": "(ms, opsional — default 60000)",
         "notSet": "Belum disetel",
-        "decisionHint": "Harga penyedia ini tidak dipublikasikan, jadi kolom bersifat opsional. Jika dikosongkan, tidak ada biaya yang dibebankan untuk panggilannya (disimpan sebagai 0, bukan harga asli)."
+        "decisionHint": "Harga penyedia ini tidak dipublikasikan, jadi kolomnya opsional. Jika dikosongkan, harga tidak dilacak: panggilannya tidak memiliki harga.",
+        "untracked": "Harga tidak dilacak",
+        "untrackedHint": "Untuk model virtual tanpa harga yang dipublikasikan (misalnya alias OmniRoute). Tidak sama dengan gratis (0).",
+        "untrackedLimits": "Panggilan ke model ini tidak memiliki harga dan tidak dihitung dalam batas biaya. Batas token dan permintaan tetap berlaku."
       },
       "tiers": {
         "title": "Lanjutan — Tingkatan harga",
@@ -2790,7 +2792,9 @@
           "profile": "Profil",
           "experiment": "Eksperimen"
         }
-      }
+      },
+      "untracked": "Tidak dilacak",
+      "untrackedHint": "Harga tidak dilacak: panggilan tidak memiliki harga dan tidak dihitung dalam batas biaya. Ini bukan model gratis (0)."
     }
   },
   "experiments": {

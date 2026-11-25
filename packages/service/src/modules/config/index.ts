@@ -4,6 +4,7 @@ import { readConfig, writeConfig, appendUsageRecord } from './loader.js'
 import { migrateModelsToConnections } from './migrate-connections.js'
 import { migrateAccessTokens } from './migrate-access-tokens.js'
 import { migrateCompactorClasses } from './migrate-compactor-classes.js'
+import { migrateOmniroute } from './migrate-omniroute.js'
 import { migrateCallConfigPolicies } from './migrate-call-config-policies.js'
 import { runOnce } from './run-once.js'
 import {
@@ -103,6 +104,10 @@ export const configModule = defineModule({
       const n = await migrateCallConfigPolicies()
       if (n > 0) console.log(`[startup] call configuration: ${n} enabled router/profile config(s) without policies now list the tokens policy on (files backed up)`)
     })
+    const omnirouteMigrated = await migrateOmniroute()
+    if (omnirouteMigrated > 0) {
+      console.log(`[startup] OmniRoute as a provider / price not tracked: ${omnirouteMigrated} record(s) migrated (connections.json, instances.json backed up)`)
+    }
     // migrateUsageToNdjson() deliberately does NOT run here: this migrate()
     // is wrapped by the kernel in a best-effort try/catch that logs and
     // continues startup on failure (kernel.ts), but a corrupted legacy

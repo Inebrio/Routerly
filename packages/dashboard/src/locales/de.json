@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "Der an den Upstream-API-Endpunkt gesendete Modellbezeichner.",
         "modelPreset": "Modell-Preset",
         "customModelOption": "— benutzerdefinierter Modellname —",
-        "customModelPlaceholder": "z. B. mein-feinabgestimmtes-modell",
-        "upstreamPriceNote": "Modelle ohne veröffentlichten Preis (wie Aliase) können mit Preis 0 registriert werden: Deren Kosten werden dann nicht erfasst."
+        "customModelPlaceholder": "z. B. mein-feinabgestimmtes-modell"
       },
       "connection": {
         "title": "Verbindungsdetails",
@@ -2535,7 +2534,10 @@
         "timeout": "Zeitlimit",
         "timeoutHint": "(ms, optional — Standardwert 60000)",
         "notSet": "Nicht gesetzt",
-        "decisionHint": "Der Preis dieses Anbieters ist nicht veröffentlicht, daher sind die Felder optional. Werden sie leer gelassen, werden keine Kosten für dessen Aufrufe zugewiesen (als 0 gespeichert, kein realer Preis)."
+        "decisionHint": "Der Preis dieses Anbieters ist nicht veröffentlicht, daher sind die Felder optional. Bleiben sie leer, wird der Preis nicht erfasst: Die Aufrufe erhalten keinen Preis.",
+        "untracked": "Preis nicht erfasst",
+        "untrackedHint": "Für virtuelle Modelle ohne veröffentlichten Preis (zum Beispiel die OmniRoute-Aliasse). Nicht dasselbe wie kostenlos (0).",
+        "untrackedLimits": "Aufrufe dieses Modells erhalten keinen Preis und zählen nicht in Kostenlimits. Token- und Anfragelimits gelten weiterhin."
       },
       "tiers": {
         "title": "Erweitert — Preisstufen",
@@ -2790,7 +2792,9 @@
           "profile": "Profil",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Nicht erfasst",
+      "untrackedHint": "Preis nicht erfasst: Die Aufrufe erhalten keinen Preis und zählen nicht in Kostenlimits. Das ist kein kostenloses Modell (0)."
     }
   },
   "experiments": {

@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, PROVIDERS, hasPrice, isDecisionModel, modelKind, normalizeCapabilities } from '@routerly/shared';
 import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
@@ -202,6 +202,18 @@ async function promptPricingTiers(existing: PricingTier[] = []): Promise<Pricing
   return tiers;
 }
 
+/** Price cell of a table: a model without a tracked price says so, it is not a `$0` (free) model. */
+const priceCell = (m: { cost?: unknown }, v: number | undefined): string => (m.cost === undefined || m.cost === null ? chalk.gray('untracked') : fmtUsd(v));
+
+/** `--price-untracked` and a price option contradict each other: say so before any request. */
+function rejectPriceConflict(opts: { priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; pricingTiersJson?: string; interactive?: boolean }): void {
+  if (!opts.priceUntracked) return;
+  const given = ['inputPrice', 'outputPrice', 'cachePrice', 'cacheWritePrice', 'pricingTiersJson'].filter(k => (opts as Record<string, unknown>)[k] !== undefined);
+  if (given.length === 0 && !opts.interactive) return;
+  console.error(chalk.red('Error: --price-untracked cannot be combined with --input-price, --output-price, --cache-price, --cache-write-price, --pricing-tiers-json or --interactive.'));
+  process.exit(1);
+}
+
 // ─── Known model pricing presets (cost per 1M tokens in USD) ─────────────────
 const PRICING_PRESETS: Record<string, TokenCost> = {
   'gpt-4o': { inputPerMillion: 5, outputPerMillion: 15 },
@@ -313,7 +325,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, fmtUsd(listedPrice(m, m.cost?.inputPerMillion)), fmtUsd(listedPrice(m, m.cost?.outputPerMillion)), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, priceCell(m, m.cost?.inputPerMillion), priceCell(m, m.cost?.outputPerMillion), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -379,8 +391,11 @@ Examples:
       }
 
       console.log(chalk.bold('\nPricing:'));
-      console.log(line('Input $/1M', fmtUsd(listedPrice(m, m.cost?.inputPerMillion))));
-      console.log(line('Output $/1M', fmtUsd(listedPrice(m, m.cost?.outputPerMillion))));
+      if (!hasPrice(m)) console.log(line('Price', 'untracked (calls are not priced and not counted in cost limits)'));
+      else {
+        console.log(line('Input $/1M', fmtUsd(m.cost.inputPerMillion)));
+        console.log(line('Output $/1M', fmtUsd(m.cost.outputPerMillion)));
+      }
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
@@ -549,7 +564,7 @@ Examples:
   routerly model add --id llama3 --provider ollama --input-price 0 --output-price 0
 
   # OmniRoute alias (the id is typed by hand: nothing is read from the provider)
-  routerly model add --id omniroute/auto/best-coding --provider omniroute --connection omniroute --input-price 0 --output-price 0
+  routerly model add --id omniroute/auto/best-coding --provider omniroute --connection omniroute --price-untracked
 
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
   routerly model add --id jev-latest --provider typesafe --api-key <key>
@@ -574,6 +589,7 @@ Examples:
     .option('--connection <id|label>', 'Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials')
     .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
     .option('--api-key <key>', 'API key (stored plaintext; file permissions protect it)')
+    .option('--price-untracked', 'No tracked price (virtual aliases such as OmniRoute auto/*): calls are not priced, not the same as free (0). Excludes the price options')
     .option('--input-price <usd>', 'Cost per 1M input tokens in USD')
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
     .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
@@ -602,17 +618,18 @@ Examples:
     .option('--privacy <json|@file>', 'Privacy claims you declare for this model (retention, training, region; each with source, verifiedAt, optional expiresAt - default 365 days - and reference): inline JSON or @path. Overrides the connection per property; routers with privacy requirements use it')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
-      inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; dailyBudget?: string; monthlyBudget?: string;
+      priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; dailyBudget?: string; monthlyBudget?: string;
       limitsJson?: string; pricingTiersJson?: string; interactive?: boolean;
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
       vertexProject?: string; vertexLocation?: string; vertexSaKey?: string;
       cfClearance?: string; timeout?: string; capabilities?: string; privacy?: string;
     }) => {
+      rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
       const privacy = parsePrivacyOpts(opts);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
-      const preset = PRICING_PRESETS[opts.id];
+      const preset = opts.priceUntracked ? undefined : PRICING_PRESETS[opts.id];
       // No flag and no preset: leave the price unset (list/show print `-`), never a silent 0.
       const inputPerMillion = opts.inputPrice ? parseFloat(opts.inputPrice) : preset?.inputPerMillion;
       const outputPerMillion = opts.outputPrice ? parseFloat(opts.outputPrice) : preset?.outputPerMillion;
@@ -694,8 +711,8 @@ Examples:
         id: opts.id,
         name: opts.id,
         provider: opts.provider,
-        // The API reads flat price fields, not a nested `cost` object.
-        ...cost,
+        // The API reads flat price fields; `cost: null` = price not tracked.
+        ...(opts.priceUntracked ? { cost: null } : cost),
         ...(timeout ? { timeout } : {}),
         ...(privacy !== undefined ? { privacy } : {}),
         ...(capabilities && Object.keys(capabilities).length ? { capabilities } : {}),
@@ -807,6 +824,7 @@ Examples:
     .option('--provider <provider>', 'Change provider')
     .option('--endpoint <url>', 'Change API endpoint')
     .option('--api-key <key>', 'Update API key')
+    .option('--price-untracked', 'Remove the price: calls are not priced and not counted in cost limits (not the same as free, 0). Excludes the price options')
     .option('--input-price <usd>', 'Cost per 1M input tokens in USD')
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
     .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
@@ -822,9 +840,10 @@ Examples:
     .option('--reset <fields>', `Return fields to the catalog value (comma-separated: ${RESETTABLE_FIELDS.join(', ')})`)
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
-      inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
+      priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
       limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean;
     }) => {
+      rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
       const privacy = parsePrivacyOpts(opts);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
@@ -883,8 +902,8 @@ Examples:
       const body: Record<string, unknown> = {
         provider:      opts.provider      ?? existing.provider,
         endpoint:      opts.endpoint      ?? existing.endpoint,
-        // The API reads flat price fields, not a nested `cost` object.
-        ...updatedCost,
+        // The API reads flat price fields; `cost: null` removes the price (not tracked).
+        ...(opts.priceUntracked ? { cost: null } : updatedCost),
         ...(opts.newId        ? { id: opts.newId }                                           : {}),
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
@@ -979,7 +998,7 @@ Examples:
         name: string;
         contextWindow: number;
         modalities?: string[];
-        pricing: { inputPer1kTokens: number; outputPer1kTokens: number };
+        pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
         local?: boolean;
         isConfigured: boolean;
         verified?: { at: string; how: string[] };
@@ -1018,9 +1037,10 @@ Examples:
       for (const e of entries) {
         const configured = e.isConfigured ? chalk.green(' ★') : '';
         // free/local: explicit local flag OR zero-priced (a $0/$0 model is free regardless of the flag).
-        const isFree = e.local || (e.pricing.inputPer1kTokens === 0 && e.pricing.outputPer1kTokens === 0);
-        const priceIn  = isFree ? chalk.green('free/local') : fmtUsd(e.pricing.inputPer1kTokens);
-        const priceOut = isFree ? chalk.green('free/local') : fmtUsd(e.pricing.outputPer1kTokens);
+        const unpriced = e.pricing === null;
+        const isFree = e.local || (!unpriced && e.pricing!.inputPer1kTokens === 0 && e.pricing!.outputPer1kTokens === 0);
+        const priceIn  = unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.inputPer1kTokens);
+        const priceOut = unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.outputPer1kTokens);
         const ctx = e.contextWindow >= 1_000_000
           ? `${(e.contextWindow / 1_000_000).toFixed(1)}M`
           : `${Math.round(e.contextWindow / 1000)}k`;

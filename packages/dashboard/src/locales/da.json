@@ -2454,8 +2454,7 @@
         "upstreamModelDesc": "Modelidentifikatoren, der sendes til upstream API-endpointet.",
         "modelPreset": "Modelforudindstilling",
         "customModelOption": "— brugerdefineret modelnavn —",
-        "customModelPlaceholder": "f.eks. min-finjusterede-model",
-        "upstreamPriceNote": "Modeller uden offentliggjort pris (såsom aliaser) kan registreres med pris 0: deres omkostninger spores så ikke."
+        "customModelPlaceholder": "f.eks. min-finjusterede-model"
       },
       "connection": {
         "title": "Forbindelsesdetaljer",
@@ -2535,7 +2534,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valgfrit — standard 60000)",
         "notSet": "Ikke sat",
-        "decisionHint": "Prisen for denne udbyder er ikke offentliggjort, så felterne er valgfrie. Hvis de efterlades tomme, tillægges der ingen omkostning for kald (gemmes som 0, ikke en reel pris)."
+        "decisionHint": "Denne udbyders pris er ikke offentliggjort, så felterne er valgfrie. Lades de tomme, spores prisen ikke: kaldene får ingen pris.",
+        "untracked": "Pris spores ikke",
+        "untrackedHint": "Til virtuelle modeller uden offentliggjort pris (for eksempel OmniRoute-aliasser). Ikke det samme som gratis (0).",
+        "untrackedLimits": "Kald til denne model får ingen pris og tæller ikke med i omkostningsgrænser. Grænser for tokens og forespørgsler gælder stadig."
       },
       "tiers": {
         "title": "Avanceret — Prissætningstrin",
@@ -2790,7 +2792,9 @@
           "profile": "Profil",
           "experiment": "Eksperiment"
         }
-      }
+      },
+      "untracked": "Spores ikke",
+      "untrackedHint": "Pris spores ikke: kaldene får ingen pris og tæller ikke med i omkostningsgrænser. Dette er ikke en gratis model (0)."
     }
   },
   "experiments": {
