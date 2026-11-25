@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Plus, Plug, Edit2, Eye, Power, PowerOff, Trash2, ShieldAlert } from 'lucide-react';
 import { getMcpGateways, updateMcpGateway, deleteMcpGateway, type McpGatewayView } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { RowAction } from '../components/RowAction';
+import { EmptyState } from '../components/EmptyState';
+import { useRowLink } from '../hooks/useRowLink';
 
 export const MCP_GATEWAY_NEW = '/dashboard/mcp/gateways/new';
 export const mcpGatewayPage = (id: string) => `/dashboard/mcp/gateways/${encodeURIComponent(id)}`;
@@ -12,7 +15,7 @@ export const mcpGatewayPage = (id: string) => `/dashboard/mcp/gateways/${encodeU
 /** Tab "Gateways" of the MCP Gateway section: the named endpoints offered to MCP clients. Twin: the Profiles list. */
 export function McpGatewaysTab() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const rowLink = useRowLink();
   const { can } = useAuth();
   const canManage = can('mcpgw:manage');
   const [gateways, setGateways] = useState<McpGatewayView[] | null>(null);
@@ -50,14 +53,10 @@ export function McpGatewaysTab() {
       {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
 
       {gateways.length === 0 ? (
-        <div className="empty-state">
-          <Plug size={40} />
-          <p>{t('mcpGateway.gateways.empty')}</p>
-          {canManage && <Link to={MCP_GATEWAY_NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpGateway.gateways.add')}</Link>}
-        </div>
+        <EmptyState icon={<Plug size={40} />} title={t('mcpGateway.gateways.empty')} actions={canManage ? <Link to={MCP_GATEWAY_NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpGateway.gateways.add')}</Link> : undefined} />
       ) : (
-        <div className="table-wrap" style={{ overflowX: 'auto' }}>
-          <table style={{ minWidth: 900 }}>
+        <div className="table-wrap">
+          <table>
             <thead>
               <tr>
                 <th>{t('mcpGateway.columns.name')}</th>
@@ -71,7 +70,7 @@ export function McpGatewaysTab() {
             </thead>
             <tbody>
               {gateways.map(g => (
-                <tr key={g.id} style={{ cursor: 'pointer' }} onClick={() => navigate(mcpGatewayPage(g.id))}>
+                <tr key={g.id} {...rowLink(mcpGatewayPage(g.id))}>
                   <td style={{ maxWidth: 220, overflowWrap: 'anywhere' }}>
                     <div>{g.label}</div>
                     <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{g.id}</code>
@@ -83,20 +82,16 @@ export function McpGatewaysTab() {
                   <td><span className={`badge ${g.enabled ? 'badge-success' : 'badge-neutral'}`}>{g.enabled ? t('mcpServers.state.enabled') : t('mcpServers.state.disabled')}</span></td>
                   <td>{t('mcpGateway.gateways.exposesCount', { tools: tools(g), servers: Object.keys(g.exposes).length })}</td>
                   <td>{g.access === 'open' ? <span className="badge-note">{t('mcpGateway.gateways.noSecretsNeeded')}</span> : g.secrets.length}</td>
-                  <td style={{ textAlign: 'end' }} onClick={e => e.stopPropagation()}>
-                    <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' }}>
-                      {canManage ? (
-                        <>
-                          <Link to={mcpGatewayPage(g.id)} className="btn btn-sm btn-secondary" aria-label={`${t('mcpServers.edit')} ${g.label}`}><Edit2 size={14} /> {t('mcpServers.edit')}</Link>
-                          <button type="button" className="btn btn-sm btn-secondary" onClick={() => void toggle(g)} aria-label={`${g.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} ${g.label}`}>
-                            {g.enabled ? <PowerOff size={14} /> : <Power size={14} />} {g.enabled ? t('mcpServers.disable') : t('mcpServers.enable')}
-                          </button>
-                          <button type="button" className="btn btn-sm btn-danger" onClick={() => setPendingDelete(g)} aria-label={`${t('mcpServers.delete')} ${g.label}`}><Trash2 size={14} /> {t('mcpServers.delete')}</button>
-                        </>
-                      ) : (
-                        <Link to={mcpGatewayPage(g.id)} className="btn btn-sm btn-secondary" aria-label={`${t('mcpServers.view')} ${g.label}`}><Eye size={14} /> {t('mcpServers.view')}</Link>
-                      )}
-                    </div>
+                  <td className="cell-actions" onClick={e => e.stopPropagation()}>
+                    {canManage ? (
+                      <>
+                        <RowAction to={mcpGatewayPage(g.id)} label={t('mcpServers.edit')} name={`${t('mcpServers.edit')} ${g.label}`} icon={<Edit2 size={14} />} />
+                        <RowAction onClick={() => void toggle(g)} label={g.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} name={`${g.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} ${g.label}`} icon={g.enabled ? <PowerOff size={14} /> : <Power size={14} />} />
+                        <RowAction danger onClick={() => setPendingDelete(g)} label={t('mcpServers.delete')} name={`${t('mcpServers.delete')} ${g.label}`} icon={<Trash2 size={14} />} />
+                      </>
+                    ) : (
+                      <RowAction to={mcpGatewayPage(g.id)} label={t('mcpServers.view')} name={`${t('mcpServers.view')} ${g.label}`} icon={<Eye size={14} />} />
+                    )}
                   </td>
                 </tr>
               ))}

@@ -120,6 +120,19 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'deepinfra',
+  value: {
+    id: 'deepinfra',
+    label: 'DeepInfra',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {
+      tools: true,
+    },
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'perplexity',
   value: {
     id: 'perplexity',
@@ -174,6 +187,19 @@ providerDescriptorRegistry.contribute({
 });
 
 providerDescriptorRegistry.contribute({
+  id: 'zerogpu',
+  value: {
+    id: 'zerogpu',
+    label: 'ZeroGPU',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {
+      tools: true,
+    },
+  },
+});
+
+providerDescriptorRegistry.contribute({
   id: 'ollama',
   value: {
     id: 'ollama',
@@ -189,6 +215,17 @@ providerDescriptorRegistry.contribute({
   value: {
     id: 'custom',
     label: 'Custom',
+    protocol: 'openai',
+    supportLevel: 'compatible',
+    nativeCapabilities: {},
+  },
+});
+
+providerDescriptorRegistry.contribute({
+  id: 'omniroute',
+  value: {
+    id: 'omniroute',
+    label: 'OmniRoute',
     protocol: 'openai',
     supportLevel: 'compatible',
     nativeCapabilities: {},

@@ -11,6 +11,7 @@ vi.mock('../AuthContext', () => ({
 }));
 
 vi.mock('../api', () => ({
+  getRouters: vi.fn(),
   getUsers: vi.fn(),
   createUser: vi.fn(),
   deleteUser: vi.fn(),
@@ -53,7 +54,8 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { UsersPage } from './UsersPage';
-import { getUsers, createUser, deleteUser, reset2faForUser } from '../api';
+import { getUsers, createUser, deleteUser, reset2faForUser, getRouters } from '../api';
+const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
 
 const mockGetUsers      = vi.mocked(getUsers as () => Promise<unknown>);
 const mockCreateUser    = vi.mocked(createUser as (...a: unknown[]) => Promise<unknown>);
@@ -82,6 +84,7 @@ function renderPage() {
 beforeEach(() => {
   mockCan = true;
   mockGetUsers.mockResolvedValue([]);
+  mockGetRouters.mockResolvedValue([]);
   mockCreateUser.mockResolvedValue(makeUser());
   mockDeleteUser.mockResolvedValue(undefined);
   mockReset2fa.mockResolvedValue(undefined);
@@ -123,6 +126,18 @@ describe('UsersPage — loaded state', () => {
     expect(screen.queryByText('admin')).not.toBeNull();
   });
 
+  it('marks SSO accounts and, separately, suspended ones (ROUT-626)', async () => {
+    mockGetUsers.mockResolvedValue([
+      makeUser({ id: 'a', email: 'ann@corp', source: 'oidc' }),
+      makeUser({ id: 'b', email: 'bob@corp', source: 'oidc', suspendedAt: '2026-11-22T10:00:00.000Z' }),
+      makeUser({ id: 'c', email: 'loc@x' }),
+    ]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('ann@corp')).not.toBeNull());
+    expect(screen.getAllByText('Single sign-on')).toHaveLength(2);
+    expect(screen.getAllByText('Suspended')).toHaveLength(1);
+  });
+
   it('shows singular "1 user" in toolbar', async () => {
     mockGetUsers.mockResolvedValue([makeUser()]);
     renderPage();
@@ -139,6 +154,13 @@ describe('UsersPage — loaded state', () => {
     mockGetUsers.mockResolvedValue([makeUser({ routerIds: [] })]);
     renderPage();
     await waitFor(() => expect(screen.queryByText('All')).not.toBeNull());
+  });
+
+  it('shows router names instead of ids when they are known (ROUT-626)', async () => {
+    mockGetUsers.mockResolvedValue([makeUser({ routerIds: ['r-1', 'r-2'] })]);
+    mockGetRouters.mockResolvedValue([{ id: 'r-1', name: 'support' }]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('support, r-2')).not.toBeNull());
   });
 
   it('shows joined routerIds when non-empty', async () => {
@@ -180,16 +202,18 @@ describe('UsersPage — loaded state', () => {
 // ── Navigation ────────────────────────────────────────────────────────────────
 
 describe('UsersPage — navigation', () => {
-  it('navigates to user edit page on pencil click', async () => {
+  it('opens the user on row click and Enter; the edit action is a labelled link', async () => {
     mockGetUsers.mockResolvedValue([makeUser({ id: 'u1' })]);
     renderPage();
     await waitFor(() => expect(screen.queryByText('alice@x.com')).not.toBeNull());
-    // Pencil button has no title; it is the btn-icon without danger class that wraps a Pencil icon
-    const btnIcons = Array.from(document.querySelectorAll('button.btn-icon:not(.danger)'))
-      .filter(b => !b.getAttribute('title'));
-    expect(btnIcons.length).toBeGreaterThan(0);
-    await userEvent.click(btnIcons[0] as HTMLElement);
+    await userEvent.click(screen.getByText('alice@x.com'));
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/settings/users/u1');
+    navigateFn.mockClear();
+    const row = screen.getByText('alice@x.com').closest('tr') as HTMLElement;
+    row.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(navigateFn).toHaveBeenCalledWith('/dashboard/settings/users/u1');
+    expect(document.querySelector('a.btn-icon[href="/dashboard/settings/users/u1"]')).toBeTruthy();
   });
 
   it('opens the user edit page on row click', async () => {

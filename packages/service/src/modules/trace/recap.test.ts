@@ -24,6 +24,16 @@ describe('buildRecap', () => {
     expect(recap('blocked')).toMatchObject({ outcome: 'blocked' })
   })
 
+  it('marks tokens, cost and speed as unknown when a served call had no usage (ROUT-663)', () => {
+    const d = buildRecap([
+      e('request', 'model:request', { modelId: 'claude-web', provider: 'anthropic-web' }),
+      e('response', 'model:success', { modelId: 'claude-web', tokensUnknown: true, latencyMs: 400, ttftMs: 120 }),
+    ], 500).details
+    expect(d).toMatchObject({ outcome: 'ok', tokensUnknown: true, costUsd: null, latencyMs: 400, ttftMs: 120 })
+    expect(d.tokens).toBeUndefined()
+    expect(d.tokensPerSec).toBeUndefined()
+  })
+
   it('sums the completion calls and keeps the router overhead apart', () => {
     const recap = buildRecap(
       [

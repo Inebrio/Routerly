@@ -38,7 +38,7 @@ function setAuth(perms: string[]) {
 // useBlocker (unsaved changes) needs a data router.
 function renderAt(path: string) {
   const router = createMemoryRouter([
-    { path: '/dashboard/mcp', element: <p>LIST PAGE</p> },
+    { path: '/dashboard/mcp/servers', element: <p>LIST PAGE</p> },
     { path: '/dashboard/mcp/servers/new', element: <McpServerFormPage /> },
     { path: '/dashboard/mcp/servers/:id', element: <McpServerFormPage /> },
   ], { initialEntries: [path] });

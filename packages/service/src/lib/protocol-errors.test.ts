@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { protocolError, protocolForUrl, upstreamErrorBody, retryAfterHeaders } from './protocol-errors.js';
+import { protocolError, protocolForUrl, upstreamErrorBody, upstreamErrorText, retryAfterHeaders } from './protocol-errors.js';
 
 describe('protocol-errors', () => {
   it('retryAfterHeaders keeps only retry-after headers, from record or Headers', () => {
@@ -49,5 +49,11 @@ describe('protocol-errors', () => {
     const d = { detail: 'Could not parse your authentication token.' };
     expect(upstreamErrorBody('openai', 401, d)).toEqual(protocolError('openai', 401, d.detail));
     expect(upstreamErrorBody('anthropic', 401, d)).toEqual(protocolError('anthropic', 401, d.detail));
+  });
+
+  it('upstreamErrorText gives status and provider text, even without a body', () => {
+    expect(upstreamErrorText(500, { error: { message: 'boom' } })).toBe('500 boom');
+    expect(upstreamErrorText(500, { error: { message: 'boom. ' } })).toBe('500 boom');
+    expect(upstreamErrorText(502, undefined)).toBe('502 Upstream provider returned HTTP 502 with no error body');
   });
 });

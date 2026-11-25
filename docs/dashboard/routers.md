@@ -19,11 +19,15 @@ On every router page the header shows the routing profile and the optimizer prof
 
 Click any router to open its detail view, which has eight tabs.
 
+Tab rows (here, in Settings, Profile and the other sections) have no scrollbar: when the tabs do not fit, the side with more tabs fades, the mouse wheel over the row scrolls it sideways, and the active tab is always kept in view.
+
 ---
 
 ## Dashboard Tab
 
-The landing page of a saved router: what the routing achieved over a period you pick with the date range selector at the top. A router that has never been called shows an empty state instead, and a router that has not been created yet has no Dashboard tab at all.
+The landing page of a saved router: what the routing achieved over a period you pick with the date range selector at the top. A router that has not been created yet has no Dashboard tab at all.
+
+**Empty states** (shared `EmptyState` component, same on the Overview): a router that has never been called shows what the page will show and the first step that is missing, as a button: **Configure routing** (no target models; **Configure the orchestrator** for an orchestrator without candidates, both need `router:write`), **Create a token** (no token, needs `token:write` or `router:write`), otherwise **Send a test request** (Playground with this router selected) and **Connect a client** (the Connect tab). A step the user has no permission for has no button, only a sentence. When the chosen period is empty but the router was used before, the page says so with the date of the last request and offers **Show all time** and **Open Usage**. Partial data never shows blank blocks: the Savings card shows a neutral dash when there is no target to compare, the compactor section appears only when the compactor is on or has data (never on orchestrators and passthrough), and a router with no call that reached a model shows one sentence instead of an empty table. A **passthrough** router shows cost as *Not measured* (the lane forwards the response unread), with no savings, one-model or compactor sections.
 
 | Card | Reading |
 |------|---------|
@@ -57,15 +61,17 @@ Shows and lets you edit:
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Without streaming the first token arrives with the whole response, so the limit covers the full answer. Defaults to `30000`; `0` waits as long as the provider takes
 - **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md#trace-view) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
-- **Requested model** — off by default (router kind only). On: the model named by the client (for example the one picked in Claude Desktop Cowork) is served as named, among this router's models only; any other name gets a 404, `routerly/ada` keeps automatic routing. Off: the routing policies choose. CLI equivalent: `routerly router edit <router> --honor-requested-model`
-- **Tool-call loops** — off by default (router kind only). On: when the client sends tool results back, the model chosen at the first round of the turn is kept and routing is not run again (no extra routing-model call, no model switch inside the turn). CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
+- **Model chosen by the client** — off by default (router kind only). Some clients let the user pick the model (for example the picker in Claude Desktop Cowork). On: the request goes to exactly that model if it is one of this router's models; any other name gets a 404 `model_not_available`, and `routerly/ada` always lets routing choose. Off: routing chooses the model, and the client's name only counts if the routing profile has the *Model preference* policy (a score bonus, not a rule). CLI equivalent: `routerly router edit <router> --honor-requested-model`
+- **Same model during tool use** — off by default (router kind only). When the model uses a tool (for example a web search) the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster; if that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer. CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
 - **Budget** — router-level cost limit (daily / monthly)
 
 ---
 
-## Connect Tab
+## Connect Tab (first tab)
+
+Connect is the first tab of a router, ahead of Dashboard: it is the first step of the flow (point a client at the router, then watch the traffic).
 
 **How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. When the server has no public URL set, a selector lists the local addresses. It is also one click from the plug button on each row of the Routers list and from the router links on the Connect app page. CLI equivalent: `routerly clients endpoints`.
 
@@ -168,34 +174,31 @@ The `context` policy, when enabled, shows an **Allow compaction** toggle. With i
 
 ### Call settings tab
 
-Call configuration has its own tab, **Call settings** (router kind `router` only). It is a different function from the routing policies: policies choose which model answers, call settings choose how that model is called. It is not automatic and it is off by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
+Call configuration has its own tab, **Call settings** (router kind `router` only). It is a different function from the routing policies: policies choose which model answers, call settings choose how that model is called. It is not automatic and it is off by default, and no policy is on by default; see [Concepts: Call configuration](../concepts/call-configuration.md).
 
-- An introduction at the top says what it does, that it is not a routing policy and not automatic, and when to use it.
-- **Enable call configuration** switch. While off, the tab shows "Call configuration is off. Requests are forwarded with the parameters the client sent." and nothing is changed upstream.
-- A sentence with the effective thresholds says how the tier is chosen: **Low** below the medium threshold, **Medium** from it or with tools, **High** from the high threshold. Each card shows its range.
-- One card per complexity with **Effort**, **Max output tokens** and **Verbosity**. Effort and verbosity are searchable selects with a clear button: an empty value is simply not set. Max output tokens is a number (16 to 1000000).
-- **Replace the client's value for**: one switch per setting, with an example. Off (default) keeps a value the client already sends; on replaces it with the router's value.
-- **Medium from** and **High from** (input tokens). Empty means the defaults, 2000 and 16000.
-- **Preview**: enter the input tokens of an example request (and whether it has tools) to see its tier and the settings it would be called with.
-- A non-blocking warning when the configuration is incoherent (Low tier with effort High, or a smaller tier set higher than a larger one).
-- A permanent warning that max output tokens is a hard cap and cuts longer answers.
+- One sentence at the top says what it does. The **Enable call configuration** switch is off at first; while off, the tab shows "Call configuration is off. Requests are forwarded with the parameters the client sent." and nothing is changed upstream.
+- **Policies that decide the level**: the ordered list of the three policies (**Input tokens**, **AI assessment**, **Decision model**), each with its switch and a one-line note; **no policy is on by default**, you turn them on. Drag a row or use the up/down buttons to reorder, the first weighs most. **AI assessment** and **Decision model**, when on, show only the main model (clearable select). With none on, a warning says "No policy is enabled: the request is not modified" and the Preview says the same.
+- **What to apply**: one switch per setting (**Effort**, **Max output tokens**, **Verbosity**) with a one-line note. On, the value follows the level the policies decide; off, the setting is not touched. With **Max output tokens** on, a short warning says longer answers are cut off. A configuration saved before with per-level values the screen cannot express shows a notice listing them and a **Make automatic** button; until then those switches are read-only.
+- **Preview**: enter the input tokens of an example request (whether it has tools and, with output thresholds, the output tokens it asks for) to see its level and the settings it would be called with. The model policies are not simulated here.
+- A non-blocking warning for a policy in advanced mode with no setting applied, or an output cap with the same start and end.
 - A link to the router's calls in Usage: the call detail shows tier, source and applied or skipped settings.
+- **Advanced settings** (closed by default; it opens by itself when something inside has an error), in groups: **Token thresholds** (**Medium from** / **High from** input tokens, empty = 2000 and 16000, and the optional output-token thresholds), for each model policy that is on the wait time, the **Reserve models** list (tried in order when the main one fails or is too slow) and the **Advanced mode** switch, **Output token limit** (**From** / **To**) and **Values already sent by the client** (one **Replace** switch per setting; off = keep what the client sends).
 
 **Save call settings** saves the tab. A max output tokens value outside 16 to 1000000, or a medium threshold not lower than the high one, blocks the save with a message. With a routing profile assigned, the tab is read-only, labelled **From profile** with a link to the profile. Without `router:write` it is read-only too. The configuration is no longer on the Routing tab.
 
-The Test tab and the Playground trace show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, thresholds, configured values and what each candidate would apply or skip).
+The Test tab, the Playground trace and the call detail page in Usage show a **CALL CONFIGURATION** entry (tier, input tokens estimate, tools, messages, output tokens requested, thresholds, what each policy answered with its weight and, in advanced mode, its **Proposal** with what was brought into range, rejected or ignored, then **Configured** or **Combined from the policies** values and what each candidate would apply or skip). A final Low tier with effort High is shown as a warning. The call detail says "values combined from the policies" next to the tier when advanced mode contributed.
 
 ### Privacy
 
 The **Privacy requirements** editor sets which destinations may serve this router: **Zero retention**, **No training use**, **Allowed regions** (type a code and press Enter; exact match, `eu-west-1` is not `eu`) and **Verified claims only**. It exists on every router kind and is saved with **Save Routing Configuration**. With a routing profile assigned, the profile's requirements are shown read-only under **From profile** and are merged with the router's own: the strictest applies. See [Concepts: Privacy](../concepts/privacy.md).
 
-Under it, **Destination eligibility** lists every model the router can send content to: **Destination**, **Role** (Candidate, Routing LLM, Guardrail, Semantic intent), **Status** (**Eligible** or **Excluded**), **Reasons** and **Declared claims** (value, source, `until <date>` or `expired`). Without active requirements it says so and every destination is eligible; while it loads, **Loading eligibility...** shows, and a failure shows **Could not load the privacy diagnostics.** On a passthrough router with active requirements a warning says the raw forward is never eligible. The table is a selection on declared metadata, not a legal certification. Without `router:write` the editor is read-only.
+Under it, **Destination eligibility** lists every model the router can send content to: **Destination**, **Role** (Candidate, Routing LLM, Guardrail, Semantic intent, Call configuration), **Status** (**Eligible** or **Excluded**), **Reasons** and **Declared claims** (value, source, `until <date>` or `expired`). Without active requirements it says so and every destination is eligible; while it loads, **Loading eligibility...** shows, and a failure shows **Could not load the privacy diagnostics.** On a passthrough router with active requirements a warning says the raw forward is never eligible. The table is a selection on declared metadata, not a legal certification. Without `router:write` the editor is read-only.
 
 The Playground trace show **Privacy filter**, **Privacy check** and **Privacy blocked** entries.
 
 ---
 
-**What the compactor did** is always shown below the optimizer table: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With no compacted call in the period it shows an empty message instead. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
+**What the compactor did** is shown below the optimizer table when the router's compactor is on or has data in the period: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With the compactor on and no compacted call in the period it shows one line instead of a table. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
 
 ## Optimizer Tab
 
@@ -354,15 +357,17 @@ Fit requests into the context window of the model chosen for each attempt. Shown
 
 The tab has the same layout as Call configuration: title, a note, and an **Enable compactor** switch. With the switch off the router has no compactor: requests are sent as they are and only the context check runs. There is no separate Enable or Turn off button.
 
-When enabled, settings are grouped by purpose. Each group has a note, and defaults are shown next to the field:
+When enabled, the tab shows two blocks and a collapsed **Advanced settings** section:
 
-| Group | Field | Meaning |
+| Block | Field | Meaning |
 |-------|-------|---------|
-| **Request check** | **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
-| **When and how much** | **When to compact** | `Never`, `Only if needed`, `Over the target` or `Always`. Default: Only if needed |
+| **When to compact** | selector | `Never`, `Only if needed`, `Over the target` or `Always`, with a hint for the chosen value. Default: Only if needed |
+| **Policies** | one row per policy | Each row has a switch, a class badge (Lossless, Recoverable, Lossy), the state and a description. Drag a row to reorder: policies run top to bottom and stop once the request is under the target. **LLM summary** also has its **Summary model**, enabled only when the policy is on |
+| **Advanced settings** | **Context check** | Skip a candidate whose window cannot hold the request, without calling the provider. On by default |
 | | **Target (% of the chosen model's window)** | Whole number from 10 to 100. Default 80 |
-| **Allowed loss classes** | Lossless, Recoverable, Lossy | One switch each, with what the class means. Lossy is off by default |
-| **Policies** | one row per policy | Run top to bottom, least to most destructive. Each row has a switch, state, class badge, description, a **Keep last** field (default automatic), move up and down, and remove. **LLM summary** also has its **Summary model**, enabled only when the policy is on. **+ Add policy** adds a missing one |
+| | **Keep last** | One field per policy: recent items left untouched. Empty means automatic |
+
+There is no per-class switch: the policy list is the only control, and a policy that is on is allowed to run. The Advanced settings section opens by itself when a value in it differs from the default or is not valid.
 
 **Save** stores the compactor; switching off and saving removes it. A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
 
@@ -452,7 +457,7 @@ Events are recorded in the in-app inbox regardless of channel scope, so narrowin
 
 ## Usage
 
-The router page header has two buttons instead of tabs: **Usage** and **Playground**. **Usage** opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The button appears only to users with the `report:read` permission. **Playground** opens the [Playground](./playground.md) with this router preselected (`/dashboard/test?router=<id>`): it is picked in the router selector, so you can send right away without pasting a token (if the router has no token you can use, its name, models and presets are loaded and you paste a token to send). Neither button appears while a router is being created.
+The router page header has two buttons instead of tabs: **Usage** and **Playground**. **Usage** opens the [Usage page](./usage.md) already filtered on this router (`/dashboard/usage?router=<id>`). The router's calls live in one place, with every filter, column and action of that page. The button appears only to users with the `report:read` permission. **Playground** opens the [Playground](./playground.md) with this router preselected (`/dashboard/test?router=<id>`): its name, models and presets are loaded, and you paste one of its tokens to send. Neither button appears while a router is being created.
 
 The router filter is applied once and then kept with the other Usage filters in the browser; clear it from the **Router** filter to see every router again. Old links to `/dashboard/routers/<id>/logs` redirect to the same filtered page.
 

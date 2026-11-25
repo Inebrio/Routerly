@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals, knownCost } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -174,6 +174,18 @@ describe('filterGroups / timelineTotals', () => {
     const mixed = timelineTotals(groupTimeline([rec({ cost: null }), rec({ cost: 0.1 })], [act()]));
     expect(mixed).toMatchObject({ groups: 3, requests: 2, events: 3, unpricedCalls: 1 });
     expect(mixed.cost).toBeCloseTo(0.1, 10);
+  });
+
+  it('totals: a call without a token count is not an unpriced call, it is counted by its own cause (ROUT-663)', () => {
+    const t = timelineTotals(groupTimeline([
+      rec({ cost: null, tokensUnknown: true, inputTokens: 0, outputTokens: 0 }),
+      rec({ cost: null }),
+      rec({ cost: 0.2 }),
+    ], []));
+    expect(t).toMatchObject({ requests: 3, unpricedCalls: 1, unknownTokenCalls: 1 });
+    expect(t.cost).toBeCloseTo(0.2, 10);
+    expect(unpricedCalls([{ cost: null, tokensUnknown: true }, { cost: null }, { cost: 1 }])).toBe(1);
+    expect(unknownTokenCalls([{ tokensUnknown: true }, {}, { tokensUnknown: false }])).toBe(1);
   });
 });
 

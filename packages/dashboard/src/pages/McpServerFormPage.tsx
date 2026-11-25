@@ -21,7 +21,7 @@ interface Draft {
 }
 
 const SLUG = /^[a-z0-9-]{1,40}$/;
-const LIST = '/dashboard/mcp?tab=servers';
+const LIST = '/dashboard/mcp/servers';
 const SCOPES: Scope[] = ['off', 'read', 'write'];
 /** Values the service fixes (not configurable): shown read-only on the page and documented. */
 const FIXED = ['maxArgs', 'inflight', 'session', 'redirects', 'network'] as const;

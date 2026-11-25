@@ -667,6 +667,19 @@
       }
     ]
   },
+  "deepinfra": {
+    "endpoint": "https://api.deepinfra.com/v1/openai",
+    "models": [
+      {
+        "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+        "input": 0.06,
+        "output": 0.18,
+        "cache": 0.015,
+        "contextWindow": 1048576,
+        "notes": "DeepSeek V4 Flash on DeepInfra (prezzi da deepinfra.com/pricing)"
+      }
+    ]
+  },
   "together": {
     "endpoint": "https://api.together.xyz/v1",
     "models": [
@@ -742,6 +755,10 @@
   },
   "custom": {
     "endpoint": "",
+    "models": []
+  },
+  "omniroute": {
+    "endpoint": "http://localhost:20128/v1",
     "models": []
   },
   "azure-openai": {
@@ -820,6 +837,19 @@
         "output": 0.85,
         "contextWindow": 128000,
         "notes": "Llama 3.3 70B Instruct via Vertex AI Model as a Service"
+      }
+    ]
+  },
+  "zerogpu": {
+    "endpoint": "https://api.zerogpu.ai/v1",
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "input": 0.1,
+        "output": 0.35,
+        "cache": 0.015,
+        "contextWindow": 1048576,
+        "notes": "GLM 5.3 Flash on ZeroGPU"
       }
     ]
   }

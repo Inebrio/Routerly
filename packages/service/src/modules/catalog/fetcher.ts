@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import type { ModelCapabilities, ProviderRepo } from '@routerly/shared';
+import { CAPABILITY_KEYS, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel, modelKind, providersConf } from '@routerly/shared';
+import type { ModelCapabilities, ModelKind, ProviderRepo } from '@routerly/shared';
+import VERIFIED_REGISTRY from './verified.json' with { type: 'json' };
 
 interface IndexJson {
   schemaVersion: number;
@@ -25,7 +27,11 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
+    /** Verification record (ROUT-870): only models with it are proposed and imported. */
+    verified?: { at: string; how: string[] };
     capabilities?: ModelCapabilities;
+    /** Body parameters the model rejects (catalog SCHEMA.md); removed before forwarding. */
+    stripParams?: string[];
     /** URL of the page documenting each capability value. */
     capabilitySources?: Partial<Record<string, string>>;
     pricingTiers?: Array<{
@@ -52,15 +58,97 @@ const BUILTIN_CATALOG: ProviderCatalog = {
       capabilities: { decision: true },
     }],
   },
+  // OmniRoute (ROUT-616): endpoint from the shared providers.json, no models (aliases `auto/*` have no price, the
+  // user picks them from the live /v1/models list). Same reason as typesafe for not being in the remote catalog yet:
+  // 0.6.0 services do not know the provider (publication: ROUT-876).
+  omniroute: { endpoint: providersConf.omniroute.endpoint, models: [] },
 };
 
-// ponytail: models the provider has shut down (requests return 404) but a remote catalog may still list
-// as active. Marked deprecated on merge so the product stops offering them even before the remote catalog
-// is updated; drop an entry once every supported catalog file marks it. Source: OpenAI deprecations page
-// (https://developers.openai.com/api/docs/deprecations), shutdown 2026-10-23 (ROUT-743).
-const SHUT_DOWN_MODELS: Record<string, string[]> = {
-  openai: ['gpt-4.1-nano', 'o1'],
-};
+/** A model the catalog proposes and imports (see isVerifiedCatalogModel). Tracking of models already imported ignores this. */
+export const isProposable = (m: ProviderCatalog[string]['models'][number]): boolean => isVerifiedCatalogModel(m);
+
+/**
+ * What a verification run measured for one model (ROUT-870). The stamp is valid only for these values:
+ * it applies to a catalog entry of the same type and the same prices, never to anything else.
+ */
+export interface VerificationRecord {
+  at: string;
+  how: string[];
+  kind: ModelKind;
+  inputPerMillion: number;
+  outputPerMillion: number;
+  /** URL of the official price list the prices were read from. */
+  priceSource: string;
+}
+export interface ProviderRegistry {
+  verified: Record<string, VerificationRecord>;
+  /** Models the provider no longer serves: 404 on a real call AND absent from the provider's own list. */
+  removed: Record<string, { at: string; reason: string }>;
+}
+/** The default catalog's entry for a provider with the registry applied: removed models out, matching records stamped. */
+function applyRegistry(provider: string, entry: ProviderCatalog[string], quiet = false): ProviderCatalog[string] {
+  const reg = REGISTRY[provider];
+  if (!reg || !Array.isArray(entry?.models)) return entry;
+  // copy, never mutate the cached repo catalog
+  return { ...entry, models: entry.models.flatMap(m => {
+    if (m.verified) return [m]; // a stamp the published catalog carries wins over the registry
+    if (Object.hasOwn(reg.removed, m.id)) return [];
+    const rec = Object.hasOwn(reg.verified, m.id) ? reg.verified[m.id] : undefined;
+    if (!rec) return [m];
+    if (rec.kind !== modelKind(m) || rec.inputPerMillion !== m.input || rec.outputPerMillion !== m.output) {
+      if (!quiet) console.warn(`[catalog] ${provider}/${m.id}: verification record does not match catalog entry (type or price changed), model stays unverified`);
+      return [m];
+    }
+    return [{ ...m, verified: { at: rec.at, how: rec.how } }];
+  }) };
+}
+
+/** Registry shipped with the product (written by `npm run verify:catalog -- --registry`): it describes only the default catalog. */
+// ponytail: tied to the release until the published catalog carries the stamps (ROUT-884); then it is emptied.
+const REGISTRY: Record<string, ProviderRegistry> = VERIFIED_REGISTRY as Record<string, ProviderRegistry>;
+
+const KNOWN_FLAGS: ReadonlySet<string> = new Set([...CAPABILITY_KEYS, 'functionCalling']);
+
+/**
+ * Trust boundary of the remote catalog: keeps only boolean flags the product knows in `capabilities`
+ * and a non-empty string list in `stripParams`; anything else is dropped with a warning.
+ */
+export function sanitizeCatalog(raw: unknown): ProviderCatalog {
+  const catalog = raw as ProviderCatalog;
+  for (const [provider, entry] of Object.entries(catalog ?? {})) {
+    for (const m of entry?.models ?? []) {
+      const where = `[catalog] ${provider}/${m?.id}`;
+      const caps = m.capabilities as unknown;
+      if (caps !== undefined) {
+        if (typeof caps !== 'object' || caps === null || Array.isArray(caps)) {
+          console.warn(`${where}: capabilities ignored (not an object)`);
+          delete m.capabilities;
+        } else {
+          const kept: Record<string, boolean> = {};
+          for (const [k, v] of Object.entries(caps)) {
+            if (KNOWN_FLAGS.has(k) && typeof v === 'boolean') kept[k] = v;
+            else console.warn(`${where}: capability "${k}" dropped (${KNOWN_FLAGS.has(k) ? 'not a boolean' : 'unknown flag'})`);
+          }
+          m.capabilities = kept as ModelCapabilities;
+        }
+      }
+      const v = m.verified as unknown;
+      if (v !== undefined) {
+        const o = v as { at?: unknown; how?: unknown };
+        const ok = typeof v === 'object' && v !== null && typeof o.at === 'string' && !Number.isNaN(Date.parse(o.at))
+          && Array.isArray(o.how) && o.how.length > 0 && o.how.every(h => (CATALOG_VERIFICATION_KINDS as readonly string[]).includes(h as string));
+        if (!ok) { console.warn(`${where}: verified ignored (expected {at: date, how: call|type|price[]})`); delete m.verified; }
+      }
+      const sp = m.stripParams as unknown;
+      if (sp !== undefined) {
+        const ok = Array.isArray(sp) && sp.length > 0 && sp.every(x => typeof x === 'string' && x.trim() !== '');
+        if (ok) m.stripParams = (sp as string[]).map(x => x.trim());
+        else { console.warn(`${where}: stripParams ignored (expected a non-empty list of names)`); delete m.stripParams; }
+      }
+    }
+  }
+  return catalog;
+}
 
 const DEFAULT_REPO: ProviderRepo = {
   url: 'https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/',
@@ -78,6 +166,10 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Non-deprecated models of the repository and how many of them are verified; null `verifiedAt` = none. */
+  totalModels?: number;
+  verifiedModels?: number;
+  verifiedAt?: string | null;
 }
 
 interface RepoMeta {
@@ -99,7 +191,12 @@ class CatalogFetcher {
   private repoMeta: Map<string, RepoMeta> = new Map();
   private repoCatalog: Map<string, ProviderCatalog> = new Map();
 
+  // Bumped by setRepos: a get() still fetching the previous repo list must not cache its result
+  // (at startup the default repo fetch could otherwise pin the configured repos out of the cache).
+  private generation = 0;
+
   setRepos(repos: ProviderRepo[]): void {
+    this.generation++;
     this.repos = repos.length ? repos : [DEFAULT_REPO];
     this.cache = null;
     this.repoStatus.clear();
@@ -127,6 +224,7 @@ class CatalogFetcher {
   async get(routerlyVersion: string): Promise<ProviderCatalog> {
     const now = Date.now();
     if (this.cache && now < this.cache.expiresAt) return this.cache.data;
+    const generation = this.generation;
 
     const checkedAt = new Date().toISOString();
     let failed = false;
@@ -158,16 +256,30 @@ class CatalogFetcher {
 
     // First repo in the list wins on conflict: apply from last to first so earlier rows override
     const merged: ProviderCatalog = { ...BUILTIN_CATALOG };
+    const fromDefault = new Set<string>(); // providers whose entry comes from the default catalog: the only one the registry describes
     for (const repo of [...this.repos].reverse()) {
       const cat = this.repoCatalog.get(repo.url);
-      if (cat && repo.enabled) Object.assign(merged, cat);
+      if (!cat || !repo.enabled) continue;
+      Object.assign(merged, cat);
+      for (const provider of Object.keys(cat)) {
+        if (repo.url === DEFAULT_REPO.url) fromDefault.add(provider); else fromDefault.delete(provider);
+      }
     }
-    for (const [provider, ids] of Object.entries(SHUT_DOWN_MODELS)) {
-      const entry = merged[provider];
-      if (!entry) continue;
-      // copy, never mutate the cached repo catalog
-      merged[provider] = { ...entry, models: entry.models.map(m => ids.includes(m.id) ? { ...m, deprecated: true } : m) };
+    for (const [provider, entry] of Object.entries(merged)) {
+      if (fromDefault.has(provider)) merged[provider] = applyRegistry(provider, entry);
     }
+    // Per repo: how many of its models are proposable and when the latest was verified (Settings, `catalog status`).
+    for (const repo of this.repos) {
+      const cat = this.repoCatalog.get(repo.url);
+      const st = this.repoStatus.get(repo.url);
+      if (!cat || !repo.enabled || !st) continue;
+      const models = Object.entries(cat).flatMap(([p, e]) => (repo.url === DEFAULT_REPO.url ? applyRegistry(p, e, true) : e)?.models ?? []).filter(m => !m.deprecated);
+      const proposable = models.filter(isProposable);
+      st.totalModels = models.length;
+      st.verifiedModels = proposable.length;
+      st.verifiedAt = proposable.map(m => m.verified!.at).sort().pop() ?? null;
+    }
+    if (generation !== this.generation) return this.get(routerlyVersion);
     this.cache = { data: merged, expiresAt: now + (failed ? RETRY_TTL_MS : CACHE_TTL_MS), checkedAt };
     return merged;
   }
@@ -219,7 +331,7 @@ class CatalogFetcher {
     }
 
     return {
-      catalog: JSON.parse(text) as ProviderCatalog,
+      catalog: sanitizeCatalog(JSON.parse(text)),
       resolvedFile: filePath,
       changed: true,
       upstreamMeta: { upstreamUpdatedAt, resolvedFile: filePath },

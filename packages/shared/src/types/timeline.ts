@@ -54,6 +54,8 @@ export interface TimelineEvent {
   cost: number | null;
   inputTokens?: number;
   outputTokens?: number;
+  /** The provider reported no token counts: the two numbers above are a placeholder, show n/a (ROUT-663). */
+  tokensUnknown?: true;
   /** 1-based, attempt events only */
   attempt?: number;
   /** True on the attempt that answered the client */

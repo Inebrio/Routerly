@@ -28,6 +28,7 @@ import {
   mergeOptimizerRows,
   type OptimizerRow,
 } from '../../components/OptimizerStepsEditor';
+import { profileLabel } from '../../utils/profiles';
 
 export function RouterOptimizerTab() {
   const { t } = useTranslation();
@@ -156,7 +157,7 @@ export function RouterOptimizerTab() {
         ...(previewModel ? { model: previewModel } : {}),
       });
       setPreviewInput(previewMessages);
-      setPreviewProfileName(draft.isPending && !draft.isCustom ? (draft.isNone ? t('routers.optimizer.profileSelect.none') : (assignedProfile?.label ?? assignedProfileId)) : null);
+      setPreviewProfileName(draft.isPending && !draft.isCustom ? (draft.isNone ? t('routers.optimizer.profileSelect.none') : nameOfProfile(assignedProfileId)) : null);
       setPreview(result);
     } catch (e) {
       setPreviewErr(e instanceof Error ? e.message : t('routers.optimizer.errors.previewFailed'));
@@ -195,9 +196,10 @@ export function RouterOptimizerTab() {
   const profileAssigned = !draft.isCustom;
   const defaultProfileId = profiles.find(p => p.builtin)?.id ?? profiles[0]?.id ?? '';
   const assignedProfile = profiles.find(p => p.id === assignedProfileId);
+  const nameOfProfile = (id: string) => { const p = profiles.find(x => x.id === id); return p ? profileLabel(t, p) : id; };
   const profileOptions = [
-    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: t('routers.optimizer.profileSelect.builtinLabel', { label: p.label }) })),
-    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: p.label })),
+    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: t('routers.optimizer.profileSelect.builtinLabel', { label: profileLabel(t, p) }) })),
+    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: profileLabel(t, p) })),
   ];
 
   function onSelectMode(next: 'profile' | 'custom') {
@@ -218,7 +220,7 @@ export function RouterOptimizerTab() {
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       {draft.isPending && (
         <PendingProfileNotice
-          profileLabel={draft.isCustom || draft.isNone ? null : (assignedProfile?.label ?? assignedProfileId)}
+          profileLabel={draft.isCustom || draft.isNone ? null : nameOfProfile(assignedProfileId)}
           none={draft.isNone}
           onDiscard={draft.discard}
         />

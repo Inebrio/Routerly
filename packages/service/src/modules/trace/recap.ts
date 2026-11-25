@@ -32,6 +32,7 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
   const failed = of('model:error', 'response')
   const overhead = of('model:success', 'router-response')
   const last = served[served.length - 1]
+  const tokensUnknown = served.some((e) => e.details.tokensUnknown === true)
 
   const rules = [...of('guardrail:evaluated', 'request'), ...of('guardrail:evaluated', 'response')]
     .flatMap((e) => (Array.isArray(e.details.rules) ? (e.details.rules as Array<Record<string, unknown>>) : []))
@@ -72,15 +73,21 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
         ? { provider: text(attempts[attempts.length - 1]?.details.provider) }
         : {}),
       attempts: attempts.length,
-      tokens: {
-        input: sum(served, 'inputTokens'),
-        cachedInput: sum(served, 'cachedInputTokens'),
-        output: sum(served, 'outputTokens'),
-      },
-      costUsd: sum(served, 'totalCostUsd'),
+      // A served call without usage (web providers) makes the totals unmeasured:
+      // the recap says so instead of summing it as 0 (ROUT-663).
+      ...(tokensUnknown
+        ? { tokensUnknown: true, costUsd: null }
+        : {
+            tokens: {
+              input: sum(served, 'inputTokens'),
+              cachedInput: sum(served, 'cachedInputTokens'),
+              output: sum(served, 'outputTokens'),
+            },
+            costUsd: sum(served, 'totalCostUsd'),
+            ...(last?.details.tokensPerSec != null ? { tokensPerSec: num(last.details.tokensPerSec) } : {}),
+          }),
       latencyMs: sum(served, 'latencyMs'),
       ...(last?.details.ttftMs != null ? { ttftMs: num(last.details.ttftMs) } : {}),
-      ...(last?.details.tokensPerSec != null ? { tokensPerSec: num(last.details.tokensPerSec) } : {}),
       // Routerly's own calls, kept apart so "what did this request cost me" stays
       // the client-facing number and the router's overhead is still visible.
       ...(overhead.length > 0

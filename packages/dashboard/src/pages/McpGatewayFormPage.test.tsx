@@ -69,7 +69,7 @@ describe('McpGatewayFormPage', () => {
     await screen.findByRole('heading', { name: 'Gateway: Main' });
     await user.click(screen.getByRole('radio', { name: 'Open' }));
     expect(screen.getByText(/Make this gateway open\?/)).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: 'Cancel' }).at(-1)!);
+    await user.click(screen.getAllByRole('button', { name: 'Cancel' }).pop()!);
     expect(screen.getByRole('radio', { name: 'With secrets' })).toHaveAttribute('aria-checked', 'true');
     await user.click(screen.getByRole('radio', { name: 'Open' }));
     await user.click(screen.getByRole('button', { name: 'Make it open' }));
@@ -89,7 +89,7 @@ describe('McpGatewayFormPage', () => {
     expect(document.body.textContent).not.toMatch(/sk-rt-mcpgw-[0-9a-f]{20}/);
     await user.click(screen.getByRole('button', { name: /Revoke Claude Desktop/ }));
     expect(screen.getByText(/Clients using it are refused from the next request/)).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: 'Revoke' }).at(-1)!);
+    await user.click(screen.getAllByRole('button', { name: 'Revoke' }).pop()!);
     await waitFor(() => expect(revokeMcpGatewaySecret).toHaveBeenCalledWith('main', 's1'));
     await waitFor(() => expect(screen.queryByText('Claude Desktop')).toBeNull());
   });

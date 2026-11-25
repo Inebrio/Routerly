@@ -6,7 +6,7 @@ sidebar_position: 6
 
 # Use OmniRoute as an upstream
 
-[OmniRoute](https://omniroute.online) is an open-source gateway that exposes many model providers behind one OpenAI-compatible endpoint. Routerly treats it as a source of models, like any other OpenAI-compatible provider: you register it as a `custom` connection, and routing, budgets, guardrails, roles and usage reporting apply to its models as usual.
+[OmniRoute](https://omniroute.online) is an open-source gateway that exposes many model providers behind one OpenAI-compatible endpoint. Routerly treats it as a source of models, like any other OpenAI-compatible provider: you register it as an `omniroute` connection (provider **OmniRoute** in the list), and routing, budgets, guardrails, roles and usage reporting apply to its models as usual.
 
 ## Prerequisites
 
@@ -19,26 +19,23 @@ sidebar_position: 6
 CLI:
 
 ```bash
-routerly connections add --provider-id custom --provider-name omniroute --label "OmniRoute" \
-  --endpoint http://localhost:20128/v1 --api-key "$OMNIROUTE_KEY"
+routerly connections add --provider-id omniroute --label "OmniRoute" --api-key "$OMNIROUTE_KEY"
 ```
 
-Dashboard: **Connections › Add**, provider **Custom**, provider name `omniroute`, the endpoint above and the API key. Then use **Test** on the connection.
+The endpoint defaults to `http://localhost:20128/v1`; pass `--endpoint` for another address. The key is optional if your instance runs without authentication.
 
-Models created on this connection get the `omniroute/` ID prefix (for example `omniroute/auto`); the part after the prefix is the model id OmniRoute receives.
+Dashboard: **Connections › Add**, provider **OmniRoute** (under Self-hosted). The endpoint is filled in, edit it if needed, then add the API key. Then use **Test** on the connection.
+
+Models created on this connection get the `omniroute/` ID prefix (for example `omniroute/auto` or `omniroute/auto/best-coding`); the part after the prefix is the model id OmniRoute receives. If the id is taken (a second OmniRoute connection), the form proposes `omniroute/auto_1`. Connections created earlier as `custom` with provider name `omniroute` keep working unchanged.
 
 ## Add models
 
-List what OmniRoute offers, then register the models you want to route to. Routerly sends the part after the `omniroute/` prefix to OmniRoute, so `omniroute/auto` calls the OmniRoute alias `auto`:
+Register the models you want to route to; you type the id yourself (Routerly does not read OmniRoute's model list). Routerly sends the part after the `omniroute/` prefix to OmniRoute, so `omniroute/auto` calls the OmniRoute alias `auto`:
+
+In the dashboard, **Models › Add**, provider **OmniRoute**, **Preconfigured**, your connection: type the id in the **Model** field.
 
 ```bash
-routerly connections models omniroute
-```
-
-In the dashboard, **Models › Add**, provider **Custom**, **Preconfigured**, your connection: the **Model** field is a searchable list of the same models.
-
-```bash
-routerly model add --id omniroute/auto --provider custom --connection omniroute \
+routerly model add --id omniroute/auto --provider omniroute --connection omniroute \
   --input-price 0 --output-price 0
 ```
 
@@ -46,7 +43,7 @@ OmniRoute aliases are virtual models without a price. Set `--input-price` and `-
 
 ## Model ids
 
-`routerly connections models` (and the model form) read the list from OmniRoute's `/v1/models`, which can hold several hundred ids. Use ids OmniRoute resolves unambiguously: an alias such as `auto` or `auto/best-coding`, or a provider-prefixed id such as `ds/deepseek-v4-flash`. A bare upstream id that several OmniRoute providers serve (for example `deepseek-chat`) is rejected by OmniRoute with a 400 `Ambiguous model` error.
+OmniRoute's `/v1/models` can hold several hundred ids; list it yourself with the `curl` above. Use ids OmniRoute resolves unambiguously: an alias such as `auto` or `auto/best-coding`, or a provider-prefixed id such as `ds/deepseek-v4-flash`. A bare upstream id that several OmniRoute providers serve (for example `deepseek-chat`) is rejected by OmniRoute with a 400 `Ambiguous model` error.
 
 A router chooses among its own target models; the `model` field of the client request does not select one.
 

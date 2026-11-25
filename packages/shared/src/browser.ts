@@ -11,13 +11,16 @@ export const mcpCatalog = mcpCatalogConf as unknown as import('./types/mcp-gatew
 
 // Static notification event list and secret-field map (safe for browser — plain data)
 export {
-  RANKING_ALGORITHMS, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, DEFAULT_CALL_POLICIES, effectiveCallPolicies, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, callSettingSupport, defaultCallSettingSupport, isCompletionCall, blocksResponseStreaming,
+  RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, callConfigInactiveReason, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport, isCompletionCall, blocksResponseStreaming,
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, listedPrice,
-  isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF,
+  isModelRoutable, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel,
   UPDATE_CHANNELS, normalizeUpdateChannel,
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
-export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary } from './types/config.js';
+export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, SsoConfig, SsoGroupMapping, ModelUsage } from './types/config.js';
+
+export { MODEL_KINDS, MODEL_TEST_CODES, isUsableKind, kindFromId, modelKind } from './types/model-kind.js';
+export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-kind.js';
 
 // Readable catalog for those events (T51) — plain data plus pure functions
 export {
@@ -66,6 +69,10 @@ export type {
   ExperimentMetrics,
 } from './types/experiments.js';
 
+// Spend groups: a shared ceiling over several routers (ROUT-625)
+export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
+export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+
 // Optimizer catalog (T63) — plain data plus pure functions
 export {
   OPTIMIZER_CATALOG,
@@ -107,6 +114,8 @@ export type { OptimizerFixture } from './optimizer-fixtures.js';
 
 // Client registry: plain data plus pure string builders, no Node.js APIs.
 export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
+export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
 
 // Re-export all types (erased at compile time, no runtime cost)

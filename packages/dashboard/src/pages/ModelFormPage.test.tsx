@@ -13,7 +13,6 @@ vi.mock('../api', () => ({
   testModel: vi.fn(),
   getProviders: vi.fn(),
   getConnections: vi.fn(),
-  getConnectionModels: vi.fn(),
   getProviderDescriptors: vi.fn(),
   getModelLimits: vi.fn(),
 }));
@@ -50,7 +49,7 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getConnectionModels, getProviderDescriptors } from '../api';
+import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors } from '../api';
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetProviders = vi.mocked(getProviders);
 const mockCreateModel = vi.mocked(createModel as (...a: unknown[]) => Promise<unknown>);
@@ -58,7 +57,6 @@ const mockUpdateModel = vi.mocked(updateModel as (...a: unknown[]) => Promise<un
 const mockTestOpenAIOAuth = vi.mocked(testOpenAIOAuth as (...a: unknown[]) => Promise<unknown>);
 const mockTestModel = vi.mocked(testModel as (...a: unknown[]) => Promise<unknown>);
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
-const mockGetConnectionModels = vi.mocked(getConnectionModels as (id: string) => Promise<unknown>);
 const mockGetDescriptors = vi.mocked(getProviderDescriptors as () => Promise<unknown>);
 
 function makeModel(overrides: Record<string, unknown> = {}) {
@@ -184,6 +182,10 @@ beforeEach(() => {
       endpoint: '',
       models: [],
     },
+    omniroute: {
+      endpoint: 'http://localhost:20128/v1',
+      models: [],
+    },
   } as Parameters<typeof mockGetProviders.mockResolvedValue>[0]);
   mockNavigate.mockClear();
   mockCreateModel.mockResolvedValue({});
@@ -191,17 +193,29 @@ beforeEach(() => {
   mockGetConnections.mockResolvedValue([]);
   vi.mocked(getModelLimits).mockResolvedValue([]);
   mockGetDescriptors.mockResolvedValue([
-    { id: 'openai-web', label: 'OpenAI (Web)', nativeCapabilities: {} },
-    { id: 'anthropic-web', label: 'Anthropic (Web)', nativeCapabilities: {} },
+    { id: 'openai-web', label: 'OpenAI (Web)', supportLevel: 'web', nativeCapabilities: {} },
+    { id: 'anthropic-web', label: 'Anthropic (Web)', supportLevel: 'web', nativeCapabilities: {} },
+    { id: 'custom', label: 'Custom', supportLevel: 'compatible', nativeCapabilities: {} },
+    { id: 'omniroute', label: 'OmniRoute', supportLevel: 'compatible', nativeCapabilities: {} },
+    { id: 'openai', label: 'OpenAI', supportLevel: 'native', nativeCapabilities: {} },
   ]);
-  mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [] });
 });
 
 afterEach(() => { vi.clearAllMocks(); denied.length = 0; });
 
 // ── Prefill from discovery ─────────────────────────────────────────────────────
 
-const capRadio = (group: string, opt: string) => within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: opt });
+// ROUT-836: one row per capability with a three-state control (Not declared / Yes / No).
+type CapState = 'Yes' | 'No' | 'Not declared';
+const capGroup = (cap: string) => screen.getByRole('radiogroup', { name: cap });
+const capState = (cap: string): CapState =>
+  (within(capGroup(cap)).getAllByRole('radio').find(r => r.getAttribute('aria-checked') === 'true')?.textContent ?? '') as CapState;
+async function capSet(user: ReturnType<typeof userEvent.setup>, cap: string, v: CapState) {
+  await user.click(within(capGroup(cap)).getByRole('radio', { name: v }));
+}
+async function capClear(user: ReturnType<typeof userEvent.setup>, cap: string) {
+  await capSet(user, cap, 'Not declared');
+}
 
 describe('ModelFormPage — decision provider (ROUT-244)', () => {
   it('shows the decision-model notice for a provider whose descriptor is decision-capable', async () => {
@@ -537,7 +551,7 @@ describe('ModelFormPage — navigation state.catalogEntry', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    expect(capRadio('Embedding', 'Yes').getAttribute('aria-checked')).toBe('true');
+    expect(capState('Embedding')).toBe('Yes');
   });
 });
 
@@ -1315,7 +1329,7 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.click(capRadio('Embedding', 'Yes'));
+    await capSet(user, 'Embedding', 'Yes');
 
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
@@ -1327,12 +1341,23 @@ describe('ModelFormPage — save create', () => {
     const user = userEvent.setup();
     renderPage('/dashboard/models/new');
     await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Reasoning effort' })).getByRole('radio', { name: 'Yes' }));
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Verbosity' })).getByRole('radio', { name: 'No' }));
+    await capSet(user, 'Reasoning effort', 'Yes');
+    await capSet(user, 'Verbosity', 'No');
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(payload.capabilities).toEqual({ reasoningEffort: true, verbosity: false });
+  });
+
+  it('switching a capability from Yes to No keeps exactly one state (ROUT-836)', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect((screen.getAllByRole('combobox') as HTMLSelectElement[])[0]!.value).toBe('openai'));
+    await capSet(user, 'Vision', 'Yes');
+    expect(capState('Vision')).toBe('Yes');
+    await capSet(user, 'Vision', 'No');
+    expect(capState('Vision')).toBe('No');
+    expect(within(capGroup('Vision')).getAllByRole('radio', { checked: true })).toHaveLength(1);
   });
 
   it('sends every declared capability, including an explicit No', async () => {
@@ -1344,8 +1369,8 @@ describe('ModelFormPage — save create', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Tool calling' })).getByRole('radio', { name: 'No' }));
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Vision' })).getByRole('radio', { name: 'Yes' }));
+    await capSet(user, 'Tool calling', 'No');
+    await capSet(user, 'Vision', 'Yes');
     await user.click(screen.getByRole('button', { name: /Create Model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     const payload = (mockCreateModel.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
@@ -1913,7 +1938,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
       expect(screen.getByRole('heading', { name: /Edit Model/ })).toBeTruthy();
     });
 
-    await waitFor(() => expect(capRadio('Embedding', 'Yes').getAttribute('aria-checked')).toBe('true'));
+    await waitFor(() => expect(capState('Embedding')).toBe('Yes'));
   });
 
   it('ROUT-413: editing a model and choosing "not declared" sends empty capabilities (clears them)', async () => {
@@ -1922,9 +1947,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
       id: 'openai/gpt-5.2', provider: 'openai', capabilities: { vision: true },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    const grp = await screen.findByRole('radiogroup', { name: 'Vision' });
-    await waitFor(() => expect(within(grp).getByRole('radio', { name: 'Yes' }).getAttribute('aria-checked')).toBe('true'));
-    await user.click(within(grp).getByRole('radio', { name: 'Not declared' }));
+    await screen.findByRole('radiogroup', { name: 'Vision' });
+    expect(capState('Vision')).toBe('Yes');
+    await capClear(user, 'Vision');
     await user.click(screen.getByRole('button', { name: /Save Changes/ }));
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
@@ -1934,8 +1959,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
   it('ROUT-413: a model whose API capabilities are null opens with every capability "not declared"', async () => {
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', provider: 'openai', capabilities: null })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    const grp = await screen.findByRole('radiogroup', { name: 'Vision' });
-    expect(within(grp).getByRole('radio', { name: 'Not declared' }).getAttribute('aria-checked')).toBe('true');
+    await screen.findByRole('radiogroup', { name: 'Vision' });
+    expect(capState('Vision')).toBe('Not declared');
+    expect(screen.queryAllByRole('radio', { checked: true }).every(r => r.textContent === 'Not declared')).toBe(true);
   });
 
   it('shows the catalog source of a capability, or that it is not declared', async () => {
@@ -1945,10 +1971,10 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    const link = await screen.findByRole('link', { name: 'docs.example' });
+    const link = await screen.findByRole('link', { name: 'Source: docs.example' });
     expect(link.getAttribute('href')).toBe('https://docs.example/tools');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(screen.getAllByText('Source not declared')).toHaveLength(1);
+    expect(screen.getAllByTitle('Source not declared')).toHaveLength(1);
   });
 
   it('never renders a non-http(s) capability source as a link', async () => {
@@ -1958,7 +1984,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { vision: 'javascript:alert(1)' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    await screen.findByText('Source not declared');
+    await screen.findByTitle('Source not declared');
     expect(screen.queryAllByRole('link').some(a => a.getAttribute('href')?.startsWith('javascript:'))).toBe(false);
   });
 
@@ -1971,6 +1997,7 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
     await screen.findByRole('radiogroup', { name: 'Vision' });
     expect(screen.getByText(/Catalog:/).textContent).toContain('Yes');
+    expect(screen.getAllByText(/Catalog:/)).toHaveLength(1);
     expect(document.body.textContent).not.toContain('{"vision"');
   });
 
@@ -1981,9 +2008,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
       catalogDefaults: { capabilities: caps, capabilitySources: { tools: 'https://docs.example/tools' } },
     })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    const grp = await screen.findByRole('radiogroup', { name: 'Tool calling' });
-    await waitFor(() => expect(within(grp).getByRole('radio', { name: 'Yes' }).getAttribute('aria-checked')).toBe('true'));
-    expect(screen.getByRole('link', { name: 'docs.example' })).toBeTruthy();
+    await screen.findByRole('radiogroup', { name: 'Tool calling' });
+    expect(capState('Tool calling')).toBe('Yes');
+    expect(screen.getByRole('link', { name: 'Source: docs.example' })).toBeTruthy();
     expect(screen.getByText('Override')).toBeTruthy();
   });
 
@@ -2237,7 +2264,7 @@ describe('ModelFormPage — capabilities', () => {
       if (all[0]!.value !== 'anthropic') throw new Error('not yet');
     });
 
-    await waitFor(() => expect(capRadio('Embedding', 'Yes').getAttribute('aria-checked')).toBe('true'));
+    await waitFor(() => expect(capState('Embedding')).toBe('Yes'));
   });
 
   it('checking embedding checkbox in form sets override', async () => {
@@ -2249,11 +2276,11 @@ describe('ModelFormPage — capabilities', () => {
       expect(all[0]!.value).toBe('openai');
     });
 
-    await user.click(capRadio('Embedding', 'Yes'));
+    await capSet(user, 'Embedding', 'Yes');
 
     // Back to undeclared
-    await user.click(capRadio('Embedding', 'Not declared'));
-    expect(capRadio('Embedding', 'Not declared').getAttribute('aria-checked')).toBe('true');
+    await capClear(user, 'Embedding');
+    expect(capState('Embedding')).toBe('Not declared');
   });
 });
 
@@ -2374,7 +2401,7 @@ describe('ModelFormPage — FieldBadge', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/Catalog:/)).toBeTruthy();
+      expect(screen.getAllByText(/Catalog:/).length).toBeGreaterThan(0);
       expect(document.body.textContent).not.toContain('{"embedding"');
     });
   });
@@ -3924,34 +3951,31 @@ describe('ModelFormPage — limitRows multiple rows update', () => {
   });
 });
 
-describe('ModelFormPage — models of a custom connection', () => {
+describe('ModelFormPage — models of a custom connection (nothing read from the provider, ROUT-862)', () => {
   const conn = { id: 'c1', providerId: 'custom', providerName: 'omniroute', label: 'omni', endpoint: 'http://o/v1', enabled: true };
-  const open = () => { mockGetConnections.mockResolvedValue([conn]); return renderPage('/dashboard/models/new?connection=c1'); };
+  const omni = { id: 'o1', providerId: 'omniroute', label: 'OmniRoute', endpoint: 'http://localhost:20128/v1', enabled: true };
 
-  it('offers the upstream models as a choice and fills the model with the picked one', async () => {
-    mockGetConnectionModels.mockResolvedValue({ source: 'upstream', models: [{ id: 'auto', configured: true }, { id: 'auto/best-coding', configured: false }] });
-    open();
-    const sel = await screen.findByTestId('searchable-Choose a model of the connection') as HTMLSelectElement;
-    expect(mockGetConnectionModels).toHaveBeenCalledWith('c1');
-    await pick(userEvent, sel, 'auto/best-coding');
-    expect(sel.value).toBe('auto/best-coding');
-    expect(screen.queryByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeNull();
+  it('a custom connection asks for the model id as a typed field, no picker', async () => {
+    mockGetConnections.mockResolvedValue([conn]);
+    renderPage('/dashboard/models/new?connection=c1');
+    expect(await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeTruthy();
+    expect(screen.queryByTestId('searchable-Choose a model of the connection')).toBeNull();
   });
 
-  it('shows the error with a retry and falls back to typing the name', async () => {
-    mockGetConnectionModels.mockRejectedValueOnce(new Error('Cannot reach http://o/v1'));
-    open();
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('Cannot reach http://o/v1'));
-    expect(screen.getByPlaceholderText('e.g. deepseek-r1, mistral-large-latest')).toBeTruthy();
-    mockGetConnectionModels.mockResolvedValueOnce({ source: 'upstream', models: [{ id: 'auto', configured: false }] });
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    await screen.findByTestId('searchable-Choose a model of the connection');
+  it('an omniroute model is created from the typed upstream id', async () => {
+    mockGetConnections.mockResolvedValue([omni]);
+    renderPage('/dashboard/models/new?connection=o1');
+    const input = await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest');
+    fireEvent.change(input, { target: { value: 'auto/best-coding' } });
+    fireEvent.submit(document.querySelector('form')!);
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalledWith(expect.objectContaining({ id: 'omniroute/auto/best-coding', provider: 'omniroute', upstreamModelId: 'auto/best-coding' })));
   });
 
-  it('does not ask the service without connections:read', async () => {
-    denied.push('connections:read');
-    open();
-    await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest');
-    expect(mockGetConnectionModels).not.toHaveBeenCalled();
+  it('edits an omniroute model: the upstream id comes back whole, with its slash', async () => {
+    mockGetConnections.mockResolvedValue([omni]);
+    vi.mocked(getModels).mockResolvedValue([{ id: 'omniroute/auto/best-coding', provider: 'omniroute', connectionId: 'o1', upstreamModelId: 'auto/best-coding', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 0 }] as never);
+    renderPage('/dashboard/models/omniroute%2Fauto%2Fbest-coding');
+    const input = await screen.findByPlaceholderText('e.g. deepseek-r1, mistral-large-latest') as HTMLInputElement;
+    await waitFor(() => expect(input.value).toBe('auto/best-coding'));
   });
 });

@@ -14,6 +14,8 @@ export interface TrackUsageParams {
   /** Model id to record when `model` is absent. Defaults to 'unknown' when neither is given. */
   modelId?: string;
   inputTokens: number;
+  /** The provider reported no token counts: the record says so instead of showing 0 as measured. */
+  tokensUnknown?: boolean;
   outputTokens: number;
   /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate) */
   cachedInputTokens?: number;
@@ -80,7 +82,8 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     priceOutput: model.cost.outputPerMillion,
   };
   // A failed/blocked call with no resolved model sent nothing upstream: it cost nothing.
-  const cost = model === undefined ? (params.outcome === 'success' ? null : 0) : calculateCost(
+  // Unmeasured tokens give an unknown cost, not a price computed on 0 tokens (ROUT-663).
+  const cost = params.tokensUnknown ? null : model === undefined ? (params.outcome === 'success' ? null : 0) : calculateCost(
     params.inputTokens,
     params.outputTokens,
     model,
@@ -95,12 +98,13 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     modelId: model ? model.id : (params.modelId ?? 'unknown'),
     inputTokens: params.inputTokens,
     outputTokens: params.outputTokens,
+    ...(params.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(params.cachedInputTokens ? { cachedInputTokens: params.cachedInputTokens } : {}),
     ...(params.cacheCreationInputTokens ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
     cost,
     latencyMs: params.latencyMs,
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
-    ...(params.latencyMs > 0 ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
+    ...(params.latencyMs > 0 && !params.tokensUnknown ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
     outcome: params.outcome,
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
     ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),

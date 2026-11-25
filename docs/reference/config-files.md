@@ -29,6 +29,7 @@ Everything lives under the installing user's home directory.
 │   ├── connections.json  # Provider connections
 │   ├── instances.json    # Model instances
 │   ├── experiments.json  # A/B tests, their variants and tokens
+│   ├── spend-groups.json # Spend groups: shared limits over several routers
 │   └── secret            # JWT signing key (mode 0600, keep safe)
 └── data/
     ├── usage.ndjson     # Usage records (append-only NDJSON)
@@ -60,6 +61,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
 │   ├── connections.json
 │   ├── instances.json
 │   ├── experiments.json
+│   ├── spend-groups.json
 │   └── secret              # JWT signing key (mode 0600)
 └── data/
     ├── usage.ndjson
@@ -193,7 +195,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `kind` | `string` | `"router"` \| `"orchestrator"` \| `"passthrough"`. Absent means `"router"` (every Router stored before this field existed) |
 | `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
 | `policies` | `RoutingPolicy[]` | Routing policies; list position sets the policy weight (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
-| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` (the only id today). Absent means `"default"`. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
+| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
 | `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
@@ -258,7 +260,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 | `name` | `string` | Unique role name |
 | `permissions` | `string[]` | List of permission strings |
 
-Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `trace:capture`, `trace:read`. A role cannot grant permissions its creator does not hold.
+Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `spend-groups:read`, `spend-groups:manage`, `trace:capture`, `trace:read`. A role cannot grant permissions its creator does not hold.
 
 ---
 

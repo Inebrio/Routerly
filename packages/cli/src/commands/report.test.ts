@@ -103,6 +103,34 @@ describe('report usage', () => {
     expect(text).toContain('USD (2 unpriced calls not included)');
   });
 
+  it('shows n/a for a model whose calls had no token count and names the exclusion (ROUT-663)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: { ...usageFixture.summary, unknownTokenCalls: 4 },
+      byModel: {
+        'web-all': { calls: 3, inputTokens: 0, outputTokens: 0, unknownTokenCalls: 3, cost: null, errors: 0 },
+        'web-some': { calls: 2, inputTokens: 1200, outputTokens: 600, unknownTokenCalls: 1, cost: 0.1, errors: 0 },
+      },
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toMatch(/web-all\s*│\s*3\s*│\s*0\s*│\s*n\/a\s*│\s*n\/a/);
+    expect(text).toContain('1,200 (+1 n/a)');
+    expect(text).toContain('4 calls without token count');
+  });
+
+  it('names calls without a token count as such in the cost total, never as unpriced (ROUT-663)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCost: 0.00005, unpricedCalls: 0, unknownTokenCalls: 5 } });
+    let text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('USD (5 calls without token count not included)');
+    expect(text).not.toContain('unpriced');
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCost: 0.1, unpricedCalls: 2, unknownTokenCalls: 1 } });
+    text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('USD (2 unpriced calls and 1 call without token count not included)');
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCost: null, unpricedCalls: 0, unknownTokenCalls: 3 } });
+    text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('cost unknown (provider reported no token count)');
+  });
+
   it('shows call type breakdown when present', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -153,6 +181,19 @@ describe('report usage', () => {
     mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 } });
     const { out } = await run('usage');
     expect(out.join('\n')).toContain('No usage records');
+  });
+
+  it('suggests a wider period and how to connect a client when a router has no calls', async () => {
+    mockWithRouters({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 } });
+    const text = (await run('usage', '--router', 'my-proj')).out.join('\n');
+    expect(text).toContain('Try --period all');
+    expect(text).toContain('routerly clients list');
+  });
+
+  it('does not suggest a wider period when the period is already all, nor adds a hint to --json', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 } });
+    expect((await run('usage', '--period', 'all')).out.join('\n')).not.toContain('Try --period all');
+    expect((await run('usage', '--json')).out.join('\n')).not.toContain('Try --period');
   });
 
   it('outputs JSON with --json flag', async () => {
@@ -713,6 +754,13 @@ describe('report savings', () => {
     expect(out.join('\n')).toContain('No comparable calls for period: daily');
   });
 
+  it('adds the hints only when the period had no calls at all', async () => {
+    mockApi.mockResolvedValue({ ...savingsFixture, summary: { ...savingsFixture.summary, totalCalls: 0 }, savings: { ...savingsFixture.savings, comparedCalls: 0 } });
+    expect((await run('savings', '--period', 'daily')).out.join('\n')).toContain('Try --period all');
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, comparedCalls: 0 } });
+    expect((await run('savings', '--period', 'daily')).out.join('\n')).not.toContain('Try --period all');
+  });
+
   it('outputs the savings block alone with --json', async () => {
     mockApi.mockResolvedValue(savingsFixture);
     const { out } = await run('savings', '--json');
@@ -966,5 +1014,36 @@ describe('report trace-content', () => {
     mockApi.mockRejectedValue(new Error('Required permission: trace:capture'));
     const { err } = await run('trace-content-delete');
     expect(stripAnsi(err.join('\n'))).toContain('trace:capture');
+  });
+});
+
+describe('report call-config (ROUT-841)', () => {
+  const details = {
+    tier: 'low', source: 'router', valuesCombined: true, warnings: ['low_tier_high_effort'],
+    desired: { effort: 'high', maxOutputTokens: 1675 },
+    policies: [
+      { type: 'tokens', weight: 2, status: 'ok', tier: 'low' },
+      { type: 'llm', weight: 1, status: 'ok', tier: 'high', mode: 'values', proposed: { effort: 'high', maxOutputTokens: 4000 }, adjusted: { maxOutputTokens: 'clamped' } },
+    ],
+  };
+  it('prints each policy with its proposal and the combined values', async () => {
+    mockApi.mockResolvedValue({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'high' }, valuesCombined: true }, trace: [{ message: 'router:call-config', details }] });
+    const { out } = await run('call-config', 'abc');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/abc');
+    expect(text).toContain('llm (weight 1, values): tier high proposed: effort=high max-output-tokens=4000 [maxOutputTokens clamped]');
+    expect(text).toContain('Values combined from the policies: effort=high max-output-tokens=1675');
+    expect(text).toContain('Warning: tier low with effort high');
+    expect(text).toContain('Sent to the model: low (values combined): effort=high');
+  });
+  it('--json returns the applied settings and the decision', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:call-config', details }] });
+    const { out } = await run('call-config', 'abc', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: details });
+  });
+  it('says so when the call has no decision', async () => {
+    mockApi.mockResolvedValue({ trace: [] });
+    const { out } = await run('call-config', 'abc');
+    expect(stripAnsi(out.join('\n'))).toContain('No call configuration decision');
   });
 });

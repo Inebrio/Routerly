@@ -18,7 +18,7 @@ const setAuth = (perms: string[]) => vi.mocked(useAuth).mockReturnValue({ can: (
 function renderAt(path: string) {
   const router = createMemoryRouter([
     { path: '/dashboard/overview', element: <p>OVERVIEW</p> },
-    { path: '/dashboard/mcp', element: <McpGuard />, children: [{ index: true, element: <McpPage /> }, { path: 'gateways/:id', element: <p>GATEWAY PAGE</p> }] },
+    { path: '/dashboard/mcp', element: <McpGuard />, children: [{ index: true, element: <McpPage /> }, { path: 'servers', element: <McpPage /> }, { path: 'gateways/:id', element: <p>GATEWAY PAGE</p> }] },
   ], { initialEntries: [path] });
   render(<RouterProvider router={router} />);
   return router;
@@ -54,7 +54,7 @@ describe('MCP Gateway section', () => {
     const user = userEvent.setup();
     renderAt('/dashboard/mcp');
     await screen.findByText('Public');
-    await user.click(screen.getByRole('button', { name: 'Connected servers' }));
+    await user.click(screen.getByRole('tab', { name: 'Connected servers' }));
     expect(await screen.findByText(/No MCP servers yet/)).toBeInTheDocument();
   });
 
@@ -73,7 +73,7 @@ describe('MCP Gateway section', () => {
     const user = userEvent.setup();
     renderAt('/dashboard/mcp');
     await user.click(await screen.findByRole('button', { name: 'Delete Main' }));
-    await user.click(screen.getAllByRole('button', { name: 'Delete' }).at(-1)!);
+    await user.click(screen.getAllByRole('button', { name: 'Delete' }).pop()!);
     await waitFor(() => expect(deleteMcpGateway).toHaveBeenCalledWith('main'));
     await waitFor(() => expect(screen.queryByText('Main')).toBeNull());
   });

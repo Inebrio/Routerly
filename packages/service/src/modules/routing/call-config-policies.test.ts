@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CallConfig, CallPolicy, ModelConfig, RouterConfig } from '@routerly/shared';
-import { decideCallConfig, pointsForTier, type CallPolicyDeps } from './call-config-policies.js';
+import { capFromScore, decideCallConfig, pointsForTier, type CallPolicyDeps } from './call-config-policies.js';
 
 const router = { id: 'r1' } as RouterConfig;
 const chatModel = { id: 'oa/mini', provider: 'openai', capabilities: {}, cost: { inputPerMillion: 1, outputPerMillion: 2 } } as unknown as ModelConfig;
@@ -27,11 +27,11 @@ const run = (policies: CallPolicy[] | undefined, over: Partial<CallPolicyDeps> =
   decideCallConfig(short, cfg(policies), 'router', { router, deps: deps(over) });
 
 describe('call-config policies', () => {
-  it('without policies behaves exactly as the mechanical tier', async () => {
+  it('without policies (none on by default) the decision falls back to the mechanical tier', async () => {
     const d = await run(undefined);
     expect(d.tier).toBe('low');
     expect(d.desired).toEqual(tiers.low);
-    expect(d.fallback).toBeUndefined();
+    expect(d.fallback).toBe(true);
   });
 
   it('the llm policy lifts a short but hard request when it is listed first', async () => {
@@ -130,5 +130,199 @@ describe('call-config policies', () => {
 
   it('pointsForTier favours the tier and its neighbour', () => {
     expect(pointsForTier('medium')).toEqual({ low: 0.4, medium: 1, high: 0.4 });
+  });
+});
+
+describe('call-config policies, values mode (ROUT-841 v3)', () => {
+  const vtiers = { low: { effort: 'low' as const, maxOutputTokens: 512 }, medium: { effort: 'medium' as const }, high: { effort: 'high' as const, maxOutputTokens: 4000 } };
+  const vcfg = (policies: CallPolicy[], t: CallConfig['tiers'] = vtiers): CallConfig => ({ enabled: true, tiers: t, policies });
+  const vrun = (policies: CallPolicy[], over: Partial<CallPolicyDeps> = {}, t?: CallConfig['tiers']) =>
+    decideCallConfig(short, vcfg(policies, t), 'router', { router, deps: deps(over) });
+  const llmV = (extra: object = {}) => llm({ mode: 'values', ...extra });
+  const decV = (extra: object = {}) => dec({ mode: 'values', ...extra });
+
+  it('tier mode is unchanged: no values combined', async () => {
+    const d = await vrun([tok, llm()], { chat: chatSays('{"tier":"high","effort":"high"}') });
+    expect(d.valuesCombined).toBeUndefined();
+    expect(d.desired).toEqual(vtiers.low);
+  });
+
+  it('(a) tokens w2 low + llm values w1 high/4000: effort medium, cap 1675 (hand computed)', async () => {
+    const d = await vrun([tok, llmV()], { chat: chatSays('{"tier":"high","effort":"high","maxOutputTokens":4000}') });
+    expect(d.tier).toBe('low');
+    expect(d.valuesCombined).toBe(true);
+    // effort round((2*1+1*3)/3)=2 medium; cap round((2*512+4000)/3)=1675
+    expect(d.desired).toEqual({ effort: 'medium', maxOutputTokens: 1675 });
+    expect(d.policies![1]).toMatchObject({ mode: 'values', proposed: { effort: 'high', maxOutputTokens: 4000 } });
+  });
+
+  it('(b) inverted order gives different values', async () => {
+    const d = await vrun([llmV(), tok], { chat: chatSays('{"tier":"high","effort":"high","maxOutputTokens":4000}') });
+    // effort round((2*3+1)/3)=round(2.33)=2; cap round((8000+512)/3)=2837
+    expect(d.desired).toEqual({ effort: 'medium', maxOutputTokens: 2837 });
+    expect(d.tier).toBe('high');
+  });
+
+  it('(c) caps out of range are clamped and flagged', async () => {
+    const big = await vrun([llmV()], { chat: chatSays('{"tier":"high","maxOutputTokens":5000000}') });
+    expect(big.desired.maxOutputTokens).toBe(4000);
+    expect(big.policies![0]!.adjusted).toEqual({ maxOutputTokens: 'clamped' });
+    const small = await vrun([llmV()], { chat: chatSays('{"tier":"low","maxOutputTokens":3}') });
+    expect(small.desired.maxOutputTokens).toBe(512);
+  });
+
+  it('(d) unusable values are rejected per setting and the column of the chosen tier is used', async () => {
+    for (const bad of ['"abc"', '12.5', '-1']) {
+      const d = await vrun([llmV()], { chat: chatSays(`{"tier":"high","effort":"extreme","maxOutputTokens":${bad}}`) });
+      expect(d.policies![0]!.adjusted).toEqual({ effort: 'rejected', maxOutputTokens: 'rejected' });
+      expect(d.desired).toEqual({ effort: 'high', maxOutputTokens: 4000 });
+    }
+  });
+
+  it('(e) invalid JSON or no tier fails the policy, excluded from tier and values', async () => {
+    for (const bad of ['not json {', '{"effort":"high"}']) {
+      const d = await vrun([tok, llmV()], { chat: chatSays(bad) });
+      expect(d.policies![1]!.status).toBe('failed');
+      expect(d.valuesCombined).toBeUndefined();
+      expect(d.desired).toEqual(vtiers.low);
+    }
+  });
+
+  it('(f1) an incoherent final result (low tier, effort high) applies with a warning', async () => {
+    const d = await vrun([llmV()], { chat: chatSays('{"tier":"low","effort":"high"}') });
+    expect(d.tier).toBe('low');
+    expect(d.desired.effort).toBe('high');
+    expect(d.warnings).toEqual(['low_tier_high_effort']);
+  });
+
+  it('(f2) a policy proposing low/high but combined to low/medium: no warning, proposal kept', async () => {
+    const d = await vrun([tok, llmV()], { chat: chatSays('{"tier":"low","effort":"high"}') });
+    expect(d.desired.effort).toBe('medium');
+    expect(d.warnings).toBeUndefined();
+    expect(d.policies![1]!.proposed).toEqual({ effort: 'high' });
+  });
+
+  it('(g) a setting the operator does not manage is ignored', async () => {
+    const d = await vrun([llmV()], { chat: chatSays('{"tier":"high","verbosity":"high"}') });
+    expect(d.policies![0]!.adjusted).toEqual({ verbosity: 'not_managed' });
+    expect(d.desired.verbosity).toBeUndefined();
+  });
+
+  it('(h) a timed out values policy is left out', async () => {
+    const d = await vrun([llmV({ timeoutMs: 500 }), tok], { chat: chatSays('{"tier":"high","effort":"high"}', 2000) });
+    expect(d.policies![0]!.status).toBe('timeout');
+    expect(d.valuesCombined).toBeUndefined();
+    expect(d.desired).toEqual(vtiers.low);
+  });
+
+  it('(i) all values policies failing: tier columns; none answering: mechanical fallback', async () => {
+    const boom = (async () => { throw new Error('down'); }) as never;
+    const d = await vrun([llmV()], { chat: boom });
+    expect(d.fallback).toBe(true);
+    expect(d.desired).toEqual(vtiers.low);
+  });
+
+  it('(k) decision in values mode: choices and a length score mapped linearly to the cap', async () => {
+    const t = { low: { effort: 'low' as const, maxOutputTokens: 512 }, high: { effort: 'high' as const, maxOutputTokens: 8192 } };
+    const seen: Record<string, unknown>[] = [];
+    const decideWith = (score: number) => (async (_m: unknown, _s: unknown, q: Record<string, unknown>) => {
+      seen.push(q);
+      return { ok: true, result: { model: 'd', inputTokens: 1, outputTokens: 1, latencyMs: 1, answers: {
+        complexity: { type: 'choice', choice: 'high', confidence: 1, probabilities: {} },
+        effort: { type: 'choice', choice: 'medium', confidence: 1, probabilities: {} },
+        length: { type: 'score', score, confidence: 1, probabilities: {} },
+      } } };
+    }) as never;
+    const d = await vrun([decV()], { decide: decideWith(3.2) }, t);
+    expect(Object.keys(seen[0]!)).toEqual(['complexity', 'effort', 'length']); // verbosity not managed: not asked
+    expect(d.desired).toEqual({ effort: 'medium', maxOutputTokens: 4736 });
+    expect(capFromScore(1, [512, 8192])).toBe(512);
+    expect(capFromScore(2, [512, 8192])).toBe(2432);
+    expect(capFromScore(3, [512, 8192])).toBe(4352);
+    expect(capFromScore(4, [512, 8192])).toBe(6272);
+    expect(capFromScore(5, [512, 8192])).toBe(8192);
+    expect(capFromScore(0, [512, 8192])).toBe(512);
+    expect(capFromScore(7, [512, 8192])).toBe(8192);
+    expect(capFromScore(3, [900, 900])).toBe(900);
+  });
+
+  it('(m) a proposed level above the columns is clamped into them', async () => {
+    const t = { low: { effort: 'low' as const, verbosity: 'low' as const }, medium: { effort: 'medium' as const, verbosity: 'medium' as const } };
+    const d = await vrun([llmV()], { chat: chatSays('{"tier":"medium","effort":"high","verbosity":"high"}') }, t);
+    expect(d.desired).toEqual({ effort: 'medium', verbosity: 'medium' });
+    expect(d.policies![0]!.adjusted).toEqual({ effort: 'clamped', verbosity: 'clamped' });
+  });
+
+  it('(l) never throws, also on a model that returns garbage objects', async () => {
+    const weird = (async () => ({ choices: [{ message: { content: '{"tier":"high","maxOutputTokens":{"x":1}}' } }] })) as never;
+    const d = await vrun([llmV(), tok], { chat: weird });
+    expect(d.policies![0]!.adjusted).toEqual({ maxOutputTokens: 'rejected' });
+  });
+});
+
+describe('call-config policies, fallback models (ROUT-865)', () => {
+  const miniB = { ...chatModel, id: 'oa/mini-b' } as unknown as ModelConfig;
+  const d2 = (over: Partial<CallPolicyDeps> = {}) => ({ models: async () => [chatModel, miniB, decModel], ...over });
+  const go = (policy: CallPolicy, over: Partial<CallPolicyDeps> = {}) => decideCallConfig(short, cfg([policy, tok]), 'router', { router, deps: deps(d2(over)) });
+  const byModel = (map: Record<string, () => Promise<unknown>>): CallPolicyDeps['chat'] => ((_r: unknown, m: ModelConfig) => (map[m.id] ?? map['*']!)()) as never;
+  const ok = async () => ({ choices: [{ message: { content: '{"tier":"high"}' } }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
+
+  it('main model ok: the reserve is never called', async () => {
+    const chat = vi.fn(byModel({ '*': ok }));
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat });
+    expect(chat).toHaveBeenCalledTimes(1);
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini' });
+    expect(d.policies![0]!.attempts).toHaveLength(1);
+  });
+
+  it('main model error: the first reserve answers, attempts say why', async () => {
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat: byModel({ 'oa/mini': async () => { throw new Error('boom'); }, '*': ok }) });
+    expect(d.tier).toBe('high');
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+    expect(d.policies![0]!.attempts!.map(a => [a.model, a.status])).toEqual([['oa/mini', 'failed'], ['oa/mini-b', 'ok']]);
+  });
+
+  it('main model missing: goes to the reserve', async () => {
+    const d = await go({ type: 'llm', enabled: true, config: { model: 'gone', fallbackModelIds: ['oa/mini-b'] } }, { chat: byModel({ '*': ok }) });
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+  });
+
+  it('a slow main model is aborted and the reserve answers inside the policy timeout', async () => {
+    let seen: AbortSignal | undefined;
+    const slow = (async (_r: unknown, _m: unknown, ctx: { signal?: AbortSignal }) => { seen = ctx.signal; return new Promise(() => undefined); }) as never;
+    const chat = ((r: unknown, m: ModelConfig, c: unknown) => (m.id === 'oa/mini' ? (slow as (...a: unknown[]) => unknown)(r, m, c) : ok())) as never;
+    const t0 = Date.now();
+    const d = await go(llm({ timeoutMs: 1000, fallbackModelIds: ['oa/mini-b'] }), { chat });
+    expect(Date.now() - t0).toBeLessThan(1000);
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+    expect(d.policies![0]!.attempts![0]).toMatchObject({ model: 'oa/mini', status: 'timeout' });
+    expect(seen?.aborted).toBe(true);
+  });
+
+  it('all models slow: timeout, abstention, decision within timeoutMs', async () => {
+    const never = (() => new Promise(() => undefined)) as never;
+    const t0 = Date.now();
+    const d = await go(llm({ timeoutMs: 1000, fallbackModelIds: ['oa/mini-b'] }), { chat: never });
+    expect(Date.now() - t0).toBeLessThan(1400);
+    expect(d.policies![0]!.status).toBe('timeout');
+    expect(d.tier).toBe('low');
+  });
+
+  it('a model that fails the privacy requirements is skipped, the reserve is used', async () => {
+    const chat = vi.fn(byModel({ '*': ok }));
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), {
+      chat,
+      requirements: async () => ({ zeroRetention: true }),
+      models: async () => [chatModel, { ...miniB, effectivePrivacy: { retention: { value: 'zero', source: 'declared', verifiedAt: new Date().toISOString() } } } as never],
+    });
+    expect(d.policies![0]!.attempts![0]).toMatchObject({ model: 'oa/mini', status: 'skipped' });
+    expect(chat).toHaveBeenCalledTimes(1);
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+  });
+
+  it('a decision model as reserve of an llm policy is refused with the type reason', async () => {
+    const d = await go(llm({ fallbackModelIds: ['ts/dec'] }), { chat: byModel({ '*': async () => { throw new Error('down'); } }) });
+    expect(d.policies![0]!.status).toBe('failed');
+    expect(d.policies![0]!.attempts![1]!.reason).toMatch(/decision model/);
   });
 });

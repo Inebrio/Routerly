@@ -31,6 +31,8 @@ vi.mock('../api', () => ({
 
 // ponytail: mock SearchableSelect as a plain <select>; aria-label mirrors placeholder so
 // getByLabelText keeps working now that SearchableSelect has no id/htmlFor association.
+vi.mock('../components/SsoSettings', () => ({ SsoSettings: () => null }));
+
 vi.mock('../components/SearchableSelect', () => ({
   SearchableSelect: ({
     options,
@@ -1153,6 +1155,18 @@ describe('SettingsCatalogTab', () => {
     expect(screen.getByText('beta')).toBeTruthy();
   });
 
+  it('ROUT-870 says how many models of each repository are verified, and that none is proposed when none is', async () => {
+    const custom = 'https://x.example/';
+    mockGetSettings.mockResolvedValue({ ...baseSettings, providerRepos: [defaultRepo, { url: custom, enabled: true }] } as never);
+    mockGetCatalogStatus.mockResolvedValue([
+      { url: defaultRepo.url, enabled: true, resolvedFile: 'p.json', updatedAt: null, lastChecked: null, error: null, totalModels: 240, verifiedModels: 46, verifiedAt: '2026-11-24' },
+      { url: custom, enabled: true, resolvedFile: 'p.json', updatedAt: null, lastChecked: null, error: null, totalModels: 12, verifiedModels: 0, verifiedAt: null },
+    ] as never);
+    renderCatalog();
+    expect((await screen.findByText(/46 of 240 models verified\. Last verified:/)).textContent).toContain('2026');
+    expect(screen.getByText('0 of 12 models verified: no model is proposed.')).toBeTruthy();
+  });
+
   it('ROUT-633 the remove button has an accessible name', async () => {
     renderCatalog();
     await screen.findByText(/Routerly-Providers/);
@@ -1641,14 +1655,40 @@ describe('SettingsAboutTab', () => {
     expect(screen.getAllByText('v0.3.0').length).toBe(2);
   });
 
-  it('shows the error and not "Up to date" when the check failed', async () => {
+  it.each([
+    ['network', 'Cannot reach GitHub. Check the connection and try again.'],
+    ['rate_limited', 'GitHub request limit reached. Try again in a few minutes.'],
+    ['channel_not_found', 'No release is published for channel "stable" yet.'],
+  ])('shows a translated message for %s and a Retry button, never the raw text', async (errorCode, text) => {
     mockGetSystemInfo.mockResolvedValue({
       ...baseSystemInfo,
-      updateInfo: { available: false, currentVersion: '0.3.0', latestVersion: '', checkedAt: 'x', status: 'error', error: 'GitHub API returned 403' },
+      updateInfo: { available: false, currentVersion: '0.3.0', latestVersion: '', channel: 'stable', checkedAt: 'x', status: 'error', errorCode, error: 'GitHub API returned 403' },
     } as never);
     renderAbout();
-    await waitFor(() => expect(screen.queryByText('Update check failed: GitHub API returned 403')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText(text)).not.toBeNull());
+    expect(screen.queryByText(/GitHub API returned/)).toBeNull();
     expect(screen.queryByText('Up to date')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(mockCheckForUpdates).toHaveBeenCalled());
+  });
+
+  it('channel without release (custom): neutral note, no error, channel picker prompts for a valid one', async () => {
+    mockGetSystemInfo.mockResolvedValue({
+      ...baseSystemInfo, channel: 'custom', rawChannel: 'custom',
+      updateInfo: { available: false, currentVersion: '0.6.1', latestVersion: '', channel: 'custom', checkedAt: 'x', status: 'no_channel' },
+    } as never);
+    renderAbout();
+    await waitFor(() => expect(screen.queryByText(/does not follow a release channel: there are no updates to check/)).not.toBeNull());
+    expect(screen.queryByText('Up to date')).toBeNull();
+    expect(screen.queryByText(/Retry/)).toBeNull();
+    expect(screen.queryByPlaceholderText('v0.2.0')).toBeNull();
+    expect(screen.queryByLabelText('Choose a channel')).not.toBeNull();
+  });
+
+  it('explains an empty version list when GitHub could not be queried', async () => {
+    mockGetAvailableReleases.mockResolvedValue({ channels: ['latest', 'current', 'next', 'stable', 'develop'], versions: [], channelVersions: {}, errorCode: 'rate_limited' } as never);
+    renderAbout();
+    await waitFor(() => expect(screen.queryByText(/Version list unavailable: GitHub request limit reached/)).not.toBeNull());
   });
 
   it('does NOT show "Last checked" when checkedAt is falsy', async () => {
@@ -2462,9 +2502,9 @@ describe('SettingsPage', () => {
     expect(screen.getByTestId('general-outlet')).toBeTruthy();
   });
 
-  it('tab links are NavLinks (rendered as anchor tags)', () => {
+  it('tabs are SectionTabs links with role tab', () => {
     renderPage();
-    const links = screen.getAllByRole('link');
+    const links = screen.getAllByRole('tab');
     const tabLabels = links.map(l => l.textContent);
     expect(tabLabels).toContain('General');
     expect(tabLabels).toContain('About');

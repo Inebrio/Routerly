@@ -286,8 +286,8 @@ describe('AuditPage — pagination', () => {
     });
     renderPage();
     await screen.findByText('success');
-    // pagination bar IS rendered (it always renders when entries exist)
-    expect(screen.queryByText('← Previous')).not.toBeNull();
+    // the shared Pagination renders nothing when everything fits on one page
+    expect(screen.queryByText('Previous')).toBeNull();
   });
 
   it('Previous button is disabled on page 1', async () => {
@@ -296,22 +296,19 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 2 }),
     });
     renderPage();
-    await screen.findByText('← Previous');
-    const prev = screen.getByText('← Previous').closest('button') as HTMLButtonElement;
+    await screen.findByText('Previous');
+    const prev = screen.getByText('Previous').closest('button') as HTMLButtonElement;
     expect(prev.disabled).toBe(true);
   });
 
   it('Next button is disabled on last page', async () => {
-    // component disables Next when local page state >= pagination.totalPages from server.
-    // local page starts at 1, so set totalPages: 1 so 1 >= 1 is true.
     mockGetAuditLog.mockResolvedValue({
       entries: [makeEntry()],
-      pagination: makePagination({ page: 1, totalPages: 1 }),
+      pagination: makePagination({ page: 1, totalPages: 2 }),
     });
     renderPage();
-    await screen.findByText('Next →');
-    const next = screen.getByText('Next →').closest('button') as HTMLButtonElement;
-    expect(next.disabled).toBe(true);
+    await userEvent.click(await screen.findByText('Next'));
+    await waitFor(() => expect((screen.getByText('Next').closest('button') as HTMLButtonElement).disabled).toBe(true));
   });
 
   it('clicking Next loads page 2', async () => {
@@ -320,8 +317,8 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 2 }),
     });
     renderPage();
-    await screen.findByText('Next →');
-    await userEvent.click(screen.getByText('Next →'));
+    await screen.findByText('Next');
+    await userEvent.click(screen.getByText('Next'));
     await waitFor(() =>
       expect(mockGetAuditLog).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }))
     );
@@ -334,13 +331,13 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 3 }),
     });
     renderPage();
-    await screen.findByText('Next →');
-    await userEvent.click(screen.getByText('Next →'));
+    await screen.findByText('Next');
+    await userEvent.click(screen.getByText('Next'));
     await waitFor(() =>
       expect(mockGetAuditLog).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }))
     );
     // Now click previous
-    await userEvent.click(screen.getByText('← Previous'));
+    await userEvent.click(screen.getByText('Previous'));
     await waitFor(() =>
       expect(mockGetAuditLog).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }))
     );
@@ -362,8 +359,8 @@ describe('AuditPage — pagination', () => {
       pagination: makePagination({ page: 1, totalPages: 3 }),
     });
     renderPage();
-    await screen.findByText('Next →');
-    await userEvent.click(screen.getByText('Next →'));
+    await screen.findByText('Next');
+    await userEvent.click(screen.getByText('Next'));
     await waitFor(() =>
       expect(mockGetAuditLog).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }))
     );

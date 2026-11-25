@@ -105,7 +105,7 @@ Manage them from any surface:
 
 When the provider catalog lists capabilities for a model they are imported on sync; a capability you change by hand is pinned as an override and survives later syncs.
 
-The catalog declares the same list (`tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`) with an official source for every value; `decision` is never in the catalog because Routerly derives it from the provider. A flag the catalog does not declare stays unknown. Definitions: `SCHEMA.md` in the Routerly-Providers repository. Catalog files for Routerly 0.6.0 and earlier carry `tools` under its old name `functionCalling`.
+The catalog declares the same list (`tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`) with an official source for every value; `decision` is never in the catalog because Routerly derives it from the provider. A flag the catalog does not declare stays unknown. Definitions: `SCHEMA.md` in the Routerly-Providers repository. Catalog files for Routerly 0.6.0 and earlier carry `tools` under its old name `functionCalling`. On download Routerly drops any capability flag it does not know or whose value is not a boolean (a warning is logged). The catalog field `stripParams` (a list of request parameters the model rejects, e.g. `temperature` on `gpt-5-mini`) is read and removed from OpenAI-provider requests before forwarding.
 
 ---
 

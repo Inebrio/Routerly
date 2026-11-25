@@ -124,7 +124,7 @@ const response: Processor<ProxyContext> = {
 }
 
 export const guardrailsModule: RouterlyModule = defineModule({
-  manifest: { id: 'guardrails', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0' } },
+  manifest: { id: 'guardrails', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1' } },
   register({ container }) {
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(request)

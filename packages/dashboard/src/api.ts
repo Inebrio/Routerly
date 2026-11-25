@@ -1,11 +1,12 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest } from '@routerly/shared';
+import type { UpdateErrorCode } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
 const BASE = '/api';
 
-export function authHeaders(): Record<string, string> {
+function authHeaders(): Record<string, string> {
   const token = localStorage.getItem('lr_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -38,7 +39,14 @@ function trySilentRefresh(): Promise<boolean> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+        // A single sign-on session that is over, or a suspended account: the login page says which (ROUT-626).
+        const code = ((await res.json().catch(() => null)) as { error?: string } | null)?.error;
+        if (code === 'sso_reauth_required' || code === 'account_suspended') {
+          try { sessionStorage.setItem('lr_sso_notice', code); } catch { /* storage unavailable */ }
+        }
+        return false;
+      }
       const data = await res.json() as { token: string; refreshToken?: string };
       localStorage.setItem('lr_token', data.token);
       if (data.refreshToken) localStorage.setItem('lr_refresh_token', data.refreshToken);
@@ -94,7 +102,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     try { sessionStorage.setItem('lr_login_notice', (detail as { message?: string } | null)?.message ?? 'Unsafe permissions on a secrets file'); } catch { /* storage unavailable */ }
   }
 
-  if (res.status === 401 && path !== '/auth/login') {
+  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/sso/exchange') {
     // Try refresh once, then retry the original request
     const refreshed = await trySilentRefresh();
     if (refreshed) {
@@ -173,6 +181,27 @@ export const login = (email: string, password: string) =>
   request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[] }; requiresTotp?: boolean; userId?: string }>(
     '/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }
   );
+
+// ── Single sign-on (ROUT-626) ─────────────────────────────────────────────
+export interface SsoMapping { group: string; roleId: string; routerIds: string[] }
+export interface SsoConfigView {
+  enabled: boolean; issuer: string; clientId: string; clientSecretSet: boolean; groupsClaim: string;
+  defaultRoleId?: string; mappings: SsoMapping[]; redirectUri: string;
+  /** Hours a session can be refreshed after the identity provider login (1-720, default 12). */
+  sessionMaxHours: number;
+  /** The redirect URI points at localhost but the admin is on another machine: set the public URL. */
+  publicUrlWarning?: boolean;
+}
+export type SsoConfigInput = Omit<SsoConfigView, 'clientSecretSet' | 'redirectUri' | 'publicUrlWarning'> & { clientSecret?: string };
+export const getSsoStatus = () => request<{ enabled: boolean }>('/auth/sso/config');
+export const ssoExchange = (ticket: string) =>
+  request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[] } }>(
+    '/auth/sso/exchange', { method: 'POST', body: JSON.stringify({ ticket }) }
+  );
+export const getSsoConfig = () => request<SsoConfigView>('/sso/config');
+export const saveSsoConfig = (c: SsoConfigInput) => request<SsoConfigView>('/sso/config', { method: 'PUT', body: JSON.stringify(c) });
+export const testSso = (issuer: string) =>
+  request<{ ok: true; issuer: string; authorizationEndpoint: string }>('/sso/test', { method: 'POST', body: JSON.stringify({ issuer }) });
 
 // ── 2FA ───────────────────────────────────────────────────────────────────
 export const verify2fa = (userId: string, token?: string, backupCode?: string) =>
@@ -293,8 +322,10 @@ export interface Model {
   source?: 'catalog';
   /** Catalog-added and not yet acted on by an operator. */
   isNew?: boolean;
-  /** Set by sync when the catalog dropped or deprecated the model. */
-  unavailable?: 'removed' | 'deprecated';
+  /** Dropped or deprecated in the catalog (sync), or proven missing / of a kind no router can use (sync or a test: see `unavailableBy`). */
+  unavailable?: 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
+  /** Absent = the catalog sync set `unavailable`; 'test' = a model test proved it. */
+  unavailableBy?: 'test';
   /** Connection no longer exists: cannot route, can only be removed. */
   orphan?: true;
 }
@@ -313,6 +344,8 @@ export interface CatalogEntry {
   local?: boolean;
   embedding?: boolean;
   decision?: boolean;
+  /** Verification record of the catalog entry (ROUT-870). */
+  verified?: { at: string; how: string[] };
   isConfigured: boolean;
 }
 
@@ -326,7 +359,7 @@ export const getConnectionCatalog = (connectionId: string) =>
   request<ConnectionCatalogEntry[]>(`/connections/${encodeURIComponent(connectionId)}/catalog`);
 /** Imports catalog models (upstream ids) into a connection. Partial: what cannot be imported comes back in `skipped`. */
 export const importCatalogModels = (connectionId: string, models: string[], enabled = true) =>
-  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] }>(
+  request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'not_verified' | 'already_present' | 'id_taken' }[] }>(
     `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled }) });
 
 export type ProviderCatalog = Record<string, {
@@ -340,6 +373,7 @@ export type ProviderCatalog = Record<string, {
     contextWindow?: number;
     notes?: string;
     deprecated?: boolean;
+    verified?: { at: string; how: string[] };
     capabilities?: { embedding?: boolean; decision?: boolean };
   }>;
 }>;
@@ -355,6 +389,10 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Non-deprecated models of the repository, how many are verified and when the latest was (set by the service). */
+  totalModels?: number;
+  verifiedModels?: number;
+  verifiedAt?: string | null;
 }
 export const getCatalogStatus = () => request<RepoStatus[]>('/catalog/status');
 export const createModel = (data: {
@@ -389,13 +427,25 @@ export const updateModel = (id: string, data: {
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
-export const deleteModel = (id: string) => request<void>(`/models/${encodeURIComponent(id)}`, { method: 'DELETE' });
+/** Where the models are used (routers, profiles, experiments): shown before deleting them. */
+export const getModelUsages = (ids: string[]) =>
+  request<{ usages: ModelUsage[] }>('/models/usages', { method: 'POST', body: JSON.stringify({ ids }) }).then(r => r.usages);
+/** All or nothing. `cascade` first removes the models from every router, profile and experiment that uses them. */
+export const deleteModels = (ids: string[], cascade = false) =>
+  request<{ deleted: string[]; detached: ModelUsage[] }>('/models/delete', { method: 'POST', body: JSON.stringify({ ids, cascade }) });
 export const runModelConformance = (id: string): Promise<ConformanceResult> =>
   request<ConformanceResult>(`/models/${encodeURIComponent(id)}/conformance`, { method: 'POST' });
-export const testModel = (id: string): Promise<{ ok: boolean; latencyMs: number; error?: string }> =>
-  request<{ ok: boolean; latencyMs: number; error?: string }>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' })
-    // never reject: callers show a spinner until this resolves
-    .catch((e: unknown) => ({ ok: false, latencyMs: 0, error: e instanceof Error ? e.message : String(e) }));
+/** Never rejects: callers show a spinner until this resolves. A transport failure is reported as an upstream error. */
+const failedTest = (e: unknown): ModelTestResult => ({ ok: false, latencyMs: 0, code: 'upstream_error', detail: e instanceof Error ? e.message : String(e), error: e instanceof Error ? e.message : String(e) });
+export const testModel = (id: string): Promise<ModelTestResult> =>
+  request<ModelTestResult>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' }).catch(failedTest);
+/** What a bulk test returns: one result per id, the ids a test disabled (404 naming the model, or a kind no router can use), and connections whose every model answered 404 (wrong endpoint: nothing was disabled). */
+export interface TestModelsOutcome { results: (ModelTestResult & { id: string })[]; marked: string[]; endpointSuspect: string[] }
+/** Tests several models (max 200), one result per id. */
+export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
+  request<TestModelsOutcome>('/models/test', { method: 'POST', body: JSON.stringify({ ids }) })
+    .then(r => ({ results: r.results, marked: r.marked ?? [], endpointSuspect: r.endpointSuspect ?? [] }))
+    .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
   type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference';
@@ -555,6 +605,10 @@ export interface User {
   id: string; email: string; roleId: string; routerIds: string[];
   permissions?: string[];
   totpEnabled?: boolean;
+  /** `oidc` = created and kept in sync by single sign-on (role, routers and email follow the identity provider). */
+  source?: 'local' | 'oidc';
+  /** SSO login refused (no mapped group): every session answers 401 until the next successful SSO login. */
+  suspendedAt?: string;
 }
 
 export const getUsers = () => request<User[]>('/users');
@@ -581,6 +635,7 @@ export const ALL_PERMISSIONS = [
   'profiles:read', 'profiles:manage',
   'optimizers:read', 'optimizers:manage',
   'experiments:read', 'experiments:manage',
+  'spend-groups:read', 'spend-groups:manage',
   'mcpgw:read', 'mcpgw:manage', 'mcpgw:use',
   'trace:capture', 'trace:read',
 ] as const;
@@ -627,7 +682,7 @@ export interface TraceEntry {
 
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
-  inputTokens: number; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
+  inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
   callType?: CallType;
   requestType?: RequestType;
   errorMessage?: string;
@@ -657,6 +712,8 @@ export interface UsageStats {
     totalCost: number | null;
     /** Successful calls with no known price, left out of totalCost. */
     unpricedCalls?: number;
+    /** Calls whose provider reported no token counts (ROUT-663). */
+    unknownTokenCalls?: number;
     totalCalls: number; successCalls: number; errorCalls: number;
     routingCalls: number; completionCalls: number; routingCost: number | null; completionCost: number | null;
     guardrailCalls?: number; guardrailCost?: number | null; blockedCalls?: number;
@@ -747,7 +804,7 @@ export interface TimelineResponse {
   /** Requests still being served, newest first; empty past page 1 and under outcome/kind filters. */
   inFlight: InFlightRequest[];
   groups: TimelineGroup[];
-  totals: { groups: number; /** Model requests only: MCP and proxy activity is not a request (ROUT-588). */ requests?: number; events: number; cost: number | null; unpricedCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  totals: { groups: number; /** Model requests only: MCP and proxy activity is not a request (ROUT-588). */ requests?: number; events: number; cost: number | null; unpricedCalls?: number; /** Successful calls without a provider token count (ROUT-663). */ unknownTokenCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -767,8 +824,12 @@ export const getTimeline = (f: TimelineFilters = {}) => {
 export const getUsageRecord = (id: string) =>
   request<UsageRecord>(`/usage/${id}`);
 
+/** One client request (all its calls) by trace id; its events say which call was the final one (ROUT-563). */
+export const getTimelineGroup = (traceId: string) =>
+  request<TimelineGroup>(`/timeline/${traceId}`);
+
 export const getTrace = (id: string) =>
-  request<{ trace: TraceEntry[] }>(`/traces/${id}`);
+  request<{ trace: TraceEntry[]; open?: boolean }>(`/traces/${id}`);
 
 /** Deletes captured prompt/response text from stored traces (needs trace:capture). */
 export const deleteTraceContent = (filter: { routerId?: string; traceId?: string } = {}) => {
@@ -932,7 +993,8 @@ export interface UpdateInfo {
   channel: string;
   releaseUrl?: string;
   checkedAt: string;
-  status: 'ok' | 'disabled' | 'error';
+  status: 'ok' | 'disabled' | 'error' | 'no_channel';
+  errorCode?: UpdateErrorCode;
   error?: string;
 }
 
@@ -975,6 +1037,8 @@ export interface AvailableReleases {
   versions: string[];
   /** Version each named channel currently points to; unresolved channels are omitted. */
   channelVersions?: Record<string, string>;
+  /** Set when GitHub could not be queried: why the version list is empty. */
+  errorCode?: UpdateErrorCode;
 }
 export const getAvailableReleases = () => request<AvailableReleases>('/system/releases');
 
@@ -1137,9 +1201,6 @@ export const createPlaygroundPreset = (routerId: string, data: { name: string; s
 export const deletePlaygroundPreset = (routerId: string, presetId: string) =>
   request<void>(`/routers/${routerId}/playground-presets/${presetId}`, { method: 'DELETE' });
 
-/** Playground chat of a router: the service adds the router's token, the browser never sees it (ROUT-589). */
-export const playgroundChatUrl = (routerId: string) => `${BASE}/routers/${encodeURIComponent(routerId)}/playground/chat/completions`;
-
 // ── Audit ─────────────────────────────────────────────────────────────────────
 
 export interface AuditEntry {
@@ -1221,10 +1282,11 @@ export interface Connection {
   quota?: ConnectionQuota;
 }
 
+/** Real-quota windows of a connection, each resolved along the source chain (ROUT-570). */
+export const getConnectionQuota = (id: string) =>
+  request<{ windows: QuotaWindowStatus[] }>(`/connections/${encodeURIComponent(id)}/quota`);
 export const getConnections = () => request<Connection[]>('/connections');
-/** Models the connection's upstream offers (GET <endpoint>/models); `configured` = already registered on this connection. */
-export const getConnectionModels = (id: string) =>
-  request<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: 'upstream' }>(`/connections/${encodeURIComponent(id)}/models`);
+/** Models the provider says it serves (cached 10 min; `refresh` reads again). `kind`: what the model is for; `inCatalog`: the catalog can price it; `instanceId`: the model already added. */
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
@@ -1362,6 +1424,17 @@ export interface CreateExperimentBody {
 }
 
 export type UpdateExperimentBody = Partial<CreateExperimentBody>;
+
+// ── Spend groups (ROUT-625) ──
+export type SpendGroup = SpendGroupConfig & { usage: SpendGroupUsage[] };
+export interface SpendGroupBody { name?: string; description?: string; parentId?: string | null; routerIds?: string[]; limits?: Limit[] }
+export const getSpendGroups = () => request<SpendGroup[]>('/spend-groups');
+export const createSpendGroup = (data: SpendGroupBody) =>
+  request<SpendGroupConfig>('/spend-groups', { method: 'POST', body: JSON.stringify(data) });
+export const updateSpendGroup = (id: string, data: SpendGroupBody) =>
+  request<SpendGroupConfig>(`/spend-groups/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+export const deleteSpendGroup = (id: string) =>
+  request<void>(`/spend-groups/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export const getExperiments = () => request<MaskedExperiment[]>('/experiments');
 export const getExperiment = (id: string) => request<MaskedExperiment>(`/experiments/${encodeURIComponent(id)}`);

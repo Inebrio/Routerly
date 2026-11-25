@@ -443,58 +443,24 @@ describe('GET /api/connections', () => {
   })
 })
 
-describe('GET /api/connections/:id/models', () => {
-  const conn = { id: 'c1', providerId: 'custom', providerName: 'omniroute', label: 'omni', endpoint: 'http://up.test/v1/', credentials: { apiKey: 'sk-secret' }, enabled: true }
-  function setup(perm = 'connections:read', connections: any[] = [conn]) {
-    const headers = auth(perm)
+// ROUT-862 (Carlo, 24/11): nothing arrives from the provider's /models. The two routes are gone.
+describe('provider model list is gone', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('GET /api/connections/:id/models and POST .../models/test answer 404 and call no upstream', async () => {
+    const f = vi.fn(); vi.stubGlobal('fetch', f)
+    const app = await buildApp()
     mockReadConfig.mockImplementation(async (type: string) => {
       if (type === 'users') return [testUser]
-      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: [perm] }]
-      if (type === 'connections') return connections
-      if (type === 'instances') return [{ id: 'omniroute/auto', connectionId: 'c1', upstreamModelId: 'auto' }, { id: 'x/y', connectionId: 'other', upstreamModelId: 'auto/best-coding' }]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:read', 'model:read', 'connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'openai', label: 'openai', endpoint: 'http://up.test/v1', credentials: { apiKey: 'sk-secret' }, enabled: true }]
       return []
     })
-    return headers
-  }
-  async function get(headers: any, id = 'c1') {
-    const app = await buildApp()
-    const res = await app.inject({ method: 'GET', url: `/api/connections/${id}/models`, headers })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const headers = { authorization: 'Bearer valid-jwt-token' }
+    expect((await app.inject({ method: 'GET', url: '/api/connections/c1/models', headers })).statusCode).toBe(404)
+    expect((await app.inject({ method: 'POST', url: '/api/connections/c1/models/test', headers, payload: { upstreamIds: ['x'] } })).statusCode).toBe(404)
     await app.close()
-    return res
-  }
-  afterEach(() => vi.unstubAllGlobals())
-
-  it('lists upstream models with the key as Bearer, flags registered ones, never returns the key', async () => {
-    const f = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'auto', owned_by: 'omniroute' }, { id: 'auto/best-coding' }, { nope: 1 }] }), { status: 200 }))
-    vi.stubGlobal('fetch', f)
-    const res = await get(setup())
-    expect(res.statusCode).toBe(200)
-    expect(JSON.parse(res.body)).toEqual({ source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', configured: true }, { id: 'auto/best-coding', configured: false }] })
-    expect(f).toHaveBeenCalledWith('http://up.test/v1/models', expect.objectContaining({ headers: { Authorization: 'Bearer sk-secret' } }))
-    expect(res.body).not.toContain('sk-secret')
-  })
-
-  it('maps upstream failures to 502 with a stable code', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 401 })))
-    let res = await get(setup())
-    expect(res.statusCode).toBe(502)
-    expect(JSON.parse(res.body).error).toBe('upstream_unauthorized')
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>', { status: 200 })))
-    res = await get(setup())
-    expect(JSON.parse(res.body).error).toBe('upstream_invalid_response')
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('ECONNREFUSED') }))
-    res = await get(setup())
-    expect(res.statusCode).toBe(502)
-    expect(JSON.parse(res.body).error).toBe('upstream_unreachable')
-    expect(res.body).not.toContain('sk-secret')
-  })
-
-  it('404 for an unknown connection, 422 without endpoint, 403 without connections:read', async () => {
-    expect((await get(setup(), 'nope')).statusCode).toBe(404)
-    const res = await get(setup('connections:read', [{ ...conn, endpoint: undefined }]))
-    expect(res.statusCode).toBe(422)
-    expect(JSON.parse(res.body).error).toBe('connection_has_no_endpoint')
-    expect((await get(setup('model:read'))).statusCode).toBe(403)
+    expect(f.mock.calls.filter(([u]) => /\/models$/.test(String(u)))).toEqual([])
   })
 })
 
@@ -1085,7 +1051,7 @@ describe('catalog sync on connections (ROUT-437)', () => {
       expect(mockSync).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ connectionId: 'test-uuid-1234', actor: expect.objectContaining({ id: 'test-user-id', email: 'test@example.com' }) }))
     })
 
-    it.each(['ollama', 'custom', 'azure-openai'])('defaults catalogSync to off for %s and does not sync', async (providerId) => {
+    it.each(['ollama', 'custom', 'azure-openai', 'omniroute'])('defaults catalogSync to off for %s and does not sync', async (providerId) => {
       seed(['connections:manage'])
       const res = await create(providerId)
       expect(res.statusCode).toBe(201)
@@ -1153,6 +1119,19 @@ describe('catalog sync on connections (ROUT-437)', () => {
       seed(['connections:manage'], { connections: [conn({ quota: stored })] })
       await patch({ quota: null })
       expect(writtenConnection()).not.toHaveProperty('quota')
+    })
+
+    it('GET quota lists the windows of the connection with their origin; 404 for an unknown one, 403 without read', async () => {
+      const app = await buildApp()
+      const quota = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: new Date().toISOString() }] }
+      seed(['connections:read'], { connections: [conn({ quota })] })
+      const ok = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+      expect(ok.statusCode).toBe(200)
+      expect(ok.json().windows).toEqual([expect.objectContaining({ window: 'unified-7d', kind: 'weekly', unit: 'percent', limit: 100, used: 40, remaining: 60, origin: 'declared', stale: false })])
+      expect((await app.inject({ method: 'GET', url: '/api/connections/nope/quota', headers })).statusCode).toBe(404)
+      seed([], { connections: [conn()] })
+      expect((await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })).statusCode).toBe(403)
+      await app.close()
     })
 
     it('PATCH quota needs connections:manage', async () => {
@@ -1281,10 +1260,11 @@ describe('catalog sync on connections (ROUT-437)', () => {
 describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/connections/:id/models/import (ROUT-768)', () => {
   const conn = { id: 'c1', providerId: 'openai', label: 'openai', credentials: {}, enabled: true }
   const custom = { id: 'c9', providerId: 'custom', label: 'mine', credentials: {}, enabled: true }
+  const ver = { at: '2026-11-23', how: ['call', 'type', 'price'] }
   const cat = { openai: { endpoint: 'x', models: [
     { id: 'gpt-a', input: 1, output: 2, contextWindow: 1000 }, { id: 'gpt-b', input: 3, output: 4 }, { id: 'gpt-c', input: 5, output: 6 },
     { id: 'gpt-old', input: 1, output: 1, deprecated: true },
-  ] } }
+  ].map(m => ({ verified: ver, ...m })) } }
   const PERMS = ['model:write', 'model:read', 'connections:manage', 'connections:read']
   function setup(instances: unknown[], perms: string[] = PERMS) {
     mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
@@ -1334,6 +1314,16 @@ describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/co
     const created = written.find((i: any) => i.id === 'openai/gpt-a')
     expect(created).toMatchObject({ connectionId: 'c1', upstreamModelId: 'gpt-a', enabled: true, source: 'catalog', contextWindow: 1000 })
     expect(created.isNew).toBeUndefined()
+  })
+
+  it('a catalog model without a verification stamp is answered not_verified, never imported (ROUT-870)', async () => {
+    setup([])
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a', input: 1, output: 2, verified: ver }, { id: 'gpt-raw', input: 1, output: 2 }] } } as any)
+    const res = await post(URL, { models: ['gpt-raw', 'gpt-a'] })
+    expect(res.json()).toEqual({ added: ['openai/gpt-a'], skipped: [{ upstreamModelId: 'gpt-raw', reason: 'not_verified' }] })
+    // a provider whose catalog has only unverified models: the import still answers per model
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-raw', input: 1, output: 2 }] } } as any)
+    expect((await post(URL, { models: ['gpt-raw'] })).json()).toEqual({ added: [], skipped: [{ upstreamModelId: 'gpt-raw', reason: 'not_verified' }] })
   })
 
   it('enabled:false creates them disabled; importing again adds nothing (idempotent)', async () => {

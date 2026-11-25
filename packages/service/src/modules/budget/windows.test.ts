@@ -114,3 +114,24 @@ describe('ROUT-683: units, scope, provider source', () => {
     expect(snapshotLimits([lim], recs, new Date('2026-01-01T14:00:00Z'))[0]!.remaining).toBe(2)
   })
 })
+
+describe('getConnectionQuotaWindows', () => {
+  it('lists the windows of a connection: measured from model limits, header and declared over it', async () => {
+    const { vi } = await import('vitest')
+    vi.resetModules()
+    const lim: Limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'unified-5h' }
+    const week: Limit = { metric: 'cost', windowType: 'period', period: 'weekly', value: 20, providerWindow: 'unified-7d' }
+    vi.doMock('../config/loader.js', () => ({
+      readConfig: async (k: string) => k === 'connections' ? [{ id: 'c', quota: { declared: [{ window: 'unified-7d', unit: 'percent', used: 30, declaredAt: new Date().toISOString() }] } }]
+        : k === 'instances' ? [{ id: 'm', connectionId: 'c', limits: [lim, week] }, { id: 'x', connectionId: 'other', limits: [lim] }] : [],
+    }))
+    vi.doMock('../usage/usageStore.js', () => ({ readUsageRecords: async () => [rec(new Date(Date.now() - 3600_000).toISOString(), 2)] }))
+    const { getConnectionQuotaWindows } = await import('./budget.js')
+    const w = await getConnectionQuotaWindows('c')
+    expect(w).toHaveLength(2)
+    expect(w[0]).toMatchObject({ window: 'unified-5h', origin: 'measured', unit: 'requests', limit: 10, used: 1, remaining: 9, kind: 'session', stale: false })
+    expect(w[1]).toMatchObject({ window: 'unified-7d', origin: 'declared', limit: 100, used: 30 })
+    expect(await getConnectionQuotaWindows('missing')).toEqual([])
+    vi.doUnmock('../config/loader.js'); vi.doUnmock('../usage/usageStore.js')
+  })
+})

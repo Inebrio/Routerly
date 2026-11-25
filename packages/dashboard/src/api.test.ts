@@ -202,6 +202,21 @@ describe('Content-Type header', () => {
 
 // ── proactive refresh (token expiring soon) ───────────────────────────────────
 
+describe('SSO session ended (ROUT-626)', () => {
+  it.each(['sso_reauth_required', 'account_suspended'])('a 401 on a call whose refresh answers %s leaves the reason for the login page', async (code) => {
+    const sess: Record<string, string> = {};
+    vi.stubGlobal('sessionStorage', { getItem: (k: string) => sess[k] ?? null, setItem: (k: string, v: string) => { sess[k] = v; }, removeItem: (k: string) => { delete sess[k]; } });
+    storage['lr_token'] = 'old'; storage['lr_refresh_token'] = 'ref';
+    (fetch as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce(mockRes(401, { error: code }))   // the call
+      .mockResolvedValueOnce(mockRes(401, { error: code }));  // the refresh
+    const { getModels } = await api();
+    await expect(getModels()).rejects.toThrow('Unauthorized');
+    expect(sess['lr_sso_notice']).toBe(code);
+    expect(storage['lr_token']).toBeUndefined();
+  });
+});
+
 describe('proactive token refresh', () => {
   it('refreshes when token expires within 5 minutes', async () => {
     const soon = Date.now() + 2 * 60 * 1000; // 2 min from now
@@ -674,12 +689,21 @@ describe('updateModel', () => {
   });
 });
 
-describe('deleteModel', () => {
-  it('DELETE /models/:id', async () => {
-    const { deleteModel } = await api();
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 204, ok: true, text: vi.fn() } as unknown as Response);
-    await deleteModel('m1');
-    expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('DELETE');
+describe('deleteModels / getModelUsages', () => {
+  it('POST /models/delete with ids and cascade', async () => {
+    const { deleteModels } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { deleted: ['m1'], detached: [] }));
+    await deleteModels(['m1'], true);
+    const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(url).toContain('/models/delete');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ ids: ['m1'], cascade: true });
+  });
+
+  it('POST /models/usages returns the usages list', async () => {
+    const { getModelUsages } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { usages: [{ modelId: 'm1', type: 'router', id: 'r1', name: 'R' }] }));
+    expect(await getModelUsages(['m1'])).toEqual([{ modelId: 'm1', type: 'router', id: 'r1', name: 'R' }]);
   });
 });
 

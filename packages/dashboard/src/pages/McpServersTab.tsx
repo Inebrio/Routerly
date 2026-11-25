@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Plus, ShieldOff, Plug, Edit2, Eye, Power, PowerOff, Trash2 } from 'lucide-react';
 import { getMcpServers, updateMcpServer, deleteMcpServer, type McpServerView } from '../api';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { RowAction } from '../components/RowAction';
+import { EmptyState } from '../components/EmptyState';
+import { useRowLink } from '../hooks/useRowLink';
 import { fmtLimit } from '../components/LimitRowsEditor';
 
 export const MCP_SERVER_NEW = '/dashboard/mcp/servers/new';
@@ -16,7 +19,7 @@ const toolsOn = (s: McpServerView) => Object.values(s.tools).filter(c => c.enabl
 /** Tab "Connected servers" of the MCP Gateway section: the upstream servers Routerly reaches. Twin: the Profiles list. */
 export function McpServersTab() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const rowLink = useRowLink();
   const { can } = useAuth();
   const canRead = can('mcpgw:read');
   const canManage = can('mcpgw:manage');
@@ -56,14 +59,10 @@ export function McpServersTab() {
       {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
 
       {servers.length === 0 ? (
-        <div className="empty-state">
-          <Plug size={40} />
-          <p>{t('mcpServers.empty')}</p>
-          {canManage && <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link>}
-        </div>
+        <EmptyState icon={<Plug size={40} />} title={t('mcpServers.empty')} actions={canManage ? <Link to={NEW} className="btn btn-primary"><Plus size={15} /> {t('mcpServers.add')}</Link> : undefined} />
       ) : (
-        <div className="table-wrap" style={{ overflowX: 'auto' }}>
-          <table style={{ minWidth: 900 }}>
+        <div className="table-wrap">
+          <table>
             <thead>
               <tr>
                 <th>{t('mcpServers.columns.name')}</th>
@@ -77,7 +76,7 @@ export function McpServersTab() {
             </thead>
             <tbody>
               {servers.map(s => (
-                <tr key={s.id} style={{ cursor: 'pointer' }} onClick={() => navigate(pageOf(s))}>
+                <tr key={s.id} {...rowLink(pageOf(s))}>
                   <td style={{ maxWidth: 220, overflowWrap: 'anywhere' }}>
                     <div>{s.label}</div>
                     <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{s.id}</code>
@@ -90,20 +89,16 @@ export function McpServersTab() {
                     : <span className="badge-note">{t('mcpServers.notDiscovered')}</span>}</td>
                   <td>{s.securityProfileId ? <span className="badge badge-neutral">{s.securityProfileId}</span> : <span className="badge-note">{t('mcpServers.noProfile')}</span>}</td>
                   <td>{s.limits?.length ? s.limits.map(l => fmtLimit(t, l)).join(', ') : <span className="badge-note">{t('mcpServers.noLimit')}</span>}</td>
-                  <td style={{ textAlign: 'end' }} onClick={e => e.stopPropagation()}>
-                    <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' }}>
-                      {canManage ? (
-                        <>
-                          <Link to={pageOf(s)} className="btn btn-sm btn-secondary" aria-label={`${t('mcpServers.edit')} ${s.label}`}><Edit2 size={14} /> {t('mcpServers.edit')}</Link>
-                          <button type="button" className="btn btn-sm btn-secondary" onClick={() => void toggleEnabled(s)} aria-label={`${s.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} ${s.label}`}>
-                            {s.enabled ? <PowerOff size={14} /> : <Power size={14} />} {s.enabled ? t('mcpServers.disable') : t('mcpServers.enable')}
-                          </button>
-                          <button type="button" className="btn btn-sm btn-danger" onClick={() => setPendingDelete(s)} aria-label={`${t('mcpServers.delete')} ${s.label}`}><Trash2 size={14} /> {t('mcpServers.delete')}</button>
-                        </>
-                      ) : (
-                        <Link to={pageOf(s)} className="btn btn-sm btn-secondary" aria-label={`${t('mcpServers.view')} ${s.label}`}><Eye size={14} /> {t('mcpServers.view')}</Link>
-                      )}
-                    </div>
+                  <td className="cell-actions" onClick={e => e.stopPropagation()}>
+                    {canManage ? (
+                      <>
+                        <RowAction to={pageOf(s)} label={t('mcpServers.edit')} name={`${t('mcpServers.edit')} ${s.label}`} icon={<Edit2 size={14} />} />
+                        <RowAction onClick={() => void toggleEnabled(s)} label={s.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} name={`${s.enabled ? t('mcpServers.disable') : t('mcpServers.enable')} ${s.label}`} icon={s.enabled ? <PowerOff size={14} /> : <Power size={14} />} />
+                        <RowAction danger onClick={() => setPendingDelete(s)} label={t('mcpServers.delete')} name={`${t('mcpServers.delete')} ${s.label}`} icon={<Trash2 size={14} />} />
+                      </>
+                    ) : (
+                      <RowAction to={pageOf(s)} label={t('mcpServers.view')} name={`${t('mcpServers.view')} ${s.label}`} icon={<Eye size={14} />} />
+                    )}
                   </td>
                 </tr>
               ))}

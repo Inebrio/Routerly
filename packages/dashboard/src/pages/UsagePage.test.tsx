@@ -365,7 +365,7 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     expect(rankCell?.textContent).toContain('1');
   });
 
-  it('shows the first 10 models and expands to the rest on demand', async () => {
+  it('pages the model ranking, 10 rows per page, sorting over all rows and back to page 1 (ROUT-855)', async () => {
     const byModel = Object.fromEntries(
       Array.from({ length: 14 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
         calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0,
@@ -376,19 +376,47 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Rank')).toBeTruthy());
     expect(document.querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(screen.getByText(/Page 1 of 2/)).toBeTruthy();
+    expect(screen.getByText('14 models')).toBeTruthy();
 
-    await userEvent.click(screen.getByText('Show 4 more models'));
-    expect(document.querySelectorAll('tbody tr')).toHaveLength(14);
+    await userEvent.click(screen.getByText('Next'));
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
 
-    await userEvent.click(screen.getByText('Show fewer models'));
+    await userEvent.click(screen.getByText('Cost (USD)'));
+    expect(screen.getByText(/Page 1 of 2/)).toBeTruthy();
     expect(document.querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
-  it('leaves the ranking whole when it fits', async () => {
+  it('keeps the chosen ranking page across a data refresh, back to page 1 on a filter change (ROUT-855)', async () => {
+    const byModel = Object.fromEntries(
+      Array.from({ length: 13 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
+        calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0,
+        cost: 0.001 * (i + 1), errors: 0, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
+      }])
+    );
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/Page 1 of 2/)).toBeTruthy());
+    await userEvent.click(screen.getByText('Next'));
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
+
+    const before = vi.mocked(getUsage).mock.calls.length;
+    await userEvent.click(screen.getByText('↻ Now'));
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThan(before));
+    await waitFor(() => expect(screen.queryByText('…')).toBeNull());
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(3);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Completion/ }));
+    await waitFor(() => expect(screen.getByText(/Page 1 of 2/)).toBeTruthy());
+  });
+
+  it('shows no page bar when the ranking fits one page', async () => {
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel: makeByModel() });
     renderPage();
     await waitFor(() => expect(screen.getByText('Rank')).toBeTruthy());
-    expect(screen.queryByText(/Show \d+ more model/)).toBeNull();
+    expect(screen.queryByTestId('pagination')).toBeNull();
   });
 
   it('model with zero success gets rank — (Infinity, displays as dash)', async () => {
@@ -1586,6 +1614,33 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
     vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: 0.5, unpricedCalls: 3 }));
     renderPage();
     await waitFor(() => expect(screen.getByText('3 calls without a price not included')).toBeTruthy());
+  });
+
+  it('tokens of calls without a count read n/a with the exclusion named, never 0 (ROUT-663)', async () => {
+    const stats = makeStats({ unknownTokenCalls: 3 });
+    stats.byModel = {
+      'web/claude': { calls: 3, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, unknownTokenCalls: 3, cost: null, errors: 0, success: 3, avgLatencyMs: 10, p95LatencyMs: 12 },
+      'api/gpt': { calls: 2, inputTokens: 1500, outputTokens: 700, cachedInputTokens: 0, unknownTokenCalls: 1, cost: 0.1, errors: 0, success: 2, avgLatencyMs: 10, p95LatencyMs: 12 },
+    } as never;
+    vi.mocked(getUsage).mockResolvedValue(stats as never);
+    renderPage();
+    // Named on the tokens card and on the cost card (the cost of those calls is unknown too).
+    await waitFor(() => expect(screen.getAllByText('3 calls without a token count not included')).toHaveLength(2));
+    expect(screen.getAllByText('n/a').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('1,500 (+1 n/a)')).toBeTruthy();
+  });
+
+  it('the cost card names calls without a token count by that cause, never as unpriced (ROUT-663)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: 0.00005, unpricedCalls: 2, unknownTokenCalls: 5 }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('2 calls without a price not included · 5 calls without a token count not included')).toBeTruthy());
+  });
+
+  it('a cost unknown only for missing token counts says so, not "no price known" (ROUT-663)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: null, unpricedCalls: 0, unknownTokenCalls: 4 }));
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText('4 calls without a token count not included').length).toBeGreaterThanOrEqual(1));
+    expect(screen.queryByText('No price known for these calls')).toBeNull();
   });
 
   it('says what the Router Calls card counts', async () => {

@@ -48,3 +48,96 @@ describe('it.json routers.rewrite translated', () => {
     expect(same).toEqual([]);
   });
 });
+
+// ROUT-841: the Call settings tab must be fully translated. Every key under callConfig., routers.callConfig. and the
+// tab name differs from English in every locale. No single-word exemption (that is what let "Saved" and "Preview"
+// through): a text that is really the same in a language goes in SAME_AS_ENGLISH with its reason.
+describe('Call settings translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const inScope = (k: string) => k.startsWith('callConfig.') || k.startsWith('routers.callConfig.') || k === 'routers.layout.tabs.callConfig';
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  /** Keys identical to English in every locale: "router" is the product term Router (DO_NOT_TRANSLATE in scripts/i18n-translate.mjs). */
+  const PRODUCT_TERMS = ['callConfig.trace.source.router'];
+  /** locale -> keys whose text is the same word in that language. */
+  const SAME_AS_ENGLISH: Record<string, string[]> = {
+    // "Model" is the native word in these languages.
+    ...Object.fromEntries(['az', 'cs', 'da', 'id', 'ms', 'nl', 'pl', 'ro', 'sk', 'tr'].map(c => [c, ['callConfig.policies.model']])),
+    de: ['callConfig.preview.outputTokensPlaceholder'], // "optional"
+    es: ['callConfig.trace.no'], // "no"
+    it: ['callConfig.trace.no'], // "no"
+    fr: ['callConfig.setting.effort', 'callConfig.trace.messages'], // "Effort", "Messages"
+  };
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no Call settings text left in English`, () => {
+      const loc = read(file);
+      const allowed = new Set([...PRODUCT_TERMS, ...(SAME_AS_ENGLISH[code] ?? [])]);
+      expect(en.filter(([k, v]) => loc[k] === v && !allowed.has(k)).map(([k]) => k)).toEqual([]);
+    });
+  }
+});
+
+// ROUT-864: client-chosen model, same model during tool use, and the profile pages (built-in names, per-kind
+// sentences, summary) are translated in every locale. A text really identical in a language goes in SAME_AS_ENGLISH.
+describe('ROUT-864 texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const inScope = (k: string) =>
+    /^routers\.general\.form\.(honorRequestedModel|keepModelInToolLoop)/.test(k) ||
+    /^profiles\.(builtinLabels|builtinDescriptions|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
+    k === 'profiles.form.assignHint';
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  /** locale -> keys whose text is the same word in that language. */
+  const SAME_AS_ENGLISH: Record<string, string[]> = Object.fromEntries(
+    // "Offline" is the native word in these languages.
+    ['cs', 'da', 'de', 'fi', 'hu', 'it', 'nl', 'pl', 'sk', 'sv'].map(c => [c, ['profiles.builtinLabels.offline']]));
+  // Filipino keeps these two tech terms in English.
+  SAME_AS_ENGLISH.fil = ['profiles.builtinLabels.security-injection', 'profiles.builtinLabels.security-pii'];
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no text left in English, no old interpolated keys`, () => {
+      const loc = read(file);
+      const allowed = new Set(SAME_AS_ENGLISH[code] ?? []);
+      expect(en.filter(([k, v]) => loc[k] === v && !allowed.has(k)).map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k]) => typeof loc[k] !== 'string').map(([k]) => k)).toEqual([]);
+      expect(Object.entries(loc).filter(([k, v]) => k.startsWith('profiles.') && /\{\{(kind|article)\}\}/.test(v)).map(([k]) => k)).toEqual([]);
+    });
+  }
+  it('it: one term for policy', () => {
+    expect(Object.values(read('it.json')).filter(v => /politic[ah]e?/i.test(v))).toEqual([]);
+  });
+});
+
+// ROUT-866: the Compactor tab (routers.compactor.*) is translated in every locale, no removed keys left.
+describe('Compactor tab translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const inScope = (k: string) => k.startsWith('routers.compactor.');
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  /** locale -> keys whose text is the same word in that language. */
+  const SAME_AS_ENGLISH: Record<string, string[]> = {
+    // "auto" is the native word in these languages.
+    ...Object.fromEntries(['cs', 'da', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ms', 'nl', 'no', 'pl', 'pt', 'pt-BR', 'ro', 'sk', 'sv'].map(c => [c, ['routers.compactor.policies.keepAuto']])),
+  };
+  /** "Compactor" is the product's module name (DO_NOT_TRANSLATE-like), kept where the language has no better word. */
+  const PRODUCT_TERMS = ['routers.compactor.title'];
+  it('removed keys are gone from English', () => {
+    expect(en.map(([k]) => k).filter(k => /\.(classes|classesNote|classHints\..*|sections\..*|policies\.(add|remove|empty))$/.test(k))).toEqual([]);
+  });
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no Compactor text left in English`, () => {
+      const loc = read(file);
+      const allowed = new Set([...PRODUCT_TERMS, ...(SAME_AS_ENGLISH[code] ?? [])]);
+      expect(en.filter(([k, v]) => loc[k] === v && !allowed.has(k)).map(([k]) => k)).toEqual([]);
+      expect(Object.keys(loc).filter(k => inScope(k) && !en.some(([e]) => e === k))).toEqual([]);
+    });
+  }
+});

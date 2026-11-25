@@ -72,6 +72,17 @@ function makeLog() {
 // ─── resolveCodexToken ────────────────────────────────────────────────────────
 
 describe('resolveCodexToken', () => {
+  it('missing auth file: user-facing error without path, classified auth', async () => {
+    const enoent = Object.assign(new Error("ENOENT: no such file or directory, open '/srv/secret/.codex/auth.json'"), { code: 'ENOENT' })
+    vi.mocked(fs.readFile).mockRejectedValue(enoent)
+    const err = await resolveCodexToken('/srv/secret/.codex/auth.json', makeLog()).catch((e) => e)
+    expect(err.name).toBe('OpenAIOAuthCredentialError')
+    expect(err.message).toContain('Ricollega la connessione')
+    expect(err.message).not.toContain('/srv')
+    const { classifyUpstreamError } = await import('../../resilience/classifier.js')
+    expect(classifyUpstreamError(err, undefined).category).toBe('auth')
+  })
+
   it('returns access_token and account_id from auth.json', async () => {
     vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
 

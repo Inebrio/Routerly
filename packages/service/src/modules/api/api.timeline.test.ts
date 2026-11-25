@@ -11,7 +11,7 @@ vi.mock('../auth/jwt.js', () => ({
   generateRawToken: vi.fn(() => 'raw-refresh-token-xxxx'),
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []) }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []), isTraceOpen: vi.fn(() => false) }))
 vi.mock('../update-checker/update-checker.js', () => ({
   updateChecker: { getLastResult: vi.fn(() => null), check: vi.fn(), getAvailableReleases: vi.fn(() => []), updateChannel: vi.fn() }
 }))
@@ -171,6 +171,38 @@ describe('GET /api/timeline', () => {
     expect(t.totals.cost).toBeCloseTo(0.5, 10)
     expect(u.summary.unpricedCalls).toBe(1)
     expect(t.totals.unpricedCalls).toBe(1)
+  })
+
+  it('records with no token count are counted apart in summary and byModel, not summed as 0 (ROUT-663)', async () => {
+    setupData([
+      makeRecord({ id: 'w1', timestamp: T('01'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true }),
+      makeRecord({ id: 'w2', timestamp: T('02'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true }),
+      makeRecord({ id: 'm1', timestamp: T('03'), modelId: 'api', inputTokens: 10, outputTokens: 4 }),
+    ])
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.unknownTokenCalls).toBe(2)
+    expect(u.byModel.web.unknownTokenCalls).toBe(2)
+    expect(u.byModel.web.calls).toBe(2)
+    expect(u.byModel.api.unknownTokenCalls).toBe(0)
+    expect(u.byModel.api.inputTokens).toBe(10)
+    const events = (await get('/api/timeline?period=all')).json().groups.flatMap((g: any) => g.events)
+    expect(events.find((e: any) => e.id === 'w1').tokensUnknown).toBe(true)
+    expect(events.find((e: any) => e.id === 'm1').tokensUnknown).toBeUndefined()
+  })
+
+  it('a call with no token count is excluded from the cost for that cause, not as unpriced, in both endpoints (ROUT-663)', async () => {
+    setupData([
+      makeRecord({ id: 'w1', timestamp: T('01'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }),
+      makeRecord({ id: 'n', timestamp: T('02'), cost: null }),
+      makeRecord({ id: 'k', timestamp: T('03'), cost: 0.5 }),
+    ])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.totalCost).toBeCloseTo(0.5, 10)
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(u.summary.unknownTokenCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+    expect(t.totals.unknownTokenCalls).toBe(1)
   })
 
   it('merges activity events (mcp, proxy) as single uncorrelated groups (AC2)', async () => {

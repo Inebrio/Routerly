@@ -17,7 +17,7 @@ bound to it, which is the whole point of the layer, see
 
 ## Connections List
 
-Open **Providers** in the sidebar, or navigate to `/dashboard/connections`.
+Open **Providers** in the sidebar: the section has two tabs, **Connections** (`/dashboard/connections`) and **Models** (`/dashboard/models`, see [Models](models.md)). Each tab is its own URL, so direct links and reloads keep the tab.
 
 ### Connections list
 
@@ -47,15 +47,31 @@ Fix them in the configuration files.
 `/dashboard/connections/:id` (a direct link works, and the browser Back button returns
 to the list) shows the connection and its models. With `connections:manage` the
 toolbar has **Edit**, **Enable** / **Disable**, **Sync** (shown disabled, with the
-reason, when catalog sync is off) and **Remove**. With `model:read` the models follow:
-health (with `report:read`), state (`Enabled`, `Disabled`, `New`, `Unavailable` with
-the reason; same labels as the Models page), prices per 1M tokens (a dash when
-unpriced) and context window. Each model row has **Test** and, with `model:write`,
-**Edit**, **Enable** / **Disable** (not offered for models without a connection) and
-**Remove** (asks for confirmation). With `model:write` the page also has **Add model**
-and, when the connection's provider has catalog models and you also have
-`connections:manage`, **Import from the catalog** (see below). A connection without
-models shows an empty state.
+reason, when catalog sync is off) and **Remove**. With `model:read` the models follow, in the
+**same table as the Models page** (one component, ROUT-862): sortable columns (ID, **Type**,
+state, prices per 1M tokens, context), conformance, last test, filters (state, type), search,
+paging (20 a page) and a row checkbox. The page adds, with `model:write`, **Add model** and, with `connections:manage`, **Import from the catalog**.
+
+**Nothing is read from the provider.** The table lists only the models already in Routerly (added from the
+catalog or by hand with **Add model**); Routerly never calls the provider's `/models`. The state of a model comes
+from what Routerly knows: the catalog (removed, deprecated), its type (realtime, audio, image, responses-only... show
+their **Type** and "not usable by routers", with no **Test**) and the **test**: a test that gets a 404 naming the model,
+or an answer that it is no chat model or needs audio, disables the model and marks it **Unavailable** ("detected by a
+test"); a later successful test restores it. If every tested model of a connection answers 404 nothing is marked and the
+summary tells you to check the connection's endpoint.
+
+Every row has visible buttons: **Test**, and with `model:write` **Edit** (opens the model page),
+**Enable** / **Disable**, **Verify** (conformance, chat models), **Clone**, **Remove** (asks to
+confirm; when the model is in use a second dialog lists the routers, profiles and experiments that use it,
+each name a link, and asks to remove it from them too: on confirm the model leaves them and is deleted in
+one operation, nothing half-changed)
+**Test** shows a readable reason when it fails ("the provider does not serve this model", "not a chat
+model"...) and the provider's raw text only as a second line. Select rows (or the whole page) for the bar of
+bulk actions: **Enable**, **Disable**, **Test** (one call, 4 at a time), **Verify** (asks to confirm:
+it consumes tokens) and **Remove** (asks to confirm with the count; when some models are in use, one summary lists every
+use and one confirmation removes them from there and deletes all the selected models together).
+**Enable all new** acts only on models that are new, disabled and available. A partly failed bulk action
+reports "N ok, M failed" with the reason.
 
 #### Editing happens on its own page
 
@@ -64,17 +80,20 @@ model** open the form as a full page: `/dashboard/connections/new`,
 `/dashboard/connections/:id/edit`, `/dashboard/models/new` and `/dashboard/models/:id`.
 Saving or cancelling returns to the connection page (or to the list when creating
 from there); a model opened from a connection returns to that connection
-(`?from=connection&connection=ID`). Without `connections:manage` (connection form) or
-`model:write` (model form) the form is read-only: fields are locked, Save is hidden and
-a note names the missing permission.
+(`?from=connection&connection=ID`). Without `connections:manage` (when editing a
+connection, `/dashboard/connections/:id/edit`) or `model:write` (model form) the form is
+read-only: fields are locked, Save is hidden and a note names the missing permission.
+Creating is different: `/dashboard/connections/new` without `connections:manage` opens
+no form and shows a permission empty state naming the missing permission; without
+`connections:read` it shows the same permission-denied empty state as the list.
 
 Users without `connections:read` see a permission-denied empty state instead
 of the list.
 
 ### Adding a Connection
 
-**Add connection** opens the connection form in a [side panel](#side-panel);
-the dedicated page `/dashboard/connections/new` still works.
+**Add connection** opens the connection form on its own page,
+`/dashboard/connections/new` (needs `connections:manage`).
 
 1. Click **+ Add Connection**. This navigates to `/dashboard/connections/new`.
 2. Fill in the form:
@@ -84,7 +103,7 @@ the dedicated page `/dashboard/connections/new` still works.
    - **Endpoint** (optional) - override base URL, for custom/self-hosted deployments
    - **Credentials** - typed fields, the same ones the model form shows for that provider (see [Credential Fields](#credential-fields))
    - **Enabled** - the toggle next to the page title, not a field in the form. Controls whether routing may use the connection
-3. Click **Create**. You are returned to the Connections list.
+3. Click **Create**. You land on the new connection's page (`/dashboard/connections/:id`). When catalog sync has loaded models for it, you land on the [Models](models.md) page filtered to that connection instead, with a notice such as "N loaded, disabled" (needs `model:read`).
 
 Secrets are never displayed once saved - the form only accepts new values, it
 never pre-fills or echoes existing ones. Non-secret cloud settings (AWS region
@@ -116,8 +135,8 @@ field mapping.
 
 ### Editing a Connection
 
-Click a row (or **Edit** in its **⋯** menu) to open the [side panel](#side-panel)
-(or the page `/dashboard/connections/:id/edit`), the same form used for creation, prefilled
+Press **Edit** on the connection's row or page to open the page
+`/dashboard/connections/:id/edit`, the same form used for creation, prefilled
 with the connection's current **Provider**, **Name**, **Endpoint**, and
 **Enabled** state. All fields are editable, including **Provider**. Renaming
 onto a name another connection already uses is rejected with
@@ -142,7 +161,7 @@ The connection form has a **Privacy** section with three rows: **Retention**, **
 An unset property is unknown and never satisfies a router's [privacy requirements](../concepts/privacy.md). A selection on declared metadata is not a legal certification. Without `connections:manage` the section is read-only.
 ### Import from the Catalog
 
-**Import from the catalog** (on the connection's node) opens `/dashboard/models/discover?connection=<id>`, the Model Discovery page in *import mode*: the connection is fixed, the catalog lists only the models of its provider, and each row has a checkbox (plus **Select the models of this page**). Models already on **this** connection show **Already imported** and cannot be selected; the same upstream model on another connection of the same provider does not count. Pick several, leave **Enable right away** on (default) or turn it off to create them disabled, and press **Import selected**. You stay in the catalog: the notice says how many were imported and which were skipped and why (`already on this connection`, `not in the catalog`, `id already used`), with a link back to the connection's models (`/dashboard/connections?connection=<id>` opens that connection). Imported models are not marked **New** (you chose them). The per-row **Add** button still opens the model form with the connection preselected (for example to override prices) and brings you back to the catalog afterwards. Needs `connections:manage` and `model:write`; with only one of them the page is read-only and says so. Providers with no catalog (`custom`, `azure-openai`...) do not offer the button: use `routerly connections models <connection>` to see what the upstream offers. CLI: `routerly connections catalog` and `routerly connections import`.
+**Import from the catalog** (on the connection page) opens `/dashboard/models/discover?connection=<id>`, the Model Discovery page in *import mode*: the connection is fixed, the catalog lists only the models of its provider, and each row has a checkbox (plus **Select the models of this page**). Models already on **this** connection show **Already imported** and cannot be selected; the same upstream model on another connection of the same provider does not count. Pick several, leave **Enable right away** on (default) or turn it off to create them disabled, and press **Import selected**. You stay in the catalog: the notice says how many were imported and which were skipped and why (`already on this connection`, `not in the catalog`, `id already used`), with a link back to the connection page (`/dashboard/connections/<id>`). Imported models are not marked **New** (you chose them). The per-row **Add** button still opens the model form with the connection preselected (for example to override prices) and brings you back to the catalog afterwards. Needs `connections:manage` and `model:write`; with only one of them the page is read-only and says so. The button is always on the connection page when the provider has a catalog. Providers with no catalog (`custom`, `azure-openai`...) do not offer it: add their models with **Add model**. CLI: `routerly connections catalog` and `routerly connections import`.
 
 ### Catalog Sync
 
@@ -152,7 +171,7 @@ Removing a connection also removes its unused catalog models; if a router still 
 
 ### Removing a Connection
 
-Choose **Remove** in the row's **⋯** menu. You will be asked to confirm; the dialog
+Press **Remove** (a visible button on the row and on the connection page). You will be asked to confirm; the dialog
 warns that instances bound to the connection will stop working - the API does
 not cascade-delete instances when a connection is deleted.
 
@@ -170,11 +189,10 @@ provided no other instance references it.
 
 ## Models on a Connection
 
-The connection page (above) is where you add, edit, clone, test, verify, enable
-and remove the models of that connection. The **Models** page
-(`/dashboard/models?connection=<id>`) is a different view: the cross-provider list
-for selecting and changing several models together; it has no per-model actions.
-Use the **Connection** filter there to narrow it to one connection.
+The connection page (above) and the **Models** page (`/dashboard/models?connection=<id>`)
+share one table: the same columns, filters, row actions (test, verify, enable, clone, remove) and bulk
+bar. The Models page lists the models of every connection (it adds the Provider and Endpoint columns
+and the **Connection** filter); the connection page also lists what the provider offers and you did not add.
 
 On the connection page, **+ Add model** opens the form
 (`/dashboard/models/new?connection=<id>&from=connection`), so the new model is bound to the
@@ -185,4 +203,4 @@ For a decision provider (for example TypeSafe AI) the form shows a notice that t
 
 ## Real quota (connection form)
 
-Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Sources and expiry: [real-quota sources](../reference/quota-sources.md).
+Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Below it, on a saved connection, "Current readings" lists each window with used / limit, remaining, reset, source and a *stale* marker (what Routerly uses right now, after the three sources). Sources and expiry: [real-quota sources](../reference/quota-sources.md).

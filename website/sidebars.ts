@@ -57,6 +57,7 @@ const sidebars: SidebarsConfig = {
         'dashboard/mcp-gateway',
         'dashboard/usage',
         'dashboard/experiments',
+        'dashboard/spend-groups',
         'dashboard/users-and-roles',
         'dashboard/settings',
         'dashboard/playground',

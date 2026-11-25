@@ -116,6 +116,22 @@ describe('CatalogFetcher', () => {
       expect(fetchSpy.mock.calls.length).toBe(callsAfterFirst); // no new fetch calls
     });
 
+    it('a get() started before setRepos does not cache the previous repo list (startup race)', async () => {
+      const custom = JSON.stringify({ 'custom-ai': { endpoint: 'https://custom.example/v1', models: [] } });
+      vi.stubGlobal('fetch', async (url: string) => {
+        if (url.startsWith('https://custom.example/') && !url.endsWith('index.json')) {
+          return { ok: true, status: 200, json: async () => JSON.parse(custom), text: async () => custom };
+        }
+        await new Promise(r => setTimeout(r, 20)); // the default repo answers late (or not at all)
+        return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+      });
+      const fetcher = await freshFetcher();
+      const early = fetcher.get('0.2.0'); // default repo
+      fetcher.setRepos([{ url: 'https://custom.example/', enabled: true }]);
+      expect(await early).toHaveProperty('custom-ai');
+      expect(await fetcher.get('0.2.0')).toHaveProperty('custom-ai');
+    });
+
     it('re-fetches after invalidate()', async () => {
       let callCount = 0;
       vi.stubGlobal('fetch', async (url: string) => {
@@ -223,7 +239,7 @@ describe('CatalogFetcher', () => {
       // We need to call fetchRepo directly — access via get() returning empty
       const result = await fetcher.get('0.2.0');
       // The repo errored due to checksum mismatch, so only the built-in entry remains
-      expect(Object.keys(result)).toEqual(['typesafe']);
+      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute']);
     });
 
     it('accepts a correct checksum', async () => {
@@ -309,7 +325,7 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([]);
       // get() silently returns empty on all-failed repos
       const result = await fetcher.get('0.2.0');
-      expect(Object.keys(result)).toEqual(['typesafe']);
+      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute']);
     });
   });
 
@@ -500,21 +516,125 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
       expect((await fetcher.get('0.2.0'))['typesafe']?.endpoint).toBe('https://r/v1');
     });
+
+    it('lists the built-in omniroute entry: default endpoint, no priced models; remote prevails (ROUT-616)', async () => {
+      mockFetch({ 'providers.json': { ok: true, body: CATALOG } });
+      let fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect((await fetcher.get('0.2.0'))['omniroute']).toEqual({ endpoint: 'http://localhost:20128/v1', models: [] });
+
+      mockFetch({ 'providers.json': { ok: true, body: JSON.stringify({ omniroute: { endpoint: 'https://r/v1', models: [] } }) } });
+      fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect((await fetcher.get('0.2.0'))['omniroute']?.endpoint).toBe('https://r/v1');
+    });
+  });
+});
+
+describe('sanitizeCatalog (ROUT-647)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('drops unknown and non-boolean capability flags, keeps the rest, warns', async () => {
+    const { sanitizeCatalog } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [{ id: 'm', input: 1, output: 1,
+      capabilities: { vision: true, thinking: 'yes', bogus: true, functionCalling: false } }] } });
+    expect(out['p']!.models[0]!.capabilities).toEqual({ vision: true, functionCalling: false });
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 
-  describe('shut-down models (ROUT-743)', () => {
-    it('marks openai gpt-4.1-nano and o1 deprecated even when the remote catalog lists them as active', async () => {
-      const remote = { openai: { endpoint: 'https://api.openai.com/v1', models: [
-        { id: 'gpt-4.1-nano', input: 0.1, output: 0.4 },
-        { id: 'o1', input: 15, output: 60, deprecated: false },
-        { id: 'gpt-5-nano', input: 0.05, output: 0.4 },
-      ] } };
-      mockFetch({ 'providers.json': { ok: true, body: JSON.stringify(remote) } });
-      const fetcher = await freshFetcher();
-      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
-      const result = await fetcher.get('0.6.1');
-      const byId = Object.fromEntries(result.openai!.models.map(m => [m.id, m.deprecated]));
-      expect(byId).toEqual({ 'gpt-4.1-nano': true, 'o1': true, 'gpt-5-nano': undefined });
-    });
+  it('keeps a valid stripParams list and drops an invalid one with a warning', async () => {
+    const { sanitizeCatalog } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [
+      { id: 'a', input: 1, output: 1, stripParams: ['temperature'] },
+      { id: 'b', input: 1, output: 1, stripParams: 'temperature' },
+      { id: 'c', input: 1, output: 1, stripParams: [1] },
+    ] } });
+    const [a, b, c] = out['p']!.models;
+    expect(a!.stripParams).toEqual(['temperature']);
+    expect(b).not.toHaveProperty('stripParams');
+    expect(c).not.toHaveProperty('stripParams');
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('verified record (ROUT-870)', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+
+  it('keeps a valid record, drops a malformed one; isProposable needs call, type and price', async () => {
+    const { sanitizeCatalog, isProposable } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [
+      { id: 'ok', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
+      { id: 'no-price', input: 1, output: 1, verified: { at: '2026-11-23', how: ['call', 'type'] } },
+      { id: 'bad-how', input: 1, output: 1, verified: { at: '2026-11-23', how: ['guess'] } },
+      { id: 'bad-date', input: 1, output: 1, verified: { at: 'x', how: ['call'] } },
+      { id: 'none', input: 1, output: 1 },
+      { id: 'old', input: 1, output: 1, deprecated: true, verified: { at: '2026-11-23', how: ['call', 'type', 'price'] } },
+    ] } });
+    warn.mockRestore();
+    expect(out.p!.models.map(isProposable)).toEqual([true, false, false, false, false, false]);
+  });
+
+  const NOW = '2026-11-24';
+  const record = (kind: string, inputPerMillion: number, outputPerMillion: number) => ({ at: NOW, how: ['call', 'type', 'price'], kind, inputPerMillion, outputPerMillion, priceSource: 'https://example.com/pricing' });
+  const reg = (openai: { verified?: object; removed?: object }) => ({ openai: { verified: {}, removed: {}, ...openai } });
+  /** Fetcher with a registry and a catalog served by `repoUrl` (the default repo when absent). */
+  async function withRegistry(registry: object, models: object[], repoUrl?: string) {
+    vi.resetModules();
+    vi.doMock('./verified.json', () => ({ default: registry }));
+    mockFetch({ 'providers.json': { ok: true, body: JSON.stringify({ openai: { endpoint: 'https://api.openai.com/v1', models } }) } });
+    const fetcher = (await import('./fetcher.js')).catalogFetcher;
+    if (repoUrl) fetcher.setRepos([{ url: repoUrl, enabled: true }]);
+    const { isProposable } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = Object.fromEntries((await fetcher.get('0.6.1')).openai!.models.map(m => [m.id, m]));
+    return { out, isProposable, warn };
+  }
+  afterEach(() => { vi.doUnmock('./verified.json'); vi.restoreAllMocks(); });
+
+  it('default catalog: a record stamps the entry only when type and prices are the measured ones; otherwise it stays unverified with a warning', async () => {
+    const { out, isProposable, warn } = await withRegistry(reg({ verified: {
+      'gpt-ok': record('chat', 2.5, 10), 'gpt-price': record('chat', 2.5, 10), 'gpt-kind': record('chat', 2.5, 10),
+    } }), [
+      { id: 'gpt-ok', input: 2.5, output: 10 },
+      { id: 'gpt-price', input: 3, output: 10 },
+      { id: 'gpt-kind', input: 2.5, output: 10, capabilities: { embedding: true } },
+      { id: 'constructor', input: 1, output: 1 },
+    ]);
+    expect(out['gpt-ok']!.verified).toEqual({ at: NOW, how: ['call', 'type', 'price'] });
+    expect(isProposable(out['gpt-ok']!)).toBe(true);
+    expect(out['gpt-price']!.verified).toBeUndefined();
+    expect(out['gpt-kind']!.verified).toBeUndefined();
+    expect(out['constructor']!.verified).toBeUndefined();
+    expect(warn.mock.calls.filter(c => String(c[0]).includes('does not match catalog entry')).length).toBe(2);
+  });
+
+  it('a stamp the published entry carries wins over the registry', async () => {
+    const { out } = await withRegistry(reg({ verified: { 'gpt-ok': record('chat', 2.5, 10) } }),
+      [{ id: 'gpt-ok', input: 2.5, output: 10, verified: { at: '2030-01-01', how: ['call', 'type', 'price'] } }]);
+    expect(out['gpt-ok']!.verified!.at).toBe('2030-01-01');
+  });
+
+  it('a custom repository does not inherit the registry: same id, same prices, still unverified; removed ids stay', async () => {
+    const { out, isProposable } = await withRegistry(reg({ verified: { 'gpt-ok': record('chat', 2.5, 10) }, removed: { 'gpt-gone': { at: NOW, reason: 'model_not_offered' } } }),
+      [{ id: 'gpt-ok', input: 2.5, output: 10 }, { id: 'gpt-gone', input: 1, output: 1 }], 'https://custom.example/');
+    expect(isProposable(out['gpt-ok']!)).toBe(false);
+    expect(out['gpt-gone']).toBeDefined();
+    expect(isProposable(out['gpt-gone']!)).toBe(false);
+  });
+
+  it('default catalog: models in `removed` leave the merged catalog', async () => {
+    const { out } = await withRegistry(reg({ removed: { 'gpt-6.2-astra-law': { at: NOW, reason: 'model_not_offered' } } }),
+      [{ id: 'gpt-6.2-astra-law', input: 1, output: 1 }, { id: 'gpt-4o', input: 2.5, output: 10 }]);
+    expect(Object.keys(out)).toEqual(['gpt-4o']);
+  });
+
+  it('shipped registry: the three models of ROUT-870 are removed, each verified record has its measured values', async () => {
+    vi.doUnmock('./verified.json');
+    const registry = (await import('./verified.json', { with: { type: 'json' } })).default as Record<string, { verified: Record<string, { how: string[]; priceSource: string }>; removed: Record<string, unknown> }>;
+    for (const id of ['gpt-6.2-astra-law', 'gpt-5.5-cyber-preview', 'gpt-6-rosalind']) expect(registry.openai!.removed).toHaveProperty(id);
+    for (const p of Object.values(registry)) for (const r of Object.values(p.verified)) { expect(r.how).toEqual(['call', 'type', 'price']); expect(r.priceSource).toMatch(/^https:\/\//); }
   });
 });

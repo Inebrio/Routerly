@@ -1,0 +1,47 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import { ModelFallbackList } from './ModelFallbackList';
+
+const options = ['a', 'b', 'c'];
+const setup = (ids: string[], extra: object = {}) => {
+  const onChange = vi.fn();
+  render(<ModelFallbackList ids={ids} onChange={onChange} options={options} ariaLabel="Models" {...extra} />);
+  return onChange;
+};
+
+describe('ModelFallbackList', () => {
+  it('the first is the main model (translated label), the others are reserves', () => {
+    setup(['a', 'b']);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getAllByText('main')).toHaveLength(1);
+    expect(screen.getByText(/first model is the main one/i)).toBeInTheDocument();
+  });
+  it('adds the first model not yet used', () => {
+    const onChange = setup(['a']);
+    fireEvent.click(screen.getByRole('button', { name: /add fallback model/i }));
+    expect(onChange).toHaveBeenCalledWith(['a', 'b']);
+  });
+  it('no free model: add is disabled', () => {
+    setup(['a', 'b', 'c']);
+    expect(screen.getByRole('button', { name: /add fallback model/i })).toBeDisabled();
+  });
+  it('removes a row, but never the last one when keepOne', () => {
+    const onChange = setup(['a', 'b']);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove model' })[1]!);
+    expect(onChange).toHaveBeenCalledWith(['a']);
+  });
+  it('keeps the last row', () => {
+    setup(['a']);
+    expect(screen.getByRole('button', { name: 'Remove model' })).toBeDisabled();
+  });
+  it('reorders from the keyboard buttons', () => {
+    const onChange = setup(['a', 'b', 'c']);
+    fireEvent.click(within(screen.getAllByRole('listitem')[2]!).getByRole('button', { name: 'Move item 3 up' }));
+    expect(onChange).toHaveBeenCalledWith(['a', 'c', 'b']);
+  });
+  it('read-only: nothing is editable', () => {
+    setup(['a', 'b'], { disabled: true });
+    expect(screen.getByRole('button', { name: /add fallback model/i })).toBeDisabled();
+    screen.getAllByRole('button', { name: 'Remove model' }).forEach(b => expect(b).toBeDisabled());
+  });
+});

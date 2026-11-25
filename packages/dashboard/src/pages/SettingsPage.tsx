@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Save, Plus, Trash2, ChevronDown, ChevronRight, ChevronUp, Globe, BarChart2, GitBranch, Activity, TrendingUp, Database, Webhook, Dog, Copy, Check, Shield, Lock, AlertTriangle, CheckCircle2, ShieldOff } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
+import { SectionTabs } from '../components/SectionTabs';
 import { getSettings, updateSettings, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, getIntegrations, createIntegration, updateIntegration, deleteIntegration, testIntegration, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
+import { isValidUpdateChannel } from '@routerly/shared';
 import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { writeToClipboard } from '../utils/clipboard';
 import { isCaptureMode } from '../utils/captureMode';
+import { SsoSettings } from '../components/SsoSettings';
 import { useAuth } from '../AuthContext';
 import { SUPPORTED_LANGUAGES } from '../locales/languages';
 
@@ -1004,7 +1007,7 @@ export function SettingsIntegrationsTab() {
 const DEFAULT_REPO_URL = 'https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/';
 
 export function SettingsCatalogTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { can } = useAuth();
   const canWrite = can('settings:write');
   const canRead = can('settings:read');
@@ -1265,6 +1268,13 @@ export function SettingsCatalogTab() {
                   </div>
                 </div>
               )}
+              {editIdx !== idx && st?.totalModels !== undefined && (
+                <div style={{ padding: '0 14px 8px 52px', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  {st.verifiedAt
+                    ? t('settings.catalog.verifiedOf', { verified: st.verifiedModels, total: st.totalModels, date: new Date(st.verifiedAt).toLocaleDateString(i18n.language, { timeZone: 'UTC' }) })
+                    : t('settings.catalog.verifiedNone', { total: st.totalModels })}
+                </div>
+              )}
             </div>
           );
         })}
@@ -1320,8 +1330,11 @@ function ChannelSelector({
   }, []);
 
   const knownValues = [...releases.channels, ...releases.versions];
-  const isKnown = knownValues.includes(current);
-  const selectValue = current;
+  // A stored value that is no release channel at all (e.g. "custom" from a local build) is
+  // neither known nor a tag to edit: show the plain list with a prompt to pick a channel.
+  const isInvalid = !isValidUpdateChannel(current);
+  const isKnown = knownValues.includes(current) || isInvalid;
+  const selectValue = isInvalid ? '' : current;
 
   React.useEffect(() => {
     setShowCustom(!isKnown);
@@ -1352,7 +1365,7 @@ function ChannelSelector({
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <span style={{ fontSize: '0.83rem', color: 'var(--text-muted)', flexShrink: 0, marginRight: 20 }}>{t('settings.about.channel')}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {err && <span style={{ fontSize: '0.72rem', color: 'var(--error, #e53e3e)' }}>{err}</span>}
+        {err && <span style={{ fontSize: '0.72rem', color: 'var(--danger)' }}>{err}</span>}
         {saved && <span style={{ fontSize: '0.72rem', color: '#22c55e' }}>{t('common.saved')}</span>}
         {saving && <div className="spinner" style={{ width: 12, height: 12 }} />}
         {showCustom ? (
@@ -1382,6 +1395,7 @@ function ChannelSelector({
           <SearchableSelect
             style={{ fontSize: '0.83rem', width: 170 }}
             value={isKnown ? selectValue : '__custom'}
+            placeholder={t('settings.about.chooseChannel')}
             onChange={handleSelectChange}
             disabled={saving}
             options={[
@@ -1392,6 +1406,7 @@ function ChannelSelector({
         )}
       </div>
     </div>
+    {releases.errorCode && <p style={{ fontSize: '0.72rem', color: 'var(--danger)', margin: '6px 0 0' }}>{t('settings.about.releasesUnavailable', { reason: t(`settings.about.updateErrors.${releases.errorCode}`, { channel: current }) })}</p>}
     <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '6px 0 0' }}>{t('settings.about.channelNote')}</p>
     </div>
   );
@@ -1450,6 +1465,7 @@ export function SettingsAboutTab() {
     await updateSettings({ channel: ch });
     /* v8 ignore next */
     setInfo(prev => prev ? { ...prev, channel: ch, rawChannel: ch } : prev);
+    void handleCheckUpdates();
   }
 
   async function handleCheckUpdates() {
@@ -1538,8 +1554,10 @@ export function SettingsAboutTab() {
         <InfoRow label={t('settings.about.labels.currentVersion')} value={`v${info.version}`} />
         {updateInfo?.status === 'disabled' ? (
           <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', padding: '9px 0' }}>{t('settings.about.updateCheckDisabled')}</p>
+        ) : updateInfo?.status === 'no_channel' ? (
+          <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', padding: '9px 0' }}>{t('settings.about.noReleaseChannel')}</p>
         ) : updateInfo?.status === 'error' ? (
-          <p style={{ color: 'var(--error, #e53e3e)', fontSize: '0.83rem', padding: '9px 0', margin: 0 }}>{t('settings.about.updateCheckFailed', { error: updateInfo.error ?? '' })}</p>
+          <p style={{ color: 'var(--danger)', fontSize: '0.83rem', padding: '9px 0', margin: 0 }}>{t(`settings.about.updateErrors.${updateInfo.errorCode ?? 'network'}`, { channel: updateInfo.channel })}</p>
         ) : updateInfo ? (
           <>
             <InfoRow label={t('settings.about.labels.availableVersion')} value={updateInfo.available ? `v${updateInfo.latestVersion}` : t('settings.about.labels.upToDate')} />
@@ -1550,7 +1568,7 @@ export function SettingsAboutTab() {
         ) : (
           <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', padding: '9px 0' }}>{t('settings.about.noCheckPerformed')}</p>
         )}
-        {updateError && <p style={{ color: 'var(--error, #e53e3e)', fontSize: '0.83rem', margin: '8px 0 0' }}>{updateError}</p>}
+        {updateError && <p style={{ color: 'var(--danger)', fontSize: '0.83rem', margin: '8px 0 0' }}>{updateError}</p>}
         {updateMsg && <p style={{ color: 'var(--accent)', fontSize: '0.83rem', margin: '8px 0 0' }}>{updateMsg}</p>}
         <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
           <button
@@ -1559,7 +1577,7 @@ export function SettingsAboutTab() {
             disabled={checking || updating}
             style={{ fontSize: '0.83rem' }}
           >
-            {checking ? <><span className="spinner" style={{ width: 12, height: 12, marginRight: 6 }} />{t('settings.about.checking')}</> : t('settings.about.checkForUpdates')}
+            {checking ? <><span className="spinner" style={{ width: 12, height: 12, marginRight: 6 }} />{t('settings.about.checking')}</> : updateInfo?.status === 'error' ? t('settings.about.retry') : t('settings.about.checkForUpdates')}
           </button>
           {!info.isDocker && updateInfo?.available && (
             <button
@@ -1773,6 +1791,7 @@ export function SettingsSecurityTab() {
   if (loadFailed) return <div className="form-error" style={{ maxWidth: 560 }}>{error}</div>;
 
   return (
+    <>
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
       <div style={{ marginBottom: 28 }}>
         <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1810,6 +1829,8 @@ export function SettingsSecurityTab() {
         </button>
       </div>
     </form>
+    <SsoSettings />
+    </>
   );
 }
 
@@ -1831,32 +1852,11 @@ export function SettingsPage() {
   const { t } = useTranslation();
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <h1>{t('settings.title')}</h1>
         <p>{t('settings.subtitle')}</p>
 
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 16 }}>
-          {TABS.map(tab => (
-            <NavLink
-              key={tab.path}
-              to={tab.path}
-              style={({ isActive }) => ({
-                padding: '0 4px 12px',
-                display: 'flex',
-                alignItems: 'center',
-                fontSize: '0.9rem',
-                fontWeight: 500,
-                color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
-                borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',
-                textDecoration: 'none',
-                transition: 'all 0.2s',
-                marginBottom: -1,
-              })}
-            >
-              {t(tab.labelKey)}
-            </NavLink>
-          ))}
-        </div>
+        <SectionTabs label={t('settings.title')} tabs={TABS.map(tab => ({ to: tab.path, label: t(tab.labelKey) }))} />
       </div>
 
       <div className="page-body" style={{ paddingTop: 32 }}>
