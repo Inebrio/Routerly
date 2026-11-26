@@ -16,7 +16,6 @@ import { SearchableSelect } from '../components/SearchableSelect.js';
 import { isCaptureMode } from '../utils/captureMode.js';
 import { uuid } from '../utils/uuid';
 import { clampDebugWidth, maxDebugWidth, minDebugWidth, DEBUG_DEFAULT } from '../utils/debugPanelLayout.js';
-import { useAuth } from '../AuthContext.js';
 import { useModelList } from '../hooks/useModelList.js';
 import { routerModelOptions } from '../utils/models.js';
 import { ModelListNotice } from '../components/BlockedModelNotice.js';
@@ -513,7 +512,6 @@ export function TestPage() {
   const canSend = !!apiKey;
 
   const targetIds = useMemo(() => matchedRouter?.models?.map(m => m.modelId) ?? [], [matchedRouter]);
-  const { can } = useAuth();
   const { models, state: modelsState } = useModelList();
   // The routable chat targets of the router: without the list, its targets as they are.
   const modelChoices = (current: string) => routerModelOptions(models, targetIds, 'chat', [current]);

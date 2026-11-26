@@ -15,7 +15,6 @@ import {
 import { modelOptions, type ModelKind } from '../utils/models';
 import { useModelList, type ModelList } from '../hooks/useModelList';
 import { ModelListNotice } from './BlockedModelNotice';
-import { useAuth } from '../AuthContext';
 import { blocksResponseStreaming } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { MultiSelect } from './MultiSelect';
@@ -752,7 +751,6 @@ interface SecurityRulesEditorProps {
  */
 export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolicies }: SecurityRulesEditorProps) {
   const { t } = useTranslation();
-  const { can } = useAuth();
   const list = useModelList();
 
   const { regexErrorsByRule, moderationErrorIds } = validateSecurityRules(rules);
