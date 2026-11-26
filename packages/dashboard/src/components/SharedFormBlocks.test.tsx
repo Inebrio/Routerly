@@ -3,6 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { Checkbox } from './Checkbox';
 import { FormField } from './FormField';
 import { RowGrid } from './RowGrid';
+import { SearchableSelect } from './SearchableSelect';
+import { MultiSelect } from './MultiSelect';
 
 describe('shared form blocks (ROUT-879)', () => {
   it('Checkbox has an accessible name and shows the indeterminate state', () => {
@@ -19,6 +21,19 @@ describe('shared form blocks (ROUT-879)', () => {
     const input = screen.getByLabelText('Window');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAccessibleDescription('In minutes Too small');
+  });
+
+  it.each([
+    ['SearchableSelect', 'combobox', <SearchableSelect options={[]} value="" onChange={() => {}} />],
+    ['MultiSelect', 'button', <MultiSelect options={[]} value={[]} onChange={() => {}} />],
+  ])('FormField wires label, hint and error to %s; the label moves focus to it', (_name, role, control) => {
+    render(<FormField label="Window" hint="In minutes" error="Too small">{control}</FormField>);
+    const box = screen.getByRole(role, { name: 'Window' });
+    expect(box).toHaveAttribute('aria-invalid', 'true');
+    expect(box).toHaveAccessibleDescription('In minutes Too small');
+    expect(screen.getByText('Window').getAttribute('for')).toBe(box.id);
+    fireEvent.click(screen.getByText('Window'));
+    expect(box).toHaveFocus();
   });
 
   it('RowGrid shows column headers, marks missing cells and removes a row', () => {

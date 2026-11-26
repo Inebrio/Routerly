@@ -3002,8 +3002,7 @@
         "minSamples": "Minimalne wywołania na wariant",
         "minSamplesHint": "Poniżej tego, karta Metryki oznacza porównanie jako jeszcze nie ostateczne.",
         "rotation": "Obrót",
-        "stickyOn": "Przyklejony na",
-        "stickyKey": "Klucz lepki"
+        "stickyOn": "Przyklejony na"
       },
       "variants": {
         "title": "Warianty",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Tokeny sędziego zabezpieczenia",
       "stop": "Zatrzymaj",
       "inputPlaceholder": "Wyślij tę samą wiadomość do obu modeli..."
-    }
+    },
+    "send": "Wyślij",
+    "showKey": "Pokaż klucz",
+    "hideKey": "Ukryj klucz"
   },
   "help": {
     "title": "Pomoc i wsparcie",

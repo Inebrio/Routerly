@@ -3002,8 +3002,7 @@
         "minSamples": "Llamadas mínimas por variante",
         "minSamplesHint": "Por debajo de esto, la pestaña de Métricas marca la comparación como aún no concluyente.",
         "rotation": "Rotación",
-        "stickyOn": "Persistencia activada",
-        "stickyKey": "Clave de persistencia"
+        "stickyOn": "Persistencia activada"
       },
       "variants": {
         "title": "Variantes",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Tokens del juez de la barrera de protección",
       "stop": "Detener",
       "inputPlaceholder": "Envía el mismo mensaje a ambos modelos..."
-    }
+    },
+    "send": "Enviar",
+    "showKey": "Mostrar clave",
+    "hideKey": "Ocultar clave"
   },
   "help": {
     "title": "Ayuda y soporte",

@@ -600,7 +600,6 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       <div className="field-max">
                         <FormField label={t('common.routingPolicies.modelPreference.whenClientPicks')} hint={t(`common.routingPolicies.modelPreference.${policy.config?.required === true ? 'onlyHint' : 'preferHint'}`)}>
                           <SearchableSelect
-                            ariaLabel={t('common.routingPolicies.modelPreference.whenClientPicks')}
                             value={policy.config?.required === true ? 'only' : 'prefer'}
                             onChange={v => updatePolicyConfig(idx, { required: v === 'only' ? true : undefined })}
                             options={[
@@ -655,7 +654,6 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       <div className="field-max">
                         <FormField label={t('common.routingPolicies.quotaFirst.onExhausted')} hint={t('common.routingPolicies.quotaFirst.onExhaustedHint')}>
                           <SearchableSelect
-                            ariaLabel={t('common.routingPolicies.quotaFirst.onExhausted')}
                             value={policy.config?.onExhausted ?? 'base'}
                             onChange={v => updatePolicyConfig(idx, { onExhausted: v })}
                             options={[
@@ -732,6 +730,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                 value=""
                 onChange={addPolicy}
                 placeholder={t('common.routingPolicies.addPolicyPlaceholder')}
+                ariaLabel={t('common.routingPolicies.addPolicyPlaceholder')}
                 disabled={allowedTypes.every(pt => policies.some(p => p.type === pt))}
               />
             </div>

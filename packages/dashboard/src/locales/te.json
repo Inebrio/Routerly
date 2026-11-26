@@ -3002,8 +3002,7 @@
         "minSamples": "ప్రతి రూపాయిన్‌కు కనీస కాల్‌లు",
         "minSamplesHint": "ఇందుకు కంటే తక్కువ, మెట్రిక్‌ల నిశ్చితం కాలేదు",
         "rotation": "భ్రమణం",
-        "stickyOn": "Sticky",
-        "stickyKey": "Sticky కీ"
+        "stickyOn": "Sticky"
       },
       "variants": {
         "title": "రూపాయిన్‌లు",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "గార్డ్‌రెయిల్ జడ్జ్ టోకెన్‌లు",
       "stop": "నిలుపుకోండు",
       "inputPlaceholder": "రెండు మోడల్‌లకు సేమ సందేశం పంపండు..."
-    }
+    },
+    "send": "పంపు",
+    "showKey": "కీని చూపు",
+    "hideKey": "కీని దాచు"
   },
   "help": {
     "title": "సహాయం & సపోర్ట్",

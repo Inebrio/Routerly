@@ -3002,8 +3002,7 @@
         "minSamples": "Appels minimum par variante",
         "minSamplesHint": "Au-dessous de cela, l'onglet Métriques marque la comparaison comme pas encore concluante.",
         "rotation": "Rotation",
-        "stickyOn": "Adhésif sur",
-        "stickyKey": "Clé adhésive"
+        "stickyOn": "Adhésif sur"
       },
       "variants": {
         "title": "Variantes",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Jetons du juge de garde-fou",
       "stop": "Arrêter",
       "inputPlaceholder": "Envoyez le même message aux deux modèles..."
-    }
+    },
+    "send": "Envoyer",
+    "showKey": "Afficher la clé",
+    "hideKey": "Masquer la clé"
   },
   "help": {
     "title": "Aide & Support",

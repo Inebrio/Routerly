@@ -3002,8 +3002,7 @@
         "minSamples": "Mindestanzahl Aufrufe pro Variante",
         "minSamplesHint": "Darunter markiert der Metriken-Tab den Vergleich als noch nicht schlüssig.",
         "rotation": "Rotation",
-        "stickyOn": "Sticky an",
-        "stickyKey": "Sticky-Schlüssel"
+        "stickyOn": "Sticky an"
       },
       "variants": {
         "title": "Varianten",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Guardrail-Bewertungs-Tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Dieselbe Nachricht an beide Modelle senden..."
-    }
+    },
+    "send": "Senden",
+    "showKey": "Schlüssel anzeigen",
+    "hideKey": "Schlüssel verbergen"
   },
   "help": {
     "title": "Hilfe & Support",

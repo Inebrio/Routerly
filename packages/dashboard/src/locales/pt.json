@@ -3002,8 +3002,7 @@
         "minSamples": "Chamadas mínimas por variante",
         "minSamplesHint": "Abaixo disso, o separador Métricas marca a comparação como ainda não conclusiva.",
         "rotation": "Rotação",
-        "stickyOn": "Pegajoso em",
-        "stickyKey": "Chave pegajosa"
+        "stickyOn": "Pegajoso em"
       },
       "variants": {
         "title": "Variantes",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Tokens de juiz de proteção",
       "stop": "Parar",
       "inputPlaceholder": "Envie a mesma mensagem para ambos os modelos..."
-    }
+    },
+    "send": "Enviar",
+    "showKey": "Mostrar chave",
+    "hideKey": "Ocultar chave"
   },
   "help": {
     "title": "Ajuda & Suporte",

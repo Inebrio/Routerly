@@ -3002,8 +3002,7 @@
         "minSamples": "Panggilan minimum per varian",
         "minSamplesHint": "Di bawah ini, tab Metrik menandai perbandingan sebagai belum final.",
         "rotation": "Rotasi",
-        "stickyOn": "Lengket pada",
-        "stickyKey": "Kunci lengket"
+        "stickyOn": "Lengket pada"
       },
       "variants": {
         "title": "Varian",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Token hakim penjaga",
       "stop": "Berhenti",
       "inputPlaceholder": "Kirim pesan yang sama ke kedua model..."
-    }
+    },
+    "send": "Hantar",
+    "showKey": "Tunjukkan kunci",
+    "hideKey": "Sembunyikan kunci"
   },
   "help": {
     "title": "Bantuan & Dukungan",

@@ -3002,8 +3002,7 @@
         "minSamples": "Minimálny počet volaní na variantu",
         "minSamplesHint": "Pod týmto by Metrics karta označila porovnanie ako ešte nie záverečný.",
         "rotation": "Rotácia",
-        "stickyOn": "Lepkavé na",
-        "stickyKey": "Lepkavý kľúč"
+        "stickyOn": "Lepkavé na"
       },
       "variants": {
         "title": "Varianty",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Tokeny chránidla rozhodcu",
       "stop": "Zastaviť",
       "inputPlaceholder": "Poslať rovnakú správu obom modelom..."
-    }
+    },
+    "send": "Odoslať",
+    "showKey": "Zobraziť kľúč",
+    "hideKey": "Skryť kľúč"
   },
   "help": {
     "title": "Pomoc a podpora",

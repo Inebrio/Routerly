@@ -3002,8 +3002,7 @@
         "minSamples": "Minimum samtal per variant",
         "minSamplesHint": "Under detta markerar fliken Mätvärden jämförelsen som inte ännu slutgiltig.",
         "rotation": "Rotation",
-        "stickyOn": "Klibbig på",
-        "stickyKey": "Klibbig nyckel"
+        "stickyOn": "Klibbig på"
       },
       "variants": {
         "title": "Varianter",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Skyddskontroll domaretoken",
       "stop": "Stopp",
       "inputPlaceholder": "Skicka samma meddelande till båda modellerna..."
-    }
+    },
+    "send": "Skicka",
+    "showKey": "Visa nyckel",
+    "hideKey": "Dölj nyckel"
   },
   "help": {
     "title": "Hjälp & support",

@@ -53,6 +53,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
               value={id}
               onChange={val => onChange(ids.map((x, j) => (j === i ? val : x)))}
               placeholder={t('common.routingPolicies.selectModel')}
+              ariaLabel={`${ariaLabel} ${i + 1}`}
               disabled={!!disabled}
               style={{ flex: 1, minWidth: 0 }}
             />

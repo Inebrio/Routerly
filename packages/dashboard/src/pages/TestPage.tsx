@@ -284,6 +284,7 @@ function ComparePanel({
                     value={model}
                     onChange={setModel}
                     placeholder={t('playground.compare.modelSelectPlaceholder')}
+                    ariaLabel={t('playground.compare.modelLabel', { label })}
                     style={{ flex: 1, fontSize: '0.78rem' }}
                   />
                 </div>
@@ -400,7 +401,7 @@ function ComparePanel({
           onChange={e => setCompareInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
         />
-        <button className="btn btn-primary" onClick={handleSend} disabled={!compareInput.trim() || !apiKey || loadingA || loadingB}>
+        <button className="btn btn-primary" aria-label={t('playground.send')} onClick={handleSend} disabled={!compareInput.trim() || !apiKey || loadingA || loadingB}>
           <Send size={15} />
         </button>
       </div>
@@ -847,7 +848,7 @@ export function TestPage() {
                         onChange={e => set(e.target.value)}
                         autoComplete="new-password"
                       />
-                      <button type="button" onClick={() => setShow(!show)}
+                      <button type="button" onClick={() => setShow(!show)} aria-label={t(show ? 'playground.hideKey' : 'playground.showKey')}
                         style={{ position: 'absolute', right: 6, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 2 }}>
                         {show ? <EyeOff size={13} /> : <Eye size={13} />}
                       </button>
@@ -879,7 +880,7 @@ export function TestPage() {
                     onChange={e => setApiKey(e.target.value)}
                     autoComplete="new-password"
                   />
-                  <button type="button" onClick={() => setShowKey(!showKey)}
+                  <button type="button" onClick={() => setShowKey(!showKey)} aria-label={t(showKey ? 'playground.hideKey' : 'playground.showKey')}
                     style={{ position: 'absolute', right: 6, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 2 }}>
                     {showKey ? <EyeOff size={13} /> : <Eye size={13} />}
                   </button>
@@ -1001,7 +1002,7 @@ export function TestPage() {
                 </button>
                 {systemPromptOpen && (
                   <div style={{ padding: '0 16px 10px' }}>
-                    <textarea className="form-input" rows={3}
+                    <textarea className="form-input" rows={3} aria-label={t('playground.systemPrompt')}
                       style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit', fontSize: '0.85rem', boxSizing: 'border-box' }}
                       value={systemPrompt} onChange={e => setSystemPrompt(e.target.value)} />
                   </div>
@@ -1014,6 +1015,7 @@ export function TestPage() {
                       value={selectedModelId}
                       onChange={setSelectedModelId}
                       placeholder={t('playground.modelPlaceholder')}
+                      ariaLabel={t('playground.model')}
                       style={{ fontSize: '0.78rem', minWidth: 180 }}
                     />
                   </div>
@@ -1189,8 +1191,8 @@ export function TestPage() {
                     onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
                   />
                   {loading
-                    ? <button className="btn btn-danger" onClick={handleStop}><Square size={15} /></button>
-                    : <button className="btn btn-primary" data-testid="playground-send-button" onClick={handleSend} disabled={!input.trim() || !canSend}><Send size={15} /></button>
+                    ? <button className="btn btn-danger" onClick={handleStop} aria-label={t('playground.compare.stop')}><Square size={15} /></button>
+                    : <button className="btn btn-primary" data-testid="playground-send-button" aria-label={t('playground.send')} onClick={handleSend} disabled={!input.trim() || !canSend}><Send size={15} /></button>
                   }
                 </div>
               </div>

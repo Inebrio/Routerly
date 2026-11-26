@@ -3002,8 +3002,7 @@
         "minSamples": "Vähimmäiskutsumäärä per variantti",
         "minSamplesHint": "Tämän alle Mittarit-välilehti merkitsee vertailun ei-vielä-lopulliseksi.",
         "rotation": "Kierto",
-        "stickyOn": "Tahmea kohdistus",
-        "stickyKey": "Tahmea avain"
+        "stickyOn": "Tahmea kohdistus"
       },
       "variants": {
         "title": "Variantit",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Suojakaiteen arviointimallin tokenit",
       "stop": "Pysäytä",
       "inputPlaceholder": "Lähetä samat viestit molemmille malleille..."
-    }
+    },
+    "send": "Lähetä",
+    "showKey": "Näytä avain",
+    "hideKey": "Piilota avain"
   },
   "help": {
     "title": "Ohje ja tuki",

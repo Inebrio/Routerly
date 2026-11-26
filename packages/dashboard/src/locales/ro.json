@@ -3002,8 +3002,7 @@
         "minSamples": "Apeluri minime per variantă",
         "minSamplesHint": "Sub aceasta, fila Metrici marchează comparația ca nu încă concludent.",
         "rotation": "Rotație",
-        "stickyOn": "Lipicios pe",
-        "stickyKey": "Cheie lipicioasă"
+        "stickyOn": "Lipicios pe"
       },
       "variants": {
         "title": "Variante",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Jetoane judecător protecție",
       "stop": "Oprește",
       "inputPlaceholder": "Trimite același mesaj la ambele modele..."
-    }
+    },
+    "send": "Trimite",
+    "showKey": "Afișează cheia",
+    "hideKey": "Ascunde cheia"
   },
   "help": {
     "title": "Ajutor și suport",

@@ -21,11 +21,11 @@ vi.mock('./ExperimentLayout', () => ({ useExperiment: vi.fn() }));
 
 // ponytail: mock SearchableSelect as a plain <select> so onChange fires on selectOptions
 vi.mock('../../components/SearchableSelect', () => ({
-  SearchableSelect: ({ options, value, onChange, ariaLabel, disabled }: {
+  SearchableSelect: ({ options, value, onChange, ariaLabel, disabled, id }: {
     options: { value: string; label: string }[];
-    value: string; onChange: (v: string) => void; ariaLabel?: string; disabled?: boolean;
+    value: string; onChange: (v: string) => void; ariaLabel?: string; disabled?: boolean; id?: string;
   }) => (
-    <select aria-label={ariaLabel ?? 'select'} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
+    <select id={id} aria-label={id ? undefined : ariaLabel ?? 'select'} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
       {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   ),
@@ -129,9 +129,9 @@ describe('ExperimentConfigTab: create', () => {
   it('hides the sticky key selector unless the rotation is sticky', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByLabelText('Sticky key')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Sticky on')).toBeInTheDocument());
     await user.selectOptions(screen.getByLabelText('Rotation'), 'round-robin');
-    expect(screen.queryByLabelText('Sticky key')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Sticky on')).not.toBeInTheDocument();
   });
 
   it('adds and removes variant rows', async () => {

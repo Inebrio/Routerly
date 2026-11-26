@@ -3002,8 +3002,7 @@
         "minSamples": "Minimum na tawag kada variant",
         "minSamplesHint": "Sa ibaba nito, minarkahan ng Metrics tab ang paghambing bilang hindi pa konklusibo.",
         "rotation": "Rotation",
-        "stickyOn": "Sticky sa",
-        "stickyKey": "Sticky key"
+        "stickyOn": "Sticky sa"
       },
       "variants": {
         "title": "Mga Variant",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Mga token ng guardrail judge",
       "stop": "Ihinto",
       "inputPlaceholder": "Ipadala ang parehong mensahe sa dalawang model..."
-    }
+    },
+    "send": "Ipadala",
+    "showKey": "Ipakita ang key",
+    "hideKey": "Itago ang key"
   },
   "help": {
     "title": "Tulong at Suporta",

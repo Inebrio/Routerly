@@ -3002,8 +3002,7 @@
         "minSamples": "Minste antall anrop per variant",
         "minSamplesHint": "Under dette markerer Målinger-fanen sammenligningen som ikke konklusjonsutsatt.",
         "rotation": "Rotasjon",
-        "stickyOn": "Klebet på",
-        "stickyKey": "Klebig nøkkel"
+        "stickyOn": "Klebet på"
       },
       "variants": {
         "title": "Varianter",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Sikrings dommer-tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Send samme melding til begge modellene..."
-    }
+    },
+    "send": "Send inn",
+    "showKey": "Vis nøkkel",
+    "hideKey": "Skjul nøkkel"
   },
   "help": {
     "title": "Hjelp og support",

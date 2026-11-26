@@ -3002,8 +3002,7 @@
         "minSamples": "Numero minimo di chiamate per variante",
         "minSamplesHint": "Sotto questa soglia, la scheda Metriche segna il confronto come non ancora conclusivo.",
         "rotation": "Rotazione",
-        "stickyOn": "Sticky attivo",
-        "stickyKey": "Chiave sticky"
+        "stickyOn": "Sticky in base a"
       },
       "variants": {
         "title": "Varianti",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Token di valutazione guardrail",
       "stop": "Stop",
       "inputPlaceholder": "Invia lo stesso messaggio a entrambi i modelli..."
-    }
+    },
+    "send": "Invia",
+    "showKey": "Mostra chiave",
+    "hideKey": "Nascondi chiave"
   },
   "help": {
     "title": "Assistenza e supporto",

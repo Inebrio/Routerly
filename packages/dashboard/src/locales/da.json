@@ -3002,8 +3002,7 @@
         "minSamples": "Minimum opkald pr. variant",
         "minSamplesHint": "Under dette markerer fanen Målinger sammenligningen som endnu ikke afgørende.",
         "rotation": "Rotation",
-        "stickyOn": "Sticky på",
-        "stickyKey": "Sticky-nøgle"
+        "stickyOn": "Sticky på"
       },
       "variants": {
         "title": "Varianter",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Barriere-bedømmer-tokens",
       "stop": "Stop",
       "inputPlaceholder": "Send den samme besked til begge modeller..."
-    }
+    },
+    "send": "Send",
+    "showKey": "Vis nøgle",
+    "hideKey": "Skjul nøgle"
   },
   "help": {
     "title": "Hjælp og support",

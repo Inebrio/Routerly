@@ -21,6 +21,11 @@ interface SearchableSelectProps {
   style?: React.CSSProperties;
   /** Accessible name for the combobox (item-6 replaced native <select>, which lost the <label> association). */
   ariaLabel?: string;
+  /** Wiring from FormField: forwarded to the combobox. */
+  id?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string | undefined;
+  'aria-invalid'?: boolean | undefined;
   /** Optional value: shows a clear button while a value is set; clearing calls onChange(''). */
   clearable?: boolean;
 }
@@ -34,6 +39,10 @@ export function SearchableSelect({
   style,
   ariaLabel,
   clearable,
+  id,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
 }: SearchableSelectProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -69,7 +78,11 @@ export function SearchableSelect({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
+        id={id}
         aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : 0}
         onClick={() => { if (!disabled) { setOpen(v => !v); setQuery(''); } }}

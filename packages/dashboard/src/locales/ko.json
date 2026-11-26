@@ -3002,8 +3002,7 @@
         "minSamples": "변형당 최소 호출",
         "minSamplesHint": "이 이하이면 메트릭 탭이 비교를 아직 결정적이지 않다고 표시합니다.",
         "rotation": "회전",
-        "stickyOn": "다음에 고정",
-        "stickyKey": "고정 키"
+        "stickyOn": "다음에 고정"
       },
       "variants": {
         "title": "변형",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "가드레일 판사 토큰",
       "stop": "중지",
       "inputPlaceholder": "동일한 메시지를 두 모델로 보내기..."
-    }
+    },
+    "send": "보내기",
+    "showKey": "키 표시",
+    "hideKey": "키 숨기기"
   },
   "help": {
     "title": "도움말 & 지원",

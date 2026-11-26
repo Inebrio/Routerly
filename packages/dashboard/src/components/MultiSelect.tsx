@@ -19,9 +19,14 @@ interface MultiSelectProps {
   disabled?: boolean;
   /** Accessible name of the control. */
   ariaLabel?: string;
+  /** Wiring from FormField: forwarded to the control. */
+  id?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string | undefined;
+  'aria-invalid'?: boolean | undefined;
 }
 
-export function MultiSelect({ options, value, onChange, placeholder, disabled, ariaLabel }: MultiSelectProps) {
+export function MultiSelect({ options, value, onChange, placeholder, disabled, ariaLabel, id, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': invalid }: MultiSelectProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -62,7 +67,11 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
           position: 'relative'
         }}
         role="button"
+        id={id}
         aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-disabled={disabled || undefined}

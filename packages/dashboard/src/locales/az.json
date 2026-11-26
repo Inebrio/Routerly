@@ -3002,8 +3002,7 @@
         "minSamples": "Variant üzrə minimum çağırış",
         "minSamplesHint": "Bundan aşağı olduqda, Metrikalar tabı müqayisəni hələ qəti olmayan kimi qeyd edir.",
         "rotation": "Növbələşmə",
-        "stickyOn": "Yapışqan aktiv",
-        "stickyKey": "Yapışqan açar"
+        "stickyOn": "Yapışqan aktiv"
       },
       "variants": {
         "title": "Variantlar",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Mühafizə qiymətləndirici tokenləri",
       "stop": "Dayandır",
       "inputPlaceholder": "Eyni mesajı hər iki modelə göndərin..."
-    }
+    },
+    "send": "Göndər",
+    "showKey": "Açarı göstər",
+    "hideKey": "Açarı gizlət"
   },
   "help": {
     "title": "Kömək və Dəstək",

@@ -3002,8 +3002,7 @@
         "minSamples": "Minimální počet volání na variantu",
         "minSamplesHint": "Pod touto hodnotou karta Metriky označí srovnání jako zatím neprůkazné.",
         "rotation": "Rotace",
-        "stickyOn": "Přilepení na",
-        "stickyKey": "Klíč přilepení"
+        "stickyOn": "Přilepení na"
       },
       "variants": {
         "title": "Varianty",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Tokeny hodnotícího ochranného mechanismu",
       "stop": "Zastavit",
       "inputPlaceholder": "Odešlete stejnou zprávu oběma modelům..."
-    }
+    },
+    "send": "Odeslat",
+    "showKey": "Zobrazit klíč",
+    "hideKey": "Skrýt klíč"
   },
   "help": {
     "title": "Nápověda a podpora",

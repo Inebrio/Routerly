@@ -176,19 +176,16 @@ function PiiPolicyCard({
       </div>}
 
       {/* Streaming buffer — only when response is targeted */}
-      <div style={{ marginBottom: 10 }}>
-        <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.securityRules.entityTypes')}</label>
+      <FormField label={t('common.securityRules.entityTypes')}>
         <MultiSelect
           options={ALL_PII_ENTITIES.map(e => ({ value: e, label: t(`common.securityRules.piiEntity.${e}`, PII_LABELS[e]) }))}
           value={[...entities]}
           onChange={v => onChange({ ...policy, entities: v as PiiEntity[] })}
           placeholder={t('common.securityRules.entityTypes')}
-          ariaLabel={t('common.securityRules.entityTypes')}
         />
-      </div>
+      </FormField>
 
-      <div>
-        <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.securityRules.customPatterns', 'Custom patterns (regex, one per line)')}</label>
+      <FormField label={t('common.securityRules.customPatterns', 'Custom patterns (regex, one per line)')}>
         <textarea
           className="form-input"
           rows={2}
@@ -197,7 +194,7 @@ function PiiPolicyCard({
           placeholder={'\\b\\d{8}\\b'}
           style={{ resize: 'vertical', fontFamily: 'monospace', fontSize: '0.82rem' }}
         />
-      </div>
+      </FormField>
 
       {showsResponse && (
         <AdvancedSettings testId={`pii-advanced-${index}`} forceOpen={(policy.outputBufferSize ?? 30) !== 30}>
@@ -333,12 +330,12 @@ function RegexFields({ rule, onChange, regexErrors }: {
   const cfg = rule.config as RegexGuardConfig;
   const text = cfg.patterns.join('\n');
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
-      <div className="form-group" style={{ marginBottom: 0 }}>
+    <div className="rule-fields">
+      <div>
         <TargetSelector value={rule.target} onChange={t => onChange({ ...rule, target: t })} />
       </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.patternsLabel', 'Patterns (one per line)')}</label>
+      <FormField label={t('common.securityRules.patternsLabel', 'Patterns (one per line)')}
+        error={regexErrors.length > 0 ? t('common.securityRules.invalidRegexLines', { lines: regexErrors.map(i => i + 1).join(', ') }) : undefined}>
         <textarea
           className="form-input"
           rows={3}
@@ -348,18 +345,12 @@ function RegexFields({ rule, onChange, regexErrors }: {
             onChange({ ...rule, config: { patterns } });
           }}
           placeholder={'offensive\nbad.*word'}
-          aria-invalid={regexErrors.length > 0 || undefined}
           style={{
             resize: 'vertical', fontFamily: 'monospace', fontSize: '0.85rem',
             ...(regexErrors.length > 0 ? { borderColor: 'var(--danger)' } : {}),
           }}
         />
-        {regexErrors.length > 0 && (
-          <p className="form-error" role="alert" style={{ marginTop: 8, marginBottom: 0 }}>
-            {t('common.securityRules.invalidRegexLines', { lines: regexErrors.map(i => i + 1).join(', ') })}
-          </p>
-        )}
-      </div>
+      </FormField>
     </div>
   );
 }
@@ -372,30 +363,27 @@ function SemanticFields({ rule, onChange, modelOptions }: {
   const { t } = useTranslation();
   const cfg = rule.config as SemanticGuardConfig;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
-      <div className="form-group" style={{ marginBottom: 0 }}>
+    <div className="rule-fields">
+      <div>
         <TargetSelector value={rule.target} onChange={t => onChange({ ...rule, target: t })} />
       </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.embeddingModel')}</label>
+      <FormField label={t('common.securityRules.embeddingModel')}>
         <SearchableSelect
           options={modelOptions}
           value={cfg.embeddingModelId}
           onChange={v => onChange({ ...rule, config: { ...cfg, embeddingModelId: v } })}
           placeholder={t('common.securityRules.embeddingModelPlaceholder')}
         />
-      </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.fallbackModelsLabel')}</label>
+      </FormField>
+      <FormField label={t('common.securityRules.fallbackModelsLabel')}>
         <MultiSelect
           options={modelOptions.filter(o => o.value !== cfg.embeddingModelId)}
           value={cfg.fallbackModelIds ?? []}
           onChange={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
           placeholder={t('common.securityRules.fallbackModelsPlaceholder')}
         />
-      </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.exampleTextsLabel')}</label>
+      </FormField>
+      <FormField label={t('common.securityRules.exampleTextsLabel')}>
         <textarea
           className="form-input"
           rows={3}
@@ -407,7 +395,7 @@ function SemanticFields({ rule, onChange, modelOptions }: {
           placeholder={t('common.securityRules.exampleTextsPlaceholder')}
           style={{ resize: 'vertical', fontSize: '0.85rem' }}
         />
-      </div>
+      </FormField>
       <ThresholdField label={t('common.securityRules.similarityThresholdLabel')} value={cfg.threshold} fallback={0.82}
         onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
     </div>
@@ -422,32 +410,29 @@ function TopicFields({ rule, onChange, modelOptions }: {
   const { t } = useTranslation();
   const cfg = rule.config as TopicGuardConfig;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
-      <div className="form-group" style={{ marginBottom: 0 }}>
+    <div className="rule-fields">
+      <div>
         <ScopeSelector rule={rule} onChange={onChange} />
       </div>
       {rule.target && (<>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.judgeModel')}</label>
+      <FormField label={t('common.securityRules.judgeModel')}>
         <SearchableSelect
           options={modelOptions}
           value={cfg.modelId ?? ''}
           onChange={v => onChange({ ...rule, config: { ...cfg, modelId: v } })}
           placeholder={t('common.securityRules.judgeModelPlaceholder')}
         />
-      </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.fallbackModelsLabel')}</label>
+      </FormField>
+      <FormField label={t('common.securityRules.fallbackModelsLabel')}>
         <MultiSelect
           options={modelOptions.filter(o => o.value !== cfg.modelId)}
           value={cfg.fallbackModelIds ?? []}
           onChange={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
           placeholder={t('common.securityRules.fallbackModelsPlaceholder')}
         />
-      </div>
+      </FormField>
       </>)}
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.allowedTopicsLabel')}</label>
+      <FormField label={t('common.securityRules.allowedTopicsLabel')}>
         <textarea
           className="form-input"
           rows={3}
@@ -456,7 +441,7 @@ function TopicFields({ rule, onChange, modelOptions }: {
           placeholder={t('common.securityRules.allowedTopicsPlaceholder')}
           style={{ resize: 'vertical', fontSize: '0.85rem' }}
         />
-      </div>
+      </FormField>
       {rule.target && (
         <ThresholdField label={t('common.securityRules.onTopicThresholdLabel')} value={cfg.threshold} fallback={0.5}
           onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
@@ -474,36 +459,32 @@ function ModerationFields({ rule, onChange, modelOptions, instructionsError }: {
   const { t } = useTranslation();
   const cfg = rule.config as ModerationGuardConfig;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
-      <div className="form-group" style={{ marginBottom: 0 }}>
+    <div className="rule-fields">
+      <div>
         <ScopeSelector rule={rule} onChange={onChange} />
       </div>
       {rule.target && (<>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.judgeModel')}</label>
+      <FormField label={t('common.securityRules.judgeModel')}>
         <SearchableSelect
           options={modelOptions}
           value={cfg.modelId ?? ''}
           onChange={v => onChange({ ...rule, config: { ...cfg, modelId: v } })}
           placeholder={t('common.securityRules.judgeModelPlaceholder')}
         />
-      </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.fallbackModelsLabel')}</label>
+      </FormField>
+      <FormField label={t('common.securityRules.fallbackModelsLabel')}>
         <MultiSelect
           options={modelOptions.filter(o => o.value !== cfg.modelId)}
           value={cfg.fallbackModelIds ?? []}
           onChange={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
           placeholder={t('common.securityRules.fallbackModelsPlaceholder')}
         />
-      </div>
+      </FormField>
       <ThresholdField label={t('common.securityRules.harmThresholdLabel')} value={cfg.threshold} fallback={0.5}
         onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
       </>)}
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>
-          {t('common.securityRules.customInstructionsLabel')}
-        </label>
+      <FormField label={t('common.securityRules.customInstructionsLabel')}
+        error={instructionsError ? t('common.securityRules.customInstructionsRequired') : undefined}>
         <textarea
           className="form-input"
           rows={4}
@@ -519,14 +500,8 @@ function ModerationFields({ rule, onChange, modelOptions, instructionsError }: {
             resize: 'vertical', fontFamily: 'monospace', fontSize: '0.82rem',
             ...(instructionsError ? { borderColor: 'var(--danger)' } : {}),
           }}
-          aria-invalid={instructionsError || undefined}
         />
-        {instructionsError && (
-          <p className="form-error" role="alert" style={{ marginTop: 8, marginBottom: 0 }}>
-            {t('common.securityRules.customInstructionsRequired')}
-          </p>
-        )}
-      </div>
+      </FormField>
     </div>
   );
 }
@@ -692,7 +667,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
     <>
       {/* ── Content Guardrails ─────────────────────────────────────────────── */}
       <div style={{ marginBottom: 36 }}>
-        <label className="form-label">{t('common.securityRules.contentGuardrails')}</label>
+        <div className="form-label">{t('common.securityRules.contentGuardrails')}</div>
         <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
           {t('common.securityRules.contentGuardrailsHint')}
         </p>
@@ -732,6 +707,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
                 value=""
                 onChange={(type) => setRules(prev => [...prev, makeDefaultRule(type as GuardrailRuleType)])}
                 placeholder={t('common.securityRules.addSecurityPolicyPlaceholder')}
+                ariaLabel={t('common.securityRules.addSecurityPolicyPlaceholder')}
               />
             </div>
           </div>
@@ -740,7 +716,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
 
       {/* ── PII Policies ───────────────────────────────────────────────────── */}
       <div style={{ marginBottom: 32 }}>
-        <label className="form-label">{t('common.securityRules.piiPolicies')}</label>
+        <div className="form-label">{t('common.securityRules.piiPolicies')}</div>
         <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
           {t('common.securityRules.piiPoliciesHint')}
         </p>

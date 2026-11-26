@@ -538,6 +538,7 @@ export function RouterRoutingTab() {
                           value={item.modelId}
                           onChange={v => updateTargetModel(idx, 'modelId', v)}
                           placeholder={t('routers.routing.targetModels.selectModel')}
+                          ariaLabel={`${t('routers.routing.targetModels.endpointModel')} ${idx + 1}`}
                           options={toModelOptions(models && targetPool.filter(m => m.id === item.modelId || !getUsedTargetModelIds(idx).has(m.id)), [item.modelId], models)
                             .sort((a, b) => a.label.localeCompare(b.label))}
                         />
@@ -679,6 +680,7 @@ export function RouterRoutingTab() {
                 value=""
                 onChange={addEmbeddingModel}
                 placeholder={t('routers.routing.embeddingModels.add')}
+                ariaLabel={t('routers.routing.embeddingModels.add')}
                 options={toModelOptions(embeddingPool.filter(m => !targetModels.some(tm => tm.modelId === m.id)))
                   .sort((a, b) => a.label.localeCompare(b.label))}
               />

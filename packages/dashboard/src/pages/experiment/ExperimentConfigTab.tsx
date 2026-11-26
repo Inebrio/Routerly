@@ -185,7 +185,6 @@ export function ExperimentConfigTab() {
         <div className="section-title">{t('experiments.config.trafficSplit')}</div>
         <FormField label={t('experiments.config.fields.rotation')} hint={ROTATION_CATALOG[rotation].description}>
           <SearchableSelect
-            ariaLabel={t('experiments.config.fields.rotation')}
             value={rotation}
             disabled={readOnly}
             onChange={v => setRotation(v as ExperimentRotation)}
@@ -198,7 +197,6 @@ export function ExperimentConfigTab() {
         {rotation === 'sticky' && (
           <FormField label={t('experiments.config.fields.stickyOn')} hint={STICKY_KEY_CATALOG[stickyKey].description}>
             <SearchableSelect
-              ariaLabel={t('experiments.config.fields.stickyKey')}
               value={stickyKey}
               disabled={readOnly}
               onChange={v => setStickyKey(v as ExperimentStickyKey)}
@@ -272,7 +270,6 @@ export function ExperimentConfigTab() {
           <div className="field-max" style={{ marginTop: 16 }}>
             <FormField label={t('experiments.config.judge.model')}>
               <SearchableSelect
-                ariaLabel={t('experiments.config.judge.model')}
                 placeholder={t('experiments.config.judge.modelPlaceholder')}
                 value={judgeModelId}
                 disabled={readOnly}
@@ -294,7 +291,7 @@ export function ExperimentConfigTab() {
       </div>
 
       {canManage && (
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, marginTop: 24 }}>
           <button className="btn btn-primary" type="submit" disabled={saving || !name.trim()}>
             {saving ? t('experiments.config.saving') : isNew ? t('experiments.config.create') : t('experiments.config.save')}
           </button>

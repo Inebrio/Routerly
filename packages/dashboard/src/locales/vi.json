@@ -3002,8 +3002,7 @@
         "minSamples": "Cuộc gọi tối thiểu trên mỗi biến thể",
         "minSamplesHint": "Dưới cái này, tab Số liệu đánh dấu so sánh chưa đủ thuyết phục.",
         "rotation": "Xoay vòng",
-        "stickyOn": "Dính trên",
-        "stickyKey": "Khóa dính"
+        "stickyOn": "Dính trên"
       },
       "variants": {
         "title": "Các biến thể",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Token thẩm phán tường lửa",
       "stop": "Dừng",
       "inputPlaceholder": "Gửi tin nhắn tương tự đến cả hai mô hình..."
-    }
+    },
+    "send": "Gửi",
+    "showKey": "Hiện khóa",
+    "hideKey": "Ẩn khóa"
   },
   "help": {
     "title": "Trợ giúp & Hỗ trợ",

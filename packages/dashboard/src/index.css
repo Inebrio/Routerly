@@ -410,6 +410,10 @@ input, select, textarea { font-family: inherit; }
 .field-max { max-width: var(--field-max); }
 @media (max-width: 480px) { .field-max { max-width: 100%; } }
 
+/* Fields of one security rule: the gap spaces them, not the form-group margin. */
+.rule-fields { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+.rule-fields .form-group { margin-bottom: 0; }
+
 /* Checkbox shared control (rows, sets of 2-3 options). */
 .checkbox { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.875rem; color: var(--text-primary); }
 .checkbox.is-disabled { opacity: 0.6; cursor: default; }
@@ -420,6 +424,7 @@ input, select, textarea { font-family: inherit; }
 
 /* Aligned rows with column headers; cards on a phone. */
 .row-grid { display: grid; gap: 8px 12px; align-items: center; grid-template-columns: var(--row-grid-cols); }
+.row-grid + .row-grid { margin-top: 8px; }
 .row-grid-head { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
 .row-grid-cell-label { display: none; }
 .row-grid-na { color: var(--text-muted); }

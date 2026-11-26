@@ -3002,8 +3002,7 @@
         "minSamples": "Varyant başına minimum çağrılar",
         "minSamplesHint": "Bunun altında, Metrikler sekmesi karşılaştırmayı henüz sonuç verilmemiş olarak işaretler.",
         "rotation": "Döndürme",
-        "stickyOn": "Yapışkan",
-        "stickyKey": "Yapışkan anahtar"
+        "stickyOn": "Yapışkan"
       },
       "variants": {
         "title": "Varyantlar",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Güvenlik Rayı Hakim Jetonları",
       "stop": "Durdur",
       "inputPlaceholder": "Aynı mesajı her iki modele de gönderin..."
-    }
+    },
+    "send": "Gönder",
+    "showKey": "Anahtarı göster",
+    "hideKey": "Anahtarı gizle"
   },
   "help": {
     "title": "Yardım ve Destek",

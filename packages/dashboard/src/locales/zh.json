@@ -3002,8 +3002,7 @@
         "minSamples": "每个变体的最小调用",
         "minSamplesHint": "低于此值，指标标签页将比较标记为尚未结论。",
         "rotation": "轮转",
-        "stickyOn": "粘性于",
-        "stickyKey": "粘性密钥"
+        "stickyOn": "粘性于"
       },
       "variants": {
         "title": "变体",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "防护栏判断令牌",
       "stop": "停止",
       "inputPlaceholder": "向两个模型发送相同的消息..."
-    }
+    },
+    "send": "发送",
+    "showKey": "显示密钥",
+    "hideKey": "隐藏密钥"
   },
   "help": {
     "title": "帮助和支持",

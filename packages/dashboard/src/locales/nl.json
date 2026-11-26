@@ -3002,8 +3002,7 @@
         "minSamples": "Minimale oproepen per variant",
         "minSamplesHint": "Hieronder markeert het statistiekentabblad de vergelijking als nog niet overtuigend.",
         "rotation": "Rotatie",
-        "stickyOn": "Sticky aan",
-        "stickyKey": "Sticky-sleutel"
+        "stickyOn": "Sticky aan"
       },
       "variants": {
         "title": "Varianten",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Garantiebeoordeeltokens",
       "stop": "Stoppen",
       "inputPlaceholder": "Verzend hetzelfde bericht naar beide modellen..."
-    }
+    },
+    "send": "Verzenden",
+    "showKey": "Sleutel tonen",
+    "hideKey": "Sleutel verbergen"
   },
   "help": {
     "title": "Help & ondersteuning",

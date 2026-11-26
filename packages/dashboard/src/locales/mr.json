@@ -3002,8 +3002,7 @@
         "minSamples": "प्रति व्हेरिएंट किमान कॉल्स",
         "minSamplesHint": "याच्या खाली, मेट्रिक्स टॅब तुलना निर्णायक नसल्याचे चिन्हांकित करते।",
         "rotation": "Rotation",
-        "stickyOn": "स्टिकी चालू",
-        "stickyKey": "स्टिकी की"
+        "stickyOn": "स्टिकी चालू"
       },
       "variants": {
         "title": "Variants",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "गार्डरेल न्यायाधीश टोकन्स",
       "stop": "Stop",
       "inputPlaceholder": "समान संदेश दोन्ही मॉडेल्सला पाठवा..."
-    }
+    },
+    "send": "पाठवा",
+    "showKey": "की दाखवा",
+    "hideKey": "की लपवा"
   },
   "help": {
     "title": "मदत व समर्थन",

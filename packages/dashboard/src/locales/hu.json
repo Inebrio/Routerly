@@ -3002,8 +3002,7 @@
         "minSamples": "Minimális hívások egy változatra",
         "minSamplesHint": "Az alatt a Metrikák fül az összehasonlítást nem még meggyőző gyanúként jelöli meg.",
         "rotation": "Forgás",
-        "stickyOn": "Ragadós az",
-        "stickyKey": "Ragadós kulcs"
+        "stickyOn": "Ragadós az"
       },
       "variants": {
         "title": "Változatok",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Örtorny bíró tokenek",
       "stop": "Leállítás",
       "inputPlaceholder": "Küldje az ugyanezt az üzenetet mindkét modellnek..."
-    }
+    },
+    "send": "Küldés",
+    "showKey": "Kulcs megjelenítése",
+    "hideKey": "Kulcs elrejtése"
   },
   "help": {
     "title": "Segítség és Támogatás",

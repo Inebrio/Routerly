@@ -3002,8 +3002,7 @@
         "minSamples": "Minimum calls per variant",
         "minSamplesHint": "Below this, the Metrics tab marks the comparison as not yet conclusive.",
         "rotation": "Rotation",
-        "stickyOn": "Sticky on",
-        "stickyKey": "Sticky key"
+        "stickyOn": "Sticky on"
       },
       "variants": {
         "title": "Variants",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "Guardrail judge tokens",
       "stop": "Stop",
       "inputPlaceholder": "Send the same message to both models..."
-    }
+    },
+    "send": "Send",
+    "showKey": "Show key",
+    "hideKey": "Hide key"
   },
   "help": {
     "title": "Help & Support",

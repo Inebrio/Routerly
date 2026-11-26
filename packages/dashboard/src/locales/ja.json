@@ -3002,8 +3002,7 @@
         "minSamples": "バリアント1呼び出しの最小",
         "minSamplesHint": "これより下では、メトリックスタブは比較がまだ決定的ではないとマークします。",
         "rotation": "ローテーション",
-        "stickyOn": "スティッキー",
-        "stickyKey": "スティッキーキー"
+        "stickyOn": "スティッキー"
       },
       "variants": {
         "title": "バリアント",
@@ -3521,7 +3520,10 @@
       "guardrailTokensTitle": "ガードレール判定トークン",
       "stop": "停止",
       "inputPlaceholder": "同じメッセージを両方のモデルに送信..."
-    }
+    },
+    "send": "送信",
+    "showKey": "キーを表示",
+    "hideKey": "キーを非表示"
   },
   "help": {
     "title": "ヘルプ & サポート",
