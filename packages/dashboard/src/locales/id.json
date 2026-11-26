@@ -267,6 +267,14 @@
         "exclude": "Gunakan hanya sebagai pilihan terakhir",
         "base": "Skor dasar",
         "baseScore": "Skor dasar (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Saat klien memilih model",
+        "prefer": "Utamakan",
+        "only": "Gunakan hanya itu",
+        "preferHint": "Model itu mendapat bonus; kebijakan lain masih bisa memilih model berbeda.",
+        "onlyHint": "Hanya model itu yang melayani dan kebijakan lain tidak berjalan; nama yang tidak ada di router mendapat 404.",
+        "requiredSetting": "Hanya model dari klien"
       }
     },
     "securityRules": {

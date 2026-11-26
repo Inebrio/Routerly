@@ -267,6 +267,14 @@
         "exclude": "Alleen als laatste redmiddel gebruiken",
         "base": "Basisscore",
         "baseScore": "Basisscore (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Wanneer de client een model kiest",
+        "prefer": "Voorkeur geven",
+        "only": "Alleen dat gebruiken",
+        "preferHint": "Dat model krijgt een bonus; andere beleidsregels kunnen nog een ander model kiezen.",
+        "onlyHint": "Alleen dat model antwoordt en er draait geen ander beleid; een naam die niet in de router staat geeft 404.",
+        "requiredSetting": "Alleen het model van de client"
       }
     },
     "securityRules": {
