@@ -214,7 +214,7 @@ export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildEx
 // Notification event taxonomy (runtime value + derived type)
 export {
   RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DECISION_POLICY_MIN_CONFIDENCE, DECISION_POLICY_MODES, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
-  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, hasPrice,
+  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, isEmbeddingModel, hasPrice,
   isModelRoutable, modelStatus, MODEL_STATUSES, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, CATALOG_VERIFICATION_KINDS, isVerifiedCatalogModel,
 } from './types/config.js';
 export type { CatalogSyncSummary, SsoConfig, SsoGroupMapping, ModelUsage } from './types/config.js';

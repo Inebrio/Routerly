@@ -45,8 +45,9 @@ export function RouterRewriteTab() {
   const [intensity, setIntensity] = useState<RewriteIntensity>(REWRITE_DEFAULTS.intensity);
   const [nums, setNums] = useState<Record<NumKey, string>>({ timeoutMs: '', maxInputChars: '', maxOutputChars: '', streamBufferMaxChars: '', streamBufferTimeoutMs: '' });
   const [maxCost, setMaxCost] = useState('');
-  const { models, state: modelsState } = useModelList(canRead);
-  const loading = canRead && modelsState === 'loading';
+  const canReadModels = canRead && can('model:read');
+  const { models, state: modelsState } = useModelList(canReadModels);
+  const loading = canReadModels && modelsState === 'loading';
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');

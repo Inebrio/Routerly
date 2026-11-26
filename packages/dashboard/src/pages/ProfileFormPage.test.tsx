@@ -356,3 +356,11 @@ describe('ProfileFormPage — ranking algorithm', () => {
     await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ rankingAlgorithm: 'alt' })));
   });
 });
+
+describe('ProfileFormPage — role without model:read (ROUT-899)', () => {
+  it.each(['mine', 'sec'])('does not request the model list on the %s profile', async (id) => {
+    renderPage(`/dashboard/routers/profiles/${id}`);
+    await waitFor(() => expect(screen.getByLabelText('Label')).toBeInTheDocument());
+    expect(mockGetModels).not.toHaveBeenCalled();
+  });
+});
