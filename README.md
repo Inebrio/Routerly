@@ -88,7 +88,7 @@ client = anthropic.Anthropic(base_url="http://localhost:3000", api_key="sk-rt-â€
 client.messages.create(model="auto", max_tokens=256, messages=[{"role": "user", "content": "Hello"}])
 ```
 
-Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md); OpenAI-compatible endpoints such as OmniRoute connect as a custom provider ([guide](docs/guides/omniroute.md)). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md). To keep automatic routing inside one provider's models: [One-provider routing](docs/guides/single-provider-routing.md).
+Documented setups: OpenAI and Anthropic SDKs, Open WebUI, LangChain, LlamaIndex, Cursor, Continue.dev, LibreChat, OpenClaw, plain `curl`. Steps for each: [Integrations](docs/integrations/overview.md). Providers: [Providers](docs/concepts/providers.md), including OmniRoute as a built-in provider ([guide](docs/guides/omniroute.md)). Capabilities per provider, verified by a fixed conformance suite: [Provider compatibility](docs/reference/provider-compatibility.md). To keep automatic routing inside one provider's models: [One-provider routing](docs/guides/single-provider-routing.md).
 
 **Comparing prices.** To compare offers of the same model across providers use **Models â€º Discover** (search, provider filter, sort by price), `routerly model discover` or the API; Routerly does not group offers automatically. How to read catalog, custom and effective prices, and when two offers are not the same: [Compare prices across providers](docs/guides/compare-model-prices.md).
 
@@ -142,7 +142,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | License | AGPL-3.0 | MIT, plus paid Enterprise features (SSO/SAML, audit logs) | Apache-2.0 | MIT | not applicable |
 | Needs a database | no, JSON files | yes, Postgres | not stated | not stated | not applicable |
 | Anthropic `/v1/messages` | yes | not stated | yes (`/anthropic`) | Anthropic listed as provider | not stated |
-| Routing | 13 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
+| Routing | 15 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
 | MCP | management server only, not a tool gateway | tool gateway | client and server | separate MCP gateway | not stated |

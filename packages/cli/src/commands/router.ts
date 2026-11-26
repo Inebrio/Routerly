@@ -4,13 +4,13 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig } from '@routerly/shared';
-import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
-import { instancesById, modelStatus } from '../lib/model-status.js';
+import { modelsById, modelStatusText } from '../lib/model-status.js';
 
 /**
  * Wire shape of an Orchestrator's candidate as returned by GET /api/routers —
@@ -241,7 +241,7 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
 function printPolicyTable(policies: RoutingPolicy[]): void {
   const table = new Table({ head: ['#', 'Policy', 'Enabled', 'Config'].map(h => chalk.cyan(h)) });
   policies.forEach((p, i) => {
-    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), formatPolicyConfig(p.config)]);
+    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), formatPolicyConfig(p.config, p.type)]);
   });
   console.log(table.toString());
 }
@@ -390,16 +390,22 @@ Examples:
   policyCmd.command('enable <router> <type>')
     .description('Enable a routing policy (adds it if not present)')
     .addHelpText('after', `
-Policy types: health, context, capability, budget-remaining, rate-limit, llm, performance, fairness, cheapest, semantic-intent, model-preference, quota-first, quota-reserve
+window-pacing config (all optional, defaults in brackets): kinds [session,daily,weekly,monthly; rolling only with a length in the key], gain 0.1-10 [1],
+  nearReset 0-1 share of the window [0.2], nearResetBoost 1-5 [1.5], minElapsed 0-0.5 share of the window [0.05]. Unknown keys are rejected.
+
+Policy types: ${ROUTING_POLICY_TYPES.join(', ')}
 Orchestrator routers only support: health, rate-limit, fairness, performance, budget-remaining — the others pick among a router's own models, which an orchestrator has none of.
 
 Examples:
   routerly router routing policy enable my-api health
   routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+  routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","fallbackModelIds":["typesafe-backup/jev-latest"],"minConfidence":0.6,"timeoutMs":4000}'
   routerly router routing policy enable my-api model-preference --config '{"bonus":0.8}'
+  routerly router routing policy enable my-api model-preference --config '{"required":true}'
   routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort","baseScore":0.5}'
   routerly router routing policy enable my-api quota-reserve --config '{"reservePercent":20}'   # priority routers: routerly router edit <router> --quota-priority
   routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
+  routerly router routing policy enable my-api window-pacing --config '{"gain":1,"nearReset":0.2,"nearResetBoost":1.5,"kinds":["session","weekly"]}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
 `)
@@ -418,6 +424,14 @@ Examples:
         if (opts.config) {
           try { parsedConfig = JSON.parse(opts.config); } catch {
             console.error(chalk.red('Invalid JSON in --config'));
+            process.exit(1);
+          }
+        }
+        // Same rule as the API (shared validator), checked before the PUT: same text, exit 1.
+        if (type === 'window-pacing' && parsedConfig !== undefined) {
+          const issues = windowPacingConfigIssues(parsedConfig);
+          if (issues.length > 0) {
+            console.error(chalk.red(`Error: Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}`));
             process.exit(1);
           }
         }
@@ -697,16 +711,16 @@ Examples:
           console.log(chalk.yellow('No models configured for this router.'));
           return;
         }
-        const instances = await instancesById();
+        const known = await modelsById();
         const table = new Table({
           head: ['Model ID', 'Type', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
         });
         for (const m of router.models) {
           const prompt = m.prompt ? (m.prompt.length > 60 ? m.prompt.slice(0, 57) + '…' : m.prompt) : chalk.gray('—');
-          const inst = instances.get(m.modelId);
-          const status = inst ? modelStatus(inst) : chalk.gray('—');
+          const inst = known.get(m.modelId);
+          const status = inst ? modelStatusText(inst) : chalk.gray('—');
           const type = !inst ? chalk.gray('—') : inst.capabilities?.embedding === true ? 'embedding' : 'chat';
-          table.push([formatModelId(m.modelId), type, inst && inst.enabled !== false && !inst.unavailable ? status : chalk.yellow(status), prompt]);
+          table.push([formatModelId(m.modelId), type, inst && isModelRoutable(inst) ? status : chalk.yellow(status), prompt]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -2114,7 +2128,6 @@ Examples:
         if (slowWarn) console.log(chalk.yellow(`  ${slowWarn}`));
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
-        console.log(chalk.gray(`  Client-chosen model: `) + (router.honorRequestedModel ? 'always served (error if not a model of this router)' : 'routing chooses; the name only counts with the model-preference policy'));
         console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
         console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
@@ -2140,11 +2153,11 @@ Examples:
         if (router.models.length === 0) {
           console.log(chalk.gray('    (none)'));
         } else {
-          const instances = await instancesById();
+          const known = await modelsById();
           for (const m of router.models) {
             const prompt = m.prompt ? chalk.gray(` — "${m.prompt.slice(0, 50)}${m.prompt.length > 50 ? '…' : ''}"`) : '';
-            const inst = instances.get(m.modelId);
-            const flag = inst && (inst.enabled === false || inst.unavailable) ? chalk.yellow(` [${modelStatus(inst)}]`) : '';
+            const inst = known.get(m.modelId);
+            const flag = inst && !isModelRoutable(inst) ? chalk.yellow(` [${modelStatusText(inst)}]`) : '';
             console.log(`    • ${m.modelId}${flag}${prompt}`);
           }
         }
@@ -2300,7 +2313,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture, moderation fallback or requested-model handling')
+    .description('Edit router name, timeout, trace content capture, moderation fallback or model keeping during tool use')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -2310,8 +2323,6 @@ Examples:
   routerly router edit my-api --no-trace-content
   routerly router edit my-api --moderation-fallback
   routerly router edit my-api --no-moderation-fallback
-  routerly router edit my-api --honor-requested-model
-  routerly router edit my-api --no-honor-requested-model
   routerly router edit my-api --quota-priority
   routerly router edit my-api --no-quota-priority
   routerly router edit my-api --keep-model-in-tool-loop
@@ -2324,6 +2335,9 @@ Examples:
   routerly router edit my-api \\
     --candidate <router-id-1> --candidate <router-id-2> \\
     --candidate-limit <router-id-1>:cost:period:daily:50
+
+To always serve the model the client names, require it in the model-preference routing policy:
+  routerly router routing policy enable my-api model-preference --config '{"required":true}'
 
 Candidate limit spec format (repeatable, requires a matching --candidate):
   <router-id>:<metric>:period:<period>:<value>
@@ -2339,8 +2353,6 @@ Units:    second | minute | hour | day | week | month
     .option('--no-trace-content', 'Record metadata only, no prompts or answers')
     .option('--moderation-fallback', 'When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two)')
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
-    .option('--honor-requested-model', 'Always serve the model the client chose (id provider/model) when it is a model of this router; any other name gets a 404 model_not_available. For clients with a model picker, such as Claude Desktop Cowork')
-    .option('--no-honor-requested-model', 'Let routing choose the model; the client\'s name only counts if the routing profile has the model-preference policy (default)')
     .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold, while the other routers try pay-per-use models first (kind router only)')
     .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
     .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
@@ -2351,16 +2363,15 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; honorRequestedModel?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothQuotaPriorityFlags(command);
-      const honorRequestedModel = opts.honorRequestedModel;
       const quotaPriority = opts.quotaPriority;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && honorRequestedModel === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --honor-requested-model, --quota-priority, --keep-model-in-tool-loop or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2398,7 +2409,6 @@ Units:    second | minute | hour | day | week | month
           models: router.models,
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
-          ...(honorRequestedModel !== undefined ? { honorRequestedModel } : {}),
           ...(quotaPriority !== undefined ? { quotaPriority } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
           ...(notifications !== undefined ? { notifications } : {}),

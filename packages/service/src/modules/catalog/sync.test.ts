@@ -924,3 +924,24 @@ describe('syncConnectionsFromCatalog without the provider list', () => {
     expect(state.instances[0]).not.toHaveProperty('unavailableBy');
   });
 });
+
+describe('catalog entry without a price (ROUT-547)', () => {
+  it('toCatalogDefaults leaves input and output absent; the instance built from it has no cost', async () => {
+    const { instanceFromCatalogEntry } = await import('./sync.js');
+    const entry = { id: 'auto' } as never;
+    const d = toCatalogDefaults(entry);
+    expect(d).not.toHaveProperty('inputPerMillion');
+    expect(d).not.toHaveProperty('outputPerMillion');
+    const inst = instanceFromCatalogEntry('c1', 'omniroute/auto', entry, { enabled: true });
+    expect(inst).not.toHaveProperty('cost');
+  });
+
+  it('sync does not write a 0 price for a model whose catalog entry has no price', async () => {
+    mockModels([makeModel({ id: 'omniroute/auto', provider: 'omniroute', upstreamModelId: 'auto', endpoint: 'http://x/v1' } as never)]);
+    mockGet.mockResolvedValue({ omniroute: { endpoint: 'http://x/v1', models: [{ id: 'auto', verified: { at: '2026-11-16', how: ['call', 'type', 'price'] } }] } } as never);
+    await syncModelsFromCatalog('0.3.0');
+    const out = written();
+    expect(out).toBeDefined();
+    expect(out).not.toHaveProperty('cost');
+  });
+});

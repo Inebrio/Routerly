@@ -31,7 +31,8 @@
       "connectApp": "앱 연결",
       "help": "도움말",
       "signOut": "로그아웃",
-      "spendGroups": "지출 그룹"
+      "spendGroups": "지출 그룹",
+      "mcp": "MCP 게이트웨이"
     },
     "banner": {
       "permissionWarning": "일부 구성 파일에는 허용 가능한 액세스 권한이 있습니다 ({{files}})। 시작 및 요청이 계속 작동합니다. 설정 → 보안에서 수정하거나 편할 때 호스트 파일 시스템에서 수정하세요.",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "보기만 가능하며 변경할 수 없습니다: {{permission}} 권한이 필요합니다.",
     "time": {
       "secondsAgo": "{{count}}초 전",
       "secondsAgo_other": "{{count}}초 전",
@@ -130,14 +131,21 @@
         "period": "기간",
         "rolling": "롤링"
       },
+      "errors": {
+        "value": "0보다 큰 숫자를 입력하거나 한도를 삭제하세요.",
+        "amount": "0보다 큰 정수를 입력하세요."
+      },
       "fmt": {
         "requests": "{{value}}개 요청",
         "inputTokens": "{{value}}개 입력 토큰",
         "outputTokens": "{{value}}개 출력 토큰",
         "totalTokens": "{{value}}개 전체 토큰",
-        "everyRolling": "{{metric}} 매 {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} 매 {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "사용됨: {{used}}",
+      "reached": "한도 도달",
+      "resets": "{{date}}에 초기화"
     },
     "savings": {
       "title": "라우팅이 절약한 비용",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "이 단계는 다음에서 실행됩니다",
       "defaultCheckpoint": "기본 체크포인트",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "선택적 @huggingface/transformers 의존성이 서비스 호스트에 설치되어 있지 않습니다. 설치 후 서비스를 재시작해야 이 단계를 사용할 수 있습니다.",
+        "loadFailed": "선택적 의존성이 설치되어 있지만 서비스 호스트에서 네이티브 라이브러리를 로드할 수 없습니다(예: Alpine 이미지에서 glibc 전용 바이너리). 이 단계는 이 호스트에서 사용할 수 없습니다."
+      },
+      "checkpointAria": "LLMLingua-2 체크포인트",
+      "checkpointsNote": "서비스 호스트의 체크포인트입니다. 공유됩니다: 체크포인트를 사용하는 모든 라우터가 동일한 다운로드를 사용합니다.",
+      "defaultBadge": "기본",
+      "download": "다운로드",
+      "downloadingLabel": "{{label}} 다운로드 중",
+      "needsCheckpoint": "이 단계를 활성화하려면 아래에서 체크포인트를 다운로드하세요",
+      "noneInstalled": "설치된 옵티마이저가 없습니다.",
+      "notDownloaded": "{{label}}가 다운로드되지 않아 매 요청 시 이 단계는 건너뜁니다. 다운로드하거나 하나를 선택하세요.",
+      "progressOf": "{{total}} MB 중 {{loaded}} MB",
+      "retry": "다시 시도",
+      "startFailed": "다운로드 시작 실패"
     },
     "routingPolicies": {
       "title": "라우팅 정책",
@@ -209,6 +228,7 @@
         "llm": "AI 라우팅 정책",
         "rate-limit": "요청 제한 정책",
         "budget-remaining": "남은 예산 정책",
+        "window-pacing": "윈도 페이싱 정책",
         "semantic-intent": "의미론적 의도 정책",
         "health": "상태 정책",
         "context": "문맥 정책",
@@ -218,6 +238,7 @@
         "cheapest": "가장 저렴한 정책",
         "model-preference": "모델 기본 설정 정책",
         "quota-first": "quota-first 정책",
+        "decision": "결정 정책",
         "quota-reserve": "쿼터 리저브 정책"
       },
       "descriptions": {
@@ -230,9 +251,11 @@
         "rate-limit": "높은 최근 호출 빈도를 가진 모델에 페널티를 주어 제공업체 요청 제한(HTTP 429)을 초과할 위험을 줄입니다. 점수를 0으로 강제하는 구성 가능한 하드 임계값을 지원합니다.",
         "fairness": "최근에 더 많은 성공적인 호출을 받은 모델에 페널티를 주어 트래픽을 균등하게 배포합니다. 단일 모델에 부하가 집중되는 것을 방지하는 소프트 라운드 로빈 역할을 합니다.",
         "budget-remaining": "모든 구성된 제한에 걸친 남은 예산 여유를 기반으로 모델에 점수를 매깁니다. 임계값에 도달하기 전에 더 많은 여유가 있는 모델을 선호하므로 소비를 사전에 분산합니다.",
+        "window-pacing": "공급자 할당량 윈도우(세션, 일, 주, 월)의 소비 속도를 조절합니다. 예상 페이스 아래인 윈도우, 특히 리셋 시기에 가까운 모델을 선호하고, 페이스를 앞서는 모델은 회피합니다. 실제 공급자 할당량 데이터가 있을 때 사용하며, 데이터 없이는 점수가 중립입니다.",
         "semantic-intent": "임베딩을 사용하여 의미론적 의도로 요청을 분류하고 후보자 풀을 해당 의도로 매핑된 모델로 제한합니다. 신뢰도가 높은 일치는 풀을 하드 필터합니다. 모호한 일치는 상위 2개 풀을 병합합니다. 알 수 없는 요청은 모든 후보를 통과시킵니다.",
         "model-preference": "클라이언트가 특정 모델을 요청할 때(routerly/ada 아님) 해당 모델에 구성 가능한 보너스 점수를 부여합니다. 기본 설정이 표현되지 않으면 정책은 기권합니다. 리스트의 위치는 기본 설정이 다른 정책에 대해 얼마나 많은 무게를 가지는지를 제어합니다.",
         "quota-first": "연결에 무료 할당량이 남아 있는 모델을 우선합니다. 소진되면 모델은 기본 점수를 받거나 마지막 수단으로만 시도됩니다.",
+        "decision": "결정 모델이 요청에 대해 각 후보를 평가합니다. 확신이 없거나 응답하지 않으면 정책은 개입하지 않습니다.",
         "quota-reserve": "공급자 쿼터의 마지막 부분을 우선 라우터용으로 남겨 둡니다. 리저브 아래에서는 다른 라우터가 pay-per-use 모델을 먼저 시도하고 그다음에 쿼터 기반 모델을 사용합니다. 모델은 제외되지 않으며 요청도 차단되지 않습니다."
       },
       "selectModel": "모델 선택",
@@ -245,8 +268,33 @@
         "scoreInvalid": "컴팩션 점수는 0과 1 사이여야 합니다."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "한계 근처 (사용 비율 0–1)",
+        "penalty": "한계 근처 페널티 (0–1)"
+      },
+      "windowPacing": {
+        "gain": "급격도",
+        "nearReset": "리셋 근처 하한 (시간 비율 0–1)",
+        "nearResetBoost": "리셋 근처일 때 부스트",
+        "minElapsed": "윈도우 시작 무시(시간 비율 0–0.5)",
+        "kinds": "대상 윈도우",
+        "kindsPlaceholder": "세션, 일, 주, 월",
+        "kind": {
+          "session": "세션",
+          "daily": "일",
+          "weekly": "주",
+          "monthly": "월",
+          "rolling": "롤링(윈도우 이름에 길이 포함)"
+        },
+        "errors": {
+          "invalid": "윈도우 페이싱 설정이 유효하지 않습니다.",
+          "outOfRange": "{{field}}는 {{min}}과 {{max}} 사이여야 합니다.",
+          "notANumber": "{{field}}는 숫자여야 합니다.",
+          "unknownKey": "알 수 없는 설정 “{{key}}”입니다.",
+          "invalidKind": "이 윈도우 종류는 유효하지 않습니다.",
+          "duplicateKind": "동일한 윈도우 종류가 중복되어 있습니다.",
+          "emptyKinds": "최소 하나의 윈도우 종류를 선택하세요.",
+          "notAnObject": "설정은 객체여야 합니다."
+        }
       },
       "settings": {
         "fallbackModelIds": "대체 모델",
@@ -256,13 +304,18 @@
         "includeReason": "이유 포함",
         "windowMinutes": "기간(분)",
         "bonus": "보너스",
-        "reservePercent": "예약(쿼터의 비율)",
         "circuitBreaker": "서킷 브레이커",
         "halfLifeMinutes": "반감기(분)",
         "minSamples": "최소 샘플 수",
         "pseudoCounts": "의사 카운트",
         "yes": "예",
-        "no": "아니요"
+        "no": "아니요",
+        "mode": "모드",
+        "modeModels": "모델",
+        "model": "모델",
+        "timeoutMs": "최대 대기 시간(ms)",
+        "minConfidence": "최소 신뢰도",
+        "reservePercent": "예약(쿼터의 비율)"
       },
       "quotaFirst": {
         "onExhausted": "무료 할당량 소진 시",
@@ -270,7 +323,30 @@
         "exclude": "마지막 수단으로만 사용",
         "base": "기본 점수",
         "baseScore": "기본 점수 (0–1)"
-      }
+      },
+      "modelPreference": {
+        "whenClientPicks": "클라이언트가 모델을 선택하면",
+        "prefer": "우선 사용",
+        "only": "그 모델만 사용",
+        "preferHint": "해당 모델에 보너스가 부여되며, 다른 정책이 다른 모델을 선택할 수 있습니다.",
+        "onlyHint": "해당 모델만 응답하고 다른 정책은 실행되지 않습니다. 라우터에 없는 이름은 404가 됩니다.",
+        "requiredSetting": "클라이언트 모델만"
+      },
+      "ambiguityMarginHint": "상위 의도와 두 번째로 높은 의도 간의 최소 간격입니다. 이 간격이 작으면 분류가 \"모호\"로 처리되고 두 의도의 후보 풀을 병합합니다.",
+      "autoPlaceholder": "자동",
+      "confidenceThresholdHint": "분류가 유효한 것으로 간주하는 최소 코사인 유사도 점수입니다. 이 미만이면 결과는 \"알 수 없음\"으로 처리되고 필터링이 적용되지 않습니다.",
+      "examplesCount": "예시: {{n}}",
+      "includeReasonHint": "활성화하면 라우팅 모델이 각 점수에 대한 간단한 설명을 추가합니다. 디버깅에 유용하지만 출력 토큰이 증가합니다.",
+      "intentNamesHint": "이름은 자동으로 정규화됩니다(예: \"Customer Support\"는 customer_support가 됨).",
+      "intentsHint": "각 의도는 요청 카테고리를 대표하는 예시 발화를 그룹화합니다. 사용자 메시지가 의도 예시와 가까울수록 점수가 높아집니다.",
+      "maxCompletionTokensHint": "라우팅 모델 출력 토큰 수를 제한합니다. 비워두면 공급자 기본값을 사용합니다.",
+      "maxPromptCharsHint": "라우팅 프롬프트 크기를 제한합니다. 사용자 요청은 첫 번째로 유지되고(시스템 리마인더 블록 없이 꼬리 부분), 시스템 프롬프트가 나머지를 차지합니다. 제한 없음으로 두려면 비워 두세요.",
+      "memoryHint": "활성화하면 대화 기록의 마지막 N개 메시지가 라우팅 프롬프트에 포함되어 AI 라우터에 추가 컨텍스트를 제공합니다.",
+      "moreExamples": "{{n}}개 더 보기",
+      "noExamples": "아직 예시가 없습니다. 아래에 대표 문구를 추가하세요.",
+      "noPolicies": "설정된 라우팅 정책이 없습니다.",
+      "nonePlaceholder": "없음",
+      "thinkingHint": "활성화하면 라우팅 모델이 지원하는 경우 확장된 사고를 사용하여 보다 정확한 라우팅 결정을 합니다. 이로 인해 지연 시간이 크게 증가합니다."
     },
     "securityRules": {
       "applyTo": "적용 대상",
@@ -309,11 +385,39 @@
       "injectionWarningBody": "하나 이상의 규칙이 나가는 요청의 시스템 프롬프트에 지침을 주입하므로 제공업체에 전송되는 페이로드가 수정됩니다. 추가 모델 호출이 없으며 아무것도 차단되지 않습니다. 제공 모델은 지침을 자체 시행합니다.",
       "streamingDisabledWarningTitle": "이 라우터의 스트리밍이 비활성화됨",
       "streamingDisabledWarningBody": "하나 이상의 규칙이 응답을 차단하도록 구성되어 있으면(대상: 응답 또는 둘 다) 차단 결정을 내리기 전에 전체 응답을 검사해야 하므로 Routerly은 응답을 완전히 보유한 후 클라이언트에 반환합니다. 응답 차단 규칙이 활성 상태인 동안 스트리밍을 사용할 수 없습니다. 클라이언트는 증분 청크 대신 한 번에 전체 응답을 받습니다.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "모드",
+      "piiModeRedact": "마스킹",
+      "piiModeReversible": "복원 가능",
+      "piiModeRedactHint": "일치 항목은 고정된 레이블로 대체되며 복구할 수 없습니다.",
+      "piiModeReversibleHint": "일치 항목은 [EMAIL_1]과 같은 자리 표시자로 대체됩니다; 응답받는 답변에는 원본 값이 복원됩니다. 매핑은 한 요청에 한해 메모리에 존재합니다. 이미지, 오디오 및 파일은 검사하지 않으며 직통 통과 경로는 요청을 거부합니다(422).",
+      "invalidRegexLines": "{{lines}}번째 줄의 정규식이 올바르지 않습니다",
+      "policyN": "정책 {{n}}",
+      "customPatterns": "사용자 정의 패턴(정규식, 한 줄에 하나씩)",
+      "patternsLabel": "패턴(한 줄에 하나씩)",
+      "piiEntity": {
+        "EMAIL": "이메일 주소",
+        "PHONE": "전화번호",
+        "CREDIT_CARD": "신용카드",
+        "SSN": "사회보장번호",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "요청",
+        "response": "응답",
+        "inject": "주입"
+      },
+      "ruleType": {
+        "regex": "정규식",
+        "semantic": "의미 기반",
+        "topic": "주제",
+        "moderation": "모더레이션"
+      },
+      "ruleTypeDesc": {
+        "regex": "정규식 패턴과 일치하는 요청 또는 응답을 차단합니다.",
+        "semantic": "주어진 예시들과 의미적으로 유사한 콘텐츠를 차단합니다.",
+        "topic": "LLM이 판단하여 허용된 주제 내에서 대화를 유지합니다.",
+        "moderation": "LLM 모더레이션 판정으로 유해한 콘텐츠를 차단합니다."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure 리소스 이름",
@@ -412,29 +516,11 @@
         "llm": "AI 라우팅",
         "rateLimit": "요청 제한",
         "budgetRemaining": "남은 예산",
+        "windowPacing": "윈도 페이싱",
         "semanticIntent": "의미론적 의도",
         "modelPreference": "모델 기본 설정",
         "quotaFirst": "할당량 우선",
         "quotaReserve": "쿼터 리저브"
-      },
-      "quota": {
-        "title": "쿼터 리저브",
-        "noData": "쿼터 데이터 없음",
-        "source": "출처",
-        "sourceHeader": "프로바이더 헤더",
-        "sourceDeclared": "선언됨",
-        "sourceMeasured": "Routerly에서 측정됨",
-        "stale": "만료된 값",
-        "window": "윈도우",
-        "remaining": "잔여",
-        "reserve": "예약",
-        "priority": "우선 라우터",
-        "demoted": "가장 나중으로 이동됨",
-        "kept": "유지됨",
-        "extraCost": "1M 토큰당 추가 비용",
-        "priceUnknown": "가격 알 수 없음",
-        "demotesTitle": "마지막으로 이동된 모델들",
-        "demotesBy": "에 의해"
       },
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
@@ -537,11 +623,59 @@
       "noChange": "이전 단계에서 변경 없음",
       "changesFromPrevious": "이전 단계에서 변경된 내용",
       "decisionBy": "결정 모델 {{model}}에 의해 순위화됨, 신뢰도 {{confidence}}%, {{ms}} ms",
+      "decisionCall": "결정 모델",
       "decisionDefault": "기본 알고리즘 적용: {{reason}}",
       "decisionReason": {
         "unavailable": "결정 모델이 응답하지 않았습니다 ({{message}})",
         "uncertain": "결정 모델이 너무 불확실했습니다 (신뢰도 {{confidence}}%)",
         "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
+      },
+      "policyDetail": {
+        "window": "윈도우",
+        "expected": "예상 사용량",
+        "used": "사용됨",
+        "configInvalid": "저장된 설정이 유효하지 않아 기본값이 사용되었습니다.",
+        "priceUnknown": "가격 미설정",
+        "unscored": "이 정책으로 평가되지 않음",
+        "reason": {
+          "no_connection": "연결 없음",
+          "no_data": "쿼터 데이터 없음",
+          "read_error": "쿼터를 읽을 수 없음",
+          "no_usable_window": "비교할 윈도우 없음"
+        }
+      },
+      "decisionCode": {
+        "no_model": "구성된 의사결정 모델이 없습니다",
+        "not_found": "모델을 찾을 수 없습니다",
+        "not_decision_model": "이 모델은 의사결정 모델이 아닙니다",
+        "privacy_ineligible": "개인정보 보호 요구 사항으로 제외됨",
+        "timeout": "시간 초과",
+        "unreachable": "서비스에 연결할 수 없습니다",
+        "upstream_error": "공급자가 오류로 응답했습니다",
+        "unusable_answer": "응답을 사용할 수 없습니다",
+        "few_candidates": "후보가 둘 미만이라 판정할 것이 없습니다",
+        "too_many_candidates": "후보가 {{max}}개를 넘습니다",
+        "no_signal": "후보를 구별하는 정책이 없습니다"
+      },
+      "providerError": "공급자 응답",
+      "quota": {
+        "sourceMeasured": "Routerly에서 측정됨",
+        "demotesTitle": "마지막으로 이동된 모델들",
+        "window": "윈도우",
+        "noData": "쿼터 데이터 없음",
+        "reserve": "예약",
+        "title": "쿼터 리저브",
+        "source": "출처",
+        "extraCost": "1M 토큰당 추가 비용",
+        "kept": "유지됨",
+        "stale": "만료된 값",
+        "priceUnknown": "가격 알 수 없음",
+        "remaining": "잔여",
+        "demotesBy": "에 의해",
+        "sourceDeclared": "선언됨",
+        "demoted": "가장 나중으로 이동됨",
+        "priority": "우선 라우터",
+        "sourceHeader": "프로바이더 헤더"
       }
     },
     "rankingAlgorithm": {
@@ -594,17 +728,43 @@
       "reserveLabel": "예비 {{n}}",
       "remove": "모델 제거"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "찾을 수 없음",
+        "wrong_kind": "맞지 않는 유형"
+      },
+      "hint": {
+        "disabled": "이 모델은 비활성화되어 트래픽을 받지 않습니다. '모델'에서 다시 활성화하거나 다른 모델을 선택하세요.",
+        "new": "이 모델은 아직 활성화되지 않아 트래픽을 받지 않습니다. '모델'에서 활성화하거나 다른 모델을 선택하세요.",
+        "unavailable": "공급자가 지금 이 모델을 제공하지 않아 트래픽을 받지 않습니다. 다른 모델을 선택하세요.",
+        "connection_disabled": "연결이 비활성화되어 트래픽을 받지 않습니다. '연결'에서 다시 활성화하거나 다른 모델을 선택하세요.",
+        "orphan": "연결이 더 이상 없어 트래픽을 받지 않습니다. 다른 모델을 선택하세요.",
+        "missing": "이 모델은 더 이상 없습니다. 다른 모델을 선택하세요.",
+        "wrong_kind": "이 유형의 모델은 이 기능에 맞지 않습니다. 다른 모델을 선택하세요."
+      },
+      "openModels": "모델 열기",
+      "openConnections": "연결 열기",
+      "none": "선택할 수 있는 모델이 없습니다. '모델'에서 하나를 활성화하세요.",
+      "loadError": "모델을 불러올 수 없습니다. 페이지를 새로 고치세요."
+    },
+    "headerRows": {
+      "name": "헤더 이름",
+      "value": "헤더 값",
+      "stored": "저장됨 – 유지하려면 비워 두세요",
+      "add": "헤더 추가"
+    },
+    "notApplicable": "해당 사항 없음",
     "quotaWindows": {
       "unified-5h": "5시간 세션",
-      "session": "세션",
-      "unified-7d": "주간 (7일)",
+      "tokens": "분당 토큰 수",
       "weekly": "주간",
       "daily": "일간",
-      "monthly": "월간",
+      "session": "세션",
       "requests": "분당 요청 수",
-      "tokens": "분당 토큰 수",
+      "monthly": "월간",
+      "output-tokens": "분당 출력 토큰 수",
       "input-tokens": "분당 입력 토큰 수",
-      "output-tokens": "분당 출력 토큰 수"
+      "unified-7d": "주간 (7일)"
     }
   },
   "profile": {
@@ -1063,9 +1223,9 @@
         "experimentsManage": "실험 - 관리",
         "traceCapture": "트레이스 내용 – 활성화 및 삭제",
         "traceRead": "트레이스 내용 – 보기",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP 서버 – 읽기",
+        "mcpgwManage": "MCP 서버 – 관리",
+        "mcpgwUse": "MCP 게이트웨이 – 도구 사용",
         "spendGroupsRead": "지출 그룹 – 읽기",
         "spendGroupsManage": "지출 그룹 – 관리"
       },
@@ -1293,7 +1453,6 @@
         "sampleRateHint": "1은 모든 요청을 내보냅니다. 0.1은 10개 중 1개입니다."
       },
       "optional": "(선택 사항)",
-      "headersHint": "(선택 사항, 라인당 하나: 키: 값)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer 토큰",
@@ -1340,20 +1499,64 @@
         "loadFailed": "통합 로드 실패",
         "updateFailed": "통합 업데이트 실패",
         "saveFailed": "통합 저장 실패",
-        "deleteFailed": "통합 삭제 실패"
+        "deleteFailed": "통합 삭제 실패",
+        "notFound": "이 연동은 없거나 삭제되었습니다."
       },
       "empty": "아직 통합이 구성되지 않았습니다.",
       "enabled": "활성화됨",
       "testing": "테스트 중…",
       "test": "테스트",
-      "removeConfirm": "제거하시겠어요?",
-      "remove": "제거",
-      "cancel": "취소",
-      "removeTooltip": "통합 제거",
       "saving": "저장 중…",
       "save": "저장",
       "addButton": "통합 추가",
-      "noPermission": "통합 보기 권한이 없습니다."
+      "noPermission": "통합 보기 권한이 없습니다.",
+      "intro": "Routerly의 메트릭과 요청 트레이스를 모니터링 도구로 보냅니다.",
+      "columns": {
+        "type": "유형",
+        "destination": "대상",
+        "traces": "트레이스",
+        "state": "상태"
+      },
+      "notInUse": "사용 안 함: /metrics는 첫 번째 Prometheus 연동을 사용합니다.",
+      "tracesState": {
+        "on": "켜짐 ({{percent}}%)",
+        "off": "꺼짐",
+        "unavailable": "지원 안 함"
+      },
+      "confirmDelete": "{{destination}}(으)로 가는 {{type}} 연동을 삭제할까요? Routerly가 더 이상 데이터를 보내지 않습니다.",
+      "form": {
+        "pickTitle": "연동 추가",
+        "pickSubtitle": "데이터를 보낼 곳을 선택하세요.",
+        "titleNew": "새 {{type}} 연동",
+        "alreadyConfigured": "이미 설정되어 있습니다.",
+        "openExisting": "열기",
+        "testSaved": "테스트하려면 변경 사항을 저장하세요. 테스트는 저장된 설정을 사용합니다.",
+        "willBeRemoved": "저장하면 삭제됩니다",
+        "undo": "되돌리기"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus 메트릭 엔드포인트가 켜져 있습니다.",
+        "disabled": "이 연동은 꺼져 있습니다.",
+        "reachable": "대상이 응답했습니다.",
+        "accepted": "대상이 테스트 쓰기를 수락했습니다.",
+        "key_valid": "API 키가 유효합니다.",
+        "key_invalid": "API 키가 유효하지 않습니다.",
+        "unauthorized": "토큰이 유효하지 않습니다.",
+        "forbidden": "토큰에 이 버킷의 쓰기 권한이 없습니다.",
+        "not_found": "조직 “{{org}}” 또는 버킷 “{{bucket}}”을(를) 찾을 수 없습니다.",
+        "http_error": "대상이 HTTP {{status}}(으)로 응답했습니다.",
+        "timeout": "제한 시간 안에 응답이 없습니다.",
+        "unreachable": "대상에 연결할 수 없습니다.",
+        "unknown": "테스트가 알 수 없는 결과로 끝났습니다."
+      },
+      "edit": "편집",
+      "enable": "켜기",
+      "disable": "끄기",
+      "delete": "삭제",
+      "state": {
+        "enabled": "켜짐",
+        "disabled": "꺼짐"
+      }
     },
     "catalog": {
       "moveUp": "위로 이동",
@@ -1463,8 +1666,7 @@
       "users": "사용자",
       "roles": "역할",
       "audit": "감사 로그",
-      "about": "정보",
-      "mcpServers": "MCP servers"
+      "about": "정보"
     },
     "sso": {
       "title": "싱글 사인온 (OIDC)",
@@ -1699,21 +1901,18 @@
         "moderationFallback": "모더레이션 폴백",
         "moderationFallbackHint": "공급자가 콘텐츠 정책을 이유로 요청을 거부하면(오류 또는 응답 내 거부 표시), 이 라우터의 다른 공급자 모델을 시도합니다(최대 2개). 끔: 클라이언트는 원래 거부를 받습니다. 거부된 프롬프트는 대체 모델로 전송됩니다.",
         "moderationFallbackToggle": "모더레이션 거부 시 모델 전환",
-        "honorRequestedModel": "클라이언트가 선택한 모델",
-        "honorRequestedModelHint": "일부 클라이언트는 사용자가 모델을 선택할 수 있게 합니다(예: Claude Desktop Cowork의 선택기). 켜짐: 요청은 클라이언트가 선택한 정확한 모델로 전달됩니다(해당 모델이 이 라우터의 모델 목록에 있을 경우). 그렇지 않으면 클라이언트는 '모델을 사용할 수 없음' 오류를 받습니다. 꺼짐: 라우팅이 모델을 선택하며, 클라이언트의 선택은 라우팅 프로필이 '모델 기본 설정 정책'을 사용하는 경우에만 적용됩니다. 'routerly/ada'는 항상 라우팅이 선택합니다.",
-        "honorRequestedModelToggle": "클라이언트가 선택한 모델을 항상 사용",
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
         "keepModelInToolLoopHint": "모델이 도구(예: 웹 검색)를 사용할 때, 클라이언트가 도구를 실행하고 그 결과를 새 요청으로 되돌려 보내므로 하나의 응답이 여러 라운드에 걸쳐 진행될 수 있습니다. 켜짐: 최초에 선택된 모델에게 모든 라운드가 전달되어 다시 라우팅하지 않으므로 응답 도중 모델이 바뀌지 않고 처리 속도가 빠릅니다. 해당 모델을 더 이상 사용할 수 없으면 라우팅이 다시 선택합니다. 꺼짐: 각 라운드마다 다시 라우팅되어 다른 모델이 응답할 수 있습니다.",
         "keepModelInToolLoopToggle": "각 라운드마다 동일한 모델 유지",
-        "quotaPriority": "쿼터 우선순위",
-        "quotaPriorityHint": "우선 라우터는 쿼터 리저브 정책의 리저브 아래에서도 쿼터 기반 모델을 계속 사용합니다. 리저브 아래에서 다른 라우터는 pay-per-use 모델을 먼저 시도합니다. 라우터가 이 정책을 사용할 때만 적용됩니다.",
-        "quotaPriorityToggle": "쿼터 우선 라우터",
         "notificationChannels": "알림 채널",
         "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 Router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
         "createRouter": "라우터 생성",
         "createOrchestrator": "오케스트레이터 생성",
-        "createPassthrough": "패스스루 생성"
+        "createPassthrough": "패스스루 생성",
+        "quotaPriorityHint": "우선 라우터는 쿼터 리저브 정책의 리저브 아래에서도 쿼터 기반 모델을 계속 사용합니다. 리저브 아래에서 다른 라우터는 pay-per-use 모델을 먼저 시도합니다. 라우터가 이 정책을 사용할 때만 적용됩니다.",
+        "quotaPriority": "쿼터 우선순위",
+        "quotaPriorityToggle": "쿼터 우선 라우터"
       }
     },
     "orchestrator": {
@@ -1769,9 +1968,7 @@
         "empty": "구성된 대상 모델이 없습니다.",
         "addTarget": "대상 모델 추가",
         "passthroughLabel": "패스스루 (원시 전달)",
-        "passthroughNotRemovable": "패스스루 항목은 제거할 수 없습니다",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "패스스루 항목은 제거할 수 없습니다"
       },
       "exceptions": {
         "title": "예외",
@@ -2492,8 +2689,7 @@
         "upstreamModelDesc": "업스트림 API 엔드포인트로 전송되는 모델 식별자.",
         "modelPreset": "모델 프리셋",
         "customModelOption": "— 사용자 정의 모델 이름 —",
-        "customModelPlaceholder": "예: my-fine-tuned-model",
-        "upstreamPriceNote": "출시 가격이 없는 모델(예: 별칭)은 가격 0으로 등록할 수 있습니다. 이 경우 비용은 추적되지 않습니다."
+        "customModelPlaceholder": "예: my-fine-tuned-model"
       },
       "connection": {
         "title": "연결 세부 사항",
@@ -2573,7 +2769,10 @@
         "timeout": "타임아웃",
         "timeoutHint": "(ms, 선택 사항 — 기본값 60000)",
         "notSet": "설정 안 함",
-        "decisionHint": "이 공급자의 가격이 공개되지 않아 필드는 선택 사항입니다. 비워두면 호출 비용이 할당되지 않습니다(0으로 저장하며 실제 가격이 아님)."
+        "decisionHint": "비워 두면 가격을 추적하지 않으며 호출에 가격이 매겨지지 않습니다.",
+        "untracked": "가격 추적 안 함",
+        "untrackedHint": "공개된 가격이 없는 가상 모델(예: OmniRoute 별칭)용입니다. 무료(0)와는 다릅니다.",
+        "untrackedLimits": "이 모델에 대한 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 토큰 및 요청 한도는 계속 적용됩니다."
       },
       "tiers": {
         "title": "고급 — 가격 책정 계층",
@@ -2723,19 +2922,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "사용",
+        "disabled": "사용 안 함",
+        "new": "신규",
+        "unavailable": "사용할 수 없음",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "프로바이더에서 제공되지 않음"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "고아",
+        "orphanHint": "이 모델의 연결이 더 이상 없습니다. 라우팅할 수 없으므로 삭제하세요.",
         "usedBy": "사용처: {{routers}}",
-        "byTest": "테스트에서 감지됨"
+        "byTest": "테스트에서 감지됨",
+        "connection_disabled": "연결 사용 안 함",
+        "connectionDisabledHint": "이 모델의 연결이 비활성화되어 트래픽을 받지 않습니다. 연결을 활성화하세요."
       },
       "state": {
         "enable": "Enable",
@@ -2828,7 +3029,9 @@
           "profile": "프로필",
           "experiment": "실험"
         }
-      }
+      },
+      "untracked": "추적 안 함",
+      "untrackedHint": "가격을 추적하지 않습니다. 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 무료 모델(0)이 아닙니다."
     }
   },
   "experiments": {
@@ -2898,8 +3101,7 @@
         "minSamples": "변형당 최소 호출",
         "minSamplesHint": "이 이하이면 메트릭 탭이 비교를 아직 결정적이지 않다고 표시합니다.",
         "rotation": "회전",
-        "stickyOn": "다음에 고정",
-        "stickyKey": "고정 키"
+        "stickyOn": "다음에 고정"
       },
       "variants": {
         "title": "변형",
@@ -2911,7 +3113,14 @@
         "weightAriaLabel": "변형 {{index}} 가중치",
         "weightPlaceholder": "가중치",
         "removeTitle": "변형 {{index}} 제거",
-        "add": "변형 추가"
+        "add": "변형 추가",
+        "columns": {
+          "label": "레이블",
+          "router": "Router",
+          "weight": "가중치"
+        },
+        "empty": "아직 변형이 없습니다.",
+        "remove": "변형 제거"
       },
       "judge": {
         "title": "판사",
@@ -3153,7 +3362,8 @@
         "guardrail": "가드레일",
         "judge": "판사",
         "compaction": "압축",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3301,7 +3511,10 @@
       "uncorrelatedHint": "이 이벤트에는 추적 ID가 없으므로 단독으로 표시되며 다른 요청과 병합되지 않습니다.",
       "unknownCost": "비용 미상",
       "noRouter": "라우터 없음",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "게이트웨이",
+      "anonymous": "익명",
+      "byUser": "개인 토큰"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3336,7 +3549,8 @@
     "subtitle": "모델 테스트, 응답 비교 및 프롬프트 프리셋 저장.",
     "mode": {
       "single": "단일",
-      "compare": "비교"
+      "compare": "비교",
+      "label": "보기 모드"
     },
     "token": {
       "label": "토큰:",
@@ -3409,7 +3623,11 @@
       "guardrailTokensTitle": "가드레일 판사 토큰",
       "stop": "중지",
       "inputPlaceholder": "동일한 메시지를 두 모델로 보내기..."
-    }
+    },
+    "send": "보내기",
+    "showKey": "키 표시",
+    "hideKey": "키 숨기기",
+    "messageLabel": "메시지"
   },
   "help": {
     "title": "도움말 & 지원",
@@ -3574,9 +3792,9 @@
       "experimentsManage": "실험 - 관리",
       "traceCapture": "추적 내용 – 활성화 및 삭제",
       "traceRead": "추적 내용 – 보기",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP 서버 – 읽기",
+      "mcpgwManage": "MCP 서버 – 관리",
+      "mcpgwUse": "MCP 게이트웨이 – 도구 사용",
       "spendGroupsRead": "지출 그룹 – 읽기",
       "spendGroupsManage": "지출 그룹 – 관리"
     },
@@ -3890,7 +4108,6 @@
     "intro": {
       "what": "선택된 모델을 어떻게 호출할지 결정합니다: 추론 노력, 최대 출력 토큰 수, 출력 상세도를 요청에 따라 정합니다."
     },
-    "tierRange": {},
     "preview": {
       "title": "미리보기",
       "tokens": "예시 요청의 입력 토큰 수",
@@ -3940,7 +4157,6 @@
     "outputThresholdUnused": "사용 안 함",
     "outputThresholdsHint": "선택사항입니다. 클라이언트가 요청한 출력 토큰 수(최대 토큰)를 계산합니다: 입력과 출력 중 높은 쪽의 티어가 적용됩니다. 비워두면 입력 토큰만 계산됩니다.",
     "valuesCombined": "정책들로부터 결합된 값",
-    "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다.",
     "apply": {
       "title": "적용할 항목",
       "intro": "router가 호출마다 설정할 항목을 선택하세요. 나머지는 그대로 유지됩니다.",
@@ -3962,7 +4178,8 @@
       "thresholds": "토큰 임계값",
       "output": "출력 토큰 제한",
       "client": "클라이언트가 이미 보낸 값"
-    }
+    },
+    "hint": "라우터가 추정한 복잡성을 기반으로 노력도, 최대 출력 토큰 수, 상세도를 각 요청에 대해 설정하도록 합니다. 기본값은 끔입니다: 끄면 업스트림 호출이 변경되지 않습니다."
   },
   "privacy": {
     "title": "개인정보 보호",
@@ -4038,7 +4255,7 @@
       "fromProfile": "프로필에서",
       "fromProfileHint": "연결된 프로필 \"{{label}}\"이(가) 이러한 요구 사항을 추가합니다. 이는 라우터의 자체 요구 사항과 병합되며, 가장 엄격한 조합이 적용됩니다.",
       "mergeNote": "라우터와 연결된 프로필의 요구 사항이 병합되며, 가장 엄격한 요구 사항이 적용됩니다.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "모든 요구 사항을 충족하지 못하는 대상은 요청을 받지 않습니다. 적합한 대상이 없으면 라우터가 모든 요청에 오류(503)를 반환합니다. 저장 전에 아래 적합 여부를 확인하세요."
     },
     "eligibility": {
       "title": "대상 적격성",
@@ -4061,16 +4278,18 @@
         "routing-llm": "라우팅 LLM",
         "guardrail": "가드레일",
         "semantic-intent": "의미적 의도",
-        "call-config": "호출 구성"
+        "call-config": "호출 구성",
+        "decision-policy": "결정 정책",
+        "ranking-decision": "결정 모델 순위"
       },
       "passthrough": "Passthrough 전달은 프라이버시 요구 사항이 활성화된 동안 절대 적격하지 않습니다: 클라이언트 자신의 자격 증명을 사용하므로 Routerly는 플랜, 리전 또는 보존을 알 수 없습니다. 이 라우터의 자체 모델만 적격합니다.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "각 대상은 연결 또는 모델에 선언된 개인 정보 클레임을 사용해 위 요구 사항을 확인합니다. 알려지지 않은 클레임은 요구 사항을 충족하지 않습니다.",
+      "blockingTitle": "적합한 대상이 없습니다.",
+      "blocking": "이렇게 저장하면 라우터가 모든 요청을 거부하며 오류(503)를 반환합니다. 아래 대상에 누락된 클레임을 선언하거나 요구 사항을 완화하세요.",
+      "summary": "전체 {{total}}개 중 {{eligible}}개 대상이 요청을 수신합니다.",
+      "otherExcluded": "{{count}}개의 다른 역할(라우팅, 가드레일, 의미 의도)만 있는 제외 대상은 해당 기능만 상실합니다.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "클레임 선언"
     },
     "reason": {
       "retention_unknown": "보존 정보 알 수 없음",
@@ -4125,33 +4344,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP 서버 추가",
+    "empty": "아직 MCP 서버가 없습니다. 하나를 추가해 클라이언트가 Routerly를 통해 도구를 쓸 수 있게 하세요.",
+    "readOnly": "보기만 가능합니다(변경하려면 mcpgw:manage 권한 필요).",
+    "noPermission": "MCP 서버를 볼 권한이 없습니다.",
     "edit": "Edit",
     "view": "보기",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "켜기",
+    "disable": "끄기",
+    "confirmDelete": "MCP 서버 \"{{name}}\"을(를) 삭제하시겠습니까? 클라이언트는 즉시 해당 도구를 사용할 수 없습니다.",
+    "toolsOn": "{{total}}개 중 {{on}}개 켜짐",
+    "notDiscovered": "아직 도구가 탐색되지 않음",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "주소"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "로컬"
     },
     "scope": {
       "off": "Off",
@@ -4159,37 +4377,181 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "MCP 서버를 불러올 수 없습니다.",
+      "saveFailed": "MCP 서버를 저장할 수 없습니다.",
+      "deleteFailed": "MCP 서버를 삭제할 수 없습니다.",
+      "discoverFailed": "서버에 연결할 수 없습니다.",
+      "mcp_stdio_unsupported_platform": "Windows에서는 로컬 서버를 사용할 수 없습니다.",
+      "envName": "잘못된 이름: 문자, 숫자, _만 사용하며 숫자로 시작할 수 없습니다.",
+      "headerName": "잘못된 이름: 문자, 숫자, 하이픈만 사용할 수 있습니다."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP 서버 추가",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "소문자, 숫자, 대시만 사용. 생성 후 변경 불가; 도구 이름의 접두사로 사용됩니다.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "서버로 보내는 헤더",
+      "headersHint": "인증용입니다. 값은 암호화 저장되며 다시 표시되지 않습니다. 값을 비워 두면 기존 값이 유지됩니다.",
+      "timeout": "타임아웃 (초)",
+      "limits": "호출 제한",
+      "enabled": "서버 켜짐",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "MCP 서버로 돌아가기"
+      "toolsHint": "도구를 켜야 사용할 수 있습니다. '쓰기'가 표시된 도구는 외부 변경을 유발하므로 호출이 감사(Audit)됩니다.",
+      "discover": "도구 탐색",
+      "discovering": "서버에 요청 중…",
+      "noTools": "서버가 제공하는 도구가 없습니다.",
+      "toolAccess": "{{name}} 접근",
+      "missingUpstream": "서버에서 더 이상 제공하지 않음",
+      "back": "MCP 서버로 돌아가기",
+      "urlHint": "모든 주소가 허용됩니다: LAN, localhost 및 링크-로컬. URL은 항상 서버 관리자가 설정하며, 클라이언트는 절대 설정하지 않습니다.",
+      "noHeaders": "헤더 없음.",
+      "timeoutHint": "오래 걸리는 호출은 중단되고 오류로 기록됩니다.",
+      "maxResponse": "응답 상한 (KB)",
+      "maxResponseHint": "서버의 더 긴 응답은 거부됩니다.",
+      "test": "연결 테스트",
+      "testing": "테스트 중...",
+      "testOk": "연결이 정상입니다. 제공되는 도구: {{count}}.",
+      "command": "명령",
+      "commandChanged": "명령이 변경되었습니다. 저장한 다음 \"도구 탐색\"을 다시 실행하세요.",
+      "envHint": "값은 암호화되어 저장되며 다시 표시되지 않습니다. 값을 유지하려면 비워 두세요.",
+      "envName": "변수 이름",
+      "envValue": "변수 값",
+      "noEnv": "환경 변수가 없습니다.",
+      "commandHint": "Routerly 컴퓨터에서 실행할 프로그램입니다. 예: npx, node, uvx.",
+      "args": "인수",
+      "argsHint": "인수마다 필드 하나, 입력한 그대로 저장됩니다(공백과 줄바꿈 포함). 비밀 값은 환경 변수에 넣으세요. 인수는 계속 표시됩니다.",
+      "addEnv": "변수 추가",
+      "addArg": "인수 추가",
+      "argN": "인수 {{n}}",
+      "noArgs": "인수가 없습니다."
+    },
+    "fromCatalog": "카탈로그에서: {{name}}",
+    "sections": {
+      "general": "일반",
+      "headers": "헤더",
+      "tools": "도구",
+      "env": "환경 변수"
+    },
+    "catalog": {
+      "title": "카탈로그",
+      "subtitle": "알려진 MCP 서버에서 시작하거나 직접 입력하세요.",
+      "desc": "서버를 선택하면 이름, 주소, 헤더 및 제안된 도구가 채워집니다. 동일 항목을 여러 번 추가할 수 있습니다(예: 다른 키로).",
+      "verified": "{{date}}에 검증됨",
+      "custom": "다른 서버",
+      "customHint": "주소를 직접 입력하세요.",
+      "propose": "접근 및 테스트된 항목만 나열됩니다. 다른 항목을 제안하려면 프로젝트에 이슈를 열어 주세요.",
+      "applySuggested": "제안된 도구 켜기",
+      "stdio": "로컬 명령 (stdio)",
+      "stdioHint": "Routerly가 자체 머신에서 실행하는 프로그램입니다."
+    },
+    "intro": "Routerly가 클라이언트를 대신해 접근하는 MCP 서버들입니다. 각 도구를 읽기 또는 쓰기로 하나씩 활성화하세요. 클라이언트는 게이트웨이를 통해 접근합니다.",
+    "security": {
+      "stdioRisk": "이 서버는 Routerly 머신에서 서비스와 동일한 사용자로 실행되는 프로그램입니다. 해당 사용자가 읽고 변경할 수 있는 모든 것을 읽고 변경할 수 있습니다."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP 게이트웨이",
+    "subtitle": "MCP 클라이언트에 제공되는 엔드포인트와 Routerly가 해당 엔드포인트에 대해 연결하는 MCP 서버들입니다. 역할은 이 영역을 누가 구성할 수 있는지 결정하고, 각 게이트웨이의 액세스 모드는 누가 호출할 수 있는지를 결정합니다.",
+    "tabs": {
+      "gateways": "게이트웨이",
+      "servers": "연결된 서버"
+    },
+    "columns": {
+      "name": "게이트웨이",
+      "endpoint": "엔드포인트",
+      "access": "액세스",
+      "state": "상태",
+      "exposes": "노출",
+      "secrets": "시크릿"
+    },
+    "access": {
+      "secrets": "시크릿 포함",
+      "open": "공개",
+      "desc": "누가 이 게이트웨이를 호출할 수 있는지. 시크릿은 MCP 클라이언트용 자격 증명으로, 사용자 개인 토큰과는 별개입니다.",
+      "secretsHint": "클라이언트는 게이트웨이의 시크릿 중 하나를 전송해야 합니다. mcpgw:use 권한이 있는 개인 토큰도 작동합니다.",
+      "openWarning": "공개 액세스: 이 엔드포인트에 접근 가능한 누구나 자격 증명 없이 노출된 도구를 호출할 수 있습니다. 호출은 익명으로 기록됩니다. LAN이나 localhost에 있는 서버도 이를 통해 접근 가능해집니다.",
+      "confirmOpen": "이 게이트웨이를 공개로 전환하시겠습니까? 엔드포인트에 접근 가능한 누구나 자격 증명 없이 노출된 도구를 호출할 수 있으며, 호출은 익명으로 기록됩니다.",
+      "confirmOpenButton": "공개로 전환"
+    },
+    "gateways": {
+      "intro": "게이트웨이는 이름을 가진 엔드포인트로, 연결된 서버의 일부 도구를 MCP 클라이언트에 제공합니다.",
+      "add": "게이트웨이 추가",
+      "empty": "아직 게이트웨이가 없습니다. 먼저 연결된 서버를 추가한 다음, 해당 도구를 MCP 클라이언트에 제공할 게이트웨이를 생성하세요.",
+      "exposesCount": "도구: {{tools}} · 서버: {{servers}}",
+      "noSecretsNeeded": "필요 없음",
+      "confirmDelete": "게이트웨이 \"{{name}}\"을(를) 제거하시겠습니까? 해당 시크릿은 즉시 작동 중지됩니다."
+    },
+    "sections": {
+      "general": "일반",
+      "access": "액세스",
+      "exposure": "공개된 도구",
+      "secrets": "시크릿",
+      "connect": "클라이언트 연결"
+    },
+    "form": {
+      "back": "MCP 게이트웨이로 돌아가기",
+      "titleNew": "게이트웨이 추가",
+      "titleEdit": "게이트웨이: {{name}}",
+      "subtitle": "클라이언트가 연결하는 엔드포인트와 제공 도구.",
+      "idHint": "소문자, 숫자 및 대시만 허용합니다. 생성 후 변경 불가; 엔드포인트 주소의 일부입니다.",
+      "enabled": "게이트웨이 활성화",
+      "exposureDesc": "이 게이트웨이가 제공할 도구를 선택하세요. 서버에서 켜진 도구만 선택할 수 있으며, 서버가 나중에 도구를 끄면 게이트웨이에서 사라집니다.",
+      "noServers": "연결된 서버가 아직 없습니다.",
+      "toolOff": "서버에서 꺼짐"
+    },
+    "secrets": {
+      "add": "시크릿 추가",
+      "desc": "각 클라이언트는 고유한 시크릿을 가집니다. 시크릿은 한 번만 표시되며 해시로만 저장되고 개별적으로 취소할 수 있습니다: 취소된 시크릿으로는 다음 요청부터 거부됩니다.",
+      "openNote": "이 게이트웨이는 공개되어 있어 시크릿이 필요 없습니다. 기존 시크릿은 여전히 호출 로그에서 호출자를 식별합니다.",
+      "empty": "시크릿이 없습니다. 시크릿이 없으면 클라이언트가 이 게이트웨이를 호출할 수 없습니다.",
+      "name": "이름",
+      "value": "값",
+      "created": "생성일",
+      "expires": "만료",
+      "lastUsed": "마지막 사용",
+      "never": "없음",
+      "neverUsed": "사용된 적 없음",
+      "expired": "만료됨",
+      "expiresIn": "{{days}}일 남음",
+      "scoped": "제한됨 ({{count}})",
+      "wholeGateway": "게이트웨이 전체",
+      "revoke": "무효화",
+      "confirmRevoke": "시크릿 \"{{name}}\"을(를) 무효화하시겠습니까? 해당 시크릿을 사용하는 클라이언트는 다음 요청부터 거부됩니다.",
+      "back": "게이트웨이로 돌아가기",
+      "newTitle": "시크릿 추가",
+      "newSubtitle": "게이트웨이 \"{{name}}\"의 MCP 클라이언트를 위한 자격 증명입니다.",
+      "namePlaceholder": "예: Claude Desktop of Anna",
+      "nameHint": "호출 로그에서 클라이언트를 식별하는 이름입니다. 고유할 필요는 없습니다.",
+      "expiryHint": "비워두면 만료되지 않습니다.",
+      "narrow": "이 시크릿을 일부 도구로 제한",
+      "noTools": "이 게이트웨이는 아직 노출된 도구가 없습니다.",
+      "limitsHint": "이 시크릿에 대해서만 계산됩니다.",
+      "create": "시크릿 생성",
+      "shownOnce": "지금 시크릿을 복사하세요. 다시 표시되지 않습니다: 해시만 저장되므로 분실한 시크릿은 교체해야 합니다.",
+      "done": "완료",
+      "scopeColumn": "범위",
+      "limitsColumn": "한도 (사용량)",
+      "noLimits": "한도 없음",
+      "edit": "편집",
+      "editTitle": "시크릿: {{name}}",
+      "editSubtitle": "게이트웨이 \"{{name}}\"의 자격 증명 {{snippet}}…입니다. 값은 표시하거나 변경할 수 없습니다.",
+      "notFound": "시크릿을 찾을 수 없습니다."
+    },
+    "connect": {
+      "desc": "MCP 클라이언트를 엔드포인트로 지정하고 Authorization 헤더에 시크릿을 전송하세요. 먼저 예제 서버로 시도해 보세요(가이드를 참조).",
+      "endpoint": "엔드포인트",
+      "config": "클라이언트 구성",
+      "configHint": "헤더와 함께 원격 서버를 지정하는 클라이언트용(예: Cursor, Claude Desktop의 mcp-remote 등).",
+      "curl": "curl로 빠르게 테스트",
+      "placeholder": "<내 시크릿>"
+    },
+    "errors": {
+      "loadFailed": "MCP 게이트웨이를 불러올 수 없습니다.",
+      "saveFailed": "MCP 게이트웨이를 저장할 수 없습니다.",
+      "deleteFailed": "MCP 게이트웨이를 제거할 수 없습니다.",
+      "revokeFailed": "시크릿을 무효화할 수 없습니다."
     }
   },
   "spendGroups": {
@@ -4208,8 +4570,6 @@
       },
       "noRouters": "Router 없음",
       "noLimits": "한도 없음: 이 그룹은 아무 것도 차단하지 않습니다",
-      "used": "사용됨: {{used}}",
-      "reached": "한도 도달",
       "edit": "편집",
       "delete": "삭제",
       "deleteConfirm": "지출 그룹 \"{{name}}\"을(를) 삭제할까요? 이 그룹에 속한 Router들은 더 이상 한도로 제한받지 않습니다.",
@@ -4257,5 +4617,8 @@
     "noneVerified": "이 카탈로그에는 검증된 모델이 없어 제안되는 모델이 없습니다. 그래도 제공업체가 직접 제공하는 목록에서 모델을 추가할 수 있습니다.",
     "propose": "모델 제안",
     "syncNotVerified": "카탈로그 모델 {{count}}개가 검증되지 않아 제안되지 않았습니다."
+  },
+  "apiErrors": {
+    "model_not_selectable": "다음 모델은 트래픽을 받을 수 없습니다: {{models}}. 모델 페이지에서 활성화하거나 다른 모델을 선택하세요."
   }
 }

@@ -84,8 +84,14 @@ attempt, answers nonsense, is not allowed by the privacy requirements, or its
 mean confidence is below `minConfidence`, the ranking is made with the `default` algorithm
 and the trace says why (`decision.defaultApplied`, `decision.reason`: `unavailable`
 when no decision model answered, `uncertain` when the confidence is below
-`minConfidence`, `skipped` when the model was not asked; `decision.message` has
-the detail).
+`minConfidence`, `skipped` when the model was not asked). `decision.code` names
+the cause: `no_model`, `not_found`, `not_decision_model`, `privacy_ineligible`,
+`timeout`, `unreachable`, `upstream_error` (the provider answered with an error),
+`unusable_answer`, or, when skipped, `few_candidates`, `too_many_candidates`
+(with `decision.max`) and `no_signal`; each entry of `decision.attempts` has the
+`code` of its model too. The dashboard shows the code in the operator's language;
+`decision.message` and `attempts[].reason` keep the raw service or provider text
+for logs and scripts.
 
 **Latency, cost and data.** One extra call to the decision model for every
 routed request while the algorithm is selected (measured on `jev-latest`: about
@@ -114,7 +120,7 @@ The routing trace records the algorithm used: `router:profile` carries
 
 Selects the model with the lowest estimated cost for the current request. Estimation is based on registered pricing and the input token count. Output tokens are estimated at a configurable multiplier.
 
-**A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. Limit: a model registered with price 0 only because its provider publishes no price (for example virtual upstream aliases such as OmniRoute `auto`) is stored as 0 and counts as free until the schema can keep an unset price.
+**A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. A model whose provider publishes no price (for example the virtual OmniRoute aliases such as `auto`) is saved as *price not tracked* (no `cost`), so it gets the neutral score as well; it is never stored as 0.
 
 **Use when:** cost control is the primary concern.
 
@@ -190,6 +196,33 @@ Scores models by how much of their associated budget is still available. Models 
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
 
+### `window-pacing`
+
+Paces the consumption of the provider's quota windows of each model's connection. For every window it compares the consumed share with the expected pace (`expected = 1 - time left / window length`, from the window's reset time). Under pace the score rises above `0.5`, more when the reset is near (quota that would be lost); over pace it falls below `0.5`, so the window is not exhausted before its reset. A candidate's score is the minimum over its windows. Off by default.
+
+**Missing data is not a penalty.** A candidate with no usable window (no connection, no reading, read error, no reset time, no limit, window just opened, rolling window of unknown length) is not scored: it is absent from the policy's `routing` and listed in `unscored` with the reason (`no_connection`, `no_data`, `read_error`, `no_usable_window`). Its ranking is the mean of the other policies, as if `window-pacing` were not there. Consequences, by design:
+
+- Like every policy, `window-pacing` occupies a position and shifts the weights of the others (the order gives the weight); that is the operator's choice, not an effect of missing data.
+- A policy gives no preference when all the candidates it scored got the same score, so with data on a single candidate (or none) it abstains (`abstained` in the ranking trace) and the final scores are those of the other policies.
+- It weighs only when at least two candidates have valid windows with different scores.
+- If every other policy abstains, a candidate without data gets `0.5`, the score of a model that is on pace: it ranks below a model with quota that would be lost and above one about to exhaust its window. With the decision model (`ROUT-299`) a candidate without data gets no signal for this policy (not "fair").
+
+Values come from the connection's quota sources (provider headers, declared, measured, see [quota sources](../reference/quota-sources.md)). The routing trace (`policy:result:window-pacing`, shown in Usage) carries, per scored candidate, `detail` with `window`, `kind`, `expected`, `used`, `quota_source`, `stale` (and `config_invalid`), plus `unscored`.
+
+**Config (optional, every field has a default; unknown keys are rejected):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `kinds` | `session`, `daily`, `weekly`, `monthly`, `rolling` (no duplicates, not empty) | session, daily, weekly, monthly | Window kinds considered. A `rolling` window counts only when listed and its length is in the key (`...-5h`, `...-7d`). |
+| `gain` | 0.1 to 10 | 1 | Steepness: `score = 0.5 + gain x (expected - used)`, clamped to 0..1. |
+| `nearReset` | 0 to 1 | 0.2 | Share of the window length under which the reset counts as near. |
+| `nearResetBoost` | 1 to 5 | 1.5 | Multiplier of the under-pace gap when the reset is near. |
+| `minElapsed` | 0 to 0.5 | 0.05 | Elapsed share under which the pace says nothing yet (window skipped). |
+
+Window length: a `5h` / `7d` suffix in the window key wins, else session 5 h, daily 24 h, weekly 7 d, monthly 30 d (the real reset time anchors a month of 28-31 days). A saved config that is not valid (file edited by hand) uses the default for each invalid field, logs a warning and marks `config_invalid` in the trace; the request never fails for it. The same rule validates the API (`400 validation_failed` with `fields[].path` such as `policies[0].config.gain`), the CLI (same text, exit 1) and the dashboard (inline error, Save blocked).
+
+**Use when:** you have a subscription with a session window and a weekly cap and want to use what you pay for without hitting the cap early.
+
 ### `quota-first`
 
 Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
@@ -202,7 +235,39 @@ Score: a window with quota left scores `0.9 + 0.1 x remaining/limit` (1.0 when u
 
 Gives the model the client named in the request the score set by `bonus` (default `1.0`) and `0.0` to every other candidate. When the client sends `auto` or the virtual model `routerly/ada`, no candidate matches and the policy does not change the ranking.
 
-**Config:** `{"bonus": 0.8}`. **Use when:** clients name a model on purpose and you want that choice respected unless other policies weigh against it.
+**Use only the client's model** (`required: true`, off by default). With the policy enabled and `required: true`, a request that names a model of the router is served by that model only: no other policy runs, no fallback to other models, and the trace shows `client_model_required`. Privacy requirements and limits still apply to that model. A name that is not a model of the router is a `404` in the protocol's own format (`model_not_found` on OpenAI endpoints, `not_found_error` on `/v1/messages`). `routerly/ada` or an absent model keeps automatic routing. `bonus` and the position of the policy do not matter in this mode. It applies to routers and routing profiles, not to passthrough routers.
+
+Dashboard: routing policies editor (router or routing profile) › model preference › *When the client picks a model*. CLI: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`.
+
+**Config:** `{"bonus": 0.8, "required": false}`. **Use when:** clients name a model on purpose and you want that choice respected unless other policies weigh against it, or, with `required`, always (model pickers).
+
+### `decision`
+
+Asks a [decision model](decision-providers.md) how well every candidate fits the request. One call, one score question per candidate (`unsuitable`, `poor fit`, `acceptable`, `good fit`, `best fit`). For each candidate the model reads its name, the routing guidance written for it on the Router (the same text the `llm` policy reads) and its declared capabilities (vision, tools, thinking, context window). Points are the score divided by the best score: the best candidate gets 1. The policy then weighs in the ranking like every other, by its position.
+
+```json
+{ "mode": "models", "model": "typesafe/jev-latest", "fallbackModelIds": [], "minConfidence": 0.6, "timeoutMs": 8000 }
+```
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `mode` | none, required | `models`: score every candidate of the Router. |
+| `model` | none, required | The decision model. |
+| `fallbackModelIds` | none | Reserve decision models, tried in order when the main one fails or answers something unusable (max 10). |
+| `minConfidence` | `0.6` | Below this confidence of the best candidate's score the policy abstains (0..1). |
+| `timeoutMs` | `8000` | Total wait for all the models together (500..120000). |
+
+**Abstention.** When it cannot judge, the policy gives every candidate the same score: the engine ignores it and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
+
+- `uncertain`: confidence below `minConfidence`, or every candidate got the same score;
+- `unavailable`: no model answered (error, timeout, wrong key, unusable answer, not allowed by the privacy requirements);
+- `skipped`: fewer than two candidates, or no valid config (for example the decision model was deleted).
+
+**Cost and latency.** Each attempt is one call to the decision model before the request is forwarded. It is recorded as a `routing` usage record: reports show it apart from the client's spend. A model with no price has no tracked cost.
+
+**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, routing guidance (at most 400 characters) and capabilities. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
+
+This is not the `decision` policy of the [call configuration](#call-configuration), which chooses how a model is called, nor the [`decision-model` ranking algorithm](#ranking-algorithm), which arbitrates between the results of the policies. Orchestrators do not support it. **Use when:** the right model depends on what the request asks and you can describe each model in a sentence.
 
 ### `quota-reserve`
 
@@ -429,10 +494,6 @@ Notes:
 - Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason). It never contains request content or credentials, and no header or payload on the wire changes.
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
-
-### Model chosen by the client (`honorRequestedModel`)
-
-By default the model named in a request is only a preference (the `model-preference` policy adds a bonus), so a router with several models may answer with another one. Clients with a model picker (Claude Desktop Cowork) need the picked model to be the served one. Per router, off by default: with it on, a request that names a model of the router is served by that model only (no fallback to others), a name that is not a model of the router is a `404`, and `routerly/ada` or an absent model keeps automatic routing. Dashboard: router › **General** › Advanced settings › *Model chosen by the client*. CLI: `routerly router edit <router> --honor-requested-model` (`--no-honor-requested-model` to turn it off). API: `honorRequestedModel` on `PUT /api/routers/:id`.
 
 ### Same model during tool use (`keepModelInToolLoop`)
 

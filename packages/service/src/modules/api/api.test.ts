@@ -12533,7 +12533,7 @@ describe('integration URL validation (ROUT-328)', () => {
       const res = await app.inject({ method: 'POST', url: '/api/integrations', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(body) })
       await app.close()
       expect(res.statusCode).toBe(400)
-      expect(res.json().error).toContain('http(s) URL')
+      expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ message: expect.stringContaining('http(s) URL') }] })
       expect(mockWriteConfig).not.toHaveBeenCalled()
     })
   }
@@ -12671,7 +12671,7 @@ describe('GET /api/integrations/:id', () => {
     const res = await app.inject({ method: 'GET', url: '/api/integrations/no-such', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(404)
-    expect((res.json() as { error: string }).error).toMatch(/no-such/)
+    expect(res.json()).toMatchObject({ error: 'integration_not_found', message: expect.stringContaining('no-such') })
   })
 
   it('returns 403 without settings:write', async () => {
@@ -14363,7 +14363,7 @@ describe('PATCH /api/integrations/:id — secret field non-empty string (line 20
     mockReadConfig.mockImplementation(async (type: string) => {
       if (type === 'users') return [adminUser]
       if (type === 'roles') return []
-      if (type === 'settings') return { integrations: [{ id: 'intg-dd', type: 'datadog', apiKey: 'old-key', enabled: true }] }
+      if (type === 'settings') return { integrations: [{ id: 'intg-dd', type: 'datadog', apiKey: 'old-key', site: 'datadoghq.com', enabled: true }] }
       return []
     })
     mockWriteConfig.mockResolvedValue(undefined)
@@ -15290,9 +15290,35 @@ describe('Optimizers API', () => {
     for (const cfg of bad) {
       const res = await putPolicies(app, cfg)
       expect(res.statusCode).toBe(400)
-      expect((res.json() as { error: string }).error).toContain('Invalid context policy config')
+      const body = res.json() as { error: string; message: string; fields: { path: string }[] }
+      expect(body.error).toBe('validation_failed')
+      expect(body.message).toContain('Invalid policy config')
+      expect(body.fields[0]!.path).toMatch(/^policies\[0\]\.config/)
     }
     await app.close()
+  })
+
+  it('PUT and POST /api/routers validate the window-pacing config (ROUT-572): 400 with the field path, 200 when valid', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const put = (config: unknown) => app.inject({
+      method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'window-pacing', enabled: true, ...(config === undefined ? {} : { config }) }] }),
+    })
+    const bad = await put({ gain: -1, gian: 2 })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: expect.arrayContaining([expect.objectContaining({ path: 'policies[0].config.gain' }), expect.objectContaining({ path: 'policies[0].config.gian' })]) })
+    expect((await put({ kinds: ['session', 'session'] })).statusCode).toBe(400)
+    expect((await put({ kinds: ['session'], gain: 2, nearReset: 0.3 })).statusCode).toBe(200)
+    expect((await put(undefined)).statusCode).toBe(200)
+    const post = await app.inject({
+      method: 'POST', url: '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'New', models: [], policies: [{ type: 'window-pacing', enabled: true, config: { minElapsed: 0.9 } }] }),
+    })
+    await app.close()
+    expect(post.statusCode).toBe(400)
+    expect(post.json().fields[0].path).toBe('policies[0].config.minElapsed')
   })
 
   it('POST /api/routers validates the context policy config (201 valid, 400 invalid)', async () => {
@@ -16363,43 +16389,6 @@ describe('PUT /api/routers/:id — moderationFallback (ROUT-630)', () => {
   })
 })
 
-describe('PUT /api/routers/:id — honorRequestedModel (ROUT-693)', () => {
-  const put = async (payload: unknown, user: Record<string, unknown> = adminUser) => {
-    setupAdminAuth()
-    if (user !== adminUser) vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
-    mockReadConfig.mockImplementation(async (t: string) => {
-      if (t === 'users') return [user]
-      if (t === 'roles') return []
-      if (t === 'routers') return [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [] }]
-      return []
-    })
-    mockWriteConfig.mockResolvedValue(undefined)
-    const app = await buildApp()
-    const res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
-    await app.close()
-    return res
-  }
-
-  it('persists a boolean and leaves it untouched when omitted', async () => {
-    const on = await put({ honorRequestedModel: true })
-    expect(on.statusCode).toBe(200)
-    expect(on.json().honorRequestedModel).toBe(true)
-    const untouched = await put({ name: 'R2' })
-    expect(untouched.json().honorRequestedModel).toBeUndefined()
-  })
-
-  it('rejects a non-boolean with 400', async () => {
-    const res = await put({ honorRequestedModel: 'yes' })
-    expect(res.statusCode).toBe(400)
-    expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid honorRequestedModel', fields: [{ path: 'honorRequestedModel', message: 'expected a boolean' }] })
-  })
-
-  it('returns 403 without router:write', async () => {
-    const res = await put({ honorRequestedModel: true }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })
-    expect(res.statusCode).toBe(403)
-  })
-})
-
 describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', () => {
   const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser, stored: Record<string, unknown> = {}) => {
     setupAdminAuth()
@@ -16465,7 +16454,8 @@ describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', 
     for (const reservePercent of [101, -1, 12.5, 'x']) {
       const bad = await call('PUT', { policies: [{ type: 'quota-reserve', enabled: true, config: { reservePercent } }] })
       expect(bad.statusCode).toBe(400)
-      expect(bad.json().error).toContain('quota-reserve')
+      expect(bad.json().error).toBe('validation_failed')
+      expect(bad.json().fields[0].path).toBe('policies[0].config.reservePercent')
     }
   })
 })
@@ -16763,5 +16753,116 @@ describe('model test marks and unmarks the instance', () => {
     expect(res.json()).not.toHaveProperty('marked')
     expect(byId('o/gone')).toEqual(inst('o/gone', { enabled: true }))
     expect(vi.mocked(logAudit)).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'model:disable' }))
+  })
+})
+
+// ─── ROUT-878: integrations contract, Prometheus alignment, test outcomes ─────
+describe('integrations (ROUT-878)', () => {
+  const json = { 'content-type': 'application/json' }
+  async function call(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE' | 'GET', url: string, payload?: unknown) {
+    const app = await buildApp()
+    const res = await app.inject({ method, url, headers: { ...adminAuthHeaders(), ...(payload !== undefined && json) }, ...(payload !== undefined && { payload: JSON.stringify(payload) }) })
+    await app.close()
+    return res
+  }
+  const written = () => mockWriteConfig.mock.calls.at(-1)![1] as any
+  const dd = { id: 'd', type: 'datadog', enabled: true, apiKey: 'k', site: 'bogus' }
+  const prom = (id: string, over: Record<string, unknown> = {}) => ({ id, type: 'prometheus', enabled: true, ...over })
+
+  beforeEach(() => { mockWriteConfig.mockClear() })
+
+  it('unknown id → 404 integration_not_found on every verb', async () => {
+    for (const [method, url] of [['GET', '/api/integrations/x'], ['PATCH', '/api/integrations/x'], ['DELETE', '/api/integrations/x'], ['POST', '/api/integrations/x/test']] as const) {
+      setupIntegrations([])
+      const res = await call(method, url)
+      expect(res.statusCode).toBe(404)
+      expect(res.json().error).toBe('integration_not_found')
+    }
+  })
+
+  it('PATCH validates only the switch / trace export on a record saved with an invalid value', async () => {
+    setupIntegrations([dd])
+    expect((await call('PATCH', '/api/integrations/d', { enabled: false })).statusCode).toBe(200)
+    const bad = await call('PATCH', '/api/integrations/d', { apiKey: 'x' })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json().fields[0].path).toBe('site')
+    expect((await call('PATCH', '/api/integrations/d', { site: 'datadoghq.eu' })).statusCode).toBe(200)
+    expect((await call('PATCH', '/api/integrations/d', { enabled: 'yes' })).json().fields[0].path).toBe('enabled')
+  })
+
+  it('null removes an optional secret and is refused on a required one', async () => {
+    setupIntegrations([prom('p', { authToken: 'tok' })])
+    expect((await call('PATCH', '/api/integrations/p', { authToken: null })).statusCode).toBe(200)
+    expect(written().integrations[0]).not.toHaveProperty('authToken')
+    expect(written().prometheusAuthToken).toBeUndefined()
+    setupIntegrations([{ id: 'w', type: 'webhook', enabled: true, url: 'https://x.test', secret: 's' }])
+    expect((await call('PATCH', '/api/integrations/w', { secret: null })).statusCode).toBe(200)
+    expect(written().integrations[0]).not.toHaveProperty('secret')
+    setupIntegrations([{ ...dd, site: 'datadoghq.com' }])
+    const res = await call('PATCH', '/api/integrations/d', { apiKey: null })
+    expect(res.statusCode).toBe(400)
+    expect(res.json().fields[0].path).toBe('apiKey')
+  })
+
+  it('a second Prometheus → 409 integration_exists', async () => {
+    setupIntegrations([prom('p')])
+    const res = await call('POST', '/api/integrations', { type: 'prometheus' })
+    expect(res.statusCode).toBe(409)
+    expect(res.json()).toMatchObject({ error: 'integration_exists', fields: [{ path: 'type' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('flat metrics fields follow the first Prometheus only', async () => {
+    setupIntegrations([])
+    await call('POST', '/api/integrations', { type: 'prometheus', enabled: false, authToken: 'tok' })
+    expect(written()).toMatchObject({ metricsEnabled: false, prometheusAuthToken: 'tok' })
+    setupIntegrations([prom('a'), prom('b')])
+    await call('PATCH', '/api/integrations/b', { enabled: false })
+    expect(written().metricsEnabled).toBe(true)
+    await call('PATCH', '/api/integrations/a', { enabled: false })
+    expect(written().metricsEnabled).toBe(false)
+    setupIntegrations([prom('a'), prom('b', { enabled: false, authToken: 'second' })])
+    await call('DELETE', '/api/integrations/a')
+    expect(written()).toMatchObject({ metricsEnabled: false, prometheusAuthToken: 'second' })
+    setupIntegrations([])
+    await call('POST', '/api/integrations', { type: 'otel', endpoint: 'http://c:4318', protocol: 'http' })
+    expect(written()).not.toHaveProperty('metricsEnabled')
+  })
+
+  it('PUT /api/settings switches only the Prometheus in force', async () => {
+    setupIntegrations([prom('a', { enabled: false }), prom('b', { enabled: false })])
+    await call('PUT', '/api/settings', { metricsEnabled: true })
+    expect(written().integrations.map((i: any) => i.enabled)).toEqual([true, false])
+  })
+
+  describe('test outcomes', () => {
+    const hook = { id: 'w', type: 'webhook', enabled: true, url: 'http://hook.test' }
+    afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+
+    it('destination that never answers → timeout (fake timers)', async () => {
+      const fetchMock = vi.fn((_url: string, init: RequestInit) => new Promise((_ok, ko) => {
+        init.signal!.addEventListener('abort', () => ko(Object.assign(new Error('aborted'), { name: 'AbortError' })))
+      }))
+      vi.stubGlobal('fetch', fetchMock)
+      setupIntegrations([hook])
+      const app = await buildApp()
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const pending = app.inject({ method: 'POST', url: '/api/integrations/w/test', headers: adminAuthHeaders() }).then(r => r)
+      while (!fetchMock.mock.calls.length) await new Promise(setImmediate)
+      await vi.advanceTimersByTimeAsync(10_000)
+      const res = await pending
+      vi.useRealTimers()
+      await app.close()
+      expect(res.json()).toMatchObject({ ok: false, code: 'timeout' })
+    })
+
+    it('connection error → unreachable, 5xx → http_error with status', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))
+      setupIntegrations([hook])
+      expect((await call('POST', '/api/integrations/w/test')).json()).toEqual({ ok: false, code: 'unreachable', message: 'fetch failed' })
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 502 }))
+      setupIntegrations([hook])
+      expect((await call('POST', '/api/integrations/w/test')).json()).toEqual({ ok: false, code: 'http_error', status: 502, message: 'Webhook returned HTTP 502' })
+    })
   })
 })

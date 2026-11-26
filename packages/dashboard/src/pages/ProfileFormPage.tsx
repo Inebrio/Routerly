@@ -5,16 +5,17 @@ import type { TFunction } from 'i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff } from 'lucide-react';
 import {
-  getProfiles, createProfile, updateProfile, getModels, getInstalledOptimizers,
-  type CreateProfileBody, type FallbackStrategyType, type InstalledOptimizer, type Model,
+  getProfiles, createProfile, updateProfile, getInstalledOptimizers,
+  type CreateProfileBody, type FallbackStrategyType, type InstalledOptimizer,
   type PiiPolicy, type Profile, type ProfileKind, type SelectorType,
 } from '../api';
-import { modelsOfKind } from '../utils/models';
+import { useModelList } from '../hooks/useModelList';
 import type { CallConfig, PrivacyRequirements } from '@routerly/shared';
 import { PrivacyRequirementsEditor, privacyRequirementsForSave } from '../components/PrivacyRequirementsEditor';
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
 import { RankingAlgorithmField, rankingDecisionDiffers } from '../components/RankingAlgorithmField';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { ReadOnlyContext } from '../components/readOnlyContext';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
 import { policiesConfigError } from '../components/routingPolicyValidation';
 import {
@@ -77,7 +78,7 @@ export function ProfileFormPage() {
   const [storedRanking, setStoredRanking] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
   const [selector, setSelector] = useState<SelectorType>('argmax');
   const [fallbackStrategy, setFallbackStrategy] = useState<FallbackStrategyType>('next-best');
-  const [models, setModels] = useState<Model[]>([]);
+  const { models, state: modelsState } = useModelList(canRead);
   // undefined until touched: the save then leaves the stored value alone.
   const [callConfig, setCallConfig] = useState<CallConfig | undefined>(undefined);
   const [privacyReq, setPrivacyReq] = useState<PrivacyRequirements | undefined>(undefined);
@@ -121,9 +122,8 @@ export function ProfileFormPage() {
   useEffect(() => {
     if (!canRead) { setLoading(false); return; }
     setLoading(true);
-    Promise.all([getProfiles(), getModels().catch(() => []), getInstalledOptimizers().catch(() => [])])
-      .then(([list, ms, opts]) => {
-        setModels(modelsOfKind(ms, 'chat'));
+    Promise.all([getProfiles(), getInstalledOptimizers().catch(() => [])])
+      .then(([list, opts]) => {
         const source = list.find(p => p.id === (isCreate ? baseId : id));
         if (!isCreate && !source) {
           setError(t('profiles.form.errors.notFound'));
@@ -167,7 +167,7 @@ export function ProfileFormPage() {
     setError('');
     try {
       if (isCreate) {
-        await createProfile({ kind, label: label.trim(), ...configBody() } as CreateProfileBody);
+        await createProfile({ kind, label: label.trim(), ...configBody(), ...(baseId ? { baseId } : {}) } as CreateProfileBody);
       } else {
         await updateProfile(id, { label: label.trim(), ...configBody() });
       }
@@ -222,11 +222,12 @@ export function ProfileFormPage() {
           </div>
 
           <div style={readOnly ? { pointerEvents: 'none', opacity: 0.7 } : {}}>
+          <ReadOnlyContext.Provider value={readOnly}>
             {/* Each editor prints its own heading, so the form does not repeat it. */}
             {kind === 'routing' && (
               <>
-                <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} />
-                <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={models} />
+                <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} />
+                <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState={modelsState} />
               </>
             )}
 
@@ -321,6 +322,7 @@ export function ProfileFormPage() {
                 setPiiPolicies={setPiiPolicies}
               />
             )}
+          </ReadOnlyContext.Provider>
           </div>
 
           {!readOnly && (

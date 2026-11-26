@@ -1214,3 +1214,15 @@ describe('routeRequest: compactorActive for the context policy (ROUT-757)', () =
     expect(await seen({ mode: 'if-needed', policies: [step(true)] })).toBe(true)
   })
 })
+
+describe('decision policy trace (ROUT-894)', () => {
+  it('returns the policy entries in the result trace (route preview), with score and confidence per candidate', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    const emit = vi.fn()
+    // No decision model configured: the policy abstains and says why.
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'decision', enabled: true }]), undefined, emit)
+    const entry = result.trace.find(e => e.message === 'decision-policy:result')
+    expect(entry?.details).toMatchObject({ abstained: true, reason: 'skipped' })
+    expect(emit.mock.calls.filter((c: any) => c[0].message === 'decision-policy:result')).toHaveLength(1)
+  })
+})

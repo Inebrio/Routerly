@@ -5,6 +5,8 @@ import { X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { PrivacyRequirements, RouterPrivacyDiagnostics } from '@routerly/shared';
 import { claimText } from './PrivacyMetadataEditor';
+import { Toggle } from './Toggle';
+import { EmptyState } from './EmptyState';
 
 const REGION_RE = /^[a-z0-9-]{2,32}$/;
 
@@ -54,15 +56,13 @@ export function PrivacyRequirementsEditor({ value, onChange, readOnly = false }:
   }
 
   const check = (key: 'zeroRetention' | 'noTraining' | 'verifiedOnly') => (
-    <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '0.875rem', cursor: readOnly ? 'default' : 'pointer' }}>
-      <input type="checkbox" checked={Boolean(v[key])} disabled={readOnly}
-        onChange={e => onChange({ ...v, [key]: e.target.checked })}
-        style={{ width: 15, height: 15, marginTop: 3, accentColor: 'var(--primary)' }} />
-      <span>
-        {t(`privacy.requirements.${key}`)}
-        <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t(`privacy.requirements.${key}Hint`)}</span>
-      </span>
-    </label>
+    <Toggle
+      checked={Boolean(v[key])}
+      disabled={readOnly}
+      onChange={checked => onChange({ ...v, [key]: checked })}
+      label={t(`privacy.requirements.${key}`)}
+      hint={t(`privacy.requirements.${key}Hint`)}
+    />
   );
 
   return (
@@ -75,8 +75,8 @@ export function PrivacyRequirementsEditor({ value, onChange, readOnly = false }:
         {check('zeroRetention')}
         {check('noTraining')}
         <div>
-          <span style={{ fontSize: '0.875rem' }}>{t('privacy.requirements.regions')}</span>
-          <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>{t('privacy.requirements.regionsHint')}</span>
+          <span className="form-label">{t('privacy.requirements.regions')}</span>
+          <p className="form-hint">{t('privacy.requirements.regionsHint')}</p>
           {regions.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
               {regions.map(r => (
@@ -94,8 +94,8 @@ export function PrivacyRequirementsEditor({ value, onChange, readOnly = false }:
             </div>
           )}
           {!readOnly && (
-            <div style={{ display: 'flex', gap: 8, maxWidth: 360 }}>
-              <input className="form-input" aria-label={t('privacy.requirements.regions')} value={draft} maxLength={32}
+            <div className="field-max" style={{ display: 'flex', gap: 8 }}>
+              <input className="form-input" aria-label={t('privacy.requirements.regions')} aria-invalid={err ? true : undefined} value={draft} maxLength={32}
                 placeholder={t('privacy.requirements.regionsPlaceholder')}
                 onChange={e => { setDraft(e.target.value); setErr(''); }}
                 onBlur={addRegion}
@@ -103,7 +103,7 @@ export function PrivacyRequirementsEditor({ value, onChange, readOnly = false }:
               <button type="button" className="btn btn-secondary btn-sm" onClick={addRegion}>{t('privacy.requirements.addRegion')}</button>
             </div>
           )}
-          {err && <div role="alert" style={{ fontSize: '0.72rem', color: 'var(--danger)', marginTop: 4 }}>{err}</div>}
+          {err && <p className="form-error" role="alert" style={{ marginTop: 8, marginBottom: 0 }}>{err}</p>}
         </div>
         {check('verifiedOnly')}
       </div>
@@ -138,21 +138,19 @@ export function PrivacyEligibilityTable({ diag, loading, error }: { diag: Router
         )
       )}
       {!requirements.active ? (
-        <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', padding: '10px 14px', background: 'var(--surface-active)', border: '1px dashed var(--border)', borderRadius: 8 }}>
-          {t('privacy.eligibility.inactive')}
-        </div>
+        <EmptyState compact title={t('privacy.eligibility.inactive')} />
       ) : (
         <>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 8 }}>
             {t('privacy.eligibility.effective')}: <strong>{privacyRequirementsText(t, requirements.effective)}</strong>
           </p>
           {passthrough && (
-            <div className="form-error" role="alert" style={{ marginBottom: 8, background: 'rgba(245,158,11,0.10)', color: '#b45309', borderColor: 'rgba(245,158,11,0.25)' }}>
+            <div className="form-error" role="alert" style={{ marginBottom: 8, background: 'var(--warning-bg)', color: 'var(--warning-text)', borderColor: 'var(--warning-border)' }}>
               {t('privacy.eligibility.passthrough')}
             </div>
           )}
           {destinations.length === 0 ? (
-            <div className="empty-state" style={{ padding: 16, fontSize: '0.85rem' }}>{t('privacy.eligibility.empty')}</div>
+            <EmptyState compact title={t('privacy.eligibility.empty')} />
           ) : (
             <div style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: 8 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>

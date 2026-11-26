@@ -31,7 +31,8 @@
       "connectApp": "App verbinden",
       "help": "Help",
       "signOut": "Afmelden",
-      "spendGroups": "Uitgaven groepen"
+      "spendGroups": "Uitgaven groepen",
+      "mcp": "MCP-gateway"
     },
     "banner": {
       "permissionWarning": "Sommige configuratiebestanden hebben permissieve toegang ({{files}}). Opstarten en aanvragen werken nog steeds. Repareer het vanuit Instellingen → Beveiliging, of vanuit het hostbestandssysteem indien nodig.",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "U kunt dit bekijken, maar niet wijzigen: er is {{permission}}-machtiging voor nodig.",
     "time": {
       "secondsAgo": "{{count}} seconde geleden",
       "secondsAgo_other": "{{count}} seconden geleden",
@@ -130,14 +131,21 @@
         "period": "Periode",
         "rolling": "Rollend"
       },
+      "errors": {
+        "value": "Voer een getal groter dan 0 in of verwijder de limiet.",
+        "amount": "Voer een geheel getal groter dan 0 in."
+      },
       "fmt": {
         "requests": "{{value}} verzoeken",
         "inputTokens": "{{value}} invoer tokens",
         "outputTokens": "{{value}} uitvoer tokens",
         "totalTokens": "{{value}} totaal tokens",
-        "everyRolling": "{{metric}} elke {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} elke {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "gebruikt: {{used}}",
+      "reached": "Limiet bereikt",
+      "resets": "reset {{date}}"
     },
     "savings": {
       "title": "Wat routing heeft bespaard",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "Deze stap werkt op",
       "defaultCheckpoint": "Standaard checkpoint",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "De optionele @huggingface/transformers-afhankelijkheid is niet geïnstalleerd op de servicehost. Deze stap is niet beschikbaar totdat deze is geïnstalleerd en de service is herstart.",
+        "loadFailed": "De optionele afhankelijkheid is geïnstalleerd, maar de native bibliotheek kan niet worden geladen op de servicehost (bijvoorbeeld een alleen glibc-binaire op een Alpine-image). Deze stap is niet beschikbaar op deze host."
+      },
+      "checkpointAria": "LLMLingua-2 controlepunt",
+      "checkpointsNote": "Checkpoints op de servicehost. Ze worden gedeeld: elke router die er een kiest, gebruikt dezelfde download.",
+      "defaultBadge": "standaard",
+      "download": "Downloaden",
+      "downloadingLabel": "Bezig met downloaden {{label}}",
+      "needsCheckpoint": "Download hieronder een checkpoint om deze stap mogelijk te maken",
+      "noneInstalled": "Geen optimalisatoren geïnstalleerd.",
+      "notDownloaded": "{{label}} is niet gedownload, dus deze stap wordt overgeslagen bij elk verzoek. Download het, of kies er een die dat is.",
+      "progressOf": "{{loaded}} van {{total}} MB",
+      "retry": "Opnieuw proberen",
+      "startFailed": "Starten van de download mislukt"
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -209,6 +228,7 @@
         "llm": "AI-routeringsbeleid",
         "rate-limit": "Snelheidsbeperking Beleid",
         "budget-remaining": "Resterende budgetbeleid",
+        "window-pacing": "Vensterplannerbeleid",
         "semantic-intent": "Semantisch intentiebeleid",
         "health": "Gezondheidsbeleid",
         "context": "Contextbeleid",
@@ -218,6 +238,7 @@
         "cheapest": "Goedkoopste beleid",
         "model-preference": "Model voorkeurbeleid",
         "quota-first": "Quota-first-beleid",
+        "decision": "Beslissingsbeleid",
         "quota-reserve": "Quotareservebeleid"
       },
       "descriptions": {
@@ -230,9 +251,11 @@
         "rate-limit": "Bestraft modellen met een hoge recente oproepfrequentie om het risico op het raken van provider-snelheidslimieten (HTTP 429) te verminderen. Ondersteunt een configureerbare harde drempel die de score op 0 forceert.",
         "fairness": "Distribueert verkeer gelijkmatig door modellen die onlangs meer succesvolle oproepen hebben ontvangen te bestraffen. Werkt als een soft round-robin om te voorkomen dat belasting zich op een enkel model concentreert.",
         "budget-remaining": "Scores modellen op basis van de resterende budgetruimte voor alle geconfigureerde limieten. Geeft de voorkeur aan modellen met meer speelruimte voordat hun drempels worden bereikt, wat consumptie proactief verspreidt.",
+        "window-pacing": "Regelt het verbruik van providerquota per venster (sessie, dag, week, maand): geeft voorkeur aan modellen waarvan het venster onder het verwachte tempo ligt, vooral vlak voor reset, en vermijdt modellen die er voorlopen. Gebruikt de werkelijke providerquota indien beschikbaar; zonder data is de score neutraal.",
         "semantic-intent": "Classificeert het verzoek op basis van semantische intentie met behulp van insluitingen, beperkt vervolgens de kandidaatpool tot de modellen die aan die intentie zijn gekoppeld. Zekere overeenkomsten hard-filteren de pool; dubbelzinnige overeenkomsten voegen top-2-pools samen; onbekende verzoeken geven alle kandidaten door.",
         "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
         "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd.",
+        "decision": "Een beslissingsmodel beoordeelt elke kandidaat voor het verzoek. Is het onzeker of antwoordt het niet, dan grijpt het beleid niet in.",
         "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd."
       },
       "selectModel": "Model selecteren",
@@ -245,8 +268,33 @@
         "scoreInvalid": "Compactiescore moet tussen 0 en 1 liggen."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Dicht bij limiet vanaf (gebruikte deel 0–1)",
+        "penalty": "Boete dicht bij limiet (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Steilheid",
+        "nearReset": "Reset dichtbij beneden (tijdsbeschikking 0–1)",
+        "nearResetBoost": "Boost bij naderende reset",
+        "minElapsed": "Negeer het begin van een venster (tijdsdeel 0–0.5)",
+        "kinds": "Beschouwde vensters",
+        "kindsPlaceholder": "Sessie, dag, week en maand",
+        "kind": {
+          "session": "Sessie",
+          "daily": "Dag",
+          "weekly": "Week",
+          "monthly": "Maand",
+          "rolling": "Rollend (lengte in de vensternaam)"
+        },
+        "errors": {
+          "invalid": "De vensterpacing-instellingen zijn ongeldig.",
+          "outOfRange": "{{field}} moet tussen {{min}} en {{max}} liggen.",
+          "notANumber": "{{field}} moet een getal zijn.",
+          "unknownKey": "Onbekende instelling “{{key}}”.",
+          "invalidKind": "Dit venstertype is ongeldig.",
+          "duplicateKind": "Een venstertype staat twee keer vermeld.",
+          "emptyKinds": "Kies minstens één venstertype.",
+          "notAnObject": "De instellingen moeten een object zijn."
+        }
       },
       "settings": {
         "fallbackModelIds": "Terugvalmodellen",
@@ -256,13 +304,18 @@
         "includeReason": "Reden opnemen",
         "windowMinutes": "Venster (minuten)",
         "bonus": "Bonus",
-        "reservePercent": "Reserve (percentage van de quota)",
         "circuitBreaker": "Stroomonderbreker",
         "halfLifeMinutes": "Halfwaardetijd (minuten)",
         "minSamples": "Minimum aantal steekproeven",
         "pseudoCounts": "Pseudotellingen",
         "yes": "ja",
-        "no": "nee"
+        "no": "nee",
+        "mode": "Modus",
+        "modeModels": "Modellen",
+        "model": "Model",
+        "timeoutMs": "Wacht maximaal (ms)",
+        "minConfidence": "Minimale zekerheid",
+        "reservePercent": "Reserve (percentage van de quota)"
       },
       "quotaFirst": {
         "onExhausted": "Als het gratis quotum op is",
@@ -270,7 +323,30 @@
         "exclude": "Alleen als laatste redmiddel gebruiken",
         "base": "Basisscore",
         "baseScore": "Basisscore (0–1)"
-      }
+      },
+      "modelPreference": {
+        "whenClientPicks": "Wanneer de client een model kiest",
+        "prefer": "Voorkeur geven",
+        "only": "Alleen dat gebruiken",
+        "preferHint": "Dat model krijgt een bonus; andere beleidsregels kunnen nog een ander model kiezen.",
+        "onlyHint": "Alleen dat model antwoordt en er draait geen ander beleid; een naam die niet in de router staat geeft 404.",
+        "requiredSetting": "Alleen het model van de client"
+      },
+      "ambiguityMarginHint": "Minimale marge tussen de beste en tweede beste intent. Als de marge kleiner is, is de classificatie \"ambigu\" en worden de kandidatenpools van beide intents samengevoegd.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimale cosine-similariteitsscore om een classificatie geldig te achten. Hieronder is het resultaat \"onbekend\" en wordt geen filtering toegepast.",
+      "examplesCount": "Voorbeelden: {{n}}",
+      "includeReasonHint": "Indien ingeschakeld voegt het routeringsmodel een korte verklaring toe voor elke score. Handig voor debugging maar verhoogt het aantal output tokens.",
+      "intentNamesHint": "Namen worden automatisch genormaliseerd (bijv. \"Customer Support\" wordt customer_support).",
+      "intentsHint": "Elke intent groepeert voorbeelduitingen die een categorie van verzoeken representeren. Hoe dichter een gebruikersbericht bij de voorbeelden van een intent ligt, hoe hoger de score.",
+      "maxCompletionTokensHint": "Beperkt het aantal output tokens van het routeringsmodel. Laat leeg om de standaard van de provider te gebruiken.",
+      "maxPromptCharsHint": "Begrenst de grootte van de routeringsprompt. Het gebruikersverzoek wordt als eerste behouden (de staart, zonder systeemherinneringsblokken); de systeem-prompt krijgt wat overblijft. Laat leeg voor geen limiet.",
+      "memoryHint": "Indien ingeschakeld worden de laatste N berichten uit de gespreksgeschiedenis opgenomen in de routeringsprompt om de AI-router extra context te geven.",
+      "moreExamples": "Toon nog {{n}}",
+      "noExamples": "Nog geen voorbeelden. Voeg hieronder representatieve zinnen toe.",
+      "noPolicies": "Geen routeringsregels geconfigureerd.",
+      "nonePlaceholder": "geen",
+      "thinkingHint": "Indien ingeschakeld en de routeringsmodel ondersteunt het, wordt uitgebreid nadenken gebruikt voor nauwkeurigere routeringsbeslissingen. Dit verhoogt de latentie aanzienlijk."
     },
     "securityRules": {
       "applyTo": "Toepassen op",
@@ -309,11 +385,39 @@
       "injectionWarningBody": "Een of meer regels injecteren hun instructie in de uitgaande systeem-prompt van het verzoek, dus de naar de provider verzonden payload wordt gewijzigd. Er wordt geen extra model-oproep gedaan en niets wordt geblokkeerd; het serveermodel handhaaft zelf de instructie.",
       "streamingDisabledWarningTitle": "Streaming uitgeschakeld voor deze router",
       "streamingDisabledWarningBody": "Een of meer regels zijn geconfigureerd om reacties te blokkeren (doel: reactie of beide). Omdat de hele reactie moet worden geïnspecteerd voordat een blokkeringsbesluit kan worden genomen, houdt Routerly de reactie volledig vast voordat deze aan de client wordt geretourneerd. Streaming is niet beschikbaar zolang een reactie-blokkeringsregel actief is; clients ontvangen de volledige reactie in plaats van in incrementele brokken.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Modus",
+      "piiModeRedact": "Maskeren",
+      "piiModeReversible": "Omkeerbaar",
+      "piiModeRedactHint": "Overeenkomsten worden vervangen door een vaste label en kunnen niet worden hersteld.",
+      "piiModeReversibleHint": "Overeenkomsten worden vervangen door plaatsaanduidingen zoals [EMAIL_1]; het antwoord dat u ontvangt bevat de oorspronkelijke waarden terug. De mapping leeft slechts voor één verzoek in het geheugen. Afbeeldingen, audio en bestanden worden niet gescand, en routes met letterlijke doorgifte weigeren het verzoek (422).",
+      "invalidRegexLines": "Ongeldige regex op regel(s): {{lines}}",
+      "policyN": "Beleid {{n}}",
+      "customPatterns": "Aangepaste patronen (regex, één per regel)",
+      "patternsLabel": "Patronen (één per regel)",
+      "piiEntity": {
+        "EMAIL": "E-mailadres",
+        "PHONE": "Telefoonnummer",
+        "CREDIT_CARD": "Creditcard",
+        "SSN": "Socialezekerheidsnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Verzoek",
+        "response": "Respons",
+        "inject": "Injectie"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisch",
+        "topic": "Onderwerp",
+        "moderation": "Moderatie"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blokkeer verzoeken of antwoorden die overeenkomen met regex-patronen.",
+        "semantic": "Blokkeer inhoud die semantisch lijkt op de gegeven voorbeelden.",
+        "topic": "Houd het gesprek bij de toegestane onderwerpen, beoordeeld door een LLM.",
+        "moderation": "Blokkeer schadelijke inhoud met een LLM-moderatiebeoordeling."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",
@@ -412,29 +516,11 @@
         "llm": "AI-routering",
         "rateLimit": "Snelheidsbeperking",
         "budgetRemaining": "Resterende budget",
+        "windowPacing": "Vensterplanning",
         "semanticIntent": "Semantische intentie",
         "modelPreference": "Modelvoorkeur",
         "quotaFirst": "Quotum eerst",
         "quotaReserve": "Quotareserve"
-      },
-      "quota": {
-        "title": "Quotareserve",
-        "noData": "Geen quota-gegevens",
-        "source": "Bron",
-        "sourceHeader": "Provider-koptekst",
-        "sourceDeclared": "Opgegeven",
-        "sourceMeasured": "Gemeten door Routerly",
-        "stale": "verlopen waarde",
-        "window": "Periode",
-        "remaining": "Resterend",
-        "reserve": "Reserve",
-        "priority": "Prioriteitsrouter",
-        "demoted": "als laatste verplaatst",
-        "kept": "behouden",
-        "extraCost": "Extra kosten per 1M tokens",
-        "priceUnknown": "prijs onbekend",
-        "demotesTitle": "Modellen verplaatst als laatste",
-        "demotesBy": "door"
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
@@ -537,11 +623,59 @@
       "noChange": "Geen wijziging ten opzichte van de vorige stap",
       "changesFromPrevious": "Wijzigingen ten opzichte van de vorige stap",
       "decisionBy": "Gerangschikt door beslissingsmodel {{model}}, vertrouwen {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslissingsmodel",
       "decisionDefault": "Standaardalgoritme toegepast: {{reason}}",
       "decisionReason": {
         "unavailable": "het beslissingsmodel gaf geen antwoord ({{message}})",
         "uncertain": "het beslissingsmodel was te onzeker (vertrouwen {{confidence}}%)",
         "skipped": "het beslismodel is niet geraadpleegd ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Venster",
+        "expected": "Verwacht gebruik",
+        "used": "Gebruikt",
+        "configInvalid": "Opgeslagen instellingen ongeldig, standaardwaarden gebruikt",
+        "priceUnknown": "Prijs niet ingesteld",
+        "unscored": "Niet gescoord door dit beleid",
+        "reason": {
+          "no_connection": "geen verbinding",
+          "no_data": "geen quotagegevens",
+          "read_error": "Quota kon niet worden gelezen",
+          "no_usable_window": "geen venster om mee te vergelijken"
+        }
+      },
+      "decisionCode": {
+        "no_model": "geen beslissingsmodel geconfigureerd",
+        "not_found": "model niet gevonden",
+        "not_decision_model": "het model is geen beslissingsmodel",
+        "privacy_ineligible": "uitgesloten door de privacyvereisten",
+        "timeout": "tijdslimiet bereikt",
+        "unreachable": "dienst niet bereikbaar",
+        "upstream_error": "de provider antwoordde met een fout",
+        "unusable_answer": "het antwoord was niet bruikbaar",
+        "few_candidates": "minder dan twee kandidaten, niets te beslissen",
+        "too_many_candidates": "meer dan {{max}} kandidaten",
+        "no_signal": "geen policy onderscheidt de kandidaten"
+      },
+      "providerError": "Antwoord van de provider",
+      "quota": {
+        "sourceMeasured": "Gemeten door Routerly",
+        "demotesTitle": "Modellen verplaatst als laatste",
+        "window": "Periode",
+        "noData": "Geen quota-gegevens",
+        "reserve": "Reserve",
+        "title": "Quotareserve",
+        "source": "Bron",
+        "extraCost": "Extra kosten per 1M tokens",
+        "kept": "behouden",
+        "stale": "verlopen waarde",
+        "priceUnknown": "prijs onbekend",
+        "remaining": "Resterend",
+        "demotesBy": "door",
+        "sourceDeclared": "Opgegeven",
+        "demoted": "als laatste verplaatst",
+        "priority": "Prioriteitsrouter",
+        "sourceHeader": "Provider-koptekst"
       }
     },
     "rankingAlgorithm": {
@@ -594,17 +728,43 @@
       "reserveLabel": "reserve {{n}}",
       "remove": "Model verwijderen"
     },
+    "blockedModel": {
+      "badge": {
+        "missing": "Niet gevonden",
+        "wrong_kind": "Verkeerd type"
+      },
+      "hint": {
+        "disabled": "Dit model is uitgeschakeld en ontvangt geen verkeer. Schakel het weer in bij Modellen of kies een ander.",
+        "new": "Dit model is nog niet ingeschakeld en ontvangt geen verkeer. Schakel het in bij Modellen of kies een ander.",
+        "unavailable": "De aanbieder biedt dit model nu niet aan, dus het ontvangt geen verkeer. Kies een ander.",
+        "connection_disabled": "De verbinding is uitgeschakeld, dus het model ontvangt geen verkeer. Schakel die weer in bij Verbindingen of kies een ander.",
+        "orphan": "De verbinding bestaat niet meer, dus het model ontvangt geen verkeer. Kies een ander.",
+        "missing": "Dit model bestaat niet meer. Kies een ander.",
+        "wrong_kind": "Dit type model past niet bij deze functie. Kies een ander."
+      },
+      "openModels": "Modellen openen",
+      "openConnections": "Verbindingen openen",
+      "none": "Geen model te kiezen: schakel er een in bij Modellen.",
+      "loadError": "De modellen konden niet worden geladen. Herlaad de pagina."
+    },
+    "headerRows": {
+      "name": "Headernaam",
+      "value": "Headerwaarde",
+      "stored": "Opgeslagen – leeg laten om te behouden",
+      "add": "Header toevoegen"
+    },
+    "notApplicable": "niet van toepassing",
     "quotaWindows": {
       "unified-5h": "Sessie van 5 uur",
-      "session": "Sessie",
-      "unified-7d": "Wekelijks (7 dagen)",
+      "tokens": "Tokens per minuut",
       "weekly": "Wekelijks",
       "daily": "Dagelijks",
-      "monthly": "Maandelijks",
+      "session": "Sessie",
       "requests": "Verzoeken per minuut",
-      "tokens": "Tokens per minuut",
+      "monthly": "Maandelijks",
+      "output-tokens": "Uitvoertokens per minuut",
       "input-tokens": "Invoertokens per minuut",
-      "output-tokens": "Uitvoertokens per minuut"
+      "unified-7d": "Wekelijks (7 dagen)"
     }
   },
   "profile": {
@@ -1063,9 +1223,9 @@
         "experimentsManage": "Experimenten - Beheren",
         "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
         "traceRead": "Trace-inhoud – Bekijken",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP-servers – Lezen",
+        "mcpgwManage": "MCP-servers – Beheren",
+        "mcpgwUse": "MCP-gateway – Tools gebruiken",
         "spendGroupsRead": "Uitgaven groepen – Lezen",
         "spendGroupsManage": "Uitgaven groepen – Beheren"
       },
@@ -1293,7 +1453,6 @@
         "sampleRateHint": "1 exporteert elk verzoek, 0.1 een van de tien."
       },
       "optional": "(optioneel)",
-      "headersHint": "(optioneel, één per regel: Sleutel: Waarde)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer-token",
@@ -1340,20 +1499,64 @@
         "loadFailed": "Kan integratied niet laden",
         "updateFailed": "Kan integratie niet bijwerken",
         "saveFailed": "Kan integratie niet opslaan",
-        "deleteFailed": "Kan integratie niet verwijderen"
+        "deleteFailed": "Kan integratie niet verwijderen",
+        "notFound": "Deze integratie bestaat niet of is verwijderd."
       },
       "empty": "Nog geen integraties geconfigureerd.",
       "enabled": "Ingeschakeld",
       "testing": "Testen...",
       "test": "Test",
-      "removeConfirm": "Verwijderen?",
-      "remove": "Verwijderen",
-      "cancel": "Annuleren",
-      "removeTooltip": "Integratie verwijderen",
       "saving": "Opslaan...",
       "save": "Opslaan",
       "addButton": "Integratie toevoegen",
-      "noPermission": "Je hebt geen toestemming om integraties te bekijken."
+      "noPermission": "Je hebt geen toestemming om integraties te bekijken.",
+      "intro": "Stuur de statistieken van Routerly en de traces van verzoeken naar je monitoringtools.",
+      "columns": {
+        "type": "Type",
+        "destination": "Bestemming",
+        "traces": "Traces",
+        "state": "Status"
+      },
+      "notInUse": "Niet in gebruik: /metrics gebruikt de eerste Prometheus-integratie.",
+      "tracesState": {
+        "on": "Aan ({{percent}}%)",
+        "off": "Uit",
+        "unavailable": "Niet beschikbaar"
+      },
+      "confirmDelete": "De {{type}}-integratie naar {{destination}} verwijderen? Routerly stuurt er geen gegevens meer naartoe.",
+      "form": {
+        "pickTitle": "Integratie toevoegen",
+        "pickSubtitle": "Kies waar de gegevens heen gaan.",
+        "titleNew": "Nieuwe {{type}}-integratie",
+        "alreadyConfigured": "Al geconfigureerd.",
+        "openExisting": "Openen",
+        "testSaved": "Sla de wijzigingen op om ze te testen: de test gebruikt de opgeslagen configuratie.",
+        "willBeRemoved": "Wordt verwijderd bij het opslaan",
+        "undo": "Ongedaan maken"
+      },
+      "testResult": {
+        "metrics_enabled": "Het Prometheus-eindpunt voor statistieken staat aan.",
+        "disabled": "Deze integratie is uitgeschakeld.",
+        "reachable": "De bestemming heeft geantwoord.",
+        "accepted": "De bestemming heeft een testschrijfactie geaccepteerd.",
+        "key_valid": "De API-sleutel is geldig.",
+        "key_invalid": "De API-sleutel is niet geldig.",
+        "unauthorized": "Het token is niet geldig.",
+        "forbidden": "Het token heeft geen schrijfrecht op deze bucket.",
+        "not_found": "Organisatie “{{org}}” of bucket “{{bucket}}” niet gevonden.",
+        "http_error": "De bestemming antwoordde met HTTP {{status}}.",
+        "timeout": "Niet op tijd geantwoord.",
+        "unreachable": "Bestemming niet bereikbaar.",
+        "unknown": "De test eindigde met een onbekend resultaat."
+      },
+      "edit": "Bewerken",
+      "enable": "Inschakelen",
+      "disable": "Uitschakelen",
+      "delete": "Verwijderen",
+      "state": {
+        "enabled": "Aan",
+        "disabled": "Uit"
+      }
     },
     "catalog": {
       "moveUp": "Omhoog",
@@ -1463,8 +1666,7 @@
       "users": "Gebruikers",
       "roles": "Rollen",
       "audit": "Audit-logboek",
-      "about": "Over",
-      "mcpServers": "MCP servers"
+      "about": "Over"
     },
     "sso": {
       "title": "Eenmalige aanmelding (OIDC)",
@@ -1699,21 +1901,18 @@
         "moderationFallback": "Terugval bij moderatie",
         "moderationFallbackHint": "Wanneer een provider een verzoek weigert vanwege het contentbeleid (met een fout of een weigeringsmarkering in het antwoord), wordt een ander model van deze router bij een andere provider geprobeerd (maximaal twee). Uit: de client ontvangt de oorspronkelijke weigering. De geweigerde prompt wordt naar het vervangende model gestuurd.",
         "moderationFallbackToggle": "Ander model gebruiken bij moderatieweigering",
-        "honorRequestedModel": "Door de client gekozen model",
-        "honorRequestedModelHint": "Sommige clients laten de gebruiker het model kiezen, bijvoorbeeld de picker in Claude Desktop Cowork. Aan: het verzoek gaat precies naar het door de client gekozen model als dat een van de modellen van deze Router is; anders krijgt de client een foutmelding 'model niet beschikbaar'. Uit: Routering kiest het model, en de keuze van de client telt alleen als het Routering-profiel het 'Model voorkeurbeleid' gebruikt. \"routerly/ada\" laat Routering altijd kiezen.",
-        "honorRequestedModelToggle": "Altijd het door de client gekozen model gebruiken",
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
         "keepModelInToolLoopHint": "Wanneer het model een tool gebruikt (bijvoorbeeld een webzoekopdracht), voert de client die uit en stuurt het resultaat terug als een nieuw verzoek, waardoor één antwoord meerdere rondes kan duren. Aan: elke ronde wordt naar het in de eerste ronde gekozen model gestuurd, zonder opnieuw te routeren, zodat het antwoord niet halverwege van model wisselt en sneller is. Als dat model niet langer beschikbaar is, kiest Routering opnieuw. Uit: elke ronde wordt opnieuw gerouteerd en een ander model kan antwoorden.",
         "keepModelInToolLoopToggle": "Bij elke ronde hetzelfde model gebruiken",
-        "quotaPriority": "Quota-prioriteit",
-        "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van het beleid Quotareserve; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
-        "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
         "createRouter": "Router aanmaken",
         "createOrchestrator": "Orchestrator maken",
-        "createPassthrough": "Passthrough maken"
+        "createPassthrough": "Passthrough maken",
+        "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van het beleid Quotareserve; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
+        "quotaPriority": "Quota-prioriteit",
+        "quotaPriorityToggle": "Prioriteitsrouter voor de quota"
       }
     },
     "orchestrator": {
@@ -1769,9 +1968,7 @@
         "empty": "Geen doelmodellen geconfigureerd.",
         "addTarget": "Doelmodel toevoegen",
         "passthroughLabel": "Doorgeven (ruwe doorsturing)",
-        "passthroughNotRemovable": "De doorgeefinvoer kan niet worden verwijderd",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "De doorgeefinvoer kan niet worden verwijderd"
       },
       "exceptions": {
         "title": "Uitzonderingen",
@@ -2492,8 +2689,7 @@
         "upstreamModelDesc": "De modelidentificatie die naar het upstream API-eindpunt wordt verzonden.",
         "modelPreset": "Modelvoorinstelling",
         "customModelOption": "- aangepaste modelnaam -",
-        "customModelPlaceholder": "bijv. mijn-fijnafgesteld-model",
-        "upstreamPriceNote": "Modellen zonder gepubliceerde prijs (zoals aliassen) kunnen worden geregistreerd met prijs 0: de kosten worden dan niet bijgehouden."
+        "customModelPlaceholder": "bijv. mijn-fijnafgesteld-model"
       },
       "connection": {
         "title": "Verbindingsgegevens",
@@ -2573,7 +2769,10 @@
         "timeout": "Time-out",
         "timeoutHint": "(ms, optioneel — standaard 60000)",
         "notSet": "Niet ingesteld",
-        "decisionHint": "De prijs van deze provider is niet gepubliceerd, dus zijn de velden optioneel. Laat leeg, er worden geen kosten aan de oproepen toegerekend (opgeslagen als 0, geen echte prijs)."
+        "decisionHint": "Leeg gelaten wordt de prijs niet bijgehouden: de aanroepen krijgen geen prijs.",
+        "untracked": "Prijs niet bijgehouden",
+        "untrackedHint": "Voor virtuele modellen zonder gepubliceerde prijs (bijvoorbeeld de OmniRoute-aliassen). Niet hetzelfde als gratis (0).",
+        "untrackedLimits": "Aanroepen van dit model krijgen geen prijs en tellen niet mee in kostenlimieten. Token- en verzoeklimieten blijven gelden."
       },
       "tiers": {
         "title": "Geavanceerd - Prijstrappen",
@@ -2723,19 +2922,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Ingeschakeld",
+        "disabled": "Uitgeschakeld",
+        "new": "Nieuw",
+        "unavailable": "Niet beschikbaar",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "niet beschikbaar bij de provider"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Verweesd",
+        "orphanHint": "De verbinding van dit model bestaat niet meer. Het kan niet routeren: verwijder het.",
         "usedBy": "Gebruikt door: {{routers}}",
-        "byTest": "gedetecteerd door de test"
+        "byTest": "gedetecteerd door de test",
+        "connection_disabled": "Verbinding uitgeschakeld",
+        "connectionDisabledHint": "De verbinding van dit model is uitgeschakeld: het ontvangt geen verkeer. Schakel de verbinding in."
       },
       "state": {
         "enable": "Enable",
@@ -2828,7 +3029,9 @@
           "profile": "Profiel",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Niet bijgehouden",
+      "untrackedHint": "Prijs niet bijgehouden: de aanroepen krijgen geen prijs en tellen niet mee in kostenlimieten. Dit is geen gratis model (0)."
     }
   },
   "experiments": {
@@ -2898,8 +3101,7 @@
         "minSamples": "Minimale oproepen per variant",
         "minSamplesHint": "Hieronder markeert het statistiekentabblad de vergelijking als nog niet overtuigend.",
         "rotation": "Rotatie",
-        "stickyOn": "Sticky aan",
-        "stickyKey": "Sticky-sleutel"
+        "stickyOn": "Sticky aan"
       },
       "variants": {
         "title": "Varianten",
@@ -2911,7 +3113,14 @@
         "weightAriaLabel": "Variant {{index}} gewicht",
         "weightPlaceholder": "Gewicht",
         "removeTitle": "Variant {{index}} verwijderen",
-        "add": "Variant toevoegen"
+        "add": "Variant toevoegen",
+        "columns": {
+          "label": "Label",
+          "router": "Router",
+          "weight": "Gewicht"
+        },
+        "empty": "Nog geen varianten.",
+        "remove": "Variant verwijderen"
       },
       "judge": {
         "title": "Rechter",
@@ -3153,7 +3362,8 @@
         "guardrail": "Garantie",
         "judge": "Rechter",
         "compaction": "Compactie",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "voltooiing",
@@ -3301,7 +3511,10 @@
       "uncorrelatedHint": "Dit evenement bevat geen trace id, dus wordt het alleen getoond en nooit samengevoegd met een andere aanvraag.",
       "unknownCost": "Kosten onbekend",
       "noRouter": "Geen router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anoniem",
+      "byUser": "Persoonlijk token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3336,7 +3549,8 @@
     "subtitle": "Test modellen, vergelijk reacties en sla promptvoorinstellingen op.",
     "mode": {
       "single": "Enkel",
-      "compare": "Vergelijken"
+      "compare": "Vergelijken",
+      "label": "Weergavemodus"
     },
     "token": {
       "label": "Token:",
@@ -3409,7 +3623,11 @@
       "guardrailTokensTitle": "Garantiebeoordeeltokens",
       "stop": "Stoppen",
       "inputPlaceholder": "Verzend hetzelfde bericht naar beide modellen..."
-    }
+    },
+    "send": "Verzenden",
+    "showKey": "Sleutel tonen",
+    "hideKey": "Sleutel verbergen",
+    "messageLabel": "Bericht"
   },
   "help": {
     "title": "Help & ondersteuning",
@@ -3574,9 +3792,9 @@
       "experimentsManage": "Experimenten - Beheren",
       "traceCapture": "Trace-inhoud – Inschakelen en verwijderen",
       "traceRead": "Trace-inhoud – Bekijken",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP-servers – Lezen",
+      "mcpgwManage": "MCP-servers – Beheren",
+      "mcpgwUse": "MCP-gateway – Tools gebruiken",
       "spendGroupsRead": "Uitgaven groepen – Lezen",
       "spendGroupsManage": "Uitgaven groepen – Beheren"
     },
@@ -3890,7 +4108,6 @@
     "intro": {
       "what": "Bepaalt HOE het gekozen model wordt aangeroepen: inspanning, max. uitvoer tokens en detailniveau, op basis van het verzoek."
     },
-    "tierRange": {},
     "preview": {
       "title": "Voorvertoning",
       "tokens": "Invoertokens van het voorbeeldverzoek",
@@ -3940,7 +4157,6 @@
     "outputThresholdUnused": "Niet gebruikt",
     "outputThresholdsHint": "Optioneel. Ze tellen de uitvoertokens die de client vraagt (max. uitvoer tokens): het hogere niveau tussen invoer en uitvoer wint. Laat leeg om alleen de invoertokens te tellen.",
     "valuesCombined": "waarden gecombineerd uit beleid",
-    "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd.",
     "apply": {
       "title": "Wat toepassen",
       "intro": "Kies wat de Router bij elke aanroep instelt; de rest blijft ongewijzigd.",
@@ -3962,7 +4178,8 @@
       "thresholds": "Tokendrempels",
       "output": "Limiet uitvoertokens",
       "client": "Waarden die de client al heeft verzonden"
-    }
+    },
+    "hint": "Laat de router effort, max output tokens en verbosity instellen voor elk verzoek, gebaseerd op de geschatte complexiteit. Standaard uit: wanneer uit, wordt de upstream oproep niet gewijzigd."
   },
   "privacy": {
     "title": "Privacy",
@@ -4038,7 +4255,7 @@
       "fromProfile": "Van profiel",
       "fromProfileHint": "Het gebonden profiel \"{{label}}\" voegt deze eisen toe. Ze worden samengevoegd met die van de router: de strengste combinatie geldt.",
       "mergeNote": "Eisen van de router en het gebonden profiel worden samengevoegd; de strengste geldt.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Een bestemming die niet aan elke vereiste voldoet, ontvangt geen verzoeken. Als geen enkele bestemming geschikt is, beantwoordt de router elk verzoek met een foutmelding (503). Controleer de geschiktheid hieronder voordat u opslaat."
     },
     "eligibility": {
       "title": "Bestemmingsgeschiktheid",
@@ -4061,16 +4278,18 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantische intentie",
-        "call-config": "Oproepconfiguratie"
+        "call-config": "Oproepconfiguratie",
+        "decision-policy": "Beslissingsbeleid",
+        "ranking-decision": "Rangschikking met beslissingsmodel"
       },
       "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Elke bestemming wordt gecontroleerd aan de hand van de bovenstaande vereisten met de privacyclaims die op de verbinding of het model zijn gedeclareerd. Onbekende claims voldoen nooit aan een vereiste.",
+      "blockingTitle": "Geen bestemming is geschikt.",
+      "blocking": "Op deze manier opgeslagen weigert de router elk verzoek met een foutmelding (503). Verklaar de ontbrekende claims op de bestemmingen hieronder, of versoepel de vereisten.",
+      "summary": "{{eligible}} van {{total}} bestemmingen ontvangen verzoeken.",
+      "otherExcluded": "{{count}} uitgesloten bestemming(en) met een andere rol (routing, guardrail, semantische intentie) verliezen alleen die functie.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Claims declareren"
     },
     "reason": {
       "retention_unknown": "Retentie onbekend",
@@ -4125,33 +4344,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "MCP-server toevoegen",
+    "empty": "Nog geen MCP-servers. Voeg er één toe zodat clients de tools via Routerly kunnen gebruiken.",
+    "readOnly": "Je kunt dit bekijken maar niet wijzigen: hiervoor is mcpgw:manage-rechten nodig.",
+    "noPermission": "Je hebt geen toestemming om MCP-servers te bekijken.",
     "edit": "Edit",
     "view": "Bekijken",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Inschakelen",
+    "disable": "Uitschakelen",
+    "confirmDelete": "MCP-server \"{{name}}\" verwijderen? Clients verliezen direct toegang tot deze tools.",
+    "toolsOn": "{{on}} van {{total}} aan",
+    "notDiscovered": "Tools nog niet ontdekt",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "Adres"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokaal"
     },
     "scope": {
       "off": "Off",
@@ -4159,37 +4377,181 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Kan de MCP-servers niet laden.",
+      "saveFailed": "Kan de MCP-server niet opslaan.",
+      "deleteFailed": "Kan de MCP-server niet verwijderen.",
+      "discoverFailed": "De server kon niet worden bereikt.",
+      "mcp_stdio_unsupported_platform": "Lokale servers zijn niet beschikbaar op Windows.",
+      "envName": "Ongeldige naam: letters, cijfers en _, niet beginnend met een cijfer.",
+      "headerName": "Ongeldige naam: alleen letters, cijfers en streepjes."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "MCP-server toevoegen",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Kleine letters, cijfers en streepjes. Vast na het aanmaken; het prefixeert de tolnamen.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Headers naar de server",
+      "headersHint": "Voor authenticatie. Waarden worden versleuteld opgeslagen en nooit opnieuw getoond; laat een waarde leeg om deze te behouden.",
+      "timeout": "Timeout (seconden)",
+      "limits": "Oproepenlimiet",
+      "enabled": "Server aan",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Terug naar MCP-servers"
+      "toolsHint": "Tools zijn uit totdat je ze inschakelt. Write markeert een tool die elders iets wijzigt: deze oproepen worden geaudit.",
+      "discover": "Tools ontdekken",
+      "discovering": "Server wordt gevraagd…",
+      "noTools": "De server biedt geen tools aan.",
+      "toolAccess": "Toegang tot {{name}}",
+      "missingUpstream": "niet langer beschikbaar op de server",
+      "back": "Terug naar MCP-servers",
+      "urlHint": "Elk adres is toegestaan: LAN, localhost en link-local. Alleen degene die de server beheert stelt de URL in, nooit de client.",
+      "noHeaders": "Geen headers.",
+      "timeoutHint": "Een oproep die langer duurt wordt afgebroken en als fout geregistreerd.",
+      "maxResponse": "Antwoordlimiet (KB)",
+      "maxResponseHint": "Een langer antwoord van de server wordt geweigerd.",
+      "test": "Verbinding testen",
+      "testing": "Testen...",
+      "testOk": "De verbinding werkt. Aangeboden tools: {{count}}.",
+      "command": "Opdracht",
+      "commandChanged": "Opdracht gewijzigd: sla op en voer daarna ‘Tools ontdekken’ opnieuw uit.",
+      "envHint": "Waarden worden versleuteld opgeslagen en nooit meer getoond; laat een waarde leeg om die te behouden.",
+      "envName": "Naam van variabele",
+      "envValue": "Waarde van variabele",
+      "noEnv": "Geen omgevingsvariabelen.",
+      "commandHint": "Programma dat op de Routerly-machine draait, bijvoorbeeld npx, node of uvx.",
+      "args": "Argumenten",
+      "argsHint": "Eén veld per argument, precies opgeslagen zoals geschreven (spaties en regeleinden inbegrepen). Geheimen horen in omgevingsvariabelen: argumenten blijven zichtbaar.",
+      "addEnv": "Variabele toevoegen",
+      "addArg": "Argument toevoegen",
+      "argN": "Argument {{n}}",
+      "noArgs": "Geen argumenten."
+    },
+    "fromCatalog": "Uit de catalogus: {{name}}",
+    "sections": {
+      "general": "Algemeen",
+      "headers": "Headers",
+      "tools": "Tools",
+      "env": "Omgevingsvariabelen"
+    },
+    "catalog": {
+      "title": "Catalogus",
+      "subtitle": "Begin met een bekende MCP-server, of voer je eigen in.",
+      "desc": "Kies een server: naam, adres, headers en voorgestelde tools worden ingevuld. Je kunt dezelfde invoer meerdere keren toevoegen, bijvoorbeeld met verschillende keys.",
+      "verified": "Geverifieerd op {{date}}",
+      "custom": "Een andere server",
+      "customHint": "Voer zelf het adres in.",
+      "propose": "Er worden alleen vermeldingen getoond die bereikbaar en getest zijn. Wil je er een ander voorstellen, open dan een issue in het project.",
+      "applySuggested": "Schakel de voorgestelde tools in",
+      "stdio": "Lokale opdracht (stdio)",
+      "stdioHint": "Een programma dat Routerly op zijn eigen machine start."
+    },
+    "intro": "De MCP-servers die Routerly namens je cliënten bereikt. Schakel hun tools één voor één in als lees- of schrijftoegang; cliënten bereiken ze via een gateway.",
+    "security": {
+      "stdioRisk": "Deze server is een programma dat op de Routerly-machine draait onder dezelfde gebruiker als de service: het kan alles lezen en wijzigen wat die gebruiker kan."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP Gateway",
+    "subtitle": "Endpoints aangeboden aan MCP-clients, en de MCP-servers die Routerly daarvoor bereikt. Rollen bepalen wie dit gebied kan configureren; de toegangsmodus van elke gateway bepaalt wie deze kan aanroepen.",
+    "tabs": {
+      "gateways": "Gateways",
+      "servers": "Aangesloten servers"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpoint",
+      "access": "Toegang",
+      "state": "Status",
+      "exposes": "Biedt aan",
+      "secrets": "Geheimen"
+    },
+    "access": {
+      "secrets": "Met geheimen",
+      "open": "Open",
+      "desc": "Wie deze gateway mag aanroepen. Secrets zijn referenties voor MCP-clients, apart van de persoonlijke tokens van gebruikers.",
+      "secretsHint": "Clients moeten een van de secrets van de gateway meesturen. Een persoonlijk token met de permissie mcpgw:use werkt ook.",
+      "openWarning": "Open toegang: iedereen die dit endpoint kan bereiken kan de blootgestelde tools aanroepen, zonder referenties. Oproepen worden geregistreerd als anoniem. Servers op je LAN of localhost worden hierdoor bereikbaar.",
+      "confirmOpen": "Gateway open maken? Iedereen die het endpoint kan bereiken kan de blootgestelde tools aanroepen zonder referenties, en de oproepen worden als anoniem geregistreerd.",
+      "confirmOpenButton": "Open maken"
+    },
+    "gateways": {
+      "intro": "Een gateway is een endpoint met een naam die enkele tools van je aangesloten servers aanbiedt aan MCP-clients.",
+      "add": "Gateway toevoegen",
+      "empty": "Nog geen gateways. Voeg een aangesloten server toe en maak dan een gateway aan om diens tools aan MCP-clients aan te bieden.",
+      "exposesCount": "Hulpmiddelen: {{tools}} · Servers: {{servers}}",
+      "noSecretsNeeded": "niet nodig",
+      "confirmDelete": "Gateway \"{{name}}\" verwijderen? De secrets werken direct niet meer."
+    },
+    "sections": {
+      "general": "Algemeen",
+      "access": "Toegang",
+      "exposure": "Beschikbare tools",
+      "secrets": "Geheimen",
+      "connect": "Verbind een client"
+    },
+    "form": {
+      "back": "Terug naar MCP Gateway",
+      "titleNew": "Gateway toevoegen",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Het eindpunt waarmee clients verbinding maken en de tools die het aanbiedt.",
+      "idHint": "Kleine letters, cijfers en koppeltekens. Eenmaal aangemaakt vast; het maakt deel uit van het eindpuntadres.",
+      "enabled": "Gateway aan",
+      "exposureDesc": "Kies de tools die deze gateway aanbiedt. Alleen tools die op hun server zijn ingeschakeld kunnen gekozen worden; een tool die de server later uitschakelt verdwijnt uit de gateway.",
+      "noServers": "Nog geen verbonden servers.",
+      "toolOff": "uitgeschakeld op de server"
+    },
+    "secrets": {
+      "add": "Geheim toevoegen",
+      "desc": "Elke client krijgt een eigen geheim. Het wordt één keer getoond, alleen als hash opgeslagen, en kan individueel worden ingetrokken: het volgende verzoek ermee wordt geweigerd.",
+      "openNote": "Deze gateway is open: geheimen zijn niet nodig. Bestaande geheimen identificeren hun oproepers nog steeds in het oproeplog.",
+      "empty": "Geen geheimen. Zonder geheim kunnen clients deze gateway niet aanroepen.",
+      "name": "Naam",
+      "value": "Waarde",
+      "created": "Aangemaakt",
+      "expires": "Vervalt",
+      "lastUsed": "Laatst gebruikt",
+      "never": "nooit",
+      "neverUsed": "nooit gebruikt",
+      "expired": "Verlopen",
+      "expiresIn": "{{days}} d over",
+      "scoped": "Beperkt ({{count}})",
+      "wholeGateway": "Hele gateway",
+      "revoke": "Intrekken",
+      "confirmRevoke": "Het geheim \"{{name}}\" intrekken? Clients die het gebruiken worden vanaf het volgende verzoek geweigerd.",
+      "back": "Terug naar de gateway",
+      "newTitle": "Geheim toevoegen",
+      "newSubtitle": "Een referentie voor een MCP-client van de gateway \"{{name}}\".",
+      "namePlaceholder": "bijv. Claude Desktop van Anna",
+      "nameHint": "Naam van de client in het oproeplog. Het hoeft niet uniek te zijn.",
+      "expiryHint": "Laat leeg voor een geheim dat nooit verloopt.",
+      "narrow": "Beperk dit geheim tot bepaalde tools",
+      "noTools": "De gateway biedt nog geen tools aan.",
+      "limitsHint": "Telt alleen voor dit geheim.",
+      "create": "Geheim aanmaken",
+      "shownOnce": "Kopieer het geheim nu. Het wordt niet opnieuw weergegeven: er wordt alleen een hash opgeslagen, dus een verloren geheim moet worden vervangen.",
+      "done": "Klaar",
+      "scopeColumn": "Bereik",
+      "limitsColumn": "Limieten (gebruikt)",
+      "noLimits": "Geen limiet",
+      "edit": "Bewerken",
+      "editTitle": "Secret: {{name}}",
+      "editSubtitle": "Referentie {{snippet}}… van de gateway \"{{name}}\". De waarde kan niet worden getoond of gewijzigd.",
+      "notFound": "Secret niet gevonden."
+    },
+    "connect": {
+      "desc": "Richt de MCP-client op het endpoint en stuur het geheim in de Authorization-header. Probeer het eerst met de voorbeeldserver (zie de handleiding).",
+      "endpoint": "Endpoint",
+      "config": "Clientconfiguratie",
+      "configHint": "Voor clients die een externe server met headers accepteren (Cursor, Claude Desktop via mcp-remote, en anderen).",
+      "curl": "Snelle test met curl",
+      "placeholder": "<jouw secret>"
+    },
+    "errors": {
+      "loadFailed": "Kon de MCP-gateways niet laden.",
+      "saveFailed": "Kon de MCP-gateway niet opslaan.",
+      "deleteFailed": "Kon de MCP-gateway niet verwijderen.",
+      "revokeFailed": "Kon het geheim niet intrekken."
     }
   },
   "spendGroups": {
@@ -4208,8 +4570,6 @@
       },
       "noRouters": "Geen routers",
       "noLimits": "Geen limieten: deze groep blokkeert niets",
-      "used": "gebruikt: {{used}}",
-      "reached": "Limiet bereikt",
       "edit": "Bewerken",
       "delete": "Verwijderen",
       "deleteConfirm": "Uitgaven groep \"{{name}}\" verwijderen? De routers worden niet langer door deze groep beperkt.",
@@ -4257,5 +4617,8 @@
     "noneVerified": "Deze catalogus heeft geen geverifieerde modellen: er wordt geen model voorgesteld. Je kunt nog steeds modellen toevoegen uit de lijst die de provider zelf biedt.",
     "propose": "Een model voorstellen",
     "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere."
   }
 }

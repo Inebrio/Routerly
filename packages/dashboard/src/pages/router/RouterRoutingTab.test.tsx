@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, act, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterRoutingTab } from './RouterRoutingTab';
@@ -45,7 +45,7 @@ vi.mock('../../components/SearchableSelect', () => ({
     placeholder,
     disabled,
   }: {
-    options: { value: string; label: string }[];
+    options: { value: string; label: string; blocked?: string }[];
     value: string;
     onChange: (v: string) => void;
     placeholder?: string;
@@ -58,7 +58,7 @@ vi.mock('../../components/SearchableSelect', () => ({
       disabled={disabled}
     >
       <option value="">—</option>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={o.blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -141,6 +141,11 @@ const mockRouterWithSemanticIntent = {
   ],
 };
 
+async function openAdvanced(n = 0) {
+  const buttons = await screen.findAllByRole('button', { name: /advanced settings/i });
+  await userEvent.click(buttons[n]!);
+}
+
 function renderTab(router: Record<string, unknown> = mockRouter) {
   function LayoutWrapper() {
     return <Outlet context={{ router, setRouter: vi.fn() }} />;
@@ -173,6 +178,12 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks());
 
 // ── Initial render ────────────────────────────────────────────────────────────
+
+/** Policy parameters live in the closed Advanced settings (L13). */
+async function openAdvancedSettings() {
+  const buttons = await waitFor(() => screen.getAllByRole('button', { name: 'Advanced settings' }));
+  for (const b of buttons) if (b.getAttribute('aria-expanded') === 'false') fireEvent.click(b);
+}
 
 describe('RouterRoutingTab — initial render', () => {
   it('shows loading spinner while getModels is pending', async () => {
@@ -328,6 +339,7 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'fairness');
+    await openAdvancedSettings();
     await waitFor(() => screen.getByText('Window (minutes)'));
   });
 
@@ -335,7 +347,11 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'model-preference');
-    await waitFor(() => screen.getByText(/Bonus/));
+    await waitFor(() => screen.getByText('When the client picks a model'));
+    // the bonus is a parameter: inside the closed Advanced settings (L13)
+    expect(screen.queryByText(/Bonus \(/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
+    screen.getByText(/Bonus \(/);
   });
 
   it('adds a quota-first policy and shows its options', async () => {
@@ -354,6 +370,7 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'rate-limit');
+    await openAdvancedSettings();
     await waitFor(() => screen.getByText('Max calls per window'));
   });
 
@@ -386,7 +403,7 @@ describe('RouterRoutingTab — add / remove policies', () => {
     // Add all 12 policy types
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
-    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve']) {
+    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve']) {
       await userEvent.selectOptions(sel, type);
     }
     await waitFor(() => {
@@ -410,7 +427,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
     await waitFor(() => {
-      const autoChk = screen.getByRole('checkbox', { name: /auto routing/i }) as HTMLInputElement;
+      const autoChk = screen.getByRole('switch', { name: /auto routing/i }) as HTMLInputElement;
       expect(autoChk.checked).toBe(true);
     });
   });
@@ -419,8 +436,8 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i }));
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i }));
     await waitFor(() => screen.getByPlaceholderText(/Extra instructions to include in the routing prompt/));
   });
 
@@ -428,8 +445,8 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i }));
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i }));
     const ta = await waitFor(() => screen.getByPlaceholderText(/Extra instructions/) as HTMLTextAreaElement);
     await userEvent.type(ta, 'prefer fast models');
     expect(ta.value).toContain('prefer fast models');
@@ -439,10 +456,10 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i })); // off
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i })); // off
     await waitFor(() => screen.getByPlaceholderText(/Extra instructions/));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i })); // on again
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i })); // on again
     await waitFor(() => expect(screen.queryByPlaceholderText(/Extra instructions/)).toBeNull());
   });
 
@@ -520,23 +537,17 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    // Click the Advanced summary (details toggle)
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    expect(details).not.toBeNull();
-    await userEvent.click(details.querySelector('summary')!);
-    await waitFor(() => screen.getByRole('checkbox', { name: /memory/i }));
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /memory/i }));
   });
 
   it('toggles Memory checkbox in advanced section', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
-    await waitFor(() => screen.getByRole('checkbox', { name: /memory/i }));
-    const memoryCb = screen.getByRole('checkbox', { name: /memory/i }) as HTMLInputElement;
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /memory/i }));
+    const memoryCb = screen.getByRole('switch', { name: /memory/i }) as HTMLInputElement;
     expect(memoryCb.checked).toBe(false);
     await userEvent.click(memoryCb);
     expect(memoryCb.checked).toBe(true);
@@ -548,11 +559,9 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
-    await waitFor(() => screen.getByRole('checkbox', { name: /thinking/i }));
-    const thinkingCb = screen.getByRole('checkbox', { name: /thinking/i }) as HTMLInputElement;
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /thinking/i }));
+    const thinkingCb = screen.getByRole('switch', { name: /thinking/i }) as HTMLInputElement;
     expect(thinkingCb.checked).toBe(false);
     await userEvent.click(thinkingCb);
     expect(thinkingCb.checked).toBe(true);
@@ -562,11 +571,9 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
-    await waitFor(() => screen.getByRole('checkbox', { name: /include reason/i }));
-    const cb = screen.getByRole('checkbox', { name: /include reason/i }) as HTMLInputElement;
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /include reason/i }));
+    const cb = screen.getByRole('switch', { name: /include reason/i }) as HTMLInputElement;
     await userEvent.click(cb);
     expect(cb.checked).toBe(true);
   });
@@ -575,9 +582,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max completion tokens'));
     // Use label text to find the right input to avoid 'auto' ambiguity
     const maxTokensLabel = screen.getByText('Max completion tokens');
@@ -591,9 +596,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max completion tokens'));
     const maxTokensLabel = screen.getByText('Max completion tokens');
     const maxTokensInput = maxTokensLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -607,9 +610,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max prompt chars'));
     const maxCharsLabel = screen.getByText('Max prompt chars');
     const maxCharsInput = maxCharsLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -623,8 +624,9 @@ describe('RouterRoutingTab — LLM policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: true } }],
     });
-    await waitFor(() => screen.getByText('Max prompt chars').closest('details') ?? document.body);
-    expect(screen.queryByRole('checkbox', { name: /caching/i })).toBeNull();
+    await openAdvanced();
+    await waitFor(() => screen.getByText('Max prompt chars'));
+    expect(screen.queryByRole('switch', { name: /caching/i })).toBeNull();
   });
 
   it('llm policy pre-existing with memory=true shows memoryCount input', async () => {
@@ -636,6 +638,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: '', fallbackModelIds: [], autoRouting: true, memory: true, memoryCount: 10 },
       }],
     });
+    await openAdvanced();
     await waitFor(() => screen.getByDisplayValue('10'));
   });
 
@@ -648,6 +651,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: '', fallbackModelIds: [], autoRouting: true, memory: true, memoryCount: 5 },
       }],
     });
+    await openAdvanced();
     await waitFor(() => screen.getByDisplayValue('5'));
     const memCountInput = screen.getByDisplayValue('5') as HTMLInputElement;
     const { fireEvent } = await import('@testing-library/react');
@@ -730,29 +734,18 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     expect(screen.queryAllByText('technical').length).toBeGreaterThan(0);
   });
 
-  it('expanding intent shows examples', async () => {
+  it('intents are open cards: examples are visible without clicking anything', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
-    await waitFor(() => screen.getAllByText('support'));
-    // Click the intent row (the one inside the intent list, not a badge)
-    const intentRows = document.querySelectorAll('[title="Remove intent"]');
-    const _supportRow = Array.from(intentRows).find(btn =>
-      btn.closest('div')?.previousSibling?.textContent?.includes('support') ||
-      btn.closest('div[style]')?.textContent?.includes('support')
-    );
-    // Expand by clicking the header row of the first intent
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement ??
-      screen.getAllByText('support')[0]!.closest('[style*="padding"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getByDisplayValue('help me'));
+    expect(screen.getByDisplayValue('I need assistance')).toBeTruthy();
+    expect(document.querySelector('details')).toBeNull();
   });
 
   it('adds an example to an intent', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    const exInput = screen.getByPlaceholderText('Add example and press Enter…') as HTMLInputElement;
+    await waitFor(() => screen.getAllByPlaceholderText('Add example and press Enter…')[0]);
+    const exInput = screen.getAllByPlaceholderText('Add example and press Enter…')[0] as HTMLInputElement;
     await userEvent.click(exInput);
     await userEvent.type(exInput, 'please assist me{Enter}');
     await waitFor(() => screen.getByDisplayValue('please assist me'));
@@ -761,10 +754,8 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
   it('Escape key clears example input', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    const exInput = screen.getByPlaceholderText('Add example and press Enter…') as HTMLInputElement;
+    await waitFor(() => screen.getAllByPlaceholderText('Add example and press Enter…')[0]);
+    const exInput = screen.getAllByPlaceholderText('Add example and press Enter…')[0] as HTMLInputElement;
     await userEvent.click(exInput);
     await userEvent.type(exInput, 'test{Escape}');
     expect(exInput.value).toBe('');
@@ -781,8 +772,6 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
   it('edits an existing example', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getByDisplayValue('help me'));
     const exInput = screen.getByDisplayValue('help me') as HTMLInputElement;
     await userEvent.clear(exInput);
@@ -793,8 +782,6 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
   it('removes an example from intent', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getAllByTitle('Remove example'));
     const removeExBtn = screen.getAllByTitle('Remove example')[0]! as HTMLButtonElement;
     await userEvent.click(removeExBtn);
@@ -805,9 +792,7 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelectorAll('details')[0] as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Confidence threshold'));
     expect(screen.queryByText('Ambiguity margin')).not.toBeNull();
   });
@@ -896,12 +881,12 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     const bigHeader = screen.getByText('big').closest('div[style]') as HTMLElement;
     await userEvent.click(bigHeader);
     // Should show "+ 2 more examples" button
-    await waitFor(() => screen.getByText(/\+ 2 more example/));
-    await userEvent.click(screen.getByText(/\+ 2 more example/));
+    await waitFor(() => screen.getByText(/Show 2 more/));
+    await userEvent.click(screen.getByText(/Show 2 more/));
     // Now should show "Show less"
     await waitFor(() => screen.getByText('Show less'));
     await userEvent.click(screen.getByText('Show less'));
-    await waitFor(() => screen.getByText(/\+ 2 more example/));
+    await waitFor(() => screen.getByText(/Show 2 more/));
   });
 
   it('shows empty-examples message when intent has no examples', async () => {
@@ -922,10 +907,8 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
   it('existing intent: Enter key with empty example input does nothing', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    const exInput = screen.getByPlaceholderText('Add example and press Enter…') as HTMLInputElement;
+    await waitFor(() => screen.getAllByPlaceholderText('Add example and press Enter…')[0]);
+    const exInput = screen.getAllByPlaceholderText('Add example and press Enter…')[0] as HTMLInputElement;
     await userEvent.click(exInput);
     await userEvent.keyboard('{Enter}');
     // No extra example added — verify input is still there and no error thrown
@@ -941,6 +924,7 @@ describe('RouterRoutingTab — fairness policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'fairness', enabled: true }],
     });
+    await openAdvancedSettings();
     await waitFor(() => screen.getByDisplayValue('60'));
     const input = screen.getByDisplayValue('60') as HTMLInputElement;
     await userEvent.clear(input);
@@ -957,6 +941,7 @@ describe('RouterRoutingTab — model-preference policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'model-preference', enabled: true }],
     });
+    await userEvent.click(await screen.findByRole('button', { name: /advanced settings/i }));
     await waitFor(() => screen.getByDisplayValue('1'));
     const input = screen.getByDisplayValue('1') as HTMLInputElement;
     await userEvent.clear(input);
@@ -973,6 +958,7 @@ describe('RouterRoutingTab — rate-limit policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'rate-limit', enabled: true }],
     });
+    await openAdvancedSettings();
     await waitFor(() => screen.getByDisplayValue('1'));
     const windowInput = screen.getByDisplayValue('1') as HTMLInputElement;
     expect(windowInput.value).toBe('1');
@@ -985,6 +971,7 @@ describe('RouterRoutingTab — rate-limit policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'rate-limit', enabled: true }],
     });
+    await openAdvancedSettings();
     await waitFor(() => screen.getByPlaceholderText('none'));
     const maxCallsInput = screen.getByPlaceholderText('none') as HTMLInputElement;
     await userEvent.type(maxCallsInput, '100');
@@ -1542,8 +1529,8 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     const { fireEvent, within } = await import('@testing-library/react');
     fireEvent.click(within(screen.getByTestId('sem-fallback')).getByRole('button', { name: 'Move item 2 up' }));
     const values = Array.from(screen.getByTestId('sem-fallback').querySelectorAll('[data-testid="searchable-Select model"]')).map(el => (el as HTMLSelectElement).value);
-    // ada-002 is not in the mocked pool, so its select shows empty: the order still flipped.
-    expect(values).toEqual(['', 'openai/text-embedding-3-small']);
+    // ada-002 is not in the mocked pool: it stays as the current value (ROUT-898) and the order flips.
+    expect(values).toEqual(['openai/text-embedding-ada-002', 'openai/text-embedding-3-small']);
   });
 
   it('dragEnter with same idx is a no-op (no reorder)', async () => {
@@ -1572,9 +1559,7 @@ describe('RouterRoutingTab — max completion tokens input: non-numeric filterin
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max completion tokens'));
     const maxTokensLabel = screen.getByText('Max completion tokens');
     const maxTokensInput = maxTokensLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1591,9 +1576,7 @@ describe('RouterRoutingTab — max completion tokens input: non-numeric filterin
         config: { routingModelId: '', fallbackModelIds: [], autoRouting: true, maxCompletionTokens: 200 },
       }],
     });
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByDisplayValue('200'));
     const maxTokensInput = screen.getByDisplayValue('200') as HTMLInputElement;
     await userEvent.clear(maxTokensInput);
@@ -1608,9 +1591,7 @@ describe('RouterRoutingTab — max completion tokens onBlur clamp threshold', ()
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max completion tokens'));
     const maxTokensLabel = screen.getByText('Max completion tokens');
     const maxTokensInput = maxTokensLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1628,9 +1609,7 @@ describe('RouterRoutingTab — max prompt chars input: non-numeric filtering', (
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max prompt chars'));
     const maxCharsLabel = screen.getByText('Max prompt chars');
     const maxCharsInput = maxCharsLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1647,6 +1626,7 @@ describe('RouterRoutingTab — max prompt chars input: non-numeric filtering', (
         config: { routingModelId: '', fallbackModelIds: [], autoRouting: true, maxUserMessageChars: 5000 },
       }],
     });
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max prompt chars'));
     const maxCharsLabel = screen.getByText('Max prompt chars');
     const maxCharsInput = maxCharsLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1739,8 +1719,6 @@ describe('RouterRoutingTab — example row hover and input focus/blur', () => {
   it('example row mouseEnter/mouseLeave and input focus/blur/keydown do not crash', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getByDisplayValue('help me'));
     const { fireEvent } = await import('@testing-library/react');
     const exInput = screen.getByDisplayValue('help me') as HTMLInputElement;
@@ -1766,9 +1744,7 @@ describe('RouterRoutingTab — semantic-intent advanced threshold inputs', () =>
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelectorAll('details')[0] as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Confidence threshold'));
     const confLabel = screen.getByText('Confidence threshold');
     const confInput = confLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1781,9 +1757,7 @@ describe('RouterRoutingTab — semantic-intent advanced threshold inputs', () =>
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelectorAll('details')[0] as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Ambiguity margin'));
     const ambigLabel = screen.getByText('Ambiguity margin');
     const ambigInput = ambigLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1801,6 +1775,7 @@ describe('RouterRoutingTab — rate-limit windowMinutes onChange', () => {
       ...mockRouter,
       policies: [{ type: 'rate-limit', enabled: true }],
     });
+    await openAdvancedSettings();
     await waitFor(() => screen.getByDisplayValue('1'));
     const { fireEvent } = await import('@testing-library/react');
     const windowInput = screen.getByDisplayValue('1') as HTMLInputElement;
@@ -1865,8 +1840,8 @@ describe('RouterRoutingTab — additional prompt textarea drag events', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i }));
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i }));
     const ta = await waitFor(() => screen.getByPlaceholderText(/Extra instructions/) as HTMLTextAreaElement);
     const { fireEvent } = await import('@testing-library/react');
     fireEvent.mouseDown(ta);
@@ -1876,56 +1851,28 @@ describe('RouterRoutingTab — additional prompt textarea drag events', () => {
   });
 });
 
-// ── Advanced section close (onToggle false branch) ───────────────────────────
+// ── Advanced section: a button, not a <details> ──────────────────────────────
 
 describe('RouterRoutingTab — Advanced section open then close', () => {
-  it('closing Advanced details fires next.delete(idx) branch via summary click twice', async () => {
+  it('opens and closes the Advanced section of an AI Routing policy with its button', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    const summary = details.querySelector('summary')!;
-    // Open (click 1)
-    await userEvent.click(summary);
-    await waitFor(() => screen.getByRole('checkbox', { name: /memory/i }));
-    // Simulate close: set details.open=false, dispatch toggle event in act
-    await act(async () => {
-      Object.defineProperty(details, 'open', { value: false, writable: true, configurable: true });
-      details.dispatchEvent(new Event('toggle', { bubbles: false }));
-    });
-    // No crash — covers the next.delete(idx) branch
-    expect(screen.queryAllByText('Advanced').length).toBeGreaterThan(0);
+    expect(document.querySelector('details')).toBeNull();
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /memory/i }));
+    await userEvent.click(screen.getAllByRole('button', { name: /advanced settings/i })[0]!);
+    expect(screen.queryByRole('switch', { name: /memory/i })).toBeNull();
   });
 
-  it('closing Advanced details for semantic-intent fires next.delete branch', async () => {
+  it('opens and closes the Advanced section of a semantic-intent policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelectorAll('details')[0] as HTMLDetailsElement;
-    const summary = details.querySelector('summary')!;
-    await userEvent.click(summary);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Confidence threshold'));
-    await act(async () => {
-      Object.defineProperty(details, 'open', { value: false, writable: true, configurable: true });
-      details.dispatchEvent(new Event('toggle', { bubbles: false }));
-    });
-    expect(screen.queryAllByText('Advanced').length).toBeGreaterThan(0);
-  });
-});
-
-// ── collapse expanded intent (next.delete branch) ────────────────────────────
-
-describe('RouterRoutingTab — collapse expanded intent', () => {
-  it('clicking an expanded intent collapses it', async () => {
-    renderTab({ ...mockRouterWithSemanticIntent, models: [] });
-    await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader); // expand
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    await userEvent.click(firstIntentHeader); // collapse
-    await waitFor(() => expect(screen.queryByPlaceholderText('Add example and press Enter…')).toBeNull());
+    await userEvent.click(screen.getAllByRole('button', { name: /advanced settings/i })[0]!);
+    expect(screen.queryByText('Confidence threshold')).toBeNull();
   });
 });
 
@@ -1941,8 +1888,8 @@ describe('RouterRoutingTab — llm policy without autoRouting key', () => {
         config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [] },
       }],
     });
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    const autoChk = screen.getByRole('checkbox', { name: /auto routing/i }) as HTMLInputElement;
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    const autoChk = screen.getByRole('switch', { name: /auto routing/i }) as HTMLInputElement;
     // autoRouting is undefined → ?? true → checked
     expect(autoChk.checked).toBe(true);
   });
@@ -1967,7 +1914,7 @@ describe('RouterRoutingTab — singular example count', () => {
     });
     await waitFor(() => screen.getByText('solo'));
     // Should show "1 example" not "1 examples"
-    expect(screen.queryByText(/1 example(?!s)/)).not.toBeNull();
+    expect(screen.queryByText('Examples: 1')).not.toBeNull();
   });
 });
 
@@ -2016,7 +1963,6 @@ describe('RouterRoutingTab — intent with undefined examples', () => {
     });
     await waitFor(() => screen.getByText('no ex'));
     const header = screen.getByText('no ex').closest('div[style]') as HTMLElement;
-    await userEvent.click(header);
     await waitFor(() => screen.getByText('No examples yet. Add representative phrases below.'));
   });
 });
@@ -2124,8 +2070,6 @@ describe('RouterRoutingTab — remove example onClick intents ?? {} branches', (
       models: [],
     });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getAllByTitle('Remove example'));
     // Remove first example — triggers the ?? {} fallback in the onClick handler
     const removeExBtn = screen.getAllByTitle('Remove example')[0]! as HTMLButtonElement;
@@ -2143,8 +2087,6 @@ describe('RouterRoutingTab — edit example onChange ?? {} branches', () => {
       models: [],
     });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getByDisplayValue('help me'));
     const { fireEvent } = await import('@testing-library/react');
     const exInput = screen.getByDisplayValue('help me') as HTMLInputElement;
@@ -2160,10 +2102,8 @@ describe('RouterRoutingTab — add example Enter empty text (if (!text) return)'
   it('add example Enter with whitespace-only clears input without adding', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    const exInput = screen.getByPlaceholderText('Add example and press Enter…') as HTMLInputElement;
+    await waitFor(() => screen.getAllByPlaceholderText('Add example and press Enter…')[0]);
+    const exInput = screen.getAllByPlaceholderText('Add example and press Enter…')[0] as HTMLInputElement;
     // Type whitespace and press Enter → text.trim() is empty → early return
     const { fireEvent } = await import('@testing-library/react');
     fireEvent.change(exInput, { target: { value: '   ' } });
@@ -2194,10 +2134,8 @@ describe('RouterRoutingTab — singular hidden example count', () => {
       }],
     });
     await waitFor(() => screen.getByText('big'));
-    const header = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(header);
     // With PAGE=5 and 6 examples, hidden=1 → "1 more example" (no 's')
-    await waitFor(() => screen.getByText('+ 1 more example'));
+    await waitFor(() => screen.getByText('Show 1 more'));
   });
 });
 
@@ -2463,21 +2401,60 @@ describe('RouterRoutingTab — ranking algorithm', () => {
   });
 });
 
-// ── Disabled / unavailable targets (ROUT-437) ─────────────────────────────────
+// ── Non routable models (ROUT-898, replaces the ROUT-437 suffix) ────────────────
 
-describe('RouterRoutingTab — disabled and unavailable target models', () => {
-  it('flags a disabled or unavailable target in its row and in the picker label', async () => {
-    mockGetModels.mockResolvedValue([
-      chatModel,
-      makeModel({ id: 'openai/gpt-4o-mini', enabled: false }),
-      makeModel({ id: 'openai/gpt-old', unavailable: 'removed' }),
+describe('RouterRoutingTab — non routable models', () => {
+  const models = [
+    chatModel,
+    chatModel2,
+    makeModel({ id: 'openai/off', enabled: false }),
+    makeModel({ id: 'openai/never-used', enabled: false }),
+    makeModel({ id: 'openai/noconn', connectionEnabled: false }),
+    makeModel({ id: 'openai/emb-off', capabilities: { embedding: true }, enabled: false }),
+    makeModel({ id: 'openai/emb-never', capabilities: { embedding: true }, connectionEnabled: false }),
+    embeddingModel,
+  ];
+  const router = { ...mockRouter, models: [{ modelId: 'openai/off' }, { modelId: 'openai/emb-off' }] };
+  const optionsOf = (el: HTMLElement) => Array.from(el.querySelectorAll('option')).filter(o => o.value);
+
+  it('offers only routable models; the current value stays, marked blocked, without suffix', async () => {
+    mockGetModels.mockResolvedValue(models);
+    renderTab(router);
+    const target = await screen.findByTestId('searchable-Select model');
+    expect(optionsOf(target).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
+      ['openai/gpt-4o', ''], ['openai/gpt-4o-mini', ''], ['openai/off', 'disabled'],
     ]);
-    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o-mini' }, { modelId: 'openai/gpt-old' }] });
-    await waitFor(() => expect(screen.getAllByText('Disabled').length).toBeGreaterThan(0));
-    expect(screen.getAllByText('Unavailable').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('openai/gpt-4o-mini (Disabled)').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('openai/gpt-old (Unavailable)').length).toBeGreaterThan(0);
-    expect(screen.queryByText('openai/gpt-4o (Disabled)')).toBeNull();
+    expect(optionsOf(screen.getByTestId('searchable-Add embedding model')).map(o => o.value)).toEqual(['openai/text-embedding-3-small']);
+    expect(screen.getByTestId('embedding-models-section')).toHaveTextContent('openai/emb-off');
+    expect(within(screen.getByTestId('embedding-models-section')).getByTestId('blocked-model-notice')).toHaveTextContent('Disabled');
+    expect(document.body.textContent).not.toContain('(Disabled)');
+  });
+
+  it('add target takes the first routable free model and the save keeps the blocked ids', async () => {
+    mockGetModels.mockResolvedValue(models);
+    mockUpdateRouter.mockResolvedValue(router);
+    renderTab(router);
+    await userEvent.click(await screen.findByRole('button', { name: /add target model/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1] as { models: unknown }).models).toEqual([
+      { modelId: 'openai/off' }, { modelId: 'openai/emb-off' }, { modelId: 'openai/gpt-4o' },
+    ]);
+  });
+
+  it('nothing selectable: message, add disabled', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/off', enabled: false })]);
+    renderTab({ ...mockRouter, models: [] });
+    expect((await screen.findAllByText(/no model can be selected/i)).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /add target model/i })).toBeDisabled();
+  });
+
+  it('read error: its own message, never "no model can be selected"', async () => {
+    mockGetModels.mockRejectedValue(new Error('boom'));
+    renderTab(router);
+    expect((await screen.findAllByText(/could not load the models/i)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/no model can be selected/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /add target model/i })).toBeDisabled();
   });
 });
 
@@ -2583,5 +2560,18 @@ describe('RouterRoutingTab — embedding models for clients', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual([{ modelId: 'openai/gpt-4o' }]);
+  });
+});
+
+describe('embedding targets stay in their own section (ROUT-899 non regression)', () => {
+  it('a saved embedding target is not among the chat targets and cannot be added twice', async () => {
+    mockGetModels.mockResolvedValue([chatModel, embeddingModel]);
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/text-embedding-3-small' }] });
+    const section = await screen.findByTestId('embedding-models-section');
+    await waitFor(() => expect(section.textContent).toContain('openai/text-embedding-3-small'));
+    expect(screen.queryByTestId('searchable-Select model')).toBeNull();
+    expect(Array.from(section.querySelectorAll('option')).map(o => o.value)).not.toContain('openai/text-embedding-3-small');
+    expect(section.textContent).not.toContain('No embedding models for clients');
+    expect(screen.getByText(/No target models configured/)).toBeInTheDocument();
   });
 });

@@ -112,7 +112,7 @@ describe('importCatalog', () => {
     }]));
     await importCatalog({ provider: 'openai', connectionId: 'c1' });
     const written = (mockWriteConfig.mock.calls[0]?.[1] ?? []) as ModelInstance[];
-    expect(written[0]?.cost.pricingTiers?.[0]).not.toHaveProperty('cachePerMillion');
+    expect(written[0]?.cost?.pricingTiers?.[0]).not.toHaveProperty('cachePerMillion');
   });
 
   it('skips deprecated entries entirely', async () => {
@@ -137,7 +137,7 @@ describe('importCatalog', () => {
     const result = await importCatalog({ provider: 'openai', connectionId: 'c1' });
     expect(result.upserted).toBe(1);
     const written = (mockWriteConfig.mock.calls[0]?.[1] ?? []) as ModelInstance[];
-    expect(written[0]?.cost.inputPerMillion).toBe(5);
+    expect(written[0]?.cost?.inputPerMillion).toBe(5);
     expect(written[0]?.contextWindow).toBe(128000);
   });
 

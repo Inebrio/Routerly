@@ -6,6 +6,11 @@ import { type ProviderConnection, type CatalogSyncSummary, type QuotaWindowStatu
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
+/** Endpoint the connection uses: its own, else the provider default the server resolved. */
+function endpointOf(c: { endpoint?: string; resolvedEndpoint?: string }): string {
+  return c.endpoint || c.resolvedEndpoint || chalk.gray('-');
+}
+
 // Canonical flat credential field set the server understands (all optional strings).
 // Keys are the camelCase Commander produces from the corresponding `--kebab` flags,
 // so building the credentials object is a straight copy of whichever flags were set.
@@ -74,7 +79,7 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
-type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number }; present: boolean; verified?: { at: string; how: string[] } };
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean; verified?: { at: string; how: string[] } };
 const CATALOG_VERIFIED_NOTE = 'The catalog lists only verified models (real call answered, type confirmed, prices checked on the official list). To propose another model, open an issue on github.com/Inebrio/Routerly-Providers.';
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
@@ -117,7 +122,7 @@ Examples:
             c.id,
             c.providerName ? `${c.providerId} (${c.providerName})` : c.providerId,
             c.label,
-            c.endpoint ?? chalk.gray('-'),
+            endpointOf(c),
             c.enabled ? chalk.green('yes') : chalk.gray('no'),
             catalogSyncLabel(c),
           ]);
@@ -359,7 +364,7 @@ Examples:
           { [chalk.cyan('Provider')]: safe.providerId },
           ...(safe.providerName ? [{ [chalk.cyan('Provider name')]: safe.providerName }] : []),
           { [chalk.cyan('Label')]: safe.label },
-          { [chalk.cyan('Endpoint')]: safe.endpoint ?? chalk.gray('-') },
+          { [chalk.cyan('Endpoint')]: endpointOf(safe) },
           { [chalk.cyan('Enabled')]: safe.enabled ? chalk.green('yes') : chalk.gray('no') },
           { [chalk.cyan('Catalog sync')]: catalogSyncLabel(safe as ProviderConnection) },
         );
@@ -455,7 +460,8 @@ Sources are tried in order: header, declared, measured. A value past its validit
     .option('--json', 'Output raw JSON (entries with `present`)')
     .addHelpText('after', `
 A provider without a catalog (custom, azure-openai...) answers with an error: add its models by hand with:
-  routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price 0 --output-price 0
+  routerly model add --id <name>/<model> --provider custom --connection <connection> --input-price <usd> --output-price <usd>
+  (or --price-untracked when the upstream publishes no price; 0 means free)
 Import catalog models with: routerly connections import <connection> <model...>
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
@@ -465,7 +471,7 @@ Import catalog models with: routerly connections import <connection> <model...>
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
         const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'Verified', 'On connection'].map(h => chalk.cyan(h)) });
         for (const e of entries) {
-          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', String(e.pricing.inputPer1kTokens), String(e.pricing.outputPer1kTokens), e.verified ? `${e.verified.at} (${e.verified.how.join('+')})` : '—', e.present ? chalk.green('yes') : 'no']);
+          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.verified ? `${e.verified.at} (${e.verified.how.join('+')})` : '—', e.present ? chalk.green('yes') : 'no']);
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));

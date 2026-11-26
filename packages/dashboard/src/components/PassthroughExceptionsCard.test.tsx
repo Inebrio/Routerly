@@ -6,7 +6,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }
 
 const t = ((k: string) => k) as never;
 const row = (key: string, match: string, targetModelId: string): ExceptionRow => ({ key, id: key, match, targetModelId });
-const models = [{ id: 'openai/x', name: 'X Model' }, { id: 'openai/y', name: 'Y Model' }] as never[];
+const models = [{ id: 'openai/x', provider: 'openai' }, { id: 'openai/y', provider: 'openai' }] as never[];
 
 describe('exceptionErrors', () => {
   it('flags empty match, duplicate match and a target outside the router, per row', () => {
@@ -18,7 +18,7 @@ describe('exceptionErrors', () => {
 });
 
 describe('PassthroughExceptionsCard', () => {
-  const base = { models, realTargetIds: ['openai/x', 'openai/y'], errors: {}, readOnly: false };
+  const base = { modelsState: 'loaded' as const, models, realTargetIds: ['openai/x', 'openai/y'], errors: {}, readOnly: false };
 
   it('empty state when there are no rules; empty state asks for models when the router has none', () => {
     const { rerender } = render(<PassthroughExceptionsCard {...base} rows={[]} onChange={vi.fn()} />);
@@ -47,5 +47,20 @@ describe('PassthroughExceptionsCard', () => {
     expect(screen.getByText('stale!')).toBeTruthy();
     expect(screen.getByText('routers.routing.exceptions.readOnly')).toBeTruthy();
     for (const b of screen.getAllByRole('button')) expect((b as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('PassthroughExceptionsCard models (ROUT-899)', () => {
+  const all = [{ id: 'ok', provider: 'p' }, { id: 'off', provider: 'p', enabled: false }, { id: 'emb', provider: 'p', capabilities: { embedding: true } }] as never[];
+  const props = { models: all, modelsState: 'loaded' as const, realTargetIds: ['off', 'emb', 'ok'], errors: {}, readOnly: false };
+
+  it('offers routable chat targets; the disabled saved target stays flagged; a new rule starts on a routable one', () => {
+    const onChange = vi.fn();
+    render(<PassthroughExceptionsCard {...props} rows={[row('a', 'gpt', 'off')]} onChange={onChange} />);
+    expect(screen.getByTestId('blocked-model-notice')).toBeTruthy();
+    fireEvent.click(screen.getByRole('combobox'));
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['okp']);
+    fireEvent.click(screen.getByText('routers.routing.exceptions.add'));
+    expect(onChange.mock.calls[0]![0][1].targetModelId).toBe('ok');
   });
 });

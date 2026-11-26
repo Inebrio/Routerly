@@ -20,7 +20,7 @@ Health status is shown inline in the same table as configuration. The **Health**
 ### Filtering and Search
 
 - **Provider filter** -- dropdown to show models for a single provider (OpenAI, Anthropic, Ollama, etc.) or all providers.
-- **Status filter** -- Enabled, Disabled, New, Unavailable, Orphan.
+- **Status filter** -- Enabled, Disabled, New, Unavailable, Connection disabled, Orphan. Each model has one state, the same shown by its badge and by `routerly model list --status`. **Connection disabled** means the model itself is on but its connection is off, so it receives no traffic; **Enabled** lists only models that can receive traffic. Saving a router, profile or experiment that adds a model in any other state is refused with a message naming the model and the state.
 - **Type filter** -- chat, embedding, realtime, audio, image... (only the types present).
 - **Search** -- text search by model ID, filtered live as you type.
 
@@ -73,7 +73,11 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
 
 ### Choosing the Model of a Custom Connection
 
-For a `custom` or OmniRoute connection the **Model** field is a text field: type the id the upstream expects (Routerly does not read the provider's model list). Models without a published price (aliases) are registered with price 0: their cost is not tracked.
+For a `custom` connection the **Model** field is a text field: type the id the upstream expects (Routerly does not read the provider's model list). An OmniRoute connection offers the routing aliases of the catalog (`auto`, `auto/best-coding`...) as a list, with **Custom model** for any other id.
+
+### Price not tracked
+
+A model with no published price (the OmniRoute aliases) is saved with the **Price not tracked** switch on: it has no price fields, the table shows «Not tracked» (not `$0`), its calls are counted as "calls without a price" and cost limits do not count them (token and request limits do). A price of `0` means free. In the API this is `cost: null` on POST/PUT (and a missing `cost` in the response); in the CLI `routerly model add|edit --price-untracked`.
 
 ### Preconfigured vs Custom Connection
 

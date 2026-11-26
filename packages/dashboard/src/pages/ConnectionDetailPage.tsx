@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
 import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { ProviderBadge } from '../components/ProviderBadge';
+import { ProviderLogo } from '../components/ProviderLogo';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { isVerifiedCatalogModel } from '@routerly/shared';
@@ -140,8 +141,9 @@ export function ConnectionDetailPage() {
         {back}
         <h1>{conn.label}</h1>
         <p>
+          <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginInlineEnd: 8 }}><ProviderLogo id={conn.providerId} label={conn.label} size={20} /></span>
           <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
-          <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || '—'}</span>
+          <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || conn.resolvedEndpoint || '—'}</span>
           <span style={{ marginInlineStart: 10, color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
             {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
           </span>

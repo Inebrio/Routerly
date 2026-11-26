@@ -4,9 +4,9 @@ import type { AddressInfo } from 'node:net'
 import { z } from 'zod/v3'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
-import type { McpAuthContext, McpServerConfig, ActivityRecord } from '@routerly/shared'
+import type { McpGatewayConfig, McpServerConfig, ActivityRecord, UserConfig } from '@routerly/shared'
 
-const store: { mcpServers: McpServerConfig[] } = { mcpServers: [] }
+const store: { mcpServers: McpServerConfig[]; profiles: unknown[] } = { mcpServers: [], profiles: [] }
 const activity: ActivityRecord[] = []
 vi.mock('../../config/loader.js', () => ({
   readConfig: vi.fn(async (k: string) => (store as Record<string, unknown>)[k] ?? []),
@@ -19,8 +19,7 @@ vi.mock('../../usage/activity.js', () => ({
 vi.mock('../../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../../../lib/crypto-cred.js', () => ({ encryptCredential: (s: string) => `enc:${s}`, decryptCredential: (s: string) => s.replace(/^enc:/, '') }))
 
-import { callGatewayTool, listGatewayTools } from './gateway.js'
-import { isPrivateAddress } from './ssrf.js'
+import { callGatewayTool, listGatewayTools, secretUsage, type GatewayCaller } from './gateway.js'
 
 let upstream: HttpServer
 let url = ''
@@ -49,82 +48,116 @@ afterAll(() => new Promise<void>((r) => upstream.close(() => r())))
 const ECHO_SCHEMA = { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] }
 function server(over: Partial<McpServerConfig> = {}): McpServerConfig {
   return {
-    id: 'demo', label: 'Demo', url, enabled: true, headers: { 'X-Upstream-Key': 'enc:s3cret' },
+    id: 'demo', label: 'Demo', transport: 'http', url, enabled: true, headers: { 'X-Upstream-Key': 'enc:s3cret' },
     tools: { echo: { enabled: true, scope: 'read' }, big: { enabled: true, scope: 'read' } },
     discovered: { at: 'x', tools: [{ name: 'echo', inputSchema: ECHO_SCHEMA }, { name: 'big', inputSchema: { type: 'object' } }, { name: 'off', inputSchema: { type: 'object' } }] },
-    timeoutMs: 5000, maxResponseBytes: 1_000_000, allowPrivateNetwork: true, createdAt: 'x', ...over,
+    timeoutMs: 5000, maxResponseBytes: 1_000_000, createdAt: 'x', ...over,
   }
 }
-const ctx = (permissions: string[] = ['mcpgw:use']) =>
-  ({ user: { id: 'u1', email: 'u@x', roleId: 'r' }, permissions, routers: [], token: { id: 't1' } }) as unknown as McpAuthContext
+const gw = (over: Partial<McpGatewayConfig> = {}): McpGatewayConfig => ({ id: 'main', label: 'Main', enabled: true, access: 'secrets', exposes: { demo: ['echo', 'big'] }, secrets: [], createdAt: 'x', ...over })
+const secret = (over: object = {}): GatewayCaller => ({ kind: 'secret', secret: { id: 's1', name: 'client', secretHash: 'h', snippet: 'sk-rt-mcpgw-', createdAt: 'x', ...over } })
+const user = (permissions: string[] = ['mcpgw:use']): GatewayCaller => ({ kind: 'user', user: { id: 'u1', email: 'u@x' } as UserConfig, tokenId: 't1', permissions: permissions as never })
+const anon: GatewayCaller = { kind: 'anonymous' }
 const text = (r: { content?: unknown } | undefined) => ((r?.content as Array<{ text: string }>)?.[0]?.text) ?? ''
+const call = (caller: GatewayCaller, name: string, args: unknown, g = gw()) => callGatewayTool(g, caller, name, args)
 
-beforeEach(() => { activity.length = 0; store.mcpServers = [server()] })
+beforeEach(() => { activity.length = 0; store.mcpServers = [server()]; })
 
 describe('MCP gateway', () => {
-  it('AC1: lists only enabled tools and proxies a call to the upstream, sending the stored header', async () => {
-    expect((await listGatewayTools(ctx())).map((t) => t.name)).toEqual(['demo__echo', 'demo__big'])
-    const res = await callGatewayTool('demo__echo', { text: 'hi' }, ctx())
+  it('AC1: lists only exposed and enabled tools and proxies a call, sending the stored header', async () => {
+    expect((await listGatewayTools(gw(), secret())).map((t) => t.name)).toEqual(['demo__echo', 'demo__big'])
+    const res = await call(secret(), 'demo__echo', { text: 'hi' })
     expect(text(res)).toBe('echo:hi')
-    expect(res?.isError).toBeUndefined()
+    expect(res.isError).toBeUndefined()
     expect(seenAuth).toBe('s3cret')
   })
 
-  it('AC2: every call ends in an activity record with outcome and duration, never arguments', async () => {
-    await callGatewayTool('demo__echo', { text: 'top-secret-arg' }, ctx())
-    await callGatewayTool('demo__echo', { text: 1 }, ctx())
-    expect(activity.map((a) => [a.serverId, a.name, a.outcome])).toEqual([['demo', 'demo__echo', 'success'], ['demo', 'demo__echo', 'blocked']])
+  it('a tool switched on at the server but not exposed by the gateway is neither listed nor callable', async () => {
+    const g = gw({ exposes: { demo: ['echo'] } })
+    expect((await listGatewayTools(g, secret())).map((t) => t.name)).toEqual(['demo__echo'])
+    expect((await call(secret(), 'demo__big', {}, g)).isError).toBe(true)
+    expect(activity[0]!.outcome).toBe('blocked')
+  })
+
+  it('a secret scope narrows the gateway; a server removed from exposure disappears', async () => {
+    const c = secret({ scope: { demo: ['echo'] } })
+    expect((await listGatewayTools(gw(), c)).map((t) => t.name)).toEqual(['demo__echo'])
+    expect((await call(c, 'demo__big', {})).isError).toBe(true)
+    expect(await listGatewayTools(gw({ exposes: {} }), secret())).toEqual([])
+  })
+
+  it('AC2: every call ends in an activity record with outcome, duration, gateway and caller, never arguments or the secret', async () => {
+    await call(secret(), 'demo__echo', { text: 'top-secret-arg' })
+    await call(secret(), 'demo__echo', { text: 1 })
+    await call(anon, 'demo__echo', { text: 'x' }, gw({ access: 'open' }))
+    expect(activity.map((a) => [a.gatewayId, a.name, a.outcome, a.secretName ?? (a.anonymous ? 'anon' : '')])).toEqual([
+      ['main', 'demo__echo', 'success', 'client'], ['main', 'demo__echo', 'blocked', 'client'], ['main', 'demo__echo', 'success', 'anon']])
     expect(typeof activity[0]!.durationMs).toBe('number')
     expect(JSON.stringify(activity)).not.toContain('top-secret-arg')
     expect(JSON.stringify(activity)).not.toContain('s3cret')
+    expect(JSON.stringify(activity)).not.toContain('"h"')
   })
 
-  it('AC3: a token without mcpgw:use sees no gateway tool and cannot call one', async () => {
-    expect(await listGatewayTools(ctx(['model:read']))).toEqual([])
-    const res = await callGatewayTool('demo__echo', { text: 'x' }, ctx(['model:read']))
-    expect(res?.isError).toBe(true)
+  it('AC3: a personal token without mcpgw:use sees no tool and cannot call one', async () => {
+    expect(await listGatewayTools(gw(), user(['model:read']))).toEqual([])
+    const res = await call(user(['model:read']), 'demo__echo', { text: 'x' })
+    expect(res.isError).toBe(true)
     expect(text(res)).toContain('mcpgw:use')
     expect(activity[0]!.outcome).toBe('blocked')
+    expect(activity[0]!.userId).toBe('u1')
   })
 
-  it('refuses a tool that is not enabled, even when the upstream has it', async () => {
-    const res = await callGatewayTool('demo__off', {}, ctx())
-    expect(res?.isError).toBe(true)
+  it('refuses a tool the server has not switched on, even when exposed and discovered', async () => {
+    const res = await call(secret(), 'demo__off', {}, gw({ exposes: { demo: ['off', 'echo'] } }))
+    expect(res.isError).toBe(true)
     expect(activity[0]!.outcome).toBe('blocked')
   })
 
-  it('AC4: the calls limit applies like on models: second call is refused with budget_exceeded', async () => {
-    store.mcpServers = [server({ limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 1 }] })]
-    expect((await callGatewayTool('demo__echo', { text: 'a' }, ctx()))?.isError).toBeUndefined()
-    const second = await callGatewayTool('demo__echo', { text: 'b' }, ctx())
-    expect(second?.isError).toBe(true)
-    expect(text(second)).toContain('budget_exceeded')
+  it('AC4: a secret limit blocks the next call with budget_exceeded and counts only that secret', async () => {
+    const limited = secret({ limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 1 }] })
+    expect((await call(limited, 'demo__echo', { text: 'a' })).isError).toBeUndefined()
+    expect(text(await call(limited, 'demo__echo', { text: 'b' }))).toContain('budget_exceeded')
     expect(activity.map((a) => a.outcome)).toEqual(['success', 'blocked'])
+    // another secret is not affected by the first one's count
+    expect((await call(secret({ id: 's2', name: 'other' }), 'demo__echo', { text: 'c' })).isError).toBeUndefined()
   })
 
-  it('blocks a loopback upstream unless private networks are allowed (SSRF guard)', async () => {
-    store.mcpServers = [server({ allowPrivateNetwork: false })]
-    const res = await callGatewayTool('demo__echo', { text: 'a' }, ctx())
-    expect(res?.isError).toBe(true)
-    expect(activity[0]!.outcome).toBe('blocked')
+  const daily = (value: number) => [{ metric: 'calls', windowType: 'period', period: 'daily', value }]
+
+  it('a burst of parallel calls cannot pass a limit (ROUT-828)', async () => {
+    const caller = secret({ id: 'burst', limits: daily(3) })
+    const results = await Promise.all(Array.from({ length: 10 }, () => call(caller, 'demo__echo', { text: 'a' })))
+    expect(results.filter((r) => !r.isError)).toHaveLength(3)
+    expect(results.filter((r) => text(r).startsWith('budget_exceeded'))).toHaveLength(7)
+    expect(activity.filter((a) => a.outcome === 'success')).toHaveLength(3)
+  })
+
+  it('upstream errors count, refused calls do not; the message and usage say when it resets (ROUT-828)', async () => {
+    const s = (caller: GatewayCaller) => (caller as Extract<GatewayCaller, { kind: 'secret' }>).secret
+    const caller = secret({ id: 'cnt', limits: daily(2) })
+    store.mcpServers = [server({ url: 'http://127.0.0.1:1/mcp', timeoutMs: 1000 })]
+    await call(caller, 'demo__echo', { text: 'a' }) // error: counts
+    await call(caller, 'demo__nope', {}) // blocked: does not
+    expect((await secretUsage([s(caller)])).get('cnt')).toMatchObject([{ metric: 'calls', window: 'daily', value: 2, current: 1, remaining: 1 }])
+    store.mcpServers = [server()]
+    await call(caller, 'demo__echo', { text: 'a' })
+    expect(text(await call(caller, 'demo__echo', { text: 'a' }))).toMatch(/^budget_exceeded: secret "client" calls limit reached \(2\/2 per daily, resets \d{4}-\d\d-\d\dT/)
+    expect((await secretUsage([s(caller)])).get('cnt')![0]).toMatchObject({ current: 2, remaining: 0 })
+  })
+
+  it('a rolling window lets calls through again once it has passed (ROUT-828)', async () => {
+    const caller = secret({ id: 'roll', limits: [{ metric: 'calls', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'minute', value: 1 }] })
+    await call(caller, 'demo__echo', { text: 'a' })
+    expect((await call(caller, 'demo__echo', { text: 'b' })).isError).toBe(true)
+    activity[0]!.timestamp = new Date(Date.now() - 61_000).toISOString()
+    expect((await call(caller, 'demo__echo', { text: 'c' })).isError).toBeUndefined()
   })
 
   it('rejects a response over the server cap, and reports an unreachable upstream as an error', async () => {
     store.mcpServers = [server({ maxResponseBytes: 1000 })]
-    expect(text(await callGatewayTool('demo__big', {}, ctx()))).toContain('size limit')
+    expect(text(await call(secret(), 'demo__big', {}))).toContain('size limit')
     store.mcpServers = [server({ url: 'http://127.0.0.1:1/mcp', timeoutMs: 1000 })]
-    const res = await callGatewayTool('demo__echo', { text: 'a' }, ctx())
-    expect(res?.isError).toBe(true)
+    expect((await call(secret(), 'demo__echo', { text: 'a' })).isError).toBe(true)
     expect(activity.at(-1)!.outcome).toBe('error')
-  })
-
-  it('ignores names that are not gateway tools', async () => {
-    expect(await callGatewayTool('list_models', {}, ctx())).toBeUndefined()
-    expect(await callGatewayTool('nope__echo', {}, ctx())).toBeUndefined()
-  })
-
-  it('classifies private addresses', () => {
-    for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:127.0.0.1']) expect(isPrivateAddress(ip)).toBe(true)
-    for (const ip of ['8.8.8.8', '172.32.0.1', '2606:4700::1']) expect(isPrivateAddress(ip)).toBe(false)
   })
 })

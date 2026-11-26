@@ -70,3 +70,17 @@ describe('decisionTraceEntry', () => {
     expect(ok).toMatchObject({ message: 'decision:ok', details: { latencyMs: 90, inputTokens: 5 } });
   });
 });
+
+describe('decisionTraceEntry cost (ROUT-893)', () => {
+  const ok = { ok: true as const, result: { model: 'jev', inputTokens: 1000, outputTokens: 500, latencyMs: 4, answers: {} } };
+  it('is the price of the tokens, null when not tracked, 0 on failure', () => {
+    const priced = { ...model, cost: { inputPerMillion: 1, outputPerMillion: 2 } };
+    expect(decisionTraceEntry(priced, ok).details.totalCostUsd).toBe(0.002);
+    const { cost: _cost, ...untracked } = model;
+    expect(decisionTraceEntry(untracked as ModelConfig, ok).details.totalCostUsd).toBeNull();
+    expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'x', latencyMs: 1, timedOut: true }).details.totalCostUsd).toBe(0);
+    expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'The operation was aborted due to timeout', latencyMs: 1, timedOut: true }).details.code).toBe('timeout');
+    expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'fetch failed', latencyMs: 1, timedOut: false }).details.code).toBe('unreachable');
+    expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: '401 invalid key', latencyMs: 1, timedOut: false }).details.code).toBe('upstream_error');
+  });
+});

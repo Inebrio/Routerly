@@ -27,6 +27,11 @@ export interface ActivityRecord {
   userId?: string;
   /** MCP gateway: the upstream server the call went through (`name` is then `<serverId>__<tool>`). */
   serverId?: string;
+  /** MCP gateway the call came through, and who called: a secret (id + name) or nobody (`anonymous`). */
+  gatewayId?: string;
+  secretId?: string;
+  secretName?: string;
+  anonymous?: boolean;
   /** MCP tool name, or `METHOD /path` without query string for a proxy route. */
   name: string;
   /** HTTP status (proxy) */
@@ -59,6 +64,11 @@ export interface TimelineEvent {
   clientAborted?: true;
   /** mcp tool name / proxy `METHOD /path` */
   name?: string;
+  /** MCP calls through a gateway: which gateway and server, who called (secret name, or anonymous). */
+  gatewayId?: string;
+  serverId?: string;
+  secretName?: string;
+  anonymous?: boolean;
   /** HTTP status, proxy events only */
   status?: number;
   /** Usage record id (links to /api/usage/:id). Absent on activity events. */
@@ -115,7 +125,7 @@ export interface InFlightRequest {
   /**
    * Routing decision already taken: the models in the order they will be tried
    * (first = chosen, rest = fallbacks) and, when the policies were skipped, why
-   * (`single_candidate_bypass`, `tool_loop_model_kept`). Absent until routing ran.
+   * (`single_candidate_bypass`, `tool_loop_model_kept`, `client_model_required`). Absent until routing ran.
    */
   routing?: { models: string[]; note?: string };
   /** Diverted by a passthrough exception rule, as on the finished record. */
