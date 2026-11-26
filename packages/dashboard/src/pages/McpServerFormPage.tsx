@@ -2,18 +2,18 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, RefreshCw, PlugZap, Check } from 'lucide-react';
+import { ArrowLeft, RefreshCw, PlugZap, Check } from 'lucide-react';
 import {
   getMcpServer, getMcpServers, createMcpServer, updateMcpServer, discoverMcpServer, testMcpServer, getMcpCatalog, getProfiles,
   type McpServerView, type McpServerBody, type McpCatalogEntry, type Profile,
 } from '../api';
 import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
+import { HeaderRowsEditor, type HeaderRow } from '../components/HeaderRowsEditor';
 import { LimitRowsEditor, limitsToRows, limitRowsToLimits, fmtLimit, type LimitRow } from '../components/LimitRowsEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
 
 type Scope = 'off' | 'read' | 'write';
-interface HeaderRow { name: string; value: string; stored: boolean; help?: string }
 interface Draft {
   id: string; label: string; url: string; enabled: boolean; timeoutSec: string; maxResponseKb: string;
   headers: HeaderRow[]; limits: LimitRow[]; tools: Record<string, Scope>; toolProfiles: Record<string, string>;
@@ -249,21 +249,7 @@ export function McpServerFormPage() {
             <div className="form-section">
               <h3 className="section-title">{t('mcpServers.sections.headers')}</h3>
               <p className="section-desc">{t('mcpServers.form.headersHint')}</p>
-              {draft.headers.map((h, i) => (
-                <div key={i} className="form-group">
-                  <div className="form-row" style={{ gridTemplateColumns: '1fr 1fr auto' }}>
-                    <input className="form-input" aria-label={t('mcpServers.form.headerName')} value={h.name} disabled={!canManage || h.stored || h.help !== undefined} placeholder="Authorization"
-                      onChange={e => patch({ headers: draft.headers.map((x, j) => j === i ? { ...x, name: e.target.value } : x) })} />
-                    <input className="form-input" type="password" autoComplete="off" aria-label={t('mcpServers.form.headerValue')} value={h.value}
-                      placeholder={h.stored ? t('mcpServers.form.headerStored') : ''}
-                      onChange={e => patch({ headers: draft.headers.map((x, j) => j === i ? { ...x, value: e.target.value } : x) })} />
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => patch({ headers: draft.headers.filter((_, j) => j !== i) })}>{t('common.remove')}</button>
-                  </div>
-                  {h.help && <p className="form-hint">{h.help}</p>}
-                </div>
-              ))}
-              {draft.headers.length === 0 && <p className="badge-note" style={{ marginBottom: 8 }}>{t('mcpServers.form.noHeaders')}</p>}
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => patch({ headers: [...draft.headers, { name: '', value: '', stored: false }] })}><Plus size={13} /> {t('mcpServers.form.addHeader')}</button>
+              <HeaderRowsEditor rows={draft.headers} readOnly={!canManage} empty={t('mcpServers.form.noHeaders')} onChange={headers => patch({ headers })} />
             </div>
 
             <div className="form-section">

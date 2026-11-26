@@ -275,6 +275,14 @@
         "exclude": "Use only as last resort",
         "base": "Base score",
         "baseScore": "Base score (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "When the client picks a model",
+        "prefer": "Prefer it",
+        "only": "Use only that one",
+        "preferHint": "That model gets a bonus; other policies can still pick a different one.",
+        "onlyHint": "Only that model is served and no other policy runs; a name that is not on the router gets a 404.",
+        "requiredSetting": "Only the client's model"
       }
     },
     "securityRules": {
@@ -578,6 +586,12 @@
       "primary": "main",
       "reserveLabel": "reserve {{n}}",
       "remove": "Remove model"
+    },
+    "headerRows": {
+      "name": "Header name",
+      "value": "Header value",
+      "stored": "Stored – leave empty to keep",
+      "add": "Add header"
     }
   },
   "profile": {
@@ -1266,7 +1280,6 @@
         "sampleRateHint": "1 exports every request, 0.1 one in ten."
       },
       "optional": "(optional)",
-      "headersHint": "(optional, one per line: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1313,20 +1326,64 @@
         "loadFailed": "Failed to load integrations",
         "updateFailed": "Failed to update integration",
         "saveFailed": "Failed to save integration",
-        "deleteFailed": "Failed to delete integration"
+        "deleteFailed": "Failed to delete integration",
+        "notFound": "This integration does not exist or has been deleted."
       },
       "empty": "No integrations configured yet.",
       "enabled": "Enabled",
       "testing": "Testing…",
       "test": "Test",
-      "removeConfirm": "Remove?",
-      "remove": "Remove",
-      "cancel": "Cancel",
-      "removeTooltip": "Remove integration",
       "saving": "Saving…",
       "save": "Save",
       "addButton": "Add Integration",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "You don't have permission to view integrations.",
+      "intro": "Send Routerly metrics and request traces to your monitoring tools.",
+      "columns": {
+        "type": "Type",
+        "destination": "Destination",
+        "traces": "Traces",
+        "state": "State"
+      },
+      "notInUse": "Not in use: /metrics uses the first Prometheus integration.",
+      "tracesState": {
+        "on": "On ({{percent}}%)",
+        "off": "Off",
+        "unavailable": "Not available"
+      },
+      "confirmDelete": "Delete the {{type}} integration to {{destination}}? Routerly stops sending data to it.",
+      "form": {
+        "pickTitle": "Add an integration",
+        "pickSubtitle": "Choose where to send data.",
+        "titleNew": "New {{type}} integration",
+        "alreadyConfigured": "Already configured.",
+        "openExisting": "Open it",
+        "testSaved": "Save your changes to test them: the test uses the saved configuration.",
+        "willBeRemoved": "Will be removed when you save",
+        "undo": "Undo"
+      },
+      "testResult": {
+        "metrics_enabled": "The Prometheus metrics endpoint is on.",
+        "disabled": "This integration is turned off.",
+        "reachable": "The destination answered.",
+        "accepted": "The destination accepted a test write.",
+        "key_valid": "The API key is valid.",
+        "key_invalid": "The API key is not valid.",
+        "unauthorized": "The token is not valid.",
+        "forbidden": "The token has no write permission on this bucket.",
+        "not_found": "Organization “{{org}}” or bucket “{{bucket}}” not found.",
+        "http_error": "The destination answered with HTTP {{status}}.",
+        "timeout": "No answer in time.",
+        "unreachable": "Destination not reachable.",
+        "unknown": "Test finished with an unrecognized outcome."
+      },
+      "edit": "Edit",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "delete": "Delete",
+      "state": {
+        "enabled": "On",
+        "disabled": "Off"
+      }
     },
     "catalog": {
       "moveUp": "Move up",
@@ -2706,7 +2763,9 @@
         "orphan": "Orphan",
         "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
         "usedBy": "Used by: {{routers}}",
-        "byTest": "detected by a test"
+        "byTest": "detected by a test",
+        "connection_disabled": "Connection disabled",
+        "connectionDisabledHint": "The connection of this model is disabled: it receives no traffic. Enable the connection."
       },
       "state": {
         "enable": "Enable",
@@ -4156,10 +4215,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
@@ -4402,5 +4457,8 @@
     "noneVerified": "This catalog has no verified models: no model is proposed. Models can still be added from the list the provider itself offers.",
     "propose": "Propose a model",
     "syncNotVerified": "{{count}} catalog models are not verified and were not proposed."
+  },
+  "apiErrors": {
+    "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in Models or choose others."
   }
 }

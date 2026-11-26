@@ -275,6 +275,14 @@
         "exclude": "Alleen als laatste redmiddel gebruiken",
         "base": "Basisscore",
         "baseScore": "Basisscore (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Wanneer de client een model kiest",
+        "prefer": "Voorkeur geven",
+        "only": "Alleen dat gebruiken",
+        "preferHint": "Dat model krijgt een bonus; andere beleidsregels kunnen nog een ander model kiezen.",
+        "onlyHint": "Alleen dat model antwoordt en er draait geen ander beleid; een naam die niet in de router staat geeft 404.",
+        "requiredSetting": "Alleen het model van de client"
       }
     },
     "securityRules": {
@@ -578,6 +586,12 @@
       "primary": "primair",
       "reserveLabel": "reserve {{n}}",
       "remove": "Model verwijderen"
+    },
+    "headerRows": {
+      "name": "Headernaam",
+      "value": "Headerwaarde",
+      "stored": "Opgeslagen – leeg laten om te behouden",
+      "add": "Header toevoegen"
     }
   },
   "profile": {
@@ -1266,7 +1280,6 @@
         "sampleRateHint": "1 exporteert elk verzoek, 0.1 een van de tien."
       },
       "optional": "(optioneel)",
-      "headersHint": "(optioneel, één per regel: Sleutel: Waarde)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer-token",
@@ -1313,20 +1326,64 @@
         "loadFailed": "Kan integratied niet laden",
         "updateFailed": "Kan integratie niet bijwerken",
         "saveFailed": "Kan integratie niet opslaan",
-        "deleteFailed": "Kan integratie niet verwijderen"
+        "deleteFailed": "Kan integratie niet verwijderen",
+        "notFound": "Deze integratie bestaat niet of is verwijderd."
       },
       "empty": "Nog geen integraties geconfigureerd.",
       "enabled": "Ingeschakeld",
       "testing": "Testen...",
       "test": "Test",
-      "removeConfirm": "Verwijderen?",
-      "remove": "Verwijderen",
-      "cancel": "Annuleren",
-      "removeTooltip": "Integratie verwijderen",
       "saving": "Opslaan...",
       "save": "Opslaan",
       "addButton": "Integratie toevoegen",
-      "noPermission": "Je hebt geen toestemming om integraties te bekijken."
+      "noPermission": "Je hebt geen toestemming om integraties te bekijken.",
+      "intro": "Stuur de statistieken van Routerly en de traces van verzoeken naar je monitoringtools.",
+      "columns": {
+        "type": "Type",
+        "destination": "Bestemming",
+        "traces": "Traces",
+        "state": "Status"
+      },
+      "notInUse": "Niet in gebruik: /metrics gebruikt de eerste Prometheus-integratie.",
+      "tracesState": {
+        "on": "Aan ({{percent}}%)",
+        "off": "Uit",
+        "unavailable": "Niet beschikbaar"
+      },
+      "confirmDelete": "De {{type}}-integratie naar {{destination}} verwijderen? Routerly stuurt er geen gegevens meer naartoe.",
+      "form": {
+        "pickTitle": "Integratie toevoegen",
+        "pickSubtitle": "Kies waar de gegevens heen gaan.",
+        "titleNew": "Nieuwe {{type}}-integratie",
+        "alreadyConfigured": "Al geconfigureerd.",
+        "openExisting": "Openen",
+        "testSaved": "Sla de wijzigingen op om ze te testen: de test gebruikt de opgeslagen configuratie.",
+        "willBeRemoved": "Wordt verwijderd bij het opslaan",
+        "undo": "Ongedaan maken"
+      },
+      "testResult": {
+        "metrics_enabled": "Het Prometheus-eindpunt voor statistieken staat aan.",
+        "disabled": "Deze integratie is uitgeschakeld.",
+        "reachable": "De bestemming heeft geantwoord.",
+        "accepted": "De bestemming heeft een testschrijfactie geaccepteerd.",
+        "key_valid": "De API-sleutel is geldig.",
+        "key_invalid": "De API-sleutel is niet geldig.",
+        "unauthorized": "Het token is niet geldig.",
+        "forbidden": "Het token heeft geen schrijfrecht op deze bucket.",
+        "not_found": "Organisatie “{{org}}” of bucket “{{bucket}}” niet gevonden.",
+        "http_error": "De bestemming antwoordde met HTTP {{status}}.",
+        "timeout": "Niet op tijd geantwoord.",
+        "unreachable": "Bestemming niet bereikbaar.",
+        "unknown": "De test eindigde met een onbekend resultaat."
+      },
+      "edit": "Bewerken",
+      "enable": "Inschakelen",
+      "disable": "Uitschakelen",
+      "delete": "Verwijderen",
+      "state": {
+        "enabled": "Aan",
+        "disabled": "Uit"
+      }
     },
     "catalog": {
       "moveUp": "Omhoog",
@@ -2694,19 +2751,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Ingeschakeld",
+        "disabled": "Uitgeschakeld",
+        "new": "Nieuw",
+        "unavailable": "Niet beschikbaar",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "niet beschikbaar bij de provider"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Verweesd",
+        "orphanHint": "De verbinding van dit model bestaat niet meer. Het kan niet routeren: verwijder het.",
         "usedBy": "Gebruikt door: {{routers}}",
-        "byTest": "gedetecteerd door de test"
+        "byTest": "gedetecteerd door de test",
+        "connection_disabled": "Verbinding uitgeschakeld",
+        "connectionDisabledHint": "De verbinding van dit model is uitgeschakeld: het ontvangt geen verkeer. Schakel de verbinding in."
       },
       "state": {
         "enable": "Enable",
@@ -4156,10 +4215,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Headers naar de server",
       "headersHint": "Voor authenticatie. Waarden worden versleuteld opgeslagen en nooit opnieuw getoond; laat een waarde leeg om deze te behouden.",
-      "headerName": "Headernaam",
-      "headerValue": "Headerwaarde",
-      "headerStored": "Opgeslagen – laat leeg om te behouden",
-      "addHeader": "Header toevoegen",
       "timeout": "Timeout (seconden)",
       "limits": "Oproepenlimiet",
       "enabled": "Server aan",
@@ -4402,5 +4457,8 @@
     "noneVerified": "Deze catalogus heeft geen geverifieerde modellen: er wordt geen model voorgesteld. Je kunt nog steeds modellen toevoegen uit de lijst die de provider zelf biedt.",
     "propose": "Een model voorstellen",
     "syncNotVerified": "{{count}} catalogusmodellen zijn niet geverifieerd en zijn niet voorgesteld."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere."
   }
 }

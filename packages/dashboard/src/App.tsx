@@ -40,11 +40,13 @@ import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { IntegrationsPage } from './pages/IntegrationsPage';
+import { IntegrationFormPage } from './pages/IntegrationFormPage';
 import { McpPage, McpGuard } from './pages/McpPage';
 import { McpServerFormPage } from './pages/McpServerFormPage';
 import { McpGatewayFormPage } from './pages/McpGatewayFormPage';
 import { McpSecretNewPage } from './pages/McpSecretNewPage';
-import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsIntegrationsTab, SettingsCatalogTab } from './pages/SettingsPage';
+import { SettingsGeneralTab, SettingsSecurityTab, SettingsAboutTab, SettingsCatalogTab } from './pages/SettingsPage';
 import { NotificationChannelListPage } from './pages/NotificationChannelListPage';
 import { NotificationChannelEditPage } from './pages/NotificationChannelEditPage';
 import { NotificationChannelCreatePage } from './pages/NotificationChannelCreatePage';
@@ -754,7 +756,9 @@ const router = createBrowserRouter([
               { path: 'notifications', element: <NotificationChannelListPage /> },
               { path: 'notifications/new', element: <NotificationChannelCreatePage /> },
               { path: 'notifications/:id', element: <NotificationChannelEditPage /> },
-              { path: 'integrations', element: <SettingsIntegrationsTab /> },
+              { path: 'integrations', element: <IntegrationsPage /> },
+              { path: 'integrations/new', element: <IntegrationFormPage /> },
+              { path: 'integrations/:id', element: <IntegrationFormPage /> },
               // MCP servers moved out of Settings into the MCP Gateway section (ROUT-588).
               { path: 'mcp-servers', element: <Navigate to="/dashboard/mcp/servers" replace /> },
               { path: 'mcp-servers/new', element: <Navigate to="/dashboard/mcp/servers/new" replace /> },

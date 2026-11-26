@@ -275,6 +275,14 @@
         "exclude": "Tumia kama chaguo la mwisho tu",
         "base": "Alama ya msingi",
         "baseScore": "Alama ya msingi (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Mteja anapochagua modeli",
+        "prefer": "Ipe kipaumbele",
+        "only": "Tumia hiyo tu",
+        "preferHint": "Modeli hiyo hupata bonasi; sera nyingine bado zinaweza kuchagua tofauti.",
+        "onlyHint": "Modeli hiyo tu hujibu na sera nyingine haziendeshwi; jina lisilo kwenye router hupata 404.",
+        "requiredSetting": "Modeli ya mteja tu"
       }
     },
     "securityRules": {
@@ -578,6 +586,12 @@
       "primary": "kuu",
       "reserveLabel": "akiba {{n}}",
       "remove": "Ondoa modeli"
+    },
+    "headerRows": {
+      "name": "Jina la kichwa",
+      "value": "Thamani ya kichwa",
+      "stored": "Imehifadhiwa – acha wazi ili ibaki",
+      "add": "Ongeza kichwa"
     }
   },
   "profile": {
@@ -1266,7 +1280,6 @@
         "sampleRateHint": "1 inaeneza kila ombi, 0.1 moja kwa kumi."
       },
       "optional": "(wa utakata)",
-      "headersHint": "(wa utakata, moja kwa kila mstari: Funguo: Thamani)",
       "fields": {
         "prometheus": {
           "bearerToken": "Ishara ya Mtengezaji",
@@ -1313,20 +1326,64 @@
         "loadFailed": "Kushindwa kupakia maunganisho",
         "updateFailed": "Kushindwa kuboreshwa muunganisho",
         "saveFailed": "Kushindwa kuhifadhi muunganisho",
-        "deleteFailed": "Kushindwa kufuta muunganisho"
+        "deleteFailed": "Kushindwa kufuta muunganisho",
+        "notFound": "Muunganisho huu haupo au umefutwa."
       },
       "empty": "Hakuna maunganisho yenye msanidi bado.",
       "enabled": "Inatumiwa",
       "testing": "Inajaribu…",
       "test": "Jaribio",
-      "removeConfirm": "Ondoa?",
-      "remove": "Ondoa",
-      "cancel": "Ghairi",
-      "removeTooltip": "Ondoa muunganisho",
       "saving": "Inakuhifadhi…",
       "save": "Kutengeneza",
       "addButton": "Ongeza Muunganisho",
-      "noPermission": "Huna ruhusa ya kuona muingiliano."
+      "noPermission": "Huna ruhusa ya kuona muingiliano.",
+      "intro": "Tuma vipimo vya Routerly na ufuatiliaji wa maombi kwenye zana zako za usimamizi.",
+      "columns": {
+        "type": "Aina",
+        "destination": "Lengwa",
+        "traces": "Ufuatiliaji",
+        "state": "Hali"
+      },
+      "notInUse": "Haitumiki: /metrics hutumia muunganisho wa kwanza wa Prometheus.",
+      "tracesState": {
+        "on": "Umewashwa ({{percent}}%)",
+        "off": "Umezimwa",
+        "unavailable": "Haupatikani"
+      },
+      "confirmDelete": "Futa muunganisho wa {{type}} kwenda {{destination}}? Routerly itaacha kutuma data huko.",
+      "form": {
+        "pickTitle": "Ongeza muunganisho",
+        "pickSubtitle": "Chagua mahali pa kutuma data.",
+        "titleNew": "Muunganisho mpya wa {{type}}",
+        "alreadyConfigured": "Tayari umesanidiwa.",
+        "openExisting": "Ufungue",
+        "testSaved": "Hifadhi mabadiliko ili uyajaribu: jaribio hutumia usanidi uliohifadhiwa.",
+        "willBeRemoved": "Itaondolewa utakapohifadhi",
+        "undo": "Tengua"
+      },
+      "testResult": {
+        "metrics_enabled": "Sehemu ya vipimo vya Prometheus imewashwa.",
+        "disabled": "Muunganisho huu umezimwa.",
+        "reachable": "Lengwa limejibu.",
+        "accepted": "Lengwa limekubali uandishi wa majaribio.",
+        "key_valid": "Ufunguo wa API ni halali.",
+        "key_invalid": "Ufunguo wa API si halali.",
+        "unauthorized": "Tokeni si halali.",
+        "forbidden": "Tokeni haina ruhusa ya kuandika kwenye bucket hii.",
+        "not_found": "Shirika “{{org}}” au bucket “{{bucket}}” haikupatikana.",
+        "http_error": "Lengwa lilijibu kwa HTTP {{status}}.",
+        "timeout": "Hakuna jibu kwa wakati.",
+        "unreachable": "Lengwa halifikiki.",
+        "unknown": "Jaribio limeisha kwa matokeo yasiyotambulika."
+      },
+      "edit": "Hariri",
+      "enable": "Washa",
+      "disable": "Zima",
+      "delete": "Futa",
+      "state": {
+        "enabled": "Imewashwa",
+        "disabled": "Imezimwa"
+      }
     },
     "catalog": {
       "moveUp": "Sogeza juu",
@@ -2694,19 +2751,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Imewashwa",
+        "disabled": "Imezimwa",
+        "new": "Mpya",
+        "unavailable": "Haipatikani",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "Haipatikani kwa mtoa huduma"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Yatima",
+        "orphanHint": "Muunganisho wa modeli hii haupo tena. Haiwezi kuelekeza: iondoe.",
         "usedBy": "Imetumika na: {{routers}}",
-        "byTest": "imegunduliwa na jaribio"
+        "byTest": "imegunduliwa na jaribio",
+        "connection_disabled": "Muunganisho umezimwa",
+        "connectionDisabledHint": "Muunganisho wa modeli hii umezimwa: haipokei trafiki. Washa muunganisho."
       },
       "state": {
         "enable": "Enable",
@@ -4156,10 +4215,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Vichwa vinavyotumwa kwa seva",
       "headersHint": "Kwa uthibitisho wake. Thamani zimehifadhiwa kwa usimbaji fiche na hazitaonyeshwa tena; acha thamani wazi ili kubaki.",
-      "headerName": "Jina la kichwa",
-      "headerValue": "Thamani ya kichwa",
-      "headerStored": "Imekusanywa – acha wazi kubaki",
-      "addHeader": "Ongeza kichwa",
       "timeout": "Muda wa kusubiri (sekunde)",
       "limits": "Kikomo cha miito",
       "enabled": "Seva imewashwa",
@@ -4402,5 +4457,8 @@
     "noneVerified": "Katalogi hii haina miundo iliyothibitishwa: hakuna muundo unaopendekezwa. Bado unaweza kuongeza miundo kutoka kwenye orodha anayotoa mtoa huduma mwenyewe.",
     "propose": "Pendekeza muundo",
     "syncNotVerified": "Miundo {{count}} ya katalogi haijathibitishwa na haikupendekezwa."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Modeli hizi haziwezi kupokea trafiki: {{models}}. Ziwashe kwenye Modeli au chagua nyingine."
   }
 }

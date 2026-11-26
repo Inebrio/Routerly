@@ -7,7 +7,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, callConfigInactiveReason } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { resolveRoutingProfile } from '../../routing/profiles/store.js'
@@ -23,19 +23,15 @@ import { getMetricsSnapshot, percentile } from '../../observability/metrics-snap
 import type { McpToolEntry } from '../registry.js'
 import { errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 
-/** Same status string as the CLI: what an agent needs to know before picking a model. */
-function modelStatus(m: EffectiveModel): string {
-  if (m.unavailable) return `unavailable (${m.unavailable})`
-  if (m.enabled === false) return m.isNew ? 'new' : 'disabled'
-  return 'enabled'
-}
+/** Same status as the CLI (`unavailable` carries its reason): what an agent needs to know before picking a model. */
+const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
 
 const publicModel = (m: EffectiveModel) => ({
   id: m.id,
   provider: m.provider,
   contextWindow: m.contextWindow,
   enabled: isModelRoutable(m),
-  status: modelStatus(m),
+  status: statusText(m),
 })
 
 /**

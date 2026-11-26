@@ -165,3 +165,22 @@ describe('buildRecap', () => {
     expect(details.errors).toBeUndefined()
   })
 })
+
+describe('buildRecap router overhead with decision models (ROUT-893)', () => {
+  const overhead = (...list: TraceEntry[]) => buildRecap(list, 1).details.overhead
+  const llm = e('router-response', 'model:success', { totalCostUsd: 0.001 })
+
+  it('adds decision calls to the llm ones, failures at cost 0', () => {
+    expect(overhead(llm, e('router-response', 'decision:ok', { totalCostUsd: 0.002 }), e('router-response', 'decision:error', { totalCostUsd: 0 })))
+      .toEqual({ calls: 3, costUsd: 0.003 })
+  })
+
+  it('is unknown when a call has no known price or no measured tokens', () => {
+    expect(overhead(llm, e('router-response', 'decision:ok', { totalCostUsd: null }))).toEqual({ calls: 2, costUsd: null })
+    expect(overhead(e('router-response', 'model:success', { tokensUnknown: true }))).toEqual({ calls: 1, costUsd: null })
+  })
+
+  it('is absent with no routing call', () => {
+    expect(overhead()).toBeUndefined()
+  })
+})

@@ -11,7 +11,9 @@ const VIRTUAL_MODEL = 'routerly/ada';
  * ricevono 0.5 → la policy astiene automaticamente per il meccanismo del router.
  *
  * Configurazione (policy.config, tutti opzionali):
- *  - bonus  {number}  Punteggio assegnato al modello richiesto  (default: 1.0)
+ *  - bonus    {number}   Punteggio assegnato al modello richiesto  (default: 1.0)
+ *  - required {boolean}  Usa solo il modello richiesto (default: false). Applicato prima delle
+ *                        policy da `scoreCandidates` (routing/router.ts): qui non gira mai.
  */
 export const modelPreferencePolicy: PolicyFn = async ({ request, candidates, config }) => {
   const bonus: number = config?.bonus ?? 1.0;

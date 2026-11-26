@@ -275,6 +275,14 @@
         "exclude": "केवल अंतिम विकल्प के रूप में उपयोग करें",
         "base": "बेस स्कोर",
         "baseScore": "बेस स्कोर (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "जब क्लाइंट कोई मॉडल चुने",
+        "prefer": "उसे प्राथमिकता दें",
+        "only": "केवल वही उपयोग करें",
+        "preferHint": "उस मॉडल को बोनस मिलता है; अन्य नीतियाँ फिर भी दूसरा मॉडल चुन सकती हैं।",
+        "onlyHint": "केवल वही मॉडल जवाब देता है और कोई अन्य नीति नहीं चलती; राउटर में न होने वाले नाम पर 404 मिलता है।",
+        "requiredSetting": "केवल क्लाइंट का मॉडल"
       }
     },
     "securityRules": {
@@ -578,6 +586,12 @@
       "primary": "मुख्य",
       "reserveLabel": "आरक्षित {{n}}",
       "remove": "मॉडल हटाएँ"
+    },
+    "headerRows": {
+      "name": "हेडर का नाम",
+      "value": "हेडर का मान",
+      "stored": "सहेजा गया – बनाए रखने के लिए खाली छोड़ें",
+      "add": "हेडर जोड़ें"
     }
   },
   "profile": {
@@ -1266,7 +1280,6 @@
         "sampleRateHint": "1 हर अनुरोध निर्यात करता है, 0.1 दस में से एक।"
       },
       "optional": "(वैकल्पिक)",
-      "headersHint": "(वैकल्पिक, एक प्रति पंक्ति: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "वाहक टोकन",
@@ -1313,20 +1326,64 @@
         "loadFailed": "एकीकरण लोड करने में विफल",
         "updateFailed": "एकीकरण अपडेट करने में विफल",
         "saveFailed": "एकीकरण सहेजने में विफल",
-        "deleteFailed": "एकीकरण हटाने में विफल"
+        "deleteFailed": "एकीकरण हटाने में विफल",
+        "notFound": "यह इंटीग्रेशन मौजूद नहीं है या हटा दिया गया है।"
       },
       "empty": "अभी कोई एकीकरण कॉन्फ़िगर नहीं किया गया है।",
       "enabled": "सक्षम",
       "testing": "परीक्षण हो रहा है...",
       "test": "परीक्षण",
-      "removeConfirm": "हटाएं?",
-      "remove": "हटाएं",
-      "cancel": "रद्द करें",
-      "removeTooltip": "एकीकरण हटाएं",
       "saving": "बचत हो रही है...",
       "save": "सहेजें",
       "addButton": "एकीकरण जोड़ें",
-      "noPermission": "आपको एकीकरण देखने की अनुमति नहीं है।"
+      "noPermission": "आपको एकीकरण देखने की अनुमति नहीं है।",
+      "intro": "Routerly के मेट्रिक्स और अनुरोध ट्रेस अपने मॉनिटरिंग टूल में भेजें।",
+      "columns": {
+        "type": "प्रकार",
+        "destination": "गंतव्य",
+        "traces": "ट्रेस",
+        "state": "स्थिति"
+      },
+      "notInUse": "उपयोग में नहीं: /metrics पहले Prometheus इंटीग्रेशन का उपयोग करता है।",
+      "tracesState": {
+        "on": "चालू ({{percent}}%)",
+        "off": "बंद",
+        "unavailable": "उपलब्ध नहीं"
+      },
+      "confirmDelete": "{{destination}} के लिए {{type}} इंटीग्रेशन हटाएँ? Routerly उसे डेटा भेजना बंद कर देगा।",
+      "form": {
+        "pickTitle": "इंटीग्रेशन जोड़ें",
+        "pickSubtitle": "चुनें कि डेटा कहाँ भेजना है।",
+        "titleNew": "नया {{type}} इंटीग्रेशन",
+        "alreadyConfigured": "पहले से कॉन्फ़िगर है।",
+        "openExisting": "इसे खोलें",
+        "testSaved": "जाँचने के लिए बदलाव सहेजें: जाँच सहेजे गए कॉन्फ़िगरेशन का उपयोग करती है।",
+        "willBeRemoved": "सहेजने पर हटा दिया जाएगा",
+        "undo": "पूर्ववत करें"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus मेट्रिक्स एंडपॉइंट चालू है।",
+        "disabled": "यह इंटीग्रेशन बंद है।",
+        "reachable": "गंतव्य ने उत्तर दिया।",
+        "accepted": "गंतव्य ने परीक्षण लेखन स्वीकार किया।",
+        "key_valid": "API कुंजी मान्य है।",
+        "key_invalid": "API कुंजी मान्य नहीं है।",
+        "unauthorized": "टोकन मान्य नहीं है।",
+        "forbidden": "टोकन को इस bucket में लिखने की अनुमति नहीं है।",
+        "not_found": "संगठन “{{org}}” या bucket “{{bucket}}” नहीं मिला।",
+        "http_error": "गंतव्य ने HTTP {{status}} के साथ उत्तर दिया।",
+        "timeout": "समय पर कोई उत्तर नहीं मिला।",
+        "unreachable": "गंतव्य तक पहुँचा नहीं जा सकता।",
+        "unknown": "जाँच अज्ञात परिणाम के साथ समाप्त हुई।"
+      },
+      "edit": "संपादित करें",
+      "enable": "चालू करें",
+      "disable": "बंद करें",
+      "delete": "हटाएँ",
+      "state": {
+        "enabled": "चालू",
+        "disabled": "बंद"
+      }
     },
     "catalog": {
       "moveUp": "ऊपर ले जाएँ",
@@ -2694,19 +2751,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "सक्षम",
+        "disabled": "अक्षम",
+        "new": "नया",
+        "unavailable": "अनुपलब्ध",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "प्रोवाइडर पर उपलब्ध नहीं"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "अनाथ",
+        "orphanHint": "इस मॉडल का कनेक्शन अब मौजूद नहीं है। यह रूट नहीं कर सकता: इसे हटा दें।",
         "usedBy": "द्वारा उपयोग किया गया: {{routers}}",
-        "byTest": "परीक्षण में पाया गया"
+        "byTest": "परीक्षण में पाया गया",
+        "connection_disabled": "कनेक्शन अक्षम",
+        "connectionDisabledHint": "इस मॉडल का कनेक्शन अक्षम है: इसे कोई ट्रैफ़िक नहीं मिलता। कनेक्शन सक्षम करें।"
       },
       "state": {
         "enable": "Enable",
@@ -4156,10 +4215,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "सर्वर को भेजे जाने वाले हैडर",
       "headersHint": "इसके प्रमाणीकरण के लिए। मान एन्क्रिप्टेड स्टोर होते हैं और दोबारा नहीं दिखेंगे; मान को खाली छोड़ने पर यह बना रहेगा।",
-      "headerName": "हैडर नाम",
-      "headerValue": "हैडर वैल्यू",
-      "headerStored": "संग्रहीत – बनाए रखने के लिए खाली छोड़ें",
-      "addHeader": "हैडर जोड़ें",
       "timeout": "समयसीमा (सेकंड में)",
       "limits": "कॉल सीमा",
       "enabled": "सर्वर चालू",
@@ -4402,5 +4457,8 @@
     "noneVerified": "इस कैटलॉग में कोई सत्यापित मॉडल नहीं है: कोई मॉडल प्रस्तावित नहीं किया जाता। फिर भी प्रदाता द्वारा दी गई सूची से मॉडल जोड़े जा सकते हैं।",
     "propose": "मॉडल प्रस्तावित करें",
     "syncNotVerified": "कैटलॉग के {{count}} मॉडल सत्यापित नहीं हैं और प्रस्तावित नहीं किए गए।"
+  },
+  "apiErrors": {
+    "model_not_selectable": "ये मॉडल ट्रैफ़िक प्राप्त नहीं कर सकते: {{models}}। इन्हें मॉडल पेज में सक्षम करें या दूसरे चुनें।"
   }
 }

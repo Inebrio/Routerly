@@ -182,7 +182,7 @@ describe('routerly model list filters and --json (ROUT-437)', () => {
   afterEach(() => { models.length = 3; instances.length = 3; });
   beforeEach(() => {
     mockApi.mockImplementation((_m: string, path: string) => {
-      if (path === '/api/models') return Promise.resolve(models);
+      if (path === '/api/models' || path.startsWith('/api/models?status=')) return Promise.resolve(models);
       if (path === '/api/instances') return Promise.resolve(instances);
       if (path === '/api/connections') return Promise.resolve([{ id: 'c1', label: 'openai' }, { id: 'c2', label: 'other' }]);
       return Promise.reject(new Error(`unexpected path ${path}`));
@@ -207,12 +207,17 @@ describe('routerly model list filters and --json (ROUT-437)', () => {
     expect(list[2]).toMatchObject({ kind: 'realtime', status: 'unavailable (kind no router can use)' });
   });
 
-  it('--status filters by state', async () => {
-    const pick = async (s: string) => JSON.parse((await run('list', '--status', s, '--json')).out.join('\n')).map((m: { id: string }) => m.id);
-    expect(await pick('new')).toEqual(['openai/gpt-4o-mini']);
-    expect(await pick('disabled')).toEqual(['openai/gpt-4o-mini']);
-    expect(await pick('unavailable')).toEqual(['openai/gpt-4.1-nano']);
-    expect(await pick('enabled')).toEqual(['other/x']);
+  it('--status asks the service to filter, with its states', async () => {
+    for (const status of ['enabled', 'connection_disabled', 'orphan']) {
+      await run('list', '--status', status);
+      expect(mockApi).toHaveBeenCalledWith('GET', `/api/models?status=${status}`);
+    }
+  });
+
+  it('says the connection of a model is disabled', async () => {
+    models.push({ ...baseModel, id: 'off/m', connectionEnabled: false } as never);
+    const list = JSON.parse((await run('list', '--json')).out.join('\n'));
+    expect(list.find((m: { id: string }) => m.id === 'off/m').status).toBe('connection disabled');
   });
 
   it('rejects an unknown --status', async () => {
@@ -221,7 +226,8 @@ describe('routerly model list filters and --json (ROUT-437)', () => {
   });
 
   it('prints a filter message when nothing matches', async () => {
-    const { out } = await run('list', '--connection', 'other', '--status', 'new');
+    mockApi.mockResolvedValue([]);
+    const { out } = await run('list', '--status', 'new');
     expect(out.join(' ')).toContain('No models match the filter');
   });
 });

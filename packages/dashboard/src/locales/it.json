@@ -275,6 +275,14 @@
         "exclude": "Usa solo come ultima scelta",
         "base": "Punteggio base",
         "baseScore": "Punteggio base (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Quando il client sceglie un modello",
+        "prefer": "Preferiscilo",
+        "only": "Usa solo quello",
+        "preferHint": "Quel modello riceve un bonus; le altre policy possono sceglierne un altro.",
+        "onlyHint": "Risponde solo quel modello e le altre policy non girano; un nome non presente nel router dà 404.",
+        "requiredSetting": "Solo il modello del client"
       }
     },
     "securityRules": {
@@ -578,6 +586,12 @@
       "primary": "principale",
       "reserveLabel": "riserva {{n}}",
       "remove": "Rimuovi modello"
+    },
+    "headerRows": {
+      "name": "Nome intestazione",
+      "value": "Valore intestazione",
+      "stored": "Salvato – lascia vuoto per mantenerlo",
+      "add": "Aggiungi intestazione"
     }
   },
   "profile": {
@@ -1266,7 +1280,6 @@
         "sampleRateHint": "1 esporta ogni richiesta, 0,1 una su dieci."
       },
       "optional": "(opzionale)",
-      "headersHint": "(opzionale, uno per riga: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token Bearer",
@@ -1313,20 +1326,64 @@
         "loadFailed": "Impossibile caricare le integrazioni",
         "updateFailed": "Impossibile aggiornare l'integrazione",
         "saveFailed": "Impossibile salvare l'integrazione",
-        "deleteFailed": "Impossibile eliminare l'integrazione"
+        "deleteFailed": "Impossibile eliminare l'integrazione",
+        "notFound": "Questa integrazione non esiste o è stata eliminata."
       },
       "empty": "Nessuna integrazione configurata ancora.",
       "enabled": "Attivato",
-      "testing": "Test in corso…",
-      "test": "Test",
-      "removeConfirm": "Rimuovere?",
-      "remove": "Rimuovi",
-      "cancel": "Annulla",
-      "removeTooltip": "Rimuovi integrazione",
+      "testing": "Prova in corso…",
+      "test": "Prova",
       "saving": "Salvataggio in corso…",
       "save": "Salva",
       "addButton": "Aggiungi integrazione",
-      "noPermission": "Non hai il permesso di visualizzare le integrazioni."
+      "noPermission": "Non hai il permesso di visualizzare le integrazioni.",
+      "intro": "Invia le metriche di Routerly e le tracce delle richieste ai tuoi strumenti di monitoraggio.",
+      "columns": {
+        "type": "Tipo",
+        "destination": "Destinazione",
+        "traces": "Tracce",
+        "state": "Stato"
+      },
+      "notInUse": "Non in uso: /metrics usa la prima integrazione Prometheus.",
+      "tracesState": {
+        "on": "Attive ({{percent}}%)",
+        "off": "Spente",
+        "unavailable": "Non previste"
+      },
+      "confirmDelete": "Eliminare l'integrazione {{type}} verso {{destination}}? Routerly smette di inviarle dati.",
+      "form": {
+        "pickTitle": "Aggiungi un'integrazione",
+        "pickSubtitle": "Scegli dove inviare i dati.",
+        "titleNew": "Nuova integrazione {{type}}",
+        "alreadyConfigured": "Già configurata.",
+        "openExisting": "Aprila",
+        "testSaved": "Salva le modifiche per provarle: la prova usa la configurazione salvata.",
+        "willBeRemoved": "Verrà rimosso al salvataggio",
+        "undo": "Annulla rimozione"
+      },
+      "testResult": {
+        "metrics_enabled": "L'endpoint delle metriche Prometheus è attivo.",
+        "disabled": "Questa integrazione è disattivata.",
+        "reachable": "La destinazione ha risposto.",
+        "accepted": "La destinazione ha accettato una scrittura di prova.",
+        "key_valid": "La chiave API è valida.",
+        "key_invalid": "La chiave API non è valida.",
+        "unauthorized": "Il token non è valido.",
+        "forbidden": "Il token non ha il permesso di scrittura su questo bucket.",
+        "not_found": "Organizzazione “{{org}}” o bucket “{{bucket}}” non trovati.",
+        "http_error": "La destinazione ha risposto con HTTP {{status}}.",
+        "timeout": "Tempo scaduto: nessuna risposta.",
+        "unreachable": "Destinazione non raggiungibile.",
+        "unknown": "La prova si è conclusa con un esito non riconosciuto."
+      },
+      "edit": "Modifica",
+      "enable": "Attiva",
+      "disable": "Disattiva",
+      "delete": "Elimina",
+      "state": {
+        "enabled": "Attivo",
+        "disabled": "Spento"
+      }
     },
     "catalog": {
       "moveUp": "Sposta su",
@@ -2706,7 +2763,9 @@
         "orphan": "Orfano",
         "orphanHint": "La connessione di questo modello non esiste più. Non può instradare: rimuovilo.",
         "usedBy": "Usato da: {{routers}}",
-        "byTest": "rilevato dal test"
+        "byTest": "rilevato dal test",
+        "connection_disabled": "Connessione disabilitata",
+        "connectionDisabledHint": "La connessione di questo modello è disabilitata: non riceve traffico. Riattiva la connessione."
       },
       "state": {
         "enable": "Abilita",
@@ -4157,10 +4216,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Header inviati al server",
       "headersHint": "Per la sua autenticazione. I valori sono cifrati e non si rivedono più; lascia vuoto un valore per mantenerlo.",
-      "headerName": "Nome header",
-      "headerValue": "Valore header",
-      "headerStored": "Salvato – lascia vuoto per mantenerlo",
-      "addHeader": "Aggiungi header",
       "timeout": "Timeout (secondi)",
       "limits": "Limite chiamate",
       "enabled": "Server attivo",
@@ -4403,5 +4458,8 @@
     "noneVerified": "Questo catalogo non contiene modelli verificati: nessun modello viene proposto. Puoi comunque aggiungere i modelli dall'elenco che il provider stesso offre.",
     "propose": "Proponi un modello",
     "syncNotVerified": "{{count}} modelli del catalogo non sono verificati e non sono stati proposti."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Questi modelli non possono ricevere traffico: {{models}}. Riattivali in Modelli o scegline altri."
   }
 }

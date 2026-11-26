@@ -275,6 +275,14 @@
         "exclude": "Bruk bare som siste utvei",
         "base": "Basescore",
         "baseScore": "Basescore (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Når klienten velger en modell",
+        "prefer": "Foretrekk den",
+        "only": "Bruk bare den",
+        "preferHint": "Modellen får en bonus; andre policyer kan fortsatt velge en annen.",
+        "onlyHint": "Bare den modellen svarer, og ingen andre policyer kjører; et navn som ikke finnes i ruteren gir 404.",
+        "requiredSetting": "Bare klientens modell"
       }
     },
     "securityRules": {
@@ -578,6 +586,12 @@
       "primary": "hoved",
       "reserveLabel": "reserve {{n}}",
       "remove": "Fjern modell"
+    },
+    "headerRows": {
+      "name": "Headernavn",
+      "value": "Headerverdi",
+      "stored": "Lagret – la stå tomt for å beholde",
+      "add": "Legg til header"
     }
   },
   "profile": {
@@ -1266,7 +1280,6 @@
         "sampleRateHint": "1 eksporterer hver forespørsel, 0,1 en av ti."
       },
       "optional": "(valgfritt)",
-      "headersHint": "(valgfritt, en per linje: Nøkkel: Verdi)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer token",
@@ -1313,20 +1326,64 @@
         "loadFailed": "Kunne ikke laste integrasjoner",
         "updateFailed": "Kunne ikke oppdatere integrasjon",
         "saveFailed": "Kunne ikke lagre integrasjon",
-        "deleteFailed": "Kunne ikke slette integrasjon"
+        "deleteFailed": "Kunne ikke slette integrasjon",
+        "notFound": "Denne integrasjonen finnes ikke eller er slettet."
       },
       "empty": "Ingen integrasjoner konfigurert ennå.",
       "enabled": "Aktivert",
       "testing": "Tester…",
       "test": "Test",
-      "removeConfirm": "Fjern?",
-      "remove": "Fjern",
-      "cancel": "Avbryt",
-      "removeTooltip": "Fjern integrasjon",
       "saving": "Lagrer…",
       "save": "Lagre",
       "addButton": "Legg til integrasjon",
-      "noPermission": "Du har ikke tillatelse til å se integrasjoner."
+      "noPermission": "Du har ikke tillatelse til å se integrasjoner.",
+      "intro": "Send Routerlys måledata og sporinger av forespørsler til overvåkingsverktøyene dine.",
+      "columns": {
+        "type": "Type",
+        "destination": "Mål",
+        "traces": "Sporinger",
+        "state": "Tilstand"
+      },
+      "notInUse": "Ikke i bruk: /metrics bruker den første Prometheus-integrasjonen.",
+      "tracesState": {
+        "on": "På ({{percent}} %)",
+        "off": "Av",
+        "unavailable": "Ikke tilgjengelig"
+      },
+      "confirmDelete": "Slette {{type}}-integrasjonen til {{destination}}? Routerly slutter å sende data dit.",
+      "form": {
+        "pickTitle": "Legg til en integrasjon",
+        "pickSubtitle": "Velg hvor dataene skal sendes.",
+        "titleNew": "Ny {{type}}-integrasjon",
+        "alreadyConfigured": "Allerede konfigurert.",
+        "openExisting": "Åpne den",
+        "testSaved": "Lagre endringene for å teste dem: testen bruker den lagrede konfigurasjonen.",
+        "willBeRemoved": "Fjernes når du lagrer",
+        "undo": "Angre"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-endepunktet for måledata er på.",
+        "disabled": "Denne integrasjonen er slått av.",
+        "reachable": "Målet svarte.",
+        "accepted": "Målet godtok en testskriving.",
+        "key_valid": "API-nøkkelen er gyldig.",
+        "key_invalid": "API-nøkkelen er ikke gyldig.",
+        "unauthorized": "Tokenet er ikke gyldig.",
+        "forbidden": "Tokenet har ikke skrivetilgang til denne bøtten.",
+        "not_found": "Fant ikke organisasjonen «{{org}}» eller bøtten «{{bucket}}».",
+        "http_error": "Målet svarte med HTTP {{status}}.",
+        "timeout": "Ingen svar i tide.",
+        "unreachable": "Målet kan ikke nås.",
+        "unknown": "Testen endte med et ukjent resultat."
+      },
+      "edit": "Rediger",
+      "enable": "Slå på",
+      "disable": "Slå av",
+      "delete": "Slett",
+      "state": {
+        "enabled": "På",
+        "disabled": "Av"
+      }
     },
     "catalog": {
       "moveUp": "Flytt opp",
@@ -2694,19 +2751,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktivert",
+        "disabled": "Deaktivert",
+        "new": "Ny",
+        "unavailable": "Ikke tilgjengelig",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "ikke tilgjengelig hos leverandøren"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Foreldreløs",
+        "orphanHint": "Tilkoblingen til denne modellen finnes ikke lenger. Den kan ikke rute: fjern den.",
         "usedBy": "Brukes av: {{routers}}",
-        "byTest": "oppdaget av testen"
+        "byTest": "oppdaget av testen",
+        "connection_disabled": "Tilkobling deaktivert",
+        "connectionDisabledHint": "Tilkoblingen til denne modellen er deaktivert: den mottar ingen trafikk. Aktiver tilkoblingen."
       },
       "state": {
         "enable": "Enable",
@@ -4156,10 +4215,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Headers sendt til serveren",
       "headersHint": "For autentisering. Verdier lagres kryptert og vises aldri igjen; la en verdi stå tom for å beholde den.",
-      "headerName": "Header-navn",
-      "headerValue": "Header-verdi",
-      "headerStored": "Lagret – la stå tomt for å beholde",
-      "addHeader": "Legg til header",
       "timeout": "Tidsavbrudd (sekunder)",
       "limits": "Kallgrense",
       "enabled": "Server på",
@@ -4402,5 +4457,8 @@
     "noneVerified": "Denne katalogen har ingen verifiserte modeller: ingen modell foreslås. Du kan likevel legge til modeller fra listen leverandøren selv tilbyr.",
     "propose": "Foreslå en modell",
     "syncNotVerified": "{{count}} katalogmodeller er ikke verifisert og ble ikke foreslått."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Disse modellene kan ikke motta trafikk: {{models}}. Aktiver dem under Modeller, eller velg andre."
   }
 }

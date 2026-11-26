@@ -275,6 +275,14 @@
         "exclude": "Csak végső esetben használja",
         "base": "Alappont",
         "baseScore": "Alappont (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Ha a kliens modellt választ",
+        "prefer": "Előnyben részesítés",
+        "only": "Csak azt használja",
+        "preferHint": "Az a modell bónuszt kap; más szabályzatok még választhatnak másikat.",
+        "onlyHint": "Csak az a modell válaszol, más szabályzat nem fut; a routerben nem szereplő név 404-et ad.",
+        "requiredSetting": "Csak a kliens modellje"
       }
     },
     "securityRules": {
@@ -578,6 +586,12 @@
       "primary": "fő",
       "reserveLabel": "tartalék {{n}}",
       "remove": "Modell eltávolítása"
+    },
+    "headerRows": {
+      "name": "Fejléc neve",
+      "value": "Fejléc értéke",
+      "stored": "Mentve – hagyja üresen a megtartáshoz",
+      "add": "Fejléc hozzáadása"
     }
   },
   "profile": {
@@ -1266,7 +1280,6 @@
         "sampleRateHint": "1 minden kérést exportál, 0,1 minden tizedik."
       },
       "optional": "(nem kötelező)",
-      "headersHint": "(nem kötelező, egy soronként: Kulcs: Érték)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1313,20 +1326,64 @@
         "loadFailed": "Az integráció betöltése sikertelen",
         "updateFailed": "Az integráció frissítése sikertelen",
         "saveFailed": "Az integráció mentése sikertelen",
-        "deleteFailed": "Az integráció törlése sikertelen"
+        "deleteFailed": "Az integráció törlése sikertelen",
+        "notFound": "Ez az integráció nem létezik, vagy törölték."
       },
       "empty": "Nincsenek konfigurált integrációk.",
       "enabled": "Engedélyezve",
       "testing": "Tesztelés…",
       "test": "Teszt",
-      "removeConfirm": "Eltávolítás?",
-      "remove": "Eltávolítás",
-      "cancel": "Mégse",
-      "removeTooltip": "Integráció eltávolítása",
       "saving": "Mentés…",
       "save": "Mentés",
       "addButton": "Integráció Hozzáadása",
-      "noPermission": "Nincs jogosultságod az integrációk megtekintéséhez."
+      "noPermission": "Nincs jogosultságod az integrációk megtekintéséhez.",
+      "intro": "Küldje a Routerly mérőszámait és a kérések nyomkövetéseit a megfigyelőeszközeibe.",
+      "columns": {
+        "type": "Típus",
+        "destination": "Cél",
+        "traces": "Nyomkövetések",
+        "state": "Állapot"
+      },
+      "notInUse": "Nincs használatban: a /metrics az első Prometheus-integrációt használja.",
+      "tracesState": {
+        "on": "Bekapcsolva ({{percent}}%)",
+        "off": "Kikapcsolva",
+        "unavailable": "Nem elérhető"
+      },
+      "confirmDelete": "Törli a(z) {{type}} integrációt ide: {{destination}}? A Routerly nem küld oda több adatot.",
+      "form": {
+        "pickTitle": "Integráció hozzáadása",
+        "pickSubtitle": "Válassza ki, hová menjenek az adatok.",
+        "titleNew": "Új {{type}} integráció",
+        "alreadyConfigured": "Már be van állítva.",
+        "openExisting": "Megnyitás",
+        "testSaved": "A teszteléshez mentse a módosításokat: a teszt a mentett konfigurációt használja.",
+        "willBeRemoved": "Mentéskor törlődik",
+        "undo": "Visszavonás"
+      },
+      "testResult": {
+        "metrics_enabled": "A Prometheus mérőszám-végpont be van kapcsolva.",
+        "disabled": "Ez az integráció ki van kapcsolva.",
+        "reachable": "A cél válaszolt.",
+        "accepted": "A cél elfogadott egy tesztírást.",
+        "key_valid": "Az API-kulcs érvényes.",
+        "key_invalid": "Az API-kulcs érvénytelen.",
+        "unauthorized": "A token érvénytelen.",
+        "forbidden": "A tokennek nincs írási joga ehhez a buckethez.",
+        "not_found": "A(z) „{{org}}” szervezet vagy a(z) „{{bucket}}” bucket nem található.",
+        "http_error": "A cél HTTP {{status}} választ adott.",
+        "timeout": "Nem érkezett válasz időben.",
+        "unreachable": "A cél nem érhető el.",
+        "unknown": "A teszt ismeretlen eredménnyel zárult."
+      },
+      "edit": "Szerkesztés",
+      "enable": "Bekapcsolás",
+      "disable": "Kikapcsolás",
+      "delete": "Törlés",
+      "state": {
+        "enabled": "Bekapcsolva",
+        "disabled": "Kikapcsolva"
+      }
     },
     "catalog": {
       "moveUp": "Feljebb",
@@ -2694,19 +2751,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Engedélyezve",
+        "disabled": "Letiltva",
+        "new": "Új",
+        "unavailable": "Nem elérhető",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "a szolgáltatónál nem elérhető"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Árva",
+        "orphanHint": "A modell kapcsolata már nem létezik. Nem tud útválasztani: távolítsa el.",
         "usedBy": "Felhasználók: {{routers}}",
-        "byTest": "a teszt észlelte"
+        "byTest": "a teszt észlelte",
+        "connection_disabled": "Kapcsolat letiltva",
+        "connectionDisabledHint": "A modell kapcsolata le van tiltva: nem kap forgalmat. Engedélyezze a kapcsolatot."
       },
       "state": {
         "enable": "Enable",
@@ -4156,10 +4215,6 @@
       "url": "URL (Streamable HTTP)",
       "headers": "Fejlécek a szerverhez küldve",
       "headersHint": "Azonosításhoz. Az értékek titkosítva kerülnek tárolásra, később nem jelennek meg; hagyja üresen a megtartáshoz.",
-      "headerName": "Fejléc neve",
-      "headerValue": "Fejléc értéke",
-      "headerStored": "Elmentve – hagyja üresen a megtartáshoz",
-      "addHeader": "Fejléc hozzáadása",
       "timeout": "Időtúllépés (másodperc)",
       "limits": "Híváslimit",
       "enabled": "Szerver bekapcsolva",
@@ -4402,5 +4457,8 @@
     "noneVerified": "Ez a katalógus nem tartalmaz ellenőrzött modellt: egyetlen modellt sem javasol. Modelleket ettől még hozzáadhat a szolgáltató saját listájáról.",
     "propose": "Modell javaslata",
     "syncNotVerified": "{{count}} katalógusmodell nincs ellenőrizve, ezért nem lett javasolva."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat."
   }
 }
