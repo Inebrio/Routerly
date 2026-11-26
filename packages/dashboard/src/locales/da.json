@@ -267,6 +267,14 @@
         "exclude": "Brug kun som sidste udvej",
         "base": "Basescore",
         "baseScore": "Basescore (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Når klienten vælger en model",
+        "prefer": "Foretræk den",
+        "only": "Brug kun den",
+        "preferHint": "Modellen får en bonus; andre politikker kan stadig vælge en anden.",
+        "onlyHint": "Kun den model bruges, og ingen andre politikker kører; et navn, der ikke findes i routeren, giver 404.",
+        "requiredSetting": "Kun klientens model"
       }
     },
     "securityRules": {

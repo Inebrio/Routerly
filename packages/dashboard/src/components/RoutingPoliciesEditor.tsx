@@ -774,17 +774,38 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     </div>
                   )}
                   {policy.type === 'model-preference' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.bonus')} (0.0 – 1.0)</label>
-                        <input
-                          type="number" min={0} max={1} step={0.1}
+                    <div style={{ paddingLeft: 30 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{t('common.routingPolicies.modelPreference.whenClientPicks')}</label>
+                        <select
                           className="form-input"
-                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                          value={policy.config?.bonus ?? 1.0}
-                          onChange={e => updatePolicyConfig(idx, { bonus: Number(e.target.value) })}
-                        />
+                          aria-label={t('common.routingPolicies.modelPreference.whenClientPicks')}
+                          style={{ width: 'auto', padding: '4px 8px', fontSize: '0.8rem' }}
+                          value={policy.config?.required === true ? 'only' : 'prefer'}
+                          onChange={e => updatePolicyConfig(idx, { required: e.target.value === 'only' ? true : undefined })}
+                        >
+                          <option value="prefer">{t('common.routingPolicies.modelPreference.prefer')}</option>
+                          <option value="only">{t('common.routingPolicies.modelPreference.only')}</option>
+                        </select>
                       </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                        {t(`common.routingPolicies.modelPreference.${policy.config?.required === true ? 'onlyHint' : 'preferHint'}`)}
+                      </div>
+                      {policy.config?.required !== true && (
+                        <AdvancedSettings testId={`advanced-settings-model-preference-${idx}`}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.bonus')} (0–1)</label>
+                            <input
+                              type="number" min={0} max={1} step={0.1}
+                              className="form-input"
+                              aria-label={`${t('common.routingPolicies.settings.bonus')} (0–1)`}
+                              style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                              value={policy.config?.bonus ?? 1.0}
+                              onChange={e => updatePolicyConfig(idx, { bonus: Number(e.target.value) })}
+                            />
+                          </div>
+                        </AdvancedSettings>
+                      )}
                     </div>
                   )}
                   {policy.type === 'budget-remaining' && policy.enabled && (

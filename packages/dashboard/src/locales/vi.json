@@ -267,6 +267,14 @@
         "exclude": "Chỉ dùng như lựa chọn cuối cùng",
         "base": "Điểm cơ bản",
         "baseScore": "Điểm cơ bản (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Khi client chọn một mô hình",
+        "prefer": "Ưu tiên mô hình đó",
+        "only": "Chỉ dùng mô hình đó",
+        "preferHint": "Mô hình đó được cộng điểm; chính sách khác vẫn có thể chọn mô hình khác.",
+        "onlyHint": "Chỉ mô hình đó phản hồi và không chính sách nào khác chạy; tên không có trong router nhận 404.",
+        "requiredSetting": "Chỉ mô hình của client"
       }
     },
     "securityRules": {

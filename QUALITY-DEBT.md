@@ -249,6 +249,12 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Connection test — OmniRoute 3.8.52 accepted a wrong key on `/v1/chat/completions`, so Test cannot say «key rejected» on that version (upstream behaviour, stated in the guide). Status: open (upstream).
 - Compactor summary — `llm-summary` reports `costUsd: 0` in its stat for a summary model without a tracked price (the usage record of the call itself is null). Make the stat nullable. Status: open.
 - Catalog verification of OmniRoute aliases (ROUT-547 × ROUT-870) — the built-in `omniroute` entries carry a stamp (`call`, `type`, `price`, 16/11/2026) so the verified-only rule proposes them: `auto` answered on a live OmniRoute 3.8.52; the other eleven `auto/*` are the aliases OmniRoute lists and documents, not each called (whether one answers depends on the combos configured in the user's OmniRoute: Test on the model tells); `price` means «OmniRoute publishes none for a virtual alias». `verify:catalog` cannot check a model without a price (`price_unchecked`). Needs a verification rule for gateway aliases (call per alias on a reference instance) and the entry moved to the published catalog (ROUT-876/ROUT-884). Status: open.
+
+## Added by ROUT-904 (model-preference required, 25/11/2026)
+- Policy config values — only the `context` policy config is validated; a `model-preference` config with `required: "true"` (a string) is accepted and silently ignored. Where: `routing/router.ts`, API router and profile routes. Status: open.
+- Client-chosen model under cooldown — when the only model the client asked for is removed by the resilience filter, the answer is `429` «Usage limit exceeded for every model of this router», which names the wrong cause (same with `honorRequestedModel`). Where: `routing/router.ts` `scoreCandidates`. Status: open.
+- Routing policies editor — the policy settings blocks use inline styles and a `label` without `htmlFor` (each control carries its own `aria-label`). Where: `dashboard/src/components/RoutingPoliciesEditor.tsx`. Status: open.
+
 - Dashboard tests under load (ROUT-889) — `ModelFormPage.test.tsx` «read-only without model:write» failed once in the full suite (`findByRole('note')`), then passed alone twice (186/186). Seen again in ROUT-893 (load ~12, no dashboard change); a second run failed instead `App.test.tsx` «MFA banner for a role without settings:read» (passes alone, 71/71). Good looks like: stable under a loaded runner. Status: open.
 
 ## Added by ROUT-893 (decision calls record, 25/11/2026)
@@ -264,6 +270,9 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - i18n — `models.page.status.reason.removed|deprecated` and `models.page.state.*` are still English in many locales (seen while translating the status labels). Status: open.
 
 ## Found during ROUT-898 (26/11/2026)
+
+- `modelOptions(models, 'chat', ...)` keeps embedding models: the llm routing policy selector offers them (seen in ROUT-898 Test, not caused by it). Where: `packages/dashboard/src/utils/models.ts`, `RoutingPoliciesEditor.tsx`.
+- Router Routing tab, model list read failed: an embedding target is listed among the chat target models and the embedding section says it has none (target classification needs the list; no data loss on save). Where: `packages/dashboard/src/pages/router/RouterRoutingTab.tsx`.
 - Router Routing tab — the «Add target model» button, the target rows and the embedding rows are drawn with inline styles instead of `add-dashed` and shared row classes (twin: `ModelFallbackList`). Where: `pages/router/RouterRoutingTab.tsx`. Status: open.
 - Routing policies editor — the intents help sentence is hard-coded English («Each intent groups example utterances…»). Where: `components/RoutingPoliciesEditor.tsx`. Status: open.
 

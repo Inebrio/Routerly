@@ -267,6 +267,14 @@
         "exclude": "Csak végső esetben használja",
         "base": "Alappont",
         "baseScore": "Alappont (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Ha a kliens modellt választ",
+        "prefer": "Előnyben részesítés",
+        "only": "Csak azt használja",
+        "preferHint": "Az a modell bónuszt kap; más szabályzatok még választhatnak másikat.",
+        "onlyHint": "Csak az a modell válaszol, más szabályzat nem fut; a routerben nem szereplő név 404-et ad.",
+        "requiredSetting": "Csak a kliens modellje"
       }
     },
     "securityRules": {

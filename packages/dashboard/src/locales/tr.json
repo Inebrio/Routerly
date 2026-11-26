@@ -267,6 +267,14 @@
         "exclude": "Yalnızca son çare olarak kullan",
         "base": "Temel puan",
         "baseScore": "Temel puan (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "İstemci bir model seçtiğinde",
+        "prefer": "Onu tercih et",
+        "only": "Yalnızca onu kullan",
+        "preferHint": "O model bonus alır; diğer politikalar yine de başka bir model seçebilir.",
+        "onlyHint": "Yalnızca o model yanıt verir, başka politika çalışmaz; yönlendiricide olmayan ad 404 döner.",
+        "requiredSetting": "Yalnızca istemcinin modeli"
       }
     },
     "securityRules": {

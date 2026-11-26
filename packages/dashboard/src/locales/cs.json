@@ -267,6 +267,14 @@
         "exclude": "Použít jen jako poslední možnost",
         "base": "Základní skóre",
         "baseScore": "Základní skóre (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Když klient zvolí model",
+        "prefer": "Upřednostnit ho",
+        "only": "Použít jen ten",
+        "preferHint": "Tento model dostane bonus; ostatní zásady mohou přesto vybrat jiný.",
+        "onlyHint": "Obsluhuje jen tento model a žádné další zásady neběží; název, který v routeru není, dostane 404.",
+        "requiredSetting": "Jen model klienta"
       }
     },
     "securityRules": {

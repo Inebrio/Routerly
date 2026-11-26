@@ -267,6 +267,14 @@
         "exclude": "Use only as last resort",
         "base": "Base score",
         "baseScore": "Base score (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "When the client picks a model",
+        "prefer": "Prefer it",
+        "only": "Use only that one",
+        "preferHint": "That model gets a bonus; other policies can still pick a different one.",
+        "onlyHint": "Only that model is served and no other policy runs; a name that is not on the router gets a 404.",
+        "requiredSetting": "Only the client's model"
       }
     },
     "securityRules": {

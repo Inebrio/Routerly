@@ -267,6 +267,14 @@
         "exclude": "Gamitin lang bilang huling opsyon",
         "base": "Base score",
         "baseScore": "Base score (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Kapag pumili ng modelo ang client",
+        "prefer": "Unahin ito",
+        "only": "Iyon lang ang gamitin",
+        "preferHint": "May bonus ang modelong iyon; puwede pa ring pumili ng iba ang ibang patakaran.",
+        "onlyHint": "Ang modelong iyon lang ang sasagot at walang ibang patakarang tatakbo; 404 ang pangalang wala sa router.",
+        "requiredSetting": "Modelo lang ng client"
       }
     },
     "securityRules": {

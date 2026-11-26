@@ -100,3 +100,27 @@ describe('AI routing policy defaults never start with a non routable model (ROUT
     expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
   });
 });
+
+describe('model-preference required (ROUT-904)', () => {
+  const pref = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'model-preference', enabled: true, ...(config && { config }) });
+  const select = () => screen.getByRole('combobox', { name: 'When the client picks a model' }) as HTMLSelectElement;
+
+  it('prefers by default and keeps the bonus in Advanced settings', () => {
+    render(<Harness initial={[pref()]} />);
+    expect(select().value).toBe('prefer');
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Bonus (0–1)' }), { target: { value: '0.8' } });
+    expect(latest[0]!.config).toEqual({ bonus: 0.8 });
+  });
+
+  it('stores required, hides the bonus, and reads it back', () => {
+    render(<Harness initial={[pref({ bonus: 0.8 })]} />);
+    fireEvent.change(select(), { target: { value: 'only' } });
+    expect(latest[0]!.config).toEqual({ bonus: 0.8, required: true });
+    expect(screen.queryByRole('button', { name: 'Advanced settings' })).toBeNull();
+    expect(select().value).toBe('only');
+    fireEvent.change(select(), { target: { value: 'prefer' } });
+    expect(latest[0]!.config!.required).toBeUndefined();
+  });
+});

@@ -267,6 +267,14 @@
         "exclude": "Użyj tylko w ostateczności",
         "base": "Wynik bazowy",
         "baseScore": "Wynik bazowy (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Gdy klient wybierze model",
+        "prefer": "Preferuj go",
+        "only": "Używaj tylko jego",
+        "preferHint": "Ten model dostaje bonus; inne zasady nadal mogą wybrać inny.",
+        "onlyHint": "Odpowiada tylko ten model i żadne inne zasady nie działają; nazwa spoza routera daje 404.",
+        "requiredSetting": "Tylko model klienta"
       }
     },
     "securityRules": {

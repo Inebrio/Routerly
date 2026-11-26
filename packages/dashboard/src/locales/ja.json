@@ -267,6 +267,14 @@
         "exclude": "最後の手段としてのみ使う",
         "base": "基本スコア",
         "baseScore": "基本スコア（0–1）"
+      },
+      "modelPreference": {
+        "whenClientPicks": "クライアントがモデルを指定した場合",
+        "prefer": "優先する",
+        "only": "そのモデルのみ使う",
+        "preferHint": "そのモデルにボーナスが付きます。他のポリシーが別のモデルを選ぶこともあります。",
+        "onlyHint": "そのモデルだけが応答し、他のポリシーは実行されません。ルーターにない名前は 404 になります。",
+        "requiredSetting": "クライアント指定のモデルのみ"
       }
     },
     "securityRules": {
