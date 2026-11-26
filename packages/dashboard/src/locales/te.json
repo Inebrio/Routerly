@@ -570,6 +570,12 @@
       "primary": "ప్రధాన",
       "reserveLabel": "రిజర్వ్ {{n}}",
       "remove": "మోడల్ తీసివేయి"
+    },
+    "headerRows": {
+      "name": "హెడర్ పేరు",
+      "value": "హెడర్ విలువ",
+      "stored": "సేవ్ చేయబడింది – ఉంచడానికి ఖాళీగా వదలండి",
+      "add": "హెడర్ జోడించు"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 ప్రతిదీ అభ్యర్థన ఎక్స్‌పోర్ట్ చేస్తుంది, 0.1 పదిలో ఒకటి."
       },
       "optional": "(ఐచ్ఛికం)",
-      "headersHint": "(ఐచ్ఛికం, ఒక్కటి ఒక్కటి: కీ: విలువ)",
       "fields": {
         "prometheus": {
           "bearerToken": "బేరర్ టోకెన్",
@@ -1305,20 +1310,64 @@
         "loadFailed": "సమన్వయాలను లోడ్ చేయడం విఫలమైంది",
         "updateFailed": "సమన్వయం నవీకరించడం విఫలమైంది",
         "saveFailed": "సమన్వయం సేవ చేయడం విఫలమైంది",
-        "deleteFailed": "సమన్వయం తొలగించడం విఫలమైంది"
+        "deleteFailed": "సమన్వయం తొలగించడం విఫలమైంది",
+        "notFound": "ఈ ఇంటిగ్రేషన్ లేదు లేదా తొలగించబడింది."
       },
       "empty": "ఇంకా ఎటువంటి సమన్వయాలు ఆర్డర చేయబడలేదు.",
       "enabled": "ప్రారంభం చేయబడింది",
       "testing": "పరీక్ష చేస్తోంది…",
       "test": "పరీక్ష",
-      "removeConfirm": "తీసివేయండి?",
-      "remove": "తీసివేయండి",
-      "cancel": "రద్దు చేయండి",
-      "removeTooltip": "సమన్వయం తీసివేయండి",
       "saving": "సేవ చేస్తోంది…",
       "save": "సేవ చేయండి",
       "addButton": "సమన్వయం జోడించండి",
-      "noPermission": "ఇంటిగ్రేషన్లు చూడడానికి మీకు అనుమతులు లేవు."
+      "noPermission": "ఇంటిగ్రేషన్లు చూడడానికి మీకు అనుమతులు లేవు.",
+      "intro": "Routerly మెట్రిక్స్, అభ్యర్థన ట్రేస్‌లను మీ పర్యవేక్షణ సాధనాలకు పంపండి.",
+      "columns": {
+        "type": "రకం",
+        "destination": "గమ్యం",
+        "traces": "ట్రేస్‌లు",
+        "state": "స్థితి"
+      },
+      "notInUse": "వాడుకలో లేదు: /metrics మొదటి Prometheus ఇంటిగ్రేషన్‌ను వాడుతుంది.",
+      "tracesState": {
+        "on": "ఆన్ ({{percent}}%)",
+        "off": "ఆఫ్",
+        "unavailable": "అందుబాటులో లేదు"
+      },
+      "confirmDelete": "{{destination}} కు {{type}} ఇంటిగ్రేషన్‌ను తొలగించాలా? Routerly దానికి డేటా పంపడం ఆపుతుంది.",
+      "form": {
+        "pickTitle": "ఇంటిగ్రేషన్ జోడించండి",
+        "pickSubtitle": "డేటా ఎక్కడికి పంపాలో ఎంచుకోండి.",
+        "titleNew": "కొత్త {{type}} ఇంటిగ్రేషన్",
+        "alreadyConfigured": "ఇప్పటికే కాన్ఫిగర్ చేయబడింది.",
+        "openExisting": "దాన్ని తెరవండి",
+        "testSaved": "పరీక్షించడానికి మార్పులను సేవ్ చేయండి: పరీక్ష సేవ్ చేసిన కాన్ఫిగరేషన్‌ను వాడుతుంది.",
+        "willBeRemoved": "సేవ్ చేసినప్పుడు తొలగించబడుతుంది",
+        "undo": "రద్దు చేయి"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus మెట్రిక్స్ ఎండ్‌పాయింట్ ఆన్‌లో ఉంది.",
+        "disabled": "ఈ ఇంటిగ్రేషన్ ఆఫ్‌లో ఉంది.",
+        "reachable": "గమ్యం స్పందించింది.",
+        "accepted": "గమ్యం ఒక పరీక్ష రైట్‌ను అంగీకరించింది.",
+        "key_valid": "API కీ చెల్లుతుంది.",
+        "key_invalid": "API కీ చెల్లదు.",
+        "unauthorized": "టోకెన్ చెల్లదు.",
+        "forbidden": "ఈ bucket లో రాయడానికి టోకెన్‌కు అనుమతి లేదు.",
+        "not_found": "సంస్థ “{{org}}” లేదా bucket “{{bucket}}” కనబడలేదు.",
+        "http_error": "గమ్యం HTTP {{status}} తో స్పందించింది.",
+        "timeout": "సమయానికి స్పందన రాలేదు.",
+        "unreachable": "గమ్యాన్ని చేరుకోలేము.",
+        "unknown": "పరీక్ష గుర్తించని ఫలితంతో ముగిసింది."
+      },
+      "edit": "సవరించు",
+      "enable": "ఆన్ చేయి",
+      "disable": "ఆఫ్ చేయి",
+      "delete": "తొలగించు",
+      "state": {
+        "enabled": "ఆన్",
+        "disabled": "ఆఫ్"
+      }
     },
     "catalog": {
       "moveUp": "పైకి జరుపు",
@@ -4143,10 +4192,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

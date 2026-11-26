@@ -570,6 +570,12 @@
       "primary": "ensisijainen",
       "reserveLabel": "varalla {{n}}",
       "remove": "Poista malli"
+    },
+    "headerRows": {
+      "name": "Otsakkeen nimi",
+      "value": "Otsakkeen arvo",
+      "stored": "Tallennettu – jätä tyhjäksi säilyttääksesi",
+      "add": "Lisää otsake"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 vie joka pyynnön, 0.1 joka kymmenennen."
       },
       "optional": "(valinnainen)",
-      "headersHint": "(valinnainen, yksi per rivi: Avain: Arvo)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer-token",
@@ -1305,20 +1310,64 @@
         "loadFailed": "Integraatioiden lataaminen epäonnistui",
         "updateFailed": "Integraation päivitys epäonnistui",
         "saveFailed": "Integraation tallennus epäonnistui",
-        "deleteFailed": "Integraation poisto epäonnistui"
+        "deleteFailed": "Integraation poisto epäonnistui",
+        "notFound": "Tätä integraatiota ei ole tai se on poistettu."
       },
       "empty": "Integraatioita ei ole vielä määritetty.",
       "enabled": "Käytössä",
       "testing": "Testataan…",
       "test": "Testaa",
-      "removeConfirm": "Poistetaanko?",
-      "remove": "Poista",
-      "cancel": "Peruuta",
-      "removeTooltip": "Poista integraatio",
       "saving": "Tallennetaan…",
       "save": "Tallenna",
       "addButton": "Lisää integraatio",
-      "noPermission": "Sinulla ei ole oikeuksia tarkastella integraatioita."
+      "noPermission": "Sinulla ei ole oikeuksia tarkastella integraatioita.",
+      "intro": "Lähetä Routerlyn mittarit ja pyyntöjen jäljet valvontatyökaluihisi.",
+      "columns": {
+        "type": "Tyyppi",
+        "destination": "Kohde",
+        "traces": "Jäljet",
+        "state": "Tila"
+      },
+      "notInUse": "Ei käytössä: /metrics käyttää ensimmäistä Prometheus-integraatiota.",
+      "tracesState": {
+        "on": "Päällä ({{percent}} %)",
+        "off": "Pois",
+        "unavailable": "Ei saatavilla"
+      },
+      "confirmDelete": "Poistetaanko {{type}}-integraatio kohteeseen {{destination}}? Routerly lakkaa lähettämästä sille tietoja.",
+      "form": {
+        "pickTitle": "Lisää integraatio",
+        "pickSubtitle": "Valitse, minne tiedot lähetetään.",
+        "titleNew": "Uusi {{type}}-integraatio",
+        "alreadyConfigured": "Määritetty jo.",
+        "openExisting": "Avaa se",
+        "testSaved": "Tallenna muutokset testataksesi ne: testi käyttää tallennettua määritystä.",
+        "willBeRemoved": "Poistetaan tallennettaessa",
+        "undo": "Kumoa"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-mittareiden päätepiste on päällä.",
+        "disabled": "Tämä integraatio on poistettu käytöstä.",
+        "reachable": "Kohde vastasi.",
+        "accepted": "Kohde hyväksyi testikirjoituksen.",
+        "key_valid": "API-avain kelpaa.",
+        "key_invalid": "API-avain ei kelpaa.",
+        "unauthorized": "Tunnus ei kelpaa.",
+        "forbidden": "Tunnuksella ei ole kirjoitusoikeutta tähän säilöön.",
+        "not_found": "Organisaatiota ”{{org}}” tai säilöä ”{{bucket}}” ei löytynyt.",
+        "http_error": "Kohde vastasi: HTTP {{status}}.",
+        "timeout": "Vastausta ei saatu ajoissa.",
+        "unreachable": "Kohteeseen ei saada yhteyttä.",
+        "unknown": "Testi päättyi tuntemattomaan tulokseen."
+      },
+      "edit": "Muokkaa",
+      "enable": "Ota käyttöön",
+      "disable": "Poista käytöstä",
+      "delete": "Poista",
+      "state": {
+        "enabled": "Päällä",
+        "disabled": "Pois"
+      }
     },
     "catalog": {
       "moveUp": "Siirrä ylös",
@@ -4143,10 +4192,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

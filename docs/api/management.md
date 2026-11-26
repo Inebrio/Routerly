@@ -3333,7 +3333,7 @@ GET /api/integrations
 }
 ```
 
-Secret fields (authToken, apiKey, token, secret) are masked and shown as `null` when present.
+The response is an array. Stored secrets (`authToken`, `apiKey`, `token`, `secret`) and header values are returned as `********`.
 
 **Errors**: `403` insufficient permissions
 
@@ -3357,9 +3357,9 @@ GET /api/integrations/:id
 }
 ```
 
-Secret fields are masked and shown as `null` when present.
+Stored secrets are returned as `********`.
 
-**Errors**: `404` integration not found · `403` insufficient permissions
+**Errors**: `404 integration_not_found` · `403` insufficient permissions
 
 ### Create Integration
 
@@ -3456,7 +3456,7 @@ Webhook requests are signed with HMAC-SHA256 using the `secret` field; the signa
 }
 ```
 
-**Errors**: `400` invalid body · `403` insufficient permissions
+**Errors**: `400 validation_failed` with `fields[]` · `409 integration_exists` (a second Prometheus integration) · `403` insufficient permissions
 
 ### Update Integration
 
@@ -3476,7 +3476,11 @@ PATCH /api/integrations/:id
 ```
 
 - To enable/disable: set `"enabled": true` or `"enabled": false`
-- Secret fields (authToken, apiKey, token, secret) are only updated when explicitly provided and non-empty. Omitting a secret field leaves it unchanged.
+- A secret is replaced only by a non-empty value; omitted, empty or `********` keeps the stored one.
+- `null` removes an optional secret (Prometheus `authToken`, Webhook `secret`). A required one cannot be removed (`400 validation_failed`).
+- A body with only `enabled` and/or `traces` checks only those, so an integration saved with an invalid value can still be switched. Any other change validates the whole resulting integration.
+- `headers` replaces the whole set; a value of `********` keeps the stored value of that header.
+- `/metrics` follows the first Prometheus integration, and `metricsEnabled` / `prometheusAuthToken` in `/api/settings` are kept equal to it.
 - Per-type config fields (endpoint, protocol, url, etc.) can be updated individually
 
 **Response `200`**
@@ -3491,7 +3495,7 @@ PATCH /api/integrations/:id
 }
 ```
 
-**Errors**: `404` integration not found · `400` invalid body · `403` insufficient permissions
+**Errors**: `404 integration_not_found` · `400 validation_failed` with `fields[]` · `403` insufficient permissions
 
 ### Delete Integration
 
@@ -3503,7 +3507,7 @@ DELETE /api/integrations/:id
 
 **Response**: `204 No Content`
 
-**Errors**: `404` integration not found · `403` insufficient permissions
+**Errors**: `404 integration_not_found` · `403` insufficient permissions
 
 ### Test Integration
 
@@ -3513,19 +3517,16 @@ POST /api/integrations/:id/test
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `settings:write`)
 
-Tests connectivity to the external system. For Prometheus (pull-based), the test is a no-op (always succeeds). For push-based integrations, sends a real metrics push and returns the result.
+Tests the saved configuration. For Prometheus (pull-based) it only reports whether the endpoint is on. For the push types it sends a real request and waits at most 10 seconds.
 
-**Response `200`**
+**Response `200`** (success or failure of the destination)
 ```json
-{ "ok": true, "message": "Connection successful" }
+{ "ok": false, "code": "http_error", "status": 502, "message": "Webhook returned HTTP 502" }
 ```
 
-**Response `200` (on push failure)**
-```json
-{ "ok": false, "message": "HTTP 401: Unauthorized" }
-```
+`code` is one of `metrics_enabled`, `disabled`, `reachable`, `accepted`, `key_valid`, `key_invalid`, `unauthorized`, `forbidden`, `not_found`, `http_error`, `timeout`, `unreachable`. `status` is the HTTP status of the destination when it answered. `message` is the English text printed by the CLI.
 
-**Errors**: `404` integration not found · `403` insufficient permissions
+**Errors**: `404 integration_not_found` · `403` insufficient permissions
 
 ### Metrics Pushed
 

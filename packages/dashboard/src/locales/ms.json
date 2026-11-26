@@ -570,6 +570,12 @@
       "primary": "utama",
       "reserveLabel": "simpanan {{n}}",
       "remove": "Buang model"
+    },
+    "headerRows": {
+      "name": "Nama pengepala",
+      "value": "Nilai pengepala",
+      "stored": "Disimpan – biarkan kosong untuk kekalkan",
+      "add": "Tambah pengepala"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 mengekspor setiap permintaan, 0,1 satu dari sepuluh."
       },
       "optional": "(opsional)",
-      "headersHint": "(opsional, satu per baris: Kunci: Nilai)",
       "fields": {
         "prometheus": {
           "bearerToken": "Token Pembawa",
@@ -1305,20 +1310,64 @@
         "loadFailed": "Gagal memuat integrasi",
         "updateFailed": "Gagal memperbarui integrasi",
         "saveFailed": "Gagal menyimpan integrasi",
-        "deleteFailed": "Gagal menghapus integrasi"
+        "deleteFailed": "Gagal menghapus integrasi",
+        "notFound": "Integrasi ini tidak wujud atau telah dipadam."
       },
       "empty": "Tidak ada integrasi yang dikonfigurasi.",
       "enabled": "Diaktifkan",
       "testing": "Menguji…",
       "test": "Tes",
-      "removeConfirm": "Hapus?",
-      "remove": "Hapus",
-      "cancel": "Batal",
-      "removeTooltip": "Hapus integrasi",
       "saving": "Menyimpan…",
       "save": "Simpan",
       "addButton": "Tambah Integrasi",
-      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat integrasi."
+      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat integrasi.",
+      "intro": "Hantar metrik Routerly dan jejak permintaan ke alat pemantauan anda.",
+      "columns": {
+        "type": "Jenis",
+        "destination": "Destinasi",
+        "traces": "Jejak",
+        "state": "Keadaan"
+      },
+      "notInUse": "Tidak digunakan: /metrics menggunakan integrasi Prometheus pertama.",
+      "tracesState": {
+        "on": "Hidup ({{percent}}%)",
+        "off": "Mati",
+        "unavailable": "Tidak tersedia"
+      },
+      "confirmDelete": "Padam integrasi {{type}} ke {{destination}}? Routerly berhenti menghantar data ke situ.",
+      "form": {
+        "pickTitle": "Tambah integrasi",
+        "pickSubtitle": "Pilih ke mana data dihantar.",
+        "titleNew": "Integrasi {{type}} baharu",
+        "alreadyConfigured": "Sudah dikonfigurasi.",
+        "openExisting": "Buka",
+        "testSaved": "Simpan perubahan untuk mengujinya: ujian menggunakan konfigurasi yang disimpan.",
+        "willBeRemoved": "Akan dibuang apabila disimpan",
+        "undo": "Buat asal"
+      },
+      "testResult": {
+        "metrics_enabled": "Titik akhir metrik Prometheus dihidupkan.",
+        "disabled": "Integrasi ini dimatikan.",
+        "reachable": "Destinasi telah menjawab.",
+        "accepted": "Destinasi menerima tulisan ujian.",
+        "key_valid": "Kunci API sah.",
+        "key_invalid": "Kunci API tidak sah.",
+        "unauthorized": "Token tidak sah.",
+        "forbidden": "Token tiada kebenaran menulis pada bucket ini.",
+        "not_found": "Organisasi “{{org}}” atau bucket “{{bucket}}” tidak ditemui.",
+        "http_error": "Destinasi menjawab dengan HTTP {{status}}.",
+        "timeout": "Tiada jawapan tepat pada masanya.",
+        "unreachable": "Destinasi tidak dapat dicapai.",
+        "unknown": "Ujian tamat dengan hasil yang tidak dikenali."
+      },
+      "edit": "Sunting",
+      "enable": "Hidupkan",
+      "disable": "Matikan",
+      "delete": "Padam",
+      "state": {
+        "enabled": "Hidup",
+        "disabled": "Mati"
+      }
     },
     "catalog": {
       "moveUp": "Alih ke atas",
@@ -4143,10 +4192,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

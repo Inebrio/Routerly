@@ -570,6 +570,12 @@
       "primary": "முதன்மை",
       "reserveLabel": "இருப்பு {{n}}",
       "remove": "மாடலை அகற்று"
+    },
+    "headerRows": {
+      "name": "தலைப்புப் பெயர்",
+      "value": "தலைப்பு மதிப்பு",
+      "stored": "சேமிக்கப்பட்டது – வைத்திருக்க காலியாக விடவும்",
+      "add": "தலைப்பைச் சேர்"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 ஒவ்வொரு கோரி ஏற்றுமதி, 0.1 ஒன்று பத்து உள்ளன।"
       },
       "optional": "(விரும்பத்தகாய)",
-      "headersHint": "(விரும்பத்தகாய, ஒன்றுக்கு வரி: விசை: மதிப்பு)",
       "fields": {
         "prometheus": {
           "bearerToken": "தாங்குபவர் டோகன்",
@@ -1305,20 +1310,64 @@
         "loadFailed": "ஒருங்கிணைப்புகளை சுமை தவறிவிட்டது",
         "updateFailed": "ஒருங்கிணைப்பு புதிப்பிக்க தவறிவிட்டது",
         "saveFailed": "சேமிக்க தவறிவிட்டது",
-        "deleteFailed": "நீக்க தவறிவிட்டது"
+        "deleteFailed": "நீக்க தவறிவிட்டது",
+        "notFound": "இந்த ஒருங்கிணைப்பு இல்லை அல்லது நீக்கப்பட்டது."
       },
       "empty": "எந்த ஒருங்கிணைப்புகளை அமைப்பு வேண்டும் இல்லை.",
       "enabled": "இயக்கப்பட்ட",
       "testing": "சோதனை…",
       "test": "சோதனை",
-      "removeConfirm": "நீக்க?",
-      "remove": "அகற்று",
-      "cancel": "ரத்து செய்",
-      "removeTooltip": "ஒருங்கிணைப்பு அகற்றவும்",
       "saving": "சேமிக்கப்படுகிறது…",
       "save": "சேமிக்க",
       "addButton": "ஒருங்கிணைப்பு சேர்க்கவும்",
-      "noPermission": "ஒத்திசைவுகளைப் பார்க்க உங்களுக்கு அனுமதி இல்லை."
+      "noPermission": "ஒத்திசைவுகளைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.",
+      "intro": "Routerly அளவீடுகளையும் கோரிக்கைத் தடங்களையும் உங்கள் கண்காணிப்புக் கருவிகளுக்கு அனுப்புங்கள்.",
+      "columns": {
+        "type": "வகை",
+        "destination": "சேருமிடம்",
+        "traces": "தடங்கள்",
+        "state": "நிலை"
+      },
+      "notInUse": "பயன்பாட்டில் இல்லை: /metrics முதல் Prometheus ஒருங்கிணைப்பைப் பயன்படுத்துகிறது.",
+      "tracesState": {
+        "on": "இயக்கத்தில் ({{percent}}%)",
+        "off": "அணைக்கப்பட்டது",
+        "unavailable": "கிடைக்காது"
+      },
+      "confirmDelete": "{{destination}} க்கான {{type}} ஒருங்கிணைப்பை நீக்கவா? Routerly அதற்குத் தரவு அனுப்புவதை நிறுத்தும்.",
+      "form": {
+        "pickTitle": "ஒருங்கிணைப்பைச் சேர்",
+        "pickSubtitle": "தரவை எங்கே அனுப்புவது எனத் தேர்ந்தெடுங்கள்.",
+        "titleNew": "புதிய {{type}} ஒருங்கிணைப்பு",
+        "alreadyConfigured": "ஏற்கெனவே அமைக்கப்பட்டுள்ளது.",
+        "openExisting": "அதைத் திற",
+        "testSaved": "சோதிக்க மாற்றங்களைச் சேமிக்கவும்: சோதனை சேமித்த அமைப்பைப் பயன்படுத்துகிறது.",
+        "willBeRemoved": "சேமிக்கும்போது நீக்கப்படும்",
+        "undo": "செயல்தவிர்"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus அளவீட்டு முனை இயக்கத்தில் உள்ளது.",
+        "disabled": "இந்த ஒருங்கிணைப்பு அணைக்கப்பட்டுள்ளது.",
+        "reachable": "சேருமிடம் பதிலளித்தது.",
+        "accepted": "சேருமிடம் ஒரு சோதனை எழுதுதலை ஏற்றது.",
+        "key_valid": "API விசை செல்லுபடியாகும்.",
+        "key_invalid": "API விசை செல்லாது.",
+        "unauthorized": "டோக்கன் செல்லாது.",
+        "forbidden": "இந்த bucket இல் எழுத டோக்கனுக்கு அனுமதி இல்லை.",
+        "not_found": "நிறுவனம் “{{org}}” அல்லது bucket “{{bucket}}” கிடைக்கவில்லை.",
+        "http_error": "சேருமிடம் HTTP {{status}} எனப் பதிலளித்தது.",
+        "timeout": "உரிய நேரத்தில் பதில் இல்லை.",
+        "unreachable": "சேருமிடத்தை அணுக முடியவில்லை.",
+        "unknown": "சோதனை அறியப்படாத முடிவுடன் முடிந்தது."
+      },
+      "edit": "திருத்து",
+      "enable": "இயக்கு",
+      "disable": "அணை",
+      "delete": "நீக்கு",
+      "state": {
+        "enabled": "இயக்கத்தில்",
+        "disabled": "அணைந்துள்ளது"
+      }
     },
     "catalog": {
       "moveUp": "மேலே நகர்த்து",
@@ -4143,10 +4192,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",

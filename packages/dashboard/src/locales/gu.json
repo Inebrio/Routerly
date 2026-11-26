@@ -570,6 +570,12 @@
       "primary": "મુખ્ય",
       "reserveLabel": "અનામત {{n}}",
       "remove": "મોડેલ દૂર કરો"
+    },
+    "headerRows": {
+      "name": "હેડરનું નામ",
+      "value": "હેડરનું મૂલ્ય",
+      "stored": "સાચવેલું – રાખવા માટે ખાલી છોડો",
+      "add": "હેડર ઉમેરો"
     }
   },
   "profile": {
@@ -1258,7 +1264,6 @@
         "sampleRateHint": "1 દરેક વિનંતી નિર્યાત કરે છે, 0.1 દસમાં એક."
       },
       "optional": "(વૈકલ્પિક)",
-      "headersHint": "(વૈકલ્પિક, એક દીઠ લાઈન: કી: મૂલ્ય)",
       "fields": {
         "prometheus": {
           "bearerToken": "બેરર ટોકન",
@@ -1305,20 +1310,64 @@
         "loadFailed": "એકીકરણો લોડ નિષ્ફળ",
         "updateFailed": "એકીકરણ અપડેટ નિષ્ફળ",
         "saveFailed": "એકીકરણ સાચવવું નિષ્ફળ",
-        "deleteFailed": "એકીકરણ દૂર કરવું નિષ્ફળ"
+        "deleteFailed": "એકીકરણ દૂર કરવું નિષ્ફળ",
+        "notFound": "આ ઇન્ટિગ્રેશન અસ્તિત્વમાં નથી અથવા કાઢી નાખવામાં આવ્યું છે."
       },
       "empty": "હજુ કોઈ એકીકરણો ગઠીત નથી.",
       "enabled": "સક્ષમ",
       "testing": "પરીક્ષણ કર્યું...",
       "test": "પરીક્ષણ",
-      "removeConfirm": "દૂર કરો?",
-      "remove": "દૂર કરો",
-      "cancel": "રદ કરો",
-      "removeTooltip": "એકીકરણ દૂર કરો",
       "saving": "સાચવી રહ્યા છીએ…",
       "save": "સાચવો",
       "addButton": "એકીકરણ ઉમેરો",
-      "noPermission": "તમારે ઈન્ટિગ્રેશન્સ જોવા માટે પરવાનગી નથી."
+      "noPermission": "તમારે ઈન્ટિગ્રેશન્સ જોવા માટે પરવાનગી નથી.",
+      "intro": "Routerly ના મેટ્રિક્સ અને વિનંતી ટ્રેસ તમારા મોનિટરિંગ ટૂલ્સને મોકલો.",
+      "columns": {
+        "type": "પ્રકાર",
+        "destination": "ગંતવ્ય",
+        "traces": "ટ્રેસ",
+        "state": "સ્થિતિ"
+      },
+      "notInUse": "ઉપયોગમાં નથી: /metrics પ્રથમ Prometheus ઇન્ટિગ્રેશન વાપરે છે.",
+      "tracesState": {
+        "on": "ચાલુ ({{percent}}%)",
+        "off": "બંધ",
+        "unavailable": "ઉપલબ્ધ નથી"
+      },
+      "confirmDelete": "{{destination}} તરફનું {{type}} ઇન્ટિગ્રેશન કાઢી નાખવું? Routerly તેને ડેટા મોકલવાનું બંધ કરશે.",
+      "form": {
+        "pickTitle": "ઇન્ટિગ્રેશન ઉમેરો",
+        "pickSubtitle": "ડેટા ક્યાં મોકલવો તે પસંદ કરો.",
+        "titleNew": "નવું {{type}} ઇન્ટિગ્રેશન",
+        "alreadyConfigured": "પહેલેથી ગોઠવેલું છે.",
+        "openExisting": "તે ખોલો",
+        "testSaved": "ચકાસવા માટે ફેરફારો સાચવો: ચકાસણી સાચવેલી ગોઠવણી વાપરે છે.",
+        "willBeRemoved": "સાચવતી વખતે દૂર થશે",
+        "undo": "પૂર્વવત કરો"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus મેટ્રિક્સ એન્ડપોઇન્ટ ચાલુ છે.",
+        "disabled": "આ ઇન્ટિગ્રેશન બંધ છે.",
+        "reachable": "ગંતવ્યે જવાબ આપ્યો.",
+        "accepted": "ગંતવ્યે ચકાસણી લખાણ સ્વીકાર્યું.",
+        "key_valid": "API કી માન્ય છે.",
+        "key_invalid": "API કી માન્ય નથી.",
+        "unauthorized": "ટોકન માન્ય નથી.",
+        "forbidden": "ટોકનને આ bucket માં લખવાની પરવાનગી નથી.",
+        "not_found": "સંસ્થા “{{org}}” અથવા bucket “{{bucket}}” મળ્યું નથી.",
+        "http_error": "ગંતવ્યે HTTP {{status}} સાથે જવાબ આપ્યો.",
+        "timeout": "સમયસર કોઈ જવાબ મળ્યો નથી.",
+        "unreachable": "ગંતવ્ય સુધી પહોંચી શકાતું નથી.",
+        "unknown": "ચકાસણી અજાણ્યા પરિણામ સાથે પૂરી થઈ."
+      },
+      "edit": "સંપાદિત કરો",
+      "enable": "ચાલુ કરો",
+      "disable": "બંધ કરો",
+      "delete": "કાઢી નાખો",
+      "state": {
+        "enabled": "ચાલુ",
+        "disabled": "બંધ"
+      }
     },
     "catalog": {
       "moveUp": "ઉપર ખસેડો",
@@ -4143,10 +4192,6 @@
       "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
       "headers": "Headers sent to the server",
       "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
       "timeout": "Timeout (seconds)",
       "limits": "Calls limit",
       "enabled": "Server on",
