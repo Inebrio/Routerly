@@ -23,7 +23,7 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   cerebras: 'https://api.cerebras.ai/v1',
   deepinfra: 'https://api.deepinfra.com/v1/openai',
   zerogpu: 'https://api.zerogpu.ai/v1',
-  typesafe: 'https://api.typesafe.ai/v1',
+  typesafe: providersConf.typesafe.endpoint,
   omniroute: providersConf.omniroute.endpoint,
 };
 
@@ -50,10 +50,11 @@ export function resolveEffectiveModel(
     name: upstreamModelId,
     provider: connection.providerId as Provider,
     connectionId: connection.id,
+    connectionEnabled: connection.enabled !== false,
     endpoint: connectionEndpoint(connection),
     ...((connection.credentials as Partial<EffectiveModel>) || {}),
     upstreamModelId,
-    cost: instance.cost,
+    ...(instance.cost !== undefined ? { cost: instance.cost } : {}),
     contextWindow: instance.contextWindow,
   };
 

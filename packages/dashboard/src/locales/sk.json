@@ -31,7 +31,8 @@
       "connectApp": "Pripojiť aplikáciu",
       "help": "Pomoc",
       "signOut": "Odhlásiť sa",
-      "spendGroups": "Skupiny výdavkov"
+      "spendGroups": "Skupiny výdavkov",
+      "mcp": "MCP brána"
     },
     "banner": {
       "permissionWarning": "Niektoré konfiguračné súbory majú prístupné oprávnenia ({{files}}). Spustenie a požiadavky stále fungujú. Opravte to z Nastavenia → Bezpečnosť, alebo zo súborového systému hostiteľa, keď je to vhodné.",
@@ -130,14 +131,21 @@
         "period": "Perioda",
         "rolling": "Posúvavé"
       },
+      "errors": {
+        "value": "Zadajte číslo väčšie ako 0 alebo limit odstráňte.",
+        "amount": "Zadajte celé číslo väčšie ako 0."
+      },
       "fmt": {
         "requests": "{{value}} požiadaviek",
         "inputTokens": "{{value}} vstupných tokenov",
         "outputTokens": "{{value}} výstupných tokenov",
         "totalTokens": "{{value}} celkových tokenov",
-        "everyRolling": "{{metric}} každých {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} každých {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "použité: {{used}}",
+      "reached": "Limit dosiahnutý",
+      "resets": "resetuje sa {{date}}"
     },
     "savings": {
       "title": "Čo smerovanie ušetrilo",
@@ -218,7 +226,8 @@
         "fairness": "Politika spravodlivosti",
         "cheapest": "Politika najnižšej ceny",
         "model-preference": "Politika uprednostňovania modelu",
-        "quota-first": "Politika quota-first"
+        "quota-first": "Politika quota-first",
+        "decision": "Rozhodovacia politika"
       },
       "descriptions": {
         "context": "Boduje modely na základe dostupného kontextového okna. Prideľuje 0 modelom, ktorých kontextové okno je menšie ako odhadovaná dĺžka požiadavky, čím sa zabráni chybám skracovania.",
@@ -233,7 +242,8 @@
         "window-pacing": "Riadi spotrebu kvóty poskytovateľa podľa okien (relácia, deň, týždeň, mesiac): uprednostňuje modely s oknom pod očakávaným tempom, najmä blízko resetu, a vyhýba sa modelom, ktoré sú vpredu. Používa skutočnú kvótu poskytovateľa, ak je dostupná; bez údajov je skóre neutrálne.",
         "semantic-intent": "Klasifikuje požiadavku podľa sémantického zámeru pomocou vkladania, potom obmedzuje pool kandidátov na modely mapované na ten zámer. Istý zhody tvrdý filter pool; neisté zhody spájajú najlepšie 2 poolya; neznáme požiadavky prechádzajú všetci kandidáti.",
         "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám.",
-        "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť."
+        "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť.",
+        "decision": "Rozhodovací model hodnotí každého kandidáta vzhľadom na požiadavku. Ak si nie je istý alebo neodpovie, politika nezasahuje."
       },
       "selectModel": "Vybrať model",
       "context": {
@@ -286,7 +296,12 @@
         "minSamples": "Minimálny počet vzoriek",
         "pseudoCounts": "Pseudopočty",
         "yes": "áno",
-        "no": "nie"
+        "no": "nie",
+        "mode": "Režim",
+        "modeModels": "Modely",
+        "model": "Model",
+        "timeoutMs": "Čakať maximálne (ms)",
+        "minConfidence": "Minimálna istota"
       },
       "quotaFirst": {
         "onExhausted": "Keď je bezplatná kvóta vyčerpaná",
@@ -294,6 +309,14 @@
         "exclude": "Použiť len ako poslednú možnosť",
         "base": "Základné skóre",
         "baseScore": "Základné skóre (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "Keď klient zvolí model",
+        "prefer": "Uprednostniť ho",
+        "only": "Použiť len ten",
+        "preferHint": "Tento model dostane bonus; ostatné politiky môžu stále vybrať iný.",
+        "onlyHint": "Odpovedá len tento model a žiadne ďalšie politiky nebežia; názov, ktorý v routeri nie je, dostane 404.",
+        "requiredSetting": "Len model klienta"
       }
     },
     "securityRules": {
@@ -542,6 +565,7 @@
       "noChange": "Bez zmeny oproti predchádzajúcemu kroku",
       "changesFromPrevious": "Zmeny oproti predchádzajúcemu kroku",
       "decisionBy": "Zoradené podľa rozhodovacieho modelu {{model}}, istota {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Rozhodovací model",
       "decisionDefault": "Použitý predvolený algoritmus: {{reason}}",
       "decisionReason": {
         "unavailable": "rozhodovací model neodpovedal ({{message}})",
@@ -561,7 +585,21 @@
           "read_error": "kvótu nebolo možné prečítať",
           "no_usable_window": "žiadne okno na porovnanie"
         }
-      }
+      },
+      "decisionCode": {
+        "no_model": "nie je nastavený žiadny rozhodovací model",
+        "not_found": "model sa nenašiel",
+        "not_decision_model": "model nie je rozhodovací model",
+        "privacy_ineligible": "vylúčený požiadavkami na súkromie",
+        "timeout": "vypršal časový limit",
+        "unreachable": "služba je nedostupná",
+        "upstream_error": "poskytovateľ odpovedal chybou",
+        "unusable_answer": "odpoveď sa nedala použiť",
+        "few_candidates": "menej ako dvaja kandidáti, nie je čo rozhodovať",
+        "too_many_candidates": "viac ako {{max}} kandidátov",
+        "no_signal": "žiadna politika kandidátov nerozlišuje"
+      },
+      "providerError": "Odpoveď poskytovateľa"
     },
     "rankingAlgorithm": {
       "title": "Algoritmus hodnotenia",
@@ -612,6 +650,31 @@
       "primary": "hlavný",
       "reserveLabel": "záloha {{n}}",
       "remove": "Odstrániť model"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Nenájdený",
+        "wrong_kind": "Nevhodný typ"
+      },
+      "hint": {
+        "disabled": "Tento model je vypnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "new": "Tento model ešte nie je zapnutý a nedostáva žiadnu prevádzku. Zapnite ho v Modeloch alebo vyberte iný.",
+        "unavailable": "Poskytovateľ tento model teraz neponúka, takže nedostáva prevádzku. Vyberte iný.",
+        "connection_disabled": "Jeho pripojenie je vypnuté, takže nedostáva prevádzku. Zapnite ho v Pripojeniach alebo vyberte iný.",
+        "orphan": "Jeho pripojenie už neexistuje, takže nedostáva prevádzku. Vyberte iný.",
+        "missing": "Tento model už neexistuje. Vyberte iný.",
+        "wrong_kind": "Tento typ modelu sa na túto funkciu nehodí. Vyberte iný."
+      },
+      "openModels": "Otvoriť Modely",
+      "openConnections": "Otvoriť Pripojenia",
+      "none": "Nedá sa vybrať žiadny model: zapnite niektorý v Modeloch.",
+      "loadError": "Modely sa nepodarilo načítať. Obnovte stránku."
+    },
+    "headerRows": {
+      "name": "Názov hlavičky",
+      "value": "Hodnota hlavičky",
+      "stored": "Uložené – nechajte prázdne na zachovanie",
+      "add": "Pridať hlavičku"
     }
   },
   "profile": {
@@ -1070,9 +1133,9 @@
         "experimentsManage": "Experimenty – Spravovať",
         "traceCapture": "Obsah trás – Povoliť a vymazať",
         "traceRead": "Obsah trás – Zobraziť",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP servery – Čítanie",
+        "mcpgwManage": "MCP servery – Správa",
+        "mcpgwUse": "MCP gateway – Používanie nástrojov",
         "spendGroupsRead": "Skupiny výdavkov – čítanie",
         "spendGroupsManage": "Skupiny výdavkov – správa"
       },
@@ -1300,7 +1363,6 @@
         "sampleRateHint": "1 vývoz každú požiadavku, 0,1 jeden z desať."
       },
       "optional": "(voliteľne)",
-      "headersHint": "(voliteľne, jeden na riadok: Kľúč: Hodnota)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1347,20 +1409,64 @@
         "loadFailed": "Nepodarilo sa načítať integrácie",
         "updateFailed": "Nepodarilo sa aktualizovať integráciu",
         "saveFailed": "Nepodarilo sa uložiť integráciu",
-        "deleteFailed": "Nepodarilo sa odstrániť integráciu"
+        "deleteFailed": "Nepodarilo sa odstrániť integráciu",
+        "notFound": "Táto integrácia neexistuje alebo bola odstránená."
       },
       "empty": "Ešte nie sú nakonfigurované žiadne integrácie.",
       "enabled": "Povolené",
       "testing": "Testovanie…",
       "test": "Test",
-      "removeConfirm": "Odstrániť?",
-      "remove": "Odstrániť",
-      "cancel": "Zrušiť",
-      "removeTooltip": "Odstrániť integráciu",
       "saving": "Ukladá sa…",
       "save": "Uložiť",
       "addButton": "Pridať integráciu",
-      "noPermission": "Nemáte oprávnenie zobraziť integrácie."
+      "noPermission": "Nemáte oprávnenie zobraziť integrácie.",
+      "intro": "Posielajte metriky Routerly a trasovania požiadaviek do svojich monitorovacích nástrojov.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Cieľ",
+        "traces": "Trasovania",
+        "state": "Stav"
+      },
+      "notInUse": "Nepoužíva sa: /metrics používa prvú integráciu Prometheus.",
+      "tracesState": {
+        "on": "Zapnuté ({{percent}} %)",
+        "off": "Vypnuté",
+        "unavailable": "Nie sú k dispozícii"
+      },
+      "confirmDelete": "Odstrániť integráciu {{type}} do {{destination}}? Routerly do nej prestane posielať údaje.",
+      "form": {
+        "pickTitle": "Pridať integráciu",
+        "pickSubtitle": "Vyberte, kam posielať údaje.",
+        "titleNew": "Nová integrácia {{type}}",
+        "alreadyConfigured": "Už nastavené.",
+        "openExisting": "Otvoriť",
+        "testSaved": "Uložte zmeny, aby ste ich mohli otestovať: test používa uloženú konfiguráciu.",
+        "willBeRemoved": "Po uložení sa odstráni",
+        "undo": "Vrátiť späť"
+      },
+      "testResult": {
+        "metrics_enabled": "Koncový bod metrík Prometheus je zapnutý.",
+        "disabled": "Táto integrácia je vypnutá.",
+        "reachable": "Cieľ odpovedal.",
+        "accepted": "Cieľ prijal testovací zápis.",
+        "key_valid": "Kľúč API je platný.",
+        "key_invalid": "Kľúč API nie je platný.",
+        "unauthorized": "Token nie je platný.",
+        "forbidden": "Token nemá oprávnenie na zápis do tohto bucketu.",
+        "not_found": "Organizácia „{{org}}“ alebo bucket „{{bucket}}“ sa nenašli.",
+        "http_error": "Cieľ odpovedal HTTP {{status}}.",
+        "timeout": "Odpoveď neprišla včas.",
+        "unreachable": "Cieľ nie je dostupný.",
+        "unknown": "Test sa skončil nerozpoznaným výsledkom."
+      },
+      "edit": "Upraviť",
+      "enable": "Zapnúť",
+      "disable": "Vypnúť",
+      "delete": "Odstrániť",
+      "state": {
+        "enabled": "Zapnuté",
+        "disabled": "Vypnuté"
+      }
     },
     "catalog": {
       "moveUp": "Posunúť nahor",
@@ -1470,8 +1576,7 @@
       "users": "Používatelia",
       "roles": "Role",
       "audit": "Auditný záznam",
-      "about": "Informácie",
-      "mcpServers": "MCP servers"
+      "about": "Informácie"
     },
     "sso": {
       "title": "Jednotné prihlasovanie (OIDC)",
@@ -1706,9 +1811,6 @@
         "moderationFallback": "Náhrada pri moderovaní",
         "moderationFallbackHint": "Keď poskytovateľ odmietne požiadavku z dôvodu zásad obsahu (chybou alebo značkou odmietnutia v odpovedi), skúsi sa iný model tohto routera u iného poskytovateľa (najviac dva). Vypnuté: klient dostane pôvodné odmietnutie. Odmietnutý prompt sa odošle náhradnému modelu.",
         "moderationFallbackToggle": "Pri odmietnutí moderovaním prepnúť model",
-        "honorRequestedModel": "Model vybraný klientom",
-        "honorRequestedModelHint": "Niektoré klientské aplikácie umožňujú používateľovi vybrať model, napríklad volič v Claude Desktop Cowork. Zapnuté: požiadavka ide presne na model, ktorý používateľ zvolil, ak je tento model jedným z modelov tohto Routeru; inak klient dostane chybu \"model nie je dostupný\". Vypnuté: model vyberá smerovanie a voľba klienta sa započítava len v prípade, že profil smerovania používa 'Politika uprednostňovania modelu'. routerly/ada vždy necháva výber modelu na smerovaní.",
-        "honorRequestedModelToggle": "Vždy použiť model vybraný klientom",
         "keepModelInToolLoop": "Rovnaký model počas používania nástroja",
         "keepModelInToolLoopHint": "Keď model používa nástroj (napríklad webové vyhľadávanie), klient ho spustí a pošle výsledok späť ako novú požiadavku, takže odpoveď môže vyžadovať niekoľko kôl. Zapnuté: každé kolo ide modelu zvolenému v prvom kole bez opätovného smerovania, takže model sa počas odpovede nezmení a proces je rýchlejší. Ak už tento model nie je dostupný, smerovanie vyberie model znova. Vypnuté: každé kolo sa opäť smeruje a odpoveď môže poskytnúť iný model.",
         "keepModelInToolLoopToggle": "Použiť rovnaký model pre každé kolo",
@@ -1773,9 +1875,7 @@
         "empty": "Žiadne cieľové modely nie sú nakonfigurované.",
         "addTarget": "Pridať cieľový model",
         "passthroughLabel": "Priechod (nespracované predanie)",
-        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Položku priechodu nemožno odstrániť"
       },
       "exceptions": {
         "title": "Výnimky",
@@ -2496,8 +2596,7 @@
         "upstreamModelDesc": "Identifikátor modelu odoslaný do koncového bodu API proti prúdu.",
         "modelPreset": "Predvolba modelu",
         "customModelOption": "— názov vlastného modelu —",
-        "customModelPlaceholder": "napr. my-fine-tuned-model",
-        "upstreamPriceNote": "Modely bez zverejnenej ceny (napríklad aliasy) možno registrovať s cenou 0: ich náklady sa potom nesledovali."
+        "customModelPlaceholder": "napr. my-fine-tuned-model"
       },
       "connection": {
         "title": "Podrobnosti pripojenia",
@@ -2577,7 +2676,10 @@
         "timeout": "Časový limit",
         "timeoutHint": "(ms, voliteľné — predvolené 60000)",
         "notSet": "Nastavené nie je",
-        "decisionHint": "Cena tohto poskytovateľa nie je zverejnená, takže polia sú voliteľné. Ak sú prázdne, žiadne náklady nie sú pripisované jeho volaniam (uložené ako 0, nie skutočná cena)."
+        "decisionHint": "Ponechané prázdne znamenajú, že sa cena nesleduje: volania nemajú cenu.",
+        "untracked": "Cena sa nesleduje",
+        "untrackedHint": "Pre virtuálne modely bez zverejnenej ceny (napríklad aliasy OmniRoute). Nie je to to isté ako zadarmo (0).",
+        "untrackedLimits": "Volania tohto modelu nemajú cenu a nezapočítavajú sa do nákladových limitov. Limity tokenov a požiadaviek platia naďalej."
       },
       "tiers": {
         "title": "Pokročilé — Cenové stupne",
@@ -2727,19 +2829,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Povolené",
+        "disabled": "Zakázané",
+        "new": "Nový",
+        "unavailable": "Nedostupný",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "u poskytovateľa nedostupné"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "Osirelý",
+        "orphanHint": "Pripojenie tohto modelu už neexistuje. Nemôže smerovať: odstráňte ho.",
         "usedBy": "Používa: {{routers}}",
-        "byTest": "zistené testom"
+        "byTest": "zistené testom",
+        "connection_disabled": "Pripojenie zakázané",
+        "connectionDisabledHint": "Pripojenie tohto modelu je zakázané: nedostáva žiadnu prevádzku. Povoľte pripojenie."
       },
       "state": {
         "enable": "Enable",
@@ -2832,7 +2936,9 @@
           "profile": "Profil",
           "experiment": "Experiment"
         }
-      }
+      },
+      "untracked": "Nesleduje sa",
+      "untrackedHint": "Cena sa nesleduje: volania nemajú cenu a nezapočítavajú sa do nákladových limitov. Nejde o model zadarmo (0)."
     }
   },
   "experiments": {
@@ -3157,7 +3263,8 @@
         "guardrail": "Chránidlo",
         "judge": "Rozhodca",
         "compaction": "Kompakcia",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "doplnenie",
@@ -3305,7 +3412,10 @@
       "uncorrelatedHint": "Táto udalosť nemá ID záznamu, takže sa zobrazuje samostatne a nikdy sa nespojí s inou požiadavkou.",
       "unknownCost": "Náklad neznámy",
       "noRouter": "Žiadny router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Brána",
+      "anonymous": "Anonymný",
+      "byUser": "Osobný token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3578,9 +3688,9 @@
       "experimentsManage": "Experimenty – Spravovať",
       "traceCapture": "Zachytávanie záznamu – Povoliť a zmazať",
       "traceRead": "Záznam – Zobraziť",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP servery – Čítanie",
+      "mcpgwManage": "MCP servery – Správa",
+      "mcpgwUse": "MCP gateway – Používanie nástrojov",
       "spendGroupsRead": "Skupiny výdavkov – čítanie",
       "spendGroupsManage": "Skupiny výdavkov – správa"
     },
@@ -3894,7 +4004,6 @@
     "intro": {
       "what": "Určuje, AKO sa zvolený model volá: úsilie, maximálny počet výstupných tokenov a verbóznosť, podľa požiadavky."
     },
-    "tierRange": {},
     "preview": {
       "title": "Náhľad",
       "tokens": "Vstupné tokeny príkladovej požiadavky",
@@ -3944,7 +4053,6 @@
     "outputThresholdUnused": "Nepoužíva sa",
     "outputThresholdsHint": "Voliteľné. Počítajú výstupné tokeny, o ktoré klient žiada (maximálny počet výstupných tokenov): vyššia úroveň medzi vstupom a výstupom vyhrá. Nechajte prázdne, ak chcete počítať iba vstupné tokeny.",
     "valuesCombined": "hodnoty skombinované z politík",
-    "hint": "Nechajte router nastaviť úsilie, max. výstupné tokeny a podrobnosť pre každú žiadosť podľa odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie na zdroj sa nemení.",
     "apply": {
       "title": "Čo použiť",
       "intro": "Vyberte, čo Router nastaví pri každom volaní; zvyšok zostane nezmenený.",
@@ -3966,7 +4074,8 @@
       "thresholds": "Prahy tokenov",
       "output": "Limit výstupných tokenov",
       "client": "Hodnoty už odoslané klientom"
-    }
+    },
+    "hint": "Nechajte router nastaviť úsilie, max. výstupné tokeny a podrobnosť pre každú žiadosť podľa odhadovanej zložitosti. Predvolene vypnuté: keď je vypnuté, volanie na zdroj sa nemení."
   },
   "privacy": {
     "title": "Súkromie",
@@ -4065,7 +4174,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Ochranná brzda",
         "semantic-intent": "Sémantický zámer",
-        "call-config": "Konfigurácia volaní"
+        "call-config": "Konfigurácia volaní",
+        "decision-policy": "Rozhodovacia politika",
+        "ranking-decision": "Zoradenie rozhodovacím modelom"
       },
       "passthrough": "Passthrough presmerovanie nikdy nie je oprávnené, kým sú aktívne požiadavky na súkromie: používa vlastné poverenia klienta, takže Routerly nevie jeho plán, región ani uchovávanie. Iba modely tohto routera sú oprávnené.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4129,33 +4240,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Pridať MCP server",
+    "empty": "Zatiaľ žiadne MCP servery. Pridajte jeden, aby klienti mohli používať jeho nástroje cez Routerly.",
+    "readOnly": "Môžete to len zobraziť, nie meniť: vyžaduje povolenie mcpgw:manage.",
+    "noPermission": "Nemáte povolenie na zobrazenie MCP serverov.",
     "edit": "Edit",
     "view": "Zobraziť",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Zapnúť",
+    "disable": "Vypnúť",
+    "confirmDelete": "Odstrániť MCP server \"{{name}}\"? Klienti okamžite stratia jeho nástroje.",
+    "toolsOn": "{{on}} z {{total}} zapnutých",
+    "notDiscovered": "Nástroje ešte neboli zistené",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "Adresa"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokálny"
     },
     "scope": {
       "off": "Off",
@@ -4163,37 +4273,181 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Nepodarilo sa načítať MCP servery.",
+      "saveFailed": "Nepodarilo sa uložiť MCP server.",
+      "deleteFailed": "Nepodarilo sa odstrániť MCP server.",
+      "discoverFailed": "Server nie je dostupný.",
+      "mcp_stdio_unsupported_platform": "Lokálne servery nie sú v systéme Windows k dispozícii.",
+      "envName": "Neplatný názov: písmená, číslice a _, nesmie začínať číslicou.",
+      "headerName": "Neplatný názov: iba písmená, číslice a pomlčky."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Pridať MCP server",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Malé písmená, číslice a pomlčky. Po vytvorení už nemenné; prefixuje názvy nástrojov.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Hlavičky posielané na server",
+      "headersHint": "Pre jeho autentifikáciu. Hodnoty sú uložené šifrovane a viac sa už nezobrazia; ponechajte prázdne pre zachovanie.",
+      "timeout": "Časový limit (sekundy)",
+      "limits": "Limit hovorov",
+      "enabled": "Server zapnutý",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Späť na servery MCP"
+      "toolsHint": "Nástroje sú vypnuté, kým ich nezapnete. Write označuje nástroj, ktorý mení dáta inde: jeho použitie je auditované.",
+      "discover": "Zistiť nástroje",
+      "discovering": "Dotaz na server…",
+      "noTools": "Server neponúka žiadne nástroje.",
+      "toolAccess": "Prístup k {{name}}",
+      "missingUpstream": "už nie je ponúkané serverom",
+      "back": "Späť na servery MCP",
+      "urlHint": "Povolená je každá adresa: LAN, localhost a link-local. URL nastavuje iba správca servera, nikdy nie klient.",
+      "noHeaders": "Žiadne hlavičky.",
+      "timeoutHint": "Volanie, ktoré trvá dlhšie, sa preruší a zaznamená ako chyba.",
+      "maxResponse": "Limit odpovede (KB)",
+      "maxResponseHint": "Dlhšia odpoveď zo servera bude odmietnutá.",
+      "test": "Otestovať pripojenie",
+      "testing": "Testovanie...",
+      "testOk": "Pripojenie funguje. Ponúkané nástroje: {{count}}.",
+      "command": "Príkaz",
+      "commandChanged": "Príkaz sa zmenil: uložte a potom znova spustite „Zistiť nástroje“.",
+      "envHint": "Hodnoty sa ukladajú šifrované a už sa nezobrazia; ak chcete hodnotu zachovať, nechajte ju prázdnu.",
+      "envName": "Názov premennej",
+      "envValue": "Hodnota premennej",
+      "noEnv": "Žiadne premenné prostredia.",
+      "commandHint": "Program, ktorý sa spustí na počítači s Routerly, napríklad npx, node alebo uvx.",
+      "args": "Argumenty",
+      "argsHint": "Jedno pole na argument, uložené presne tak, ako je napísané (vrátane medzier a zalomení riadkov). Tajné údaje patria do premenných prostredia: argumenty zostávajú viditeľné.",
+      "addEnv": "Pridať premennú",
+      "addArg": "Pridať argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Žiadne argumenty."
+    },
+    "fromCatalog": "Z katalógu: {{name}}",
+    "sections": {
+      "general": "Všeobecné",
+      "headers": "Hlavičky",
+      "tools": "Nástroje",
+      "env": "Premenné prostredia"
+    },
+    "catalog": {
+      "title": "Katalóg",
+      "subtitle": "Začnite s existujúcim MCP serverom alebo zadajte vlastný.",
+      "desc": "Vyberte server: názov, adresa, hlavičky a navrhované nástroje sa vyplnia. Rovnaký záznam môžete pridať viackrát, napríklad s rôznymi kľúčmi.",
+      "verified": "Overené {{date}}",
+      "custom": "Iný server",
+      "customHint": "Zadajte adresu manuálne.",
+      "propose": "Zoznam obsahuje len záznamy, ktoré boli dosiahnuté a otestované. Ak chcete navrhnúť ďalší, otvorte issue v projekte.",
+      "applySuggested": "Zapnúť navrhované nástroje",
+      "stdio": "Lokálny príkaz (stdio)",
+      "stdioHint": "Program, ktorý Routerly spúšťa na vlastnom počítači."
+    },
+    "intro": "MCP servery, ku ktorým Routerly pristupuje v mene vašich klientov. Prepnite ich nástroje jednotlivo na čítanie alebo zápis; klienti k nim pristupujú cez bránu.",
+    "security": {
+      "stdioRisk": "Tento server je program bežiaci na počítači s Routerly pod rovnakým používateľom ako služba: môže čítať a meniť všetko, čo tento používateľ."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP brána",
+    "subtitle": "Koncové body ponúkané MCP klientom a MCP servery, ku ktorým sa Routerly pripája. Roly rozhodujú, kto môže konfigurovať túto oblasť; režim prístupu každej brány určuje, kto ju môže volať.",
+    "tabs": {
+      "gateways": "Brány",
+      "servers": "Pripojené servery"
+    },
+    "columns": {
+      "name": "Brána",
+      "endpoint": "Koncový bod",
+      "access": "Prístup",
+      "state": "Stav",
+      "exposes": "Ponúka",
+      "secrets": "Tajné kľúče"
+    },
+    "access": {
+      "secrets": "S tajnými kľúčmi",
+      "open": "Otvreté",
+      "desc": "Kto môže volať túto bránu. Tajné kľúče sú poverenia pre MCP klientov, oddelené od osobných tokenov používateľov.",
+      "secretsHint": "Klienti musia poslať jeden z tajných kľúčov brány. Osobný token s povolením mcpgw:use tiež funguje.",
+      "openWarning": "Otvretý prístup: ktokoľvek, kto má prístup k tomuto koncovému bodu, môže volať zverejnené nástroje bez poverení. Volania sa zaznamenávajú ako anonymné. Servery vo vašej LAN alebo na localhost sa takto stanú dosiahnuteľné.",
+      "confirmOpen": "Spraviť túto bránu otvorenou? Ktokoľvek, kto dosiahne koncový bod, bude môcť volať zverejnené nástroje bez poverení a volania budú zaznamenané ako anonymné.",
+      "confirmOpenButton": "Spraviť otvorenou"
+    },
+    "gateways": {
+      "intro": "Brána je pomenovaný koncový bod, ktorý ponúka MCP klientom niektoré nástroje vašich pripojených serverov.",
+      "add": "Pridať bránu",
+      "empty": "Zatiaľ žiadne brány. Najprv pridajte pripojený server a potom vytvorte bránu, aby ste jeho nástroje ponúkli MCP klientom.",
+      "exposesCount": "Nástroje: {{tools}} · Servery: {{servers}}",
+      "noSecretsNeeded": "nie je potrebné",
+      "confirmDelete": "Odstrániť bránu \"{{name}}\"? Jej tajné kľúče prestanú okamžite fungovať."
+    },
+    "sections": {
+      "general": "Všeobecné",
+      "access": "Prístup",
+      "exposure": "Sprístupnené nástroje",
+      "secrets": "Tajné kľúče",
+      "connect": "Pripojiť klienta"
+    },
+    "form": {
+      "back": "Späť na MCP bránu",
+      "titleNew": "Pridať bránu",
+      "titleEdit": "Brána: {{name}}",
+      "subtitle": "Koncový bod, ku ktorému sa klienti pripájajú, a nástroje, ktoré ponúka.",
+      "idHint": "Malé písmená, číslice a pomlčky. Po vytvorení sa nedá zmeniť; je súčasťou adresy koncového bodu.",
+      "enabled": "Brána zapnutá",
+      "exposureDesc": "Vyberte nástroje, ktoré táto brána ponúka. Dajú sa vybrať len nástroje zapnuté na ich serveri; nástroj, ktorý server neskôr vypne, zmizne z brány.",
+      "noServers": "Ešte žiadne pripojené servery.",
+      "toolOff": "vypnuté na serveri"
+    },
+    "secrets": {
+      "add": "Pridať tajný kľúč",
+      "desc": "Každý klient dostane vlastný tajný kľúč. Zobrazí sa raz, ukladá sa iba ako hash a dá sa individuálne zrušiť: nasledujúci požiadavok s ním bude odmietnutý.",
+      "openNote": "Táto brána je otvorená: tajné kľúče nie sú potrebné. Existujúce tajné kľúče však stále identifikujú volajúcich v denníku volaní.",
+      "empty": "Žiadne tajné kľúče. Bez tajného kľúča klienti nemôžu volať túto bránu.",
+      "name": "Názov",
+      "value": "Hodnota",
+      "created": "Vytvorené",
+      "expires": "Vyprší",
+      "lastUsed": "Naposledy použité",
+      "never": "nikdy",
+      "neverUsed": "nikdy nepoužitý",
+      "expired": "Vypršané",
+      "expiresIn": "{{days}} dní zostáva",
+      "scoped": "Obmedzené ({{count}})",
+      "wholeGateway": "Celá brána",
+      "revoke": "Zrušiť",
+      "confirmRevoke": "Zrušiť tajný kľúč \"{{name}}\"? Klienti, ktorí ho používajú, budú od nasledujúcej požiadavky odmietnutí.",
+      "back": "Späť na bránu",
+      "newTitle": "Pridať tajný kľúč",
+      "newSubtitle": "Poverenie pre MCP klienta brány \"{{name}}\".",
+      "namePlaceholder": "napr. Claude Desktop Anny",
+      "nameHint": "Pomenovanie klienta v denníku volaní. Nemusí byť jedinečné.",
+      "expiryHint": "Nechajte prázdne pre tajný kľúč, ktorý nikdy nevyprší.",
+      "narrow": "Obmedziť tento tajný kľúč na niektoré nástroje",
+      "noTools": "Brána ešte neponúka žiadne nástroje.",
+      "limitsHint": "Počíta sa iba pre tento tajný kľúč.",
+      "create": "Vytvoriť tajný kľúč",
+      "shownOnce": "Skopírujte tajný kľúč teraz. Nebude zobrazený znova: uložený je len jeho hash, takže v prípade straty ho treba nahradiť.",
+      "done": "Hotovo",
+      "scopeColumn": "Rozsah",
+      "limitsColumn": "Limity (použité)",
+      "noLimits": "Bez limitu",
+      "edit": "Upraviť",
+      "editTitle": "Tajný údaj: {{name}}",
+      "editSubtitle": "Poverenie {{snippet}}… brány \"{{name}}\". Jeho hodnotu nie je možné zobraziť ani zmeniť.",
+      "notFound": "Tajný údaj sa nenašiel."
+    },
+    "connect": {
+      "desc": "Smerujte klienta MCP na endpoint a pošlite tajný kľúč v hlavičke Authorization. Skúste to najprv s ukážkovým serverom (pozrite návod).",
+      "endpoint": "Koncový bod",
+      "config": "Konfigurácia klienta",
+      "configHint": "Pre klientov, ktorí prijímajú vzdialený server s hlavičkami (Cursor, Claude Desktop cez mcp-remote a ďalšie).",
+      "curl": "Rýchly test s curl",
+      "placeholder": "<váš secret>"
+    },
+    "errors": {
+      "loadFailed": "Nepodarilo sa načítať MCP brány.",
+      "saveFailed": "Nepodarilo sa uložiť MCP bránu.",
+      "deleteFailed": "Nepodarilo sa odstrániť MCP bránu.",
+      "revokeFailed": "Nepodarilo sa odvolať tajný kľúč."
     }
   },
   "spendGroups": {
@@ -4212,8 +4466,6 @@
       },
       "noRouters": "Žiadne routery",
       "noLimits": "Bez limitov: táto skupina nič neblokuje",
-      "used": "použité: {{used}}",
-      "reached": "Limit dosiahnutý",
       "edit": "Upraviť",
       "delete": "Odstrániť",
       "deleteConfirm": "Zmazať skupinu výdavkov \"{{name}}\"? Jej routery už nebudú ňou obmedzené.",
@@ -4261,5 +4513,8 @@
     "noneVerified": "Tento katalóg neobsahuje žiadne overené modely: žiadny model sa neponúka. Modely možno aj tak pridať zo zoznamu, ktorý ponúka samotný poskytovateľ.",
     "propose": "Navrhnúť model",
     "syncNotVerified": "{{count}} modelov katalógu nie je overených a neboli navrhnuté."
+  },
+  "apiErrors": {
+    "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné."
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ProviderLogo } from '../components/ProviderLogo';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff, X } from 'lucide-react';
@@ -296,7 +297,8 @@ export function ConnectionFormPage() {
                             // would point the account at the wrong API (T204).
                             setValues(v => ({ ...v, endpoint: defaultEndpoint(p.id) }));
                           }}>
-                          {p.label}
+                          <ProviderLogo id={p.id} label={p.label} size={22} />
+                          <span>{p.label}</span>
                         </button>
                       ))}
                     </div>

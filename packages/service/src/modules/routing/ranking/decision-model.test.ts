@@ -56,7 +56,7 @@ describe('decision-model ranking', () => {
     const { input: inp, track } = input(decide)
     const out = await RANKING_MAP['decision-model'](inp)
     expect(out.models.map(m => m.model)).toEqual(['a', 'b', 'c']) // weighted mean of the policy
-    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'unavailable', message: 'ECONNREFUSED' })
+    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'unavailable', code: 'unreachable', message: 'ECONNREFUSED' })
     expect(out.decision?.attempts.map(a => a.model)).toEqual(['jev', 'jev2'])
     expect(track).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', callType: 'routing' }))
   })
@@ -103,9 +103,9 @@ describe('decision-model ranking', () => {
   it('fewer than two or more than ten candidates: no call, default ranks and the trace says why', async () => {
     const decide = vi.fn()
     const env = { request, router, deps: { models: async () => [decisionModel('jev')], decide: decide as never, track: vi.fn(async () => {}) as never } }
-    expect(await rankWithDecisionModel([{ id: 'a', signals: [] }], { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'skipped', message: /fewer than two/ })
+    expect(await rankWithDecisionModel([{ id: 'a', signals: [] }], { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'skipped', code: 'few_candidates', message: /fewer than two/ })
     const many = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}`, signals: [] }))
-    expect(await rankWithDecisionModel(many, { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'skipped', message: /at most 10/ })
+    expect(await rankWithDecisionModel(many, { model: 'jev' }, env)).toMatchObject({ ok: false, reason: 'skipped', code: 'too_many_candidates', max: 10, message: /at most 10/ })
     expect(decide).not.toHaveBeenCalled()
   })
 
@@ -118,13 +118,13 @@ describe('decision-model ranking', () => {
 
   it('answer missing a pair is unusable: default ranks', async () => {
     const out = await RANKING_MAP['decision-model'](input(vi.fn(async () => answers([4, 4]))).input)
-    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'unavailable' })
+    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'unavailable', code: 'unusable_answer' })
   })
 
   it('no decision model configured or not a decision model: default ranks', async () => {
-    expect((await RANKING_MAP['decision-model'](input(vi.fn(), null).input)).decision).toMatchObject({ defaultApplied: true })
+    expect((await RANKING_MAP['decision-model'](input(vi.fn(), null).input)).decision).toMatchObject({ defaultApplied: true, code: 'no_model' })
     const out = await rankWithDecisionModel([{ id: 'a', signals: [{ name: 'cheapest', value: 1 }] }, { id: 'b', signals: [{ name: 'cheapest', value: 0 }] }], { model: 'a' }, { request, router, deps: { models: async () => [chat('a')], decide: vi.fn() as never, track: vi.fn(async () => {}) as never } })
-    expect(out).toMatchObject({ ok: false, reason: 'unavailable', message: 'model a is not a decision model' })
+    expect(out).toMatchObject({ ok: false, reason: 'unavailable', code: 'not_decision_model', message: 'model a is not a decision model' })
   })
 
   it('state lists every candidate with every policy result', () => {
@@ -170,7 +170,7 @@ describe('decision-model ranking', () => {
     const { input: inp } = input(decide)
     inp.successfulResults = [{ type: 'health', weight: 1, routing: [{ model: 'a', point: 1 }, { model: 'b', point: 1 }, { model: 'c', point: 1 }] }]
     const out = await RANKING_MAP['decision-model'](inp)
-    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'skipped', message: /nothing to arbitrate/ })
+    expect(out.decision).toMatchObject({ defaultApplied: true, reason: 'skipped', code: 'no_signal', message: /nothing to arbitrate/ })
     expect(decide).not.toHaveBeenCalled()
   })
 

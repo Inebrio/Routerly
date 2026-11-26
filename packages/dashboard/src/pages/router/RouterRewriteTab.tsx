@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ShieldOff } from 'lucide-react';
 import { REWRITE_DEFAULTS, REWRITE_INTENSITIES, type RewriteConfig, type RewriteIntensity } from '@routerly/shared';
-import { updateRouter, getModels, type Model } from '../../api';
-import { modelsOfKind, toModelOptions } from '../../utils/models';
+import { updateRouter } from '../../api';
+import { useModelList } from '../../hooks/useModelList';
+import { modelOptions } from '../../utils/models';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { Toggle } from '../../components/Toggle';
@@ -44,19 +45,16 @@ export function RouterRewriteTab() {
   const [intensity, setIntensity] = useState<RewriteIntensity>(REWRITE_DEFAULTS.intensity);
   const [nums, setNums] = useState<Record<NumKey, string>>({ timeoutMs: '', maxInputChars: '', maxOutputChars: '', streamBufferMaxChars: '', streamBufferTimeoutMs: '' });
   const [maxCost, setMaxCost] = useState('');
-  const [models, setModels] = useState<Model[]>([]);
-  const [loading, setLoading] = useState(true);
+  const canReadModels = canRead && can('model:read');
+  const { models, state: modelsState } = useModelList(canReadModels);
+  const loading = canReadModels && modelsState === 'loading';
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    if (!canRead) { setLoading(false); return; }
-    getModels()
-      .then(ms => setModels(modelsOfKind(ms, 'chat')))
-      .catch(e => setErr(e instanceof Error ? e.message : t('routers.rewrite.errors.loadFailed')))
-      .finally(() => setLoading(false));
-  }, [canRead]);
+    if (modelsState === 'error') setErr(t('routers.rewrite.errors.loadFailed'));
+  }, [modelsState]);
 
   // Reload the form whenever the stored config changes (first load, after a save).
   useEffect(() => {
@@ -166,7 +164,8 @@ export function RouterRewriteTab() {
             <ModelFallbackList
               ids={modelIds}
               onChange={ids => { setModelId(ids[0] ?? ''); setFallbackIds(ids.slice(1)); }}
-              options={toModelOptions(models)}
+              options={modelOptions(models, 'chat', modelIds)}
+              modelsState={modelsState}
               ariaLabel={t('routers.rewrite.model')}
               disabled={disabled}
               keepOne={false}

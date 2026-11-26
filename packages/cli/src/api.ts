@@ -144,7 +144,8 @@ async function rawRequest<T>(
     const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
     // Machine code of the service error contract ({ error: code, message }), when present.
     const code = body.message && typeof body.error === 'string' ? body.error : undefined;
-    throw new ApiError(res.status, why ? `${text}: ${why}` : text, code);
+    // The `model_not_selectable` sentence already names every model and the fix: the field paths would only repeat it.
+    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code);
   }
 
   return data as T;

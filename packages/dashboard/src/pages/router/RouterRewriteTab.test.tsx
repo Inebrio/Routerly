@@ -14,7 +14,7 @@ vi.mock('../../components/SearchableSelect', () => ({
   }) => (
     <select aria-label={ariaLabel} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
       <option value="">-</option>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -49,7 +49,7 @@ function renderTab(router: Record<string, unknown>) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  setAuth(['optimizers:read', 'optimizers:manage', 'router:write']);
+  setAuth(['optimizers:read', 'optimizers:manage', 'router:write', 'model:read']);
   mockGetModels.mockResolvedValue([
     { id: 'ollama/llama3', name: 'llama3', provider: 'ollama', capabilities: { chat: true } },
     { id: 'openai/gpt-4o', name: 'gpt-4o', provider: 'openai', capabilities: { chat: true } },
@@ -157,6 +157,30 @@ describe('RouterRewriteTab', () => {
     setAuth([]);
     renderTab(base);
     expect(await screen.findByText("You don't have permission to view the response rewrite.")).toBeTruthy();
+    expect(mockGetModels).not.toHaveBeenCalled();
+  });
+});
+
+describe('RouterRewriteTab models (ROUT-899)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'openai', ...extra });
+  const cfg = { ...base, rewrite: { ...withRewrite.rewrite, modelId: 'ok', fallbackModelIds: ['off', 'ok2'] } };
+
+  it('a disabled reserve keeps its place with the notice and is saved unchanged', async () => {
+    mockGetModels.mockResolvedValue([m('ok'), m('ok2'), m('off', { enabled: false })]);
+    renderTab(cfg);
+    await screen.findByLabelText('Intensity');
+    // the mocked select exposes the reason the real one shows as a notice
+    await waitFor(() => expect(modelSelects()[1]!.querySelector('option[value="off"]')).toHaveAttribute('data-blocked', 'disabled'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    const [, payload] = mockUpdate.mock.calls[0] as [string, { rewrite: { modelId: string; fallbackModelIds: string[] } }];
+    expect([payload.rewrite.modelId, ...payload.rewrite.fallbackModelIds]).toEqual(['ok', 'off', 'ok2']);
+  });
+
+  it('without model:read the tab renders, with no request', async () => {
+    setAuth(['optimizers:read']);
+    renderTab(cfg);
+    expect(await screen.findByLabelText('Intensity')).toBeInTheDocument();
     expect(mockGetModels).not.toHaveBeenCalled();
   });
 });

@@ -215,6 +215,15 @@ describe('ProfileFormPage — clone', () => {
     expect(screen.getByRole('button', { name: /create profile/i })).toBeInTheDocument();
   });
 
+  it('saves a copy naming its source, so the models it already holds are not refused (ROUT-897)', async () => {
+    const user = userEvent.setup();
+    mockCreateProfile.mockResolvedValue({});
+    renderPage('/dashboard/routers/profiles/new?base=opt');
+    await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Opt copy'));
+    await user.click(screen.getByRole('button', { name: /create profile/i }));
+    await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ baseId: 'opt' })));
+  });
+
   it('cloning an optimizer profile prefills its steps', async () => {
     renderPage('/dashboard/routers/profiles/new?base=opt');
     await waitFor(() => expect(screen.getByTestId('optimizer-editor')).toBeInTheDocument());
@@ -345,5 +354,13 @@ describe('ProfileFormPage — ranking algorithm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'pick-alt' }));
     await userEvent.click(screen.getByRole('button', { name: /save|create/i }));
     await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ rankingAlgorithm: 'alt' })));
+  });
+});
+
+describe('ProfileFormPage — role without model:read (ROUT-899)', () => {
+  it.each(['mine', 'sec'])('does not request the model list on the %s profile', async (id) => {
+    renderPage(`/dashboard/routers/profiles/${id}`);
+    await waitFor(() => expect(screen.getByLabelText('Label')).toBeInTheDocument());
+    expect(mockGetModels).not.toHaveBeenCalled();
   });
 });

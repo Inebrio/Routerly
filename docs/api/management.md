@@ -171,20 +171,40 @@ Returns the verified, non-deprecated catalog models per provider (see [verified 
 
 ```
 GET /api/models
+GET /api/models?status=enabled
 ```
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:read`)
+
+`status` keeps only the models in that state: `enabled` (can receive traffic: this is the list of selectable models), `disabled`, `new` (loaded from the catalog, not yet enabled), `unavailable`, `connection_disabled`, `orphan` (connection deleted). A model has exactly one state; when several apply the order is `orphan`, `unavailable`, `connection_disabled`, `new`, `disabled`. Any other value is a `400` `validation_failed` on `status`.
 
 **Response `200`:** array of models, including those on disabled connections.
 Each entry includes `connectionId`; secret fields (`apiKey`, `cfClearance`,
 and the other provider-specific credential fields) are always redacted, use
 [Get Model API Key](#get-model-api-key) to read the plaintext key.
 There is no single-model `GET /api/models/:id`; read one model from this list.
+`connectionEnabled` is `false` when the model's connection is disabled (read only, never accepted on input).
 Each entry may also carry:
 - `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`, `capabilitySources` (official page URL per capability, absent when not declared) (whichever were synced from the catalog)
 - `fieldOverrides` (if any): object with field names as keys, all values set to `true`
 - `conformance` (if the model was checked): see [Run Model Conformance](#run-model-conformance)
 - `verifiedCapabilities`, `verifiedAt` (if the model was checked): shortcuts for `conformance.verified` and `conformance.verifiedAt`
+
+### Selecting a model: `model_not_selectable`
+
+A write that **adds** a model which cannot receive traffic (not in state `enabled`) is refused with `400`:
+
+```json
+{
+  "error": "model_not_selectable",
+  "message": "Model \"openai/gpt-5.1\" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/gpt-5.1) or choose another model.",
+  "fields": [{ "path": "models[1].modelId", "message": "model disabled", "modelId": "openai/gpt-5.1", "status": "disabled" }]
+}
+```
+
+It applies to `POST /api/routers`, `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardrails`, `PUT /api/routers/:id/tokens/:tokenId`, `POST /api/profiles`, `PATCH /api/profiles/:id`, `POST /api/experiments` and `PATCH /api/experiments/:id`: targets, policy and fallback models, ranking decision model, security rules, Compactor, Rewrite, call configuration, token restrictions and experiment judge. `status` is one of the states of [List Models](#list-models).
+
+The rule is per resource: a model the saved router, profile or experiment already holds anywhere is accepted, so saving it unchanged, reordering and removing always work. A new resource refuses every such model. The passthrough entry is exempt. Assigning a saved profile to a router (`PUT /api/routers/:id/profiles`) and cloning a profile (`POST /api/profiles/clone`) are not checked.
 
 ### Create Model
 
@@ -391,10 +411,10 @@ GET /api/connections
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`)
 
-**Response `200`:** array of connections with `credentials` always `undefined` (never returned by any connections endpoint, on any provider `supportLevel`).
+**Response `200`:** array of connections with `credentials` always `undefined` (never returned by any connections endpoint, on any provider `supportLevel`). `resolvedEndpoint` (read-only) is the endpoint the connection really uses: its own `endpoint`, or the provider default when none was set (e.g. `http://localhost:20128/v1` for `omniroute`); absent when neither exists.
 ```json
 [
-  { "id": "conn-uuid", "providerId": "openai", "label": "Main OpenAI", "enabled": true }
+  { "id": "conn-uuid", "providerId": "openai", "label": "Main OpenAI", "enabled": true, "resolvedEndpoint": "https://api.openai.com/v1" }
 ]
 ```
 
@@ -603,7 +623,7 @@ POST /api/instances
 **Fields:**
 - `connectionId` - id of an existing connection (required)
 - `upstreamModelId` - the provider's model id, e.g. `gpt-5-mini` (required)
-- `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
+- `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (optional). Absent, or `null` on POST/PUT `/api/models`, means the price is not tracked (not free: `0` is free): calls have `cost: null` and join the «calls without a price» count. A price needs `inputPerMillion` and `outputPerMillion` together, one without the other is a `400` with `fields`. When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
 - `capabilities` - `{ tools?, thinking?, vision?, json?, embedding?, streaming?, audio? }`, overrides the connection provider's `nativeCapabilities` (optional). `functionCalling` is accepted as a legacy alias of `tools` (`tools` wins when both are sent); `decision` is derived from the provider and ignored. Unknown keys return `400`. An absent flag means unknown and compatible: only an explicit `false` excludes the model in the `capability` routing policy. `null` or `{}` clears the declarations (`PUT /api/models`, `PATCH /api/instances/:id`); omitting the field keeps them. `GET /api/models` (and the model returned by `POST`/`PUT`) reports `capabilities: null` when none are declared. Requires `model:write` (models) or `connections:manage` (instances).
@@ -754,6 +774,7 @@ POST /api/profiles
   Required when `rankingAlgorithm` is `decision-model`; the models must be
   decision models, without repeats (`400` otherwise)
 - `privacyRequirements`: `routing` only, see [Privacy requirements](#privacy-requirements-router-and-profile-field)
+- `baseId`: optional, the profile (same `kind`, built-ins included) this one is a copy of. Models the source already holds are accepted even if they can no longer receive traffic (see [`model_not_selectable`](#selecting-a-model-model_not_selectable)); not stored. An unknown id or another kind is a `400` `validation_failed` on `baseId`
 - everything else is optional and defaults to an empty configuration, so
   `{ "kind": "security", "label": "Empty" }` is a valid body that can be filled
   in later with [Update Profile](#update-profile)
@@ -1538,7 +1559,6 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `name` | string | Router name |
 | `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
-| `honorRequestedModel` | boolean | Default `false`. When `true`, a request that names a model of this router (id `provider/model`, as listed by `GET /v1/models`) is served by that model only; a name that is not a model of the router is answered `404` (`not_found_error` on `/v1/messages`, `model_not_found` on the OpenAI endpoints). `routerly/ada` or no model keeps automatic routing. When `false`, the requested name is only a preference of the routing policies. Router kind only. A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "honorRequestedModel", ... }]`. Requires `router:write`. |
 | `keepModelInToolLoop` | boolean | Default `false`. When `true`, a request whose last message is a tool result (a tool-call loop) is served by the model chosen at the first round of the turn, without scoring again; the other models stay as fallback. Non-boolean: `400 validation_failed`. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |
 | `rankingAlgorithm` | string | `default` or `decision-model`. Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). `decision-model` needs `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`, decision models only, `minConfidence` 0..1 with default 0.5, `400` otherwise) and is also returned in `effectiveRouting`. Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
@@ -1975,6 +1995,8 @@ A router of kind `router` may carry an optional `compactor` block, accepted by b
 - `policies` (required): ordered array of `{ id, enabled, keep? }`, `id` one of `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest`, no duplicates; `keep` is an integer >= 0.
 
 An invalid block returns `400` with `{ "error": "Invalid compactor config", "details": [...] }`, or `{ "error": "Invalid compactor config: summaryModelId \"<id>\" is not a known model" }`.
+
+The `decision` routing policy accepts `config` `{ mode: "models", model, fallbackModelIds?, minConfidence?, timeoutMs? }` (see [routing policies](../concepts/routing.md#decision)). For an enabled policy `mode` and `model` are required, and `model` and the reserves must be registered decision models, without repeats; `minConfidence` is 0..1, `timeoutMs` 500..120000. A disabled policy may be incomplete. A policy sent unchanged is not checked again. An invalid value returns `400` on router and routing profile routes: `{ "error": "validation_failed", "message": "Invalid decision policy config", "fields": [{ "path": "policies[0].config.model", "message": "model \"x\" is not a decision model" }] }`. Orchestrators refuse the type. Privacy diagnostics list its models with role `decision-policy`, and the models of the `decision-model` ranking with role `ranking-decision`.
 
 The `context` routing policy in a router's or profile's `policies` accepts `config` `{ allowCompaction?: boolean, feasibilityRatio?: number > 1, compactScore?: number 0..1 }`; an invalid value returns `400` with `Invalid context policy config: <path>: <message>`.
 
@@ -2553,7 +2575,7 @@ The Playground sends `x-routerly-capture: live`: the text reaches the viewer's l
 | `router:fallback` | Each time a candidate fails and the profile's fallback strategy decides what to do | `{ strategy, action, model, reason, retry?, waitMs? }`. `action` is `retry`, `next`, `abort` or `exhausted`; `reason` is an HTTP status or an error name, never a message. |
 | `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `decision` (only with `decision-model`: model, confidence, latencyMs, attempts, `defaultApplied`, `reason`: `unavailable` | `uncertain` | `skipped`, `message`), `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
 | `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, decision?, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
-| `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |
+| `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is `{ calls, costUsd }` for Routerly's own model calls (llm and decision models, `decision:ok` / `decision:error` included), kept out of the request's numbers; `costUsd` is `null` when one of those calls has no known cost (price not tracked, tokens not measured), and a failed decision call counts at 0. A `decision:*` entry carries `totalCostUsd`, the cost of its `routing` usage record. Purely derived, so it never disagrees with the entries it summarises. |
 
 ```bash
 curl -s http://localhost:3000/api/traces/$TRACE_ID \
@@ -3261,20 +3283,48 @@ Returns `200 OK` on success or an error with details. Prefer `POST /api/notifica
 
 ---
 
-## MCP servers
+## MCP gateway
 
-Upstream MCP servers of the [MCP gateway](../concepts/mcp-gateway.md). Header values are never returned: responses carry `headerNames` only. Errors follow `{ error, message, fields? }`.
+Connected MCP servers, gateways (endpoints offered to MCP clients), their secrets and the server catalog. See [MCP Gateway](../concepts/mcp-gateway.md). Header, environment and secret values are never returned after creation: responses carry `headerNames`, `stdio.envNames` and, for secrets, a `snippet` only. Errors follow `{ error, message, fields? }`.
+
+### MCP servers
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
 | `GET` | `/api/mcp-servers` | `mcpgw:read` | List |
 | `GET` | `/api/mcp-servers/:id` | `mcpgw:read` | `404 mcp_server_not_found` |
-| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, url, headers?, tools?, limits?, timeoutMs?, maxResponseBytes?, allowPrivateNetwork?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `422 mcp_server_url_blocked`, `400 validation_failed` |
-| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `tools`: `{ "<tool>": { enabled, scope: "read"\|"write" } }`; a tool not listed is off. `limits`: `calls` metric only |
-| `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204` |
-| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable`, `422 mcp_server_url_blocked` |
+| `POST` | `/api/mcp-servers` | `mcpgw:manage` | Body `{ id, label, transport?: "http"\|"stdio" (default http), url (http), headers? (http), stdio: { command, args?, env? } (stdio), tools?, timeoutMs?, maxResponseBytes?, catalogId?, enabled? }`. `id` is `[a-z0-9-]{1,40}`, fixed. `409 mcp_server_exists`, `400 validation_failed` (also for a URL that is not `http`/`https`; every address is allowed: LAN, localhost, link-local; `url`/`headers` on a stdio server or `stdio` on an HTTP one), `422 mcp_stdio_unsupported_platform` (Windows). A server has no limits and no security profile |
+| `PUT` | `/api/mcp-servers/:id` | `mcpgw:manage` | Partial body. `headers`: a `null` value keeps the stored value, names not listed are removed. `stdio`: `{ command?, args?, env? }`, what is not sent is kept, `env` works like `headers`. `transport` is fixed (`422`). `tools`: `{ "<tool>": { enabled, scope: "read"\|"write" } }`; a tool not listed is off |
+| `DELETE` | `/api/mcp-servers/:id` | `mcpgw:manage` | `204`; the server also leaves every gateway that exposed it |
+| `POST` | `/api/mcp-servers/:id/discover` | `mcpgw:manage` | Asks the upstream for its tools and stores them; `502 mcp_server_unreachable` (for a local server the message ends with the last stderr lines, variable values masked) |
+| `POST` | `/api/mcp-servers/:id/test` | `mcpgw:manage` | Same connection, lists the tool names, stores nothing |
 
-Create, update, delete and discover are audited (`mcp-server:*`). Calls through the gateway are logged as activity events with `serverId`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
+The view of a local server has `transport: "stdio"` and `stdio: { command, args, envNames }`: arguments are returned as written, variable values never. See [Transports](../concepts/mcp-gateway.md#transports).
+
+### MCP gateways and secrets
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| `GET` | `/api/mcp-gateways`, `/api/mcp-gateways/:id` | `mcpgw:read` | Secrets without hashes, each with `usage`: one `{ metric, window, value, current, remaining, resetsAt? }` per entry of `limits`, same order and shape as a [spend group](#spend-groups)'s. `404 mcp_gateway_not_found` |
+| `POST` | `/api/mcp-gateways` | `mcpgw:manage` | `{ id, label, enabled?, access?: "secrets"\|"open", confirmOpen?, exposes?: { "<server>": ["<tool>"] } }`. `access: "open"` needs `confirmOpen: true`, else `422 mcp_gateway_open_unconfirmed`. Exposed tools must be switched on at their server (`422 mcp_gateway_tool_not_on_server`, `422 mcp_server_not_found`). `409 mcp_gateway_exists` |
+| `PUT` | `/api/mcp-gateways/:id` | `mcpgw:manage` | Partial body; switching to `open` needs `confirmOpen: true` |
+| `DELETE` | `/api/mcp-gateways/:id` | `mcpgw:manage` | `204`; its secrets stop working |
+| `POST` | `/api/mcp-gateways/:id/secrets` | `mcpgw:manage` | `{ name, expiresAt?, scope?: { "<server>": ["<tool>"] }, limits? }` → `201 { secret, value }`. `value` (`sk-rt-mcpgw-…`) is returned **once**; only its hash is stored. An `expiresAt` in the past is `400` |
+| `PUT` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Name, expiry (`null` removes), scope (`null` removes), limits (`calls` only, `windowType` `period` or `rolling`; `[]` removes; another metric or window type, a value ≤ 0 or a `rollingAmount` that is not a positive integer is `400` with `fields`). Returns the secret with `usage` |
+| `DELETE` | `/api/mcp-gateways/:id/secrets/:secretId` | `mcpgw:manage` | Revokes: the next request with it is refused (`404 mcp_gateway_secret_not_found`) |
+
+### Catalog
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| `GET` | `/api/mcp-catalog` | `mcpgw:read` | Known servers: URL, headers to fill (with instructions), suggested tools, `verified { at, how, toolsSeen }` |
+| `POST` | `/api/mcp-catalog/verify` | `mcpgw:manage` | Body `{ id? }`. Reaches the entries with the gateway's own `discoverTools` and returns `[{ id, ok, toolsSeen?, error? }]`. Entries that need a header value are not probed |
+
+### The gateway endpoint
+
+`POST /mcp/gateways/:id` (Streamable HTTP, stateless, protocol format; not under `/api`). `Authorization: Bearer <secret>` or a personal MCP token with `mcpgw:use`; no credential only on an open gateway. `401` for any wrong credential (same body), `404` for an unknown or disabled gateway.
+
+Audit actions: `mcp-server:create|update|delete|discover|test|tool`, `mcp-gateway:create|update|delete|access|secret-create|secret-update|secret-revoke|auth`, `mcp-catalog:verify`. Calls are activity events with `gatewayId`, `serverId`, `secretId`/`secretName` or `anonymous`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
 
 ## Integrations
 
@@ -3312,7 +3362,7 @@ GET /api/integrations
 }
 ```
 
-Secret fields (authToken, apiKey, token, secret) are masked and shown as `null` when present.
+The response is an array. Stored secrets (`authToken`, `apiKey`, `token`, `secret`) and header values are returned as `********`.
 
 **Errors**: `403` insufficient permissions
 
@@ -3336,9 +3386,9 @@ GET /api/integrations/:id
 }
 ```
 
-Secret fields are masked and shown as `null` when present.
+Stored secrets are returned as `********`.
 
-**Errors**: `404` integration not found · `403` insufficient permissions
+**Errors**: `404 integration_not_found` · `403` insufficient permissions
 
 ### Create Integration
 
@@ -3435,7 +3485,7 @@ Webhook requests are signed with HMAC-SHA256 using the `secret` field; the signa
 }
 ```
 
-**Errors**: `400` invalid body · `403` insufficient permissions
+**Errors**: `400 validation_failed` with `fields[]` · `409 integration_exists` (a second Prometheus integration) · `403` insufficient permissions
 
 ### Update Integration
 
@@ -3455,7 +3505,11 @@ PATCH /api/integrations/:id
 ```
 
 - To enable/disable: set `"enabled": true` or `"enabled": false`
-- Secret fields (authToken, apiKey, token, secret) are only updated when explicitly provided and non-empty. Omitting a secret field leaves it unchanged.
+- A secret is replaced only by a non-empty value; omitted, empty or `********` keeps the stored one.
+- `null` removes an optional secret (Prometheus `authToken`, Webhook `secret`). A required one cannot be removed (`400 validation_failed`).
+- A body with only `enabled` and/or `traces` checks only those, so an integration saved with an invalid value can still be switched. Any other change validates the whole resulting integration.
+- `headers` replaces the whole set; a value of `********` keeps the stored value of that header.
+- `/metrics` follows the first Prometheus integration, and `metricsEnabled` / `prometheusAuthToken` in `/api/settings` are kept equal to it.
 - Per-type config fields (endpoint, protocol, url, etc.) can be updated individually
 
 **Response `200`**
@@ -3470,7 +3524,7 @@ PATCH /api/integrations/:id
 }
 ```
 
-**Errors**: `404` integration not found · `400` invalid body · `403` insufficient permissions
+**Errors**: `404 integration_not_found` · `400 validation_failed` with `fields[]` · `403` insufficient permissions
 
 ### Delete Integration
 
@@ -3482,7 +3536,7 @@ DELETE /api/integrations/:id
 
 **Response**: `204 No Content`
 
-**Errors**: `404` integration not found · `403` insufficient permissions
+**Errors**: `404 integration_not_found` · `403` insufficient permissions
 
 ### Test Integration
 
@@ -3492,19 +3546,16 @@ POST /api/integrations/:id/test
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `settings:write`)
 
-Tests connectivity to the external system. For Prometheus (pull-based), the test is a no-op (always succeeds). For push-based integrations, sends a real metrics push and returns the result.
+Tests the saved configuration. For Prometheus (pull-based) it only reports whether the endpoint is on. For the push types it sends a real request and waits at most 10 seconds.
 
-**Response `200`**
+**Response `200`** (success or failure of the destination)
 ```json
-{ "ok": true, "message": "Connection successful" }
+{ "ok": false, "code": "http_error", "status": 502, "message": "Webhook returned HTTP 502" }
 ```
 
-**Response `200` (on push failure)**
-```json
-{ "ok": false, "message": "HTTP 401: Unauthorized" }
-```
+`code` is one of `metrics_enabled`, `disabled`, `reachable`, `accepted`, `key_valid`, `key_invalid`, `unauthorized`, `forbidden`, `not_found`, `http_error`, `timeout`, `unreachable`. `status` is the HTTP status of the destination when it answered. `message` is the English text printed by the CLI.
 
-**Errors**: `404` integration not found · `403` insufficient permissions
+**Errors**: `404 integration_not_found` · `403` insufficient permissions
 
 ### Metrics Pushed
 

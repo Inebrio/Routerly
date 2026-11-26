@@ -561,6 +561,8 @@ td .badge {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
+  /* A badge is one word or two: it never breaks, even inside a cell with overflow-wrap: anywhere (ROUT-829). */
+  white-space: nowrap;
   /* default look for providers without their own .badge-<id> rule (ROUT-244): always a pill */
   background: rgba(148,163,184,0.12);
   color: var(--text-secondary);
@@ -571,6 +573,7 @@ td .badge {
 .badge-anthropic{ background: rgba(239,68,68,0.08); color: #DC2626; border: 1px solid rgba(239,68,68,0.2); }
 .badge-gemini   { background: rgba(66,133,244,0.15); color: #4285f4; border: 1px solid rgba(66,133,244,0.2); }
 .badge-ollama   { background: rgba(139,92,246,0.08); color: #7C3AED; border: 1px solid rgba(139,92,246,0.2); }
+.badge-omniroute { background: rgba(216,69,90,0.08); color: #C93D4E; border: 1px solid rgba(216,69,90,0.22); }
 .badge-custom   { background: rgba(167,139,250,0.12); color: #a78bfa; border: 1px solid rgba(167,139,250,0.2); }
 .badge-success  { background: rgba(16,185,129,0.08); color: #059669; border: 1px solid rgba(16,185,129,0.15); }
 .badge-error    { background: rgba(239,68,68,0.08); color: #DC2626; border: 1px solid rgba(239,68,68,0.15); }
@@ -1062,6 +1065,9 @@ td .badge {
 }
 
 .provider-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1072,6 +1078,8 @@ td .badge {
   text-align: left;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
+
+.provider-tile:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .provider-tile:hover {
   color: var(--text-primary);
@@ -1464,7 +1472,22 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .sortable-list.compact .sortable-row { align-items: center; padding: 8px 10px; }
 .sortable-list.compact .sortable-handle, .sortable-list.compact .sortable-order, .sortable-list.compact .sortable-actions { padding-top: 0; }
 .sortable-list.compact .sortable-order { flex-direction: row; gap: 0; }
+/* Help line under a model selector: blocked current value, empty or unreadable list (ROUT-898). */
+.model-notice { margin: 4px 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+.model-notice a { color: var(--accent); }
+.model-fallback-row { display: flex; align-items: center; gap: 8px; }
 .model-fallback-badge { flex: 0 0 84px; text-align: center; }
+/* Narrow container (phone): handle, arrows and remove on the first line; the selector takes a full line, the badge follows it (ROUT-889). */
+.model-fallback { container-type: inline-size; }
+@container (max-width: 440px) {
+  .model-fallback .sortable-row { flex-wrap: wrap; }
+  .model-fallback .sortable-actions { margin-inline-start: auto; }
+  .model-fallback .sortable-body { order: 1; flex-basis: 100%; }
+  .model-fallback-row { flex-direction: column; align-items: stretch; gap: 4px; }
+  .model-fallback-badge { flex: none; text-align: start; }
+  /* No hover on a phone: the chosen name wraps instead of ending in an ellipsis (it beats the inline nowrap of SearchableSelect). */
+  .model-fallback [role='combobox'] > span:first-child { white-space: normal !important; overflow-wrap: anywhere; }
+}
 .sortable-rank { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 4px; }
 
 /* ── Passthrough exceptions card ── */

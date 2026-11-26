@@ -9,7 +9,7 @@ let latest: PolicyItem[] = [];
 function Harness({ initial, context }: { initial: PolicyItem[]; context?: 'router' | 'orchestrator' }) {
   const [policies, setPolicies] = useState(initial);
   latest = policies;
-  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} availableModels={[]} {...(context && { kind: context })} />;
+  return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={[]} modelsState="loaded" {...(context && { kind: context })} />;
 }
 
 const ctx = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'context', enabled: true, ...(config && { config }) });
@@ -124,4 +124,73 @@ describe('window-pacing config (ROUT-572)', () => {
     expect(policiesConfigError([{ type: 'window-pacing', enabled: true, config: { gain: 2, kinds: ['session'] } }])).toBeUndefined();
     expect(policiesConfigError([{ type: 'window-pacing', enabled: false, config: { gain: -1 } }])).toBeUndefined();
   });
+});
+
+describe('a policy type the editor has no form for (ROUT-894)', () => {
+  it('keeps a decision policy set by CLI as it is while another one is edited', () => {
+    const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };
+    const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
+    render(<Harness initial={[decision, ctx()]} />);
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(latest[0]).toEqual(decision);
+  });
+});
+
+describe('AI routing policy defaults never start with a non routable model (ROUT-898)', () => {
+  const models = [{ id: 'off', provider: 'p', enabled: false }, { id: 'on', provider: 'p' }, { id: 'off2', provider: 'p', enabled: false }] as never;
+  function Add({ ids }: { ids: string[] }) {
+    const [policies, setPolicies] = useState<PolicyItem[]>([]);
+    latest = policies;
+    return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState="loaded" llmDefaults={{ routingModelId: ids[0]!, fallbackModelIds: ids.slice(1) }} />;
+  }
+  const addLlm = () => {
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.click(screen.getByRole('option', { name: /ai routing|llm/i }));
+  };
+  it('keeps only the routable defaults', () => {
+    render(<Add ids={['off', 'on']} />);
+    addLlm();
+    expect(latest[0]!.config).toMatchObject({ routingModelId: 'on', fallbackModelIds: [] });
+  });
+  it('no routable default: one empty row', () => {
+    render(<Add ids={['off', 'off2']} />);
+    addLlm();
+    expect(latest[0]!.config).toMatchObject({ routingModelId: '', fallbackModelIds: [] });
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
+  });
+});
+
+describe('model-preference required (ROUT-904)', () => {
+  const pref = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'model-preference', enabled: true, ...(config && { config }) });
+  const select = () => screen.getByRole('combobox', { name: 'When the client picks a model' }) as HTMLSelectElement;
+
+  it('prefers by default and keeps the bonus in Advanced settings', () => {
+    render(<Harness initial={[pref()]} />);
+    expect(select().value).toBe('prefer');
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Bonus (0–1)' }), { target: { value: '0.8' } });
+    expect(latest[0]!.config).toEqual({ bonus: 0.8 });
+  });
+
+  it('stores required, hides the bonus, and reads it back', () => {
+    render(<Harness initial={[pref({ bonus: 0.8 })]} />);
+    fireEvent.change(select(), { target: { value: 'only' } });
+    expect(latest[0]!.config).toEqual({ bonus: 0.8, required: true });
+    expect(screen.queryByRole('button', { name: 'Advanced settings' })).toBeNull();
+    expect(select().value).toBe('only');
+    fireEvent.change(select(), { target: { value: 'prefer' } });
+    expect(latest[0]!.config!.required).toBeUndefined();
+  });
+});
+
+describe('chat and embedding selectors do not mix (ROUT-899)', () => {
+  const models = [{ id: 'chat', provider: 'p' }, { id: 'emb', provider: 'p', capabilities: { embedding: true } }] as never;
+  const offered = (type: 'llm' | 'semantic-intent', testId: string) => {
+    render(<RoutingPoliciesEditor policies={[{ internalId: mkPolicyId(), type, enabled: true, config: {} }]} setPolicies={() => {}} models={models} modelsState="loaded" />);
+    fireEvent.click(screen.getByTestId(testId).querySelector('[role="combobox"]')!);
+    return screen.getAllByRole('option').map(o => o.textContent);
+  };
+  it('the llm policy offers no embedding model', () => { expect(offered('llm', 'llm-fallback')).toEqual(['chatp']); });
+  it('the semantic-intent policy offers embedding models only', () => { expect(offered('semantic-intent', 'sem-fallback')).toEqual(['embp']); });
 });

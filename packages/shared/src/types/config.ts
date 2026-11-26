@@ -67,7 +67,7 @@ export interface RouterPrivacyDiagnostics {
     modelId: string;
     /** Only for an orchestrator: the candidate router owning the model. */
     routerId?: string;
-    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config';
+    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config' | 'decision-policy' | 'ranking-decision';
     /** Always true when requirements are not active. */
     eligible: boolean;
     /** Empty when eligible. */
@@ -285,7 +285,8 @@ export interface ModelInstance {
   id: string;
   connectionId: string;
   upstreamModelId: string;
-  cost: TokenCost;
+  /** Absent = price not tracked (ROUT-547): the calls are never priced as 0. `0` means free. */
+  cost?: TokenCost;
   contextWindow: number;
   /** Upstream call timeout in ms (default 60000) */
   timeout?: number;
@@ -316,9 +317,22 @@ export interface ModelInstance {
 /** Why a catalog model cannot route: gone from the catalog, deprecated, proven missing by a test (`not_offered`), or of a kind the gateway cannot serve. */
 export type ModelUnavailable = 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
 
-/** A model is routable unless the operator disabled it or the catalog no longer offers it. */
-export function isModelRoutable(m: { enabled?: boolean; unavailable?: unknown }): boolean {
-  return m.enabled !== false && !m.unavailable;
+/** Every state a model can be shown in, filtered by (`GET /api/models?status=`) and refused for. */
+export const MODEL_STATUSES = ['enabled', 'disabled', 'new', 'unavailable', 'connection_disabled', 'orphan'] as const;
+export type ModelStatus = (typeof MODEL_STATUSES)[number];
+
+/** The one reading of a model's flags. When several apply, the one the operator has to fix first wins. */
+export function modelStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: unknown; orphan?: boolean; connectionEnabled?: boolean }): ModelStatus {
+  if (m.orphan) return 'orphan';
+  if (m.unavailable) return 'unavailable';
+  if (m.connectionEnabled === false) return 'connection_disabled';
+  if (m.enabled === false) return m.isNew ? 'new' : 'disabled';
+  return 'enabled';
+}
+
+/** Whether a model can receive traffic: the single rule for routing, lists, selection and validation. */
+export function isModelRoutable(m: Parameters<typeof modelStatus>[0]): boolean {
+  return modelStatus(m) === 'enabled';
 }
 
 export interface PricingTier {
@@ -471,9 +485,11 @@ export interface ModelCapabilities {
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
 export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
-/** Price to display: a decision model stores 0 for a price the provider does not publish, so 0 shows as unknown (undefined). */
-export const listedPrice = (m: { capabilities?: ModelCapabilities | null | undefined }, v: number | null | undefined): number | undefined =>
-  v == null || (v === 0 && isDecisionModel(m)) ? undefined : v;
+/** True for an embedding model as routing treats it (the flag, never a guess from the id). */
+export const isEmbeddingModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.embedding === true;
+
+/** True when the model has a tracked price (absent `cost` = not tracked, `0` = free). The one place that reads it. */
+export const hasPrice = (m: { cost?: TokenCost | null | undefined }): m is { cost: TokenCost } => m.cost != null;
 
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
@@ -516,7 +532,8 @@ export interface ModelConfig {
    * If absent, the adapter falls back to stripping the provider prefix from `id`.
    */
   upstreamModelId?: string;
-  cost: TokenCost;
+  /** Absent = price not tracked (ROUT-547): calls are not priced and not counted in cost limits. `0` means free. */
+  cost?: TokenCost;
   /** Maximum context window size in tokens */
   contextWindow?: number;
   /** Global usage limits for this model */
@@ -551,7 +568,11 @@ export interface ModelConfig {
 }
 
 /** Effective model computed from ModelInstance + ProviderConnection. Carries connectionId so resilience keys can target the real connection. */
-export type EffectiveModel = ModelConfig & { connectionId: string };
+export type EffectiveModel = ModelConfig & {
+  connectionId: string;
+  /** False when the model's connection is disabled. Read-only, set by resolveEffectiveModel, never stored nor accepted on input. */
+  connectionEnabled?: boolean;
+};
 
 /**
  * The three-way distinction an entity's `kind` picks between. A plain
@@ -605,7 +626,7 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'decision'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 export interface RoutingPolicy {
@@ -648,6 +669,22 @@ export interface RankingDecisionConfig {
  * (24/11/2026): 0.69-0.97 when the policies tell the candidates apart, 0.10-0.26 when the candidates are identical.
  */
 export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
+
+/** How the `decision` routing policy judges: 'models' scores every candidate of the router. */
+export const DECISION_POLICY_MODES = ['models'] as const;
+export type DecisionPolicyMode = typeof DECISION_POLICY_MODES[number];
+
+/** Settings of the `decision` routing policy (ROUT-894). `mode` has no default: nothing runs unless chosen. */
+export interface DecisionPolicyConfig extends RankingDecisionConfig {
+  mode: DecisionPolicyMode;
+}
+
+/**
+ * Default of the `decision` policy `minConfidence`: the confidence of the best candidate's score. A different quantity
+ * from the ranking one (a mean over pair questions). Measured on jev-latest (25/11/2026): clear requests 0.90-0.99,
+ * ambiguous ones 0.10-0.17.
+ */
+export const DECISION_POLICY_MIN_CONFIDENCE = 0.6;
 
 export type FallbackStrategyType = 'next-best' | 'retry-after-cooldown' | 'abort';
 
@@ -1453,13 +1490,6 @@ export interface RouterConfig {
    */
   moderationFallback?: boolean;
   /**
-   * Serve the model named in the request when it is a model of this router (id `provider/model`),
-   * instead of letting the routing policies choose; a name that is not a model of this router
-   * is answered 404. `routerly/ada` or no model keeps automatic routing. Off by default.
-   * For clients that show a model picker (Claude Desktop Cowork).
-   */
-  honorRequestedModel?: boolean;
-  /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
    */
@@ -1693,6 +1723,21 @@ export type Integration =
   | WebhookIntegration;
 
 export type IntegrationType = Integration['type'];
+
+/** Outcome codes of `POST /api/integrations/:id/test`; surfaces translate the code, `message` is the English text for CLI and logs. */
+export const INTEGRATION_TEST_CODES = [
+  'metrics_enabled', 'disabled', 'reachable', 'accepted', 'key_valid', 'key_invalid',
+  'unauthorized', 'forbidden', 'not_found', 'http_error', 'timeout', 'unreachable',
+] as const;
+export type IntegrationTestCode = (typeof INTEGRATION_TEST_CODES)[number];
+
+export interface IntegrationTestResult {
+  ok: boolean;
+  code: IntegrationTestCode;
+  /** HTTP status the destination answered with, when it answered. */
+  status?: number;
+  message: string;
+}
 
 export interface TelemetryConfig {
   /** Whether the user has opted in to anonymous install metrics */

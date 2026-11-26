@@ -40,31 +40,6 @@ const router = (extra: Partial<RouterConfig> = {}): RouterConfig => ({
 })
 const req = (m: string): any => ({ model: m, messages: [{ role: 'user', content: 'hi' }] })
 
-describe('honorRequestedModel (ROUT-693)', () => {
-  it('serves only the requested model when it is a model of the router', async () => {
-    setup([model('openai/a'), model('openai/b'), model('openai/c')])
-    const res = await routeRequest(req('openai/c'), router({ honorRequestedModel: true }))
-    expect(res.models.map(m => m.model)).toEqual(['openai/c'])
-  })
-
-  it('throws model_not_available for a name that is not a model of the router', async () => {
-    setup([model('openai/a'), model('openai/b'), model('openai/c')])
-    await expect(routeRequest(req('openai/no-such-model'), router({ honorRequestedModel: true }))).rejects.toThrow(/^model_not_available/)
-  })
-
-  it('keeps automatic routing for routerly/ada', async () => {
-    setup([model('openai/a'), model('openai/b'), model('openai/c')])
-    const res = await routeRequest(req('routerly/ada'), router({ honorRequestedModel: true }))
-    expect(res.models.length).toBeGreaterThan(1)
-  })
-
-  it('does not change routing when the flag is off (existing clients)', async () => {
-    setup([model('openai/a'), model('openai/b'), model('openai/c')])
-    const res = await routeRequest(req('openai/no-such-model'), router())
-    expect(res.models.length).toBeGreaterThan(1)
-  })
-})
-
 describe('keepModelInToolLoop (ROUT-764)', () => {
   const first = { model: 'x', messages: [{ role: 'user', content: 'search the web' }] } as any
   const loop = {
@@ -111,5 +86,42 @@ describe('keepModelInToolLoop (ROUT-764)', () => {
     const res = await routeRequest(loop, router({ id: 'r-gone', keepModelInToolLoop: true }))
     expect(res.models.length).toBeGreaterThan(1)
     expect(res.trace.some(t => (t.details as any).note === 'tool_loop_model_kept')).toBe(false)
+  })
+})
+
+describe('model-preference required (ROUT-904)', () => {
+  const pref = (config: Record<string, unknown> = { required: true }, enabled = true) =>
+    router({ policies: [{ type: 'cheapest', enabled: true, config: {} }, { type: 'model-preference', enabled, config }] })
+  const three = () => setup([model('openai/a'), model('openai/b'), model('openai/c')])
+
+  it('serves only the requested model and says why in the trace, running no policy', async () => {
+    three()
+    const res = await routeRequest(req('openai/c'), pref())
+    expect(res.models.map(m => m.model)).toEqual(['openai/c'])
+    expect(res.trace?.find(e => e.message === 'router:result')?.details).toMatchObject({ note: 'client_model_required' })
+    expect(res.trace?.some(e => e.message.startsWith('policy:result'))).toBe(false)
+  })
+
+  it('throws model_not_available for a name that is not a model of the router', async () => {
+    three()
+    await expect(routeRequest(req('openai/no-such-model'), pref())).rejects.toThrow(/^model_not_available/)
+  })
+
+  it.each(['routerly/ada', ''])('keeps automatic routing for model "%s"', async (name) => {
+    three()
+    const res = await routeRequest(req(name), pref())
+    expect(res.models.length).toBe(3)
+  })
+
+  it.each([
+    ['required absent', pref({})],
+    ['required false', pref({ required: false })],
+    ['required not a boolean', pref({ required: 'true' })],
+    ['policy disabled', pref({ required: true }, false)],
+    ['passthrough router', { ...pref(), kind: 'passthrough' as const }],
+  ])('does not filter with %s', async (_label, r) => {
+    three()
+    const res = await routeRequest(req('openai/no-such-model'), r)
+    expect(res.models.length).toBe(3)
   })
 })

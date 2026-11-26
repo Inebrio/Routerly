@@ -7,7 +7,9 @@ import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
 import { AdvancedSettings } from './AdvancedSettings';
-import { toModelOptions } from '../utils/models';
+import { isModelRoutable } from '@routerly/shared';
+import type { ModelsState } from '../hooks/useModelList';
+import { modelOptions } from '../utils/models';
 import { contextPolicyError, windowPacingProblems } from './routingPolicyValidation';
 import { MultiSelect } from './MultiSelect';
 
@@ -32,8 +34,9 @@ export function mkPolicyId(): string {
 interface RoutingPoliciesEditorProps {
   policies: PolicyItem[];
   setPolicies: React.Dispatch<React.SetStateAction<PolicyItem[]>>;
-  /** Model pool the policy configs pick their routing and embedding models from. */
-  availableModels: Model[];
+  /** The whole model list (`useModelList`): the policy configs pick their routing and embedding models from it. */
+  models: Model[] | undefined;
+  modelsState: ModelsState;
   /** Seeds a freshly added AI Routing policy. Routers pass their own routing model. */
   llmDefaults?: { routingModelId?: string; fallbackModelIds?: string[] };
   /** Restricts which types can be added. Defaults to every type (plain routers/profiles). */
@@ -47,7 +50,7 @@ interface RoutingPoliciesEditorProps {
  * the router routing tab (inline router policies) and the profile form page
  * (profile policies), so both edit routing the exact same way.
  */
-export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router' }: RoutingPoliciesEditorProps) {
+export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router' }: RoutingPoliciesEditorProps) {
   const { t } = useTranslation();
   // Advanced section open state per policy index
   const [advancedOpen, setAdvancedOpen] = useState<Set<number>>(new Set());
@@ -110,7 +113,8 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
     const primary = policy.config?.routingModelId;
     /* v8 ignore next */
     const fallbacks: string[] = policy.config?.fallbackModelIds ?? [];
-    return primary ? [primary, ...fallbacks] : fallbacks;
+    const ids = primary ? [primary, ...fallbacks] : fallbacks;
+    return ids.length === 0 ? [''] : ids;
   }
 
   function setLlmModelIds(policyIdx: number, newIds: string[]) {
@@ -154,7 +158,12 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
   function addPolicy(type: string) {
     let config: Record<string, unknown> | undefined;
     if (type === 'semantic-intent') config = { embedding_provider: 'openai', embedding_model: '', intents: {} };
-    else if (type === 'llm') config = { routingModelId: llmDefaults?.routingModelId || '', fallbackModelIds: llmDefaults?.fallbackModelIds || [], autoRouting: true };
+    else if (type === 'llm') {
+      // A new policy is a new choice: defaults that receive no traffic are left out.
+      const selectable = new Set((models ?? []).filter(isModelRoutable).map(m => m.id));
+      const [first, ...rest] = [llmDefaults?.routingModelId, ...(llmDefaults?.fallbackModelIds ?? [])].filter((id): id is string => !!id && selectable.has(id));
+      config = { routingModelId: first ?? '', fallbackModelIds: rest, autoRouting: true };
+    }
     setPolicies(prev => [...prev, { internalId: mkPolicyId(), type: type as PolicyItem['type'], enabled: true, ...(config ? { config } : {}) }]);
   }
 
@@ -220,7 +229,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     <div style={{ paddingLeft: 30, paddingTop: 4, display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <div>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.routingModels')}</label>
-                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={toModelOptions(availableModels)} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
+                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={modelOptions(models, 'chat', getLlmModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
                       </div>
 
                       <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
@@ -398,7 +407,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                       {/* --- Embedding Model --- */}
                       <div>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>{t('common.routingPolicies.embeddingModels')}</label>
-                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={toModelOptions(availableModels.filter(m => m.capabilities?.embedding === true))} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
+                        <ModelFallbackList ids={getSemModelIds(policy)} onChange={ids => setSemModelIds(idx, ids)} options={modelOptions(models, 'embedding', getSemModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.embeddingModels')} keepOne testId="sem-fallback" rowIdPrefix="sem-model-row" />
                       </div>
 
                       {/* --- Intents --- */}
@@ -766,17 +775,38 @@ export function RoutingPoliciesEditor({ policies, setPolicies, availableModels, 
                     </div>
                   )}
                   {policy.type === 'model-preference' && policy.enabled && (
-                    <div style={{ paddingLeft: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.bonus')} (0.0 – 1.0)</label>
-                        <input
-                          type="number" min={0} max={1} step={0.1}
+                    <div style={{ paddingLeft: 30 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{t('common.routingPolicies.modelPreference.whenClientPicks')}</label>
+                        <select
                           className="form-input"
-                          style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
-                          value={policy.config?.bonus ?? 1.0}
-                          onChange={e => updatePolicyConfig(idx, { bonus: Number(e.target.value) })}
-                        />
+                          aria-label={t('common.routingPolicies.modelPreference.whenClientPicks')}
+                          style={{ width: 'auto', padding: '4px 8px', fontSize: '0.8rem' }}
+                          value={policy.config?.required === true ? 'only' : 'prefer'}
+                          onChange={e => updatePolicyConfig(idx, { required: e.target.value === 'only' ? true : undefined })}
+                        >
+                          <option value="prefer">{t('common.routingPolicies.modelPreference.prefer')}</option>
+                          <option value="only">{t('common.routingPolicies.modelPreference.only')}</option>
+                        </select>
                       </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                        {t(`common.routingPolicies.modelPreference.${policy.config?.required === true ? 'onlyHint' : 'preferHint'}`)}
+                      </div>
+                      {policy.config?.required !== true && (
+                        <AdvancedSettings testId={`advanced-settings-model-preference-${idx}`}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{t('common.routingPolicies.settings.bonus')} (0–1)</label>
+                            <input
+                              type="number" min={0} max={1} step={0.1}
+                              className="form-input"
+                              aria-label={`${t('common.routingPolicies.settings.bonus')} (0–1)`}
+                              style={{ width: 80, padding: '4px 8px', fontSize: '0.8rem' }}
+                              value={policy.config?.bonus ?? 1.0}
+                              onChange={e => updatePolicyConfig(idx, { bonus: Number(e.target.value) })}
+                            />
+                          </div>
+                        </AdvancedSettings>
+                      )}
                     </div>
                   )}
                   {policy.type === 'budget-remaining' && policy.enabled && (

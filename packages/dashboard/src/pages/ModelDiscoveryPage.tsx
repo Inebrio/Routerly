@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, Download, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
 import CatalogVerifiedNotice from '../components/CatalogVerifiedNotice';
 import { useProviderLabels } from '../hooks/useProviderLabels';
-import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type CatalogEntry, type Connection } from '../api';
+import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type ApiError, type CatalogEntry, type Connection } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
 import { Toggle } from '../components/Toggle';
 import { useRowSelection } from '../hooks/useRowSelection';
@@ -49,6 +49,8 @@ function matchCtx(e: CatalogEntry, f: CtxFilter): boolean {
 
 function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
   if (f === 'free') return !!e.local;
+  if (f === 'all') return true;
+  if (!e.pricing) return false; // price not published: in no price bracket
   const inp = e.pricing.inputPer1kTokens * 1000;
   if (f === 'low')  return !e.local && inp < 1;
   if (f === 'mid')  return !e.local && inp >= 1 && inp <= 5;
@@ -97,10 +99,14 @@ export function ModelDiscoveryPage() {
   }, [connectionId]);
 
   // Connection mode: the catalog of that provider, `present` = already on this connection (shown as isConfigured).
+  // A provider the catalog has no verified models for is not a failure: the notice above says so in the user's language.
   const loadEntries = async (): Promise<CatalogEntry[]> => connectionId
-    ? (await getConnectionCatalog(connectionId)).map(({ present, ...e }) => ({ ...e, isConfigured: present }))
+    ? (await getConnectionCatalog(connectionId).catch((e: ApiError) => { if (e.code === 'connection_without_catalog') return []; throw e; }))
+      .map(({ present, ...e }) => ({ ...e, isConfigured: present }))
     : getModelCatalog();
   const selectable = (e: CatalogEntry) => !e.isConfigured;
+  // Nothing to filter or list: CatalogVerifiedNotice already explains why the catalog proposes no model.
+  const nothingProposed = !loading && !error && entries.length === 0;
 
   async function doImport() {
     if (!connectionId || selected.size === 0) return;
@@ -153,8 +159,8 @@ export function ModelDiscoveryPage() {
         case 'model':    return dir * a.id.localeCompare(b.id);
         case 'provider': return dir * a.provider.localeCompare(b.provider);
         case 'context':  return dir * (a.contextWindow - b.contextWindow);
-        case 'input':    return dir * (a.pricing.inputPer1kTokens - b.pricing.inputPer1kTokens);
-        case 'output':   return dir * (a.pricing.outputPer1kTokens - b.pricing.outputPer1kTokens);
+        case 'input':    return dir * ((a.pricing?.inputPer1kTokens ?? Infinity) - (b.pricing?.inputPer1kTokens ?? Infinity) || 0);
+        case 'output':   return dir * ((a.pricing?.outputPer1kTokens ?? Infinity) - (b.pricing?.outputPer1kTokens ?? Infinity) || 0);
       }
     });
   }, [filtered, sortCol, sortDir]);
@@ -222,7 +228,7 @@ export function ModelDiscoveryPage() {
         {connectionId && !loading && !error && !connection && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{t('models.discovery.import.connectionNotFound')}</div>}
 
         {/* Filters */}
-        <div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {!nothingProposed && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Row 1: search + provider */}
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end' }}>
@@ -310,13 +316,13 @@ export function ModelDiscoveryPage() {
               </div>
             )}
           </div>
-        </div>
+        </div>)}
 
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : error ? (
           <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p></div>
-        ) : filtered.length === 0 ? (
+        ) : nothingProposed ? null : filtered.length === 0 ? (
           <div className="empty-state">
             <Search size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />
             <p>{t('models.discovery.empty.noMatches')}</p>
@@ -414,10 +420,10 @@ export function ModelDiscoveryPage() {
                       <td><span className={`badge badge-${e.provider}`}>{e.provider}</span></td>
                       <td style={{ whiteSpace: 'nowrap' }}>{e.contextWindow > 0 ? fmtCtx(e.contextWindow) : '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : fmtPricePer1M(e.pricing.inputPer1kTokens)}
+                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : (e.pricing ? fmtPricePer1M(e.pricing.inputPer1kTokens) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>)}
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>free</span> : fmtPricePer1M(e.pricing.outputPer1kTokens)}
+                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : (e.pricing ? fmtPricePer1M(e.pricing.outputPer1kTokens) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>)}
                       </td>
                       {(!connectionId || canImport) && <td onClick={ev => ev.stopPropagation()}>
                         <button

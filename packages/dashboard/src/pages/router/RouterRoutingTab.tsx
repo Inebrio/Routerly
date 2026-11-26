@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
-import { updateRouter, getModels, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type Model, type RoutingProfile } from '../../api';
-import { modelsOfKind } from '../../utils/models';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
+import { updateRouter, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type RoutingProfile } from '../../api';
+import { modelsOfKind, toModelOptions } from '../../utils/models';
+import { useModelList } from '../../hooks/useModelList';
+import { BlockedModelNotice, ModelListNotice } from '../../components/BlockedModelNotice';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics, isEmbeddingModel } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -46,8 +48,10 @@ export function RouterRoutingTab() {
   const { can } = useAuth();
   const canWrite = can('router:write');
   const canReadPrivacy = can('router:read');
-  const [availableModels, setAvailableModels] = useState<Model[]>([]);
-  const [loading, setLoading] = useState(true);
+  // The one read of the tab: `models` is the whole list (undefined while loading, on error or without model:read).
+  const canReadModels = can('model:read');
+  const { models, state: modelsState } = useModelList(canReadModels);
+  const loading = canReadModels && modelsState === 'loading';
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
@@ -73,17 +77,9 @@ export function RouterRoutingTab() {
 
   // Profile/custom choice, local until saved. The custom policies below always
   // show what is stored, whichever mode is selected.
-  // Models that routing skips stay selectable (a router keeps its references) but are flagged.
-  const statusSuffix = (m: Model) => isModelRoutable(m)
-    ? ''
-    : ` (${m.unavailable ? t('routers.routing.targetModels.unavailable') : t('routers.routing.targetModels.disabled')})`;
-
   const draft = useProfileDraft(router?.routingProfileId);
 
   useEffect(() => {
-    getModels()
-      .then(m => setAvailableModels(modelsOfKind(m, 'chat')))
-      .finally(() => setLoading(false));
     getProfiles('routing')
       .then(list => setProfiles(list.filter((p): p is RoutingProfile => p.kind === 'routing')))
       .catch(() => setProfiles([]));
@@ -228,11 +224,12 @@ export function RouterRoutingTab() {
   const shownExceptionErrors: ExceptionRowErrors = { ...serverExceptionErrors, ...(showExceptionErrors ? localExceptionErrors : {}) };
 
   // --- Target Models Handlers ---
+  // Only models that receive traffic are offered; the ids already saved stay as they are.
+  const targetPool = modelsOfKind(models ?? [], 'chat');
+  const embeddingPool = modelsOfKind(models ?? [], 'embedding');
+  const freeTargets = targetPool.filter(m => isModelRoutable(m) && !targetModels.some(tm => tm.modelId === m.id));
   function addTargetModel() {
-    const usedIds = new Set(targetModels.map(tm => tm.modelId));
-    const firstAvailable = availableModels.find(m => !m.capabilities?.embedding && !usedIds.has(m.id));
-    /* v8 ignore next */
-    const firstAvailableId = firstAvailable?.id || '';
+    const firstAvailableId = freeTargets[0]?.id ?? '';
     setTargetModels(prev => [
       ...prev,
       {
@@ -249,7 +246,7 @@ export function RouterRoutingTab() {
   }
 
   // Embedding models live in router.models too (one source of truth) but are edited in their own section.
-  const isEmbeddingId = (id: string) => availableModels.some(m => m.id === id && m.capabilities?.embedding === true);
+  const isEmbeddingId = (id: string) => (models ?? []).some(m => m.id === id && isEmbeddingModel(m));
   function addEmbeddingModel(modelId: string) {
     if (!modelId) return;
     setTargetModels(prev => [...prev, { internalId: Math.random().toString(36).substring(7), modelId, prompt: '' }]);
@@ -452,7 +449,7 @@ export function RouterRoutingTab() {
                 {t('routers.routing.form.profileHint')}
               </p>
               <div style={{ marginTop: 16 }}>
-                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} decision={profiles.find(p => p.id === assignedProfileId)?.rankingDecision} readOnly source="profile" context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} decision={profiles.find(p => p.id === assignedProfileId)?.rankingDecision} readOnly source="profile" models={models} modelsState={modelsState} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               </div>
               <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
@@ -468,11 +465,12 @@ export function RouterRoutingTab() {
               onCopy={copyProfile}
             />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
-              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               <RoutingPoliciesEditor
                 policies={policies}
                 setPolicies={setPolicies}
-                availableModels={availableModels}
+                models={models}
+                modelsState={modelsState}
                 {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
                 llmDefaults={{
                   ...(router?.routingModelId ? { routingModelId: router.routingModelId } : {}),
@@ -540,19 +538,9 @@ export function RouterRoutingTab() {
                           value={item.modelId}
                           onChange={v => updateTargetModel(idx, 'modelId', v)}
                           placeholder={t('routers.routing.targetModels.selectModel')}
-                          options={availableModels
-                            .filter(m => !m.capabilities?.embedding && (m.id === item.modelId || !getUsedTargetModelIds(idx).has(m.id)))
-                            .sort((a, b) => a.id.localeCompare(b.id))
-                                                        .map(m => ({ value: m.id, label: `${m.id}${statusSuffix(m)}` }))}
+                          options={toModelOptions(models && targetPool.filter(m => m.id === item.modelId || !getUsedTargetModelIds(idx).has(m.id)), [item.modelId], models)
+                            .sort((a, b) => a.label.localeCompare(b.label))}
                         />
-                        {(() => {
-                          const picked = availableModels.find(m => m.id === item.modelId);
-                          return picked && !isModelRoutable(picked) && (
-                            <span className="badge badge-warning" style={{ marginTop: 6 }}>
-                              {picked.unavailable ? t('routers.routing.targetModels.unavailable') : t('routers.routing.targetModels.disabled')}
-                            </span>
-                          );
-                        })()}
                       </div>
 
                       {showPromptInput && (
@@ -633,14 +621,14 @@ export function RouterRoutingTab() {
           <button
             type="button"
             onClick={addTargetModel}
-            disabled={availableModels.filter(m => !m.capabilities?.embedding && !targetModels.some(tm => tm.modelId === m.id)).length === 0}
+            disabled={freeTargets.length === 0}
             style={{
               display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center',
               width: '100%', padding: '10px', marginTop: 12,
               background: 'none', border: '1.5px dashed var(--border)', borderRadius: 8,
               color: 'var(--text-secondary)', fontSize: '0.9rem', cursor: 'pointer',
               transition: 'all 0.2s',
-              opacity: availableModels.filter(m => !targetModels.some(tm => tm.modelId === m.id)).length === 0 ? 0.4 : 1,
+              opacity: freeTargets.length === 0 ? 0.4 : 1,
             }}
             onMouseEnter={e => {
               (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--primary)';
@@ -653,6 +641,7 @@ export function RouterRoutingTab() {
           >
             <Plus size={16} /> {t('routers.routing.targetModels.addTarget')}
           </button>
+          <ModelListNotice state={modelsState} empty={!targetPool.some(isModelRoutable)} />
         </div>
 
         {/* Embedding models for /v1/embeddings clients: never candidates for chat */}
@@ -662,17 +651,24 @@ export function RouterRoutingTab() {
             {t('routers.routing.embeddingModels.hint')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {targetModels.map((item, idx) => !isEmbeddingId(item.modelId) ? null : (
+            {targetModels.map((item, idx) => {
+              if (!isEmbeddingId(item.modelId)) return null;
+              const blocked = toModelOptions(embeddingPool, [item.modelId], models).find(o => o.value === item.modelId)?.blocked;
+              return (
               <div key={item.internalId} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8 }}>
-                <span style={{ flex: 1, fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}>{item.modelId}{statusSuffix(availableModels.find(m => m.id === item.modelId)!)}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', overflowWrap: 'anywhere' }}>{item.modelId}</span>
+                  {blocked && <BlockedModelNotice reason={blocked} />}
+                </div>
                 <span className="badge badge-neutral">{t('routers.routing.embeddingModels.badge')}</span>
                 {canWrite && (
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => removeTargetModel(idx)} title={t('routers.routing.embeddingModels.remove')} aria-label={t('routers.routing.embeddingModels.remove')}>
+                  <button type="button" className="btn-icon danger" onClick={() => removeTargetModel(idx)} title={t('routers.routing.embeddingModels.remove')} aria-label={t('routers.routing.embeddingModels.remove')}>
                     <Trash2 size={16} />
                   </button>
                 )}
               </div>
-            ))}
+              );
+            })}
             {!targetModels.some(m => isEmbeddingId(m.modelId)) && (
               <div className="empty-state" style={{ padding: 16, fontSize: '0.9rem' }}>{t('routers.routing.embeddingModels.empty')}</div>
             )}
@@ -683,11 +679,10 @@ export function RouterRoutingTab() {
                 value=""
                 onChange={addEmbeddingModel}
                 placeholder={t('routers.routing.embeddingModels.add')}
-                options={availableModels
-                  .filter(m => m.capabilities?.embedding === true && !targetModels.some(tm => tm.modelId === m.id))
-                  .sort((a, b) => a.id.localeCompare(b.id))
-                  .map(m => ({ value: m.id, label: `${m.id}${statusSuffix(m)}` }))}
+                options={toModelOptions(embeddingPool.filter(m => !targetModels.some(tm => tm.modelId === m.id)))
+                  .sort((a, b) => a.label.localeCompare(b.label))}
               />
+              <ModelListNotice state={modelsState} empty={!embeddingPool.some(isModelRoutable)} />
             </div>
           )}
         </div>
@@ -698,7 +693,8 @@ export function RouterRoutingTab() {
         <PassthroughExceptionsCard
           rows={exceptions}
           onChange={rows => { setExceptions(rows); setServerExceptionErrors({}); }}
-          models={availableModels}
+          models={models}
+          modelsState={modelsState}
           realTargetIds={realTargetIds}
           errors={shownExceptionErrors}
           readOnly={!canWrite}

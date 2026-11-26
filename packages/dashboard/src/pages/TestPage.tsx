@@ -16,6 +16,10 @@ import { SearchableSelect } from '../components/SearchableSelect.js';
 import { isCaptureMode } from '../utils/captureMode.js';
 import { uuid } from '../utils/uuid';
 import { clampDebugWidth, maxDebugWidth, minDebugWidth, DEBUG_DEFAULT } from '../utils/debugPanelLayout.js';
+import { useModelList } from '../hooks/useModelList.js';
+import { routerModelOptions } from '../utils/models.js';
+import { ModelListNotice } from '../components/BlockedModelNotice.js';
+import type { SelectOption } from '../components/SearchableSelect.js';
 
 // Fixed placeholder shown instead of the real measured per-message latency while capturing
 // documentation screenshots: the real value is wall-clock derived and differs between two
@@ -104,11 +108,12 @@ type PanelParams = { temperature: number | null; maxTokens: number; topP: number
 const DEFAULT_PARAMS: PanelParams = { temperature: null, maxTokens: 1024, topP: 1 };
 
 function ComparePanel({
-  apiKey, apiKeyB, systemPrompt, availableModels,
+  apiKey, apiKeyB, systemPrompt, modelChoices,
   compareModelA, compareModelB, setCompareModelA, setCompareModelB,
 }: {
   apiKey: string; apiKeyB: string; systemPrompt: string;
-  availableModels: Array<{ modelId: string }>;
+  /** Options for one panel, given its current value. */
+  modelChoices: (current: string) => SelectOption[];
   compareModelA: string; compareModelB: string;
   setCompareModelA: (v: string) => void; setCompareModelB: (v: string) => void;
 }) {
@@ -279,7 +284,7 @@ function ComparePanel({
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{t('playground.compare.modelLabel', { label })}</span>
                   <SearchableSelect
-                    options={[{ value: '', label: t('playground.compare.modelSelectPlaceholder') }, ...availableModels.map(m => ({ value: m.modelId, label: m.modelId }))]}
+                    options={[{ value: '', label: t('playground.compare.modelSelectPlaceholder') }, ...modelChoices(model)]}
                     value={model}
                     onChange={setModel}
                     placeholder={t('playground.compare.modelSelectPlaceholder')}
@@ -506,7 +511,13 @@ export function TestPage() {
   }, [apiKey, routers, preselectedId]);
   const canSend = !!apiKey;
 
-  const availableModels = useMemo(() => matchedRouter?.models ?? [], [matchedRouter]);
+  const targetIds = useMemo(() => matchedRouter?.models?.map(m => m.modelId) ?? [], [matchedRouter]);
+  const { models, state: modelsState } = useModelList();
+  // The routable chat targets of the router: without the list, its targets as they are.
+  const modelChoices = (current: string) => routerModelOptions(models, targetIds, 'chat', [current]);
+  const defaultTarget = routerModelOptions(models, targetIds, 'chat')[0]?.value;
+  // Nothing to send to: the request is known to fail, so it is not made.
+  const noTarget = !!models && targetIds.length > 0 && !selectedModelId && !defaultTarget;
 
   // ponytail: response-blocking rule => whole response must be buffered => no streaming
   const streamingDisabled = useMemo(
@@ -532,7 +543,7 @@ export function TestPage() {
   // ── Send ───────────────────────────────────────────────────────────────────
 
   async function handleSend() {
-    if ((!input.trim() && !attachedImage) || !canSend || loading) return;
+    if ((!input.trim() && !attachedImage) || !canSend || noTarget || loading) return;
 
     let userContent: string | ContentPart[] = input.trim();
     if (attachedImage) {
@@ -570,7 +581,7 @@ export function TestPage() {
     });
 
     const sysMsgs = systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : [];
-    const modelToUse = selectedModelId || matchedRouter?.routingModelId || matchedRouter?.models?.[0]?.modelId || '';
+    const modelToUse = selectedModelId || (models ? defaultTarget : matchedRouter?.routingModelId || targetIds[0]) || '';
 
     const payload = {
       model: modelToUse,
@@ -1013,13 +1024,15 @@ export function TestPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('playground.model')}</label>
                     <SearchableSelect
-                      options={[{ value: '', label: t('playground.modelPlaceholder') }, ...availableModels.map(m => ({ value: m.modelId, label: m.modelId }))]}
+                      ariaLabel={t('playground.model')}
+                      options={[{ value: '', label: t('playground.modelPlaceholder') }, ...modelChoices(selectedModelId)]}
                       value={selectedModelId}
                       onChange={setSelectedModelId}
                       placeholder={t('playground.modelPlaceholder')}
                       style={{ fontSize: '0.78rem', minWidth: 180 }}
                     />
                   </div>
+                  {noTarget && <ModelListNotice state={modelsState} empty />}
                   <ParamSlider label={t('playground.params.temp')} value={temperature} min={0} max={2} step={0.1} onChange={setTemperature} onClear={() => setTemperature(null)} />
                   <ParamSlider label={t('playground.params.maxTokens')} value={maxTokens} min={64} max={8192} step={64} onChange={setMaxTokens} />
                   <ParamSlider label={t('playground.params.topP')} value={topP} min={0} max={1} step={0.05} onChange={setTopP} />
@@ -1205,7 +1218,7 @@ export function TestPage() {
                   />
                   {loading
                     ? <button className="btn btn-danger" onClick={handleStop}><Square size={15} /></button>
-                    : <button className="btn btn-primary" data-testid="playground-send-button" onClick={handleSend} disabled={!input.trim() || !canSend}><Send size={15} /></button>
+                    : <button className="btn btn-primary" data-testid="playground-send-button" onClick={handleSend} disabled={!input.trim() || !canSend || noTarget} title={noTarget ? t('common.blockedModel.none') : undefined}><Send size={15} /></button>
                   }
                 </div>
               </div>
@@ -1291,7 +1304,7 @@ export function TestPage() {
             apiKey={apiKey}
             apiKeyB={apiKeyB}
             systemPrompt={systemPrompt}
-            availableModels={availableModels}
+            modelChoices={modelChoices}
             compareModelA={compareModelA}
             compareModelB={compareModelB}
             setCompareModelA={setCompareModelA}

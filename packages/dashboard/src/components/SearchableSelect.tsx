@@ -1,11 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BlockedModelNotice } from './BlockedModelNotice';
+import type { BlockedReason } from '../utils/models';
 
 export interface SelectOption {
   value: string;
   label: string;
   description?: string;
+  /** Current value that receives no traffic (ROUT-898): shown with a warning, never offered among the choices. */
+  blocked?: BlockedReason;
 }
 
 interface SearchableSelectProps {
@@ -53,12 +57,14 @@ export function SearchableSelect({
   }, [open]);
 
   const selected = options.find(o => o.value === value);
+  const offered = options.filter(o => !o.blocked);
   const filtered = query
-    ? options.filter(o => o.label.toLowerCase().includes(query.toLowerCase()))
-    : options;
+    ? offered.filter(o => o.label.toLowerCase().includes(query.toLowerCase()))
+    : offered;
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', ...style }}>
+    <div ref={containerRef} style={style}>
+    <div style={{ position: 'relative' }}>
       <div
         role="combobox"
         aria-haspopup="listbox"
@@ -92,7 +98,7 @@ export function SearchableSelect({
           opacity: disabled ? 0.6 : 1,
         }}
       >
-        <span style={{ color: selected ? 'var(--text-primary)' : 'var(--text-muted)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span style={{ color: selected ? 'var(--text-primary)' : 'var(--text-muted)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={selected?.label}>
           {selected ? selected.label : (placeholder ?? t('common.select'))}
         </span>
         {clearable && selected && !disabled && (
@@ -160,7 +166,7 @@ export function SearchableSelect({
                   onMouseEnter={e => { if (opt.value !== value) (e.currentTarget as HTMLElement).style.background = 'var(--bg-surface)'; }}
                   onMouseLeave={e => { if (opt.value !== value) (e.currentTarget as HTMLElement).style.background = 'var(--bg-elevated)'; }}
                 >
-                  <div>{opt.label}</div>
+                  <div style={{ overflowWrap: 'anywhere' }}>{opt.label}</div>
                   {opt.description && (
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.4 }}>{opt.description}</div>
                   )}
@@ -170,6 +176,8 @@ export function SearchableSelect({
           </div>
         </div>
       )}
+    </div>
+      {selected?.blocked && <BlockedModelNotice reason={selected.blocked} />}
     </div>
   );
 }

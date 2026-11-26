@@ -31,7 +31,8 @@
       "connectApp": "חבר אפליקציה",
       "help": "עזרה",
       "signOut": "התנתקות",
-      "spendGroups": "קבוצות הוצאה"
+      "spendGroups": "קבוצות הוצאה",
+      "mcp": "שער MCP"
     },
     "banner": {
       "permissionWarning": "לכמה קובצי הגדרות יש גישה מתירנית ({{files}}). ההפעלה והבקשות עדיין פועלות. תקן זאת מ-הגדרות → אבטחה, או מה-filesystem של המארח כשזה נוח.",
@@ -130,14 +131,21 @@
         "period": "תקופה",
         "rolling": "נגלל"
       },
+      "errors": {
+        "value": "יש להזין מספר גדול מ-0, או להסיר את המגבלה.",
+        "amount": "יש להזין מספר שלם גדול מ-0."
+      },
       "fmt": {
         "requests": "{{value}} בקשות",
         "inputTokens": "{{value}} טוקני קלט",
         "outputTokens": "{{value}} טוקני פלט",
         "totalTokens": "{{value}} סך טוקנים",
-        "everyRolling": "{{metric}} כל {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} כל {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "בשימוש: {{used}}",
+      "reached": "הגעה למגבלה",
+      "resets": "מתאפס ב-{{date}}"
     },
     "savings": {
       "title": "מה הניתוב חסך",
@@ -218,7 +226,8 @@
         "fairness": "מדיניות הוגנות",
         "cheapest": "מדיניות הזול ביותר",
         "model-preference": "מדיניות עדיפות מודל",
-        "quota-first": "מדיניות quota-first"
+        "quota-first": "מדיניות quota-first",
+        "decision": "מדיניות החלטה"
       },
       "descriptions": {
         "context": "מדרגת מודלים לפי חלון ההקשר הזמין. מקצה 0 למודלים שחלון ההקשר שלהם קטן מהאורך המשוער של הבקשה, ומונעת שגיאות קיטוע.",
@@ -233,7 +242,8 @@
         "window-pacing": "מכוונן את צריכת חלונות המנוי של הספק (מפגש, יום, שבוע, חודש): מעדיף מודלים שבהם הקצב נמוך מהמצופה, במיוחד קרוב לאיפוס, ומונע מודלים שקודמים לו. משתמש במנוי האמיתי של הספק כשזמין; ללא נתונים הציון ניטרלי.",
         "semantic-intent": "מסווגת את הבקשה לפי כוונה סמנטית באמצעות הטמעות, ואז מגבילה את מאגר המועמדים למודלים שממופים לכוונה זו. התאמות בטוחות מסננות קשות את המאגר; התאמות לא ברורות ממזגות את שני המאגרים העליונים; בקשות לא ידועות מעבירות את כל המועמדים.",
         "model-preference": "כשהלקוח מבקש מודל ספציפי (לא routerly/ada), מעניקה ניקוד בונוס מוגדר לאותו מודל. כשלא מובעת העדפה, המדיניות נמנעת. המקום ברשימה קובע כמה ההעדפה שוקלת מול מדיניות אחרות.",
-        "quota-first": "מעדיף מודלים שלחיבור שלהם עדיין יש מכסה חינמית. כשהיא נגמרת, המודל מקבל את הציון הבסיסי או מנוסה רק כמוצא אחרון."
+        "quota-first": "מעדיף מודלים שלחיבור שלהם עדיין יש מכסה חינמית. כשהיא נגמרת, המודל מקבל את הציון הבסיסי או מנוסה רק כמוצא אחרון.",
+        "decision": "מודל החלטה מדרג כל מועמד ביחס לבקשה. אם אינו בטוח או אינו עונה, המדיניות לא מתערבת."
       },
       "selectModel": "בחר מודל",
       "context": {
@@ -286,7 +296,12 @@
         "minSamples": "מספר דגימות מינימלי",
         "pseudoCounts": "ספירות מדומות",
         "yes": "כן",
-        "no": "לא"
+        "no": "לא",
+        "mode": "מצב",
+        "modeModels": "מודלים",
+        "model": "מודל",
+        "timeoutMs": "המתן לכל היותר (מילישניות)",
+        "minConfidence": "ביטחון מינימלי"
       },
       "quotaFirst": {
         "onExhausted": "כשהמכסה החינמית נגמרה",
@@ -294,6 +309,14 @@
         "exclude": "השתמש רק כמוצא אחרון",
         "base": "ציון בסיס",
         "baseScore": "ציון בסיס (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "כשהלקוח בוחר מודל",
+        "prefer": "להעדיף אותו",
+        "only": "להשתמש רק בו",
+        "preferHint": "המודל הזה מקבל בונוס; מדיניות אחרת עדיין יכולה לבחור מודל אחר.",
+        "onlyHint": "רק המודל הזה עונה ושום מדיניות אחרת לא רצה; שם שאינו בנתב מקבל 404.",
+        "requiredSetting": "רק המודל של הלקוח"
       }
     },
     "securityRules": {
@@ -542,6 +565,7 @@
       "noChange": "אין שינוי מהשלב הקודם",
       "changesFromPrevious": "שינויים מהשלב הקודם",
       "decisionBy": "מדורג לפי מודל ההחלטה {{model}}, רמת ביטחון {{confidence}}%, {{ms}} ms",
+      "decisionCall": "מודל החלטה",
       "decisionDefault": "החל האלגוריתם המוגדר כברירת מחדל: {{reason}}",
       "decisionReason": {
         "unavailable": "מודל ההחלטה לא השיב ({{message}})",
@@ -561,7 +585,21 @@
           "read_error": "לא ניתן לקרוא את המיכסה",
           "no_usable_window": "אין חלון להשוואה"
         }
-      }
+      },
+      "decisionCode": {
+        "no_model": "לא הוגדר מודל החלטה",
+        "not_found": "המודל לא נמצא",
+        "not_decision_model": "המודל אינו מודל החלטה",
+        "privacy_ineligible": "הוחרג על ידי דרישות הפרטיות",
+        "timeout": "תם הזמן",
+        "unreachable": "השירות אינו זמין",
+        "upstream_error": "הספק השיב בשגיאה",
+        "unusable_answer": "לא ניתן היה להשתמש בתשובה",
+        "few_candidates": "פחות משני מועמדים, אין מה להכריע",
+        "too_many_candidates": "יותר מ-{{max}} מועמדים",
+        "no_signal": "אף מדיניות אינה מבחינה בין המועמדים"
+      },
+      "providerError": "תשובת הספק"
     },
     "rankingAlgorithm": {
       "title": "אלגוריתם דירוג",
@@ -612,6 +650,31 @@
       "primary": "ראשי",
       "reserveLabel": "גיבוי {{n}}",
       "remove": "הסר מודל"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "לא נמצא",
+        "wrong_kind": "סוג לא מתאים"
+      },
+      "hint": {
+        "disabled": "המודל מושבת ולא מקבל תעבורה. הפעילו אותו מחדש ב'מודלים' או בחרו אחר.",
+        "new": "המודל עדיין לא הופעל ולא מקבל תעבורה. הפעילו אותו ב'מודלים' או בחרו אחר.",
+        "unavailable": "הספק אינו מציע את המודל כעת, ולכן הוא לא מקבל תעבורה. בחרו אחר.",
+        "connection_disabled": "החיבור שלו מושבת, ולכן הוא לא מקבל תעבורה. הפעילו אותו ב'חיבורים' או בחרו אחר.",
+        "orphan": "החיבור שלו כבר לא קיים, ולכן הוא לא מקבל תעבורה. בחרו אחר.",
+        "missing": "המודל כבר לא קיים. בחרו אחר.",
+        "wrong_kind": "סוג מודל זה אינו מתאים לפונקציה. בחרו אחר."
+      },
+      "openModels": "פתיחת מודלים",
+      "openConnections": "פתיחת חיבורים",
+      "none": "אין מודל שניתן לבחור: הפעילו אחד ב'מודלים'.",
+      "loadError": "לא ניתן לטעון את המודלים. טענו מחדש את הדף."
+    },
+    "headerRows": {
+      "name": "שם הכותרת",
+      "value": "ערך הכותרת",
+      "stored": "שמור – השאירו ריק כדי לשמר",
+      "add": "הוספת כותרת"
     }
   },
   "profile": {
@@ -1070,9 +1133,9 @@
         "experimentsManage": "ניסויים – ניהול",
         "traceCapture": "תוכן מעקב – הפעלה ומחיקה",
         "traceRead": "תוכן מעקב – צפייה",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "שרתי MCP – קריאה",
+        "mcpgwManage": "שרתי MCP – ניהול",
+        "mcpgwUse": "שער MCP – שימוש בכלים",
         "spendGroupsRead": "קבוצות הוצאה – קריאה",
         "spendGroupsManage": "קבוצות הוצאה – ניהול"
       },
@@ -1300,7 +1363,6 @@
         "sampleRateHint": "1 מייצא כל בקשה, 0.1 אחת מכל עשר."
       },
       "optional": "(אופציונלי)",
-      "headersHint": "(אופציונלי, אחד בכל שורה: Key: Value)",
       "fields": {
         "prometheus": {
           "bearerToken": "טוקן Bearer",
@@ -1347,20 +1409,64 @@
         "loadFailed": "טעינת האינטגרציות נכשלה",
         "updateFailed": "עדכון האינטגרציה נכשל",
         "saveFailed": "שמירת האינטגרציה נכשלה",
-        "deleteFailed": "מחיקת האינטגרציה נכשלה"
+        "deleteFailed": "מחיקת האינטגרציה נכשלה",
+        "notFound": "האינטגרציה הזו לא קיימת או נמחקה."
       },
       "empty": "עדיין לא הוגדרו אינטגרציות.",
       "enabled": "מופעל",
       "testing": "בודק…",
       "test": "בדיקה",
-      "removeConfirm": "להסיר?",
-      "remove": "הסר",
-      "cancel": "ביטול",
-      "removeTooltip": "הסר אינטגרציה",
       "saving": "שומר…",
       "save": "שמור",
       "addButton": "הוסף אינטגרציה",
-      "noPermission": "אין לך הרשאה לצפות בשילובים."
+      "noPermission": "אין לך הרשאה לצפות בשילובים.",
+      "intro": "שליחת המדדים של Routerly ומעקבי הבקשות לכלי הניטור שלך.",
+      "columns": {
+        "type": "סוג",
+        "destination": "יעד",
+        "traces": "מעקבים",
+        "state": "מצב"
+      },
+      "notInUse": "לא בשימוש: ‎/metrics משתמש באינטגרציית Prometheus הראשונה.",
+      "tracesState": {
+        "on": "פעיל ({{percent}}%)",
+        "off": "כבוי",
+        "unavailable": "לא זמין"
+      },
+      "confirmDelete": "למחוק את אינטגרציית {{type}} אל {{destination}}? ‏Routerly יפסיק לשלוח אליה נתונים.",
+      "form": {
+        "pickTitle": "הוספת אינטגרציה",
+        "pickSubtitle": "בחירת היעד לשליחת הנתונים.",
+        "titleNew": "אינטגרציית {{type}} חדשה",
+        "alreadyConfigured": "כבר מוגדרת.",
+        "openExisting": "פתיחה",
+        "testSaved": "יש לשמור את השינויים כדי לבדוק אותם: הבדיקה משתמשת בתצורה השמורה.",
+        "willBeRemoved": "יוסר בעת השמירה",
+        "undo": "ביטול ההסרה"
+      },
+      "testResult": {
+        "metrics_enabled": "נקודת הקצה של מדדי Prometheus פעילה.",
+        "disabled": "האינטגרציה הזו כבויה.",
+        "reachable": "היעד ענה.",
+        "accepted": "היעד קיבל כתיבת בדיקה.",
+        "key_valid": "מפתח ה-API תקף.",
+        "key_invalid": "מפתח ה-API אינו תקף.",
+        "unauthorized": "האסימון אינו תקף.",
+        "forbidden": "לאסימון אין הרשאת כתיבה ל-bucket הזה.",
+        "not_found": "הארגון „{{org}}” או ה-bucket ‏„{{bucket}}” לא נמצאו.",
+        "http_error": "היעד ענה עם HTTP {{status}}.",
+        "timeout": "לא התקבלה תשובה בזמן.",
+        "unreachable": "לא ניתן להגיע ליעד.",
+        "unknown": "הבדיקה הסתיימה בתוצאה לא מוכרת."
+      },
+      "edit": "עריכה",
+      "enable": "הפעלה",
+      "disable": "כיבוי",
+      "delete": "מחיקה",
+      "state": {
+        "enabled": "פעיל",
+        "disabled": "כבוי"
+      }
     },
     "catalog": {
       "moveUp": "הזז למעלה",
@@ -1470,8 +1576,7 @@
       "users": "משתמשים",
       "roles": "תפקידים",
       "audit": "יומן ביקורת",
-      "about": "אודות",
-      "mcpServers": "MCP servers"
+      "about": "אודות"
     },
     "sso": {
       "title": "כניסה יחידה (OIDC)",
@@ -1706,9 +1811,6 @@
         "moderationFallback": "חלופה בדחיית מודרציה",
         "moderationFallbackHint": "כאשר ספק דוחה בקשה מסיבות של מדיניות תוכן (בשגיאה או בסימון דחייה בתשובה), נוסה מודל אחר של הנתב הזה אצל ספק אחר (לכל היותר שניים). כבוי: הלקוח מקבל את הדחייה המקורית. הפרומפט שנדחה נשלח למודל החלופי.",
         "moderationFallbackToggle": "החלפת מודל בדחיית מודרציה",
-        "honorRequestedModel": "המודל שנבחר על ידי הלקוח",
-        "honorRequestedModelHint": "חלק מהקליינטים מאפשרים למשתמש לבחור את המודל, למשל הבחירה ב-Claude Desktop Cowork. מופעל: הבקשה נשלחת בדיוק למודל שהלקוח בחר, אם הוא אחד מהמודלים של ה-Router הזה; אחרת הלקוח יקבל שגיאת 'המודל לא זמין'. כבוי: הניתוב בוחר את המודל, ובחירת הלקוח נחשבת רק אם פרופיל הניתוב משתמש ב'מדיניות עדיפות מודל'. 'routerly/ada' תמיד מאפשר לניתוב לבחור.",
-        "honorRequestedModelToggle": "השתמש תמיד במודל שהלקוח בחר",
         "keepModelInToolLoop": "אותו מודל בעת השימוש בכלים",
         "keepModelInToolLoopHint": "כאשר המודל משתמש בכלי (למשל חיפוש באינטרנט), הלקוח מריץ את הכלי ושולח את התוצאה חזרה בבקשה חדשה, כך שתשובה אחת יכולה לקחת מספר סבבים. מופעל: כל סבב נשלח למודל שנבחר בסבב הראשון, ללא ניתוב חוזר, כך שהתשובה לא תשתנה באמצע ותהיה מהירה יותר. אם אותו מודל כבר לא זמין, הניתוב יבחר שוב. כבוי: כל סבב מנותב מחדש ומודל שונה עשוי לענות.",
         "keepModelInToolLoopToggle": "שמור על אותו מודל בכל סבב",
@@ -1773,9 +1875,7 @@
         "empty": "לא הוגדרו מודלי יעד.",
         "addTarget": "הוסף מודל יעד",
         "passthroughLabel": "מעבר ישיר (העברה גולמית)",
-        "passthroughNotRemovable": "לא ניתן להסיר את רשומת המעבר הישיר",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "לא ניתן להסיר את רשומת המעבר הישיר"
       },
       "exceptions": {
         "title": "חריגים",
@@ -2496,8 +2596,7 @@
         "upstreamModelDesc": "מזהה המודל הנשלח לנקודת הקצה של ה-API במעלה הזרם.",
         "modelPreset": "תבנית מודל",
         "customModelOption": "— שם מודל מותאם אישית —",
-        "customModelPlaceholder": "לדוגמה my-fine-tuned-model",
-        "upstreamPriceNote": "מודלים ללא מחיר פומבי (כגון כינויים) יכולים להירשם עם מחיר 0: העלות שלהם לא תתועד."
+        "customModelPlaceholder": "לדוגמה my-fine-tuned-model"
       },
       "connection": {
         "title": "פרטי חיבור",
@@ -2577,7 +2676,10 @@
         "timeout": "פסק זמן",
         "timeoutHint": "(ms, אופציונלי — ברירת מחדל 60000)",
         "notSet": "לא נקבע",
-        "decisionHint": "מחיר הספק אינו פומבי, לכן השדות אופציונליים. אם ישארו ריקים, לא ייחשב כל עלות לקריאותיו (מאוחסן כ-0, לא מחיר אמיתי)."
+        "decisionHint": "אם יישארו ריקים, המחיר לא יימדד: לקריאות שלו אין מחיר.",
+        "untracked": "המחיר אינו נמדד",
+        "untrackedHint": "למודלים וירטואליים ללא מחיר מפורסם (למשל הכינויים של OmniRoute). זה לא אותו דבר כמו חינם (0).",
+        "untrackedLimits": "לקריאות למודל זה אין מחיר והן אינן נספרות במגבלות העלות. מגבלות הטוקנים והבקשות ממשיכות לחול."
       },
       "tiers": {
         "title": "מתקדם — שכבות תמחור",
@@ -2727,19 +2829,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "מופעל",
+        "disabled": "מושבת",
+        "new": "חדש",
+        "unavailable": "לא זמין",
         "reason": {
           "removed": "removed",
           "deprecated": "deprecated",
           "not_offered": "לא זמין אצל הספק"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
+        "orphan": "יתום",
+        "orphanHint": "החיבור של מודל זה כבר לא קיים. הוא לא יכול לנתב: הסר אותו.",
         "usedBy": "בשימוש על ידי: {{routers}}",
-        "byTest": "זוהה בבדיקה"
+        "byTest": "זוהה בבדיקה",
+        "connection_disabled": "החיבור מושבת",
+        "connectionDisabledHint": "החיבור של מודל זה מושבת: הוא לא מקבל תעבורה. הפעל את החיבור."
       },
       "state": {
         "enable": "Enable",
@@ -2832,7 +2936,9 @@
           "profile": "פרופיל",
           "experiment": "ניסוי"
         }
-      }
+      },
+      "untracked": "לא נמדד",
+      "untrackedHint": "המחיר אינו נמדד: לקריאות אין מחיר והן אינן נספרות במגבלות העלות. זה אינו מודל חינמי (0)."
     }
   },
   "experiments": {
@@ -3157,7 +3263,8 @@
         "guardrail": "מעקה",
         "judge": "שופט",
         "compaction": "דחיסה",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "השלמה",
@@ -3305,7 +3412,10 @@
       "uncorrelatedHint": "אירוע זה אינו מכיל מזהה עקבות, ולכן מוצג לבד ולעולם לא מאוחד עם בקשה אחרת.",
       "unknownCost": "עלות לא ידועה",
       "noRouter": "אין Router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "שער",
+      "anonymous": "אנונימי",
+      "byUser": "אסימון אישי"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3578,9 +3688,9 @@
       "experimentsManage": "ניסויים – ניהול",
       "traceCapture": "תוכן עקבות – אפשר ומחק",
       "traceRead": "תוכן עקבות – צפה",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "שרתי MCP – קריאה",
+      "mcpgwManage": "שרתי MCP – ניהול",
+      "mcpgwUse": "שער MCP – שימוש בכלים",
       "spendGroupsRead": "קבוצות הוצאה – קריאה",
       "spendGroupsManage": "קבוצות הוצאה – ניהול"
     },
@@ -3894,7 +4004,6 @@
     "intro": {
       "what": "קובע איך המודל שנבחר נקרא: מאמץ, מספר טוקנים מקסימלי לפלט ורמת פירוט, לפי הבקשה."
     },
-    "tierRange": {},
     "preview": {
       "title": "תצוגה מקדימה",
       "tokens": "טוקני קלט של בקשת הדוגמה",
@@ -3944,7 +4053,6 @@
     "outputThresholdUnused": "לא בשימוש",
     "outputThresholdsHint": "אופציונלי. הם סופרים את טוקני הפלט שהלקוח מבקש (מספר טוקנים מקסימלי לפלט): תיבחר הרמה הגבוהה מבין הקלט והפלט. השאר ריק כדי לספור רק את טוקני הקלט.",
     "valuesCombined": "ערכים משולבים מהמדיניות",
-    "hint": "אפשר ל-Router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה.",
     "apply": {
       "title": "מה ליישם",
       "intro": "בחרו מה ה-router מגדיר בכל קריאה; השאר נשאר ללא שינוי.",
@@ -3966,7 +4074,8 @@
       "thresholds": "ספי טוקנים",
       "output": "מגבלת טוקני פלט",
       "client": "ערכים שכבר נשלחו על ידי הלקוח"
-    }
+    },
+    "hint": "אפשר ל-Router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה."
   },
   "privacy": {
     "title": "פרטיות",
@@ -4065,7 +4174,9 @@
         "routing-llm": "הפניית LLM",
         "guardrail": "מיגון",
         "semantic-intent": "כוונה סמנטית",
-        "call-config": "הגדרת קריאה"
+        "call-config": "הגדרת קריאה",
+        "decision-policy": "מדיניות החלטה",
+        "ranking-decision": "דירוג באמצעות מודל החלטה"
       },
       "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
@@ -4129,33 +4240,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "הוסף שרת MCP",
+    "empty": "אין עדיין שרתי MCP. הוסף אחד כדי לאפשר ללקוחות להשתמש בכלים שלו דרך Routerly.",
+    "readOnly": "ניתן לצפות אך לא לשנות: נדרשת הרשאת mcpgw:manage.",
+    "noPermission": "אין לך הרשאה לראות שרתי MCP.",
     "edit": "Edit",
     "view": "הצגה",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "הפעל",
+    "disable": "כבה",
+    "confirmDelete": "להסיר את שרת MCP \"{{name}}\"? לקוחות יאבדו את הכלים שלו מיד.",
+    "toolsOn": "{{on}} מתוך {{total}} פועלים",
+    "notDiscovered": "הכלים טרם התגלו",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "כתובת"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "מקומי"
     },
     "scope": {
       "off": "Off",
@@ -4163,37 +4273,181 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "לא ניתן היה לטעון את שרתי MCP.",
+      "saveFailed": "לא ניתן היה לשמור את שרת MCP.",
+      "deleteFailed": "לא ניתן היה להסיר את שרת MCP.",
+      "discoverFailed": "לא ניתן היה להגיע לשרת.",
+      "mcp_stdio_unsupported_platform": "שרתים מקומיים אינם זמינים ב-Windows.",
+      "envName": "שם לא תקין: אותיות, ספרות ו-_, בלי להתחיל בספרה.",
+      "headerName": "שם לא תקין: אותיות, ספרות ומקפים בלבד."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "הוסף שרת MCP",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "אותיות באנגלית קטנה, ספרות ומקפים. קבוע לאחר יצירה; מוסיף קידומת לשמות הכלים.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "כותרות שנשלחות לשרת",
+      "headersHint": "לצורך אימות. הערכים נשמרים מוצפנים ולא מוצגים שוב; השאר ערך ריק כדי לא לשנות.",
+      "timeout": "פסק זמן (שניות)",
+      "limits": "הגבלת שיחות",
+      "enabled": "שרת פעיל",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "חזרה לשרתי MCP"
+      "toolsHint": "הכלים כבויים עד שתפעיל אותם. Write מציין כלי שמשנה דברים: השיחות שלו מתועדות.",
+      "discover": "גלות כלים",
+      "discovering": "פונה לשרת…",
+      "noTools": "השרת אינו מציע כלים.",
+      "toolAccess": "גישה ל{{name}}",
+      "missingUpstream": "לא מוצע עוד על ידי השרת",
+      "back": "חזרה לשרתי MCP",
+      "urlHint": "כל כתובת מותרת: רשת מקומית (LAN), localhost ולוקאלית. רק מי שמנהל את השרת מגדיר את ה-URL, אף פעם לא הלקוח.",
+      "noHeaders": "אין כותרות.",
+      "timeoutHint": "קריאה שלוקחת זמן רב יותר תיחתך ותירשם כשגיאה.",
+      "maxResponse": "מגבלת תגובה (KB)",
+      "maxResponseHint": "תשובה ארוכה יותר מהשרת תידחה.",
+      "test": "בדוק חיבור",
+      "testing": "בודק...",
+      "testOk": "החיבור תקין. כלים זמינים: {{count}}.",
+      "command": "פקודה",
+      "commandChanged": "הפקודה השתנתה: שמרו, ואז הפעילו שוב את \"גלות כלים\".",
+      "envHint": "הערכים נשמרים מוצפנים ולא מוצגים שוב; השאירו ערך ריק כדי לשמור אותו.",
+      "envName": "שם המשתנה",
+      "envValue": "ערך המשתנה",
+      "noEnv": "אין משתני סביבה.",
+      "commandHint": "התוכנית שתרוץ על המחשב של Routerly, למשל npx, node או uvx.",
+      "args": "ארגומנטים",
+      "argsHint": "שדה אחד לכל ארגומנט, נשמר בדיוק כפי שנכתב (כולל רווחים ומעברי שורה). סודות שמים במשתני סביבה: הארגומנטים נשארים גלויים.",
+      "addEnv": "הוספת משתנה",
+      "addArg": "הוספת ארגומנט",
+      "argN": "ארגומנט {{n}}",
+      "noArgs": "אין ארגומנטים."
+    },
+    "fromCatalog": "מהקטלוג: {{name}}",
+    "sections": {
+      "general": "כללי",
+      "headers": "כותרות",
+      "tools": "כלים",
+      "env": "משתני סביבה"
+    },
+    "catalog": {
+      "title": "קטלוג",
+      "subtitle": "התחל משרת MCP ידוע, או הזן משלך.",
+      "desc": "בחר שרת: השם, הכתובת, הכותרות והכלים המוצעים ימולאו. ניתן להוסיף את אותה כניסה מספר פעמים, למשל עם מפתחות שונים.",
+      "verified": "אומת ב-{{date}}",
+      "custom": "שרת אחר",
+      "customHint": "הזן את הכתובת בעצמך.",
+      "propose": "נכללות רק כניסות שהושגו ונבדקו. כדי להציע כניסה אחרת, פתח issue בפרויקט.",
+      "applySuggested": "הפעל את הכלים המוצעים",
+      "stdio": "פקודה מקומית (stdio)",
+      "stdioHint": "תוכנה ש-Routerly מפעיל במחשב שלו."
+    },
+    "intro": "שרתי MCP שאליהם Routerly ניגש מטעם הלקוחות שלך. הפעל כל כלי בנפרד כקריאה בלבד או לכתיבה; הלקוחות פונים אליהם דרך שער.",
+    "security": {
+      "stdioRisk": "השרת הזה הוא תוכנה שרצה במחשב של Routerly עם אותו משתמש כמו השירות: הוא יכול לקרוא ולשנות כל מה שהמשתמש הזה יכול."
+    }
+  },
+  "mcpGateway": {
+    "title": "שער MCP",
+    "subtitle": "נקודות קצה שמוצעות ללקוחות MCP, והשרתי MCP שאליהם Routerly ניגש עבורן. התפקידים קובעים מי יכול להגדיר אזור זה; מצב הגישה של כל שער קובע מי יכול לקרוא אליו.",
+    "tabs": {
+      "gateways": "שערים",
+      "servers": "שרתים מחוברים"
+    },
+    "columns": {
+      "name": "שער",
+      "endpoint": "נקודת קצה",
+      "access": "גישה",
+      "state": "מצב",
+      "exposes": "מציג",
+      "secrets": "סודות"
+    },
+    "access": {
+      "secrets": "עם סודות",
+      "open": "פתוח",
+      "desc": "מי יכול לפנות לשער זה. הסודות הם אישורים ללקוחות MCP, נפרדים מטוקנים אישיים של משתמשים.",
+      "secretsHint": "הלקוחות חייבים לשלוח אחד מהסודות של השער. טוקן אישי עם ההרשאה mcpgw:use גם עובד.",
+      "openWarning": "גישה פתוחה: כל מי שיכול להגיע לנקודת קצה זו יכול לקרוא לכלים המוצגים, ללא אישורים. הקריאות נרשמות כאנונימיות. שרתים ברשת ה-LAN או ב-localhost שלך הופכים נגישים דרכה.",
+      "confirmOpen": "להפוך את השער הזה לפתוח? כל מי שיכול להגיע לנקודת קצה יוכל לקרוא לכלים המוצגים ללא אישורים, והקריאות יירשמו כאנונימיות.",
+      "confirmOpenButton": "הפוך אותו לפתוח"
+    },
+    "gateways": {
+      "intro": "שער הוא נקודת קצה עם שם שמציעה חלק מהכלים של השרתים המחוברים שלך ללקוחות MCP.",
+      "add": "הוסף שער",
+      "empty": "עדיין אין שערים. הוסף שרת מחובר, ואז צור שער כדי להציע את הכלים שלו ללקוחות MCP.",
+      "exposesCount": "כלים: {{tools}} · שרתים: {{servers}}",
+      "noSecretsNeeded": "לא נדרש",
+      "confirmDelete": "להסיר את השער \"{{name}}\"? הסודות שלו יפסיקו לעבוד מיד."
+    },
+    "sections": {
+      "general": "כללי",
+      "access": "גישה",
+      "exposure": "כלים חשופים",
+      "secrets": "סודות",
+      "connect": "חבר לקוח"
+    },
+    "form": {
+      "back": "חזרה לשער ה-MCP",
+      "titleNew": "הוסף שער",
+      "titleEdit": "שער: {{name}}",
+      "subtitle": "נקודת הקצה אליה הלקוחות מתחברים, והכלים שהיא מציעה.",
+      "idHint": "אותיות קטנות, ספרות ומקפים. נקבע לאחר היצירה; הוא חלק מכתובת נקודת הקצה.",
+      "enabled": "השער פעיל",
+      "exposureDesc": "בחר את הכלים שהשער הזה מציע. רק כלים שמופעלים בשרת שלהם ניתנים לבחירה; כלי שהשרת מכבה מאוחר יותר ייעלם מהשער.",
+      "noServers": "עדיין אין שרתים מחוברים.",
+      "toolOff": "כבוי בשרת"
+    },
+    "secrets": {
+      "add": "הוסף סוד",
+      "desc": "לכל לקוח יש סוד משלו. הסוד מוצג פעם אחת, נשמר רק כ-hash, וניתן לביטול לבדו: הבקשה הבאה המשתמשת בו תידחה.",
+      "openNote": "השער הזה פתוח: אין צורך בסודות. סודות קיימים עדיין מזהים את המתקשרים ביומן הקריאות.",
+      "empty": "אין סודות. בלעדיו, לקוחות לא יוכלו לפנות לשער זה.",
+      "name": "שם",
+      "value": "ערך",
+      "created": "נוצר",
+      "expires": "תוקף עד",
+      "lastUsed": "שימוש אחרון",
+      "never": "לעולם לא",
+      "neverUsed": "מעולם לא נעשה שימוש",
+      "expired": "פג תוקף",
+      "expiresIn": "{{days}} ימים נותרו",
+      "scoped": "מוגבל ({{count}})",
+      "wholeGateway": "כל השער",
+      "revoke": "בטל",
+      "confirmRevoke": "האם לבטל את הסוד \"{{name}}\"? הבקשה הבאה שתשתמש בו תידחה.",
+      "back": "חזרה לשער",
+      "newTitle": "הוסף סוד",
+      "newSubtitle": "אישור עבור לקוח MCP של השער \"{{name}}\".",
+      "namePlaceholder": "למשל Claude Desktop של אנה",
+      "nameHint": "מזהה את הלקוח ביומן הקריאות. אין צורך שיהיה ייחודי.",
+      "expiryHint": "השאר ריק כדי שהסוד לא יפוג לעולם.",
+      "narrow": "הגבל סוד זה לכלים מסוימים",
+      "noTools": "השער עדיין לא חושף כלים.",
+      "limitsHint": "נחשב רק עבור סוד זה.",
+      "create": "צור סוד",
+      "shownOnce": "העתק את הסוד עכשיו. הוא לא יוצג שוב: נשמר רק hash, לכן סוד שאבד חייב להיות מוחלף.",
+      "done": "בוצע",
+      "scopeColumn": "היקף",
+      "limitsColumn": "מגבלות (בשימוש)",
+      "noLimits": "ללא מגבלה",
+      "edit": "עריכה",
+      "editTitle": "סוד: {{name}}",
+      "editSubtitle": "אישור גישה {{snippet}}… של ה-gateway \"{{name}}\". לא ניתן להציג או לשנות את ערכו.",
+      "notFound": "הסוד לא נמצא."
+    },
+    "connect": {
+      "desc": "כוון את לקוח ה-MCP אל נקודת הקצה ושלח את הסוד בכותרת Authorization. נסה זאת תחילה עם שרת הדוגמה (ראה את המדריך).",
+      "endpoint": "נקודת קצה",
+      "config": "תצורת לקוח",
+      "configHint": "ללקוחות שמקבלים שרת מרוחק עם כותרות (Cursor, Claude Desktop דרך mcp-remote ואחרים).",
+      "curl": "בדיקה מהירה עם curl",
+      "placeholder": "<הסוד שלך>"
+    },
+    "errors": {
+      "loadFailed": "לא ניתן לטעון את שערי ה-MCP.",
+      "saveFailed": "לא ניתן לשמור את שער ה-MCP.",
+      "deleteFailed": "לא ניתן להסיר את שער ה-MCP.",
+      "revokeFailed": "לא ניתן לבטל את הסוד."
     }
   },
   "spendGroups": {
@@ -4212,8 +4466,6 @@
       },
       "noRouters": "אין Routers",
       "noLimits": "אין הגבלות: קבוצה זו לא חוסמת דבר",
-      "used": "בשימוש: {{used}}",
-      "reached": "הגעה למגבלה",
       "edit": "ערוך",
       "delete": "מחק",
       "deleteConfirm": "למחוק את קבוצת ההוצאה \"{{name}}\"? ה-Routers שלה לא יוגבלו יותר על ידה.",
@@ -4261,5 +4513,8 @@
     "noneVerified": "בקטלוג זה אין מודלים מאומתים: לא מוצע אף מודל. עדיין אפשר להוסיף מודלים מהרשימה שהספק עצמו מציע.",
     "propose": "הצעת מודל",
     "syncNotVerified": "{{count}} מודלים בקטלוג אינם מאומתים ולא הוצעו."
+  },
+  "apiErrors": {
+    "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים."
   }
 }

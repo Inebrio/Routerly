@@ -115,6 +115,9 @@ not editable and no save button is shown. Clone one to customize it.
   policy's advanced `config` (when present) is edited as raw JSON; invalid
   JSON blocks saving until fixed.
 
+- **Model selectors**: policy and ranking models follow the router rules: only models that receive
+  traffic are offered, a saved one that does not is kept with a warning
+  ([which models the selectors offer](./routers.md#which-models-the-selectors-offer)).
 - **Call configuration**: the same editor as the router [Routing tab](./routers.md#call-configuration), shown for routing profiles. Routers assigned to the profile use this configuration instead of their own. An invalid value blocks saving. Built-in profiles have none.
 
 - **Privacy requirements**: the same editor as the router [Routing tab](./routers.md#privacy). Routers assigned to the profile merge these with their own requirements (strictest wins), so a change applies to every bound router. Built-in profiles have none.
@@ -149,8 +152,10 @@ click.
 
 - **Content Guardrails**: `regex`, `semantic`, `topic` and `moderation` rules,
   each with a target (`request`, `response` or `both`) and per-target actions.
-  Semantic, topic and moderation rules need a judge model, picked from the
-  models configured on this instance
+  Semantic, topic and moderation rules need a judge model (an embedding model
+  for `semantic`), picked from the models that receive traffic; a saved one that
+  receives none stays, with a warning
+  ([which models the selectors offer](./routers.md#which-models-the-selectors-offer))
 - **PII Policies**: which entities to redact and on which target
 
 Both editors are the same ones the router Security tab uses, so a profile and
