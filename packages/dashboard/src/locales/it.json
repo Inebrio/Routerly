@@ -1826,12 +1826,12 @@
         "readOnly": "Puoi vedere queste regole ma non modificarle: serve il permesso router:write."
       },
       "embeddingModels": {
-        "heading": "Embedding models for clients",
-        "hint": "Embedding models your clients call through this router on /v1/embeddings (for example to build a vector database). They are never used to answer chat requests. Internal policies pick their own embedding model in the policy settings.",
+        "heading": "Modelli di embedding per i client",
+        "hint": "Modelli di embedding che i tuoi client chiamano tramite questo router su /v1/embeddings (per esempio per costruire un database vettoriale). Non rispondono mai alle richieste di chat. Le policy interne scelgono il proprio modello di embedding nelle impostazioni della policy.",
         "badge": "Embedding",
-        "empty": "No embedding models for clients.",
-        "add": "Add embedding model",
-        "remove": "Remove embedding model"
+        "empty": "Nessun modello di embedding per i client.",
+        "add": "Aggiungi modello di embedding",
+        "remove": "Rimuovi modello di embedding"
       }
     },
     "optimizer": {

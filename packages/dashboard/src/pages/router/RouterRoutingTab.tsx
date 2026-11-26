@@ -662,7 +662,7 @@ export function RouterRoutingTab() {
                 </div>
                 <span className="badge badge-neutral">{t('routers.routing.embeddingModels.badge')}</span>
                 {canWrite && (
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => removeTargetModel(idx)} title={t('routers.routing.embeddingModels.remove')} aria-label={t('routers.routing.embeddingModels.remove')}>
+                  <button type="button" className="btn-icon danger" onClick={() => removeTargetModel(idx)} title={t('routers.routing.embeddingModels.remove')} aria-label={t('routers.routing.embeddingModels.remove')}>
                     <Trash2 size={16} />
                   </button>
                 )}

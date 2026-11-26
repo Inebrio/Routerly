@@ -275,3 +275,5 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - The back-link header of create/edit pages is inline markup repeated in MCP server, notification channel and integration pages (shared `PageHeader` is ROUT-873). Status: open.
 
 - The whole `mcpServers.*` namespace (and part of the other newer namespaces) is still English in about 39 locales. ROUT-878 translated only the strings it reuses (`common.headerRows.*`, `settings.integrations.*`). Where: `packages/dashboard/src/locales`. Status: open.
+- i18n — `routers.routing.embeddingModels.*` (embedding section of the router Routing tab) is still English in 37 locales; Italian translated with ROUT-898. Where: `packages/dashboard/src/locales`. Status: open.
+- `btn-ghost` is used as a button class but does not exist in `index.css` (the button renders with the browser default look); fixed on the embedding rows with ROUT-898, other uses to check. Where: `grep -rn btn-ghost packages/dashboard/src`. Status: open.
