@@ -3546,7 +3546,8 @@
     },
     "send": "Gönder",
     "showKey": "Anahtarı göster",
-    "hideKey": "Anahtarı gizle"
+    "hideKey": "Anahtarı gizle",
+    "messageLabel": "Mesaj"
   },
   "help": {
     "title": "Yardım ve Destek",

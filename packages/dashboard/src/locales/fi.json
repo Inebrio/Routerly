@@ -3546,7 +3546,8 @@
     },
     "send": "Lähetä",
     "showKey": "Näytä avain",
-    "hideKey": "Piilota avain"
+    "hideKey": "Piilota avain",
+    "messageLabel": "Viesti"
   },
   "help": {
     "title": "Ohje ja tuki",

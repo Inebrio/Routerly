@@ -3546,7 +3546,8 @@
     },
     "send": "Gửi",
     "showKey": "Hiện khóa",
-    "hideKey": "Ẩn khóa"
+    "hideKey": "Ẩn khóa",
+    "messageLabel": "Tin nhắn"
   },
   "help": {
     "title": "Trợ giúp & Hỗ trợ",

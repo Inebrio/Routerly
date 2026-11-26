@@ -3546,7 +3546,8 @@
     },
     "send": "Odeslat",
     "showKey": "Zobrazit klíč",
-    "hideKey": "Skrýt klíč"
+    "hideKey": "Skrýt klíč",
+    "messageLabel": "Zpráva"
   },
   "help": {
     "title": "Nápověda a podpora",

@@ -3546,7 +3546,8 @@
     },
     "send": "Tuma",
     "showKey": "Onyesha ufunguo",
-    "hideKey": "Ficha ufunguo"
+    "hideKey": "Ficha ufunguo",
+    "messageLabel": "Ujumbe"
   },
   "help": {
     "title": "Msaada & Msaada",

@@ -1,6 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+
+/**
+ * Set by read-only wrappers (ReadOnlyFieldset and the like), which block clicks: the section then shows its
+ * content open, so whoever can only read still sees thresholds and parameters (ROUT-879).
+ */
+export const ReadOnlyContext = createContext(false);
 
 interface AdvancedSettingsProps {
   children: ReactNode;
@@ -16,8 +22,10 @@ interface AdvancedSettingsProps {
  */
 export function AdvancedSettings({ children, forceOpen = false, defaultOpen = false, testId = 'advanced-settings' }: AdvancedSettingsProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(defaultOpen || forceOpen);
+  const readOnly = useContext(ReadOnlyContext);
+  const [openState, setOpen] = useState(defaultOpen || forceOpen);
   useEffect(() => { if (forceOpen) setOpen(true); }, [forceOpen]);
+  const open = openState || readOnly;
   return (
     <div data-testid={testId} style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
       <button

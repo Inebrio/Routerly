@@ -3546,7 +3546,8 @@
     },
     "send": "发送",
     "showKey": "显示密钥",
-    "hideKey": "隐藏密钥"
+    "hideKey": "隐藏密钥",
+    "messageLabel": "消息"
   },
   "help": {
     "title": "帮助和支持",

@@ -3546,7 +3546,8 @@
     },
     "send": "Trimite",
     "showKey": "Afișează cheia",
-    "hideKey": "Ascunde cheia"
+    "hideKey": "Ascunde cheia",
+    "messageLabel": "Mesaj"
   },
   "help": {
     "title": "Ajutor și suport",

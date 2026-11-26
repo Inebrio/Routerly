@@ -3546,7 +3546,8 @@
     },
     "send": "보내기",
     "showKey": "키 표시",
-    "hideKey": "키 숨기기"
+    "hideKey": "키 숨기기",
+    "messageLabel": "메시지"
   },
   "help": {
     "title": "도움말 & 지원",

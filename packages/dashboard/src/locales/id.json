@@ -3546,7 +3546,8 @@
     },
     "send": "Kirim",
     "showKey": "Tampilkan kunci",
-    "hideKey": "Sembunyikan kunci"
+    "hideKey": "Sembunyikan kunci",
+    "messageLabel": "Pesan"
   },
   "help": {
     "title": "Bantuan & Dukungan",

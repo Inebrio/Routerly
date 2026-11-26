@@ -3546,7 +3546,8 @@
     },
     "send": "Send inn",
     "showKey": "Vis nøkkel",
-    "hideKey": "Skjul nøkkel"
+    "hideKey": "Skjul nøkkel",
+    "messageLabel": "Melding"
   },
   "help": {
     "title": "Hjelp og support",

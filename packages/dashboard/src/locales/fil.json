@@ -3546,7 +3546,8 @@
     },
     "send": "Ipadala",
     "showKey": "Ipakita ang key",
-    "hideKey": "Itago ang key"
+    "hideKey": "Itago ang key",
+    "messageLabel": "Mensahe"
   },
   "help": {
     "title": "Tulong at Suporta",

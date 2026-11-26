@@ -3546,7 +3546,8 @@
     },
     "send": "Küldés",
     "showKey": "Kulcs megjelenítése",
-    "hideKey": "Kulcs elrejtése"
+    "hideKey": "Kulcs elrejtése",
+    "messageLabel": "Üzenet"
   },
   "help": {
     "title": "Segítség és Támogatás",

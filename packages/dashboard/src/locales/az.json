@@ -3546,7 +3546,8 @@
     },
     "send": "Göndər",
     "showKey": "Açarı göstər",
-    "hideKey": "Açarı gizlət"
+    "hideKey": "Açarı gizlət",
+    "messageLabel": "Mesaj"
   },
   "help": {
     "title": "Kömək və Dəstək",

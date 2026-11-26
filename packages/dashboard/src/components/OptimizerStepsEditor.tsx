@@ -14,7 +14,7 @@ import {
 import { SearchableSelect } from './SearchableSelect';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
-import { AdvancedSettings } from './AdvancedSettings';
+import { AdvancedSettings, ReadOnlyContext } from './AdvancedSettings';
 import { EmptyState } from './EmptyState';
 
 /** Reversibility, said in one word next to the optimizer's name. */
@@ -292,6 +292,7 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
   }
 
   return (
+    <ReadOnlyContext.Provider value={!editable}>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, ...(editable ? {} : { pointerEvents: 'none', opacity: 0.6 }) }}>
       {rows.map((row, idx) => {
         const meta = OPTIMIZER_CATALOG[row.id];
@@ -367,5 +368,6 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
         );
       })}
     </div>
+    </ReadOnlyContext.Provider>
   );
 }

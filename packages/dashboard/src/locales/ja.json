@@ -3546,7 +3546,8 @@
     },
     "send": "送信",
     "showKey": "キーを表示",
-    "hideKey": "キーを非表示"
+    "hideKey": "キーを非表示",
+    "messageLabel": "メッセージ"
   },
   "help": {
     "title": "ヘルプ & サポート",

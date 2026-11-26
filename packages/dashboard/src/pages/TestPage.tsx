@@ -401,6 +401,7 @@ function ComparePanel({
           className="form-input"
           rows={2}
           placeholder={t('playground.compare.inputPlaceholder')}
+          aria-label={t('playground.messageLabel')}
           style={{ flex: 1, resize: 'none', fontFamily: 'inherit' }}
           value={compareInput}
           onChange={e => setCompareInput(e.target.value)}
@@ -844,13 +845,14 @@ export function TestPage() {
             {mode === 'compare' ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 {([
-                  { label: t('playground.token.labelA'), placeholder: t('playground.token.placeholder'), value: apiKey, set: setApiKey, show: showKey, setShow: setShowKey },
-                  { label: t('playground.token.labelB'), placeholder: t('playground.token.placeholderB'), value: apiKeyB, set: setApiKeyB, show: showKeyB, setShow: setShowKeyB },
-                ]).map(({ label, placeholder, value, set, show, setShow }) => (
+                  { id: 'playground-token-a', label: t('playground.token.labelA'), placeholder: t('playground.token.placeholder'), value: apiKey, set: setApiKey, show: showKey, setShow: setShowKey },
+                  { id: 'playground-token-b', label: t('playground.token.labelB'), placeholder: t('playground.token.placeholderB'), value: apiKeyB, set: setApiKeyB, show: showKeyB, setShow: setShowKeyB },
+                ]).map(({ id, label, placeholder, value, set, show, setShow }) => (
                   <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{label}:</span>
+                    <label htmlFor={id} style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{label}:</label>
                     <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                       <input
+                        id={id}
                         type={show ? 'text' : 'password'}
                         className="form-input"
                         style={{ width: 180, padding: '5px 32px 5px 10px', fontSize: '0.82rem', fontFamily: 'monospace' }}
@@ -880,9 +882,10 @@ export function TestPage() {
               </div>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('playground.token.label')}</span>
+                <label htmlFor="playground-token" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('playground.token.label')}</label>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                   <input
+                    id="playground-token"
                     type={showKey ? 'text' : 'password'}
                     className="form-input"
                     style={{ width: 220, padding: '5px 32px 5px 10px', fontSize: '0.82rem', fontFamily: 'monospace' }}
@@ -1197,6 +1200,7 @@ export function TestPage() {
                     className="form-input"
                     rows={2}
                     placeholder={t('playground.inputPlaceholder')}
+                    aria-label={t('playground.messageLabel')}
                     style={{ flex: 1, resize: 'none', fontFamily: 'inherit' }}
                     value={input}
                     onChange={e => setInput(e.target.value)}

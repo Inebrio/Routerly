@@ -3546,7 +3546,8 @@
     },
     "send": "पाठवा",
     "showKey": "की दाखवा",
-    "hideKey": "की लपवा"
+    "hideKey": "की लपवा",
+    "messageLabel": "संदेश"
   },
   "help": {
     "title": "मदत व समर्थन",

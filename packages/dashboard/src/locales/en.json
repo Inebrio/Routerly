@@ -3546,7 +3546,8 @@
     },
     "send": "Send",
     "showKey": "Show key",
-    "hideKey": "Hide key"
+    "hideKey": "Hide key",
+    "messageLabel": "Message"
   },
   "help": {
     "title": "Help & Support",

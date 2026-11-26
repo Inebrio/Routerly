@@ -3546,7 +3546,8 @@
     },
     "send": "Skicka",
     "showKey": "Visa nyckel",
-    "hideKey": "Dölj nyckel"
+    "hideKey": "Dölj nyckel",
+    "messageLabel": "Meddelande"
   },
   "help": {
     "title": "Hjälp & support",

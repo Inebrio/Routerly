@@ -1,3 +1,4 @@
+import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -153,5 +154,82 @@ describe('SearchableSelect — hover styles', () => {
     expect(alphaRow.style.background).toBe(bgBefore);
     fireEvent.mouseLeave(alphaRow);
     expect(alphaRow.style.background).toBe(bgBefore);
+  });
+});
+
+describe('SearchableSelect — keyboard (ROUT-879)', () => {
+  function inForm(value = '', onChange = vi.fn()) {
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <SearchableSelect options={options} value={value} onChange={onChange} ariaLabel="Mode" />
+        <button type="submit">Save</button>
+      </form>
+    );
+    return { onChange, onSubmit, combo: screen.getByRole('combobox', { name: 'Mode' }) };
+  }
+
+  it('arrows move the active option and Enter picks it without submitting the form', async () => {
+    const { onChange, onSubmit, combo } = inForm('a');
+    combo.focus();
+    await userEvent.keyboard('{Enter}');
+    const search = await screen.findByRole('searchbox');
+    expect(document.activeElement).toBe(search);
+    await userEvent.keyboard('{ArrowDown}');
+    expect(search.getAttribute('aria-activedescendant')).toBe(screen.getByRole('option', { name: 'Beta' }).id);
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith('b');
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(combo);
+  });
+
+  it('ArrowUp wraps to the last option', async () => {
+    const { onChange, combo } = inForm('');
+    combo.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await screen.findByRole('searchbox');
+    await userEvent.keyboard('{ArrowUp}{Enter}');
+    expect(onChange).toHaveBeenCalledWith('c');
+  });
+
+  it('Enter with no results does not submit the form', async () => {
+    const { onChange, onSubmit, combo } = inForm('');
+    combo.focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('searchbox');
+    await userEvent.keyboard('zzz{Enter}');
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('typing filters and Enter picks the first match', async () => {
+    const { onChange, combo } = inForm('');
+    combo.focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('searchbox');
+    await userEvent.keyboard('gam{Enter}');
+    expect(onChange).toHaveBeenCalledWith('c');
+  });
+
+  it('Escape closes and returns focus to the combobox', async () => {
+    const { onChange, combo } = inForm('a');
+    combo.focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('searchbox');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(combo);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('Tab closes the list and moves on to the next control', async () => {
+    const { combo } = inForm('a');
+    combo.focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('searchbox');
+    await userEvent.tab();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save' }));
   });
 });
