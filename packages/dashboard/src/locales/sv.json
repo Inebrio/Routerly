@@ -228,6 +228,7 @@
         "llm": "AI-routningsprincip",
         "rate-limit": "Hastighetsbegränsningsprincip",
         "budget-remaining": "Återstående budgetprincip",
+        "window-pacing": "Fönsterpacingpolicy",
         "semantic-intent": "Semantisk avsiktsprincip",
         "health": "Hälsoprincip",
         "context": "Kontextprincip",
@@ -249,6 +250,7 @@
         "rate-limit": "Straffar modeller med höga senaste samtalfrekvensen för att minska risken för att providernivågränser träffas (HTTP 429). Stöder en konfigurerbar hård gränsvärde som tvingar poängen till 0.",
         "fairness": "Distribuerar trafiken jämnt genom att straffa modeller som fick fler lyckade samtal nyligen. Fungerar som ett mjukt rundrobinn för att förhindra att belastningen koncentreras på en enda modell.",
         "budget-remaining": "Poängsätter modeller baserat på återstående budgetutrymme över alla konfigurerade gränser. Föredrar modeller med mer plats innan deras tröskelvärden träffas, vilket sprider förbrukningen proaktivt.",
+        "window-pacing": "Styr konsumtion av leverantörskvotfönster (session, dag, vecka, månad): föredrar modeller vars fönster ligger under förväntad takt, särskilt nära återställning, och undviker de som ligger före. Använder verklig leverantörskvot när tillgänglig; utan data är poängen neutral.",
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
         "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Närapå gräns från (använd andel 0–1)",
         "penalty": "Straff nära gräns (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Branthet",
+        "nearReset": "Återställ nära nedan (tidsandel 0–1)",
+        "nearResetBoost": "Förstärkning vid nära återställning",
+        "minElapsed": "Ignorera början av ett fönster (tidsandel 0–0,5)",
+        "kinds": "Beaktade fönster",
+        "kindsPlaceholder": "Session, dag, vecka och månad",
+        "kind": {
+          "session": "Session",
+          "daily": "Dag",
+          "weekly": "Vecka",
+          "monthly": "Månad",
+          "rolling": "Rullande (längd i fönsternamnet)"
+        },
+        "errors": {
+          "invalid": "Inställningarna för tidsfönster är ogiltiga.",
+          "outOfRange": "{{field}} måste vara mellan {{min}} och {{max}}.",
+          "notANumber": "{{field}} måste vara ett tal.",
+          "unknownKey": "Okänd inställning “{{key}}”.",
+          "invalidKind": "Denna fönstertyp är ogiltig.",
+          "duplicateKind": "En fönstertyp är angiven två gånger.",
+          "emptyKinds": "Välj minst en fönstertyp.",
+          "notAnObject": "Inställningarna måste vara ett objekt."
+        }
       },
       "settings": {
         "fallbackModelIds": "Reservmodeller",
@@ -486,6 +513,7 @@
         "llm": "AI-routning",
         "rateLimit": "Hastighetsbegränsning",
         "budgetRemaining": "Återstående budget",
+        "windowPacing": "Fönsterpacing",
         "semanticIntent": "Semantisk avsikt",
         "modelPreference": "Modellpreferens",
         "quotaFirst": "Kvot först"
@@ -597,6 +625,20 @@
         "unavailable": "beslutsmodellen svarade inte ({{message}})",
         "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)",
         "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fönster",
+        "expected": "Förväntad användning",
+        "used": "Använt",
+        "configInvalid": "Sparade inställningar ogiltiga — standardvärden används",
+        "priceUnknown": "Pris ej angivet",
+        "unscored": "Inte poängsatt av denna policy",
+        "reason": {
+          "no_connection": "ingen anslutning",
+          "no_data": "ingen kvotdata",
+          "read_error": "kvoten kunde inte läsas",
+          "no_usable_window": "inget fönster att jämföra"
+        }
       },
       "decisionCode": {
         "no_model": "ingen beslutsmodell konfigurerad",

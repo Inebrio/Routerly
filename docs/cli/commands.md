@@ -770,7 +770,7 @@ List all routing policies with their priority order, enabled status, and configu
 
 Enable a policy type (adds it to the stack if not present). Optionally pass `--config <json>` for policy-specific settings.
 
-Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`
+Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`
 
 The `decision` policy needs `mode` (`models`) and `model` (a decision model); see [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set). An invalid config is refused with the field that is wrong.
 
@@ -781,7 +781,10 @@ routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
 routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","minConfidence":0.6,"timeoutMs":4000}'
 routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
+routerly router routing policy enable my-api window-pacing --config '{"kinds":["session","weekly"],"gain":1.5,"nearReset":0.2}'
 ```
+
+`window-pacing --config` is checked before saving with the same rule as the API: an unknown key (`gian`) or a value out of range prints `Error: Invalid policy config: config.gain: gain must be between 0.1 and 10` and exits with code 1 without saving. Fields and defaults: [routing concepts](../concepts/routing.md#window-pacing).
 
 The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served, see [`model-preference`](../concepts/routing.md#model-preference).
 

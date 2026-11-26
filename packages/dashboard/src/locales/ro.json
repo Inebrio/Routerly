@@ -228,6 +228,7 @@
         "llm": "Politică de rutare IA",
         "rate-limit": "Politică de limită de rată",
         "budget-remaining": "Politică de buget rămas",
+        "window-pacing": "Politica de ritm pentru fereastră",
         "semantic-intent": "Politică de intenție semantică",
         "health": "Politică de sănătate",
         "context": "Politică de context",
@@ -249,6 +250,7 @@
         "rate-limit": "Penalizează modelele cu o frecvență recentă ridicată a apelurilor pentru a reduce riscul de a atinge limitele de rată ale furnizorului (HTTP 429). Acceptă un prag greu configurabil care forțează scorul la 0.",
         "fairness": "Distribuie traficul uniform penalizând modelele care au primit mai multe apeluri reușite recent. Funcționează ca o rotire soft pentru a preveni concentrarea încărcăturii pe un singur model.",
         "budget-remaining": "Notează modelele pe baza spațiului bugetar rămas pe toate limitele configurate. Preferă modelele cu mai mult spațiu înainte ca pragurile lor să fie atinse, răspândindu-se consumul în mod proactiv.",
+        "window-pacing": "Ritmează consumul cotelor de furnizor pe ferestre (sesiune, zi, săptămână, lună): preferă modelele cu fereastra sub ritmul așteptat, mai ales aproape de resetare, și evită cele care rulează înainte. Folosește cota reală când este disponibilă; fără date, scorul e neutru.",
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
         "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Aproape de limita de la (cota utilizată 0–1)",
         "penalty": "Penalizare aproape de limită (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Înclinare",
+        "nearReset": "Reset aproape dedesubt (timp 0–1)",
+        "nearResetBoost": "Impuls când resetarea e aproape",
+        "minElapsed": "Ignoră începutul unei ferestre (proporție de timp 0–0.5)",
+        "kinds": "Ferestre luate în considerare",
+        "kindsPlaceholder": "Sesiune, zi, săptămână și lună",
+        "kind": {
+          "session": "Sesiune",
+          "daily": "Zi",
+          "weekly": "Săptămână",
+          "monthly": "Lună",
+          "rolling": "Rolling (lungime în numele ferestrei)"
+        },
+        "errors": {
+          "invalid": "Setările de pacing ale ferestrei nu sunt valide.",
+          "outOfRange": "{{field}} trebuie să fie între {{min}} și {{max}}.",
+          "notANumber": "{{field}} trebuie să fie un număr.",
+          "unknownKey": "Setare necunoscută “{{key}}”.",
+          "invalidKind": "Acest tip de fereastră nu este valid.",
+          "duplicateKind": "Un tip de fereastră este listat de două ori.",
+          "emptyKinds": "Alege cel puțin un tip de fereastră.",
+          "notAnObject": "Setările trebuie să fie un obiect."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modele de rezervă",
@@ -486,6 +513,7 @@
         "llm": "Rutare IA",
         "rateLimit": "Limită de rată",
         "budgetRemaining": "Buget rămas",
+        "windowPacing": "Ritm fereastră",
         "semanticIntent": "Intenție semantică",
         "modelPreference": "Preferință model",
         "quotaFirst": "Cota mai întâi"
@@ -597,6 +625,20 @@
         "unavailable": "modelul de decizie nu a răspuns ({{message}})",
         "uncertain": "modelul de decizie a fost prea nesigur (încredere {{confidence}}%)",
         "skipped": "modelul de decizie nu a fost consultat ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fereastră",
+        "expected": "Utilizare estimată",
+        "used": "Utilizat",
+        "configInvalid": "Setările salvate nu sunt valide; se folosesc valorile implicite",
+        "priceUnknown": "Preț neconfigurat",
+        "unscored": "Neevaluat de această politică",
+        "reason": {
+          "no_connection": "fără conexiune",
+          "no_data": "fără date despre cotă",
+          "read_error": "cota nu a putut fi citită",
+          "no_usable_window": "nicio fereastră pentru comparare"
+        }
       },
       "decisionCode": {
         "no_model": "niciun model de decizie configurat",

@@ -196,6 +196,33 @@ Scores models by how much of their associated budget is still available. Models 
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
 
+### `window-pacing`
+
+Paces the consumption of the provider's quota windows of each model's connection. For every window it compares the consumed share with the expected pace (`expected = 1 - time left / window length`, from the window's reset time). Under pace the score rises above `0.5`, more when the reset is near (quota that would be lost); over pace it falls below `0.5`, so the window is not exhausted before its reset. A candidate's score is the minimum over its windows. Off by default.
+
+**Missing data is not a penalty.** A candidate with no usable window (no connection, no reading, read error, no reset time, no limit, window just opened, rolling window of unknown length) is not scored: it is absent from the policy's `routing` and listed in `unscored` with the reason (`no_connection`, `no_data`, `read_error`, `no_usable_window`). Its ranking is the mean of the other policies, as if `window-pacing` were not there. Consequences, by design:
+
+- Like every policy, `window-pacing` occupies a position and shifts the weights of the others (the order gives the weight); that is the operator's choice, not an effect of missing data.
+- A policy gives no preference when all the candidates it scored got the same score, so with data on a single candidate (or none) it abstains (`abstained` in the ranking trace) and the final scores are those of the other policies.
+- It weighs only when at least two candidates have valid windows with different scores.
+- If every other policy abstains, a candidate without data gets `0.5`, the score of a model that is on pace: it ranks below a model with quota that would be lost and above one about to exhaust its window. With the decision model (`ROUT-299`) a candidate without data gets no signal for this policy (not "fair").
+
+Values come from the connection's quota sources (provider headers, declared, measured, see [quota sources](../reference/quota-sources.md)). The routing trace (`policy:result:window-pacing`, shown in Usage) carries, per scored candidate, `detail` with `window`, `kind`, `expected`, `used`, `quota_source`, `stale` (and `config_invalid`), plus `unscored`.
+
+**Config (optional, every field has a default; unknown keys are rejected):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `kinds` | `session`, `daily`, `weekly`, `monthly`, `rolling` (no duplicates, not empty) | session, daily, weekly, monthly | Window kinds considered. A `rolling` window counts only when listed and its length is in the key (`...-5h`, `...-7d`). |
+| `gain` | 0.1 to 10 | 1 | Steepness: `score = 0.5 + gain x (expected - used)`, clamped to 0..1. |
+| `nearReset` | 0 to 1 | 0.2 | Share of the window length under which the reset counts as near. |
+| `nearResetBoost` | 1 to 5 | 1.5 | Multiplier of the under-pace gap when the reset is near. |
+| `minElapsed` | 0 to 0.5 | 0.05 | Elapsed share under which the pace says nothing yet (window skipped). |
+
+Window length: a `5h` / `7d` suffix in the window key wins, else session 5 h, daily 24 h, weekly 7 d, monthly 30 d (the real reset time anchors a month of 28-31 days). A saved config that is not valid (file edited by hand) uses the default for each invalid field, logs a warning and marks `config_invalid` in the trace; the request never fails for it. The same rule validates the API (`400 validation_failed` with `fields[].path` such as `policies[0].config.gain`), the CLI (same text, exit 1) and the dashboard (inline error, Save blocked).
+
+**Use when:** you have a subscription with a session window and a weekly cap and want to use what you pay for without hitting the cap early.
+
 ### `quota-first`
 
 Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.

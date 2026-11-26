@@ -221,6 +221,14 @@ Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose 
 
 ---
 
+### `window-pacing`
+
+**Type:** scoring. Implementation: `routing/policies/window-pacing.ts`, reads `getConnectionQuotaWindows` (ROUT-570, one read per connection per request). Config contract in shared (`windowPacingConfigIssues`, `WINDOW_PACING_DEFAULTS`).
+
+Per window `w` of the candidate's connection, filtered by `kinds`: `D` = length (suffix of the key, else kind), `left = resetsAt - now`, `expected = 1 - left / D`, `used = min(1, used / limit)`. The window is skipped, with a reason, when `D` is unknown (`unknown_length`), `resetsAt` is missing (`no_reset`), `limit <= 0` (`no_limit`), `left <= 0` or `left > D` (`inconsistent`) or `expected < minElapsed` (`too_early`). `gap = expected - used`, multiplied by `nearResetBoost` when `gap > 0` and `left <= nearReset x D`. Window score `clamp(0.5 + gain x gap, 0, 1)`. Candidate score: minimum over valid windows (the first wins a tie).
+
+A candidate without a valid window is not in `routing`: it goes in `PolicyOutput.unscored` with `no_connection`, `no_data`, `read_error` or `no_usable_window`, so it neither gains nor loses. `PolicyRoutingEntry.detail` (`window`, `kind`, `expected`, `used`, `quota_source`, `stale`, `config_invalid`) and `unscored` are copied by `router.ts` into the `policy:result:*` trace entry (live and final); `budget-remaining` reports `quota_source` and `stale` the same way. See [routing concepts](../concepts/routing.md#window-pacing).
+
 ### `quota-first`
 
 **Type:** scoring (hard filter only when `onExhausted` is `exclude`)

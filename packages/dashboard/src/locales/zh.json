@@ -228,6 +228,7 @@
         "llm": "AI路由策略",
         "rate-limit": "速率限制策略",
         "budget-remaining": "预算剩余策略",
+        "window-pacing": "窗口节奏策略",
         "semantic-intent": "语义意图策略",
         "health": "健康策略",
         "context": "上下文策略",
@@ -249,6 +250,7 @@
         "rate-limit": "惩罚最近调用频率高的模型，以降低命中提供商速率限制(HTTP 429)的风险。支持可配置的硬阈值，强制分数为0。",
         "fairness": "通过惩罚最近成功调用较多的模型来均匀分配流量。充当软轮转以防止负载集中在单个模型上。",
         "budget-remaining": "根据所有配置限制中的剩余预算余量对模型进行评分。优先选择在达到阈值前有更多空间的模型，主动分散消耗。",
+        "window-pacing": "调节提供者配额窗口（会话、日、周、月）的使用节奏：优先使用窗口低于预期节奏的模型，尤其在重置临近时；避免使用超前模型。优先使用真实提供者配额，无数据时评分中性。",
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。",
         "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "接近限额（已用份额 0–1）",
         "penalty": "接近限额时的惩罚（0–1）"
+      },
+      "windowPacing": {
+        "gain": "陡度",
+        "nearReset": "重置临近（时间占比 0–1）",
+        "nearResetBoost": "重置临近时加成",
+        "minElapsed": "忽略窗口开始（时间占比 0–0.5）",
+        "kinds": "考虑的窗口",
+        "kindsPlaceholder": "会话、日、周和月",
+        "kind": {
+          "session": "会话",
+          "daily": "日",
+          "weekly": "周",
+          "monthly": "月",
+          "rolling": "滚动（长度在窗口名中）"
+        },
+        "errors": {
+          "invalid": "窗口节奏设置无效。",
+          "outOfRange": "{{field}} 必须在 {{min}} 到 {{max}} 之间。",
+          "notANumber": "{{field}} 必须是数字。",
+          "unknownKey": "未知设置 “{{key}}”。",
+          "invalidKind": "此窗口类型无效。",
+          "duplicateKind": "出现重复的窗口类型。",
+          "emptyKinds": "至少选择一种窗口类型。",
+          "notAnObject": "设置必须为对象。"
+        }
       },
       "settings": {
         "fallbackModelIds": "备用模型",
@@ -486,6 +513,7 @@
         "llm": "AI路由",
         "rateLimit": "速率限制",
         "budgetRemaining": "预算剩余",
+        "windowPacing": "窗口节奏",
         "semanticIntent": "语义意图",
         "modelPreference": "模型偏好",
         "quotaFirst": "额度优先"
@@ -597,6 +625,20 @@
         "unavailable": "决策模型未返回答案（{{message}}）",
         "uncertain": "决策模型不够确定（置信度 {{confidence}}%）",
         "skipped": "未询问决策模型（{{message}}）"
+      },
+      "policyDetail": {
+        "window": "窗口",
+        "expected": "预期使用",
+        "used": "已使用",
+        "configInvalid": "保存的设置无效，已使用默认值",
+        "priceUnknown": "价格未设置",
+        "unscored": "未被此策略评分",
+        "reason": {
+          "no_connection": "无连接",
+          "no_data": "无配额数据",
+          "read_error": "无法读取配额",
+          "no_usable_window": "无可比较的窗口"
+        }
       },
       "decisionCode": {
         "no_model": "未配置决策模型",

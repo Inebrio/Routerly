@@ -13,11 +13,12 @@ import { capabilityPolicy } from './policies/capability.js';
 import { rateLimitPolicy } from './policies/rate-limit.js';
 import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
+import { windowPacingPolicy } from './policies/window-pacing.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
 import { decisionPolicy } from './policies/decision.js';
-import type { PolicyFn } from './policies/types.js';
+import type { PolicyFn, PolicyRoutingEntry } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
@@ -62,6 +63,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'rate-limit': rateLimitPolicy,
   fairness: fairnessPolicy,
   'budget-remaining': budgetRemainingPolicy,
+  'window-pacing': windowPacingPolicy,
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
   'quota-first': quotaFirstPolicy,
@@ -77,7 +79,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
 export interface ScoringResult {
   scoringCandidates: CandidateModel[];
   rankingAlgorithm: RankingAlgorithmId;
-  successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean }[] }[];
+  successfulResults: { type: string; weight: number; routing: { model: string; point: number; priceUnknown?: boolean; detail?: Record<string, string | number | boolean> }[]; unscored?: { model: string; reason: string }[] }[];
   scoringIds: Set<string>;
   policyExcludes: Set<string>;
   /** Candidates moved last by policies (model id -> policy types); never removed, excludes win. */
@@ -376,16 +378,16 @@ export async function scoreCandidates(
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
         const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
-        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
+        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as { model: string; point: number; priceUnknown?: boolean }[], excludes: [] as string[], demotes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: errMsg };
       }
     }),
   );
@@ -413,7 +415,9 @@ export async function scoreCandidates(
           contribution: +((typeof e.point === 'number' && !isNaN(e.point) ? e.point : 0.5) * r.weight).toFixed(4),
           ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
           ...policyExtras(e),
+          ...(e.detail ? { detail: e.detail } : {}),
         })),
+        ...(r.unscored.length > 0 ? { unscored: r.unscored } : {}),
         ...(r.excludes.length > 0 ? { excludes: r.excludes } : {}),
         ...(r.demotes.length > 0 ? { demotes: r.demotes } : {}),
       }));
@@ -485,7 +489,9 @@ export async function scoreCandidates(
             contribution: +(e.point * r.weight).toFixed(4),
             ...(e.priceUnknown === true ? { priceUnknown: true } : {}),
             ...policyExtras(e),
+            ...(e.detail ? { detail: e.detail } : {}),
           })),
+        ...(r.unscored?.some(u => scoringIds.has(u.model)) ? { unscored: r.unscored.filter(u => scoringIds.has(u.model)) } : {}),
       })
     ),
   ];

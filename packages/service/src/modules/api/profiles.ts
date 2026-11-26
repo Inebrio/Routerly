@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES } from '@routerly/shared';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, windowPacingConfigIssues } from '@routerly/shared';
 import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
@@ -45,7 +45,12 @@ const routingPolicySchema = z.object({
   enabled: z.boolean(),
   config: z.any().optional(),
 }).superRefine((p, ctx) => {
-  if (p.type !== 'context' || p.config === undefined || p.config === null) return;
+  if (p.config === undefined || p.config === null) return;
+  if (p.type === 'window-pacing') {
+    windowPacingConfigIssues(p.config).forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...(i.path ? i.path.split(/[.[\]]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? Number(x) : x)) : [])] }));
+    return;
+  }
+  if (p.type !== 'context') return;
   const r = contextPolicyConfigSchema.safeParse(p.config);
   if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });

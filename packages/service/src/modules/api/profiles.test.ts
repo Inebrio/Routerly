@@ -93,6 +93,20 @@ describe('GET /api/profiles', () => {
 
 // ─── POST /api/profiles ──────────────────────────────────────────────────────
 
+describe('window-pacing config on profiles (ROUT-572)', () => {
+  const withCfg = (config: unknown) => ({ kind: 'routing', label: 'Pace', policies: [{ type: 'window-pacing', enabled: true, config }] })
+  it('POST accepts the type and a valid config, rejects invalid ones with the field path (400)', async () => {
+    const app = await buildApp()
+    const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ gain: 2, kinds: ['weekly'] }) })
+    expect(ok.statusCode).toBe(201)
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ gain: 0, gian: 1 }) })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(bad.body).toContain('gain must be between 0.1 and 10')
+    expect(bad.body).toContain('unknown setting \\"gian\\"')
+  })
+})
+
 describe('context policy config on profiles (ROUT-757)', () => {
   const withCtx = (config: unknown) => ({ kind: 'routing', label: 'Ctx', policies: [{ type: 'context', enabled: true, config }] })
 

@@ -228,6 +228,7 @@
         "llm": "AI Yönləndirmə Siyasəti",
         "rate-limit": "Sürət Limiti Siyasəti",
         "budget-remaining": "Qalan Büdcə Siyasəti",
+        "window-pacing": "Pəncərə Nizamı Siyasəti",
         "semantic-intent": "Semantik Niyyət Siyasəti",
         "health": "Sağlamlıq Siyasəti",
         "context": "Kontekst Siyasəti",
@@ -249,6 +250,7 @@
         "rate-limit": "Provayder sürət limitlərinə (HTTP 429) düşmə riskini azaltmaq üçün son zamanlarda yüksək çağırış tezliyi olan modelləri cəzalandırır. Balı 0-a məcbur edən konfiqurasiya edilə bilən sərt hədi dəstəkləyir.",
         "fairness": "Son zamanlarda daha çox uğurlu çağırış alan modelləri cəzalandıraraq trafiki bərabər paylayır. Yükün bir modeldə cəmlənməsinin qarşısını almaq üçün yumşaq növbə ilə fəaliyyət göstərir.",
         "budget-remaining": "Modelləri bütün konfiqurasiya edilmiş limitlər üzrə qalan büdcə marjasına əsasən qiymətləndirir. Hədlərinə çatmadan daha çox yeri olan modellərə üstünlük verir, istehlakı proaktiv şəkildə yayır.",
+        "window-pacing": "Provayderin kvota pəncərələrinin (sessiya, gün, həftə, ay) istifadəsini nizamlayır: gözlənilən səviyyənin altında olan və xüsusi ilə sıfırlamaya yaxın modellərə üstünlük verir, qabaqda gedənlərdən qaçır. Məlumat olduqda real provayder kvotasından istifadə edir; məlumat yoxdursa, qiymətləndirmə neytraldır.",
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Limit yaxınlaşır (istifadə olunan pay 0–1)",
         "penalty": "Limit yaxınlığında cəza (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Eğimlik",
+        "nearReset": "Sıfırlamaya yaxın aşağı (vaxt payı 0–1)",
+        "nearResetBoost": "Sıfırlama yaxın olanda artım",
+        "minElapsed": "Pəncərənin başlanğıcını nəzərə alma (vaxt payı 0–0.5)",
+        "kinds": "Nəzərə alınan pəncərələr",
+        "kindsPlaceholder": "Sessiya, gün, həftə və ay",
+        "kind": {
+          "session": "Sessiya",
+          "daily": "Gün",
+          "weekly": "Həftə",
+          "monthly": "Ay",
+          "rolling": "Sürüşən (uzunluğu pəncərə adında)"
+        },
+        "errors": {
+          "invalid": "Pəncərə tənzimləmələri etibarlı deyil.",
+          "outOfRange": "{{field}} {{min}} ilə {{max}} arasında olmalıdır.",
+          "notANumber": "{{field}} rəqəm olmalıdır.",
+          "unknownKey": "Naməlum ayar “{{key}}”.",
+          "invalidKind": "Bu pəncərə növü etibarlı deyil.",
+          "duplicateKind": "Eyni pəncərə növü iki dəfə göstərilib.",
+          "emptyKinds": "Ən azı bir pəncərə növü seçin.",
+          "notAnObject": "Tənzimləmələr obyekt olmalıdır."
+        }
       },
       "settings": {
         "fallbackModelIds": "Ehtiyat modellər",
@@ -486,6 +513,7 @@
         "llm": "AI Yönləndirmə",
         "rateLimit": "Sürət Limiti",
         "budgetRemaining": "Qalan Büdcə",
+        "windowPacing": "Pəncərə Nizamı",
         "semanticIntent": "Semantik Niyyət",
         "modelPreference": "Model Üstünlüyü",
         "quotaFirst": "Əvvəlcə kvota"
@@ -597,6 +625,20 @@
         "unavailable": "qərar modeli cavab vermədi ({{message}})",
         "uncertain": "qərar modeli çox əmin deyildi (etibar {{confidence}}%)",
         "skipped": "qərar modelinə müraciət edilmədi ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Pəncərə",
+        "expected": "Gözlənilən istifadə",
+        "used": "İstifadə olunub",
+        "configInvalid": "Saxlanmış tənzimləmələr etibarlı deyil, standart dəyərlər istifadə edildi",
+        "priceUnknown": "Qiymət təyin edilməyib",
+        "unscored": "Bu siyasət tərəfindən qiymətləndirilməyib",
+        "reason": {
+          "no_connection": "əlaqə yoxdur",
+          "no_data": "kvota məlumatı yoxdur",
+          "read_error": "kvota oxuna bilmədi",
+          "no_usable_window": "müqayisə üçün pəncərə yoxdur"
+        }
       },
       "decisionCode": {
         "no_model": "konfiqurasiya edilmiş qərar modeli yoxdur",

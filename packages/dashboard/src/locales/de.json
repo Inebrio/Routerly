@@ -228,6 +228,7 @@
         "llm": "KI-Routing-Richtlinie",
         "rate-limit": "Ratenbegrenzungs-Richtlinie",
         "budget-remaining": "Restbudget-Richtlinie",
+        "window-pacing": "Fenster-Taktungsrichtlinie",
         "semantic-intent": "Semantische-Intent-Richtlinie",
         "health": "Health-Richtlinie",
         "context": "Kontext-Richtlinie",
@@ -249,6 +250,7 @@
         "rate-limit": "Bestraft Modelle mit hoher jüngster Aufruffrequenz, um das Risiko zu verringern, Anbieter-Ratenlimits (HTTP 429) zu erreichen. Unterstützt einen konfigurierbaren harten Schwellenwert, der die Bewertung auf 0 zwingt.",
         "fairness": "Verteilt den Traffic gleichmäßig, indem Modelle benachteiligt werden, die zuletzt mehr erfolgreiche Aufrufe erhalten haben. Wirkt als weiches Round-Robin, um zu verhindern, dass sich die Last auf ein einzelnes Modell konzentriert.",
         "budget-remaining": "Bewertet Modelle anhand des verbleibenden Budgetspielraums über alle konfigurierten Limits. Bevorzugt Modelle mit mehr Spielraum, bevor ihre Schwellenwerte erreicht werden, und verteilt den Verbrauch proaktiv.",
+        "window-pacing": "Steuert den Verbrauch von Anbieter-Kontingentfenstern (Sitzung, Tag, Woche, Monat): Bevorzugt Modelle, deren Fenster unter der erwarteten Taktung liegt, besonders nahe am Zurücksetzen, und vermeidet solche, die vorauslaufen. Verwendet die echte Anbieter-Kontingent bei Verfügbarkeit; ohne Daten ist der Wert neutral.",
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
         "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Nahe am Limit (genutzter Anteil 0–1)",
         "penalty": "Strafe nahe Limit (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Steilheit",
+        "nearReset": "Reset nah unten (Zeitanteil 0–1)",
+        "nearResetBoost": "Boost bei nahe am Reset",
+        "minElapsed": "Beginn eines Fensters ignorieren (Zeitanteil 0–0.5)",
+        "kinds": "Berücksichtigte Fenster",
+        "kindsPlaceholder": "Sitzung, Tag, Woche und Monat",
+        "kind": {
+          "session": "Sitzung",
+          "daily": "Tag",
+          "weekly": "Woche",
+          "monthly": "Monat",
+          "rolling": "Gleitend (Länge im Fensternamen)"
+        },
+        "errors": {
+          "invalid": "Die Einstellungen zur Fenster-Taktung sind ungültig.",
+          "outOfRange": "{{field}} muss zwischen {{min}} und {{max}} liegen.",
+          "notANumber": "{{field}} muss eine Zahl sein.",
+          "unknownKey": "Unbekannte Einstellung “{{key}}”.",
+          "invalidKind": "Dieser Fenstertyp ist ungültig.",
+          "duplicateKind": "Ein Fenstertyp ist doppelt aufgeführt.",
+          "emptyKinds": "Wähle mindestens eine Fensterart.",
+          "notAnObject": "Die Einstellungen müssen ein Objekt sein."
+        }
       },
       "settings": {
         "fallbackModelIds": "Fallback-Modelle",
@@ -486,6 +513,7 @@
         "llm": "KI-Routing",
         "rateLimit": "Ratenbegrenzung",
         "budgetRemaining": "Restbudget",
+        "windowPacing": "Fenster-Taktung",
         "semanticIntent": "Semantischer Intent",
         "modelPreference": "Modellpräferenz",
         "quotaFirst": "Kontingent zuerst"
@@ -597,6 +625,20 @@
         "unavailable": "Das Entscheidungsmodell hat nicht geantwortet ({{message}})",
         "uncertain": "Das Entscheidungsmodell war zu unsicher (Konfidenz {{confidence}}%)",
         "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fenster",
+        "expected": "Erwartete Nutzung",
+        "used": "Genutzt",
+        "configInvalid": "Gespeicherte Einstellungen ungültig, Standardwerte verwendet",
+        "priceUnknown": "Preis nicht gesetzt",
+        "unscored": "Von dieser Richtlinie nicht bewertet",
+        "reason": {
+          "no_connection": "keine Verbindung",
+          "no_data": "keine Kontingentdaten",
+          "read_error": "Kontingentdaten konnten nicht gelesen werden",
+          "no_usable_window": "kein Fenster zum Vergleichen"
+        }
       },
       "decisionCode": {
         "no_model": "kein Entscheidungsmodell konfiguriert",

@@ -228,6 +228,7 @@
         "llm": "Política de Roteamento por IA",
         "rate-limit": "Política de Limite de Taxa",
         "budget-remaining": "Política de Orçamento Restante",
+        "window-pacing": "Política de Ritmo da Janela",
         "semantic-intent": "Política de Intenção Semântica",
         "health": "Política de Saúde",
         "context": "Política de Contexto",
@@ -249,6 +250,7 @@
         "rate-limit": "Penaliza modelos com alta frequência de chamadas recente para reduzir o risco de atingir limites de taxa do provedor (HTTP 429). Oferece suporte a um limite rígido configurável que força a pontuação para 0.",
         "fairness": "Distribui o tráfego uniformemente penalizando modelos que receberam mais chamadas bem-sucedidas recentemente. Atua como um round-robin suave para evitar que a carga se concentre em um único modelo.",
         "budget-remaining": "Pontua modelos com base no espaço de orçamento restante em todos os limites configurados. Prefere modelos com mais espaço antes de seus limites serem atingidos, espalhando o consumo de forma proativa.",
+        "window-pacing": "Controla o consumo das janelas da cota do provedor (sessão, dia, semana, mês): favorece modelos cuja janela está abaixo do ritmo esperado, especialmente perto do reset, e evita os que estão adiantados. Usa a cota real do provedor quando disponível; sem dados, a pontuação é neutra.",
         "semantic-intent": "Classifica a solicitação por intenção semântica usando embeddings, depois restringe o pool de candidatos aos modelos mapeados para essa intenção. Correspondências confiantes filtram rigidamente o pool; correspondências ambíguas mesclam os 2 principais pools; solicitações desconhecidas passam todos os candidatos.",
         "model-preference": "Quando o cliente solicita um modelo específico (não routerly/ada), premia esse modelo com uma pontuação de bônus configurável. Quando nenhuma preferência é expressa, a política se abstém. A posição na lista controla o quanto a preferência pesa contra outras políticas.",
         "quota-first": "Prefere os modelos cuja conexão ainda tem cota gratuita. Ao esgotar, o modelo recebe a pontuação base ou só é tentado como último recurso.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Próximo do limite de (uso compartilhado 0–1)",
         "penalty": "Penalidade próximo do limite (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Inclinação",
+        "nearReset": "Reset próximo abaixo (compartilhamento de tempo 0–1)",
+        "nearResetBoost": "Impulso quando o reset está próximo",
+        "minElapsed": "Ignorar o início da janela (parte do tempo 0–0.5)",
+        "kinds": "Janelas consideradas",
+        "kindsPlaceholder": "Sessão, dia, semana e mês",
+        "kind": {
+          "session": "Sessão",
+          "daily": "Dia",
+          "weekly": "Semana",
+          "monthly": "Mês",
+          "rolling": "Deslizante (duração no nome da janela)"
+        },
+        "errors": {
+          "invalid": "As configurações de limitação por janela não são válidas.",
+          "outOfRange": "{{field}} deve estar entre {{min}} e {{max}}.",
+          "notANumber": "{{field}} deve ser um número.",
+          "unknownKey": "Configuração desconhecida “{{key}}”.",
+          "invalidKind": "Este tipo de janela não é válido.",
+          "duplicateKind": "Um tipo de janela está duplicado.",
+          "emptyKinds": "Escolha pelo menos um tipo de janela.",
+          "notAnObject": "As configurações devem ser um objeto."
+        }
       },
       "settings": {
         "fallbackModelIds": "Modelos de fallback",
@@ -486,6 +513,7 @@
         "llm": "Roteamento por IA",
         "rateLimit": "Limite de Taxa",
         "budgetRemaining": "Orçamento Restante",
+        "windowPacing": "Ritmo da Janela",
         "semanticIntent": "Intenção Semântica",
         "modelPreference": "Preferência de Modelo",
         "quotaFirst": "Cota primeiro"
@@ -597,6 +625,20 @@
         "unavailable": "o modelo de decisão não respondeu ({{message}})",
         "uncertain": "o modelo de decisão estava muito incerto (confiança {{confidence}}%)",
         "skipped": "o modelo de decisão não foi consultado ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Janela",
+        "expected": "Uso esperado",
+        "used": "Usado",
+        "configInvalid": "Configurações salvas inválidas — padrões usados",
+        "priceUnknown": "Preço não definido",
+        "unscored": "Não avaliado por esta política",
+        "reason": {
+          "no_connection": "sem conexão",
+          "no_data": "sem dados de cota",
+          "read_error": "não foi possível ler a cota",
+          "no_usable_window": "nenhuma janela para comparar"
+        }
       },
       "decisionCode": {
         "no_model": "nenhum modelo de decisão configurado",

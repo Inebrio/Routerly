@@ -228,6 +228,7 @@
         "llm": "Kebijakan Routing AI",
         "rate-limit": "Kebijakan Batas Laju",
         "budget-remaining": "Kebijakan Anggaran Tersisa",
+        "window-pacing": "Dasar Pengawalan Tingkap",
         "semantic-intent": "Kebijakan Niat Semantik",
         "health": "Kebijakan Kesehatan",
         "context": "Kebijakan Konteks",
@@ -249,6 +250,7 @@
         "rate-limit": "Menghukum model dengan frekuensi panggilan terakhir yang tinggi untuk mengurangi risiko mencapai batas laju penyedia (HTTP 429). Mendukung ambang batas keras yang dapat dikonfigurasi yang memaksa skor ke 0.",
         "fairness": "Mendistribusikan lalu lintas secara merata dengan menghukum model yang menerima lebih banyak panggilan sukses baru-baru ini. Bertindak sebagai round-robin lunak untuk mencegah beban terkonsentrasi pada satu model.",
         "budget-remaining": "Mencetak model berdasarkan ruang kepala anggaran yang tersisa di seluruh batas yang dikonfigurasi. Lebih suka model dengan lebih banyak ruang sebelum ambang batas mereka tercapai, menyebarkan konsumsi secara proaktif.",
+        "window-pacing": "Mengawal penggunaan tetingkap kuota pembekal (sesi, hari, minggu, bulan): mengutamakan model yang tingkapnya di bawah kadar jangkaannya, terutama dekat dengan reset, dan mengelak yang melebihi. Menggunakan kuota pembekal sebenar apabila ada; tanpa data, skor adalah neutral.",
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
         "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
@@ -266,6 +268,31 @@
       "budgetRemaining": {
         "nearLimit": "Hampir had daripada (perkongsian digunakan 0–1)",
         "penalty": "Denda hampir had (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Kecerunan",
+        "nearReset": "Reset hampir bawah (bahagian masa 0–1)",
+        "nearResetBoost": "Dorongan ketika reset hampir",
+        "minElapsed": "Abaikan permulaan tetingkap (bahagian masa 0–0.5)",
+        "kinds": "Tetingkap yang dipertimbangkan",
+        "kindsPlaceholder": "Sesi, hari, minggu dan bulan",
+        "kind": {
+          "session": "Sesi",
+          "daily": "Hari",
+          "weekly": "Minggu",
+          "monthly": "Bulan",
+          "rolling": "Bergulir (panjang dalam nama tetingkap)"
+        },
+        "errors": {
+          "invalid": "Tetapan kawalan tetingkap tidak sah.",
+          "outOfRange": "{{field}} mesti antara {{min}} dan {{max}}.",
+          "notANumber": "{{field}} mesti nombor.",
+          "unknownKey": "Tetapan tidak diketahui “{{key}}”.",
+          "invalidKind": "Jenis tetingkap ini tidak sah.",
+          "duplicateKind": "Jenis tetingkap disenaraikan dua kali.",
+          "emptyKinds": "Pilih sekurang-kurangnya satu jenis tetingkap.",
+          "notAnObject": "Tetapan mesti berbentuk objek."
+        }
       },
       "settings": {
         "fallbackModelIds": "Model sandaran",
@@ -486,6 +513,7 @@
         "llm": "Routing AI",
         "rateLimit": "Batas Laju",
         "budgetRemaining": "Anggaran Tersisa",
+        "windowPacing": "Pengawalan Tingkap",
         "semanticIntent": "Niat Semantik",
         "modelPreference": "Preferensi Model",
         "quotaFirst": "Kuota dahulu"
@@ -597,6 +625,20 @@
         "unavailable": "model keputusan tidak menjawab ({{message}})",
         "uncertain": "model keputusan terlalu tidak pasti (keyakinan {{confidence}}%)",
         "skipped": "model keputusan tidak ditanya ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Tetingkap",
+        "expected": "Penggunaan dijangka",
+        "used": "Digunakan",
+        "configInvalid": "Tetapan disimpan tidak sah, lalai digunakan",
+        "priceUnknown": "Harga belum ditetapkan",
+        "unscored": "Tidak dinilai oleh polisi ini",
+        "reason": {
+          "no_connection": "tiada sambungan",
+          "no_data": "tiada data kuota",
+          "read_error": "kuota tidak dapat dibaca",
+          "no_usable_window": "tiada tetingkap untuk dibandingkan"
+        }
       },
       "decisionCode": {
         "no_model": "tiada model keputusan dikonfigurasikan",
