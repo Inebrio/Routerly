@@ -12,14 +12,18 @@ function Harness({ initial, context }: { initial: PolicyItem[]; context?: 'route
   return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={[]} modelsState="loaded" {...(context && { kind: context })} />;
 }
 
+/** Parameters live in the closed Advanced settings (L13): open them all. */
+const openAdvanced = () => screen.queryAllByRole('button', { name: 'Advanced settings', expanded: false }).forEach(b => fireEvent.click(b));
+
 const ctx = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'context', enabled: true, ...(config && { config }) });
 
 describe('context policy compaction fields', () => {
   it('hides ratio and score until allowCompaction is on, then stores values', () => {
     render(<Harness initial={[ctx()]} />);
     expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('switch'));
     expect(latest[0]!.config).toEqual({ allowCompaction: true });
+    openAdvanced();
     const [ratio, score] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
     expect(ratio!.placeholder).toBe('2');
     expect(score!.placeholder).toBe('0.8');
@@ -33,12 +37,13 @@ describe('context policy compaction fields', () => {
     fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '' } });
     expect(latest[0]!.config).toEqual({ allowCompaction: true });
     expect('feasibilityRatio' in latest[0]!.config!).toBe(false);
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('switch'));
     expect(latest[0]!.config).toBeUndefined();
   });
 
   it('shows an inline error for an invalid ratio and score', () => {
     render(<Harness initial={[ctx({ allowCompaction: true })]} />);
+    openAdvanced();
     const [ratio, score] = screen.getAllByRole('spinbutton');
     fireEvent.change(ratio!, { target: { value: '1' } });
     expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -70,6 +75,7 @@ describe('contextPolicyError', () => {
 describe('budget-remaining near-limit penalty (ROUT-683)', () => {
   it('stores nearLimit and penalty as policy config (scores only)', () => {
     render(<Harness initial={[{ internalId: mkPolicyId(), type: 'budget-remaining', enabled: true }]} />);
+    openAdvanced();
     const [near, penalty] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
     fireEvent.change(near!, { target: { value: '0.8' } });
     fireEvent.change(penalty!, { target: { value: '0.5' } });
@@ -88,13 +94,15 @@ describe('window-pacing config (ROUT-572)', () => {
     expect(screen.getAllByRole('spinbutton')).toHaveLength(4);
   });
 
-  it('puts the four numeric rows in one grid, so inputs line up whatever the label length (L13)', () => {
+  it('labels every parameter with FormField, one per row, like the other policies (L13, ROUT-879)', () => {
     render(<Harness initial={[wp()]} />);
     fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
-    const grid = screen.getByTestId('window-pacing-params-0');
-    expect(grid.style.display).toBe('grid');
-    expect(grid.style.gridTemplateColumns).toBe('max-content 80px');
-    for (const input of screen.getAllByRole('spinbutton')) expect(input.parentElement).toBe(grid);
+    const stack = screen.getByTestId('window-pacing-params-0');
+    expect(stack.className).toBe('stack');
+    for (const name of ['Steepness', /Reset near below/, 'Boost when reset is near', /Ignore the start/]) {
+      expect(stack.contains(screen.getByRole('spinbutton', { name }))).toBe(true);
+    }
+    expect(screen.getByRole('button', { name: 'Windows considered' })).toBeInTheDocument();
   });
 
   it('stores the numeric parameters; placeholders are the defaults; an emptied field drops the key', () => {
@@ -131,7 +139,7 @@ describe('a policy type the editor has no form for (ROUT-894)', () => {
     const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };
     const decision: PolicyItem = { internalId: mkPolicyId(), type: 'decision', enabled: true, config };
     render(<Harness initial={[decision, ctx()]} />);
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('switch'));
     expect(latest[0]).toEqual(decision);
   });
 });
@@ -162,11 +170,12 @@ describe('AI routing policy defaults never start with a non routable model (ROUT
 
 describe('model-preference required (ROUT-904)', () => {
   const pref = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'model-preference', enabled: true, ...(config && { config }) });
-  const select = () => screen.getByRole('combobox', { name: 'When the client picks a model' }) as HTMLSelectElement;
+  const select = () => screen.getByRole('combobox', { name: 'When the client picks a model' });
+  const pick = (label: RegExp) => { fireEvent.click(select()); fireEvent.click(screen.getByRole('option', { name: label })); };
 
   it('prefers by default and keeps the bonus in Advanced settings', () => {
     render(<Harness initial={[pref()]} />);
-    expect(select().value).toBe('prefer');
+    expect(select().textContent).toContain('Prefer');
     expect(screen.queryByRole('spinbutton')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Bonus (0–1)' }), { target: { value: '0.8' } });
@@ -175,11 +184,10 @@ describe('model-preference required (ROUT-904)', () => {
 
   it('stores required, hides the bonus, and reads it back', () => {
     render(<Harness initial={[pref({ bonus: 0.8 })]} />);
-    fireEvent.change(select(), { target: { value: 'only' } });
+    pick(/only/i);
     expect(latest[0]!.config).toEqual({ bonus: 0.8, required: true });
     expect(screen.queryByRole('button', { name: 'Advanced settings' })).toBeNull();
-    expect(select().value).toBe('only');
-    fireEvent.change(select(), { target: { value: 'prefer' } });
+    pick(/prefer/i);
     expect(latest[0]!.config!.required).toBeUndefined();
   });
 });

@@ -21,11 +21,11 @@ vi.mock('./ExperimentLayout', () => ({ useExperiment: vi.fn() }));
 
 // ponytail: mock SearchableSelect as a plain <select> so onChange fires on selectOptions
 vi.mock('../../components/SearchableSelect', () => ({
-  SearchableSelect: ({ options, value, onChange, ariaLabel, disabled }: {
+  SearchableSelect: ({ options, value, onChange, ariaLabel, disabled, id }: {
     options: { value: string; label: string }[];
-    value: string; onChange: (v: string) => void; ariaLabel?: string; disabled?: boolean;
+    value: string; onChange: (v: string) => void; ariaLabel?: string; disabled?: boolean; id?: string;
   }) => (
-    <select aria-label={ariaLabel ?? 'select'} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
+    <select id={id} aria-label={id ? undefined : ariaLabel ?? 'select'} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
       {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
     </select>
   ),
@@ -129,9 +129,9 @@ describe('ExperimentConfigTab: create', () => {
   it('hides the sticky key selector unless the rotation is sticky', async () => {
     const user = userEvent.setup();
     renderTab();
-    await waitFor(() => expect(screen.getByLabelText('Sticky key')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Sticky on')).toBeInTheDocument());
     await user.selectOptions(screen.getByLabelText('Rotation'), 'round-robin');
-    expect(screen.queryByLabelText('Sticky key')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Sticky on')).not.toBeInTheDocument();
   });
 
   it('adds and removes variant rows', async () => {
@@ -140,7 +140,7 @@ describe('ExperimentConfigTab: create', () => {
     await waitFor(() => expect(screen.getByLabelText('Variant 1 router')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /add variant/i }));
     expect(screen.getByLabelText('Variant 3 router')).toBeInTheDocument();
-    await user.click(screen.getByTitle('Remove variant 3'));
+    await user.click(screen.getAllByRole('button', { name: 'Remove variant' })[2]!);
     expect(screen.queryByLabelText('Variant 3 router')).not.toBeInTheDocument();
   });
 
@@ -150,7 +150,7 @@ describe('ExperimentConfigTab: create', () => {
     await waitFor(() => expect(screen.getByLabelText('Variant 1 router')).toBeInTheDocument());
     await user.type(screen.getByLabelText('Name'), 'Judged');
     await user.selectOptions(screen.getByLabelText('Variant 1 router'), 'p1');
-    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('switch'));
     await user.selectOptions(screen.getByLabelText('Judge model'), 'gpt-4o');
     await user.type(screen.getByLabelText('Criteria'), 'Answers the question\n\nStays factual');
     await user.clear(screen.getByLabelText(/share of calls judged/i));

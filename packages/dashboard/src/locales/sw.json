@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Unaweza kuona hii lakini hautaibadilisha: inahitaji ruhusa ya {{permission}}.",
     "time": {
       "secondsAgo": "Sekunde {{count}} iliyopita",
       "secondsAgo_other": "Sekunde {{count}} zilizopita",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Hatua hii inaendesha kwenye",
       "defaultCheckpoint": "Sehemu ya kawaida ya kuhusu",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Tegemezi ya hiari @huggingface/transformers haijawekwa kwenye mwenyeji wa huduma. Hatua hii haipatikani hadi itakapowekwa na huduma kuanzishwa upya.",
+        "loadFailed": "Tegemezi hiari imewekwa, lakini maktaba yake ya asili haiwezi kupakiwa kwenye mwenyeji wa huduma (kwa mfano binary ya glibc-tu kwenye picha ya Alpine). Hatua hii haipatikani kwenye mwenyeji huyu."
+      },
+      "checkpointAria": "Kipimo cha LLMLingua-2",
+      "checkpointsNote": "Marekebisho kwenye mwenyeji wa huduma. Yanashirikishwa: kila router inayochagua moja hutumia upakuaji uleule.",
+      "defaultBadge": "chaguo-msingi",
+      "download": "Pakua",
+      "downloadingLabel": "Inapakua {{label}}",
+      "needsCheckpoint": "Pakua kipimo hapa chini kuwezesha hatua hii",
+      "noneInstalled": "Hakuna watengenezaji wa uboreshaji waliowekwa.",
+      "notDownloaded": "{{label}} haijapakuliwa, hivyo hatua hii imesahauliwa kwenye kila ombi. Pakua, au chagua moja.",
+      "progressOf": "{{loaded}} ya {{total}} MB",
+      "retry": "Jaribu tena",
+      "startFailed": "Imeshindikana kuanza kupakua"
     },
     "routingPolicies": {
       "title": "Sera za Njia",
@@ -255,8 +266,8 @@
         "scoreInvalid": "Alama ya upanuzi lazima iwe kati ya 0 na 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Karibu na kikomo kutoka (sehemu iliyotumika 0–1)",
+        "penalty": "Adhabu karibu na kikomo (0–1)"
       },
       "windowPacing": {
         "gain": "Ukuwasha",
@@ -317,7 +328,22 @@
         "preferHint": "Modeli hiyo hupata bonasi; sera nyingine bado zinaweza kuchagua tofauti.",
         "onlyHint": "Modeli hiyo tu hujibu na sera nyingine haziendeshwi; jina lisilo kwenye router hupata 404.",
         "requiredSetting": "Modeli ya mteja tu"
-      }
+      },
+      "ambiguityMarginHint": "Pengo la chini kati ya nia bora na ya pili. Ikiwa pengo ni dogo, upangaji wa darasa ni \"wasiwasi\" na makundi ya wagombea wa nia zote huunganishwa.",
+      "autoPlaceholder": "mojamoja",
+      "confidenceThresholdHint": "Alama ya chini ya usawa wa cosine kuhesabu upangaji wa darasa kuwa halali. Chini ya hii, matokeo ni \"haijulikani\" na hakuna uchujaji unaotumiwa.",
+      "examplesCount": "Mifano: {{n}}",
+      "includeReasonHint": "Ikiwa iwezeshwa, mfano wa utawala huongeza maelezo mafupi ya kila alama. Inasaidia kwa ukaguzi lakini huongeza vitenzi vya matokeo.",
+      "intentNamesHint": "Majina huzingatiwa moja kwa moja (mfano \"Customer Support\" hubadilika kuwa customer_support).",
+      "intentsHint": "Kila nia inakusanya mifano ya kauli inayowakilisha aina ya maombi. Kadri ujumbe wa mtumiaji unavyokaribia mifano ya nia, namba yake huongezeka.",
+      "maxCompletionTokensHint": "Hukamua vitenzi vya matokeo ya mfano wa utawala. Acha wazi kutumia chaguo-msingi cha muuzaji.",
+      "maxPromptCharsHint": "Hukamua ukubwa wa onyo la maelekezo za kutuma. Ombi la mtumiaji hushikiliwa kwanza (sehemu yake ya mwisho, bila vipengele vya kumbukumbu ya mfumo); onyo la mfumo hupata kilichobaki. Acha wazi bila kikomo.",
+      "memoryHint": "Ikiwa iwezeshwa, jumbe N za mwisho kutoka kwenye historia ya mazungumzo zinajumuishwa katika onyo la maelekezo za kutuma ili kumpa router ya AI muktadha zaidi.",
+      "moreExamples": "Onyesha zaidi {{n}}",
+      "noExamples": "Hakuna mifano bado. Ongeza misemo inayowakilisha hapa chini.",
+      "noPolicies": "Hakuna sera za Utawala za kupangisha zilizowekwa.",
+      "nonePlaceholder": "hakuna",
+      "thinkingHint": "Ikiwa iwezeshwa na mfano wa utawala unaunga mkono, kufikiria kwa muda mrefu hutumiwa kwa maamuzi sahihi zaidi ya utawala. Hii huongeza ucheleweshaji kwa kiasi kikubwa."
     },
     "securityRules": {
       "applyTo": "Tekeleza kwa",
@@ -356,11 +382,39 @@
       "injectionWarningBody": "Sera moja au zaidi kuingiza onyo yao kwa onyo ya mfumo wa ombi linalotoka, kwa sababu mzigo unaotumwa kwa mtoa huduma ulibadilishwa. Hakuna simu ya modeli ya ziada nayo hakuna kitu kinachozuiliwa; modeli inayohudhimia inajihimiza onyo.",
       "streamingDisabledWarningTitle": "Uenezaji umezuiliwa kwa njia hii",
       "streamingDisabledWarningBody": "Sera moja au zaidi husanidiwa kuzuia majibu (lengwa: jibu au zote mbili). Kwa sababu jibu lote lazima likaguziwe kabla ya uamuzi wa kuzuia inaweza kutengenezwa, Routerly inahifadhi jibu kwa ujumla kabla ya kurudi kwa mteja. Uenezaji hauwezekani habari rauni nzuri-ya-kuharakati-niaba-kuzuia; wateja watapata jibu kwa ujumla badala ya katika sehemu chache.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Hali",
+      "piiModeRedact": "Ficha",
+      "piiModeReversible": "Inayoweza kurejeshwa",
+      "piiModeRedactHint": "Mechi zinabadilishwa na lebo thabiti na haziwezi kurejeshwa.",
+      "piiModeReversibleHint": "Mechi zinabadilishwa na vibonye kama [EMAIL_1]; jibu unalopokea lina thamani za asili nyuma. Ramani iko katika kumbukumbu kwa ombi moja tu. Picha, sauti na faili hazichunguzwa, na njia za kupita kwa maneno halisi zinakataa ombi (422).",
+      "invalidRegexLines": "Regex batili kwenye mstari: {{lines}}",
+      "policyN": "Sera {{n}}",
+      "customPatterns": "Mifumo maalum (regex, moja kwa mstari)",
+      "patternsLabel": "Mifumo (moja kwa mstari)",
+      "piiEntity": {
+        "EMAIL": "Barua pepe",
+        "PHONE": "Nambari ya simu",
+        "CREDIT_CARD": "Kadi ya mkopo",
+        "SSN": "Nambari ya usalama wa jamii",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Ombi",
+        "response": "Jibu",
+        "inject": "Jumuisha"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantiki",
+        "topic": "Mada",
+        "moderation": "Uendeshaji"
+      },
+      "ruleTypeDesc": {
+        "regex": "Zuia maombi au majibu yanayolingana na mifumo ya regex.",
+        "semantic": "Zuia maudhui yanayofanana kiasili na mifano iliyotolewa.",
+        "topic": "Dumisha mazungumzo kwenye mada zilizoidhinishwa, kwa hukumu ya LLM.",
+        "moderation": "Zuia maudhui hatarishi kwa hukumu ya uendeshaji wa LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Jina la Rasilimali ya Azure",
@@ -675,7 +729,8 @@
       "value": "Thamani ya kichwa",
       "stored": "Imehifadhiwa – acha wazi ili ibaki",
       "add": "Ongeza kichwa"
-    }
+    },
+    "notApplicable": "haiendani"
   },
   "profile": {
     "header": {
@@ -3008,8 +3063,7 @@
         "minSamples": "Simu za chini kwa aina",
         "minSamplesHint": "Chini ya hii, kichupo cha Vipimo jibu kulinganisha kwa kuwa hakujakamatia.",
         "rotation": "Zamu",
-        "stickyOn": "Sticky kwenye",
-        "stickyKey": "Funguo la sticky"
+        "stickyOn": "Sticky kwenye"
       },
       "variants": {
         "title": "Aina",
@@ -3021,7 +3075,14 @@
         "weightAriaLabel": "Aina {{index}} uzani",
         "weightPlaceholder": "Uzani",
         "removeTitle": "Ondoa aina {{index}}",
-        "add": "Ongeza aina"
+        "add": "Ongeza aina",
+        "columns": {
+          "label": "Lebo",
+          "router": "Router",
+          "weight": "Uzito"
+        },
+        "empty": "Hakuna matoleo bado.",
+        "remove": "Ondoa toleo"
       },
       "judge": {
         "title": "Wadhamini",
@@ -3450,7 +3511,8 @@
     "subtitle": "Jaribio modeli, linganisha majibu, na kutengeneza onyo iliyohifadhiwa.",
     "mode": {
       "single": "Moja",
-      "compare": "Linganisha"
+      "compare": "Linganisha",
+      "label": "Hali ya kuangalia"
     },
     "token": {
       "label": "Ishara:",
@@ -3523,7 +3585,11 @@
       "guardrailTokensTitle": "Tokens ya wadhamini wa ngiti",
       "stop": "Acha",
       "inputPlaceholder": "Tuma ujumbe sawa kwa modeli zote..."
-    }
+    },
+    "send": "Tuma",
+    "showKey": "Onyesha ufunguo",
+    "hideKey": "Ficha ufunguo",
+    "messageLabel": "Ujumbe"
   },
   "help": {
     "title": "Msaada & Msaada",
@@ -4151,7 +4217,7 @@
       "fromProfile": "Kutoka kwenye wasifu",
       "fromProfileHint": "Wasifu uliounganishwa \"{{label}}\" unaongeza mahitaji haya. Yameunganishwa na mahitaji ya Router mwenyewe: mchanganyiko mkali zaidi ndio unaotumika.",
       "mergeNote": "Mahitaji ya Router na ya wasifu wake uliounganishwa yameunganishwa; mkali zaidi ndio unaotumika.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Eneo ambalo halitimizi kila hitaji halipokei maombi. Ikiwa hakuna eneo linalofaa, router hujibu kila ombi kwa kosa (503). Angalia uhalali hapa chini kabla ya kuhifadhi."
     },
     "eligibility": {
       "title": "Uhalali wa njia",
@@ -4179,13 +4245,13 @@
         "ranking-decision": "Upangaji kwa modeli ya uamuzi"
       },
       "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Kila eneo linakaguliwa dhidi ya mahitaji yaliyo juu kwa kutumia madai ya faragha yaliyotajwa kwenye muunganisho wake au mfano. Madai yasiyojulikana hayatimiza mahitaji.",
+      "blockingTitle": "Hakuna eneo linalofaa.",
+      "blocking": "Kuhifadhi hivi, router inakataa kila ombi kwa kosa (503). Taja madai yaliyokosekana kwenye maeneo ya chini, au punguza mahitaji.",
+      "summary": "Maeneo {{eligible}} kati ya {{total}} yanapokea maombi.",
+      "otherExcluded": "Maeneo {{count}} yaliyotengwa yenye jukumu jingine (routing, guardrail, semantic intent) hupoteza kazi hiyo pekee.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Taja madai"
     },
     "reason": {
       "retention_unknown": "Uhifadhi haijulikani",

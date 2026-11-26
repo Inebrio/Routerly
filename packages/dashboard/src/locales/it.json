@@ -186,7 +186,18 @@
       "runtime": {
         "notInstalled": "La dipendenza opzionale @huggingface/transformers non è installata sull'host del servizio. Il passaggio non è disponibile finché non la installi e riavvii il servizio.",
         "loadFailed": "La dipendenza opzionale è installata, ma la sua libreria nativa non si carica sull'host del servizio (ad esempio un binario solo glibc su un'immagine Alpine). Il passaggio non è disponibile su questo host."
-      }
+      },
+      "checkpointAria": "Checkpoint LLMLingua-2",
+      "checkpointsNote": "Checkpoint sull'host del servizio. Sono condivisi: ogni router che ne sceglie uno usa lo stesso download.",
+      "defaultBadge": "predefinito",
+      "download": "Scarica",
+      "downloadingLabel": "Download di {{label}} in corso",
+      "needsCheckpoint": "Scarica un checkpoint qui sotto per attivare questo passaggio",
+      "noneInstalled": "Nessun optimizer installato.",
+      "notDownloaded": "{{label}} non è stato scaricato, quindi questo passaggio viene saltato a ogni richiesta. Scaricalo oppure scegline uno già scaricato.",
+      "progressOf": "{{loaded}} di {{total}} MB",
+      "retry": "Riprova",
+      "startFailed": "Impossibile avviare il download"
     },
     "routingPolicies": {
       "title": "Policy di routing",
@@ -317,7 +328,22 @@
         "preferHint": "Quel modello riceve un bonus; le altre policy possono sceglierne un altro.",
         "onlyHint": "Risponde solo quel modello e le altre policy non girano; un nome non presente nel router dà 404.",
         "requiredSetting": "Solo il modello del client"
-      }
+      },
+      "ambiguityMarginHint": "Distanza minima tra l'intento migliore e il secondo. Se il margine è minore, la classificazione è \"ambigua\" e i candidati dei due intenti vengono uniti.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Punteggio minimo di similarità coseno perché una classificazione sia valida. Sotto questa soglia il risultato è \"sconosciuto\" e non viene applicato alcun filtro.",
+      "examplesCount": "Esempi: {{n}}",
+      "includeReasonHint": "Se attivo, il modello di routing aggiunge una breve spiegazione per ogni punteggio. Utile per il debug, ma consuma più token in uscita.",
+      "intentNamesHint": "I nomi vengono normalizzati in automatico (ad esempio \"Customer Support\" diventa customer_support).",
+      "intentsHint": "Ogni intento raggruppa frasi di esempio che rappresentano una categoria di richieste. Più un messaggio è vicino agli esempi di un intento, più alto è il suo punteggio.",
+      "maxCompletionTokensHint": "Limita i token in uscita del modello di routing. Lascia vuoto per usare il valore predefinito del provider.",
+      "maxPromptCharsHint": "Limita la dimensione del prompt di routing. La richiesta dell'utente ha la precedenza (la sua parte finale, senza i blocchi system-reminder); il prompt di sistema usa lo spazio che resta. Lascia vuoto per nessun limite.",
+      "memoryHint": "Se attivo, gli ultimi N messaggi della conversazione entrano nel prompt di routing, così il router AI ha più contesto.",
+      "moreExamples": "Mostra altri {{n}}",
+      "noExamples": "Ancora nessun esempio. Aggiungi qui sotto frasi rappresentative.",
+      "noPolicies": "Nessuna policy di routing configurata.",
+      "nonePlaceholder": "nessuno",
+      "thinkingHint": "Se attivo e il modello di routing lo supporta, usa il ragionamento esteso per decisioni di routing più accurate. Aumenta molto la latenza."
     },
     "securityRules": {
       "applyTo": "Applica a",
@@ -360,7 +386,35 @@
       "piiModeRedact": "Oscura",
       "piiModeReversible": "Reversibile",
       "piiModeRedactHint": "I valori trovati sono sostituiti da un'etichetta fissa e non si possono recuperare.",
-      "piiModeReversibleHint": "I valori trovati sono sostituiti da segnaposto come [EMAIL_1]; la risposta che ricevi ha di nuovo i valori originali. La mappa vive in memoria solo per una richiesta. Immagini, audio e file non sono analizzati e le route pass-through verbatim rifiutano la richiesta (422)."
+      "piiModeReversibleHint": "I valori trovati sono sostituiti da segnaposto come [EMAIL_1]; la risposta che ricevi ha di nuovo i valori originali. La mappa vive in memoria solo per una richiesta. Immagini, audio e file non sono analizzati e le route pass-through verbatim rifiutano la richiesta (422).",
+      "invalidRegexLines": "Regex non valida alla riga o alle righe: {{lines}}",
+      "policyN": "Policy {{n}}",
+      "customPatterns": "Pattern personalizzati (regex, uno per riga)",
+      "patternsLabel": "Pattern (uno per riga)",
+      "piiEntity": {
+        "EMAIL": "Indirizzo email",
+        "PHONE": "Numero di telefono",
+        "CREDIT_CARD": "Carta di credito",
+        "SSN": "Codice previdenziale (SSN)",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Richiesta",
+        "response": "Risposta",
+        "inject": "Istruzione inserita"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantica",
+        "topic": "Argomento",
+        "moderation": "Moderazione"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blocca richieste o risposte che corrispondono a pattern regex.",
+        "semantic": "Blocca contenuti semanticamente simili agli esempi indicati.",
+        "topic": "Limita la conversazione agli argomenti consentiti, valutati da un LLM.",
+        "moderation": "Blocca contenuti dannosi con un giudice di moderazione LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Nome risorsa Azure",
@@ -675,7 +729,8 @@
       "value": "Valore intestazione",
       "stored": "Salvato – lascia vuoto per mantenerlo",
       "add": "Aggiungi intestazione"
-    }
+    },
+    "notApplicable": "non applicabile"
   },
   "profile": {
     "header": {
@@ -3008,8 +3063,7 @@
         "minSamples": "Numero minimo di chiamate per variante",
         "minSamplesHint": "Sotto questa soglia, la scheda Metriche segna il confronto come non ancora conclusivo.",
         "rotation": "Rotazione",
-        "stickyOn": "Sticky attivo",
-        "stickyKey": "Chiave sticky"
+        "stickyOn": "Sticky in base a"
       },
       "variants": {
         "title": "Varianti",
@@ -3021,7 +3075,14 @@
         "weightAriaLabel": "Peso per la variante {{index}}",
         "weightPlaceholder": "Peso",
         "removeTitle": "Rimuovi variante {{index}}",
-        "add": "Aggiungi variante"
+        "add": "Aggiungi variante",
+        "columns": {
+          "label": "Etichetta",
+          "router": "Router",
+          "weight": "Peso"
+        },
+        "empty": "Ancora nessuna variante.",
+        "remove": "Rimuovi variante"
       },
       "judge": {
         "title": "Valutatore",
@@ -3450,7 +3511,8 @@
     "subtitle": "Testa modelli, confronta risposte e salva template di prompt.",
     "mode": {
       "single": "Singolo",
-      "compare": "Confronta"
+      "compare": "Confronta",
+      "label": "Modalità di vista"
     },
     "token": {
       "label": "Token:",
@@ -3523,7 +3585,11 @@
       "guardrailTokensTitle": "Token di valutazione guardrail",
       "stop": "Stop",
       "inputPlaceholder": "Invia lo stesso messaggio a entrambi i modelli..."
-    }
+    },
+    "send": "Invia",
+    "showKey": "Mostra chiave",
+    "hideKey": "Nascondi chiave",
+    "messageLabel": "Messaggio"
   },
   "help": {
     "title": "Assistenza e supporto",

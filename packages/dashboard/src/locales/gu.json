@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "તમે આ જોંીઈ શકો છો પરંતુ બદલી શકો નહીં: તે {{permission}} પરવાનગી લે છે.",
     "time": {
       "secondsAgo": "{{count}} સેકંડ પહેલાં",
       "secondsAgo_other": "{{count}} સેકંડ પહેલાં",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "આ પગલું ચલાવવામાં આવે છે",
       "defaultCheckpoint": "ડિફોલ્ટ ચેકપોઇન્ટ",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "વૈકલ્પિક @huggingface/transformers નિર્ભરતા સેવા હોસ્ટ પર સ્થાપિત નથી. આ પગલું ત્યારે સુધી ઉપલબ્ધ નથી જયાં સુધી તે સ્થાપિત ન થાય અને સેવા ફરી શરૂ ન થાય.",
+        "loadFailed": "વૈકલ્પિક નિર્ભરતા સ્થાપિત છે, પરંતુ તેની સ્થાનિક લાઇબ્રેરી સેવા હોસ્ટ પર લોડ કરી શકાતી નથી (ઉદાહરણ તરીકે, એક Alpine ઈમેજ પર માત્ર glibc બાઇનરી). આ પગલું આ હોસ્ટ પર ઉપલબ્ધ નથી."
+      },
+      "checkpointAria": "LLMLingua-2 ચેકપોઇન્ટ",
+      "checkpointsNote": "સર્વિસ હોસ્ટ પર ચેકપોઇન્ટ્સ. તેઓ વહેંચાયેલા છે: દરેક રાઉટર જે એક પસંદ કરે છે તે સમાન ડાઉનલોડનો ઉપયોગ કરે છે.",
+      "defaultBadge": "ડિફોલ્ટ",
+      "download": "ડાઉનલોડ કરો",
+      "downloadingLabel": "{{label}} ડાઉનલોડ થઈ રહ્યા છે",
+      "needsCheckpoint": "આ પગલું સક્ષમ કરવા નીચેનું ચેકપોઇન્ટ ડાઉનલોડ કરો",
+      "noneInstalled": "કોઈ optimizing સાધન ઇન્સ્ટોલ નથી.",
+      "notDownloaded": "{{label}} ડાઉનલોડ નથી, તેથી આ પગલું દરેક વિનંતી પર સ્કિપ કરવામાં આવે છે. તેને ડાઉનલોડ કરો, અથવા બીજું પસંદ કરો.",
+      "progressOf": "{{loaded}} માંથી {{total}} MB",
+      "retry": "ફરી પ્રયાસ કરો",
+      "startFailed": "ડાઉનલોડ શરૂ કરવામાં નિષ્ફળ"
     },
     "routingPolicies": {
       "title": "રૂટિંગ નીતિઓ",
@@ -255,8 +266,8 @@
         "scoreInvalid": "સંકુચન સ્કોર 0 અને 1 ના વચ્ચે હોવો આવશ્યક છે."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "સીમા નજીક (ઉપયોગિત ભાગ 0–1)",
+        "penalty": "સીમા નજીક દંડ (0–1)"
       },
       "windowPacing": {
         "gain": "ઢાળ",
@@ -317,7 +328,22 @@
         "preferHint": "તે મૉડલને બોનસ મળે છે; બીજી નીતિઓ હજુ પણ અલગ મૉડલ પસંદ કરી શકે છે.",
         "onlyHint": "ફક્ત તે મૉડલ જ જવાબ આપે છે અને બીજી કોઈ નીતિ ચાલતી નથી; રાઉટરમાં ન હોય તેવું નામ 404 આપે છે.",
         "requiredSetting": "ફક્ત ક્લાયન્ટનું મૉડલ"
-      }
+      },
+      "ambiguityMarginHint": "સૌથી સુંદર અને બીજા શ્રેષ્ઠ ઇરાદા વચ્ચે કમીનમ અંતર. જો વિભાજન નાનું હોય, તો વર્ગીકરણ \"અસ્પષ્ટ\" અને બંને ઇરાદાઓનાં ઉમેદવાર જૂથ મિક્સ કરવામાં આવે છે.",
+      "autoPlaceholder": "આપમેળે",
+      "confidenceThresholdHint": "મિનિમમ કોસાઇન સમાનતા સ્કોર માન્ય વર્ગીકરણ માટે. આથી નીચે પરિણામ છે \"અપરિચિત\" અને કોઈ ફિલ્ટર લાગુ નથી.",
+      "examplesCount": "નમૂનાઓ: {{n}}",
+      "includeReasonHint": "સક્રિય કરવાથી, રાઉટિંગ મોડેલ દરેક સ્કોર માટે સંક્ષિપ્ત وضاحت ઉમેરે છે. ડિબગીંગ માટે મદદરૂપ, પણ આઉટપુટ ટોકન્સ વધારશે.",
+      "intentNamesHint": "નામો આપમાટે સામાન્યકરણ કરવામાં આવે છે (જેમ કે \"Customer Support\" બને customer_support).",
+      "intentsHint": "દરેક ઇરાદો તેમાં નમૂનાકાર પ્રયત્નો સમૂહ બનાવે છે જે વિનંતી વિભાગનું પ્રતિનિધિત્વ કરે છે. વપરાશકર્તા સંદેશા જે ઇરાદાના નમૂનાઓ નજીક હોય છે, તેને વધુ સ્કોર મળે છે.",
+      "maxCompletionTokensHint": "રાઉટિંગ મોડેલ આઉટપુટ ટોકન્સ મર્યાદિત કરે છે. પ્રદાતા ડિફોલ્ટ માટે ખાલી રખો.",
+      "maxPromptCharsHint": "રાઉટિંગ પ્રૉમ્પટ આકાર મર્યાદિત કરે છે. વપરાશકર્તા વિનંતી પ્રથમ રહે (તેનું પૂછડું, વિના સિસ્ટમ-રીમાઇન્ડર બ્લૉક્સ); સિસ્ટમ પ્રૉમ્પટ બાકી રહેલી જગ્યાને મેળવે છે. મર્યાદા ન હોવા માટે ખાલી રાખો.",
+      "memoryHint": "સક્રિય કરવામાં આવે તો, સંવાદ ઈતિહાસમાંથી અંતિમ N સંદેશાઓ રાઉટિંગ પ્રૉમ્પટમાં ઉમેરી AI રાઉટરને વધુ_Context આપવાનું.",
+      "moreExamples": "આવળા {{n}} વધારે બતાવો",
+      "noExamples": "હજી નમૂનાઓ નથી. નીચે પ્રતિનિધિ વાક્યો ઉમેરો.",
+      "noPolicies": "કોઈ રાઉટિંગ નીતિઓ રૂપરેખાંકિત નથી.",
+      "nonePlaceholder": "કોઈ નહિ",
+      "thinkingHint": "સક્રિય અને જો રાઉટિંગ મોડેલ સમર્થન આપે છે તો, લાંબો વિચારો ઉપયોગ થાય છે વધુ સચોટ રાઉટિંગ નિર્ણયો માટે. આ લેટન્સી નોંધપાત્ર રીતે વધારું કરે છે."
     },
     "securityRules": {
       "applyTo": "લાગુ કરવા માટે",
@@ -356,11 +382,39 @@
       "injectionWarningBody": "એક અથવા વધુ નિયમો બહાર જતી વિનંતીના સિસ્ટમ પ્રોમ્પ્ટમાં તેમની સૂચનાઓ ઇન્જેક્ટ કરે છે, તેથી પ્રદાતાને મોકલવામાં આવતો પેલોડ સંશોધિત કરાયું છે. કોઈ વધારાનો મોડલ કૉલ કરવામાં આવતો નથી અને કંઈ બ્લોક કરવામાં આવતું નથી; સેવા મોડલ સ્વ-લાગુ કરે છે.",
       "streamingDisabledWarningTitle": "આ રાઉટર માટે સ્ટ્રીમિંગ અક્ષમ",
       "streamingDisabledWarningBody": "એક અથવા વધુ નિયમો પ્રતિક્રિયાઓ બ્લોક કરવા માટે ગઠીત છે (લક્ષ્ય: પ્રતિક્રિયા અથવા બંને). સંપૂર્ણ પ્રતિક્રિયા બ્લોક કરવો હોય તે પહેલાં તેનું નિરીક્ષણ કરવું આવશ્યક હોવાથી, Routerly ક્લાયંટને પરત કરતા પહેલાં સંપૂર્ણ પ્રતિક્રિયા ધારણ કરે છે. સ્ટ્રીમિંગ પ્રતિક્રિયા-બ્લોક નિયમ સક્રિય હોય ત્યારે ઉપલબ્ધ નથી; ક્લાયંટ્સ બદલે સંપૂર્ણ પ્રતિક્રિયા એક સાથે મેળવે છે.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "મોડ",
+      "piiModeRedact": "છુપાવો",
+      "piiModeReversible": "પાછલી તરફ ફેરફાર કરી શકાય તેવું",
+      "piiModeRedactHint": "મેચ્સને સ્થિર લેબલથી બદલવામાં આવે છે અને પુનઃપ્રાપ્ત કરી શકાતા નથી.",
+      "piiModeReversibleHint": "મેચ્સને જેમ કે [EMAIL_1] જેવા પ્લેસહોલ્ડર્સથી બદલવામાં આવે છે; તમને જે ઉત્તર મળે છે તેમાં મૂળ મૂલ્યો પાછા હોય છે. મેપિંગ માત્ર એક વિનંતિ માટે મેમરીમાં રહે છે. ચિત્રો, ઑડિયો અને ફાઇલો સ્કાન કરવામાં આવતી નથી, અને શબ્દશઃ પાસ-થ્રુ રૂટ વિનંતિ રાખતા નથી (422).",
+      "invalidRegexLines": "લાઇનમાં અમાન્ય regex: {{lines}}",
+      "policyN": "પોલિસી {{n}}",
+      "customPatterns": "કસ્ટમ પેટર્ન્સ (regex, દરેક લાઇન પર એક)",
+      "patternsLabel": "પેટર્ન્સ (દરેક લાઇન પર એક)",
+      "piiEntity": {
+        "EMAIL": "ઈમેલ સરનામું",
+        "PHONE": "ફોન નંબર",
+        "CREDIT_CARD": "ક્રેડિટ કાર્ડ",
+        "SSN": "સોશિયલ સિક્યોરિટી નંબર",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "વિનંતી",
+        "response": "પ્રતિસાદ",
+        "inject": "ઇન્જેક્ટ"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "સેમેન્ટિક",
+        "topic": "વિષય",
+        "moderation": "મોડરેશન"
+      },
+      "ruleTypeDesc": {
+        "regex": "Regex પેટર્ન સાથે મેળ ખાતી વિનંતીઓ અથવા પ્રતિસાદોને અવરોધો.",
+        "semantic": "ઉદાહરણો સાથે સેમેન્ટિક રીતે સમાન સામગ્રીને અવરોધો.",
+        "topic": "બાતચીતને અનુમોદિત વિષયો પર જ રાખો; આનું મૂલ્યાંકન LLM દ્વારા થાય છે.",
+        "moderation": "LLM મોડરેશન દ્વારા હાનિકારક સામગ્રીને અવરોધો."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure સંસાધન નામ",
@@ -675,7 +729,8 @@
       "value": "હેડરનું મૂલ્ય",
       "stored": "સાચવેલું – રાખવા માટે ખાલી છોડો",
       "add": "હેડર ઉમેરો"
-    }
+    },
+    "notApplicable": "લાગુ નથી"
   },
   "profile": {
     "header": {
@@ -3008,8 +3063,7 @@
         "minSamples": "દરેક ભિન્નતા માટે ન્યૂનતમ કૉલ્સ",
         "minSamplesHint": "આ નીચે, મેટ્રિક્સ ટેબ તુલના અભી નિર્ણાયક નથી તરીકે ચિહ્નિત કરે છે.",
         "rotation": "પરિભ્રમણ",
-        "stickyOn": "દીપક",
-        "stickyKey": "દીપક કી"
+        "stickyOn": "દીપક"
       },
       "variants": {
         "title": "ભિન્નતાઓ",
@@ -3021,7 +3075,14 @@
         "weightAriaLabel": "ભિન્નતા {{index}} વજન",
         "weightPlaceholder": "વજન",
         "removeTitle": "ભિન્નતા {{index}} દૂર કરો",
-        "add": "ભિન્નતા ઉમેરો"
+        "add": "ભિન્નતા ઉમેરો",
+        "columns": {
+          "label": "લેબલ",
+          "router": "Router",
+          "weight": "વજન"
+        },
+        "empty": "હજી સુધી કોઈ વિવિધતાઓ નથી.",
+        "remove": "વિવિધતા દૂર કરો"
       },
       "judge": {
         "title": "જજ",
@@ -3450,7 +3511,8 @@
     "subtitle": "પરીક્ષણ મોડલ્સ, પ્રતિક્રિયાઓ તુલના અને પ્રોમ્પ્ટ પ્રીસેટ્સ સાચવો.",
     "mode": {
       "single": "એક",
-      "compare": "તુલના"
+      "compare": "તુલના",
+      "label": "જુઓ મોડ"
     },
     "token": {
       "label": "ટોકન:",
@@ -3523,7 +3585,11 @@
       "guardrailTokensTitle": "ગાર્ડરેલ જજ ટોકન્સ",
       "stop": "બંધ કરો",
       "inputPlaceholder": "બંને મોડલ્સ તર્ફે આપવું આ જ સંદેશ..."
-    }
+    },
+    "send": "મોકલો",
+    "showKey": "કી બતાવો",
+    "hideKey": "કી છુપાવો",
+    "messageLabel": "સંદેશ"
   },
   "help": {
     "title": "મદદ અને સમર્થન",
@@ -4151,7 +4217,7 @@
       "fromProfile": "પ્રોફાઇલ પરથી",
       "fromProfileHint": "બંધાયેલ પ્રોફાઇલ \"{{label}}\" આ જરૂરિયાતો ઉમેરે છે. આ રૌટરનું પોતાનું સાથે વિલય થાય: સૌથી કડક સંયોજન લાગુ પડે.",
       "mergeNote": "રૌટર અને તેનો બંધાયેલ પ્રોફાઇલ ની જરૂરિયાતો મિસ્રિત થાય; સૌથી કડક લાગુ પડે.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "જે સ્થાન દરેક જરૂરિયાત પૂર્ણ નહિં કરે તે વિનંતિઓ પ્રાપ્ત નહીં કરે. જો કોઈ સ્થાન યોગ્ય ન હોય, તો રાઉટર દરેક વિનંતિનું જવાબ ભૂલ (503) સાથે આપે છે. સાચવતા પહેલા નીચે યોગ્યતા તપાસો."
     },
     "eligibility": {
       "title": "સ્થાન લાયકાત",
@@ -4179,13 +4245,13 @@
         "ranking-decision": "નિર્ણય મોડેલ દ્વારા રેન્કિંગ"
       },
       "passthrough": "પ્રાઈવસી જરૂરીયાતો સક્રિય હોઈ ત્યારે Passthrough ફોરવર્ડ ક્યારેય પાત્ર નથી: તે ક્લાઈન્ટનું પોતાનું પ્રમાણપત્ર વપરાવે છે, તેથી Routerly તેની યોજના, વિસ્તાર અથવા રિટેન્શન વિશે જાણ નહીં શકે. ફક્ત આ રાઉટરના પોતાના મોડેલો પાત્ર છે.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "દરેક સ્થાન ઉપરોક્ત જરૂરિયાતો વિરુદ્ધ તેની કનેક્શન અથવા મોડેલ પર જાહેર થયેલ પરવાનગીઓના આધારે તપાસવામાં આવે છે. અજ્ઞાત દાવાઓ ક્યારેય જરૂરિયાત પૂર્ણ કરતા નથી.",
+      "blockingTitle": "કોઈ સ્થાન યોગ્ય નથી.",
+      "blocking": "આ રીતે સંગ્રહિત, રાઉટર દરેક વિનંતિને ભૂલ (503) સાથે નકારે છે. નીચેના સ્થાનોએ ગुम થયેલ દાવાઓ જાહેર કરો, અથવા જરૂરિયાતો નરમ કરો.",
+      "summary": "{{total}} માંથી {{eligible}} સ્થાનોએ વિનંતિઓ પ્રાપ્ત થાય છે.",
+      "otherExcluded": "{{count}} અન્ય ભૂમિકા (રાઉટિંગ, ગાર્ડરેલ, સેમેન્ટિક ઇરનેટ) ધરાવતા સિવાયના \"બહાર રાખેલ\" સ્થાનોએ ફક્ત તે કાર્ય ગુમાવે છે.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "દાવાઓ જાહેર કરો"
     },
     "reason": {
       "retention_unknown": "રિટેન્શન અજ્ઞાત",

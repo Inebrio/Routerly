@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Pode visualizar isto mas não alterar: é necessária a permissão {{permission}}.",
     "time": {
       "secondsAgo": "há {{count}} segundo",
       "secondsAgo_other": "há {{count}} segundos",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Este passo executa em",
       "defaultCheckpoint": "Ponto de verificação predefinido",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "A dependência opcional @huggingface/transformers não está instalada no host do serviço. Esta etapa não está disponível até que seja instalada e o serviço reiniciado.",
+        "loadFailed": "A dependência opcional está instalada, mas a sua biblioteca nativa não pode ser carregada no host do serviço (por exemplo, um binário apenas glibc numa imagem Alpine). Esta etapa não está disponível neste host."
+      },
+      "checkpointAria": "checkpoint LLMLingua-2",
+      "checkpointsNote": "Checkpoints no host do serviço. São partilhados: cada router que escolhe um utiliza o mesmo download.",
+      "defaultBadge": "padrão",
+      "download": "Transferir",
+      "downloadingLabel": "A transferir {{label}}",
+      "needsCheckpoint": "Transfira um checkpoint abaixo para activar esta etapa",
+      "noneInstalled": "Nenhum optimizador instalado.",
+      "notDownloaded": "{{label}} não está transferido, por isso esta etapa é ignorada em cada pedido. Transfira-o, ou escolha um que esteja.",
+      "progressOf": "{{loaded}} de {{total}} MB",
+      "retry": "Tentar novamente",
+      "startFailed": "Falha ao iniciar a transferência"
     },
     "routingPolicies": {
       "title": "Políticas de Encaminhamento",
@@ -255,8 +266,8 @@
         "scoreInvalid": "A pontuação de compactação deve estar entre 0 e 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Próximo do limite a partir de (utilização 0–1)",
+        "penalty": "Penalização perto do limite (0–1)"
       },
       "windowPacing": {
         "gain": "Inclinação",
@@ -317,7 +328,22 @@
         "preferHint": "Esse modelo recebe um bónus; outras políticas ainda podem escolher outro.",
         "onlyHint": "Só esse modelo responde e nenhuma outra política é executada; um nome que não está no router dá 404.",
         "requiredSetting": "Apenas o modelo do cliente"
-      }
+      },
+      "ambiguityMarginHint": "Diferença mínima entre a melhor e a segunda melhor intenção. Se a margem for menor, a classificação é \"ambígua\" e os conjuntos de candidatos de ambas as intenções são fundidos.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Pontuação mínima de similaridade do cosseno para considerar a classificação válida. Abaixo disso, o resultado é \"desconhecido\" e nenhum filtro é aplicado.",
+      "examplesCount": "Exemplos: {{n}}",
+      "includeReasonHint": "Se ativado, o modelo de routing adiciona uma breve explicação para cada pontuação. Útil para depuração, mas aumenta os tokens de saída.",
+      "intentNamesHint": "Os nomes são normalizados automaticamente (ex.: \"Customer Support\" torna-se customer_support).",
+      "intentsHint": "Cada intenção agrupa exemplos de expressões que representam uma categoria de pedidos. Quanto mais próxima a mensagem do utilizador estiver dos exemplos de uma intenção, maior é a sua pontuação.",
+      "maxCompletionTokensHint": "Limita os tokens de saída do modelo de routing. Deixe vazio para usar o padrão do fornecedor.",
+      "maxPromptCharsHint": "Limita o tamanho do prompt de routing. O pedido do utilizador é mantido primeiro (a sua cauda, sem blocos de lembrete do sistema); o prompt do sistema fica com o resto. Deixe vazio para sem limite.",
+      "memoryHint": "Se ativado, as últimas N mensagens do histórico da conversa são incluídas no prompt de routing para dar contexto adicional ao router AI.",
+      "moreExamples": "Mostrar mais {{n}}",
+      "noExamples": "Ainda sem exemplos. Adicione frases representativas abaixo.",
+      "noPolicies": "Nenhuma política de routing configurada.",
+      "nonePlaceholder": "nenhum",
+      "thinkingHint": "Se ativado e o modelo de routing suportar, é usado pensamento alargado para decisões de routing mais precisas. Isto aumenta significativamente a latência."
     },
     "securityRules": {
       "applyTo": "Aplicar a",
@@ -356,11 +382,39 @@
       "injectionWarningBody": "Uma ou mais regras injetam a sua instrução no prompt do sistema do pedido de saída, portanto a carga enviada ao fornecedor é modificada. Nenhuma chamada adicional do modelo é feita e nada é bloqueado; o modelo de servição auto-impõe a instrução.",
       "streamingDisabledWarningTitle": "Streaming desativado para este router",
       "streamingDisabledWarningBody": "Uma ou mais regras estão configuradas para bloquear respostas (destino: resposta ou ambos). Como a resposta inteira deve ser inspecionada antes de uma decisão de bloqueio, Routerly segura a resposta na íntegra antes de devolvê-la ao cliente. O streaming não está disponível enquanto uma regra de bloqueio de resposta está ativa; os clientes receberão a resposta completa de uma vez em vez de em pedaços incrementais.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Modo",
+      "piiModeRedact": "Ocultar",
+      "piiModeReversible": "Reversível",
+      "piiModeRedactHint": "As correspondências são substituídas por um rótulo fixo e não podem ser recuperadas.",
+      "piiModeReversibleHint": "As correspondências são substituídas por placeholders como [EMAIL_1]; a resposta que recebe contém os valores originais. O mapeamento vive na memória apenas durante um pedido. Imagens, áudio e ficheiros não são analisados, e rotas de passthrough integras recusam o pedido (422).",
+      "invalidRegexLines": "Regex inválida na(s) linha(s): {{lines}}",
+      "policyN": "Política {{n}}",
+      "customPatterns": "Padrões personalizados (regex, um por linha)",
+      "patternsLabel": "Padrões (um por linha)",
+      "piiEntity": {
+        "EMAIL": "Endereço de email",
+        "PHONE": "Número de telefone",
+        "CREDIT_CARD": "Cartão de crédito",
+        "SSN": "Número de segurança social",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Pedido",
+        "response": "Resposta",
+        "inject": "Injete"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semântico",
+        "topic": "Tópico",
+        "moderation": "Moderação"
+      },
+      "ruleTypeDesc": {
+        "regex": "Bloqueie pedidos ou respostas que correspondam a padrões regex.",
+        "semantic": "Bloqueie conteúdo que seja semanticamente semelhante aos exemplos fornecidos.",
+        "topic": "Mantenha a conversa nos tópicos permitidos, avaliados por um LLM.",
+        "moderation": "Bloqueie conteúdo prejudicial com um julgamento de moderação LLM."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Nome do Recurso Azure",
@@ -675,7 +729,8 @@
       "value": "Valor do cabeçalho",
       "stored": "Guardado – deixe vazio para manter",
       "add": "Adicionar cabeçalho"
-    }
+    },
+    "notApplicable": "não aplicável"
   },
   "profile": {
     "header": {
@@ -3008,8 +3063,7 @@
         "minSamples": "Chamadas mínimas por variante",
         "minSamplesHint": "Abaixo disso, o separador Métricas marca a comparação como ainda não conclusiva.",
         "rotation": "Rotação",
-        "stickyOn": "Pegajoso em",
-        "stickyKey": "Chave pegajosa"
+        "stickyOn": "Pegajoso em"
       },
       "variants": {
         "title": "Variantes",
@@ -3021,7 +3075,14 @@
         "weightAriaLabel": "Peso da variante {{index}}",
         "weightPlaceholder": "Peso",
         "removeTitle": "Remover variante {{index}}",
-        "add": "Adicionar variante"
+        "add": "Adicionar variante",
+        "columns": {
+          "label": "Etiqueta",
+          "router": "Router",
+          "weight": "Peso"
+        },
+        "empty": "Ainda sem variantes.",
+        "remove": "Remover variante"
       },
       "judge": {
         "title": "Juiz",
@@ -3450,7 +3511,8 @@
     "subtitle": "Teste modelos, compare respostas e guarde predefinições de prompt.",
     "mode": {
       "single": "Único",
-      "compare": "Comparar"
+      "compare": "Comparar",
+      "label": "Modo de visualização"
     },
     "token": {
       "label": "Token:",
@@ -3523,7 +3585,11 @@
       "guardrailTokensTitle": "Tokens de juiz de proteção",
       "stop": "Parar",
       "inputPlaceholder": "Envie a mesma mensagem para ambos os modelos..."
-    }
+    },
+    "send": "Enviar",
+    "showKey": "Mostrar chave",
+    "hideKey": "Ocultar chave",
+    "messageLabel": "Mensagem"
   },
   "help": {
     "title": "Ajuda & Suporte",
@@ -4151,7 +4217,7 @@
       "fromProfile": "Do perfil",
       "fromProfileHint": "O perfil associado \"{{label}}\" adiciona estes requisitos. Eles são combinados com os do router: aplica-se a combinação mais restritiva.",
       "mergeNote": "Os requisitos do router e do seu perfil associado são combinados; aplica-se o mais restritivo.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Um destino que não satisfaz todos os requisitos não recebe pedidos. Se nenhum destino for elegível, o router responde a cada pedido com um erro (503). Verifique a elegibilidade abaixo antes de guardar."
     },
     "eligibility": {
       "title": "Elegibilidade do destino",
@@ -4179,13 +4245,13 @@
         "ranking-decision": "Classificação por modelo de decisão"
       },
       "passthrough": "O encaminhamento Passthrough nunca é elegível enquanto os requisitos de privacidade estiverem ativos: utiliza a credencial do cliente, pelo que o Routerly não pode conhecer o seu plano, região ou retenção. Apenas os modelos próprios deste router são elegíveis.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Cada destino é verificado face aos requisitos acima usando as claims de privacidade declaradas na sua ligação ou modelo. Claims desconhecidas nunca satisfazem um requisito.",
+      "blockingTitle": "Nenhum destino é elegível.",
+      "blocking": "Guardado assim, o router recusa cada pedido com um erro (503). Declare as claims em falta nos destinos abaixo, ou relaxe os requisitos.",
+      "summary": "{{eligible}} de {{total}} destinos recebem pedidos.",
+      "otherExcluded": "{{count}} destino(s) excluído(s) com outra função (routing, guardrail, semantic intent) apenas perde essa função.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Declarar claims"
     },
     "reason": {
       "retention_unknown": "Retenção desconhecida",

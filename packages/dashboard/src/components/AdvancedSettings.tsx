@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
+import { ReadOnlyContext } from './readOnlyContext';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,8 +17,10 @@ interface AdvancedSettingsProps {
  */
 export function AdvancedSettings({ children, forceOpen = false, defaultOpen = false, testId = 'advanced-settings' }: AdvancedSettingsProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(defaultOpen || forceOpen);
+  const readOnly = useContext(ReadOnlyContext);
+  const [openState, setOpen] = useState(defaultOpen || forceOpen);
   useEffect(() => { if (forceOpen) setOpen(true); }, [forceOpen]);
+  const open = openState || readOnly;
   return (
     <div data-testid={testId} style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
       <button

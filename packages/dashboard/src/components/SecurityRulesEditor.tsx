@@ -19,6 +19,11 @@ import { blocksResponseStreaming } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { MultiSelect } from './MultiSelect';
 import { uuid } from '../utils/uuid';
+import { Toggle } from './Toggle';
+import { FormField } from './FormField';
+import { AdvancedSettings } from './AdvancedSettings';
+import { Checkbox } from './Checkbox';
+import { EmptyState } from './EmptyState';
 
 const ALL_PII_ENTITIES: PiiEntity[] = ['EMAIL', 'PHONE', 'CREDIT_CARD', 'SSN', 'IBAN'];
 
@@ -101,12 +106,6 @@ function PiiPolicyCard({
   // A reversible policy has no response-side redaction: the restore on the answer is automatic.
   const showsResponse = !reversible && (policy.target === 'response' || policy.target === 'both');
 
-  function toggleEntity(e: PiiEntity) {
-    const next = new Set(entities);
-    next.has(e) ? next.delete(e) : next.add(e);
-    onChange({ ...policy, entities: [...next] });
-  }
-
   // TargetSelector inline (same logic as the guardrail one below)
   function handleTargetToggle(side: 'request' | 'response') {
     const reqChecked = policy.target === 'request' || policy.target === 'both';
@@ -124,26 +123,19 @@ function PiiPolicyCard({
   return (
     <div style={{
       border: '1px solid var(--border)', borderRadius: 8, padding: 16, marginBottom: 12,
-      background: 'var(--surface)',
+      background: 'var(--bg-surface)',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
         <span style={{ flex: 1, fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-          Policy {index + 1}
+          {t('common.securityRules.policyN', { n: index + 1, defaultValue: 'Policy {{n}}' })}
         </span>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', whiteSpace: 'nowrap', cursor: 'pointer' }}>
-          <input
-            type="checkbox"
-            checked={policy.enabled !== false}
-            onChange={e => onChange({ ...policy, enabled: e.target.checked })}
-            style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-          />
-          Enabled
-        </label>
+        <Toggle checked={policy.enabled !== false} onChange={v => onChange({ ...policy, enabled: v })} label={t('common.securityRules.enabledLabel')} />
         <button
           type="button"
+          className="btn-icon danger"
           onClick={onRemove}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: 4, display: 'flex' }}
           title={t('common.securityRules.removePolicyTooltip')}
+          aria-label={t('common.securityRules.removePolicyTooltip')}
         >
           <Trash2 size={15} />
         </button>
@@ -151,22 +143,21 @@ function PiiPolicyCard({
 
       {/* Mode: redact (default) or reversible (ROUT-565) */}
       <div className="form-group" style={{ marginBottom: 10 }}>
-        <label className="form-label" style={{ fontSize: '0.72rem' }} htmlFor={`pii-mode-${index}`}>{t('common.securityRules.piiMode')}</label>
-        <select
-          id={`pii-mode-${index}`}
-          className="form-input"
+        <span className="form-label">{t('common.securityRules.piiMode')}</span>
+        <SearchableSelect
+          ariaLabel={t('common.securityRules.piiMode')}
           value={reversible ? 'reversible' : 'redact'}
-          onChange={e => {
-            const mode = e.target.value as 'redact' | 'reversible';
+          onChange={v => {
+            const mode = v as 'redact' | 'reversible';
             const target = mode === 'reversible' && policy.target === 'response' ? 'request' : policy.target;
             onChange({ ...policy, mode, target });
           }}
-          style={{ width: 'auto', minWidth: 180 }}
-        >
-          <option value="redact">{t('common.securityRules.piiModeRedact')}</option>
-          <option value="reversible">{t('common.securityRules.piiModeReversible')}</option>
-        </select>
-        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+          options={[
+            { value: 'redact', label: t('common.securityRules.piiModeRedact') },
+            { value: 'reversible', label: t('common.securityRules.piiModeReversible') },
+          ]}
+        />
+        <div className="form-hint" style={{ marginTop: 4 }}>
           {t(reversible ? 'common.securityRules.piiModeReversibleHint' : 'common.securityRules.piiModeRedactHint')}
         </div>
       </div>
@@ -174,65 +165,27 @@ function PiiPolicyCard({
       {/* Target selector (reuses the same checkbox pattern as TargetSelector). Hidden in reversible
           mode: the request is always masked and the answer always restored, so there is no choice. */}
       {!reversible && <div className="form-group" style={{ marginBottom: 10 }}>
-        <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.securityRules.applyTo')}</label>
-        <div style={{ display: 'flex', gap: 16 }}>
+        <fieldset className="checkbox-group">
+          <legend>{t('common.securityRules.applyTo')}</legend>
           {(['request', 'response'] as const).map(side => (
-            <label key={side} style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: '0.85rem' }}>
-              <input
-                type="checkbox"
-                checked={side === 'request' ? (policy.target === 'request' || policy.target === 'both') : (policy.target === 'response' || policy.target === 'both')}
-                onChange={() => handleTargetToggle(side)}
-                style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-              />
-              {side}
-            </label>
+            <Checkbox key={side} label={sideLabel(t, side)}
+              checked={side === 'request' ? (policy.target === 'request' || policy.target === 'both') : (policy.target === 'response' || policy.target === 'both')}
+              onChange={() => handleTargetToggle(side)} />
           ))}
-        </div>
+        </fieldset>
       </div>}
 
       {/* Streaming buffer — only when response is targeted */}
-      {showsResponse && (
-        <div className="form-group" style={{ marginBottom: 10, marginLeft: 0 }}>
-          <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.securityRules.streamingBufferSize')}</label>
-          <input
-            className="form-input"
-            type="number"
-            min={10}
-            max={500}
-            value={policy.outputBufferSize ?? 30}
-            onChange={e => onChange({ ...policy, outputBufferSize: Math.max(10, Math.min(500, Number(e.target.value))) })}
-            style={{ width: 100 }}
-          />
-        </div>
-      )}
+      <FormField label={t('common.securityRules.entityTypes')}>
+        <MultiSelect
+          options={ALL_PII_ENTITIES.map(e => ({ value: e, label: t(`common.securityRules.piiEntity.${e}`, PII_LABELS[e]) }))}
+          value={[...entities]}
+          onChange={v => onChange({ ...policy, entities: v as PiiEntity[] })}
+          placeholder={t('common.securityRules.entityTypes')}
+        />
+      </FormField>
 
-      <div style={{ marginBottom: 10 }}>
-        <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.securityRules.entityTypes')}</label>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {ALL_PII_ENTITIES.map(entity => {
-            const active = entities.has(entity);
-            return (
-              <label key={entity} style={{
-                display: 'flex', alignItems: 'center', gap: 5, cursor: 'pointer', fontSize: '0.82rem',
-                padding: '3px 8px', border: `1px solid ${active ? 'var(--primary)' : 'var(--border)'}`,
-                borderRadius: 5, background: active ? 'color-mix(in srgb, var(--primary) 12%, transparent)' : 'transparent',
-                transition: 'all 0.15s',
-              }}>
-                <input
-                  type="checkbox"
-                  checked={active}
-                  onChange={() => toggleEntity(entity)}
-                  style={{ width: 12, height: 12, accentColor: 'var(--primary)', cursor: 'pointer' }}
-                />
-                {PII_LABELS[entity]}
-              </label>
-            );
-          })}
-        </div>
-      </div>
-
-      <div>
-        <label className="form-label" style={{ fontSize: '0.72rem' }}>Custom patterns (regex, one per line)</label>
+      <FormField label={t('common.securityRules.customPatterns', 'Custom patterns (regex, one per line)')}>
         <textarea
           className="form-input"
           rows={2}
@@ -241,15 +194,52 @@ function PiiPolicyCard({
           placeholder={'\\b\\d{8}\\b'}
           style={{ resize: 'vertical', fontFamily: 'monospace', fontSize: '0.82rem' }}
         />
-      </div>
+      </FormField>
+
+      {showsResponse && (
+        <AdvancedSettings testId={`pii-advanced-${index}`} forceOpen={(policy.outputBufferSize ?? 30) !== 30}>
+          <div className="field-max">
+            <FormField label={t('common.securityRules.streamingBufferSize')}>
+              <input
+                className="form-input"
+                type="number"
+                min={10}
+                max={500}
+                value={policy.outputBufferSize ?? 30}
+                onChange={e => onChange({ ...policy, outputBufferSize: Math.max(10, Math.min(500, Number(e.target.value))) })}
+              />
+            </FormField>
+          </div>
+        </AdvancedSettings>
+      )}
     </div>
+  );
+}
+
+const SIDE_DEFAULTS = { request: 'Request', response: 'Response', inject: 'Inject' } as const;
+const sideLabel = (t: (k: string, d: string) => string, side: keyof typeof SIDE_DEFAULTS) => t(`common.securityRules.side.${side}`, SIDE_DEFAULTS[side]);
+
+/** A 0-1 threshold of a rule: a parameter, so it lives in Advanced settings (opens on a custom value). */
+function ThresholdField({ label, value, fallback, onChange }: { label: string; value: number | undefined; fallback: number; onChange: (v: number) => void }) {
+  const shown = value ?? fallback;
+  return (
+    <AdvancedSettings forceOpen={value !== undefined && value !== fallback} testId="rule-advanced">
+      <FormField label={<>{label} <strong>{shown.toFixed(2)}</strong></>}>
+        <input
+          type="range" min="0" max="1" step="0.01"
+          value={shown}
+          onChange={e => onChange(parseFloat(e.target.value))}
+          style={{ width: '100%', accentColor: 'var(--primary)' }}
+        />
+      </FormField>
+    </AdvancedSettings>
   );
 }
 
 // ── Target selector ───────────────────────────────────────────────────────────
 
 function TargetSelector({ value, onChange }: { value: GuardrailTarget | undefined; onChange: (v: GuardrailTarget) => void }) {
-  const { t: _t } = useTranslation();
+  const { t } = useTranslation();
   const reqChecked = value === 'request' || value === 'both';
   const resChecked = value === 'response' || value === 'both';
 
@@ -263,19 +253,12 @@ function TargetSelector({ value, onChange }: { value: GuardrailTarget | undefine
   }
 
   return (
-    <div style={{ display: 'flex', gap: 16 }}>
+    <fieldset className="checkbox-group">
+      <legend>{t('common.securityRules.target')}</legend>
       {(['request', 'response'] as const).map(side => (
-        <label key={side} style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: '0.85rem' }}>
-          <input
-            type="checkbox"
-            checked={side === 'request' ? reqChecked : resChecked}
-            onChange={() => toggle(side)}
-            style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-          />
-          {side}
-        </label>
+        <Checkbox key={side} label={sideLabel(t, side)} checked={side === 'request' ? reqChecked : resChecked} onChange={() => toggle(side)} />
       ))}
-    </div>
+    </fieldset>
   );
 }
 
@@ -283,6 +266,7 @@ function TargetSelector({ value, onChange }: { value: GuardrailTarget | undefine
 // side (target), inject steers the request system prompt (rule.inject). At least
 // one must stay on. Dropping to inject-only (no judge) clears the judge actions.
 function ScopeSelector({ rule, onChange }: { rule: RuleWithId; onChange: (r: RuleWithId) => void }) {
+  const { t } = useTranslation();
   const reqChecked = rule.target === 'request' || rule.target === 'both';
   const resChecked = rule.target === 'response' || rule.target === 'both';
   const injChecked = rule.inject === true;
@@ -316,24 +300,22 @@ function ScopeSelector({ rule, onChange }: { rule: RuleWithId; onChange: (r: Rul
     { key: 'response', checked: resChecked },
   ];
   return (
-    <div style={{ display: 'flex', gap: 16 }}>
+    <fieldset className="checkbox-group">
+      <legend>{t('common.securityRules.applyTo')}</legend>
       {flags.map(({ key, checked }) => (
-        <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: '0.85rem' }}>
-          <input
-            type="checkbox"
-            data-testid={`rule-scope-${key}`}
-            checked={checked}
-            onChange={() => apply(
-              key === 'request' ? !reqChecked : reqChecked,
-              key === 'inject' ? !injChecked : injChecked,
-              key === 'response' ? !resChecked : resChecked,
-            )}
-            style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-          />
-          {key}
-        </label>
+        <Checkbox
+          key={key}
+          label={sideLabel(t, key)}
+          testId={`rule-scope-${key}`}
+          checked={checked}
+          onChange={() => apply(
+            key === 'request' ? !reqChecked : reqChecked,
+            key === 'inject' ? !injChecked : injChecked,
+            key === 'response' ? !resChecked : resChecked,
+          )}
+        />
       ))}
-    </div>
+    </fieldset>
   );
 }
 
@@ -348,13 +330,12 @@ function RegexFields({ rule, onChange, regexErrors }: {
   const cfg = rule.config as RegexGuardConfig;
   const text = cfg.patterns.join('\n');
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.target')}</label>
+    <div className="rule-fields">
+      <div>
         <TargetSelector value={rule.target} onChange={t => onChange({ ...rule, target: t })} />
       </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>Patterns (one per line)</label>
+      <FormField label={t('common.securityRules.patternsLabel', 'Patterns (one per line)')}
+        error={regexErrors.length > 0 ? t('common.securityRules.invalidRegexLines', { lines: regexErrors.map(i => i + 1).join(', ') }) : undefined}>
         <textarea
           className="form-input"
           rows={3}
@@ -366,15 +347,10 @@ function RegexFields({ rule, onChange, regexErrors }: {
           placeholder={'offensive\nbad.*word'}
           style={{
             resize: 'vertical', fontFamily: 'monospace', fontSize: '0.85rem',
-            ...(regexErrors.length > 0 ? { borderColor: 'var(--error, #ef4444)' } : {}),
+            ...(regexErrors.length > 0 ? { borderColor: 'var(--danger)' } : {}),
           }}
         />
-        {regexErrors.length > 0 && (
-          <p style={{ fontSize: '0.75rem', color: 'var(--error, #ef4444)', marginTop: 4 }}>
-            Invalid regex on line(s): {regexErrors.map(i => i + 1).join(', ')}
-          </p>
-        )}
-      </div>
+      </FormField>
     </div>
   );
 }
@@ -394,20 +370,20 @@ function RuleModels({ list, kind, label, placeholder, primary, fallbacks, onPrim
   const options = modelOptions(list.models, kind, [primary, ...fallbacks]);
   return (
     <>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{label}</label>
-        <SearchableSelect ariaLabel={label} options={options} value={primary} onChange={onPrimary} placeholder={placeholder} />
+      <div>
+        <FormField label={label}>
+          <SearchableSelect options={options} value={primary} onChange={onPrimary} placeholder={placeholder} />
+        </FormField>
         <ModelListNotice state={list.state} empty={modelOptions(list.models, kind).length === 0} />
       </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.fallbackModelsLabel')}</label>
+      <FormField label={t('common.securityRules.fallbackModelsLabel')}>
         <MultiSelect
           options={options.filter(o => o.value !== primary)}
           value={fallbacks}
           onChange={onFallbacks}
           placeholder={t('common.securityRules.fallbackModelsPlaceholder')}
         />
-      </div>
+      </FormField>
     </>
   );
 }
@@ -419,11 +395,9 @@ function SemanticFields({ rule, onChange, list }: {
 }) {
   const { t } = useTranslation();
   const cfg = rule.config as SemanticGuardConfig;
-  const threshold = cfg.threshold ?? 0.82;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.target')}</label>
+    <div className="rule-fields">
+      <div>
         <TargetSelector value={rule.target} onChange={t => onChange({ ...rule, target: t })} />
       </div>
       <RuleModels
@@ -436,8 +410,7 @@ function SemanticFields({ rule, onChange, list }: {
         onPrimary={v => onChange({ ...rule, config: { ...cfg, embeddingModelId: v } })}
         onFallbacks={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
       />
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.exampleTextsLabel')}</label>
+      <FormField label={t('common.securityRules.exampleTextsLabel')}>
         <textarea
           className="form-input"
           rows={3}
@@ -449,16 +422,9 @@ function SemanticFields({ rule, onChange, list }: {
           placeholder={t('common.securityRules.exampleTextsPlaceholder')}
           style={{ resize: 'vertical', fontSize: '0.85rem' }}
         />
-      </div>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.similarityThresholdLabel')} <strong>{threshold.toFixed(2)}</strong></label>
-        <input
-          type="range" min="0" max="1" step="0.01"
-          value={threshold}
-          onChange={e => onChange({ ...rule, config: { ...cfg, threshold: parseFloat(e.target.value) } })}
-          style={{ width: '100%', accentColor: 'var(--primary)' }}
-        />
-      </div>
+      </FormField>
+      <ThresholdField label={t('common.securityRules.similarityThresholdLabel')} value={cfg.threshold} fallback={0.82}
+        onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
     </div>
   );
 }
@@ -470,11 +436,9 @@ function TopicFields({ rule, onChange, list }: {
 }) {
   const { t } = useTranslation();
   const cfg = rule.config as TopicGuardConfig;
-  const threshold = cfg.threshold ?? 0.5;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.applyTo')}</label>
+    <div className="rule-fields">
+      <div>
         <ScopeSelector rule={rule} onChange={onChange} />
       </div>
       {rule.target && (<>
@@ -489,8 +453,7 @@ function TopicFields({ rule, onChange, list }: {
         onFallbacks={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
       />
       </>)}
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.allowedTopicsLabel')}</label>
+      <FormField label={t('common.securityRules.allowedTopicsLabel')}>
         <textarea
           className="form-input"
           rows={3}
@@ -499,17 +462,10 @@ function TopicFields({ rule, onChange, list }: {
           placeholder={t('common.securityRules.allowedTopicsPlaceholder')}
           style={{ resize: 'vertical', fontSize: '0.85rem' }}
         />
-      </div>
+      </FormField>
       {rule.target && (
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.onTopicThresholdLabel')} <strong>{threshold.toFixed(2)}</strong></label>
-        <input
-          type="range" min="0" max="1" step="0.01"
-          value={threshold}
-          onChange={e => onChange({ ...rule, config: { ...cfg, threshold: parseFloat(e.target.value) } })}
-          style={{ width: '100%', accentColor: 'var(--primary)' }}
-        />
-      </div>
+        <ThresholdField label={t('common.securityRules.onTopicThresholdLabel')} value={cfg.threshold} fallback={0.5}
+          onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
       )}
     </div>
   );
@@ -523,11 +479,9 @@ function ModerationFields({ rule, onChange, list, instructionsError }: {
 }) {
   const { t } = useTranslation();
   const cfg = rule.config as ModerationGuardConfig;
-  const threshold = cfg.threshold ?? 0.5;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10 }}>
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.applyTo')}</label>
+    <div className="rule-fields">
+      <div>
         <ScopeSelector rule={rule} onChange={onChange} />
       </div>
       {rule.target && (<>
@@ -541,20 +495,11 @@ function ModerationFields({ rule, onChange, list, instructionsError }: {
         onPrimary={v => onChange({ ...rule, config: { ...cfg, modelId: v } })}
         onFallbacks={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
       />
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('common.securityRules.harmThresholdLabel')} <strong>{threshold.toFixed(2)}</strong></label>
-        <input
-          type="range" min="0" max="1" step="0.01"
-          value={threshold}
-          onChange={e => onChange({ ...rule, config: { ...cfg, threshold: parseFloat(e.target.value) } })}
-          style={{ width: '100%', accentColor: 'var(--primary)' }}
-        />
-      </div>
+      <ThresholdField label={t('common.securityRules.harmThresholdLabel')} value={cfg.threshold} fallback={0.5}
+        onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
       </>)}
-      <div className="form-group" style={{ marginBottom: 0 }}>
-        <label className="form-label" style={{ fontSize: '0.75rem' }}>
-          {t('common.securityRules.customInstructionsLabel')}
-        </label>
+      <FormField label={t('common.securityRules.customInstructionsLabel')}
+        error={instructionsError ? t('common.securityRules.customInstructionsRequired') : undefined}>
         <textarea
           className="form-input"
           rows={4}
@@ -568,15 +513,10 @@ function ModerationFields({ rule, onChange, list, instructionsError }: {
           placeholder={t('common.securityRules.customInstructionsPlaceholder')}
           style={{
             resize: 'vertical', fontFamily: 'monospace', fontSize: '0.82rem',
-            ...(instructionsError ? { borderColor: 'var(--error, #ef4444)' } : {}),
+            ...(instructionsError ? { borderColor: 'var(--danger)' } : {}),
           }}
         />
-        {instructionsError && (
-          <p style={{ fontSize: '0.75rem', color: 'var(--error, #ef4444)', marginTop: 4 }}>
-            {t('common.securityRules.customInstructionsRequired')}
-          </p>
-        )}
-      </div>
+      </FormField>
     </div>
   );
 }
@@ -600,7 +540,7 @@ function RuleCard({ rule, onChange, onDelete, regexErrors, list, instructionsErr
         (rule.target === 'response' || rule.target === 'both') ? 'response' : null,
       ].filter(Boolean)
     : [rule.target];
-  const scopeLabel = scopeParts.join(' + ');
+  const scopeLabel = scopeParts.map(p => sideLabel(t, p as keyof typeof SIDE_DEFAULTS)).join(' + ');
 
   return (
     <div style={{
@@ -616,26 +556,18 @@ function RuleCard({ rule, onChange, onDelete, regexErrors, list, instructionsErr
           border: '1px solid var(--border)',
           color: 'var(--text-secondary)',
         }}>
-          {RULE_TYPE_LABELS[rule.type]}
+          {t(`common.securityRules.ruleType.${rule.type}`, RULE_TYPE_LABELS[rule.type])}
         </span>
         <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', flex: 1 }}>{scopeLabel}</span>
 
         {/* Enable/disable this policy (mirrors PII policies) */}
-        <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.78rem', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-          <input
-            type="checkbox"
-            data-testid="rule-enabled"
-            checked={rule.enabled !== false}
-            onChange={e => onChange({ ...rule, enabled: e.target.checked })}
-            style={{ width: 13, height: 13, accentColor: 'var(--primary)', cursor: 'pointer' }}
-          />
-          {t('common.securityRules.enabledLabel')}
-        </label>
+        <Toggle testId="rule-enabled" checked={rule.enabled !== false} onChange={v => onChange({ ...rule, enabled: v })} label={t('common.securityRules.enabledLabel')} />
 
         <button
           type="button"
+          className="btn-icon danger"
           onClick={onDelete}
-          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center' }}
+          title={t('common.securityRules.deleteRuleAriaLabel')}
           aria-label={t('common.securityRules.deleteRuleAriaLabel')}
         >
           <Trash2 size={14} />
@@ -661,25 +593,11 @@ const ALL_RULE_TYPES: GuardrailRuleType[] = ['regex', 'semantic', 'topic', 'mode
 function InjectionWarning() {
   const { t } = useTranslation();
   return (
-    <div
-      data-testid="injection-warning"
-      style={{
-        display: 'flex', gap: 10, alignItems: 'flex-start',
-        padding: '12px 16px',
-        marginBottom: 16,
-        borderRadius: 8,
-        background: 'color-mix(in srgb, #f59e0b 10%, transparent)',
-        border: '1px solid color-mix(in srgb, #f59e0b 40%, transparent)',
-      }}
-    >
-      <AlertTriangle size={16} style={{ color: '#f59e0b', flexShrink: 0, marginTop: 1 }} />
+    <div data-testid="injection-warning" className="notice-warning" style={{ marginBottom: 16 }}>
+      <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
       <div>
-        <p style={{ margin: 0, fontSize: '0.82rem', fontWeight: 600, color: '#b45309' }}>
-          {t('common.securityRules.injectionWarningTitle')}
-        </p>
-        <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          {t('common.securityRules.injectionWarningBody')}
-        </p>
+        <strong>{t('common.securityRules.injectionWarningTitle')}</strong>
+        <div style={{ marginTop: 4, lineHeight: 1.5 }}>{t('common.securityRules.injectionWarningBody')}</div>
       </div>
     </div>
   );
@@ -690,25 +608,11 @@ function InjectionWarning() {
 function StreamingDisabledWarning() {
   const { t } = useTranslation();
   return (
-    <div
-      data-testid="streaming-disabled-warning"
-      style={{
-        display: 'flex', gap: 10, alignItems: 'flex-start',
-        padding: '12px 16px',
-        marginBottom: 16,
-        borderRadius: 8,
-        background: 'color-mix(in srgb, #f59e0b 10%, transparent)',
-        border: '1px solid color-mix(in srgb, #f59e0b 40%, transparent)',
-      }}
-    >
-      <AlertTriangle size={16} style={{ color: '#f59e0b', flexShrink: 0, marginTop: 1 }} />
+    <div data-testid="streaming-disabled-warning" className="notice-warning" style={{ marginBottom: 16 }}>
+      <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
       <div>
-        <p style={{ margin: 0, fontSize: '0.82rem', fontWeight: 600, color: '#b45309' }}>
-          {t('common.securityRules.streamingDisabledWarningTitle')}
-        </p>
-        <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          {t('common.securityRules.streamingDisabledWarningBody')}
-        </p>
+        <strong>{t('common.securityRules.streamingDisabledWarningTitle')}</strong>
+        <div style={{ marginTop: 4, lineHeight: 1.5 }}>{t('common.securityRules.streamingDisabledWarningBody')}</div>
       </div>
     </div>
   );
@@ -751,6 +655,7 @@ interface SecurityRulesEditorProps {
  */
 export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolicies }: SecurityRulesEditorProps) {
   const { t } = useTranslation();
+  const tr = t;
   const list = useModelList();
 
   const { regexErrorsByRule, moderationErrorIds } = validateSecurityRules(rules);
@@ -763,7 +668,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
     <>
       {/* ── Content Guardrails ─────────────────────────────────────────────── */}
       <div style={{ marginBottom: 36 }}>
-        <label className="form-label">{t('common.securityRules.contentGuardrails')}</label>
+        <div className="form-label">{t('common.securityRules.contentGuardrails')}</div>
         <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
           {t('common.securityRules.contentGuardrailsHint')}
         </p>
@@ -779,9 +684,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {rules.length === 0 && (
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                {t('common.securityRules.noSecurityPolicies')}
-              </p>
+              <EmptyState compact title={t('common.securityRules.noSecurityPolicies')} />
             )}
             {rules.map(r => (
               <RuleCard
@@ -798,12 +701,13 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
               <SearchableSelect
                 options={ALL_RULE_TYPES.map(t => ({
                   value: t,
-                  label: RULE_TYPE_LABELS[t],
-                  description: RULE_TYPE_DESCRIPTIONS[t],
+                  label: tr(`common.securityRules.ruleType.${t}`, RULE_TYPE_LABELS[t]),
+                  description: tr(`common.securityRules.ruleTypeDesc.${t}`, RULE_TYPE_DESCRIPTIONS[t]),
                 }))}
                 value=""
                 onChange={(type) => setRules(prev => [...prev, makeDefaultRule(type as GuardrailRuleType)])}
                 placeholder={t('common.securityRules.addSecurityPolicyPlaceholder')}
+                ariaLabel={t('common.securityRules.addSecurityPolicyPlaceholder')}
               />
             </div>
           </div>
@@ -812,7 +716,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
 
       {/* ── PII Policies ───────────────────────────────────────────────────── */}
       <div style={{ marginBottom: 32 }}>
-        <label className="form-label">{t('common.securityRules.piiPolicies')}</label>
+        <div className="form-label">{t('common.securityRules.piiPolicies')}</div>
         <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
           {t('common.securityRules.piiPoliciesHint')}
         </p>
@@ -827,9 +731,7 @@ export function SecurityRulesEditor({ rules, setRules, piiPolicies, setPiiPolici
           />
         ))}
         {piiPolicies.length === 0 && (
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 12 }}>
-            {t('common.securityRules.noPiiPolicies')}
-          </p>
+          <div style={{ marginBottom: 12 }}><EmptyState compact title={t('common.securityRules.noPiiPolicies')} /></div>
         )}
         <button
           type="button"

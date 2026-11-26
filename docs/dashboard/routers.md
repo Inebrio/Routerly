@@ -192,6 +192,10 @@ Drag policies from the policy panel on the right into the active-policies list o
 
 Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`.
 
+Each policy keeps its switches and models in view. Numbers and secondary options (windows, thresholds, penalties,
+bonus, memory, thinking) are under that policy's **Advanced settings**, which opens by itself on a saved custom value
+or an error. Yes/no options are switches.
+
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
 
 `window-pacing` shows only its switch and a one-line description; **Advanced settings** (closed, opens by itself with a custom value or an error) holds **Windows considered**, **Steepness**, **Reset near below**, **Boost when reset is near** and **Ignore the start of a window**. Empty fields keep the defaults (shown as placeholders). A value out of range or an unknown key shows an inline error and blocks Save. In Usage, the call's routing trace shows, per candidate, the window, expected and used share, the quota source and whether it was stale, and the candidates the policy could not score with the reason.
@@ -261,7 +265,8 @@ The switch is only shown with `optimizers:manage`.
 All 8 installed optimizers are listed, one per row, in pipeline execution
 order:
 
-- **Checkbox**: enable/disable this optimizer for the router
+- **Switch**: enable/disable this optimizer for the router. Its threshold, when the optimizer has one, is under the
+  row's **Advanced settings** (open by itself when a value is set)
 - **Name and description**: the optimizer's display name, its class
   (`Lossless.` / `Recoverable.` / `Lossy.`), and a one-line summary of its
   behavior
@@ -290,7 +295,7 @@ optimizer's threshold accepts.
 rather than a separate box elsewhere on the page. It appears only on that
 row, and only once the row is in the pipeline.
 
-Its checkbox stays **disabled until at least one checkpoint is downloaded**:
+Its switch stays **disabled until at least one checkpoint is downloaded**:
 the step is skipped on every request without one, so enabling it would do
 nothing. An already-enabled step stays toggleable, so a pipeline can always
 be turned off.
@@ -544,7 +549,7 @@ This is a soft steering feature (no block, no judge call) and is fully transpare
 Each rule card displays:
 - **Type**: rule category (regex, semantic, topic, moderation)
 - **Enabled** toggle: when off, this rule is skipped during evaluation
-- **Scope flags** (topic/moderation only): three independent checkboxes:
+- **Scope flags** (topic/moderation only): a group of three independent checkboxes:
   - **Request**: judge the user messages before they reach the model (hard block + log on trigger)
   - **Inject**: append this rule's instruction to the request system prompt so the model self-enforces (soft steer, no block). For topic rules, injects the allowed-topics description; for moderation, injects the custom instructions (or a built-in default).
   - **Response**: judge the model's response before it reaches the client (hard block + log on trigger)
@@ -553,7 +558,7 @@ Each rule card displays:
 - Judge configuration fields (topic/moderation only; visible when Request and/or Response is checked):
   - **Judge Model**: dropdown of available judge models (filtered to exclude embedding-only models)
   - **Fallback Models** (optional): multi-select of fallback judge models tried in order if the primary is unavailable or errors
-  - **Harm/Topic Threshold**: slider (0-1, default 0.5). For moderation, triggers when score > threshold. For topic, triggers when score < threshold (off-topic).
+  - **Harm/Topic Threshold** (under **Advanced settings**): slider (0-1, default 0.5). For moderation, triggers when score > threshold. For topic, triggers when score < threshold (off-topic).
 - Type-specific configuration fields:
 
 | Type | Config |
@@ -562,6 +567,8 @@ Each rule card displays:
 | **Semantic** | Embedding model ID, optional fallback embedding models (multi-select, tried in order), example phrases to block, similarity threshold (0-1, default 0.82) |
 | **Topic** | Allowed-topics description, score threshold (0-1, default 0.5) |
 | **Moderation** | Custom instructions (required): the policy, written in plain words (for example "Do not talk about English cinema"). The judge rates how strongly the text violates it (0 = complies, 1 = clear violation) and the rule triggers above the threshold (0-1, default 0.5). When `inject` is on, the same text is added to the system prompt. Without custom instructions the built-in harm categories apply. |
+
+Thresholds (similarity, topic, harm) and the streaming buffer of a PII policy are under **Advanced settings**, which opens by itself when a value differs from the default. The PII **Mode** is a select (Redact / Reversible).
 
 ##### Judge response (reason-first scoring)
 

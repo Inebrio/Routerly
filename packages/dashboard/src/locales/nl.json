@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "U kunt dit bekijken, maar niet wijzigen: er is {{permission}}-machtiging voor nodig.",
     "time": {
       "secondsAgo": "{{count}} seconde geleden",
       "secondsAgo_other": "{{count}} seconden geleden",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Deze stap werkt op",
       "defaultCheckpoint": "Standaard checkpoint",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "De optionele @huggingface/transformers-afhankelijkheid is niet geïnstalleerd op de servicehost. Deze stap is niet beschikbaar totdat deze is geïnstalleerd en de service is herstart.",
+        "loadFailed": "De optionele afhankelijkheid is geïnstalleerd, maar de native bibliotheek kan niet worden geladen op de servicehost (bijvoorbeeld een alleen glibc-binaire op een Alpine-image). Deze stap is niet beschikbaar op deze host."
+      },
+      "checkpointAria": "LLMLingua-2 controlepunt",
+      "checkpointsNote": "Checkpoints op de servicehost. Ze worden gedeeld: elke router die er een kiest, gebruikt dezelfde download.",
+      "defaultBadge": "standaard",
+      "download": "Downloaden",
+      "downloadingLabel": "Bezig met downloaden {{label}}",
+      "needsCheckpoint": "Download hieronder een checkpoint om deze stap mogelijk te maken",
+      "noneInstalled": "Geen optimalisatoren geïnstalleerd.",
+      "notDownloaded": "{{label}} is niet gedownload, dus deze stap wordt overgeslagen bij elk verzoek. Download het, of kies er een die dat is.",
+      "progressOf": "{{loaded}} van {{total}} MB",
+      "retry": "Opnieuw proberen",
+      "startFailed": "Starten van de download mislukt"
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -255,8 +266,8 @@
         "scoreInvalid": "Compactiescore moet tussen 0 en 1 liggen."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Dicht bij limiet vanaf (gebruikte deel 0–1)",
+        "penalty": "Boete dicht bij limiet (0–1)"
       },
       "windowPacing": {
         "gain": "Steilheid",
@@ -317,7 +328,22 @@
         "preferHint": "Dat model krijgt een bonus; andere beleidsregels kunnen nog een ander model kiezen.",
         "onlyHint": "Alleen dat model antwoordt en er draait geen ander beleid; een naam die niet in de router staat geeft 404.",
         "requiredSetting": "Alleen het model van de client"
-      }
+      },
+      "ambiguityMarginHint": "Minimale marge tussen de beste en tweede beste intent. Als de marge kleiner is, is de classificatie \"ambigu\" en worden de kandidatenpools van beide intents samengevoegd.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimale cosine-similariteitsscore om een classificatie geldig te achten. Hieronder is het resultaat \"onbekend\" en wordt geen filtering toegepast.",
+      "examplesCount": "Voorbeelden: {{n}}",
+      "includeReasonHint": "Indien ingeschakeld voegt het routeringsmodel een korte verklaring toe voor elke score. Handig voor debugging maar verhoogt het aantal output tokens.",
+      "intentNamesHint": "Namen worden automatisch genormaliseerd (bijv. \"Customer Support\" wordt customer_support).",
+      "intentsHint": "Elke intent groepeert voorbeelduitingen die een categorie van verzoeken representeren. Hoe dichter een gebruikersbericht bij de voorbeelden van een intent ligt, hoe hoger de score.",
+      "maxCompletionTokensHint": "Beperkt het aantal output tokens van het routeringsmodel. Laat leeg om de standaard van de provider te gebruiken.",
+      "maxPromptCharsHint": "Begrenst de grootte van de routeringsprompt. Het gebruikersverzoek wordt als eerste behouden (de staart, zonder systeemherinneringsblokken); de systeem-prompt krijgt wat overblijft. Laat leeg voor geen limiet.",
+      "memoryHint": "Indien ingeschakeld worden de laatste N berichten uit de gespreksgeschiedenis opgenomen in de routeringsprompt om de AI-router extra context te geven.",
+      "moreExamples": "Toon nog {{n}}",
+      "noExamples": "Nog geen voorbeelden. Voeg hieronder representatieve zinnen toe.",
+      "noPolicies": "Geen routeringsregels geconfigureerd.",
+      "nonePlaceholder": "geen",
+      "thinkingHint": "Indien ingeschakeld en de routeringsmodel ondersteunt het, wordt uitgebreid nadenken gebruikt voor nauwkeurigere routeringsbeslissingen. Dit verhoogt de latentie aanzienlijk."
     },
     "securityRules": {
       "applyTo": "Toepassen op",
@@ -356,11 +382,39 @@
       "injectionWarningBody": "Een of meer regels injecteren hun instructie in de uitgaande systeem-prompt van het verzoek, dus de naar de provider verzonden payload wordt gewijzigd. Er wordt geen extra model-oproep gedaan en niets wordt geblokkeerd; het serveermodel handhaaft zelf de instructie.",
       "streamingDisabledWarningTitle": "Streaming uitgeschakeld voor deze router",
       "streamingDisabledWarningBody": "Een of meer regels zijn geconfigureerd om reacties te blokkeren (doel: reactie of beide). Omdat de hele reactie moet worden geïnspecteerd voordat een blokkeringsbesluit kan worden genomen, houdt Routerly de reactie volledig vast voordat deze aan de client wordt geretourneerd. Streaming is niet beschikbaar zolang een reactie-blokkeringsregel actief is; clients ontvangen de volledige reactie in plaats van in incrementele brokken.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Modus",
+      "piiModeRedact": "Maskeren",
+      "piiModeReversible": "Omkeerbaar",
+      "piiModeRedactHint": "Overeenkomsten worden vervangen door een vaste label en kunnen niet worden hersteld.",
+      "piiModeReversibleHint": "Overeenkomsten worden vervangen door plaatsaanduidingen zoals [EMAIL_1]; het antwoord dat u ontvangt bevat de oorspronkelijke waarden terug. De mapping leeft slechts voor één verzoek in het geheugen. Afbeeldingen, audio en bestanden worden niet gescand, en routes met letterlijke doorgifte weigeren het verzoek (422).",
+      "invalidRegexLines": "Ongeldige regex op regel(s): {{lines}}",
+      "policyN": "Beleid {{n}}",
+      "customPatterns": "Aangepaste patronen (regex, één per regel)",
+      "patternsLabel": "Patronen (één per regel)",
+      "piiEntity": {
+        "EMAIL": "E-mailadres",
+        "PHONE": "Telefoonnummer",
+        "CREDIT_CARD": "Creditcard",
+        "SSN": "Socialezekerheidsnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Verzoek",
+        "response": "Respons",
+        "inject": "Injectie"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisch",
+        "topic": "Onderwerp",
+        "moderation": "Moderatie"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blokkeer verzoeken of antwoorden die overeenkomen met regex-patronen.",
+        "semantic": "Blokkeer inhoud die semantisch lijkt op de gegeven voorbeelden.",
+        "topic": "Houd het gesprek bij de toegestane onderwerpen, beoordeeld door een LLM.",
+        "moderation": "Blokkeer schadelijke inhoud met een LLM-moderatiebeoordeling."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",
@@ -675,7 +729,8 @@
       "value": "Headerwaarde",
       "stored": "Opgeslagen – leeg laten om te behouden",
       "add": "Header toevoegen"
-    }
+    },
+    "notApplicable": "niet van toepassing"
   },
   "profile": {
     "header": {
@@ -3008,8 +3063,7 @@
         "minSamples": "Minimale oproepen per variant",
         "minSamplesHint": "Hieronder markeert het statistiekentabblad de vergelijking als nog niet overtuigend.",
         "rotation": "Rotatie",
-        "stickyOn": "Sticky aan",
-        "stickyKey": "Sticky-sleutel"
+        "stickyOn": "Sticky aan"
       },
       "variants": {
         "title": "Varianten",
@@ -3021,7 +3075,14 @@
         "weightAriaLabel": "Variant {{index}} gewicht",
         "weightPlaceholder": "Gewicht",
         "removeTitle": "Variant {{index}} verwijderen",
-        "add": "Variant toevoegen"
+        "add": "Variant toevoegen",
+        "columns": {
+          "label": "Label",
+          "router": "Router",
+          "weight": "Gewicht"
+        },
+        "empty": "Nog geen varianten.",
+        "remove": "Variant verwijderen"
       },
       "judge": {
         "title": "Rechter",
@@ -3450,7 +3511,8 @@
     "subtitle": "Test modellen, vergelijk reacties en sla promptvoorinstellingen op.",
     "mode": {
       "single": "Enkel",
-      "compare": "Vergelijken"
+      "compare": "Vergelijken",
+      "label": "Weergavemodus"
     },
     "token": {
       "label": "Token:",
@@ -3523,7 +3585,11 @@
       "guardrailTokensTitle": "Garantiebeoordeeltokens",
       "stop": "Stoppen",
       "inputPlaceholder": "Verzend hetzelfde bericht naar beide modellen..."
-    }
+    },
+    "send": "Verzenden",
+    "showKey": "Sleutel tonen",
+    "hideKey": "Sleutel verbergen",
+    "messageLabel": "Bericht"
   },
   "help": {
     "title": "Help & ondersteuning",
@@ -4151,7 +4217,7 @@
       "fromProfile": "Van profiel",
       "fromProfileHint": "Het gebonden profiel \"{{label}}\" voegt deze eisen toe. Ze worden samengevoegd met die van de router: de strengste combinatie geldt.",
       "mergeNote": "Eisen van de router en het gebonden profiel worden samengevoegd; de strengste geldt.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Een bestemming die niet aan elke vereiste voldoet, ontvangt geen verzoeken. Als geen enkele bestemming geschikt is, beantwoordt de router elk verzoek met een foutmelding (503). Controleer de geschiktheid hieronder voordat u opslaat."
     },
     "eligibility": {
       "title": "Bestemmingsgeschiktheid",
@@ -4179,13 +4245,13 @@
         "ranking-decision": "Rangschikking met beslissingsmodel"
       },
       "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Elke bestemming wordt gecontroleerd aan de hand van de bovenstaande vereisten met de privacyclaims die op de verbinding of het model zijn gedeclareerd. Onbekende claims voldoen nooit aan een vereiste.",
+      "blockingTitle": "Geen bestemming is geschikt.",
+      "blocking": "Op deze manier opgeslagen weigert de router elk verzoek met een foutmelding (503). Verklaar de ontbrekende claims op de bestemmingen hieronder, of versoepel de vereisten.",
+      "summary": "{{eligible}} van {{total}} bestemmingen ontvangen verzoeken.",
+      "otherExcluded": "{{count}} uitgesloten bestemming(en) met een andere rol (routing, guardrail, semantische intentie) verliezen alleen die functie.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Claims declareren"
     },
     "reason": {
       "retention_unknown": "Retentie onbekend",

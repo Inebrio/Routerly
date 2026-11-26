@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Du kan se dette, men ikke endre det: det krever {{permission}}-tilatelsen.",
     "time": {
       "secondsAgo": "{{count}} sekund siden",
       "secondsAgo_other": "{{count}} sekunder siden",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Dette trinnet kjører på",
       "defaultCheckpoint": "Standardkontrollpunkt",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Den valgfrie @huggingface/transformers-avhengigheten er ikke installert på tjenesteverten. Dette trinnet er utilgjengelig inntil den er installert og tjenesten er startet på nytt.",
+        "loadFailed": "Den valgfrie avhengigheten er installert, men dens native bibliotek kan ikke lastes på tjenestevert (for eksempel en glibc-only binær på et Alpine-bilde). Dette trinnet er utilgjengelig på denne verten."
+      },
+      "checkpointAria": "LLMLingua-2 sjekkpunkt",
+      "checkpointsNote": "Sjekkpunkter på tjenesteverten. De deles: hver router som velger ett, bruker samme nedlasting.",
+      "defaultBadge": "standard",
+      "download": "Last ned",
+      "downloadingLabel": "Laster ned {{label}}",
+      "needsCheckpoint": "Last ned et sjekkpunkt nedenfor for å aktivere dette steget",
+      "noneInstalled": "Ingen optimizere installert.",
+      "notDownloaded": "{{label}} er ikke lastet ned, så dette steget hoppes over for hver forespørsel. Last det ned, eller velg ett som er.",
+      "progressOf": "{{loaded}} av {{total}} MB",
+      "retry": "Prøv igjen",
+      "startFailed": "Kunne ikke starte nedlastingen"
     },
     "routingPolicies": {
       "title": "Rutingpolicyer",
@@ -255,8 +266,8 @@
         "scoreInvalid": "Kompakteringspoeng må være mellom 0 og 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Nær grense fra (brukt andel 0–1)",
+        "penalty": "Straff nær grense (0–1)"
       },
       "windowPacing": {
         "gain": "Bratthet",
@@ -317,7 +328,22 @@
         "preferHint": "Modellen får en bonus; andre policyer kan fortsatt velge en annen.",
         "onlyHint": "Bare den modellen svarer, og ingen andre policyer kjører; et navn som ikke finnes i ruteren gir 404.",
         "requiredSetting": "Bare klientens modell"
-      }
+      },
+      "ambiguityMarginHint": "Minimum differanse mellom topp- og nummer to-intensjonen. Hvis marginen er mindre, blir klassifiseringen \"tvetydig\" og kandidatpoolene for begge intensjoner slås sammen.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minimum kosinuslikhetsverdi for at en klassifisering skal regnes som gyldig. Under dette blir resultatet \"ukjent\" og ingen filtrering brukes.",
+      "examplesCount": "Eksempler: {{n}}",
+      "includeReasonHint": "Hvis aktivert, legger routingmodellen til en kort forklaring for hver poengsum. Nyttig for feilsøking, men øker antall tokens i output.",
+      "intentNamesHint": "Navn blir normalisert automatisk (f.eks. \"Customer Support\" blir customer_support).",
+      "intentsHint": "Hver intensjon grupperer eksempeluttrykk som representerer en kategori forespørsler. Jo nærmere en brukermelding er intensjonens eksempler, desto høyere blir poengsummen.",
+      "maxCompletionTokensHint": "Begrenser antall tokens i routingmodellens output. La være tomt for å bruke leverandørens standard.",
+      "maxPromptCharsHint": "Setter en grense for størrelsen på routingprompten. Brukerens forespørsel beholdes først (dens hale, uten systempåminnelsesblokker); systemprompten får resten. La være tomt for ingen grense.",
+      "memoryHint": "Hvis aktivert, inkluderes de siste N meldingene fra samtalehistorikken i routingprompten for å gi AI-routeren mer kontekst.",
+      "moreExamples": "Vis {{n}} flere",
+      "noExamples": "Ingen eksempler ennå. Legg til representative uttrykk nedenfor.",
+      "noPolicies": "Ingen routingpolicyer konfigurert.",
+      "nonePlaceholder": "ingen",
+      "thinkingHint": "Hvis aktivert og routingmodellen støtter det, brukes utvidet tenking for mer nøyaktige routingbeslutninger. Dette øker ventetiden betydelig."
     },
     "securityRules": {
       "applyTo": "Bruk på",
@@ -356,11 +382,39 @@
       "injectionWarningBody": "En eller flere regler injiserer instruksjonen sin i den utgående forespørselens systemmeldingen, slik at lasten som sendes til leverandøren endres. Ingen ekstra modellsamtale gjøres og ingenting blokkeres; den serverende modellen håndhever instruksjonen selv.",
       "streamingDisabledWarningTitle": "Strømming deaktivert for denne ruteren",
       "streamingDisabledWarningBody": "En eller flere regler er konfigurert til å blokkere svar (mål: svar eller begge). Fordi hele svaret må inspisseres før en blokkeringsbeslutning kan fattes, holder Routerly svaret fullt ut før det returneres til klienten. Strømming er ikke tilgjengelig mens en svarblokkeringsregel er aktiv; klienter mottarr det fullstendige svaret på en gang i stedet for i inkrementelle biter.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Modus",
+      "piiModeRedact": "Sladd",
+      "piiModeReversible": "Reversibel",
+      "piiModeRedactHint": "Treff erstattes med en fast etikett og kan ikke gjenopprettes.",
+      "piiModeReversibleHint": "Treff erstattes med plassholdere som [EMAIL_1]; svaret du får har de opprinnelige verdiene tilbake. Kartleggingen lever i minnet kun for én forespørsel. Bilder, lyd og filer skannes ikke, og ruteruter med ordrett Passthrough nekter forespørselen (422).",
+      "invalidRegexLines": "Ugyldig regex på linje: {{lines}}",
+      "policyN": "Retningslinje {{n}}",
+      "customPatterns": "Egendefinerte mønstre (regex, ett per linje)",
+      "patternsLabel": "Mønstre (ett per linje)",
+      "piiEntity": {
+        "EMAIL": "E-postadresse",
+        "PHONE": "Telefonnummer",
+        "CREDIT_CARD": "Kredittkort",
+        "SSN": "Personnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Forespørsel",
+        "response": "Respons",
+        "inject": "Injiser"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisk",
+        "topic": "Emne",
+        "moderation": "Moderasjon"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blokker forespørsler eller responser som samsvarer med regex-mønstre.",
+        "semantic": "Blokker innhold som er semantisk likt de gitte eksemplene.",
+        "topic": "Hold samtalen på de tillatte emnene, vurdert av en LLM.",
+        "moderation": "Blokker skadelig innhold med en LLM-moderasjonsvurdering."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-ressursnavn",
@@ -675,7 +729,8 @@
       "value": "Headerverdi",
       "stored": "Lagret – la stå tomt for å beholde",
       "add": "Legg til header"
-    }
+    },
+    "notApplicable": "ikke aktuelt"
   },
   "profile": {
     "header": {
@@ -3008,8 +3063,7 @@
         "minSamples": "Minste antall anrop per variant",
         "minSamplesHint": "Under dette markerer Målinger-fanen sammenligningen som ikke konklusjonsutsatt.",
         "rotation": "Rotasjon",
-        "stickyOn": "Klebet på",
-        "stickyKey": "Klebig nøkkel"
+        "stickyOn": "Klebet på"
       },
       "variants": {
         "title": "Varianter",
@@ -3021,7 +3075,14 @@
         "weightAriaLabel": "Variant {{index}} vekt",
         "weightPlaceholder": "Vekt",
         "removeTitle": "Fjern variant {{index}}",
-        "add": "Legg til variant"
+        "add": "Legg til variant",
+        "columns": {
+          "label": "Merkelapp",
+          "router": "Router",
+          "weight": "Vekt"
+        },
+        "empty": "Ingen varianter enda.",
+        "remove": "Fjern variant"
       },
       "judge": {
         "title": "Dommer",
@@ -3450,7 +3511,8 @@
     "subtitle": "Test modeller, sammenlign svar, og lagre melding-forhukkelser.",
     "mode": {
       "single": "Enkelt",
-      "compare": "Sammenlign"
+      "compare": "Sammenlign",
+      "label": "Visningsmodus"
     },
     "token": {
       "label": "Token:",
@@ -3523,7 +3585,11 @@
       "guardrailTokensTitle": "Sikrings dommer-tokens",
       "stop": "Stopp",
       "inputPlaceholder": "Send samme melding til begge modellene..."
-    }
+    },
+    "send": "Send inn",
+    "showKey": "Vis nøkkel",
+    "hideKey": "Skjul nøkkel",
+    "messageLabel": "Melding"
   },
   "help": {
     "title": "Hjelp og support",
@@ -4151,7 +4217,7 @@
       "fromProfile": "Fra profil",
       "fromProfileHint": "Den tilknyttede profilen \"{{label}}\" legger til disse kravene. De flettes med routerens egne: strengeste kombinasjon gjelder.",
       "mergeNote": "Krav fra routeren og den tilknyttede profilen flettes; strengeste gjelder.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "En destinasjon som ikke tilfredsstiller alle krav mottar ingen forespørsler. Hvis ingen destinasjon er kvalifisert, svarer ruteren på alle forespørsler med en feil (503). Sjekk kvalifiseringen nedenfor før du lagrer."
     },
     "eligibility": {
       "title": "Destinasjonskvalifisering",
@@ -4179,13 +4245,13 @@
         "ranking-decision": "Rangering med beslutningsmodell"
       },
       "passthrough": "Passthrough videresending er aldri kvalifisert mens personvernkrav er aktive: det bruker klientens egne legitimasjon, så Routerly kan ikke vite dens plan, region eller lagring. Kun denne routerens egne modeller er kvalifisert.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Hver destinasjon sjekkes opp mot kravene ovenfor ved bruk av de personvernkrav som er deklarert på dens tilkobling eller modell. Ukjente krav tilfredsstiller aldri et krav.",
+      "blockingTitle": "Ingen destinasjon er kvalifisert.",
+      "blocking": "Lagrert slik, nekter ruter alle forespørsler med en feil (503). Deklarer de manglende kravene på destinasjonene nedenfor, eller myk opp kravene.",
+      "summary": "{{eligible}} av {{total}} destinasjoner mottar forespørsler.",
+      "otherExcluded": "{{count}} utelukket destinasjon(er) med en annen rolle (ruting, guardrail, semantisk intensjon) mister bare den funksjonen.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Deklarer krav"
     },
     "reason": {
       "retention_unknown": "Lagring ukjent",

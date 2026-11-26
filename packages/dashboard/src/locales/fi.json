@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Voit tarkastella tätä, mutta et muuttaa sitä: se vaatii {{permission}}-oikeuden.",
     "time": {
       "secondsAgo": "{{count}} sekunti sitten",
       "secondsAgo_other": "{{count}} sekuntia sitten",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "Tämä vaihe suoritetaan",
       "defaultCheckpoint": "Oletustarkistuspiste",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Valinnainen @huggingface/transformers-riippuvuus ei ole asennettu palvelimen isäntäkoneelle. Tämä vaihe ei ole käytettävissä, ennen kuin se on asennettu ja palvelu käynnistetty uudelleen.",
+        "loadFailed": "Valinnainen riippuvuus on asennettu, mutta sen natiivikirjastoa ei voi ladata palvelimen isäntäkoneella (esimerkiksi glibc-yhteensopiva binaari Alpine-kuvassa). Tämä vaihe ei ole käytettävissä tällä isännällä."
+      },
+      "checkpointAria": "LLMLingua-2 tarkistuspiste",
+      "checkpointsNote": "Tarkistuspisteet palvelimen isännällä. Ne ovat jaettuja: jokainen reititin, joka valitsee yhden, käyttää samaa latausta.",
+      "defaultBadge": "oletus",
+      "download": "Lataa",
+      "downloadingLabel": "Ladataan {{label}}",
+      "needsCheckpoint": "Lataa alla oleva tarkistuspiste tämän vaiheen ottamiseksi käyttöön",
+      "noneInstalled": "Optimointiohjelmia ei ole asennettu.",
+      "notDownloaded": "{{label}} ei ole ladattu, joten tämä vaihe ohitetaan jokaisessa pyynnössä. Lataa se tai valitse joku ladatuista.",
+      "progressOf": "{{loaded}} / {{total}} Mt",
+      "retry": "Yritä uudelleen",
+      "startFailed": "Latauksen aloittaminen epäonnistui"
     },
     "routingPolicies": {
       "title": "Reitityskäytännöt",
@@ -255,8 +266,8 @@
         "scoreInvalid": "Pakkauspisteiden on oltava välillä 0–1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Lähellä rajaa (käytetty osuus 0–1)",
+        "penalty": "Rangaistus lähellä rajaa (0–1)"
       },
       "windowPacing": {
         "gain": "Jyrkkyys",
@@ -317,7 +328,22 @@
         "preferHint": "Kyseinen malli saa bonuksen; muut käytännöt voivat silti valita toisen.",
         "onlyHint": "Vain kyseinen malli vastaa eikä muita käytäntöjä ajeta; reitittimestä puuttuva nimi palauttaa 404.",
         "requiredSetting": "Vain asiakkaan malli"
-      }
+      },
+      "ambiguityMarginHint": "Minimiero parhaan ja toiseksi parhaan tarkoituksen välillä. Jos ero on pienempi, luokittelu on \"epäselvä\" ja molempien tarkoitusten ehdokaspoolit yhdistetään.",
+      "autoPlaceholder": "automaattinen",
+      "confidenceThresholdHint": "Minimikohtisuoruuden pistemäärä, jolla luokittelu kelpuutetaan. Alle tämän tulos on \"tuntematon\" eikä suodatusta sovelleta.",
+      "examplesCount": "Esimerkkejä: {{n}}",
+      "includeReasonHint": "Jos otettu käyttöön, reititysmalli lisää lyhyen selityksen jokaiselle arvioinnille. Hyödyllinen virheenkorjaukseen, mutta lisää ulostulevia sanoja.",
+      "intentNamesHint": "Nimet normalisoidaan automaattisesti (esim. \"Customer Support\" muuttuu customer_support).",
+      "intentsHint": "Jokainen tarkoitusryhmä sisältää esimerkkilauseita, jotka edustavat pyyntökategoriaa. Mitä lähempänä käyttäjän viesti on tarkoituksen esimerkkien kaltaisuutta, sitä korkeampi sen pistemäärä on.",
+      "maxCompletionTokensHint": "Rajoittaa reititysmallin ulostulona olevien sanojen määrää. Jätä tyhjäksi käyttääksesi palveluntarjoajan oletusta.",
+      "maxPromptCharsHint": "Rajoittaa reitityskyselyn pituutta merkeissä. Käyttäjän pyyntö pidetään ensimmäisenä (sen loppuosa, ilman järjestelmämuistutuslohkoja); järjestelmän kehotus saa loput. Jätä tyhjäksi, jos ei rajoitusta.",
+      "memoryHint": "Jos otettu käyttöön, viimeiset N keskusteluhistoriaan kuuluvista viesteistä sisällytetään reitityspyyntöön, jotta AI-reitittimelle annetaan lisäkontekstia.",
+      "moreExamples": "Näytä {{n}} lisää",
+      "noExamples": "Ei vielä esimerkkejä. Lisää alla edustavia lauseita.",
+      "noPolicies": "Ei reitityskäytäntöjä määritelty.",
+      "nonePlaceholder": "ei mitään",
+      "thinkingHint": "Jos otettu käyttöön ja reititysmalli tukee sitä, käytetään laajennettua ajattelua tarkempien reitityspäätösten tekemiseksi. Tämä lisää viivettä merkittävästi."
     },
     "securityRules": {
       "applyTo": "Kohdistetaan",
@@ -356,11 +382,39 @@
       "injectionWarningBody": "Yksi tai useampi sääntö lisää oman ohjeensa lähtevän pyynnön järjestelmäkehotteeseen, joten palveluntarjoajalle lähetettävä sisältö muuttuu. Ylimääräisiä mallikutsuja ei tehdä eikä mitään estetä; palveleva malli noudattaa ohjetta itse.",
       "streamingDisabledWarningTitle": "Suoratoisto pois käytöstä tälle reitittimelle",
       "streamingDisabledWarningBody": "Yksi tai useampi sääntö on määritetty estämään vastauksia (kohde: response tai both). Koska koko vastaus on tarkastettava ennen estopäätöksen tekemistä, Routerly pidättää vastauksen kokonaisuudessaan ennen sen palauttamista asiakkaalle. Suoratoisto ei ole käytettävissä, kun vastausta estävä sääntö on aktiivinen; asiakkaat saavat koko vastauksen kerralla eikä osissa.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Tila",
+      "piiModeRedact": "Peitä",
+      "piiModeReversible": "Käännettävä",
+      "piiModeRedactHint": "Vastineet korvataan kiinteällä tunnisteella eikä niitä voi palauttaa.",
+      "piiModeReversibleHint": "Vastineet korvataan paikkamerkeillä, kuten [EMAIL_1]; saatavalla vastauksessa ovat alkuperäiset arvot. Mappings tallennetaan muistiin vain yhden pyynnön ajaksi. Kuvia, ääntä ja tiedostoja ei skannata, ja suorat Passthrough-reitit hylkäävät pyynnön (422).",
+      "invalidRegexLines": "Virheellinen regex riveillä: {{lines}}",
+      "policyN": "Sääntö {{n}}",
+      "customPatterns": "Mukautetut mallit (regex, yksi per rivi)",
+      "patternsLabel": "Mallit (yksi per rivi)",
+      "piiEntity": {
+        "EMAIL": "Sähköpostiosoite",
+        "PHONE": "Puhelinnumero",
+        "CREDIT_CARD": "Luottokortti",
+        "SSN": "Sosiaaliturvatunnus",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Pyyntö",
+        "response": "Vastaus",
+        "inject": "Injektio"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semanttinen",
+        "topic": "Aihe",
+        "moderation": "Moderointi"
+      },
+      "ruleTypeDesc": {
+        "regex": "Estä pyynnöt tai vastaukset, jotka vastaavat regex-malleja.",
+        "semantic": "Estä sisältö, joka on semanttisesti samanlaista kuin annetut esimerkit.",
+        "topic": "Pidä keskustelu sallituissa aiheissa LLM:n arvioinnin perusteella.",
+        "moderation": "Estä haitallinen sisältö LLM-moderoinnilla."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-resurssin nimi",
@@ -675,7 +729,8 @@
       "value": "Otsakkeen arvo",
       "stored": "Tallennettu – jätä tyhjäksi säilyttääksesi",
       "add": "Lisää otsake"
-    }
+    },
+    "notApplicable": "ei sovellettavissa"
   },
   "profile": {
     "header": {
@@ -3008,8 +3063,7 @@
         "minSamples": "Vähimmäiskutsumäärä per variantti",
         "minSamplesHint": "Tämän alle Mittarit-välilehti merkitsee vertailun ei-vielä-lopulliseksi.",
         "rotation": "Kierto",
-        "stickyOn": "Tahmea kohdistus",
-        "stickyKey": "Tahmea avain"
+        "stickyOn": "Tahmea kohdistus"
       },
       "variants": {
         "title": "Variantit",
@@ -3021,7 +3075,14 @@
         "weightAriaLabel": "Variantin {{index}} paino",
         "weightPlaceholder": "Paino",
         "removeTitle": "Poista variantti {{index}}",
-        "add": "Lisää variantti"
+        "add": "Lisää variantti",
+        "columns": {
+          "label": "Tunniste",
+          "router": "Router",
+          "weight": "Paino"
+        },
+        "empty": "Ei vielä versioita.",
+        "remove": "Poista versio"
       },
       "judge": {
         "title": "Arvioija",
@@ -3450,7 +3511,8 @@
     "subtitle": "Testaa malleja, vertaile vastauksia ja tallenna kehote-esiasetuksia.",
     "mode": {
       "single": "Yksittäinen",
-      "compare": "Vertaa"
+      "compare": "Vertaa",
+      "label": "Näkymätila"
     },
     "token": {
       "label": "Token:",
@@ -3523,7 +3585,11 @@
       "guardrailTokensTitle": "Suojakaiteen arviointimallin tokenit",
       "stop": "Pysäytä",
       "inputPlaceholder": "Lähetä samat viestit molemmille malleille..."
-    }
+    },
+    "send": "Lähetä",
+    "showKey": "Näytä avain",
+    "hideKey": "Piilota avain",
+    "messageLabel": "Viesti"
   },
   "help": {
     "title": "Ohje ja tuki",
@@ -4151,7 +4217,7 @@
       "fromProfile": "Profiilista",
       "fromProfileHint": "Sidottu profiili \"{{label}}\" lisää nämä vaatimukset. Ne yhdistetään reitittimen omiin vaatimuksiin: tiukin yhdistelmä pätee.",
       "mergeNote": "Reitittimen ja sidotun profiilin vaatimukset yhdistetään; tiukin pätee.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "Kohde, joka ei täytä jokaista vaatimusta, ei saa pyyntöjä. Jos yksikään kohde ei ole kelpoinen, reititin vastaa jokaiseen pyyntöön virheellä (503). Tarkista kelpoisuus alla ennen tallennusta."
     },
     "eligibility": {
       "title": "Kohteen kelpoisuus",
@@ -4179,13 +4245,13 @@
         "ranking-decision": "Päätösmallin järjestys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Jokainen kohde tarkistetaan yllä olevia vaatimuksia vastaan käyttämällä sen yhteydessä tai mallissa ilmoitettuja tietosuojavaatimuksia. Tuntemattomat vaatimukset eivät koskaan täytä vaatimusta.",
+      "blockingTitle": "Yksikään kohde ei täytä vaatimuksia.",
+      "blocking": "Tallennettuna näin reititin kieltäytyy kaikista pyynnöistä virheellä (503). Ilmoita puuttuvat vaatimukset alla olevilla kohteilla tai lievennä vaatimuksia.",
+      "summary": "{{eligible}} kohdetta {{total}}:sta vastaanottaa pyyntöjä.",
+      "otherExcluded": "{{count}} toisella roolilla (reititys, suojakaista, semanttinen intentio) oleva pois suljettu kohde menettää vain kyseisen toiminnon.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Ilmoita vaatimukset"
     },
     "reason": {
       "retention_unknown": "Säilytysaika tuntematon",

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterSecurityTab } from './RouterSecurityTab';
@@ -52,6 +52,11 @@ vi.mock('../../components/SearchableSelect', () => ({
 }));
 
 // ponytail: mock MultiSelect as a plain <select multiple> so options/onChange are testable
+// Parameters sit in the closed Advanced settings (L13, tested on the component itself): here they are shown open.
+vi.mock('../../components/AdvancedSettings', () => ({
+  AdvancedSettings: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
 vi.mock('../../components/MultiSelect', () => ({
   MultiSelect: ({
     options,
@@ -69,7 +74,7 @@ vi.mock('../../components/MultiSelect', () => ({
       data-testid={`multiselect-${placeholder ?? 'select'}`}
       value={value}
       onChange={e => {
-        const selected = Array.from(e.target.selectedOptions).map(o => o.value);
+        const selected = Array.from(e.target.options).filter(o => o.selected).map(o => o.value);
         onChange(selected);
       }}
     >
@@ -455,7 +460,7 @@ describe('RouterSecurityTab — streaming-disabled warning', () => {
     // Check the "response" target checkbox in TargetSelector
     const responseCheckboxes = screen.getAllByRole('checkbox').filter(cb => {
       const label = cb.closest('label');
-      return label?.textContent?.trim() === 'response';
+      return label?.textContent?.trim() === 'Response';
     });
     if (responseCheckboxes[0]) {
       await userEvent.click(responseCheckboxes[0]);
@@ -556,8 +561,8 @@ describe('RouterSecurityTab — PII policy target and outputBufferSize', () => {
 
     const applyToSection = screen.getByText('Apply to').closest('div')!;
     const cbs = Array.from(applyToSection.querySelectorAll('input[type="checkbox"]')) as HTMLInputElement[];
-    const reqCb = cbs.find(cb => cb.closest('label')?.textContent?.trim() === 'request');
-    const resCb = cbs.find(cb => cb.closest('label')?.textContent?.trim() === 'response');
+    const reqCb = cbs.find(cb => cb.closest('label')?.textContent?.trim() === 'Request');
+    const resCb = cbs.find(cb => cb.closest('label')?.textContent?.trim() === 'Response');
     expect(reqCb?.checked).toBe(true);
     expect(resCb?.checked).toBe(false);
     // No streaming buffer visible yet (target=request)
@@ -575,7 +580,7 @@ describe('RouterSecurityTab — PII policy target and outputBufferSize', () => {
     const applyToSection = screen.getByText('Apply to').closest('div')!;
     const resCb = Array.from(applyToSection.querySelectorAll('input[type="checkbox"]')).find(cb => {
       const label = (cb as HTMLElement).closest('label');
-      return label?.textContent?.trim() === 'response';
+      return label?.textContent?.trim() === 'Response';
     }) as HTMLInputElement;
 
     expect(resCb).toBeTruthy();
@@ -600,11 +605,11 @@ describe('RouterSecurityTab — PII policy target and outputBufferSize', () => {
     const applyToSection = screen.getByText('Apply to').closest('div')!;
     const reqCb = Array.from(applyToSection.querySelectorAll('input[type="checkbox"]')).find(cb => {
       const label = (cb as HTMLElement).closest('label');
-      return label?.textContent?.trim() === 'request';
+      return label?.textContent?.trim() === 'Request';
     }) as HTMLInputElement;
     const resCb = Array.from(applyToSection.querySelectorAll('input[type="checkbox"]')).find(cb => {
       const label = (cb as HTMLElement).closest('label');
-      return label?.textContent?.trim() === 'response';
+      return label?.textContent?.trim() === 'Response';
     }) as HTMLInputElement;
 
     // Check request (now both=true), then uncheck response (now request-only)
@@ -740,13 +745,12 @@ describe('RouterSecurityTab — PII entity toggles', () => {
     await waitFor(() => screen.getByText('+ Add Policy'));
     await userEvent.click(screen.getByText('+ Add Policy'));
 
-    await waitFor(() => screen.getByText('Email'));
-    const emailLabel = screen.getByText('Email').closest('label') as HTMLElement;
-    const emailCb = emailLabel.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    // new policy entities:[] => empty Set => unchecked
-    expect(emailCb.checked).toBe(false);
-    await userEvent.click(emailCb);
-    expect(emailCb.checked).toBe(true);
+    // Entity types are a MultiSelect (ROUT-873, mocked as <select multiple>): nothing selected.
+    await waitFor(() => screen.getByText('Policy 1'));
+    const ms = screen.getByTestId('multiselect-Entity types') as HTMLSelectElement;
+    expect([...ms.options].filter(o => o.selected).map(o => o.value)).toEqual([]);
+    await userEvent.selectOptions(ms, 'EMAIL');
+    await waitFor(() => expect([...(screen.getByTestId('multiselect-Entity types') as HTMLSelectElement).options].filter(o => o.selected).map(o => o.value)).toEqual(['EMAIL']));
   });
 
   it('clicking a checked entity checkbox toggles it off', async () => {
@@ -758,12 +762,11 @@ describe('RouterSecurityTab — PII entity toggles', () => {
       },
     });
 
-    await waitFor(() => screen.getByText('Email'));
-    const emailLabel = screen.getByText('Email').closest('label') as HTMLElement;
-    const emailCb = emailLabel.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    expect(emailCb.checked).toBe(true);
-    await userEvent.click(emailCb);
-    expect(emailCb.checked).toBe(false);
+    // Selected entities come from the policy; deselecting Email keeps Phone.
+    const ms = await waitFor(() => screen.getByTestId('multiselect-Entity types') as HTMLSelectElement);
+    expect([...ms.options].filter(o => o.selected).map(o => o.value)).toEqual(['EMAIL', 'PHONE']);
+    await userEvent.deselectOptions(ms, 'EMAIL');
+    await waitFor(() => expect([...(screen.getByTestId('multiselect-Entity types') as HTMLSelectElement).options].filter(o => o.selected).map(o => o.value)).toEqual(['PHONE']));
   });
 });
 
@@ -939,7 +942,7 @@ describe('RouterSecurityTab — TargetSelector toggle', () => {
     // The 'request' target checkbox for the regex rule (in TargetSelector)
     const requestTargetCb = allCheckboxes.find(cb => {
       const label = cb.closest('label');
-      return label?.textContent?.trim() === 'request' && !cb.matches('[data-testid]');
+      return label?.textContent?.trim() === 'Request' && !cb.matches('[data-testid]');
     }) as HTMLInputElement;
 
     if (requestTargetCb) {
@@ -947,7 +950,7 @@ describe('RouterSecurityTab — TargetSelector toggle', () => {
       // Click response to also add it (should become 'both')
       const responseTargetCb = allCheckboxes.find(cb => {
         const label = cb.closest('label');
-        return label?.textContent?.trim() === 'response' && !cb.matches('[data-testid]');
+        return label?.textContent?.trim() === 'Response' && !cb.matches('[data-testid]');
       }) as HTMLInputElement;
       if (responseTargetCb) {
         await userEvent.click(responseTargetCb);
@@ -1367,10 +1370,9 @@ describe('RouterSecurityTab — PiiPolicyCard entities ?? ALL_PII_ENTITIES fallb
     // Wait for the policy card heading
     await waitFor(() => screen.getByText('Policy 1'));
     // All entity labels should be present and checked (from ALL_PII_ENTITIES fallback)
-    const emailLabel = screen.getByText('Email').closest('label') as HTMLElement;
-    const emailCb = emailLabel.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    // entities===null triggers fallback to ALL_PII_ENTITIES so all are checked
-    expect(emailCb.checked).toBe(true);
+    // entities===null triggers fallback to ALL_PII_ENTITIES: every entity is a selected chip
+    const ms = screen.getByTestId('multiselect-Entity types') as HTMLSelectElement;
+    expect([...ms.options].filter(o => o.selected).map(o => o.value)).toEqual(['EMAIL', 'PHONE', 'CREDIT_CARD', 'SSN', 'IBAN']);
   });
 });
 
@@ -1686,10 +1688,10 @@ describe('RouterSecurityTab — TargetSelector onChange in typed rule cards', ()
 
     // TargetSelector renders "request" and "response" checkboxes; default is request
     const requestCbs = screen.getAllByRole('checkbox').filter(cb =>
-      cb.closest('label')?.textContent?.trim() === 'request'
+      cb.closest('label')?.textContent?.trim() === 'Request'
     );
     const responseCbs = screen.getAllByRole('checkbox').filter(cb =>
-      cb.closest('label')?.textContent?.trim() === 'response'
+      cb.closest('label')?.textContent?.trim() === 'Response'
     );
     // Check response to make target='both' → TargetSelector onChange fires
     if (responseCbs[0]) {
@@ -1872,8 +1874,8 @@ describe('RouterSecurityTab — TargetSelector guard', () => {
     const targetLabels = screen.getAllByRole('checkbox');
     // The TargetSelector has "request" and "response" labels
     // Default new regex rule: target='request'
-    const requestCb = targetLabels.find(cb => cb.closest('label')?.textContent?.trim() === 'request') as HTMLInputElement | null;
-    const responseCb = targetLabels.find(cb => cb.closest('label')?.textContent?.trim() === 'response') as HTMLInputElement | null;
+    const requestCb = targetLabels.find(cb => cb.closest('label')?.textContent?.trim() === 'Request') as HTMLInputElement | null;
+    const responseCb = targetLabels.find(cb => cb.closest('label')?.textContent?.trim() === 'Response') as HTMLInputElement | null;
 
     if (requestCb && responseCb) {
       expect(requestCb.checked).toBe(true);
@@ -1896,10 +1898,10 @@ describe('RouterSecurityTab — TargetSelector guard', () => {
     await waitFor(() => screen.getAllByTestId('rule-enabled'));
 
     const requestCb = screen.getAllByRole('checkbox').find(cb =>
-      cb.closest('label')?.textContent?.trim() === 'request'
+      cb.closest('label')?.textContent?.trim() === 'Request'
     ) as HTMLInputElement | null;
     const responseCb = screen.getAllByRole('checkbox').find(cb =>
-      cb.closest('label')?.textContent?.trim() === 'response'
+      cb.closest('label')?.textContent?.trim() === 'Response'
     ) as HTMLInputElement | null;
 
     if (requestCb && responseCb) {
@@ -2100,7 +2102,7 @@ describe('RouterSecurityTab — TargetSelector onChange request-only branch', ()
 
     // TargetSelector: find the response checkbox (not a scope checkbox)
     const responseCbs = screen.getAllByRole('checkbox').filter(cb =>
-      cb.closest('label')?.textContent?.trim() === 'response' && !cb.hasAttribute('data-testid')
+      cb.closest('label')?.textContent?.trim() === 'Response' && !cb.hasAttribute('data-testid')
     ) as HTMLInputElement[];
     expect(responseCbs.length).toBeGreaterThan(0);
     // response is currently checked (target='both'); uncheck it → target='request'

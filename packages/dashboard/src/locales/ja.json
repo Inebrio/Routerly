@@ -51,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "これは閲覧できますが変更できません：{{permission}}権限が必要です。",
     "time": {
       "secondsAgo": "{{count}}秒前",
       "secondsAgo_other": "{{count}}秒前",
@@ -184,9 +184,20 @@
       "thisStepRunsOn": "このステップは次で実行されます",
       "defaultCheckpoint": "デフォルトチェックポイント",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "オプションの @huggingface/transformers 依存関係がサービスホストにインストールされていません。インストールしてサービスを再起動するまで、このステップは利用できません。",
+        "loadFailed": "オプションの依存関係はインストールされていますが、そのネイティブライブラリはサービスホスト上で読み込めません（例えば、Alpineイメージ上のglibc専用バイナリなど）。このステップはこのホストでは利用できません。"
+      },
+      "checkpointAria": "LLMLingua-2 チェックポイント",
+      "checkpointsNote": "サービスホスト上のチェックポイント。共有されており、選択されたすべてのルーターが同じダウンロードを使用します。",
+      "defaultBadge": "デフォルト",
+      "download": "ダウンロード",
+      "downloadingLabel": "{{label}} をダウンロード中",
+      "needsCheckpoint": "このステップを有効にするには、下のチェックポイントをダウンロードしてください",
+      "noneInstalled": "インストールされている最適化ツールはありません。",
+      "notDownloaded": "{{label}} はダウンロードされていないため、このステップはすべてのリクエストでスキップされます。ダウンロードするか、代わりに選択してください。",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "再試行",
+      "startFailed": "ダウンロードの開始に失敗しました"
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
@@ -255,8 +266,8 @@
         "scoreInvalid": "コンパクションスコアは0から1の間でなければなりません。"
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "限界に近い（使用割合 0–1）",
+        "penalty": "限界近くのペナルティ（0–1）"
       },
       "windowPacing": {
         "gain": "傾斜",
@@ -317,7 +328,22 @@
         "preferHint": "そのモデルにボーナスが付きます。他のポリシーが別のモデルを選ぶこともあります。",
         "onlyHint": "そのモデルだけが応答し、他のポリシーは実行されません。ルーターにない名前は 404 になります。",
         "requiredSetting": "クライアント指定のモデルのみ"
-      }
+      },
+      "ambiguityMarginHint": "最上位と2位のインテント間の最小差です。この差が小さいと分類は「あいまい」となり、両方の候補プールが統合されます。",
+      "autoPlaceholder": "自動",
+      "confidenceThresholdHint": "分類の有効判定に必要な最小コサイン類似度スコアです。これ未満の場合「不明」とされ、フィルタリングは行われません。",
+      "examplesCount": "例：{{n}}件",
+      "includeReasonHint": "有効にすると、ルーティングモデルが各スコアに簡単な説明を付加します。デバッグに役立ちますが出力トークン数が増えます。",
+      "intentNamesHint": "名前は自動的に正規化されます（例：「Customer Support」は customer_support になります）。",
+      "intentsHint": "各インテントは、要求のカテゴリを表す例文のグループです。ユーザーメッセージがインテント例に近いほどスコアが高くなります。",
+      "maxCompletionTokensHint": "ルーティングモデルの出力トークン数を制限します。空欄の場合はプロバイダーのデフォルトが使用されます。",
+      "maxPromptCharsHint": "ルーティングプロンプトの最大文字数を制限します。ユーザーのリクエストは先に保持され（末尾、システムリマインダーブロック除く）、システムプロンプトは残りを使用します。制限なしには空欄にしてください。",
+      "memoryHint": "有効にすると、会話履歴の最後のN件のメッセージがルーティングプロンプトに含まれ、AIルーターに追加コンテキストを与えます。",
+      "moreExamples": "さらに{{n}}件表示",
+      "noExamples": "まだ例がありません。以下に代表的なフレーズを追加してください。",
+      "noPolicies": "ルーティングポリシーが設定されていません。",
+      "nonePlaceholder": "なし",
+      "thinkingHint": "有効かつルーティングモデルが対応していれば、拡張思考が使用され、より正確なルーティング判断が可能になります。これによりレイテンシが大幅に増加します。"
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -356,11 +382,39 @@
       "injectionWarningBody": "1つ以上のルールが発信リクエストのシステムプロンプトに指示をインジェクトするため、プロバイダーに送信されるペイロードが変更されます。追加のモデル呼び出しは行われず、何もブロックされません。提供するモデルは指示を自己実行します。",
       "streamingDisabledWarningTitle": "このルーターではストリーミングが無効化されています",
       "streamingDisabledWarningBody": "1つ以上のルールがレスポンスをブロックするように構成されている場合(ターゲット: レスポンスまたは両方)。ブロッキング決定がなされる前に全レスポンスを検査する必要があるため、Routerlyはレスポンスを完全に保持してからクライアントに返します。レスポンスをブロックするルールが有効な間、ストリーミングは利用できません。クライアントは増分チャンクではなく、一度に完全なレスポンスを受け取ります。",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "モード",
+      "piiModeRedact": "マスク",
+      "piiModeReversible": "可逆的",
+      "piiModeRedactHint": "一致箇所は固定ラベルに置き換えられ、復元できません。",
+      "piiModeReversibleHint": "一致箇所は [EMAIL_1] のようなプレースホルダーに置き換えられます。受け取る回答には元の値が戻されています。この対応表は一度のリクエスト中のみメモリ内に存在します。画像、音声、ファイルはスキャンされず、逐語的Passthroughルートはリクエストを拒否します（422）。",
+      "invalidRegexLines": "行 {{lines}} の正規表現が無効です",
+      "policyN": "ポリシー {{n}}",
+      "customPatterns": "カスタムパターン（正規表現、1行に1つ）",
+      "patternsLabel": "パターン（1行に1つ）",
+      "piiEntity": {
+        "EMAIL": "メールアドレス",
+        "PHONE": "電話番号",
+        "CREDIT_CARD": "クレジットカード",
+        "SSN": "社会保障番号",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "リクエスト",
+        "response": "レスポンス",
+        "inject": "注入"
+      },
+      "ruleType": {
+        "regex": "正規表現",
+        "semantic": "意味的",
+        "topic": "トピック",
+        "moderation": "モデレーション"
+      },
+      "ruleTypeDesc": {
+        "regex": "正規表現パターンに一致するリクエストやレスポンスをブロックします。",
+        "semantic": "与えられた例と意味的に類似するコンテンツをブロックします。",
+        "topic": "LLMによって判定される許可されたトピックに会話を制限します。",
+        "moderation": "LLMのモデレーション判定で有害なコンテンツをブロックします。"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azureリソース名",
@@ -675,7 +729,8 @@
       "value": "ヘッダーの値",
       "stored": "保存済み – 維持するには空欄のまま",
       "add": "ヘッダーを追加"
-    }
+    },
+    "notApplicable": "該当なし"
   },
   "profile": {
     "header": {
@@ -3008,8 +3063,7 @@
         "minSamples": "バリアント1呼び出しの最小",
         "minSamplesHint": "これより下では、メトリックスタブは比較がまだ決定的ではないとマークします。",
         "rotation": "ローテーション",
-        "stickyOn": "スティッキー",
-        "stickyKey": "スティッキーキー"
+        "stickyOn": "スティッキー"
       },
       "variants": {
         "title": "バリアント",
@@ -3021,7 +3075,14 @@
         "weightAriaLabel": "バリアント{{index}}重み",
         "weightPlaceholder": "重み",
         "removeTitle": "バリアント{{index}}を削除",
-        "add": "バリアントを追加"
+        "add": "バリアントを追加",
+        "columns": {
+          "label": "ラベル",
+          "router": "Router",
+          "weight": "重み"
+        },
+        "empty": "まだバリアントがありません。",
+        "remove": "バリアントを削除"
       },
       "judge": {
         "title": "判定者",
@@ -3450,7 +3511,8 @@
     "subtitle": "モデルをテスト、レスポンスを比較、プロンプトプリセットを保存。",
     "mode": {
       "single": "単一",
-      "compare": "比較"
+      "compare": "比較",
+      "label": "表示モード"
     },
     "token": {
       "label": "トークン:",
@@ -3523,7 +3585,11 @@
       "guardrailTokensTitle": "ガードレール判定トークン",
       "stop": "停止",
       "inputPlaceholder": "同じメッセージを両方のモデルに送信..."
-    }
+    },
+    "send": "送信",
+    "showKey": "キーを表示",
+    "hideKey": "キーを非表示",
+    "messageLabel": "メッセージ"
   },
   "help": {
     "title": "ヘルプ & サポート",
@@ -4151,7 +4217,7 @@
       "fromProfile": "プロファイルから",
       "fromProfileHint": "紐づいたプロファイル「{{label}}」がこれらの要件を追加します。ルーター自身の要件と統合され、より厳しい方が適用されます。",
       "mergeNote": "ルーターの要件と紐付けられたプロファイルの要件は統合され、最も厳しいものが適用されます。",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "すべての要件を満たさない宛先はリクエストを受け取れません。適格な宛先がない場合、ルーターはすべてのリクエストに対してエラー（503）を返します。保存する前に以下の適格性を確認してください。"
     },
     "eligibility": {
       "title": "行き先の適格性",
@@ -4179,13 +4245,13 @@
         "ranking-decision": "判定モデルによるランキング"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "宛先ごとに、その接続またはモデルで宣言されたプライバシークレームを使って上記要件をチェックします。未知のクレームは要件を満たしません。",
+      "blockingTitle": "適格な宛先がありません。",
+      "blocking": "こう保存されると、ルーターはすべてのリクエストをエラー（503）で拒否します。以下の宛先で不足しているクレームを宣言するか、要件を緩和してください。",
+      "summary": "{{total}}中{{eligible}}の宛先がリクエストを受け取ります。",
+      "otherExcluded": "{{count}}の別のロール（routing、guardrail、semantic intent）を持つ宛先は、その機能だけを失います。",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "クレームを宣言する"
     },
     "reason": {
       "retention_unknown": "保持期間不明",
