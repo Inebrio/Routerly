@@ -282,3 +282,4 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 - The whole `mcpServers.*` namespace (and part of the other newer namespaces) is still English in about 39 locales. ROUT-878 translated only the strings it reuses (`common.headerRows.*`, `settings.integrations.*`). Where: `packages/dashboard/src/locales`. Status: open.
 - i18n — router › Routing in `it`: «No routing policies configured.», «Embedding models for clients» with its description and empty state, and «Add embedding model» are still English. Evidence: `/opt/routerly/evidence/ROUT-894/dev2/router-routing-it-dark.png`. Found ROUT-894. Status: open.
+- Tests — `test/docs-version.test.ts` copies the whole `docs/` tree and takes about 170 s alone; in the full suite on a loaded machine it exceeds its 300 s timeout (seen with ROUT-894, load ~10; passes alone, 6/6). Good looks like: a small fixture tree. Status: open.
