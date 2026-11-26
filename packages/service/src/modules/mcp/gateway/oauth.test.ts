@@ -224,7 +224,7 @@ describe('MCP server OAuth', () => {
     store['mcpServers'] = [server(fx.url)]
     const gone = await consent()
     await app.inject({ method: 'DELETE', url: '/api/mcp-servers/demo', headers: auth })
-    expect(await callback(gone)).toBe('/dashboard/mcp/servers/demo?oauth_error=server_not_found')
+    expect(await callback(gone)).toBe('/dashboard/mcp/servers?oauth_error=server_not_found')
     expect(store['mcpOauth']).toEqual({})
   })
 })

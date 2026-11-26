@@ -308,7 +308,7 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Querystring: { code?: string; state?: string; error?: string } }>('/api/mcp-servers/oauth/callback', async (req, reply) => {
     const p = takePending(req.query.state);
     if (!p) return reply.redirect('/dashboard/mcp/servers?oauth_error=state_invalid');
-    const page = `/dashboard/mcp/servers/${encodeURIComponent(p.serverId)}`;
+    let page = `/dashboard/mcp/servers/${encodeURIComponent(p.serverId)}`;
     const done = (result: 'success' | 'error', outcome: string) => {
       void logAudit({ userId: p.user.id, email: p.user.email, endpoint: 'GET /api/mcp-servers/oauth/callback', action: 'mcp-server:oauth-connect', result, details: { id: p.serverId, outcome } });
       return reply.redirect(result === 'success' ? `${page}?oauth=connected` : `${page}?oauth_error=${outcome}`);
@@ -319,6 +319,8 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
       return done('error', 'forbidden');
     }
     const current = (await readConfig('mcpServers')).find((s) => s.id === p.serverId);
+    // A deleted server has no page to come back to: the list shows the notice instead.
+    if (!current) page = '/dashboard/mcp/servers';
     if (!current?.auth || p.cancelled) return done('error', 'server_not_found');
     try {
       await finishOAuth(current, p, req.query.code);
