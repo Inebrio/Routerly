@@ -320,3 +320,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - i18n — `routers.routing.embeddingModels.*` (embedding section of the router Routing tab) is still English in 37 locales; Italian translated with ROUT-898. Where: `packages/dashboard/src/locales`. Status: open.
 - `btn-ghost` is used as a button class but does not exist in `index.css` (the button renders with the browser default look); fixed on the embedding rows with ROUT-898, other uses to check. Where: `grep -rn btn-ghost packages/dashboard/src`. Status: open.
 - i18n — `routers.routing.embeddingModels.*` (ROUT-834, section «Embedding models for clients» of router › Routing) is still English in 38 locales, `it` included. Found by ROUT-905 on the migrated router screenshot. Status: open.
+
+## Found during ROUT-828 (26/11/2026)
+- `LimitUsageList` (reset time) formats dates with the browser locale, not the dashboard language: with an English browser and the Italian dashboard the secret page reads "si azzera il 11/27/2026, 12:00:00 AM". Evidence: `/opt/routerly/evidence/ROUT-828/dev-r3-secret-edit-it-dark.png`. Not fixed here.
+- MCP Gateway wording (owner's correction of 26/11 on ROUT-588): the tabs still read "Gateways" and "Connected servers"; the owner asked for "Server" and a name coherent with the Provider tabs. To be applied by ROUT-588 together with the "gateway" vocabulary of the pages.
