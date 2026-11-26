@@ -243,6 +243,8 @@ describe('McpServerFormPage', () => {
     const user = userEvent.setup();
     renderAt('/dashboard/mcp/servers/files');
     await screen.findAllByLabelText(/^Argument \d+$/);
+    // OAuth belongs to HTTP servers.
+    expect(screen.queryByRole('switch', { name: 'Use OAuth' })).toBeNull();
     await user.click(screen.getAllByRole('button', { name: 'Remove' })[2]!);
     expect(screen.getByText(/Command changed/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Add argument/ }));

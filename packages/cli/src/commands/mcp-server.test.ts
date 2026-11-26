@@ -170,6 +170,7 @@ describe('routerly mcp-server, local (stdio) servers', () => {
     await expect(run('add', 'x', '--stdio', 'npx', '--url', 'https://a.b/mcp')).rejects.toThrow('exit');
     await expect(run('add', 'x', '--url', 'https://a.b/mcp', '--env', 'A=1')).rejects.toThrow('exit');
     await expect(run('add', 'x', '--url', 'https://a.b/mcp', '--arg', 'a')).rejects.toThrow('exit');
+    await expect(run('add', 'x', '--stdio', 'npx', '--oauth')).rejects.toThrow('exit');
     expect(mockApi).not.toHaveBeenCalled();
   });
 

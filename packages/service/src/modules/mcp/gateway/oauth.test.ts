@@ -207,6 +207,11 @@ describe('MCP server OAuth', () => {
     }
   })
 
+  it('refuses OAuth on a local (stdio) server', async () => {
+    const res = await app.inject({ method: 'POST', url: '/api/mcp-servers', headers: auth, payload: { id: 'loc', label: 'L', transport: 'stdio', stdio: { command: 'node' }, auth: { type: 'oauth' } } })
+    expect([res.statusCode, res.json().fields?.[0]?.path]).toEqual([400, 'auth'])
+  })
+
   it('says there was nothing to disconnect', async () => {
     const res = await app.inject({ method: 'DELETE', url: '/api/mcp-servers/demo/oauth', headers: auth })
     expect(res.json()).toEqual({ removed: false, remoteRevoked: false })
