@@ -4027,7 +4027,9 @@
         "routing-llm": "Roteamento LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Intenção semântica",
-        "call-config": "Configuração de chamadas"
+        "call-config": "Configuração de chamadas",
+        "decision-policy": "Política de decisão",
+        "ranking-decision": "Classificação por modelo de decisão"
       },
       "passthrough": "O encaminhamento Passthrough nunca é elegível enquanto os requisitos de privacidade estiverem ativos: ele usa a credencial do próprio cliente, então Routerly não pode conhecer seu plano, região ou retenção. Apenas os próprios modelos deste router são elegíveis.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

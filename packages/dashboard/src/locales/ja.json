@@ -4027,7 +4027,9 @@
         "routing-llm": "ルーティングLLM",
         "guardrail": "ガードレール",
         "semantic-intent": "セマンティックインテント",
-        "call-config": "呼び出し設定"
+        "call-config": "呼び出し設定",
+        "decision-policy": "判定ポリシー",
+        "ranking-decision": "判定モデルによるランキング"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

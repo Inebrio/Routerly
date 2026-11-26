@@ -4027,7 +4027,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Barieră de protecție",
         "semantic-intent": "Intent semantic",
-        "call-config": "Configurare apel"
+        "call-config": "Configurare apel",
+        "decision-policy": "Politică de decizie",
+        "ranking-decision": "Clasare cu model de decizie"
       },
       "passthrough": "Redirectarea Passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

@@ -4026,7 +4026,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantic intent",
-        "call-config": "Call configuration"
+        "call-config": "Call configuration",
+        "decision-policy": "Decision policy",
+        "ranking-decision": "Decision-model ranking"
       },
       "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

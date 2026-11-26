@@ -4027,7 +4027,9 @@
         "routing-llm": "Reitityksen LLM",
         "guardrail": "Turvareuna",
         "semantic-intent": "Semanttinen tarkoitus",
-        "call-config": "Kutsun määritys"
+        "call-config": "Kutsun määritys",
+        "decision-policy": "Päätöskäytäntö",
+        "ranking-decision": "Päätösmallin järjestys"
       },
       "passthrough": "Passthrough-välitys ei ole koskaan kelvollinen, kun yksityisyysvaatimukset ovat aktiivisina: se käyttää asiakkaan omaa tunnistetta, joten Routerly ei voi tietää sen suunnitelmaa, aluetta tai säilytystä. Vain tämän reitittimen omat mallit ovat kelvollisia.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

@@ -4027,7 +4027,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Sikkerhedslinje",
         "semantic-intent": "Semantisk intention",
-        "call-config": "Kaldkonfiguration"
+        "call-config": "Kaldkonfiguration",
+        "decision-policy": "Beslutningspolitik",
+        "ranking-decision": "Rangering med beslutningsmodel"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

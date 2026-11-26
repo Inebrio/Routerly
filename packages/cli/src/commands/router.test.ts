@@ -1823,6 +1823,20 @@ describe('routing policy enable', () => {
     expect(lines.join('\n')).toContain('enabled');
   });
 
+  it('decision: sends the config as given and the help lists the type with an example (ROUT-894)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    const config = { mode: 'models', model: 'typesafe/jev-latest' };
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'decision', '--config', JSON.stringify(config)]);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: unknown[] };
+    expect(body.policies).toContainEqual({ type: 'decision', enabled: true, config });
+
+    let help = '';
+    const enable = makeCmd().commands.find(c => c.name() === 'routing')!.commands.find(c => c.name() === 'policy')!.commands.find(c => c.name() === 'enable')!;
+    enable.configureOutput({ writeOut: (s: string) => { help += s; } }).outputHelp();
+    expect(help).toContain('quota-first, decision');
+    expect(help).toContain(`policy enable my-api decision --config '{"mode":"models"`);
+  });
+
   it('rejects an unknown policy type before calling the API (ROUT-553)', async () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(

@@ -4027,7 +4027,9 @@
         "routing-llm": "రౌటింగ్ LLM",
         "guardrail": "గార్డ్రెయిల్",
         "semantic-intent": "సెమాంటిక్ ఉద్దేశ్యం",
-        "call-config": "కాల్ కాన్ఫిగరేషన్"
+        "call-config": "కాల్ కాన్ఫిగరేషన్",
+        "decision-policy": "నిర్ణయ విధానం",
+        "ranking-decision": "నిర్ణయ మోడల్ ర్యాంకింగ్"
       },
       "passthrough": "ప్రైవసీ అవసరాలు సక్రియమైనప్పుడు, Passthrough ఫార్వర్డ్ ఎప్పుడూ అర్హత కలిగివుండదు: ఇది క్లయింట్ స్వంత క్రెడెన్షియల్ ఉపయోగిస్తుందని, అందువల్ల Routerly దాని ప్లాన్, ప్రాంతం లేదా నిల్వ తెలుసుకోలేం. కేవలం ఈ రౌటరు యొక్క స్వంత మోడల్స్ మాత్రమే అర్హత కలిగి ఉంటాయి.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

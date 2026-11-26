@@ -4027,7 +4027,9 @@
         "routing-llm": "راؤٹنگ LLM",
         "guardrail": "گارڈریل",
         "semantic-intent": "معنوی ارادہ",
-        "call-config": "کال کی ترتیب"
+        "call-config": "کال کی ترتیب",
+        "decision-policy": "فیصلہ پالیسی",
+        "ranking-decision": "فیصلہ ماڈل سے درجہ بندی"
       },
       "passthrough": "جب پرائیویسی شرائط فعال ہوں تو Passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

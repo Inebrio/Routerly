@@ -16,6 +16,7 @@ import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
+import { decisionPolicy } from './policies/decision.js';
 import type { PolicyFn } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
@@ -26,8 +27,8 @@ import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStor
 import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
 
-/** Extra fields a policy puts on a routing entry that the trace shows as they are (quota-reserve: source, stale, window, extra cost; quota-first: quota_state, remaining, limit, resetsAt). */
-const POLICY_EXTRA_KEYS = ['quota_source', 'stale', 'window', 'remainingPercent', 'reservePercent', 'priority', 'demoted', 'quotaCostPerMillion', 'payPerUseCostPerMillion', 'extraCostPerMillion', 'quota_state', 'remaining', 'limit', 'resetsAt'] as const;
+/** Extra fields a policy puts on a routing entry that the trace shows as they are (decision: score, confidence; quota-reserve: source, stale, window, extra cost; quota-first: quota_state, remaining, limit, resetsAt). */
+const POLICY_EXTRA_KEYS = ['quota_source', 'stale', 'window', 'remainingPercent', 'reservePercent', 'priority', 'demoted', 'quotaCostPerMillion', 'payPerUseCostPerMillion', 'extraCostPerMillion', 'quota_state', 'remaining', 'limit', 'resetsAt', 'score', 'confidence'] as const;
 function policyExtras(e: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(POLICY_EXTRA_KEYS.filter(k => k in e).map(k => [k, e[k]]));
 }
@@ -64,6 +65,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
   'quota-first': quotaFirstPolicy,
+  decision: decisionPolicy,
 };
 
 /**

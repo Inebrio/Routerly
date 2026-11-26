@@ -4027,7 +4027,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Anlamsal niyet",
-        "call-config": "Çağrı yapılandırması"
+        "call-config": "Çağrı yapılandırması",
+        "decision-policy": "Karar politikası",
+        "ranking-decision": "Karar modeliyle sıralama"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

@@ -4027,7 +4027,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Ochranný prvek",
         "semantic-intent": "Sémantický záměr",
-        "call-config": "Konfigurace volání"
+        "call-config": "Konfigurace volání",
+        "decision-policy": "Rozhodovací politika",
+        "ranking-decision": "Řazení rozhodovacím modelem"
       },
       "passthrough": "Passthrough přesměrování není nikdy způsobilé, dokud jsou aktivní požadavky na ochranu soukromí: používá klientovy vlastní přihlašovací údaje, takže Routerly nemůže znát jeho plán, region ani uchovávání. Způsobilé jsou pouze modely tohoto routeru.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

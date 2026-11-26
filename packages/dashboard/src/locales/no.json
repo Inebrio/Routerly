@@ -4027,7 +4027,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "Semantisk intensjon",
-        "call-config": "Anropskonfigurasjon"
+        "call-config": "Anropskonfigurasjon",
+        "decision-policy": "Beslutningspolicy",
+        "ranking-decision": "Rangering med beslutningsmodell"
       },
       "passthrough": "Passthrough videresending er aldri kvalifisert mens personvernkrav er aktive: det bruker klientens egne legitimasjon, så Routerly kan ikke vite dens plan, region eller lagring. Kun denne routerens egne modeller er kvalifisert.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

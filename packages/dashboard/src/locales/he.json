@@ -4027,7 +4027,9 @@
         "routing-llm": "הפניית LLM",
         "guardrail": "מיגון",
         "semantic-intent": "כוונה סמנטית",
-        "call-config": "הגדרת קריאה"
+        "call-config": "הגדרת קריאה",
+        "decision-policy": "מדיניות החלטה",
+        "ranking-decision": "דירוג באמצעות מודל החלטה"
       },
       "passthrough": "העברה ב-Passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של Router זה מתאימים.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

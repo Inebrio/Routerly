@@ -4027,7 +4027,9 @@
         "routing-llm": "Маршрутизуючий LLM",
         "guardrail": "Обмежувач",
         "semantic-intent": "Семантичний намір",
-        "call-config": "Налаштування викликів"
+        "call-config": "Налаштування викликів",
+        "decision-policy": "Політика рішень",
+        "ranking-decision": "Ранжування моделлю рішень"
       },
       "passthrough": "Переспрямування Passthrough ніколи не підходить, коли активні вимоги конфіденційності: використовується власний обліковий запис клієнта, тому Routerly не може знати його план, регіон або період збереження. Лише власні моделі цього роутера є придатними.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

@@ -4027,7 +4027,9 @@
         "routing-llm": "مسیر‌یابی LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "نیت معنایی",
-        "call-config": "پیکربندی تماس"
+        "call-config": "پیکربندی تماس",
+        "decision-policy": "خط‌مشی تصمیم",
+        "ranking-decision": "رتبه‌بندی با مدل تصمیم"
       },
       "passthrough": "فوروارد Passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

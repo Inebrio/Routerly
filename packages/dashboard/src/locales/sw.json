@@ -4027,7 +4027,9 @@
         "routing-llm": "LLM ya njia",
         "guardrail": "Mwongozo wa usalama",
         "semantic-intent": "Nia semantiki",
-        "call-config": "Mpangilio wa maombi"
+        "call-config": "Mpangilio wa maombi",
+        "decision-policy": "Sera ya uamuzi",
+        "ranking-decision": "Upangaji kwa modeli ya uamuzi"
       },
       "passthrough": "Upelekaji wa Passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

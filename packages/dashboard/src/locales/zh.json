@@ -4027,7 +4027,9 @@
         "routing-llm": "路由 LLM",
         "guardrail": "安全阈值",
         "semantic-intent": "语义意图",
-        "call-config": "调用配置"
+        "call-config": "调用配置",
+        "decision-policy": "决策策略",
+        "ranking-decision": "决策模型排序"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

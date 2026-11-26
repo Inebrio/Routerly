@@ -67,7 +67,7 @@ export interface RouterPrivacyDiagnostics {
     modelId: string;
     /** Only for an orchestrator: the candidate router owning the model. */
     routerId?: string;
-    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config';
+    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config' | 'decision-policy' | 'ranking-decision';
     /** Always true when requirements are not active. */
     eligible: boolean;
     /** Empty when eligible. */
@@ -606,7 +606,7 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-first'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-first', 'decision'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 export interface RoutingPolicy {
@@ -649,6 +649,22 @@ export interface RankingDecisionConfig {
  * (24/11/2026): 0.69-0.97 when the policies tell the candidates apart, 0.10-0.26 when the candidates are identical.
  */
 export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
+
+/** How the `decision` routing policy judges: 'models' scores every candidate of the router. */
+export const DECISION_POLICY_MODES = ['models'] as const;
+export type DecisionPolicyMode = typeof DECISION_POLICY_MODES[number];
+
+/** Settings of the `decision` routing policy (ROUT-894). `mode` has no default: nothing runs unless chosen. */
+export interface DecisionPolicyConfig extends RankingDecisionConfig {
+  mode: DecisionPolicyMode;
+}
+
+/**
+ * Default of the `decision` policy `minConfidence`: the confidence of the best candidate's score. A different quantity
+ * from the ranking one (a mean over pair questions). Measured on jev-latest (25/11/2026): clear requests 0.90-0.99,
+ * ambiguous ones 0.10-0.17.
+ */
+export const DECISION_POLICY_MIN_CONFIDENCE = 0.6;
 
 export type FallbackStrategyType = 'next-best' | 'retry-after-cooldown' | 'abort';
 

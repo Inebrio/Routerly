@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES } from '@routerly/shared';
-import { rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES } from '@routerly/shared';
+import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
@@ -40,7 +40,7 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 // ── Zod schemas ────────────────────────────────────────────────────────────────
 
 const routingPolicySchema = z.object({
-  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference', 'quota-first']),
+  type: z.enum(ROUTING_POLICY_TYPES),
   enabled: z.boolean(),
   config: z.any().optional(),
 }).superRefine((p, ctx) => {
@@ -198,6 +198,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.kind === 'routing') {
       const rankingError = await rankingDecisionError(parsed.data.rankingAlgorithm, parsed.data.rankingDecision);
       if (rankingError) return reply.status(400).send({ error: rankingError });
+      const decisionError = await decisionPolicyFields(parsed.data.policies);
+      if (decisionError) return reply.status(400).send(decisionError);
     }
 
     // `callConfig: null` means "none": the key is never stored.
@@ -255,6 +257,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       const next = { ...(current as RoutingProfile), ...(parsed.data as Partial<RoutingProfile>) };
       const rankingError = await rankingDecisionError(next.rankingAlgorithm, next.rankingDecision);
       if (rankingError) return reply.status(400).send({ error: rankingError });
+      const decisionError = await decisionPolicyFields((parsed.data as { policies?: RoutingPolicy[] }).policies, current.policies);
+      if (decisionError) return reply.status(400).send(decisionError);
     }
 
     if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {

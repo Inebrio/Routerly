@@ -4027,7 +4027,9 @@
         "routing-llm": "라우팅 LLM",
         "guardrail": "가드레일",
         "semantic-intent": "의미적 의도",
-        "call-config": "호출 구성"
+        "call-config": "호출 구성",
+        "decision-policy": "결정 정책",
+        "ranking-decision": "결정 모델 순위"
       },
       "passthrough": "Passthrough 전달은 프라이버시 요구 사항이 활성화된 동안 절대 적격하지 않습니다: 클라이언트 자신의 자격 증명을 사용하므로 Routerly는 플랜, 리전 또는 보존을 알 수 없습니다. 이 라우터의 자체 모델만 적격합니다.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

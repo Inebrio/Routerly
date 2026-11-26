@@ -4026,7 +4026,9 @@
         "routing-llm": "Рутинг LLM",
         "guardrail": "Ограничител",
         "semantic-intent": "Семантичен замисъл",
-        "call-config": "Конфигурация на повикването"
+        "call-config": "Конфигурация на повикването",
+        "decision-policy": "Политика за решения",
+        "ranking-decision": "Класиране с модел за решения"
       },
       "passthrough": "Passthrough препращането никога не е допустимо докато изискванията за поверителност са активни: то използва собствения идентификатор на клиента, затова Routerly не може да знае неговия план, регион или задържане. Само собствените модели на този Router са допустими.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

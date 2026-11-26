@@ -4027,7 +4027,9 @@
         "routing-llm": "Routing LLM",
         "guardrail": "ระบบป้องกัน",
         "semantic-intent": "ความหมายตามเจตนา",
-        "call-config": "การตั้งค่าการเรียก"
+        "call-config": "การตั้งค่าการเรียก",
+        "decision-policy": "นโยบายการตัดสินใจ",
+        "ranking-decision": "การจัดอันดับด้วยโมเดลตัดสินใจ"
       },
       "passthrough": "การส่งต่อแบบ Passthrough ไม่มีสิทธิ์ใช้งานเมื่อมีข้อกำหนดด้านความเป็นส่วนตัว: เพราะใช้ข้อมูลรับรองของลูกค้าเอง Routerly จึงไม่สามารถรู้แผน, ภูมิภาค หรือการเก็บข้อมูลได้ แบบจำลองของเราเตอร์นี้เท่านั้นที่มีสิทธิ์",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

@@ -4027,7 +4027,9 @@
         "routing-llm": "Роутинг LLM",
         "guardrail": "Ограничитель",
         "semantic-intent": "Семантический интент",
-        "call-config": "Конфигурация вызовов"
+        "call-config": "Конфигурация вызовов",
+        "decision-policy": "Политика решений",
+        "ranking-decision": "Ранжирование моделью решений"
       },
       "passthrough": "Passthrough никогда не доступен при активных требованиях к конфиденциальности: используется собственная учётная запись клиента, поэтому Routerly не может знать его план, регион или период хранения. Доступны только модели самого роутера.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",

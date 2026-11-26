@@ -11,6 +11,10 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+
+- **`decision` routing policy** (ROUT-894): a decision model scores every candidate of the router in one call (name, routing guidance, capabilities) and the scores weigh in the ranking like any other policy. Config `{ mode: "models", model, fallbackModelIds?, minConfidence? (default 0.6), timeoutMs? }`, nothing on by default. It abstains (`uncertain`, `unavailable`, `skipped`) and never fails the request; calls are `routing` usage records. API: router and routing profile writes answer `400 validation_failed` with `fields` on an invalid config; privacy diagnostics gain the roles `decision-policy` and `ranking-decision`; trace `policy:result:decision` carries `score` and `confidence`, plus `decision-policy:result`. CLI: `router routing policy enable <router> decision --config …`; `policy list` and `router show` print models as a comma list and the threshold in force. Dashboard: only the two new role names in the privacy table (editor in a later change).
+
 ### Fixed
 
 - Decision model calls of the call configuration (ROUT-893): the `decision` policy now records each call (success, error, timeout, reserve) as a `routing` usage record, so Usage and reports show its calls and cost, apart from the client's spend. The trace entry of the policy shows its cost; `decision:ok` / `decision:error` carry `totalCostUsd`. The trace recap «router overhead» now includes decision calls, and its cost is unknown (`null`, shown as —) when one routing call, `llm` too, has no known price (before: summed as 0). No config, API request, CLI or dashboard change. The ranking by decision model and the call configuration now share one record function and one request header.
